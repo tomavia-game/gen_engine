@@ -400,6 +400,16 @@ export const HUMAN_CALIBRATION = { minSamples: 30, maxShift: 1.5 } as const;
  */
 export const HUMAN_FALLS_PER_10MIN: Record<Difficulty, number> = { relaxed: 0.5, standard: 1, tough: 2 };
 
+/**
+ * An upgrade's percent amount written as a tier (round C, Fox Fold: "Gold Foil Fold" max_hp amount 1 gave one
+ * hit point of 100). For the stats whose real steps are 5% or more, compile reads an amount of 1 to 5 as this
+ * tier: index = tier, value = percent. Amounts of 6 to 100 are percents as written. Lifesteal, regen and crit
+ * are left alone: a few percent is a real step for them.
+ */
+export const UPGRADE_TIER_PCT = [0, 5, 10, 15, 20, 25] as const;
+/** Percent stats whose amount of 1 to 5 is read as a tier (see UPGRADE_TIER_PCT). */
+export const UPGRADE_TIER_STATS: readonly string[] = ["max_hp", "damage", "move_speed", "attack_speed", "dash_cooldown", "area", "pickup_range", "armor", "xp_gain", "luck"];
+
 export const XP = {
   /** XP needed to go from level n to n+1. */
   next: (level: number) => Math.round(20 + 12 * (level - 1) ** 1.4),
@@ -541,13 +551,20 @@ export const VEHICLE = {
    * vehicle always pays. Below the floor the tier speed is raised to it; acceleration scales with it (a heavy
    * still takes its kind's seconds to reach top speed) and so does the turn rate (the same turning circles). Boats are exempt
    * (nobody sprints on water). AI drivers, traffic, mission timers and chase shares keep the tier speed.
+   * Built at 1.5 and tested (sim open/vehicles/floor.test.ts) but shipped OFF (0, no floor, as before the rule):
+   * with it on the stored game flesh-b "frozen island" (seed 24991) loses the story mission "The Starglass Key"
+   * in the bot's chained run (riding the tamed husky it makes no headway at 47.3,81.4). Switch on only with the
+   * replay gate's compare line.
    */
-  minOverSprint: 1.5,
+  minOverSprint: 0,
   /**
    * A vehicle a mission or a job gives is parked at least this many tiles (edge to edge) from a doorway when the
    * lanes near offer such a spot, so the player can walk up to it and get in without being taken indoors.
+   * Built at 2 and tested (sim open/vehicles/doorpark.test.ts) but shipped OFF (0: the nearest free lane spot, as
+   * before the rule): with it on the stored round A courier city (seed 1321390350) loses the stealth escort
+   * "Nell's Way Out" (seen by security after a retry). Switch on only with the replay gate's compare line.
    */
-  doorClear: 2,
+  doorClear: 0,
   /**
    * By VEHICLE_KINDS id: speed multiplier, drawn size in tiles (w along the heading, h across), seconds to
    * top speed, and the handling character: mass (shoves and is shoved in collisions), slide (multiplies grip:

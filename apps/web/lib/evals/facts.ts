@@ -6,6 +6,7 @@
  */
 import type { EvalIndex, EvalRun, IndexEntry, MetricDef, SuiteInfo } from "@gen/evals/record";
 import { latestRuns, rankOn, unrankedRuns } from "./rank";
+import { commonItemLabels } from "./suite";
 
 /** `packages/evals/src/suites/match/gold/agreement.json`: how far the two labellers of the gold set agree. */
 export interface Agreement {
@@ -54,6 +55,8 @@ export interface MethodFacts {
   /** Earlier, unranked runs of the whole-games suite. */
   earlierGames?: { runs: number; games: number; openWorlds: number; lineups: string[] };
   games: GameFacts[];
+  /** Labels of the games every compared line-up shipped: the items the shipped-only games columns are ranked on. */
+  commonGames: string[];
   /** Judged readability of the drawing suite, as the board ranks it. */
   vectorBoard: RankGroup[];
   /** Ranked text models whose drawings were not all valid. */
@@ -202,6 +205,8 @@ export function methodFacts(index: EvalIndex, loadRun: (e: IndexEntry) => EvalRu
   const openIds = new Set(gamesSuite?.items.filter((i) => /^open world/i.test(i.label)).map((i) => i.id) ?? []);
   const earlier = index.runs.filter((r) => r.suite === "games" && !rankedIds.has(r.id) && !r.latest);
   const earlierItems = earlier.flatMap((r) => loadRun(r).items);
+  const latestGames = latestRuns(index, "games");
+  const commonGames = gamesSuite ? commonItemLabels(latestGames, (e) => loadRun(e).items, gamesSuite.items) : [];
   const earlierGames = earlier.length ? { runs: earlier.length, games: earlierItems.length, openWorlds: earlierItems.filter((i) => openIds.has(i.item)).length, lineups: [...new Set(earlier.map((r) => r.subject.label))] } : undefined;
 
   return {
@@ -212,6 +217,7 @@ export function methodFacts(index: EvalIndex, loadRun: (e: IndexEntry) => EvalRu
     ...(image ? { image } : {}),
     ...(earlierGames ? { earlierGames } : {}),
     games,
+    commonGames,
     vectorBoard,
     vectorNotAllValid,
     ...(imageChecks ? { imageChecks } : {}),

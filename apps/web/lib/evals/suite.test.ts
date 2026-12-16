@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { itemView } from "@gen/evals/catalogue";
 import type { EvalItem, EvalRun, MetricDef } from "@gen/evals/record";
-import { blockEntries, chartPicks, coverageText, flagCellText, flagCount, flagTables, hasScopes, humanize, itemOrder, itemScope, numberWords, resultsBehind, scopeBlocks, scopeHeading, scopeItemCount, shownRep, tallyTables } from "./suite";
+import { singleSampleNote, blockEntries, chartPicks, commonItemLabels, coverageText, flagCellText, flagCount, flagTables, hasScopes, humanize, itemOrder, itemScope, numberWords, resultsBehind, sampleGroups, scopeBlocks, scopeHeading, scopeItemCount, shownRep, tallyTables } from "./suite";
 
 const md = (id: string, extra: Partial<MetricDef> = {}): MetricDef => ({ id, label: id, about: "", unit: "count", better: "higher", kind: "measured", ...extra });
 
@@ -93,6 +93,35 @@ describe("suite page assembly", () => {
     expect(itemView("image-gen", r.items[0]!).metrics.checksPassed).toBe(1);
   });
 
+  it("names the games behind the common block of whole games in its heading", () => {
+    expect(scopeHeading("common", 1, ["Top view: orchard valley adventure"])).toBe("Games every line-up shipped: one game (Top view: orchard valley adventure)");
+    expect(scopeHeading("common", 2, ["Side", "Top"])).toBe("Games every line-up shipped: two games (Side; Top)");
+    expect(scopeHeading("common", 1)).toBe("Games every line-up shipped: one game");
+    expect(scopeHeading("sheets", 9, [])).toBe("Sheets from a brief: nine items");
+    const shipped = (i: string, r: number, ok = true) => item(i, r, { ok, metrics: { shipped: ok ? 1 : 0 } });
+    const a = run("a", [shipped("side", 1), shipped("top", 1)]);
+    const b = { ...run("b", [shipped("side", 1, false), shipped("side", 2, false), shipped("top", 1, false), shipped("top", 2)]), id: "games--b" };
+    const entry = (id: string, extra = {}) => ({ id, date: "2026-12-14", latest: true, code: "t", library: "l", summary: {}, ...extra });
+    const items = [{ id: "side", label: "Side view" }, { id: "top", label: "Top view" }];
+    const by = (rs: EvalRun[]) => (e: { id: string }) => rs.find((r) => r.id === e.id)?.items ?? [];
+    expect(commonItemLabels([entry(a.id), entry(b.id)], by([a, b]), items)).toEqual(["Top view"]);
+    // A line-up outside the ranking set (older code) does not narrow the games.
+    expect(commonItemLabels([entry(a.id), entry(b.id, { code: "old", date: "2026-12-01" }), entry("games--c")], by([a, b, { ...a, id: "games--c" }]), items)).toEqual(["Side view", "Top view"]);
+    expect(commonItemLabels([entry(a.id)], by([a]), items)).toEqual([]);
+  });
+
+  it("keeps the samples of a suite whose only block is the index's common block together, without a heading", () => {
+    const metrics = [md("ok"), md("issuesShipped"), md("common.issuesShipped", { scope: "common" })];
+    const items = [{ id: "side", label: "Side" }, { id: "top", label: "Top" }];
+    const games = [run("x", [item("side", 1), item("top", 1)])];
+    expect(sampleGroups(metrics, items, games)).toEqual([{ heading: false, items }]);
+    // A suite with item scopes still groups by them, with headings.
+    const img = { ...run("y", [item("character", 1, { metrics: { checksPassed: 1 } }), item("edit-jar-hurt", 1)]), suite: "image-gen" as const };
+    const scoped = [md("ok", { scope: "sheets" }), md("edit.b", { scope: "edits" })];
+    const groups = sampleGroups(scoped, [{ id: "character", label: "C" }, { id: "edit-jar-hurt", label: "E" }], [img]);
+    expect(groups.map((g) => [g.scope, g.heading, g.items.map((i) => i.id)])).toEqual([["sheets", true, ["character"]], ["edits", true, ["edit-jar-hurt"]]]);
+  });
+
   it("says over how many results a mean stands when it leaves some out", () => {
     const st = (n: number) => ({ mean: 1, min: 1, max: 1, n });
     const judged = md("judged.r", { kind: "judged" });
@@ -104,5 +133,11 @@ describe("suite page assembly", () => {
     // A scoped column is measured against its own scope, not against every item of the run.
     expect(resultsBehind(e, editJ, [edit, editJ])).toBe(18);
     expect(resultsBehind({ items: 7, summary: {} }, judged, [judged])).toBe(7);
+  });
+
+  it("warns beside numbers that stand on one item, and only then", () => {
+    expect(singleSampleNote(1, "game")).toBe("One game: a single sample, not a ranking you can lean on. The rows are shown with their spreads and none is ranked.");
+    expect(singleSampleNote(2, "game")).toBeNull();
+    expect(singleSampleNote(undefined)).toBeNull();
   });
 });

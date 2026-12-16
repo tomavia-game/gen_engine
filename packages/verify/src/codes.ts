@@ -138,6 +138,8 @@ export const CODES = {
   "text.foe_directions": { severity: "warn", desc: "A rival, boss in person or hostile character gives the player directions (\"Head on to ... next\")." },
   "text.unknown_place": { severity: "warn", desc: "An intro line, banner, dialogue line or sign names a place (\"at the Accuse Altar\") that matches no region, landmark, object, person or item of the game." },
   "text.xp_promise": { severity: "warn", desc: "An item description, the synopsis, the tagline or an intro line says picking up an item gives experience, fills a level bar or levels the player up; experience comes only from defeating enemies." },
+  "text.run_promise": { severity: "warn", desc: "Game text says the rooms, layout or world differ on a new run or after a fall; every run of a game is the same world." },
+  "text.draft_promise": { severity: "warn", desc: "Game text promises an upgrade choice after every room, fight, wave or floor while the draft opens only on a level-up." },
   "text.cut_off": { severity: "warn", desc: "A goal, intro line, quest title, win or lose text, dialogue line or choice ends mid-phrase (on an article, preposition, conjunction or title): a clip or a dropped sentence broke it." },
   "text.wave_count": { severity: "warn", desc: "Text states a number of waves (or a wave's number) the game does not have." },
   "text.stale_name": { severity: "error", desc: "Text names a region, boss, NPC, item or landmark the game no longer has (repair removed or renamed it)." },
@@ -172,9 +174,11 @@ export const CODES = {
   "inject.gate_open": { severity: "error", desc: "With its requirement held, a gate did not let the player through." },
   "inject.gate_leaks": { severity: "error", desc: "Without its requirement, a gate let the player through." },
   "inject.quest_stage": { severity: "error", desc: "From the situation just before it, a main quest stage could not be completed." },
+  "inject.budget": { severity: "info", desc: "Some injection checks were not run because the stage's wall-clock budget ran out (a busy machine); reported, never a verdict." },
   "balance.boss_window": { severity: "warn", desc: "A boss fight stays outside the target time or health window after auto-balance." },
   "balance.failed": { severity: "error", desc: "Even after auto-balance the mid-skill bot cannot finish the game." },
   "balance.applied": { severity: "info", desc: "Auto-balance chose multipliers (see report.balance)." },
+  "balance.stepped_back": { severity: "info", desc: "A confirming run lost after auto-balance made a fight harder in a game the mid-skill bot won as played; what balance raised was set back toward the numbers it won with." },
 
   /*
    * Open world (V1, docs/OPENWORLD.md "Static checks"). Only games with `open` get these,
@@ -208,6 +212,8 @@ export const CODES = {
   "open.recipe_input": { severity: "error", desc: "A recipe input that no block, drop, recipe or other source provides." },
   "open.station_invalid": { severity: "error", desc: "A recipe's station is not a station block the player can obtain and place." },
   "open.tool_uncraftable": { severity: "error", desc: "A tool gate's tier is not reached by the tool ladder: no tool of that kind and tier can be made from what lower tiers mine." },
+  "open.race_not_raced": { severity: "error", desc: "A mission's stage line or description tells the player to race, but none of its stages is a race (a race that became a drive or a walk kept its words)." },
+  "open.source_loop": { severity: "error", desc: "A story stage needs an item whose every source is closed at that point of the story: it is mined or made only with itself, or handed out only by a later mission." },
   "open.supply_short": { severity: "warn", desc: "Estimated natural supply of an item (abundance x free tiles x density) is below three times what recipes and objectives need." },
   "open.unaffordable": { severity: "error", desc: "A purchase the main chain needs costs more than the story rewards before it pay." },
   "open.ammo_split": { severity: "error", desc: "Two ammo items name the same gun; the gun loads only one, so the other never loads it." },
@@ -267,6 +273,7 @@ export const CODES = {
   // A warning for now: the sim asks for the act (the fix for stages passing on history); a stage left that is
   // already true when it begins passes harmlessly. It becomes an error again when compile drops the common
   // shapes itself, so that it does not cost most jobs a second full playtest.
+  "playtest.open_race_short": { severity: "error", desc: "A race stage passed within a few seconds of beginning in the playtest: the player never drives a race." },
   "playtest.open_stage_unplayed": { severity: "warn", desc: "A stage of a story mission or the finale began and passed within one step of the simulation, so the player never played it (a talk to someone already talked to, an escape with nothing in pursuit)." },
   "playtest.open_finale_home": { severity: "info", desc: "The finale was played from its planned start at home after getting stuck on the way from the previous mission's end (the repair ladder's last rung)." },
   "playtest.open_finale_no_win": { severity: "error", desc: "The bot finished the finale mission and the game was not won." },
@@ -293,6 +300,8 @@ export const CODES = {
   "human.waves_thin": { severity: "warn", desc: "A waves region's late waves took the human profile less of their time to clear and less health than the difficulty's window (HUMAN_WAVES): the waves do not grow into a threat. Not steered: no balance key changes a wave's size." },
   "human.waves_hard": { severity: "warn", desc: "A waves region cost the human profile more falls than the difficulty allows or more health per late wave than its window (HUMAN_WAVES); the wave enemies' damage was lowered once (not played again with it)." },
   "human.over_budget": { severity: "warn", desc: "The human profile needed much longer than the game's stated length." },
+  "human.run_lost": { severity: "error", desc: "One life (permadeath): the human profile lost the whole run in a place outside a boss fight, and with that place's enemies eased it still did not finish (or there was no time to play it again). The game is not shipped as proven for the chosen difficulty." },
+  "human.run_eased": { severity: "info", desc: "One life (permadeath): the human profile lost the run in a place outside a boss fight; that place's enemies were eased and the whole run played again, and it finished." },
   "human.stuck": { severity: "warn", desc: "The human profile's whole playthrough did not finish although the mid-skill bot's did." },
   "human.unproven": { severity: "info", desc: "Part of the human stage did not run for lack of time; what ran is in report.human." },
   "human.calibrated": { severity: "info", desc: "The difficulty's human profile was adjusted to real play (telemetry/calibration.json); the message lists which parameters moved and by what factor." },

@@ -28,6 +28,7 @@
  * pick in place and wastes the money; the image model was asked for exactly the slot's look, and the mechanical
  * checks have already refused an empty picture, an opaque backdrop and two figures for one.
  */
+import { errorClass, errorReason } from "../providers/router";
 import type { Asset, GameSpec } from "@gen/spec";
 import type { Run } from "../stages/context";
 import type { SlotNeed } from "../assets/slots";
@@ -132,7 +133,11 @@ export async function judgeSprite(run: Run, spec: GameSpec, need: SlotNeed, file
     });
   } catch (err) {
     const timeout = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError" || /timed out/i.test(err.message));
-    return { ok: true, judged: "not_judged", why: `the judge's call failed (${String((err as Error).message).slice(0, 80)})`, cause: timeout ? "timeout" : "error" };
+    // What failed, as the provider put it (router.ts `errorReason`: status, error type, a scrubbed first line; never
+    // a key, the prompt or the picture), so the log line and the job's record tell a refusal from a rate limit (#242).
+    const r = errorReason(err);
+    const said = [errorClass(err), ...(r.status !== undefined && !errorClass(err).includes(String(r.status)) ? [`status ${r.status}`] : []), ...(r.type ? [r.type] : [])].join(", ");
+    return { ok: true, judged: "not_judged", why: `the judge's call failed (${said}${r.reason ? `: ${r.reason}` : ""})`, cause: timeout ? "timeout" : "error" };
   } finally {
     release();
   }

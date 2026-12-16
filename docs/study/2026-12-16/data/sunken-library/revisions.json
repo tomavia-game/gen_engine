@@ -1,0 +1,39 @@
+{
+  "gameId": "qvjzuvrpgpvj3tvi",
+  "entries": [
+    {
+      "i": 1,
+      "prompt": "Make the ink spirit at the end a little easier.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797406212550,
+      "httpStatus": 200,
+      "jobId": "x9cwdju9x3b5b8x5",
+      "finishedAt": 1797406266433,
+      "pageSaidDone": true,
+      "pageOutcome": "published",
+      "changesShown": [
+        "The Great Blot is easier to beat.",
+        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat The Great Blot on the first…"
+      ],
+      "pageText": "Your edit is done.\n\nThe Great Blot is easier to beat.\nPlaytested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat The Great Blot on the first…\nPlay the new version\nNot now",
+      "seconds": 53.9,
+      "outcome": "published",
+      "cost": 0.001,
+      "changes": [
+        "The Great Blot is easier to beat.",
+        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat The Great Blot on the first…"
+      ],
+      "version": 2,
+      "gameVersion": 2,
+      "published": true,
+      "bundle": "bundle-v2.json",
+      "historyShown": "Edit 1\njust now\n\n“Make the ink spirit at the end a little easier.”\n\nMade version 2.\n\nThe Great Blot is easier to beat.\nPlaytested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat The Great Blot on the first…",
+      "countAfter": "2 of 3 edits left"
+    }
+  ],
+  "revisions": {
+    "used": 1,
+    "limit": 3
+  }
+}

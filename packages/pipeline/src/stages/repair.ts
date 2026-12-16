@@ -17,7 +17,7 @@ import { sealFinale, settleFinale } from "../compile/open/seals";
 import { lightPylons } from "../compile/prune";
 import { bareRegionsFix, blocking, bossFirst, bossFix, bossRound, classify, countFix, easeFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, summonFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText, notReported } from "../text/stale";
-import { coreFailureReason, coreLost, coreOf, hasCore, LOCKS_GONE, STORY_LOSS, storyFailureReason } from "./core";
+import { ABILITIES_GONE, coreFailureReason, coreLost, coreOf, hasCore, LOCKS_GONE, STORY_LOSS, storyFailureReason } from "./core";
 import { creatorChanges } from "./changes";
 import { paceShort } from "./pace";
 import { namedRenames, type NameChange } from "./changes-lost";
@@ -34,6 +34,7 @@ import { DECIDING_LINE, decideChoices } from "../compile/deciding";
 import { logicFix, logicOnly } from "./logic";
 import { CALM_LINE, GUARD_LINE } from "./calm";
 import { SPENT_LINE } from "../compile/spent";
+import { loopLines } from "../text/loops";
 import { STORY_DOOR_LINE } from "../compile/storydoors";
 import { CLUE_LINE } from "../compile/clues";
 import { ACCUSATION_LINE } from "../compile/accusation";
@@ -44,6 +45,7 @@ const CREATOR_LINES = [ACCUSATION_LINE, QUESTION_LINE, DECIDING_LINE, STORY_DOOR
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
 import { applyTextFixes } from "../text/keys";
+import { applyKeep } from "../revise/keep";
 import { enforcePlainText } from "../text/templates";
 import { repairSystem, repairUser } from "../prompts/stages";
 import { parseSpec } from "@gen/spec";
@@ -57,7 +59,7 @@ import { settleKeySources } from "../compile/open/keysource";
 import { resolveJobRefs } from "../compile/open/flesh/jobref";
 import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFinale, quietWorld } from "./open-optional";
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
-import { codeConsistency, consistencyFix, settleConsistency } from "./consistency";
+import { codeConsistency, consistencyFix, raceWords, settleConsistency } from "./consistency";
 import { textRepair } from "../text/pass";
 import { brokenPromises, coreFailureMessage, coreFailures, keepAbilities, peaceBase, peaceFix, promisedNoFighting, restructured } from "./promises";
 
@@ -79,11 +81,14 @@ export interface Built {
  */
 export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textMode" | "host">>, s: Sections, opts: { enforce?: boolean } = {}): Built {
   const elements = !!run.host && elementsOn(run.host.env);
-  const { spec, repairs } = compile({ seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables, open: s.open, ...(elements ? { elements } : {}) });
+  const { spec, repairs } = compile({ seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables, open: s.open, ...(elements ? { elements } : {}), ...(s.sim !== undefined ? { sim: s.sim } : {}) });
   applyTextFixes(spec, s.textFixes);
   const textRewrites = (opts.enforce ?? run.textMode !== "measure") ? enforcePlainText(spec).rewrites : [];
   const parsed = parseSpec(spec);
   const r = renameProtected(parsed);
+  // A revision's keep list (revise/keep.ts), last: the stored game's values stand against everything a build writes,
+  // the text pass included, wherever the build still gives what the unedited rebuild gave. A new game has no list.
+  if (s.keep?.length) applyKeep(r.spec, s.keep);
   return { spec: r.spec, repairs: [...repairs, ...textRewrites.map((t) => `text template: ${t}`)], renamed: r.renamed.length, names: namedRenames(parsed, r.spec, r.renamed) };
 }
 
@@ -344,6 +349,10 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
   if (!v.report.playtests.length) run.notes.push("no playtest stage ran in @gen/verify; static checks decided");
   const applied: Fix[] = [];
   const failingRegions = new Map<string, number>();
+  // The core of the request (stages/core.ts, #38): what every rung keeps, and what a rung's result may not lose.
+  // Measured from the game without the fights a no-fighting promise removes: those are not its core.
+  const coreBase = peaceBase(authored);
+  const core = coreOf(coreBase, run.axes);
 
   // Rung 1: code fixes that keep the game whole, each followed by one full run, while they change something and time allows.
   for (let attempt = 0; !verdict(v.report).pass && attempt < 5 && run.deadline.has(FULL_VERIFY_MS + 5_000); attempt++) {
@@ -364,6 +373,12 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       else if (ladder.seeds.length < 3) fixes.push(seedFix(ladder.seeds.length + 1));
     }
     if (classes.has("count") && !logicOnly(issues) && !applied.some((f) => f.name === "counts")) fixes.push(countFix);
+    if (classes.has("room")) {
+      // A run lost in a place (#222): that place built one tier gentler, at most twice; its boss is not touched.
+      const places = [...new Set(issues.filter((i) => classify(i) === "room").map((i) => regionOf(spec, i)).filter((x): x is string => !!x))];
+      const ease = easeFix(places);
+      if (places.length && applied.filter((f) => f.name === ease.name).length < 2 && ease.apply(spec).changes.length) fixes.push(ease);
+    }
     if (classes.has("boss")) {
       // The boss and what it summons, never a place (study issue #53).
       fixes.push(...bossRound(spec, issues, applied));
@@ -374,6 +389,12 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     let next = spec;
     for (const f of fixes) {
       const r = f.apply(next);
+      // A code fix that would leave an abilities game with no ability gate is not applied (#243).
+      if (coreLost(core, r.spec).includes(ABILITIES_GONE) && !coreLost(core, next).includes(ABILITIES_GONE)) {
+        ladder.fixes.push(`${f.name}: not applied, structure.core_lost (${ABILITIES_GONE})`);
+        applied.push(f);
+        continue;
+      }
       next = r.spec;
       ladder.fixes.push(`${f.name}: ${r.changes.join("; ") || "no change"}`);
       if (f.name.startsWith("seed")) ladder.seeds.push(next.meta.seed);
@@ -424,9 +445,9 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     const elements = elementsOn(run.host.env);
     // The core of the request (stages/core.ts, #38): what every rung keeps, and what a rung's result may not lose.
     // Measured from the game without the fights a no-fighting promise removes: those are not its core.
-    const coreBase = peaceBase(authored);
-    const core = coreOf(coreBase, run.axes);
     const coreRefused: string[] = [];
+    // The first (gentlest) rung refused only because no ability gate would be left (#243): played as the last resort.
+    let abilityLast: { name: string; spec: GameSpec; changes: string[]; seeds: number } | null = null;
     // Places of the last refused rung that lost the story (the reason names what it would have shipped).
     let storyPlaces: number | null = null;
     // A key door the world lets the player round on most seeds tried (two or more, and at least two thirds of the
@@ -474,6 +495,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       // Opening a door that leaked on most seeds tried may leave no lock (locks.ts): that one core line is let pass.
       const lost = coreLost(core, clean.spec).filter((l) => !(step.fix.name.startsWith("open_leak") && l === LOCKS_GONE));
       if (lost.length) {
+        // The gentlest such rung (the first refused) is kept: it opens ways and cuts the least.
+        if (lost.length === 1 && lost[0] === ABILITIES_GONE && !abilityLast) abilityLast = { name: step.fix.name, spec: clean.spec, changes: [...r.changes, ...clean.removed], seeds: step.seeds };
         coreRefused.push(`${step.fix.name.split(":")[0]}: ${lost.join("; ")}`);
         if (lost.some((l) => STORY_LOSS.test(l))) storyPlaces = clean.spec.regions.length;
         ladder.fixes.push(`${step.fix.name}: not played, structure.core_lost (${lost.join("; ")})`);
@@ -497,6 +520,22 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
         }
       }
       if (run.deadline.elapsed() > run.deadline.totalMs + LADDER_GRACE_MS) break;
+    }
+    // Last resort for an abilities game (#243): when every gentler rung failed, the last rung refused only for
+    // leaving no ability gate is played; if it passes, it ships and the creator reads which ability opens nothing.
+    if (!verdict(v.report).pass && abilityLast) {
+      const last = abilityLast;
+      ladder.steps.push(`${last.name.split(":")[0]}`);
+      ladder.cut.push(...last.changes);
+      ladder.fixes.push(`${last.name}: played as the last resort, no ability gate left; ${last.changes.join("; ")}`);
+      ladder.path = "last_resort";
+      for (let k = 0; k < last.seeds; k++) {
+        const s = k === 0 ? last.spec : seedFix(10 + k).apply(last.spec).spec;
+        if (k > 0) ladder.seeds.push(s.meta.seed);
+        v = await verifyFull(run, s, ladder, `${last.name.split(":")[0]} (no ability gate)${k ? `, seed ${s.meta.seed}` : ""}`);
+        if (verdict(v.report).pass || !v.report.playtests.length) break;
+      }
+      if (verdict(v.report).pass) coreRefused.splice(0, coreRefused.length, ...coreRefused.filter((x) => !x.endsWith(ABILITIES_GONE)));
     }
     spec = v.spec;
     // The ladder stopped short of a rung that would lose the core and nothing that keeps it passed: fail honestly (#38).
@@ -874,7 +913,7 @@ const softerFix: Fix = {
   },
 };
 
-export const SOURCE_CODES: ReadonlySet<string> = new Set(["open.stage_invalid", "quest.item_unobtainable", "quest.stage_unreachable", "item.unobtainable", "progress.region_unreachable", "progress.gate_unsatisfiable", "win.unreachable"]);
+export const SOURCE_CODES: ReadonlySet<string> = new Set(["open.source_loop", "open.stage_invalid", "quest.item_unobtainable", "quest.stage_unreachable", "item.unobtainable", "progress.region_unreachable", "progress.gate_unsatisfiable", "win.unreachable"]);
 
 /** Lines of the ladder written for the creator as they are (the creator's list of changes repeats them). */
 export const TOLD = /^The (ending "|islands were joined)/;
@@ -1034,6 +1073,9 @@ export const islandsFix: Fix = settleFix("islands", (s, fix) => {
   fix("The islands were joined into one stretch of land: the world could not be built with every district on its own island.");
 });
 
+/** open.race_not_raced: a mission with no race stage left stops saying "race" (stages/consistency.ts). */
+export const raceWordsFix: Fix = { name: "race-words", apply: (spec) => raceWords(spec) };
+
 /** Codes a compile settle answers, and its Fix: staticCodeFix applies them, the open ladder's clean rung too. */
 const SETTLE_FIXES: [string, Fix][] = [
   ["open.ending_unreachable", endingFix],
@@ -1041,6 +1083,7 @@ const SETTLE_FIXES: [string, Fix][] = [
   ["open.faction_shared_member", factionFix],
   ["open.key_early", keySourceFix],
   ["city.job_unnamed", jobRefFix],
+  ["open.race_not_raced", raceWordsFix],
 ];
 
 /** The compile settles the errors of a report call for, applied in order on one spec. */
@@ -1107,6 +1150,8 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
     if (line.startsWith(STORY_DOOR_LINE) && !v.spec.objects.some((o) => o.gate && line === `${STORY_DOOR_LINE}: ${o.name || o.id}.`)) continue;
     changes.push(line);
   }
+  // Loops the prompt or the written game asked for and the engine does not run (round C, Fox Fold): one line each.
+  for (const line of loopLines(run.prompt, authored, v.spec)) if (!changes.includes(line)) changes.push(line);
   // Cuts the creator's list of changes cannot read off the spec (an ending left out, islands made land) are said as written.
   for (const line of [...ladder.cut, ...degraded]) if (TOLD.test(line) && !changes.includes(line)) changes.push(line);
   // A game well under the length asked is said, not shipped silently (#94).
@@ -1307,7 +1352,15 @@ export const STORED_SETTLES: readonly { code: string; fix: Fix; line: string }[]
   { code: "open.faction_shared_member", fix: factionFix, line: "Fighters that two groups shared now belong to one group only." },
   { code: "open.key_early", fix: keySourceFix, line: "A key the story hands out can no longer be found before the mission that gives it." },
   { code: "city.job_unnamed", fix: jobRefFix, line: "A step that asked for jobs now names which job." },
+  { code: "open.race_not_raced", fix: raceWordsFix, line: "A step that said to race, in a mission with no race, now says what it really asks." },
 ];
+
+/**
+ * The codes of STORED_SETTLES: conditions a stored game may already have. Verifying a stored game (or an edit of one)
+ * passes the game's own errors with these codes as known (VerifyOptions.known), so they are warnings there and the
+ * playtests still run; every other error, and these same errors in a game being made, still block.
+ */
+export const KNOWN_IN_STORED: ReadonlySet<string> = new Set(STORED_SETTLES.map((x) => x.code));
 
 /**
  * The model-free code fixes a stored open world is brought forward with before it is verified again (rebalance.ts
@@ -1315,5 +1368,5 @@ export const STORED_SETTLES: readonly { code: string; fix: Fix; line: string }[]
  * settles of the checks added after games were published (endings, companions, factions, keys, jobs), then sources.
  * Each is a no-op on a game that does not need it.
  */
-export const STORED_FIXES: readonly Fix[] = [gateFix, winFix, pylonFix, endingFix, companionFix, factionFix, keySourceFix, jobRefFix, sourceFix];
+export const STORED_FIXES: readonly Fix[] = [gateFix, winFix, pylonFix, endingFix, companionFix, factionFix, keySourceFix, jobRefFix, raceWordsFix, sourceFix];
 

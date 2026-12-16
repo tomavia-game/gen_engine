@@ -3,6 +3,7 @@
  * topics, and the protected-names hook.
  */
 import { unknownPlaces } from "./places";
+import { draftPromiseSentences, runPromiseSentences } from "./loop-promises";
 import { OBJECTIVES, VEHICLE_WORDS, bossIsPerson, endsCutOff, plural, splitSentences, type GameSpec, type Issue, type LookRef } from "@gen/spec";
 import type { Ctx, TextFinder } from "./context";
 import { BASIC_MECHANICS } from "./refs";
@@ -208,6 +209,8 @@ export function itemPlace(spec: Spec, itemId: string): { place: string; region: 
     const owner = gives ? spec.npcs.find((n) => n.dialogue === d.id) : undefined;
     if (owner) return { place: placeOf(spec, owner.region, owner.at), region: owner.region };
   }
+  // An open world: what many things drop or grow has no single place, and the player cannot go everywhere yet.
+  if (spec.open) return openDropPlace(spec, itemId);
   const boss = spec.bosses.find((b) => b.drops.some((x) => x.item === itemId));
   const bossRegion = boss ? spec.regions.find((r) => r.boss === boss.id) : undefined;
   if (bossRegion) return { place: bossRegion.name, region: bossRegion.id };
@@ -215,6 +218,36 @@ export function itemPlace(spec: Spec, itemId: string): { place: string; region: 
   const dropRegion = dropper ? spec.regions.find((r) => r.enemies.some((m) => m.enemy === dropper.id)) : undefined;
   if (dropRegion) return { place: dropRegion.name, region: dropRegion.id };
   return { place: "", region: "" };
+}
+
+/**
+ * Where a dropped, mined or grown item is first in reach in an open world (round C, #218: "Find the Scrap in
+ * Ferry Terminal" sent the player to the locked finale district, because the finale's boss drops Scrap and a
+ * boss's drop was read before any other source, while wrecks and the start district's enemies give it at home).
+ * Every source's district is a candidate: the blocks that drop it, the enemies that drop it, a boss last. The
+ * home district wins, then a district no gate seals, then a sealed one; in one district a block or an enemy
+ * comes before a boss. The player is never sent behind a lock for something found in front of it.
+ */
+function openDropPlace(spec: Spec, itemId: string): { place: string; region: string } {
+  const home = spec.regions.find((r) => r.landmarks.some((l) => l.id === spec.open?.home))?.id ?? spec.regions[0]?.id ?? "";
+  const sealed = new Set<string>();
+  for (const r of spec.regions) for (const c of r.connections) if (c.gate && c.to !== r.id) sealed.add(c.to);
+  const cands: { region: string; boss: boolean }[] = [];
+  for (const b of spec.blocks ?? []) if (b.drops.some((d) => d.item === itemId)) for (const region of b.regions) cands.push({ region, boss: false });
+  for (const e of spec.enemies) {
+    if (!e.drops.some((x) => x.item === itemId)) continue;
+    for (const r of spec.regions) if (r.enemies.some((m) => m.enemy === e.id)) cands.push({ region: r.id, boss: false });
+  }
+  for (const b of spec.bosses) {
+    if (!b.drops.some((x) => x.item === itemId)) continue;
+    const r = spec.regions.find((x) => x.boss === b.id);
+    if (r) cands.push({ region: r.id, boss: true });
+  }
+  const order = new Map(spec.regions.map((r, i) => [r.id, i]));
+  const rank = (c: { region: string; boss: boolean }) => (c.region === home ? 0 : sealed.has(c.region) ? 4 : 2) + (c.boss ? 1 : 0);
+  const best = cands.filter((c) => order.has(c.region)).sort((a, b) => rank(a) - rank(b) || order.get(a.region)! - order.get(b.region)!)[0];
+  const region = best ? spec.regions.find((r) => r.id === best.region) : undefined;
+  return region ? { place: region.name, region: region.id } : { place: "", region: "" };
 }
 
 /** The target and place of an objective, by the spec's own names. */
@@ -448,7 +481,7 @@ export const PLAIN_LIMITS = { dialogue: 200, intro: 160, stage: 70, questTitle: 
 
 export type PlainCode =
   | "text.goal_missing" | "text.goal_vague" | "text.quest_giver_vague" | "text.shop_vague" | "text.filler_line"
-  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk" | "text.cut_off" | "text.no_such_move" | "text.sign_repeats_banner" | "text.double_toast" | "text.self_named" | "text.foe_directions" | "text.unknown_place" | "text.xp_promise";
+  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk" | "text.cut_off" | "text.no_such_move" | "text.sign_repeats_banner" | "text.double_toast" | "text.self_named" | "text.foe_directions" | "text.unknown_place" | "text.xp_promise" | "text.run_promise" | "text.draft_promise";
 
 export interface PlainIssue {
   code: PlainCode;
@@ -596,6 +629,22 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
   told("meta.synopsis", spec.meta.synopsis ?? "");
   told("meta.tagline", spec.meta.tagline ?? "");
   spec.text.intro.forEach((l, i) => told(`text.intro[${i}]`, l));
+
+  // Loops the engine does not run (round C, Fox Fold): other rooms on a new run; a draft after every room.
+  const loopLines: [string, string][] = [
+    ["text.goal", spec.text.goal], ["meta.synopsis", spec.meta.synopsis ?? ""], ["meta.tagline", spec.meta.tagline ?? ""],
+    ...spec.text.intro.map((l, i): [string, string] => [`text.intro[${i}]`, l]),
+    ...spec.text.hints.map((h, i): [string, string] => [`text.hints[${i}].text`, h.text]),
+    ...spec.regions.map((r, i): [string, string] => [`regions[${i}].intro`, r.intro ?? ""]),
+    ...spec.objects.map((o, i): [string, string] => [`objects[${i}].text`, o.text ?? ""]),
+    ...spec.items.map((it, i): [string, string] => [`items[${i}].desc`, it.desc ?? ""]),
+    ...spec.dialogues.flatMap((d, di) => d.nodes.map((n, ni): [string, string] => [`dialogues[${di}].nodes[${ni}].text`, n.text])),
+  ];
+  for (const [path, text] of loopLines) {
+    if (!text) continue;
+    if (runPromiseSentences(text).length) add("text.run_promise", path, `"${text}" says the rooms differ on a new run; every run is the same world.`, "Say that a run starts over from the beginning, in the same rooms.");
+    if (draftPromiseSentences(spec, text).length) add("text.draft_promise", path, `"${text}" promises a choice after every room or fight; the draft of three opens on a level-up.`, "Say that the player picks one when they level up.");
+  }
 
   // One event, one toast: a rule on a stage's completion that toasts while the stage's own `then` toasts too.
   for (const d of doubleToasts(spec)) add("text.double_toast", d.path, `"${d.text}" shows in the same moment as the stage's own "${d.stageText}".`, "Keep one toast for the event: drop this one or the stage's.");

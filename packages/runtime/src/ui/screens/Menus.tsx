@@ -97,7 +97,8 @@ export function LevelUpScreen({ active, onPause }: { active: boolean; onPause():
       <div className="gx-panel gx-modal gx-levelup" role="dialog" aria-label="Level up">
         <div className="gx-modal-head">
           <div>
-            <h2 className="gx-modal-title gx-display">Level {state.player.level}</h2>
+            {/* A game without experience offers the choice as a reward (a boss rush after each boss): no level to name. */}
+            <h2 className="gx-modal-title gx-display">{spec.progression.xp ? `Level ${state.player.level}` : "Your reward"}</h2>
             {/* Which input takes a card (a playthrough found no hint here; the card is the one focused). */}
             <div className="gx-modal-sub" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: ".2em .6em" }} data-testid="levelup-hint">
               <span>Choose an upgrade.</span>
@@ -145,6 +146,9 @@ export function LevelUpScreen({ active, onPause }: { active: boolean; onPause():
 
 /* -------------------------------------------------------------------- dead */
 
+/** Said on the down card of a game with one life, in place of "Try again". */
+export const PERMADEATH_DOWN = "You had one life. The run ends here.";
+
 export function DeadScreen({ active }: { active: boolean }): ReactElement {
   const { spec, state, send, sound } = useHud();
   const ref = useRef<HTMLDivElement>(null);
@@ -164,9 +168,15 @@ export function DeadScreen({ active }: { active: boolean }): ReactElement {
     <div className="gx-screen gx-dead" ref={ref} role="dialog" aria-label={title}>
       <h2 className="gx-dead-title gx-display">{title}</h2>
       {line ? <p className="gx-dead-sub">{line}</p> : null}
-      <button type="button" className="gx-btn" {...navAttr} onClick={respawn} style={{ minWidth: "12em" }}>
-        <Icon name="restart" /> Try again
-      </button>
+      {/* Round C, #224: with one life there is nothing to try again from here (the sim ends the run and the end card
+          offers the restart), so the card offers no button that does nothing; it says what happens next. */}
+      {spec.lose.death === "permadeath" ? (
+        <p className="gx-dead-sub" data-gx-permadeath-down="">{PERMADEATH_DOWN}</p>
+      ) : (
+        <button type="button" className="gx-btn" {...navAttr} onClick={respawn} style={{ minWidth: "12em" }}>
+          <Icon name="restart" /> Try again
+        </button>
+      )}
       {down ? <p className="gx-dead-sub" style={{ fontSize: ".8em", fontStyle: "normal", opacity: 0.6 }}>{down}</p> : null}
     </div>
   );

@@ -342,7 +342,21 @@ for (let [id, v] of Object.entries(cfg.answers ?? {})) {
   if (type === "radio") {
     const r = page.locator(`input[type="radio"][name="${id}"][value="${v}"]`);
     if (!(await r.count())) { notOffered.push(`question "${id}" has no option ${v}`); continue; }
-    await r.check({ force: true });
+    // The sheet re-renders while answers load, and Playwright's check() can then throw "Clicking the
+    // checkbox did not change its state" (round C, redline-canyon, tone=intense). A person just clicks
+    // again: wait, retry on the input and then on its label, and fail only after that.
+    let ok = false;
+    for (let k = 0; k < 6 && !ok; k++) {
+      try {
+        if (k < 3) await r.check({ force: true, timeout: 5000 });
+        else await page.locator(`label:has(input[type="radio"][name="${id}"][value="${v}"])`).first().click({ timeout: 5000 });
+      } catch {
+        /* retried below */
+      }
+      await page.waitForTimeout(400 * (k + 1));
+      ok = await r.isChecked().catch(() => false);
+    }
+    if (!ok) throw new Error(`could not select ${id}=${v} on the sheet after 6 tries`);
   } else {
     const want = new Set(String(v).split(",").filter(Boolean));
     // Untick first so a "pick up to N" limit never blocks a wanted tick.

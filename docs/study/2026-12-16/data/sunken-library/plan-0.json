@@ -1,0 +1,83 @@
+{
+  "plan": {
+    "title": "Saltbound",
+    "pitch": "Wade a sunken library, free its trapped archivists, and beat the ink spirit drowning it. You are a brave young bookbinder who mends a drowned library one rescued archivist at a time.",
+    "loop": "Stab ink creatures, push shelves onto plates to open doors, and find keys; each freed archivist drains more water.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Gull Landing",
+        "about": "Safe dock above the library; meet Sable, shop at Odo's Bindery between dives."
+      },
+      {
+        "name": "Salt Reading Rooms",
+        "about": "Teaches stabbing, shelf pushing and keys; signature moment is Fenn's lamp draining the first hall."
+      },
+      {
+        "name": "Sunken Shelves",
+        "about": "Tests swimming, dark water ambushes and held plates; earn the Cork Vest and Cover Board."
+      },
+      {
+        "name": "Blot Cellar",
+        "about": "Finale floor of guarded rooms and pylon puzzles, ending at the Great Blot."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Nell Thimble",
+        "role": "You",
+        "about": "A young bookbinder from Gull Landing who mends books nobody else will touch."
+      },
+      {
+        "name": "Sable",
+        "role": "mentor and quest giver",
+        "about": "A calm old archivist who escaped; she asks you to free Fenn, Lune and Corvin below."
+      },
+      {
+        "name": "Odo",
+        "role": "shopkeeper",
+        "about": "A cheerful clerk who sells the Steel Needle, Waxed Thread, armour aprons and Tea Flasks for Gilt Leaf."
+      },
+      {
+        "name": "Fenn",
+        "role": "trapped archivist",
+        "about": "A jumpy young archivist who warns you that Quill Spitters shoot from behind shelves."
+      },
+      {
+        "name": "Lune",
+        "role": "trapped archivist",
+        "about": "A sharp swimmer who gives you the Cork Vest and warns that Drip Lurkers hide in dark water."
+      },
+      {
+        "name": "Corvin",
+        "role": "mystery",
+        "about": "The Head Archivist who secretly spilled the ink that woke the Great Blot."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Sable asks you to free three archivists trapped below Gull Landing."
+      },
+      {
+        "title": "Part 2",
+        "about": "You free Fenn; his lamp drains the Salt Reading Rooms."
+      },
+      {
+        "title": "Part 3",
+        "about": "Lune gives you the Cork Vest to swim the Sunken Shelves."
+      },
+      {
+        "title": "Part 4",
+        "about": "Corvin confesses he spilled the ink that woke the Great Blot."
+      },
+      {
+        "title": "Part 5",
+        "about": "You beat the Great Blot and the library rises into daylight."
+      }
+    ],
+    "systems": [],
+    "minutes": 15
+  },
+  "planRound": 0
+}

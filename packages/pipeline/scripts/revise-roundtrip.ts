@@ -9,7 +9,7 @@
  * fields compile does not own carried over from the game before), as runRevision does.
  * --paths prints every differing path, not only the kinds.
  * --rate prints, per game and in total, which revisions it can take (design review 1, ruling 16): a
- * game whose unedited rebuild is itself (revise/run.ts rebuildsToItself: same spec but art and
+ * game whose unedited rebuild is itself (revise/run.ts rebuildGate: same spec but art and
  * bookkeeping, no new blocking problem) takes every revision; any other takes direct edits only
  * (text, balance, look, renames).
  */
@@ -70,18 +70,18 @@ function noop(spec: GameSpec, withPin: boolean): GameSpec {
 }
 
 if (args.includes("--rate")) {
-  const { rebuildsToItself } = await import("../src/revise/run");
+  const { rebuildGate } = await import("../src/revise/run");
   let all = 0, sections = 0;
   const byDir = new Map<string, [number, number]>();
   for (const f of files) {
-    let j: { spec?: unknown; ok?: boolean };
+    let j: { spec?: unknown; ok?: boolean; assets?: unknown };
     try { j = JSON.parse(readFileSync(f, "utf8")); } catch { continue; }
-    if (!j.spec || !j.ok) continue;
+    if (!j.spec || !(j.ok || j.assets)) continue; // a smoke result that passed, or a stored bundle
     let spec: GameSpec;
     try { spec = parseSpec(j.spec); } catch { continue; }
     const d = decompile(spec);
     const s: Sections = { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}) };
-    const r = await rebuildsToItself({ seed: spec.meta.seed, axes: d.axes }, spec, s);
+    const r = await rebuildGate({ seed: spec.meta.seed, axes: d.axes }, spec, s);
     all++;
     if (r.ok) sections++;
     const dir = path.relative(path.join(here, "../smoke-results"), path.dirname(f)) || ".";
@@ -97,13 +97,13 @@ if (args.includes("--rate")) {
 const kinds = new Map<string, number>();
 let measured = 0, identical = 0, textSame = 0, quiet = 0, failed = 0;
 for (const f of files) {
-  let j: { spec?: unknown; ok?: boolean };
+  let j: { spec?: unknown; ok?: boolean; assets?: unknown };
   try {
     j = JSON.parse(readFileSync(f, "utf8"));
   } catch {
     continue;
   }
-  if (!j.spec || !j.ok) continue;
+  if (!j.spec || !(j.ok || j.assets)) continue; // a smoke result that passed, or a stored bundle
   const name = path.relative(path.join(here, ".."), f);
   let spec: GameSpec, out: GameSpec;
   try {

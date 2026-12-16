@@ -1,0 +1,1790 @@
+{
+ "url": "https://gen-engine-ten.vercel.app/g/jxkh2ypzuwx9u2r3",
+ "gameId": "jxkh2ypzuwx9u2r3",
+ "out": "/home/user/gen_engine/docs/study/2026-12-14-b/data/pumpkin-watch/live-passive",
+ "size": "1280x720",
+ "playSize": "640x360",
+ "camera": "game default",
+ "renderer": "3d",
+ "mode": "passive",
+ "touch": false,
+ "fromState": "",
+ "startedAt": "2026-12-14T20:41:51.841Z",
+ "beats": [
+  {
+   "kind": "beat",
+   "beat": "page",
+   "note": "Straw Sentinel · gen_engine",
+   "shot": "001-page.png",
+   "tick": 10,
+   "sim": 0.2,
+   "mode": "title",
+   "area": "pumpkin_patch",
+   "pos": [
+    37,
+    66.5
+   ],
+   "hp": "100/100",
+   "fps": 43.3,
+   "renderer": "2d",
+   "guide": null,
+   "stage": ""
+  },
+  {
+   "kind": "beat",
+   "beat": "title",
+   "note": "STRAW SENTINEL | Hold a pumpkin field all night as a living scarecrow while your attacks fire on their own. | YOUR GOAL | Defeat the Autumn Moon Stag on Stag Hill, and keep at least one pumpkin in the Pumpkin Patch safe. | Press | Enter | to begin",
+   "shot": "002-title.png",
+   "tick": 246,
+   "sim": 4.1,
+   "mode": "title",
+   "area": "pumpkin_patch",
+   "pos": [
+    37,
+    66.5
+   ],
+   "hp": "100/100",
+   "fps": 11.3,
+   "renderer": "2d",
+   "guide": null,
+   "stage": ""
+  },
+  {
+   "kind": "beat",
+   "beat": "intro_1",
+   "note": "Guard the Pumpkin Patch, then defeat the Autumn Moon Stag on Stag Hill. Granny Thistle asks you to stop it. | Press | Enter | to continue | SKIP | Esc",
+   "shot": "003-intro_1.png",
+   "tick": 354,
+   "sim": 5.9,
+   "mode": "intro",
+   "area": "pumpkin_patch",
+   "pos": [
+    37,
+    66.5
+   ],
+   "hp": "100/100",
+   "fps": 25.1,
+   "renderer": "2d",
+   "guide": null,
+   "stage": ""
+  },
+  {
+   "kind": "beat",
+   "beat": "intro_2",
+   "note": "First, survive 9 waves in the Pumpkin Patch. Beetles attack the pumpkins, so stop them fast. | Press | Enter | to continue | SKIP | Esc",
+   "shot": "004-intro_2.png",
+   "tick": 444,
+   "sim": 7.4,
+   "mode": "intro",
+   "area": "pumpkin_patch",
+   "pos": [
+    37,
+    66.5
+   ],
+   "hp": "100/100",
+   "fps": 18.2,
+   "renderer": "2d",
+   "guide": null,
+   "stage": ""
+  },
+  {
+   "kind": "beat",
+   "beat": "intro_3",
+   "note": "If all the pumpkins are smashed, you lose. Each wave you survive lights a jack-o'-lantern. | Press | Enter | to start | SKIP | Esc",
+   "shot": "005-intro_3.png",
+   "tick": 549,
+   "sim": 9.2,
+   "mode": "intro",
+   "area": "pumpkin_patch",
+   "pos": [
+    37,
+    66.5
+   ],
+   "hp": "100/100",
+   "fps": 16.7,
+   "renderer": "2d",
+   "guide": null,
+   "stage": ""
+  },
+  {
+   "kind": "beat",
+   "beat": "briefing",
+   "note": "the arena | 35 m | LV 1 | 0 | GUARD THE PUMPKIN PATCH | Survive 9 waves in Pumpkin Patch (0 of 9). | 0/9 | PROTECT THE PUMPKINS | Protect the Garden Pumpkin 1 in Pumpkin Patch for 300 seconds. | 0/300 | H | Use | WASD | to walk. | YOUR GOAL | Defeat the Autumn Moon Stag on Stag Hill, and keep at least one pumpkin in the Pumpkin Patch safe. | FIRST | Survive 9 waves in Pumpkin Patch (0 of 9). | Enter | close · | H | what now?",
+   "shot": "006-briefing.png",
+   "tick": 658,
+   "sim": 11,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    37,
+    66.5
+   ],
+   "hp": "100/100",
+   "fps": 17.6,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (0 of 9).",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "pumpkin_patch",
+     "x": 37.5,
+     "y": 30.5,
+     "label": "the arena"
+    }
+   },
+   "stage": "guard_the_field#0 0/9, protect_the_pumpkins#0 0/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "first_play",
+   "note": "Survive 9 waves in Pumpkin Patch (0 of 9).",
+   "shot": "007-first_play.png",
+   "tick": 808,
+   "sim": 13.5,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    37,
+    66.5
+   ],
+   "hp": "100/100",
+   "fps": 8.5,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (0 of 9).",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "pumpkin_patch",
+     "x": 37.5,
+     "y": 30.5,
+     "label": "the arena"
+    }
+   },
+   "stage": "guard_the_field#0 0/9, protect_the_pumpkins#0 1/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "quest_started",
+   "note": "guard_the_field: Survive 9 waves in Pumpkin Patch (0 of 9).",
+   "shot": "008-quest_started.png",
+   "tick": 883,
+   "sim": 14.7,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    37,
+    66.5
+   ],
+   "hp": "88/100",
+   "fps": 14.4,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (0 of 9).",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "pumpkin_patch",
+     "x": 37.5,
+     "y": 30.5,
+     "label": "the arena"
+    }
+   },
+   "stage": "guard_the_field#0 0/9, protect_the_pumpkins#0 3/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "quest_started",
+   "note": "protect_the_pumpkins: Protect the Garden Pumpkin 1 in Pumpkin Patch for 300 seconds.",
+   "shot": "009-quest_started.png",
+   "tick": 995,
+   "sim": 16.6,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    36.9,
+    66.6
+   ],
+   "hp": "88/100",
+   "fps": 10.2,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (0 of 9).",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "pumpkin_patch",
+     "x": 37.5,
+     "y": 30.5,
+     "label": "the arena"
+    }
+   },
+   "stage": "guard_the_field#0 0/9, protect_the_pumpkins#0 4/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "what_now",
+   "note": "the arena | 35 m | LV 1 | 2 | GUARD THE PUMPKIN PATCH | Survive 9 waves in Pumpkin Patch (0 of 9). | 0/9 | PROTECT THE PUMPKINS | Protect the Garden Pumpkin 1 in Pumpkin Patch for 300 seconds (5 of 300). | 5/300 | H | Press | E | to light the Jack-o'-Lantern 1. | E | Light Jack-o'-Lantern 1 | WHAT NOW? | H | or | Esc | back to the game | YOUR GOAL | Defeat the Autumn Moon Stag on Stag Hill, and keep at least one pumpkin in the Pumpkin Patch safe. | NEXT | Survive 9 waves in Pumpkin Patch (0 of 9). | PROTECT THE PUMPKINS | 5/300 | Protect the Garden Pumpkin 1 in Pumpkin Patch for 300 seconds (5",
+   "shot": "010-what_now.png",
+   "tick": 1213,
+   "sim": 20.2,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    36.6,
+    65.4
+   ],
+   "hp": "76/100",
+   "fps": 16.9,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (0 of 9).",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "pumpkin_patch",
+     "x": 37.5,
+     "y": 30.5,
+     "label": "the arena"
+    }
+   },
+   "stage": "guard_the_field#0 0/9, protect_the_pumpkins#0 5/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "wave_1_of_9",
+   "note": "",
+   "shot": "011-wave_1_of_9.png",
+   "tick": 1617,
+   "sim": 26.9,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    36,
+    46.6
+   ],
+   "hp": "76/100",
+   "fps": 17,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (0 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 0/9, protect_the_pumpkins#0 11/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "levelup",
+   "note": "level 2: hungry_lantern, thick_burlap, wide_harvest",
+   "shot": "012-levelup.png",
+   "tick": 2145,
+   "sim": 35.8,
+   "mode": "levelup",
+   "area": "pumpkin_patch",
+   "pos": [
+    22.9,
+    17.7
+   ],
+   "hp": "76/100",
+   "fps": 32,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 19/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "wave_2_of_9",
+   "note": "",
+   "shot": "013-wave_2_of_9.png",
+   "tick": 2402,
+   "sim": 40,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    20.3,
+    11.8
+   ],
+   "hp": "78/100",
+   "fps": 24.9,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 21/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "014-periodic.png",
+   "tick": 2701,
+   "sim": 45,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.6,
+    9.5
+   ],
+   "hp": "82/100",
+   "fps": 22,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 26/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "pause_menu",
+   "note": "LV 2 | 4 | 1 | GUARD THE PUMPKIN PATCH | Survive 9 waves in Pumpkin Patch (1 of 9). | 1/9 | PROTECT THE PUMPKINS | Protect the Garden Pumpkin 1 in Pumpkin Patch for 300 seconds (41 of 300). | 41/300 | H | WAVE 2 / 9 | 2 left | PAUSED | Esc | resume | YOUR GOAL | Defeat the Autumn Moon Stag on Stag Hill, and keep at least one pumpkin in the Pumpkin Patch safe. | NEXT | Survive 9 waves in Pumpkin Patch (1 of 9). | PROTECT THE PUMPKINS | 41/300 | Protect the Garden Pumpkin 1 in Pumpkin Patch for 300 seconds (41 of 300). | RESUME | RESTART | MUSIC | 80 | EFFECTS | 80 | CONTROLS | (CHANGE KEYS AND ",
+   "shot": "015-pause_menu.png",
+   "tick": 3609,
+   "sim": 60.1,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.8,
+    8.9
+   ],
+   "hp": "84/100",
+   "fps": 30,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 41/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "wave_3_of_9",
+   "note": "",
+   "shot": "016-wave_3_of_9.png",
+   "tick": 4229,
+   "sim": 70.5,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.8,
+    8.9
+   ],
+   "hp": "84/100",
+   "fps": 32.2,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 51/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "017-periodic.png",
+   "tick": 4522,
+   "sim": 75.4,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.9,
+    8.7
+   ],
+   "hp": "94/100",
+   "fps": 26.3,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 56/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "wave_4_of_9",
+   "note": "",
+   "shot": "018-wave_4_of_9.png",
+   "tick": 6101,
+   "sim": 101.7,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.9,
+    8.7
+   ],
+   "hp": "96/100",
+   "fps": 26.6,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 82/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "019-periodic.png",
+   "tick": 6346,
+   "sim": 105.8,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.9,
+    8.7
+   ],
+   "hp": "98/100",
+   "fps": 17.4,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 86/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "wave_5_of_9",
+   "note": "",
+   "shot": "020-wave_5_of_9.png",
+   "tick": 7888,
+   "sim": 131.5,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.9,
+    8.7
+   ],
+   "hp": "98/100",
+   "fps": 24.9,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 112/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "021-periodic.png",
+   "tick": 8145,
+   "sim": 135.8,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.9,
+    8.7
+   ],
+   "hp": "98/100",
+   "fps": 19.8,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 116/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "levelup",
+   "note": "level 3: lucky_button, long_reach, thick_burlap",
+   "shot": "022-levelup.png",
+   "tick": 8872,
+   "sim": 147.9,
+   "mode": "levelup",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.9,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 20.5,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 128/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "wave_6_of_9",
+   "note": "",
+   "shot": "023-wave_6_of_9.png",
+   "tick": 9808,
+   "sim": 163.5,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.9,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 25,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 141/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "024-periodic.png",
+   "tick": 9966,
+   "sim": 166.1,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.9,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 10.9,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 144/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "wave_7_of_9",
+   "note": "",
+   "shot": "025-wave_7_of_9.png",
+   "tick": 11647,
+   "sim": 194.1,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.9,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 20.3,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 172/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "026-periodic.png",
+   "tick": 11777,
+   "sim": 196.3,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.9,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 18.3,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 174/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "wave_8_of_9",
+   "note": "",
+   "shot": "027-wave_8_of_9.png",
+   "tick": 13461,
+   "sim": 224.3,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 22.6,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 202/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "028-periodic.png",
+   "tick": 13600,
+   "sim": 226.7,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 15.2,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 204/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "wave_9_of_9",
+   "note": "",
+   "shot": "029-wave_9_of_9.png",
+   "tick": 15281,
+   "sim": 254.7,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 29,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 232/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "030-periodic.png",
+   "tick": 15419,
+   "sim": 257,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 12.9,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 234/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "031-periodic.png",
+   "tick": 17248,
+   "sim": 287.5,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 21.8,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 264/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "032-periodic.png",
+   "tick": 19069,
+   "sim": 317.8,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 25,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9, protect_the_pumpkins#0 294/300"
+  },
+  {
+   "kind": "beat",
+   "beat": "quest_done",
+   "note": "protect_the_pumpkins: Protect the Pumpkins",
+   "shot": "033-quest_done.png",
+   "tick": 19384,
+   "sim": 323.1,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 25.5,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "034-periodic.png",
+   "tick": 20875,
+   "sim": 347.9,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 18,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "035-periodic.png",
+   "tick": 22676,
+   "sim": 377.9,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 23.6,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "036-periodic.png",
+   "tick": 24484,
+   "sim": 408.1,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 19.5,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "037-periodic.png",
+   "tick": 26289,
+   "sim": 438.1,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 24.1,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "038-periodic.png",
+   "tick": 28095,
+   "sim": 468.3,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 30.5,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "039-periodic.png",
+   "tick": 29897,
+   "sim": 498.3,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 23.3,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "040-periodic.png",
+   "tick": 31718,
+   "sim": 528.6,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 20,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "041-periodic.png",
+   "tick": 33536,
+   "sim": 558.9,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 22.1,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "042-periodic.png",
+   "tick": 35344,
+   "sim": 589.1,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 26.1,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "043-periodic.png",
+   "tick": 37169,
+   "sim": 619.5,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 29,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "044-periodic.png",
+   "tick": 38999,
+   "sim": 650,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 26.3,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "045-periodic.png",
+   "tick": 40822,
+   "sim": 680.4,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 26.3,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "046-periodic.png",
+   "tick": 42623,
+   "sim": 710.4,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 30.5,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "047-periodic.png",
+   "tick": 44433,
+   "sim": 740.5,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 23.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "048-periodic.png",
+   "tick": 46242,
+   "sim": 770.7,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 32,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "049-periodic.png",
+   "tick": 48066,
+   "sim": 801.1,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 25.8,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "050-periodic.png",
+   "tick": 49879,
+   "sim": 831.3,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 19.3,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "051-periodic.png",
+   "tick": 51686,
+   "sim": 861.4,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 29.8,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "052-periodic.png",
+   "tick": 53498,
+   "sim": 891.6,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 32.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "053-periodic.png",
+   "tick": 55319,
+   "sim": 922,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 25.6,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "054-periodic.png",
+   "tick": 57128,
+   "sim": 952.1,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 29.5,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "055-periodic.png",
+   "tick": 58962,
+   "sim": 982.7,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 28.3,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "056-periodic.png",
+   "tick": 60778,
+   "sim": 1013,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 28.5,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "057-periodic.png",
+   "tick": 62604,
+   "sim": 1043.4,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 29.3,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "058-periodic.png",
+   "tick": 64409,
+   "sim": 1073.5,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 26.6,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "059-periodic.png",
+   "tick": 66243,
+   "sim": 1104,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 25.8,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "060-periodic.png",
+   "tick": 68047,
+   "sim": 1134.1,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 26.8,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "061-periodic.png",
+   "tick": 69874,
+   "sim": 1164.6,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 29.5,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "062-periodic.png",
+   "tick": 71688,
+   "sim": 1194.8,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 24.8,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "063-periodic.png",
+   "tick": 73514,
+   "sim": 1225.2,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 20,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "064-periodic.png",
+   "tick": 75326,
+   "sim": 1255.4,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 28.3,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "065-periodic.png",
+   "tick": 77130,
+   "sim": 1285.5,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 29.3,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "066-periodic.png",
+   "tick": 78940,
+   "sim": 1315.7,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 30.2,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "067-periodic.png",
+   "tick": 80760,
+   "sim": 1346,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 36.5,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "068-periodic.png",
+   "tick": 82568,
+   "sim": 1376.1,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 32.5,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "069-periodic.png",
+   "tick": 84397,
+   "sim": 1406.6,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 31.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+   "shot": "070-periodic.png",
+   "tick": 86198,
+   "sim": 1436.6,
+   "mode": "playing",
+   "area": "pumpkin_patch",
+   "pos": [
+    19.3,
+    8.7
+   ],
+   "hp": "100/100",
+   "fps": 26.3,
+   "renderer": "2d",
+   "guide": {
+    "text": "Survive 9 waves in Pumpkin Patch (1 of 9).",
+    "how": "",
+    "why": "",
+    "target": null
+   },
+   "stage": "guard_the_field#0 1/9"
+  }
+ ],
+ "findings": [],
+ "errors": [],
+ "failedRequests": [],
+ "stuck": [],
+ "injected": [],
+ "deaths": [],
+ "dom": [],
+ "shots": 70,
+ "title": "Straw Sentinel · gen_engine",
+ "view": "top",
+ "open": false,
+ "family": "",
+ "ending": null,
+ "firstTick": 0,
+ "simStart": 0,
+ "budgetHit": true,
+ "renderers": [
+  {
+   "kind": "2d",
+   "tick": 133
+  }
+ ],
+ "counts": {
+  "object": 4,
+  "spawn": 92,
+  "dialogue": 1,
+  "ambience": 2,
+  "quest": 3,
+  "banner": 1,
+  "hint": 3,
+  "shoot": 89,
+  "attack": 101,
+  "tell": 14,
+  "hit": 62,
+  "hitstop": 64,
+  "shake": 64,
+  "player_hurt": 3,
+  "flash": 3,
+  "death": 35,
+  "pickup": 5,
+  "wave": 10,
+  "toast": 1,
+  "levelup": 2,
+  "upgrade": 2
+ },
+ "speed": [],
+ "bindings": {
+  "source": "player",
+  "kind": "top",
+  "game": null,
+  "changed": {
+   "ArrowUp": "KeyW",
+   "ArrowDown": "KeyS",
+   "ArrowLeft": "KeyA",
+   "ArrowRight": "KeyD",
+   "KeyQ": "KeyL",
+   "ShiftRight": "ShiftLeft",
+   "@exit": "KeyE",
+   "@handbrake": "ShiftLeft",
+   "@horn": "Space"
+  }
+ },
+ "gameTitle": "Straw Sentinel",
+ "passive": [
+  {
+   "area": "pumpkin_patch",
+   "x": 19.5,
+   "y": 8.5,
+   "from": [
+    "garden_pumpkin_1"
+   ],
+   "tick": 877
+  }
+ ],
+ "wallMs": 1500390,
+ "sizes": {
+  "play": {
+   "size": "640x360",
+   "wallMin": 23.4,
+   "simSec": 1396.3,
+   "fps": 26.76,
+   "simPerWallMin": 59.68
+  },
+  "shot": {
+   "size": "1280x720",
+   "wallMin": 1.61,
+   "simSec": 65.3,
+   "fps": 9.29,
+   "simPerWallMin": 40.62
+  },
+  "resizes": 140,
+  "unsettled": 6
+ },
+ "simSec": 1461.45,
+ "wallSec": 1500.39
+}

@@ -16,6 +16,7 @@ export { outrankSolver, claimTarget, SOLVER_CLAIMS, type Replay } from "./outran
 export { replaySoftlock, softlockPath, type SoftlockReplay } from "./dynamic/solver-replay";
 export { calibrate, fromTelemetry, hasPlayData, calibrationShift, paceFactor, type PlayStats, type CalibrationBlocks, type PlayCalibrationFile } from "./dynamic/human/calibrate";
 export { CODES, type IssueCode } from "./codes";
+export { runPromiseSentences, draftPromiseSentences, draftTruth, upgradeNoun, offersAfterBoss } from "./loop-promises";
 export { itemRead, unspentCurrency, unusedItems } from "./uses";
 export { unguarded } from "./waves";
 export { placePhrases, unknownPlaces, sentencesNamingUnknownPlaces } from "./places";
@@ -41,11 +42,12 @@ export type { ProgressNotes } from "./progress";
 export { smoothDifficulty, sparseAreas, type DifficultyChange, type SparseArea } from "./ramp";
 export {
   checkOpen, checkOpenProgress, checkContentLimits, contentLimitHits, supplyEstimate, missionPlan, missionPlanFrom, planFor, storyMoney,
-  consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, activateTwins,
+  findRacesNotRaced, saysRace, consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, activateTwins,
   openingDistricts, sealedDistricts, dropUnkeptOpenings, unkeptOpenings, type UnkeptOpening,
   finaleSeal, finaleRegion, idleKeys, type FinaleSeal, winDisagrees,
   earlyKeys, type EarlyKey, strayPlaces, type PlaceHit,
   unreachableEndings, metChoiceNodes, choiceSetters, type EndingReach, type ChoiceSite,
+  givenAt, reachAt, questsBefore, sourceLoops, MAX_HANDED, type HeldSpec, type StoryPoint, type SourceLoop,
   type MissionPlan, type MissionStart, type SupplyRow, type LimitHit, type OpenNotes, type ConsistencyFinding, type SpecFix,
 } from "./open";
 export { reachableStates, type VisualNeed } from "./visuals/reach";

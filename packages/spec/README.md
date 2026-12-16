@@ -51,6 +51,20 @@ The rule: a change in `@gen/worldgen` or `@gen/sim` that would alter a stored ga
 - Compile writes the lowest version a new game needs and nothing when it needs none (`packages/pipeline/src/compile/gen.ts`), so other compiled specs and the recorded identity hashes do not move.
 - Re-verifying or republishing a stored game never writes it.
 - An edit that changes the published spec in place (`packages/pipeline/src/revise/direct.ts`: names, lines, looks, tiers) keeps what the game has, so the world stays as verified.
-- An edit that would decompile and compile the game again is refused for a stored game that compile would now give a newer version: the rebuilt spec differs from the stored one (`meta.gen` is a difference), `rebuildsToItself` in `packages/pipeline/src/revise/run.ts` fails, and the creator is told the game was made by an older engine and offered the in-place edits. No code moves a stored game to a newer version or writes a "levels were rebuilt" line; today the only stored games this refuses are regional ones with a defend stage on an object.
+- An edit that decompiles and compiles the game again (`packages/pipeline/src/revise/run.ts`) keeps the stored version: the revision's keep list (`revise/keep.ts`) puts the stored value back, absent included, so the levels stay as verified and the edited game is proven at that version. No code moves a stored game to a newer version. (Open after round C: an edit that itself adds the first defend stage on an object keeps version 1 today; it should move that game to version 2, since its levels are new and proven again.)
 
 To add a version: raise `GEN_VERSION`, add a named constant for the feature, read `(spec.meta.gen ?? 1) >= THAT_CONSTANT` at the one place the behaviour changes, teach `settleGenVersion` when a new game needs it, and add a test that a stored game without the field builds or plays exactly as before (a recorded world hash is the usual proof).
+
+## Simulation versions
+
+`spec.meta.sim` is the twin of `meta.gen` for rules of play that every new game should have: the version of the simulation rules the game is played, balanced and proven with. It is optional and absent means 1, the rules every game stored before the field existed was verified with. A sim rule that would change how a stored game plays is switched on by this number, never by a global switch.
+
+| Version | Constant | What it switches on | Where |
+|---|---|---|---|
+| 2 | `SIM_BOSS_BODY` | A boss's body is not an attack: it hurts only while a pattern marked `body` strikes, after its tell, and a body dash's line covers it from its rear edge | `packages/sim/src/boss/helpers.ts` (`bodyRule`), read by `machine.ts` and the `charge` and `dash_combo` patterns; the bot reads the line in `packages/verify/src/dynamic/combat.ts` (`rearStart`) |
+
+`SIM_VERSION` is the newest number. Who writes the field:
+
+- Compile writes `SIM_VERSION` into every new game, regional and open world (`packages/pipeline/src/compile/sim.ts`), so the bots balance and prove it under the rules it is played with.
+- A rebuild of a stored game (a revision that decompiles and compiles again) keeps the stored version: `decompile` and `sectionsOf` carry it (`Authoring.sim`, `Sections.sim`), so absent stays absent.
+- Re-verifying, republishing and in-place edits never write it.

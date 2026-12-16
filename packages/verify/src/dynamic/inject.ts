@@ -50,6 +50,12 @@ export const INJECT_LIMITS: InjectLimits = { bossSeconds: 120, gateSeconds: 7, s
 export interface InjectResult {
   issues: Issue[];
   checks: { kind: "boss" | "gate" | "stage"; what: string; pass: boolean; note: string }[];
+  /**
+   * Checks the wall-clock budget left unrun, one entry per check, by kind ("boss phase", "gated door", "gated
+   * exit", "quest stage"). Reported, never a verdict: under load the same tree runs fewer checks, and the report
+   * says how many (inject.budget). A door's way-back run is part of its door check and has no budget of its own.
+   */
+  skipped?: string[];
 }
 
 function fresh(spec: GameSpec, world: BuiltWorld, seed: number, inj: Injection, hints: PlanHints): { sim: Sim; bot: Bot } {
@@ -63,7 +69,7 @@ function fresh(spec: GameSpec, world: BuiltWorld, seed: number, inj: Injection, 
 /* ------------------------------------------------------------- bosses */
 
 export function checkBossPhases(spec: GameSpec, world: BuiltWorld, seed: number, hints: PlanHints, starts: { ref: string; at: Injection }[], lim = INJECT_LIMITS, budgetEnd = Infinity): InjectResult {
-  const out: InjectResult = { issues: [], checks: [] };
+  const out: InjectResult = { issues: [], checks: [], skipped: [] };
   const know = new WorldKnowledge(spec, world);
   spec.bosses.forEach((b, bi) => {
     const pl = know.placements(b.id, "boss")[0];
@@ -71,7 +77,7 @@ export function checkBossPhases(spec: GameSpec, world: BuiltWorld, seed: number,
     const area = world.areas[pl.area]!;
     const start = starts.find((s) => s.ref === b.id)?.at ?? { area: pl.area, pos: approach(area, pl.spawn.x, pl.spawn.y) };
     for (let phase = 0; phase < b.phases.length; phase++) {
-      if (performance.now() > budgetEnd) return;
+      if (performance.now() > budgetEnd) { out.skipped!.push("boss phase"); continue; }
       const { sim, bot } = fresh(spec, world, seed, { ...start, area: pl.area, godMode: true }, hints);
       let ok = true;
       try {
@@ -143,13 +149,12 @@ function standable(area: Area, x: number, y: number): boolean {
 }
 
 export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hints: PlanHints, lim = INJECT_LIMITS, budgetEnd = Infinity): InjectResult {
-  const out: InjectResult = { issues: [], checks: [] };
+  const out: InjectResult = { issues: [], checks: [], skipped: [] };
   const know = new WorldKnowledge(spec, world);
   for (const [areaId, area] of Object.entries(world.areas)) {
     const side = area.view === "side";
     // Gated doors.
     for (const s of area.spawns) {
-      if (performance.now() > budgetEnd) return out;
       if (s.kind !== "object" || know.typeOf(s) !== "door") continue;
       const gate = know.gateOf(s);
       if (!gate) continue;
@@ -172,6 +177,7 @@ export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hint
       const a = pts[0];
       const b = a && pts.find((p) => (vertical ? Math.sign(p.x - s.x) !== Math.sign(a.x - s.x) : Math.sign(p.y - s.y) !== Math.sign(a.y - s.y)));
       if (!a || !b) continue;
+      if (performance.now() > budgetEnd) { out.skipped!.push("gated door"); continue; }
       // On the given side of the doorway and still beside it (a long way round elsewhere is not a leak of this door).
       const onSide = (sim: Sim, to: { x: number; y: number }) => {
         const p = sim.state.entities.find((e) => e.id === sim.state.player.entity)!;
@@ -212,11 +218,11 @@ export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hint
     }
     // Gated exits.
     for (const e of area.exits) {
-      if (performance.now() > budgetEnd) return out;
       if (!e.gate) continue;
       const gate: GateRef = { kind: e.gate.kind, ref: e.gate.ref, n: e.gate.n };
       const req = requirement(gate);
       if (!req) continue;
+      if (performance.now() > budgetEnd) { out.skipped!.push("gated exit"); continue; }
       const anchor = area.anchors[`to:${e.toArea}`] ?? { x: e.rect.x + e.rect.w / 2, y: e.rect.y + e.rect.h };
       const start = approach(area, anchor.x, anchor.y);
       const left = (sim: Sim) => sim.state.areaId !== areaId || sim.state.mode === "transition";
@@ -244,16 +250,16 @@ export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hint
 /* ------------------------------------------------------- quest stages */
 
 export function checkStages(spec: GameSpec, world: BuiltWorld, seed: number, hints: PlanHints, starts: { quest: string; stage: number; at: Injection; seconds: number }[], lim = INJECT_LIMITS, budgetEnd = Infinity): InjectResult {
-  const out: InjectResult = { issues: [], checks: [] };
+  const out: InjectResult = { issues: [], checks: [], skipped: [] };
   const seen = new Set<string>();
   for (const st of starts) {
-    if (performance.now() > budgetEnd) break;
     const qi = spec.quests.findIndex((q) => q.id === st.quest);
     const q = spec.quests[qi];
     if (!q?.main) continue;
     const key = `${st.quest}:${st.stage}`;
     if (seen.has(key)) continue;
     seen.add(key);
+    if (performance.now() > budgetEnd) { out.skipped!.push("quest stage"); continue; }
     const { sim, bot } = fresh(spec, world, seed, { ...st.at, godMode: true, ...heldBossAt(spec, world, q.stages[st.stage]!.objective, st.at) }, hints);
     const done = () => {
       const v = sim.state.quests.find((x) => x.id === st.quest);
@@ -311,12 +317,28 @@ export const injectStage: VerifyStage = {
       checkGates(spec, world, main.seed, d.hints, INJECT_LIMITS, end),
       checkStages(spec, world, main.seed, d.hints, main.bot.stageStarts, INJECT_LIMITS, end),
     ];
-    for (const p of parts) ctx.report.issues.push(...p.issues);
-    const checks = parts.flatMap((p) => p.checks);
-    ctx.report.checklist.push({ id: "inject", pass: checks.every((c) => c.pass), note: `${checks.filter((c) => c.pass).length}/${checks.length} injection checks passed` });
+    const r = injectReport(parts);
+    ctx.report.issues.push(...r.issues);
+    ctx.report.checklist.push(r.checklist);
     });
   },
 };
+
+/**
+ * The inject stage's issues and checklist line from its parts. Checks the wall-clock budget skipped are said, as
+ * one info issue (inject.budget) and in the checklist note, never counted for or against the game: the verdict is
+ * what it was, and a replay under load shows why it ran fewer checks.
+ */
+export function injectReport(parts: InjectResult[]): { issues: Issue[]; checklist: { id: string; pass: boolean; note: string } } {
+  const issues = parts.flatMap((p) => p.issues);
+  const checks = parts.flatMap((p) => p.checks);
+  const skipped = parts.flatMap((p) => p.skipped ?? []);
+  const total = checks.length + skipped.length;
+  const byKind = [...new Set(skipped)].map((k) => `${k} ${skipped.filter((x) => x === k).length}`).join(", ");
+  const said = skipped.length ? `${skipped.length} of ${total} injection checks were not run for lack of time (kinds: ${byKind})` : "";
+  if (said) issues.push(issue("inject.budget", "", `${said}.`, "Nothing to change in the game: run the checks again on a less busy machine to see them."));
+  return { issues, checklist: { id: "inject", pass: checks.every((c) => c.pass), note: `${checks.filter((c) => c.pass).length}/${checks.length} injection checks passed${said ? `; ${said}` : ""}` } };
+}
 
 /**
  * A defeat stage whose boss the world holds back until the area's last wave (worldgen top/arena.ts, #68): the

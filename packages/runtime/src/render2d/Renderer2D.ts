@@ -199,7 +199,7 @@ export class Renderer2D implements Renderer {
     this.particles = new Particles(this.quality === "low" ? 350 : 1400);
     this.fx = new Fx(this.particles, this.tex, palette, look, this.cam, start.view);
     this.lights = new LightLayer(this.r, this.tex, palette, start.lighting, this.quality);
-    this.weather = new Weather(this.tex, palette, look, this.quality);
+    this.weather = new Weather(this.tex, palette, look, this.quality, !!this.spec.open);
     this.weather.onLightning = () => {
       this.fx.flash(0xeef6ff, 0.55, 6);
       this.cam.addTrauma(0.15);

@@ -68,7 +68,7 @@ const GENRE_LABELS: Record<GenreId, [string, string]> = {
   run_and_gun: ["Blast your way forward", "Non-stop shooting through stages that end in huge bosses."],
   top_down_adventure: ["Classic adventure", "A village, the wilds beyond and a dungeon with a monster at the bottom."],
   dungeon_crawler: ["Dungeon delve", "Locked doors, keys, traps and treasure, deeper and deeper."],
-  roguelite_chambers: ["One more run", "Fight room to room, pick a power-up after each; dying starts a fresh run."],
+  roguelite_chambers: ["One more run", "Fight room to room, pick a power-up when you level up; dying starts a fresh run."],
   survivor_arena: ["Survive the horde", "Your weapons fire on their own; level up and outlast waves of enemies."],
   twin_stick_shooter: ["Aim and shoot", "Move one way, shoot another, and dodge through bullet patterns."],
   boss_rush: ["Boss after boss", "Nothing but big, handcrafted boss fights, one after another."],
@@ -556,13 +556,30 @@ export interface SheetInput {
   /** Injected for tests; default: what @gen/spec enables. */
   cameras?: readonly string[];
   features?: readonly string[];
+  /**
+   * The choices are a reading of the prompt's plain words, not the intake model's (it gave no answer): a regional
+   * guess then also offers the open-world kinds on the genre question, so a wrong guess never leaves the creator
+   * without the kind of game they asked for. Set only when open worlds can be made.
+   */
+  offerOpen?: boolean;
 }
 
 const MAX_GENRE_OPTIONS = 6;
+/** Same-view genres kept beside the open-world kinds when `offerOpen` adds those. */
+const REGIONAL_BESIDE_OPEN = 4;
 
-/** Genres offered: the three open-world ones for an open world; otherwise the default and genres of the same view. */
-function genreOptions(choice: Record<AxisId, string>, family: OpenFamily | ""): string[] {
+/**
+ * Genres offered: the three open-world ones for an open world; otherwise the default and genres of the same view,
+ * and with `offerOpen` the open-world kinds after them.
+ */
+function genreOptions(choice: Record<AxisId, string>, family: OpenFamily | "", offerOpen = false): string[] {
+  if (family && offerOpen) {
+    // A guessed open world: the top-view regional kinds stay on offer, so a wrong guess can be undone.
+    const regional = GENRES.filter((g) => !Object.hasOwn(OPEN_GENRES, g) && recipeFor(g)?.view !== "side").slice(0, 3);
+    return [...new Set([choice.genre, ...Object.keys(OPEN_GENRES), ...regional])];
+  }
   if (family) return Object.keys(OPEN_GENRES);
+  if (offerOpen) return [...new Set([...genreOptions(choice, "").slice(0, REGIONAL_BESIDE_OPEN), ...Object.keys(OPEN_GENRES)])];
   const view = recipeFor(choice.genre)?.view;
   const fits = GENRES.filter((g) => {
     const v = recipeFor(g)?.view;
@@ -603,7 +620,7 @@ export function designSheet(input: SheetInput): SheetQuestion[] {
       });
       continue;
     }
-    let ids = axis.id === "genre" ? genreOptions(choice, family) : axis.options.map((o) => o.id);
+    let ids = axis.id === "genre" ? genreOptions(choice, family, input.offerOpen) : axis.options.map((o) => o.id);
     // An open world is a top-view world: a side-view genre is never offered the open-world layout,
     // and so never the open-world questions below (#119).
     if (axis.id === "structure" && !family && recipe?.view === "side") ids = ids.filter((id) => id !== "open_world");

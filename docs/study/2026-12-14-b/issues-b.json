@@ -1,0 +1,634 @@
+[
+  {
+    "key": "b-01",
+    "owner": "K",
+    "area": "pipeline",
+    "severity": "blocker",
+    "seen": [
+      "sky-shepherd-b-01"
+    ],
+    "games": [
+      "sky-shepherd"
+    ],
+    "title": "[K] Round B: the sky-islands open world fails to build on the Milestone 1 site after 453 s and $2.13",
+    "body": "**Severity:** blocker · **Area:** pipeline (open-world ladder) · **Owner:** stream K · **Seen in:** round B, `sky-shepherd`, job `3iewbndbdvx5cdpv` (13:13 UTC, live site on the Milestone 1 build)\n\n## What the creator sees\nAfter seven and a half minutes: \"Something went wrong while making your game. Please try again with the same idea or a new one.\" No game. In round A the same prompt made Woolwind (`mzx2mip3axz69yff`), which shipped with a finale that did not win (#33).\n\n## Steps to reproduce\nData: `docs/study/2026-12-14-b/data/sky-shepherd/` (`config.json` holds the prompt and the answers: open adventure, chase camera, size L, no fighting, relaxed, cozy; features interiors, secrets, bystanders, companions, animals; made through the site's pages). The game as it failed is in the stored build record: `scripts/ops/read-build-record.sh` with the job id (docs/OPERATIONS.md, \"A failed job's build record\").\n\n## Evidence\n- `job.json`: status failed, `failure.kind` \"unproven\", stage assets, 453 s, codes `open.stage_invalid`, `progress.gate_unsatisfiable`, `progress.region_unreachable`, `win.unreachable`; cost $2.13 (577,586 tokens in, 52,674 out, 3 images). The lead's note in docs/FEEDBACK.md (13:13): the ladder made six full runs.\n\n## Cause\nNot yet read by the study. The codes say the spec itself was invalid after compile or repair (a stage that does not validate, a gate nothing satisfies, a region nothing reaches), so the bots never got a provable game. The stricter checks of Milestone 1 (#33, #39, #41) may now refuse what round A shipped; the build then has to repair it, not fail. Related: #45 (a build that cannot be proven spends ten minutes and the whole budget before it fails): still true here.\n\n## Expected\nA game, with cuts listed; or a failure within a couple of minutes that says what could not be made.\n\n## Done when\n- [ ] The cause is read from the stored build record and written here.\n- [ ] The fix is in and a check exists that fails on today's behaviour (run on the record's spec).\n- [ ] The same prompt and answers make a game on the live site (the study makes it again in round C).\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 169
+  },
+  {
+    "key": "b-02",
+    "owner": "L",
+    "area": "pipeline",
+    "severity": "blocker",
+    "seen": [
+      "hotel-heron-b-01"
+    ],
+    "games": [
+      "hotel-heron"
+    ],
+    "title": "[L] Round B: the no-fighting hotel mystery fails to build on the Milestone 1 site (softlock, core lost)",
+    "body": "**Severity:** blocker · **Area:** pipeline (regional ladder) · **Owner:** stream L · **Seen in:** round B, `hotel-heron`, job `8spgc25rcdqj69pp` (13:15 UTC, live site on the Milestone 1 build)\n\n## What the creator sees\nAfter about two and a half minutes: \"We could not make the hazards in Wine Cellar playable, so we stopped instead of giving you a single Dining Room. Try again, or ask for a shorter or easier game.\" No game. In round A the same prompt made Pearls in the Snow (`4gixj8nngmt8qhwy`).\n\n## Steps to reproduce\nData: `docs/study/2026-12-14-b/data/hotel-heron/` (`config.json`: the prompt and the answers: story, relaxed, rich narrative, mysterious; the sheet's notice said a mystery is made as a story adventure). The game as it failed: `scripts/ops/read-build-record.sh` with the job id.\n\n## Evidence\n- `job.json`: status failed, `failure.kind` \"unproven\", codes `progress.softlock`, `structure.core_lost`, `told: true`; $0.82 (371,555 tokens in, 33,572 out, 2 images).\n\n## Cause\nNot yet read by the study. `progress.softlock` is the new check for #37 (searching before being asked makes a find stage impossible) or one like it; the ladder then cut until the core was lost. A softlock in the quest order needs a repair of the quest (make the stage accept what is already held), which no cut of places can give.\n\n## Expected\nA game. The softlock check should come with a repair that fixes the stage, as #37 asked.\n\n## Done when\n- [ ] The cause is read from the stored build record and written here.\n- [ ] The fix is in and a check exists that fails on today's behaviour (run on the record's spec).\n- [ ] The same prompt and answers make a game on the live site (the study makes it again in round C).\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 170
+  },
+  {
+    "key": "b-03",
+    "owner": "F",
+    "area": "server",
+    "severity": "major",
+    "seen": [
+      "sky-shepherd-b-02"
+    ],
+    "games": [
+      "sky-shepherd"
+    ],
+    "title": "[F] Round B: an open world that cannot be proven still tells the creator only \"Something went wrong\"",
+    "body": "**Severity:** major · **Area:** server · **Owner:** stream F (with K) · **Seen in:** round B, `sky-shepherd`, job `3iewbndbdvx5cdpv`\n\n## What the creator sees\n\"Something went wrong while making your game. Please try again with the same idea or a new one.\" after 453 s. The job record has `failure.kind` \"unproven\" with four codes and no `told`; the hotel job that failed two minutes later has `told: true` and its own sentence. This is #47 again for open worlds.\n\n## Evidence\n- `docs/study/2026-12-14-b/data/sky-shepherd/job.json`. The lead's reading (docs/FEEDBACK.md, 13:13): the pipeline's error carried a plainer sentence (\"We couldn't make that game playable this time...\"), and `creatorReason` passes on only the regional ladder's reasoned failures.\n\n## Expected\nEvery \"unproven\" failure tells the creator what could not be made (here: the way to the last island, or the finale) and what to change, in one plain sentence; the open-world ladder gives a reason as the regional one does.\n\n## Check to add\n- Server test: a job failed with kind \"unproven\" from the open-world ladder has `told: true` and an error that is not the generic sentence.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] Seen on the live site in a failed open-world job, or shown by replaying this job's record.",
+    "number": 171
+  },
+  {
+    "key": "b-04",
+    "owner": "L",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "hotel-heron-b-02"
+    ],
+    "games": [
+      "hotel-heron"
+    ],
+    "title": "[L] Round B: the failure sentence blames \"the hazards in Wine Cellar\" in a game asked to have no fighting",
+    "body": "**Severity:** minor · **Area:** pipeline (the failure sentence) · **Owner:** stream L · **Seen in:** round B, `hotel-heron`, job `8spgc25rcdqj69pp`\n\n## What the creator sees\n\"We could not make the hazards in Wine Cellar playable, so we stopped instead of giving you a single Dining Room. Try again, or ask for a shorter or easier game.\" The creator asked for a detective mystery \"with no fighting at all\" on the relaxed setting: they did not ask for hazards or a wine cellar, cannot tell what to change, and \"shorter or easier\" does not fit a softlock in the story's order (codes `progress.softlock`, `structure.core_lost`).\n\n## Evidence\n- `docs/study/2026-12-14-b/data/hotel-heron/job.json` (`error`, `failure`). Related: #127 (round A's game put a biting hound on the only way on in the same no-fighting mystery).\n\n## Expected\nThe sentence names the real reason in the creator's terms (\"a clue could be picked up before the story asked for it, and we could not fix the order\") and an advice that can help; and a no-fighting game gets no hazards to fail on.\n\n## Check to add\n- Pipeline test: the failure sentence is built from the failing codes; `progress.softlock` never yields the hazards sentence.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 172
+  },
+  {
+    "key": "b-05",
+    "owner": "L",
+    "area": "sim",
+    "severity": "minor",
+    "seen": [
+      "drowned-archive-b-05"
+    ],
+    "games": [
+      "drowned-archive"
+    ],
+    "title": "[L] Round B: the plate step marks the plate, not the block, and moves on to the next step while the player only stands on a hold plate",
+    "body": "**Severity:** minor · **Area:** sim (the guide) · **Owner:** stream L · **Seen in:** round B, `drowned-archive`, game `ecdsffnywgtx937j` (v1), seed 361983706\n\n## What the player sees\nIn the Upper Stacks the tracker says \"Push the block onto the pressure plate in the Upper Stacks.\" (how-line: \"A door on the way opens while its pressure plate is held down.\"), but the marker sits on the plate, in a notch of the top wall; the push block stands seven tiles away, unmarked. Stepping onto the plate opens the door, and the guide at once says \"Open the chest in the Upper Stacks to get the Brass Key\" with \"the chest 15 m\". Walking toward the chest takes the player off the plate, the door shuts, and the guide goes back to the plate.\n\n## Steps to reproduce\nGame `ecdsffnywgtx937j`, seed 361983706: talk to Mara, take the Archive Stair to the Upper Stacks, walk to the marker (plate `upper_stacks_pressure_plate_o2` at 22.5,46.5) and read the tracker.\n\n## Evidence\n- `docs/study/2026-12-14-b/data/drowned-archive/live/` (one continuous run following the guide, 948 sim s): 247 on/off pairs of the plate and of `upper_stacks_door_o12`, 263 trips alternating between \"the pressure plate\" and \"the chest\", no quest finished. Frames `016-guide.webp` (marker on the plate), `018-guide.webp` (standing on the plate, guide already at the chest), `163-guide.webp` (still there at 948 s); copies in `docs/study/2026-12-14-b/img/drowned-archive-03-*.webp` to `-05-*.webp`.\n- The bots solve it (a replay of the high bot pushes `upper_stacks_push_block_o3` seven tiles left and three up; the door stays open). A person who reads the line would push the block; the scripted player followed the marker. The defect is that the marker and the step's completion both point the wrong way.\n\n## Cause\n`setFlag` in `packages/sim/src/guide/plan.ts`: for a pressure plate it writes \"Push the block onto ...\" when the area has a push block, but the step's `spot` is the plate, and the step is skipped as soon as the flag is set; a hold plate's flag is set while anything stands on it, the player included (confirmed in code).\n\n## Expected\nFor a plate a block has to hold: the marker points at the block (better: says which way to push it), and the player standing on a hold plate does not count as done (or the guide says that the door stays open only while something heavy stays on the plate).\n\n## Check to add\n- Sim guide test: a hold plate with a push block in its area; with the player standing on the plate, the guide's target is still the block and the next step is not shown.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] The study's guide-following player clears the Upper Stacks of this game.",
+    "number": 181
+  },
+  {
+    "key": "b-lead-1",
+    "owner": "I",
+    "area": "pipeline",
+    "severity": "major",
+    "seen": [
+      "drowned-archive-b-lead-1",
+      "drowned-archive-b-06",
+      "i",
+      "c",
+      "e",
+      "-",
+      "s",
+      "h",
+      "l",
+      "f",
+      "b"
+    ],
+    "games": [
+      "drowned-archive"
+    ],
+    "title": "[I] The hero pick does not fit the game: the archive's scribe-rescuer is drawn as a cook (chr_chef)",
+    "body": "**Severity:** major · **Area:** pipeline (asset choice; B for the plan's judge) · **Owner:** stream I, with B · **Seen in:** round B, The Drowned Archive (`ecdsffnywgtx937j`)\n\n## What the player sees\nThe hero of a flooded-library dungeon is a cook in a white toque and apron (`player` slot = `chr_chef`; alternates offered: `chr_ranger_girl`, `chr_young_mage`, `chr_archive_librarian`, and the portrait uses `chr_archive_librarian`, so the face and the body are two characters). ![what now](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14-b/img/drowned-archive-02-what-now-plate.webp)\n\n## Evidence\n- `docs/study/2026-12-14-b/data/drowned-archive/assets.json` (`slots.player`). In round A's sky-islands game (`mzx2mip3axz69yff`) `chr_chef` was an alternate for the player, not the pick (`chr_farm_girl`); the lead reports it appearing as that hero too: see the next issue on frames served from the wrong copy.\n\n## Cause\nNot read yet. The plan's judge (B) did not reject a player sprite whose tags (cook) share nothing with the hero's description, and the picker preferred it over an archive librarian that was offered and used for the portrait (#55, #57: role and one shared word beat the look tags).\n\n## Check to add\n- Pipeline test on this bundle's needs: the player slot never takes a sprite whose role tags contradict the hero's described job when an alternate matches; the player's body and portrait come from the same character.\n\n## Done when\n- [ ] Fix and the check above in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] Seen right in a round C game.",
+    "number": 176
+  },
+  {
+    "key": "b-lead-2",
+    "owner": "I",
+    "area": "assets",
+    "severity": "major",
+    "seen": [
+      "drowned-archive-b-lead-2",
+      "sky-shepherd-b-lead-2"
+    ],
+    "games": [
+      "drowned-archive",
+      "sky-shepherd"
+    ],
+    "title": "[I] Library pictures were replaced under their old file names: stored games cut the new sheet with their old frame lists",
+    "body": "**Severity:** major · **Area:** assets · **Owner:** stream I · **Seen in:** round B, The Drowned Archive (new frames) and round A's Woolwind (old frames), reported by the lead\n\n## What goes wrong\n`chr_chef` was replaced in Milestone 1 under its old file name. Stored games carry their own frame lists (rectangles into the sheet), and the CDN serves one file: so a game stored before the change cuts the new sheet with the old rectangles (or the reverse), and its sprite is drawn with pieces of the wrong frames, or blank.\n\n## Evidence\n- Lead's report (19:58 UTC). The study's frames to compare: round B The Drowned Archive `docs/study/2026-12-14-b/data/drowned-archive/live/` (player in every frame), and any round A game whose bundle names `chr_chef` among its picks or alternates. Screenshots of the player sprite in both are to be taken in the next real-player runs and added here.\n\n## Root cause (for ROOT-CAUSES.md)\nThe rule \"new art gets new names\" lived only in a comment in a deploy script; nothing tested it, so a regenerated picture was published under its old id.\n\n## Check to add\n- Assets test: for every id in `library/manifest.json` at the base commit, the image's hash and frame list are unchanged on the new tree, unless the id is new (compare against the committed ledger); a changed picture must get a new id.\n- A game's bundle names the image by content hash or version, not by id alone, or the loader refuses a sheet whose size does not match the frame list.\n\n## Done when\n- [ ] Fix and the check above in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] Woolwind (round A) and The Drowned Archive (round B) both show their player correctly in the real player on the new build.",
+    "number": 177
+  },
+  {
+    "key": "b-lead-3",
+    "owner": "L",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "pumpkin-watch-b-lead-3"
+    ],
+    "games": [
+      "pumpkin-watch"
+    ],
+    "title": "[L] Straw Sentinel promises a level bar filled by collecting seeds; experience comes only from kills and nothing spends the seed",
+    "body": "**Severity:** minor · **Area:** pipeline (text vs systems) · **Owner:** stream L · **Seen in:** round B, Straw Sentinel (`jxkh2ypzuwx9u2r3`), found by stream D's detectors\n\n## What the player reads\nThe Harvest Seed's item text and the synopsis promise a level bar that fills as the player collects seeds. In the game, experience comes only from kills, and nothing reads or spends the Harvest Seed.\n\n## Evidence\n- `docs/study/2026-12-14-b/data/pumpkin-watch/bundle.json` (the item text and synopsis; the spec's progression). Same family as #50 (text promises what the game lacks).\n\n## Check to add\n- Verify: an item whose text promises a use (fills, unlocks, opens, spends) is read by some rule, shop, gate or progression in the spec; otherwise the text pass rewrites it.\n\n## Done when\n- [ ] Fix and the check above in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] Seen fixed in a new or replayed game.",
+    "number": 178
+  },
+  {
+    "key": "b-lead-4",
+    "owner": "I",
+    "area": "pipeline",
+    "severity": "major",
+    "seen": [
+      "cannery-row-b-lead-4",
+      "ringside-couriers-b-lead-4",
+      "i",
+      "c",
+      "e",
+      "-",
+      "s",
+      "h",
+      "l",
+      "f",
+      "b"
+    ],
+    "games": [
+      "cannery-row",
+      "ringside-couriers"
+    ],
+    "title": "[I] The live asset job matched the bare slot list while every audit used the refined needs: a revolver drawn as a ray gun",
+    "body": "**Severity:** major · **Area:** pipeline (asset resolution) · **Owner:** stream I · **Seen in:** round B's city games, Fog and Rye (`rpcrzhsdpczbrktn`) and Rain Ring Courier (`py2vam2ki6zbnduu`), found by stream I\n\n## What the player sees\nA revolver drawn as a ray gun, a 1930s landlady as a scribe, a firebomb as a seed bomb.\n\n## Cause\nThe live asset job matched the bare slot list, while every audit and test used the refined needs (with the look tags), so the audits passed on what the site never ran. Fixed by stream I in `ff47fee4`.\n\n## Check to add\n- Pipeline test through the same entry point the server's job calls: the refined needs reach the matcher (a revolver need resolves to a revolver).\n\n## Done when\n- [ ] Fix and the check above in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] Round C's city game shows the right weapons and people.",
+    "number": 179
+  },
+  {
+    "key": "b-06",
+    "owner": "K",
+    "area": "sim",
+    "severity": "minor",
+    "seen": [
+      "ringside-couriers-b-01"
+    ],
+    "games": [
+      "ringside-couriers"
+    ],
+    "title": "[K] Round B: off their own Rain Skimmer, the guide sends the player 25 m back to \"the Rain Skimmer at Nix's Loft\", and taking that one is a theft",
+    "body": "**Severity:** minor · **Area:** sim (with pipeline) · **Owner:** stream K · **Seen in:** Rain Ring Courier (`ringside-couriers`, round B, game `py2vam2ki6zbnduu`, seed 1542599689)\n\n## What the player sees\nThe first mission says \"Steal the Rain Skimmer at Nix's Loft\" while Nix's own Rain Skimmer (HUD \"YOURS\") is parked at the same loft. Riding the owned bike counts (\"Ride the Rain Skimmer to Dex's Armory\"), but as soon as the player gets off, 7 m from the armory, the guide says \"Get back on the Rain Skimmer at Nix's Loft\", 25 m away, instead of the bike beside them. Taking the mission's bike at Nix's own home is logged as theft and brings the Ring Security: in the real player that detour led to two arrests.\n\n## Steps to reproduce\nData: `docs/study/2026-12-14-b/data/ringside-couriers/` (bundle, `live/log.jsonl`, frames).\n\n1. New game; get on your own Rain Skimmer and ride to the Night Clinic.\n2. Accept First Run from Doc Juno; ride toward Dex's Armory and get off short of it.\n3. Read the tracker; then mount the Rain Skimmer at Nix's Loft.\n\n## Evidence\n- Frames `live/029-guide.webp` (\"Ride the Rain Skimmer to Dex's Armory\", owned bike) and `live/030-guide.webp` (\"Get back on the Rain Skimmer at Nix's Loft\", 25 m); doc images `img/ringside-couriers-03-own-bike-counts.webp`, `img/ringside-couriers-04-guide-sends-back-to-loft.webp`.\n- `live/log.jsonl` tick 10601 (177 s): `crime: theft`, wanted 1, as the player mounts the loft's Rain Skimmer at (75.4, 113.6); arrests at 160.5 s and 189.8 s.\n- Spec: First Run stage 1 `steal rain_skimmer -> dexs_armory`, the bike spawned at `nixs_loft`; `open.startVehicle` is also the Rain Skimmer, at Nix's Loft.\n\n## Cause\nGuess: the guide's target for a steal stage is the mission's spawned placement, while the objective (`steal` in `packages/sim/src/open/missions/objectives.ts`) accepts any vehicle with the same ref. The pipeline gave the start vehicle and the steal target the same id and place, and taking a mission's own spawned vehicle is a crime even at the player's home.\n\n## Why the build did not catch it\nThe bot takes the nearest valid bike and rides on, so it never meets the guide's other target; no check compares a steal target with `open.startVehicle`.\n\n## Expected\n\"Get back on\" points at the nearest vehicle that counts; the first mission does not ask Nix to steal a bike at Nix's own loft when Nix owns one (or the spawned bike is not a theft there).\n\n## Check to add\n- Sim test: in a steal stage with two vehicles of the target ref, after the player leaves one the guide's target is that one, not the spawned one.\n- Pipeline check: a steal target equal to `open.startVehicle` is flagged.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too).",
+    "number": 182
+  },
+  {
+    "key": "b-07",
+    "owner": "K",
+    "area": "sim",
+    "severity": "minor",
+    "seen": [
+      "ringside-couriers-b-02"
+    ],
+    "games": [
+      "ringside-couriers"
+    ],
+    "title": "[K] Round B: a giver with two activities only ever offers the first: Parcel Run can never be taken while Dex has the Koi Charm Hunt",
+    "body": "**Severity:** minor · **Area:** sim · **Owner:** stream K · **Seen in:** Rain Ring Courier (`ringside-couriers`, round B, game `py2vam2ki6zbnduu`, seed 1542599689)\n\n## What the player sees\nDex gives two repeatable activities, the Koi Charm Hunt and Parcel Run. Every time the player talks to him the card is the Koi Charm Hunt; declining brings the same card back. Parcel Run is never offered.\n\n## Steps to reproduce\nData: `docs/study/2026-12-14-b/data/ringside-couriers/` (`botplay.md`, bundle).\n\n1. Play to the end of Break the Valve Locks (Parcel Run's requirement).\n2. Talk to Dex, decline the Koi Charm Hunt, talk again.\n\n## Evidence\n- `botplay.md`, Parcel Run: timeout at 240 s, \"take Parcel Run from dex\", the log showing \"mission a2_koi_charm_hunt offered ... decline\" every 0.4 s.\n- Both activities have `mission.giver: dex`; the Koi Charm Hunt is `repeat: true`.\n\n## Cause\nConfirmed in code: `onInteract` in `packages/sim/src/open/missions/offers.ts` ends with `openOffer(g, list[0]!.id)`: only the first offerable mission at that giver is ever shown, and a repeatable one is always first.\n\n## Why the build did not catch it\nA side activity that never starts does not fail a build (the story passed); verify reports nothing for it.\n\n## Expected\nThe card lists every mission the giver has now (or alternates them), so Parcel Run can be taken.\n\n## Check to add\n- Sim test: a giver with two offerable missions offers the second after the first is declined (or lists both).\n- Verify: an activity the bot can never take is reported as an issue.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too).",
+    "number": 183
+  },
+  {
+    "key": "b-08",
+    "owner": "K",
+    "area": "sim",
+    "severity": "minor",
+    "seen": [
+      "cannery-row-b-01"
+    ],
+    "games": [
+      "cannery-row"
+    ],
+    "title": "[K] Round B: the first mission's Liquor Truck is parked on the tavern's doorway: walking to it takes the player inside, 56 s for 4 tiles",
+    "body": "**Severity:** minor · **Area:** sim (mission vehicle placement) · **Owner:** stream K · **Seen in:** Fog and Rye (`cannery-row`, round B, game `rpcrzhsdpczbrktn`, seed 1511842571)\n\n## What the player sees\nIn the first mission, \"Borrowed Truck\", the instruction is \"Steal the Liquor Truck at Lamp Tavern in Tallow Row\". The truck stands at the tavern's door, with the player's own Rusty Coupe beside it. Walking up to the truck walks the player through the door and back inside the tavern, twice. The prompt next to the truck is \"Get in the Rusty Coupe\", not the truck. In stream C's real-player run the 4 tiles from the door to the truck took 56 s.\n\n## Steps to reproduce\nData: `docs/study/2026-12-14-b/data/cannery-row/` (bundle, `live/`).\n\n1. Fresh start; take \"Borrowed Truck\" from Ma Dolan in the Lamp Tavern.\n2. Leave the tavern and walk to the Liquor Truck marker.\n\n## Evidence\n- `live/016-area_open.webp` and `live/017-guide.webp`: the truck and the coupe at the door, prompt \"Get in the Rusty Coupe\"; `live/018-building.webp` and `live/019-guide.webp`: back inside. Copy: `docs/study/2026-12-14-b/img/cannery-row-02-truck-at-tavern-door.webp`.\n- `live/report.md`, Travel: \"68.5,143.5 -> the Liquor Truck, 4 tiles, 56.2 s\".\n- The stage begins with `spawn_vehicle liquor_truck at lamp_tavern`; Lamp Tavern is the safehouse landmark whose point is its door.\n\n## Cause\nGuess: `spawn_vehicle` at a landmark uses the landmark's point (the door) and `findSpot` keeps it within a couple of tiles. Nothing keeps vehicles off a door's trigger or away from the start vehicle. This is the same class as #159 (a shop stall on a doorway) on another placement path.\n\n## Why the build did not catch it\nThe bot gets in from any side and is never pulled through a door it does not aim for; no check measures how close a mission vehicle stands to a door trigger.\n\n## Expected\nA mission vehicle stands on the road in front of the place, clear of the door trigger and of other parked vehicles, and \"get in\" picks the mission's vehicle.\n\n## Check to add\n- Sim test: `spawn_vehicle` at a landmark with a door never places the vehicle within the door's trigger plus a margin.\n- Verify/worldgen: no mission vehicle spawn overlaps a door trigger.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too).",
+    "number": 184
+  },
+  {
+    "key": "b-09",
+    "owner": "F",
+    "area": "server",
+    "severity": "minor",
+    "seen": [
+      "cannery-row-b-02",
+      "i",
+      "c",
+      "e",
+      "-",
+      "s",
+      "h",
+      "l",
+      "f",
+      "b",
+      " ",
+      "(",
+      "r",
+      "a",
+      "n",
+      ")"
+    ],
+    "games": [
+      "cannery-row"
+    ],
+    "title": "[F] Round B: the visual check is skipped without a word: the page's screenshots arrive 0.2 s after the job finishes and are refused with 409",
+    "body": "**Severity:** minor · **Area:** server (with web) · **Owner:** stream F · **Seen in:** Fog and Rye (`cannery-row`, round B, job `uzptxxbh496mccvr`)\n\n## What the creator sees\nThe progress screen reaches \"Final look\" (`needs_shots`), waits about 98 s, and then says the game is ready. Nothing says that the visual check did not run.\n\n## Evidence\n- `docs/study/2026-12-14-b/data/cannery-row/timeline.jsonl`: `needs_shots` at 1797253098321, `done` at 1797253196894 (98.6 s later).\n- `data/cannery-row/web/log.jsonl`: `shots-started` 200 at +455 ms; `shots` **409** at +98766 ms, 0.2 s after the job finished; console \"Failed to load resource: ... 409 (Conflict)\".\n- `state.json.shots`: asked 1, uploaded 0.\n\n## Cause\nGuess: the job runner waits a fixed time for the page's screenshots, then publishes without them and closes the job. A later upload is refused with 409 rather than being used or reported. The page (here under software WebGL) took 98.8 s to render the draft. A slow machine or phone can hit this too.\n\n## Why the build did not catch it\nThe check is designed to skip when screenshots are missing (round A's games made through the API all skipped it). A skip is neither recorded in `Job.changes` nor shown.\n\n## Expected\nEither the page's upload is accepted while it is in flight (the page told the server it started, at +455 ms), or the job records and shows \"the visual check was skipped: the preview did not finish in time\".\n\n## Check to add\n- Server test: a shots upload that began before the deadline and lands after it is either accepted or recorded as a skip in the job record.\n- The job record carries `visualCheck: ran | skipped (why)`.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too).",
+    "number": 185
+  },
+  {
+    "key": "b-10",
+    "owner": "L",
+    "area": "pipeline",
+    "severity": "polish",
+    "seen": [
+      "pumpkin-watch-b-01"
+    ],
+    "games": [
+      "pumpkin-watch"
+    ],
+    "title": "[L] Round B: two ways to Stag Hill: the toast and banner send the player into a portal by the start, the guide to the north exit",
+    "body": "**Severity:** polish · **Area:** pipeline (with the guide in sim) · **Owner:** stream L · **Seen in:** round B, `pumpkin-watch`, game `jxkh2ypzuwx9u2r3` (v1), seed 884243080\n\n## What the player sees\nAfter wave 8: the toast \"Stag Hill Gate is open. Step through to face the Stag.\" and the banner \"The portal to Stag Hill is open. Step in to face the Stag.\", while the tracker and the marker say \"Reach Stag Hill. Take the north exit from Pumpkin Patch.\" The model's stage line is \"Reach Stag Hill through the Stag Hill Gate\".\n\n## Steps to reproduce\nGame `jxkh2ypzuwx9u2r3`, seed 884243080: clear the eight waves and read the toast, the banner and the tracker.\n\n## Evidence\n- Spec: object `stag_portal` (a portal at 40.5,64.5 by the start, hidden, gated on flag `lantern_8_lit`, which no torch ever sets), opened by rule `wave_8_portal` with the banner above; the region's own connection to `stag_hill` is the arena's north door, which the guide routes by.\n- `docs/study/2026-12-14-b/data/pumpkin-watch/live/` (stream D's continuous run): `028-quest_advanced.webp`, `029-periodic.webp`: the player follows the guide north and never sees the portal. Copy: `docs/study/2026-12-14-b/img/pumpkin-watch-07-north-exit.webp`.\n\n## Cause\nGuess: the model wrote its own portal object and rules on top of the region connection the arena layout already builds; compile keeps both, and the guide routes by the connection. Nothing checks that a portal the text tells the player to use is the way the guide sends them.\n\n## Expected\nOne way to Stag Hill, named the same in the toast, the banner, the stage line and the guide (compile drops a model portal that duplicates a region connection, or the guide uses the portal the text names).\n\n## Check to add\n- Compile or verify test: a portal object whose destination is a connected region, opened by a rule whose text names it, while the guide's route to that region uses another exit, is reported and settled.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 186
+  },
+  {
+    "key": "b-11",
+    "owner": "D",
+    "area": "runtime",
+    "severity": "minor",
+    "seen": [
+      "clockwork-mouse-b-01"
+    ],
+    "games": [
+      "clockwork-mouse"
+    ],
+    "title": "[D] Round B: raw ids reach the player: \"Use gear works sign o9\" at a generated sign, \"Opens the face_door\" in an item text",
+    "body": "**Severity:** minor · **Area:** runtime (`packages/runtime/src/ui/labels.ts`), with pipeline text · **Owner:** stream D · **Seen in:** round B, `clockwork-mouse` (Tick Tock Climb), game `pkui4nxjqzkerj8t` (v1), seed 651536832\n\n## What the player sees\nAt a sign in the Gear Works the interact chip reads \"E Use gear works sign o9\". The Winding Key's text reads \"Opens the face_door to the Clock Face.\"\n\n## Steps to reproduce\nGame `pkui4nxjqzkerj8t`, seed 651536832: walk to the sign near the Gear Works' right end (`gear_works_sign_o9`, text \"Jump again in mid-air to reach high ledges.\") and read the interact chip; read the Winding Key in the inventory or `inspect.md`.\n\n## Evidence\n- `docs/study/2026-12-14-b/data/clockwork-mouse/live/033-periodic.webp` (stream G's run), copy `docs/study/2026-12-14-b/img/clockwork-mouse-05-sign-o9.webp`.\n- Spec item `winding_key.desc`: \"Opens the face_door to the Clock Face. Found on the Winding Key Ledge in the Pendulum Shaft.\"\n\n## Cause\n`interactTarget` looks the entity up in `spec.objects`; a sign the world generator placed is not there, so the type falls back to the entity's ref, the verb to \"Use\" and the name to `humanize(ref)` (confirmed in code). The item text is the model's; `plainTextIssues` does not flag snake_case ids.\n\n## Expected\n\"Read sign\" for any sign the world placed (the world's spawn knows its object type), and item text that names the Clock Face Door.\n\n## Check to add\n- Runtime test: `interactTarget` on a world-generated sign, chest, checkpoint and door gives the type's verb and a plain noun, never an id.\n- `plainTextIssues`: flag an id-shaped token (`[a-z]+_[a-z_]+`) that equals a spec id in player-facing text.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 187
+  },
+  {
+    "key": "b-12",
+    "owner": "L",
+    "area": "worldgen",
+    "severity": "minor",
+    "seen": [
+      "clockwork-mouse-b-02"
+    ],
+    "games": [
+      "clockwork-mouse"
+    ],
+    "title": "[L] Round B: \"Find 3 Brass Cogs hidden in secret nooks\" is done by walking: 39 Brass Cogs lie on the route as pickup trails",
+    "body": "**Severity:** minor · **Area:** worldgen (with pipeline: the game has no currency) · **Owner:** stream L · **Seen in:** round B, `clockwork-mouse` (Tick Tock Climb), game `pkui4nxjqzkerj8t` (v1), seed 651536832\n\n## What the player sees\nThe side quest \"Find 3 Brass Cogs\" (\"Old Tinker collects Brass Cogs hidden in secret nooks\"; the item: \"A hidden collectible. Find all 3\") counts up as the player walks: 2 of 3 by 57 s in the real run, done in 19 to 114 s by every bot, without a nook being opened.\n\n## Steps to reproduce\n`buildWorld(spec, 651536832)` for the bundle: 39 `brass_cog` pickups (4 in Clock Base, 4 in the Gear Works, 31 in the Pendulum Shaft, in lines up the climb) beside the three hidden chests that hold one each.\n\n## Evidence\n- `docs/study/2026-12-14-b/data/clockwork-mouse/botplay.md` (`find_cogs done` at 19 to 114 s); `live/012-pause_menu.webp` (2/3 at 60 s).\n\n## Cause\n`trailItem()` in `packages/worldgen/src/side/kit.ts`: \"The item used for pickup trails that teach a route: currency, else a collectible\" (confirmed in code). With `progression.currency` empty, the quest's own collectible becomes the trail.\n\n## Expected\nTrails use currency or a neutral pickup, never an item a quest counts (or no trail when there is none).\n\n## Check to add\n- Worldgen test: a spec whose only collectible is counted by a collect stage places no trail pickups of it; verify warns when the world holds more of a quest-counted collectible than its hidden sources.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 188
+  },
+  {
+    "key": "b-13",
+    "owner": "L",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "clockwork-mouse-b-03"
+    ],
+    "games": [
+      "clockwork-mouse"
+    ],
+    "title": "[L] Round B: the clock's swinging pendulums, spinning gears and falling weights are scenery; the intro still says to watch their rhythm",
+    "body": "**Severity:** minor · **Area:** pipeline (with worldgen) · **Owner:** stream L · **Seen in:** round B, `clockwork-mouse` (Tick Tock Climb), game `pkui4nxjqzkerj8t` (v1), seed 651536832\n\n## What the player sees\nThe prompt asks for \"swinging pendulums, spinning gears and falling weights\"; the plan promises \"ride spinning gears\" and \"past swinging pendulums, falling weights\"; the intro says \"Every pendulum and weight moves to the clock's tick, so watch the rhythm.\" In play the pendulum and the gears are props; the hazards are spike tiles, three saws on short tracks and two lifts. Nothing swings or falls, and the Clock Face has no hazard.\n\n## Steps to reproduce\n`buildWorld(spec, 651536832)`: spike tiles 16 / 10 / 18 / 0 per place, objects `saw` x3, `moving_platform` x2, no `crusher`. Props `prop_great_pendulum`, `prop_factory_gear_pile`.\n\n## Evidence\n- `docs/study/2026-12-14-b/data/clockwork-mouse/inspect.md` (regions, beats, text); `live/005-briefing.webp` (a pendulum prop), `live/032-quest_advanced.webp` (a clock face and a gear on the wall).\n\n## Cause\nGuess: the vocabulary has `crusher` (\"slams on a rhythm\") and moving platforms, but the model placed none as objects and the generator's `hazards` band picks spikes and saws; nothing maps a named moving hazard in the prompt to a hazard object, and the text pass does not check the intro's promise against the world.\n\n## Expected\nA prompt that names moving hazards gets them (a crusher for a falling weight, a saw or rotating platform for a gear, a swinging hazard or a timed platform for a pendulum), or the text does not promise them.\n\n## Check to add\n- Brief checklist line for named hazards (`uses_object crusher` and the like), checked by verify like the others.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 189
+  },
+  {
+    "key": "b-lead-5",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "major",
+    "seen": [
+      "ringside-couriers-rev1",
+      "c",
+      "a",
+      "n",
+      "e",
+      "r",
+      "y",
+      "-",
+      "o",
+      "w",
+      "v",
+      "1",
+      ",",
+      " ",
+      "3"
+    ],
+    "games": [
+      "ringside-couriers"
+    ],
+    "title": "[E] A game made today is refused an edit as \"made with an older version of the engine\": a hover-bike chase request",
+    "body": "**Severity:** major · **Area:** pipeline (revise) · **Owner:** stream E · **Seen in:** Rain Ring Courier (`py2vam2ki6zbnduu`, made on the Milestone 1 site on 2026-12-14, version 1, published)\n\n## The request, word for word\n\"Add a hover-bike chase through Neon Mile right before the fight in the Governor's spire.\"\n\n## What the page said (job `2jpxa2edyga9cgxg`, 16.7 s, outcome `unsupported`, $0.0029)\n\n> Your edit could not be made.\n> This game was made with an older version of the engine, so we can't add or remove things in it. You can still change its text, its difficulty and how it looks.\n> Your game is unchanged. That edit was not counted: we could not do that kind of change.\n> You could ask for one of these instead:\n> Change a name or a line of dialogue.\n> Make the game or a boss easier or harder.\n> Change how a character or a place looks.\n\n![rev1-before](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14-b/data/ringside-couriers/web/rev1-before.webp) ![rev1-after](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14-b/data/ringside-couriers/web/rev1-after.webp)\n\n**Edit request on the live Milestone 1 build, from the lead's machine through the Revise panel, 19:57 to 20:00 UTC.** Record: `docs/study/2026-12-14-b/data/ringside-couriers/revisions.json`.\n\n## What is wrong\nThe game was made on the current engine a few hours earlier, so \"made with an older version of the engine\" is false. A creator reads that their game is out of date and cannot be changed, when the real reason (adding a mission or stage is not a kind of edit the revise step makes, or is not made for open worlds) is something else.\n\n## Expected\nThe sentence names the real reason in plain words, for example \"Adding a new chase mission is not something an edit can do yet; you can change text, difficulty or looks\", and never claims an older engine for a game made on the current one.\n\n## Check to add\n- Revise test: a request classed as adding content, on a bundle whose engine version is current, gets an unsupported sentence that does not mention an older engine.\n\n## Done when\n- [ ] Fix and a check that fails on today's behaviour (with this job's recorded model answer).\n- [ ] Seen right on the live site: the same request on a round C game.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 190
+  },
+  {
+    "key": "b-lead-6",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "major",
+    "seen": [
+      "ringside-couriers-rev2",
+      "c",
+      "a",
+      "n",
+      "e",
+      "r",
+      "y",
+      "-",
+      "o",
+      "w",
+      "v",
+      "1"
+    ],
+    "games": [
+      "ringside-couriers"
+    ],
+    "title": "[E] \"Make the security patrols tougher\" is refused as unsupported while the page suggests \"Make the game or a boss easier or harder\"",
+    "body": "**Severity:** major · **Area:** pipeline (revise) · **Owner:** stream E · **Seen in:** Rain Ring Courier (`py2vam2ki6zbnduu`, version 1, published)\n\n## The request, word for word\n\"Make the security patrols tougher and quicker to notice me.\"\n\n## What the page said (job `37zpcekakjcratzt`, 17 s, outcome `unsupported`, $0.0016)\n\n> Your edit could not be made.\n> This game was made with an older version of the engine, so we can't add or remove things in it. You can still change its text, its difficulty and how it looks.\n> Your game is unchanged. That edit was not counted: we could not do that kind of change.\n> You could ask for one of these instead:\n> Change a name or a line of dialogue.\n> Make the game or a boss easier or harder.\n> Change how a character or a place looks.\n\n![rev2-before](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14-b/data/ringside-couriers/web/rev2-before.webp) ![rev2-after](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14-b/data/ringside-couriers/web/rev2-after.webp)\n\n**Edit request on the live Milestone 1 build, from the lead's machine through the Revise panel, 19:57 to 20:00 UTC.** Record: `docs/study/2026-12-14-b/data/ringside-couriers/revisions.json`.\n\n## What is wrong\nA difficulty request about one group of enemies (tougher patrols, quicker to notice) was classed as adding or removing things, refused with the false \"older version\" sentence (filed separately), and the page then suggests \"Make the game or a boss easier or harder\" as something that would work: the very thing asked. A creator cannot tell what to type instead.\n\n## Expected\nThe request is made: the patrols' tiers (power, perception or aggression, speed) go up one, and the change list says so; or, if the engine cannot change police perception in an open world, the page says exactly that and does not suggest the same request back.\n\n## Check to add\n- Revise test with the recorded model answer: \"make the <enemy group> tougher\" on an open-world bundle changes that group's tiers and nothing else, outcome published.\n- The suggestions offered after an unsupported outcome never include the class of change just refused.\n\n## Done when\n- [ ] Fix and a check that fails on today's behaviour (with this job's recorded model answer).\n- [ ] Seen right on the live site: the same request on a round C game.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 191
+  },
+  {
+    "key": "b-lead-7",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "major",
+    "seen": [
+      "drowned-archive-rev1"
+    ],
+    "games": [
+      "drowned-archive"
+    ],
+    "title": "[E] An edit that adds water and one puzzle is refused because the new version \"changed parts you did not ask about\", and it uses an edit",
+    "body": "**Severity:** major · **Area:** pipeline (revise) · **Owner:** stream E · **Seen in:** The Drowned Archive (`ecdsffnywgtx937j`, version 1, published)\n\n## The request, word for word\n\"Add more water to the lower floors and one more bookcase puzzle before the last vault.\"\n\n## What the page said (job `6a6fxbasc2ubq3mk`, 35.2 s, outcome `unproven`, $0.2065)\n\n> Your edit could not be made.\n> The new version also changed parts of the game you did not ask about, so we did not publish it.\n> That used one of your edits. Your game is unchanged.\n> You could ask for one of these instead:\n> Ask for one smaller change at a time.\n> Change a name or a line of dialogue.\n> Make the game a little easier or harder.\n\n![rev1-before](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14-b/data/drowned-archive/web/rev1-before.webp) ![rev1-after](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14-b/data/drowned-archive/web/rev1-after.webp)\n\n**Edit request on the live Milestone 1 build, from the lead's machine through the Revise panel, 19:57 to 20:00 UTC.** Record: `docs/study/2026-12-14-b/data/drowned-archive/revisions.json`.\n\n## What is wrong\nThe creator asked for two things the round A study already found missing (no water where the archive is drowned, #105) and one more puzzle. The edit was made, then thrown away because it \"changed parts of the game you did not ask about\", and the creator is not told which parts; the failed attempt cost one of their three edits. Spending $0.21 to refuse is also the most expensive revise outcome seen.\n\n## Expected\nThe edit is applied with the parts asked for only (the revise step keeps everything else as it was); if it cannot be, the page names what else changed in plain words, and an edit that was not published does not use up one of the three.\n\n## Check to add\n- Revise test with this job's recorded answer: the diff between v1 and the candidate is limited to the regions and stages the request names, or the outcome names the extra parts; the edit count is unchanged for an unpublished outcome.\n\n## Done when\n- [ ] Fix and a check that fails on today's behaviour (with this job's recorded model answer).\n- [ ] Seen right on the live site: the same request on a round C game.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 192
+  },
+  {
+    "key": "b-14",
+    "owner": "K",
+    "area": "pipeline",
+    "severity": "major",
+    "seen": [
+      "ice-shelf-b-01"
+    ],
+    "games": [
+      "ice-shelf"
+    ],
+    "title": "[K] Round B: the arctic survival game's tool ladder has no first rung: the Salvage Pick that opens the Ice Wall is made from driftwood in 14 s, and the Iron Pick is never named",
+    "body": "**Severity:** major · **Area:** pipeline · **Owner:** stream K · **Seen in:** round B, `ice-shelf` (Last Light Ice), game `aga5muf6ksydf9gb` (v1), seed 744819327, balance `{\"night_bear.hp\":1.5}`\n\n## What the player sees\nThe first mission says \"Mine 3 Scrap Metal on Wreck Shore.\" Scrap needs a pick, which the player does not have and no line mentions; the pick needs a Workbench, which the next stage asks to build. The pick that can be made is the Salvage Pick, the tier-2 tool whose text says it \"opens the Ice Wall seal into Crevasse Hills\", and it costs 3 Planks and 2 Plant Fibre: wood only. So the act-2 seal is open from the first minute, and Crack the Ice Wall's \"Gather 4 Scrap Metal\" feeds nothing the player needs. In act 3, \"Mine 6 Copper Ore\" needs a tier-3 Iron Pick that nothing names, made from the iron the next stage asks for.\n\n## Steps to reproduce\nData: `docs/study/2026-12-14-b/data/ice-shelf/bundle.json` (also `bundles/ice-shelf.json`); bot states in `study-runs/b/ice-shelf/states/` (load with `sim.load(st.sim)` on `createSim({spec, world: buildWorld(spec, 744819327), seed: 744819327, balance})`, or in the play page with `p.sim.load(st.sim); p.loaded()`). Doc: `docs/study/2026-12-14-b/ice-shelf.md`.\n\n1. New game; take Scrap and Driftwood; try to mine Wreck Scrap with what you hold.\n2. In Node: a bot from `states/scrap_and_driftwood-2.json` logging its goals: \"goal craft: gather scrap_metal (3 more): a salvage_pick to mine scrap_metal: a workbench to craft at\", then `[13.6s] craft r_wood_pick`.\n3. Read `spec.blocks` (tool tiers), `spec.items` (tools) and `spec.recipes`.\n\n## Evidence\n- Blocks: Blue Ice and Wreck Scrap pick tier 1; Iron Vein and the Ice Wall seal tier 2; Coil Copper Seam and the Deep Ice Wall tier 3. Tools: `salvage_pick` (`n: 2`), `iron_pick` (`n: 3`); **no tier-1 tool**.\n- Recipes for the Salvage Pick: `r_wood_pick` (3 Planks + 2 Plant Fibre at the Workbench) and `r_salvage_pick` (2 Planks, 3 Scrap Metal, 2 Ice Chunk), whose scrap and ice need a pick of tier 1 or more.\n- `botplay.md` ladder probe: \"done after 18.5s ... Tiers salvage_pick ... missions passed on the way: none\".\n- Forge a New Coil: \"Mine 6 Copper Ore\" (needs the Iron Pick) comes before \"Mine 4 Iron Ore\"; copper took the bot 88 s and the iron stage then passed in 0.6 s. The Iron Pick item has no description.\n- This is round A's #34 prompt; #34's fix (`61c434d`, live on Milestone 1) kept every tier, so the shape is there; the order is not.\n\n## Cause\nFirst guess: `alignToolLadder` and `toolLadder` (`packages/pipeline/src/compile/open/tiers.ts`) play the ladder forward from bare hands and stop once every needed tool is reachable; a tool reachable with no tool below it passes. Guess: the model wrote a tier-1 wood pick recipe (`r_wood_pick` is the reference fixture's id) and its output resolved to the Salvage Pick through the fuzzy item table (`known.resolve(..., 0.8)` in `registerOpen`, `compile/open/context.ts`; `recipeOutput`, `compile/open/tables.ts`), so no Wooden Pick was added. The copper-before-iron order is the mission writer's; nothing puts a tool's craft into a gather stage that needs it.\n\n## Why the build did not catch it\nThe bot crafts what a stage needs by itself (three crafts deep here), so every mission passes. The ladder check counts reachability, not the order or cost of tiers. The guide line does not name a missing tool. No check compares a tool's tier with the tiers of its recipe's inputs.\n\n## Expected\nEach tier has a tool made from what the tier below mines; the pick that opens the act-2 seal costs wreck scrap, as the text says. A stage that needs a tool the player lacks says so or has the craft step; stages that build on each other come in that order (iron, the Iron Pick, then copper).\n\n## Check to add\n- Compile test: a tool of tier n whose cheapest recipe uses only tier 0 drops, while blocks of tier 1 to n-1 exist with no tool for them, is lined up (a tier-1 tool is added or the recipe output is kept apart).\n- Verify (open): a gather stage whose block needs a tool the player cannot hold at that stage's start without an unlisted craft is a warning that names the tool; the guide's line names it.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on this bundle today.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 196
+  },
+  {
+    "key": "b-15",
+    "owner": "K",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "ice-shelf-b-02"
+    ],
+    "games": [
+      "ice-shelf"
+    ],
+    "title": "[K] Round B: the Peak Path portal at the Radio Mast leads into the sealed Storm Peak arena with no gate; the finale's guide walks the player 68 tiles to the other entrance",
+    "body": "**Severity:** minor · **Area:** pipeline · **Owner:** stream K · **Seen in:** round B, `ice-shelf` (Last Light Ice), game `aga5muf6ksydf9gb` (v1), seed 744819327, balance `{\"night_bear.hp\":1.5}`\n\n## What the player sees\nThe notice says \"The way to 'Storm Peak' no longer waits for a switch or a choice: it was opened to make the game playable.\" The arena exit on Mast Ridge is in fact still shut until Raise the Mast is done. But a Peak Path portal three tiles from Radio Voice at the Radio Mast has no gate: stepping in puts the player in Storm Peak with the Night Bear at any time after Mast Ridge opens. A bear beaten early makes the finale's \"Defeat the Night Bear\" pass at once. In the finale the guide sends the player to the gated exit at (9.5, 98.5), about 68 tiles away; the bot needed 147 s to reach Beacon Hollow that way.\n\n## Steps to reproduce\nData: `docs/study/2026-12-14-b/data/ice-shelf/bundle.json` (also `bundles/ice-shelf.json`); bot states in `study-runs/b/ice-shelf/states/` (load with `sim.load(st.sim)` on `createSim({spec, world: buildWorld(spec, 744819327), seed: 744819327, balance})`, or in the play page with `p.sim.load(st.sim); p.loaded()`). Doc: `docs/study/2026-12-14-b/ice-shelf.md`.\n\n1. In Node, a fresh game with nothing done: `sim.inject({ area: \"open\", pos: { x: 71.5, y: 123.5 } })`, then use `mast_portal`: the area is `storm_peak` after 0.3 s, Night Bear at full health.\n2. In the play page: after Forge a New Coil walk to the Radio Mast and step into the Peak Path.\n\n## Evidence\n- `spec.objects` `mast_portal` (\"Peak Path\", type `portal`, at `radio_mast`, text `storm_peak`): `gate: null`. The exit `to_storm_peak` has `gate: quest raise_the_mast`.\n- The portal's `canUse` is `gateOpen(g, null)` (true), `packages/sim/src/objects/index.ts`.\n- `flag.unused` for `storm_peak_open` (set by Raise the Mast, read by nothing): the \"switch or choice\" that was opened.\n- `botplay.md`, Call Before Dark: stage 1 0.1 s to 147.0 s.\n\n## Cause\nFirst guess: `openWays` (`packages/pipeline/src/stages/open-ladder.ts`) removed the crossing's flag gate and, as it does for door objects on the same way, the portal's copy; then `settleFinale` (`compile/open/seals.ts`) sealed the finale's special region again behind the mission before the finale, on the connection and its exit only. Guess: the portal carried the flag gate before the ladder ran (the authored spec is not kept). Related: #67 (opening ways removes every lock), #48 (the notice says \"opened\" while the way is still shut).\n\n## Why the build did not catch it\nThe world check floods the open area; a portal is a jump to another area that no seal check follows. The bots play the missions in order and never try the arena early.\n\n## Expected\nEvery way into a sealed area carries the seal; a way opened by the ladder is opened at every door or at none, and a re-seal covers every door. The finale's guide points at the nearest open way. The notice says nothing was opened when the way is still shut.\n\n## Check to add\n- Verify (open): a portal or exit into an area whose crossing is gated, without the same gate, is an error.\n- Ladder test: opening and then re-sealing a way leaves no ungated door, portal or exit into it.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on this bundle today.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 197
+  },
+  {
+    "key": "b-16",
+    "owner": "K",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "ice-shelf-b-03"
+    ],
+    "games": [
+      "ice-shelf"
+    ],
+    "title": "[K] Round B: \"Survive the first night at Camp Clearing\" is a 40-second timer passed at noon, and the text promises nights that grow longer and colder",
+    "body": "**Severity:** minor · **Area:** pipeline (with sim) · **Owner:** stream K · **Seen in:** round B, `ice-shelf` (Last Light Ice), game `aga5muf6ksydf9gb` (v1), seed 744819327, balance `{\"night_bear.hp\":1.5}`\n\n## What the player sees\nThe prompt asks for \"a shelter that keeps me warm at night\". Walls Before Dark ends with \"Survive the first night at Camp Clearing\"; the engine's line is \"Survive for 40 seconds.\", and it runs in full daylight (the bot started it at 11:47 on day 1), with two Frost Wisps, night enemies, spawned for it in the sun. The intro says \"Each night gets longer and colder, so keep torches and your bed at Camp Clearing\", and the designer's notebook \"Every night is longer and colder than the last\"; every night runs 20:00 to 05:00.\n\n## Steps to reproduce\nData: `docs/study/2026-12-14-b/data/ice-shelf/bundle.json` (also `bundles/ice-shelf.json`); bot states in `study-runs/b/ice-shelf/states/` (load with `sim.load(st.sim)` on `createSim({spec, world: buildWorld(spec, 744819327), seed: 744819327, balance})`, or in the play page with `p.sim.load(st.sim); p.loaded()`). Doc: `docs/study/2026-12-14-b/ice-shelf.md`.\n\n1. `states/walls_before_dark-4.json`: clock `hour 11.78, day 1, phase \"day\"`, stage 4 \"Survive for 40 seconds.\"\n2. New game: play the first two missions and watch the sky and the clock when the survive stage starts.\n\n## Evidence\n- Walls Before Dark stage 4: `survive n 40`, `begin: spawn_enemy frost_wisp x2 at camp_clearing`.\n- `open.clock`: `dayLength 2, startHour 8, nights 3, sleep true`; `CLOCK.night` 20 and `CLOCK.dawn` 5 (`packages/spec/src/tuning.ts`) for every day; only the night-enemy cap depends on `clock.nights`, the same each night.\n- `web/08-done-b.webp` (the notebook line); `inspect.md` \"Intro\".\n- The creator's planned revision for this game is \"Make the nights longer and colder, so a fire and a shelter matter more\": the text already claims it.\n\n## Cause\nFirst guess: without waves, the `survive` objective is seconds (`OBJECTIVE_IMPLS.survive`, `packages/sim/src/logic/quests.ts`); nothing ties a stage that names the night to the clock (no `set_time` in its `begin`, no wait-for-night objective), and the text pass does not compare \"night\" in a line, or a promise about nights, with what the clock does.\n\n## Why the build did not catch it\nThe bot survives 40 s anywhere; `plainTextIssues` checks wording, not truth.\n\n## Expected\nA stage that names the night runs at night (starts at dusk, sets the time, or waits for it: \"Survive until morning at Camp Clearing\"), or its line says what it is. Text promises nights that grow only if the clock does that.\n\n## Check to add\n- Compile or verify (open): a survive stage whose line names the night gets a night start or a warning.\n- Text check: \"longer/colder each night\" style claims against `open.clock`.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on this bundle today.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 198
+  },
+  {
+    "key": "b-pw-edit-lose",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "major",
+    "seen": [
+      "pumpkin-watch-rev2"
+    ],
+    "games": [
+      "pumpkin-watch"
+    ],
+    "title": "[E] \"I lose if all the pumpkins are smashed\" is published as text only: no lose condition, pumpkins outside the fight, and the goal, intro, sign and lose text promise it",
+    "body": "**Severity:** major · **Area:** pipeline (revise), with sim and vocabulary · **Owner:** stream E · **Seen in:** Straw Sentinel (`jxkh2ypzuwx9u2r3`), edit 2 (v2 to v3), published\n\n## The request, word for word\n\"Let the beetles attack the pumpkins, and I lose if all the pumpkins are smashed.\"\n\n## What the page said (job `8m4stzfnmyvzfpy8`, 26.9 s, $0.13, published)\n> Your edit is done.\n> New goal: Defeat the Autumn Moon Stag on Stag Hill, and keep at least one pumpkin in the Pumpkin Patch safe.\n> Added a quest: \"Protect the Pumpkins\".\n> 2 enemies are harder to fight: the Rot Beetle and the Iron Beetle.\n\n![rev2-after](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14-b/data/pumpkin-watch/web/rev2-after.webp)\n\n## What is wrong\n- What v3 adds: three pylon objects (`garden_pumpkin_1..3`, hp 40) and a side quest (`main: false`) with one stage `defend garden_pumpkin_1` for 300 s (\"Protect the Garden Pumpkin 1 in Pumpkin Patch for 300 seconds.\").\n- What it does not change: `lose` stays `{death: respawn, timeLimit: 0}`, no rule loses the game, and the win is still `quest guard_the_field`.\n- What the text claims anyway: the intro says \"If all the pumpkins are smashed, you lose.\", the banner \"beetles smash pumpkins. Guard them all.\" and the sign \"Keep one alive or you lose.\" The lose text is now \"The pumpkins were smashed or the Stag beat you...\".\n- The pumpkins stand in the yard (40.5,64.5; 29.5,61.5; 30.5,63.5). Every wave is fought in the arena behind the door at 37.5,56.5.\n- The defend target never breaks: `defendFalls` restores it and restarts the timer.\n- Node check on v3 with a player who never presses attack:\n  - Standing at the start: no wave starts. Defend attackers (crows and rats, not beetles) wore pumpkin 1 from 40 to 12. Then one crow hovering within 10 tiles kept the timer running, and the side quest finished on its own at 318.9 s. After 600 s the game was still `playing`.\n  - Hiding in the arena: nine waves piled up (58 live enemies) and no pumpkin was touched. After 900 s the game was still `playing`, neither won nor lost.\n- Bots: 9 of 9 won on v3 with \"Protect the Pumpkins\" never done.\n\n## Cause\nGuess: the vocabulary has a `lose` action but no trigger that fires when an object breaks, so the request cannot be written; the revise step wrote the nearest thing it could (a defend side quest) and then rewrote the text to claim the whole request. Enemy AI has no \"attack objects\" target either. Accept checks that the edit changed what was asked in kind (a quest, text) but not that the text's new promises are backed by rules.\n\n## Expected\nEither the request is implemented (an `object_broken` trigger with a count, or a defend objective over a set of objects that loses the game; enemies of the named kind that path to the objects; the objects inside the fight), or the edit is refused in plain words (\"Losing when objects are destroyed is not something the engine can do yet\") without using an edit. Text never promises a lose condition the rules do not have.\n\n## Check to add\n- Revise accept test with this job's recorded answer: new text that says \"you lose if X\" requires a rule or lose setting that ends the game on X; otherwise the outcome is unsupported.\n- Sim test: a defend side quest finishes only while its target is actually being hit, not with a foe hovering in range.\n\n## Done when\n- [ ] Fix and a check that fails on today's behaviour (with this job's recorded model answer).\n- [ ] Seen right on the live site: the same request on a round C game.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 199
+  },
+  {
+    "key": "b-pw-edit-stag",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "major",
+    "seen": [
+      "pumpkin-watch-rev1"
+    ],
+    "games": [
+      "pumpkin-watch"
+    ],
+    "title": "[E] \"The Stag only in the last wave\" is not made, the change line reads as if it were, and the new banner says \"Wave 9\" on Stag Hill",
+    "body": "**Severity:** major · **Area:** pipeline (revise) · **Owner:** stream E · **Seen in:** Straw Sentinel (`jxkh2ypzuwx9u2r3`), edit 1 (v1 to v2), published\n\n## The request, word for word\n\"Make it nine waves, with the Harvest Moon Stag only in the last one.\"\n\n## What the page said (job `mc4vuj6mhsshu2yk`, 29.5 s, $0.245, published)\n> The quest \"Guard the Pumpkin Patch\" has new steps: Survive 9 waves in the Pumpkin Patch; Reach Stag Hill through the Stag Hill Gate; Defeat the Autumn Moon Stag at Stag Hill.\n> Rewrote what 2 characters say: Granny Thistle and Pip.\n> Rewrote 3 other lines of text.\n\n![rev1-after](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14-b/data/pumpkin-watch/web/rev1-after.webp)\n\n## What is wrong\n- Nine waves: done (`waves.count` 8 to 9; the bots fight nine and win 9 of 9).\n- The Stag is unchanged: it waits in its own region after the waves. Mid bot: wave 9 cleared at 153 s; \"Reach Stag Hill. Take the north exit\"; the Stag at 163.7 s on Stag Hill. Only the first of the three steps listed changed, but the line lists all three as \"new steps\".\n- Pip's new line says \"The Stag only comes after the last wave.\": the opposite of the request, presented as the change.\n- The Stag Hill banner now reads \"Stag Hill: Wave 9: the Autumn Moon Stag waits in the stone circle.\" Stag Hill has no wave.\n- The creator is not told that part of the request was not made.\n\n## Cause\nGuess: the revise step can change wave counts and text, but cannot move a boss into a wave in a `top_arena` region (the Stag is a region boss), so it wrote text around it. The change list is built from the diff (`packages/pipeline/src/revise/diff.ts`), so it reports what changed, never what was asked and not done.\n\n## Expected\nThe Stag comes as the last wave in the Pumpkin Patch, or the page says plainly that the Stag stays on Stag Hill after wave 9 and the rest was made. A stage line that did not change is not listed as new.\n\n## Check to add\n- Revise test with this job's recorded answer: a request part with no matching change is named in the outcome; text that names a wave in a region without waves is refused by the text check.\n\n## Done when\n- [ ] Fix and a check that fails on today's behaviour (with this job's recorded model answer).\n- [ ] Seen right on the live site: the same request on a round C game.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 200
+  },
+  {
+    "key": "b-pw-edit-leftovers",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "pumpkin-watch-rev1"
+    ],
+    "games": [
+      "pumpkin-watch"
+    ],
+    "title": "[E] \"Nine waves\" left \"8 waves\" in the synopsis and intro and the portal rule on wave 8, and cut the Pumpkin Patch banner to its name",
+    "body": "**Severity:** minor · **Area:** pipeline (revise) · **Owner:** stream E · **Seen in:** Straw Sentinel (`jxkh2ypzuwx9u2r3`), edit 1 (v1 to v2), published\n\n## What is wrong\n- After edit 1 (v2), the synopsis and intro line 2 still say \"Survive 8 waves\". Edit 2 happened to fix them.\n- Rule `wave_8_portal` still fires on `wave_cleared n=8`. In play the banner \"The portal to Stag Hill is open. Step in to face the Stag.\" comes after wave 8 (mid bot, 128.4 s), a wave before the quest lets the player go (wave 9 cleared at 153 s). The rule is unchanged in v3.\n- The Pumpkin Patch region intro went from \"Pumpkin Patch: Rats, crows and beetles attack in waves. Lantern light grows.\" to just \"Pumpkin Patch\", so the entry banner repeats the name (compare #145).\n\n## Cause\nGuess: the revise step changed `waves.count` and the stage's `n`. It did not follow the number into the rules keyed on the last wave, or into every text table that states it. The text pass shortened a region intro it was not asked to touch.\n\n## Expected\nA count change carries to every rule keyed on the old last wave and to every line that states the count. Text the request does not name stays as it was.\n\n## Check to add\n- Revise test: after a wave-count change, no rule is keyed on the old last wave unless it was before, and no text names the old count.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 201
+  },
+  {
+    "key": "b-pw-edit-aggression",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "pumpkin-watch-rev2"
+    ],
+    "games": [
+      "pumpkin-watch"
+    ],
+    "title": "[E] \"Let the beetles attack the pumpkins\" made both beetles more aggressive and one faster: a change to the fight that was not asked for",
+    "body": "**Severity:** minor · **Area:** pipeline (revise) · **Owner:** stream E · **Seen in:** Straw Sentinel (`jxkh2ypzuwx9u2r3`), edit 2 (v2 to v3), published\n\n## What is wrong\n- The page says \"2 enemies are harder to fight: the Rot Beetle and the Iron Beetle.\"\n- What changed: `rot_beetle.aggression` 4 to 5, `iron_beetle.aggression` 3 to 5, and `iron_beetle.speed` 1 to 2.\n- Aggression sets aggro range, attack cooldown and tell time (`packages/sim/src/stats.ts`). It makes the beetles fight the player harder. It does nothing about what they target.\n- The request was about targets, and the panel promises \"We change only what you ask about.\"\n- The line is true, but it reads as part of the request when it is a side effect.\n\n## Cause\nGuess: with no way to give an enemy an object target, the model expressed \"attack\" as aggression. Accept does not compare a difficulty change against a request that asked for none.\n\n## Expected\nNo change to enemy stats unless difficulty is asked for. When the asked behaviour cannot be made, the page says so.\n\n## Check to add\n- Revise accept test with this job's recorded answer: a request with no difficulty words leaves enemy tiers unchanged, or the outcome names the change as not asked.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 202
+  },
+  {
+    "key": "b-pw-edit-card",
+    "owner": "E",
+    "area": "web",
+    "severity": "polish",
+    "seen": [
+      "pumpkin-watch-rev2"
+    ],
+    "games": [
+      "pumpkin-watch"
+    ],
+    "title": "[E] The edit's done card shows the first three change lines and drops the rest without saying so",
+    "body": "**Severity:** polish · **Area:** web (revise panel) · **Owner:** stream E · **Seen in:** Straw Sentinel (`jxkh2ypzuwx9u2r3`), edit 2 (v2 to v3)\n\n## What is wrong\nJob `8m4stzfnmyvzfpy8` has four change lines. The done card over the page shows three; the fourth (\"Rewrote 8 other lines of text.\") is only in the edit history further down the drawer. Those eight lines are where the false lose promise is (see the pumpkin lose issue). `apps/web/components/play/creator/RevisionBanner` in `CreatorArea.tsx` renders `n.changes.slice(0, 3)` with no \"and 1 more\".\n\n## Expected\nAll lines, or the first three and \"and N more (see Your edits)\".\n\n## Check to add\n- Component test: a notice with four changes shows the count of the hidden ones.\n\n## Done when\n- [ ] Fix and check in.",
+    "number": 203
+  },
+  {
+    "key": "b-17",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "clockwork-mouse-rev"
+    ],
+    "games": [
+      "clockwork-mouse"
+    ],
+    "title": "[E] \"Add two rooms with pendulums and moving gears to jump across\" put the pendulums and gears into the old rooms as pathless floor saws and platforms; on seeds 1 and 2 the new Gear Blade stops every bot",
+    "body": "**Severity:** minor · **Area:** pipeline (the edit step) · **Owner:** stream E · **Seen in:** round B, `clockwork-mouse` (Tick Tock Climb), game `pkui4nxjqzkerj8t`, edit 1, v2 (job `2dxy7pq95rhskmt3`), seed 651536832\n\n## What the creator sees\nThe page says only \"Added 2 places: Escapement Hall and the Mainspring Loft.\" The two places are on the main path (Pendulum Shaft, then Escapement Hall, then the Mainspring Loft, then the Clock Face) and hold crushers, vertical lifts, saws and spikes, but no pendulum and no moving gear to jump across.\n\n## Evidence\n- `bundle-v2.json` adds six objects to the **old** rooms: Gear Works `gear_saw_a` \"Gear Blade\" (saw) and `gear_platform_a` \"Swinging Gear Lift\" (moving_platform) at the Great Gear; Pendulum Shaft `shaft_pendulum_a` \"Low Pendulum\" and `shaft_pendulum_b` \"High Pendulum\" (both `saw`, Metal Saw sprite), `shaft_platform_a` \"Rising Gear Plate\" (moving_platform), `shaft_platform_b` \"Loose Gear Step\" (falling_platform). None has a path, so the sim's defaults apply: a saw sweeps four tiles along the floor, a platform slides four tiles along the floor (`packages/sim/src/objects/index.ts`).\n- The Gear Works' tiles changed (play-seed tile hash `d69fe4ad` to `cb07f0d2`).\n- `docs/study/2026-12-14-b/data/clockwork-mouse/botplay-v2.md`: on seeds 1 and 2 every skill dies 20 to 23 times to the Gear Blade at x 94 to 98 in the Gear Works and never reaches the Spring Boots (\"A Gear Blade knocked you down ... pass while it is off\"); in v1 five of those six runs got past the Gear Works. On the play seed the bots pass it.\n- New banners: \"Escapement Hall: jump across pendulums and turning gears.\" (no pendulum there), \"Mainspring Loft: climb the moving gears and dodge Brass Moths.\" (no enemy there).\n\n## Cause\nGuess: the edit's model expressed \"pendulums and moving gears\" as objects at existing landmarks (the Pendulum Hall, the Great Gear) instead of in the new regions' beats, with no path or period; the revise playtest runs only the play seed.\n\n## Expected\nThe asked-for features in the places that were added, as things to cross (a swinging or timed platform, a rotating gear platform over a gap), the old rooms left alone unless asked, and the change list naming what changed in them.\n\n## Check to add\n- Edit step: objects added outside the regions the request names are listed or refused; a model-placed `saw` or `moving_platform` without a path is given one by compile or rejected.\n- Revise verify plays the edited game on more than the play seed when it adds hazards on the route.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 204
+  },
+  {
+    "key": "b-18",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "clockwork-mouse-rev"
+    ],
+    "games": [
+      "clockwork-mouse"
+    ],
+    "title": "[E] Adding two rooms silently re-balanced the owl (damage x0.2 to x0.1) and left text that says the Winding Key opens the Clock Face",
+    "body": "**Severity:** minor · **Area:** pipeline (the edit step) · **Owner:** stream E · **Seen in:** round B, `clockwork-mouse` (Tick Tock Climb), game `pkui4nxjqzkerj8t`, edit 1, v2 (job `2dxy7pq95rhskmt3`), seed 651536832\n\n## What the creator sees\n\"Added 2 places: Escapement Hall and the Mainspring Loft.\" and nothing else.\n\n## Evidence\n- `balance` v1 to v2: `brass_owl.damage` 0.2 to 0.1, `tick_beetle.damage` 1.25 dropped. On v2 the mid and high bots beat the owl on the first try (v1: 6th and 3rd of eight).\n- Text not updated: Winding Key \"Opens the face_door to the Clock Face.\", Old Tinker \"find the Winding Key. It opens the Clock Face.\", object `face_door` \"Clock Face Door\": the key now opens the way to Escapement Hall. The Mainspring Loft banner mentions Brass Moths in a region with no enemies.\n\n## Cause\nThe edit re-runs auto-balance on the new game, and the change list is built from authored changes only (guess); the text pass does not re-read lines about a gate whose destination changed.\n\n## Expected\nA balance change the creator did not ask for is listed (\"The Brass Owl now hits half as hard\") or kept as it was; lines about a door or key name where it now leads.\n\n## Check to add\n- Revise: compare balance before and after and list any multiplier that moved by more than a set amount.\n- Text check: a line that names a region as a key's or door's destination matches the connection the gate holds.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 205
+  },
+  {
+    "key": "b-19",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "clockwork-mouse-rev"
+    ],
+    "games": [
+      "clockwork-mouse"
+    ],
+    "title": "[E] \"Make the owl a bit easier\" raised the owl's damage multiplier from x0.1 to x0.18 while lowering every attack tier; the moths that do the killing were not touched",
+    "body": "**Severity:** minor · **Area:** pipeline (the edit step) · **Owner:** stream E · **Seen in:** round B, `clockwork-mouse` (Tick Tock Climb), game `pkui4nxjqzkerj8t`, edit 2, v3 (job `g2vuryu35cae3u3c`), seed 651536832\n\n## What the creator sees\n\"The Brass Owl is easier to beat.\" and \"our practised player beat Brass Owl on the second try\".\n\n## Evidence\n- v2 to v3: every attack power -1 (charge, slam, spikes, laser, summon 2 to 1; wall, slam, enrage 3 to 2), `brass_owl.hp` 0.8, `brass_owl.damage` **0.1 to 0.18**, new `bias` hp 0.8, damage 0.75. Per hit (`BOSS_DAMAGE` 10/14/18): a power-2 attack did 1.4 in v2, its power-1 form does 1.8 in v3. Brass Moths keep x1.25 and the summon still brings two.\n- `docs/study/2026-12-14-b/data/clockwork-mouse/botplay-v3.md`: every boss-room death is a Brass Moth; the mid bot needs the 2nd try on v3 where it won the 1st on v2; with eight attempts all three skills win (low 4th, mid 2nd, high 1st).\n\n## Cause\nGuess: the edit lowered the written tiers, then auto-balance (with the new bias) steered the damage multiplier back up towards its window, undoing part of the edit; the balancer measures all damage in the fight but can only scale the owl (#52).\n\n## Expected\nEasier means easier than the version edited, measured: the owl's hits and the adds that do the damage, with the change list saying what moved.\n\n## Check to add\n- Revise: an \"easier\" edit may not raise any damage multiplier of the named boss or its fight, and the revise playtest compares deaths and tries with the version before.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 206
+  },
+  {
+    "key": "b-cr-edit-talk",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "cannery-row-rev2"
+    ],
+    "games": [
+      "cannery-row"
+    ],
+    "title": "[E] \"Rename the boss to Silas Crane and make him talk more before the last fight\": he already had the name, he has no more lines before the fight, and the page reads as if both were done",
+    "body": "**Severity:** minor · **Area:** pipeline (revise) · **Owner:** stream E · **Seen in:** Fog and Rye (`cannery-row`, game `rpcrzhsdpczbrktn`), edit 2 (v1 to v2), published\n\n## The request, word for word\n\"Rename the rival gang boss to Silas Crane and make him talk more before the last fight.\"\n\n## What the page said (job `2cdtnmm2gnd7xcie`, 45.6 s, $0.0424, published)\n> Rewrote what Silas Crane says.\n> Rewrote 4 other lines of text.\n\n![rev2-after](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14-b/data/cannery-row/web/rev2-after.webp)\n\n## What is wrong\n- The rename: the boss was already Silas Crane in version 1 (the model's own choice; boss id and balance key `silas_crane`). Nothing was renamed, which is right, but the page does not say the name was already his.\n- \"Talk more before the last fight\": not made. Before the fight he has 10 lines in both versions (4 calls, 3 NPC barks, 2 dialogue nodes, the intro); no node, call or bark was added. Dialogue went from 46 to 51 words and the intro from 15 to 17.\n- What changed is his two dialogue nodes, his intro and his three in-fight phase barks. The phase-1 bark is never shown in play (`b-cr-boss-bark1`).\n- \"Rewrote 4 other lines of text\" are Silas's lines too (the boss intro and barks), so a creator reads two changes where there is one, and \"other\" suggests text elsewhere in the game changed. Names, quests, calls, map, death texts and balance are identical.\n- Bot finale on v2 (seed 1511842571): intro at 650.6 s with the new line, phase 2 at 669.9 s and phase 3 at 686.3 s with the new barks, defeated at 700.9 s.\n\n## Cause\nGuess: the revise step can rewrite existing text but not add a dialogue node or a call, so it rewrote the lines it had. The change list is built from the diff (`packages/pipeline/src/revise/diff.ts`): NPC speech counts dialogue nodes and NPC barks only, boss lines fall under `otherText`, and a request part with no matching change (or one already true) is never named.\n\n## Expected\nThe page says that Silas Crane already had that name, and either adds lines before the fight (a call before King of the Cannery, a dialogue node) or says plainly that it could only reword the lines he has. A boss's own lines are listed with his name.\n\n## Check to add\n- Revise test with this job's recorded answer: a request part with no matching change is named in the outcome; a rename to the current name is reported as already true; boss lines are counted with the character.\n\n## Done when\n- [ ] Fix and a check that fails on today's behaviour (with this job's recorded model answer).\n- [ ] Seen right on the live site: the same request on a round C game.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.\n",
+    "number": 207
+  },
+  {
+    "key": "b-cr-boss-bark1",
+    "owner": "C",
+    "area": "sim",
+    "severity": "minor",
+    "seen": [
+      "cannery-row-rev2",
+      "cannery-row-b"
+    ],
+    "games": [
+      "cannery-row"
+    ],
+    "title": "[C] A boss's phase-1 bark is never shown: the fight opens with the intro and barks play only on a phase change, so an edit that rewrites it changes nothing a player sees",
+    "body": "**Severity:** minor · **Area:** sim (found through revise) · **Owner:** stream C · **Seen in:** Fog and Rye (`cannery-row`, game `rpcrzhsdpczbrktn`), versions 1 and 2\n\n## What the player sees\nSilas Crane's fight shows his intro, then the phase 2 and phase 3 barks. His phase-1 bark (v1 \"My boys shoot where you stand. Keep moving and the bullets miss you!\", v2 \"Nell sent you to die, Cal. My boys shoot where you stand, so keep moving!\") never appears. It is the line that teaches phase 1's dodge. Edit 2 rewrote it, and the page counted it among the \"4 other lines\".\n\n## Steps to reproduce\nData: `docs/study/2026-12-14-b/data/cannery-row/bundle-v2.json` (seed 1511842571). Chain the ten story missions with `playMission` and log `boss` events: intro at 650.6 s (`state: \"intro\", phase: 1`, bark = `intro`), phase 2 at 669.9 s, phase 3 at 686.3 s, defeated at 700.9 s. No event carries `phases[0].bark`.\n\n## Cause\n`packages/sim/src/boss/machine.ts`: the fight start emits `{ t: \"boss\", state: \"intro\", phase: 1, bark: def.intro }` (line 114). A phase change emits `def.phases[n].bark` for phase `n + 1` (line 264). `phases[0].bark` is read nowhere in the sim or the runtime. This holds for every boss in every game.\n\n## Expected\nThe phase-1 bark is shown after the intro (or merged into it), or the schema and prompts stop asking for a line that is never shown, and the revise step does not count it as a change.\n\n## Check to add\nA sim test that every non-empty bark of a fixture boss reaches a `boss` event over a full fight.\n\n## Done when\n- [ ] Fix and a check that fails on today's behaviour.\n- [ ] Seen right on the live site: a boss fight shows its phase-1 bark.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.\n",
+    "number": 208
+  },
+  {
+    "key": "b-ice-workbench-twice",
+    "owner": "K",
+    "area": "sim",
+    "severity": "minor",
+    "seen": [
+      "ice-shelf-b-06"
+    ],
+    "games": [
+      "ice-shelf"
+    ],
+    "title": "[K] Round B: a build stage counts only blocks placed while it is active, so the guide has the player make and place a second Workbench",
+    "body": "**Severity:** minor · **Area:** sim (missions, guide) · **Owner:** stream K · **Seen in:** round B, Last Light Ice (`aga5muf6ksydf9gb`), in the real player and in Node\n\n## What the player sees\nIn the first mission, at step 2 (\"Mine 3 Scrap Metal\"), the guide works back from the Salvage Pick and sends the player to make and place a Workbench at Camp Clearing. Step 3 is then \"Place the Workbench at Camp Clearing\", and the bench already standing there does not count: the guide asks for a second Workbench, which the player makes and places again.\n\n## Evidence\n- Real player, 21:20 UTC, first person (`docs/study/2026-12-14-b/data/ice-shelf/live-survive/`, log `craft` and `place` lines): Workbench made at tick 7049 and placed at 9499 (102,60); made again at 13615 and placed at 15294 (108,60).\n- The study harness worker reproduced it in Node with the same guide steps.\n\n## Cause (confirmed in code)\n`packages/sim/src/open/missions/objectives.ts`: `build: counter(g, q, \"placed\")` counts only placements made while the stage is active. The guide (`packages/sim/src/guide/`) plans the earlier stage's prerequisite through the same block.\n\n## Expected\nA build stage counts a matching block already standing at its place when the stage begins (or the guide does not build it for the earlier step).\n\n## Check to add\n- Sim test: a Workbench placed at Camp Clearing during step 2 completes step 3 the tick it begins.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] Seen in a real-player run of a survival world: one Workbench only.",
+    "number": 210
+  },
+  {
+    "key": "b-replay-escape-death",
+    "owner": "K",
+    "area": "sim",
+    "severity": "major",
+    "seen": [
+      "ringside-couriers-replay-1"
+    ],
+    "games": [
+      "ringside-couriers"
+    ],
+    "title": "[K] A death or an arrest passes an escape stage: the bot \"wins\" Break the Valve Locks' escape by dying 8 s into it",
+    "body": "**Severity:** major · **Area:** sim (open-world missions) · **Owner:** stream K · **Seen in:** round B, Rain Ring Courier (`py2vam2ki6zbnduu`, round B bundle, seed 1542599689), the lead's replay of published games on the Milestone 2 tree, 2026-12-14\n\n## What happens\nIn \"Break the Valve Locks\" the bot passes the escape stage by dying 8 s into it: the respawn clears the wanted stars and the stage counts as done. A real escape takes 170 to 200 s (next issue).\n\n## Expected\nAn escape stage passes only when the player loses the law alive and free; a death or an arrest fails it (or retries it), as #147 asked for arrests.\n\n## Check to add\n- Sim test: an escape stage with wanted stars; the player dies or is arrested; the stage is not done.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] The replay of Rain Ring Courier shows the escape won by escaping.",
+    "number": 211
+  },
+  {
+    "key": "b-replay-shared-faction",
+    "owner": "K",
+    "area": "pipeline",
+    "severity": "major",
+    "seen": [
+      "ringside-couriers-replay-2"
+    ],
+    "games": [
+      "ringside-couriers"
+    ],
+    "title": "[K] A member listed in two factions makes a hide that can never be quiet: gang gunmen also listed as law, so every hit is a crime",
+    "body": "**Severity:** major · **Area:** pipeline (open-world compile) and sim · **Owner:** stream K · **Seen in:** round B, Rain Ring Courier, the same replay\n\n## What happens\nThe hide the bot picks for the escape in \"Break the Valve Locks\" holds gang gunmen whom the stored spec also lists under the law faction, so every hit on them counts as a crime against the law: stream C measured 28 crimes from 570 to 633 s, and the escape takes 170 to 200 s instead of ending when the player hides.\n\n## Expected\nA person or enemy belongs to one faction; compile refuses or repairs a spec that lists a member under two, and a hide is a place the law can lose the player.\n\n## Check to add\n- Compile test: a spec with one enemy listed under a gang and the law is repaired to one faction (or fails verify); verify reports a hide whose occupants are law.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] The replay of Rain Ring Courier: the escape ends when the player hides, with no crimes against the law from fighting the gang.",
+    "number": 212
+  },
+  {
+    "key": "b-replay-bossrush-unwon",
+    "owner": "L",
+    "area": "verify",
+    "severity": "minor",
+    "seen": [
+      "bossrush-replay"
+    ],
+    "games": [
+      "four-seasons-bossrush"
+    ],
+    "title": "[L] The stored boss rush of the four seasons never had a whole won playthrough; it passed on a balance re-check that starts at the first boss",
+    "body": "**Severity:** minor · **Area:** verify · **Owner:** stream L · **Seen in:** the lead's replay of stored games on the Milestone 2 tree, 2026-12-14 (the stored boss rush of the four seasons)\n\n## What happened\nThe game shipped although no playthrough ever won it from the start: it passed on a balance re-check that begins at the first boss. Under the regional stream's rule (a game passes only on a whole won playthrough) it no longer passes.\n\n## Status\nFiled for the record: already fixed by the rule on the integration branch. Close when the rule is on main and the replay of this stored game reports it as not passing (or passing on a whole run).\n\n## Done when\n- [ ] The rule's commit on main; an entry in `docs/study/ROOT-CAUSES.md` (a re-check started past the beginning counted as a playthrough).",
+    "number": 213
+  },
+  {
+    "key": "b-replay-inject-budget",
+    "owner": "L",
+    "area": "verify",
+    "severity": "major",
+    "seen": [
+      "replay-inject-budget"
+    ],
+    "games": [],
+    "title": "[L] Verification's injection checks stop on a wall-clock budget of at most 4 s and say nothing about what they skipped",
+    "body": "**Severity:** major · **Area:** verify · **Owner:** stream L, with G · **Seen in:** the lead's replay of stored games, 2026-12-14: the same stored game gave two different reports on one tree\n\n## What happens\nThe injection checks of verification stop on a wall-clock budget of at most 4 s (`packages/verify/src/dynamic/inject.ts:308`) and do not report what they did not check. On a busy or slow worker fewer checks run, so a game can pass on one machine and fail on another, and nothing says the check was partial.\n\n## Expected\nThe checks are bounded by simulated work (a count of injections or sim ticks), not by the wall clock; whatever is skipped is reported in the verify result. A reporting-only fix may come first (the lead, 22:54 UTC).\n\n## Check to add\n- Verify test: the same stored game run with a throttled clock gives the same report; a run cut short reports the skipped injections.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md` (verification that depends on the machine's speed).",
+    "number": 214
+  }
+]

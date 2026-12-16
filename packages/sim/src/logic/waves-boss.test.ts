@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FAIR } from "@gen/spec";
+import { FAIR, SIM_BOSS_BODY } from "@gen/spec";
 import type { Entity } from "../entity";
 import { kill } from "../combat/damage";
 import { rebalanceBosses, resetBoss } from "../boss/machine";
@@ -9,8 +9,11 @@ import { bareSpec, game, OPEN_TOP } from "../test-utils";
 
 /** Issue #68: a boss listed as a dormant spawn in a wave region arrives when the last wave is cleared. */
 describe("a boss after the waves", () => {
+  /** The simulation version of the games setup() makes (withRule sets it; absent: version 1, every stored game). */
+  let sim: number | undefined;
   function setup() {
     const spec = bareSpec("top", (s) => {
+      if (sim !== undefined) s.meta.sim = sim;
       const r = s.regions.find((x) => x.id === "marsh_road")!;
       r.waves = { count: 2, seconds: 30 };
       r.enemies = [{ enemy: "mill_rat", weight: 1 }];
@@ -78,21 +81,20 @@ describe("a boss after the waves", () => {
   });
 
   /**
-   * Both body rules, each set inside its own test whatever FEEL.bossBodyInAttackOnly's default is (off as shipped):
-   * `oldRule` for the premise that a fighting boss's body hurts on touch, `newRule` for the rule under which a body
-   * at rest is harmless, since it shows no tell.
+   * Both body rules, each by the simulation version of the game: `oldRule` (no meta.sim, every stored game) for the
+   * premise that a fighting boss's body hurts on touch, `newRule` (meta.sim = SIM_BOSS_BODY) for the rule under which
+   * a body at rest is harmless, since it shows no tell.
    */
   function withRule(on: boolean, fn: () => void): void {
-    const was = FEEL.bossBodyInAttackOnly;
-    (FEEL as { bossBodyInAttackOnly: boolean }).bossBodyInAttackOnly = on;
+    sim = on ? SIM_BOSS_BODY : undefined;
     try {
       fn();
     } finally {
-      (FEEL as { bossBodyInAttackOnly: boolean }).bossBodyInAttackOnly = was;
+      sim = undefined;
     }
   }
   const oldRule = (fn: () => void) => withRule(false, fn);
-  /** The new premise, whatever the switch's default is today. */
+  /** The new premise: a game of simulation version 2. */
   const newRule = (fn: () => void) => () => withRule(true, fn);
 
   /** Clear both waves and run until the boss has appeared and finished its intro (st idle, no attack ended yet). */
@@ -128,7 +130,7 @@ describe("a boss after the waves", () => {
     expect(g.state.player.hp).toBeLessThan(hp0);
   }));
 
-  it("with the body rule on (FEEL.bossBodyInAttackOnly), its touch does not hurt right after the intro", newRule(() => {
+  it("with the body rule on (meta.sim 2), its touch does not hurt right after the intro", newRule(() => {
     const g = setup();
     const boss = afterIntro(g);
     expect(boss.boss!.atk).toBe(-1);

@@ -21,14 +21,33 @@ export interface StoredJob extends Omit<Job, "editToken"> {
   planChanges?: string[];
   /** A revision job's lock token (revise/lock.ts), given back by the worker when the job ends. */
   revisionLock?: number;
-  /** A revision job gave its edit back when it ended (revise/count.ts); written in the job's one ending write. */
+  /** A revision job gave its edit back when it ended (revise/end.ts); written in the job's one ending write. */
   revisionRefunded?: boolean;
+  /**
+   * A revision job's slot (revise/end.ts): its number among the game's revision jobs, the value
+   * `revjobs#<gameId>` took for it. Its edit is the counter `revslot#<gameId>#<slot>` (1 while it
+   * holds one). Absent on jobs written before slots, whose edit is on `revused#<gameId>`.
+   */
+  revisionSlot?: number;
+  /**
+   * The route has written the revision job but not yet taken its edit (code review 5, finding 3).
+   * The worker never runs a reserved job; the route clears the mark once the edit is taken.
+   * A reserved job left behind by a dead request is ended by the stale rule (revise/active.ts).
+   */
+  revisionReserved?: boolean;
   /**
    * The controls set on the design sheet (StartJobRequest.controls), checked at start and
    * passed to the pipeline as PipelineInput.controls. Server-only: not part of the public Job.
    */
   controls?: ControlsSpec;
 }
+
+/**
+ * A history entry as stored: the public entry plus the revision job that made it, so the stale
+ * rule can tell that a dead job's revision was published (code review 5, finding 5). The job id
+ * is stripped before the creator sees the history.
+ */
+export type StoredRevisionEntry = RevisionEntry & { jobId?: string };
 
 /** A game as stored: the public GameRecord plus server-only fields. */
 /** `revisions` is stored in its own shape; the public RevisionInfo is built from it for the creator (handler.ts). */
@@ -52,7 +71,7 @@ export interface StoredGame extends Omit<GameRecord, "revisions"> {
   /** One entry per published version, oldest first, the newest PUBLISH_HISTORY kept (publish.ts). */
   history?: { version: number; at: number; reason: string }[];
   /** Counted edit prompts (docs/feedback/streams/e-revise.md): the history. `used` is only on records from before the count moved to the counter `revused#<id>` (revise/end.ts); read it through `editsUsed`. Shown only to the edit-token holder as GameRecord.revisions. */
-  revisions?: { used?: number; history: RevisionEntry[] };
+  revisions?: { used?: number; history: StoredRevisionEntry[] };
   /** The revision job running now, if any; reported as revisions.activeJobId while it runs. */
   revisingJobId?: string;
 }

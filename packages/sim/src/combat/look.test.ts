@@ -31,12 +31,13 @@ import { aimDir } from "./aim";
  * and again for the city when a gun began to arrive loaded (#130: the stream's starting gun has rounds now).
  * and for the city when the to-do list stopped saying a job named for its place twice ("Start Gull Cabs at Gull Cabs",
  * issue #76: only that line's text changed, checked by recording with the old todo.ts; alone it gives 694517520).
- * The city value below is that one plus the three stream C causes above and nothing else: with the Interact rule,
- * the doorway parking and the loaded gun taken out, this tree records 694517520 again. The boss body rule
- * (FEEL.bossBodyInAttackOnly) does not move either hash.
+ * The city value is that one again (694517520) since the vehicle speed floor and the doorway parking ship off
+ * (VEHICLE.minOverSprint 0, VEHICLE.doorClear 0): with both off this tree records exactly the to-do line's value,
+ * so the Interact rule and the loaded gun, which stay on, do not move this stream. With the floor at 1.5 and the
+ * parking at 2 it records 2875241135. The boss body rule (a game's meta.sim 2; these specs have none) does not move either hash.
  * A change here means the open-world simulation changed: record it again on purpose.
  */
-const GOLDEN: Record<string, number> = { open_saltmarrow: 2875241135, open_sundered_vale: 2864712925 };
+const GOLDEN: Record<string, number> = { open_saltmarrow: 694517520, open_sundered_vale: 2864712925 };
 
 function replay(id: string, frame: (t: number) => InputFrame, ticks = 900): Game {
   const g = openGame(openSpec(id, true), {}, 3);

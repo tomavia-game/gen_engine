@@ -22,6 +22,7 @@ import { setFlag, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import { spawnEnemy } from "../../spawn";
 import { hostileClear, inSafeZone, onScreen, reach, ringPoint, room, scaleToDistrict, spawnOk, walkable } from "../core";
+import { peacefulWorld } from "../core/peace";
 import { crime } from "./data";
 import { classify, lawFaction } from "./factions";
 import { inGrace } from "./wanted";
@@ -147,6 +148,8 @@ export function tickPursuit(g: Game): void {
   if (c.stars > 0) {
     if (!rank) return;
     if (foot >= WANTED.foot[c.stars]!) return;
+    // In a world without fighting the law answers a driver with its cars only (core/peace.ts).
+    if (p.flags & Flag.Driving && peacefulWorld(g.spec)) return;
     const ring = pursuitRing(g);
     const e = spawnLaw(g, rank.enemy, ring.min, ring.max, (x, y) => pursuitSpawnOk(g, x, y));
     if (!e) return;

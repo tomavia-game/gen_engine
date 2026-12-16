@@ -1,0 +1,82 @@
+{
+  "plan": {
+    "title": "Shellbound",
+    "pitch": "Find magic shells, open old paths, gather 3 Pearl Lanterns and wake the Lighthouse Whale. You are a tiny, brave hermit crab knight whose borrowed shells let you go anywhere.",
+    "loop": "Pinch and toss your shell past gentle sea critters, spot paths you cannot reach yet, then return with a new shell.",
+    "view": "side",
+    "places": [
+      {
+        "name": "Tidewhistle Village",
+        "about": "Teaches pinch, shell toss and stomp; shows locked paths to every later region."
+      },
+      {
+        "name": "Spiral Shallows",
+        "about": "Find the Spiral Shell and dash past snapping waves to the first Pearl Lantern."
+      },
+      {
+        "name": "Echo Caves",
+        "about": "Climb with the Conch Shell, beat Old Clacker, win the Nautilus Shell and second Lantern."
+      },
+      {
+        "name": "Sunken Reef",
+        "about": "Swim against currents through coral to the third Pearl Lantern in the Old Wreck."
+      },
+      {
+        "name": "Lighthouse Rock",
+        "about": "Place the 3 Pearl Lanterns, beat the Tangle Eel and wake the Lighthouse Whale."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Sir Pinch",
+        "role": "You",
+        "about": "A small hermit crab knight who promised to wake the Lighthouse Whale and bring light back."
+      },
+      {
+        "name": "Granny Kelpie",
+        "role": "mentor and quest giver",
+        "about": "A kind old sea turtle who asks you to find 3 Pearl Lanterns; she once sang the Whale to sleep."
+      },
+      {
+        "name": "Pip",
+        "role": "shopkeeper",
+        "about": "A chatty shrimp who sells Kelp Cakes and the Heart Shell for Sea Glass, secretly scared of water."
+      },
+      {
+        "name": "Coral",
+        "role": "wandering friend",
+        "about": "A curious young seahorse who moves ahead and warns you about each new creature."
+      },
+      {
+        "name": "Wilma",
+        "role": "lighthouse keeper",
+        "about": "An old gull who tells you the Tangle Eel has wrapped the sleeping Whale."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "The Lighthouse Whale sleeps and the coast grows dark each night."
+      },
+      {
+        "title": "Part 2",
+        "about": "Granny Kelpie asks you to find 3 Pearl Lanterns."
+      },
+      {
+        "title": "Part 3",
+        "about": "You beat Old Clacker and win the Nautilus Shell."
+      },
+      {
+        "title": "Part 4",
+        "about": "Coral warns that the Tangle Eel holds the Whale."
+      },
+      {
+        "title": "Part 5",
+        "about": "You place the Lanterns, free the Whale, and it lights the sea."
+      }
+    ],
+    "systems": [],
+    "minutes": 25
+  },
+  "planRound": 0
+}

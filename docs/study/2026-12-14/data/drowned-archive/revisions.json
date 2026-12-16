@@ -1,0 +1,30 @@
+{
+  "gameId": "qg6x3prybcq9cedu",
+  "entries": [
+    {
+      "i": 1,
+      "prompt": "Add more water to the lower floors.",
+      "via": "api",
+      "startedAt": 1797252865950,
+      "httpStatus": 200,
+      "jobId": "gku33rbp7rmu9hyb",
+      "finishedAt": 1797252882900,
+      "seconds": 17,
+      "outcome": "unsupported",
+      "cost": 0.0014,
+      "changes": [],
+      "suggestions": [
+        "Change a name or a line of dialogue.",
+        "Make the game or a boss easier or harder.",
+        "Change how a character or a place looks."
+      ],
+      "error": "This game was made with an older version of the engine, so we can't add or remove things in it. You can still change its text, its difficulty and how it looks.",
+      "gameVersion": 0,
+      "published": false
+    }
+  ],
+  "revisions": {
+    "used": 0,
+    "limit": 3
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "slug": "last-ferry",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797390405370,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "t65v5989pa3daffv",
+  "intakeMs": 5431,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": true,
+  "controls": {
+    "asked": {
+      "preset": "wasd"
+    },
+    "steps": [
+      {
+        "did": "keyboard layout wasd",
+        "status": ""
+      }
+    ],
+    "kind": "open",
+    "summary": "The usual controls",
+    "status": "",
+    "issues": null
+  },
+  "answers": {
+    "genre": "survival_sandbox",
+    "camera": "first",
+    "combat": "mixed",
+    "difficulty": "tough",
+    "tone": "spooky",
+    "size": "M",
+    "length": "standard",
+    "narrative": "some",
+    "features": "interiors,secrets,companions,stealth,hunger"
+  },
+  "buildStartedAt": 1797390417697,
+  "startBody": {
+    "answers": {
+      "genre": "survival_sandbox",
+      "camera": "first",
+      "size": "M",
+      "combat": "mixed",
+      "length": "standard",
+      "difficulty": "tough",
+      "narrative": "some",
+      "tone": "spooky",
+      "features": "interiors,secrets,companions,stealth,hunger"
+    },
+    "mature": true,
+    "review": true
+  },
+  "controlsSent": null,
+  "changesSent": 1,
+  "finishedAt": 1797391043849,
+  "shots": {
+    "asked": 0,
+    "uploaded": 0,
+    "status": []
+  },
+  "status": "failed",
+  "gameId": "59z4cdk6wmd9bnmi",
+  "cost": {
+    "usd": 2.7504,
+    "tokensIn": 737493,
+    "tokensOut": 67040,
+    "images": 8
+  },
+  "error": "We could not make \"Scrap for the Windows\" playable: the test player could not finish \"Find the Scrap in Ferry Terminal\", so we stopped instead of publishing a game that cannot be finished.",
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 4899
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 23
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 31474
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 65372
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "failed",
+      "note": "Finding art"
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "failed",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "failed",
+      "note": "Simplifying a mission the playtest could not finish"
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "pending"
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 626152
+}

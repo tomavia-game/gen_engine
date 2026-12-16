@@ -34,6 +34,8 @@ export function parseRequest(text: string, known: Known): { runs: RunLine[]; err
     const n = i + 1;
     const line = raw.trim();
     if (!line || line.startsWith("#")) return;
+    // "@branch <name>" says which branch the request is for; the workflow reads it, and it is not a run.
+    if (/^@branch\s+\S+$/.test(line)) return;
     const bad = (why: string) => void errors.push(`line ${n}: ${why}`);
     const words = line.split(/\s+/);
     // Every word is plain lower-case text, a flag, or a number list: no quotes, semicolons, pipes or dollar signs.

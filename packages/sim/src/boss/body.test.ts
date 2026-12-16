@@ -1,23 +1,30 @@
 /**
- * A boss's body is not an attack (FEEL.bossBodyInAttackOnly). Every boss attack shows a tell of at least
- * FAIR.minTell; walking into a boss that stands, stalks or recovers shows none. With the rule on, the body hurts
- * only while a pattern marked `body` in registry.ts strikes, after its tell; with it off, the old rule (the body
- * hurts in every state but dormant and intro) is still reachable, and these tests show both.
+ * A boss's body is not an attack (the boss body rule, simulation version 2: spec.meta.sim >= SIM_BOSS_BODY). Every
+ * boss attack shows a tell of at least FAIR.minTell; walking into a boss that stands, stalks or recovers shows none.
+ * In a game with the rule, the body hurts only while a pattern marked `body` in registry.ts strikes, after its tell;
+ * a game without meta.sim (every stored game) plays the old rule (the body hurts in every state but dormant and
+ * intro), and these tests show both.
  */
 import { afterEach, describe, expect, it } from "vitest";
-import { BOSS_PATTERNS, Button, FAIR, type BossAttack, type BossPhase } from "@gen/spec";
+import { BOSS_PATTERNS, Button, FAIR, SIM_BOSS_BODY, SIM_VERSION, type BossAttack, type BossPhase } from "@gen/spec";
 import type { Entity, Tell } from "../entity";
 import type { Game } from "../game";
 import { FEEL } from "../feel";
 import { run } from "../testing";
+import { mainTell } from "../ai/kit";
+import { openGame, openSpec } from "../open/core/test-helpers";
+import { openTestWorld } from "../open/core/testworld";
+import { setMissionDeps } from "../open/missions/deps";
 import { spawnEnemy } from "../spawn";
-import { atk, bossFight, clearAdds } from "./dodge-kit";
+import { atk, bossFight as fightAt, clearAdds, type FightOpts } from "./dodge-kit";
 import { enterPhase } from "./machine";
 import { BODY_PATTERNS, patternFor } from "./registry";
 
-const RULE_WAS = FEEL.bossBodyInAttackOnly;
-const setRule = (on: boolean) => ((FEEL as { bossBodyInAttackOnly: boolean }).bossBodyInAttackOnly = on);
-afterEach(() => setRule(RULE_WAS));
+/** Whether the next game a test makes has the rule: its spec carries meta.sim = SIM_BOSS_BODY, or no meta.sim. */
+let ruleOn = false;
+const setRule = (on: boolean) => (ruleOn = on);
+afterEach(() => setRule(false));
+const bossFight = (view: "side" | "top", phases: BossPhase[], o: FightOpts = {}) => fightAt(view, phases, ruleOn ? { ...o, sim: SIM_BOSS_BODY } : o);
 
 const VIEWS = ["side", "top"] as const;
 const one = (a: BossAttack[]): BossPhase[] => [{ untilHpPct: 0, attacks: a, bark: "" }];
@@ -56,15 +63,27 @@ const noAttacks = (boss: Entity) => () => {
   boss.boss!.rec = Math.max(boss.boss!.rec, 10);
 };
 
-describe("a boss's body is not an attack (FEEL.bossBodyInAttackOnly)", () => {
+describe("a boss's body is not an attack (simulation version 2)", () => {
   /**
-   * Pinned on purpose. Switching the rule on is a release decision with its own gate, not a one-line change: the
-   * replay gate with the rule on (every stored game that passes with it off still passing), the recorded
-   * human-model tests in @gen/verify re-stated for the new premise, and the scripted real-player boss fights.
-   * Change this expectation only together with that gate's results.
+   * Pinned on purpose. The rule is per game: a stored game has no meta.sim and keeps the old rule, so it plays
+   * exactly as the bots verified it; the current simulation version, which the pipeline writes into new games,
+   * has it. Nothing global switches it.
    */
-  it("ships off by default", () => {
-    expect(RULE_WAS).toBe(false);
+  it("is off for a game without meta.sim and on from SIM_BOSS_BODY, which the current version includes", () => {
+    expect(SIM_BOSS_BODY).toBe(2);
+    expect(SIM_VERSION).toBeGreaterThanOrEqual(SIM_BOSS_BODY);
+    expect((FEEL as Record<string, unknown>).bossBodyInAttackOnly).toBeUndefined();
+    const old = fightAt("side", one([atk("fan")]));
+    expect(old.g.spec.meta.sim).toBeUndefined();
+    const v1 = fightAt("side", one([atk("fan")]), { sim: 1 });
+    const v2 = fightAt("side", one([atk("fan")]), { sim: SIM_BOSS_BODY });
+    for (const f of [old, v1, v2]) {
+      runTo(f.g, f.boss, "idle");
+      f.boss.boss!.rec = 10;
+    }
+    expect(old.boss.dmg).toBeGreaterThan(0);
+    expect(v1.boss.dmg).toBe(old.boss.dmg);
+    expect(v2.boss.dmg).toBe(0);
   });
 
   it("the body attacks are listed in one place: charge and dash_combo", () => {
@@ -236,13 +255,11 @@ describe("a boss's body is not an attack (FEEL.bossBodyInAttackOnly)", () => {
           // The body stays on the drawn line, and a player behind the line's start is never hit by it.
           expect(side).toBeLessThan(0.05);
           expect(hurtsBehind).toBe(0);
-          // How far the body's front runs past the end of the drawn line (tiles). dash_combo draws the body's
-          // reach (to one tick of travel). charge draws the line to where the body's CENTRE stops, so its front
-          // half (and at most one tile more, when the line is capped at 16 tiles) runs past the drawn end:
-          // reported to the round, not redesigned here.
+          // How far the body's front runs past the end of the drawn line (tiles): never more than one tick of
+          // travel. (charge used to draw the line to where the body's centre stops, so its front half and the
+          // dash's extra tile ran past the drawn end.)
           const tick = (13 + 2.2 * 5) / 60 + 0.05;
-          if (id === "dash_combo") expect(over).toBeLessThanOrEqual(tick);
-          else expect(over).toBeLessThanOrEqual(boss.w / 2 + 1 + tick);
+          expect(over).toBeLessThanOrEqual(tick);
         });
       }
 
@@ -325,4 +342,191 @@ describe("a boss's body is not an attack (FEEL.bossBodyInAttackOnly)", () => {
       }
     });
   }
+});
+
+/** A drawn line telegraph, as the renderer shows it for one tick. */
+type Line = { x: number; y: number; r: number; w: number; dir: number };
+
+/** Whether the line covers the point: along it from its start to its end, and across within its width (+ `half`). */
+function covers(l: Line, x: number, y: number, half: number): boolean {
+  const c = Math.cos(l.dir);
+  const s = Math.sin(l.dir);
+  const along = (x - l.x) * c + (y - l.y) * s;
+  const across = Math.abs(-(x - l.x) * s + (y - l.y) * c);
+  return along >= -1e-6 && along <= l.r + 1e-6 && across <= l.w / 2 + half;
+}
+
+/**
+ * The first strike of a body attack against a player who, once the tell has stopped tracking, stands at `where`
+ * (rear: a quarter of the body behind its centre, inside the body at rest; far: a quarter of the body past where
+ * the old charge line ended, inside where the front reaches). Returns whether that player was hit and for how many
+ * seconds the drawn warning covered that place before the hit (or before the strike ended).
+ */
+function strikeAt(view: "side" | "top", id: string, where: "rear" | "far"): { hit: boolean; under: number } {
+  setRule(true);
+  const { g, boss } = bossFight(view, one([atk(id)]));
+  const start = { x: boss.x - 3, y: boss.y };
+  const pin = (x: number, y: number) => {
+    g.player.x = x;
+    g.player.y = y;
+    g.player.vx = g.player.vy = 0;
+  };
+  g.d.pl.godMode = true;
+  for (let i = 0; i < 1200 && !(boss.boss!.st === "attack" && boss.boss!.pat.st === "tell"); i++) {
+    pin(start.x, start.y);
+    run(g, 1);
+  }
+  expect(boss.boss!.pat.st).toBe("tell");
+  const lines: Line[] = [];
+  let target: { x: number; y: number } | null = null;
+  let struck = false;
+  let hit = false;
+  const half = view === "side" ? g.player.h / 2 : Math.max(g.player.w, g.player.h) / 2;
+  for (let i = 0; i < 900; i++) {
+    const p = boss.boss!.pat;
+    const tg = p.st === "tell" ? mainTell(boss) : undefined;
+    if (tg) {
+      lines.push({ x: tg.x, y: tg.y, r: tg.r, w: tg.w, dir: tg.dir });
+      if (!target && tg.t >= 0.6) {
+        const c = Math.cos(p.dir);
+        const s = Math.sin(p.dir);
+        const d = where === "rear" ? -boss.w / 4 : p.len + boss.w / 4;
+        target = { x: boss.x + c * d, y: boss.y + (view === "top" ? s * d : 0) };
+        g.d.pl.godMode = false;
+      }
+    }
+    if (target) pin(target.x, target.y);
+    else pin(start.x, start.y);
+    if (hurtsOf(g, 1) > 0) {
+      hit = true;
+      break;
+    }
+    if (boss.dmg > 0) struck = true;
+    else if (struck) break;
+  }
+  expect(target).not.toBeNull();
+  expect(struck || hit).toBe(true);
+  const cy = view === "side" ? target!.y - g.player.h / 2 : target!.y;
+  const under = lines.filter((l) => covers(l, target!.x, cy, half)).length * g.dt;
+  return { hit, under };
+}
+
+describe("a body strike's warning covers every place it can hurt (rule on)", () => {
+  for (const view of VIEWS) {
+    for (const id of BODY_PATTERNS) {
+      it(`${view} view, ${id}: a player inside the body's rear half when the tell ends is not hit, or was under the warning for FAIR.minTell`, () => {
+        const { hit, under } = strikeAt(view, id, "rear");
+        if (hit) expect(under).toBeGreaterThanOrEqual(FAIR.minTell);
+      });
+    }
+
+    it(`${view} view, charge: a player at the far end of the run (past where the old line ended) is under the warning for FAIR.minTell before the hit`, () => {
+      const { hit, under } = strikeAt(view, "charge", "far");
+      expect(hit).toBe(true);
+      expect(under).toBeGreaterThanOrEqual(FAIR.minTell);
+    });
+  }
+
+  it("save and load in the middle of a body strike keep it armed, and the body returns to rest after it", () => {
+    setRule(true);
+    const make = () => bossFight("side", one([atk("charge")]));
+    const a = make();
+    a.g.d.pl.godMode = true;
+    for (let i = 0; i < 1200 && !(a.boss.boss!.st === "attack" && a.boss.boss!.pat.st === "dash" && a.boss.dmg > 0); i++) run(a.g, 1);
+    run(a.g, 2);
+    expect(a.boss.boss!.pat.st).toBe("dash");
+    expect(a.boss.dmg).toBeGreaterThan(0);
+    const b = make();
+    b.g.load(a.g.save());
+    const bb = (b.g.state.entities as Entity[]).find((e) => e.kind === "boss")!;
+    // The boss comes back exactly as it was saved (the player's health is not compared: load recomputes the
+    // maximum the test raised).
+    expect(JSON.stringify(bb)).toBe(JSON.stringify(a.boss));
+    expect(bb.boss!.pat.st).toBe("dash");
+    expect(bb.dmg).toBe(a.boss.dmg);
+    // The loaded strike still hurts a player in its path ...
+    b.g.d.pl.godMode = false;
+    const c = Math.cos(bb.boss!.pat.dir);
+    b.g.player.x = bb.x + c * (bb.w / 2 + 0.5);
+    b.g.player.y = bb.y;
+    b.g.player.vx = b.g.player.vy = 0;
+    let hurts = 0;
+    for (let i = 0; i < 30 && bb.dmg > 0; i++) hurts += hurtsOf(b.g, 1);
+    expect(hurts).toBeGreaterThan(0);
+    // ... and the body is back at rest once it is over, exactly as in the game that was not saved.
+    a.g.d.pl.godMode = false;
+    for (let i = 0; i < 600 && bb.boss!.st === "attack"; i++) run(b.g, 1);
+    expect(bb.boss!.st).not.toBe("attack");
+    expect(bb.dmg).toBe(0);
+    const left = standInside(b.g, bb, 120, noAttacks(bb));
+    expect(left).toBe(0);
+  });
+
+  describe("an open-world boss (open_saltmarrow's finale boss, Madame Orrin, in the Nightjar Tower)", () => {
+    let restore: (() => void) | null = null;
+    afterEach(() => restore?.());
+
+    function tower() {
+      restore = setMissionDeps({ vehicle: () => null, wanted: () => 0, seenBy: () => false });
+      const spec = openSpec("open_saltmarrow", true, (s) => {
+        if (ruleOn) s.meta.sim = SIM_BOSS_BODY;
+      });
+      const g = openGame(spec, {}, 1, openTestWorld(spec, 1));
+      g.inject({ area: "nightjar_tower" });
+      run(g, 2);
+      expect(g.area.id).toBe("nightjar_tower");
+      const boss = (g.state.entities as Entity[]).find((e) => e.kind === "boss" && e.ref === "glass_queen")!;
+      expect(boss).toBeTruthy();
+      g.d.pl.godMode = false;
+      g.player.hp = g.player.maxHp = g.d.state.player.hp = g.d.state.player.maxHp = 1e6;
+      return { g, boss };
+    }
+
+    it("is harmless at rest, hurts by body only in its dash_combo strike, and still hurts through its other strikes", () => {
+      setRule(true);
+      const { g, boss } = tower();
+      const def = g.spec.bosses.find((b) => b.id === "glass_queen")!;
+      const body = def.phases.flatMap((p) => p.attacks).filter((a) => patternFor(a.pattern).body);
+      expect(body.map((a) => a.pattern)).toEqual(["dash_combo"]);
+      // Wake the fight with the player beside the boss, then stand inside it at rest.
+      g.player.x = boss.x - 2;
+      g.player.y = boss.y;
+      runTo(g, boss, "idle");
+      expect(standInside(g, boss, 180, noAttacks(boss))).toBe(0);
+      // Phase one has no body attack: its strikes hurt, the body never does.
+      boss.boss!.rec = 0;
+      let hurts = 0;
+      for (let i = 0; i < 1200; i++) {
+        g.player.x = boss.x - 3;
+        g.player.y = boss.y;
+        g.player.vx = g.player.vy = 0;
+        hurts += hurtsOf(g, 1);
+        expect(boss.dmg).toBe(0);
+      }
+      expect(hurts).toBeGreaterThan(0);
+      // Phase two holds dash_combo: the body hurts while it strikes, and only then.
+      enterPhase(g, boss, 1);
+      let strikes = 0;
+      let struckHurts = 0;
+      for (let i = 0; i < 2400 && strikes < 2; i++) {
+        const striking = boss.dmg > 0;
+        if (striking) {
+          expect(boss.boss!.st).toBe("attack");
+          expect(boss.boss!.pat.st).toBe("dash");
+          const c = Math.cos(boss.boss!.pat.dir);
+          const s = Math.sin(boss.boss!.pat.dir);
+          g.player.x = boss.x + c * (boss.w / 2 + 0.3);
+          g.player.y = boss.y + s * (boss.h / 2 + 0.3);
+        } else {
+          g.player.x = boss.x - 3;
+          g.player.y = boss.y;
+        }
+        g.player.vx = g.player.vy = 0;
+        for (const e of run(g, 1)) if (striking && e.t === "player_hurt" && e.src === boss.id) struckHurts++;
+        if (striking && boss.dmg <= 0) strikes++;
+      }
+      expect(strikes).toBeGreaterThan(0);
+      expect(struckHurts).toBeGreaterThan(0);
+    });
+  });
 });

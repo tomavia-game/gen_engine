@@ -1,6 +1,7 @@
 /** Pure assembly for a suite page: which charts to draw, flags and tallies as tables, items in order, scope blocks. */
 import type { EvalItem, EvalRun, IndexEntry, MetricDef, Stat, SuiteInfo } from "@gen/evals/record";
 import { itemView } from "@gen/evals/catalogue";
+import { COMMON_SCOPE, commonItems, comparedRuns } from "@gen/evals/common";
 import { FLAG_LABELS, TALLY_LABELS } from "./labels";
 
 export interface ChartPicks {
@@ -158,16 +159,53 @@ export function scopeItemCount(entries: { summary: Record<string, Stat> }[], met
   return counts.length ? Math.max(...counts) : undefined;
 }
 
-const SCOPE_NAMES: Record<string, string> = { sheets: "Sheets from a brief", edits: "Edits of an existing sprite" };
+const SCOPE_NAMES: Record<string, string> = { sheets: "Sheets from a brief", edits: "Edits of an existing sprite", [COMMON_SCOPE]: "Games every line-up shipped" };
 export const scopeName = (scope: string) => SCOPE_NAMES[scope] ?? humanize(scope);
+/** What one item of a scope is called in its heading. */
+const SCOPE_NOUNS: Record<string, string> = { [COMMON_SCOPE]: "game" };
 
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
 /** 0 to 20 in words, larger numbers in digits. */
 export const numberWords = (n: number) => (Number.isInteger(n) && n >= 0 && n < WORDS.length ? WORDS[n]! : n.toLocaleString("en-US"));
 
-/** "Sheets from a brief: nine items", or the name alone when the count is unknown. */
-export function scopeHeading(scope: string, items?: number): string {
-  return items === undefined ? scopeName(scope) : `${scopeName(scope)}: ${numberWords(items)} item${items === 1 ? "" : "s"}`;
+/**
+ * "Sheets from a brief: nine items", or the name alone when the count is unknown. With `names` (the items behind the
+ * block, as labels) they follow in brackets: "Games every line-up shipped: one game (Top view: orchard valley adventure)".
+ */
+export function scopeHeading(scope: string, items?: number, names?: string[]): string {
+  const n = names?.length ? names.length : items;
+  if (n === undefined) return scopeName(scope);
+  const noun = SCOPE_NOUNS[scope] ?? "item";
+  return `${scopeName(scope)}: ${numberWords(n)} ${noun}${n === 1 ? "" : "s"}${names?.length ? ` (${names.join("; ")})` : ""}`;
+}
+
+/**
+ * The labels of the games every compared line-up shipped, in the suite's item order: the items behind the `common`
+ * block, worked out by the same rule the index used to fill it (`@gen/evals/common`). `itemsOf` gives a latest run's
+ * results; empty when there is no such game.
+ */
+export function commonItemLabels<T extends { id: string; date: string; latest: boolean; code?: string; library?: string; dirty?: boolean; summary: Record<string, Stat> }>(latest: T[], itemsOf: (e: T) => EvalItem[], items: { id: string; label: string }[]): string[] {
+  const common = new Set(commonItems(comparedRuns(latest).map((e) => ({ items: itemsOf(e) }))));
+  return items.filter((i) => common.has(i.id)).map((i) => i.label);
+}
+
+/** The scopes whose columns the index computes across runs: no item belongs to them, so samples are never grouped under them. */
+export const INDEX_SCOPES: readonly string[] = [COMMON_SCOPE];
+
+/** True when some block of the suite is a set of items (sheets, edits), not only a block the index computes. */
+export const hasItemScopes = (metrics: MetricDef[]) => metrics.some((m) => !!m.scope && !INDEX_SCOPES.includes(m.scope));
+
+/**
+ * The sample groups of a suite page: one per item scope in the blocks' order, then the items of no scope ("Other
+ * items"). A suite whose only scopes are computed by the index (whole games' common block) is one group without a
+ * heading, so its samples neither vanish nor sit under a heading that does not describe them.
+ */
+export function sampleGroups<I extends { id: string }>(metrics: MetricDef[], items: I[], runs: EvalRun[]): { scope?: string; heading: boolean; items: I[] }[] {
+  if (!hasItemScopes(metrics)) return [{ heading: false, items }];
+  const scopes = [...new Set([...scopeBlocks(metrics).map((b) => b.scope).filter((s) => !s || !INDEX_SCOPES.includes(s)), undefined])];
+  return scopes
+    .map((scope) => ({ ...(scope ? { scope } : {}), heading: true, items: items.filter((it) => itemScope(runs, it.id) === scope) }))
+    .filter((g) => g.items.length);
 }
 
 /** Which block of a scoped suite an item belongs to, decided by what the item is (the suite's own plan); undefined in an unscoped suite. */
@@ -222,4 +260,12 @@ export function coverageSentence(c: ReturnType<typeof itemCoverage>): string | n
   if (c.older.length) parts.push(`Only in older runs, which are not ranked: ${c.older.join("; ")}.`);
   if (c.never.length) parts.push(`No run yet: ${c.never.join("; ")}.`);
   return parts.join(" ");
+}
+
+/**
+ * The warning shown beside numbers that stand on one item (one game every line-up shipped, say): repetitions of
+ * one item show how much that item varies, not how the models compare in general. Null for two items or more.
+ */
+export function singleSampleNote(items: number | undefined, noun = "item"): string | null {
+  return items === 1 ? `One ${noun}: a single sample, not a ranking you can lean on. The rows are shown with their spreads and none is ranked.` : null;
 }

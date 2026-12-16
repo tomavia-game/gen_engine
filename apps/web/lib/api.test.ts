@@ -225,6 +225,9 @@ describe("api client: revisions", () => {
     expect(got.game.id).toBe("g");
     expect(f.mock.calls[0][0]).toBe("/api/games/g%201/revise");
     expect(JSON.parse(String(f.mock.calls[0][1].body))).toEqual({ editToken: "tok", prompt: "Make the boss easier" });
+    // The header too, so the server can move to header-only tokens without breaking open pages.
+    expect((f.mock.calls[0][1].headers as Record<string, string>)["x-edit-token"]).toBe("tok");
+    expect((f.mock.calls[0][1].headers as Record<string, string>)["content-type"]).toMatch(/json/);
   });
 
   it("a refused or limited revision is an ApiError with the server's message and code, never resent", async () => {

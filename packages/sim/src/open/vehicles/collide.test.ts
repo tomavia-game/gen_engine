@@ -124,6 +124,41 @@ describe("ramming fairness", () => {
     }
   });
 
+  it("in a world without fighting the player's car at speed shoves a law walker and kills nobody; the law sends no one on foot at a driver (#251)", () => {
+    // The game states "no fighting" by having no weapon but one of kind none.
+    const peace = (s: Parameters<NonNullable<Parameters<typeof cityVehicleSpec>[0]>>[0]) => {
+      s.weapons = [{ ...s.weapons[0]!, id: "no_weapon", name: "No Weapon", kind: "none" }];
+      s.player.primary = "no_weapon";
+      s.player.secondary = "";
+      s.player.special = "";
+      for (const it of s.items) if (it.kind === "weapon") it.ref = "no_weapon";
+      for (const e of s.enemies) if ((e as { weapon?: string }).weapon) (e as { weapon?: string }).weapon = "";
+    };
+    for (const peaceful of [true, false]) {
+      const g = vehicleGame(cityVehicleSpec(peaceful ? peace : undefined));
+      const law = g.spec.factions!.find((f) => f.kind === "law")!;
+      const en = spawnEnemy(g, law.members[0]!, 80, ROAD_Y + 1, false)!;
+      en.ai.speed = 0;
+      const hp0 = en.hp;
+      const x0 = en.x;
+      rideAt(g, "sedan", 50, ROAD_Y + 1, 0);
+      g.drainEvents();
+      hold(g, 3, 1, 0);
+      const ev = g.drainEvents();
+      expect(en.hp < hp0, `peaceful ${peaceful}`).toBe(!peaceful);
+      expect(ev.some((e) => e.t === "hit" && e.target === en.id), `peaceful ${peaceful}`).toBe(!peaceful);
+      if (peaceful) {
+        expect(en.alive).toBe(true);
+        expect(en.x).toBeGreaterThan(x0); // shoved along, not driven through
+        // Wanted while driving: cars may come, nobody on foot does.
+        g.inject({ wanted: 3 });
+        for (let i = 0; i < 20; i++) hold(g, 1, 1, 0);
+        const foot = (g.state.entities as unknown as { kind: string; ai: Record<string, unknown>; alive: boolean }[]).filter((e) => e.kind === "enemy" && e.alive && e.ai.owPur && e.ai.fromVehicle === undefined);
+        expect(foot).toEqual([]);
+      }
+    }
+  });
+
   it("pedestrians dodge a car coming at them", () => {
     const g = vehicleGame(cityVehicleSpec());
     const ped = spawnPed(g, "office_worker", 85, ROAD_Y + 1)!;

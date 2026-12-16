@@ -1,0 +1,21 @@
+{
+ "order": 2,
+ "round_a": false,
+ "slug": "hive-wardens",
+ "kind": "boss rush, tough, quick, default models (confirms simulation version 2 in a new game and the human check on a tough boss)",
+ "prompt": "Just boss fights, one after another. I am a small beekeeper with a smoker and a honey-dipper staff fighting giant garden monsters: the Thorn Beetle, the Mantis Duchess and at last the Hornet Queen. Each boss has clear attacks I can learn to dodge, and I pick one new power after each win.",
+ "answers": {
+  "structure": "bosses",
+  "combat": "mixed",
+  "length": "quick",
+  "difficulty": "tough",
+  "tone": "playful"
+ },
+ "controls": {
+  "preset": "arrows"
+ },
+ "revisions": [
+  "Make the Hornet Queen a little easier."
+ ],
+ "round": "d"
+}

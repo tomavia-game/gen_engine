@@ -382,9 +382,7 @@ export const SEALED_ROOM_LINE = "Clear the room: the doors open when every enemy
  */
 function sealedRoomGuide(g: Game): GuideView | null {
   const s = g.d.state;
-  // Regional games only for now: in the open-world acceptance drill pass (a forced fail, then Retry) the
-  // open-world bot, which follows the guide, did not finish with this step in place; see ROOT-CAUSES #135.
-  if (g.spec.open || !s.roomId || !g.d.sealed.includes(s.roomId) || g.d.bossId) return null;
+  if (!s.roomId || !g.d.sealed.includes(s.roomId) || g.d.bossId) return null;
   const p = g.player;
   let best: Entity | undefined;
   let bestD = Infinity;

@@ -1,0 +1,60 @@
+{
+  "gameId": "jcmhmwi48p4qmgms",
+  "entries": [
+    {
+      "i": 1,
+      "prompt": "Make the rival drivers faster in the last two races.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797406038875,
+      "httpStatus": 200,
+      "jobId": "fqvja5pzxxatybfj",
+      "finishedAt": 1797406097649,
+      "pageSaidDone": true,
+      "pageOutcome": "unchanged",
+      "changesShown": [],
+      "pageText": "Your edit could not be made.\n\nYour change would make the game say something it does not do: \"Watch for Patrol Spotters.\" names Patrol Spotter, but no Patrol Spotter appears anywhere in the game. Nothing was changed.\n\nYour game is unchanged. That edit was not counted: we could not do that kind of change.\n\nYou could ask for one of these instead:\n\nChange a name or a line of dialogue.\nChange how a character or a place looks.",
+      "seconds": 58.8,
+      "outcome": "unsupported",
+      "cost": 0.3424,
+      "changes": [],
+      "suggestions": [
+        "Change a name or a line of dialogue.",
+        "Change how a character or a place looks."
+      ],
+      "error": "Your change would make the game say something it does not do: \"Watch for Patrol Spotters.\" names Patrol Spotter, but no Patrol Spotter appears anywhere in the game. Nothing was changed.",
+      "gameVersion": 1,
+      "published": true
+    },
+    {
+      "i": 2,
+      "prompt": "Add a night race with headlights.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797406112536,
+      "httpStatus": 200,
+      "jobId": "6yidgwd7sq4vhrdt",
+      "finishedAt": 1797406174788,
+      "pageSaidDone": true,
+      "pageOutcome": "unchanged",
+      "changesShown": [],
+      "pageText": "Your edit could not be made.\n\nYour change would make the game say something it does not do: \"Watch for Patrol Spotters.\" names Patrol Spotter, but no Patrol Spotter appears anywhere in the game. Nothing was changed.\n\nYour game is unchanged. That edit was not counted: we could not do that kind of change.\n\nYou could ask for one of these instead:\n\nChange a name or a line of dialogue.\nMake the game or a boss easier or harder.\nChange how a character or a place looks.",
+      "seconds": 62.3,
+      "outcome": "unsupported",
+      "cost": 0.8573,
+      "changes": [],
+      "suggestions": [
+        "Change a name or a line of dialogue.",
+        "Make the game or a boss easier or harder.",
+        "Change how a character or a place looks."
+      ],
+      "error": "Your change would make the game say something it does not do: \"Watch for Patrol Spotters.\" names Patrol Spotter, but no Patrol Spotter appears anywhere in the game. Nothing was changed.",
+      "gameVersion": 1,
+      "published": true
+    }
+  ],
+  "revisions": {
+    "used": 0,
+    "limit": 3
+  }
+}

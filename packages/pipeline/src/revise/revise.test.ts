@@ -126,6 +126,7 @@ describe("runRevision on the fixture games", () => {
     expect(r.output.reason).toMatch(/single-player/);
     expect(r.output.suggestions).toEqual(["Add a race against a rival to the Pinewood."]);
     expect(r.output.stats!.editCalls).toBe(0);
+    expect(r.output.worked).toBe(false);
     expect(r.output.bundle).toBeUndefined();
     // When the reading call fails, keywords still answer.
     const k = await revise(ember, "Add online multiplayer", null);

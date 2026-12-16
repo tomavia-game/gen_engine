@@ -58,7 +58,9 @@ const slug = state.slug ?? cfg.slug ?? "game";
 const log = (m) => console.log(`[${new Date().toISOString().slice(11, 19)}] ${slug}: ${m}`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const prompts = (cfg.revisions ?? []).slice(0, 3);
+// Three by default, the number of edits a game may publish. STUDY_REV_MAX raises it for a game whose earlier
+// requests were refused and so used none of its edits (the site itself still holds the limits).
+const prompts = (cfg.revisions ?? []).slice(0, Math.max(1, Number(process.env.STUDY_REV_MAX) || 3));
 if (!prompts.length) { log("the config has no revisions"); process.exit(0); }
 if (state.status !== "done" || !state.gameId) { log(`the game is not done (status ${state.status ?? "none"}): nothing to revise`); process.exit(1); }
 if (!secret.editToken) { log("no edit token in secret.json: cannot revise"); process.exit(1); }

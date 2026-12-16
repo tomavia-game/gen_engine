@@ -13,6 +13,7 @@
  * ladder to tell a tool dead end from any other unreachable win (stages/open-ladder.ts, stripStatic).
  */
 import type { Block, GameSpec, Item, Recipe } from "@gen/spec";
+import { givenAt } from "@gen/verify";
 
 const NATURAL = new Set(["tree", "plant", "rock", "ore", "soil"]);
 
@@ -32,15 +33,14 @@ export interface LadderPlay {
 
 const tierOf = (t: Item) => Math.max(1, Math.round(t.n || 1));
 
-/** What the player is handed outside mining and crafting: start items, shop stock, give_item and spawn_item. */
+/**
+ * What the player is handed outside mining and crafting: start items, shop stock, the hand-outs of rules, and the
+ * give_item and spawn_item of the story itself (story missions, the finale and what they require; @gen/verify
+ * `givenAt`). A side mission's reward is not counted (issue #216: an act-2 activity's 4 Scrap made the circle of a
+ * first mission invisible, and the note said "whole").
+ */
 function givenItems(s: LadderSpec): Set<string> {
-  const given = new Set<string>([...s.player.items.map((i) => i.item), ...s.npcs.flatMap((n) => n.shop.map((x) => x.item))]);
-  const acts = [
-    ...s.quests.flatMap((q) => [...q.rewards, ...q.stages.flatMap((st) => [...(st.then ?? []), ...(st.begin ?? [])])]),
-    ...(s.rules ?? []).flatMap((r) => r.do),
-  ];
-  for (const a of acts) if (a.do === "give_item" || a.do === "spawn_item") given.add(a.ref);
-  return given;
+  return givenAt(s, "story", { rules: true });
 }
 
 /**

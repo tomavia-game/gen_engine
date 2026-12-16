@@ -1,0 +1,19 @@
+{
+ "order": 1,
+ "round_a": false,
+ "slug": "moon-rover",
+ "kind": "open world on a moon colony, driving and repairs, chase camera, standard; written by SubQ Savant (confirms #233: the open-world sheet is offered and the job is an open world)",
+ "model": "savant",
+ "prompt": "An open world on a small moon colony. I am a rover mechanic. Drive rovers between the domes, deliver spare parts, repair broken airlocks, get back under cover before each dust storm, and at the end restart the colony's main reactor.",
+ "answers": {
+  "camera": "chase",
+  "size": "M",
+  "difficulty": "standard",
+  "features": "interiors,secrets"
+ },
+ "controls": {
+  "preset": "wasd"
+ },
+ "revisions": [],
+ "round": "d"
+}

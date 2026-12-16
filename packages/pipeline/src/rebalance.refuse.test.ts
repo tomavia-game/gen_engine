@@ -254,6 +254,38 @@ describe("reverify brings a stored open world forward with the compile settles (
 });
 
 /** reverify with a report computed from the spec and options verification gets. */
+describe("one republish where both rules apply (R1 and the repaired list)", () => {
+  it("a settle changes a group AND the fresh balance is harder: the published number is kept and said, and the group change is named", async () => {
+    const s = parseSpec(structuredClone(Object.values(FIXTURES).find((x) => x.open && (x.factions ?? []).length >= 2)!));
+    const [a, b] = s.factions!;
+    const member = a!.members[0]!;
+    b!.members = [...b!.members, member];
+    const boss = s.bosses[0]!.id;
+    const published = { [`${boss}.hp`]: 0.8 };
+    const both = (x: GameSpec) => x.factions!.filter((f) => f.members.includes(member)).length > 1;
+    next.reportOf = (x) => report({
+      human: undefined,
+      balance: { [`${boss}.hp`]: 1.2 },
+      playtests: [{ outcome: "won", questsDone: x.quests.map((q) => q.id), stagesDone: {} } as unknown as VerifyReport["playtests"][number]],
+      issues: both(x) ? [{ code: "open.faction_shared_member", severity: "error" as const, path: "factions[1].members[0]", message: "x" }] : [],
+    });
+    let re;
+    try {
+      re = await reverify({ ...bundle, spec: s, balance: published }, {});
+    } finally {
+      next.reportOf = undefined;
+    }
+    expect(re.ok).toBe(true);
+    // R1: the published number stays, and the notes say so.
+    expect(re.bundle!.balance[`${boss}.hp`]).toBe(0.8);
+    expect(re.notes.some((n) => n.startsWith(`${boss}: kept as published: hp x0.8`))).toBe(true);
+    // The settle's change is in the game returned and has its own line; never "nothing a player sees changed".
+    expect(both(re.bundle!.spec)).toBe(false);
+    expect(re.repaired?.some((l) => / no longer fight for /.test(l))).toBe(true);
+    expect(re.repaired?.join(" ")).not.toMatch(/nothing a player sees changed/);
+  });
+});
+
 async function reverifyWith(s: GameSpec, reportOf: NonNullable<typeof next.reportOf>) {
   next.reportOf = reportOf;
   try {

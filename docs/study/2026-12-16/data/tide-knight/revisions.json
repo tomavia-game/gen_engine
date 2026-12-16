@@ -1,0 +1,60 @@
+{
+  "gameId": "x4xz2hjzcj79wbbg",
+  "entries": [
+    {
+      "i": 1,
+      "prompt": "Add a shop in the first village that sells a stronger claw.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797405889935,
+      "httpStatus": 200,
+      "jobId": "mpn8i5vrkwawc65a",
+      "finishedAt": 1797405931180,
+      "pageSaidDone": true,
+      "pageOutcome": "unchanged",
+      "changesShown": [],
+      "pageText": "Your edit could not be made.\n\nYour change would make the game say something it does not do: \"Buy it from Pip at Pip's Stall in Tidewhistle Village for Sea Glass.\" names \"Pip\" as where Sharp Claw comes from, but buy it from Clink in Tidewhistle Village. Nothing was changed.\n\nYour game is unchanged. That edit was not counted: we could not do that kind of change.\n\nYou could ask for one of these instead:\n\nMake the game or a boss easier or harder.\nChange how a character or a place looks.",
+      "seconds": 41.2,
+      "outcome": "unsupported",
+      "cost": 0.42110000000000003,
+      "changes": [],
+      "suggestions": [
+        "Make the game or a boss easier or harder.",
+        "Change how a character or a place looks."
+      ],
+      "error": "Your change would make the game say something it does not do: \"Buy it from Pip at Pip's Stall in Tidewhistle Village for Sea Glass.\" names \"Pip\" as where Sharp Claw comes from, but buy it from Clink in Tidewhistle Village. Nothing was changed.",
+      "gameVersion": 1,
+      "published": true
+    },
+    {
+      "i": 2,
+      "prompt": "Make the caves darker and more mysterious.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797405949509,
+      "httpStatus": 200,
+      "jobId": "svfnv6twa9fz726y",
+      "finishedAt": 1797406000694,
+      "pageSaidDone": true,
+      "pageOutcome": "unchanged",
+      "changesShown": [],
+      "pageText": "Your edit could not be made.\n\nThe new version also changed parts of the game you did not ask about, so we did not publish it.\n\nYour game is unchanged. That edit was not counted: the new version was not published.\n\nYou could ask for one of these instead:\n\nAsk for one smaller change at a time.\nChange a name or a line of dialogue.\nMake the game a little easier or harder.",
+      "seconds": 51.2,
+      "outcome": "unproven",
+      "cost": 0.2209,
+      "changes": [],
+      "suggestions": [
+        "Ask for one smaller change at a time.",
+        "Change a name or a line of dialogue.",
+        "Make the game a little easier or harder."
+      ],
+      "error": "The new version also changed parts of the game you did not ask about, so we did not publish it. Your game is unchanged.",
+      "gameVersion": 1,
+      "published": true
+    }
+  ],
+  "revisions": {
+    "used": 0,
+    "limit": 3
+  }
+}

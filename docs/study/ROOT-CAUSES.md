@@ -109,6 +109,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Root cause (stream K, worker C's finding):** the chase target had no driver (compile's `spawn_vehicle` with no crew is never driven), ramming at matched speed did no damage, and the target ran before the player had a ride; the study's guess (the target outruns the player) was wrong. `simplify` then turned every failing chase into a drive, and `creatorChanges` named only the new stage lines.
 - **Fix:** on `claude/dazzling-turing-xmvez6-openworld` at `aae9d3e9` (Milestone 2; not on the integration tip `8857f0b1`): `bbf90e5b` (sim: a chase target with no crew is driven; it waits until the player is in a vehicle or hurts it; a ram by the player's vehicle takes a fixed share of its health: `packages/sim/src/open/missions/ram.ts`, `MISSION.chaseRams`), `4e68c359` (bot: fetches a fast ride first, never boards the target), `af6f46fd` (compile starts a chase target a district away; the ladder's first rung for a chase, `fairChase`, before it softens or becomes a drive). On the ringside reconstruction the finale's chase stage passes in 31 s.
 - **Check:** `packages/verify/src/dynamic/open/chase-run.test.ts`, "the bot wins it against a crewless and a crewed Street Racer" (base seam: drives `OpenBot` directly, not through `playtest.ts`, whose name the proof harness takes for a test helper; copied alone onto `f6758bc6` it fails in 4 s with "time cap of 300s reached" on the crewless racer, passes now in 6 s); also `packages/verify/src/dynamic/open/chase.test.ts` (same chase, three cases); sim tests for the driven target, the chase start and the ram rule; compile and ladder chase tests.
+- **Base-seam check (stream K, to be pushed on `-openworld`):** `packages/verify/src/dynamic/open/chase-run.test.ts`, "the bot wins it against a crewless and a crewed Street Racer" (drives OpenBot directly; on f6758bc6 it fails in about 4 s with "time cap of 300s reached" on the crewless racer; passes on the branch in 6 s). The older `chase.test.ts` also runs on the base and fails there; the first proof run misfiled it (a helper-detection fault in `prove-causes.mjs`, since fixed).
 - **Rule:** a chase is playable before the ladder touches it (the target is driven, waits for the player's ride, and can be rammed down), and the ladder tries a fairer chase before it softens it or makes it a drive.
 - **Round C:** (to be replayed: round B config 01, Milestone 2 build)
 
@@ -118,8 +119,10 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Root cause:** verification runs only on the complete spec (`runPipelineDetailed`, `packages/pipeline/src/run.ts`); nothing looks at the tool ladder when districts, blocks, tools, recipes and seals first exist (the preview compile after the skeleton and crafting stages).
 - **Fix:** part, `61c434d` (`-openworld` and integration): the job now carries a note from that preview ("tool ladder before the fill: whole" or what is out of reach), at no model cost, and compile mends the ladder there. Not done: re-asking the crafting stage or failing early when the preview's solver finds no win (it adds a prompt path; measured saving on this game about a quarter of the spend and four minutes). Stays open for that part.
 - **Check:** `packages/pipeline/src/compile/open/ladder-preview.test.ts`, "the skeleton-and-crafting compile of a misaligned ladder is winnable, and no rock or ore is flattened to bare hands" (base seam: `compile` and `staticCheck`; on `f6758bc6` it fails with `progress.circular` on `craft iron_pick`, passes now). It proves the part that is fixed, that the preview compile mends the ladder; the job note (`ladderNote`) is new API and has no base seam short of a whole pipeline run. Also `packages/pipeline/src/compile/open/tiers.test.ts`.
+- **Base-seam check (stream K, to be pushed on `-openworld`):** `packages/pipeline/src/compile/open/ladder-preview.test.ts`, "the skeleton-and-crafting compile of a misaligned ladder is winnable, and no rock or ore is flattened to bare hands" (compile and staticCheck; on f6758bc6 it fails with `progress.circular` on craft `iron_pick`). It proves only the part that is fixed (the preview compile mends the ladder); the job note (`ladderNote`) has no base seam short of a whole pipeline run and stays unproven.
 - **Rule:** (part) the tool ladder is checked and mended when districts, blocks, tools and seals first exist, before the fill is paid for; failing early on an unprovable plan is not yet a rule.
 - **Round C:** (to be replayed: round B config 03's timeline, time from the last model call to the verdict)
+- **Seen again in round C:** last-ferry (#216; comments on #45 and #169): the preview note said "tool ladder before the fill: whole" on a game whose first mission could not be done, because `toolLadder` counts an act-2 mission's Scrap reward as held from the start; the circle was visible on the spec after the skeleton and crafting stages, and the job spent 485 s and $2.75 before failing.
 
 ### #46: ensureTargets puts targets in the wrong place or copies one: stashes at home, "3 Relay Mast As"
 - **Seen in:** cannery-row, ringside-couriers, round A; severity major; area pipeline
@@ -127,6 +130,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Root cause (commit message):** `ensureTargets` (`packages/pipeline/src/compile/open/missions.ts`) put targets nobody wrote in the first district after the start (the player's own warehouse in cannery-row) and, for a ref naming one of a lettered family (`relay_box_a` beside `_b` and `_c`), made copies of A instead of counting the family.
 - **Fix:** `31c2077`. A lettered ref becomes its family stem; new targets go where the mission is (`missionPlace`: the stage's place, a landmark its line names, its begin actions, the other stages, the giver); breakables the stage names that already stand there become the targets.
 - **Check:** `packages/pipeline/src/compile/open/targets.test.ts`, "a destroy stage naming one of a lettered family counts the family, and added targets stand where the mission is" (base seam: `compile` and `decompile` only; on `f6758bc6` it fails with ref `relay_box_a` where `relay_box` is expected, and with its first half removed, with the stashes in `harbor_row` instead of `palm_heights`; passes now). Also `packages/pipeline/src/compile/open.test.ts`, three tests ending "(#46)" (that file imports `./open/sense`, which the base lacks).
+- **Base-seam check (stream K, to be pushed on `-openworld`):** `packages/pipeline/src/compile/open/targets.test.ts`, "a destroy stage naming one of a lettered family counts the family, and added targets stand where the mission is" (compile and decompile only; on f6758bc6 it fails with ref `relay_box_a` where `relay_box` is expected, and with the stashes in `harbor_row` instead of `palm_heights`).
 - **Rule:** a target compile adds stands where the mission is, and a lettered ref means its family, never copies of one member.
 - **Round C:** (to be replayed)
 
@@ -138,15 +142,17 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/pipeline/src/stages/changes.test.ts`, "the creator's change list names what the ladder took (issue #48)": the open step's line per lock (regional key and ability gates, open-world tool and flag gates), many locks as one line, a rename line that does not repeat the protected name, trim and layouts per place, a softer boss, plain enemies and an added weapon, the spine's characters and lost quest steps, and no lines for an untouched game. Every case fails on the old `changes.ts` (no line). Base-seam check (stream F, `b1f2fdee` on `-gallery`): `packages/pipeline/src/stages/changes.base.test.ts` imports only `creatorChanges` and the spec fixtures, both on the base; with every gate removed from every way of top_lanternfox, side_emberwake and open_sundered_vale it expects a change list that names an opened way: 3 of 4 fail on f6758bc6 ("expected 0 to be greater than 0"), 4 of 4 pass with the fix. The protected-name rename half has no base-seam check (on the base the rename happened before the written spec was taken).
 - **Rule:** the creator's change list is computed from what the game as written had and the shipped game lacks, for every kind of part a ladder step can change, after every rename.
 - **Round C:** (to be replayed)
+- **Seen again in round C:** paper-fox, kitchen-titans, oasis-keepers, dry-gulch, tide-knight, redline-canyon, sunken-library (comments on #48; #223, #248): auto-balance raises and a summon cut not told, a line that says a promise is gone when it is not ("no quest asks you to deliver something"), a lost step reported while the gate that asks for it stays, a boss count ignored ("the boss is Grand Souffle" for two bosses), the kind of game changed with no line, and the Canyon Cup's race made a reach with no line.
 
 ### #49, #43: A promise of the request is dropped silently: checklist misses relabelled warnings, and the repair arms a "no fighting" game
 - **Seen in:** sky-shepherd (sky-shepherd-02, -03), clockwork-mouse (clockwork-mouse-05), hotel-heron (hotel-heron-07), round A; severity major (both); area pipeline (with verify). #43 is stream K's issue; its cause and most of its fix are stream D's #49 work.
 - **Symptom:** `verify()` on three shipped games reports `checklist.fail` errors (no fighting; four places and a vertical climb; light for the dark cellar) while the job said "done", and the creator read "Cut to make the game playable: No fighting: Juniper carries only the Shepherd's Crook and never attacks." or "Cut to make the game playable: The climb has 4 stages, ending at the Clock Face.". Woolwind, a "no fighting" open world, shipped with a sword-swinging crook, a defeat stage and a boss (#43).
 - **Root cause:** `blocking()` in `packages/pipeline/src/stages/fixes.ts` excludes `checklist.fail`, every repair loop in `stages/repair.ts` skips it, and `finishResult` rewrote the remaining ones to `warn`; `creatorChanges` (`stages/changes.ts`) put the checklist line after "Cut to make the game playable:", a double negative that names the promise, not what the game has. For the no-fighting line the repair itself broke the promise: the skeleton wrote a boss win and a defeat stage for a `combat: none` game (compile also adds "defeat the final boss" to a regional main quest), static verify reported `player.cannot_damage`, and `staticCodeFix` in `repair.ts` answered it with `weaponFix` (`fixes.ts`), turning the "no attack" weapon into a swing. The checklist check could not see it either: `uses_weapon_kind none` in `packages/verify/src/checklist.ts` passed whenever any weapon of kind none was held. The same path armed six stored smoke results of peaceful prompts (paper boat, paper bird, mole: `no_attack` became `melee_swing`). Upstream (stream D, recommended): the brief prompt pushes a boss into every game ("a boss, or a set-piece challenge"). For hotel-heron the lantern's only source, a quest, was cut by static degradation (`degrade`), and only ladder steps re-home promised abilities (`keepPromised` in `stages/tidy.ts`); this part is inferred, since the written game was not stored.
 - **Fix:** `90647ec` and `96b6384` (`-controls` and integration). A checklist miss stays an error in the shipped report (`report.ok` follows the verdict, which still does not block on non-core misses). One table, `PROMISE_RULES` in `stages/promises.ts`, says per check kind what repairs it, what breaks it and whether a miss fails the job; only "no fighting" is core. `weaponFix` never arms a game that promised no fighting; `peaceFix` takes the fights out in the static phase (in open worlds too: a boss win becomes the finale's, defeat stages become trips, districts lose hostile spawns, fighting companions become medics, `spawn_enemy` actions go) and is re-applied after model rounds; the sheet's `combat: none` becomes the checklist line in the first build (`withSheetPromises`). A broken core promise at the end fails the job with "You asked for no fighting, and we could not make this game work without a fight. ...". Every other unmet line ships with one plain sentence at the top of `Job.changes`. An ability lost to a static cut is put back in a chest (`keepAbilities`). A ladder step that breaks a line the game kept is logged. The prompt half (`0185d05f`, `-controls` only): a game whose sheet says no fighting gets a `NO_FIGHTING` line in its design axes telling every stage what that rules out (other games' prompts byte-identical). Stream K's `ce3952a` adds no boss stage to a combat-none finale. Still open under #43 (stream K and D): hostile hazards and hunted animals in a peaceful open world, enemies to dodge and `spawn_enemy` in regional rules, police in a city.
-- **Check:** fail on the old code: `packages/verify/src/peace.test.ts` "a weapon of kind none does not keep it while the game still has fights"; `packages/pipeline/src/stages/promises.test.ts` "weaponFix never arms a game that promised no fighting", "regional ladder: the game ships without a fight, and the creator is told plainly", "open-world ladder: Woolwind as written ships peaceful, won by its finale" (the shipped Woolwind spec with the crook back to kind none, as the study's trace has the written game), "a rung that breaks a promise the game kept is recorded, and the creator is told what the game has instead" (the study's reconstruction of the four-room climb), "names what the game has instead, never a double negative" (clockwork-mouse reconstruction against the shipped spec); `packages/pipeline/src/stages/tidy.test.ts` updated to the new wording; the prompt half: `the axes of a game with no fighting (study #49)` ("tell every stage what the promise rules out"). Not reproduced end to end: the lantern's loss through static degradation ("the Storm Lantern comes back when a cut took its only source" is a unit test). Where two of these tests really are (from the proof run): "tell every stage what the promise rules out" is in `packages/pipeline/src/prompts/peace.test.ts`, and "the Storm Lantern comes back when a cut took its only source" is in `stages/promises.test.ts`, not in `tidy.test.ts`.
+- **Check:** fail on the old code: `packages/verify/src/peace.test.ts` "a weapon of kind none does not keep it while the game still has fights"; `packages/pipeline/src/stages/promises.test.ts` "weaponFix never arms a game that promised no fighting", "regional ladder: the game ships without a fight, and the creator is told plainly", "open-world ladder: Woolwind as written ships peaceful, won by its finale" (the shipped Woolwind spec with the crook back to kind none, as the study's trace has the written game), "a rung that breaks a promise the game kept is recorded, and the creator is told what the game has instead" (the study's reconstruction of the four-room climb), "names what the game has instead, never a double negative" (clockwork-mouse reconstruction against the shipped spec), "the Storm Lantern comes back when a cut took its only source" (a unit test: the lantern's loss through static degradation is not reproduced end to end); `packages/pipeline/src/stages/tidy.test.ts` updated to the new wording; the prompt half: `packages/pipeline/src/prompts/peace.test.ts` "tell every stage what the promise rules out".
 - **Rule:** a promise of the request is never dropped silently: a broken core promise (no fighting) fails the job, every other unmet line is told to the creator as what the game has instead, and no repair may break a promise the game kept (`PROMISE_RULES` says what breaks each).
 - **Round C:** (to be replayed; round B re-makes all three prompts: configs 04, 05, 08)
+- **Seen again in round C:** redline-canyon (comment on #43; #251): a racing game with "no weapons and no fighting" ships street events that ask for a fight, a law sniper with bullets, a finale arena with 31 police spawns, and a car that kills the walking police.
 
 ### #53: A lost boss fight was answered by cutting every place; the minions were never touched
 - **Seen in:** clockwork-mouse, round A; severity major; area pipeline
@@ -154,6 +160,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Root cause:** `bossFix` (`packages/pipeline/src/stages/fixes.ts`) lowered the boss's own tiers only; rung 3 of `verifyAndRepair` (`packages/pipeline/src/stages/repair.ts`) ran one fixed list whatever the failing class, with trim, open and layouts before the one fight step and the spine after it.
 - **Fix:** `44e86bbf` (`-difficulty` at `fa5be1e4`, Milestone 2, not in Milestone 1): `bossFix` softens the boss's own summons by a tier; `summonFix` drops a summon from crowded phases from the second boss round (`bossRound`); for a boss-only failure rung 3 runs softer and summons first (`bossFirst`). Not done: keeping the region's flyers out of the boss room, and the place cuts that still follow the fight steps when those do not pass (stream L's part).
 - **Check:** `packages/pipeline/src/stages/fixes.test.ts`, "a lost or too-hard boss is answered at the fight" (the minion was untouched and trim came first before). Through the base's own seam (`verify` on the stored bundle; runs on f6758bc6, fails there by assertion): `packages/verify/src/dynamic/study-proof.test.ts`, "#53: the boss's summons are softened and named, not left untouched" (verify half only; the ladder's order is in the pipeline).
+- **Base-seam check (stream G, `93cd5094` on `-difficulty`, Milestone 2):** `packages/verify/src/dynamic/study-proof.test.ts` imports nothing new: `verify()` on a stored study bundle (copies in `packages/verify/src/dynamic/fixtures/study/`), reading only balance, issue codes and playtests. For #53, clockwork-mouse: a `brass_owl.minions` entry below 1 and a `human.boss_floor(_hard)` issue whose hint names the summons; fails by assertion on f6758bc6, passes on G's tip. It proves the verify half only; the ladder's answer is in the pipeline, which this seam cannot reach.
 - **Rule:** a boss-class failure is answered at the fight (the boss, then its summons) before any place is cut.
 - **Round C:** (to be replayed: round B config 05)
 
@@ -165,6 +172,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/pipeline/src/assets/study-a.test.ts`, describe "#55" (seven tests over the study's own bundles: police are police, the white-suited boss, item kinds, the inspector and the glove, the golem, the crow and the scarecrow flag, the owlet, Rain Courier's icons, Woolwind's clouds); `kind.test.ts`. All but the golem test fail on the picker before the change (the golem was already fixed earlier the same day).
 - **Rule:** every entity slot is held to the kind its look names; a pick of another kind is returned flagged (`kindMismatch`, poor), never passed as a match.
 - **Round C:** (to be replayed)
+- **Seen again in round C:** paper-fox (comment on #55): the Crumple Pup, a crumpled paper ball shaped like a dog, is drawn as a realistic War Hound in a padded coat, not flagged.
 
 ### #56: The small asset-match model overrules a much better offline match and clears the poor-match flag
 - **Seen in:** cannery-row, sky-shepherd, round A; severity major; area pipeline
@@ -183,6 +191,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `study-a.test.ts`, describe "#57" (titles and pronouns, animal versus person, sex, one proportion per cast) and `kind.test.ts` "figure"; each fails on the old code.
 - **Rule:** a character's species, sex and title are read from its own name and text, an animal is never drawn as a person, and a cast keeps one proportion where the library allows.
 - **Round C:** (to be replayed)
+- **Seen again in round C:** oasis-keepers (comment on #57): Rafa, an old well-digger in a head wrap, is drawn as a mole in a miner's helmet.
 
 ### #59: The tile set follows the wrong biome: a castle for a clock and a hotel, city props on a farm
 - **Seen in:** clockwork-mouse, hotel-heron, sky-shepherd, round A; severity major; area pipeline
@@ -210,6 +219,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/pipeline/src/assets/spend.test.ts`, "custom sprites by how central and how wrong (#61)": "a straw scarecrow hero the library can only draw as a person is generated first" and "an unused image goes to a final boss the match model rated a fit but that is the wrong kind of thing"; both fail on the code before 43b344b. Base-seam check (stream B, `0e4b018e` on `-visuals`): `packages/pipeline/src/assets/proof61.test.ts` imports only what existed at f6758bc6 and goes through `AssetJob`, with the library pinned to the base's (assets whose `source.batch` starts with `fb_` dropped). On the base it fails by assertion: with one image allowed and a scarecrow hero the library cannot draw, the image is spent on `sprite:enemy:frost_mite` instead of `sprite:player`; with two images and a boss carrying Victor Krall's look, both are left unused. Shown for the boss case only: the current code rightly leaves an image unused when nothing is wrong.
 - **Rule:** the image allowance is spent in full, first on the most central slot whose pick is unresolved, the wrong kind or poor, judged from the picked asset itself.
 - **Round C:** (to be replayed)
+- **Seen again in round C:** paper-fox, oasis-keepers, tide-knight (comments on #61): the generated pictures went to minor parts while the named final boss (the paper shredder; Simoom) and the last landmark (the Sleeping Whale, drawn as a field hospital tent) got library art.
 
 ### #62: One character, two looks: the NPC and the boss form are drawn as different characters
 - **Seen in:** ringside-couriers, cannery-row, sky-shepherd, round A; severity major; area pipeline
@@ -255,6 +265,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/pipeline/src/stages/open-keys.test.ts` ("Lanternfox: every key gate opens, and no item.key_unused is left"), through `openFix` and @gen/verify's static checks, importing only modules present on the base f6758bc6: on the base it fails by assertion (two `item.key_unused`; run in a worktree of the base), and passes now. Also `packages/pipeline/src/stages/locks.test.ts`: the narrow open on Emberwake opens only pinewood's gate and leaves the Summit Gate and its key door; after `open` or `spine` (with the tidy) on Emberwake and Lanternfox every key left is still asked for and no line names a removed key; the plate test; the Job.changes lines; full `open` loses the lock core while the narrow one keeps it.
 - **Rule:** the ladder opens only the locks the failure names, takes away what a lock leaves (keys, plates, lines), and keeps the locks the request names as part of its core.
 - **Round C:** (to be replayed; round B config 06 re-makes the prompt)
+- **Seen again in round C:** tide-knight (#243, own entry): the same class through another rung: `regionFix`, rung 1, deletes every gate that is not a key or boss gate, the metroidvania's ability gates included, and rung 1 is not checked against the core, which holds key gates only.
 
 ### #69: Nothing to defend in a defend-the-field game: nothing attacks the pumpkins, no way to lose
 - **Seen in:** pumpkin-watch, round A; severity major; area pipeline
@@ -273,6 +284,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/pipeline/src/stages/changes.test.ts`, 18 cases with exact sentences.
 - **Rule:** every loss a ladder step makes to a mission is told to the creator in one plain sentence, from the objective before and after.
 - **Round C:** (to be replayed: round B config 01)
+- **Seen again in round C:** dry-gulch, redline-canyon (comments on #72): after a stealth step became a walk, Jody Reed still asks to follow Hank Moss unseen and Tess still offers "Follow Fitz Harlan ... without being seen".
 
 ### #73: The boss is fought under "Clear the guards"; his own stage passes at once, his taunt after death
 - **Seen in:** ringside-couriers, cannery-row, round A; severity minor; area pipeline (fixed in the sim)
@@ -291,6 +303,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** a stage line names the place the engine points at, or none.
 - **Not done:** dialogue lines and mission descriptions are not checked for places; the offer card's district (worded before the stage's spawns exist) is unchanged; discover stages are not checked (their finds are anywhere).
 - **Round C:** (to be replayed)
+- **Seen again in round C:** redline-canyon (comment on #76): the Torn Route Map is "in Slag Mill Yards" (quest text), "at Smelter Gate" (stage line), "in Red Rock Rim" (Dee's line) and elsewhere by the guide.
 
 ### #77: "Yard Courier" promises Patch Kit deliveries and sends the player to drive taxi fares
 - **Seen in:** ringside-couriers, round A; severity minor; area pipeline
@@ -373,7 +386,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Symptom:** the second hover-bike drawn as a hover car, the cargo truck as a pickup, both law cars as a muscle car and a sports coupe, a dock skiff as a pirate sloop, a cab as a hatchback.
 - **Root cause:** `resolveNeeds` preferred an asset unused in the vehicle group if it scored within 75% of the best, whatever kind it was; `openNeeds` (`open.ts`) built the strict pool from the kind role only, so a `fast_car` with a siren never reached `veh_police_cruiser` (role `car`), and the `avoid` filter for other settings kept the only skiff out of a modern harbour.
 - **Fix:** `daffa93d` (`-art` only; worker commit `73dd45f`). Variety never trades the kind: an unused asset replaces the best only when it is the same kind, body and archetype family and scores at least 75% as well; otherwise vehicles share the asset and a hue turn tells them apart. Law vehicles look for police art of their kind, then of any car kind (`LAW_CARS`), and must have it; civilian vehicles never take police art; the head noun of the name and look ranks within the kind and the right kind comes before the setting filter.
-- **Check:** `study-a.test.ts`, describe "#87" ("Rain Courier's vehicles", "a law vehicle of kind fast_car reaches the police car", "a goat mount ... is reported") and `kind.test.ts` "a law vehicle needs police art"; each fails on the old code. The goat test's full name (from the proof run): "a goat is ridden as a goat, and what the library cannot draw is reported, not silently something else (sky-shepherd, pumpkin-watch)".
+- **Check:** `study-a.test.ts`, describe "#87" ("Rain Courier's vehicles", "a law vehicle of kind fast_car reaches the police car", "a goat is ridden as a goat, and what the library cannot draw is reported, not silently something else (sky-shepherd, pumpkin-watch)") and `kind.test.ts` "a law vehicle needs police art"; each fails on the old code.
 - **Rule:** variety never trades the kind, and a law vehicle gets police art or is flagged.
 - **Round C:** (to be replayed)
 
@@ -403,6 +416,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/pipeline/src/stages/pace.test.ts`: both shipped bundles with the study's measured bot times are reported (with the exact creator line); a game near its length, an unwon game and an open world are not.
 - **Rule:** a regional game whose measured play is well under the length asked tells the creator so (`pace.short`); making it longer is not yet a rule.
 - **Round C:** (to be replayed)
+- **Seen again in round C:** kitchen-titans (comment on #94): asked "quick, five to eight minutes", the bots finish in 1:46 to 3:16 after the ladder cut two of four places and one of three bosses, while the human report says about 6 minutes.
 
 ### #96: Regional cuts leave dead parts: beetles never placed, keys to nothing, a dark cellar
 - **Seen in:** clockwork-mouse, hotel-heron, round A; severity minor; area pipeline
@@ -485,6 +499,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** a race is as long as its reward says, whatever the distance between the two places the model named.
 - **Not done:** a race whose text promises a rival ("Race the Black Roadster") still has none; the minimum is short of the issue's "a minute or more" (a minute at car speed is about 900 tiles, mostly laps in these worlds): the table is there to raise.
 - **Round C:** (to be replayed)
+- **Seen again in round C:** redline-canyon (comment on #110; #249): routes meet the minimum on paper, but four to six checkpoints let the player drive the shortest road between them (9.5 to 36.6 s), lapped routes put checkpoints on the same spots, and no race has a rival car.
 
 ### #111: The shop sells "Static Grenade" and "Static Grenades" as two different things
 - **Seen in:** ringside-couriers, round A; severity polish; area pipeline
@@ -605,6 +620,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Fix:** text only for now: compile repair `packages/pipeline/src/compile/rescue.ts` (`honestRescues`, regional games): a talk stage whose text says rescue, free or save, for a person outside the start region, reads "Find <name> in <place>", and a sentence of the win text or of that person's lines that says they went home or got back is dropped. Not done, written up for a later change: an optional NPC field in `packages/spec/src/spec.ts`, `after?: { quest: string; stage: number; region: string; at: string }` ("once stage `stage` of `quest` has passed, this person stands at landmark `at` of `region`"), placed by worldgen in both regions and shown by the sim in the right one from the quest state when an area is built or entered (deterministic, no teleport in view), the guide sending the player to where they now stand, and compile filling it for rescue talk stages.
 - **Check:** `packages/pipeline/src/compile/rescue.test.ts` on the shipped drowned-archive spec: "Free Pell in the Upper Stacks" becomes "Find Pell in Upper Stacks"; a win sentence and a line claiming a return are dropped; games without a rescue are unchanged.
 - **Round C:**
+- **Seen again in round C:** sunken-library (comment on #106): a new form: "Free Fenn in Fenn's Cell" reaches an empty cell while Fenn stands by the entrance from the start and can be talked to first; nobody moves afterwards.
 
 ### #105: The flooded archive has no water
 - **Seen in:** drowned-archive, round A; severity minor; area pipeline (worldgen, verify)
@@ -613,6 +629,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Fix:** static warning `ability.unneeded` (`packages/verify/src/unneeded.ts`): a top-view game that grants `swim` (by item or at the start) or promises `dash` by an item, with no gate that asks for it. The generator change is not made: water in `top_dungeon` would be a new room feature (a channel across a chamber for a `teach swim` beat when the spec grants and gates swim), which changes the built world of every stored top-dungeon game that has such a beat and the golden hashes, so it needs its own change with a flag for new games only.
 - **Check:** `packages/verify/src/unneeded.test.ts` (the shipped drowned-archive spec warns for the Cork Vest; no fixture warns) and a mutation case in `packages/verify/src/mutations.test.ts`.
 - **Round C:**
+- **Seen again in round C:** sunken-library (comment on #105): better, not fixed: 13 to 14 water tiles per floor of about 1,000 (a real swim gate now), and the text's "drains the water" changes no tile.
 
 ### #145: Region banners repeat the region's name
 - **Seen in:** drowned-archive, pumpkin-watch, clockwork-mouse (real-player pass); severity minor; area pipeline
@@ -638,6 +655,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** a hunt for a named thing counts that thing; a count the world decides is not written into text.
 - **Not done:** no verify code for a stated total (compile removes it instead); Fog and Rye's two collectible items (Silver Flask and Silver Flasks) are #111's family.
 - **Round C:** (to be replayed)
+- **Seen again in round C:** dry-gulch, redline-canyon (comments on #128): a collectible hunt's counts disagree between stage, line, item text, the world and the HUD chip (6, 8, 10; 1, 3, 10).
 
 ### none: round B's detective hotel failed on the live build (job 8spgc25rcdqj69pp)
 - **Seen in:** the study's detective-hotel prompt, round B on the live Milestone 1 build; severity blocker; area pipeline
@@ -679,24 +697,6 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Round B:**
 - **Round C:**
 
-## verify
-
-### #99: [L] The top-view bot dies five times on spikes with a free lane beside it
-- **Seen in:** hotel-heron (world seed 2), round A; severity minor; area verify
-- **Symptom:** On world seed 2 every bot walked into the Cold Cellar's spike room, cut through the spikes toward the exit, died five times and softlocked, while a three-cell lane through the same room was free; the build needed three world rerolls.
-- **Root cause:** `TopNav.cost` in `packages/verify/src/dynamic/nav-top.ts` priced a hazard cell at 12 and a cell beside one like open floor, so A* took the short route through a one-cell gap between spikes and a wall; a corner or a hazard return put the body back on the spikes, and the replanned route was the same. Rerolling the world hid it; no check looks for repeated hazard deaths beside a free lane.
-- **Fix:** this commit (68e78447): a hazard cell costs 40 and a floor cell next to a hazard 2, so the path prefers a lane with room on both sides and crosses a hazard only when that is the only way.
-- **Check:** `packages/verify/src/dynamic/nav-top.test.ts` ("hotel-heron, world seed 2: the mid bot crosses the Cold Cellar's spike room without a death"; softlocked with five deaths on the old code).
-- **Round C:**
-
-### none: a side-view clock tower climb refused three times out of three (stream A's whole-games suite)
-- **Seen in:** stream A's evals whole-games suite, item `side` (a lamplighter's apprentice climbing a stopped clock tower), seed 1234, OpenAI line-up, Milestone 1 tree; three repetitions, all refused with the #38 sentence after 96 to 146 s.
-- **Symptom:** "We could not make the jumps, hazards, gauntlets, moving platforms and climbs in Lamp Row, Weight Shaft and Dial Gallery playable, so we stopped instead of giving you a single Bell Crown", after trim, open_here, open, layouts, softer, bare and spine (13 to 20 full runs).
-- **Root cause:** Not the climbing beats. On the candidate (35314bb0) the first full run of each record fails on logic and on one generated door; once the world seed changes, the bots win whole runs in two of the three, and what still blocks is `inject.gate_leaks`. (1) The model locks the way into Bell Crown twice with the same Winding Key: the connection (`key`) and a door object in the same region (`items` in rep 1 and rep 2, `key` in rep 3); the reference games are written the same way, so that alone is no fault. (2) The side-view door is built as a gate tower measured from the doorway's floor (`gatehouse` in `packages/worldgen/src/side/lin.ts`); beside high ground the player can go over its top, on every world seed the ladder tried (class ii). (3) Rep 1 also had a flag gate set only by a conversation choice the bot could not make (`progress.gate_unsatisfiable`, class iv), which the static code fixes open; rep 3 also stalls on reaching the Slider Boots chest in Wick Walk on its first world (class i or ii, not settled).
-- **Fix:** `b8cfe557`: a leaking door whose lock an exit of the same area also checks (an `items` exit gate on the same item) is a warning, since the exit still stops the player; a leaking key door stays an error (side-view key gates are never on exits). `3087ba18`: a new rung (`easeFix`) builds the places where the bot got stuck one difficulty tier lower, twice, before any beat is cut, and tells the creator the place "is easier to get through". Then a door the world lets the player round on (nearly) every seed tried is opened with the same lock on its way, even when locks are core (`stages/locks.ts` `leakingDoorsToOpen`, the rung `open_leak` before trim; a lock the bot is merely stuck at is still refused). For Milestone 3: the generator fix itself, a gate tower whose top clears the run's highest ground (`gatehouse` in `packages/worldgen/src/side/lin.ts`: `top = max(0, min(gy - 3, minGy) - reach)`), removes the leak but changes 7 of the 8 stored side-view worlds. It needs a generator version the spec carries (an additive optional `meta.gen` integer, absent meaning today's generators; the builder passes it to the layouts, and `gatehouse` keeps the old tower below the new version), set by compile for new games only, so stored worlds keep the tower they were verified with.
-- **Check:** `packages/verify/src/dynamic/gate-leak-exit.test.ts`, `packages/pipeline/src/stages/ease.test.ts`. Replays of the three records (`scripts/replay.ts --ladder --wide`): on the candidate rep 1 ships 4/4 (`simplified`, trim and open_here, the Winding Key lock opened), rep 2 and rep 3 fail; on `l-w2h` rep 1 the same, rep 2 ships 4/4 on the `code` path (seed+1, won four times, every climb kept), rep 3 ships 4/4 after `open_leak` (`simplified in 19.3 s, 7 full runs, steps [open_leak]`). `packages/pipeline/src/stages/leak.test.ts` (a fake verifier: a door leaking on every seed opens and the job ships; a softlock at a key door without a leak is not opened by this rung).
-- **Round C:**
-
 ### none: round B's Straw Sentinel: an item text promises experience the engine does not give
 - **Seen in:** pumpkin-watch (Straw Sentinel), round B (and round A's Moon Seed); severity minor; area pipeline
 - **Symptom:** the Harvest Seed's text said "Collect them to fill your level bar and pick an upgrade" and the synopsis "collecting Harvest Seeds to level up"; experience comes only from a kill and nothing spends the seed (no shop).
@@ -704,6 +704,217 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Fix:** (1) the cards and the `survivor_arena` recipe say experience comes from defeating enemies, pickups are heal drops, currency only with a shop, magnet and pickup_range only with heal drops (identity hashes unchanged); (2) compile repair `settleUnspentCurrency` (`packages/pipeline/src/compile/currency.ts`, regional only): a currency nothing reads (`itemRead`, `packages/verify/src/uses.ts`) becomes a collectible with no currency set, and `itemEffect` never calls it money; (3) verify `item.no_use` and `text.xp_promise`, with a code-only template repair that rewrites the item's text from what it does and drops the synopsis/tagline/intro clause. Commits on l-w4e.
 - **Check:** `packages/pipeline/src/compile/currency.test.ts` (the Straw Sentinel shape and round A's pumpkin-watch bundle compile their currency to a collectible; verify warns and the template step rewrites the Harvest Seed's text and the synopsis; fixtures raise neither) and the mutation case "a currency nothing spends whose text promises a level-up (round B, Straw Sentinel)" in `packages/verify/src/mutations.test.ts`. All fail on the old code.
 - **Round C:**
+
+### #185, #233: On the Savant path the run outlasts clocks sized for the default models: intake is cut and a desert survival world is made as a side-view platformer; the visual check is skipped without a word
+- **Seen in:** oasis-keepers (#233), round C; severity blocker (#233); #185 (minor, round B, cannery-row) seen again in kitchen-titans and oasis-keepers (both SubQ Savant) and in sunken-library (default models), round C; area pipeline (with design: the sheet's genre options)
+- **Symptom:** Sunward Dunes, asked for as a desert survival game ("gather palm wood, clay and stone, craft tools, ... build mud-brick walls"), opened on a from-words sheet that offered side-view kinds of game only and shipped as two side-view stages and a boss; no change line said the kind of game had changed. Both Savant games of round C, and Saltbound, shipped with no visual check (no screenshot asked, or asked and dropped), and nothing told the creator.
+- **Root cause:** stream A: intake runs inside the API request (30 s). On Savant the full intake answer needs 65 to 85 s, so the call was cut at 24 s (`INTAKE_CALL_MS` 12 s times `SUBQ_PROFILE.callScale` 2, `stages/intake.ts`) on every Savant job and the plain-words fallback chose the kind of game. The fallback (`choiceFromPrompt`) read an open world only from "open world", "sandbox" or "free roam", and the sheet for a side-view guess offered side-view kinds only (`genreOptions` in `packages/design/src/onboarding.ts`; the layout question drops `open_world` for a side-view recipe, #119's rule). The visual check (#185, a reading from the timelines and the code, since `visual.skipped` is not stored on a done job): `visualCheck` (`packages/pipeline/src/stages/visual.ts`) skips "behind schedule" with fewer than 25 s left on the run's deadline; on Savant the repair ladder ran to about 786 and 792 s against a deadline of about 780 s; in Saltbound the race with `requestShots` was cut to 25.1 s by the regional 170 s deadline, the job went to done and the page's shot taker unmounted mid-render. The skip is a note in the verify report and a log line only.
+- **Fix:** #233: `db72243b` and `16c79140` (stream A, cherry-picked onto integration): on provider `subq` only, intake asks for a short form (`packages/pipeline/src/stages/intake-savant.ts`), once, cut at 25 s; the default models' prompt and schema are untouched (`identity.test.ts` holds); a from-words sheet's kind-of-game question offers the other family of games too whenever open worlds are on (`offerOpen` in `packages/design/src/onboarding.ts`, set by `stages/intake.ts`), and the notice says so; `openFamilyFromWords` in `authoring/axes.ts` reads survival and city open worlds from what the player does, as the default, not settled; "just boss fights, one after another" reads as a boss rush. Not measured: whether the short form answers inside 25 s on Savant (no timing call was made). #185: owed; stream A did not change the visual check.
+- **Check:** `packages/pipeline/src/stages/intake.test.ts`, "reads a described survival open world as one, says the choices come from plain words, and still offers regional kinds"; `packages/pipeline/src/authoring/axes.words.test.ts`, "reads the survival and city open worlds people describe without naming them, and not an arena of survivors" (the plain-words reading on every prompt of rounds A, B and C). #185: none named yet (the issue asks that the job record say whether the visual check ran or why not, and that the ladder leave the check its time).
+- **Rule:** a request is read by what the player does, not by three key words; a from-words sheet always offers both families of games; a check that is skipped is told, never silent.
+- **Round D:** (to be replayed: the desert survival prompt on the Savant path, and whether a Savant game gets its visual check)
+
+### #216: The zombie port city fails to build: the first mission needs Scrap, and the only early Scrap is behind a Workbench made of Scrap
+- **Seen in:** last-ferry, round C; severity blocker; area pipeline (open-world compile, survival ladder)
+- **Symptom:** after 485 s and $2.75 (the dial promised six minutes) the creator read "We could not make "Scrap for the Windows" playable: the test player could not finish "Find the Scrap in Ferry Terminal" ..."; no game. Seven full runs of the open-world ladder cut the companions, hunger, the stealth tail and two story missions, and every run failed on the first mission.
+- **Root cause:** the issue's reading, confirmed on the build record's spec: what the player is "given" in `givenItems` (`packages/pipeline/src/compile/open/tiers.ts`), in `closeSurvival` and in `breakToolCycles` (`compile/open/closure.ts`) is every `give_item`/`spawn_item` of every mission, whatever act it is in. An act-2 side mission's 4 Scrap hid the circle (the Workbench costs 2 Scrap; no start item, shop, pickup or loot gives Scrap), so the cycle breaker that would have made the Wrecked Car mineable by hand did nothing and the preview note said "tool ladder before the fill: whole". The ladder has no rung for it: `stripStatic` (`stages/open-ladder.ts`), which calls the cycle breaker, runs only on `progress.circular` and `win.unreachable`, and the first story mission is never cut. In the same game a tool named after its material resolves to the material (#196's comment: `IdTable.resolve`), so `r_pick1` turns Planks into Scrap, which is the loop the bot then followed (#217).
+- **Fix:** In part (stream K, `fa7553de`/`9e696942`): the failed build's spec now passes the ladder, but the same game built from its authored sections still fails it on four other faults (a build stage with no free tile, a giver that cannot be reached, the finale's time, a wanted stage in a game with no wanted system). A fresh run of that prompt is not proven to build; it is one of the next confirming games. Still open.
+- **Check:** none named yet (the issue asks for a compile test: a first story mission that collects an item whose only early source sits behind a station made of that item, with a later mission rewarding the item, compiles to a ladder where the item is reachable at the first mission).
+- **Rule:** (the issue's expected) compile counts as given only what the player can hold before the mission that needs it (start items, shops in reach, rewards of missions earlier in the chain) and mends a circle in the first missions; a collect or craft stage stuck "without needing it first" gets its shortfall at its start rather than costing other missions.
+- **Round D:** (to be replayed: the last-ferry prompt)
+
+### #219, #241: Faction members are taken as written: the start district's zombie is in the friendly ferry crew, the rail baron's guards are in the Sheriff's Posse
+- **Seen in:** last-ferry (#219, in the spec as it failed), dry-gulch (#241), round C; severity major (#219), minor (#241); area pipeline (open-world compile of factions, with verify)
+- **Symptom:** the Shamblers of Chandler Row, the most common infected, would stand idle and never attack, and hitting one would be an assault on a friendly faction. In Dust and Iron every Iron Guard the story sends the player to beat is "attacking the law": the bridge fight raises the Sheriff's wanted level and at five stars the posse sends Iron Guards.
+- **Root cause:** the schema asks every faction for members ("enemy ids, weakest first", `packages/pipeline/src/authoring/open.ts`) and `closeSandbox` (`compile/open/closure.ts`) sets each enemy's faction from that list, so a crew of people with no fighters got the weakest enemy, and the sim's `crew` kind is never hostile (`FACTION_KINDS_IMPL`, `packages/sim/src/open/crime/factions.ts`). Nothing reads a faction's members against the foes the districts spawn or against who the story says they work for; `open.faction_shared_member` (`packages/verify/src/open/cast.ts`) covers only a member in two factions. (#219 confirmed on the spec; #241 is the issue's reading of the same compile path.)
+- **Fix:** `fa7553de`/`9e696942` (stream K): #219, a crew (never hostile) listed a kind the districts spawn as a foe, so the kind stood neutral; #241, a law faction listed a kind named for a rival gang, so the story's fights were crimes. `settleFactionSides` in `packages/pipeline/src/compile/open/flesh/cast.ts`: the foe leaves the crew; the kind moves to the gang it is named for and the law's rank sends the rank below. The name tie is a heuristic; no verify check yet.
+- **Check:** none named yet (#219 asks for a compile test: a crew faction listing a district enemy compiles with that enemy hostile; #241 a check that a law member the text ties to another faction's leader is reported).
+- **Rule:** (the issues' expected) a crew or friendly faction may have no members and never holds a monster the districts spawn as a foe; a law faction holds only lawmen.
+- **Round D:** (to be replayed)
+
+### #221: The roguelite's text promises a Fold after every room; Folds come with experience levels, five in a whole run
+- **Seen in:** paper-fox, round C; severity major; area pipeline (recipe and text, with design's pattern card and the sim's draft trigger)
+- **Symptom:** the synopsis, intro, Old Pleat and a sign promise a pick "after every cleared room"; the draft of three opens only on a level-up: the mid bot's first Fold came after the whole first floor (11 kills), five in all by the boss.
+- **Root cause:** pattern card `chamber_run_rhythm` (`packages/design/src/cards/runs.ts`) asks for `xp: true` with a draft, which the sim turns into level-ups; the genre and the models describe a draft per cleared room, which the engine does not have, and no check reads the promise against the draft's trigger.
+- **Fix:** Not made (stream L, `80ef67d9`): told truthfully instead (`text.draft_promise`): the creator reads that Folds come on a level-up. Engine work on the after-round list.
+- **Check:** none named yet (the issue asks for a sim test that opening a sealed chamber's doors offers three upgrades in a game with a draft per room, and a verify text check that flags a pick "after each room" in a game whose drafts come only from levels).
+- **Rule:** text promises only the rhythm the engine runs.
+- **Round D:** (to be replayed)
+
+### #222: A balanced one-life roguelite ships although the build's own average player lost it; the ladder softened a boss nobody struggled with
+- **Seen in:** paper-fox, round C; severity major; area pipeline (repair ladder and balance, with verify). Related: #235, #260.
+- **Symptom:** the done page says the average test player "beat The Shredder on the first try in a test fight, but lost the game when playing it through"; the game is permadeath and balanced, and every losing bot dies on the second floor, the Ink Study (the mid bot took 95 of 100 damage there).
+- **Root cause:** the issue's first guess: `verdict` (`packages/pipeline/src/stages/fixes.ts`) accepts any won mid-bot run, and `permadeath_harsh` and `human.stuck` do not block; the fight rungs go to the boss first because the human profile's boss test fight is a separate check from its whole playthrough.
+- **Fix:** `7048aca2` (stream G): in a one-life game the place limit is 0, the place that ends the run is eased and the run played again once; `human.run_lost` is an error; the ladder's new class "room" never softens a boss.
+- **Check:** none named yet (the issue asks for a pipeline test on this bundle: with a harsh permadeath warning on the Ink Study and the human profile stuck, the ladder's next step changes the Ink Study, not the boss).
+- **Rule:** (the issue's expected) with permadeath, a place where the mid bot loses most of its health or the human playthrough fails is eased before shipping, or the creator is told plainly that a first-time player will likely lose there.
+- **Round D:** (to be replayed)
+
+### #226: The Gold Foil Fold "You get more max health" adds 1% (100 to 101)
+- **Seen in:** paper-fox, round C; severity minor; area pipeline (compile)
+- **Symptom:** one Fold of the draft gives one hit point of 100; the others give 10 to 15%.
+- **Root cause:** the model writes upgrade amounts as raw numbers, against "tiers, not numbers", and compile has no floor for a percent stat.
+- **Fix:** `80ef67d9` (stream L): a percent upgrade's amount of 1 to 5 is read as a tier.
+- **Check:** none named yet.
+- **Rule:** models write tiers and intent; numbers live in tuning and code.
+- **Round D:** (to be replayed)
+
+### #227: "I pick one new utensil power after each win" is not made and not told
+- **Seen in:** kitchen-titans (SubQ Savant, tough), round C; severity major; area pipeline (brief checklist, compile of upgrades)
+- **Symptom:** no choice after any boss; three of four upgrades are given by nothing and the fourth lies in a chest before the first boss; none of the twelve change lines mentions it.
+- **Root cause:** the issue's guess, not traced in code: the brief turned the request into a loop sentence and upgrades but no checklist requirement; with `progression` not `level_ups` nothing places upgrades in a draft or after a boss, compile leaves items without a source, and `item.unobtainable` is a warning, so the game ships.
+- **Fix:** `80ef67d9` (stream L): made: the action `offer_upgrade`, one choice after each boss but the last.
+- **Check:** none named yet (the issue asks for a pipeline test: a request for a power choice after each win yields a checklist requirement; an upgrade with no source is an error after compile, or is cut and told).
+- **Rule:** a promise of the request is made or told (#49's rule), and an item nothing gives does not ship silently.
+- **Round D:** (to be replayed)
+
+### #228: "Just the bosses: skip the walking" makes a walk with two chests and three waves before the first boss
+- **Seen in:** kitchen-titans (SubQ Savant), round C; severity major; area pipeline (brief, skeleton beats)
+- **Symptom:** the game opens with a 150-tile walk, a talk, two chests and a room that shuts for three waves; the real player spent 174 s and four deaths there before the first boss; the Grand Oven repeats it with a gauntlet room.
+- **Root cause:** the issue's guess: the model writes each region's beats and nothing holds `structure: bosses` to boss arenas with a short lead-in; the checklist has no check kind for "no walking". In the same game the ladder's cut left a gauntlet as the Grand Oven's first combat beat (#229).
+- **Fix:** `80ef67d9` (stream L): made: a boss rush compiles without waves, gauntlets and courses.
+- **Check:** none named yet (the issue asks that a game made with a bosses structure whose regions hold combat beats other than the boss is repaired or told).
+- **Rule:** a structure the sheet names is held by compile or verify, not left to the model.
+- **Round D:** (to be replayed)
+
+### #231: A playful kitchen boss rush is drawn as a dungeon and a temple
+- **Seen in:** kitchen-titans, round C; severity minor; area pipeline (asset choice)
+- **Symptom:** a gallows with a cage at the start, bone chests, a skull door and prayer cushions in the oven of a silly cooking game.
+- **Root cause:** stream I: the choice keyed on the region's biome alone (`dungeon`, `temple`, the nearest indoor biomes the model has); the title, the regions' names and the tone were not read.
+- **Fix:** `1a9c29c2` (stream I, `-art`; merged into integration in `22c94cee`), `slots.ts`: a hall biome whose game words place it in a kitchen, bakery or pantry draws the sweet-shop set when the tone is light and the plain village set otherwise; its chests, signs and doors are wood; a landmark of a swapped place comes from the swapped set only. No kitchen set was drawn.
+- **Check:** `packages/pipeline/src/assets/study-c.test.ts`, "no backdrop, ground, prop, landmark or object of the game comes from a grim set", "a kitchen with a serious tone falls back to the plain village set, and a real dungeon stays a dungeon".
+- **Rule:** art follows the game's words and tone, not only the biome id the model picked.
+- **Round D:** (to be replayed)
+
+### #238: In an open-world western the Stagecoach is a modern red box truck and the player's mare a pack mule
+- **Seen in:** dry-gulch, round C; severity major; area pipeline (asset choice for vehicles). Related: #87.
+- **Symptom:** a red-cab delivery truck drives through the adobe town as the Stagecoach and leaves a Burnt Truck Hulk; the Dusty Mare is a grey pack mule with a bedroll and a cooking pot; the library has a red stagecoach with yellow wheels.
+- **Root cause:** stream I: the game wrote the Stagecoach as kind `heavy`, and a vehicle picks only among art of its own kind role; the library's Stagecoach is filed as a `cart`, so the red box truck was the best red `heavy`. Nothing kept a modern truck out of a frontier game because the kind role came before the setting. The mare: the species check counts mules and donkeys among horses, and "mare" matched no horse's words better than the mule's.
+- **Fix:** `1a9c29c2` (stream I, `-art`; merged in `22c94cee`), `open.ts`, `kind.ts`, `offline.ts`, `figure.ts`: among wheeled land vehicles, when nothing of the vehicle's own kind carries the head word of its name and a vehicle of another wheeled kind does, the named one is taken and not flagged; a mount never takes a pack animal unless its own words name one; in a frontier or medieval world a wrecked heavy vehicle is the broken cart. Not fixed: "Stagecoach Road" is still a train depot, the Swift Mustang's shop icon is car keys, a black stallion is a shaggy pony.
+- **Check:** `packages/pipeline/src/assets/study-c.test.ts`, "the stored game had the box truck and the pack mule", "every horse the game names is drawn by a horse, never a mule, camel or goat", "nothing in this frontier game is a modern motor vehicle, and a wrecked coach is a broken cart".
+- **Rule:** a vehicle named for an asset gets that asset across the wheeled kinds, a horse to ride is a horse, and the setting rules out art of another era.
+- **Round D:** (to be replayed)
+
+### #242: A failed judge call is logged only as "error=error"
+- **Seen in:** paper-fox, round C; severity minor; area pipeline (asset judge)
+- **Symptom:** the job's log says a picture was not judged and gives "error=error" as the reason.
+- **Root cause:** stream I: the log line took only an error class, and an error without an HTTP status or a known word fell to "error".
+- **Fix:** `1a9c29c2` (stream I; merged in `22c94cee`): `errorReason` in `packages/pipeline/src/providers/router.ts`, used by `failureLine` and `visuals/judge.ts`: the line and the job's record carry the status, the provider's error type and the first sentence of its message where the provider answered, with quoted text, key-like strings and long tokens cut.
+- **Check:** `packages/pipeline/src/providers/router.test.ts`, "carries the provider's status, error type and a scrubbed first line, never a key or quoted input (#242)".
+- **Rule:** a failed model call's record says who answered and why, and never carries a prompt or a key.
+- **Round D:** (to be replayed)
+
+### #243: The first repair rung opens a metroidvania's dash and swim gates as "soft gates": every way is open from the start
+- **Seen in:** tide-knight, round C; severity major; area pipeline (the regional ladder). Related: #67 (same class, another rung), #244.
+- **Symptom:** "Old paths open as I find each shell": the village's three doors are open from the start, the real player walked into the Sunken Reef with only the dash, double jump opens nothing; the creator read "The way to "Echo Caves" no longer needs the dash" and "... no longer needs the swim".
+- **Root cause:** confirmed in code (the issue): `regionFix` (`packages/pipeline/src/stages/fixes.ts`), rung 1 of `verifyAndRepair` (`stages/repair.ts`), taken when a region fails navigation on two runs, flattens the layout and deletes every connection gate in and around the region whose kind is not `key` or `boss` ("soft gates opened"), which includes `ability` gates. Rung 1 is not checked against the core (`coreLost` runs in rung 3 only), and the core (`stages/core.ts`) holds key gates only (#67's rule). Inferred, not recorded: the stubborn region was Tidewhistle Village, whose hub geometry failed, not its logic.
+- **Fix:** owed (stream L).
+- **Check:** none named yet (the issue asks for a pipeline test that `regionFix` on a region with an ability gate keeps the gate, a rung that leaves an abilities game with no ability gate not played, and a verify flag for an abilities game whose ability items gate no way).
+- **Rule:** (the issue's expected) a game made with ability progression keeps at least one ability gate on a way to a place, as a game that promised keys keeps a key gate; a gate is opened only where the failure names it, and every rung is checked against the core.
+- **Round D:** (to be replayed)
+
+### #248, #249: A race the prompt asked for is no longer a race and nothing says so: the Canyon Cup becomes two reach stages, Mill Run loses its clock
+- **Seen in:** redline-canyon, round C; severity major (#248), minor (#249); area pipeline (open-world compile and ladder). Related: #39, #48, #110.
+- **Symptom:** in the finale "Race Rook through 8 gates in Cup Canyon" passes on stepping through the canyon's door and "Reach the Cup Canyon before Rook" the tick it begins; Rook never drives (the bot finished the finale in 40 s with 0 s driven). Mill Run is six checkpoints with no rival and no time limit and cannot be lost. The change list says nothing of either.
+- **Root cause:** #248, read in code (the issue): in `packages/pipeline/src/compile/open/missions.ts`, the block "route objectives must end in the open world", a race whose `to` lies in a region that is not `top_open` becomes a reach of that region and loses its timer and its time-out; the compile's fix list is not a change line, and every bot passes a reach stage. #249: the ladder's simplification took the race's clock, and a stage that cannot fail counts as proven.
+- **Fix:** owed (stream K).
+- **Check:** none named yet (the issue asks for a compile or verify check that a mission whose title, text or stage line says race and has no race stage left is reported; it fails today on this bundle).
+- **Rule:** (the issues' expected) a race the prompt names stays a race, or the change list says it is no longer one; a stage that cannot be failed is not proof.
+- **Round D:** (to be replayed)
+
+### #250: "Earn money to buy faster cars between races": the one faster car is handed over free at the first race and sold for 20 Cash later
+- **Seen in:** redline-canyon, round C; severity major; area pipeline (open-world missions and shop). Related: #86.
+- **Symptom:** the Dune Dart is parked, owned, at Dee's Garage from the first race on, given again at three later races, and then "Lot Day" asks the player to buy it from Gus for 20 Cash after a 120 Cash first prize; nothing else on wheels is for sale.
+- **Root cause:** the missions as written begin with `give_vehicle dune_dart` (First Heat stage 2, Mill Run, Switchback, the Canyon Cup) while Gus's shop sells it; no check compares a vehicle a shop sells with the vehicles missions give, and the shop-price check (#86) does not ask whether the item is already owned (the issue's evidence; why the model wrote the gifts is not traced).
+- **Fix:** owed (stream K).
+- **Check:** none named yet (the issue asks for a verify check: a vehicle sold in a shop that a mission gives before the mission that sells it is reported).
+- **Rule:** (the issue's expected) what is sold is not given before it is sold, and a reward that buys something is priced against the prizes.
+- **Round D:** (to be replayed)
+
+### #254: The sheet's notice says "there is no a race track with laps and a starting grid"
+- **Seen in:** redline-canyon, round C; severity polish; area pipeline (intake)
+- **Symptom:** the sheet opens with "We can't make racing games yet: there is no a race track with laps and a starting grid."
+- **Root cause:** the notice and the question's help are templates "there is no ${missing}" (`packages/pipeline/src/stages/unsupported.ts`), and every `missing` text that starts with an article ("a race track ...", "a board of tiles ...", "a sports match ...") reads "no a"; `plainTextIssues` does not read the intake notice.
+- **Fix:** owed (stream A).
+- **Check:** none named yet.
+- **Rule:** every sentence a person reads, engine templates included, goes through the plain-text check.
+- **Round D:** (to be replayed)
+
+### #255: An open world's edit ("add a stagecoach chase") published a boss at full strength: Cornelius Vane at x1 and x1 instead of health x0.51, damage x0.25
+- **Seen in:** dry-gulch (edit 1, job `i4dgwnr4i2jeghca`), round C, found by the lead in the edit records; severity major; area pipeline (revise)
+- **Symptom:** the change list said "Cornelius Vane: damage higher and health higher."; version 2's balance record had no key for him, so the finale's boss plays at full strength, unasked.
+- **Root cause:** stream E: the path that rebuilds a game took verification's fresh balance record whole (a decision of 14 Dec; the change list naming the re-tune is not enough), and an open world's record has a boss key only when the bot needed one in that run; on this run it had none for him.
+- **Fix:** `f8849d34` (stream E, `-revise`; merged into integration in `08356d97`): `revise/never-harder.ts`, on both paths and in the republish check's `neverHarder`: per key the lower of the published and the fresh number ships; only a request about difficulty raises a number ("harder" for the game, a place or a group lifts the hold for everything; for a named boss or enemy, for that one's keys). Replayed with the stand-in models: published, his health held at x0.51.
+- **Check:** `packages/pipeline/src/revise/never-harder.test.ts`, "per key the lower of published and fresh: a fresh record with no entry for the boss does not raise him", "the live edit, through the path that rebuilds the game: the boss ships at his published numbers and no line says he is harder" (on the game's stored bundle).
+- **Rule:** a published game's difficulty changes only when its creator asks for it.
+- **Round D:** (to be replayed: the same edit on the stored western)
+
+### #256: "Give me one more life per run" is answered "no setting for lives" and then publishes an easier game, spending an edit
+- **Seen in:** paper-fox (edit 1, job `35wkmhahp5vuixpd`), round C; severity major; area pipeline (revise)
+- **Symptom:** the page says the game has no setting for lives, then lists four enemies made weaker and "The whole game is easier now.", and the edit counts.
+- **Root cause:** stream E: the easing was the request reader's own substitute (a "make the whole game easier" operation it wrote in place of the missing setting), not the build's re-balance.
+- **Fix:** `f8849d34` (stream E; merged in `08356d97`), `revise/triage.ts` and `run.ts`: when a request names a setting the game lacks and its own words ask for no difficulty change, the reader's difficulty operations are not made; they are offered ("Make the whole game a little easier."), and the request ends not supported and not counted.
+- **Check:** `packages/pipeline/src/revise/substitute.test.ts`, "the reader's easing in place of a missing setting is taken out of the edit and kept as an offer", "the request ends not supported and not counted, says what the game lacks, and offers the easing".
+- **Rule:** a substitute for what the game cannot do is offered, never applied; a request the engine cannot make is not counted.
+- **Round D:** (to be replayed)
+
+### #257: "Add a merchant who sells healing" re-laid the map, opened the Ink Study from the start and eased the boss
+- **Seen in:** paper-fox (edit 2), round C; severity minor; area pipeline (revise)
+- **Symptom:** an addition of one merchant shipped a new map, an open first gate and an easier boss; all were told, none was asked for.
+- **Root cause:** stream E: "The map was laid out again" is the line for a changed world seed, which a rebuild may change and which is not confined. The gate was opened by the repair ladder after a playtest failed, and it passed the stray check because the request had been read as touching places.
+- **Fix:** `f8849d34` (stream E; merged in `08356d97`): a gate of the published game (a gated way between two places that both remain, a gated door or portal that remains) is never cut by an edit that did not ask to open it, whatever areas the request touched; the edit then ends as the playtest sentence, not published (`cutGates` in `revise/run.ts`). The re-laid map stays not met.
+- **Check:** `packages/pipeline/src/revise/substitute.test.ts`, "the edit is not published, and the creator reads that the playtest could not finish the game with the change".
+- **Rule:** an edit changes only what it was asked to change; a lock of the published game is opened only on request.
+- **Round D:** (to be replayed)
+
+### #258: A refused edit offers suggestions unrelated to the request
+- **Seen in:** oasis-keepers, round C; severity polish; area pipeline (revise)
+- **Symptom:** a refused request about sandstorms was offered "Change a name or a line of dialogue".
+- **Root cause:** stream E: the suggestions under a refusal fell back to a stock list of other kinds of change (`trueSuggestions`, `revise/answer.ts`).
+- **Fix:** `f8849d34` (stream E; merged in `08356d97`): the stock list is gone; a request that is turned away is offered the reader's own nearest change, a substitute it would have made, or nothing.
+- **Check:** `packages/pipeline/src/revise/substitute.test.ts`, "sandstorms: not supported, with no stock suggestion about names or looks"; `packages/pipeline/src/revise/dials.test.ts`, "strikes each asked kind, and offers nothing rather than a stock list".
+- **Rule:** a suggestion answers the request that was made.
+- **Round D:** (to be replayed)
+
+### #223: the change line says the quest lost "Clear the Ink Study rooms", but the way on still opens only when the Ink Study is cleared
+- **Seen in:** round C, paper-fox (`c-pf-04`).
+- **Symptom:** at a shut clear-gated exit the guide pointed on, and the creator read that the step was gone.
+- **Root cause:** the stage was removed from the tracker while the exit's clear gate stayed.
+- **Fix:** `80ef67d9` (stream L): the guide says "Defeat the enemies here." at a shut clear-gated exit.
+- **Check:** stream L's guide test for a clear-gated exit (its stream doc).
+- **Round D:**
+
+### #234: a region named for a land is drawn as another place: "Signal Tower Dunes" as green ruins in the rain
+- **Seen in:** round C, oasis-keepers (`c-ok-03`).
+- **Symptom:** a sandstorm prompt's dunes were drawn as overgrown ruins at night in the rain.
+- **Root cause:** the region's look followed its biome slot, not the land its name says.
+- **Fix:** `80ef67d9` (stream L): a region named for a land is drawn as it.
+- **Check:** stream L's test (its stream doc).
+- **Round D:**
+
+### #263, #265 (and #192): an edit is judged against the stored game, so a rebuild's drift on a newer build is blamed on the edit
+
+- **Seen in:** round C's held edits on Milestone 2b (16 Dec): redline-canyon's two content edits refused for "Watch for Patrol Spotters." (true in the published version 1; the rebuild drops the enemy) (#263); tide-knight's "darker caves" unproven for changing parts not asked about (#265); round B's The Drowned Archive water edit (#192).
+- **Symptom:** a game cannot take a content edit, and the creator is told it is their change.
+- **Root cause (reading):** the revise step rebuilds the game on the current build and compares the result with the stored game; whatever the newer build does differently counts as the edit's doing.
+- **Fix:** owed (stream E has the task and the records).
+- **Check:** with these records: a rebuild of the stored game on the same build is the baseline; only what differs from it is the edit's.
+- **Rule:** an edit is answered for what it changed, never for what the build changed underneath it.
+- **Round D:**
+
+### #264: a new line naming the wrong seller refuses the whole edit
+
+- **Seen in:** round C, tide-knight's shop edit (16 Dec).
+- **Root cause (reading):** the truth gate refuses on a wrong name the text pass could rewrite from the spec.
+- **Fix:** owed (stream E).
+- **Rule:** a wrong name of a seller, giver or place in new text is repaired before the gate, not refused.
+
+### #266: a refused edit costs real money
+
+- **Seen in:** round C's four refused or unproven held edits: $0.22 to $0.86 each.
+- **Root cause (reading):** the checks that refuse run after the costly rebuild.
+- **Fix:** owed (stream E).
+- **Rule:** cheap refusals run first.
 
 ## verify
 
@@ -730,8 +941,10 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Root cause:** the same mechanism as the Bit Bounce cause seen from the other side: the old balance steered every boss to one window (won by the mid-skill bot in 40 to 120 s losing 30 to 70% of its health) whatever the difficulty, so the engine's tough multipliers (boss damage x1.3, player health x0.9) were simply steered away again.
 - **Fix:** `02f19117` and `41233739` (`-difficulty` and integration, in Milestone 1): the window is per difficulty and judged with that difficulty's player (practised for tough), and inside the window steering goes on until the share of first-try wins is in the difficulty's range (`HUMAN_PASS.firstTry`: relaxed 60 to 100%, standard 30 to 70%, tough 0 to 40%). Re-verified, Tick Tock Climb's boss gets damage x0.37 (2.8 times what it shipped with) and the practised profile usually wins at the second try; its health stays x0.4 because much of the damage comes from summons multipliers do not scale (#52). Not fixed for Fog and Rye: steering raised Victor Krall's damage to x0.91 and the practised player still won every first try (it heals through the fight), so `steerHumanBoss` kept the first step; stream G names fewer or dearer heals before the finale as what would work. Stream G's status at 10:15 UTC: on its tip `fa5be1e4` (Milestone 2, not in Milestone 1) balance aims at a window per difficulty with that difficulty's player, checked both ways (`human.boss_hard`, `human.boss_trivial`), and the creator's line says when a fight had to be made easier than written (`d4549768`); Fog and Rye is NOT closable by this fix (the player heals through the fight; it needs the hard floor planned for Milestone 2), so #51 stays open. The same mechanism is #124 ("tough is not tough": Tick Tock Climb won in 37 s with no death by the real-player script).
 - **Check:** `packages/verify/src/dynamic/human/tough.test.ts`, "a game made as tough (Tick Tock Climb, study round A)" ("was shipped with its boss's damage cut to an eighth", "as shipped, is measured with the practised profile, the tough game's own player", "verified again, is a fight the practised profile wins, but usually not at the first try, at well over the old damage"); as shipped it leans easy for a tough game. Through the base's own seam (`verify` on the stored bundles; runs on f6758bc6, fails there by assertion): `packages/verify/src/dynamic/study-proof.test.ts`, "#124: a game made as tough keeps its boss's damage clearly above the old flattening"; none for #51 (the partial check was withdrawn: on the tree with the open-world stream's head merged, steering lands Victor Krall's damage under the shipped value, so not even the steering is proven; #51 stays open).
+- **Base-seam check (stream G, `93cd5094` on `-difficulty`, Milestone 2):** `packages/verify/src/dynamic/study-proof.test.ts` imports nothing new: `verify()` on a stored study bundle (copies in `packages/verify/src/dynamic/fixtures/study/`), reading only balance, issue codes and playtests. For #124, clockwork-mouse (tough): `brass_owl.damage >= 0.15` and `hp >= 0.6`; f6758bc6 fails by assertion (0.13 / 0.38, the shipped flattening), G's tip passes (0.2 / 0.8). For #51, cannery-row: `victor_krall.damage > 0.32`; the base fails (0.32), the tip passes (0.53); marked PARTIAL: it proves the steering, not the fix: on the tip the practised player still wins the finale first try on 2 seeds of 3 by healing through it, so #51 stays open.
 - **Rule:** balance aims inside the chosen difficulty's window, judged with that difficulty's player; a tougher game is plainly harder than a balanced one.
 - **Round C:** (to be replayed; round B config 02 re-makes Fog and Rye as tough, config 05 Tick Tock Climb)
+- **Seen again in round C:** kitchen-titans (comment on #51): in a tough game the ladder flattened both bosses to toughness 1 with every attack at power 1, and balance then raised the Dough Golem's health x2.5 and cut its damage again: a long trade against a body that hurts on touch, judged "ok" for tough.
 
 ### #52: Auto-balance shrinks the boss when minions do the damage, and ships when it misses the window
 - **Seen in:** clockwork-mouse, pumpkin-watch, round A; severity major; area verify
@@ -748,6 +961,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Root cause:** the human stage (`packages/verify/src/dynamic/human/stage.ts`) fought only `main.bot.bossStarts`, the bosses the main run met; nothing compared them with the bosses the game requires, so a talk that advanced the main quest past its boss stage left the boss unmeasured and unreported.
 - **Fix:** `413aa960` (`-difficulty` at `fa5be1e4`, Milestone 2, not in Milestone 1): `requiredBosses` and `injectedStart` (`human/unmet.ts`); `human.boss_unmet` (error when the win names the boss); the boss is fought from an injected situation and balanced, `from: "injected"`. Not counted as fixed (stream G at 10:15 UTC): one test of this work fails on the merged tree.
 - **Check:** `packages/verify/src/dynamic/human/unmet.test.ts` ("is reported, fought from an injected situation and balanced like the others"); on the study bundle, verify reports `human.boss_unmet` for ink_warden. Failing on the merged tree, so the fix is not done. Through the base's own seam (`verify` on the stored bundle; runs on f6758bc6, fails there by assertion): `packages/verify/src/dynamic/study-proof.test.ts`, "#54: the boss the game requires is met, balanced and beaten by a later playtest".
+- **Base-seam check (stream G, `93cd5094` on `-difficulty`, Milestone 2):** `packages/verify/src/dynamic/study-proof.test.ts` imports nothing new: `verify()` on a stored study bundle (copies in `packages/verify/src/dynamic/fixtures/study/`), reading only balance, issue codes and playtests. For #54, drowned-archive: the main run meets `ink_warden`, the Warden has balance entries below 1, and a later playtest wins; on f6758bc6 it fails by assertion (the run wins with no boss fight, balance empty), on G's tip it passes.
 - **Rule:** every boss the game requires (the win, a main quest's defeat stage, a boss gate) is measured, fought from an injected situation when the run never met it.
 - **Round C:** (to be replayed: round B config 06)
 
@@ -839,6 +1053,33 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** to add with the fix: a playtest of the recompiled evidence record on seed 1234 that reaches stage 13.
 - **Round C:**
 
+### #217: The open-world bot's crafting planner follows a recipe that loops back on itself and never tries the item's other sources
+- **Seen in:** last-ferry, round C; severity major; area verify (open-world bot)
+- **Symptom:** the first mission asks for 1 Scrap; the bot reports "no way to make scrap without needing it first" and the run is a softlock after 8 s, while seven enemy kinds (Runners in the same district at night) and the Wrecked Car drop Scrap. The static checks found the item obtainable, so the job failed on the bot's word alone (#216).
+- **Root cause:** `recipeFor` (`packages/verify/src/dynamic/open/survival.ts`) returns the first known recipe; `need` takes it whenever one exists and only otherwise mines; `mineFor` falls back to animals and fish, never to enemy drops or loot; `skills.ts` (case `collect`) hands the stage to `need` whenever any recipe or block makes the item. The issue's first guess for the last step: the planner's `seen` loop guard turns a loop in one branch into a verdict for the item instead of a reason to try the next source. The looping recipe itself came from compile (a tool named after its material became the material, #196's comment).
+- **Fix:** owed (stream K).
+- **Check:** none named yet (the issue asks for a verify test: a collect stage for an item made by a looping recipe and dropped by an enemy of the start district is won by the bot).
+- **Rule:** (the issue's expected) the bot calls a stage stuck only when every source a person would try is closed (recipes, blocks, enemy drops, loot, shops), and the note names them.
+- **Round D:** (to be replayed)
+
+### #218: "Find the Scrap in Ferry Terminal": the stage line, the giver and the failure sentence send the player to the locked finale district
+- **Seen in:** last-ferry, round C; severity major; area verify (`text.ts`; the place is used by the pipeline's text templates)
+- **Symptom:** the model wrote "Find 6 Scrap in Chandler Row" (the start district); the built game said "Find the Scrap in Ferry Terminal", the description and Gully said the same, and the creator's failure sentence quoted it. The Ferry Terminal is the finale's arena behind the Terminal Key.
+- **Root cause:** stream D (commit and issue): `itemPlace` (`packages/verify/src/text.ts`), used by `targetOf` and by `stepPhrase` (`packages/pipeline/src/text/templates.ts`), read a boss's drops before any other drop and never blocks, so an item the finale's boss drops (here the game's currency) was placed in the boss's sealed district while wrecks and the start district's enemies give it at home. The comprehension check flagged the place and passed the rewrite.
+- **Fix:** `b193176d` (stream D, `-controls`; merged into integration in `cba7e0d9`): in an open world `openDropPlace` takes every source's district (blocks, enemies, a boss last) and names the home district, then one no gate seals, then a sealed one; in one district a block or an enemy comes before a boss; a placed source still comes first and regional games read as before.
+- **Check:** `packages/verify/src/item-place.test.ts`, "is the home district when it is found there, not the sealed district whose boss also drops it", "is an open district before a sealed one when home has none".
+- **Rule:** the player is never sent behind a lock for something found in front of it.
+- **Round D:** (to be replayed: the last-ferry prompt, once #216 lets it build)
+
+### #235, #260: The human check judges and eases only bosses: the rooms and waves where its players die ship as balanced
+- **Seen in:** oasis-keepers (#235, relaxed), sunken-library (#260, balanced), round C; severity minor (#235), major (#260); area verify (human check), with pipeline (the ladder). Related: #222.
+- **Symptom:** Saltbound's creator read "beat The Great Blot on the first try" while the bots died 55 times of 57 in the Blot Cellar, 50 of them in its combat and miniboss rooms (the mid bot 6 times, the high bot 5 on the play seed); the build eased the boss and left the rooms. Sunward Dunes shipped waves its own newcomer profile called too hard (a fall and 44% health lost against limits of 0.5 and 30%); the ladder eased the boss and left the waves.
+- **Root cause:** #260, confirmed in code: in `packages/verify/src/dynamic/human/stage.ts` the whole-playthrough pass skips a region that holds a boss (`if (!reg || reg.boss) continue;`), so falls in that region's ordinary rooms never count against `regionFalls` and are never eased; only the boss fight is judged. #235: `human.waves_hard` is a warning and the human stage balances bosses only. The mid bot's falls are no error either (`verdict` counts a won run).
+- **Fix:** #235: `7048aca2` (stream G): an arena's waves that are too hard are eased, not replayed. #260: owed (stream G).
+- **Check:** none named yet (#260 asks for a verify test: a spec whose boss region has rooms the profile falls in more than its region limit gets a region-hard issue for that region; it fails on this bundle).
+- **Rule:** (the issues' expected) every region's rooms and waves, the boss's region included, are judged by the difficulty's player and eased when they pass its limits.
+- **Round D:** (to be replayed)
+
 ## sim
 
 ### #136: Nothing explains the boss's shield; the item text points to a bell outside the locked room
@@ -855,7 +1096,9 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Root cause:** the guide (`packages/sim/src/guide/index.ts`, `recomputeGuide`) plans the route to the objective and had no step for a sealed room; `rooms.ts` seals the room while its foes live and already lists them (`sealFoes`, #30), but nothing told the guide, and sealing did not mark the guide dirty.
 - **Fix:** `sealedRoomGuide`: while the player's room is sealed (not a boss arena), the guide's step is "Clear the room: the doors open when every enemy is down." with the nearest foe inside as its target; `seal()` marks the guide dirty both ways. Deterministic (nearest by distance, then id). Regional games only for now: with the step in open worlds too, the open-world acceptance drill pass (every failable story stage failed once and retried) failed while the baseline passed, so open worlds keep their old guide until the open-world bot's use of the guide in a sealed room is looked at.
 - **Check:** `packages/sim/src/kernel.test.ts` "while a room holds the player shut in, the guide says to clear it and points at the foe (#135)".
+- **Open worlds (2026-12-15, the published-games check before Milestone 2):** the same shut room stopped the open-world bot in a published city game's finale: one wounded guard back at its post kept a combat room shut, the bot waited at the door nearest its goal and the run was called a softlock. A person can clear the room but is still pointed past the shut door. Bot fixed (`packages/verify/src/dynamic/open/bot.ts`: shut in a room, it walks to the nearest foe that keeps it shut, and still gives up for a while on one it cannot hurt, because a shield-bearer opens only after a charge it starts from a distance; a first form that hunted without giving up softlocked a stored neon city on exactly that, which the replay gate caught; tests in `shut.test.ts`). The guide step in open worlds is still owed: remove the `spec.open` exclusion in `sealedRoomGuide` and ship it only if the acceptance drill pass and the replay gate hold. Prevention: the published-games check runs on every final tree, because neither the stored study games nor the suite showed this.
 - **Round C:**
+- **Seen again in round C:** kitchen-titans (comment on #135): the waves room now says how its doors open; a sealed boss arena whose boss is not the stage's target still names the other boss for the whole fight (`sealedRoomGuide` skips boss arenas).
 
 ### #37: Searching rooms before being asked softlocks: an early clue makes a find stage impossible
 - **Seen in:** hotel-heron, round A; severity blocker; area sim
@@ -875,6 +1118,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Milestone 1 note (stream K):** on the integration tip `playtest.open_stage_unplayed` is a WARNING (merge `fdcafe5e`): as an error it cost most jobs a second playtest; the sim rule is unchanged. The commit that makes the ladder drop unplayed stages only while the report is an error (`42e5afb8`) is on `-openworld` only, not on the integration tip. Compile-side drops are being added so it can be an error again. K's expectation for round B on the Milestone 1 build: talk and reach stages really played, the finale ending the game, the last place locked.
 - **Rule:** (stream K's design) a mission stage asks for its act after it begins, and a story stage with no playing tick is a build error, not something the sim papers over.
 - **Round C:** (to be replayed)
+- **Seen again in round C:** redline-canyon (comment on #39; #248): Follow Fitz's "Reach Rook's Workshop without being seen" and the Canyon Cup's "Reach the Cup Canyon before Rook" pass the tick they begin, because the player already stands there; `playtest.open_stage_unplayed` warned on both and the game shipped.
 
 ### #74: After an escort the guide sends the player to the NPC's home district instead of where the NPC now stands
 - **Seen in:** ringside-couriers, round A; severity minor; area sim
@@ -902,6 +1146,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/sim/src/guide/ride.test.ts` (9 cases fail on the old code, e.g. "in a game of mounts it says Ride and Get on", "in Woolwind's mix of goats, a cart and a skimmer it says Ride"), `packages/spec/src/vehicle-words.test.ts`, `packages/pipeline/src/text/open-text.test.ts` ("a game of mounts rides, a game of boats sails, the city still drives"), `packages/runtime/src/ui/labels.test.ts`.
 - **Rule:** every vehicle word comes from one table by vehicle kind (`VEHICLE_WORDS`).
 - **Round C:** (to be replayed)
+- **Seen again in round C:** dry-gulch (comment on #90; #239): on a horse the vehicle card shows km/h and a Condition bar, and the first-person view holds a steering wheel.
 
 ### #91: Riding a mount over a building's doorway takes the rider inside on foot
 - **Seen in:** sky-shepherd, round A; severity minor; area sim
@@ -920,6 +1165,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/spec/src/words.test.ts` ("names from the study (#92)") and `packages/sim/src/guide/guide.test.ts` (instruction "defeat a person": "Defeat Victor Krall on the Marsh Road. ..."). Both fail on the old helpers. In `guide.test.ts` the test is "defeat a person"; "Defeat Victor Krall on the Marsh Road. ..." is the string it expects, not a test name. Also: `packages/spec/src/words.test.ts` ("names from the study (#92)": Victor Krall with the person hint, Governor Calder, Clock Face, Warden's Vault, Relay Mast A) and `packages/sim/src/guide/guide.test.ts` (instruction "defeat a person": "Defeat Victor Krall on the Marsh Road. ..."). Both fail on the old helpers.
 - **Rule:** engine text decides articles and plurals from what the name is (a person, an office, a kind of place, a label).
 - **Round C:** (to be replayed)
+- **Seen again in round C:** dry-gulch (comment on #92): "Collect 6 Tin Star Badgess (1 of 6).", "Find a Tin Star Badges" (an item named in the plural).
 
 ### #137: [L] Rules keyed to "wave N cleared" never fire when waves overlap
 - **Seen in:** pumpkin-watch, round A (live site); severity minor; area sim
@@ -936,6 +1182,33 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Fix:** in a regional game, an ending (win or loss) that fires while a conversation is open is held (`GameData.pendingEnd`) and happens when the player closes the conversation (`releaseEnd` from `endDialogue`), or after `END_HOLD_TICKS` (two minutes) at the latest; an ending with no conversation open is immediate as before. The game stays paused in the conversation meanwhile, so the banner of the same event is shown before the card. Open worlds are unchanged (they have their own endings). The win text needs no template change: "You named Mr. Case closed." was the #65 splitter, fixed there; the deciding repair (#36) makes a wrong accusation lose with the game's own wrong-outcome line, which the hold now shows before the card. Commit "sim: an ending waits for the open conversation (#155)" on l-w4d.
 - **Check:** `packages/sim/src/logic/end-hold.test.ts` (a win from a dialogue choice holds until the conversation closes; the cap; an immediate win with no conversation open) and `packages/verify/src/dynamic/end-hold.test.ts` (the hotel-heron accusation in the engine: the right one shows the verdict and the banner before the win; a wrong one made to lose shows its line before the loss). Both fail on the old `endGame`.
 - **Round C:**
+
+### #237: A district's waves, started inside one of its buildings, freeze when the player leaves and lock the finale's "Defeat every enemy on the Trestle Bridge" for good
+- **Seen in:** dry-gulch, round C (the study's bot on the shipped world, and the replay gate on the simulation-version tree: `docs/feedback/replay/m2b-e28c6cea.tsv`, dry-gulch seed 135083790 FAIL with playtest.open_mission_stuck, commit `e15b0fc8`); severity blocker; area sim (with pipeline: a waves beat on a `top_open` district)
+- **Symptom:** with every guard down the guide says "Defeat every enemy on the Trestle Bridge." and points at nothing; the stage never passes, and the High Span and Cornelius Vane are never reached.
+- **Root cause:** read in code (the issue): `updateWaves` (`packages/sim/src/logic/waves.ts`) looks at `g.area.regionId`; the open world's one area has the start district's region, so a district's waves start only in an area of that region, its interiors; when the player is in a region without waves it returns at once and keeps `d.wave`, so the wave stays active forever. `regionCleared` (`packages/sim/src/logic/quests.ts`) returns false while the player stands in the region and `g.d.wave` is set, whatever region the wave is of. The build proves missions one by one; the study's chained story run found it.
+- **Fix:** `fa7553de`/`9e696942` (stream K): regionCleared held a clear stage while ANY wave was set; a district's waves start inside its buildings and stay set after the player leaves, so the finale's clear of another region never passed. A clear stage now waits only on a wave of its own region (`packages/sim/src/logic/quests.ts`). The browser rebuilds the sim, so the published game needs no republish. Not established: why the build's own finale playtest passed.
+- **Check:** none named yet (the issue asks for a sim test: start a district's waves in one of its interiors, leave, enter another region with a clear stage and kill everything: the stage passes; and in verify the chained story run, or a static error for waves on an open district). Until then the replay gate's dry-gulch line fails on it.
+- **Rule:** (the issue's expected) a wave held by another place never holds a stage; in an open world a district's waves run in its street or are not written.
+- **Round D:** (to be replayed: the stored western through its finale)
+
+### #240: A steal stage's clock is measured from the door to the drop-off, not through the vehicle
+- **Seen in:** dry-gulch, round C; severity minor; area sim (mission stage timers)
+- **Symptom:** the first step of the game, "Steal the Ranch Horse at the Old Stable" and ride it back to the saloon, runs on a 30-second clock from the saloon door.
+- **Root cause:** `stageTimer` (`packages/sim/src/open/missions/stages.ts`) measures the road route from the player (the building's door when the clock arms) to the stage's destination (the saloon, about 1 tile) at the horse's speed, so `missionTimer` gives the floor (`MISSION.minTimer`); the walk to the horse is not counted. The bot is fast enough on this world, and no check compares a stage timer with the route it asks for.
+- **Fix:** `fa7553de`/`9e696942` (stream K): stageTimer measured player to drop-off at the vehicle's speed, so a theft whose drop-off is where the stage begins got the 30 s floor. While the vehicle is not taken, the clock counts the walk to it at walking speed plus the ride (`packages/sim/src/open/missions/stages.ts`); a stored game's clock is equal or longer.
+- **Check:** none named yet (the issue asks for a sim test: a steal stage whose vehicle stands 100 tiles from the start and whose drop-off is at the start gets more than the floor).
+- **Rule:** a stage's clock covers the whole route it asks for; the step that teaches riding has no clock.
+- **Round D:** (to be replayed)
+
+### #251: In a racing game asked for "no weapons and no fighting", the Highway Patrol charge the car on foot and die under it: 38 policemen killed in one drive
+- **Seen in:** redline-canyon, round C; severity major; area sim (open-world crime and vehicles), with pipeline for the faction. Related: #43, #241.
+- **Symptom:** after a bump into a Patrol Officer (2 stars), Patrol Interceptors ran at the moving car for 400 s and died under it, 38 in all, none hurting the player; the prompt's chase "for speeding" does not exist.
+- **Root cause:** the issue's guess: `VEHICLE.ramDamage` applies to every walker whatever the game's combat answer, the law's ranks are on-foot archetypes (chaser, charger, guard, sniper), and `onAssault` (`packages/sim/src/open/crime/system.ts`) counts a chaser running into the car as part of the chase, so the killing goes on; speeding is no crime (the sim's crimes are assault, law, murder, theft and vandalism). The bots stay away from the law outside escape stages, and no check reads `combat: none` against ram kills or the law's archetypes.
+- **Fix:** owed (stream K).
+- **Check:** none named yet (the issue asks for a sim test that in a no-fighting open world a car at speed into a law walker kills nobody, and for law ranks of such a game to use vehicles).
+- **Rule:** (the issue's expected) with no fighting the law chases in cars and sets roadblocks, and a car that meets a walker stops or shoves.
+- **Round D:** (to be replayed)
 
 ## worldgen
 
@@ -960,6 +1233,42 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/worldgen/src/top/arena.test.ts` (the boss spawn is dormant on the pumpkin-watch bundle; live when the boss beat comes first or there are no waves); `packages/sim/src/logic/waves-boss.test.ts`; `packages/verify/src/waves-study.test.ts` and the mutation case "a boss met before the waves the quest asks to survive".
 - **Rule:** a boss the quest names after survive stages is held until the last wave is cleared.
 
+### #229: Two Grand Souffles in the Grand Oven: a side arena whose first fight beat is not a boss beat spawns the region's boss, and the boss room spawns it again
+- **Seen in:** kitchen-titans, round C; severity minor; area worldgen (side arena)
+- **Symptom:** every bot fight with the final boss happens in the gauntlet room; its defeat wins the game, so the boss room and the gauntlet's own fight are never used.
+- **Root cause:** read in code (the issue): `buildArenaOnce` (`packages/worldgen/src/side/arena.ts`) makes the region's first combat beat the arena, and `arena()` treats any beat other than `waves` as a boss fight when the region has a boss, spawning the boss; the region's later `boss` beat is then built by `runBeat` and spawns it again. The ladder's cut had left a `gauntlet` as the first combat beat.
+- **Fix:** `80ef67d9` (stream L): fixed in the spec (a fight beat before the arena's boss beat is left out); the generator's half is owed.
+- **Check:** none named yet.
+- **Rule:** a region's boss is spawned once, by its boss beat.
+- **Round D:** (to be replayed)
+
+### #244: A move that comes from a chest does not count as the region's ability, so the dash, double-jump and swim lessons are built as plain ground
+- **Seen in:** tide-knight, round C; severity minor; area worldgen (with pipeline: where compile puts the moves). Related: #243.
+- **Symptom:** each place's lesson for its shell asks for nothing: no gap to dash, no ledge to double-jump, no water ("You can swim now. Walk into water to cross it." in a world without water).
+- **Root cause:** confirmed in code (the issue): `abilitiesAt` (`packages/worldgen/src/plan.ts`) counts an ability only from a `treasure` beat before the beat; `abilityObstacle` (`side/obstacles.ts`) builds nothing for a move the player is not counted as holding, so each lesson is a flat stretch.
+- **Fix:** owed (stream L).
+- **Check:** none named yet.
+- **Rule:** a lesson for a move asks for that move, wherever the move comes from.
+- **Round D:** (to be replayed)
+
+### #246: In a side hub two ways out share one doorway: the Sunken Reef's way to the Echo Caves can never be taken
+- **Seen in:** tide-knight, round C; severity minor; area worldgen (side hub)
+- **Symptom:** the guide says "Take the exit at the bottom left of the Sunken Reef." for the Echo Caves, and that exit leads to Tidewhistle Village.
+- **Root cause:** confirmed in code (the issue): `packages/worldgen/src/side/hub.ts` ("Entry and exits") gives every backward exit the same rect at the entry side, and the sim takes the first exit whose rect holds the player (`checkExits`, `packages/sim/src/logic/index.ts`); the forward exits were already kept apart.
+- **Fix:** owed (stream L).
+- **Check:** none named yet.
+- **Rule:** no two exits share a rect.
+- **Round D:** (to be replayed)
+
+### #262: The puzzle room's sign says "The way on answers to something in this room." where the player needs "push the block onto the plate"
+- **Seen in:** sunken-library, round C; severity minor; area worldgen (engine text)
+- **Symptom:** the one in-world help at the plate puzzle says nothing a player can act on.
+- **Root cause:** confirmed in code (the issue): the engine's fallback in `packages/worldgen/src/top/beats.ts` when the model gave no puzzle hint is that cryptic line.
+- **Fix:** owed (stream L).
+- **Check:** none named yet.
+- **Rule:** never a mood-only or cryptic line where the player needs an instruction; an engine fallback says the action.
+- **Round D:** (to be replayed)
+
 ## runtime
 
 ### #103: The open-world map legend calls every law faction "the police"
@@ -979,6 +1288,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/runtime/src/ui/deathText.test.ts` > "the down card fits the cause (#134)" and "the end card's numbers fit the game played (#134)"; `packages/sim/src/open/city/city.test.ts` > "an arrest is reported once, as an arrest, with what it cost (#134)" (all fail on the old code); `packages/sim/src/open/tutorial/tutorial.test.ts` > "plain reasons" (the card's cost); `packages/runtime/src/ui/open/flesh/complete.test.ts` (the arrest card's words).
 - **Rule:** every way a life or a run ends is told in the engine's words from the real cause, with what it cost, once; HUD screens carry no fixed words or numbers that assume a kind of game.
 - **Round C:** (to be replayed)
+- **Seen again in round C:** paper-fox, oasis-keepers, sunken-library (comments on #134): the card names the last hit, not the foe that did most of the damage; `loseTextFits` (`packages/sim/src/guide/death.ts`) shows the boss's lose text for any fall in the boss's region, whatever the killer.
 
 ### #153: A companion's orders take the action keys: with Moss beside you the Drip Loft cannot be bought
 - **Seen in:** ringside-couriers, cannery-row, round A; severity minor; area runtime
@@ -1006,6 +1316,33 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/runtime/src/ui/open/open.test.ts` > "weapon card and wheel say what a weapon has (#157)" (both tests fail on the old card and wheel).
 - **Rule:** HUD text about a weapon comes from the sim's own rule for it (ammo item or none); fixed fallback words are not used for cases they do not describe.
 - **Round C:** (to be replayed)
+
+### #220: "If I fall I start a new run with a different chain of rooms": every run of the roguelite is the same world
+- **Seen in:** paper-fox, round C; severity major; area runtime (restart), with verify (other worlds must be proven)
+- **Symptom:** one fall ends the run and "Play again" starts the very same Folded Foyer: the same rooms, the same 11 foes in the same places; nothing is kept between runs.
+- **Root cause:** the engine has one world per game by design (the browser rebuilds the world the bots verified from the spec and its seed); `roguelite_chambers` inherits that, so the genre's main promise is not implemented while the sheet ("dying starts a fresh run") and the text promise it.
+- **Fix:** Not made (stream L, `80ef67d9`): told truthfully instead (`text.run_promise`): the creator reads that every run uses the same rooms. Engine work on the after-round list.
+- **Check:** none named yet (the issue asks for a runtime test that restarting a roguelite after a permadeath fall builds a world from a different proven seed, and for verify to prove every listed seed).
+- **Rule:** (the issue's expected) a run-based game gets a short list of seeds the build proved and each new run takes the next, or the sheet and the text stop promising a fresh chain of rooms.
+- **Round D:** (to be replayed)
+
+### #224: In a permadeath game the down card offers "Try again", which does nothing
+- **Seen in:** paper-fox, round C; severity minor; area runtime (HUD)
+- **Symptom:** after the fall the card shows a Try again button; whatever is pressed, the game-over card follows 1.5 s later.
+- **Root cause:** the dead screen does not read `spec.lose.death` (the issue; stream D's commit: with one life the sim ends the run and the end card offers the restart).
+- **Fix:** `6152e667` (stream D, `-controls`; merged into integration in `cba7e0d9`), `packages/runtime/src/ui/screens/Menus.tsx`: with permadeath the card offers no button and says "You had one life. The run ends here."
+- **Check:** `packages/runtime/src/ui/screens/dead.test.ts`, "offers no button with one life, and says the run ends".
+- **Rule:** no button that does nothing.
+- **Round D:** (to be replayed)
+
+### #232: At full health under tough the heart row shows four and a half hearts
+- **Seen in:** kitchen-titans (tough), round C; seen again in tide-knight (relaxed: six hearts and a dark seventh at 125 of 125); severity polish; area runtime (HUD)
+- **Symptom:** a full-health player sees a part-empty heart row before any hit.
+- **Root cause:** stream D: a tough game gives 0.9 of the standard health, 90, and the row drew one heart per 20 health rounded up, so full health was four and a half hearts (relaxed 125 drew six and a quarter as seven).
+- **Fix:** `6152e667` (stream D; merged in `cba7e0d9`), `packages/runtime/src/ui/play/Status.tsx`: the number of hearts is the nearest whole count of 20s and each heart is worth an equal share of the maximum, so full health is a full row.
+- **Check:** `packages/runtime/src/ui/play/hearts.test.ts`, "is full at full health for the standard, tough and relaxed maximums".
+- **Rule:** full health is always a full row.
+- **Round D:** (to be replayed)
 
 ## assets
 
@@ -1058,6 +1395,16 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Not covered:** Wreck Scrap is an ore block and still a coal-ore cube (no scrap texture); the snow set's holly bush and the mountain set's flowers still decorate sea ice.
 - **Round C:**
 
+### none: a published open world's mission timed out with stream L's Milestone 2 tip merged (the lead's replay, 2026-12-14)
+- **Seen in:** round B's ringside-couriers bundle (Rain Ring Courier, seed 1542599689), mission valve_locks, chained playtest on the integration tree with stream L's tip 256ff435; severity blocker; area sim
+- **Symptom:** valve_locks, done in 267.3 s before, hit its 300 s cap; the first difference was the wanted level dropping two tenths of a second later, 67 s after four valve locks were smashed.
+- **Root cause:** `objectBroken` (`packages/sim/src/objects/index.ts`) was given `g.signal("object_destroyed", ...)` for #69 (30b9ad53). `Game.signal` marks the guide dirty and runs the quest pass and the rule pass in that tick, so every smashed object in an open world got an extra quest pass. With stream K's 871a06cc merged the run drifted from there (which state the extra pass touches first inside the mission code was not traced). Each side alone played the mission to the end; the acceptance run and the identity baselines replay only the two reference worlds, where no object with health breaks.
+- **Fix:** d7bdf355: the signal is sent in regional games only, in `objectBroken` and in the defend fall (`logic/defend.ts`); open-world missions read a broken object by polling (`open/missions/fails.ts`).
+- **Check:** `packages/sim/src/logic/objectives.test.ts`, "in an open world a breaking object sends no object_destroyed signal: published worlds play as before". Measured: `pnpm exec tsx scripts/open-playtest.ts <bundle> 1542599689 all --chain --log` from `packages/verify` gives valve_locks done in 267.3 s and every mission line as on 8d41de49.
+- **Rule:** a new signal is a change to how every game plays in the tick it fires; it goes out only where a game can use it, and a change to shared sim code is measured on a published open world in which the changed thing happens, not only on the reference worlds.
+- **Not covered:** no test holds the timeline of a published open world in which objects are smashed (owed with stream K after round C).
+- **Round C:**
+
 ## web
 
 ## server
@@ -1079,3 +1426,123 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/server/src/review.test.ts`, "while the plan is written or revised the design stage runs with a note, even when the pipeline reports nothing (issue #113)" (fails on the old `planPhase`); `packages/pipeline/src/plan.test.ts`, "shows the design stage running with a plain note while the plan is written and revised (issue #113)".
 - **Rule:** the server shows a running stage with a note for every phase it waits on, whatever the pipeline reports.
 - **Round C:** (to be replayed)
+
+### #236: The done page's work order says "Designing the game 18 ms" after nine minutes of writing the plan
+- **Seen in:** oasis-keepers (SubQ Savant), round C; seen again in tide-knight (default models: "9 ms" after 40.3 s); severity polish; area server (job stage times; shown by web)
+- **Symptom:** the work order shows the plan stage as taking milliseconds.
+- **Root cause:** building a reviewed plan runs the brief stage again, and the second invocation's time (reusing the plan) overwrote the first (the issue's reading; stream A's fix keeps the earlier time).
+- **Fix:** `db72243b` (stream A, cherry-picked onto integration), `packages/server/src/jobs/host.ts`: a stage timed in an earlier invocation keeps that time.
+- **Check:** `packages/server/src/jobs/host.test.ts`, "keeps the time a stage took before the plan review when the build passes through it again".
+- **Rule:** a stage's time is measured once, where its work was done.
+- **Round D:** (to be replayed)
+
+## process
+
+Causes that sit in how the work is done rather than in one package: written by stream J from the Milestone 2 reviews and merges of 2026-12-14, with the lead's examples.
+
+### Process: a rule change in the simulation or the generator reaches every published game, and nothing a stream runs shows it
+
+- **Seen in:** the Milestone 2 reviews of 2026-12-14: stream K's two open-world branches (taken out again before the tip: the replay gate found three stored games stuck); stream L's six regional changes; stream G's five side-view changes. Earlier the same class in the study: round A's stored bundles replayed on Milestone 1 (The Drowned Archive's low and mid bots lose once the #35 fix makes the Ink Warden a real fight; Straw Sentinel three times longer), and Straw Sentinel's revision of 12:55 re-balancing the Stag unasked (#167).
+- **Symptom:** a fix that is right for new games changes games already published: a stored game becomes unwinnable, harder, longer or stuck, with no new build of it and nothing telling its creator.
+- **Root cause:** published games are stored as specs and rebuilt by the engine of the day (`buildWorld(spec, seed)`, the sim's rules), so every change to a rule in `@gen/sim` or `@gen/worldgen` applies to all of them at the next deploy. A stream's own tests use fixtures and fresh specs, and the open-world acceptance run plays the two reference games: none of them plays the stored games people have.
+- **Fix:** two gates. The replay gate: before a merge into the integration branch, the bots replay every stored study and published bundle on the merged tree and the merge stops on any game that no longer passes the way it did. The republish check: between the API deploy and the site deploy, every published game is replayed on the new build and one that changed outcome is held on its old version (or republished deliberately) before people see it.
+- **Check:** the replay gate's own run (stored bundles in `docs/study/*/bundles/` and the published games), compared game by game with its last result; a game that passed and now fails or stalls fails the gate.
+- **Rule:** a change to a rule of the simulation or the generator is not done until the stored games have been replayed on it; a game that changes outcome is a decision for its creator, not a side effect.
+- **Round C:** each round C game and every stored game is replayed after the Milestone 2 deploy; any change of outcome is listed with the commit that caused it.
+- **Seen again in round C:** dry-gulch (#237): the replay gate on the simulation-version tree (`e15b0fc8`, `docs/feedback/replay/m2b-e28c6cea.tsv`) kept 41 stored games unchanged and took round C's seven games as new lines, the western failing as #237 says. New games are compiled with the per-game simulation version (meta.sim 2, `6b1c4adb`); a stored game keeps its version until it is named in stream G's republish option for the simulation version (`164e3907`, merged in `ee138250`; `packages/pipeline/src/rebalance.test.ts`, reverify at the current simulation version).
+
+### Process: a republish re-balances a published boss from scratch, so it can come out harder than the game people played
+
+- **Seen in:** Straw Sentinel's revision of 12:55 on 2026-12-14 (#167: "make the crows a little slower" moved the Stag from hp x1.46 / damage x1.05 to x2.31 / x1.34); the lead's Milestone 2 republish check (a fresh search on the merged tree raised Tick Tock Climb's Brass Owl to damage x0.24 with no health easing, and hardened three more published bosses); Tick Tock Climb's two edits (#205, #206: x0.2 to x0.1, then up to x0.18 for "a bit easier").
+- **Symptom:** an edit or a republish that did not ask for difficulty leaves a published boss harder than before, and the change list says nothing or says the opposite.
+- **Root cause:** every rebuild runs auto-balance from nothing on the engine of the day; the stored balance is not a constraint, so whatever the new engine and the difficulty window give is shipped.
+- **Fix:** the republish never ships a boss number harder than the published one (stream G's rule, lead 21:27 UTC); a revision that asks nothing about difficulty keeps the stored balance when the game still passes with it; when a number must move, the change list names it and its direction.
+- **Check:** stream G's republish test over the stored bundles: no boss's hp x damage rises against the stored balance unless the request asked for harder; stream E's direction rule on revisions (no number of a named thing moves against the request).
+- **Rule:** a published game's difficulty changes only when its creator asks for it.
+- **Round C:** compare every republished game's balance with its stored one after the Milestone 2 deploy.
+- **Seen again in round C:** dry-gulch (#255, own entry under pipeline): an open world's edit shipped verification's fresh balance whole and the boss lost his published x0.51 / x0.25.
+
+### Process: the repair list said nothing changed when the game had changed
+
+- **Seen in:** round B's open worlds (#48 again: "made simpler" lines state what a mission is now, not what was lost; Last Light Ice's three simplified missions and two "opened" ways that were sealed again); the revision change lists of Straw Sentinel v2 (#200: three quest steps called new, one changed) and Tick Tock Climb v2 (#205: the owl re-balance not listed).
+- **Symptom:** the creator reads a list of changes that leaves out what was cut, moved or re-tuned, or claims changes that were not made.
+- **Root cause:** the lists are written from what the builder intended (the stage it wrote, the line it rewrote), not from a comparison of the stored and the new game.
+- **Fix:** the change list is built from a diff of the two specs: every path that differs has a line (with a generic line where no builder knows the path), and a requested part with no matching change is named as not made (the third rule; its minimum ships in Milestone 2, the full rule after round C).
+- **Check:** stream E's revise tests over the study's v1/v2/v3 bundles (`docs/study/2026-12-14-b/bundles/` and `data/*/bundle-v*.json`).
+- **Rule:** the creator is told what changed, read from the game, not from the plan.
+- **Round C:** each round C edit's change list is checked line by line against the bundle diff, as in round B's "Edits" sections.
+
+### #183: a giver with two activities only ever offers the first
+
+- **Seen in:** round B, Rain Ring Courier (`ringside-couriers-b-02`): Dex offers the Koi Charm Hunt; Parcel Run can never be taken. Found by the study's doc work and by the new side-mission playtest.
+- **Symptom:** a side activity is written, placed and proven by its own playtest, and no player can start it.
+- **Root cause:** `onInteract` in `packages/sim/src/open/missions/offers.ts` opens only the giver's first offer.
+- **Fix:** stream K (the giver offers each available job in turn, or a choice); commit on K's branch.
+- **Check:** the side-mission playtest starts every activity from its giver by interaction, not from a planned start.
+- **Rule:** an activity counts as proven only when it was started the way a player starts it.
+
+### Straw Sentinel v3 (#199 and #69): a game that cannot be lost and a defend stage that ends on its timer
+
+- **Seen in:** round B, Straw Sentinel version 3 in the real player, passive (20:42 UTC): 1461 game seconds, all nine waves started, "Protect the Pumpkins" passed on its own at 323 s, no pumpkin smashed, no ending.
+- **Two faults:** (1) the edit wrote a lose rule into the goal, intro, sign and lose text that the spec does not have and the engine cannot express (owner E; the text-promise repair is on the list after round C); (2) a defend stage passes when its timer runs out with nothing attacking what is defended (owner L; its Milestone 2 tip sends wave enemies at a defended object for new games behind a generator version, so the published game keeps playing as it does).
+- **Check:** for (1) the text-promise check (a promised lose or win rule exists in the spec); for (2) L's generator test that a defend stage has attackers aimed at the defended object.
+- **Rule:** a player who waits must be able to lose a game whose text says they can.
+
+### #209: in top view the hero can start hidden behind a boundary plant
+
+- **Seen in:** round B, The Drowned Archive, first frame (the lead's look at the frames): only the tip of the hat shows above a boundary bush.
+- **Symptom:** at the first frame the player cannot see who they are.
+- **Root cause (the lead's reading):** top-view boundary plants sort in front of whoever stands north of them; nothing fades them or keeps them off the start; the engine's only answer is a 0.3-alpha ghost.
+- **Fix:** stream B (#209).
+- **Check:** a runtime or worldgen check that no tall boundary prop covers the player's start; a screenshot check of the first frame.
+- **Rule (study protocol):** the first frame of every game is looked at as a picture before any key is pressed, and the answer is written down: can I see who I am, who to talk to and where the goal text is.
+
+### Process: a merge that changed a sentence a person reads ran three of the eight browser flows
+
+- **Seen in:** the Milestone 2 merges of 2026-12-14: the lead merged a follow-up that changed a sentence the creator reads and ran three of the eight browser flows; the fourth (difficulty) was red on the merged tree for forty minutes until stream D (controls) found it.
+- **Symptom:** a flow a creator goes through breaks on the integration branch and nobody sees it until another stream runs it.
+- **Root cause:** the browser flows were chosen by guess after a text change; a sentence a person reads is often an anchor of a flow's script (a button name, a heading, a step text).
+- **Fix:** none in code; a merge rule.
+- **Check:** the eight browser flows' run, logged with the merge.
+- **Rule:** after any merge that touches a sentence a person reads, all eight flows run.
+
+### #214: verification that depends on the machine's speed
+
+- **Seen in:** the lead's replay of stored games on the Milestone 2 tree (2026-12-14): one stored game, two reports on one tree.
+- **Symptom:** a game passes on one machine and fails on another, and the report does not say a check was cut short.
+- **Root cause:** the injection checks stop on a wall-clock budget of at most 4 s (`packages/verify/src/dynamic/inject.ts:308`) and report nothing about what they skipped.
+- **Fix:** owed (stream L with G); a reporting-only step may come first.
+- **Check:** the same stored game under a throttled clock gives the same report; a cut-short run reports what it skipped.
+- **Rule:** a check that decides whether a game ships is bounded by the work it does, never by the clock of the machine it runs on.
+
+### #211, #212 (and #213): published games pass stages they should not, found only by replaying them
+
+- **Seen in:** the lead's replay of the stored games on the Milestone 2 tree: Rain Ring Courier's escape passed by dying (#211) and a hide that can never be quiet because one member is in two factions (#212); the four-seasons boss rush that never had a whole won playthrough (#213, already fixed by the regional rule).
+- **Root cause:** the build's proof accepted a stage as passed however it ended (a death, an arrest) and a re-check that started past the beginning; a spec could list one member under two factions.
+- **Fix:** #211 and #212 stream K (owed); #213 the regional stream's whole-playthrough rule.
+- **Rule:** the proof that ships a game is a whole playthrough from the start in which every stage passes the way a player would pass it.
+
+### #216, #217: a first mission's item behind a station made of that item, hidden by a later reward, and a bot that tried one recipe
+
+- **Seen in:** round C, `last-ferry` (Last Ferry Out): the build failed after 485 s and seven full runs on "Scrap for the Windows".
+- **Symptom:** the first story mission asks for Scrap; Scrap comes from a Wrecked Car mined with a pick made at a Workbench that costs Scrap; the static checks and the ladder note said "whole"; every playtest reported "no way to make scrap without needing it first"; the ladder cut two story missions, the companions, hunger and the stealth tail and still failed.
+- **Root cause:** (#216) what the player "holds" in compile (`givenItems`, `closeSurvival`, `breakToolCycles`) was every hand-out of every mission, so an act-2 activity's 4 Scrap counted from the first second and compile's own cycle breaker did nothing; no static code named the loop and no ladder rung changes an item's source. (#217) the bot's planner took the first recipe making the item and turned a loop in that branch into a verdict on the item, never trying the Wrecked Car, the Runners' drops or a shop.
+- **Fix:** stream K. Verify `open/held.ts` (`givenAt`, `reachAt`, `sourceLoops`) and the error `open.source_loop`; compile and the ladder read the same "held" (`tiers.ts`, `closure.ts` `breakToolCycles` and `breakStageCycles`); `handOverClosed` (`compile/open/sources.ts`) hands the stage what it needs at its begin (in compile, `sourceFix` before any model round, and the stage rung), and the creator reads who now hands over what. The bot (`dynamic/open/survival.ts` `need`, `otherSource`) tries the item's other recipes, blocks, a drop in sight, the enemies that drop it and a shop before it calls the stage stuck, and the note names every closed source.
+- **Check:** `packages/verify/src/open/held.test.ts` and the mutation case "the first pick is made at a furnace of the stone it mines"; `packages/pipeline/src/stages/source-loop.test.ts` (compile mends the reduced fixture; the rung hands over 3 Rivets at the first stage and cuts nothing); `packages/verify/src/dynamic/open/loop.test.ts` (the bot hunts the start district's dropping enemy and wins; with no other source the note names every closed source). The reduced fixture is `packages/verify/src/open/loop.fixture.ts`. On the record's spec the ladder ships with every district (4 full runs, the first story mission won on every run).
+- **Rule:** what the player holds at a point of the story is what the story has given by then; a later mission's reward is never a source for an earlier stage.
+
+### #248: the racing game's last race had no race in it
+
+- **Seen in:** round C, `redline-canyon` (Canyon Heat): "Race Rook through 8 gates in Cup Canyon" passed on stepping through the canyon's door.
+- **Root cause:** compile turned every `race` whose finish lies in a region off the roads (an arena or a dungeon) into `reach <region>`, dropped its timer and kept the model's words; a `reach` line that names its place passes the text check, and every bot passes a reach stage.
+- **Fix:** stream K. Compile (`compile/open/missions.ts`) keeps such a race a race: it finishes at the open district's place beside that region, keeps its timer and gets its line from the objective. The pipeline rewrites race words a mission no longer earns (`stages/consistency.ts` `raceWords`, also a stored-game settle).
+- **Check:** `open.race_not_raced` (`packages/verify/src/open/raceline.ts`): a stage line or a description that tells the player to race in a mission with no `race` stage is an error (fails on this bundle; `raceline.test.ts`). `playtest.open_race_short` (`dynamic/open/unplayed.ts` `brief`): a race stage the bot finishes within 5 seconds of its start is an error. Compile test "a race to a place off the roads stays a race".
+- **Rule:** a mission says race only when a stage of it is a race, and a race has a start and a finish on the roads.
+
+### #251: in a game with no fighting, the patrol ran at the car and died under it
+
+- **Seen in:** round C, `redline-canyon`: 38 patrolmen killed in one drive, none of whom hurt the player.
+- **Root cause:** the sim's ram damage and the law's foot pursuit read nothing of the sheet's "no fighting": a car over `VEHICLE.ramSpeed` hurt every walker, and each star level sent its rank on foot at a driver, whose car killed them.
+- **Fix:** stream K, sim. A peaceful open world (no weapon of any kind but `none`; `open/core/peace.ts`) is one where the player's vehicle shoves whoever it meets and hurts nobody (`vehicles/collide.ts`), and the law sends only its cars at a driving player (`crime/pursuit.ts`). Not done: law ranks written as vehicles by the plan, and speeding as a crime (the sim has no such crime kind).
+- **Check:** `packages/sim/src/open/vehicles/collide.test.ts`, "in a world without fighting the player's car at speed shoves a law walker and kills nobody" (the same drive in a game with weapons still hurts).
+- **Rule:** what the sheet says about fighting holds for vehicles too.

@@ -52,5 +52,12 @@ for (const kind of ["side", "top", "open"] as ControlKind[]) {
     }
   }
 }
+// The Get out key: the exit row where the game binds one, else interact.
+{
+  const open = makeTranslator("open", resolveControls("open", { keyboard: { exit: ["KeyX"], camera_right: ["Period"] } }).keyboard);
+  check(open("@exit") === "KeyX", `an open world with Get out on X gets off with ${open("@exit")}`);
+  const top = makeTranslator("top", resolveControls("top", {}).keyboard);
+  check(top("@exit") === "KeyE", `a game without the row gets off with interact (${top("@exit")})`);
+}
 console.log(bad ? `${bad} check(s) failed` : "all checks passed");
 process.exit(bad ? 1 : 0);

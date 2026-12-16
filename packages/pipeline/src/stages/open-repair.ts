@@ -125,6 +125,8 @@ export const SETTLED_ELSEWHERE: Readonly<Record<string, string>> = {
   "open.ammo_split": "compile/open/ammo.ts (ammo items naming one gun are merged into the one the player can get)",
   "open.gate_promise": "compile/open/seals.ts (sealPromised gates the district) and text/stale.ts (dropUnkeptPromises drops the sentence)",
   "life.event_unfit": "compile/open/flesh/settle.ts (only kinds the engine can run; events off without kinds)",
+  "open.race_not_raced": "stages/consistency.ts (raceWords writes the stage line and the description from what the stages ask); raceWordsFix in stages/repair.ts re-runs it in the static fixes, the open ladder's settle rung and reverify",
+  "open.source_loop": "compile/open/closure.ts (breakToolCycles reads what the story has given by each stage: the block a loop needs is mined by hand) and compile/open/sources.ts (handOverClosed: the stage hands over what it needs at its start); sourceFix in stages/repair.ts before any model round, and the open ladder's stage rung",
   "open.craft_repeated": "a warning; stages/consistency.ts walks the tool tiers (walkToolTiers) and drops a craft still repeated (dropRepeatedCrafts)",
 };
 

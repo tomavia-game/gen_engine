@@ -1,0 +1,21 @@
+{
+ "order": 4,
+ "round_a": false,
+ "slug": "lagoon-cup",
+ "kind": "a racing game with boats and no weapons, open world, chase camera (confirms #248 and #251 in a new game: races that are races, a world without fighting; one content edit on an open world)",
+ "prompt": "A boat racing game with no weapons and no fighting. I am a new skipper in a town of canals beside a wide lagoon. Win four boat races on different routes, earn money to buy faster boats between races, and win the Lagoon Cup at the end.",
+ "answers": {
+  "camera": "chase",
+  "size": "M",
+  "difficulty": "standard",
+  "combat": "none",
+  "tone": "intense"
+ },
+ "controls": {
+  "preset": "arrows"
+ },
+ "revisions": [
+  "Add a night race with lanterns along the route."
+ ],
+ "round": "d"
+}

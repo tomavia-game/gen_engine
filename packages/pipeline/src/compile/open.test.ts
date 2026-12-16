@@ -14,7 +14,7 @@ import { briefOpenSchema, craftingSchema, missionsSchema, sandboxSchema } from "
 import { briefSchema, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { rng } from "../util/text";
 import { sealFinale } from "./open/seals";
-import { finaleSeal, staticCheck } from "@gen/verify";
+import { finaleSeal, findRacesNotRaced, staticCheck } from "@gen/verify";
 import { buildWorld } from "@gen/worldgen";
 import { firstLook, renderFirstLook, truthOf } from "../text/comprehension";
 import { stepPhrase } from "../text/templates";
@@ -208,6 +208,24 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(st.timer).toBe(2);
     expect(st.fail!.some((f) => f.kind === "time_out")).toBe(true);
     expect(st.begin!.some((b) => b.do === "spawn_vehicle" && b.ref === "courier_van")).toBe(true);
+  });
+
+  it("a race to a place off the roads stays a race and finishes at the district beside it (#248)", () => {
+    const c = city();
+    const m = c.open!.missions!.missions.find((x) => x.id === "a_harbor_sprint")!;
+    m.stages[0]!.to = "queen_office"; // inside Nightjar Tower, a dungeon region reached from Glass Mile
+    m.stages[0]!.text = "Race to the Queen's Office";
+    const { spec, repairs } = compile(c);
+    const st = spec.quests.find((q) => q.id === "a_harbor_sprint")!.stages[0]!;
+    const glass = spec.regions.find((r) => r.id === "glass_mile")!;
+    expect(st.objective.type).toBe("race");
+    expect(glass.landmarks.some((l) => l.id === st.objective.to)).toBe(true);
+    expect(st.timer).toBe(3);
+    expect(st.fail!.some((f) => f.kind === "time_out")).toBe(true);
+    expect(st.text).toMatch(/^Race to /);
+    expect(st.text).not.toMatch(/Queen/);
+    expect(repairs.join(" ")).toMatch(/race to queen_office in nightjar_tower .+ now finishes at/);
+    expect(findRacesNotRaced(spec)).toEqual([]);
   });
 
   it("starts a chase target a district away from where the mission is taken and where the chase ends (round A, ringside-couriers-04)", () => {

@@ -1,0 +1,106 @@
+/**
+ * Round C of the playthrough study (2026-12-16), on the specs as stored (`docs/study/2026-12-16/data/<slug>/bundle.json`).
+ */
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseSpec, type Asset, type AssetManifest, type GameSpec } from "@gen/spec";
+import { OPEN_FIXTURES } from "@gen/spec/fixtures";
+import { allNeeds, entityNeeds, resolveNeeds, type OfflinePick } from "./offline";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
+const manifest = JSON.parse(readFileSync(path.join(root, "library/manifest.json"), "utf8")) as AssetManifest;
+const byId = new Map(manifest.assets.map((a) => [a.id, a]));
+const stored = (slug: string): { spec: GameSpec; slots: Record<string, { asset?: string }> } => {
+  const raw = JSON.parse(readFileSync(path.join(root, "docs/study/2026-12-16/data", slug, "bundle.json"), "utf8"));
+  return { spec: parseSpec(raw.spec), slots: raw.assets.slots };
+};
+const cache = new Map<string, Map<string, OfflinePick>>();
+const picks = (slug: string) => cache.get(slug) ?? cache.set(slug, resolveNeeds(manifest, allNeeds(stored(slug).spec).needs)).get(slug)!;
+const asset = (slug: string, key: string): Asset => byId.get(picks(slug).get(key)!.slot.asset)!;
+
+describe("#238: a western's stagecoach is a stagecoach and a horse to ride is a horse (Dust and Iron, dry-gulch)", () => {
+  it("the stored game had the box truck and the pack mule", () => {
+    const { slots } = stored("dry-gulch");
+    expect(slots["vehicle:stagecoach"]!.asset).toBe("veh_box_truck");
+    expect(slots["vehicle:dusty_mare"]!.asset).toBe("veh_fb_pack_mule");
+  });
+
+  it("the Stagecoach, written as `heavy`, is drawn by the library's stagecoach and is not flagged", () => {
+    const p = picks("dry-gulch").get("vehicle:stagecoach")!;
+    expect(p.slot.asset).toBe("veh_fb_stagecoach");
+    expect(p.kindMismatch).toBeUndefined();
+    expect(p.poor).toBe(false);
+  });
+
+  it("every horse the game names is drawn by a horse, never a mule, camel or goat", () => {
+    const { spec } = stored("dry-gulch");
+    const horses = spec.vehicles!.filter((v) => v.kind === "mount");
+    expect(horses.length).toBe(4);
+    for (const v of horses) {
+      const a = asset("dry-gulch", `vehicle:${v.id}`);
+      expect(a.roles, `${v.name}: ${a.id}`).toContain("horse");
+      for (const pack of ["mule", "camel", "goat", "deer", "dogs"]) expect(a.roles, `${v.name}: ${a.id}`).not.toContain(pack);
+    }
+  });
+
+  it("a mule the game asks for is still a mule, and a riding goat a goat", () => {
+    const { spec } = stored("dry-gulch");
+    const v = spec.vehicles!.find((x) => x.id === "dusty_mare")!;
+    const mule: GameSpec = { ...spec, vehicles: spec.vehicles!.map((x) => (x === v ? { ...x, name: "Old Pack Mule", look: { ...x.look, tags: "grey pack mule, long ears, saddlebags" } } : x)) };
+    expect(resolveNeeds(manifest, allNeeds(mule).needs).get("vehicle:dusty_mare")!.slot.asset).toBe("veh_fb_pack_mule");
+  });
+
+  it("nothing in this frontier game is a modern motor vehicle, and a wrecked coach is a broken cart", () => {
+    const { spec } = stored("dry-gulch");
+    for (const v of spec.vehicles!) expect(asset("dry-gulch", `vehicle:${v.id}`).roles, v.name).not.toContain("modern");
+    expect(asset("dry-gulch", "vehicle:_wreck_heavy").roles).toContain("cart");
+  });
+
+  it("the name rule leaves the reference city alone: every vehicle keeps its own kind's art", () => {
+    const spec = OPEN_FIXTURES.open_saltmarrow!;
+    const p = resolveNeeds(manifest, allNeeds(spec).needs);
+    for (const v of spec.vehicles!) {
+      const a = byId.get(p.get(`vehicle:${v.id}`)!.slot.asset)!;
+      expect(a.roles, `${v.name}: ${a.id}`).toContain(v.kind);
+    }
+  });
+});
+
+// keeps the import used by later describes
+void entityNeeds;
+
+describe("#231: a playful kitchen is not a dungeon and a temple (Ladle and Lid, kitchen-titans)", () => {
+  const GRIM = /dungeon|crypt|temple|bone|skull|shackle|gallows|cage|chain|prayer|incense|offering|jailer|cell/;
+
+  it("the stored game drew bones, shackles and prayer cushions", () => {
+    const { slots } = stored("kitchen-titans");
+    expect(slots["objtype:chest:dungeon"]!.asset).toBe("obj_chest_crypt");
+    expect(slots["prop:dungeon:small"]!.asset).toBe("prop_dungeon_bones");
+    expect(slots["prop:temple:furniture"]!.asset).toBe("prop_temple_prayer_cushions");
+  });
+
+  it("no backdrop, ground, prop, landmark or object of the game comes from a grim set", () => {
+    const world = [...picks("kitchen-titans")].filter(([k]) => /^(prop|objtype|object|terrain|backdrop|cap|landmark):/.test(k));
+    expect(world.length).toBeGreaterThan(30);
+    for (const [key, p] of world) expect(p.slot.asset, key).not.toMatch(GRIM);
+  });
+
+  it("its chests, signs and doors are wood, and its props a light set's (the sweet shop, for a silly and warm tone)", () => {
+    const p = picks("kitchen-titans");
+    for (const key of ["objtype:chest:dungeon", "objtype:sign:dungeon", "objtype:door:dungeon", "objtype:door:temple"]) expect(p.get(key)!.slot.asset, key).toMatch(/_wood$/);
+    for (const key of ["prop:dungeon:small", "prop:dungeon:wall", "prop:temple:furniture", "backdrop:dungeon:far", "terrain:temple:ground"]) expect(byId.get(p.get(key)!.slot.asset)!.biomes, key).toContain("candyland");
+  });
+
+  it("a kitchen with a serious tone falls back to the plain village set, and a real dungeon stays a dungeon", () => {
+    const { spec } = stored("kitchen-titans");
+    const grim: GameSpec = { ...spec, meta: { ...spec.meta, tone: "Tense and dark.", tagline: "Escape the kitchen before the chef finds you." } };
+    const g = resolveNeeds(manifest, allNeeds(grim).needs);
+    expect(byId.get(g.get("prop:dungeon:small")!.slot.asset)!.biomes).toContain("village");
+    const dungeon: GameSpec = { ...spec, meta: { ...spec.meta, title: "Deep Keep", tagline: "Fight three monsters under the keep." }, regions: spec.regions.map((r, i) => ({ ...r, name: i ? "The Sunken Shrine" : "The Lower Cells" })) };
+    const d = resolveNeeds(manifest, allNeeds(dungeon).needs);
+    expect(d.get("objtype:chest:dungeon")!.slot.asset).toBe("obj_chest_crypt");
+    expect(byId.get(d.get("prop:dungeon:small")!.slot.asset)!.biomes).toContain("dungeon");
+  });
+});

@@ -199,16 +199,37 @@ export class TexBridge {
   }
 
   /**
+   * The keys of the GPU copies last used at `gen`: taken when the open world is parked (#132), they
+   * are what its chunks and cards still hold while the player is inside one of its buildings.
+   */
+  keysAt(gen: number): Set<unknown> {
+    const out = new Set<unknown>();
+    for (const [k, e] of this.bySource) if (e.gen === gen) out.add(k);
+    for (const [k, e] of this.recolored) if (e.gen === gen) out.add(k);
+    return out;
+  }
+
+  /**
    * Issue #132: dispose GPU copies last used after `gen`: leaving a building for the open world kept
    * while indoors drops the room's art and keeps the street's (used at the world's own generation).
-   * Anything shared that the room touched again (the player) is made anew on its next use.
+   * `keep` (from `keysAt` when the world was parked) is art the street still holds that the room
+   * touched again (the player, a shared prop): it stays, tagged with `gen` once more, since the
+   * street's materials keep that very texture and would otherwise upload a second copy.
    */
-  sweepAbove(gen: number): void {
+  sweepAbove(gen: number, keep?: ReadonlySet<unknown>): void {
     for (const [k, e] of this.bySource) if (e.gen > gen) {
+      if (keep?.has(k)) {
+        e.gen = gen;
+        continue;
+      }
       e.tex.dispose();
       this.bySource.delete(k);
     }
     for (const [k, e] of this.recolored) if (e.gen > gen) {
+      if (keep?.has(k)) {
+        e.gen = gen;
+        continue;
+      }
       e.tex.dispose();
       this.recolored.delete(k);
     }

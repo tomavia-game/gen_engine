@@ -289,7 +289,7 @@ describe("rules: actions", () => {
     runActions(g, [{ do: "lose", ref: "", n: 0, at: "", text: "" }]);
     expect(g.state.mode).toBe("lost");
     // The 31 core actions; open-world systems add theirs (docs/OPENWORLD.md), all from the vocabulary.
-    expect(Object.keys(ACTION_IMPLS).filter((id) => !OPEN_ACTION_IDS.has(id)).length).toBe(31);
+    expect(Object.keys(ACTION_IMPLS).filter((id) => !OPEN_ACTION_IDS.has(id)).length).toBe(32);
     for (const id of Object.keys(ACTION_IMPLS)) expect(ACTIONS[id as keyof typeof ACTIONS], id).toBeDefined();
   });
 });
@@ -312,6 +312,31 @@ describe("progression", () => {
     expect(g.state.player.upgrades[pick]).toBe(1);
     expect(has(ev, (e) => e.t === "upgrade" && e.id === pick)).toBe(true);
     expect(g.state.mode).toBe("playing");
+  });
+
+  it("a rule's offer_upgrade opens the same choice of three without experience (a boss rush after each boss)", () => {
+    const g = topGame((s) => {
+      s.progression = { currency: "glim", xp: false, draft: [] };
+      s.upgrades = ["max_hp", "damage", "move_speed", "regen"].map((stat, i) => ({ id: `u${i + 1}`, name: stat, desc: "x", stat: stat as never, amount: 20, maxStacks: 1 }));
+      s.rules.push({ id: "reward", on: "flag_set", ref: "won_round", n: 0, if: [], once: true, do: [{ do: "offer_upgrade", ref: "", n: 0, at: "", text: "" }] });
+    });
+    g.drainEvents();
+    runActions(g, [{ do: "set_flag", ref: "won_round", n: 0, at: "", text: "" }]);
+    run(g, 1);
+    expect(g.state.mode).toBe("levelup");
+    expect(g.state.draft.length).toBe(3);
+    const pick = g.state.draft[0]!;
+    run(g, 1, { ui: { type: "pick_upgrade", index: 0 } });
+    expect(g.state.player.upgrades[pick]).toBe(1);
+    expect(g.state.mode).toBe("playing");
+  });
+
+  it("offer_upgrade with nothing left to offer does not stop play", () => {
+    const g = topGame((s) => { s.progression = { currency: "glim", xp: false, draft: [] }; s.upgrades = []; });
+    runActions(g, [{ do: "offer_upgrade", ref: "", n: 0, at: "", text: "" }]);
+    run(g, 2);
+    expect(g.state.mode).toBe("playing");
+    expect(g.d.drafts).toBe(0);
   });
 
   it("each upgrade stat changes what it names", () => {

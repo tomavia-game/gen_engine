@@ -68,6 +68,11 @@ const MACHINE = /\b(clocks?|clockwork|clocktower|cogs?|cogwheels?|gears?|gearwor
 /** A grand house or a hotel indoors (#59: a hotel lobby drawn as battlements and cannons). */
 const MANOR = /\b(hotels?|motels?|inns?|manors?|manor house|mansions?|guest ?house|boarding house|town ?house|country house|chateau|villa|museums?)\b/;
 
+/** A kitchen, a bakery or a pantry indoors (#231: a playful kitchen boss rush drawn as a dungeon with a gallows and bone chests, and a temple). */
+const KITCHEN = /\b(kitchens?|bakery|bakeries|bakehouse|pantry|pantries|larder|ovens?|galley|cookhouse|scullery|canteen|patisserie|restaurants?|diners?)\b/;
+/** A light tone, in the game's own description of itself. */
+const PLAYFUL = /\b(playful|silly|cute|cosy|cozy|whimsical|cheerful|sweet|storybook|funny|goofy|warm|bright|wobbl\w*)\b/;
+
 const WOODS = ["forest", "autumn_woods"];
 /** Biomes the model picks for a grand interior because it has stone halls; the words say what the place really is. */
 const HALLS = ["castle", "dungeon", "temple", "ruins", "crypt", "library"];
@@ -100,6 +105,10 @@ export const THEME_RULES: ThemeRule[] = [
  * biome's own. Rule-based and conservative: only words that leave no doubt about the place.
  */
 export function themeArtBiome(spec: GameSpec, biome: string): string | undefined {
+  // A kitchen is not a dungeon or a temple (#231). The library has no kitchen set, so the place draws from the set
+  // nearest its tone: the sweet shop (cake tables, jars, ovens' worth of baking) for a light game, else the plain
+  // village (barrels, crates, tables, lamps), which says nothing wrong about any kitchen.
+  if (!spec.open && HALLS.includes(biome) && kitchenGame(spec, biome)) return PLAYFUL.test(`${spec.meta.tone} ${spec.meta.tagline}`.toLowerCase()) ? "candyland" : "village";
   // Aboard a station every street is a deck (#146), in open worlds and regional games alike.
   if (STATION_STREETS.includes(biome) && onStation(spec)) return "space_station";
   for (const r of THEME_RULES) {
@@ -112,11 +121,18 @@ export function themeArtBiome(spec: GameSpec, biome: string): string | undefined
   return undefined;
 }
 
+/** Whether the game's title or tagline, or the names of this biome's regions, place it in a kitchen. */
+function kitchenGame(spec: GameSpec, biome: string): boolean {
+  return KITCHEN.test([spec.meta.title, spec.meta.tagline, ...spec.regions.filter((x) => x.biome === biome).map((x) => x.name)].join(" ").toLowerCase());
+}
+
 /**
  * The object family of a biome that suits the game where the biome's own does not: a hotel's cellar is a
  * dungeon by biome, but its chest and stairs are wood, not bone (#59). Undefined keeps the biome's own.
  */
 export function themeObjectFamily(spec: GameSpec, biome: string): string | undefined {
+  // A kitchen's chest, sign and door are wood, never bone (#231).
+  if (!spec.open && HALLS.includes(biome) && kitchenGame(spec, biome)) return "wood";
   if (spec.open || !["dungeon", "crypt"].includes(biome)) return undefined;
   return MANOR.test([spec.meta.title, spec.meta.tagline, ...spec.regions.map((x) => x.name)].join(" ").toLowerCase()) ? "wood" : undefined;
 }

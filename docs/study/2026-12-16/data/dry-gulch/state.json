@@ -1,0 +1,202 @@
+{
+  "slug": "dry-gulch",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797387093511,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "cfevradhvvsdzv5c",
+  "intakeMs": 12166,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": true,
+  "controls": {
+    "asked": {
+      "preset": "wasd",
+      "rebind": {
+        "item": "KeyN",
+        "interact": "KeyF"
+      }
+    },
+    "steps": [
+      {
+        "did": "keyboard layout wasd",
+        "status": ""
+      },
+      {
+        "did": "rebind item[0] to KeyN",
+        "before": "F",
+        "after": "N",
+        "status": "Use item is now N. Undo"
+      },
+      {
+        "did": "rebind interact[0] to KeyF",
+        "before": "E",
+        "after": "F",
+        "status": "Talk and use is now F. Undo"
+      }
+    ],
+    "kind": "open",
+    "summary": "WASD, 2 changes",
+    "status": "Talk and use is now F. Undo",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "question \"tone\" has no option heroic"
+  ],
+  "answers": {
+    "camera": "first",
+    "difficulty": "standard",
+    "narrative": "some",
+    "tone": "intense",
+    "genre": "city_sandbox",
+    "size": "M",
+    "combat": "ranged",
+    "length": "standard",
+    "features": "interiors,rooftops,secrets,bystanders,street_events,companions,stealth,side_jobs,property"
+  },
+  "buildStartedAt": 1797387111474,
+  "startBody": {
+    "answers": {
+      "genre": "city_sandbox",
+      "camera": "first",
+      "size": "M",
+      "combat": "ranged",
+      "length": "standard",
+      "difficulty": "standard",
+      "narrative": "some",
+      "tone": "intense",
+      "features": "interiors,rooftops,secrets,bystanders,street_events,companions,side_jobs,property,stealth"
+    },
+    "review": true,
+    "controls": {
+      "keyboard": {
+        "interact": [
+          "KeyF"
+        ],
+        "item": [
+          "KeyN"
+        ]
+      }
+    }
+  },
+  "controlsSent": {
+    "keyboard": {
+      "interact": [
+        "KeyF"
+      ],
+      "item": [
+        "KeyN"
+      ]
+    }
+  },
+  "changesSent": 1,
+  "changesShown": "What we changed to make it playable\n\nThe game differs from what you asked for in these ways:\n\nThe stealth step in \"The Courier's Trail\" became a walk to Rattler Camp: the playtest could not follow unseen.\nThe way to \"Trestle Bridge\" no longer needs the Trestle Key: it was opened to make the game playable.\n\"Horseshoe Dash\" lost its time limit.\n\"Wagon Fire\" lost its time limit.\nYou now need 1, not 3, in \"Tin Star Hunt\".",
+  "play": {
+    "playNowShown": true,
+    "titleShown": true,
+    "titleMs": 485,
+    "creator": {
+      "reviseButton": true,
+      "controlsSave": true,
+      "inGallery": true,
+      "galleryNote": true,
+      "contentNotice": false,
+      "privateTag": false
+    },
+    "reviseLabel": "Edit game, 3 of 3 edits left",
+    "published": true,
+    "version": 1
+  },
+  "published": true,
+  "version": 1,
+  "finishedAt": 1797387576238,
+  "shots": {
+    "asked": 1,
+    "uploaded": 1,
+    "status": [
+      200
+    ],
+    "askedAt": 1797387508873,
+    "started": {
+      "status": 200,
+      "afterAskMs": 363
+    }
+  },
+  "status": "done",
+  "gameId": "rm3y3y9rpufpfi6p",
+  "cost": {
+    "usd": 2.3713,
+    "tokensIn": 586020,
+    "tokensOut": 57046,
+    "images": 8
+  },
+  "changes": [
+    "The stealth step in \"The Courier's Trail\" became a walk to Rattler Camp: the playtest could not follow unseen.",
+    "The way to \"Trestle Bridge\" no longer needs the Trestle Key: it was opened to make the game playable.",
+    "\"Horseshoe Dash\" lost its time limit.",
+    "\"Wagon Fire\" lost its time limit.",
+    "You now need 1, not 3, in \"Tin Star Hunt\"."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 11410
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 18
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 32112
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 60621
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 251700
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 180775
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 137976
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 47441
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 464764
+}

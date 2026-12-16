@@ -21,9 +21,9 @@
 import type { GameSpec, Issue, PlaytestResult, Quest, QuestStage, VerifyReport } from "@gen/spec";
 import { settleFinale } from "../compile/open/seals";
 import { finaleRegion } from "@gen/verify";
-import { parseSpec } from "@gen/spec";
+import { parseSpec, placeInSentence } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
-import { breakToolCycles } from "../compile/open/closure";
+import { breakStageCycles, breakToolCycles } from "../compile/open/closure";
 import { alignToolLadder, minedLine, neededTools, toolLadder } from "../compile/open/tiers";
 import { chaseStartPlace, fairChasePlace } from "../compile/open/missions";
 import { dropStage, stageRemoved } from "../compile/open/stagedrop";
@@ -428,6 +428,37 @@ export function dropUnplayed(s: GameSpec, report: VerifyReport): string[] {
   return out;
 }
 
+/**
+ * Races the playtest finished within seconds of their start (`playtest.open_race_short`, #248: start and finish
+ * a few tiles apart, or a finish the roads do not reach). There is no race to keep: the stage becomes a plain
+ * drive to its finish, with no clock (the simpler form a race always falls back to), and its line says so. A
+ * drive that then passes at once is an unplayed stage, which the next run reports and `dropUnplayed` drops.
+ * A race with no finish on the open map is dropped like an unplayed stage (its only-stage form is a talk).
+ */
+export function settleShortRaces(s: GameSpec, report: VerifyReport): string[] {
+  const out: string[] = [];
+  const drop: Issue[] = [];
+  for (const i of report.issues) {
+    if (i.code !== "playtest.open_race_short" || i.severity !== "error") continue;
+    const m = /^quests\[(\d+)\]\.stages\[(\d+)\]/.exec(i.path);
+    const q = m ? s.quests[Number(m[1])] : undefined;
+    const st = q?.stages[Number(m?.[2])];
+    if (!q?.mission || !st || st.objective.type !== "race") continue;
+    const to = st.objective.to;
+    if (to && inOpen(s, to)) {
+      Object.assign(st.objective, { type: "drive", ref: "", to, n: 1 });
+      st.fail = [];
+      delete st.timer;
+      st.begin = (st.begin ?? []).filter((a) => a.do === "give_vehicle" || a.do === "call");
+      const name = s.regions.flatMap((r) => r.landmarks).find((l) => l.id === to)?.name ?? "";
+      if (name) st.text = `Drive to ${placeInSentence(name)}`.slice(0, 80);
+      out.push(`mission ${q.id} stage ${Number(m![2]) + 1}: the race was over within seconds of its start; it is a drive to ${to}`);
+    } else drop.push({ ...i, code: "playtest.open_stage_unplayed" });
+  }
+  if (drop.length) out.push(...dropUnplayed(s, { ...report, issues: drop }));
+  return out;
+}
+
 /** Step 5: cut a story mission from the chain; the missions that required it require what it required. */
 function cutStory(spec: GameSpec, q: Quest): boolean {
   const req = q.mission!.requires.filter((g) => g.kind === "quest");
@@ -464,6 +495,8 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
   const before = new Map(s.quests.map((q) => [q.id, q.stages.length]));
   const dropped = dropUnplayed(s, report);
   if (dropped.length) changes.push(...dropped), set("simplify");
+  const raced = settleShortRaces(s, report);
+  if (raced.length) changes.push(...raced), set("simplify");
   // A mission that lost a stage here is played again before anything else is changed in it: the report's
   // stage numbers no longer match its stages.
   const faults = missionFaults(s, report).filter((f) => s.quests.find((q) => q.id === f.quest)?.stages.length === before.get(f.quest));
@@ -679,7 +712,7 @@ export function stripStatic(s: GameSpec, report: VerifyReport): string[] {
   const loops = blocking(report).filter((i) => i.code === "progress.circular" || i.code === "win.unreachable");
   if (loops.length && s.blocks?.length) {
     const code = loops[0]!.code;
-    const c = [...breakToolCycles(s), ...alignToolLadder(s, code)];
+    const c = [...breakToolCycles(s), ...alignToolLadder(s, code), ...breakStageCycles(s)];
     changes.push(...c);
     const natural = s.blocks.filter((b) => ["tree", "plant", "rock", "ore", "soil"].includes(b.kind) && (b.tier ?? 0) > 0);
     const need = neededTools(s);
@@ -939,7 +972,8 @@ export function openFailureReason(spec: GameSpec, report: VerifyReport, unproven
   for (const n of namedStages(spec, report)) {
     if (why.has(n.quest)) continue;
     const o = spec.quests.find((q) => q.id === n.quest)!.stages[n.stage]!.objective;
-    if (o.type === "collect" || o.type === "deliver" || o.type === "gather") why.set(n.quest, `nothing in the game gives ${o.n > 1 ? `enough of the ${itemName(o.ref)}` : `the ${itemName(o.ref)}`}`);
+    if (n.code === "open.source_loop") why.set(n.quest, `what it needs (${o.type === "build" ? "the " + itemName(spec.blocks?.find((b) => b.id === o.ref)?.item ?? o.ref) : `the ${itemName(o.ref)}`}) cannot be had yet at that point of the story`);
+    else if (o.type === "collect" || o.type === "deliver" || o.type === "gather") why.set(n.quest, `nothing in the game gives ${o.n > 1 ? `enough of the ${itemName(o.ref)}` : `the ${itemName(o.ref)}`}`);
     else if (o.type === "craft") why.set(n.quest, `nothing in the game makes the ${itemName(o.ref)}`);
     else why.set(n.quest, `its step "${spec.quests.find((q) => q.id === n.quest)!.stages[n.stage]!.text || o.type}" can never be done`);
   }

@@ -1,0 +1,111 @@
+{
+  "plan": {
+    "title": "Last Ferry Out",
+    "pitch": "Scavenge, survive the nights and fix the last ferry to get your sister out of the city. Dana Kerr is the last ferry mechanic in a rain-soaked port overrun by the infected, and she will not leave without her sister Ellie. To get them both on the last ferry she must find three engine parts before the third night ends, while the looter boss Rook Malley hunts the same ferry for his crew.",
+    "loop": "Search buildings for food and scrap, craft gear at your workbench, then sneak, shoot or drive to the next engine part before dusk. Each night you hold your barricaded workshop until dawn.",
+    "view": "open",
+    "camera": "first",
+    "places": [
+      {
+        "name": "Chandler Row",
+        "about": "Teaches scavenging, crafting and the first barricaded night at Dana's Workshop."
+      },
+      {
+        "name": "Netmaker Docks",
+        "about": "Teaches sneaking and the headlamp; signature moment is the pitch-black Cold Store."
+      },
+      {
+        "name": "Glasshill",
+        "about": "Tests gunfights and driving; rescue Ellie from Mercy General."
+      },
+      {
+        "name": "Vane Yards",
+        "about": "Tests everything against looters and infected; steal the Starter Motor from Rook's camp."
+      },
+      {
+        "name": "Ferry Terminal",
+        "about": "Finale: fight through Rook's crew to the ferry and beat Rook."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Dana Kerr",
+        "role": "You",
+        "about": "Dana wants to fix the last ferry and sail out of the city with her sister Ellie."
+      },
+      {
+        "name": "Gully",
+        "role": "main giver and shopkeeper",
+        "about": "Gully wants scrap for his guns and a seat on the ferry, and he wants his debt to Rook to stay hidden."
+      },
+      {
+        "name": "Captain Okafor",
+        "role": "second giver",
+        "about": "Okafor wants three engine parts fitted so the ferry can sail with the people still alive."
+      },
+      {
+        "name": "Ellie Kerr",
+        "role": "sister and ally",
+        "about": "Ellie wants to get out of Mercy General alive and keep her bite secret from Dana."
+      },
+      {
+        "name": "Rook Malley",
+        "role": "rival",
+        "about": "Rook wants the ferry, the parts and Dana's skills, and he shoots anyone who says no."
+      },
+      {
+        "name": "Father Lowe",
+        "role": "informant",
+        "about": "Father Lowe wants food and bandages for the people hiding in his church."
+      },
+      {
+        "name": "Juno",
+        "role": "ally, Okafor's deckhand",
+        "about": "Juno wants to prove to Captain Okafor that he can do a real job."
+      },
+      {
+        "name": "Sergeant Ruiz",
+        "role": "giver in Glasshill",
+        "about": "Ruiz wants someone to clear his overrun Police Precinct and finish what his officers could not."
+      },
+      {
+        "name": "Teo Marsh",
+        "role": "Rook's lieutenant",
+        "about": "Teo wants out of Rook's crew and a seat on the ferry for himself."
+      }
+    ],
+    "story": [
+      {
+        "title": "Night One",
+        "about": "The infected own Chandler Row. Board up Dana's Workshop before dark, then find Captain Okafor at Pier Six. Missions: Scrap for the Windows, Board Up Before Dark, Ride to Pier Six, Dark in the Cold Store."
+      },
+      {
+        "title": "Glasshill Burning",
+        "about": "Ellie is trapped in Mercy General in Glasshill. Get a gun, find a way in and bring her out with the Drive Belt. Missions: Guns at the Precinct, Up Glasshill Tower, Out of Mercy General."
+      },
+      {
+        "title": "The Last Ferry",
+        "about": "Your workshop is ash and Rook Malley has the Starter Motor. Get into Rook's Camp in Vane Yards before the third night ends. Missions: Fire at the Fuel Depot, Into Rook's Camp."
+      },
+      {
+        "title": "The Third Dawn",
+        "about": "Open the Ferry Terminal with the Terminal Key, fight Rook's crew to the Ferry Engine, fit the Starter Motor and beat Rook Malley before the third night ends."
+      }
+    ],
+    "systems": [
+      "Cars to steal and drive",
+      "Police and a wanted level",
+      "Gather, craft and build",
+      "Nights that get dangerous",
+      "Buildings you can go into and search",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "Allies who follow you and fight beside you",
+      "Sneaking past guards and tailing targets",
+      "Body armour that soaks up hits",
+      "Hunger and cold: hunt, cook, eat and keep warm",
+      "A story in 3 acts with 3 endings"
+    ],
+    "minutes": 40
+  },
+  "planRound": 0
+}

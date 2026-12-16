@@ -59,7 +59,10 @@ export function easeWaves(spec: GameSpec, r: WaveRegionResult, difficulty: Diffi
   const byHealth = r.hpLost > w.hpLost[1] ? w.hpLost[1] / r.hpLost : 1;
   const mul = Math.max(0.4, Math.min(0.85, byFalls, byHealth));
   const out: Record<string, number> = {};
-  for (const e of spec.regions.find((x) => x.id === r.region)?.enemies ?? []) {
+  const reg = spec.regions.find((x) => x.id === r.region);
+  // In a boss's arena, never what the boss summons (those go by `<boss>.minions`, its fight's own steering).
+  const summons = new Set(reg?.boss ? (spec.bosses.find((b) => b.id === reg.boss)?.phases ?? []).flatMap((p) => p.attacks.map((a) => a.minion)).filter(Boolean) : []);
+  for (const e of (reg?.enemies ?? []).filter((x) => !summons.has(x.enemy))) {
     const k = `${e.enemy}.damage`;
     const was = entering[k] ?? 1;
     out[k] = r2(Math.min(was, Math.max(floor, was * mul)));
@@ -85,7 +88,7 @@ export function waveIssues(spec: GameSpec, results: readonly WaveRegionResult[],
       const k = eased[r.region] ?? {};
       const note = Object.keys(k).length ? ` Its enemies' damage is now ${Object.entries(k).map(([key, v]) => `${key.replace(/\.damage$/, "")} x${v}`).join(", ")} (not played again with it).` : "";
       out.push(issue("human.waves_hard", `regions[${ri}].waves`,
-        `${r.region}'s waves are too hard for a ${difficulty} game: ${seen}, fell ${r.falls} times in them and lost ${r.hpLost}% of its health in a late wave (a ${difficulty} game allows ${HUMAN_PASS[difficulty].regionFalls} falls and ${w.hpLost[1]}%).${note}`,
+        `${r.region}'s waves are too hard for a ${difficulty} game: ${seen}, fell ${r.falls} ${r.falls === 1 ? "time" : "times"} in them and lost ${r.hpLost}% of its health in a late wave (a ${difficulty} game allows ${HUMAN_PASS[difficulty].regionFalls} falls and ${w.hpLost[1]}%).${note}`,
         `Lower ${r.region}'s difficulty, its wave count, or the power tiers of its enemy mix, or lengthen its wave time.`));
     }
   }

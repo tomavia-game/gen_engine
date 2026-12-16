@@ -19,8 +19,10 @@ import { checkDistricts } from "./districts";
 import { checkMissions } from "./missions";
 import { checkStory } from "./story";
 import { checkSurvival } from "./survival";
+import { checkSourceLoops } from "./held";
 import { checkWild } from "./wild";
 import { checkConsistency } from "./consistency";
+import { checkRaceLines } from "./raceline";
 import { checkOpenings } from "./openings";
 import { checkFinaleSeal } from "./finale";
 import { supplyEstimate } from "./supply";
@@ -37,12 +39,14 @@ export { checkContentLimits, contentLimitHits, type LimitHit } from "./limits";
 export { supplyEstimate, naturalSupply, supplyDemand, districtFreeTiles, SUPPLY_FACTOR, type SupplyRow } from "./supply";
 export { missionPlan, missionPlanFrom, planFor, storyMoney, PLAN_HOUR, type MissionPlan, type MissionStart } from "./plan";
 export { ladderItems } from "./survival";
+export { givenAt, reachAt, questsBefore, sourceLoops, MAX_HANDED, type HeldSpec, type StoryPoint, type SourceLoop } from "./held";
 export { openingDistricts, sealedDistricts, dropUnkeptOpenings, unkeptOpenings, type UnkeptOpening } from "./openings";
 export { finaleSeal, finaleRegion, idleKeys, type FinaleSeal } from "./finale";
 export { winDisagrees } from "./missions";
 export { strayPlaces, type PlaceHit } from "./stageplace";
 export { earlyKeys, fromMission, type EarlyKey } from "./keys";
 export { unreachableEndings, metChoiceNodes, choiceSetters, talkReaches, type EndingReach, type ChoiceSite } from "./endings";
+export { findRacesNotRaced, saysRace, type RaceLine } from "./raceline";
 export { consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, activateTwins, type ConsistencyFinding, type SpecFix } from "./consistency";
 
 export interface OpenNotes {
@@ -57,11 +61,13 @@ export function checkOpen(ctx: Ctx): void {
   checkMissions(ctx);
   checkStory(ctx);
   checkSurvival(ctx);
+  checkSourceLoops(ctx);
   checkWild(ctx);
   checkWanted(ctx);
   checkExplore(ctx);
   checkLife(ctx);
   checkConsistency(ctx);
+  checkRaceLines(ctx);
   checkOpenings(ctx);
   checkFinaleSeal(ctx);
   for (const row of supplyEstimate(spec)) {

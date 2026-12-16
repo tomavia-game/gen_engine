@@ -10,6 +10,7 @@
  * are never reported: a line appears only for something a player could notice.
  */
 import { bossInSentence, inPlace, personInSentence, placeInSentence, type GameSpec, type Quest } from "@gen/spec";
+import { dialLines } from "./dials";
 
 const MAX = 12;
 /** Longest line, inside the server's cap (REVISION_LIMITS.changeChars). */
@@ -85,6 +86,25 @@ const isMission = (q: Quest) => !!q.mission;
 const questWord = (spec: GameSpec) => (spec.open ? "mission" : "quest");
 /** What a stage asks, without its wording: the same as stages/changes.ts compares. */
 const stageKey = (st: Quest["stages"][number]) => JSON.stringify([st.objective.type, st.objective.ref, st.objective.to, st.objective.n, (st.fail ?? []).map((f) => f.kind).sort(), (st.begin ?? []).map((a) => [a.do, a.ref])]);
+
+/**
+ * A quest whose steps differ, without calling a step new that was there before (issue #200: one changed step of
+ * three was listed as "new steps" with all three). Same number of steps: only the changed ones. Steps added or
+ * dropped: how many there are now, and which of them are new.
+ */
+function stepsLine(who: string, old: Quest, q: Quest): string {
+  const was = new Set(old.stages.map(stageKey));
+  const line = (st: Quest["stages"][number]) => st.text.replace(/[.!]+$/, "");
+  const fresh = q.stages.filter((st) => !was.has(stageKey(st)));
+  const n = q.stages.length;
+  if (n === old.stages.length) {
+    if (!fresh.length) return `${who} has its steps in a new order: ${q.stages.map(line).join("; ")}.`;
+    return `${who} has ${fresh.length === 1 ? "a changed step" : `${fresh.length} changed steps`}: ${fresh.map(line).join("; ")}.`;
+  }
+  const all = `${n} ${n === 1 ? "step" : "steps"}`;
+  if (!fresh.length) return `${who} now has ${all}: ${q.stages.map(line).join("; ")}.`;
+  return `${who} now has ${all}, ${fresh.length === 1 ? "one of them new" : `${fresh.length} of them new`}: ${fresh.map(line).join("; ")}.`;
+}
 
 /** The way to win, in words. */
 function winWords(spec: GameSpec): string {
@@ -214,7 +234,7 @@ export function diffSpecs(before: GameSpec, after: GameSpec, o: DiffOptions = {}
     const old = before.quests.find((x) => x.id === q.id);
     if (!old) continue;
     const word = isMission(q) ? "mission" : "quest";
-    if (!same(old.stages.map(stageKey), q.stages.map(stageKey))) add(5, `The ${word} ${said(q)} has new steps: ${q.stages.map((s) => s.text.replace(/[.!]+$/, "")).join("; ")}.`);
+    if (!same(old.stages.map(stageKey), q.stages.map(stageKey))) add(5, stepsLine(`The ${word} ${said(q)}`, old, q));
     else {
       const t = (x: Quest) => x.stages.map((s) => s.timer ?? 0);
       const dt = sum(t(q)) - sum(t(old));
@@ -233,13 +253,30 @@ export function diffSpecs(before: GameSpec, after: GameSpec, o: DiffOptions = {}
   const hero = (k: "hp" | "speed" | "jump", up: string, down: string) => {
     if (before.player[k] !== after.player[k]) add(7, after.player[k] > before.player[k] ? up : down);
   };
+  // The world's dials (dials.ts): one plain line each, in words, never the tier.
+  for (const l of dialLines(before, after)) add(5, l);
   hero("hp", "You can take more hits.", "You can take fewer hits.");
   hero("speed", "You move faster.", "You move slower.");
   if (after.meta.view === "side") hero("jump", "You jump higher.", "You jump lower.");
 
   /* ----------------------------------------------------------- enemies */
   table(out, { one: "enemy", many: "enemies", a: "an", say: (e) => thing(e.name), p: 4 }, before.enemies, after.enemies);
-  strength(out, 6, before.enemies, after.enemies, enemyScore, (e) => thing(e.name), "fight", "enemies");
+  // How fast an enemy moves is said as that, in the creator's own word, and not folded into "easier to fight".
+  for (const e of after.enemies) {
+    const was = before.enemies.find((x) => x.id === e.id);
+    if (was && was.speed !== e.speed) add(6, `${cap(thing(e.name))} is ${e.speed < was.speed ? "slower" : "faster"} now.`);
+  }
+  // How hard an enemy hits, when nothing else about its fight moved ("the gang's gunmen hit harder"), said as that.
+  const onlyPower = (e: GameSpec["enemies"][number]) => {
+    const was = before.enemies.find((x) => x.id === e.id);
+    return !!was && was.power !== e.power && was.toughness === e.toughness && was.aggression === e.aggression;
+  };
+  for (const [up, word] of [[true, "harder"], [false, "less hard"]] as const) {
+    const names = after.enemies.filter((e) => onlyPower(e) && (e.power > before.enemies.find((x) => x.id === e.id)!.power) === up).map((e) => thing(e.name));
+    if (names.length === 1) add(6, `${cap(names[0]!)} hits ${word} now.`);
+    else if (names.length) add(6, `${names.length} enemies hit ${word} now: ${some(names)}.`);
+  }
+  strength(out, 6, before.enemies.filter((e) => !onlyPower(after.enemies.find((x) => x.id === e.id) ?? e)), after.enemies.filter((e) => !onlyPower(e)), (e) => e.toughness + e.power + e.aggression, (e) => thing(e.name), "fight", "enemies");
 
   /* --------------------------------------- characters and everything else */
   table(out, { one: "character", many: "characters", a: "a", say: (n) => personInSentence(n.name), p: 6 }, before.npcs, after.npcs);

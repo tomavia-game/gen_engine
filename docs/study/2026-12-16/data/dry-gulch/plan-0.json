@@ -1,0 +1,125 @@
+{
+  "plan": {
+    "title": "Dust and Iron",
+    "pitch": "Ride, rob and outrun the posse across the frontier, then face the rail baron at the bridge. You are Wade Cutter, a drifter who rides into Dry Gulch for honest pay and finds the whole frontier being bought up by the rail baron Cornelius Vane.",
+    "loop": "Ride between towns, take a job, shoot it out at range, then lose your bounty in the canyons before the posse catches you.",
+    "view": "open",
+    "camera": "first",
+    "places": [
+      {
+        "name": "Dry Gulch",
+        "about": "Learn to ride, steal a horse and shake one bounty star."
+      },
+      {
+        "name": "Mesa Ranches",
+        "about": "Rob the stagecoach and shoot from cover; race at Horseshoe Corral."
+      },
+      {
+        "name": "Red Canyons",
+        "about": "Lose the posse in narrow passes; sneak past bandit camps."
+      },
+      {
+        "name": "Railhead Yards",
+        "about": "Dynamite crews and rail guards; blow Vane's supply wagons under a timer."
+      },
+      {
+        "name": "Trestle Bridge",
+        "about": "Fight across the guarded bridge and face Vane on the high span."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Wade Cutter",
+        "role": "You",
+        "about": "Wade wants steady pay and a place to stop running, maybe the Old Stable in Dry Gulch."
+      },
+      {
+        "name": "Rosa Quill",
+        "role": "main giver, acts 1 and 2",
+        "about": "Rosa wants Vane gone so she can keep the half of the land he is trying to steal from her."
+      },
+      {
+        "name": "Mabel Hatch",
+        "role": "giver, act 3",
+        "about": "Mabel wants out of Vane's crooked deals without ending up in jail or under a rail cart."
+      },
+      {
+        "name": "Otis Pike",
+        "role": "shopkeeper",
+        "about": "Otis wants paying customers and his powder deliveries made on time."
+      },
+      {
+        "name": "Sheriff Amos Brand",
+        "role": "lawman",
+        "about": "Brand wants the law kept in Dry Gulch, even if that means catching Wade."
+      },
+      {
+        "name": "Cornelius Vane",
+        "role": "rival and final boss",
+        "about": "Vane wants the whole frontier on his rail map and Wade out of the way."
+      },
+      {
+        "name": "Jody Reed",
+        "role": "informant",
+        "about": "Jody wants enough silver to buy a ticket out of the frontier."
+      },
+      {
+        "name": "Sam Tully",
+        "role": "stable hand, can be saved",
+        "about": "Sam wants to keep caring for the horses at the Old Stable."
+      },
+      {
+        "name": "Hank Moss",
+        "role": "boss's lieutenant",
+        "about": "Hank wants Mabel Hatch's job and Vane's praise."
+      },
+      {
+        "name": "Cass Dunn",
+        "role": "bandit leader",
+        "about": "Cass wants the Red Canyons left to the Rattler Bandits."
+      },
+      {
+        "name": "Lu Fenn",
+        "role": "race host",
+        "about": "Lu wants fast riders at Horseshoe Corral to keep the crowds coming."
+      }
+    ],
+    "story": [
+      {
+        "title": "Fresh in Dry Gulch",
+        "about": "You ride into Dry Gulch broke, so take paying jobs from Rosa Quill at Rosa's Saloon. Missions: Borrowed Horse, Stagecoach Road Job, Powder for Pike, The Courier's Trail."
+      },
+      {
+        "title": "Wanted Man",
+        "about": "Your bounty is doubled, so buy a safe place in Dry Gulch and get Mabel Hatch out of Vane's reach. Missions: A Roof of Your Own, Witness Ride, Who Holds the Ledger."
+      },
+      {
+        "title": "End of the Line",
+        "about": "Vane's men took Sam Tully, so break Vane's hold on Railhead Yards, free Sam and get the Trestle Key. Missions: Wagon Fire, Get Sam Out."
+      },
+      {
+        "title": "Showdown at the High Span",
+        "about": "You open the Trestle Bridge gate with the Trestle Key, fight past the Guard Post and defeat Cornelius Vane on the High Span."
+      }
+    ],
+    "systems": [
+      "Cars and bikes to steal and drive",
+      "Police and a wanted level",
+      "Gangs that hold their own turf",
+      "Guns, ammo and money to spend",
+      "Buildings you can go into and search",
+      "Rooftops to climb, with ladders, jumps and zip lines",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "People in the street who talk back",
+      "Things that happen in the street without a mission",
+      "Allies who follow you and fight beside you",
+      "Sneaking past guards and tailing targets",
+      "Side jobs for cash: fares, deliveries and bounties",
+      "Places to buy that become safehouses and pay income",
+      "Body armour that soaks up hits",
+      "A story in 3 acts with 2 endings"
+    ],
+    "minutes": 35
+  },
+  "planRound": 0
+}

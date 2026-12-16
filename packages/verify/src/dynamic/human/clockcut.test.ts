@@ -19,4 +19,13 @@ describe("a boss the clock left unmeasured", () => {
     expect(report.balance[`${REF}.damage`] ?? 1).toBeLessThanOrEqual(1);
     expect(report.human!.line).toMatch(/Metastable was not tested with our test player/);
   }, 120_000);
+
+  it("a stored balance above x1 for the boss still ships at most x1 when the clock cuts before measuring", async () => {
+    // With the human stage on the balance stage writes no boss keys, so the test above holds even without the
+    // clamp; a revision's stored balance (VerifyOptions.keep) puts the boss above x1 before the human stage.
+    const { report } = await verify(parseSpec(raw.spec), { human: { clockMs: 0 }, keep: { balance: { [`${REF}.hp`]: 3.76, [`${REF}.damage`]: 1.5 } } });
+    expect(report.issues.some((i) => i.code === "human.boss_unmeasured")).toBe(true);
+    expect(report.balance[`${REF}.hp`] ?? 1).toBeLessThanOrEqual(1);
+    expect(report.balance[`${REF}.damage`] ?? 1).toBeLessThanOrEqual(1);
+  }, 120_000);
 });

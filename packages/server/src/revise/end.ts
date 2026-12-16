@@ -1,24 +1,37 @@
 /**
  * The edit count of a game and the one way a revision job ends
  * (docs/feedback/streams/e-revise.md, "The limit under concurrency"; code-review-1 Major 3
- * and 5, minor 2).
+ * and 5, minor 2; code review 5, findings 1, 3 and 5).
  *
  * The count does not live on the game record: several streams write that record with a
  * condition on its version only, and reads are not consistent, so an older copy could put an
  * old count back. It lives in the storage's atomic counters, which every adapter updates
  * atomically and reads consistently:
- *   revused#<gameId>  edits used: +1 in the route when a job is created, -1 once when the job
- *                     ends in a way that does not count (`refundable`)
- *   revjobs#<gameId>  revision jobs ever started for the game (REVISION_LIMITS.jobsPerGame)
- *   revend#<jobId>    the claim on ending a job: the one caller that moves it from 0 to 1 ends
- *                     the job (gives the lock back, settles the count, clears the game's
- *                     `revisingJobId`, writes the job's end); everyone else does nothing
+ *   revjobs#<gameId>       revision jobs ever started for the game (REVISION_LIMITS.jobsPerGame).
+ *                          The value a job takes is its slot.
+ *   revslot#<gameId>#<k>   the edit of the job in slot k: 1 while that job holds an edit, 0 before
+ *                          the route takes it and after the job gives it back
+ *   revused#<gameId>       edits of jobs from before slots (and the seed from an old record);
+ *                          no new job adds to it
+ *   revend#<jobId>         the claim on ending a job: the one caller that moves it from 0 to 1 ends
+ *                          the job (gives the lock back, settles the count, clears the game's
+ *                          `revisingJobId`, writes the job's end); everyone else does nothing
+ * Edits used = revused (or the old record's count, when larger) + the sum of the slots.
+ *
+ * Why slots (code review 5, finding 3): a job's edit is a counter of its own, so whether the job
+ * holds one can always be read back. The route writes the job first (reserved: the worker never
+ * runs it), then takes the edit on its slot, then makes the job runnable; whoever ends the job
+ * sets its slot back to 0 when the ending gives the edit back. A death at any step therefore
+ * leaves either nothing taken or a job that the stale rule ends (revise/active.ts), and that
+ * ending reads the slot instead of guessing: no edit is lost and none is given twice. The limit
+ * stays atomic: a request adds 1 to its own slot and then reads the sum, so of two requests at
+ * once the later adder always sees both.
  *
  * A game revised before the counters existed has `revisions.used` on its record. Reads report
- * the larger of the two, and the route seeds the counter from the record (under the lock)
- * before it takes an edit, so nothing resets.
+ * the larger of that and `revused`, and the route seeds `revused` from the record (under the
+ * lock) before it takes an edit, so nothing resets.
  */
-import { REVISION_LIMITS, revisionCounts, type JobFailure, type JobRevision, type RevisionOutcome } from "@gen/spec";
+import { REVISION_LIMITS, revisionCounts, type JobFailure, type JobRevision, type RevisionOutcome, type RevisionOutput } from "@gen/spec";
 import type { ServerDeps } from "../deps";
 import type { Storage, StoredGame, StoredJob } from "../storage/types";
 import { updateGame } from "../games";
@@ -32,10 +45,43 @@ const END_TTL_SECONDS = 2 * 86_400;
 export const usedCounter = (gameId: string) => `revused#${gameId}`;
 export const jobsCounter = (gameId: string) => `revjobs#${gameId}`;
 export const endClaim = (jobId: string) => `revend#${jobId}`;
+export const slotCounter = (gameId: string, slot: number) => `revslot#${gameId}#${slot}`;
 
-/** Edits used by a game: the counter, or the record's count from before the counter existed when that is larger. */
+/** Edits held by the game's slotted jobs: the sum of `revslot#<gameId>#1..k`, k the jobs started (at most jobsPerGame). */
+async function slotsUsed(storage: Storage, gameId: string): Promise<number> {
+  const started = Math.min(await storage.getCounter(jobsCounter(gameId)), REVISION_LIMITS.jobsPerGame);
+  const held = await Promise.all(Array.from({ length: Math.max(0, started) }, (_, i) => storage.getCounter(slotCounter(gameId, i + 1))));
+  return held.reduce((a, b) => a + b, 0);
+}
+
+/**
+ * Edits used by a game: the jobs' slots, plus the count from before slots (`revused`, or the
+ * record's count from before any counter existed when that is larger).
+ */
 export async function editsUsed(storage: Storage, game: Pick<StoredGame, "id" | "revisions">): Promise<number> {
-  return Math.max(await storage.getCounter(usedCounter(game.id)), game.revisions?.used ?? 0);
+  const legacy = Math.max(await storage.getCounter(usedCounter(game.id)), game.revisions?.used ?? 0);
+  // One rule for old entries too (2026-12-14): an edit that did not publish holds no edit, whenever it was made.
+  // Under the rule deployed until then an unproven or unchanged edit kept its slot and was listed in the history
+  // with its outcome; each such entry is one held count that is taken off here. Since then an edit that does not
+  // publish gives its slot back and is not listed, so nothing is taken off twice.
+  const oldUnpublished = (game.revisions?.history ?? []).filter((h) => h.outcome !== undefined && h.outcome !== "published").length;
+  return Math.max(0, legacy + (await slotsUsed(storage, game.id)) - oldUnpublished);
+}
+
+/**
+ * Gives a job's edit back. A slotted job sets its slot to 0 when it holds 1, so it is right
+ * whether or not the route got as far as taking the edit; only the winner of the end claim
+ * calls this, and the route that takes the edit is gone by then (or is the caller), so the read
+ * and the write cannot interleave with another change of the slot. A job from before slots
+ * gives back on `revused`.
+ */
+async function giveEditBack(storage: Storage, gameId: string, slot: number | undefined): Promise<void> {
+  if (slot === undefined) {
+    await storage.addToCounter(usedCounter(gameId), -1, REVISION_COUNT_TTL_SECONDS);
+    return;
+  }
+  const held = await storage.getCounter(slotCounter(gameId, slot));
+  if (held > 0) await storage.addToCounter(slotCounter(gameId, slot), -held, REVISION_COUNT_TTL_SECONDS);
 }
 
 /** Revision jobs ever started for a game. */
@@ -53,12 +99,34 @@ export async function seedEditsUsed(storage: Storage, game: Pick<StoredGame, "id
 }
 
 /**
- * Whether a job that ended this way gives its edit back (design-review-1 ruling 17,
- * code-review-1 Major 5). `REVISION_COUNTED` in @gen/spec is the one place the counted set is
- * written: every other outcome ("refused", "unsupported", and "failed": a fault with
- * `job.failure`, or a revision dropped because the game moved on) is given back.
+ * Whether the pipeline did paid edit work before its outcome (code review 5, finding 1). The
+ * pipeline's own `worked` wins when present; an older pipeline is read from its stats: any
+ * rewrite call, or a repair ladder that ran (a playtest of the changed game).
  */
-export function refundable(outcome: RevisionOutcome): boolean {
+export function revisionWorked(out: Pick<RevisionOutput, "worked" | "stats">): boolean {
+  if (out.worked !== undefined) return out.worked;
+  return (out.stats?.editCalls ?? 0) > 0 || !!out.stats?.ladder;
+}
+
+/**
+ * Whether the ending came from a fault the game had before the edit, which never costs the
+ * creator an edit (the lead's ruling). The pipeline's `preexisting` wins when present; before it
+ * existed the pipeline said so only in the reason ("... this did not use an edit."), and a reason
+ * that tells the creator so is honoured.
+ */
+export function revisionPreexisting(out: Pick<RevisionOutput, "preexisting" | "reason">): boolean {
+  if (out.preexisting !== undefined) return out.preexisting;
+  return /\bdid not use (an|one of your) edits?\b/i.test(out.reason ?? "");
+}
+
+/**
+ * Whether a job that ended this way gives its edit back. The one rule (the round lead's reading of
+ * the owner's "max 3 edit prompts per game", 2026-12-14, replacing design-review-1 ruling 17 and
+ * code review 5 finding 1): only a published revision uses an edit, so every other ending gives it
+ * back. The rule is the server's own: `worked`, `preexisting` and `uncounted` from the pipeline are
+ * accepted for the record and do not change the answer.
+ */
+export function refundable(outcome: RevisionOutcome, _o: { worked?: boolean; preexisting?: boolean; uncounted?: boolean } = {}): boolean {
   return !revisionCounts(outcome);
 }
 
@@ -92,14 +160,16 @@ export async function endRevisionJob(deps: Pick<ServerDeps, "storage">, job: Sto
   if (!rev) return false;
   if ((await storage.addToCounter(endClaim(job.id), 1, END_TTL_SECONDS)) !== 1) return false;
 
-  const lock = job.revisionLock ?? (await storage.getJob(job.id))?.revisionLock;
+  const stored = job.revisionLock === undefined || job.revisionSlot === undefined ? await storage.getJob(job.id) : null;
+  const lock = job.revisionLock ?? stored?.revisionLock;
+  const slot = job.revisionSlot ?? stored?.revisionSlot;
   try {
     if (lock !== undefined) await releaseRevisionLock(storage, rev.gameId, lock);
   } catch (err) {
     console.error(`[gen/server] revision job ${job.id}: could not release its lock`, err);
   }
   try {
-    if (end.refund) await storage.addToCounter(usedCounter(rev.gameId), -1, REVISION_COUNT_TTL_SECONDS);
+    if (end.refund) await giveEditBack(storage, rev.gameId, slot);
   } catch (err) {
     console.error(`[gen/server] revision job ${job.id}: could not give its edit back`, err);
   }
@@ -107,7 +177,7 @@ export async function endRevisionJob(deps: Pick<ServerDeps, "storage">, job: Sto
 
   try {
     const cur = (await storage.getJob(job.id)) ?? job;
-    const next: StoredJob = { ...cur, status: end.status, updatedAt: Date.now(), revision: { ...cur.revision!, outcome: end.outcome, ...end.extra } };
+    const next: StoredJob = { ...cur, status: end.status, updatedAt: Date.now(), revision: { ...cur.revision!, outcome: end.outcome, counted: !end.refund, ...end.extra } };
     if (end.status === "done") next.pct = 100;
     if (end.error) next.error = end.error;
     if (end.changes?.length) next.changes = end.changes;
@@ -115,6 +185,7 @@ export async function endRevisionJob(deps: Pick<ServerDeps, "storage">, job: Sto
     if (end.cost) next.cost = end.cost;
     if (end.refund) next.revisionRefunded = true;
     delete next.revisionLock;
+    delete next.revisionReserved;
     const failedRun = end.status === "failed" && (end.outcome === "failed" || end.outcome === "unproven");
     next.stages = cur.stages.map((s) => ({
       ...s,

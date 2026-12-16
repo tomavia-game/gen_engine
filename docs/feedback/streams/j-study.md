@@ -120,10 +120,10 @@ Limits measured: all eight jobs were accepted from this machine (the eighth was 
 | Row | What was run | Result | Where |
 |---|---|---|---|
 | 4.2 | Round A: eight jobs on the live site through `scripts/study/make.mjs` | Seven games, one failed build; table above. Round B (at least 12 on the code that ships) not started | `scripts/study/rounds/a/`, this doc |
-| 4.3 | Round A: `botplay.ts` on all seven games (every skill and three seeds for regional games; every story mission chained, side missions, escape probes for open worlds). The real-player pass is not done yet | The bot finishes all seven; six are finishable without their main content | `docs/study/2026-12-14/data/<slug>/botplay.md` |
+| 4.3 | Round A: `botplay.ts` on all seven games, and `play-live.mjs` on the live play page for all seven (continuous from a fresh start, then stitched from saved states) | The bots finish all seven. In the real player four of seven have a full playthrough from a fresh start by play alone (Tick Tock Climb 37 s, Pearls in the Snow 181 s, The Drowned Archive 175 s, Straw Sentinel 133 s); the three open worlds were played for 305 to 456 simulated seconds each without reaching the ending, which is stated in their docs | `docs/study/2026-12-14/data/<slug>/botplay.md`, `live*/report.md`, `log.jsonl`; the table "Round A in the real player" below |
 | 4.4 | Round A: one doc per job, eight docs (the failed build included) | 115 findings | `docs/study/2026-12-14/<slug>.md` |
-| 4.5 | Round A: 115 findings deduplicated to 90 issues, filed with `scripts/study/file-issues.mjs`; every doc entry links its issue | #33 to #122, tracking #123 (6 blocker, 32 major, 39 minor, 13 polish) | `docs/study/2026-12-14/ISSUES-A.md`, `issues-a.json` |
-| 4.6, 4.7 | The file's shape is set | open | `docs/study/ROOT-CAUSES.md` |
+| 4.5 | Round A: findings deduplicated and filed with `scripts/study/file-issues.mjs` and `post-additions.mjs`; every doc entry links its issue | 124 issues: #33 to #122 from the written pass, #124 to #157 from the real-player passes; tracking #123; 49 comments on earlier issues | `docs/study/2026-12-14/ISSUES-A.md`, `issues-a.json`, `issues-a-additions.json` |
+| 4.6, 4.7 | Root causes collected from every stream; each entry's named test run on the round's base commit (`scripts/study/prove-causes.mjs`) | 73 entries: 49 fail on the base (proved), 23 need code the fix added (their own class; base-seam checks since delivered by F, I, B and G), 1 passes on the base (#97, not proved). Milestone 1 tree `065061ef`: 51 issues fixed whole, 14 in part, 47 not in it. To rerun at the close | `docs/study/ROOT-CAUSES.md`, `PROOF.md`, `2026-12-14/CHECK-AFTER-DEPLOY.md` |
 
 ### Rulings from the design review (docs/feedback/reviews/design-review-1.md, received 07:38 UTC) and what changes
 
@@ -183,3 +183,108 @@ The machine's gate allows two headless browsers. Measured speed under software W
 - **Acceptance row 2.2:** the Heat Run "before" record is in `docs/study/2026-12-14/heat-run-wreck/before/`.
 - **Spend:** $12.88 of $88 (the share after $12 moved to stream L).
 - 12:00 UTC: Woolwind's saved-state pass is held back (its queue was stopped after the continuous run) so the wreck scenario's browser test and the after-deploy checks get the next free slot.
+
+### Round A in the real player (state at 12:30 UTC)
+
+The live play page in headless Chromium, keyboard and mouse only, following the on-screen guide. "Continuous" is from a fresh start with no injected jump; only a continuous run that reaches the ending counts as a full playthrough. "Stitched" runs start each mission from the bots' saved state and are labelled so in the docs. The script reacts to a warned attack after 0.35 s and cannot plan ahead.
+
+| Game | Asked | Full playthrough | Continuous run | Deaths, with place and cause | Bosses: won on the first try? | Stitched pass |
+|---|---|---|---|---|---|---|
+| Tick Tock Climb | tough | yes | won at 37 s | none | Brass Owl: yes, in 22 s (too easy for tough: #124) | all states seen |
+| Pearls in the Snow | relaxed, no fighting | yes (second run; the first stalled on the script's walking) | won at 181 s | none; 66 and 84 of 100 health lost to the Bell Hound at the cellar door (#127); three spike touches | no boss | reached stage 7 of 8 |
+| The Drowned Archive | standard | yes (second run; the first stood at a shut door) | won at 175 s by talking to Wren (#35) | 1: Drowned Stacks, Ink Well room, a Shelf Lurker at 0.3 tiles | no boss met: the game ends before the Ink Warden (#35, #54) | won with 5 injected jumps |
+| Straw Sentinel | standard | yes (second run; the first never beat the boss) | won at 133 s, wave 4 of 9 | 1: the Stag, 1.2 s after a warned ring of bones, the Stag 8.7 tiles away | Harvest Moon Stag: no: first life lost at 42.7 s with the Stag under half health, reset to full (#125), second life won with 6 of 100 health | 3 deaths, 2 jumps |
+| Fog and Rye | tough | no: 305 s, 4 quests, act 2 | budget ended | none; 1 arrest (a patrolman, 3 hits of 12) | boss not reached | 5 of 13 missions seen in full, 5 in part, 3 not (the finale among them) |
+| Rain Courier | standard | no: 413 s, 3 quests, act 1 | budget ended | none; 1 arrest at 29 of 100 after a 2-star chase on foot | boss not reached | running |
+| Woolwind | relaxed, no fighting | no: 456 s, 1 quest | budget ended | none; 2 hits of 3 from Thistle Hoppers | boss not reached | not yet run |
+
+Four of seven games have a full playthrough. The three open worlds do not: at 0.12 to 0.19 of real time one 40-minute run covers five to eight simulated minutes, and the script walks where a person would ride. Their written and bot findings stand; what the real player added is in each doc. Issues filed from the real player so far: #124 to #157 (34), and 49 comments on earlier issues.
+
+### Round A's stored bundles replayed by the bots on the Milestone 1 code (13:05 UTC, review ruling 9)
+
+`scripts/study/botplay.ts` and `inspect.ts` on the seven bundles exactly as stored (no rebuild, no repair), on `main` at `a93d2e8e`. Reports: `docs/study/2026-12-14/data/<slug>/botplay-m1.md` and `inspect-m1.md` beside the first run's.
+
+| Game | First run (the code of that morning) | On Milestone 1 | What changed, and which issue it shows |
+|---|---|---|---|
+| Tick Tock Climb | 3 of 3 skills won on the play seed, 0 deaths | the same | nothing: its faults were in the build, not the engine (#38, #124) |
+| The Drowned Archive | 3 of 3 won in 1:11 to 1:16, 0 deaths, no boss met | 1 of 3: low lost (5:17, 4 deaths), mid lost (5:06, 3 deaths), high won (3:49, 1 death) | the greeting no longer passes two stages (#35 fixed in the engine), so the Ink Warden is fought, and the stored game's boss, never balanced because never met (#54), beats the low and mid bots |
+| Straw Sentinel | 3 of 3 won in 0:47 to 0:49 | 3 of 3 won in 2:30 to 2:37, 0 deaths | the waves are really played now (#35); about three times the length |
+| Pearls in the Snow | 3 of 3 won in 1:22 | the same | nothing in the bots' path |
+| Fog and Rye | story 10 of 10 in one chain; 8 stages passed the tick they began | story 9 of 10 in the chain (the finale broke the chain and won from its planned start); 1 such stage left | talk and reach stages are played (#39); verify reports `playtest.open_stage_unplayed` once |
+| Rain Courier | story 10 of 10; 7 such stages | story 10 of 10; 4 left; verify reports the code 3 times | #39 in part: the warning names what is left |
+| Woolwind | story 10 of 10, side 1 of 3; 6 such stages | story 10 of 10, side 3 of 3; 3 left; the code 2 times | #39 in part; both timed side activities now pass |
+
+Read with care: these are the old bundles on the new engine. A stored game can get harder or longer on a new engine (The Drowned Archive), which is what the republish check is for; the two published games were checked and republished by the lead, the study's seven are private drafts.
+
+### Woolwind, second continuous run with the travel rule (13:08 UTC)
+
+286 sim s, 0 quests, 0 deaths, gave up at "Tame a Cloud Sheep in the Blossom Terraces" (first run: 456 s, 1 quest). The travel rule worked: the script got on the Bramble and reached the terraces by 205 s (first run 238 s on foot). It then sat mounted 7 to 16 tiles from the sheep for 80 s: the script does not get off a mount for a step done on foot, and the HOW line ("walk up slowly and press E") does not say to get off either. Counted as a harness limit (open item: dismount when the step's target is an animal or a person and the mount is within reach), with the missing "get off first" in the HOW line noted on #90. The run walked into the stall's house again (#159) and showed the riderless mount again (#158). Not a full playthrough.
+
+## Round B (started 13:23 UTC)
+
+The lead's machine made eight games through the site's pages on the Milestone 1 build (data on the integration branch at `7142a686`, folder `docs/study/2026-12-14-b/`). Spend, from the job records: $11.84 (counted against the round by the lead; listed here so the stream's total stays whole).
+
+| Slug | Game | Result | Cost | Note from the job |
+|---|---|---|---|---|
+| cannery-row | Fog and Rye `rpcrzhsdpczbrktn` | published v1 | $2.60 | 2 missions made simpler; visual check 0 of 1 |
+| ringside-couriers | Rain Ring Courier `py2vam2ki6zbnduu` | published v1 | $2.82 | 4 missions made simpler |
+| ice-shelf | Last Light Ice `aga5muf6ksydf9gb` | published v1 | $1.42 | 3 missions made simpler, 2 ways opened (failed in round A) |
+| pumpkin-watch | Straw Sentinel `jxkh2ypzuwx9u2r3` | published v1 | $0.75 | boss renamed; "average player beat the Stag on the first try, about 3 minutes" |
+| clockwork-mouse | Tick Tock Climb `pkui4nxjqzkerj8t` | published v1 | $0.74 | tough: "practised player beat Brass Owl on the 4th try, about 7 minutes" |
+| drowned-archive | The Drowned Archive `ecdsffnywgtx937j` | published v1 | $0.56 | "average player beat Ink Warden on the first try" |
+| sky-shepherd | none | FAILED, 453 s | $2.13 | unproven; "Something went wrong" (#169, #171) |
+| hotel-heron | none | FAILED, 145 s | $0.82 | softlock, core lost; sentence blames hazards (#170, #172) |
+
+Decisions and rulings (lead, 13:23): no other machine makes games; the seven held-back concepts and sky-shepherd are made after 00:00 UTC on the Milestone 2 build as round C (config changes proposed by 21:00 UTC). The scripts' "another machine" wording is changed to "another day". Play shares, 60 minutes each with `play-round.sh`: J ringside-couriers and drowned-archive; C cannery-row; G clockwork-mouse; D pumpkin-watch; I ice-shelf. An old draft stays a draft through saves and revisions (so #168 is about the word "published" only).
+
+Round B issues: `docs/study/2026-12-14-b/issues-b.json`: #169 (K), #170 (L), #171 (F), #172 (L) filed at 13:35. On this machine: the written inspection and the bots on the six games (`study-runs/b/`, reports copied to `data/<slug>/`), and the two real-player runs.
+
+### Round B: the study's bots on the six games (13:55 UTC)
+
+`botplay.ts` with the shipped balance, play seed and seeds 1 and 2, three skills; `inspect.ts`. Reports in `docs/study/2026-12-14-b/data/<slug>/botplay.md` and `inspect.md`.
+
+| Game | Play seed | All seeds | Compared with round A |
+|---|---|---|---|
+| The Drowned Archive | 2 of 3 won: low lost at the Ink Warden (5:33, 4 deaths), mid 4:13 with 2 deaths, high 3:19 | 7 of 9; 14 deaths, 12 of them in the Deep Vault | round A: won in 1:12 with no boss met. Now a real game of three to six minutes with a boss; the low bot gives up after 2 boss attempts |
+| Straw Sentinel | 3 of 3 won in 2:29 to 2:44, 0 deaths, 16 to 72 damage | 9 of 9, 0 deaths | round A: 0:48. Now the waves are played (75 to 116 kills); standard plays easy for the bots |
+| Tick Tock Climb (tough) | 0 of 3: every skill lost to the Brass Owl after 2 attempts, 5:38 to 6:59 | 0 of 9 (seeds 1 and 2 build other worlds and stop on jumps; not the shipped world) | round A: one flat arena won in 37 s. Now three regions with a climb, and tough is tough (the build's practised player needed 4 tries; the bot here stops at 2) |
+| Rain Ring Courier | story 10 of 10 in one chain, side 2 of 3, 1 death; every stage seen | | round A: 7 stages passed the tick they began; now none in the story |
+| Fog and Rye | story 10 of 10 in one chain, side 3 of 3, 0 deaths; the finale's second stage not seen active (1 of 2) | | round A: 8 such stages; now 1, in the finale |
+| Last Light Ice | story 10 of 10 in one chain, side 3 of 3, 0 deaths; stage 3 of the_frozen_wreck not seen | | round A: failed to build |
+
+To look at in the real player: the finale of Fog and Rye (its last stage), the_frozen_wreck's stage 3, whether Tick Tock Climb can be won by a person at all, Straw Sentinel's difficulty.
+
+### Round B play shares received (19:45 UTC)
+
+- **C, Fog and Rye** (`8b2f8cb8` on -mechanics; copied to `docs/study/2026-12-14-b/data/cannery-row/live/`): 505 sim s in 60 min, 2 quests, 4 deaths, ending not reached. C's notes: E goes to the wrong person beside Nell (Knox takes E; C fixed it on its branch in `e6e3bcfd`); the starting Revolver is empty, "0/10 | 0", and the first fight mission killed the player three times (#130 again on the new build); the fourth death has no death text (#134's class); the Liquor Truck is parked at the tavern door, walking to it took the player inside twice and 56 s (new; C's, not fixed); destruct events fired with stage and cause, no wreck in the run; HUD cuts and the act chip over a dialogue (#140, #141).
+- **G, Tick Tock Climb** (`3aa6214f` on -difficulty; copied to `data/clockwork-mouse/live/`): 286 sim s in 60 min (0.08 sim s per wall s), Brass Owl never met. Deaths: 57.7 s Tick Beetle in Clock Base; 166.4 s Clock Base with no death text; 227.2 s spikes in the Gear Works after being put back on safe ground 11 times at 73,17 between 215 and 229 s, health 49 to 4: the put-back spot seems to sit in or by the spikes (new, for C and L). G's scripted Bit Bounce fight with every tall-boss floor: 0 of 99; by the sim's own source the boss body deals 62 to 83% of the damage.
+
+A container restart at about 14:50 UTC stopped this session for five hours; the four workers and both browser runs (Bit Bounce fight log, Heat Run wreck from 0.35) were restarted from the beginning at 19:41.
+
+### Wording rule (lead, 20:44 UTC)
+
+A finding that is not on the game's play seed is said as "on two other worlds of this spec" (or "on seed N, not the shipped world") in every summary, never as if on the shipped game: a fault on the world people get is a blocker, one on a world nobody gets is a robustness note. (Occasion: Tick Tock Climb v2's Gear Blade, which stops every bot on seeds 1 and 2 only, was summarised to the lead without the qualifier.)
+
+### Live confirmation of the harness fixes (20:05 to 21:00 UTC)
+
+- **Getting off for an on-foot step (Woolwind, from `a_goat_named_barley-3`, 30 min):** the sheep was tamed and "A Goat Named Barley" finished at 137 sim s (the first live pass sat mounted beside the sheep for 80 s and gave up). New fault found right after: on the way to Granny Wren a stall dismount at 14.6 tiles was followed by a ride fetch, 76 mount/dismount rounds at Wren's Cottage. Fixed in `act.mjs` (once off for a target, walk the rest), with a check in `act-check.mjs`; not yet rerun live.
+- **The walker (Rain Courier, `word_from_the_tower` and `two_crews_one_route`, 90 s each):** 0 stuck points (the stitched pass had 2 at the same missions, at Tock and Vesh); neither mission passed inside its 90 s; no back-off was needed. Counted as fixed for the stuck case.
+- **Play size:** 2.65x more play per wall minute at 640x360 than at 1280x720 overall (2.8x while playing); recommended for every coverage run.
+
+### Survival verbs, first live run (Last Light Ice, 20:52 UTC, 640x360)
+
+438 sim s in 12.5 wall min. Through the game's own crafting and build screens: 4 Planks (2 presses), the Workbench, 4 more Planks, the Workbench placed (23 cells tried, 1 move). Stopped at "Make a Salvage Pick at your Workbench.": the craft screen said "Needs a Workbench nearby"; the walk back to the placed Workbench stuck 11 tiles from it and drifted away; gave up at 431.6 s. Stream I's run stopped at "Make 4 Planks." at 216 s. Fix in progress (walk to a free cell next to a placed block); the lead's proof (the first three missions) is not reached yet.
+
+### Survival verbs, second live run (Last Light Ice, 21:20 UTC, first person, 640x360)
+
+900 sim s in 26 wall min (the run's sim limit): 2 quests done (Scrap and Driftwood; Walls Before Dark), 7 quest stages, 0 deaths, 0 stuck points; stopped at the first step of the third mission (Holes in the Ice: "Reach the Fishing Holes in the Drift Fields."). Through the game's own screens: Planks, the Workbench (made and placed twice: the second is a waste, to fix), the Salvage Pick, 4 Plank Walls placed (30 cells tried, 2 moves), 2 Torches made and placed. The lead's proof asked for three missions: two are proven; the third needs a longer run. Data: `docs/study/2026-12-14-b/data/ice-shelf/live-survive/`.
+
+### Owed after the Milestone 2 deploy (lead, 21:59 UTC)
+
+- Heat Run v2 wreck proof for stream B on the live site: a car, by day and at night; the blast frame and three more from the destruct event, +1.5 s, +30 s, one frame each at dented, smoking and burning; the settling pair: the husk within 5 s of the blast in the chase camera by day beside the car just before it. Harness change in progress (blast hold from the event tap, car target, day/night).
+- The edit reruns (`docs/study/2026-12-14-b/EDIT-RERUNS.md`), round C's eight games, the replay of every stored game.
+- The boss table with the rule on after stream G's balancer commit (a second table, re-balanced boss).
+
+### Round C edit tally (16 Dec 07:31 UTC)
+
+11 requests so far on round C's games: 4 published (paper-fox v2 and v3, dry-gulch v2, sunken-library v2), 7 not (dry-gulch "posse gives up sooner" and oasis-keepers "sandstorms" unsupported; kitchen-titans "a fourth boss" unproven; tide-knight "a shop" unsupported for a seller name (#264) and "darker caves" unproven (#265); redline-canyon both refused for the Patrol Spotters line (#263)). None of the 7 counted against the creator's three; the four held ones cost $0.22 to $0.86 each (#266). Of the 4 published, 3 changed what was not asked (#255 to #257).

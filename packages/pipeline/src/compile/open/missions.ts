@@ -296,9 +296,22 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
       }
       if ((ob.type === "drive" || ob.type === "race" || ob.type === "escort" || ob.type === "steal" || ob.type === "chase") && ob.to && outside(ob.to)) {
         const r = lmRegion(ob.to) ?? w.spec.regions.find((x) => x.id === ob.to)!;
-        if (ob.type === "drive" || ob.type === "race") {
+        const door = w.spec.regions.find((x) => x.layout === "top_open" && x.connections.some((c) => c.to === r.id));
+        const gate = door?.landmarks[door.landmarks.length - 1]?.id ?? "";
+        if (ob.type === "race" && gate) {
+          // A race stays a race (#248: the last race of a racing game became "reach the canyon", which passes on
+          // stepping through its door): it finishes on the roads, at the open district's place beside that region.
+          fix(`mission ${q.id}: race to ${ob.to} in ${r.id} (no roads there) now finishes at ${gate} in the open world`);
+          ob.to = gate;
+          // A start line off the roads is the player's own position; a give_vehicle there moves to the finish's district.
+          if (ob.ref && outside(ob.ref)) ob.ref = "";
+          for (const a of st.begin ?? []) if (a.do === "give_vehicle" && a.at && outside(a.at)) a.at = ob.ref;
+          const lmName = (id: string) => w.spec.regions.flatMap((x) => x.landmarks).find((l) => l.id === id)?.name ?? "";
+          st.text = openStageText(ob, (kind, id) => (kind === "landmark" ? lmName(id) : "")).slice(0, 80) || st.text;
+        } else if (ob.type === "drive" || ob.type === "race") {
           fix(`mission ${q.id}: ${ob.type} to ${ob.to} in ${r.id} (no roads there) became reach ${r.id}`);
           Object.assign(ob, { type: "reach", ref: r.id, to: "", n: 1 });
+          if (/^race\b/i.test(st.text)) st.text = `Reach ${placeInSentence(r.name)}`.slice(0, 80);
           delete st.timer;
           st.fail = (st.fail ?? []).filter((f) => f.kind !== "time_out");
         } else {
