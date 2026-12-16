@@ -153,6 +153,12 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
   // Where nothing has an engine (a frontier or a medieval world) a wrecked coach or wagon is a broken cart, not a burnt truck.
   const horseDrawn = setting === "frontier" || setting === "medieval";
   for (const c of classes) out.push(need({ key: wreckSlot(c), kind: "vehicle", text: `burnt ${c} wreck`, world: false, steps: [...(horseDrawn ? [{ roles: ["wreck", "cart"] }] : []), { roles: ["wreck", c] }, { roles: ["wreck"] }] }));
+  // The kinds with a wreck of their own shape (#173: a burning hover-bike was a burnt four-wheeled car). The
+  // renderers look these keys up before the size class's (runtime wreckPlan.ts, wreck2d.ts); nothing is asked when
+  // the library has no such wreck.
+  for (const k of ["hover", "boat", "cart"] as const) {
+    if (vehicles.some((v) => v.kind === k)) out.push(need({ key: slot.vehicle(`_wreck_${k}`), kind: "vehicle", text: `burnt ${k} wreck`, world: false, steps: [{ roles: ["wreck", k] }] }));
+  }
 
   for (const p of peds) {
     const biome = regionBiome.get(p.regions[0] ?? "") ?? startBiome;

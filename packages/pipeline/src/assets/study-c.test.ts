@@ -233,3 +233,19 @@ describe("#61 in round C: the picture goes to the final boss before a minor enem
     expect(images[0]).toBe("sprite:boss:simoom");
   });
 });
+
+describe("#173: a wrecked hover-bike, boat or cart has a wreck of its own shape", () => {
+  it("Rain Ring Courier (hover-bikes and a barge) resolves a hover wreck and a boat wreck beside the car's", () => {
+    const spec = parseSpec(JSON.parse(readFileSync(path.join(root, "docs/study/2026-12-14-b/bundles/ringside-couriers.json"), "utf8")).spec);
+    const p = resolveNeeds(manifest, allNeeds(spec).needs);
+    expect(byId.get(p.get("vehicle:_wreck_hover")!.slot.asset)!.roles).toEqual(expect.arrayContaining(["wreck", "hover"]));
+    expect(byId.get(p.get("vehicle:_wreck_boat")!.slot.asset)!.roles).toEqual(expect.arrayContaining(["wreck", "boat"]));
+    expect(p.get("vehicle:_wreck_car")).toBeDefined();
+  });
+
+  it("a game without such vehicles asks for no such wreck", () => {
+    expect(picks("dry-gulch").has("vehicle:_wreck_hover")).toBe(false);
+    expect(picks("dry-gulch").has("vehicle:_wreck_boat")).toBe(false);
+    expect(byId.get(picks("dry-gulch").get("vehicle:_wreck_cart")!.slot.asset)!.roles).toContain("cart");
+  });
+});
