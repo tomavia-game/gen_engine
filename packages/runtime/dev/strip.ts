@@ -121,6 +121,12 @@ async function main(): Promise<void> {
     }
     return true;
   };
+  // Tall cards (trees, lamp posts, cafe tables: no solid in the sim) of the loaded chunks: kept away from the car's
+  // spot and from the line the camera looks along.
+  const tall: { x: number; y: number }[] = [];
+  for (const c of (open as unknown as { chunks: Map<number, { cards: Map<unknown, { x: number; y: number; h: number }[]> }> }).chunks.values())
+    for (const list of c.cards.values()) for (const k of list) if (k.h > 1.2) tall.push({ x: k.x, y: k.y });
+  const tallNear = (x: number, y: number) => tall.filter((t) => Math.hypot(t.x - x, t.y - y) < 2.5).length;
   // `at=x,y`: the spot another camera's run of the same game and light used (scripts/wreck-strip.mjs), so every
   // camera shows the same car in the same place; it must still keep the car's body clear of solids.
   if (q.has("at")) {
@@ -157,19 +163,18 @@ async function main(): Promise<void> {
         const a = (k * Math.PI) / 8;
         const c = { x: pe.x + Math.cos(a) * rad, y: pe.y + Math.sin(a) * rad };
         if (!clear(c.x, c.y) || !carClear(c.x, c.y) || !offRoad(c.x, c.y)) continue;
-        const score = spot === "dark" ? lightAt(c.x, c.y) * 100 + rad * 0.01 : rad;
+        // A tall card beside the car hides it from some side (a lamp post and a cafe set in Canyon Heat by day).
+        const score = (spot === "dark" ? lightAt(c.x, c.y) * 100 + rad * 0.01 : rad) + tallNear(c.x, c.y) * 8;
         if (score < best) (best = score), (at = c);
       }
-      if (at && spot !== "dark") break;
+      // The nearest ring with a spot free of tall cards; one beside a card only when no ring has better.
+      if (at && spot !== "dark" && best <= rad) break;
     }
   }
   if (!at) throw new Error(`no ${spot} spot near the player`);
   // The player stands d0 from the car on clear ground, on the side from which the fewest tall cards (trees,
   // lamps, props) stand between the camera (about 4 tiles behind the player) and the car or over the car,
   // so nothing hides the smoke column; ties go to the player's own side.
-  const tall: { x: number; y: number }[] = [];
-  for (const c of (open as unknown as { chunks: Map<number, { cards: Map<unknown, { x: number; y: number; h: number }[]> }> }).chunks.values())
-    for (const list of c.cards.values()) for (const k of list) if (k.h > 1.2) tall.push({ x: k.x, y: k.y });
   const segD = (px: number, py: number, ax: number, ay: number, bx: number, by: number) => {
     const vx = bx - ax, vy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / Math.max(1e-6, vx * vx + vy * vy)));
     return Math.hypot(px - ax - vx * t, py - ay - vy * t);
@@ -243,10 +248,10 @@ async function main(): Promise<void> {
   };
   {
     // A camera can lose the car behind a building whose walls the sim's solid test does not reach (first person,
-    // wave 4) or behind a prop's card (a crate, a lamp post: overhead in Canyon Heat): the best few spots are tried
-    // with the car in place and the one that sees most of it kept.
+    // wave 4) or behind a prop's card (a crate, a lamp post: overhead in Canyon Heat): every clear spot round the car
+    // is tried with the car in place and the one that sees most of it kept.
     let best: { x: number; y: number } | undefined, bestN = -1;
-    for (const c of cands.slice(0, 6)) {
+    for (const c of cands) {
       stand(c.p);
       face();
       const n = seen3();
