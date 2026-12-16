@@ -562,7 +562,7 @@ export class CharCache<T = HTMLCanvasElement> {
       }
       const { width: w, height: h } = j.c!;
       if (!j.planned && !j.small) {
-        // Second slice: the small copy, read back (the plan and the rim are the next slice, so no slice pays both).
+        // Second slice: the small copy, read back (the plan and the rim are the next two slices, so no slice pays two).
         const s = scanSize(w, h);
         const sc = this.canvasOf(s.w, s.h);
         const sg = sc?.getContext("2d", { willReadFrequently: true }) as CanvasRenderingContext2D | null | undefined;
@@ -575,13 +575,22 @@ export class CharCache<T = HTMLCanvasElement> {
         j.ms += dt;
         return false;
       }
+      const frames = j.o.frames?.length ? j.o.frames : [{ x: 0, y: 0, w, h, wheels: false }];
+      if (!j.planned && !j.o.plan && !j.o.rimOnly) {
+        // Third slice: the plan (a char needs it; a rim-only bake does not).
+        const small = j.small!.data;
+        j.o = { ...j.o, plan: planFrames(small.data, small.width, small.height, j.small!.scale, frames) };
+        const dt = this.now() - t0;
+        this.stepMax("plan", dt);
+        j.ms += dt;
+        return false;
+      }
       if (!j.planned) {
+        // Fourth slice: the night rim, when asked for.
         j.planned = true;
-        const frames = j.o.frames?.length ? j.o.frames : [{ x: 0, y: 0, w, h, wheels: false }];
         const sm = j.small!;
         j.small = undefined;
         const small = sm.data;
-        j.o = { ...j.o, plan: planFrames(small.data, small.width, small.height, sm.scale, frames) };
         if (j.o.rim) {
           small.data.set(rimPixels(small.data, small.width, small.height, sm.scale, frames));
           sm.g.putImageData(small, 0, 0);
