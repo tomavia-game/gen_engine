@@ -563,20 +563,18 @@ export const VEHICLE = {
    * vehicle always pays. Below the floor the tier speed is raised to it; acceleration scales with it (a heavy
    * still takes its kind's seconds to reach top speed) and so does the turn rate (the same turning circles). Boats are exempt
    * (nobody sprints on water). AI drivers, traffic, mission timers and chase shares keep the tier speed.
-   * Built at 1.5 and tested (sim open/vehicles/floor.test.ts) but shipped OFF (0, no floor, as before the rule):
-   * with it on the stored game flesh-b "frozen island" (seed 24991) loses the story mission "The Starglass Key"
-   * in the bot's chained run (riding the tamed husky it makes no headway at 47.3,81.4). Switch on only with the
-   * replay gate's compare line.
+   * Played from simulation version 3 (spec.meta.sim >= SIM_DRIVE_FLOOR; sim open/vehicles/top.ts): a game stored
+   * before it has no floor, as it was verified (with the floor a stored survival game lost a bot mission).
    */
-  minOverSprint: 0,
+  minOverSprint: 1.5,
   /**
    * A vehicle a mission or a job gives is parked at least this many tiles (edge to edge) from a doorway when the
    * lanes near offer such a spot, so the player can walk up to it and get in without being taken indoors.
-   * Built at 2 and tested (sim open/vehicles/doorpark.test.ts) but shipped OFF (0: the nearest free lane spot, as
-   * before the rule): with it on the stored round A courier city (seed 1321390350) loses the stealth escort
-   * "Nell's Way Out" (seen by security after a retry). Switch on only with the replay gate's compare line.
+   * Played from the version SIM_DOOR_CLEAR names (spec.meta.sim >= SIM_DOOR_CLEAR; sim open/vehicles/api.ts), which
+   * is one above SIM_VERSION today, so no game plays by it yet: a game takes the nearest free lane spot, as it was
+   * verified (with the rule a stored city lost a stealth escort).
    */
-  doorClear: 0,
+  doorClear: 2,
   /**
    * By VEHICLE_KINDS id: speed multiplier, drawn size in tiles (w along the heading, h across), seconds to
    * top speed, and the handling character: mass (shoves and is shoved in collisions), slide (multiplies grip:

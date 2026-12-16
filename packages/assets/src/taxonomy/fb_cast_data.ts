@@ -282,4 +282,8 @@ export const RIDES: string[] = [
   "riding_reindeer | Riding Reindeer | grey-brown reindeer with wide branching antlers, a white chest and a simple red woven saddle blanket, no rider | mount | snow,deer,reindeer,mountain",
   "cargo_barge | Cargo Barge | long flat rusty cargo barge with a small wheelhouse at the stern, stacked wooden crates on its deck and rope fenders | boat | modern,harbor,water,barge,cargo",
   "vintage_coupe | Vintage Coupe | 1930s two-door coupe with a long bonnet, round separate headlamps, running boards, a sloping back and rust-brown paint | car | period,vintage,civilian,noir",
+  // #146: a ring station's cab, cargo hauler and patrol car were the modern city's (wheeled kinds had no future art).
+  "pod_cab | Pod Cab | rounded futuristic wheeled taxi pod with a bubble canopy, yellow panels, a glowing fare light on the roof and small covered wheels, no lettering | car | scifi,future,taxi,civilian",
+  "cargo_pod_hauler | Cargo Pod Hauler | boxy futuristic wheeled cargo hauler with a grey cab, a flat bed of sealed white containers and amber warning lights, no lettering | heavy | scifi,future,cargo",
+  "patrol_pod_cruiser | Patrol Pod Cruiser | sleek futuristic wheeled patrol car with a white and navy body, a blue light bar on the roof and visor-tinted glass, no lettering | fast_car | scifi,future,police,law,siren",
 ];

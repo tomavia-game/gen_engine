@@ -20,7 +20,7 @@ import {
 import { settleBoughtVehicles } from "./open/bought";
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
-import { BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, t5 } from "@gen/spec";
+import { BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, gameVehicleWords, t5 } from "@gen/spec";
 import { decidedCamera, decidedDifficulty, specMinutes, type Axes } from "../authoring/axes";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 import { CHECK_KINDS } from "../authoring/schemas";
@@ -828,6 +828,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open, rules } as Parameters<typeof settleStages>[0], fix);
     // A vehicle the story asks to buy is not handed over first, and costs more than the first prize (#250).
     settleBoughtVehicles({ items, npcs, quests }, fix);
+    // #90: a default "Drive to" line takes the game's own word (a game of mounts rides, a game of boats sails).
+    rideWords(quests, { vehicles, open });
     // The survival tool ladder meets rung by rung once the seals are final: each needed tool can be made from what
     // the tier below mines in the districts open by then (issue #34; the closure only broke the first rung).
     if (blocks.length) for (const m of alignToolLadder({ items, npcs, quests, player, start, regions, blocks, recipes, rules, objects })) fix(m);
@@ -1336,6 +1338,17 @@ export function regionBanner(name: string, line: string): string {
   if (l.toLowerCase().startsWith(name.toLowerCase())) return clip(l, 80);
   const full = `${name}: ${l}`;
   return full.length <= 80 ? full : name;
+}
+
+/**
+ * #90: openStageText writes "Drive to <place>" for a drive stage the model left without a line, whatever the game
+ * travels by. With the vehicles known, the verb becomes the game's own (VEHICLE_WORDS through gameVehicleWords):
+ * a city of cars is unchanged.
+ */
+export function rideWords(quests: { stages: { text: string; objective: { type: string } }[] }[], spec: Parameters<typeof gameVehicleWords>[0]): void {
+  const Go = gameVehicleWords(spec).Go;
+  if (Go === "Drive") return;
+  for (const q of quests) for (const st of q.stages) if (st.objective.type === "drive" && st.text.startsWith("Drive to ")) st.text = `${Go}${st.text.slice("Drive".length)}`;
 }
 
 function defaultStageText(o: { type: string; ref: string }, ctx: Ctx): string {

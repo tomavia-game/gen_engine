@@ -51,6 +51,12 @@ const SPECIES: Record<string, string[]> = {
   alien: ["alien", "martian", "extraterrestrial"],
   monkey: ["monkey", "ape", "gorilla", "chimp"],
   fish: ["fish", "shark", "octopus", "squid", "crab"],
+  // Sea folk the library draws by name (round C: a shrimp shopkeeper was a human baker because "shrimp" named nothing).
+  shrimp: ["shrimp", "prawn", "lobster", "crayfish"],
+  seahorse: ["seahorse"],
+  whale: ["whale", "orca", "dolphin", "narwhal"],
+  starfish: ["starfish"],
+  // Not "seal" (a wax seal on a letter) and not "urchin" (a street child): both words mean other things too often.
   insect: ["bee", "bees", "beetle", "ant", "ants", "spider", "spiders", "moth", "moths", "butterfly", "butterflies", "insect", "mite", "mites", "aphid", "wasp", "beetles", "locust", "grasshopper", "cricket", "weevil", "cockroach", "centipede", "bug", "bugs", "ladybug", "dragonfly", "firefly"],
   worm: ["worm", "worms", "bookworm", "caterpillar", "grub", "larva", "maggot"],
   snail: ["snail", "slug"],
@@ -194,6 +200,9 @@ export function fitsFigure(a: Asset, fig: Figure): boolean {
     const same = head.species ? head.species === fig.species || want.includes(head.species) : want.some((t) => aw.has(t));
     if (!same) return false;
   }
+  // A look that says a man, a woman or an old someone and names no creature is a person: not a mole in a miner's
+  // helmet for an "old well-digger, grey stubble" (#57, round C). Art that says nothing of its species still fits.
+  if (!fig.species && (fig.sex || fig.age === "adult") && a.kind === "character" && (a.roles.includes("animal") || (head.species && head.species !== "human"))) return false;
   if (fig.sex) {
     const f = [...aw].some((t) => FEMALE.has(t)), m = [...aw].some((t) => MALE.has(t));
     if (fig.sex === "f" ? m && !f : f && !m) return false;

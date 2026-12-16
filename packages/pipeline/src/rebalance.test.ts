@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { GameBundle, GameSpec } from "@gen/spec";
 import { atCurrentSim, rebalanceBundle, reverify, sameHuman, SIM_CHANGES } from "./rebalance";
 import { SIM_VERSION } from "@gen/spec";
+import { FIXTURES } from "@gen/spec/fixtures";
 
 // The Bit Bounce bundle as it shipped (game z3kzksdssb3vbgi4 v1), without its assets.
 const raw = JSON.parse(readFileSync(new URL("../../verify/src/dynamic/human/fixtures/bitbounce.v1.json", import.meta.url), "utf8")) as { spec: GameSpec; balance: Record<string, number> };
@@ -70,6 +71,16 @@ describe("reverify at the current simulation version (named games only)", () => 
     // The stored bundle is not touched.
     expect(before.spec.meta.sim).toBeUndefined();
   }, 300_000);
+
+  it("tells a game only the changes it can notice: the vehicle rules of version 3 go to games with vehicles", () => {
+    // Bit Bounce has no vehicles: the boss line only.
+    expect(atCurrentSim(shipped().spec).lines).toEqual([SIM_CHANGES[2]]);
+    const city = FIXTURES.open_saltmarrow!;
+    expect(city.meta.sim).toBeUndefined();
+    expect(atCurrentSim(city).lines).toEqual([SIM_CHANGES[2], SIM_CHANGES[3]]);
+    // From version 2 only what version 3 added.
+    expect(atCurrentSim({ ...city, meta: { ...city.meta, sim: 2 } }).lines).toEqual([SIM_CHANGES[3]]);
+  });
 
   it("a game already at the current version, or a reverify without the option, keeps its version", () => {
     const spec = shipped().spec;

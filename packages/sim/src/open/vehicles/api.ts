@@ -2,7 +2,7 @@
  * Spawning and giving vehicles: the helpers S3 (pursuit cars), S5 (mission vehicles)
  * and the actions give_vehicle and spawn_vehicle use.
  */
-import { Flag, Tile, VEHICLE, type Area } from "@gen/spec";
+import { Flag, SIM_DOOR_CLEAR, Tile, VEHICLE, type Area } from "@gen/spec";
 import { Team, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import { markPoint, openArea, worldPoint } from "../core";
@@ -215,7 +215,7 @@ function kerbNear(g: Game, a: Area, st: VehStats, x: number, y: number, taken: {
         // Not at a doorway: walking up to a vehicle parked by a door takes the player into the building
         // instead (a truck given at a tavern cost a round B player two trips inside). The first spot by a
         // door is kept only when the lanes near offer nothing clear of one.
-        if (byDoor(a, st, p.x, p.y)) {
+        if ((g.spec.meta.sim ?? 1) >= SIM_DOOR_CLEAR && byDoor(a, st, p.x, p.y)) {
           atDoor ??= spot;
           continue;
         }
@@ -233,8 +233,6 @@ function kerbNear(g: Game, a: Area, st: VehStats, x: number, y: number, taken: {
 
 /** Is a vehicle parked at (x, y) within VEHICLE.doorClear tiles (edge to edge) of a doorway of the area? */
 export function byDoor(a: Area, st: VehStats, x: number, y: number): boolean {
-  // Off (0): no spot counts as by a door, and the nearest free lane spot is taken as before the rule.
-  if (VEHICLE.doorClear <= 0) return false;
   const r = st.size / 2 + VEHICLE.doorClear;
   for (const ex of a.exits) {
     const q = ex.rect;

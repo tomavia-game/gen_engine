@@ -1,0 +1,1071 @@
+[
+ {
+  "slug": "dry-gulch",
+  "slot": "vehicle:stagecoach",
+  "stored": "veh_box_truck",
+  "look": "Stagecoach: deep red coach, yellow wheels, iron-banded roof box",
+  "said": "a modern red box truck",
+  "issue": "#238 (c-dg-02)",
+  "kind": "vehicle",
+  "note": "library veh_fb_stagecoach exists (offered only as a Supply Wagon alt)"
+ },
+ {
+  "slug": "dry-gulch",
+  "slot": "vehicle:_wreck_heavy",
+  "stored": "veh_wreck_truck_dirs",
+  "look": "wreck of the Stagecoach (kind heavy)",
+  "said": "Burnt Truck Hulk",
+  "issue": "#238 (c-dg-02)",
+  "kind": "vehicle",
+  "note": "the heavy-kind wreck art; the stagecoach is the only heavy vehicle"
+ },
+ {
+  "slug": "dry-gulch",
+  "slot": "vehicle:dusty_mare",
+  "stored": "veh_fb_pack_mule",
+  "look": "Dusty Mare: dun brown mare, scuffed saddle, white sock on one leg",
+  "said": "a pack mule with bedroll and cooking pot",
+  "issue": "#238 (c-dg-02)",
+  "kind": "vehicle",
+  "note": "veh_brown_horse was an alt; flagged poor (text 1.6)"
+ },
+ {
+  "slug": "dry-gulch",
+  "slot": "vehicle:ranch_horse",
+  "stored": "veh_fb_war_horse",
+  "look": "Ranch Horse: chestnut horse, broad chest, braided mane",
+  "said": "Black War Horse",
+  "issue": "c-dg-02 context (doc horses table)",
+  "kind": "vehicle",
+  "note": "listed in the doc table against the asked look, not bolded or marked \"fits\"; colour mismatch, still a horse"
+ },
+ {
+  "slug": "dry-gulch",
+  "slot": "vehicle:desert_racer",
+  "stored": "veh_fb_shaggy_pony",
+  "look": "Desert Racer: lean black stallion, red saddle blanket, white blaze",
+  "said": "Shaggy Pony",
+  "issue": "c-dg-02 context (doc horses table)",
+  "kind": "vehicle",
+  "note": "listed in the doc table against the asked look, not bolded or marked \"fits\""
+ },
+ {
+  "slug": "dry-gulch",
+  "slot": "landmark:stagecoach_road",
+  "stored": "prop_poi_train_depot",
+  "look": "Stagecoach Road: dirt road between fences, wooden stagecoach, wheat fields",
+  "said": "a Train Depot",
+  "issue": "#238 (c-dg-02)",
+  "kind": "landmark",
+  "note": "poi:landmark:farm and landmark:echo_pass also use prop_poi_train_depot (not named by the doc)"
+ },
+ {
+  "slug": "dry-gulch",
+  "slot": "item:fast_horse",
+  "stored": "itm_car_keys_red",
+  "look": "Swift Mustang (a horse sold at the gunsmith): lean black mustang, white blaze",
+  "said": "shop icon \"Car Keys Red\"",
+  "issue": "#238 (c-dg-02)",
+  "kind": "item"
+ },
+ {
+  "slug": "dry-gulch",
+  "slot": "enemy:rattler_bandit",
+  "stored": "enm_fb_mountain_bandit",
+  "look": "Rattler Bandit: outlaw in snake-skin vest, green bandana",
+  "said": "a snowy Mountain Bandit (flagged)",
+  "issue": "doc \"Visual check and reused art\" (not filed)",
+  "kind": "enemy"
+ },
+ {
+  "slug": "dry-gulch",
+  "slot": "boss:cornelius_vane",
+  "stored": "bos_fb_white_suit_boss",
+  "look": "Cornelius Vane (rail baron): black top hat, silver cane, plum frock coat",
+  "said": "\"White Suit Boss\" (shared by person, portrait and boss)",
+  "issue": "doc \"Visual check and reused art\" (not filed)",
+  "kind": "boss",
+  "note": "the npc look for Vane does say white suit; the boss look says plum frock coat"
+ },
+ {
+  "slug": "dry-gulch",
+  "slot": "npc:cornelius_vane",
+  "stored": "bos_fb_white_suit_boss",
+  "look": "Cornelius Vane: smiling man, white suit, black top hat, silver cane",
+  "said": "\"White Suit Boss\" (boss sprite shared with the person)",
+  "issue": "doc \"Visual check and reused art\" (not filed)",
+  "kind": "npc",
+  "note": "listed as a misfit for sharing the boss sprite; the npc look itself asks for a white suit"
+ },
+ {
+  "slug": "dry-gulch",
+  "slot": "portrait:cornelius_vane",
+  "stored": "bos_fb_white_suit_boss",
+  "look": "Cornelius Vane portrait",
+  "said": "\"White Suit Boss\" (boss sprite shared with the portrait)",
+  "issue": "doc \"Visual check and reused art\" (not filed)",
+  "kind": "npc"
+ },
+ {
+  "slug": "dry-gulch",
+  "slot": null,
+  "stored": null,
+  "look": "Rosa's Saloon interior",
+  "said": "green grass under a black void with low wooden walls",
+  "issue": "#144 (seen again, not re-filed)",
+  "kind": "world",
+  "note": "no interior floor slot in assets.slots; likely the interior renderer, not a slot pick"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "objtype:chest:dungeon",
+  "stored": "obj_chest_crypt",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "Bone Chest (obj_chest_crypt)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "named in doc/issue"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "objtype:sign:dungeon",
+  "stored": "obj_sign_crypt",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "Bone Sign",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "named in doc/issue"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "objtype:checkpoint:dungeon",
+  "stored": "obj_checkpoint_crypt",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "Bone Checkpoint",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "named in doc/issue"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "objtype:door:dungeon",
+  "stored": "obj_door_crypt",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "a skull door",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "named in doc/issue"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "object:utensil_rack_chest",
+  "stored": "obj_chest_crypt",
+  "look": "Utensil Rack chest: hanging rack of copper utensils above a dented chest",
+  "said": "Bone Chest (crypt chest)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "object",
+  "note": "instance of objtype:chest:dungeon"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "object:pantry_recipe_chest",
+  "stored": "obj_chest_crypt",
+  "look": "Recipe Box: greasy wooden recipe box dusted with flour",
+  "said": "Bone Chest (crypt chest)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "object",
+  "note": "instance of objtype:chest:dungeon"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "object:pantry_sign",
+  "stored": "obj_sign_crypt",
+  "look": "Floury Sign: floury wooden sign painted with a ladle and pot lid",
+  "said": "Bone Sign (crypt sign)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "object",
+  "note": "instance of objtype:sign:dungeon"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "object:pantry_checkpoint",
+  "stored": "obj_checkpoint_crypt",
+  "look": "Warm Oven: squat enamel oven with a warm orange mouth",
+  "said": "Bone Checkpoint (crypt checkpoint)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "object",
+  "note": "instance of objtype:checkpoint:dungeon"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:dungeon:tall",
+  "stored": "prop_dungeon_dungeon_pillar",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "a gallows with a hanging cage at the start (dungeon pillar; its alt prop_dungeon_hanging_cage is the gibbet cage)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "gallows/cage is prop_dungeon_hanging_cage, an alt of this slot"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:dungeon:hanging",
+  "stored": "prop_dungeon_hanging_chains",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "dungeon prop (prop_dungeon_hanging_chains)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the dungeon set the issue describes"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:dungeon:wall",
+  "stored": "prop_dungeon_wall_shackles",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "wall shackles",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "named in doc/issue"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:dungeon:small",
+  "stored": "prop_dungeon_bones",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "bones",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "named in doc/issue"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:dungeon:rock",
+  "stored": "prop_dungeon_brick_rubble",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "dungeon prop (prop_dungeon_brick_rubble)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the dungeon set the issue describes"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:dungeon:furniture",
+  "stored": "prop_dungeon_jailer_table",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "dungeon prop (prop_dungeon_jailer_table)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the dungeon set the issue describes"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:dungeon:container",
+  "stored": "prop_dungeon_dungeon_barrel",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "dungeon prop (prop_dungeon_dungeon_barrel)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the dungeon set the issue describes"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:dungeon:light",
+  "stored": "prop_dungeon_candle_stub",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "dungeon prop (prop_dungeon_candle_stub)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the dungeon set the issue describes"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:dungeon:sign",
+  "stored": "prop_dungeon_cell_plaque",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "dungeon prop (prop_dungeon_cell_plaque)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the dungeon set the issue describes"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:dungeon:bush",
+  "stored": "prop_dungeon_dungeon_weeds",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "dungeon prop (prop_dungeon_dungeon_weeds)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the dungeon set the issue describes"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:temple:furniture",
+  "stored": "prop_temple_prayer_cushions",
+  "look": "The Grand Oven (kitchen oven, playful), biome temple",
+  "said": "prayer cushions",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "named in doc/issue"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:temple:wall",
+  "stored": "prop_temple_carved_mural",
+  "look": "The Grand Oven (kitchen oven, playful), biome temple",
+  "said": "carved mural (issue body)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "named in doc/issue"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:temple:tall",
+  "stored": "prop_temple_carved_pillar",
+  "look": "The Grand Oven (kitchen oven, playful), biome temple",
+  "said": "temple prop (prop_temple_carved_pillar)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the temple set the issue describes"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:temple:hanging",
+  "stored": "prop_temple_temple_bells",
+  "look": "The Grand Oven (kitchen oven, playful), biome temple",
+  "said": "temple prop (prop_temple_temple_bells)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the temple set the issue describes"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:temple:rock",
+  "stored": "prop_temple_fallen_bell",
+  "look": "The Grand Oven (kitchen oven, playful), biome temple",
+  "said": "temple prop (prop_temple_fallen_bell)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the temple set the issue describes"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:temple:light",
+  "stored": "prop_temple_candle_stand",
+  "look": "The Grand Oven (kitchen oven, playful), biome temple",
+  "said": "temple prop (prop_temple_candle_stand)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the temple set the issue describes"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:temple:sign",
+  "stored": "prop_temple_prayer_plaque",
+  "look": "The Grand Oven (kitchen oven, playful), biome temple",
+  "said": "temple prop (prop_temple_prayer_plaque)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the temple set the issue describes"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:temple:small",
+  "stored": "prop_temple_incense_sticks",
+  "look": "The Grand Oven (kitchen oven, playful), biome temple",
+  "said": "temple prop (prop_temple_incense_sticks)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the temple set the issue describes"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:temple:container",
+  "stored": "prop_temple_fruit_offering",
+  "look": "The Grand Oven (kitchen oven, playful), biome temple",
+  "said": "temple prop (prop_temple_fruit_offering)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the temple set the issue describes"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "prop:temple:bush",
+  "stored": "prop_temple_bonsai_pot",
+  "look": "The Grand Oven (kitchen oven, playful), biome temple",
+  "said": "temple prop (prop_temple_bonsai_pot)",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the temple set the issue describes"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "landmark:the_serving_hatch",
+  "stored": "prop_temple_bell_tower",
+  "look": "The Serving Hatch: tall arched hatch with a brass bell, heat-cracked counter",
+  "said": "temple bell tower",
+  "issue": "#231 (c-kt-06)",
+  "kind": "landmark",
+  "note": "named in issue (\"bell tower\")"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "landmark:the_proofing_stone",
+  "stored": "prop_temple_offering_stone",
+  "look": "The Proofing Stone: warm flat stone slab dusted with flour",
+  "said": "temple offering stone",
+  "issue": "#231 (c-kt-06)",
+  "kind": "landmark",
+  "note": "named in issue (\"offering stone\")"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "landmark:the_utensil_rack",
+  "stored": "prop_dungeon_hanging_chains",
+  "look": "The Utensil Rack: pegboard of wooden spoons and copper pots",
+  "said": "dungeon hanging chains",
+  "issue": "#231 (c-kt-06)",
+  "kind": "landmark",
+  "note": "not named; dungeon set; prop_dungeon_hanging_cage is among its alts"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "landmark:the_flour_ring",
+  "stored": "prop_dungeon_stone_block",
+  "look": "The Flour Ring: white flour circle on the pantry floor",
+  "said": "dungeon stone block",
+  "issue": "#231 (c-kt-06)",
+  "kind": "landmark",
+  "note": "not named; dungeon set"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "backdrop:dungeon:far",
+  "stored": "bg_dungeon_far",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "dungeon backdrop",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the biome set"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "backdrop:dungeon:mid",
+  "stored": "bg_dungeon_mid",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "dungeon backdrop",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the biome set"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "backdrop:dungeon:near",
+  "stored": "bg_dungeon_near",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "dungeon backdrop",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the biome set"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "terrain:dungeon:ground",
+  "stored": "tex_dungeon_ground",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "dungeon terrain",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the biome set"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "terrain:dungeon:platform",
+  "stored": "plat_dungeon",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "dungeon terrain",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the biome set"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "cap:dungeon",
+  "stored": "cap_dungeon",
+  "look": "The Pantry Pit (kitchen pantry, playful), biome dungeon",
+  "said": "dungeon terrain top trim",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the biome set"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "backdrop:temple:far",
+  "stored": "bg_temple_far",
+  "look": "The Grand Oven (kitchen oven, playful), biome temple",
+  "said": "temple backdrop",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the biome set"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "backdrop:temple:mid",
+  "stored": "bg_temple_mid",
+  "look": "The Grand Oven (kitchen oven, playful), biome temple",
+  "said": "temple backdrop",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the biome set"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "backdrop:temple:near",
+  "stored": "bg_temple_near",
+  "look": "The Grand Oven (kitchen oven, playful), biome temple",
+  "said": "temple backdrop",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the biome set"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "terrain:temple:ground",
+  "stored": "tex_temple_ground",
+  "look": "The Grand Oven (kitchen oven, playful), biome temple",
+  "said": "temple terrain",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the biome set"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "terrain:temple:platform",
+  "stored": "plat_temple",
+  "look": "The Grand Oven (kitchen oven, playful), biome temple",
+  "said": "temple terrain",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the biome set"
+ },
+ {
+  "slug": "kitchen-titans",
+  "slot": "cap:temple",
+  "stored": "cap_temple",
+  "look": "The Grand Oven (kitchen oven, playful), biome temple",
+  "said": "temple terrain top trim",
+  "issue": "#231 (c-kt-06)",
+  "kind": "world",
+  "note": "not named; belongs to the biome set"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "npc:rafa",
+  "stored": "npc_mole_digger",
+  "look": "Rafa: old well-digger, grey stubble, faded blue head wrap, wooden shovel",
+  "said": "a mole in a miner's helmet",
+  "issue": "#57 (addition oasis-keepers-57)",
+  "kind": "npc",
+  "note": "chr_fb_prospector and chr_desert_nomad were alts"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "portrait:rafa",
+  "stored": "npc_mole_digger",
+  "look": "Rafa portrait",
+  "said": "a mole in a miner's helmet",
+  "issue": "#57 (addition oasis-keepers-57)",
+  "kind": "npc"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "boss:simoom",
+  "stored": "bos_letter_swarm",
+  "look": "Simoom: towering dust devil, swirling tan funnel, two burning white eyes",
+  "said": "Letter Swarm (heap of envelopes and scrolls with one eye)",
+  "issue": "#61 (addition oasis-keepers-61)",
+  "kind": "boss",
+  "note": "enm_dust_devil exists, used for the Storm Wisp"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "landmark:rafas_palm_shade",
+  "stored": "prop_stone_well_2",
+  "look": "Rafa's Palm Shade: three tall date palms over a woven mat, clay jars",
+  "said": "a wooden water tower",
+  "issue": "doc (Rafa paragraph; not filed)",
+  "kind": "landmark",
+  "note": "stored asset is prop_stone_well_2 (same as the_old_well); prop_poi_timber_water_tower is its alt, which is what the doc saw in play"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "prop:ruins:tall",
+  "stored": "prop_ruins_ancient_tree",
+  "look": "Signal Tower Dunes (desert dunes in a sandstorm), biome ruins",
+  "said": "Ancient Tree (overgrown ruins)",
+  "issue": "#234 (c-ok-03)",
+  "kind": "world",
+  "note": "named in doc/issue"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "prop:ruins:structure",
+  "stored": "prop_poi_crater_ruin",
+  "look": "Signal Tower Dunes (desert dunes in a sandstorm), biome ruins",
+  "said": "Crater Ruin",
+  "issue": "#234 (c-ok-03)",
+  "kind": "world",
+  "note": "named in doc/issue"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "backdrop:ruins:far",
+  "stored": "bg_ruins_far",
+  "look": "Signal Tower Dunes (desert dunes in a sandstorm), biome ruins",
+  "said": "ruins backdrop (aqueduct arches, green, rain)",
+  "issue": "#234 (c-ok-03)",
+  "kind": "world",
+  "note": "named in doc/issue (backdrop:ruins:*)"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "backdrop:ruins:mid",
+  "stored": "bg_ruins_mid",
+  "look": "Signal Tower Dunes (desert dunes in a sandstorm), biome ruins",
+  "said": "ruins backdrop",
+  "issue": "#234 (c-ok-03)",
+  "kind": "world",
+  "note": "named in doc/issue (backdrop:ruins:*)"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "backdrop:ruins:near",
+  "stored": "bg_ruins_near",
+  "look": "Signal Tower Dunes (desert dunes in a sandstorm), biome ruins",
+  "said": "ruins backdrop",
+  "issue": "#234 (c-ok-03)",
+  "kind": "world",
+  "note": "named in doc/issue (backdrop:ruins:*)"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "prop:ruins:bush",
+  "stored": "prop_ruins_rubble_bush",
+  "look": "Signal Tower Dunes (desert dunes in a sandstorm), biome ruins",
+  "said": "ruins set (prop_ruins_rubble_bush); \"rune stones, grass\"",
+  "issue": "#234 (c-ok-03)",
+  "kind": "world",
+  "note": "not named; belongs to the ruins set the issue describes"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "prop:ruins:container",
+  "stored": "prop_ruins_amphora",
+  "look": "Signal Tower Dunes (desert dunes in a sandstorm), biome ruins",
+  "said": "ruins set (prop_ruins_amphora); \"rune stones, grass\"",
+  "issue": "#234 (c-ok-03)",
+  "kind": "world",
+  "note": "not named; belongs to the ruins set the issue describes"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "prop:ruins:hanging",
+  "stored": "prop_ruins_broken_chain",
+  "look": "Signal Tower Dunes (desert dunes in a sandstorm), biome ruins",
+  "said": "ruins set (prop_ruins_broken_chain); \"rune stones, grass\"",
+  "issue": "#234 (c-ok-03)",
+  "kind": "world",
+  "note": "not named; belongs to the ruins set the issue describes"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "prop:ruins:light",
+  "stored": "prop_ruins_ancient_brazier",
+  "look": "Signal Tower Dunes (desert dunes in a sandstorm), biome ruins",
+  "said": "ruins set (prop_ruins_ancient_brazier); \"rune stones, grass\"",
+  "issue": "#234 (c-ok-03)",
+  "kind": "world",
+  "note": "not named; belongs to the ruins set the issue describes"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "prop:ruins:rock",
+  "stored": "prop_ruins_fallen_column",
+  "look": "Signal Tower Dunes (desert dunes in a sandstorm), biome ruins",
+  "said": "ruins set (prop_ruins_fallen_column); \"rune stones, grass\"",
+  "issue": "#234 (c-ok-03)",
+  "kind": "world",
+  "note": "not named; belongs to the ruins set the issue describes"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "prop:ruins:sign",
+  "stored": "prop_ruins_ancient_tablet",
+  "look": "Signal Tower Dunes (desert dunes in a sandstorm), biome ruins",
+  "said": "ruins set (prop_ruins_ancient_tablet); \"rune stones, grass\"",
+  "issue": "#234 (c-ok-03)",
+  "kind": "world",
+  "note": "not named; belongs to the ruins set the issue describes"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "prop:ruins:small",
+  "stored": "prop_ruins_broken_tiles",
+  "look": "Signal Tower Dunes (desert dunes in a sandstorm), biome ruins",
+  "said": "ruins set (prop_ruins_broken_tiles); \"rune stones, grass\"",
+  "issue": "#234 (c-ok-03)",
+  "kind": "world",
+  "note": "not named; belongs to the ruins set the issue describes"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "terrain:ruins:ground",
+  "stored": "tex_ruins_ground",
+  "look": "Signal Tower Dunes (desert dunes in a sandstorm), biome ruins",
+  "said": "ruins set (tex_ruins_ground); \"rune stones, grass\"",
+  "issue": "#234 (c-ok-03)",
+  "kind": "world",
+  "note": "not named; belongs to the ruins set the issue describes"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "terrain:ruins:platform",
+  "stored": "plat_ruins",
+  "look": "Signal Tower Dunes (desert dunes in a sandstorm), biome ruins",
+  "said": "ruins set (plat_ruins); \"rune stones, grass\"",
+  "issue": "#234 (c-ok-03)",
+  "kind": "world",
+  "note": "not named; belongs to the ruins set the issue describes"
+ },
+ {
+  "slug": "oasis-keepers",
+  "slot": "cap:ruins",
+  "stored": "cap_ruins",
+  "look": "Signal Tower Dunes (desert dunes in a sandstorm), biome ruins",
+  "said": "ruins set (cap_ruins); \"rune stones, grass\"",
+  "issue": "#234 (c-ok-03)",
+  "kind": "world",
+  "note": "not named; belongs to the ruins set the issue describes"
+ },
+ {
+  "slug": "paper-fox",
+  "slot": "boss:the_shredder",
+  "stored": "bos_boiler_engine",
+  "look": "The Shredder: huge clanking grey paper shredder, wide toothy slot mouth",
+  "said": "brass Boiler Engine (steam pump with pipes)",
+  "issue": "#61 (addition paper-fox-61)",
+  "kind": "boss",
+  "note": "text score 3.7"
+ },
+ {
+  "slug": "paper-fox",
+  "slot": "enemy:crumple_pup",
+  "stored": "enm_fb_war_hound",
+  "look": "Crumple Pup: crumpled white paper ball shaped like a small dog",
+  "said": "realistic brindle War Hound in a red coat",
+  "issue": "#55 (addition paper-fox-55)",
+  "kind": "enemy",
+  "note": "text 6.1, not flagged"
+ },
+ {
+  "slug": "paper-fox",
+  "slot": "enemy:rubber_stamp",
+  "stored": "enm_kobold_clerk",
+  "look": "Rubber Stamp: wooden handled rubber stamp, red ink pad base, angry face",
+  "said": "Kobold Clerk",
+  "issue": "#55 (addition paper-fox-55)",
+  "kind": "enemy"
+ },
+ {
+  "slug": "paper-fox",
+  "slot": "enemy:confetti_swarm",
+  "stored": "enm_paper_crane",
+  "look": "Confetti Swarm: tiny bright confetti paper bits, fluttering flock",
+  "said": "the Paper Crane's picture (shared)",
+  "issue": "#55 (addition paper-fox-55)",
+  "kind": "enemy",
+  "note": "look-alike: same asset as enemy:paper_crane"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "vehicle:rust_runner",
+  "stored": "veh_fb_rust_pickup",
+  "look": "Rust Runner: faded orange sedan, dented hood, one mismatched door",
+  "said": "Rust Pickup",
+  "issue": "doc \"The cars\" table (no issue)",
+  "kind": "vehicle",
+  "note": "table lists picture against asked; others marked \"(fits)\", this one not"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "vehicle:dune_dart",
+  "stored": "veh_fb_dune_buggy",
+  "look": "Dune Dart: low sand-yellow coupe, black racing stripe, big rear wing",
+  "said": "Dune Buggy, yellow",
+  "issue": "doc \"The cars\" table (no issue)",
+  "kind": "vehicle",
+  "note": "table lists picture against asked; not marked \"(fits)\""
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "vehicle:gravel_hauler",
+  "stored": "veh_pickup",
+  "look": "Gravel Hauler: big grey dump truck, rust-red cab",
+  "said": "Pickup Truck",
+  "issue": "doc \"The cars\" table (no issue)",
+  "kind": "vehicle",
+  "note": "table lists picture against asked; not marked \"(fits)\""
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "npc:kit_arno",
+  "stored": "chr_fb_trapper",
+  "look": "Kit Arno (rival driver): wiry man, red bandana, scarred leather jacket, muscle car",
+  "said": "a \"Trapper\"",
+  "issue": "doc \"Visual check and reused art\" (not filed)",
+  "kind": "npc",
+  "note": "contrasted with Rook \"Rival Driver (fits)\""
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "portrait:kit_arno",
+  "stored": "chr_fb_trapper",
+  "look": "Kit Arno portrait",
+  "said": "a \"Trapper\"",
+  "issue": "doc \"Visual check and reused art\" (not filed)",
+  "kind": "npc"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "npc:marisol_cruz",
+  "stored": "chr_fb_ranch_hand",
+  "look": "Marisol Cruz (rival driver): long ponytail, blue racing gloves, denim vest",
+  "said": "a \"Ranch Hand\"",
+  "issue": "doc \"Visual check and reused art\" (not filed)",
+  "kind": "npc",
+  "note": "contrasted with Rook \"Rival Driver (fits)\""
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "portrait:marisol_cruz",
+  "stored": "chr_fb_ranch_hand",
+  "look": "Marisol Cruz portrait",
+  "said": "a \"Ranch Hand\"",
+  "issue": "doc \"Visual check and reused art\" (not filed)",
+  "kind": "npc"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "landmark:dees_garage",
+  "stored": "prop_poi_brick_row_house",
+  "look": "Dee's Garage: adobe garage with open roll door, tyre stacks",
+  "said": "a Brick Row House (with a fridge inside)",
+  "issue": "doc \"Visual check and reused art\" (not filed)",
+  "kind": "landmark",
+  "note": "object:home_safehouse and poi:safehouse:city use the same asset"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "landmark:rim_overlook",
+  "stored": "prop_poi_stone_beacon_tower",
+  "look": "Rim Overlook: red rock ledge, low stone wall, painted railing",
+  "said": "a Stone Beacon Tower",
+  "issue": "doc \"Visual check and reused art\" (not filed)",
+  "kind": "landmark",
+  "note": "listed with the art misfits, no explicit verdict"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "landmark:cup_finish_arch",
+  "stored": "prop_desert_sandstone_ruin",
+  "look": "Cup Finish Arch: huge red stone arch, checkered flags, gold trophy",
+  "said": "a Sandstone Ruin",
+  "issue": "doc \"Visual check and reused art\" (not filed)",
+  "kind": "landmark",
+  "note": "listed with the art misfits, no explicit verdict"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "enemy:patrol_interceptor",
+  "stored": "enm_m_patrol_officer",
+  "look": "Patrol Interceptor: tan uniform, orange safety vest, baton light",
+  "said": "the Patrol Officer's sprite (shared)",
+  "issue": "inspect.md flagged \"shared\"; doc \"Visual check and reused art\"",
+  "kind": "enemy",
+  "note": "look-alike of enemy:patrol_officer"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "enemy:patrol_spotter",
+  "stored": "enm_m_patrol_officer",
+  "look": "Patrol Spotter: lookout with binoculars and a big spotlight on a tripod",
+  "said": "the Patrol Officer with its hue turned 120 degrees",
+  "issue": "doc \"Visual check and reused art\" (not filed)",
+  "kind": "enemy",
+  "note": "look-alike of enemy:patrol_officer"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "npc:dee_varga",
+  "stored": "chr_fb_race_mechanic",
+  "look": "Dee Varga: older woman, grey braid, faded racing jacket",
+  "said": "Race Mechanic sprite shared with a passer-by",
+  "issue": "inspect.md flagged \"shared\"; doc \"Visual check and reused art\"",
+  "kind": "npc",
+  "note": "look-alike: same asset as ped:ped_mechanic"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "ped:ped_mechanic",
+  "stored": "chr_fb_race_mechanic",
+  "look": "Garage Hand (passer-by): blue overalls, oily rag, cap",
+  "said": "Dee Varga's sprite (shared)",
+  "issue": "inspect.md flagged \"shared\"; doc \"Visual check and reused art\"",
+  "kind": "npc",
+  "note": "look-alike of npc:dee_varga"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "npc:lolo_baez",
+  "stored": "chr_m_dockworker",
+  "look": "Lolo Baez: young man, oversized headphones, radio scanner, orange cap",
+  "said": "Dockworker sprite shared with a passer-by",
+  "issue": "inspect.md flagged \"shared\"; doc \"Visual check and reused art\"",
+  "kind": "npc",
+  "note": "look-alike: same asset as ped:ped_night_out"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "ped:ped_night_out",
+  "stored": "chr_m_dockworker",
+  "look": "Strip Visitor (passer-by): bright jacket, sunglasses, soda cup",
+  "said": "Lolo Baez's sprite (shared)",
+  "issue": "inspect.md flagged \"shared\"; doc \"Visual check and reused art\"",
+  "kind": "npc",
+  "note": "look-alike of npc:lolo_baez"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "terrain:city:facade",
+  "stored": "tex_fb_facade_old_town_brick",
+  "look": "Saltpan Quarter / desert canyon town, biome city",
+  "said": "red-brick old town facades",
+  "issue": "#146 (not re-filed)",
+  "kind": "world",
+  "note": "named in doc (\"red-brick old town\")"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "prop:city:light",
+  "stored": "prop_city_gas_lamp",
+  "look": "Saltpan Quarter / desert canyon town, biome city",
+  "said": "gas lamps",
+  "issue": "#146 (not re-filed)",
+  "kind": "world",
+  "note": "named in doc"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "prop:city:structure",
+  "stored": "prop_city_clock_tower",
+  "look": "Saltpan Quarter / desert canyon town, biome city",
+  "said": "clock towers",
+  "issue": "#146 (not re-filed)",
+  "kind": "world",
+  "note": "named in doc"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "terrain:city:road",
+  "stored": "tex_city_road",
+  "look": "Saltpan Quarter / desert canyon town, biome city",
+  "said": "cobbles (grey cobblestone street)",
+  "issue": "#146 (not re-filed)",
+  "kind": "world",
+  "note": "named in doc (\"cobbles\")"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "terrain:city:path",
+  "stored": "tex_city_path",
+  "look": "Saltpan Quarter / desert canyon town, biome city",
+  "said": "cobbles (cobblestone street)",
+  "issue": "#146 (not re-filed)",
+  "kind": "world",
+  "note": "named in doc (\"cobbles\")"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "terrain:suburbs:facade",
+  "stored": "tex_fb_facade_suburb_siding",
+  "look": "Juniper Heights / desert canyon town, biome suburbs",
+  "said": "blue clapboard suburbs",
+  "issue": "#146 (not re-filed)",
+  "kind": "world",
+  "note": "named in doc"
+ },
+ {
+  "slug": "redline-canyon",
+  "slot": "prop:meadow:tall",
+  "stored": "prop_meadow_blossom_tree",
+  "look": "Juniper Heights / desert canyon town, biome suburbs",
+  "said": "pink blossom trees",
+  "issue": "#146 (not re-filed)",
+  "kind": "world",
+  "note": "named in doc; region biome not checked, meadow props used in the suburbs"
+ },
+ {
+  "slug": "sunken-library",
+  "slot": "player",
+  "stored": "chr_sky_pilot",
+  "look": "Nell Thimble: young bookbinder, leather apron, teal scarf, brass lantern, silver binding needle",
+  "said": "the Sky Pilot (aviator girl with cap, goggles, wrench)",
+  "issue": "#176 (addition sunken-library-176)",
+  "kind": "hero",
+  "note": "text 2.6; the title card copies the aviator"
+ },
+ {
+  "slug": "sunken-library",
+  "slot": "portrait:player",
+  "stored": "chr_sky_pilot",
+  "look": "Nell Thimble portrait",
+  "said": "the Sky Pilot",
+  "issue": "#176 (addition sunken-library-176)",
+  "kind": "hero"
+ },
+ {
+  "slug": "sunken-library",
+  "slot": "object:heavy_shelf",
+  "stored": "prop_autumn_woods_mushroom_stump",
+  "look": "Heavy Shelf: low dark wood bookshelf block packed with swollen books",
+  "said": "a mushroom stump",
+  "issue": "#261 (c-sl-03)",
+  "kind": "object"
+ },
+ {
+  "slug": "tide-knight",
+  "slot": "landmark:sleeping_whale",
+  "stored": "prop_poi_field_hospital_tent",
+  "look": "Sleeping Whale: giant pale blue whale asleep in the shallows, wrapped in eel coils",
+  "said": "the library's Field Hospital Tent",
+  "issue": "#61 (addition tide-knight-61)",
+  "kind": "landmark"
+ },
+ {
+  "slug": "tide-knight",
+  "slot": "landmark:lantern_altar",
+  "stored": "prop_stone_well_2",
+  "look": "Lantern Altar: round stone altar with three empty lantern holders",
+  "said": "a stone well",
+  "issue": "#61 (addition tide-knight-61)",
+  "kind": "landmark",
+  "note": "object:altar_lanterns (the usable altar object) is obj_altar_wood, not complained of"
+ },
+ {
+  "slug": "tide-knight",
+  "slot": "enemy:barnacle_spitter",
+  "stored": "enm_giant_clam",
+  "look": "Barnacle Spitter: white barnacle cone on cave wall, open round mouth",
+  "said": "a Giant Clam (text score 2)",
+  "issue": "doc \"Visual check and reused art\" (not filed)",
+  "kind": "enemy"
+ }
+]

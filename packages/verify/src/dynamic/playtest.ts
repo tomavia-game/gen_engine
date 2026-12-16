@@ -60,7 +60,14 @@ export function runIssues(spec: GameSpec, world: BuiltWorld, run: PlaytestRun, o
         opts.balanceLater ? "warn" : "error"));
       break;
     case "softlock": {
-      if (/has no spawn|no reachable source|Nothing in the built world|Nothing the bot can reach|Nothing grants|no plan for objective|not active/.test(note)) {
+      const boss = endedAtBoss(r) ? Object.entries(r.bossFights).find(([ref, f]) => !f.won && new RegExp(`defeat ${ref}\\b`).test(obj))?.[0] : undefined;
+      if (boss && /no progress/.test(note)) {
+        // Stuck while fighting a boss it keeps losing to (a tough boss that sends it back each fall): a loss at that
+        // boss, which balance and the human stage steer, not a way that does not open.
+        out.push(issue("playtest.lost", place.path, `${tag}The mid-skill bot lost (seed ${r.seed}) at ${place.where}: it kept falling to boss ${boss} (${r.bossFights[boss]!.attempts} attempts) and made no progress.`,
+          opts.balanceLater ? "Auto-balance will try to bring this fight into range." : "Lower the boss's toughness or attack power, or give the player a heal before the fight.",
+          opts.balanceLater ? "warn" : "error"));
+      } else if (/has no spawn|no reachable source|Nothing in the built world|Nothing the bot can reach|Nothing grants|no plan for objective|not active/.test(note)) {
         out.push(issue("playtest.objective_stuck", place.path || objectivePath(spec, obj), `${tag}Playtest (seed ${r.seed}) is stuck on "${obj}" in ${place.where}: ${note}`,
           `Make sure what "${obj}" needs is placed in a region the player reaches (an NPC's region and landmark, a treasure beat for the item, an object with that flag).`));
       } else if (/no jump route|none landed|no walkable path|cannot reach/.test(note)) {
@@ -74,6 +81,18 @@ export function runIssues(spec: GameSpec, world: BuiltWorld, run: PlaytestRun, o
     }
   }
   return out;
+}
+
+/**
+ * A run that ended at a boss: lost there, or stuck (softlock, timeout) while working on defeating a boss it had fought
+ * and not beaten. Either way the fight is what stopped it, and the boss is this stage's to tune (balance left bosses to
+ * it). A tough boss the mid bot keeps dying to reads as "no progress" when its deaths send it back each time.
+ */
+export function endedAtBoss(r: { outcome: string; bossFights: Record<string, { won: boolean }>; stuck?: { objective: string } }): boolean {
+  if (r.outcome === "lost") return true;
+  if (r.outcome !== "softlock" && r.outcome !== "timeout") return false;
+  const fought = Object.entries(r.bossFights).filter(([, f]) => !f.won).map(([ref]) => ref);
+  return fought.some((ref) => new RegExp(`defeat ${ref}\\b`).test(r.stuck?.objective ?? ""));
 }
 
 function objectivePath(spec: GameSpec, objective: string): string {
