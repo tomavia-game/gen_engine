@@ -28,3 +28,9 @@
 
 # 2026-12-14, ranked run 2 on the same tree (done, results in evals/runs/games/lineup-claude--20261214-aee6f12.json):
 # whole games, side and top prompts, the Claude line-up, three repetitions.
+
+# 2026-12-16, on the owner's word ("start the evals runs"): the second labeller on the relabelled gold slots, and
+# the references measurement with its `all` arm. Commented out again in the commit that records the results.
+@branch claude/dazzling-turing-xmvez6
+@job gold-second
+@job refs-all
