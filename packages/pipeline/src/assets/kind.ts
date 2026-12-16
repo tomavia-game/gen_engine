@@ -49,6 +49,8 @@ const THINGS: Record<string, string[]> = {
   armour: ["vest", "armour", "armor", "breastplate", "chainmail", "cuirass"],
   headwear: ["helmet", "hat", "cap", "hood", "crown", "goggles"],
   jewel: ["necklace", "pearl", "pearls", "locket", "amulet", "pendant", "bracelet", "brooch", "earring", "jewel", "jewels", "gem", "gems", "diamond"],
+  // A small thing worn or stuck on: "chrome winged car badge" is a badge, not a car (round C, Canyon Heat's hood ornaments).
+  badge: ["badge", "badges", "emblem", "emblems", "ornament", "ornaments", "medal", "medals", "sticker", "stickers", "patch", "insignia"],
   book: ["book", "books", "ledger", "tome", "journal", "diary", "notebook", "grimoire", "manual"],
   paper: ["page", "note", "letter", "deed", "ticket", "receipt", "memo", "scroll", "map", "envelope", "postcard", "photo", "photograph", "document", "paper", "slip", "list", "card"],
   key: ["key", "keys", "keycard"],

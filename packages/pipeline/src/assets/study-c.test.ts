@@ -249,3 +249,16 @@ describe("#173: a wrecked hover-bike, boat or cart has a wreck of its own shape"
     expect(byId.get(picks("dry-gulch").get("vehicle:_wreck_cart")!.slot.asset)!.roles).toContain("cart");
   });
 });
+
+describe("round C, two items stream B's records named", () => {
+  it("a horse to buy is shown by a horseshoe, not car keys (Dust and Iron's Swift Mustang)", () => {
+    expect(stored("dry-gulch").slots["item:fast_horse"]!.asset).toBe("itm_car_keys_red");
+    expect(asset("dry-gulch", "item:fast_horse").id).toBe("itm_horseshoe_token");
+  });
+
+  it("a car badge is a badge, not a car (Canyon Heat's Chrome Hood Ornaments)", () => {
+    const p = picks("redline-canyon").get("item:chrome_hood_ornaments")!;
+    expect(p.slot.asset).toBe("itm_badge");
+    expect(p.kindMismatch).toBeUndefined();
+  });
+});

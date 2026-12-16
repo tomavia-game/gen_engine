@@ -347,6 +347,11 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
         const prefer = kind === "armor" ? ["armor", `tier${Math.max(1, Math.min(5, i.n))}`] : [kind];
         return { ...n, prefer, steps: [{ roles: ["item", kind] }, { roles: ["item"] }] } as OpenNeed;
       }
+      // A vehicle to buy or find shows a token of its kind: a horse is not a set of car keys (round C, the Swift Mustang).
+      if (kind === "vehicle") {
+        const v = (spec.vehicles ?? []).find((x) => x.id === i.ref);
+        if (v && ["mount", "cart", "boat", "hover"].includes(v.kind)) return { ...n, prefer: ["key", v.kind], steps: [{ roles: ["item", "vehicle", v.kind] }, { roles: ["item", "vehicle"] }, { roles: ["item"] }] } as OpenNeed;
+      }
       if (kind === "weapon") {
         const w = weapons.get(i.ref);
         // A gun to pick up or buy shows the gun: the item icons hold ammunition for guns, not the guns themselves.
