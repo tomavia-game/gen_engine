@@ -11,6 +11,7 @@ import type { ObjectiveImpl } from "../../logic/quests";
 import { core } from "../core";
 import { stageOf, type StageData } from "./data";
 import { missionDeps, vehicleSpeed } from "./deps";
+import { escapeFree } from "./escape";
 import { tickEscort } from "./escort";
 import { destination, destroyVehicles, landmarkPoint, objectsBroken, tagged } from "./places";
 import { markDelivered } from "./park";
@@ -48,7 +49,7 @@ export const MISSION_OBJECTIVES: Record<string, ObjectiveImpl> = {
     // One tick has to pass: the stage's begin actions may just have raised the wanted level.
     progress: (g, o, q) => {
       const s = stageOf(g, q.id);
-      return (s?.t ?? 0) > 0 && escaped(g, o, !!s?.c.since) ? 1 : 0;
+      return s && s.t > 0 && escapeFree(g, s) && escaped(g, o, !!s.c.since) ? 1 : 0;
     },
     goal: () => 1,
   },

@@ -25,6 +25,7 @@ import { respawn } from "../../modes";
 import { core, openArea, respawnPoints, worldPoint } from "../core";
 import { clearWanted, factionOf, lawFaction, lawMembers, money, stars, takeMoney } from "../crime";
 import { isDriving } from "../vehicles";
+import { holdEscapes } from "../missions/escape";
 import { dropArmor } from "./armor";
 import { city, usesCity } from "./data";
 import { endJob } from "./jobs";
@@ -87,6 +88,8 @@ export function carryOutBust(g: Game): void {
   const took = cost > 0 ? takeMoney(g, cost) : 0;
   dropArmor(g);
   if (d.run) endJob(g, "failed", "you were arrested.");
+  // Clearing the stars re-reads quest progress at once: under the escape rule an escape stage must not pass on it.
+  holdEscapes(g);
   clearWanted(g);
   g.emit({ t: "busted", cost: took });
   // #134: one line for the arrest, written by the respawn note once the player is let go

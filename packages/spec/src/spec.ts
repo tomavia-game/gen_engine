@@ -876,6 +876,12 @@ export const GEN_SIEGE = 2;
 export const SIM_VERSION = 2;
 /** The first simulation version whose boss body hurts only while a body attack strikes (@gen/sim boss/helpers.ts bodyRule). */
 export const SIM_BOSS_BODY = 2;
+/**
+ * The first simulation version whose escape stage passes only when the player loses the law alive and free
+ * (#211): a knockout or an arrest during an open-world escape fails the stage, and its retry puts back the stars
+ * it began with (@gen/sim open/missions/escape.ts escapeAlive). SIM_VERSION stays as it is until the lead raises it.
+ */
+export const SIM_ESCAPE_ALIVE = 3;
 
 export const GameSpec = z.object({
   version: z.literal(SPEC_VERSION),
