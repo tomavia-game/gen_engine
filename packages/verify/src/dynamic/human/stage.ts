@@ -766,6 +766,8 @@ export const humanStage: VerifyStage = {
                 minutes = r1(again.run.result.seconds / 60);
                 issues.push(issue("human.run_eased", at, `One life: the ${profile.id} profile lost the whole run in ${runLostAt.name}; with its enemies' damage at ${easedNote} it played the whole game again and finished.`));
               } else {
+                // The replay is on the report too, so what ended it can be read there.
+                if (again && !again.bot.clockCut) ctx.report.playtests.push({ ...again.run.result, profile: profile.id });
                 runLost = true;
                 issues.push(issue("human.run_lost", at, `One life: the ${profile.id} profile lost the whole run in ${runLostAt.name}${again && !again.bot.clockCut ? `, and again with its enemies' damage at ${easedNote}` : `; there was no time to play it again with its enemies eased (${easedNote})`}. A ${LABEL[difficulty].replace(/^an? /, "")} game with one life must be one its player can finish.`,
                   `Make ${runLostAt.name} gentler (fewer or weaker enemies, a heal before it), or give the player more health.`));
