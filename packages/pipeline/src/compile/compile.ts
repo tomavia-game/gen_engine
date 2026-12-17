@@ -37,6 +37,8 @@ import { settleMetStages } from "./open/met";
 import { settleItemNames, settlePlaceNames } from "./open/names";
 import { fixSeals, raiseSupply, sealFinale, sealPromised } from "./open/seals";
 import { alignToolLadder } from "./open/tiers";
+import { describePlannedTools, planToolOutputs } from "./open/outputs";
+import { settleStageTools } from "./open/rungs";
 import { buildBarks, buildStory, registerEndings } from "./open/story";
 import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uniq, uniqueSlug } from "../util/text";
 import { defaultLook, defaultPhases, paletteFor } from "./defaults";
@@ -191,6 +193,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   const rawItems = orBrief(list(sk.items), list(brief.items), (x) => ({ id: x.name, name: x.name, kind: x.kind, lookTags: x.name, ref: x.kind === "ability" ? x.purpose : "" })).slice(0, oc ? OPEN_CAPS.items : 30);
   // Open worlds: vehicle, faction, block and recipe ids, and the items their sections imply.
   if (oc) registerOpen(oc, ctx, rawItems);
+  // A recipe written for a tool makes that tool, minted here when the game lacks it (issue #279).
+  if (oc) for (const m of planToolOutputs(oc, ctx, rawItems)) fix(m);
   const itemIds = rawItems.map((x, i) => t.item.add(x.id, x.name, `item_${i + 1}`));
   // Open worlds: what each block is, for objectives that name a block instead of its drop.
   if (oc) {
@@ -849,6 +853,9 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (blocks.length) for (const m of alignToolLadder({ items, npcs, quests, player, start, regions, blocks, recipes, rules, objects })) fix(m);
     // A story stage whose item only a later mission gives or that needs itself first, at that stage (issue #216).
     if (blocks.length) for (const m of breakStageCycles({ items, npcs, quests, player, start, regions, blocks, recipes, objects } as Parameters<typeof breakStageCycles>[0])) fix(m);
+    // A story stage that gathers from a block no tool the player can make by then mines (issue #279).
+    if (blocks.length) settleStageTools({ items, npcs, quests, player, start, regions, blocks, recipes, objects, rules, dialogues } as Parameters<typeof settleStageTools>[0], fix);
+    describePlannedTools(c, items, blocks);
     // "Ring the 3 Calm Bells" is each bell once, not the first bell three times (issue #84).
     splitSiblingActivates(quests, objects, fix, rules);
     // Gates nothing opens: the opener goes to the mission before the first one that needs the way, or the gate goes.

@@ -130,7 +130,8 @@ export const SETTLED_ELSEWHERE: Readonly<Record<string, string>> = {
   "open.race_not_raced": "stages/consistency.ts (raceWords writes the stage line and the description from what the stages ask); raceWordsFix in stages/repair.ts re-runs it in the static fixes, the open ladder's settle rung and reverify",
   "open.source_loop": "compile/open/closure.ts (breakToolCycles reads what the story has given by each stage: the block a loop needs is mined by hand) and compile/open/sources.ts (handOverClosed: the stage hands over what it needs at its start); sourceFix in stages/repair.ts before any model round, and the open ladder's stage rung",
   "open.tool_tier_skipped": "compile/open/rungs.ts (settleToolTiers: a tool for the rung below, the skipping recipe takes the rung's material or goes, a recipe that makes the rung's material from lower ones goes), run by codeConsistency in stages/consistency.ts; toolTierFix in stages/repair.ts in the static fixes, the open ladder's settle rung and reverify",
-  "open.craft_repeated": "a warning; stages/consistency.ts walks the tool tiers (walkToolTiers) and drops a craft still repeated (dropRepeatedCrafts)",
+  "open.stage_unmineable": "compile/open/tables.ts (recipeOutput: a recipe written for a tool makes that tool, never a near-named item) and compile/open/rungs.ts (settleStageTools: the stage's block is lowered to the best tool the player can make there, or mined by hand), run by compile after breakStageCycles; a warning, so no rung answers it and stored games keep their verdict",
+  "open.craft_repeated":"a warning; stages/consistency.ts walks the tool tiers (walkToolTiers) and drops a craft still repeated (dropRepeatedCrafts)",
 };
 
 /** How many acts a missions section is written in (0: one section without acts). */
