@@ -20,7 +20,7 @@ import { ladderNote } from "./compile/open/tiers";
 import { CostMeter } from "./providers/cost";
 import { createModels, paceProfile, timeProfile } from "./providers/router";
 import { openCallsFor, Pace } from "./providers/pace";
-import { decide, measurePace, paceLine, projectSeconds, SLOW_FAIL, SLOW_OPEN_CHANGE, SLOW_OPEN_PROGRESS, wallMs, WALL_MARGIN_MS } from "./stages/pace-plan";
+import { decide, measurePace, paceLine, projectSeconds, slowFail, SLOW_OPEN_CHANGE, SLOW_OPEN_PROGRESS, wallMs, WALL_MARGIN_MS } from "./stages/pace-plan";
 import type { Models } from "./providers/types";
 import { idPlan, stageBrief, stageBriefExtras, stageSkeleton } from "./stages/design";
 import { openFamilyOf, openWorldsEnabled, regionalFallback, stageBriefOpen, stageOpenParts } from "./stages/open";
@@ -142,7 +142,7 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
   const unsupportedNotes: string[] = [];
   if (state.unsupported) {
     unsupportedNotes.push(unsupportedNote(state.unsupported, axes.genre));
-    preferences = [...preferences, `The prompt asks for ${state.unsupported.asked}, which this engine cannot make (there is no ${state.unsupported.missing}). Make the kind of game chosen above, and never promise the missing part in the game's text.`];
+    preferences = [...preferences, `The prompt asks for ${state.unsupported.asked}, which this engine cannot make (that takes ${state.unsupported.missing}, which the engine does not have). Make the kind of game chosen above, and never promise the missing part in the game's text.`];
   }
   // "I am alone" (stages/solitary.ts, #102): the brief keeps the cast to voices and traces, and the checklist says so.
   if (state.solitary) {
@@ -197,7 +197,7 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     paceLog(paceLine(d, pace, openCalls(pace, ps), asked, pace.known()));
     if (d.plan === "fail") {
       await host.progress({ stage: "brief", status: "failed", pct: 100, note: "Out of time", cost: meter.total() }).catch(() => {});
-      throw new PipelineError(SLOW_FAIL);
+      throw slowFail();
     }
     if (asked === "open" && d.plan === "regional") {
       openNotes.push(`open world (${family}) requested but the text model ran at ${Math.round(d.tokS)} output tokens a second, so an open world would need about ${Math.round(d.openS)} s of the ${Math.round(d.leftS)} s left before the ${Math.round(wall / 1000)} s wall; made a regional top-view adventure`);
@@ -267,7 +267,7 @@ async function checkAfterBrief(run: Run, pace: Pace | undefined, jobStartMs: num
   say(`[models] subq pace=${Math.round(pace.tokS())} tok/s${pace.known() ? "" : " (assumed)"} after the brief: scale=${pace.stretch().toFixed(1)} deadline=${Math.round(run.deadline.totalMs / 1000)} s, ${run.open ? "open world" : "regional"} needs ~${Math.round(needS)} s more, ${Math.round(leftS)} s left${stop ? "; stopping" : ""}`);
   if (!stop) return;
   await run.progress("brief", "failed", 100, { note: "Out of time" });
-  throw new PipelineError(SLOW_FAIL);
+  throw slowFail();
 }
 
 export async function runPipelineDetailed(input: PipelineInput, host: PipelineHost, deps: RunDeps = {}): Promise<{ output: PipelineOutput; debug: PipelineDebug }> {
