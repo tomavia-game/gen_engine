@@ -621,6 +621,23 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     npc.dialogue = pair.id;
     fix(`npc ${npc.id}: runs the conversation written for ${writtenFor.get(pair.id)}`);
   }
+  // A conversation written for a name nobody has, beside exactly one person who has no conversation: the same
+  // person under two names (an edit's people part called the new shopkeeper "Barnaby", its dialogue part
+  // "dune_clawsmith"; GitHub #289). The person runs it and speaks its lines, instead of a one-line greeting beside
+  // a conversation nobody can open.
+  {
+    const silent = npcs.filter((x) => !x.dialogue);
+    const claimed = new Set(npcs.map((x) => x.dialogue).filter(Boolean));
+    // Whom it was written for: its `npc` field, else its own id ("dune_clawsmith_talk").
+    const forWhom = (dl: Dialogue) => writtenFor.get(dl.id) || (/_talk$/.test(dl.id) ? dl.id.replace(/_talk$/, "") : "");
+    const ownerless = dialogues.filter((dl) => !claimed.has(dl.id) && !!forWhom(dl) && !t.npc.has(forWhom(dl)));
+    if (silent.length === 1 && ownerless.length === 1) {
+      const [npc, dl] = [silent[0]!, ownerless[0]!];
+      npc.dialogue = dl.id;
+      for (const n of dl.nodes) if (n.who === "narrator") n.who = npc.id;
+      fix(`npc ${npc.id}: runs the conversation written for ${forWhom(dl)}, a name nobody has`);
+    }
+  }
   for (const npc of npcs) {
     if (npc.dialogue) continue;
     const id = t.dialogue.add(`${npc.id}_talk`);

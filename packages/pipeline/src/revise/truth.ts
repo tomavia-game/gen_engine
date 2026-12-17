@@ -243,10 +243,36 @@ export interface Truth {
 
 const SUGGEST: string[] = [];
 
+/**
+ * Where a thing is had, in a line the edit wrote: a sentence that names a seller, a giver or a place the thing does
+ * not come from takes the one true sentence the game has for it ("Buy it from Barnaby in Tidewhistle Village.").
+ * The detector calls such a sentence certain only when a person is named as the one who hands it over; "Buy it at
+ * Pip's Stall" names a place, was a warning, and shipped beside a different shopkeeper (GitHub #289). In text the
+ * edit itself wrote, the true sentence is always the better one, so no model round is needed. Lines of the published
+ * game are not touched here.
+ */
+export function mendSources(stored: GameSpec, spec: GameSpec, wrote: GameSpec = spec): { spec: GameSpec; lines: string[] } {
+  const hits = mechanicPromiseHits(spec).filter((h) => h.kind === "source" && !!h.replace && !!h.sentence && textAt(stored, h.path) !== textAt(wrote, h.path));
+  if (!hits.length) return { spec, lines: [] };
+  const out = clone(spec);
+  const lines: string[] = [];
+  for (const h of hits) {
+    const now = textAt(out, h.path);
+    if (!now || !now.includes(h.sentence!.trim())) continue;
+    const fixed = now.replace(h.sentence!.trim(), h.replace!).replace(/\s+/g, " ").trim();
+    if (fixed === now || !setText(out, h.path, fixed)) continue;
+    lines.push(`Corrected ${whereIs(out, h.path)} so it says what the game does: "${clip(fixed, 120)}"`);
+  }
+  return { spec: lines.length ? out : spec, lines };
+}
+
 /** Both checks on a finished edit (run.ts, at both publish points). */
 export async function tellsTruth(stored: GameSpec, edited: GameSpec, verify?: StaticVerify): Promise<Truth> {
   const carried = await carryCounts(stored, edited, verify);
   if (carried.block) return { spec: edited, lines: [], untruths: [], stop: { outcome: "unsupported", uncounted: true, reason: carried.block, suggestions: SUGGEST } };
+  const mended = mendSources(stored, carried.spec, edited);
+  carried.spec = mended.spec;
+  carried.lines = [...carried.lines, ...mended.lines];
   const untruths = newUntruths(stored, carried.spec, edited);
   if (!untruths.length) return { spec: carried.spec, lines: carried.lines, untruths };
   // An edit is judged only on what it changed (live edits of 2026-12-16: two edits of an open world were refused

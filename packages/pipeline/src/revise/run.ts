@@ -555,7 +555,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   /* ------------------------------------------------------ compile and prove */
   // A request to lose when a guarded thing falls: every build has the defend stage and the rule (revise/guard.ts).
   // Proved as a revision: no model repair round for a design goal of the brief (stages/repair.ts, GitHub #264).
-  sections = { ...sections, revision: true };
+  sections = { ...sections, revision: { weapons: base.weapons.map((w) => w.id) } };
   const guard = wantsGuard(base, input.prompt);
   if (guard) {
     sections = { ...sections, guard: true };
@@ -718,7 +718,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const heldRebuilt = await confirmHeld(base, after, balance);
   if (heldRebuilt) return done({ outcome: "unproven", reason: heldRebuilt, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
   // Each settle that changed the stored game is named, never folded by the cap; the list is capped once, here.
-  const listed = changeList(base, after, { said: [...told.first, ...already], notDone: made.lines, always: [...truth.lines, ...guardLines(base, after), ...told.last, ...reviewLine()], own: diffSpecs(base, after, feel), tail: [], settled: settled.lines }, { before: input.bundle.balance ?? {}, after: held.balance });
+  const listed = changeList(base, after, { said: [...told.first, ...already], notDone: made.lines, always: [...truth.lines, ...guardLines(base, after), ...told.last, ...(tri.balance.length ? [] : retuneLines(after, input.bundle.balance ?? {}, held.balance)), ...reviewLine()], own: diffSpecs(base, after, feel), tail: [], settled: settled.lines }, { before: input.bundle.balance ?? {}, after: held.balance });
   const own = listed.changes;
   if ((!own.length || nothing(own)) && !guardLines(base, after).length) return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
   // A defect the published game already had is repaired by verification's own code fix, and that fix is not the
@@ -890,6 +890,26 @@ function shippedReport(report: VerifyReport, restored: readonly string[]): Verif
 
 /** The proof of a balance edit in the creator's words: the human report's line, else the fight check of each biased boss. */
 /** One line for each boss the playtest had to re-balance though the edit did not ask for it. */
+/**
+ * A fight the playtest of the new version re-balanced though the request asked for nothing about difficulty: said as
+ * what it is, with what a player notices, so the change list of a shop edit does not read "The Tangle Eel: damage
+ * lower." as if it were part of the request (GitHub #289). Never-harder holds these numbers at or under the published.
+ */
+export function retuneLines(spec: GameSpec, before: Record<string, number>, after: Record<string, number>): string[] {
+  const out: string[] = [];
+  for (const t of [...spec.bosses, ...spec.enemies]) {
+    const moved = (["damage", "hp"] as const).filter((k) => Math.abs((after[`${t.id}.${k}`] ?? 1) - (before[`${t.id}.${k}`] ?? 1)) > 0.004);
+    if (!moved.length) continue;
+    const say = moved.map((k) => {
+      const down = (after[`${t.id}.${k}`] ?? 1) < (before[`${t.id}.${k}`] ?? 1);
+      return k === "damage" ? (down ? "hits softer" : "hits harder") : down ? "has less health" : "has more health";
+    });
+    const name = /^the /i.test(t.name) ? t.name : `the ${t.name}`;
+    out.push(`Our playtest of the new version re-balanced ${name}, which now ${say.join(" and ")}: you did not ask for this, and it keeps the game one our test player can finish.`);
+  }
+  return out;
+}
+
 function retunedLines(spec: GameSpec, ids: readonly string[] | undefined): string[] {
   return (ids ?? []).map((id) => `Our playtest also re-balanced ${spec.bosses.find((b) => b.id === id)?.name ?? id}, so the game can still be finished.`);
 }
