@@ -16,7 +16,7 @@ import { entitySlots, themeArtBiome, themeObjectFamily, worldSlotNeeds, type Slo
 import { SETTINGS, eraOf, presentDay } from "./setting";
 import { namesThing } from "./shots";
 import { assetFigure, figureOf, fitsFigure, isCastSlot } from "./figure";
-import { fitsKind, hasBody, headBonus, kindOf, mismatchReason, nameBonus, styleOf, unnamedSight, unnamedThing, type Kind } from "./kind";
+import { fitsKind, hasBody, headBonus, kindOf, mismatchReason, nameBonus, ofTrade, styleOf, tradeMissing, unnamedSight, unnamedThing, type Kind } from "./kind";
 
 export interface Candidate {
   asset: Asset;
@@ -214,12 +214,16 @@ export function judgePick(need: SlotNeed, chosen: Candidate, kind = kindOf(need)
   const kindWrong = (kind && !fitsKind(chosen.asset, kind) && (!hasBody(chosen.asset, kind) || kind.groupFlags) ? mismatchReason(chosen.asset, kind) : undefined)
     // A thing the kinds do not know (a stapler, a shredder) or a named sight (a whale), drawn by art that is not it.
     ?? (!kind || (!kind.figure?.species && !kind.groups.length) ? unnamedThing(need, chosen.asset) : undefined)
-    ?? unnamedSight(need, chosen.asset);
+    ?? unnamedSight(need, chosen.asset)
+    // The hero's trade, when no art of it exists: a beekeeper drawn by a girl in a parka is a stand-in (#273).
+    ?? tradeMissing(need, chosen.asset, kind);
   const fig = kind?.figure;
   // A world slot whose place draws another set by its theme (a kitchen written as a dungeon, desert dunes as ruins)
   // is matched by the set, not by the biome's word in its text.
   const themed = need.world && !!need.artBiome && chosen.asset.biomes.includes(need.artBiome);
-  const poor = !!kindWrong || (chosen.text < POOR_TEXT_SCORE && !themed) || (!!need.prefer[0] && !chosen.asset.roles.includes(need.prefer[0]) && need.kind !== "item"
+  // A person of the look's own trade is a match by that, as a themed set is by its set: the Detective draws an
+  // inspector whose other words ("notebook in hand, snow on shoulders") it does not share (#273).
+  const poor = !!kindWrong || (chosen.text < POOR_TEXT_SCORE && !themed && !ofTrade(chosen.asset, kind)) || (!!need.prefer[0] && !chosen.asset.roles.includes(need.prefer[0]) && need.kind !== "item"
     // A hero drawn for the look serves a named character as well as an NPC sheet does.
     && !(need.key.startsWith("npc:") && chosen.asset.roles.includes("hero"))
     // A boss whose look says what it is (a man in a white suit) and whose art is that is a match, whichever attack roles the art carries.
@@ -244,7 +248,8 @@ function ofKind(manifest: AssetManifest, need: SlotNeed, kind: Kind): Candidate[
   // A weapon's first preferred role is its own kind (a pistol, not a machine pistol that shares "compact").
   const sub = (c: Candidate) => (need.kind === "weapon" && need.prefer[0] && c.asset.roles.includes(need.prefer[0]) ? 1 : 0);
   const lift = (cs: Candidate[]) => cs.map((c) => ({ ...c, score: +(c.text + (c.score - c.text) / (archetypes ? 2 : 1) + era(c.asset) + nameBonus(c.asset, need, kind)).toFixed(4) }))
-    .sort((a, b) => sub(b) - sub(a) || b.score - a.score || a.asset.id.localeCompare(b.asset.id));
+    // The look's own trade first (#273): the Detective for an inspector with a magnifying glass, whatever else shares a scarf or a cap.
+    .sort((a, b) => +ofTrade(b.asset, kind) - +ofTrade(a.asset, kind) || sub(b) - sub(a) || b.score - a.score || a.asset.id.localeCompare(b.asset.id));
   const all = rank(manifest, need, Number.MAX_SAFE_INTEGER);
   let fit = all.filter((c) => fitsKind(c.asset, kind));
   // The right kind before the setting (#87): a modern dock's skiff is a skiff, even if the only one was drawn for the tropics.
@@ -322,7 +327,8 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
     const other = style === "adult" ? "chibi" : style === "chibi" ? "adult" : undefined;
     if (cast && other && styleOf(cands[0]!.asset) === other) {
       const top = cands[0]!;
-      const alike = (deep.length ? deep : cands).filter((c) => styleOf(c.asset) === style && c.score >= top.score * CAST_FRESH_SHARE && c.text >= Math.max(POOR_TEXT_SCORE, top.text * 0.5));
+      // The trade before the proportions: a chibi blacksmith is not given up for an adult arms dealer (#273).
+      const alike = (deep.length ? deep : cands).filter((c) => styleOf(c.asset) === style && c.score >= top.score * CAST_FRESH_SHARE && c.text >= Math.max(POOR_TEXT_SCORE, top.text * 0.5) && (!ofTrade(top.asset, kind) || ofTrade(c.asset, kind)));
       if (alike.length) cands = [...alike, ...cands.filter((c) => !alike.includes(c))].slice(0, Math.max(cands.length, 4));
     }
     // A named sight: the candidate that is the thing its name says comes first when one stands in the pool

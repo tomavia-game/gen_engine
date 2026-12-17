@@ -119,7 +119,18 @@ export interface Figure {
   sex?: "f" | "m";
   /** "adult" when the look names a grown-up (a man, a beard, an old woman), "child" when it names a child. */
   age?: "child" | "adult";
+  /** The folk the look states outright: "human", or one of FOLK ("Stocky human miner" is not a dwarf: #273). */
+  folk?: string;
 }
+
+/** Folk of fantasy that are drawn as people but are not humans. A look that states its folk is not drawn by another. */
+const FOLK = new Map<string, string>([["human", "human"], ["dwarf", "dwarf"], ["dwarves", "dwarf"], ["dwarven", "dwarf"], ["elf", "elf"], ["elves", "elf"], ["elven", "elf"],
+  ["gnome", "gnome"], ["gnomes", "gnome"], ["orc", "orc"], ["orcs", "orc"], ["halfling", "halfling"]]);
+/** The folk a set of words states, if any. */
+export const folkOf = (w: Iterable<string>): string | undefined => {
+  for (const t of w) if (FOLK.has(t)) return FOLK.get(t);
+  return undefined;
+};
 
 /** Words of a grown-up and of a child: a bearded trader is never drawn as the raincoat boy. */
 const ADULT = new Set(["man", "men", "woman", "women", "beard", "bearded", "moustache", "mustache", "old", "elderly", "aged", "grandma", "grandpa", "granny",
@@ -147,7 +158,8 @@ export function figureOf(text: string): Figure {
   }
   const f = w.some((t) => FEMALE.has(t)), m = w.some((t) => MALE.has(t));
   const grown = w.some((t) => ADULT.has(t)), young = w.some((t) => CHILD.has(t));
-  return { ...(species ? { species } : {}), ...(f !== m ? { sex: f ? "f" as const : "m" as const } : {}), ...(grown !== young ? { age: grown ? "adult" as const : "child" as const } : {}) };
+  const folk = folkOf(w);
+  return { ...(species ? { species } : {}), ...(f !== m ? { sex: f ? "f" as const : "m" as const } : {}), ...(grown !== young ? { age: grown ? "adult" as const : "child" as const } : {}), ...(folk ? { folk } : {}) };
 }
 
 /** A phrase break in figureOf's words (punctuation is dropped by `words`). */
@@ -203,6 +215,11 @@ export function fitsFigure(a: Asset, fig: Figure): boolean {
   // A look that says a man, a woman or an old someone and names no creature is a person: not a mole in a miner's
   // helmet for an "old well-digger, grey stubble" (#57, round C). Art that says nothing of its species still fits.
   if (!fig.species && (fig.sex || fig.age === "adult") && a.kind === "character" && (a.roles.includes("animal") || (head.species && head.species !== "human"))) return false;
+  // The folk the look states: a "human miner" is not the Dwarf Miner, an elf not a dwarf. Art that states none fits.
+  if (fig.folk) {
+    const drawn = folkOf(aw);
+    if (drawn && drawn !== fig.folk) return false;
+  }
   if (fig.sex) {
     const f = [...aw].some((t) => FEMALE.has(t)), m = [...aw].some((t) => MALE.has(t));
     if (fig.sex === "f" ? m && !f : f && !m) return false;

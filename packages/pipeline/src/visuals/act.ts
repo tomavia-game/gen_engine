@@ -172,7 +172,21 @@ export function planReport(run: Run, job: AssetJob, bundle: GameBundle, acts: Pl
   const base: BaseResult = baseCoverage(bundle.spec, bundle.assets, manifest, baseInput(run, job));
   const visuals = planVisuals(bundle.spec, bundle.assets, manifest, { env: run.host.env, base, stateImages: acts.stateImages });
   warnUnjudged(run, job);
+  const standIn = standInLine(base);
+  if (standIn) run.notes.push(standIn);
   return { visuals, issues: reconcileVisualIssues(issues, visuals) };
+}
+
+/**
+ * The hero that ships as a stand-in (#273): the bundle draws the hero with library art that is not what the look
+ * says (another trade, another folk, or no art of its trade at all) and no picture was made for it. One line for
+ * the job's notes, in the report's own words: what is drawn for what, and why no picture replaced it (the
+ * allowance, the spend cap, the clock, a refused image). Undefined when the hero fits or was drawn for the game.
+ */
+export function standInLine(base: BaseResult): string | undefined {
+  const hero = base.all.find((x) => x.slot === "player");
+  if (!hero || hero.how !== "wrong_kind") return undefined;
+  return `the hero is a stand-in: ${hero.why ?? "its picture is not what the look says"}`;
 }
 
 /**

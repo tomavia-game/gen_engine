@@ -24,7 +24,7 @@
 import type { Asset, GameSpec } from "@gen/spec";
 import { openTables } from "@gen/spec";
 import { figureOf, fitsFigure } from "../assets/figure";
-import { fitsKind, kindOf, mismatchReason } from "../assets/kind";
+import { fitsKind, kindOf, mismatchReason, tradeMissing } from "../assets/kind";
 import type { SlotNeed } from "../assets/slots";
 
 /** What a slot's need says, as far as this check needs it. */
@@ -316,7 +316,10 @@ export function kindContext(spec: GameSpec): KindContext {
 export function pickerVerdict(need: KindNeed, a: Asset): { judged: boolean; why?: string } {
   const k = kindOf({ prefer: [], world: false, genPriority: 0, ...need } as SlotNeed);
   if (!k) return { judged: false };
-  return fitsKind(a, k) ? { judged: true } : { judged: true, why: mismatchReason(a, k) };
+  if (!fitsKind(a, k)) return { judged: true, why: mismatchReason(a, k) };
+  // The hero whose trade no library art shows (#273): the picker flags its stand-in, and the report says so in its words.
+  const standIn = tradeMissing(need as SlotNeed, a, k);
+  return standIn ? { judged: true, why: standIn } : { judged: true };
 }
 
 /** Which check found a wrong kind: the picker's judge, this file's own lexicon (only where the picker has no opinion), or one of the three this file adds. */

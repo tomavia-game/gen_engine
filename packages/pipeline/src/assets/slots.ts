@@ -63,6 +63,11 @@ export interface SlotNeed {
   name?: string;
   /** Entity slots: what the game's other text says the thing is (pronouns: "he", "her"), for the kind check only. */
   about?: string;
+  /**
+   * Named characters: the look tags alone. `text` also carries the character's role in the story ("shopkeeper",
+   * "suspect and thief"), which is searched but is not what the character looks like: the trade check reads this (#273).
+   */
+  look?: string;
 }
 
 /** Words of a modern, neon or science-fiction game: its streets are the modern city's, not the old town's. */
@@ -224,7 +229,7 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
     }
   }
   for (const n of spec.npcs) {
-    out.push({ key: slot.npc(n.id), kind: "character", text: `${n.look.tags} ${n.role}`, group: "npc", biome: firstBiome((r) => r.id === n.region), prefer: n.shop.length ? ["merchant", "npc"] : ["npc"], world: false, genPriority: 0, ...cast(n.name, sexOf(n.name, strings(n.bible))) });
+    out.push({ key: slot.npc(n.id), kind: "character", text: `${n.look.tags} ${n.role}`, look: n.look.tags, group: "npc", biome: firstBiome((r) => r.id === n.region), prefer: n.shop.length ? ["merchant", "npc"] : ["npc"], world: false, genPriority: 0, ...cast(n.name, sexOf(n.name, strings(n.bible))) });
     out.push({ key: slot.portrait(n.id), kind: "character", text: n.look.tags, prefer: [], world: false, genPriority: 0, sameAs: slot.npc(n.id) });
   }
   for (const i of spec.items) out.push({ key: slot.item(i.id), kind: "item", text: `${i.name} ${i.look.tags}`, prefer: [i.kind], world: false, genPriority: 0, group: "item", name: i.name });
