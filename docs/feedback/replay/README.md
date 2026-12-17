@@ -159,3 +159,7 @@ The four new lines are the round D bundles, which the baseline does not hold. Th
 ## Wave 5c, stream K (the bot's road router reads cut and standing walls; against `m4-b5c5338c.tsv`): 48 unchanged, 0 broken, 4 new
 
 The same four new lines as wave 5b, with the same results: three round D bundles pass, `last-ferry` fails on `open.source_runs_dry` (the game as stored). No stored game's line moved with the router change.
+
+## Wave 5c (#288): one changed line
+
+Stream L's run on `439cf80d` against `m5-be9f3819.tsv`: 51 unchanged, 1 changed, nothing broken. `hotel-heron.json seed 110167165` (round A's hotel) already failed with `choice.decides_nothing` and now also reports `accusation.bypass` ("3 names of the accusation pass the step"): the new check on an accusation's flag states the same fault. The run's result is not kept as a baseline.

@@ -45,7 +45,20 @@ What a re-verify or an edit publishes is still a short game: talk to the owner, 
 
 ## What was run on the tip
 
-RESULTS
+On `439cf80d` (the integration head `c0fd41b0` merged first), with the two test fixes of `186ea8c1`:
+
+| Check | Result |
+|---|---|
+| `pnpm --filter @gen/verify typecheck`, `pnpm --filter @gen/pipeline typecheck` | clean |
+| `pnpm vitest run packages/pipeline` (compile, revise, text, `elements/identity.test.ts`; no hash re-recorded) | 231 files, 1845 passed, 10 skipped |
+| `pnpm vitest run packages/verify` | 145 files passed; 2 tests failed and were mended: the mutation suite's list of codes covered elsewhere (the two new codes, covered by `naming.test.ts`) and the stored-pickups count (the mystery's `bundle-v2.json` arrived with the integration head: 33 in 24). Both pass on their own after the fix; the whole suite was not run a second time |
+| Replay gate against `docs/feedback/replay/m5-be9f3819.tsv` | 51 unchanged, 0 fixed, 0 broken, 0 missing, 1 changed |
+
+The changed line: `hotel-heron.json seed 110167165` (round A's hotel, `docs/study/2026-12-14/bundles/`), a line that already failed with `choice.decides_nothing`, now also carries `accusation.bypass`: "3 names of the accusation mr_bram_talk.pick pass the step". It is the same fact said by the new check: every name sets the stage's flag. No line that passed fails.
+
+After that the newer integration head was merged (`7e4f03ea`; one conflict in `ROOT-CAUSES.md`, both sides kept). It brought open-world bot changes of stream K; on the merged tree the two typechecks are clean and the tests of this wave pass (the four mystery and count tests of verify; pipeline `compile`, `revise`, `text`, `elements` and the two rebalance tests: 120 files, 923 passed, 8 skipped). The whole suites and the gate were not run again there.
+
+Not run: the open-world acceptance run and the browser flows (no simulation, generator, guide, bot, site or server code changed here). No model call was made.
 
 ## For the lead
 
@@ -56,5 +69,6 @@ RESULTS
 ## Left open
 
 - Any other stored regional game whose unedited rebuild now differs because of #272 (a question with more than four choices, an accusation outside the quest) meets the keeps the same way. The new errors stop a half-kept accusation from being published; they do not make such an edit succeed.
+- A published regional game in which several names pass the accusation, and which passed until now because nothing else was wrong with it, would fail a re-verify with `accusation.bypass` unless the mend can tell who is right. None of the stored study games is such a game; the check of every published game after a release (`"republish": "all"`) will show whether a live one is.
 - The checks read one naming question per game; a game with two is left alone.
 - The republish's line for this mend is the generic one.
