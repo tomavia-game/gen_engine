@@ -74,3 +74,13 @@ Not run: the open-world acceptance run and the browser flows (no simulation, gen
 - A published regional game in which several names pass the accusation, and which passed until now because nothing else was wrong with it, would fail a re-verify with `accusation.bypass` unless the mend can tell who is right. None of the stored study games is such a game; the check of every published game after a release (`"republish": "all"`) will show whether a live one is.
 - The checks read one naming question per game; a game with two is left alone.
 - The republish's line for this mend is the generic one.
+
+## After the hand-in: the lead's two conditions
+
+The lead's messages of 05:45 and 05:49 UTC reached this session after the hand-in. Done for them:
+
+- A regional game is settled for the two accusation codes only, in `revise/settle.ts` and in `rebalance.ts` `reverifyAt`; an open world is settled for every code as before.
+- The new errors over the 52 lines of the replay gate: one game raises `accusation.bypass` (round A's hotel, `docs/study/2026-12-14/bundles/hotel-heron.json`, which already failed) and none raises `accusation.pages`. The gate does not replay `data/hotel-heron/bundle-v2.json`, which raises both.
+- The line a re-verify by name would publish for "Pearls in the Snow", word for word: "Rewrote what Odile Crane says."
+
+Not done: the 19 published games were not read (their bundles are not in this container, and nothing is loaded from the live site). The check of every published game after the release is where a second game would show.

@@ -320,7 +320,8 @@ async function reverifyAt(bundle: GameBundle, env: Record<string, string | undef
   // A regional game is read too: the accusation settles (#288) are its only codes in that list.
   {
     const codes = new Set(blocking((await runVerify(base, { staticOnly: true })).report).map((i) => i.code));
-    forward = settleByCode(base, codes).spec;
+    // A regional game is settled for the accusation codes only; an open world for every code, as before.
+    forward = settleByCode(base, base.open ? codes : new Set([...codes].filter((c) => c.startsWith("accusation.")))).spec;
     if (base.open && [...codes].some((c) => SOURCE_CODES.has(c))) forward = sourceFix.apply(forward).spec;
   }
   const first = await reverifyOne(bundle, forward, env, play);

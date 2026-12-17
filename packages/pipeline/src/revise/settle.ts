@@ -45,6 +45,8 @@ export async function settleStored(stored: GameSpec): Promise<StoredSettle> {
   const lines: string[] = [];
   for (const s of STORED_SETTLES) {
     if (!had.has(s.code)) continue;
+    // A regional game is settled for the accusation codes only (#288); the open-world path is as it was.
+    if (!stored.open && !s.code.startsWith("accusation.")) continue;
     const r = s.fix.apply(cur);
     if (!r.changes.length) continue;
     cur = r.spec;
