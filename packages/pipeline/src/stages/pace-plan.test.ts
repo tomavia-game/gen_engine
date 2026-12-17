@@ -7,7 +7,7 @@ import { prepareRun, PipelineError, runPipelineDetailed } from "../run";
 import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 import type { IntakeState } from "../authoring/axes";
 import { intake } from "./intake";
-import { decide, DEFAULT_WALL_MS, paceLine, projectSeconds, SLOW_FAIL, SLOW_OPEN_CHANGE, wallMs } from "./pace-plan";
+import { decide, DEFAULT_WALL_MS, paceLine, projectSeconds, SLOW_FAIL, SLOW_FAIL_CODE, SLOW_OPEN_CHANGE, wallMs } from "./pace-plan";
 
 const at = (tokS: number) => {
   const p = new Pace({ tunedTokS: SUBQ_PROFILE.pace!.tunedTokS, assumedTokS: SUBQ_PROFILE.pace!.assumedTokS, maxFactor: SUBQ_PROFILE.pace!.maxFactor });
@@ -111,6 +111,13 @@ describe("a Savant run decides before the brief", () => {
     await expect(s.run()).rejects.toThrow(PipelineError);
     await expect(s.run()).rejects.toThrow(SLOW_FAIL);
     expect(s.lines.some((l) => /plan=fail/.test(l))).toBe(true);
+  });
+  it("the stop carries its own code and sentence, so the server tells the creator why and what to do (issue #267)", async () => {
+    const s = await setup(25);
+    const err = await s.run().then(() => null, (e: unknown) => e);
+    expect(err).toBeInstanceOf(PipelineError);
+    expect((err as PipelineError).detail).toMatchObject({ code: SLOW_FAIL_CODE, reason: SLOW_FAIL });
+    expect(SLOW_FAIL).toMatch(/switch off SubQ Savant/);
   });
   it("measures the pace first when intake measured nothing, and goes on when that fails", async () => {
     const s = await setup(undefined);

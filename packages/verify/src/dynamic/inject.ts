@@ -298,6 +298,12 @@ export function stageCap(spec: GameSpec, o: { type: string; ref: string; n: numb
     return lim.stageSeconds + o.n * (wave + WAVE_BREAK_ALLOWANCE);
   }
   if (o.type === "defend") return lim.stageSeconds + 2 * o.n;
+  // A stage that ends with a boss down is replayed against the boss as written, at full health: the balance pass
+  // has not run yet, and a boss it later eases (Sting Operation's Hornet Queen, health x0.4) can take an
+  // invulnerable bot longer than the flat cap. The fight gets the boss checks' own time on top, so the check stays
+  // what it is, whether the stage can be finished from where it begins, and is not a race (GitHub #271: weaker
+  // attacks moved that replay from under 150 s to over it, and the easier boss "could not reach the end").
+  if (o.type === "defeat" && spec.bosses.some((b) => b.id === o.ref)) return lim.stageSeconds + lim.bossSeconds;
   return lim.stageSeconds;
 }
 

@@ -31,6 +31,7 @@ import { obtainable } from "../compile/open/flesh/settle";
 import { settleSources } from "../compile/open/sources";
 import { reconcileQuests } from "../text/final";
 import { blocking } from "./fixes";
+import { raceWords } from "./consistency";
 import { plainFinale, quietWorld } from "./open-optional";
 import { dropUnreachableEndings } from "../compile/open/endings";
 
@@ -132,12 +133,63 @@ export interface OpenStep {
  * What healing the cuts took away (an ending whose choice went with a cut mission) is added to `changes`, so it
  * reaches the ladder's record and the creator's list of changes like every other cut.
  */
-const finish = (s: GameSpec, plain: boolean, changes: string[]): GameSpec => {
+const finish = (spec: GameSpec, plain: boolean, changes: string[]): GameSpec => {
+  let s = spec;
+  const same = settleSamePlace(s);
+  if (same.length) {
+    // A race that became a drive stops saying "race" now: the rung may be the ladder's last (open.race_not_raced).
+    const rw = raceWords(s);
+    s = rw.spec;
+    changes.push(...same, ...rw.changes);
+  }
   pruneDangling(s, () => {});
   changes.push(...healCuts(s));
   settleFinale(s, { plain });
   return parseSpec(s);
 };
+
+/** Where a stage ends: the place its route or walk leads to ("" for a stage with no place of its own). */
+function stageEnd(st: QuestStage): string {
+  const o = st.objective;
+  return o.type === "reach" ? o.ref : ["drive", "race", "chase", "escort", "steal", "tail"].includes(o.type) ? o.to : "";
+}
+
+/**
+ * The guard after every rung (#269): no rung leaves a stage whose start and end are the same place. A race whose
+ * two ends a rung moved to one landmark (the finale coming home moved both to the first giver's place) races "from
+ * there to itself", which the static check refuses (open.stage_invalid). Such a stage takes the simpler form a race
+ * always falls back to, a drive to its finish with no clock; when the player is already there as it begins (the
+ * stage before ended there, or the mission is taken there), there is nothing left to play and it is dropped with
+ * `dropStage` (a mission's only stage stays a drive). Stages are settled from the last up so earlier indices hold.
+ */
+export function settleSamePlace(s: GameSpec): string[] {
+  const out: string[] = [];
+  for (const q of s.quests) {
+    if (!q.mission) continue;
+    for (let k = q.stages.length - 1; k >= 0; k--) {
+      const st = q.stages[k]!;
+      const o = st.objective;
+      if (o.type !== "race" || !o.ref || o.ref !== o.to) continue;
+      const at = o.to;
+      const prev = q.stages[k - 1];
+      const there = prev ? stageEnd(prev) === at : missionPlace(s, q) === at;
+      if (there && q.stages.length > 1) {
+        const notes: string[] = [];
+        dropStage(q, k, { rules: s.rules, fix: (m) => notes.push(m.replace(`mission ${q.id}: `, "")) });
+        out.push(`mission ${q.id} stage ${k + 1}: the race started and ended at ${at}, where the player already is; dropped${notes.length ? ` (${notes.join("; ")})` : ""}`);
+        continue;
+      }
+      Object.assign(o, { type: "drive", ref: "", to: at, n: 1 });
+      st.fail = [];
+      delete st.timer;
+      st.begin = (st.begin ?? []).filter((a) => a.do === "give_vehicle" || a.do === "call");
+      const name = s.regions.flatMap((r) => r.landmarks).find((l) => l.id === at)?.name ?? "";
+      if (name) st.text = `Drive to ${placeInSentence(name)}`.slice(0, 80);
+      out.push(`mission ${q.id} stage ${k + 1}: the race started and ended at ${at}; it is a drive to ${at}`);
+    }
+  }
+  return out;
+}
 
 /**
  * What a cut story mission leaves behind that the static checks reject (open.story_act, life.ref: both were

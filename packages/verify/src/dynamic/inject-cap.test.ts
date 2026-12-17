@@ -27,6 +27,13 @@ describe("a replayed stage's time cap", () => {
     expect(stageCap(spec, st[0]!.objective)).toBe(INJECT_LIMITS.stageSeconds);
   });
 
+  it("a stage that ends with a boss down gets the boss checks' time on top (GitHub #271)", () => {
+    const boss = spec.bosses[0]!;
+    expect(stageCap(spec, { type: "defeat", ref: boss.id, n: 1 })).toBe(INJECT_LIMITS.stageSeconds + INJECT_LIMITS.bossSeconds);
+    // An ordinary enemy to defeat is no boss fight.
+    expect(stageCap(spec, { type: "defeat", ref: spec.enemies[0]!.id, n: 3 })).toBe(INJECT_LIMITS.stageSeconds);
+  });
+
   it("the scarecrow arena's survive stage, replayed from where the whole run began it, completes", () => {
     const seed = spec.meta.seed;
     const world = buildWorld(spec, seed);

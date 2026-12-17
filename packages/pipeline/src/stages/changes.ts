@@ -50,5 +50,6 @@ export function creatorChanges(authored: GameSpec, spec: GameSpec, extra: { rena
   const locks = lockLines(authored, spec);
   out.push(...abilityLines(authored, spec));
   out.push(...locks.lines, ...placeLines(authored, spec, locks.regions), ...m.ways, ...m.soft, ...m.counts, ...fightLines(authored, spec), ...questStepLines(authored, spec));
-  return out.slice(0, MAX);
+  // One sentence once: two steps of a mission that lost the same count read the same (lagoon-cup, round D: "You now need 3 Brass Pennants, not 6" twice).
+  return [...new Set(out)].slice(0, MAX);
 }

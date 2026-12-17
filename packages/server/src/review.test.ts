@@ -262,4 +262,28 @@ describe("plan review", () => {
       console.error = orig;
     }
   });
+
+  it("a writing model too slow for any game ends the job in the plan phase, with the reason (issue #267)", async () => {
+    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0" });
+    const orig = console.error;
+    console.error = () => {};
+    try {
+      const reason = "The writing model is running too slowly right now to finish a game in time, so we stopped before spending more. Please try again later, or switch off SubQ Savant to use the usual models.";
+      let builds = 0;
+      const realBuild = deps.pipeline.runPipeline;
+      deps.pipeline.runPlan = async () => {
+        throw Object.assign(new Error(reason), { name: "PipelineError", detail: { code: "pace.slow_model", reason } });
+      };
+      deps.pipeline.runPipeline = async (input, host) => (builds++, realBuild(input, host));
+      const a = await startReview(handler, "a moon colony where you drive rovers");
+      const ended = await pollJob(handler, a.id, (j) => j.status === "done" || j.status === "failed");
+      expect(ended.status).toBe("failed");
+      expect(ended.error).toBe(reason);
+      expect(ended.failure).toMatchObject({ kind: "timeout", told: true });
+      // The build phase would have measured the pace again before stopping the same way.
+      expect(builds).toBe(0);
+    } finally {
+      console.error = orig;
+    }
+  });
 });

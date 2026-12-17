@@ -30,6 +30,24 @@ describe("confineCheck", () => {
     expect(areasOfPath("enemies{x}.look.asset")).toBe("any");
   });
 
+  it("a character the edit changed brings its own conversation along; an untouched character's talk does not (GitHub #264)", () => {
+    const keeper = ember.npcs.find((n) => n.dialogue && ember.dialogues.some((d) => d.id === n.dialogue && d.nodes.length > 0))!;
+    const grow = (s: GameSpec, talk: string) => {
+      const d = s.dialogues.find((x) => x.id === talk)!;
+      d.nodes.push({ ...structuredClone(d.nodes[0]!), id: "new_goods", text: "I have something new for you." });
+    };
+    // The keeper sells one more thing and says so: items is the area, the new node of the keeper's talk follows.
+    const sold = edit((s) => {
+      const n = s.npcs.find((x) => x.id === keeper.id)!;
+      n.shop = [...(n.shop ?? []), { item: s.items[0]!.id, price: 5 }];
+      grow(s, keeper.dialogue);
+    });
+    expect(confineCheck(ember, sold, ["items"]).outside.map((o) => o.path).filter((p) => p.startsWith("dialogues"))).toEqual([]);
+    // The same new node with the character's record untouched is outside.
+    const stray = edit((s) => grow(s, keeper.dialogue));
+    expect(confineCheck(ember, stray, ["items"]).outside.some((o) => o.path.startsWith(`dialogues{${keeper.dialogue}}`))).toBe(true);
+  });
+
   it("refuses a change outside the areas, allows what follows from a touched thing", () => {
     // A text revision that also re-laid a region: outside.
     const relaid = edit((s) => { s.regions[0]!.layout = s.regions[0]!.layout === "side_linear" ? "side_vertical" : "side_linear"; s.text.goal = "New goal."; });

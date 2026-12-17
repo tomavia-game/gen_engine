@@ -108,6 +108,21 @@ function changed(authored: GameSpec, edit: (s: GameSpec) => void): string[] {
 }
 
 describe("open-world missions say what they lost, in plain words (round A, ringside-couriers-04)", () => {
+  it("two steps that lost the same count are said once (round D, lagoon-cup)", () => {
+    // Two collect steps of one mission for the same thing, both lowered: one sentence, not the same sentence twice.
+    const base = city();
+    const q = base.quests.find((x) => x.mission && x.stages.some((st) => ["collect", "deliver", "defeat", "gather"].includes(st.objective.type) && st.objective.n > 1));
+    if (!q) throw new Error("the city fixture has no counted step to copy");
+    const st = q.stages.find((x) => ["collect", "deliver", "defeat", "gather"].includes(x.objective.type) && x.objective.n > 1)!;
+    q.stages.push(structuredClone(st));
+    const authored = parseSpec(base);
+    const after = structuredClone(authored);
+    for (const x of after.quests.find((y) => y.id === q.id)!.stages) if (x.objective.type === st.objective.type && x.objective.ref === st.objective.ref) x.objective.n = 1;
+    const lines = creatorChanges(authored, parseSpec(after));
+    expect(lines.filter((l) => l.startsWith("You now need"))).toHaveLength(1);
+    expect(new Set(lines).size).toBe(lines.length);
+  });
+
   it("a chase that became a drive", () => {
     const lines = changed(city(), (s) => {
       const st = quest(s, "m3_runner").stages[0]!;

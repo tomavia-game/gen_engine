@@ -352,7 +352,8 @@ function itemSources(s: SourceSpec): Map<string, Set<"shop" | "other">> {
   for (const i of s.player.items) add(i.item, "other");
   for (const n of s.npcs) for (const x of n.shop) add(x.item, "shop");
   for (const q of s.quests) for (const a of [...q.rewards, ...q.stages.flatMap((st) => [...(st.then ?? []), ...(st.begin ?? [])])]) if (a.do === "give_item" || a.do === "spawn_item") add(a.ref, "other");
-  for (const o of s.objects) if (o.item) add(o.item, "other");
+  // An altar takes its item (it can be used only while the player holds one): what it asks for is no source of it (#169).
+  for (const o of s.objects) if (o.item && o.type !== "altar") add(o.item, "other");
   for (const e of [...s.enemies, ...s.bosses]) for (const d of (e as { drops?: { item: string }[] }).drops ?? []) add(d.item, "other");
   for (const r of s.recipes ?? []) add(r.item, "other");
   for (const b of s.blocks ?? []) for (const d of b.drops) add(d.item, "other");
