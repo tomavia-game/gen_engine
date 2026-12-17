@@ -121,3 +121,13 @@ Reading the 21 by name: about eleven are plainly better (an archivist is a scrib
 - A beekeeper and a human miner are not in the library; drawing them was outside this task (no new library images).
 - Lady Marrow and looks like hers (rich clothes, no trade word).
 - The stand-in for a hero with no fitting art is chosen by text score among people of no trade; it does not prefer a child for a child or the game's biome.
+
+## Lead's review before the merge (17 Dec, 03:36 UTC)
+
+Read: the whole diff of `assets/trade.ts`, `kind.ts`, `figure.ts`, `offline.ts`, `slots.ts` and `visuals/act.ts`, `kind.ts`, `trade.ts`, and the two tables above. Merged by fast-forward onto `989f7209`.
+
+- No `@gen/spec`, library, stored bundle or study file changes (the diff outside `packages/pipeline` is this page, `docs/PIPELINE.md`, the package README and the root-cause entry). A published game keeps the pictures it was stored with: picks are part of the bundle.
+- The picker serves every model choice, so this changes which library picture a NEW game gets on the default models too. That is the purpose; the prompts, schemas and compiled spec of a default game are held by `elements/identity.test.ts`, which passes with no hash re-recorded.
+- One change of mine: the tool word "velvet" now maps to the word "noble" (same group), so a stand-in line about a man in a velvet coat does not read "a noblewoman drawn by ...".
+- Run on the merged tree: `pnpm --filter @gen/pipeline typecheck` clean; `packages/pipeline/src/assets`, `src/visuals` and the identity test: 38 files, 366 tests pass, 2 skipped.
+- Accepted as a judgement, not proven: the word lists (the four doubtful named characters above stay as they are; a named character is never flagged for its trade, so they cost no image), and everything under "Not proven". The first real check is the next game made on the live site whose hero names a trade: the note `the hero is a stand-in: ...` in its build record, or a hero drawn for the game.

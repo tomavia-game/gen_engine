@@ -75,7 +75,7 @@ const TOOLS: Record<string, string> = {
   bow: "archer", quiver: "archer", crossbow: "archer", longbow: "archer",
   pickaxe: "miner", pickax: "miner", wrench: "mechanic", spanner: "mechanic",
   wand: "wizard", spellbook: "wizard", scrubs: "nurse", stethoscope: "doctor",
-  laundry: "maid", pitchfork: "farmer", stable: "farmer", velvet: "noblewoman",
+  laundry: "maid", pitchfork: "farmer", stable: "farmer", velvet: "noble",
   lute: "bard", violin: "musician", guitar: "musician", easel: "painter", sketchbook: "painter", smock: "painter",
   wetsuit: "diver", snorkel: "diver", scuba: "diver", tricorn: "pirate", cutlass: "pirate", anvil: "blacksmith", beekeeping: "beekeeper",
 };
