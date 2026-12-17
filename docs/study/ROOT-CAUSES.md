@@ -1720,3 +1720,12 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/runtime/src/ui/notices.test.ts`, "#208"; the seat view unit test over every vehicle kind; the rig's unit tests and `scripts/chase-first-frame.mjs` (8 of 12 doors fail before, 0 after); `scripts/sign-body-shots.mjs`.
 - **Rule:** what is drawn for a vehicle or a fight follows its own kind and its first frame, not a default.
 - **Round C:** confirming round (17 Dec).
+
+### #169 (round D): shrines that asked for the chime they were about to give
+
+- **Seen in:** round D, `sky-shepherd` (Woolwind), job `cycx6j8nz4pvrxsd`: failed after eight full runs; the same prompt failed in rounds A and B for other causes.
+- **Symptom:** "Use the Clover Shrine Bell: no progress for 60s" on four story missions in turn; the ladder cut one per full run and the runs were spent.
+- **Root cause:** the shrine bells were objects of type `altar` with the Shrine Chime as their item, and only the stages that use them handed a chime over. An altar takes its item (it is used only while the player holds one), so each shrine needed what it gave. The static solver lets an altar be used without its item, so no check named the stages. Second cause of the failure: the ladder took single steps until its clock was spent and never played the sure path, the one step that cuts every unproven mission at once.
+- **Fix:** stream K, `204dbb91`. Compile `compile/open/altars.ts` (`settleGivingAltars`): an altar whose item nothing else hands out asks for nothing and its stage hands the item over (one no stage names becomes a chest). `sureReserve` in `stages/repair.ts`: the ladder goes to the sure path while two full runs no longer fit in the time left.
+- **Check:** `packages/pipeline/src/compile/open/altars.test.ts` (the bot cannot finish the mission as written, finishes it once settled); `packages/pipeline/src/stages/sure-reserve.test.ts`. On the record's authored sections the ladder ends ok with no mission cut in 4 full runs (before: 9 runs, four missions cut).
+- **Rule:** an object that takes an item is never the only source of that item; and a ladder always keeps the time for its last, widest step.
