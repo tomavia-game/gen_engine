@@ -49,3 +49,7 @@ Nothing in `@gen/spec`. `Sections.revision` (pipeline-internal, not stored) now 
 ## Money
 
 One local replay, $0.16. Stream total: about $13.98 of $16.
+
+## A note for stream L's #288: should a keep treat a dialogue node as one unit?
+
+Yes, and it is a small rule. `revise/keep.ts` puts a stored value back path by path wherever the unedited rebuild differs from the stored game. That is right for a number or a single line. For a dialogue node it can mix two shapes: when the rebuild's node has other pages, choices or a different `next` than the stored node, a kept page ends up beside a new one, as in the mystery's edit. The rule to add: when any keep falls inside `dialogues{id}.nodes{node}` and the rebuilt node differs from the stored one in shape (its `next`, its choices' ids or their order, the count of its `do` actions), keep the whole stored node, and when the edit itself rewrote that node, keep none of it. It was not built here: the lead asked not to widen #289, and stream L holds the files around it for this wave. Nothing in wave 5c touched `keep.ts`, `cover.ts`, `settle.ts` or `rebalance.ts`.
