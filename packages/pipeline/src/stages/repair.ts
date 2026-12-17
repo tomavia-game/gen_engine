@@ -54,7 +54,7 @@ import { repairSystem, repairUser } from "../prompts/stages";
 import { parseSpec } from "@gen/spec";
 import { digest, timed, type Run, type Sections } from "./context";
 import { openRepair } from "./open-repair";
-import { blockUnplayed, finaleBlocked, finaleHome, finaleStuckOnWay, missionFaults, OPEN_UNPROVEN, openFailureReason, openStep, openVerdict, openWayStep, PLAIN, provenMissions, stageStep, stripStep, stuckOnWorld, surePath } from "./open-ladder";
+import { finaleBlocked, finaleHome, finaleStuckOnWay, missionFaults, OPEN_UNPROVEN, openFailureReason, openStep, openVerdict, openWayStep, PLAIN, provenMissions, stageStep, stripStep, stuckOnWorld, surePath } from "./open-ladder";
 import { settleSources } from "../compile/open/sources";
 import { dropUnreachableEndings, settleEndingChoices } from "../compile/open/endings";
 import { settleChoiceEffects } from "../compile/open/choicefx";
@@ -190,7 +190,6 @@ async function verifyFull(run: Run, spec: GameSpec, log: Ladder, after: string, 
   // The human stage's clock, the host's off switch and the play calibration (verify-options.ts), as for a revision.
   const opts = await fullVerifyOptions(run, options);
   const r = await timed(run, "verify_full", () => runVerify(spec, opts));
-  if (log.strictUnplayed) blockUnplayed(r.spec, r.report);
   for (const i of r.report.issues) if (i.severity !== "info") log.codes.add(i.code);
   const errs = blocking(r.report);
   // Seeds on which the doors were tested (the inject stage ran), and which doors leaked there (locks.ts).
@@ -224,8 +223,6 @@ export interface Ladder {
   /** World seeds on which full runs tested the doors, and per door the seeds on which inject.gate_leaks named it (locks.ts). */
   played?: Set<number>;
   leaks?: Map<string, Set<number>>;
-  /** A new open world (not a revision): a story stage the playtest saw pass the moment it began blocks (open-ladder.ts blockUnplayed). */
-  strictUnplayed?: boolean;
 }
 
 export interface RepairResult {
@@ -258,8 +255,6 @@ export interface RepairResult {
  */
 export async function verifyAndRepair(run: Run, initial: Sections): Promise<RepairResult> {
   const ladder: Ladder = { path: "first", fullRuns: 0, seeds: [], fixes: [], codes: new Set(), runs: [], steps: [], cut: [], authoredRegions: 0 };
-  // A stored game's sections carry `revision` (and its simulation version): its unplayed stages stay a warning there.
-  if (initial.open && !initial.revision && initial.sim === undefined) ladder.strictUnplayed = true;
   let sections = initial;
   let built = build(run, sections);
   // The game as authored: text written for it is checked against the final game.

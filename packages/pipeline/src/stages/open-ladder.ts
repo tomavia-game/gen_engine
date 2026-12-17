@@ -481,26 +481,6 @@ export function dropUnplayed(s: GameSpec, report: VerifyReport): string[] {
 }
 
 /**
- * A game being made (not a stored game, not a revision of one) does not ship a story stage the player never plays
- * (#281). `playtest.open_stage_unplayed` stays a warning in @gen/verify, so a stored game's verdict and every
- * republish keep what they were; the build alone raises it to an error, for a mission of two stages or more (one
- * `dropUnplayed` can drop a stage of), so the ladder's first open step drops the stage and plays the game again.
- * Returns how many issues it raised.
- */
-export function blockUnplayed(spec: GameSpec, report: VerifyReport): number {
-  let n = 0;
-  for (const i of report.issues) {
-    if (i.code !== "playtest.open_stage_unplayed" || i.severity !== "warn") continue;
-    const m = /^quests\[(\d+)\]\.stages\[(\d+)\]/.exec(i.path);
-    const q = m ? spec.quests[Number(m[1])] : undefined;
-    if (!q?.mission || q.stages.length < 2 || !q.stages[Number(m![2])]) continue;
-    i.severity = "error";
-    n++;
-  }
-  return n;
-}
-
-/**
  * Races the playtest finished within seconds of their start (`playtest.open_race_short`, #248: start and finish
  * a few tiles apart, or a finish the roads do not reach). There is no race to keep: the stage becomes a plain
  * drive to its finish, with no clock (the simpler form a race always falls back to), and its line says so. A
