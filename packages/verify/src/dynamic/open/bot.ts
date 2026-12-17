@@ -29,6 +29,7 @@ import { pushStep } from "../push";
 import { sneakNow } from "./sneak";
 import { Lookout } from "./lookout";
 import { RACE_MIN_SECONDS, StageWatch } from "./unplayed";
+import { GuideWatch } from "./guidewatch";
 import { eatChoice, starvingFood } from "./eat";
 import { wildSource } from "./wild";
 import type { FightSample } from "../balance";
@@ -206,6 +207,7 @@ export class OpenBot {
         if (self.quest && !self.inTrial && self.lookout.hold(spec, real.state, self.quest, i)) inp = { ...inp, moveX: 0, moveY: 0, buttons: inp.buttons & ~Button.Dash };
         real.step(self.quest && sneakNow(spec, real.state, self.quest) ? { ...inp, buttons: inp.buttons | Button.Sneak } : inp);
         if (!self.inTrial) self.stageWatch?.observe(real.state); // a trial is rolled back: what it saw did not happen
+        if (!self.inTrial) self.guideWatch?.observe(real.state);
       },
       drainEvents() {
         const ev = real.drainEvents();
@@ -379,6 +381,8 @@ export class OpenBot {
   quest = "";
   /** Stages of that quest seen active after a step, from the start of `run` (unplayed.ts). */
   private stageWatch: StageWatch | null = null;
+  /** The guide's craft lines the player could not act on during the run (guidewatch.ts). */
+  private guideWatch: GuideWatch | null = null;
 
   private fightSample(won: boolean, left: number): FightSample {
     const st = this.real.state;
@@ -409,6 +413,7 @@ export class OpenBot {
     const deaths0 = this.state.stats.deaths;
     this.progressT = this.tick;
     this.stageWatch = this.quest ? new StageWatch(this.spec, this.quest, this.state) : null;
+    this.guideWatch = this.quest ? new GuideWatch(this.spec, this.quest) : null;
     let outcome: OpenRunResult["outcome"] = "timeout";
     let stuck: OpenStuck | undefined;
     let error: string | undefined;
@@ -470,6 +475,8 @@ export class OpenBot {
     if (this.drills) res.drills = this.drills;
     const unplayed = this.stageWatch?.unplayed() ?? [];
     if (unplayed.length) res.unplayed = unplayed;
+    const guide = this.guideWatch?.faults() ?? [];
+    if (guide.length) res.guideFaults = guide;
     const stages = this.spec.quests.find((q) => q.id === this.quest)?.stages ?? [];
     const short = (this.stageWatch?.brief(RACE_MIN_SECONDS * 60) ?? []).filter((k) => stages[k]?.objective.type === "race");
     if (short.length) res.shortRaces = short;

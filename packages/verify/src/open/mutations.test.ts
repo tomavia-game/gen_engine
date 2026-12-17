@@ -374,6 +374,16 @@ const cases: Case[] = [
     want: [{ code: "open.tool_tier_skipped", severity: "warn", path: /^items\[\d+\]\.n$/, message: /pick stone_pick counts for tier 2, but it can be made without anything a tier 1 pick mines \(stone_rock, coal_rock\)/ }],
   },
   {
+    // Round D, Last Ferry Out: the first wood comes only from a crate, and every tree needs the axe made of it.
+    name: "the first material comes only from a box, and every lasting source needs it first", fixture: V,
+    mutate: (s) => {
+      const wood = quest(s, "q1_first_light").stages.find((st) => st.objective.type === "gather")!.objective.ref;
+      for (const b of s.blocks!) if (b.drops.some((d) => d.item === wood)) { b.tool = "axe"; b.tier = 1; }
+      s.objects.push({ ...s.objects[0]!, id: "wood_crate", type: "breakable", item: wood, flag: "", gate: undefined } as never);
+    },
+    want: [{ code: "open.source_runs_dry", path: /^quests\[\d+\]\.stages\[\d+\]\.objective$/, message: /only from sources that run out/ }],
+  },
+  {
     name: "a mission says race and has no race stage", fixture: S,
     mutate: (s) => { quest(s, "m1_wheels").stages[0]!.text = "Race to the garage"; },
     want: [{ code: "open.race_not_raced", path: /quests\[\d+\]\.stages\[0\]\.text/, message: /tells the player to race/ }],

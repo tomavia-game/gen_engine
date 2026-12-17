@@ -61,6 +61,7 @@ import { settleChoiceEffects } from "../compile/open/choicefx";
 import { settleCompanionTiming, settleFactionMembers } from "../compile/open/flesh/cast";
 import { settleKeySources } from "../compile/open/keysource";
 import { settleDistrictWaves } from "../compile/open/waves";
+import { settleRunsDry } from "../compile/open/rundry";
 import { resolveJobRefs } from "../compile/open/flesh/jobref";
 import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFinale, quietWorld } from "./open-optional";
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
@@ -1115,6 +1116,9 @@ export const raceWordsFix: Fix = { name: "race-words", apply: (spec) => raceWord
 /** open.tool_tier_skipped (#196): every tool tier is a step; a tool made without what the tier below mines is mended (compile/open/rungs.ts). */
 export const toolTierFix: Fix = { name: "tool-tiers", apply: (spec) => toolTiers(spec) };
 
+/** open.source_runs_dry: the block that drops a material only sources that run out give is mined by hand (compile/open/rundry.ts). */
+export const runsDryFix: Fix = settleFix("runs-dry", settleRunsDry);
+
 /** Codes a compile settle answers, and its Fix: staticCodeFix applies them, the open ladder's clean rung too. */
 const SETTLE_FIXES: [string, Fix][] = [
   ["open.ending_unreachable", endingFix],
@@ -1124,6 +1128,7 @@ const SETTLE_FIXES: [string, Fix][] = [
   ["open.key_early", keySourceFix],
   ["city.job_unnamed", jobRefFix],
   ["open.race_not_raced", raceWordsFix],
+  ["open.source_runs_dry", runsDryFix],
   ["open.tool_tier_skipped", toolTierFix],
 ];
 
@@ -1397,6 +1402,7 @@ export const STORED_SETTLES: readonly { code: string; fix: Fix; line: string }[]
   { code: "open.key_early", fix: keySourceFix, line: "A key the story hands out can no longer be found before the mission that gives it." },
   { code: "city.job_unnamed", fix: jobRefFix, line: "A step that asked for jobs now names which job." },
   { code: "open.race_not_raced", fix: raceWordsFix, line: "A step that said to race, in a mission with no race, now says what it really asks." },
+  { code: "open.source_runs_dry", fix: runsDryFix, line: "What the first steps are made of can now always be gathered by hand, so you cannot run out of it." },
 ];
 
 /**
@@ -1413,5 +1419,5 @@ export const KNOWN_IN_STORED: ReadonlySet<string> = new Set(STORED_SETTLES.map((
  * tiers), then sources.
  * Each is a no-op on a game that does not need it.
  */
-export const STORED_FIXES: readonly Fix[] = [gateFix, winFix, pylonFix, endingFix, companionFix, factionFix, wavesFix, keySourceFix, jobRefFix, raceWordsFix, toolTierFix, sourceFix];
+export const STORED_FIXES: readonly Fix[] = [gateFix, winFix, pylonFix, endingFix, companionFix, factionFix, wavesFix, keySourceFix, jobRefFix, raceWordsFix, runsDryFix, toolTierFix, sourceFix];
 

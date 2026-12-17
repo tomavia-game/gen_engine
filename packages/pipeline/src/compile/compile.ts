@@ -19,6 +19,7 @@ import {
 } from "@gen/spec";
 import { settleBoughtVehicles } from "./open/bought";
 import { settleGivingAltars } from "./open/altars";
+import { settleRunsDry } from "./open/rundry";
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
 import { RUNS_DEFAULT, SIM_DEFEND, SIM_VERSION, BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, gameVehicleWords, t5 } from "@gen/spec";
@@ -849,6 +850,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (blocks.length) for (const m of alignToolLadder({ items, npcs, quests, player, start, regions, blocks, recipes, rules, objects })) fix(m);
     // A story stage whose item only a later mission gives or that needs itself first, at that stage (issue #216).
     if (blocks.length) for (const m of breakStageCycles({ items, npcs, quests, player, start, regions, blocks, recipes, objects } as Parameters<typeof breakStageCycles>[0])) fix(m);
+    // A material the first stages need that only sources that run out give gets a block mined by hand (round D, Last Ferry Out).
+    if (blocks.length) settleRunsDry({ items, npcs, quests, player, start, regions, blocks, recipes, objects, dialogues, open } as Parameters<typeof settleRunsDry>[0], fix);
     // "Ring the 3 Calm Bells" is each bell once, not the first bell three times (issue #84).
     splitSiblingActivates(quests, objects, fix, rules);
     // Gates nothing opens: the opener goes to the mission before the first one that needs the way, or the gate goes.

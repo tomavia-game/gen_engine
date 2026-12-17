@@ -23,6 +23,7 @@ import { checkSourceLoops } from "./held";
 import { checkWild } from "./wild";
 import { checkConsistency } from "./consistency";
 import { checkRaceLines } from "./raceline";
+import { checkRunsDry } from "./rundry";
 import { checkBoughtVehicles } from "./bought";
 import { checkOpenings } from "./openings";
 import { checkFinaleSeal } from "./finale";
@@ -48,6 +49,7 @@ export { strayPlaces, type PlaceHit } from "./stageplace";
 export { earlyKeys, fromMission, type EarlyKey } from "./keys";
 export { unreachableEndings, metChoiceNodes, choiceSetters, talkReaches, type EndingReach, type ChoiceSite } from "./endings";
 export { boughtVehicles, earlyVehicleGifts, missionsAfter, type BoughtVehicle, type EarlyGift } from "./bought";
+export { runsDry, lastingBlocks, type RunsDry } from "./rundry";
 export { findRacesNotRaced, saysRace, type RaceLine } from "./raceline";
 export { consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, activateTwins, type ConsistencyFinding, type SpecFix } from "./consistency";
 
@@ -70,6 +72,7 @@ export function checkOpen(ctx: Ctx): void {
   checkLife(ctx);
   checkConsistency(ctx);
   checkRaceLines(ctx);
+  checkRunsDry(ctx);
   checkBoughtVehicles(ctx);
   checkOpenings(ctx);
   checkFinaleSeal(ctx);

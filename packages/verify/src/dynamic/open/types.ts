@@ -90,6 +90,8 @@ export interface OpenRunResult {
   drove: number;
   /** Stages (0-based) of the bot's quest that began and passed within one step: never played (unplayed.ts). */
   unplayed?: number[];
+  /** Craft lines of the guide that stood without their inputs during the run (guidewatch.ts). */
+  guideFaults?: import("./guidewatch").GuideFault[];
   /** Race stages (0-based) of the bot's quest that passed within `RACE_MIN_SECONDS` of beginning: no race was driven. */
   shortRaces?: number[];
   stuck?: OpenStuck;

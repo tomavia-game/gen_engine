@@ -215,6 +215,7 @@ export const CODES = {
   "open.vehicle_given_before_sale": { severity: "warn", desc: "A mission hands over a vehicle that a shop sells and a mission asks the player to buy, before that mission is done." },
   "open.tool_tier_skipped": { severity: "warn", desc: "A crafted tool counts for a tier whose rung below it is never needed: it is made without anything the tier below mines, so a tier of the tool ladder is skipped and its seal is open from the start (issue #196)." },
   "open.race_not_raced": { severity: "error", desc: "A mission's stage line or description tells the player to race, but none of its stages is a race (a race that became a drive or a walk kept its words)." },
+  "open.source_runs_dry": { severity: "error", desc: "A story stage of the survival loop needs an item that, at that point, only sources that run out give (objects that hold it, hand-outs), while every lasting source needs it first: a player who spends it in another order than the playtest is stuck." },
   "open.source_loop": { severity: "error", desc: "A story stage needs an item whose every source is closed at that point of the story: it is mined or made only with itself, or handed out only by a later mission." },
   "open.supply_short": { severity: "warn", desc: "Estimated natural supply of an item (abundance x free tiles x density) is below three times what recipes and objectives need." },
   "open.unaffordable": { severity: "error", desc: "A purchase the main chain needs costs more than the story rewards before it pay." },
