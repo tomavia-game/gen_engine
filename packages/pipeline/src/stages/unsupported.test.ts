@@ -9,7 +9,7 @@ import { FakeModels, VirtualClock, fakeHost, fakeIntake } from "../testing/fake"
 import { runPipelineDetailed } from "../run";
 import type { IntakeState } from "../authoring/axes";
 import { intake } from "./intake";
-import { unsupportedRequest } from "./unsupported";
+import { unsupportedNotice, unsupportedRequest } from "./unsupported";
 
 const SPEC = FIXTURES.top_lanternfox!;
 
@@ -60,7 +60,7 @@ describe("intake: an unsupported genre is told to the creator before the build",
   it("leads the sheet with the notice and offers the closest games as the first question", async () => {
     const r = await runIntake(PROMPT, "twin_stick_shooter");
     expect(r.ok).toBe(true);
-    expect(r.notice).toMatch(/^We can't make tower defense yet: there is no placing and upgrading towers along a path\. The closest we can make is "/);
+    expect(r.notice).toMatch(/^We can't make tower defense yet: that takes placing and upgrading towers along a path, which this engine does not have\. The closest we can make is "/);
     expect(r.summary).not.toMatch(/We can't make/);
     const q = r.questions[0]!;
     expect(q.id).toBe("genre");
@@ -108,4 +108,21 @@ describe("intake: an unsupported genre is told to the creator before the build",
     const brief = models.requests.find((q) => q.label === "brief")!;
     expect(brief.user).toMatch(/asks for tower defense, which this engine cannot make/);
   }, 120_000);
+});
+
+describe("the notice reads as a sentence for every kind that cannot be made (issue #270)", () => {
+  // One plain request per kind in the list; "there is no a race track" was the notice for the fifth.
+  const ASKS = ["a tower defense game", "a match-3 game", "a card game", "a rhythm game", "a racing game", "a strategy game", "a fighting game", "a football game"];
+  it("says what the kind takes, with no article after \"no\"", () => {
+    const seen = new Set<string>();
+    for (const ask of ASKS) {
+      const u = unsupportedRequest(ask);
+      expect(u, ask).not.toBeNull();
+      seen.add(u!.asked);
+      const line = unsupportedNotice(u!, u!.closest[0]!);
+      expect(line, ask).toContain(`We can't make ${u!.asked} yet: that takes ${u!.missing}, which this engine does not have. The closest we can make is "`);
+      expect(line, ask).not.toMatch(/\bno an? \b/);
+    }
+    expect(seen.size).toBe(ASKS.length);
+  });
 });

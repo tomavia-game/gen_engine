@@ -7,6 +7,7 @@
  *
  * Only runs whose text roles are on a provider that measures its pace (SubQ) read any of this.
  */
+import { PipelineError } from "../errors";
 import type { Pace } from "../providers/pace";
 import { SUBQ_STAGE_TOKENS } from "../providers/subq";
 import type { Models } from "../providers/types";
@@ -83,6 +84,14 @@ export const SLOW_OPEN_PROGRESS = "The writing model is slow right now, so this 
 export const SLOW_OPEN_CHANGE = "Made as a smaller game with regions instead of one open world: the writing model was too slow today to finish an open world in time.";
 /** What the creator is told when nothing can be finished in time. */
 export const SLOW_FAIL = "The writing model is running too slowly right now to finish a game in time, so we stopped before spending more. Please try again later, or switch off SubQ Savant to use the usual models.";
+/** The code of that stop on the error (`detail.code`): the server tells the creator the sentence itself instead of its generic one (issue #267). */
+export const SLOW_FAIL_CODE = "pace.slow_model";
+/** The stop as an error: the sentence is the message and the reason, so a script and the creator read the same words. */
+export function slowFail(): PipelineError {
+  const e = new PipelineError(SLOW_FAIL);
+  e.detail = { code: SLOW_FAIL_CODE, reason: SLOW_FAIL };
+  return e;
+}
 
 const paceCheckSchema = S.obj({ places: S.arr(S.str("A place name, a colon, then six words about it.")) });
 

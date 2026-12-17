@@ -18,6 +18,7 @@ import {
   type Item, type Npc, type Quest, type Region, type Rule, type Upgrade, type View, type Weapon, type WorldObject, type Look,
 } from "@gen/spec";
 import { settleBoughtVehicles } from "./open/bought";
+import { settleGivingAltars } from "./open/altars";
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
 import { RUNS_DEFAULT, SIM_DEFEND, SIM_VERSION, BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, gameVehicleWords, t5 } from "@gen/spec";
@@ -72,6 +73,8 @@ import { settleFlesh } from "./open/flesh/settle";
 import { resolveJobRefs } from "./open/flesh/jobref";
 import { resolveTameRefs } from "./open/flesh/tameref";
 import { settleRides } from "./open/rides";
+import { settleBoatRides } from "./open/boats";
+import { settleDistrictsBehind } from "./open/behind";
 import { settleCollectibleHunts } from "./open/flesh/hunt";
 import { settleCompanionTiming, settleFactionMembers } from "./open/flesh/cast";
 import { settleDistrictWaves } from "./open/waves";
@@ -832,6 +835,9 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     // What the main chain must have can be had: put down what nothing gives, price what only shops sell low.
     settleRecipeInputs({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, fix, animalGives(c, ctx, items));
     settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, home, fix, animalGives(c, ctx, items, true));
+    // An altar written as a giver (its item has no source anywhere) gives: it asks for nothing and its stage hands the item over (#169).
+    // After the line above, which puts down an offering a collect stage asks for: that altar is a real one and keeps taking it.
+    settleGivingAltars({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, rules, dialogues }, fix, animalGives(c, ctx, items));
     settleChoices({ quests, npcs, dialogues } as Parameters<typeof settleChoices>[0], fix);
     settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open, rules } as Parameters<typeof settleStages>[0], fix);
     // A vehicle the story asks to buy is not handed over first, and costs more than the first prize (#250).
@@ -1181,6 +1187,10 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // A tame stage that names no animal tames the one its mission means; no mount before the mission gives it (#82).
   if (ow) resolveTameRefs(spec as unknown as GameSpec, fix);
   // A ride stage in a world where no ride stands anywhere gives its ride at its start (issue #169).
+  // A city world on a land map that puts the player in a boat: the missions' rides move to land (issue #268).
+  if (ow) settleBoatRides(spec as unknown as GameSpec, fix);
+  // A district reached only through a dungeon whose door is in another district gets a crossing to it (issue #268).
+  if (ow) settleDistrictsBehind(spec as unknown as GameSpec, fix);
   if (ow) settleRides(spec as unknown as GameSpec, fix);
   // A hunt for the collectible counts the collectible; its text names no total (issue #128).
   if (ow) settleCollectibleHunts(spec as unknown as GameSpec, fix);

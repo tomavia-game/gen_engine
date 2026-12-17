@@ -28,6 +28,12 @@ export interface Sections {
    * bots prove the game with them. Absent for a new game.
    */
   guard?: boolean;
+  /**
+   * Set while a revision of a published game is proved (revise/run.ts). A design goal the brief's checklist misses
+   * is then no reason for a model repair round: the creator asked for one change, and a model given the whole game
+   * to mend a goal nobody mentioned changed a quest step on Shellbound (GitHub #264).
+   */
+  revision?: boolean;
   /** Open-world sections (docs/OPENWORLD.md); absent for every other game. */
   open?: OpenSections;
   /**

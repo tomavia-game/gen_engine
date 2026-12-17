@@ -143,3 +143,7 @@ The lesson for the next bisect: when a line breaks at a commit that only switche
 | `flesh-c` neon courier city seed 9153, `ringside-couriers` seeds 1542599689 and 1321390350 (all already failing) | CHANGED: gain `open.district_waves` | The same condition in three games that already fail on older static codes | K |
 
 `open.tool_tier_skipped` (#196) and `open.vehicle_given_before_sale` (#250) are warnings and change no line.
+
+## Wave 5, stream E (`05efcfb2`, against `m4-b5c5338c.tsv`): 48 unchanged, 0 broken, 4 new
+
+The change: a replayed stage that ends with a boss down gets the boss checks' time on top of the flat 150 s (`stageCap` in `packages/verify/src/dynamic/inject.ts`, issue #271). It can only let a replay finish that ran out of time before, and no stored line changed. The four new lines are round D's bundles (`flooded-mine`, `hive-wardens`, `hotel-heron`, `last-ferry`), all PASS; the result is kept as `w5-05efcfb2.tsv`. The run was made at `22095d9f`; the two later commits touch only the edit path, which the gate does not run.

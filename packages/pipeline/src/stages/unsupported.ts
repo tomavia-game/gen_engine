@@ -84,7 +84,7 @@ const genreOption = (id: string) => axisById("genre").options.find((o) => o.id =
 /** The sentence the design sheet leads with. */
 export function unsupportedNotice(u: Unsupported, genre: string): string {
   const g = genreOption(genre);
-  return `We can't make ${u.asked} yet: there is no ${u.missing}. The closest we can make is "${g?.label ?? genre}": ${(g?.desc ?? "").replace(/\.$/, "")}. Pick it below or change your idea.`;
+  return `We can't make ${u.asked} yet: that takes ${u.missing}, which this engine does not have. The closest we can make is "${g?.label ?? genre}": ${(g?.desc ?? "").replace(/\.$/, "")}. Pick it below or change your idea.`;
 }
 
 /**
@@ -98,7 +98,7 @@ export function applyUnsupported(u: Unsupported, choice: AxisChoice, questions: 
   const ask: OnboardingQuestion = {
     ...(old ?? { group: "Play" }),
     id: "genre", kind: "one", text: clip(`We can't make ${u.asked} yet. Which of these should we make instead?`, 140),
-    options, default: genre, help: `There is no ${u.missing} in this engine yet.`,
+    options, default: genre, help: `That takes ${u.missing}, which this engine does not have yet.`,
   };
   delete ask.advanced;
   return {

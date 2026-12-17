@@ -10,7 +10,7 @@ Ceiling: **$300** for model and image calls (owner's decision, 2026-12-14). Ever
 | B visuals | $15 | $3.83 | Pipeline runs that generate state visuals |
 | C mechanics | $5 | $0 | |
 | D controls | $2 | $5.14 | $1.08 of its own work and $4.06 for two open worlds a restored smoke request started by accident (see the log, 09:25 UTC) |
-| E revise | $16 | $12.77 | Real-model revision rounds: the reruns of the study's edit requests against the stored games after each fix (the stream's own count on 16 Dec 08:00 UTC; the row stood at $1.72 from 14 Dec until then). Wave 4: $4.67 for the workers' real runs and the replay of the round's refused requests, all on the stand-in models |
+| E revise | $16 | $13.82 | Real-model revision rounds: the reruns of the study's edit requests against the stored games after each fix (the stream's own count on 16 Dec 08:00 UTC; the row stood at $1.72 from 14 Dec until then). Wave 4: $4.67 for the workers' real runs and the replay of the round's refused requests, all on the stand-in models |
 | F gallery | $10 | $8.86 | Real-model reuse runs, embeddings; A's measurement of reuse ($5.84) is counted here |
 | G difficulty | $8 | $0.63 | |
 | H telemetry | $1 | $0 | |
@@ -19,7 +19,7 @@ Ceiling: **$300** for model and image calls (owner's decision, 2026-12-14). Ever
 | K open worlds | $10 | $0.41 | Added 07:45 UTC from the reserve; real-model checks of open-world fixes |
 | L regional games | $12 | $8.49 | Added 08:15 UTC from the study's share; real-model checks of the regional fixes ($1.69 local, $1.10 for one smoke run with the default models). Wave 4: about $5.70, mostly eleven local builds of the hotel mystery's prompt with the stand-in models |
 | Reserve | $6 | $0 | Held by the lead session |
-| **Total** | **$300** | **$204.89** | As of 2026-12-17 01:10 UTC, after the confirming round on the live site ($13.31: seven jobs $11.445, five edits $1.861). Before it: $191.58 on 2026-12-16 19:40 UTC, after wave 4, the release of Milestone 4 and the two evals jobs the owner approved ($3.84) |
+| **Total** | **$300** | **$205.94** | As of 2026-12-17 01:50 UTC, after the confirming round and stream E's wave 5 replays ($1.05). At 01:10 UTC $204.89: after the confirming round on the live site ($13.31: seven jobs $11.445, five edits $1.861). Before it: $191.58 on 2026-12-16 19:40 UTC, after wave 4, the release of Milestone 4 and the two evals jobs the owner approved ($3.84) |
 
 ## Log
 
@@ -45,3 +45,4 @@ Newest last: date, stream, what, dollars.
 - 2026-12-16 16:35 UTC, as reported with wave 4's hand-ins: E $12.77 in all (+$4.67), L $8.49 (+ about $5.70), K $0.41, I $28.17 (+$0.17 this wave), F $8.86 (+ about $0.03); A, B, C, D, G, H $0 in the wave. Total $187.74. Still to come inside the ceiling: the confirming round on the live site on 17 Dec (about $17), and, if the owner says yes, two evals runs (about $4.20).
 - 2026-12-16 19:24 to 19:38 UTC, lead, on the owner's word ("start the evals runs"): the two fixed evals jobs on the integration branch, $3.84 (`@job gold-second` $0.24 over 5 calls; `@job refs-all` $1.19 for the library pass and $2.42 for the `all` arm, six whole games on the OpenAI line-up). A $84.36 of $85. Total $191.58. Still to come: the confirming round on the live site on 17 Dec (about $17).
 - 2026-12-17 00:15 to 01:08 UTC, lead: round D, the confirming round on the live site (Milestone 4 build), $13.31. Seven jobs $11.445 (the Savant open world stopped by the pace check $0.001, the boss rush $1.16, the game of runs $1.02, the failed boat-racing world $2.71, the zombie port city $3.06, the failed sky-islands world $2.30, the hotel mystery $1.20) and five edits $1.861 (three published at $1.20, $0.28 and $0.02; two not made at $0.37 and under a cent). Counted on the study's share. Total $204.89.
+- 2026-12-17 01:49 UTC, as reported with stream E's wave 5 hand-in: E $13.82 in all (+ about $1.05 for the replays of the two edits that were not made in round D). Total $205.94.
