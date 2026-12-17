@@ -87,7 +87,7 @@ describe("a wall on a road that has been cut through (wave 5c, Last Ferry Out)",
   // still stands, a longer avenue crosses it at the gate. The walker stands north of the wall and wants to go south.
   const world = () => {
     const a = area();
-    for (let y = 49; y <= 51; y++) for (let x = 0; x < 100; x++) (a.tiles as Tile[])[y * 100 + x] = Tile.Solid;
+    for (let y = 49; y <= 51; y++) for (let x = 0; x < 100; x++) (a.tiles as number[])[y * 100 + x] = Tile.Solid;
     const graph: RoadGraph = {
       nodes: [{ x: 30, y: 30 }, { x: 30, y: 70 }, { x: 60, y: 30 }, { x: 60, y: 70 }],
       edges: [{ a: 0, b: 1, kind: "street", w: 4 }, { a: 2, b: 3, kind: "avenue", w: 6 }, { a: 0, b: 2, kind: "street", w: 4 }, { a: 1, b: 3, kind: "street", w: 4 }],
@@ -98,6 +98,22 @@ describe("a wall on a road that has been cut through (wave 5c, Last Ferry Out)",
     for (let i = 1; i < r.points.length; i++) if (r.points[i - 1]!.y < 49 && r.points[i]!.y > 51) return (r.points[i - 1]!.x + r.points[i]!.x) / 2 < 45 ? 30 : 60;
     return -1;
   };
+
+  it("a thin wall on a long edge shuts it for a walker though its share of the edge is small; one solid cell (a lamp post) does not", () => {
+    const a = area();
+    // A wall two tiles thick across a street 60 tiles long: under the built map's share, shut in the live reading.
+    for (let y = 49; y <= 50; y++) for (let x = 20; x < 40; x++) (a.tiles as number[])[y * 100 + x] = Tile.Solid;
+    (a.tiles as number[])[40 * 100 + 60] = Tile.Solid;
+    const graph: RoadGraph = {
+      nodes: [{ x: 30, y: 20 }, { x: 30, y: 80 }, { x: 60, y: 20 }, { x: 60, y: 80 }],
+      edges: [{ a: 0, b: 1, kind: "street", w: 4 }, { a: 2, b: 3, kind: "street", w: 4 }, { a: 0, b: 2, kind: "street", w: 4 }, { a: 1, b: 3, kind: "street", w: 4 }],
+    } as unknown as RoadGraph;
+    const roads = new RoadMap(a, graph);
+    const viaX = (r: { points: { x: number; y: number }[] }) => { for (let i = 1; i < r.points.length; i++) if (r.points[i - 1]!.y < 45 && r.points[i]!.y > 55) return (r.points[i - 1]!.x + r.points[i]!.x) / 2 < 45 ? 30 : 60; return -1; };
+    expect(viaX(roads.route(34, 30, 34, 70, "foot")!)).toBe(30); // as the built map reads: through the wall
+    roads.refreshLive((x, y) => a.tiles[Math.floor(y) * 100 + Math.floor(x)] === Tile.Solid);
+    expect(viaX(roads.route(34, 30, 34, 70, "foot")!)).toBe(60); // round by the street with only a lamp post on it
+  });
 
   it("before anything is cut both crossings cost the same and the shorter one is taken, as the built map reads", () => {
     const { a, roads } = world();
