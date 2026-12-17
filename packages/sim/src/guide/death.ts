@@ -4,8 +4,8 @@
  * down and where; a second says what to try next.
  *
  * The model's lose text names the final threat ("The Overseer Prime broke through to the
- * Core"), so it is used only where it is true: for a fall in the region of the boss it names
- * (or of the final boss, when it names none), or to that boss itself.
+ * Core"), so it is used only where it is true: for a fall to the boss it names (or to the final
+ * boss, when it names none), or in that boss's region while its fight is on.
  */
 import { districtAt, Tile, type GameSpec } from "@gen/spec";
 import type { Entity } from "../entity";
@@ -86,7 +86,11 @@ function loseTextFits(g: Game, k: Entity | undefined): boolean {
   if (!finals.length) return false;
   if (k?.kind === "boss" && finals.includes(k.ref)) return true;
   const here = regionIdHere(g);
-  return g.spec.regions.some((r) => r.id === here && !!r.boss && finals.includes(r.boss));
+  if (!g.spec.regions.some((r) => r.id === here && !!r.boss && finals.includes(r.boss))) return false;
+  // In that boss's region the text is true while its fight is on: its minions and its arena are its doing.
+  // Before the boss is met (dormant, or not there yet) a fall is named as what it was: a one-life run that a
+  // Drowned Miner ended two rooms before the boss read "The Deep Warden crushed you" (#287, round D).
+  return (g.d.state.entities as Entity[]).some((e) => e.kind === "boss" && finals.includes(e.ref) && !!e.boss && e.boss.st !== "dormant" && e.hp > 0);
 }
 
 /** The boss the game ends with: the win's boss, else the boss of the last region that has one. */

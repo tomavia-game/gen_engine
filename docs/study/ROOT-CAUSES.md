@@ -1740,6 +1740,15 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `open-converge.test.ts` ("the sentence for the creator fits its line"); `failure.test.ts` (the job's own sentence: no "cannot Try again", the advice whole, at most 400 characters).
 - **Rule:** text for the creator is shortened where it is written, by leaving things out and saying how many; a cut by character count is only a guard, and a guard cuts at a sentence or a word.
 
+### #287: a one-life run ended by a common foe read "The Deep Warden crushed you" (#134 again)
+
+- **Seen in:** round D, `flooded-mine` ("Sump Light", one life), simulation version 3; severity minor; area sim (the guide's death card)
+- **Symptom:** a Drowned Miner's lunge ended the run in a room of the boss's region, two rooms before the boss; the card named the boss, never met, and gave advice about its leaps.
+- **Root cause:** the death card keeps the model's lose text "where it is true", and the rule for that was: a fall to the boss the text names, or any fall in that boss's region (`loseTextFits` in `packages/sim/src/guide/death.ts`, issue #5). A region holds rooms before its boss, so the second half was true only once the fight had begun. #134's fix (`19f4e48f`) corrected the card's heading and left this rule.
+- **Fix:** the lead, 17 Dec. In the boss's region the lose text is used only while that boss's fight is on (the boss is there, alive and no longer dormant); before that, and for a boss not yet there, the card names what knocked the player down and where, as it does everywhere else. Text only: nothing in how a game plays changes, so no simulation version.
+- **Check:** `packages/sim/src/guide/death.test.ts` ("before the boss is met, a fall in its region names what knocked the player down", with the boss absent and with it dormant, on a one-life game through to the end card; "keeps the model's lose text ... while that boss's fight is on").
+- **Rule:** a line that names a cause is shown only when the simulation saw that cause; "in the same place" is not the same as "by".
+
 ### #271: an easier boss ended "could not reach the end" on a game proved minutes before (wave 5)
 
 - **Seen in:** round D, `hive-wardens` (Sting Operation), the edit "Make the Hornet Queen a little easier."; severity major; area verify, pipeline
