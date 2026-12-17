@@ -1,5 +1,6 @@
 {
-  "note": "2026-12-17 Milestone 5c: Last Ferry Out (its first Scrap runs out and the test player's road router took the wall it had cut open for a standing wall, #279) is checked by name on the new build with its stored mend (a dry run: nothing is published by this push)",
+  "note": "2026-12-17 Milestone 5c: Last Ferry Out (its first Scrap runs out and the test player's road router took the wall it had cut open for a standing wall, #279) is republished by name on the owner's word, with its stored mend; the dry run at 06:26 UTC passed after the repair",
   "deleteGames": ["8tbip5hc2yvqnfwm"],
-  "republish": ["r4zx9szfzm9mz7wx"]
+  "republish": ["r4zx9szfzm9mz7wx"],
+  "republishApply": true
 }
