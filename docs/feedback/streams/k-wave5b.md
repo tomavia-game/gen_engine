@@ -30,13 +30,44 @@ So a check on the bot's run cannot see it: the bot's states never hold "4 Planks
 3. That changes how every stored survival game is proved, so it needs the replay gate on all of them and, where a game that passes today fails, either the guide's planner fixed or the old planner kept for games below a simulation version.
 4. Until then the static check and the watch stand in.
 
-## a, b, c
+## a. #279: a recipe makes what its words name (`04ab65c0`, `1e431cfa`)
 
-(worker rows, below)
+**Root cause.** A recipe whose output names an item the game does not have fell back to the nearest item by name (`recipeOutput`, `IdTable.resolve`), so "wood pick" made Scrap and the pick class had no first tool; `settleToolTiers` mends a skipped tier, not a class with no tool. `open.source_loop` asks whether the stage's item is in reach, not whether its block can be mined, and counts one-off sources as a supply.
+
+**Fix.** `packages/pipeline/src/compile/open/outputs.ts` (`planToolOutputs`): a recipe whose output, id or name reads as a tool of a class some block asks for makes that tool (lowest tier the class needs, "Mines X." as its text). `recipeOutput` (`tables.ts`) accepts only the planned tool, an item named exactly, a block's placing item, or the same thing in other words (same head noun, every other word present); anything else is dropped with a fix line; two recipes making the same item from the same inputs at the same station become one. `settleStageTools` (`compile/open/rungs.ts`): a story stage's block that no tool the player can make by then mines is lowered to the best tool they can have, or mined by hand. Check `open.stage_unmineable` (`packages/verify/src/open/mineable.ts`, a warning). On the published game's decompiled sections: the wood-pick recipe makes a Wood Pick, two duplicate recipes go, the Scrap Heap is mined by hand, and both checks (this one and `open.source_runs_dry`) find nothing.
+
+**Tests.** `compile/open/outputs.test.ts` (seven, on a reduced authoring of the survival reference game with the same shape; the bot wins the first mission after the fix), a mutation case. Of 65 stored open worlds only Last Ferry Out has the condition. Not done: recipe inputs still resolve by nearest name; `breakToolCycles` still reads every story gift as held.
+
+## b. #280: the guide names no craft whose input cannot be had (`c82d61c5`, `6943979f`)
+
+**Root cause.** `craftPlan` (`packages/sim/src/guide/open.ts`) checked each input; when an input had no source the planner could find (the recipe ring), it fell through and named the craft anyway. The gather guide did the same with a tool it could not get.
+
+**Fix.** `craftPlan` returns nothing when a short input has no source, so `acquire` goes on to the item's next source (a block, a container, a shop, a mission, a foe that drops it). `gather` in `packages/sim/src/open/missions/describe.ts`: when the tool cannot be had it asks `acquire` for the item itself, and when nothing is found keeps the stage's own words with the reason ("Fallen Street Trees need a Hatchet to mine."). The lead's two functions in `guide/plan.ts` are untouched. Test `packages/sim/src/guide/craft-cycle.test.ts` on this bundle's spec: with 4 Planks, no Scrap and the boxes gone the guide does not say "Make ... Planks" (it did on the old code); with a foe in reach it names the foe; with Scrap in hand "Make a Workbench" is still named.
+
+**Does a stored game play differently?** The change applies only where the old step was a craft whose input could not be had. Evidence: the replay gate on the worker's tree, 48 unchanged, 0 broken; and on the final tree, below. No simulation version constant was added.
+
+## c. #281: stages that pass the tick they begin (part)
+
+**Why the build shipped.** Verify reports both stages on this bundle, as `playtest.open_stage_unplayed`, a warning; warnings do not block and the ladder's `dropUnplayed` acts only on errors. Nothing was missed by injection or by `beginStage`.
+
+**The two shapes.** The delivery: the stage before is a talk with the same person, and items for a later delivery are handed over during that talk; the walk was the talk's walk, so it is not a simulation fault. The escape: the crew its own begin spawns is placed out of the player's sight by the fairness floor, and an escape from a gang passes once no member sees the player, so it passed a tick after it began; the empty wanted faction plays no part.
+
+**Fixed (`9c0017d1`).** Compile, `talkThenDeliver` in `compile/open/met.ts`: a talk with X directly followed by a delivery to X is one stage (the talk is dropped) when X's talk offers no choice and the items were collected earlier; the delivery keeps its timer and reward. Test `compile/open/met.test.ts` on the bundle.
+
+**Not fixed, and why.** (1) The escape: two compile forms were tried (a run home, a fight with the crew); with either, the ladder's rebuild of this game has a later mission, "Free Dani at Teague's Warehouse", stuck on the way to its giver, and the ladder fails; left as written. (2) Making an unplayed story stage blocking for a game being made: tried and taken out again (`330129d7`, reverted by `94b9a27c`); on this game's rebuild the drop of both stages left "Decide Who Gets the Fuel" stuck and the ladder failed. It needs a drop that keeps the mission playable. Both run into the same fault, below.
+
+## A fault met three times and not fixed: "Free Dani at Teague's Warehouse"
+
+Whenever this game's chain is played with slightly different timing (the escape changed, the unplayed stages dropped, or only the Scrap Heap mined by hand), the bot stands in Spill Yards at about (54, 150) and cannot get to the mission's giver at Crane Nine in the Fishgut Docks: "no headway" for a minute. On the game as published the chain's timing avoids it. It is a route fault of the bot or the world, not of the missions; it was not diagnosed in this wave, and it decides the republish answer.
 
 ## Republish
 
-(below)
+Read from `reverify` (`packages/pipeline/src/rebalance.ts`), `settleByCode`, `STORED_SETTLES` and `revise/keep.ts`, and tried on the bundle:
+
+- **What a deploy alone changes for the published game:** the guide's text (#280). The line "Make 2 Planks" in the dead end is gone; the dead end itself is not.
+- **Re-verifying it by name:** `open.source_runs_dry` is an error with a stored settle, so the check brings the game forward with the Scrap Heap mined by hand. Applied here by hand (every stored fix, then full verification on the play seed): the first seven missions are won, then "Free Dani at Teague's Warehouse" is stuck on the route fault above, so the game brought forward FAILS, and `reverify` falls back to the game as stored with the condition carried as known ("repairs not kept"). **So re-verifying does not mend it today.** It would once that route fault is fixed.
+- **The recipes (#279)** are decided in compile and a re-verify never recompiles; an ordinary edit recompiles but the keeps put the stored recipes back unless the edit rewrites crafting. Only an edit that touches crafting, or a fresh build, gets the Wood Pick.
+- **What mends the published game for a player now:** nothing short of an edit or a new build; the smallest safe step is the route fault, then a re-verify by name.
 
 ## What was run
 
