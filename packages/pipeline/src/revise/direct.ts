@@ -371,6 +371,20 @@ async function keepStoredBosses(
   return { balance: mixed, retuned };
 }
 
+/** The stored multipliers as verification wrote them: no `bias.*` keys, and each carried boss bias divided out. */
+function withoutBias(balance: Record<string, number>, carried: BossBias): Record<string, number> {
+  const stored = Object.fromEntries(Object.entries(balance).filter(([k]) => !k.startsWith("bias.")));
+  for (const [id, f] of Object.entries(carried)) {
+    for (const part of ["hp", "damage"] as const) {
+      if (f[part] === 1) continue;
+      const v = Math.round(((stored[`${id}.${part}`] ?? 1) / f[part]) * 1000) / 1000;
+      if (Math.abs(v - 1) < 0.002) delete stored[`${id}.${part}`];
+      else stored[`${id}.${part}`] = v;
+    }
+  }
+  return stored;
+}
+
 /**
  * Prove a directly edited game: nothing newly blocking in the static checks, then the
  * confirming playtest with the multipliers that ship (an open world's story missions and finale,
@@ -410,7 +424,14 @@ export async function proveDirect(
     // Verified as a build is (stages/verify-options.ts): the human stage's clock from the job's deadline, the host's
     // off switch and the play calibration (code review 5, e13 and h11).
     // with the stored game\'s own known conditions (stream K), so its playtests run.
-    const full = await timed(run, "verify_full", async () => runVerify(after, await fullVerifyOptions(run, fullOpts)));
+    // Unless the request asked for harder, the published multipliers are where the tuning starts (verify's `keep`,
+    // stream G): a key is kept while the game still passes with it and only what fails is tuned. Tuned afresh from 1,
+    // a boss the build had eased so the story could be finished (Sting Operation's Hornet Queen, health x0.4) came
+    // back at full health once the edit weakened her attacks, because the bot no longer lost to her, and the stage
+    // then ran out of time: the easier boss made a game that "could not reach the end" (GitHub #271).
+    const keepStored = !(o.ops ?? []).some((x) => x.direction === "harder") && !after.open;
+    const keepOpts = keepStored ? { ...fullOpts, keep: { balance: withoutBias(o.balance, o.carried), touched: [] } } : fullOpts;
+    const full = await timed(run, "verify_full", async () => runVerify(after, await fullVerifyOptions(run, keepOpts)));
     report = full.report;
     base = full.report.balance ?? {};
     const hard = blocking(full.report).find((i) => i.code.startsWith("human."));
@@ -420,7 +441,7 @@ export async function proveDirect(
     // not the edit's doing and never costs the creator one.
     const found = blocking(full.report).filter((i) => !had.has(issueKey(i)));
     if (found.length) {
-      const wasFull = await timed(run, "verify_full_before", async () => runVerify(before, await fullVerifyOptions(run, fullOpts)));
+      const wasFull = await timed(run, "verify_full_before", async () => runVerify(before, await fullVerifyOptions(run, keepOpts)));
       const hadFull = new Set(blocking(wasFull.report).map(issueKey));
       const mine = found.filter((i) => !hadFull.has(issueKey(i)));
       if (mine.length) {
@@ -436,15 +457,7 @@ export async function proveDirect(
   if (verified && !o.allBosses) {
     // The stored record carries each earlier boss bias multiplied in: take it out to compare like with like, and
     // judge the stored numbers the way they are played, with that bias on.
-    const stored = Object.fromEntries(Object.entries(o.balance).filter(([k]) => !k.startsWith("bias.")));
-    for (const [id, f] of Object.entries(o.carried)) {
-      for (const part of ["hp", "damage"] as const) {
-        if (f[part] === 1) continue;
-        const v = Math.round(((stored[`${id}.${part}`] ?? 1) / f[part]) * 1000) / 1000;
-        if (Math.abs(v - 1) < 0.002) delete stored[`${id}.${part}`];
-        else stored[`${id}.${part}`] = v;
-      }
-    }
+    const stored = withoutBias(o.balance, o.carried);
     const k = await keepStoredBosses(run, after, stored, base, { check, confirm, lines, played: (bal) => (Object.keys(o.carried).length ? biasBalance(bal, o.carried) : bal),
       judgedLater: Object.keys({ ...o.bias, ...o.carried }).filter((id) => JSON.stringify(o.bias[id]) !== JSON.stringify(o.carried[id])),
     });
