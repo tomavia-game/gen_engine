@@ -244,6 +244,19 @@ export interface Truth {
 const SUGGEST: string[] = [];
 
 /**
+ * The text at `path` of `spec` (a path such as `items[3].desc`), read from `other` at the entry with the same id: an
+ * edit that removes or reorders entries moves positions, and a published line read by position would look rewritten.
+ */
+export function textOfSame(spec: GameSpec, other: GameSpec, path: string): string | undefined {
+  const m = /^([a-z_]+)\[(\d+)\](.*)$/i.exec(path);
+  const list = m ? (spec as unknown as Record<string, unknown>)[m[1]!] : undefined;
+  const id = Array.isArray(list) ? (list[Number(m![2])] as { id?: unknown } | undefined)?.id : undefined;
+  if (!m || typeof id !== "string") return textAt(other, path);
+  const at = ((other as unknown as Record<string, unknown>)[m[1]!] as { id?: unknown }[] | undefined)?.findIndex((x) => x?.id === id) ?? -1;
+  return at < 0 ? undefined : textAt(other, `${m[1]}[${at}]${m[3]}`);
+}
+
+/**
  * Where a thing is had, in a line the edit wrote: a sentence that names a seller, a giver or a place the thing does
  * not come from takes the one true sentence the game has for it ("Buy it from Barnaby in Tidewhistle Village.").
  * The detector calls such a sentence certain only when a person is named as the one who hands it over; "Buy it at
@@ -252,7 +265,7 @@ const SUGGEST: string[] = [];
  * game are not touched here.
  */
 export function mendSources(stored: GameSpec, spec: GameSpec, wrote: GameSpec = spec): { spec: GameSpec; lines: string[] } {
-  const hits = mechanicPromiseHits(spec).filter((h) => h.kind === "source" && !!h.replace && !!h.sentence && textAt(stored, h.path) !== textAt(wrote, h.path));
+  const hits = mechanicPromiseHits(spec).filter((h) => h.kind === "source" && !!h.replace && !!h.sentence && textOfSame(spec, stored, h.path) !== textOfSame(spec, wrote, h.path));
   if (!hits.length) return { spec, lines: [] };
   const out = clone(spec);
   const lines: string[] = [];

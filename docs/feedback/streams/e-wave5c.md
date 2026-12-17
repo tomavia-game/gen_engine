@@ -49,3 +49,19 @@ Nothing in `@gen/spec`. `Sections.revision` (pipeline-internal, not stored) now 
 ## Money
 
 One local replay, $0.16. Stream total: about $13.98 of $16.
+
+## Review fixes (lead's reviewer, 17 December)
+
+An independent review of this change found four major faults and five minor ones. Fixed, each with a test in `packages/pipeline/src/revise/shop-made.test.ts` ("review of the fixes") that fails on the code before the fix:
+
+1. **A narrator's scene could be handed to a silent character** (`compile/compile.ts`, the ownerless-conversation pass). A conversation written for "narrator" or "player", or one that a rule, a quest step or another conversation opens with `start_dialogue`, is never ownerless now. A further cause was found: `slug("")` returns "x", so every conversation written for nobody was recorded as written for "x", a name nobody has. The recorded name is now empty in that case.
+2. **An edit could give a stored game's unowned conversation to a character it adds.** Decompile writes an unowned conversation with an empty `npc`. Because of the empty name above and the removed guess from the id (`dune_clawsmith_talk` read as "dune_clawsmith"), such a conversation is never handed over. Only a conversation whose authored `npc` names somebody who does not exist is.
+3. **Shop verdicts decided by code ignored what was asked** (`revise/asked.ts`, `byCode`). Code now decides only asks about something sold ("sells", "buy", "for sale"). "A stall" or "a shop" on its own asks for a place and goes to the check as before. The verdict is "done" when the new goods include the thing asked for (by `part.ref` or by its name in the ask). The attack-strength test applies only when the ask names a weapon or an attack. Anything else returns to the model check.
+4. **`mendSources` compared lines by position** (`revise/truth.ts`). The new `textOfSame` reads the same entry by id, so an edit that removes or reorders items no longer makes a published line look rewritten.
+6. **`retuneLines` treated a missing balance number as 1** (`revise/run.ts`). Only a number stored on both sides that moved makes a line.
+8. **Doc comments sat on the wrong functions** (`revise/asked.ts`, `revise/run.ts`). They are back on `byCode`, `retunedLines` and `proofLines`.
+
+Left open:
+- (5) `mendSources` still acts on the detector's uncertain source hits. A right clause in the same sentence ("to cross the Echo Caves") can be lost, and an item the player starts with gets "You start with it." in place of where to buy more.
+- (7) The made greeting "I sell Sharp Claw and Kelp Cake." has no article and no price.
+- (9) The "partly" reason names only the first seller when several characters sell new things.

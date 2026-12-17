@@ -608,7 +608,9 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (!dlg) return fix(`dialogue ${dialogueIds[i]}: no usable nodes; dropped`);
     const owner = t.npc.resolve(d.npc) || t.npc.resolve(dlg.nodes.find((x) => t.npc.has(x.who))?.who);
     dialogues.push(dlg);
-    writtenFor.set(dlg.id, slug(str(d.npc) || owner || ""));
+    // Empty when written for nobody: slug's fallback ("x") would read as a name nobody has.
+    const forName = str(d.npc).trim() || owner;
+    writtenFor.set(dlg.id, forName ? slug(forName) : "");
     const npc = npcs.find((x) => x.id === owner && !x.dialogue);
     if (npc) npc.dialogue = dlg.id;
   });
@@ -628,9 +630,23 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   {
     const silent = npcs.filter((x) => !x.dialogue);
     const claimed = new Set(npcs.map((x) => x.dialogue).filter(Boolean));
-    // Whom it was written for: its `npc` field, else its own id ("dune_clawsmith_talk").
-    const forWhom = (dl: Dialogue) => writtenFor.get(dl.id) || (/_talk$/.test(dl.id) ? dl.id.replace(/_talk$/, "") : "");
-    const ownerless = dialogues.filter((dl) => !claimed.has(dl.id) && !!forWhom(dl) && !t.npc.has(forWhom(dl)));
+    // A conversation something starts (a rule, a quest step, another conversation) is a scene with its own way in,
+    // not a person's lost talk: handing it over would put a narrator's words in a bystander's mouth.
+    const opened = new Set<string>();
+    const scan = (v: unknown, raw: boolean): void => {
+      if (Array.isArray(v)) return v.forEach((x) => scan(x, raw));
+      if (!v || typeof v !== "object") return;
+      const a = v as Record<string, unknown>;
+      if (a.do === "start_dialogue" && a.ref) opened.add(raw ? resolveRef("dialogue", a.ref, ctx) : String(a.ref));
+      for (const x of Object.values(a)) scan(x, raw);
+    };
+    scan([quests, dialogues], false);
+    scan(list(sk.rules), true);
+    // Whom it was written for: its authored `npc` field only. A stored game's unowned conversation decompiles with
+    // an empty one, so an edit never hands it to a character it adds.
+    const forWhom = (dl: Dialogue) => writtenFor.get(dl.id) ?? "";
+    const nobody = (w: string) => !!w && w !== "narrator" && w !== "player" && !t.npc.has(w);
+    const ownerless = dialogues.filter((dl) => !claimed.has(dl.id) && !opened.has(dl.id) && nobody(forWhom(dl)));
     if (silent.length === 1 && ownerless.length === 1) {
       const [npc, dl] = [silent[0]!, ownerless[0]!];
       npc.dialogue = dl.id;

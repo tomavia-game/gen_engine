@@ -888,8 +888,6 @@ function shippedReport(report: VerifyReport, restored: readonly string[]): Verif
   return rest as VerifyReport;
 }
 
-/** The proof of a balance edit in the creator's words: the human report's line, else the fight check of each biased boss. */
-/** One line for each boss the playtest had to re-balance though the edit did not ask for it. */
 /**
  * A fight the playtest of the new version re-balanced though the request asked for nothing about difficulty: said as
  * what it is, with what a player notices, so the change list of a shop edit does not read "The Tangle Eel: damage
@@ -898,10 +896,12 @@ function shippedReport(report: VerifyReport, restored: readonly string[]): Verif
 export function retuneLines(spec: GameSpec, before: Record<string, number>, after: Record<string, number>): string[] {
   const out: string[] = [];
   for (const t of [...spec.bosses, ...spec.enemies]) {
-    const moved = (["damage", "hp"] as const).filter((k) => Math.abs((after[`${t.id}.${k}`] ?? 1) - (before[`${t.id}.${k}`] ?? 1)) > 0.004);
+    // Only a number known on both sides moved: a bundle stored without balance, or a key one side lacks, is no news.
+    const known = (k: string) => typeof before[`${t.id}.${k}`] === "number" && typeof after[`${t.id}.${k}`] === "number";
+    const moved = (["damage", "hp"] as const).filter((k) => known(k) && Math.abs(after[`${t.id}.${k}`]! - before[`${t.id}.${k}`]!) > 0.004);
     if (!moved.length) continue;
     const say = moved.map((k) => {
-      const down = (after[`${t.id}.${k}`] ?? 1) < (before[`${t.id}.${k}`] ?? 1);
+      const down = after[`${t.id}.${k}`]! < before[`${t.id}.${k}`]!;
       return k === "damage" ? (down ? "hits softer" : "hits harder") : down ? "has less health" : "has more health";
     });
     const name = /^the /i.test(t.name) ? t.name : `the ${t.name}`;
@@ -910,10 +910,12 @@ export function retuneLines(spec: GameSpec, before: Record<string, number>, afte
   return out;
 }
 
+/** One line for each boss the playtest had to re-balance though the edit did not ask for it. */
 function retunedLines(spec: GameSpec, ids: readonly string[] | undefined): string[] {
   return (ids ?? []).map((id) => `Our playtest also re-balanced ${spec.bosses.find((b) => b.id === id)?.name ?? id}, so the game can still be finished.`);
 }
 
+/** The proof of a balance edit in the creator's words: the human report's line, else the fight check of each biased boss. */
 export function proofLines(spec: GameSpec, report: { human?: { line?: string } } | undefined, checks: Record<string, BossCheck> | undefined, restored: readonly string[] = [], was?: { before: GameSpec; balanceBefore: Record<string, number>; balanceAfter: Record<string, number> }): string[] {
   // A multiplier put back to the stored one after the playtest (direction.ts): the fight that was judged is not the
   // one that ships, so no line describes it; the creator reads what is true of the thing instead. "Kept at its

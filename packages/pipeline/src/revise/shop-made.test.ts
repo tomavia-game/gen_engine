@@ -10,6 +10,8 @@ import { describe, expect, it } from "vitest";
 import { parseSpec, type GameBundle, type GameSpec } from "@gen/spec";
 import { build, type RepairResult } from "../stages/repair";
 import { attachOrphans } from "../compile/orphans";
+import { compile } from "../compile/compile";
+import { decompile } from "../compile/decompile";
 import { byCode, newGoods } from "./asked";
 import { changesOf } from "./cover";
 import { retuneLines, runRevisionDetailed } from "./run";
@@ -143,4 +145,61 @@ describe("the same rewrite on version 3, with the fixes", () => {
     const talk = after.dialogues.find((d) => d.id === after.npcs.find((n) => n.id === "barnaby")!.dialogue)!;
     expect(talk.nodes.map((n) => n.text)).toEqual(["I sell Sharp Claw and Kelp Cake."]);
   }, 240_000);
+});
+
+/** A stored game rebuilt with one more character nobody wrote a line for, and what else a test adds to its sections. */
+const withFisher = (spec: GameSpec, more: (d: ReturnType<typeof decompile>) => void = () => {}) => {
+  const d = decompile(spec);
+  const npcs = d.skeleton.npcs as Rec[];
+  npcs.push({ ...npcs[0]!, id: "old_fisher", name: "Old Fisher", shop: [] });
+  more(d);
+  return compile({ seed: spec.meta.seed, axes: d.axes, brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables }).spec;
+};
+
+describe("review of the fixes (17 December)", () => {
+  it("a narrator's scene that a rule opens stays the narrator's beside one silent character", () => {
+    const spec = withFisher(v3, (d) => {
+      (d.narrative.dialogues as Rec[]).push({ id: "harbour_scene", npc: "narrator", starts: [{ node: "a", if: [] }], nodes: [{ id: "a", who: "narrator", text: "Boats rock in the harbour. Walk east to the caves.", emote: "neutral", next: "end", choices: [], do: [] }] });
+      (d.skeleton.rules as Rec[]).push({ id: "show_harbour", on: "enter_region", ref: v3.regions[0]!.id, n: 0, if: [], once: true, do: [{ do: "start_dialogue", ref: "harbour_scene", n: 0, at: "", text: "" }] });
+    });
+    expect(spec.npcs.find((n) => n.id === "old_fisher")!.dialogue).not.toBe("harbour_scene");
+    expect(spec.dialogues.find((x) => x.id === "harbour_scene")!.nodes.every((n) => n.who === "narrator")).toBe(true);
+  });
+
+  it("a stored conversation nobody owns, which a stored rule already plays, is not handed to a character an edit adds", () => {
+    const spec = withFisher(v4);
+    expect(spec.npcs.find((n) => n.id === "old_fisher")!.dialogue).not.toBe("dune_clawsmith_talk");
+    expect(spec.rules.some((r) => r.id === "auto_dune_clawsmith_talk_first")).toBe(true);
+  });
+
+  const facts = (after: GameSpec) => ({ before: v3, after, tri: triageOut({}) as never, changes: changesOf(v3, after, { balanceBefore: {}, balanceAfter: {} }) }) as never;
+  const cakes = () => { const x = structuredClone(v4) as GameSpec; x.npcs.find((n) => n.id === "barnaby")!.shop = [{ item: "kelp_cake", price: 5 }]; return x; };
+
+  it("a shop verdict checks what was asked for", () => {
+    // Healing potions asked, a claw and cakes sold: not done by code.
+    expect(byCode({ ask: "Add a shopkeeper who sells healing potions", kind: "add", ref: "" }, facts(v4))?.verdict).not.toBe("done");
+    // The thing named and sold: done.
+    expect(byCode({ ask: "Add a shopkeeper who sells kelp cake", kind: "add", ref: "" }, facts(cakes()))).toEqual({ verdict: "done", reason: "" });
+    // Better armour is not judged by what makes an attack stronger.
+    expect(byCode({ ask: "Add a merchant who sells better armour", kind: "add", ref: "" }, facts(cakes()))?.reason ?? "").not.toMatch(/attack/);
+    // A place asked for, nothing sold: not "nobody sells anything new".
+    const stall = structuredClone(v4) as GameSpec;
+    stall.npcs.find((n) => n.id === "barnaby")!.shop = [];
+    expect(byCode({ ask: "Add a stall in the square", kind: "add", ref: "" }, facts(stall))?.reason ?? "").not.toBe("nobody sells anything new");
+  });
+
+  it("an edit that only reorders items leaves a published line alone", () => {
+    const moved = structuredClone(v4) as GameSpec;
+    const i = moved.items.findIndex((x) => x.id === "sharp_claw_item");
+    moved.items.unshift(...moved.items.splice(i, 1));
+    expect(mendSources(v4, moved).lines).toEqual([]);
+    // A line the edit did write is still mended, wherever its item stands.
+    const fromV3 = structuredClone(moved) as GameSpec;
+    expect(mendSources(v3, fromV3).lines).toHaveLength(1);
+  });
+
+  it("no re-balance line without a stored number on both sides", () => {
+    expect(retuneLines(v4, {}, { "tangle_eel.damage": 0.77 })).toEqual([]);
+    expect(retuneLines(v4, { "tangle_eel.damage": 1 }, {})).toEqual([]);
+  });
 });
