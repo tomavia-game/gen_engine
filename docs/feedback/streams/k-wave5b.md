@@ -87,3 +87,12 @@ On the final tree (the three branches and the lead's head merged; `35fe6855` hol
 - The escape of #281 played by anyone: it still passes at once.
 - The route fault in "Free Dani at Teague's Warehouse": seen three times, not diagnosed.
 - The full guide-following run of part d: designed, not built.
+
+## Lead's review before the merge (17 Dec, 04:43 UTC)
+
+Merged by fast-forward at 04:17 UTC: `be9f3819` is the integration head. Read: the diff of `compile/open/tables.ts`, `outputs.ts`, `rungs.ts`, `rundry.ts`, `met.ts`, `compile.ts`, `stages/repair.ts` and `open-repair.ts`, `sim/src/guide/open.ts`, `open/missions/describe.ts`, `verify/src/open/rundry.ts`, `codes.ts` and the bot and playtest wiring. Nothing changed by me.
+
+- `open.source_runs_dry` stays an error, and Last Ferry Out's failing line in the replay gate stays as it is meant: the gate verifies a game as stored, and that game has the dead end.
+- Run by me on this tree: the ladder replays of the two round D records (the sky islands built in 139.9 s, the lagoon in 40.8 s, both 6 of 6 districts: the stricter recipe rule drops nothing they need), acceptance 2 of 2 at the stored version and 2 of 2 at version 3, the replay gate against `m4-b5c5338c.tsv`: 48 unchanged, 0 broken, 4 new lines (`docs/feedback/replay/m5-be9f3819.tsv`).
+- Accepted as a risk: a new survival world whose consumed first material has no natural block where the story starts cannot be mended by `settleRunsDry`; the error then goes to the model's repair round, and the job fails if that does not mend it. None of the 25 worlds scanned has that shape.
+- Follow-up asked at 04:18 UTC (wave 5c, `k-wave5c.md`): the route fault in "Free Dani at Teague's Warehouse", which decides whether the published game can be mended by a re-verify.

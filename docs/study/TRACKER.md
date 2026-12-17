@@ -12,6 +12,29 @@ Every issue labelled `study-2026-12-14` (rounds A to D and the tracking issues #
 - **Not confirmable in round D:** #233 (the Savant job stopped on pace before intake, #267), #44 (no sky-islands game was published), #192 and #199 (not tried), #211's escape rule (Last Ferry Out's one escape passes at once, #281). Simulation version 3 is confirmed in its other parts: the boss body rule on Sting Operation (0% of 79 hits in three live boss fights from a boss's body), the drive floor on Last Ferry Out (the Bread Van's top speed from 9.75 to 13.05, 1.5 times the sprint), the room choice on Sump Light.
 - **New issues:** #267 to #272 by the lead; #273 to #287 by this stream (`2026-12-17/issues-d.json`).
 
+## After the reconciliation: wave 5 (Milestone 5)
+
+Written by the lead at 04:44 UTC on 17 December; the rows below are as the study stream reconciled them at 02:25 and do not show this yet. Fixed on the integration branch (`be9f3819`) and released with Milestone 5 (`../feedback/MILESTONE-5.md`):
+
+| Issue | Fix (stream; its commit or hand-in) | Closed when |
+|---|---|---|
+| #267 a slow writing model told as "Something went wrong" | the lead, `2b298525` | at the release (the sentence is held by tests) |
+| #270 "no a way" in the refusal sentence | the lead, `2b298525` | at the release |
+| #278 the failure sentence cut mid-sentence | the lead, `1ff8ece2` | at the release |
+| #287 the death card names a boss that was never met | the lead, `fe50b3bb` | at the release |
+| #269 a race from a place to itself | stream K, `3f1382b5` | at the release |
+| #280 the guide loops on a ring of recipes | stream K, `c82d61c5` | at the release |
+| #271 "a little easier" boss edit not made | stream E, `bba1c6ae` | when the live edit is made again |
+| #264 the shopkeeper edit not made | stream E, `bba1c6ae` | when the live edit is made again |
+| #272 the mystery won without its accusation | stream L, `82c0017f` | when a mystery is built or mended on the live site |
+| #273 heroes drawn against their looks | stream I, `c589bf4c` | when a live game shows a hero of its trade or a stand-in note |
+| #268 a boat-racing world fails to build | stream K, `3f1382b5`, `43198401` | when the lagoon prompt builds on the live site |
+| #169 the sky islands fail to build | stream K, `3f1382b5` | when the sky-islands prompt builds on the live site |
+| #279 no pick exists, the first Scrap runs out | stream K, `04ab65c0`, `1844c329` | stays open until the published Last Ferry Out is mended (the engine fix is in; the game waits on a route fault, wave 5c) |
+| #281 stages that pass the tick they begin | stream K, in part (`2961d7db`) | stays open: the escape still passes at once |
+
+Left open on purpose (minor or polish): #274, #275, #276, #277, #282, #283, #284, #285, #286.
+
 ## Totals
 
 | | Count |
