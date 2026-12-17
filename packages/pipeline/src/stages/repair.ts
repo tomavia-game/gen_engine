@@ -63,6 +63,7 @@ import { settleCompanionTiming, settleFactionMembers } from "../compile/open/fle
 import { settleKeySources } from "../compile/open/keysource";
 import { settleDistrictWaves } from "../compile/open/waves";
 import { settleRunsDry } from "../compile/open/rundry";
+import { settleSealedTeleports } from "../compile/open/sealed-teleport";
 import { resolveJobRefs } from "../compile/open/flesh/jobref";
 import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFinale, quietWorld } from "./open-optional";
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
@@ -1136,6 +1137,9 @@ export const toolTierFix: Fix = { name: "tool-tiers", apply: (spec) => toolTiers
 /** open.source_runs_dry: the block that drops a material only sources that run out give is mined by hand (compile/open/rundry.ts). */
 export const runsDryFix: Fix = settleFix("runs-dry", settleRunsDry);
 
+/** open.teleport_into_seal: the way into a district a mission teleports the player into opens with that mission (compile/open/sealed-teleport.ts, #290). */
+export const sealedTeleportFix: Fix = settleFix("sealed-teleport", settleSealedTeleports);
+
 /** Codes a compile settle answers, and its Fix: staticCodeFix applies them, the open ladder's clean rung too. */
 const SETTLE_FIXES: [string, Fix][] = [
   ["open.ending_unreachable", endingFix],
@@ -1146,6 +1150,7 @@ const SETTLE_FIXES: [string, Fix][] = [
   ["city.job_unnamed", jobRefFix],
   ["open.race_not_raced", raceWordsFix],
   ["open.source_runs_dry", runsDryFix],
+  ["open.teleport_into_seal", sealedTeleportFix],
   ["open.tool_tier_skipped", toolTierFix],
 ];
 
@@ -1420,6 +1425,7 @@ export const STORED_SETTLES: readonly { code: string; fix: Fix; line: string }[]
   { code: "city.job_unnamed", fix: jobRefFix, line: "A step that asked for jobs now names which job." },
   { code: "open.race_not_raced", fix: raceWordsFix, line: "A step that said to race, in a mission with no race, now says what it really asks." },
   { code: "open.source_runs_dry", fix: runsDryFix, line: "What the first steps are made of can now always be gathered by hand, so you cannot run out of it." },
+  { code: "open.teleport_into_seal", fix: sealedTeleportFix, line: "The way into a place the story takes you to now opens with that mission, so you cannot be shut in." },
 ];
 
 /**
@@ -1436,5 +1442,5 @@ export const KNOWN_IN_STORED: ReadonlySet<string> = new Set(STORED_SETTLES.map((
  * tiers), then sources.
  * Each is a no-op on a game that does not need it.
  */
-export const STORED_FIXES: readonly Fix[] = [gateFix, winFix, pylonFix, endingFix, companionFix, factionFix, wavesFix, keySourceFix, jobRefFix, raceWordsFix, runsDryFix, toolTierFix, sourceFix];
+export const STORED_FIXES: readonly Fix[] = [gateFix, winFix, pylonFix, endingFix, companionFix, factionFix, wavesFix, keySourceFix, jobRefFix, raceWordsFix, runsDryFix, sealedTeleportFix, toolTierFix, sourceFix];
 

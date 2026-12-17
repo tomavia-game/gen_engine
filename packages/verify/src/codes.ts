@@ -250,6 +250,7 @@ export const CODES = {
   "open.companion_early": { severity: "error", desc: "A companion can join before the first story mission that meets them (one they give, or that talks to or escorts them) (issue #80)." },
   "open.faction_shared_member": { severity: "error", desc: "Two factions list the same enemy kind as a member (issue #80)." },
   "open.district_waves": { severity: "error", desc: "A district of an open world has region waves, so every building in it (and the open world, from the start district) becomes a wave fight (issue #212)." },
+  "open.teleport_into_seal": { severity: "error", desc: "A mission teleports the player into a district whose only way in is a quest gate on a mission that is not done by then, so the player is locked in that district (issue #290)." },
   "open.key_early": { severity: "error", desc: "An item a gate asks for that a story mission hands out can also be had before that mission: from an object, a shop or a drop (issue #81)." },
   "open.story_ref": { severity: "error", desc: "A call or the rival names someone who is not an NPC of the game." },
   "open.story_tail": { severity: "error", desc: "A tail objective follows no NPC on the streets, or leads to no landmark a road reaches." },
