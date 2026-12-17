@@ -45,7 +45,7 @@ The stage cap is a change to a check, so the gate ran on every stored game.
 ## What ran
 
 - Typecheck: `@gen/spec`, `@gen/pipeline`, `@gen/verify`, `@gen/server`.
-- `scripts/heavy.sh pnpm vitest run packages/pipeline/src/revise packages/pipeline/src/elements/identity.test.ts packages/pipeline/src/compile packages/pipeline/src/stages packages/server/src/revise.test.ts` and the four `packages/verify/src/dynamic/inject-*.test.ts`: 138 files, 997 passed, 8 skipped, 0 failed.
+- `scripts/heavy.sh pnpm vitest run packages/pipeline/src/revise packages/pipeline/src/elements/identity.test.ts packages/pipeline/src/compile packages/pipeline/src/stages packages/server/src/revise.test.ts` and the four `packages/verify/src/dynamic/inject-*.test.ts`: 138 files, 997 passed, 8 skipped, 0 failed. After merging the integration head `e0d2d196`, the typechecks and the same suites with `packages/server/src/jobs` ran again on the merged tree: 139 files, 1013 passed, 8 skipped, 0 failed.
 - Not run: the browser flows (no change to the site, the player or the server), any edit on the live site, a log request for the two edit jobs' build records (the local replays showed the causes).
 
 ## Money
