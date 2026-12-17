@@ -26,10 +26,40 @@
       "error": "The new version could not be finished by our playtest: it could not reach the end. Your game is unchanged.",
       "gameVersion": 1,
       "published": true
+    },
+    {
+      "i": 2,
+      "prompt": "Make the Hornet Queen a little easier.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797485236380,
+      "httpStatus": 200,
+      "jobId": "qz6jbwq549zaddeh",
+      "finishedAt": 1797485270675,
+      "pageSaidDone": true,
+      "pageOutcome": "published",
+      "changesShown": [
+        "The Hornet Queen is easier to beat.",
+        "Playtested for a tough game: our test player (practised skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Hornet Queen on the first try…"
+      ],
+      "pageText": "Your edit is done.\n\nThe Hornet Queen is easier to beat.\nPlaytested for a tough game: our test player (practised skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Hornet Queen on the first try…\nPlay the new version\nNot now",
+      "seconds": 34.3,
+      "outcome": "published",
+      "cost": 0.0028,
+      "changes": [
+        "The Hornet Queen is easier to beat.",
+        "Playtested for a tough game: our test player (practised skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Hornet Queen on the first try…"
+      ],
+      "version": 2,
+      "gameVersion": 2,
+      "published": true,
+      "bundle": "bundle-v2.json",
+      "historyShown": "Edit 1\njust now\n\n“Make the Hornet Queen a little easier.”\n\nMade version 2.\n\nThe Hornet Queen is easier to beat.\nPlaytested for a tough game: our test player (practised skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Hornet Queen on the first try…",
+      "countAfter": "2 of 3 edits left"
     }
   ],
   "revisions": {
-    "used": 0,
+    "used": 1,
     "limit": 3
   }
 }

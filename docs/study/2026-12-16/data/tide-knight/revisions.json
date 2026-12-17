@@ -109,10 +109,48 @@
       "bundle": "bundle-v3.json",
       "historyShown": "Edit 1\njust now\n\n“Make the caves look darker and more mysterious.”\n\nMade version 3.\n\nThe Barnacle Spitter looks different.\nNew colours for the Echo Caves.\nThe Echo Caves: objects there changed.",
       "countAfter": "2 of 3 edits left"
+    },
+    {
+      "i": 5,
+      "prompt": "Add a shopkeeper in the first village who sells a stronger claw.",
+      "via": "web",
+      "countBefore": "2 of 3 edits left",
+      "startedAt": 1797485289351,
+      "httpStatus": 200,
+      "jobId": "2pc9art26nzhvyxe",
+      "finishedAt": 1797485327913,
+      "pageSaidDone": true,
+      "pageOutcome": "published",
+      "changesShown": [
+        "Not done: The shopkeeper sells a stronger claw: Barnaby sells the Sharp Claw and Kelp Cake; the Strong Claw is added as a weapon but is not in his stock.",
+        "The Tangle Eel: damage lower.",
+        "Added a character: Barnaby.",
+        "And 5 more changes: see Your edits."
+      ],
+      "pageText": "Your edit is done.\n\nNot done: The shopkeeper sells a stronger claw: Barnaby sells the Sharp Claw and Kelp Cake; the Strong Claw is added as a weapon but is not in his stock.\nThe Tangle Eel: damage lower.\nAdded a character: Barnaby.\nAnd 5 more changes: see Your edits.\nPlay the new version\nNot now",
+      "seconds": 38.6,
+      "outcome": "published",
+      "cost": 0.3794,
+      "changes": [
+        "Not done: The shopkeeper sells a stronger claw: Barnaby sells the Sharp Claw and Kelp Cake; the Strong Claw is added as a weapon but is not in his stock.",
+        "The Tangle Eel: damage lower.",
+        "Added a character: Barnaby.",
+        "Added an item: the Sharp Claw.",
+        "Added a weapon: the Strong Claw.",
+        "Rewrote 2 other lines of text.",
+        "Tidewhistle Village: 1 object added.",
+        "A rule that fires on timer: added."
+      ],
+      "version": 4,
+      "gameVersion": 4,
+      "published": true,
+      "bundle": "bundle-v4.json",
+      "historyShown": "Edit 2\njust now\n\n“Add a shopkeeper in the first village who sells a stronger claw.”\n\nMade version 4.\n\nNot done: The shopkeeper sells a stronger claw: Barnaby sells the Sharp Claw and Kelp Cake; the Strong Claw is added as a weapon but is not in his stock.\nThe Tangle Eel: damage lower.\nAdded a character: Barnaby.\nAdded an item: the Sharp Claw.\nAdded a weapon: the Strong Claw.\nRewrote 2 other lines of text.\nTidewhistle Village: 1 object added.\nA rule that fires on timer: added.",
+      "countAfter": "1 of 3 edits left"
     }
   ],
   "revisions": {
-    "used": 1,
+    "used": 2,
     "limit": 3
   }
 }

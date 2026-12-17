@@ -17,6 +17,9 @@
  "controls": {
   "preset": "wasd"
  },
- "revisions": [],
+ "revisions": [
+  "Make the accusation the last step of the game: the game is won only by naming the right guest to the owner, and naming the wrong guest loses.",
+  "Make naming the right guest the final step of the game."
+ ],
  "round": "d"
 }
