@@ -29,10 +29,34 @@ The step asked for exists: the sure path (`surePath` in `stages/open-ladder.ts`)
 
 **Fix (`204dbb91`).** `sureReserve` in `stages/repair.ts`: the loop times its own full runs and stops taking single steps when fewer than two runs fit in the time left, so the next run is the sure path's. Test `stages/sure-reserve.test.ts` (the rule only). **Not proven:** a whole build under a short clock ending through the sure path; the replay of the sky record no longer needs it.
 
-## c, d. #269 and #268
+## c. #269: a race from a place to itself
 
-(worker rows, below)
+**Root cause.** The ladder's last rung, `finaleHome`, moved every finale target in a far district to one place of the start district, both ends of each race included, so each race ran from the race office to itself and static verify refused the game (`open.stage_invalid`); nothing runs after that rung.
+
+**Fix (`89a7eb9f`, `35343ff8`).** A guard after every rung, `settleSamePlace` in `stages/open-ladder.ts`, called from `finish`: a race whose start and finish are one place becomes a drive there with no clock, or is dropped when the player is already there (a mission's only stage stays a drive); the race words go through `raceWords`. Test in `open-ladder.test.ts`: the city finale with two races copied in; after the rung no same-place race, no `open.stage_invalid`, no `open.race_not_raced`.
+
+## d. #268 lagoon-cup: the decision is roads
+
+A boat world on water is not made provable in this wave. Compile puts a city world it cannot prove on water onto land and says so. Two causes, both in compile, stored games untouched:
+
+1. **Boats on a land map.** Only an islands map lays water between districts, and the simulation lays race rings and measures a stage's clock along the roads. The bot left the boat for a car from the street and ran out of a clock measured for the boat. `compile/open/boats.ts` (`settleBoatRides`, `899fad4f`): in a city world that is not islands and has no crossing that needs a boat, the start ride and every ride a stage hands over become the game's fastest land vehicle (one is added when there is none), and a drive that asked for a boat takes any ride. Rewards stay boats and the boats stay in the harbours. The creator reads about four lines.
+2. **A district with no way in.** The district of the finale's races was joined only to a dungeon; the generator builds one door per dungeon, in the first district that names it, so the other district's border was sealed ("the way from Sunbar Lagoon is blocked" with every gate open). `compile/open/behind.ts` (`settleDistrictsBehind`, `df6b8e08`): such a district gets a crossing to the district that holds the dungeon's door, with the same gate.
+
+Tests, both failing on the old behaviour: `compile/open/boats.test.ts` (the city reference game with its fast vehicles turned into boats: the bot loses on time before, wins after) and `compile/open/behind.test.ts` (a district joined only to a dungeon is never reached before, reached after).
+
+**Proof on the record** (authored sections through the whole ladder, no model): before, FAILED after 8 full runs, as on the live site; after, ok in 5 full runs (52 s), steps seed, simplify, simplify, settle, every district kept, no gate opened, all 10 story missions and the finale won. The finale keeps its first timed race; its second race, and one other mission's, became drives.
+
+**Not done.** Boats raced on water (needs a simulation rule for clocks and rings on water, behind a later version). The finale's first line names the wrong place for its giver. In some ladder paths the change list says a race "was removed" where it became a drive.
 
 ## What was run
 
-(filled at hand-in)
+On the merged tree (this branch after merging the worker):
+
+- Typecheck of pipeline: clean.
+- `vitest run packages/pipeline/src/stages packages/pipeline/src/compile packages/pipeline/src/elements/identity.test.ts`: 634 passed, none failed; the identity hashes did not move. The whole pipeline suite on the worker's tree: 1785 passed.
+- Ladder replays of both records on the merged tree: the sky game ok in 4 full runs with no mission cut; the lagoon game ok in 5 full runs.
+- Not run, and why: the open-world acceptance run and the replay gate (nothing in the simulation, the generator, the bot or the checks changed: every change is in compile or inside the ladder, which stored specs do not pass through); a build with models; anything on the live site.
+
+**Not proven anywhere:** that the same prompts build on the live site. A fresh build writes a different game each time; what is proven is last night's two games as written.
+
+Spend: $0.
