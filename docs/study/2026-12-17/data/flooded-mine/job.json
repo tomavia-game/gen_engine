@@ -1,0 +1,742 @@
+{
+  "id": "4wxrnwxg6zwatcee",
+  "status": "done",
+  "prompt": "A game of short runs. I am a miner with a lantern and a pickaxe going down a flooded mine, room after room. Every room has cave bats, rock crabs and falling stones; after each room I choose one of three upgrades for my lantern or my pickaxe. If I fall I start a new run. The Deep Warden waits in the last room.",
+  "summary": "A miner with a lantern and pickaxe descends a flooded mine room by room, fighting cave creatures and picking one upgrade after each room, with fresh runs after failure and a boss at the bottom.",
+  "questions": [
+    {
+      "id": "genre",
+      "text": "What kind of game should it be?",
+      "options": [
+        {
+          "id": "roguelite_chambers",
+          "label": "One more run",
+          "hint": "Fight room to room, pick a power-up when you level up; dying starts a fresh run."
+        },
+        {
+          "id": "top_down_adventure",
+          "label": "Classic adventure",
+          "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+        },
+        {
+          "id": "dungeon_crawler",
+          "label": "Dungeon delve",
+          "hint": "Locked doors, keys, traps and treasure, deeper and deeper."
+        },
+        {
+          "id": "survivor_arena",
+          "label": "Survive the horde",
+          "hint": "Your weapons fire on their own; level up and outlast waves of enemies."
+        },
+        {
+          "id": "twin_stick_shooter",
+          "label": "Aim and shoot",
+          "hint": "Move one way, shoot another, and dodge through bullet patterns."
+        },
+        {
+          "id": "boss_rush",
+          "label": "Boss after boss",
+          "hint": "Nothing but big, handcrafted boss fights, one after another."
+        }
+      ],
+      "default": "roguelite_chambers",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+      "advanced": true
+    },
+    {
+      "id": "combat",
+      "text": "How does your miner fight the cave creatures?",
+      "options": [
+        {
+          "id": "close",
+          "label": "Swing the pickaxe",
+          "hint": "Strike up close, dodge, then strike again."
+        },
+        {
+          "id": "mixed",
+          "label": "Pickaxe plus throws",
+          "hint": "A close swing plus something to throw from a distance."
+        }
+      ],
+      "default": "close",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides the weapons you get and how you aim them."
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About five to eight minutes: a coffee-break adventure."
+        },
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About ten to fifteen minutes with a proper ending."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "Twenty to thirty minutes with more places and secrets."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests.",
+      "advanced": true
+    },
+    {
+      "id": "difficulty",
+      "text": "How challenging should it be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed",
+          "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Balanced",
+          "hint": "For someone who plays now and then. A fair challenge most players finish."
+        },
+        {
+          "id": "tough",
+          "label": "Tough",
+          "hint": "For practised players. Hard fights and tricky jumps."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+    },
+    {
+      "id": "narrative",
+      "text": "How much story do you want?",
+      "options": [
+        {
+          "id": "light",
+          "label": "Just the action",
+          "hint": "A line or two to set the scene, then straight to playing."
+        },
+        {
+          "id": "some",
+          "label": "A little story",
+          "hint": "A few characters, a goal worth caring about and a satisfying ending."
+        },
+        {
+          "id": "rich",
+          "label": "Story first",
+          "hint": "Memorable characters, side quests and a choice that changes the ending."
+        }
+      ],
+      "default": "light",
+      "kind": "one",
+      "group": "Story",
+      "help": "Decides how many characters, conversations and side quests there are.",
+      "advanced": true
+    },
+    {
+      "id": "tone",
+      "text": "How should the flooded mine feel?",
+      "options": [
+        {
+          "id": "mysterious",
+          "label": "Dark and mysterious",
+          "hint": "Fog, ruins and quiet water hiding secrets."
+        },
+        {
+          "id": "spooky",
+          "label": "Creepy and spooky",
+          "hint": "Lantern light in creaking tunnels with things that go bump."
+        },
+        {
+          "id": "intense",
+          "label": "Tense and dangerous",
+          "hint": "Pounding music and fights that test you."
+        }
+      ],
+      "default": "mysterious",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing."
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 4170
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 37917
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 12872
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 15969
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 88583
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 72226
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 72061
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 23574
+    }
+  ],
+  "pct": 100,
+  "reveal": {
+    "title": "Sump Light",
+    "tagline": "Swing your pickaxe through a flooded mine, room by room, and defeat the Deep Warden.",
+    "cast": [
+      "Tamsin Coyle",
+      "Old Hesk",
+      "Juno",
+      "Pip the Canary"
+    ],
+    "regions": [
+      "Upper Drifts",
+      "Flooded Galleries",
+      "Warden's Sump"
+    ],
+    "notes": [
+      "Your lantern burns Rock Crabs that shrug off your pickaxe",
+      "Watch for marked spots: falling stones land there",
+      "Smash Bat Roosts first or the bats never stop"
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/hjfuqmqi825tcvb6/a/066a737547-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 1.0154,
+    "tokensIn": 287172,
+    "tokensOut": 23295,
+    "images": 3
+  },
+  "createdAt": 1797467036924,
+  "updatedAt": 1797467207848,
+  "answers": {
+    "genre": "roguelite_chambers",
+    "combat": "close",
+    "length": "standard",
+    "difficulty": "standard",
+    "narrative": "light",
+    "tone": "spooky",
+    "notes": ""
+  },
+  "review": true,
+  "gameId": "hjfuqmqi825tcvb6",
+  "plan": {
+    "title": "Sump Light",
+    "pitch": "Swing your pickaxe through a flooded mine, room by room, and defeat the Deep Warden. You are a lone miner whose lantern and pickaxe grow into a deadly pair as you descend.",
+    "loop": "Roll past stones and swoops, strike with your pickaxe, and let your lantern pulse burn nearby foes. After each level-up, pick one of three upgrades.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Upper Drifts",
+        "about": "Teaches roll, strike, and the lantern pulse against Rock Crab shells; ends with the Crab Matriarch."
+      },
+      {
+        "name": "Flooded Galleries",
+        "about": "Tests priority targets: smash Bat Roosts while Drowned Miners lunge from black water."
+      },
+      {
+        "name": "Warden's Sump",
+        "about": "Tests your finished build against brutes and exploders, then the Deep Warden at the Sump Gate."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Tamsin Coyle",
+        "role": "You",
+        "about": "A stubborn mine foreman who goes down alone to stop the flood at its source."
+      },
+      {
+        "name": "Old Hesk",
+        "role": "mentor",
+        "about": "Retired lamp keeper who warns you: Rock Crabs block your pickaxe from the front, but not your lantern."
+      },
+      {
+        "name": "Juno",
+        "role": "shopkeeper",
+        "about": "Cheerful trader stuck below the waterline; sells Miner's Tonics and Blasting Charges for Coal Lumps."
+      },
+      {
+        "name": "Pip the Canary",
+        "role": "comic relief",
+        "about": "Your caged canary who chirps a warning before the Deep Warden's leaps; secretly braver than you."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "The mine floods; you take your lantern and pickaxe down alone."
+      },
+      {
+        "title": "Part 2",
+        "about": "Old Hesk warns you about Rock Crab shells."
+      },
+      {
+        "title": "Part 3",
+        "about": "Beat the Crab Matriarch, take the Lift Key down."
+      },
+      {
+        "title": "Part 4",
+        "about": "Juno sells supplies in the Flooded Galleries."
+      },
+      {
+        "title": "Part 5",
+        "about": "Rest at the Last Lamp Rest, then open the Sump Gate."
+      },
+      {
+        "title": "Part 6",
+        "about": "Defeat the Deep Warden and the water drains away."
+      }
+    ],
+    "systems": [],
+    "minutes": 12
+  },
+  "planRound": 0,
+  "changes": [
+    "\"Flooded Galleries\" was made simpler to make the game playable: it lost its choice and is easier to get through.",
+    "\"Warden's Sump\" was made simpler to make the game playable: it is easier to get through.",
+    "The boss \"The Deep Warden\" was made easier to make the game playable: it has less health and its attacks are softer.",
+    "\"Boulder Crab\", \"Blast Beetle\", \"Drowned Miner\" and \"Rock Crab\" hit softer than written (about half less damage each hit): the playtest found them too hard for the difficulty you chose."
+  ],
+  "visuals": {
+    "reachable": 49,
+    "matched": 32,
+    "derived": 17,
+    "generated": 0,
+    "missing": 0,
+    "items": [
+      {
+        "state": "player.hurt",
+        "subject": "player",
+        "how": "matched",
+        "slot": "player",
+        "name": "Tamsin Coyle"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "bat_roost",
+        "how": "matched",
+        "slot": "enemy:bat_roost",
+        "name": "Bat Roost"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "blast_beetle",
+        "how": "matched",
+        "slot": "enemy:blast_beetle",
+        "name": "Blast Beetle"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "boulder_crab",
+        "how": "matched",
+        "slot": "enemy:boulder_crab",
+        "name": "Boulder Crab"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "cave_bat",
+        "how": "matched",
+        "slot": "enemy:cave_bat",
+        "name": "Cave Bat"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "drowned_miner",
+        "how": "matched",
+        "slot": "enemy:drowned_miner",
+        "name": "Drowned Miner"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "rock_crab",
+        "how": "matched",
+        "slot": "enemy:rock_crab",
+        "name": "Rock Crab"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "stone_dropper",
+        "how": "matched",
+        "slot": "enemy:stone_dropper",
+        "name": "Stone Dropper"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "bat_roost",
+        "how": "derived",
+        "name": "Bat Roost"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "blast_beetle",
+        "how": "derived",
+        "name": "Blast Beetle"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "boulder_crab",
+        "how": "derived",
+        "name": "Boulder Crab"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "cave_bat",
+        "how": "derived",
+        "name": "Cave Bat"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "drowned_miner",
+        "how": "derived",
+        "name": "Drowned Miner"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "rock_crab",
+        "how": "derived",
+        "name": "Rock Crab"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "stone_dropper",
+        "how": "derived",
+        "name": "Stone Dropper"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "bat_roost",
+        "how": "matched",
+        "slot": "enemy:bat_roost",
+        "name": "Bat Roost"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "blast_beetle",
+        "how": "matched",
+        "slot": "enemy:blast_beetle",
+        "name": "Blast Beetle"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "boulder_crab",
+        "how": "matched",
+        "slot": "enemy:boulder_crab",
+        "name": "Boulder Crab"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "cave_bat",
+        "how": "matched",
+        "slot": "enemy:cave_bat",
+        "name": "Cave Bat"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "drowned_miner",
+        "how": "matched",
+        "slot": "enemy:drowned_miner",
+        "name": "Drowned Miner"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "rock_crab",
+        "how": "matched",
+        "slot": "enemy:rock_crab",
+        "name": "Rock Crab"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "stone_dropper",
+        "how": "matched",
+        "slot": "enemy:stone_dropper",
+        "name": "Stone Dropper"
+      },
+      {
+        "state": "world.explosion",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "boss.hurt",
+        "subject": "the_deep_warden",
+        "how": "matched",
+        "slot": "boss:the_deep_warden",
+        "name": "The Deep Warden"
+      },
+      {
+        "state": "boss.tell",
+        "subject": "the_deep_warden",
+        "how": "matched",
+        "slot": "boss:the_deep_warden",
+        "name": "The Deep Warden"
+      },
+      {
+        "state": "player.dead",
+        "subject": "player",
+        "how": "derived",
+        "name": "Tamsin Coyle"
+      },
+      {
+        "state": "object.broken",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "boss.burning",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "boss.dead",
+        "subject": "the_deep_warden",
+        "how": "derived",
+        "name": "The Deep Warden"
+      },
+      {
+        "state": "boss.enraged",
+        "subject": "the_deep_warden",
+        "how": "derived",
+        "name": "The Deep Warden"
+      },
+      {
+        "state": "boss.phase",
+        "subject": "the_deep_warden",
+        "how": "derived",
+        "name": "The Deep Warden"
+      },
+      {
+        "state": "enemy.burning",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "player.burning",
+        "subject": "player",
+        "how": "derived",
+        "name": "Tamsin Coyle"
+      },
+      {
+        "state": "player.chilled",
+        "subject": "player",
+        "how": "derived",
+        "name": "Tamsin Coyle"
+      },
+      {
+        "state": "object.closed",
+        "subject": "drift_chest",
+        "how": "matched",
+        "slot": "object:drift_chest",
+        "name": "Drift Chest"
+      },
+      {
+        "state": "object.closed",
+        "subject": "lift_door",
+        "how": "matched",
+        "slot": "object:lift_door",
+        "name": "Lift Gate"
+      },
+      {
+        "state": "object.closed",
+        "subject": "matriarch_chest",
+        "how": "matched",
+        "slot": "object:matriarch_chest",
+        "name": "Matriarch Chest"
+      },
+      {
+        "state": "object.closed",
+        "subject": "pick_edge_chest",
+        "how": "matched",
+        "slot": "object:pick_edge_chest",
+        "name": "Edge Chest"
+      },
+      {
+        "state": "object.closed",
+        "subject": "shaft_oil_cache",
+        "how": "matched",
+        "slot": "object:shaft_oil_cache",
+        "name": "Lamp Oil Cache"
+      },
+      {
+        "state": "object.closed",
+        "subject": "sump_door",
+        "how": "matched",
+        "slot": "object:sump_door",
+        "name": "Sump Gate"
+      },
+      {
+        "state": "object.on",
+        "subject": "lift_portal_one",
+        "how": "matched",
+        "slot": "object:lift_portal_one",
+        "name": "Lift Down"
+      },
+      {
+        "state": "object.on",
+        "subject": "lift_portal_two",
+        "how": "matched",
+        "slot": "object:lift_portal_two",
+        "name": "Deep Lift"
+      },
+      {
+        "state": "object.on",
+        "subject": "rest_fire",
+        "how": "matched",
+        "slot": "object:rest_fire",
+        "name": "Last Lamp"
+      },
+      {
+        "state": "object.open",
+        "subject": "drift_chest",
+        "how": "matched",
+        "slot": "object:drift_chest",
+        "name": "Drift Chest"
+      },
+      {
+        "state": "object.open",
+        "subject": "lift_door",
+        "how": "matched",
+        "slot": "object:lift_door",
+        "name": "Lift Gate"
+      },
+      {
+        "state": "object.open",
+        "subject": "matriarch_chest",
+        "how": "matched",
+        "slot": "object:matriarch_chest",
+        "name": "Matriarch Chest"
+      },
+      {
+        "state": "object.open",
+        "subject": "pick_edge_chest",
+        "how": "matched",
+        "slot": "object:pick_edge_chest",
+        "name": "Edge Chest"
+      },
+      {
+        "state": "object.open",
+        "subject": "shaft_oil_cache",
+        "how": "matched",
+        "slot": "object:shaft_oil_cache",
+        "name": "Lamp Oil Cache"
+      },
+      {
+        "state": "object.open",
+        "subject": "sump_door",
+        "how": "matched",
+        "slot": "object:sump_door",
+        "name": "Sump Gate"
+      }
+    ],
+    "ms": 1.08,
+    "base": {
+      "matched": 21,
+      "poor": 0,
+      "wrong_kind": 1,
+      "generated": 1,
+      "reused": 0,
+      "none": 0,
+      "items": [
+        {
+          "slot": "enemy:bat_roost",
+          "how": "wrong_kind",
+          "look": "Dripping brown nest of bat wings and bones stuck to a rock pillar",
+          "asset": "enm_gem_bat",
+          "why": "a bat drawn by Gem Bat; rejected by the judge of kind: a bat drawn by Bat",
+          "outcome": "rejected",
+          "name": "Bat Roost"
+        }
+      ],
+      "judged": {
+        "passed": 0,
+        "notJudged": 1,
+        "rejected": 1
+      },
+      "made": [
+        {
+          "slot": "npc:pip_the_canary",
+          "how": "generated",
+          "look": "Small yellow canary in a tiny brass cage, bright black eyes, ruffled feathers, hanging from a hook comic relief",
+          "asset": "gen:npc:pip_the_canary",
+          "name": "Pip the Canary",
+          "checked": false
+        }
+      ]
+    },
+    "stateImages": [],
+    "needsNewArt": 1,
+    "madeNewArt": 1
+  },
+  "visualCheck": {
+    "ran": true
+  },
+  "reuse": {
+    "lines": [
+      "Looked at 1 published game like this one.",
+      "Nothing from them fitted this game, so everything was made new."
+    ],
+    "games": 1,
+    "art": 0,
+    "sprites": 0,
+    "combinations": 0
+  },
+  "playtest": {
+    "difficulty": "standard",
+    "line": "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat The Deep Warden on the first try and that player fell 1 time in Warden's Sump and finished in about 4 minutes."
+  }
+}

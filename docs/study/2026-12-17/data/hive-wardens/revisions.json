@@ -1,0 +1,35 @@
+{
+  "gameId": "nupfxsb55xw9vxrn",
+  "entries": [
+    {
+      "i": 1,
+      "prompt": "Make the Hornet Queen a little easier.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797466942429,
+      "httpStatus": 200,
+      "jobId": "w27yn49q2ueysjy4",
+      "finishedAt": 1797467004188,
+      "pageSaidDone": true,
+      "pageOutcome": "unchanged",
+      "changesShown": [],
+      "pageText": "Your edit could not be made.\n\nThe new version could not be finished by our playtest: it could not reach the end.\n\nYour game is unchanged. That edit was not counted: the new version was not published.\n\nYou could ask for one of these instead:\n\nAsk for one smaller change at a time.\nChange a name or a line of dialogue.\nMake the game a little easier or harder.",
+      "seconds": 61.8,
+      "outcome": "unproven",
+      "cost": 0.0018,
+      "changes": [],
+      "suggestions": [
+        "Ask for one smaller change at a time.",
+        "Change a name or a line of dialogue.",
+        "Make the game a little easier or harder."
+      ],
+      "error": "The new version could not be finished by our playtest: it could not reach the end. Your game is unchanged.",
+      "gameVersion": 1,
+      "published": true
+    }
+  ],
+  "revisions": {
+    "used": 0,
+    "limit": 3
+  }
+}

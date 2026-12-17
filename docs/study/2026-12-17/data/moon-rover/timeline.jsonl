@@ -1,0 +1,5 @@
+{"t":1797466563084,"status":"questions","pct":5,"stages":["intake:done:26772","brief:pending","skeleton:pending","fill:pending","assets:pending","verify:pending","repair:pending","publish:pending"],"usd":0}
+{"t":1797466567323,"status":"running","pct":5,"stages":["intake:done:26772","brief:pending","skeleton:pending","fill:pending","assets:pending","verify:pending","repair:pending","publish:pending"],"usd":0}
+{"t":1797466569631,"status":"running","pct":8,"stages":["intake:done:26772","brief:running:Writing the plan","skeleton:pending","fill:pending","assets:pending","verify:pending","repair:pending","publish:pending"],"usd":0}
+{"t":1797466660980,"status":"running","pct":100,"stages":["intake:done:26772","brief:failed:90870:Building without a plan review","skeleton:pending","fill:pending","assets:pending","verify:pending","repair:pending","publish:pending"],"usd":0}
+{"t":1797466751059,"status":"failed","pct":100,"stages":["intake:done:26772","brief:failed:181319:Out of time","skeleton:pending","fill:pending","assets:pending","verify:pending","repair:pending","publish:pending"],"usd":0.0013}

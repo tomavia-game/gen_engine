@@ -1,0 +1,73 @@
+{
+  "plan": {
+    "title": "Sump Light",
+    "pitch": "Swing your pickaxe through a flooded mine, room by room, and defeat the Deep Warden. You are a lone miner whose lantern and pickaxe grow into a deadly pair as you descend.",
+    "loop": "Roll past stones and swoops, strike with your pickaxe, and let your lantern pulse burn nearby foes. After each level-up, pick one of three upgrades.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Upper Drifts",
+        "about": "Teaches roll, strike, and the lantern pulse against Rock Crab shells; ends with the Crab Matriarch."
+      },
+      {
+        "name": "Flooded Galleries",
+        "about": "Tests priority targets: smash Bat Roosts while Drowned Miners lunge from black water."
+      },
+      {
+        "name": "Warden's Sump",
+        "about": "Tests your finished build against brutes and exploders, then the Deep Warden at the Sump Gate."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Tamsin Coyle",
+        "role": "You",
+        "about": "A stubborn mine foreman who goes down alone to stop the flood at its source."
+      },
+      {
+        "name": "Old Hesk",
+        "role": "mentor",
+        "about": "Retired lamp keeper who warns you: Rock Crabs block your pickaxe from the front, but not your lantern."
+      },
+      {
+        "name": "Juno",
+        "role": "shopkeeper",
+        "about": "Cheerful trader stuck below the waterline; sells Miner's Tonics and Blasting Charges for Coal Lumps."
+      },
+      {
+        "name": "Pip the Canary",
+        "role": "comic relief",
+        "about": "Your caged canary who chirps a warning before the Deep Warden's leaps; secretly braver than you."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "The mine floods; you take your lantern and pickaxe down alone."
+      },
+      {
+        "title": "Part 2",
+        "about": "Old Hesk warns you about Rock Crab shells."
+      },
+      {
+        "title": "Part 3",
+        "about": "Beat the Crab Matriarch, take the Lift Key down."
+      },
+      {
+        "title": "Part 4",
+        "about": "Juno sells supplies in the Flooded Galleries."
+      },
+      {
+        "title": "Part 5",
+        "about": "Rest at the Last Lamp Rest, then open the Sump Gate."
+      },
+      {
+        "title": "Part 6",
+        "about": "Defeat the Deep Warden and the water drains away."
+      }
+    ],
+    "systems": [],
+    "minutes": 12
+  },
+  "planRound": 0
+}

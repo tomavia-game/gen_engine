@@ -1,0 +1,97 @@
+{
+  "plan": {
+    "title": "Pearls in the Snow",
+    "pitch": "Question six snowbound hotel guests, catch their lies, and accuse the pearl thief. You are the sharp inspector who notices everything and catches every lie with proof.",
+    "loop": "Search rooms for clues, sneak past watchful staff and hazards, then show each clue to the guest it exposes and hear the truth.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Hotel Lobby",
+        "about": "Meet Odile and the guests, hear every claim, and get the Pass Key."
+      },
+      {
+        "name": "Guest Wing",
+        "about": "Search guest rooms while slipping past the Night Porter; push-block puzzle hides the Brass Lantern."
+      },
+      {
+        "name": "Frozen Pier",
+        "about": "Cross icy, gull-swept docks to search the Boathouse and question Felix."
+      },
+      {
+        "name": "Wine Cellar",
+        "about": "Search the dark cellar by lantern, dodge steam pipes and rats, find the Paint Clasp."
+      },
+      {
+        "name": "Dining Room",
+        "about": "Relight 4 candles in the blackout, gather the guests, and accuse the thief."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Inspector Wren",
+        "role": "You",
+        "about": "A patient police inspector stuck at the hotel by a blizzard, with only her wits."
+      },
+      {
+        "name": "Odile Crane",
+        "role": "quest giver",
+        "about": "The proud hotel owner asks you to find her pearls; she secretly fears a guest she loves took them."
+      },
+      {
+        "name": "Colonel Brask",
+        "role": "suspect",
+        "about": "Says he slept all night; he really gambled in the Boathouse and lost."
+      },
+      {
+        "name": "Vela Hart",
+        "role": "suspect",
+        "about": "Singer who says she never left her room; she met a secret sweetheart on the pier."
+      },
+      {
+        "name": "Dr. Ormond",
+        "role": "suspect",
+        "about": "Says he barely knows Odile; he owes her money and is ashamed."
+      },
+      {
+        "name": "Lady Marrow",
+        "role": "suspect",
+        "about": "Claims she is rich; she pawned her own jewels and hides being broke."
+      },
+      {
+        "name": "Felix Dunn",
+        "role": "suspect",
+        "about": "Jeweller who says the pearls were real; Odile paid him for a copy to fool thieves."
+      },
+      {
+        "name": "Nell Ashby",
+        "role": "suspect and thief",
+        "about": "Quiet painter who says she painted in the lobby all night; she stole the real pearls."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Odile reports her pearl necklace stolen during the blizzard night."
+      },
+      {
+        "title": "Part 2",
+        "about": "Each guest states an alibi; you search their rooms and the pier."
+      },
+      {
+        "title": "Part 3",
+        "about": "Felix confesses the stolen necklace was a fake copy."
+      },
+      {
+        "title": "Part 4",
+        "about": "The Paint Clasp in the Wine Cellar points to Nell Ashby."
+      },
+      {
+        "title": "Part 5",
+        "about": "In the Dining Room you accuse one guest; the ending follows your choice."
+      }
+    ],
+    "systems": [],
+    "minutes": 15
+  },
+  "planRound": 0
+}

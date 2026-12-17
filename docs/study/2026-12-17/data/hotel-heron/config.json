@@ -1,0 +1,22 @@
+{
+  "order": 7,
+  "round_a": true,
+  "slug": "hotel-heron",
+  "kind": "Round A's prompt and answers again. edge of the engine: a detective mystery with no fighting, endings by choice; the job that failed to build in round B (#170), made again on the closing build",
+  "prompt": "A detective mystery with no fighting at all. I am an inspector snowed in at a seaside hotel where the owner's pearl necklace has vanished. Walk the hotel from above, question six guests, search their rooms for clues, catch people in lies by showing them what I found, and at the end accuse one of them in the dining room. The ending depends on whether I accuse the right guest.",
+  "answers": {
+    "view": "top",
+    "combat": "none",
+    "narrative": "rich",
+    "progression": "story",
+    "length": "standard",
+    "difficulty": "relaxed",
+    "tone": "mysterious"
+  },
+  "review": true,
+  "controls": {
+    "preset": "wasd"
+  },
+  "revisions": [],
+  "round": "d"
+}

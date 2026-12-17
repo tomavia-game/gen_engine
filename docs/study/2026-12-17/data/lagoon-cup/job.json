@@ -1,0 +1,524 @@
+{
+  "id": "m4ayf6yi2uset2d2",
+  "status": "failed",
+  "prompt": "A boat racing game with no weapons and no fighting. I am a new skipper in a town of canals beside a wide lagoon. Win four boat races on different routes, earn money to buy faster boats between races, and win the Lagoon Cup at the end.",
+  "summary": "A gentle boat racing game where a new skipper in a canal town wins four races on different lagoon routes, earns money for faster boats, and claims the final cup.",
+  "notice": "We can't make racing games yet: there is no a race track with laps and a starting grid. The closest we can make is \"City of crime\": Roam a whole city: take jobs, steal cars, lose the police and take on the gangs. Pick it below or change your idea.",
+  "questions": [
+    {
+      "id": "genre",
+      "text": "We can't make racing games yet. Which of these should we make instead?",
+      "options": [
+        {
+          "id": "city_sandbox",
+          "label": "City of crime",
+          "hint": "Roam a whole city: take jobs, steal cars, lose the police and take on the gangs."
+        },
+        {
+          "id": "action_platformer",
+          "label": "Run, jump and fight",
+          "hint": "Bright stages, satisfying jumps and a boss at the top."
+        }
+      ],
+      "default": "city_sandbox",
+      "kind": "one",
+      "group": "World",
+      "help": "There is no a race track with laps and a starting grid in this engine yet."
+    },
+    {
+      "id": "camera",
+      "text": "How should the camera follow you?",
+      "options": [
+        {
+          "id": "overhead",
+          "label": "From above",
+          "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+        },
+        {
+          "id": "chase",
+          "label": "Behind your shoulder",
+          "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+        },
+        {
+          "id": "first",
+          "label": "Through your eyes",
+          "hint": "First person: look around with the mouse or right stick and aim where you look."
+        }
+      ],
+      "default": "chase",
+      "kind": "one",
+      "group": "World",
+      "help": "The camera the game starts in."
+    },
+    {
+      "id": "size",
+      "text": "How big should the world be?",
+      "options": [
+        {
+          "id": "S",
+          "label": "Compact",
+          "hint": "A few close districts, quick to cross on foot."
+        },
+        {
+          "id": "M",
+          "label": "Roomy",
+          "hint": "Districts worth a ride between them."
+        },
+        {
+          "id": "L",
+          "label": "Sprawling",
+          "hint": "A big map with long rides and more to find off the road."
+        }
+      ],
+      "default": "M",
+      "kind": "one",
+      "group": "World",
+      "help": "How big the world is and how far apart its districts are.",
+      "advanced": true
+    },
+    {
+      "id": "combat",
+      "text": "How do you want to fight?",
+      "options": [
+        {
+          "id": "close",
+          "label": "Up close",
+          "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+        },
+        {
+          "id": "ranged",
+          "label": "From a distance",
+          "hint": "Bows, spells or blasters: keep your distance and aim."
+        },
+        {
+          "id": "mixed",
+          "label": "A bit of both",
+          "hint": "A close-range main attack plus something to throw or shoot."
+        },
+        {
+          "id": "hands_free",
+          "label": "Automatic",
+          "hint": "Your attacks fire by themselves; you focus on moving and choosing upgrades."
+        },
+        {
+          "id": "none",
+          "label": "No fighting",
+          "hint": "Sneak, explore, solve and talk your way through."
+        }
+      ],
+      "default": "none",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides the weapons you get and how you aim them.",
+      "advanced": true
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About twenty to thirty minutes in one open world."
+        },
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About thirty to forty-five minutes in one open world."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "About forty-five to sixty minutes in one open world."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests.",
+      "advanced": true
+    },
+    {
+      "id": "difficulty",
+      "text": "How challenging should it be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed",
+          "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Balanced",
+          "hint": "For someone who plays now and then. A fair challenge most players finish."
+        },
+        {
+          "id": "tough",
+          "label": "Tough",
+          "hint": "For practised players. Hard fights and tricky jumps."
+        }
+      ],
+      "default": "relaxed",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+    },
+    {
+      "id": "narrative",
+      "text": "How much should the town and rivals matter?",
+      "options": [
+        {
+          "id": "light",
+          "label": "Just the races",
+          "hint": "A line or two to set each race, then straight to racing."
+        },
+        {
+          "id": "some",
+          "label": "A little story",
+          "hint": "Meet a few skippers and reach a satisfying Lagoon Cup finale."
+        }
+      ],
+      "default": "light",
+      "kind": "one",
+      "group": "Story",
+      "help": "Decides how many characters, conversations and side quests there are."
+    },
+    {
+      "id": "tone",
+      "text": "What should it feel like?",
+      "options": [
+        {
+          "id": "heroic",
+          "label": "Bright and heroic",
+          "hint": "Sunny skies, brave music and a big adventure."
+        },
+        {
+          "id": "cozy",
+          "label": "Warm and cosy",
+          "hint": "Soft colours, gentle music and friendly faces."
+        },
+        {
+          "id": "playful",
+          "label": "Silly and playful",
+          "hint": "Bouncy music, bold colours and things that make you smile."
+        },
+        {
+          "id": "mysterious",
+          "label": "Mysterious",
+          "hint": "Fog, ruins and quiet places that hide secrets."
+        }
+      ],
+      "default": "heroic",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing."
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    },
+    {
+      "id": "features",
+      "text": "Which extra systems should the world have?",
+      "options": [
+        {
+          "id": "interiors",
+          "label": "Buildings to search",
+          "hint": "Ordinary buildings can be entered and searched for loot."
+        },
+        {
+          "id": "rooftops",
+          "label": "Rooftops to climb",
+          "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+        },
+        {
+          "id": "secrets",
+          "label": "Hidden stashes",
+          "hint": "Hidden stashes and collectibles reward exploring off the roads."
+        },
+        {
+          "id": "bystanders",
+          "label": "People who talk back",
+          "hint": "People in the street can be spoken to and react to what the player does."
+        },
+        {
+          "id": "street_events",
+          "label": "Things that happen without a mission",
+          "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+        },
+        {
+          "id": "companions",
+          "label": "Allies who follow you",
+          "hint": "Allies who follow the player and fight beside them."
+        },
+        {
+          "id": "stealth",
+          "label": "Sneaking",
+          "hint": "Sneak past guards, tail targets and stay out of sight."
+        },
+        {
+          "id": "side_jobs",
+          "label": "Side jobs for cash",
+          "hint": "Repeatable paid work: fares, deliveries, bounties."
+        },
+        {
+          "id": "property",
+          "label": "Property to buy",
+          "hint": "Buy places that become safehouses and pay income."
+        }
+      ],
+      "default": "interiors,rooftops,secrets,bystanders,street_events,companions,side_jobs,property,stealth",
+      "kind": "many",
+      "max": 9,
+      "group": "Systems",
+      "help": "Optional systems for the open world. Anything left unticked is left out.",
+      "advanced": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 4482
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 122797
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 30333
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 51604
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "failed",
+      "note": "Finding art"
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "failed",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "failed",
+      "note": "Bringing the final mission home"
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "pending"
+    }
+  ],
+  "pct": 90,
+  "reveal": {
+    "title": "Bellwater Wake",
+    "tagline": "Pilot boats through checkpoint canal races, dodge the Harbour Patrol and win the Lagoon Cup.",
+    "cast": [
+      "Juno Pell",
+      "Odile Brune",
+      "Teo Lindqvist",
+      "Nan Fairweather",
+      "Cass Vane",
+      "Ivy Marsh"
+    ],
+    "regions": [
+      "Bellwater Quay",
+      "Saltreed Docks",
+      "Lantern Gardens",
+      "Copper Reach",
+      "The Great Lock",
+      "Sunbar Lagoon"
+    ],
+    "notes": [
+      "Shortcuts through no-wake zones win races but bring the Patrol",
+      "Teo clears your Patrol stars, for a few Lagoon Marks",
+      "Brass Pennants hide on rooftops all over Bellwater"
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/k6vrxi8iy3sg74hn/a/9c00430d6a-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 2.7095,
+    "tokensIn": 705372,
+    "tokensOut": 69277,
+    "images": 8
+  },
+  "createdAt": 1797467303583,
+  "updatedAt": 1797467748753,
+  "answers": {
+    "genre": "city_sandbox",
+    "camera": "chase",
+    "size": "M",
+    "combat": "none",
+    "length": "standard",
+    "difficulty": "standard",
+    "narrative": "light",
+    "tone": "heroic",
+    "notes": "",
+    "features": "interiors,rooftops,secrets,bystanders,street_events,companions,stealth,side_jobs,property"
+  },
+  "review": true,
+  "gameId": "k6vrxi8iy3sg74hn",
+  "plan": {
+    "title": "Bellwater Wake",
+    "pitch": "Pilot boats through checkpoint canal races, dodge the Harbour Patrol and win the Lagoon Cup. You are Juno Pell, a new skipper with a borrowed rowboat in the canal town of Bellwater, and you want to win the Lagoon Cup. To enter it you must win four canal races, buy faster boats and open the Great Lock",
+    "loop": "Steer your boat through checkpoint rings along the canals and take tight lines past bridges and barges. Between races, earn Lagoon Marks from rooftop stashes and side jobs, then buy a faster boat.",
+    "view": "open",
+    "camera": "chase",
+    "places": [
+      {
+        "name": "Bellwater Quay",
+        "about": "Teaches boating, checkpoint rings and one Patrol star in the Quay Sprint."
+      },
+      {
+        "name": "Saltreed Docks",
+        "about": "Busy barges and cranes; the Crane Row race weaves between moving ships."
+      },
+      {
+        "name": "Lantern Gardens",
+        "about": "A breezy park of narrow channels and low bridges; rooftop stashes reward vault."
+      },
+      {
+        "name": "Copper Reach",
+        "about": "Heavy patrols and tight canals; race 4 tests losing stars mid-race."
+      },
+      {
+        "name": "The Great Lock",
+        "about": "Sneak past lock guards, push blocks onto plates and time sluice jets to open the lagoon."
+      },
+      {
+        "name": "Sunbar Lagoon",
+        "about": "The Lagoon Cup: a long checkpoint run across open water and sandbars."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Juno Pell",
+        "role": "You",
+        "about": "Juno wants to win the Lagoon Cup and prove a rookie with a rowboat can become champion."
+      },
+      {
+        "name": "Odile Brune",
+        "role": "main quest giver",
+        "about": "Odile wants a fair, safe season and a new champion who earns the Lagoon Cup honestly."
+      },
+      {
+        "name": "Teo Lindqvist",
+        "role": "shopkeeper",
+        "about": "Teo wants to see his Swift Gull and Copper Dart win races with a good skipper aboard."
+      },
+      {
+        "name": "Nan Fairweather",
+        "role": "side job giver",
+        "about": "Nan wants her fish delivered fast and fresh from the docks to the quay."
+      },
+      {
+        "name": "Cass Vane",
+        "role": "rival",
+        "about": "Cass wants to win her fifth Lagoon Cup and keep every rookie behind her."
+      },
+      {
+        "name": "Ivy Marsh",
+        "role": "act two giver",
+        "about": "Ivy wants the Garden Loop raced again and the rooftop Brass Pennants found."
+      },
+      {
+        "name": "Ollie Finch",
+        "role": "informant",
+        "about": "Ollie wants a little company in his crane cab and the best gossip on the water."
+      },
+      {
+        "name": "Lio Ash",
+        "role": "someone to save",
+        "about": "Lio wants to stop fixing Cass's boats for nothing and crew for a skipper who treats him fairly."
+      },
+      {
+        "name": "Sergeant Hale",
+        "role": "law",
+        "about": "Sergeant Hale wants calm canals and no racer speeding through the no-wake zones."
+      },
+      {
+        "name": "Otto Kell",
+        "role": "lock keeper",
+        "about": "Otto wants the Great Lock opened for the Cup without anyone getting soaked or hurt."
+      }
+    ],
+    "story": [
+      {
+        "title": "Leaky Start",
+        "about": "You just got your racing papers. Talk to Odile Brune at the Race Office in Bellwater Quay to get your first boat. Missions: Sign On, Fish for Pier Twelve, Quay Sprint, A Faster Hull."
+      },
+      {
+        "title": "Through the Locks",
+        "about": "Cass Vane says you will never pass the Garden Lock. Win the Crane Row Run in Saltreed Docks to raise it. Missions: Crane Row Run, Up the Bell Tower, Garden Loop."
+      },
+      {
+        "title": "The Great Lock",
+        "about": "Cass Vane turned the Harbour Patrol against you. Win the Copper Dash in Copper Reach clean, then open the Great Lock to reach the Lagoon Cup. Missions: Buy the Copper Dart, Copper Dash, Open the Great Lock."
+      },
+      {
+        "title": "The Lagoon Cup",
+        "about": "In Sunbar Lagoon, Juno races the Copper Dart from the Cup Buoy past the Sandbar Light and must reach the Finish Pavilion ahead of Cass Vane before the Patrol gives her three stars."
+      }
+    ],
+    "systems": [
+      "Cars and bikes to steal and drive",
+      "Police and a wanted level",
+      "Gangs that hold their own turf",
+      "Guns, ammo and money to spend",
+      "Buildings you can go into and search",
+      "Rooftops to climb, with ladders, jumps and zip lines",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "People in the street who talk back",
+      "Things that happen in the street without a mission",
+      "Allies who follow you and fight beside you",
+      "Sneaking past guards and tailing targets",
+      "Side jobs for cash: fares, deliveries and bounties",
+      "Places to buy that become safehouses and pay income",
+      "Body armour that soaks up hits",
+      "A story in 3 acts with 3 endings"
+    ],
+    "minutes": 35,
+    "caveats": [
+      "the prompt asked for racing games, which this engine cannot make yet (no a race track with laps and a starting grid); made the closest game the creator picked: City of crime"
+    ]
+  },
+  "planRound": 0,
+  "failure": {
+    "stage": "assets",
+    "error": "PipelineError",
+    "seconds": 317,
+    "kind": "unproven",
+    "codes": [
+      "open.stage_invalid",
+      "playtest.open_mission_failed",
+      "playtest.open_mission_stuck",
+      "playtest.open_race_short"
+    ],
+    "told": true
+  },
+  "error": "We could not make \"The Lagoon Cup\" (its step \"Race from Cup Buoy to Sandbar Light, 6 rings\" can never be done), \"Crane Row Run\" (the test player could not finish \"Drive the Swift Gull to Crane Row\") and \"Copper Dash\" (the test player could not find the way to Clocktower Steps) playable, so we stopped instead of publishing a game that cannot Try again, or ask for a smaller world or a shorter story."
+}

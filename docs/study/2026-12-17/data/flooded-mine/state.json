@@ -1,0 +1,162 @@
+{
+  "slug": "flooded-mine",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797467029828,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "4wxrnwxg6zwatcee",
+  "intakeMs": 4561,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": false,
+  "controls": {
+    "asked": {
+      "preset": "wasd"
+    },
+    "steps": [
+      {
+        "did": "keyboard layout wasd",
+        "status": ""
+      }
+    ],
+    "kind": "top",
+    "summary": "The usual controls",
+    "status": "",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"structure\"",
+    "question \"combat\" has no option melee",
+    "no question \"progression\""
+  ],
+  "answers": {
+    "combat": "close",
+    "difficulty": "standard",
+    "tone": "spooky",
+    "genre": "roguelite_chambers",
+    "length": "standard",
+    "narrative": "light"
+  },
+  "buildStartedAt": 1797467039863,
+  "startBody": {
+    "answers": {
+      "genre": "roguelite_chambers",
+      "combat": "close",
+      "length": "standard",
+      "difficulty": "standard",
+      "narrative": "light",
+      "tone": "spooky"
+    },
+    "review": true
+  },
+  "controlsSent": null,
+  "changesSent": 1,
+  "changesShown": "What we changed to make it playable\n\nThe game differs from what you asked for in these ways:\n\n\"Flooded Galleries\" was made simpler to make the game playable: it lost its choice and is easier to get through.\n\"Warden's Sump\" was made simpler to make the game playable: it is easier to get through.\nThe boss \"The Deep Warden\" was made easier to make the game playable: it has less health and its attacks are softer.\n\"Boulder Crab\", \"Blast Beetle\", \"Drowned Miner\" and \"Rock Crab\" hit softer than written (about half less damage each hit): the playtest found them too hard for the difficulty you chose.",
+  "play": {
+    "playNowShown": true,
+    "titleShown": true,
+    "titleMs": 266,
+    "creator": {
+      "reviseButton": true,
+      "controlsSave": true,
+      "inGallery": true,
+      "galleryNote": true,
+      "contentNotice": false,
+      "privateTag": false
+    },
+    "reviseLabel": "Edit game, 3 of 3 edits left",
+    "published": true,
+    "version": 1
+  },
+  "published": true,
+  "version": 1,
+  "finishedAt": 1797467223611,
+  "shots": {
+    "asked": 1,
+    "uploaded": 1,
+    "status": [
+      200
+    ],
+    "askedAt": 1797467183863,
+    "started": {
+      "status": 200,
+      "afterAskMs": 261
+    }
+  },
+  "status": "done",
+  "gameId": "hjfuqmqi825tcvb6",
+  "cost": {
+    "usd": 1.0154,
+    "tokensIn": 287172,
+    "tokensOut": 23295,
+    "images": 3
+  },
+  "changes": [
+    "\"Flooded Galleries\" was made simpler to make the game playable: it lost its choice and is easier to get through.",
+    "\"Warden's Sump\" was made simpler to make the game playable: it is easier to get through.",
+    "The boss \"The Deep Warden\" was made easier to make the game playable: it has less health and its attacks are softer.",
+    "\"Boulder Crab\", \"Blast Beetle\", \"Drowned Miner\" and \"Rock Crab\" hit softer than written (about half less damage each hit): the playtest found them too hard for the difficulty you chose."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 4170
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 37917
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 12872
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 15969
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 88583
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 72226
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 72061
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 23574
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 183748
+}

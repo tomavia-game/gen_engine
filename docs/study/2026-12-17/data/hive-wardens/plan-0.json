@@ -1,0 +1,68 @@
+{
+  "plan": {
+    "title": "Sting Operation",
+    "pitch": "Duel three giant garden bugs back to back with your smoker and honey-dipper staff. You are a tiny, fearless beekeeper who smacks giant garden monsters with a sticky staff.",
+    "loop": "Read a boss's wind-up, dodge it, then rush in close to swing and smoke it. Win, then pick one new power.",
+    "view": "side",
+    "places": [
+      {
+        "name": "Hive Porch",
+        "about": "Teaches swing, smoke and dash on Sleepy Slugs; Granny Comb points you to the Rose Bed."
+      },
+      {
+        "name": "Rose Bed",
+        "about": "Giant duel: jump shockwaves, dodge thorn spikes, punish the Thorn Beetle after its slam."
+      },
+      {
+        "name": "Pea Trellis",
+        "about": "Duelist fight: dash through the Mantis Duchess's slash combos and strike her recovery."
+      },
+      {
+        "name": "Hornet Nest",
+        "about": "Finale remix: drone waves, ring bursts, then old beetle and mantis moves at speed."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Tansy",
+        "role": "You",
+        "about": "A pocket-sized beekeeper who protects the Hive from anything that buzzes, crawls or snips."
+      },
+      {
+        "name": "Granny Comb",
+        "role": "mentor",
+        "about": "Retired beekeeper who sends you to beat the Thorn Beetle first; she secretly fought the Hornet Queen once and lost."
+      },
+      {
+        "name": "Bumble",
+        "role": "comic relief",
+        "about": "A chubby bee who warns you about each boss's biggest attack, then hides behind your hat."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Granny Comb says the Hornet Queen wants the Hive's honey."
+      },
+      {
+        "title": "Part 2",
+        "about": "You beat the Thorn Beetle and pick your first power."
+      },
+      {
+        "title": "Part 3",
+        "about": "You beat the Mantis Duchess and pick another power."
+      },
+      {
+        "title": "Part 4",
+        "about": "The Hornet Queen attacks using moves from both earlier bosses."
+      },
+      {
+        "title": "Part 5",
+        "about": "You beat the Hornet Queen and the Hive is safe."
+      }
+    ],
+    "systems": [],
+    "minutes": 8
+  },
+  "planRound": 0
+}

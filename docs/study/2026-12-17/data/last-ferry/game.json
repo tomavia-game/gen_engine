@@ -1,0 +1,24 @@
+{
+  "id": "r4zx9szfzm9mz7wx",
+  "title": "Last Ferry Out",
+  "tagline": "Scavenge, craft and barricade a drowned port city to get your sister on the last ferry.",
+  "synopsis": "You are Ines Varga, a ferry mechanic who must save her little sister Dani from a city overrun by infected. Scavenge Scrap, craft weapons and barricades, and hold the Varga Workshop against Night Crawlers each night. Sneak past infected, pry open the Fishgut Docks, and fight your way to Pier Twelve Terminal to beat Teague.",
+  "view": "top",
+  "render": "3d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/r4zx9szfzm9mz7wx/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/r4zx9szfzm9mz7wx/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/r4zx9szfzm9mz7wx/a/8006e6932a-titlecard.jpg",
+  "published": true,
+  "createdAt": 1797468309807,
+  "mature": true,
+  "themes": [
+    "violence",
+    "guns",
+    "crime",
+    "gore"
+  ],
+  "open": true,
+  "difficulty": "tough",
+  "contentVersion": 1
+}

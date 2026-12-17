@@ -1,0 +1,22 @@
+{
+  "order": 3,
+  "round_a": false,
+  "slug": "flooded-mine",
+  "kind": "top view runs through chains of rooms (roguelite), level-up choices, standard (confirms the one-life check and the rooms of a boss's region, #260, in a new game; one content edit)",
+  "prompt": "A game of short runs. I am a miner with a lantern and a pickaxe going down a flooded mine, room after room. Every room has cave bats, rock crabs and falling stones; after each room I choose one of three upgrades for my lantern or my pickaxe. If I fall I start a new run. The Deep Warden waits in the last room.",
+  "answers": {
+    "structure": "runs",
+    "combat": "melee",
+    "progression": "level_ups",
+    "length": "standard",
+    "difficulty": "standard",
+    "tone": "spooky"
+  },
+  "controls": {
+    "preset": "wasd"
+  },
+  "revisions": [
+    "Add a shop in the first room that sells a healing flask."
+  ],
+  "round": "d"
+}

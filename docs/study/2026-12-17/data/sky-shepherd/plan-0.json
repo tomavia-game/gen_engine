@@ -1,0 +1,113 @@
+{
+  "plan": {
+    "title": "Woolwind",
+    "pitch": "Ride a giant sky-goat across floating islands, find lost lambs, and calm the Storm Crown. Fen is a young shepherd from Meadowhome whose family flock was scattered across the sky islands by a great storm. To bring every lamb home, Fen must tame a sky-goat, ring the four old shrines and calm Nimba, the Thunder Spirit of the Storm Crown, whose storms keep scattering the herds.",
+    "loop": "Ride between islands, spot a bleat or a glowing shrine, solve a small puzzle or dodge the wind, and grow your herd.",
+    "view": "open",
+    "camera": "chase",
+    "places": [
+      {
+        "name": "Meadowhome",
+        "about": "Learn to move, talk and search cottages; find your first lamb by the Old Well."
+      },
+      {
+        "name": "Clover Terraces",
+        "about": "Tame the Wild Sky-Goat with Cloudclover and ride; dodge Puffball Rams."
+      },
+      {
+        "name": "Windmill Reach",
+        "about": "Ride the wind roads, vault bridge gaps, and help Pip mend the Long Bridge."
+      },
+      {
+        "name": "Mistpine Isle",
+        "about": "Sneak past Gust Sprites in foggy pines to reach the hidden Mist Shrine."
+      },
+      {
+        "name": "Frostcap Heights",
+        "about": "Climb icy cliffs, time Hail Hopper landings, and ring the Frost Shrine."
+      },
+      {
+        "name": "Storm Crown",
+        "about": "Ring 4 Storm Bells while lightning strikes in rhythm; calm the Thunder Spirit."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Fen",
+        "role": "You",
+        "about": "Fen wants to bring all the lost lambs home to Meadowhome and keep the flock together."
+      },
+      {
+        "name": "Granny Wren",
+        "role": "main quest giver",
+        "about": "She wants Fen to find every lost lamb and, at last, to calm the Thunder Spirit she once met."
+      },
+      {
+        "name": "Mossa",
+        "role": "shopkeeper",
+        "about": "She wants Wool Coins for her Honey Buns, Cloudclover and Springy Boots, and someone to chat with."
+      },
+      {
+        "name": "Farmer Tobb",
+        "role": "second quest giver",
+        "about": "He wants his terraces calm and the Wild Sky-Goat in good hands."
+      },
+      {
+        "name": "Pip",
+        "role": "bridge keeper and race host",
+        "about": "She wants the Long Bridge mended and someone fast enough to race her."
+      },
+      {
+        "name": "Biscuit",
+        "role": "companion",
+        "about": "He wants to stay close to Fen and sniff out every hidden lamb."
+      },
+      {
+        "name": "Nimba",
+        "role": "rival",
+        "about": "She wants her lost calf back and pulls every lamb toward the Storm Crown in her grief."
+      },
+      {
+        "name": "Hollis",
+        "role": "informant",
+        "about": "He wants quiet in his pines and someone to finally read the Old Herder's Note."
+      },
+      {
+        "name": "Lark",
+        "role": "ally",
+        "about": "She wants the storm over the Storm Crown to end so she can see the stars again."
+      }
+    ],
+    "story": [
+      {
+        "title": "Lambs on the Wind",
+        "about": "The storm scattered your family flock across the sky. Find the first lost lamb with Granny Wren in Meadowhome. Missions: First Lamb Home, A Goat of Your Own, Ring the Clover Shrine."
+      },
+      {
+        "title": "Bridges and Breezes",
+        "about": "Nimba blew the lambs out to Windmill Reach. Get Springy Boots, help Pip mend the Long Bridge and follow the lambs to Mistpine Isle. Missions: Boots for the Gaps, Ride the Wind Roads, Mend the Long Bridge, Hush in Mistpine."
+      },
+      {
+        "title": "Up to the Storm Crown",
+        "about": "Nimba swept Biscuit away to Frostcap Heights. Climb up to save him, ring the last shrine and cross the Storm Bridge. Missions: The Old Herder's Note, Biscuit on the Ice, Ring the Frost Shrine."
+      },
+      {
+        "title": "Calm the Storm Crown",
+        "about": "In the Storm Crown, Fen rings the 4 Storm Bells in the Bell Court between the Static Cloud zaps, then walks to the Spirit's Nest and talks to Nimba to calm her."
+      }
+    ],
+    "systems": [
+      "Missions from people on the map",
+      "Ride or sail between districts",
+      "A shop that sells better gear",
+      "Buildings you can go into and search",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "People in the street who talk back",
+      "Allies who follow you and fight beside you",
+      "Animals to hunt and tame, including one you can ride",
+      "A story in 3 acts with 2 endings"
+    ],
+    "minutes": 35
+  },
+  "planRound": 0
+}

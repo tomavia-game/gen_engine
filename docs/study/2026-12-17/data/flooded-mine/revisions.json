@@ -1,0 +1,43 @@
+{
+  "gameId": "hjfuqmqi825tcvb6",
+  "entries": [
+    {
+      "i": 1,
+      "prompt": "Add a shop in the first room that sells a healing flask.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797467226922,
+      "httpStatus": 200,
+      "jobId": "9ec4hap968ezjkf8",
+      "finishedAt": 1797467258368,
+      "pageSaidDone": true,
+      "pageOutcome": "published",
+      "changesShown": [
+        "Added a character: Nell the Peddler.",
+        "Added an item: the Healing Flask.",
+        "Rewrote 1 other line of text.",
+        "And 1 more change: see Your edits."
+      ],
+      "pageText": "Your edit is done.\n\nAdded a character: Nell the Peddler.\nAdded an item: the Healing Flask.\nRewrote 1 other line of text.\nAnd 1 more change: see Your edits.\nPlay the new version\nNot now",
+      "seconds": 31.4,
+      "outcome": "published",
+      "cost": 0.2777,
+      "changes": [
+        "Added a character: Nell the Peddler.",
+        "Added an item: the Healing Flask.",
+        "Rewrote 1 other line of text.",
+        "The Upper Drifts: 1 object added."
+      ],
+      "version": 2,
+      "gameVersion": 2,
+      "published": true,
+      "bundle": "bundle-v2.json",
+      "historyShown": "Edit 1\njust now\n\n“Add a shop in the first room that sells a healing flask.”\n\nMade version 2.\n\nAdded a character: Nell the Peddler.\nAdded an item: the Healing Flask.\nRewrote 1 other line of text.\nThe Upper Drifts: 1 object added.",
+      "countAfter": "2 of 3 edits left"
+    }
+  ],
+  "revisions": {
+    "used": 1,
+    "limit": 3
+  }
+}

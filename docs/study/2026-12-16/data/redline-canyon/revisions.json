@@ -51,10 +51,48 @@
       "error": "Your change would make the game say something it does not do: \"Watch for Patrol Spotters.\" names Patrol Spotter, but no Patrol Spotter appears anywhere in the game. Nothing was changed.",
       "gameVersion": 1,
       "published": true
+    },
+    {
+      "i": 3,
+      "prompt": "Add one more street race at night, through the town, before the Canyon Cup.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797469460523,
+      "httpStatus": 200,
+      "jobId": "9tjfybjixsaq8pd7",
+      "finishedAt": 1797469677571,
+      "pageSaidDone": true,
+      "pageOutcome": "published",
+      "changesShown": [
+        "Rewrote the banner of Red Rock Rim, which the change had made untrue: \"Red Rock Rim: Kit Arno races the cliff road.\"",
+        "Added a mission: \"Midnight Town Run\".",
+        "Rewrote what 2 characters say: Dee Varga and Tess Ramos.",
+        "And 5 more changes: see Your edits."
+      ],
+      "pageText": "Your edit is done.\n\nRewrote the banner of Red Rock Rim, which the change had made untrue: \"Red Rock Rim: Kit Arno races the cliff road.\"\nAdded a mission: \"Midnight Town Run\".\nRewrote what 2 characters say: Dee Varga and Tess Ramos.\nAnd 5 more changes: see Your edits.\nPlay the new version\nNot now",
+      "seconds": 217,
+      "outcome": "published",
+      "cost": 1.1971,
+      "changes": [
+        "Rewrote the banner of Red Rock Rim, which the change had made untrue: \"Red Rock Rim: Kit Arno races the cliff road.\"",
+        "Added a mission: \"Midnight Town Run\".",
+        "Rewrote what 2 characters say: Dee Varga and Tess Ramos.",
+        "Rewrote 1 other line of text.",
+        "Neon Strip: 1 object added and enemies there changed.",
+        "Juniper Heights: enemies there changed.",
+        "The Slag Mill Yards: enemies there changed.",
+        "And 2 more changes."
+      ],
+      "version": 4,
+      "gameVersion": 4,
+      "published": true,
+      "bundle": "bundle-v4.json",
+      "historyShown": "Edit 1\njust now\n\n“Add one more street race at night, through the town, before the Canyon Cup.”\n\nMade version 4.\n\nRewrote the banner of Red Rock Rim, which the change had made untrue: \"Red Rock Rim: Kit Arno races the cliff road.\"\nAdded a mission: \"Midnight Town Run\".\nRewrote what 2 characters say: Dee Varga and Tess Ramos.\nRewrote 1 other line of text.\nNeon Strip: 1 object added and enemies there changed.\nJuniper Heights: enemies there changed.\nThe Slag Mill Yards: enemies there changed.\nAnd 2 more changes.",
+      "countAfter": "2 of 3 edits left"
     }
   ],
   "revisions": {
-    "used": 0,
+    "used": 1,
     "limit": 3
   }
 }

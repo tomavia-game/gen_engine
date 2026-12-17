@@ -1,0 +1,20 @@
+{
+  "order": 6,
+  "round_a": true,
+  "slug": "sky-shepherd",
+  "kind": "Round A's prompt and answers again. open adventure, floating islands with mounts, relaxed, sprawling; the job that failed to build in round B (#169), made again on the closing build",
+  "prompt": "A gentle open-world adventure across floating sky islands joined by rope bridges and wind roads. I am a young shepherd who tames and rides giant woolly sky-goats, helps the island villagers with their troubles, finds lost lambs and old shrines, and at last rides to the Storm Crown island to calm the thunder spirit that is scattering the herds.",
+  "answers": {
+    "structure": "open_world",
+    "camera": "chase",
+    "size": "L",
+    "difficulty": "relaxed",
+    "tone": "cozy",
+    "features": "interiors,secrets,bystanders,companions,animals"
+  },
+  "controls": {
+    "gamepadPreset": "pad_swapped"
+  },
+  "revisions": [],
+  "round": "d"
+}

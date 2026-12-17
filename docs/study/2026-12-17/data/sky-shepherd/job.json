@@ -1,0 +1,579 @@
+{
+  "id": "cycx6j8nz4pvrxsd",
+  "status": "failed",
+  "prompt": "A gentle open-world adventure across floating sky islands joined by rope bridges and wind roads. I am a young shepherd who tames and rides giant woolly sky-goats, helps the island villagers with their troubles, finds lost lambs and old shrines, and at last rides to the Storm Crown island to calm the thunder spirit that is scattering the herds.",
+  "summary": "A gentle open-world adventure where a young shepherd rides sky-goats between floating islands, helps villagers, finds lost lambs and calms a storm spirit at the end.",
+  "questions": [
+    {
+      "id": "genre",
+      "text": "What kind of game should it be?",
+      "options": [
+        {
+          "id": "open_adventure",
+          "label": "Open adventure",
+          "hint": "Roam a big land of your choosing, take missions from the people you meet and ride to the final battle."
+        },
+        {
+          "id": "action_platformer",
+          "label": "Run, jump and fight",
+          "hint": "Bright stages, satisfying jumps and a boss at the top."
+        },
+        {
+          "id": "precision_platformer",
+          "label": "Tricky jumping challenge",
+          "hint": "Tight, tough jumps with instant retries and a summit to reach."
+        },
+        {
+          "id": "metroidvania_lite",
+          "label": "Explore a connected world",
+          "hint": "Find new powers that open paths you saw earlier."
+        }
+      ],
+      "default": "open_adventure",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses."
+    },
+    {
+      "id": "camera",
+      "text": "How should the camera follow you?",
+      "options": [
+        {
+          "id": "overhead",
+          "label": "From above",
+          "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+        },
+        {
+          "id": "chase",
+          "label": "Behind your shoulder",
+          "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+        },
+        {
+          "id": "first",
+          "label": "Through your eyes",
+          "hint": "First person: look around with the mouse or right stick and aim where you look."
+        }
+      ],
+      "default": "chase",
+      "kind": "one",
+      "group": "World",
+      "help": "The camera the game starts in."
+    },
+    {
+      "id": "size",
+      "text": "How big should the world be?",
+      "options": [
+        {
+          "id": "S",
+          "label": "Compact",
+          "hint": "A few close districts, quick to cross on foot."
+        },
+        {
+          "id": "M",
+          "label": "Roomy",
+          "hint": "Districts worth a ride between them."
+        },
+        {
+          "id": "L",
+          "label": "Sprawling",
+          "hint": "A big map with long rides and more to find off the road."
+        }
+      ],
+      "default": "M",
+      "kind": "one",
+      "group": "World",
+      "help": "How big the world is and how far apart its districts are.",
+      "advanced": true
+    },
+    {
+      "id": "combat",
+      "text": "How do you want to fight?",
+      "options": [
+        {
+          "id": "close",
+          "label": "Up close",
+          "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+        },
+        {
+          "id": "ranged",
+          "label": "From a distance",
+          "hint": "Bows, spells or blasters: keep your distance and aim."
+        },
+        {
+          "id": "mixed",
+          "label": "A bit of both",
+          "hint": "A close-range main attack plus something to throw or shoot."
+        },
+        {
+          "id": "hands_free",
+          "label": "Automatic",
+          "hint": "Your attacks fire by themselves; you focus on moving and choosing upgrades."
+        },
+        {
+          "id": "none",
+          "label": "No fighting",
+          "hint": "Sneak, explore, solve and talk your way through."
+        }
+      ],
+      "default": "none",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides the weapons you get and how you aim them.",
+      "advanced": true
+    },
+    {
+      "id": "progression",
+      "text": "How should your shepherd grow stronger?",
+      "options": [
+        {
+          "id": "collection",
+          "label": "Find hidden lambs and shrines",
+          "hint": "Collect lost lambs and shrines to open the way to the Storm Crown."
+        },
+        {
+          "id": "story",
+          "label": "Through helping villagers",
+          "hint": "Grow by helping islanders and making kind choices."
+        },
+        {
+          "id": "abilities",
+          "label": "Find new riding gear",
+          "hint": "Find boots, wings or tools that let you reach new islands."
+        }
+      ],
+      "default": "collection",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles."
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About twenty to thirty minutes in one open world."
+        },
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About thirty to forty-five minutes in one open world."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "About forty-five to sixty minutes in one open world."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests.",
+      "advanced": true
+    },
+    {
+      "id": "difficulty",
+      "text": "How challenging should it be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed",
+          "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Balanced",
+          "hint": "For someone who plays now and then. A fair challenge most players finish."
+        },
+        {
+          "id": "tough",
+          "label": "Tough",
+          "hint": "For practised players. Hard fights and tricky jumps."
+        }
+      ],
+      "default": "relaxed",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+    },
+    {
+      "id": "narrative",
+      "text": "How much story do you want?",
+      "options": [
+        {
+          "id": "light",
+          "label": "Just the action",
+          "hint": "A line or two to set the scene, then straight to playing."
+        },
+        {
+          "id": "some",
+          "label": "A little story",
+          "hint": "A few characters, a goal worth caring about and a satisfying ending."
+        },
+        {
+          "id": "rich",
+          "label": "Story first",
+          "hint": "Memorable characters, side quests and a choice that changes the ending."
+        }
+      ],
+      "default": "some",
+      "kind": "one",
+      "group": "Story",
+      "help": "Decides how many characters, conversations and side quests there are.",
+      "advanced": true
+    },
+    {
+      "id": "tone",
+      "text": "What should it feel like?",
+      "options": [
+        {
+          "id": "heroic",
+          "label": "Bright and heroic",
+          "hint": "Sunny skies, brave music and a big adventure."
+        },
+        {
+          "id": "cozy",
+          "label": "Warm and cosy",
+          "hint": "Soft colours, gentle music and friendly faces."
+        },
+        {
+          "id": "playful",
+          "label": "Silly and playful",
+          "hint": "Bouncy music, bold colours and things that make you smile."
+        },
+        {
+          "id": "mysterious",
+          "label": "Mysterious",
+          "hint": "Fog, ruins and quiet places that hide secrets."
+        },
+        {
+          "id": "spooky",
+          "label": "Spooky",
+          "hint": "Lanterns in the dark, creaking crypts and things that go bump."
+        },
+        {
+          "id": "intense",
+          "label": "Tense and intense",
+          "hint": "Danger everywhere, pounding music and fights that test you."
+        },
+        {
+          "id": "bittersweet",
+          "label": "Bittersweet",
+          "hint": "A quiet, wistful journey with a hopeful ending."
+        },
+        {
+          "id": "retro_scifi",
+          "label": "Neon sci-fi",
+          "hint": "Glowing cities, space stations and synth music."
+        }
+      ],
+      "default": "cozy",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing.",
+      "advanced": true
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    },
+    {
+      "id": "features",
+      "text": "Which extra systems should the world have?",
+      "options": [
+        {
+          "id": "interiors",
+          "label": "Buildings to search",
+          "hint": "Ordinary buildings can be entered and searched for loot."
+        },
+        {
+          "id": "rooftops",
+          "label": "Rooftops to climb",
+          "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+        },
+        {
+          "id": "secrets",
+          "label": "Hidden stashes",
+          "hint": "Hidden stashes and collectibles reward exploring off the roads."
+        },
+        {
+          "id": "bystanders",
+          "label": "People who talk back",
+          "hint": "People in the street can be spoken to and react to what the player does."
+        },
+        {
+          "id": "street_events",
+          "label": "Things that happen without a mission",
+          "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+        },
+        {
+          "id": "companions",
+          "label": "Allies who follow you",
+          "hint": "Allies who follow the player and fight beside them."
+        },
+        {
+          "id": "stealth",
+          "label": "Sneaking",
+          "hint": "Sneak past guards, tail targets and stay out of sight."
+        },
+        {
+          "id": "side_jobs",
+          "label": "Side jobs for cash",
+          "hint": "Repeatable paid work: fares, deliveries, bounties."
+        },
+        {
+          "id": "hunger",
+          "label": "Hunger and cooking",
+          "hint": "Hunger and food: hunt, cook and eat to stay strong."
+        },
+        {
+          "id": "animals",
+          "label": "Animals to hunt and tame",
+          "hint": "Wild animals to hunt and tame, pets and steeds."
+        },
+        {
+          "id": "fishing",
+          "label": "Fishing",
+          "hint": "Catch fish with a rod."
+        }
+      ],
+      "default": "interiors,secrets,bystanders,companions,animals",
+      "kind": "many",
+      "max": 11,
+      "group": "Systems",
+      "help": "Optional systems for the open world. Anything left unticked is left out.",
+      "advanced": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3347
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 106083
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 26672
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 43098
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "failed",
+      "note": "Finding art"
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "failed",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "failed",
+      "note": "Simplifying a mission the playtest could not finish"
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "pending"
+    }
+  ],
+  "pct": 90,
+  "reveal": {
+    "title": "Woolwind",
+    "tagline": "Ride a giant sky-goat across floating islands, find lost lambs, and calm the Storm Crown.",
+    "cast": [
+      "Fen",
+      "Granny Wren",
+      "Mossa",
+      "Farmer Tobb",
+      "Pip",
+      "Biscuit"
+    ],
+    "regions": [
+      "Meadowhome",
+      "Clover Terraces",
+      "Windmill Reach",
+      "Mistpine Isle",
+      "Frostcap Heights",
+      "Storm Crown"
+    ],
+    "notes": [
+      "Every lamb you bring home calms the sky a little",
+      "Feed Cloudclover to a wild sky-goat and ride it",
+      "Biscuit barks when a lost lamb is close"
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/k2bgngv8echvhrsw/a/2a21c46a9e-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 2.3004,
+    "tokensIn": 588831,
+    "tokensOut": 53650,
+    "images": 5
+  },
+  "createdAt": 1797468530613,
+  "updatedAt": 1797469107459,
+  "answers": {
+    "genre": "open_adventure",
+    "camera": "chase",
+    "size": "L",
+    "combat": "none",
+    "progression": "collection",
+    "length": "standard",
+    "difficulty": "relaxed",
+    "narrative": "some",
+    "tone": "cozy",
+    "notes": "",
+    "features": "interiors,secrets,bystanders,companions,animals"
+  },
+  "review": true,
+  "gameId": "k2bgngv8echvhrsw",
+  "plan": {
+    "title": "Woolwind",
+    "pitch": "Ride a giant sky-goat across floating islands, find lost lambs, and calm the Storm Crown. Fen is a young shepherd from Meadowhome whose family flock was scattered across the sky islands by a great storm. To bring every lamb home, Fen must tame a sky-goat, ring the four old shrines and calm Nimba, the Thunder Spirit of the Storm Crown, whose storms keep scattering the herds.",
+    "loop": "Ride between islands, spot a bleat or a glowing shrine, solve a small puzzle or dodge the wind, and grow your herd.",
+    "view": "open",
+    "camera": "chase",
+    "places": [
+      {
+        "name": "Meadowhome",
+        "about": "Learn to move, talk and search cottages; find your first lamb by the Old Well."
+      },
+      {
+        "name": "Clover Terraces",
+        "about": "Tame the Wild Sky-Goat with Cloudclover and ride; dodge Puffball Rams."
+      },
+      {
+        "name": "Windmill Reach",
+        "about": "Ride the wind roads, vault bridge gaps, and help Pip mend the Long Bridge."
+      },
+      {
+        "name": "Mistpine Isle",
+        "about": "Sneak past Gust Sprites in foggy pines to reach the hidden Mist Shrine."
+      },
+      {
+        "name": "Frostcap Heights",
+        "about": "Climb icy cliffs, time Hail Hopper landings, and ring the Frost Shrine."
+      },
+      {
+        "name": "Storm Crown",
+        "about": "Ring 4 Storm Bells while lightning strikes in rhythm; calm the Thunder Spirit."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Fen",
+        "role": "You",
+        "about": "Fen wants to bring all the lost lambs home to Meadowhome and keep the flock together."
+      },
+      {
+        "name": "Granny Wren",
+        "role": "main quest giver",
+        "about": "She wants Fen to find every lost lamb and, at last, to calm the Thunder Spirit she once met."
+      },
+      {
+        "name": "Mossa",
+        "role": "shopkeeper",
+        "about": "She wants Wool Coins for her Honey Buns, Cloudclover and Springy Boots, and someone to chat with."
+      },
+      {
+        "name": "Farmer Tobb",
+        "role": "second quest giver",
+        "about": "He wants his terraces calm and the Wild Sky-Goat in good hands."
+      },
+      {
+        "name": "Pip",
+        "role": "bridge keeper and race host",
+        "about": "She wants the Long Bridge mended and someone fast enough to race her."
+      },
+      {
+        "name": "Biscuit",
+        "role": "companion",
+        "about": "He wants to stay close to Fen and sniff out every hidden lamb."
+      },
+      {
+        "name": "Nimba",
+        "role": "rival",
+        "about": "She wants her lost calf back and pulls every lamb toward the Storm Crown in her grief."
+      },
+      {
+        "name": "Hollis",
+        "role": "informant",
+        "about": "He wants quiet in his pines and someone to finally read the Old Herder's Note."
+      },
+      {
+        "name": "Lark",
+        "role": "ally",
+        "about": "She wants the storm over the Storm Crown to end so she can see the stars again."
+      }
+    ],
+    "story": [
+      {
+        "title": "Lambs on the Wind",
+        "about": "The storm scattered your family flock across the sky. Find the first lost lamb with Granny Wren in Meadowhome. Missions: First Lamb Home, A Goat of Your Own, Ring the Clover Shrine."
+      },
+      {
+        "title": "Bridges and Breezes",
+        "about": "Nimba blew the lambs out to Windmill Reach. Get Springy Boots, help Pip mend the Long Bridge and follow the lambs to Mistpine Isle. Missions: Boots for the Gaps, Ride the Wind Roads, Mend the Long Bridge, Hush in Mistpine."
+      },
+      {
+        "title": "Up to the Storm Crown",
+        "about": "Nimba swept Biscuit away to Frostcap Heights. Climb up to save him, ring the last shrine and cross the Storm Bridge. Missions: The Old Herder's Note, Biscuit on the Ice, Ring the Frost Shrine."
+      },
+      {
+        "title": "Calm the Storm Crown",
+        "about": "In the Storm Crown, Fen rings the 4 Storm Bells in the Bell Court between the Static Cloud zaps, then walks to the Spirit's Nest and talks to Nimba to calm her."
+      }
+    ],
+    "systems": [
+      "Missions from people on the map",
+      "Ride or sail between districts",
+      "A shop that sells better gear",
+      "Buildings you can go into and search",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "People in the street who talk back",
+      "Allies who follow you and fight beside you",
+      "Animals to hunt and tame, including one you can ride",
+      "A story in 3 acts with 2 endings"
+    ],
+    "minutes": 35
+  },
+  "planRound": 0,
+  "failure": {
+    "stage": "assets",
+    "error": "PipelineError",
+    "seconds": 464,
+    "kind": "unproven",
+    "codes": [
+      "playtest.open_mission_stuck"
+    ],
+    "told": true
+  },
+  "error": "We could not make \"Ring the Frost Shrine\" playable: the test player could not finish \"Ring the Frost Shrine\", so we stopped instead of publishing a game that cannot be finished. Try again, or ask for a smaller world or a shorter story."
+}

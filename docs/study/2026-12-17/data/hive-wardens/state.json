@@ -1,0 +1,222 @@
+{
+  "slug": "hive-wardens",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797466776622,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "8nhjmtifg8yrd5m2",
+  "intakeMs": 4338,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": false,
+  "controls": {
+    "asked": {
+      "preset": "arrows"
+    },
+    "steps": [
+      {
+        "did": "keyboard layout arrows",
+        "status": "Arrow keys: Move with the arrows; attacks on A, S and D."
+      }
+    ],
+    "kind": "side",
+    "summary": "Arrow keys",
+    "status": "Arrow keys: Move with the arrows; attacks on A, S and D.",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"combat\""
+  ],
+  "answers": {
+    "view": "side",
+    "difficulty": "tough",
+    "tone": "playful",
+    "genre": "boss_rush",
+    "structure": "bosses",
+    "camera": "chase",
+    "size": "M",
+    "progression": "level_ups",
+    "length": "quick",
+    "features": "interiors,secrets,bystanders,companions,animals"
+  },
+  "buildStartedAt": 1797466787522,
+  "startBody": {
+    "answers": {
+      "view": "side",
+      "genre": "boss_rush",
+      "structure": "bosses",
+      "camera": "chase",
+      "size": "M",
+      "progression": "level_ups",
+      "length": "quick",
+      "difficulty": "tough",
+      "tone": "playful",
+      "features": "interiors,secrets,bystanders,companions,animals"
+    },
+    "review": true,
+    "controls": {
+      "keyboard": {
+        "move_up": [
+          "ArrowUp"
+        ],
+        "move_down": [
+          "ArrowDown"
+        ],
+        "move_left": [
+          "ArrowLeft"
+        ],
+        "move_right": [
+          "ArrowRight"
+        ],
+        "attack": [
+          "KeyA",
+          "Mouse0"
+        ],
+        "secondary": [
+          "KeyS",
+          "Mouse2"
+        ],
+        "special": [
+          "KeyD",
+          "KeyQ"
+        ]
+      }
+    }
+  },
+  "controlsSent": {
+    "keyboard": {
+      "move_up": [
+        "ArrowUp"
+      ],
+      "move_down": [
+        "ArrowDown"
+      ],
+      "move_left": [
+        "ArrowLeft"
+      ],
+      "move_right": [
+        "ArrowRight"
+      ],
+      "attack": [
+        "KeyA",
+        "Mouse0"
+      ],
+      "secondary": [
+        "KeyS",
+        "Mouse2"
+      ],
+      "special": [
+        "KeyD",
+        "KeyQ"
+      ]
+    }
+  },
+  "changesSent": 1,
+  "changesShown": "What we changed to make it playable\n\nThe game differs from what you asked for in these ways:\n\nA door the story opens now stays shut until then: Rose Bed Gate.\n\"Sleepy Slug\", \"Thorn Beetle\" and \"Hornet Queen\" hit harder than written (much more damage each hit): the playtest found them too easy for the difficulty you chose.\n\"Hornet Queen\" takes fewer hits to beat than written (about half less health): the playtest found it too hard for the difficulty you chose.",
+  "play": {
+    "playNowShown": true,
+    "titleShown": true,
+    "titleMs": 251,
+    "creator": {
+      "reviseButton": true,
+      "controlsSave": true,
+      "inGallery": true,
+      "galleryNote": true,
+      "contentNotice": false,
+      "privateTag": false
+    },
+    "reviseLabel": "Edit game, 3 of 3 edits left",
+    "published": true,
+    "version": 1
+  },
+  "published": true,
+  "version": 1,
+  "finishedAt": 1797466938538,
+  "shots": {
+    "asked": 1,
+    "uploaded": 1,
+    "status": [
+      200
+    ],
+    "askedAt": 1797466899289,
+    "started": {
+      "status": 200,
+      "afterAskMs": 366
+    }
+  },
+  "status": "done",
+  "gameId": "nupfxsb55xw9vxrn",
+  "cost": {
+    "usd": 1.1598,
+    "tokensIn": 271869,
+    "tokensOut": 23662,
+    "images": 7
+  },
+  "changes": [
+    "A door the story opens now stays shut until then: Rose Bed Gate.",
+    "\"Sleepy Slug\", \"Thorn Beetle\" and \"Hornet Queen\" hit harder than written (much more damage each hit): the playtest found them too easy for the difficulty you chose.",
+    "\"Hornet Queen\" takes fewer hits to beat than written (about half less health): the playtest found it too hard for the difficulty you chose."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3907
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 43154
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 11832
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 12007
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 53855
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 38127
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 34803
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 24531
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 151016
+}

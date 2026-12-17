@@ -1,0 +1,111 @@
+{
+  "plan": {
+    "title": "Last Ferry Out",
+    "pitch": "Scavenge, craft and barricade through a drowned port city to get your sister on the last ferry. The dead have taken the rainy port city, and ferry mechanic Ines Varga must get her sister Dani onto the last ferry before it sails from Pier Twelve Terminal. Teague, a looter boss who wants that ferry for his own crew, stands between them and the only way out.",
+    "loop": "Search buildings for food and scrap, craft better weapons, and sneak or fight past the infected. Get back to barricade the Workshop before every night.",
+    "view": "open",
+    "camera": "first",
+    "places": [
+      {
+        "name": "Rope Street",
+        "about": "Teaches scavenging, crafting and barricading; your first night holding the Workshop against Night Crawlers."
+      },
+      {
+        "name": "Kettle Hill",
+        "about": "Teaches sneaking past infected through houses; rescue Dani from the clinic."
+      },
+      {
+        "name": "Fishgut Docks",
+        "about": "Tests guns and driving against looter gunmen; meet Odile and Teague's deal."
+      },
+      {
+        "name": "Spill Yards",
+        "about": "Tests everything under pressure; steal fuel from the depot and escape a horde."
+      },
+      {
+        "name": "Pier Twelve Terminal",
+        "about": "Finale: fight through looters and infected to the ferry ramp and beat Teague."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Ines Varga",
+        "role": "You",
+        "about": "Ines wants to get her sister Dani onto the last ferry alive."
+      },
+      {
+        "name": "Hal Brody",
+        "role": "main quest giver",
+        "about": "Hal wants the Vargas out of the city before his bite turns him."
+      },
+      {
+        "name": "Dani Varga",
+        "role": "companion",
+        "about": "Dani wants to save as many people as she can, not just herself."
+      },
+      {
+        "name": "Marla Osei",
+        "role": "shopkeeper",
+        "about": "Marla wants Scrap and a seat on the ferry, and she sells to anyone to get both."
+      },
+      {
+        "name": "Captain Odile",
+        "role": "quest giver",
+        "about": "Odile wants the Fuel Cans so she can sail the refugees out after the last night."
+      },
+      {
+        "name": "Teague",
+        "role": "rival",
+        "about": "Teague wants the ferry for his crew and wants Ines working for him."
+      },
+      {
+        "name": "Reno",
+        "role": "informant",
+        "about": "Reno wants out from under Teague and a way onto the ferry."
+      },
+      {
+        "name": "Ama Quist",
+        "role": "ally",
+        "about": "Ama wants the names of the dead found and remembered."
+      },
+      {
+        "name": "Lio Sand",
+        "role": "family friend",
+        "about": "Lio wants the refugees on the dock kept alive until the ferry sails."
+      }
+    ],
+    "story": [
+      {
+        "title": "Before Dark",
+        "about": "The dead are in the streets. Barricade Varga Workshop on Rope Street, then bring Dani home from Saint Brin Clinic. Missions: Boards and Nails, Saint Brin Clinic, A Pistol from Marla."
+      },
+      {
+        "title": "The Dock Gate",
+        "about": "Teague wants the last ferry for his crew. Pry open the Dock Gate and reach Captain Odile in Fishgut Docks first. Missions: Bread Van Run, Odile's Price, Crane Nine."
+      },
+      {
+        "title": "The Last Ferry",
+        "about": "Teague has Dani. Steal the Fuel Cans from Spill Yards, free Dani and get a Ferry Ticket before the last night. Missions: Yard Chains, Teague's Warehouse, Whose Fuel."
+      },
+      {
+        "title": "Last Ferry Out",
+        "about": "At Pier Twelve Terminal, Ines shows the Ferry Ticket, fights through looters and infected to the Ferry Ramp and beats Teague as he turns infected."
+      }
+    ],
+    "systems": [
+      "Cars to steal and drive",
+      "Police and a wanted level",
+      "Gather, craft and build",
+      "Nights that get dangerous",
+      "Buildings you can go into and search",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "Allies who follow you and fight beside you",
+      "Sneaking past guards and tailing targets",
+      "Body armour that soaks up hits",
+      "Hunger and cold: hunt, cook, eat and keep warm",
+      "A story in 3 acts with 3 endings"
+    ],
+    "minutes": 40
+  },
+  "planRound": 0
+}

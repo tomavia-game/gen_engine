@@ -1,0 +1,20 @@
+{
+  "order": 5,
+  "round_a": false,
+  "slug": "last-ferry",
+  "kind": "city and survival together, a zombie outbreak, 18+ confirmed, first person, tough (the job that failed in round C on issues #216 to #219, made again after their fixes)",
+  "mature": true,
+  "prompt": "A zombie outbreak in a rainy port city, for adults: bloody and frightening. I am a ferry mechanic trying to get my sister out. Scavenge food and scrap, craft weapons, barricade a safehouse before each night, drive whatever still runs, shoot or sneak past the infected and the looters, and reach the last ferry before it leaves.",
+  "answers": {
+    "camera": "first",
+    "size": "M",
+    "difficulty": "tough",
+    "tone": "spooky",
+    "features": "interiors,stealth,companions,hunger,secrets"
+  },
+  "controls": {
+    "preset": "wasd"
+  },
+  "revisions": [],
+  "round": "d"
+}

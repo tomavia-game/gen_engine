@@ -1,0 +1,169 @@
+{
+  "slug": "hotel-heron",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797469134840,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "fx7w5pie23aahq3h",
+  "intakeMs": 4085,
+  "notice": "A mystery is made as a story adventure. Questioning someone is talking to them and choosing what to say, and clues are items you find and show or hand over. There is no evidence board, and the ending is a win or a loss.\n\n1\nWhat kind of game should it be?\n\nDecides the kind of game: how it is laid out, the enemies and the bosses.\n\nA story with choices\nMeet characters, help them, and make a choice the ending remembers.\nRun, jump and fight\nBright stages, satisfying jumps and a boss at the top.\nTricky jumping challenge\nTight, tough jumps with instant retries and a summit to reach.\nExplore a connected world\nFind new powers that open paths you saw earlier.\nBlast your way forward\nNon-stop shooting through stages that end in huge bosses.\nClassic adventure\nA village, the wilds beyond and a dungeon with a monster at the bottom.",
+  "difficultyOffered": true,
+  "matureAsked": false,
+  "controls": {
+    "asked": {
+      "preset": "wasd"
+    },
+    "steps": [
+      {
+        "did": "keyboard layout wasd",
+        "status": ""
+      }
+    ],
+    "kind": "top",
+    "summary": "The usual controls",
+    "status": "",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"combat\""
+  ],
+  "answers": {
+    "genre": "story_adventure",
+    "difficulty": "relaxed",
+    "view": "top",
+    "structure": "town_and_dungeons",
+    "camera": "chase",
+    "size": "M",
+    "progression": "story",
+    "length": "standard",
+    "narrative": "rich",
+    "tone": "mysterious",
+    "features": "interiors,secrets,bystanders,companions,animals"
+  },
+  "buildStartedAt": 1797469145888,
+  "startBody": {
+    "answers": {
+      "view": "top",
+      "genre": "story_adventure",
+      "structure": "town_and_dungeons",
+      "camera": "chase",
+      "size": "M",
+      "progression": "story",
+      "length": "standard",
+      "difficulty": "relaxed",
+      "narrative": "rich",
+      "tone": "mysterious",
+      "features": "interiors,secrets,bystanders,companions,animals"
+    },
+    "review": true
+  },
+  "controlsSent": null,
+  "changesSent": 1,
+  "changesShown": "What we changed to make it playable\n\nThe game differs from what you asked for in these ways:\n\n\"Collect 3 Silver Spoons\" now asks for 2 instead of 3 to make the game playable: the game holds no more (\"Find 3 Silver Spoons in the hotel\").\nYou asked for no fighting: the Night Porter and three other creatures that could hurt you were taken out.\nThe game is shorter than asked: about 2 minutes for a first play, against the 15 minutes you chose.",
+  "play": {
+    "playNowShown": true,
+    "titleShown": true,
+    "titleMs": 535,
+    "creator": {
+      "reviseButton": true,
+      "controlsSave": true,
+      "inGallery": true,
+      "galleryNote": true,
+      "contentNotice": false,
+      "privateTag": false
+    },
+    "reviseLabel": "Edit game, 3 of 3 edits left",
+    "published": true,
+    "version": 1
+  },
+  "published": true,
+  "version": 1,
+  "finishedAt": 1797469337997,
+  "shots": {
+    "asked": 1,
+    "uploaded": 1,
+    "status": [
+      200
+    ],
+    "askedAt": 1797469293569,
+    "started": {
+      "status": 200,
+      "afterAskMs": 301
+    }
+  },
+  "status": "done",
+  "gameId": "ya48x73gmqtaz659",
+  "cost": {
+    "usd": 1.201,
+    "tokensIn": 324320,
+    "tokensOut": 32822,
+    "images": 4
+  },
+  "changes": [
+    "\"Collect 3 Silver Spoons\" now asks for 2 instead of 3 to make the game playable: the game holds no more (\"Find 3 Silver Spoons in the hotel\").",
+    "You asked for no fighting: the Night Porter and three other creatures that could hurt you were taken out.",
+    "The game is shorter than asked: about 2 minutes for a first play, against the 15 minutes you chose."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3548
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 56665
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 16260
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 23126
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 70984
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 47244
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 46845
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 26808
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 192109
+}

@@ -1,0 +1,1422 @@
+{
+  "id": "32uvjdt2ay5nqdf5",
+  "status": "done",
+  "prompt": "A zombie outbreak in a rainy port city, for adults: bloody and frightening. I am a ferry mechanic trying to get my sister out. Scavenge food and scrap, craft weapons, barricade a safehouse before each night, drive whatever still runs, shoot or sneak past the infected and the looters, and reach the last ferry before it leaves.",
+  "summary": "A ferry mechanic scavenges and crafts in a rainy port city overrun by infected, building barricades each night and racing to reach the last ferry to rescue a sister.",
+  "questions": [
+    {
+      "id": "genre",
+      "text": "What kind of game should the rescue be?",
+      "options": [
+        {
+          "id": "survival_sandbox",
+          "label": "Scavenge, craft and barricade",
+          "hint": "Gather parts, build tools and a safehouse, and survive the nights."
+        },
+        {
+          "id": "city_sandbox",
+          "label": "Roam the city and drive",
+          "hint": "Take jobs across the city, steal working cars and dodge crews and police."
+        },
+        {
+          "id": "open_adventure",
+          "label": "Journey to the ferry",
+          "hint": "Cross a land of your choosing, taking missions from survivors on the way."
+        }
+      ],
+      "default": "survival_sandbox",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses."
+    },
+    {
+      "id": "camera",
+      "text": "How should the camera follow you?",
+      "options": [
+        {
+          "id": "overhead",
+          "label": "From above",
+          "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+        },
+        {
+          "id": "chase",
+          "label": "Behind your shoulder",
+          "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+        },
+        {
+          "id": "first",
+          "label": "Through your eyes",
+          "hint": "First person: look around with the mouse or right stick and aim where you look."
+        }
+      ],
+      "default": "chase",
+      "kind": "one",
+      "group": "World",
+      "help": "The camera the game starts in."
+    },
+    {
+      "id": "size",
+      "text": "How big should the world be?",
+      "options": [
+        {
+          "id": "S",
+          "label": "Compact",
+          "hint": "A few close districts, quick to cross on foot."
+        },
+        {
+          "id": "M",
+          "label": "Roomy",
+          "hint": "Districts worth a ride between them."
+        },
+        {
+          "id": "L",
+          "label": "Sprawling",
+          "hint": "A big map with long rides and more to find off the road."
+        }
+      ],
+      "default": "M",
+      "kind": "one",
+      "group": "World",
+      "help": "How big the world is and how far apart its districts are.",
+      "advanced": true
+    },
+    {
+      "id": "combat",
+      "text": "How do you want to fight the infected and looters?",
+      "options": [
+        {
+          "id": "mixed",
+          "label": "Melee and thrown or fired weapons",
+          "hint": "Swing crafted weapons up close and throw or shoot when it is safer."
+        },
+        {
+          "id": "ranged",
+          "label": "From a distance",
+          "hint": "Keep your distance with guns and bows and avoid close contact."
+        },
+        {
+          "id": "close",
+          "label": "Up close only",
+          "hint": "Strike, dodge and strike again with crafted melee weapons."
+        },
+        {
+          "id": "none",
+          "label": "Sneak past everything",
+          "hint": "Avoid fights completely and slip past the infected and looters."
+        }
+      ],
+      "default": "mixed",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides the weapons you get and how you aim them."
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About twenty to thirty minutes in one open world."
+        },
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About thirty to forty-five minutes in one open world."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "About forty-five to sixty minutes in one open world."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests.",
+      "advanced": true
+    },
+    {
+      "id": "difficulty",
+      "text": "How challenging should it be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed",
+          "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Balanced",
+          "hint": "For someone who plays now and then. A fair challenge most players finish."
+        },
+        {
+          "id": "tough",
+          "label": "Tough",
+          "hint": "For practised players. Hard fights and tricky jumps."
+        }
+      ],
+      "default": "tough",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+    },
+    {
+      "id": "narrative",
+      "text": "How much story do you want?",
+      "options": [
+        {
+          "id": "light",
+          "label": "Just the action",
+          "hint": "A line or two to set the scene, then straight to playing."
+        },
+        {
+          "id": "some",
+          "label": "A little story",
+          "hint": "A few characters, a goal worth caring about and a satisfying ending."
+        },
+        {
+          "id": "rich",
+          "label": "Story first",
+          "hint": "Memorable characters, side quests and a choice that changes the ending."
+        }
+      ],
+      "default": "some",
+      "kind": "one",
+      "group": "Story",
+      "help": "Decides how many characters, conversations and side quests there are.",
+      "advanced": true
+    },
+    {
+      "id": "tone",
+      "text": "What should it feel like?",
+      "options": [
+        {
+          "id": "intense",
+          "label": "Tense and intense",
+          "hint": "Danger everywhere, pounding music and fights that test you."
+        },
+        {
+          "id": "heroic",
+          "label": "Bright and heroic",
+          "hint": "Sunny skies, brave music and a big adventure."
+        },
+        {
+          "id": "cozy",
+          "label": "Warm and cosy",
+          "hint": "Soft colours, gentle music and friendly faces."
+        },
+        {
+          "id": "playful",
+          "label": "Silly and playful",
+          "hint": "Bouncy music, bold colours and things that make you smile."
+        }
+      ],
+      "default": "intense",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing."
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    },
+    {
+      "id": "features",
+      "text": "Which extra systems should the world have?",
+      "options": [
+        {
+          "id": "interiors",
+          "label": "Buildings to search",
+          "hint": "Ordinary buildings can be entered and searched for loot."
+        },
+        {
+          "id": "rooftops",
+          "label": "Rooftops to climb",
+          "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+        },
+        {
+          "id": "secrets",
+          "label": "Hidden stashes",
+          "hint": "Hidden stashes and collectibles reward exploring off the roads."
+        },
+        {
+          "id": "bystanders",
+          "label": "People who talk back",
+          "hint": "People in the street can be spoken to and react to what the player does."
+        },
+        {
+          "id": "street_events",
+          "label": "Things that happen without a mission",
+          "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+        },
+        {
+          "id": "companions",
+          "label": "Allies who follow you",
+          "hint": "Allies who follow the player and fight beside them."
+        },
+        {
+          "id": "stealth",
+          "label": "Sneaking",
+          "hint": "Sneak past guards, tail targets and stay out of sight."
+        },
+        {
+          "id": "side_jobs",
+          "label": "Side jobs for cash",
+          "hint": "Repeatable paid work: fares, deliveries, bounties."
+        },
+        {
+          "id": "property",
+          "label": "Property to buy",
+          "hint": "Buy places that become safehouses and pay income."
+        },
+        {
+          "id": "hunger",
+          "label": "Hunger and cooking",
+          "hint": "Hunger and food: hunt, cook and eat to stay strong."
+        },
+        {
+          "id": "farming",
+          "label": "Farming",
+          "hint": "Plant seeds and harvest crops."
+        },
+        {
+          "id": "animals",
+          "label": "Animals to hunt and tame",
+          "hint": "Wild animals to hunt and tame, pets and steeds."
+        },
+        {
+          "id": "fishing",
+          "label": "Fishing",
+          "hint": "Catch fish with a rod."
+        }
+      ],
+      "default": "interiors,bystanders,street_events,side_jobs,hunger,farming,animals",
+      "kind": "many",
+      "max": 13,
+      "group": "Systems",
+      "help": "Optional systems for the open world. Anything left unticked is left out.",
+      "advanced": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 4740
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 124646
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 29926
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 44144
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 364111
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 314743
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 312530
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 40
+    }
+  ],
+  "pct": 100,
+  "reveal": {
+    "title": "Last Ferry Out",
+    "tagline": "Scavenge, craft and barricade through a drowned port city to get your sister on the last ferry.",
+    "cast": [
+      "Ines Varga",
+      "Hal Brody",
+      "Dani Varga",
+      "Marla Osei",
+      "Captain Odile",
+      "Teague"
+    ],
+    "regions": [
+      "Rope Street",
+      "Kettle Hill",
+      "Fishgut Docks",
+      "Spill Yards",
+      "Pier Twelve Terminal"
+    ],
+    "notes": [
+      "Barricade Varga Workshop before dark. The Night Crawlers come.",
+      "The last ferry sails after night four. Count your days.",
+      "Silence a Screamer fast, or the whole street wakes up."
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/r4zx9szfzm9mz7wx/a/8006e6932a-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 3.0572,
+    "tokensIn": 865035,
+    "tokensOut": 76223,
+    "images": 8
+  },
+  "mature": {
+    "themes": [
+      "violence",
+      "guns",
+      "crime",
+      "gore"
+    ],
+    "confirmed": true,
+    "confirmedAt": 1797467787531
+  },
+  "createdAt": 1797467783839,
+  "updatedAt": 1797468309911,
+  "answers": {
+    "genre": "survival_sandbox",
+    "camera": "first",
+    "size": "M",
+    "combat": "mixed",
+    "length": "standard",
+    "difficulty": "tough",
+    "narrative": "some",
+    "tone": "intense",
+    "notes": "",
+    "features": "interiors,secrets,companions,stealth,hunger"
+  },
+  "review": true,
+  "gameId": "r4zx9szfzm9mz7wx",
+  "plan": {
+    "title": "Last Ferry Out",
+    "pitch": "Scavenge, craft and barricade through a drowned port city to get your sister on the last ferry. The dead have taken the rainy port city, and ferry mechanic Ines Varga must get her sister Dani onto the last ferry before it sails from Pier Twelve Terminal. Teague, a looter boss who wants that ferry for his own crew, stands between them and the only way out.",
+    "loop": "Search buildings for food and scrap, craft better weapons, and sneak or fight past the infected. Get back to barricade the Workshop before every night.",
+    "view": "open",
+    "camera": "first",
+    "places": [
+      {
+        "name": "Rope Street",
+        "about": "Teaches scavenging, crafting and barricading; your first night holding the Workshop against Night Crawlers."
+      },
+      {
+        "name": "Kettle Hill",
+        "about": "Teaches sneaking past infected through houses; rescue Dani from the clinic."
+      },
+      {
+        "name": "Fishgut Docks",
+        "about": "Tests guns and driving against looter gunmen; meet Odile and Teague's deal."
+      },
+      {
+        "name": "Spill Yards",
+        "about": "Tests everything under pressure; steal fuel from the depot and escape a horde."
+      },
+      {
+        "name": "Pier Twelve Terminal",
+        "about": "Finale: fight through looters and infected to the ferry ramp and beat Teague."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Ines Varga",
+        "role": "You",
+        "about": "Ines wants to get her sister Dani onto the last ferry alive."
+      },
+      {
+        "name": "Hal Brody",
+        "role": "main quest giver",
+        "about": "Hal wants the Vargas out of the city before his bite turns him."
+      },
+      {
+        "name": "Dani Varga",
+        "role": "companion",
+        "about": "Dani wants to save as many people as she can, not just herself."
+      },
+      {
+        "name": "Marla Osei",
+        "role": "shopkeeper",
+        "about": "Marla wants Scrap and a seat on the ferry, and she sells to anyone to get both."
+      },
+      {
+        "name": "Captain Odile",
+        "role": "quest giver",
+        "about": "Odile wants the Fuel Cans so she can sail the refugees out after the last night."
+      },
+      {
+        "name": "Teague",
+        "role": "rival",
+        "about": "Teague wants the ferry for his crew and wants Ines working for him."
+      },
+      {
+        "name": "Reno",
+        "role": "informant",
+        "about": "Reno wants out from under Teague and a way onto the ferry."
+      },
+      {
+        "name": "Ama Quist",
+        "role": "ally",
+        "about": "Ama wants the names of the dead found and remembered."
+      },
+      {
+        "name": "Lio Sand",
+        "role": "family friend",
+        "about": "Lio wants the refugees on the dock kept alive until the ferry sails."
+      }
+    ],
+    "story": [
+      {
+        "title": "Before Dark",
+        "about": "The dead are in the streets. Barricade Varga Workshop on Rope Street, then bring Dani home from Saint Brin Clinic. Missions: Boards and Nails, Saint Brin Clinic, A Pistol from Marla."
+      },
+      {
+        "title": "The Dock Gate",
+        "about": "Teague wants the last ferry for his crew. Pry open the Dock Gate and reach Captain Odile in Fishgut Docks first. Missions: Bread Van Run, Odile's Price, Crane Nine."
+      },
+      {
+        "title": "The Last Ferry",
+        "about": "Teague has Dani. Steal the Fuel Cans from Spill Yards, free Dani and get a Ferry Ticket before the last night. Missions: Yard Chains, Teague's Warehouse, Whose Fuel."
+      },
+      {
+        "title": "Last Ferry Out",
+        "about": "At Pier Twelve Terminal, Ines shows the Ferry Ticket, fights through looters and infected to the Ferry Ramp and beats Teague as he turns infected."
+      }
+    ],
+    "systems": [
+      "Cars to steal and drive",
+      "Police and a wanted level",
+      "Gather, craft and build",
+      "Nights that get dangerous",
+      "Buildings you can go into and search",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "Allies who follow you and fight beside you",
+      "Sneaking past guards and tailing targets",
+      "Body armour that soaks up hits",
+      "Hunger and cold: hunt, cook, eat and keep warm",
+      "A story in 3 acts with 3 endings"
+    ],
+    "minutes": 40
+  },
+  "planRound": 0,
+  "changes": [
+    "The step \"Bring 5 Scrap to Marla Osei at Marla's Pawn\" in \"A Pistol from Marla\" became a talk with Marla Osei: the playtest could not finish it.",
+    "The theft of the Bread Van in \"Bread Van Run\" became a drive to the Varga Workshop: the playtest could not get away with the Bread Van.",
+    "The escape step in \"Cut the Yard Chains\" was removed.",
+    "The stealth step in \"Free Dani at Teague's Warehouse\" became a walk to Teague's Warehouse: the playtest could not follow unseen.",
+    "The way to \"Spill Yards\" no longer waits for a switch or a choice: it was opened to make the game playable.",
+    "\"Bread Van Sprint\" lost its time limit.",
+    "You now need 1 Plank Barricade, not 4, in \"Boards and Nails\".",
+    "\"Teague\" hits harder than written (about a third more damage each hit): the playtest found it too easy for the difficulty you chose.",
+    "\"Teague\" takes more hits to beat than written (a little more health): the playtest found it too easy for the difficulty you chose."
+  ],
+  "visuals": {
+    "reachable": 99,
+    "matched": 35,
+    "derived": 64,
+    "generated": 0,
+    "missing": 0,
+    "items": [
+      {
+        "state": "player.hurt",
+        "subject": "player",
+        "how": "matched",
+        "slot": "player",
+        "name": "Ines Varga"
+      },
+      {
+        "state": "world.explosion",
+        "subject": "*",
+        "how": "matched",
+        "slot": "fx:explosion"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "bloater",
+        "how": "derived",
+        "name": "Bloater"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "looter_brute",
+        "how": "matched",
+        "slot": "enemy:looter_brute",
+        "name": "Looter Brute"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "looter_gunman",
+        "how": "matched",
+        "slot": "enemy:looter_gunman",
+        "name": "Looter Gunman"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "night_crawler",
+        "how": "derived",
+        "name": "Night Crawler"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "screamer",
+        "how": "matched",
+        "slot": "enemy:screamer",
+        "name": "Screamer"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "shambler",
+        "how": "matched",
+        "slot": "enemy:shambler",
+        "name": "Shambler"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "spitter",
+        "how": "derived",
+        "name": "Spitter"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "gray_hatchback",
+        "how": "derived",
+        "name": "Gray Hatchback"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "bloater",
+        "how": "derived",
+        "name": "Bloater"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "looter_brute",
+        "how": "derived",
+        "name": "Looter Brute"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "looter_gunman",
+        "how": "derived",
+        "name": "Looter Gunman"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "night_crawler",
+        "how": "derived",
+        "name": "Night Crawler"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "screamer",
+        "how": "derived",
+        "name": "Screamer"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "shambler",
+        "how": "derived",
+        "name": "Shambler"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "spitter",
+        "how": "derived",
+        "name": "Spitter"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "rust_scooter",
+        "how": "derived",
+        "name": "Rust Scooter"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "gray_hatchback",
+        "how": "matched",
+        "slot": "fx:smoke",
+        "name": "Gray Hatchback"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "bloater",
+        "how": "derived",
+        "name": "Bloater"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "looter_brute",
+        "how": "matched",
+        "slot": "enemy:looter_brute",
+        "name": "Looter Brute"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "looter_gunman",
+        "how": "matched",
+        "slot": "enemy:looter_gunman",
+        "name": "Looter Gunman"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "screamer",
+        "how": "matched",
+        "slot": "enemy:screamer",
+        "name": "Screamer"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "spitter",
+        "how": "derived",
+        "name": "Spitter"
+      },
+      {
+        "state": "block.mined",
+        "subject": "weed_tuft",
+        "how": "derived",
+        "name": "Weed Tuft"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "rust_scooter",
+        "how": "matched",
+        "slot": "fx:smoke",
+        "name": "Rust Scooter"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "gray_hatchback",
+        "how": "matched",
+        "slot": "vehicle:_wreck_car",
+        "name": "Gray Hatchback"
+      },
+      {
+        "state": "boss.hurt",
+        "subject": "teague",
+        "how": "derived",
+        "name": "Teague"
+      },
+      {
+        "state": "boss.tell",
+        "subject": "teague",
+        "how": "derived",
+        "name": "Teague"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "bread_van",
+        "how": "derived",
+        "name": "Bread Van"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "harbor_skiff",
+        "how": "derived",
+        "name": "Harbor Skiff"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "red_coupe",
+        "how": "derived",
+        "name": "Red Coupe"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "scrap_heap",
+        "how": "derived",
+        "name": "Scrap Heap"
+      },
+      {
+        "state": "block.mined",
+        "subject": "scrap_heap",
+        "how": "derived",
+        "name": "Scrap Heap"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "rust_scooter",
+        "how": "matched",
+        "slot": "vehicle:_wreck_bike",
+        "name": "Rust Scooter"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "gray_hatchback",
+        "how": "matched",
+        "slot": "fx:fire",
+        "name": "Gray Hatchback"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "gray_hatchback",
+        "how": "matched",
+        "slot": "fx:explosion",
+        "name": "Gray Hatchback"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "rubble",
+        "how": "derived",
+        "name": "Rubble"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "street_tree",
+        "how": "derived",
+        "name": "Fallen Street Tree"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "wrecked_car",
+        "how": "derived",
+        "name": "Wrecked Car"
+      },
+      {
+        "state": "block.mined",
+        "subject": "rubble",
+        "how": "derived",
+        "name": "Rubble"
+      },
+      {
+        "state": "block.mined",
+        "subject": "street_tree",
+        "how": "derived",
+        "name": "Fallen Street Tree"
+      },
+      {
+        "state": "block.mined",
+        "subject": "wrecked_car",
+        "how": "derived",
+        "name": "Wrecked Car"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "rust_scooter",
+        "how": "matched",
+        "slot": "fx:fire",
+        "name": "Rust Scooter"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "rust_scooter",
+        "how": "matched",
+        "slot": "fx:explosion",
+        "name": "Rust Scooter"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "bread_van",
+        "how": "matched",
+        "slot": "fx:smoke",
+        "name": "Bread Van"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "harbor_skiff",
+        "how": "matched",
+        "slot": "fx:smoke",
+        "name": "Harbor Skiff"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "red_coupe",
+        "how": "matched",
+        "slot": "fx:smoke",
+        "name": "Red Coupe"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "bread_van",
+        "how": "matched",
+        "slot": "vehicle:_wreck_heavy",
+        "name": "Bread Van"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "harbor_skiff",
+        "how": "matched",
+        "slot": "vehicle:_wreck_boat",
+        "name": "Harbor Skiff"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "red_coupe",
+        "how": "matched",
+        "slot": "vehicle:_wreck_car",
+        "name": "Red Coupe"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "fuel_drum",
+        "how": "derived",
+        "name": "Fuel Drum"
+      },
+      {
+        "state": "block.mined",
+        "subject": "fuel_drum",
+        "how": "derived",
+        "name": "Fuel Drum"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "bread_van",
+        "how": "matched",
+        "slot": "fx:fire",
+        "name": "Bread Van"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "harbor_skiff",
+        "how": "matched",
+        "slot": "fx:fire",
+        "name": "Harbor Skiff"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "red_coupe",
+        "how": "matched",
+        "slot": "fx:fire",
+        "name": "Red Coupe"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "bread_van",
+        "how": "matched",
+        "slot": "fx:explosion",
+        "name": "Bread Van"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "harbor_skiff",
+        "how": "matched",
+        "slot": "fx:explosion",
+        "name": "Harbor Skiff"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "red_coupe",
+        "how": "matched",
+        "slot": "fx:explosion",
+        "name": "Red Coupe"
+      },
+      {
+        "state": "player.dead",
+        "subject": "player",
+        "how": "derived",
+        "name": "Ines Varga"
+      },
+      {
+        "state": "object.broken",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "object.broken",
+        "subject": "relay_box_a",
+        "how": "derived",
+        "name": "Looter Radio Box"
+      },
+      {
+        "state": "object.broken",
+        "subject": "relay_box_b",
+        "how": "derived",
+        "name": "Looter Radio Box"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "campfire",
+        "how": "derived",
+        "name": "Campfire"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "chained_gate",
+        "how": "derived",
+        "name": "Chained Gate"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "cot_bed",
+        "how": "derived",
+        "name": "Cot"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "dock_gate",
+        "how": "derived",
+        "name": "Dock Gate"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "forge_drum",
+        "how": "derived",
+        "name": "Forge Drum"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "plank_barricade",
+        "how": "derived",
+        "name": "Plank Barricade"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "steel_barricade",
+        "how": "derived",
+        "name": "Steel Barricade"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "supply_crate",
+        "how": "derived",
+        "name": "Supply Crate"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "workbench",
+        "how": "derived",
+        "name": "Workbench"
+      },
+      {
+        "state": "block.mined",
+        "subject": "campfire",
+        "how": "derived",
+        "name": "Campfire"
+      },
+      {
+        "state": "block.mined",
+        "subject": "chained_gate",
+        "how": "derived",
+        "name": "Chained Gate"
+      },
+      {
+        "state": "block.mined",
+        "subject": "cot_bed",
+        "how": "derived",
+        "name": "Cot"
+      },
+      {
+        "state": "block.mined",
+        "subject": "dock_gate",
+        "how": "derived",
+        "name": "Dock Gate"
+      },
+      {
+        "state": "block.mined",
+        "subject": "flare",
+        "how": "derived",
+        "name": "Flare"
+      },
+      {
+        "state": "block.mined",
+        "subject": "forge_drum",
+        "how": "derived",
+        "name": "Forge Drum"
+      },
+      {
+        "state": "block.mined",
+        "subject": "plank_barricade",
+        "how": "derived",
+        "name": "Plank Barricade"
+      },
+      {
+        "state": "block.mined",
+        "subject": "steel_barricade",
+        "how": "derived",
+        "name": "Steel Barricade"
+      },
+      {
+        "state": "block.mined",
+        "subject": "supply_crate",
+        "how": "derived",
+        "name": "Supply Crate"
+      },
+      {
+        "state": "block.mined",
+        "subject": "workbench",
+        "how": "derived",
+        "name": "Workbench"
+      },
+      {
+        "state": "boss.burning",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "boss.dead",
+        "subject": "teague",
+        "how": "derived",
+        "name": "Teague"
+      },
+      {
+        "state": "boss.enraged",
+        "subject": "teague",
+        "how": "derived",
+        "name": "Teague"
+      },
+      {
+        "state": "boss.phase",
+        "subject": "teague",
+        "how": "derived",
+        "name": "Teague"
+      },
+      {
+        "state": "enemy.burning",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "player.burning",
+        "subject": "player",
+        "how": "derived",
+        "name": "Ines Varga"
+      },
+      {
+        "state": "player.poisoned",
+        "subject": "player",
+        "how": "derived",
+        "name": "Ines Varga"
+      },
+      {
+        "state": "object.closed",
+        "subject": "clinic_cache",
+        "how": "matched",
+        "slot": "object:clinic_cache",
+        "name": "Clinic Supply Cache"
+      },
+      {
+        "state": "object.closed",
+        "subject": "dock_gate",
+        "how": "derived",
+        "name": "Dock Gate"
+      },
+      {
+        "state": "object.closed",
+        "subject": "terminal_door",
+        "how": "matched",
+        "slot": "object:terminal_door",
+        "name": "Terminal Door"
+      },
+      {
+        "state": "object.closed",
+        "subject": "yard_chains",
+        "how": "derived",
+        "name": "Yard Chains"
+      },
+      {
+        "state": "object.on",
+        "subject": "ferry_ramp_checkpoint",
+        "how": "matched",
+        "slot": "object:ferry_ramp_checkpoint",
+        "name": "Ferry Ramp Lamp"
+      },
+      {
+        "state": "object.on",
+        "subject": "terminal_portal",
+        "how": "matched",
+        "slot": "object:terminal_portal",
+        "name": "Terminal Entrance"
+      },
+      {
+        "state": "object.open",
+        "subject": "clinic_cache",
+        "how": "matched",
+        "slot": "object:clinic_cache",
+        "name": "Clinic Supply Cache"
+      },
+      {
+        "state": "object.open",
+        "subject": "dock_gate",
+        "how": "derived",
+        "name": "Dock Gate"
+      },
+      {
+        "state": "object.open",
+        "subject": "terminal_door",
+        "how": "matched",
+        "slot": "object:terminal_door",
+        "name": "Terminal Door"
+      },
+      {
+        "state": "object.open",
+        "subject": "yard_chains",
+        "how": "derived",
+        "name": "Yard Chains"
+      }
+    ],
+    "ms": 1.45,
+    "base": {
+      "matched": 71,
+      "poor": 12,
+      "wrong_kind": 1,
+      "generated": 7,
+      "reused": 0,
+      "none": 0,
+      "items": [
+        {
+          "slot": "npc:marla_osei",
+          "how": "poor",
+          "look": "heavyset woman, purple headscarf, fingerless gloves, brass scale, wire cage counter shopkeeper",
+          "asset": "chr_m_food_vendor",
+          "why": "behind schedule when the plan's last pass came to it",
+          "outcome": "deadline",
+          "name": "Marla Osei"
+        },
+        {
+          "slot": "item:bolt_cutters",
+          "how": "poor",
+          "look": "Bolt Cutters long black bolt cutters, yellow grips",
+          "asset": "itm_iron_pick",
+          "why": "behind schedule when the plan's last pass came to it",
+          "outcome": "deadline",
+          "name": "Bolt Cutters"
+        },
+        {
+          "slot": "enemy:screamer",
+          "how": "poor",
+          "look": "thin infected woman, wide open jaw, pale skin, torn nightgown, hunched",
+          "asset": "enm_fb_bodyguard",
+          "why": "behind schedule when the plan's last pass came to it",
+          "outcome": "deadline",
+          "name": "Screamer"
+        },
+        {
+          "slot": "item:cot_bed_item",
+          "how": "poor",
+          "look": "Cot folding cot with a gray blanket and a rain slicker pillow",
+          "asset": "itm_glass_pane",
+          "why": "behind schedule when the plan's last pass came to it",
+          "outcome": "deadline",
+          "name": "Cot"
+        },
+        {
+          "slot": "item:pistol_item",
+          "how": "poor",
+          "look": "Pistol black pistol, worn grip",
+          "asset": "wpn_pistol",
+          "why": "behind schedule when the plan's last pass came to it",
+          "outcome": "deadline",
+          "name": "Pistol"
+        },
+        {
+          "slot": "item:slicker_plate_vest",
+          "how": "poor",
+          "look": "Slicker Plate Vest yellow rain slicker stitched over bent steel plates, rust stains",
+          "asset": "itm_padded_vest",
+          "why": "behind schedule when the plan's last pass came to it",
+          "outcome": "deadline",
+          "name": "Slicker Plate Vest"
+        },
+        {
+          "slot": "item:street_axe",
+          "how": "poor",
+          "look": "Hatchet small taped hatchet with a dull blade",
+          "asset": "itm_iron_axe",
+          "why": "behind schedule when the plan's last pass came to it",
+          "outcome": "deadline",
+          "name": "Hatchet"
+        },
+        {
+          "slot": "item:pipe_wrench_item",
+          "how": "wrong_kind",
+          "look": "Pipe Wrench heavy red pipe wrench",
+          "asset": "itm_wrench",
+          "why": "a pipe drawn by Wrench; never generated: seen too little in play to spend an image on (nothing in the game places, gives, sells or asks for it)",
+          "outcome": "not_eligible",
+          "name": "Pipe Wrench"
+        },
+        {
+          "slot": "item:rain_tags",
+          "how": "poor",
+          "look": "Rain Tags small steel dog tag on wet chain",
+          "asset": "itm_bronze_coin",
+          "why": "never generated: seen too little in play to spend an image on (nothing in the game places, gives, sells or asks for it)",
+          "outcome": "not_eligible",
+          "name": "Rain Tags"
+        },
+        {
+          "slot": "block:cot_bed",
+          "how": "poor",
+          "look": "Cot folding cot with a gray blanket and a rain slicker pillow",
+          "asset": "prop_cosy_cabin_bed",
+          "why": "never generated: seen too little in play to spend an image on (nothing in the game places, gives, sells or asks for it)",
+          "outcome": "not_eligible",
+          "name": "Cot"
+        },
+        {
+          "slot": "block:flare",
+          "how": "poor",
+          "look": "Flare red road flare stuck in a can, hissing in the rain",
+          "asset": "prop_city_gas_lamp",
+          "why": "never generated: seen too little in play to spend an image on (nothing in the game places, gives, sells or asks for it)",
+          "outcome": "not_eligible",
+          "name": "Flare"
+        },
+        {
+          "slot": "block:scrap_heap",
+          "how": "poor",
+          "look": "Scrap Heap pile of rusted sheet metal and pipes slick with rain rock",
+          "asset": "tex_blk_coral",
+          "why": "never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
+          "outcome": "not_eligible",
+          "name": "Scrap Heap"
+        },
+        {
+          "slot": "block:steel_barricade",
+          "how": "poor",
+          "look": "Steel Barricade welded steel sheets and pipes bolted into a wall built",
+          "asset": "tex_blk_brick",
+          "why": "never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
+          "outcome": "not_eligible",
+          "name": "Steel Barricade"
+        }
+      ],
+      "judged": {
+        "passed": 6,
+        "notJudged": 1,
+        "rejected": 0
+      },
+      "made": [
+        {
+          "slot": "boss:teague",
+          "how": "generated",
+          "look": "tall scarred looter chief, black leather coat, gold chains, pistol in hand, later grey bitten infected skin",
+          "asset": "gen:boss:teague",
+          "name": "Teague",
+          "checked": true
+        },
+        {
+          "slot": "weapon:pipe_wrench",
+          "how": "generated",
+          "look": "Pipe Wrench heavy red steel pipe wrench, scuffed, oil-stained grip",
+          "asset": "gen:weapon:pipe_wrench",
+          "name": "Pipe Wrench",
+          "checked": true
+        },
+        {
+          "slot": "npc:ama_quist",
+          "how": "generated",
+          "look": "middle-aged woman, grey cardigan under rain poncho, notebook, steel-rimmed glasses, hunting knife ally",
+          "asset": "gen:npc:ama_quist",
+          "name": "Ama Quist",
+          "checked": true
+        },
+        {
+          "slot": "enemy:night_crawler",
+          "how": "generated",
+          "look": "small skinless red infected, crouched on all fours, long claws, glistening",
+          "asset": "gen:enemy:night_crawler",
+          "name": "Night Crawler",
+          "checked": true
+        },
+        {
+          "slot": "enemy:spitter",
+          "how": "generated",
+          "look": "gaunt infected with swollen throat, green-orange bile dripping, torn work coat",
+          "asset": "gen:enemy:spitter",
+          "name": "Spitter",
+          "checked": false
+        },
+        {
+          "slot": "enemy:bloater",
+          "how": "generated",
+          "look": "swollen pale corpse, bloated belly, green veins, dripping fluid",
+          "asset": "gen:enemy:bloater",
+          "name": "Bloater",
+          "checked": true
+        },
+        {
+          "slot": "item:steel_barricade_item",
+          "how": "generated",
+          "look": "Steel Barricade welded steel sheets and pipes bolted into a wall",
+          "asset": "gen:item:steel_barricade_item",
+          "name": "Steel Barricade",
+          "checked": true
+        }
+      ]
+    },
+    "stateImages": [
+      {
+        "state": "enemy.hurt",
+        "subject": "night_crawler",
+        "slot": "enemy:night_crawler",
+        "how": "off"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "spitter",
+        "slot": "enemy:spitter",
+        "how": "off"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "bloater",
+        "slot": "enemy:bloater",
+        "how": "off"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "spitter",
+        "slot": "enemy:spitter",
+        "how": "off"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "bloater",
+        "slot": "enemy:bloater",
+        "how": "off"
+      },
+      {
+        "state": "boss.hurt",
+        "subject": "teague",
+        "slot": "boss:teague",
+        "how": "off"
+      },
+      {
+        "state": "boss.tell",
+        "subject": "teague",
+        "slot": "boss:teague",
+        "how": "off"
+      }
+    ],
+    "needsNewArt": 20,
+    "madeNewArt": 7
+  },
+  "visualCheck": {
+    "ran": false,
+    "skipped": "behind"
+  },
+  "playtest": {
+    "difficulty": "tough",
+    "line": "Playtested for a tough game: our test player (practised skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Teague on try 2 and had 20 seconds to spare on the tightest timer."
+  }
+}

@@ -1,0 +1,419 @@
+{
+  "id": "8nhjmtifg8yrd5m2",
+  "status": "questions",
+  "prompt": "Just boss fights, one after another. I am a small beekeeper with a smoker and a honey-dipper staff fighting giant garden monsters: the Thorn Beetle, the Mantis Duchess and at last the Hornet Queen. Each boss has clear attacks I can learn to dodge, and I pick one new power after each win.",
+  "summary": "A small beekeeper fights a sequence of giant garden insect bosses, learning their attacks and picking a new power after each victory.",
+  "questions": [
+    {
+      "id": "view",
+      "text": "How should we look at the world?",
+      "options": [
+        {
+          "id": "side",
+          "label": "From the side",
+          "hint": "Run and jump across platforms, like a storybook seen edge-on."
+        },
+        {
+          "id": "top",
+          "label": "From above",
+          "hint": "Roam in every direction through towns, fields and dungeons."
+        }
+      ],
+      "default": "side",
+      "kind": "one",
+      "group": "World",
+      "help": "Side view means jumping across stages; top view means roaming in every direction."
+    },
+    {
+      "id": "genre",
+      "text": "What kind of game should it be?",
+      "options": [
+        {
+          "id": "boss_rush",
+          "label": "Boss after boss",
+          "hint": "Nothing but big, handcrafted boss fights, one after another."
+        },
+        {
+          "id": "action_platformer",
+          "label": "Run, jump and fight",
+          "hint": "Bright stages, satisfying jumps and a boss at the top."
+        },
+        {
+          "id": "precision_platformer",
+          "label": "Tricky jumping challenge",
+          "hint": "Tight, tough jumps with instant retries and a summit to reach."
+        },
+        {
+          "id": "metroidvania_lite",
+          "label": "Explore a connected world",
+          "hint": "Find new powers that open paths you saw earlier."
+        },
+        {
+          "id": "run_and_gun",
+          "label": "Blast your way forward",
+          "hint": "Non-stop shooting through stages that end in huge bosses."
+        },
+        {
+          "id": "top_down_adventure",
+          "label": "Classic adventure",
+          "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+        }
+      ],
+      "default": "boss_rush",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+      "advanced": true
+    },
+    {
+      "id": "structure",
+      "text": "How should the world be laid out?",
+      "options": [
+        {
+          "id": "stages",
+          "label": "A journey of stages",
+          "hint": "One place after another, each with its own look and challenge."
+        },
+        {
+          "id": "connected",
+          "label": "One connected world",
+          "hint": "Places link together and new powers open old paths."
+        },
+        {
+          "id": "town_and_dungeons",
+          "label": "A town and dungeons",
+          "hint": "A home base with people to meet, and dangerous places nearby."
+        },
+        {
+          "id": "runs",
+          "label": "Short runs",
+          "hint": "A fresh run every time through chains of rooms."
+        },
+        {
+          "id": "arena",
+          "label": "One big arena",
+          "hint": "Hold out in one place as things get wilder."
+        },
+        {
+          "id": "bosses",
+          "label": "Just the bosses",
+          "hint": "Skip the walking: fight one big boss after another."
+        },
+        {
+          "id": "open_world",
+          "label": "A big open world",
+          "hint": "One seamless world to roam, with missions to take and a final goal."
+        }
+      ],
+      "default": "bosses",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides how the places connect and how many there are.",
+      "advanced": true
+    },
+    {
+      "id": "camera",
+      "text": "How should the camera follow you?",
+      "options": [
+        {
+          "id": "overhead",
+          "label": "From above",
+          "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+        },
+        {
+          "id": "chase",
+          "label": "Behind your shoulder",
+          "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+        },
+        {
+          "id": "first",
+          "label": "Through your eyes",
+          "hint": "First person: look around with the mouse or right stick and aim where you look."
+        }
+      ],
+      "default": "chase",
+      "kind": "one",
+      "group": "World",
+      "help": "The camera the game starts in. Only used if you pick an open world.",
+      "advanced": true
+    },
+    {
+      "id": "size",
+      "text": "How big should the world be?",
+      "options": [
+        {
+          "id": "S",
+          "label": "Compact",
+          "hint": "A few close districts, quick to cross on foot."
+        },
+        {
+          "id": "M",
+          "label": "Roomy",
+          "hint": "Districts worth a ride between them."
+        },
+        {
+          "id": "L",
+          "label": "Sprawling",
+          "hint": "A big map with long rides and more to find off the road."
+        }
+      ],
+      "default": "M",
+      "kind": "one",
+      "group": "World",
+      "help": "How big the world is and how far apart its districts are. Only used if you pick an open world.",
+      "advanced": true
+    },
+    {
+      "id": "progression",
+      "text": "How should your hero grow stronger?",
+      "options": [
+        {
+          "id": "abilities",
+          "label": "New moves",
+          "hint": "Find boots, wings or tools that let you go new places."
+        },
+        {
+          "id": "gear",
+          "label": "Gear and a shop",
+          "hint": "Earn coins, buy better gear and supplies."
+        },
+        {
+          "id": "level_ups",
+          "label": "Level-up choices",
+          "hint": "Pick one of three power-ups whenever you level up."
+        },
+        {
+          "id": "collection",
+          "label": "Collect them all",
+          "hint": "Find hidden treasures that open the way forward."
+        },
+        {
+          "id": "story",
+          "label": "Through the story",
+          "hint": "You grow by helping people and making choices."
+        }
+      ],
+      "default": "level_ups",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+      "advanced": true
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About five to eight minutes: a coffee-break adventure."
+        },
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About ten to fifteen minutes with a proper ending."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "Twenty to thirty minutes with more places and secrets."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests.",
+      "advanced": true
+    },
+    {
+      "id": "difficulty",
+      "text": "How challenging should it be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed",
+          "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Balanced",
+          "hint": "For someone who plays now and then. A fair challenge most players finish."
+        },
+        {
+          "id": "tough",
+          "label": "Tough",
+          "hint": "For practised players. Hard fights and tricky jumps."
+        }
+      ],
+      "default": "tough",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+    },
+    {
+      "id": "tone",
+      "text": "What mood should the garden fights have?",
+      "options": [
+        {
+          "id": "heroic",
+          "label": "Bright and brave",
+          "hint": "Sunny garden, bold music and a proud little beekeeper."
+        },
+        {
+          "id": "playful",
+          "label": "Silly and bouncy",
+          "hint": "Bold colours and bouncy music with funny boss faces."
+        },
+        {
+          "id": "spooky",
+          "label": "Creepy garden night",
+          "hint": "Lanterns in the dark and eerie bug sounds."
+        }
+      ],
+      "default": "heroic",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing."
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    },
+    {
+      "id": "features",
+      "text": "Which extra systems should the world have?",
+      "options": [
+        {
+          "id": "interiors",
+          "label": "Buildings to search",
+          "hint": "Ordinary buildings can be entered and searched for loot."
+        },
+        {
+          "id": "rooftops",
+          "label": "Rooftops to climb",
+          "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+        },
+        {
+          "id": "secrets",
+          "label": "Hidden stashes",
+          "hint": "Hidden stashes and collectibles reward exploring off the roads."
+        },
+        {
+          "id": "bystanders",
+          "label": "People who talk back",
+          "hint": "People in the street can be spoken to and react to what the player does."
+        },
+        {
+          "id": "street_events",
+          "label": "Things that happen without a mission",
+          "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+        },
+        {
+          "id": "companions",
+          "label": "Allies who follow you",
+          "hint": "Allies who follow the player and fight beside them."
+        },
+        {
+          "id": "stealth",
+          "label": "Sneaking",
+          "hint": "Sneak past guards, tail targets and stay out of sight."
+        },
+        {
+          "id": "side_jobs",
+          "label": "Side jobs for cash",
+          "hint": "Repeatable paid work: fares, deliveries, bounties."
+        },
+        {
+          "id": "property",
+          "label": "Property to buy",
+          "hint": "Buy places that become safehouses and pay income."
+        },
+        {
+          "id": "hunger",
+          "label": "Hunger and cooking",
+          "hint": "Hunger and food: hunt, cook and eat to stay strong."
+        },
+        {
+          "id": "farming",
+          "label": "Farming",
+          "hint": "Plant seeds and harvest crops."
+        },
+        {
+          "id": "animals",
+          "label": "Animals to hunt and tame",
+          "hint": "Wild animals to hunt and tame, pets and steeds."
+        },
+        {
+          "id": "fishing",
+          "label": "Fishing",
+          "hint": "Catch fish with a rod."
+        }
+      ],
+      "default": "interiors,secrets,bystanders,companions,animals",
+      "kind": "many",
+      "max": 13,
+      "group": "Systems",
+      "help": "Optional systems for the open world. Anything left unticked is left out. Only used if you pick an open world.",
+      "advanced": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3907
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "pending"
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "pending"
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "pending"
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "pending"
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "pending"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "pending"
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "pending"
+    }
+  ],
+  "pct": 5,
+  "reveal": {},
+  "cost": {
+    "usd": 0.0014,
+    "tokensIn": 9172,
+    "tokensOut": 598,
+    "images": 0
+  },
+  "createdAt": 1797466783956,
+  "updatedAt": 1797466783956
+}

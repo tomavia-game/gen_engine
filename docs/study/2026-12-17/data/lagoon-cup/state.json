@@ -1,0 +1,201 @@
+{
+  "slug": "lagoon-cup",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797467296127,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "m4ayf6yi2uset2d2",
+  "intakeMs": 4862,
+  "notice": "We can't make racing games yet: there is no a race track with laps and a starting grid. The closest we can make is \"City of crime\": Roam a whole city: take jobs, steal cars, lose the police and take on the gangs. Pick it below or change your idea.\n\n1\nWe can't make racing games yet. Which of these should we make instead?\n\nThere is no a race track with laps and a starting grid in this engine yet.\n\nCity of crime\nRoam a whole city: take jobs, steal cars, lose the police and take on the gangs.\nRun, jump and fight\nBright stages, satisfying jumps and a boss at the top.",
+  "difficultyOffered": true,
+  "matureAsked": false,
+  "controls": {
+    "asked": {
+      "preset": "arrows"
+    },
+    "steps": [
+      {
+        "did": "keyboard layout arrows",
+        "status": "Arrow keys: Move with the arrows; attacks on A, S and D."
+      }
+    ],
+    "kind": "open",
+    "summary": "Arrow keys",
+    "status": "Arrow keys: Move with the arrows; attacks on A, S and D.",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "question \"tone\" has no option intense"
+  ],
+  "answers": {
+    "genre": "city_sandbox",
+    "camera": "chase",
+    "difficulty": "standard",
+    "narrative": "light",
+    "tone": "heroic",
+    "size": "M",
+    "combat": "none",
+    "length": "standard",
+    "features": "interiors,rooftops,secrets,bystanders,street_events,companions,stealth,side_jobs,property"
+  },
+  "buildStartedAt": 1797467307237,
+  "startBody": {
+    "answers": {
+      "genre": "city_sandbox",
+      "camera": "chase",
+      "size": "M",
+      "combat": "none",
+      "length": "standard",
+      "difficulty": "standard",
+      "narrative": "light",
+      "tone": "heroic",
+      "features": "interiors,rooftops,secrets,bystanders,street_events,companions,side_jobs,property,stealth"
+    },
+    "review": true,
+    "controls": {
+      "keyboard": {
+        "move_up": [
+          "ArrowUp"
+        ],
+        "move_down": [
+          "ArrowDown"
+        ],
+        "move_left": [
+          "ArrowLeft"
+        ],
+        "move_right": [
+          "ArrowRight"
+        ],
+        "attack": [
+          "KeyA",
+          "Mouse0"
+        ],
+        "secondary": [
+          "KeyS",
+          "Mouse2"
+        ],
+        "special": [
+          "KeyD",
+          "Mouse1"
+        ],
+        "place": [
+          "KeyA",
+          "Mouse0"
+        ],
+        "mine": [
+          "KeyS",
+          "Mouse2"
+        ]
+      }
+    }
+  },
+  "controlsSent": {
+    "keyboard": {
+      "move_up": [
+        "ArrowUp"
+      ],
+      "move_down": [
+        "ArrowDown"
+      ],
+      "move_left": [
+        "ArrowLeft"
+      ],
+      "move_right": [
+        "ArrowRight"
+      ],
+      "attack": [
+        "KeyA",
+        "Mouse0"
+      ],
+      "secondary": [
+        "KeyS",
+        "Mouse2"
+      ],
+      "special": [
+        "KeyD",
+        "Mouse1"
+      ],
+      "place": [
+        "KeyA",
+        "Mouse0"
+      ],
+      "mine": [
+        "KeyS",
+        "Mouse2"
+      ]
+    }
+  },
+  "changesSent": 1,
+  "finishedAt": 1797467753191,
+  "shots": {
+    "asked": 0,
+    "uploaded": 0,
+    "status": []
+  },
+  "status": "failed",
+  "gameId": "k6vrxi8iy3sg74hn",
+  "cost": {
+    "usd": 2.7095,
+    "tokensIn": 705372,
+    "tokensOut": 69277,
+    "images": 8
+  },
+  "error": "We could not make \"The Lagoon Cup\" (its step \"Race from Cup Buoy to Sandbar Light, 6 rings\" can never be done), \"Crane Row Run\" (the test player could not finish \"Drive the Swift Gull to Crane Row\") and \"Copper Dash\" (the test player could not find the way to Clocktower Steps) playable, so we stopped instead of publishing a game that cannot Try again, or ask for a smaller world or a shorter story.",
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 4482
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 122797
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 30333
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 51604
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "failed",
+      "note": "Finding art"
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "failed",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "failed",
+      "note": "Bringing the final mission home"
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "pending"
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 445954
+}

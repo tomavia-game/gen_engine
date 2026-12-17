@@ -1,0 +1,119 @@
+{
+  "slug": "moon-rover",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "savant",
+  "startedAt": 1797466530621,
+  "modelOffered": true,
+  "modelSent": "savant",
+  "intakeStatus": 201,
+  "jobId": "r26jr84v35674ejh",
+  "intakeMs": 27691,
+  "notice": "We could not read your idea in detail in time, so these choices start from its plain words. Check the kind of game before you start: every kind we can make is offered there.\n\n1\nWhat kind of game should it be?\n\nDecides the kind of game: how it is laid out, the enemies and the bosses.\n\nCity of crime\nRoam a whole city: take jobs, steal cars, lose the police and take on the gangs.\nGather, craft and build\nChop, mine and build a home in the wilds; better tools open new lands and nights get dangerous.\nOpen adventure\nRoam a big land of your choosing, take missions from the people you meet and ride to the final battle.\nClassic adventure\nA village, the wilds beyond and a dungeon with a monster at the bottom.\nDungeon delve\nLocked doors, keys, traps and treasure, deeper and deeper.\nOne more run\nFight room to room, pick a power-up when you level up; dying starts a fresh run.",
+  "difficultyOffered": true,
+  "matureAsked": false,
+  "controls": {
+    "asked": {
+      "preset": "wasd"
+    },
+    "steps": [
+      {
+        "did": "keyboard layout wasd",
+        "status": ""
+      }
+    ],
+    "kind": "open",
+    "summary": "The usual controls",
+    "status": "",
+    "issues": null
+  },
+  "answers": {
+    "genre": "city_sandbox",
+    "camera": "chase",
+    "difficulty": "standard",
+    "narrative": "some",
+    "tone": "heroic",
+    "size": "M",
+    "combat": "close",
+    "length": "standard",
+    "features": "interiors,secrets"
+  },
+  "buildStartedAt": 1797466567115,
+  "startBody": {
+    "answers": {
+      "genre": "city_sandbox",
+      "camera": "chase",
+      "size": "M",
+      "combat": "close",
+      "length": "standard",
+      "difficulty": "standard",
+      "narrative": "some",
+      "tone": "heroic",
+      "features": "interiors,secrets"
+    },
+    "review": true
+  },
+  "controlsSent": null,
+  "finishedAt": 1797466754017,
+  "shots": {
+    "asked": 0,
+    "uploaded": 0,
+    "status": []
+  },
+  "status": "failed",
+  "gameId": "q6vb7n2yrrpbvt36",
+  "cost": {
+    "usd": 0.0013,
+    "tokensIn": 155,
+    "tokensOut": 2635,
+    "images": 0
+  },
+  "error": "Something went wrong while making your game. Please try again with the same idea or a new one.",
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 26772
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "failed",
+      "note": "Out of time",
+      "ms": 181319
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "pending"
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "pending"
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "pending"
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "pending"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "pending"
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "pending"
+    }
+  ],
+  "jobModel": "savant",
+  "buildMs": 186902
+}

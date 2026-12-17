@@ -51,10 +51,68 @@
       "error": "The new version also changed parts of the game you did not ask about, so we did not publish it. Your game is unchanged.",
       "gameVersion": 1,
       "published": true
+    },
+    {
+      "i": 3,
+      "prompt": "Add a shopkeeper in the first village who sells a stronger claw.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797469344016,
+      "httpStatus": 200,
+      "jobId": "y42gtt4bew5v6ndu",
+      "finishedAt": 1797469390439,
+      "pageSaidDone": true,
+      "pageOutcome": "unchanged",
+      "changesShown": [],
+      "pageText": "Your edit could not be made.\n\nThe new version also changed parts of the game you did not ask about, so we did not publish it.\n\nYour game is unchanged. That edit was not counted: the new version was not published.\n\nYou could ask for one of these instead:\n\nAsk for one smaller change at a time.\nChange a name or a line of dialogue.\nMake the game a little easier or harder.",
+      "seconds": 46.4,
+      "outcome": "unproven",
+      "cost": 0.367,
+      "changes": [],
+      "suggestions": [
+        "Ask for one smaller change at a time.",
+        "Change a name or a line of dialogue.",
+        "Make the game a little easier or harder."
+      ],
+      "error": "The new version also changed parts of the game you did not ask about, so we did not publish it. Your game is unchanged.",
+      "gameVersion": 2,
+      "published": true
+    },
+    {
+      "i": 4,
+      "prompt": "Make the caves look darker and more mysterious.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797469405161,
+      "httpStatus": 200,
+      "jobId": "kkdknerb5ndefip7",
+      "finishedAt": 1797469421817,
+      "pageSaidDone": true,
+      "pageOutcome": "published",
+      "changesShown": [
+        "The Barnacle Spitter looks different.",
+        "New colours for the Echo Caves.",
+        "The Echo Caves: objects there changed."
+      ],
+      "pageText": "Your edit is done.\n\nThe Barnacle Spitter looks different.\nNew colours for the Echo Caves.\nThe Echo Caves: objects there changed.\nPlay the new version\nNot now",
+      "seconds": 16.7,
+      "outcome": "published",
+      "cost": 0.0171,
+      "changes": [
+        "The Barnacle Spitter looks different.",
+        "New colours for the Echo Caves.",
+        "The Echo Caves: objects there changed."
+      ],
+      "version": 3,
+      "gameVersion": 3,
+      "published": true,
+      "bundle": "bundle-v3.json",
+      "historyShown": "Edit 1\njust now\n\n“Make the caves look darker and more mysterious.”\n\nMade version 3.\n\nThe Barnacle Spitter looks different.\nNew colours for the Echo Caves.\nThe Echo Caves: objects there changed.",
+      "countAfter": "2 of 3 edits left"
     }
   ],
   "revisions": {
-    "used": 0,
+    "used": 1,
     "limit": 3
   }
 }

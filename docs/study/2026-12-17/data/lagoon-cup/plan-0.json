@@ -1,0 +1,127 @@
+{
+  "plan": {
+    "title": "Bellwater Wake",
+    "pitch": "Pilot boats through checkpoint canal races, dodge the Harbour Patrol and win the Lagoon Cup. You are Juno Pell, a new skipper with a borrowed rowboat in the canal town of Bellwater, and you want to win the Lagoon Cup. To enter it you must win four canal races, buy faster boats and open the Great Lock",
+    "loop": "Steer your boat through checkpoint rings along the canals and take tight lines past bridges and barges. Between races, earn Lagoon Marks from rooftop stashes and side jobs, then buy a faster boat.",
+    "view": "open",
+    "camera": "chase",
+    "places": [
+      {
+        "name": "Bellwater Quay",
+        "about": "Teaches boating, checkpoint rings and one Patrol star in the Quay Sprint."
+      },
+      {
+        "name": "Saltreed Docks",
+        "about": "Busy barges and cranes; the Crane Row race weaves between moving ships."
+      },
+      {
+        "name": "Lantern Gardens",
+        "about": "A breezy park of narrow channels and low bridges; rooftop stashes reward vault."
+      },
+      {
+        "name": "Copper Reach",
+        "about": "Heavy patrols and tight canals; race 4 tests losing stars mid-race."
+      },
+      {
+        "name": "The Great Lock",
+        "about": "Sneak past lock guards, push blocks onto plates and time sluice jets to open the lagoon."
+      },
+      {
+        "name": "Sunbar Lagoon",
+        "about": "The Lagoon Cup: a long checkpoint run across open water and sandbars."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Juno Pell",
+        "role": "You",
+        "about": "Juno wants to win the Lagoon Cup and prove a rookie with a rowboat can become champion."
+      },
+      {
+        "name": "Odile Brune",
+        "role": "main quest giver",
+        "about": "Odile wants a fair, safe season and a new champion who earns the Lagoon Cup honestly."
+      },
+      {
+        "name": "Teo Lindqvist",
+        "role": "shopkeeper",
+        "about": "Teo wants to see his Swift Gull and Copper Dart win races with a good skipper aboard."
+      },
+      {
+        "name": "Nan Fairweather",
+        "role": "side job giver",
+        "about": "Nan wants her fish delivered fast and fresh from the docks to the quay."
+      },
+      {
+        "name": "Cass Vane",
+        "role": "rival",
+        "about": "Cass wants to win her fifth Lagoon Cup and keep every rookie behind her."
+      },
+      {
+        "name": "Ivy Marsh",
+        "role": "act two giver",
+        "about": "Ivy wants the Garden Loop raced again and the rooftop Brass Pennants found."
+      },
+      {
+        "name": "Ollie Finch",
+        "role": "informant",
+        "about": "Ollie wants a little company in his crane cab and the best gossip on the water."
+      },
+      {
+        "name": "Lio Ash",
+        "role": "someone to save",
+        "about": "Lio wants to stop fixing Cass's boats for nothing and crew for a skipper who treats him fairly."
+      },
+      {
+        "name": "Sergeant Hale",
+        "role": "law",
+        "about": "Sergeant Hale wants calm canals and no racer speeding through the no-wake zones."
+      },
+      {
+        "name": "Otto Kell",
+        "role": "lock keeper",
+        "about": "Otto wants the Great Lock opened for the Cup without anyone getting soaked or hurt."
+      }
+    ],
+    "story": [
+      {
+        "title": "Leaky Start",
+        "about": "You just got your racing papers. Talk to Odile Brune at the Race Office in Bellwater Quay to get your first boat. Missions: Sign On, Fish for Pier Twelve, Quay Sprint, A Faster Hull."
+      },
+      {
+        "title": "Through the Locks",
+        "about": "Cass Vane says you will never pass the Garden Lock. Win the Crane Row Run in Saltreed Docks to raise it. Missions: Crane Row Run, Up the Bell Tower, Garden Loop."
+      },
+      {
+        "title": "The Great Lock",
+        "about": "Cass Vane turned the Harbour Patrol against you. Win the Copper Dash in Copper Reach clean, then open the Great Lock to reach the Lagoon Cup. Missions: Buy the Copper Dart, Copper Dash, Open the Great Lock."
+      },
+      {
+        "title": "The Lagoon Cup",
+        "about": "In Sunbar Lagoon, Juno races the Copper Dart from the Cup Buoy past the Sandbar Light and must reach the Finish Pavilion ahead of Cass Vane before the Patrol gives her three stars."
+      }
+    ],
+    "systems": [
+      "Cars and bikes to steal and drive",
+      "Police and a wanted level",
+      "Gangs that hold their own turf",
+      "Guns, ammo and money to spend",
+      "Buildings you can go into and search",
+      "Rooftops to climb, with ladders, jumps and zip lines",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "People in the street who talk back",
+      "Things that happen in the street without a mission",
+      "Allies who follow you and fight beside you",
+      "Sneaking past guards and tailing targets",
+      "Side jobs for cash: fares, deliveries and bounties",
+      "Places to buy that become safehouses and pay income",
+      "Body armour that soaks up hits",
+      "A story in 3 acts with 3 endings"
+    ],
+    "minutes": 35,
+    "caveats": [
+      "the prompt asked for racing games, which this engine cannot make yet (no a race track with laps and a starting grid); made the closest game the creator picked: City of crime"
+    ]
+  },
+  "planRound": 0
+}

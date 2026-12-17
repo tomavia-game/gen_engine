@@ -1,0 +1,16 @@
+{
+  "id": "hjfuqmqi825tcvb6",
+  "title": "Sump Light",
+  "tagline": "Swing your Iron Pickaxe through a flooded mine and defeat The Deep Warden.",
+  "synopsis": "You are Tamsin Coyle, a stubborn mine foreman who goes down alone to stop the flood. Swing your Iron Pickaxe at Cave Bats and Rock Crabs, and use Lantern Pulse to burn crab shells in the dark. Level up to pick upgrades, then defeat The Deep Warden in the Warden's Sump.",
+  "view": "top",
+  "render": "2d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/hjfuqmqi825tcvb6/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/hjfuqmqi825tcvb6/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/hjfuqmqi825tcvb6/a/066a737547-titlecard.jpg",
+  "published": true,
+  "createdAt": 1797467207765,
+  "difficulty": "standard",
+  "contentVersion": 1
+}

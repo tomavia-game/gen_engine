@@ -1,0 +1,923 @@
+{
+  "id": "fx7w5pie23aahq3h",
+  "status": "done",
+  "prompt": "A detective mystery with no fighting at all. I am an inspector snowed in at a seaside hotel where the owner's pearl necklace has vanished. Walk the hotel from above, question six guests, search their rooms for clues, catch people in lies by showing them what I found, and at the end accuse one of them in the dining room. The ending depends on whether I accuse the right guest.",
+  "summary": "A snowed-in seaside hotel mystery where you question six guests, search rooms for clues, expose lies with evidence, and accuse the thief at the end.",
+  "notice": "A mystery is made as a story adventure. Questioning someone is talking to them and choosing what to say, and clues are items you find and show or hand over. There is no evidence board, and the ending is a win or a loss.",
+  "questions": [
+    {
+      "id": "view",
+      "text": "How should we look at the world?",
+      "options": [
+        {
+          "id": "side",
+          "label": "From the side",
+          "hint": "Run and jump across platforms, like a storybook seen edge-on."
+        },
+        {
+          "id": "top",
+          "label": "From above",
+          "hint": "Roam in every direction through towns, fields and dungeons."
+        }
+      ],
+      "default": "top",
+      "kind": "one",
+      "group": "World",
+      "help": "Side view means jumping across stages; top view means roaming in every direction.",
+      "advanced": true
+    },
+    {
+      "id": "genre",
+      "text": "What kind of game should it be?",
+      "options": [
+        {
+          "id": "story_adventure",
+          "label": "A story with choices",
+          "hint": "Meet characters, help them, and make a choice the ending remembers."
+        },
+        {
+          "id": "action_platformer",
+          "label": "Run, jump and fight",
+          "hint": "Bright stages, satisfying jumps and a boss at the top."
+        },
+        {
+          "id": "precision_platformer",
+          "label": "Tricky jumping challenge",
+          "hint": "Tight, tough jumps with instant retries and a summit to reach."
+        },
+        {
+          "id": "metroidvania_lite",
+          "label": "Explore a connected world",
+          "hint": "Find new powers that open paths you saw earlier."
+        },
+        {
+          "id": "run_and_gun",
+          "label": "Blast your way forward",
+          "hint": "Non-stop shooting through stages that end in huge bosses."
+        },
+        {
+          "id": "top_down_adventure",
+          "label": "Classic adventure",
+          "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+        }
+      ],
+      "default": "story_adventure",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+      "advanced": true
+    },
+    {
+      "id": "structure",
+      "text": "How should the world be laid out?",
+      "options": [
+        {
+          "id": "stages",
+          "label": "A journey of stages",
+          "hint": "One place after another, each with its own look and challenge."
+        },
+        {
+          "id": "connected",
+          "label": "One connected world",
+          "hint": "Places link together and new powers open old paths."
+        },
+        {
+          "id": "town_and_dungeons",
+          "label": "A town and dungeons",
+          "hint": "A home base with people to meet, and dangerous places nearby."
+        },
+        {
+          "id": "runs",
+          "label": "Short runs",
+          "hint": "A fresh run every time through chains of rooms."
+        },
+        {
+          "id": "arena",
+          "label": "One big arena",
+          "hint": "Hold out in one place as things get wilder."
+        },
+        {
+          "id": "bosses",
+          "label": "Just the bosses",
+          "hint": "Skip the walking: fight one big boss after another."
+        },
+        {
+          "id": "open_world",
+          "label": "A big open world",
+          "hint": "One seamless world to roam, with missions to take and a final goal."
+        }
+      ],
+      "default": "town_and_dungeons",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides how the places connect and how many there are.",
+      "advanced": true
+    },
+    {
+      "id": "camera",
+      "text": "How should the camera follow you?",
+      "options": [
+        {
+          "id": "overhead",
+          "label": "From above",
+          "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+        },
+        {
+          "id": "chase",
+          "label": "Behind your shoulder",
+          "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+        },
+        {
+          "id": "first",
+          "label": "Through your eyes",
+          "hint": "First person: look around with the mouse or right stick and aim where you look."
+        }
+      ],
+      "default": "chase",
+      "kind": "one",
+      "group": "World",
+      "help": "The camera the game starts in. Only used if you pick an open world.",
+      "advanced": true
+    },
+    {
+      "id": "size",
+      "text": "How big should the world be?",
+      "options": [
+        {
+          "id": "S",
+          "label": "Compact",
+          "hint": "A few close districts, quick to cross on foot."
+        },
+        {
+          "id": "M",
+          "label": "Roomy",
+          "hint": "Districts worth a ride between them."
+        },
+        {
+          "id": "L",
+          "label": "Sprawling",
+          "hint": "A big map with long rides and more to find off the road."
+        }
+      ],
+      "default": "M",
+      "kind": "one",
+      "group": "World",
+      "help": "How big the world is and how far apart its districts are. Only used if you pick an open world.",
+      "advanced": true
+    },
+    {
+      "id": "progression",
+      "text": "How should your hero grow stronger?",
+      "options": [
+        {
+          "id": "abilities",
+          "label": "New moves",
+          "hint": "Find boots, wings or tools that let you go new places."
+        },
+        {
+          "id": "gear",
+          "label": "Gear and a shop",
+          "hint": "Earn coins, buy better gear and supplies."
+        },
+        {
+          "id": "level_ups",
+          "label": "Level-up choices",
+          "hint": "Pick one of three power-ups whenever you level up."
+        },
+        {
+          "id": "collection",
+          "label": "Collect them all",
+          "hint": "Find hidden treasures that open the way forward."
+        },
+        {
+          "id": "story",
+          "label": "Through the story",
+          "hint": "You grow by helping people and making choices."
+        }
+      ],
+      "default": "story",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+      "advanced": true
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About five to eight minutes: a coffee-break adventure."
+        },
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About ten to fifteen minutes with a proper ending."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "Twenty to thirty minutes with more places and secrets."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests.",
+      "advanced": true
+    },
+    {
+      "id": "difficulty",
+      "text": "How challenging should it be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed",
+          "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Balanced",
+          "hint": "For someone who plays now and then. A fair challenge most players finish."
+        },
+        {
+          "id": "tough",
+          "label": "Tough",
+          "hint": "For practised players. Hard fights and tricky jumps."
+        }
+      ],
+      "default": "relaxed",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+    },
+    {
+      "id": "narrative",
+      "text": "How much story do you want?",
+      "options": [
+        {
+          "id": "light",
+          "label": "Just the action",
+          "hint": "A line or two to set the scene, then straight to playing."
+        },
+        {
+          "id": "some",
+          "label": "A little story",
+          "hint": "A few characters, a goal worth caring about and a satisfying ending."
+        },
+        {
+          "id": "rich",
+          "label": "Story first",
+          "hint": "Memorable characters, side quests and a choice that changes the ending."
+        }
+      ],
+      "default": "rich",
+      "kind": "one",
+      "group": "Story",
+      "help": "Decides how many characters, conversations and side quests there are.",
+      "advanced": true
+    },
+    {
+      "id": "tone",
+      "text": "What should it feel like?",
+      "options": [
+        {
+          "id": "heroic",
+          "label": "Bright and heroic",
+          "hint": "Sunny skies, brave music and a big adventure."
+        },
+        {
+          "id": "cozy",
+          "label": "Warm and cosy",
+          "hint": "Soft colours, gentle music and friendly faces."
+        },
+        {
+          "id": "playful",
+          "label": "Silly and playful",
+          "hint": "Bouncy music, bold colours and things that make you smile."
+        },
+        {
+          "id": "mysterious",
+          "label": "Mysterious",
+          "hint": "Fog, ruins and quiet places that hide secrets."
+        },
+        {
+          "id": "spooky",
+          "label": "Spooky",
+          "hint": "Lanterns in the dark, creaking crypts and things that go bump."
+        },
+        {
+          "id": "intense",
+          "label": "Tense and intense",
+          "hint": "Danger everywhere, pounding music and fights that test you."
+        },
+        {
+          "id": "bittersweet",
+          "label": "Bittersweet",
+          "hint": "A quiet, wistful journey with a hopeful ending."
+        },
+        {
+          "id": "retro_scifi",
+          "label": "Neon sci-fi",
+          "hint": "Glowing cities, space stations and synth music."
+        }
+      ],
+      "default": "mysterious",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing.",
+      "advanced": true
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    },
+    {
+      "id": "features",
+      "text": "Which extra systems should the world have?",
+      "options": [
+        {
+          "id": "interiors",
+          "label": "Buildings to search",
+          "hint": "Ordinary buildings can be entered and searched for loot."
+        },
+        {
+          "id": "rooftops",
+          "label": "Rooftops to climb",
+          "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+        },
+        {
+          "id": "secrets",
+          "label": "Hidden stashes",
+          "hint": "Hidden stashes and collectibles reward exploring off the roads."
+        },
+        {
+          "id": "bystanders",
+          "label": "People who talk back",
+          "hint": "People in the street can be spoken to and react to what the player does."
+        },
+        {
+          "id": "street_events",
+          "label": "Things that happen without a mission",
+          "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+        },
+        {
+          "id": "companions",
+          "label": "Allies who follow you",
+          "hint": "Allies who follow the player and fight beside them."
+        },
+        {
+          "id": "stealth",
+          "label": "Sneaking",
+          "hint": "Sneak past guards, tail targets and stay out of sight."
+        },
+        {
+          "id": "side_jobs",
+          "label": "Side jobs for cash",
+          "hint": "Repeatable paid work: fares, deliveries, bounties."
+        },
+        {
+          "id": "property",
+          "label": "Property to buy",
+          "hint": "Buy places that become safehouses and pay income."
+        },
+        {
+          "id": "hunger",
+          "label": "Hunger and cooking",
+          "hint": "Hunger and food: hunt, cook and eat to stay strong."
+        },
+        {
+          "id": "farming",
+          "label": "Farming",
+          "hint": "Plant seeds and harvest crops."
+        },
+        {
+          "id": "animals",
+          "label": "Animals to hunt and tame",
+          "hint": "Wild animals to hunt and tame, pets and steeds."
+        },
+        {
+          "id": "fishing",
+          "label": "Fishing",
+          "hint": "Catch fish with a rod."
+        }
+      ],
+      "default": "interiors,secrets,bystanders,companions,animals",
+      "kind": "many",
+      "max": 13,
+      "group": "Systems",
+      "help": "Optional systems for the open world. Anything left unticked is left out. Only used if you pick an open world.",
+      "advanced": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3548
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 56665
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 16260
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 23126
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 70984
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 47244
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 46845
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 26808
+    }
+  ],
+  "pct": 100,
+  "reveal": {
+    "title": "Pearls in the Snow",
+    "tagline": "Question six snowbound hotel guests, catch their lies, and accuse the pearl thief.",
+    "cast": [
+      "Inspector Wren",
+      "Odile Crane",
+      "Colonel Brask",
+      "Vela Hart",
+      "Dr. Ormond",
+      "Lady Marrow"
+    ],
+    "regions": [
+      "Hotel Lobby",
+      "Guest Wing",
+      "Frozen Pier",
+      "Wine Cellar",
+      "Dining Room"
+    ],
+    "notes": [
+      "Every guest lies. Only one of them is the thief.",
+      "Show the right clue to the right guest to hear the truth.",
+      "Bring the Brass Lantern. The Wine Cellar is pitch dark."
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/ya48x73gmqtaz659/a/642339633d-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 1.201,
+    "tokensIn": 324320,
+    "tokensOut": 32822,
+    "images": 4
+  },
+  "createdAt": 1797469141523,
+  "updatedAt": 1797469320376,
+  "answers": {
+    "view": "top",
+    "genre": "story_adventure",
+    "structure": "town_and_dungeons",
+    "camera": "chase",
+    "size": "M",
+    "progression": "story",
+    "length": "standard",
+    "difficulty": "relaxed",
+    "narrative": "rich",
+    "tone": "mysterious",
+    "notes": "",
+    "features": "interiors,secrets,bystanders,companions,animals"
+  },
+  "review": true,
+  "gameId": "ya48x73gmqtaz659",
+  "plan": {
+    "title": "Pearls in the Snow",
+    "pitch": "Question six snowbound hotel guests, catch their lies, and accuse the pearl thief. You are the sharp inspector who notices everything and catches every lie with proof.",
+    "loop": "Search rooms for clues, sneak past watchful staff and hazards, then show each clue to the guest it exposes and hear the truth.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Hotel Lobby",
+        "about": "Meet Odile and the guests, hear every claim, and get the Pass Key."
+      },
+      {
+        "name": "Guest Wing",
+        "about": "Search guest rooms while slipping past the Night Porter; push-block puzzle hides the Brass Lantern."
+      },
+      {
+        "name": "Frozen Pier",
+        "about": "Cross icy, gull-swept docks to search the Boathouse and question Felix."
+      },
+      {
+        "name": "Wine Cellar",
+        "about": "Search the dark cellar by lantern, dodge steam pipes and rats, find the Paint Clasp."
+      },
+      {
+        "name": "Dining Room",
+        "about": "Relight 4 candles in the blackout, gather the guests, and accuse the thief."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Inspector Wren",
+        "role": "You",
+        "about": "A patient police inspector stuck at the hotel by a blizzard, with only her wits."
+      },
+      {
+        "name": "Odile Crane",
+        "role": "quest giver",
+        "about": "The proud hotel owner asks you to find her pearls; she secretly fears a guest she loves took them."
+      },
+      {
+        "name": "Colonel Brask",
+        "role": "suspect",
+        "about": "Says he slept all night; he really gambled in the Boathouse and lost."
+      },
+      {
+        "name": "Vela Hart",
+        "role": "suspect",
+        "about": "Singer who says she never left her room; she met a secret sweetheart on the pier."
+      },
+      {
+        "name": "Dr. Ormond",
+        "role": "suspect",
+        "about": "Says he barely knows Odile; he owes her money and is ashamed."
+      },
+      {
+        "name": "Lady Marrow",
+        "role": "suspect",
+        "about": "Claims she is rich; she pawned her own jewels and hides being broke."
+      },
+      {
+        "name": "Felix Dunn",
+        "role": "suspect",
+        "about": "Jeweller who says the pearls were real; Odile paid him for a copy to fool thieves."
+      },
+      {
+        "name": "Nell Ashby",
+        "role": "suspect and thief",
+        "about": "Quiet painter who says she painted in the lobby all night; she stole the real pearls."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Odile reports her pearl necklace stolen during the blizzard night."
+      },
+      {
+        "title": "Part 2",
+        "about": "Each guest states an alibi; you search their rooms and the pier."
+      },
+      {
+        "title": "Part 3",
+        "about": "Felix confesses the stolen necklace was a fake copy."
+      },
+      {
+        "title": "Part 4",
+        "about": "The Paint Clasp in the Wine Cellar points to Nell Ashby."
+      },
+      {
+        "title": "Part 5",
+        "about": "In the Dining Room you accuse one guest; the ending follows your choice."
+      }
+    ],
+    "systems": [],
+    "minutes": 15
+  },
+  "planRound": 0,
+  "changes": [
+    "\"Collect 3 Silver Spoons\" now asks for 2 instead of 3 to make the game playable: the game holds no more (\"Find 3 Silver Spoons in the hotel\").",
+    "You asked for no fighting: the Night Porter and three other creatures that could hurt you were taken out.",
+    "The game is shorter than asked: about 2 minutes for a first play, against the 15 minutes you chose."
+  ],
+  "visuals": {
+    "reachable": 33,
+    "matched": 25,
+    "derived": 8,
+    "generated": 0,
+    "missing": 0,
+    "items": [
+      {
+        "state": "player.hurt",
+        "subject": "player",
+        "how": "matched",
+        "slot": "player",
+        "name": "Inspector Wren"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "cellar_rat",
+        "how": "matched",
+        "slot": "enemy:cellar_rat",
+        "name": "Cellar Rat"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "night_porter",
+        "how": "derived",
+        "name": "Night Porter"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "snow_gull",
+        "how": "matched",
+        "slot": "enemy:snow_gull",
+        "name": "Snow Gull"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "steam_pipe",
+        "how": "matched",
+        "slot": "enemy:steam_pipe",
+        "name": "Steam Pipe"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "cellar_rat",
+        "how": "derived",
+        "name": "Cellar Rat"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "night_porter",
+        "how": "derived",
+        "name": "Night Porter"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "snow_gull",
+        "how": "derived",
+        "name": "Snow Gull"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "steam_pipe",
+        "how": "derived",
+        "name": "Steam Pipe"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "night_porter",
+        "how": "derived",
+        "name": "Night Porter"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "snow_gull",
+        "how": "matched",
+        "slot": "enemy:snow_gull",
+        "name": "Snow Gull"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "steam_pipe",
+        "how": "matched",
+        "slot": "enemy:steam_pipe",
+        "name": "Steam Pipe"
+      },
+      {
+        "state": "player.dead",
+        "subject": "player",
+        "how": "derived",
+        "name": "Inspector Wren"
+      },
+      {
+        "state": "player.burning",
+        "subject": "player",
+        "how": "derived",
+        "name": "Inspector Wren"
+      },
+      {
+        "state": "object.closed",
+        "subject": "clasp_safe",
+        "how": "matched",
+        "slot": "object:clasp_safe",
+        "name": "Hidden Safe"
+      },
+      {
+        "state": "object.closed",
+        "subject": "fake_pearl_chest",
+        "how": "matched",
+        "slot": "object:fake_pearl_chest",
+        "name": "Pearl Case"
+      },
+      {
+        "state": "object.closed",
+        "subject": "guest_wing_door",
+        "how": "matched",
+        "slot": "object:guest_wing_door",
+        "name": "Guest Wing Door"
+      },
+      {
+        "state": "object.closed",
+        "subject": "lantern_chest",
+        "how": "matched",
+        "slot": "object:lantern_chest",
+        "name": "Linen Chest"
+      },
+      {
+        "state": "object.closed",
+        "subject": "letter_chest",
+        "how": "matched",
+        "slot": "object:letter_chest",
+        "name": "Writing Desk"
+      },
+      {
+        "state": "object.closed",
+        "subject": "pass_key_chest",
+        "how": "matched",
+        "slot": "object:pass_key_chest",
+        "name": "Desk Drawer"
+      },
+      {
+        "state": "object.closed",
+        "subject": "pawn_chest",
+        "how": "matched",
+        "slot": "object:pawn_chest",
+        "name": "Dresser Drawer"
+      },
+      {
+        "state": "object.on",
+        "subject": "cellar_portal",
+        "how": "matched",
+        "slot": "object:cellar_portal",
+        "name": "Cellar Stairs"
+      },
+      {
+        "state": "object.on",
+        "subject": "dining_portal",
+        "how": "matched",
+        "slot": "object:dining_portal",
+        "name": "Dining Room Doors"
+      },
+      {
+        "state": "object.on",
+        "subject": "linen_plate",
+        "how": "matched",
+        "slot": "object:linen_plate",
+        "name": "Linen Plate"
+      },
+      {
+        "state": "object.on",
+        "subject": "lobby_checkpoint",
+        "how": "matched",
+        "slot": "object:lobby_checkpoint",
+        "name": "Lobby Hearth"
+      },
+      {
+        "state": "object.open",
+        "subject": "clasp_safe",
+        "how": "matched",
+        "slot": "object:clasp_safe",
+        "name": "Hidden Safe"
+      },
+      {
+        "state": "object.open",
+        "subject": "fake_pearl_chest",
+        "how": "matched",
+        "slot": "object:fake_pearl_chest",
+        "name": "Pearl Case"
+      },
+      {
+        "state": "object.open",
+        "subject": "guest_wing_door",
+        "how": "matched",
+        "slot": "object:guest_wing_door",
+        "name": "Guest Wing Door"
+      },
+      {
+        "state": "object.open",
+        "subject": "lantern_chest",
+        "how": "matched",
+        "slot": "object:lantern_chest",
+        "name": "Linen Chest"
+      },
+      {
+        "state": "object.open",
+        "subject": "letter_chest",
+        "how": "matched",
+        "slot": "object:letter_chest",
+        "name": "Writing Desk"
+      },
+      {
+        "state": "object.open",
+        "subject": "pass_key_chest",
+        "how": "matched",
+        "slot": "object:pass_key_chest",
+        "name": "Desk Drawer"
+      },
+      {
+        "state": "object.open",
+        "subject": "pawn_chest",
+        "how": "matched",
+        "slot": "object:pawn_chest",
+        "name": "Dresser Drawer"
+      },
+      {
+        "state": "object.off",
+        "subject": "linen_plate",
+        "how": "matched",
+        "slot": "object:linen_plate",
+        "name": "Linen Plate"
+      }
+    ],
+    "ms": 1.14,
+    "base": {
+      "matched": 20,
+      "poor": 0,
+      "wrong_kind": 0,
+      "generated": 3,
+      "reused": 0,
+      "none": 0,
+      "items": [],
+      "judged": {
+        "passed": 3,
+        "notJudged": 0,
+        "rejected": 0
+      },
+      "made": [
+        {
+          "slot": "enemy:night_porter",
+          "how": "generated",
+          "look": "stout sleepy man, navy porter uniform, brass buttons, peaked cap, holding a lantern",
+          "asset": "gen:enemy:night_porter",
+          "name": "Night Porter",
+          "checked": true
+        },
+        {
+          "slot": "item:poker_chip",
+          "how": "generated",
+          "look": "Poker Chip round red card chip, gold rim",
+          "asset": "gen:item:poker_chip",
+          "name": "Poker Chip",
+          "checked": true
+        },
+        {
+          "slot": "item:wet_shawl",
+          "how": "generated",
+          "look": "Wet Shawl damp lilac shawl, frost on fringe",
+          "asset": "gen:item:wet_shawl",
+          "name": "Wet Shawl",
+          "checked": true
+        }
+      ]
+    },
+    "stateImages": [
+      {
+        "state": "enemy.hurt",
+        "subject": "night_porter",
+        "slot": "enemy:night_porter",
+        "how": "off"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "night_porter",
+        "slot": "enemy:night_porter",
+        "how": "off"
+      }
+    ],
+    "needsNewArt": 2,
+    "madeNewArt": 3
+  },
+  "visualCheck": {
+    "ran": true
+  },
+  "playtest": {
+    "difficulty": "relaxed",
+    "line": "Playtested for a relaxed game: our test player (beginner skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, finished in about 3 minutes."
+  }
+}

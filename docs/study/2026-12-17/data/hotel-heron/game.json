@@ -1,0 +1,16 @@
+{
+  "id": "ya48x73gmqtaz659",
+  "title": "Pearls in the Snow",
+  "tagline": "Question six snowbound guests, show them clues, and accuse the pearl thief.",
+  "synopsis": "You are Inspector Wren, stuck at a snowbound seaside hotel during a blizzard. Search guest rooms and the Frozen Pier for clues, then show each clue to the guest it exposes until their lies break. Accuse the thief at the Long Table.",
+  "view": "top",
+  "render": "2d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/ya48x73gmqtaz659/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/ya48x73gmqtaz659/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/ya48x73gmqtaz659/a/642339633d-titlecard.jpg",
+  "published": true,
+  "createdAt": 1797469320293,
+  "difficulty": "relaxed",
+  "contentVersion": 1
+}

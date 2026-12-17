@@ -1,0 +1,16 @@
+{
+  "id": "nupfxsb55xw9vxrn",
+  "title": "Sting Operation",
+  "tagline": "Smack giant garden bugs with your Honey Dipper and freeze them with your Smoker.",
+  "synopsis": "You are Tansy, a tiny beekeeper who guards the Hive. Beat the Thorn Beetle in Rose Bed and the Mantis Duchess in Pea Trellis, then defeat the Hornet Queen in the Hornet Nest. Dodge big attacks with dash and double jump, then stand close to swing your Honey Dipper and use your Smoker to slow the boss.",
+  "view": "side",
+  "render": "2d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/nupfxsb55xw9vxrn/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/nupfxsb55xw9vxrn/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/nupfxsb55xw9vxrn/a/06ecf484cc-titlecard.jpg",
+  "published": true,
+  "createdAt": 1797466923854,
+  "difficulty": "tough",
+  "contentVersion": 1
+}

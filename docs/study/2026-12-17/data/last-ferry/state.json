@@ -1,0 +1,165 @@
+{
+  "slug": "last-ferry",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797467776031,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "32uvjdt2ay5nqdf5",
+  "intakeMs": 5357,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": true,
+  "controls": {
+    "asked": {
+      "preset": "wasd"
+    },
+    "steps": [
+      {
+        "did": "keyboard layout wasd",
+        "status": ""
+      }
+    ],
+    "kind": "open",
+    "summary": "The usual controls",
+    "status": "",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "question \"tone\" has no option spooky"
+  ],
+  "answers": {
+    "genre": "survival_sandbox",
+    "camera": "first",
+    "combat": "mixed",
+    "difficulty": "tough",
+    "tone": "intense",
+    "size": "M",
+    "length": "standard",
+    "narrative": "some",
+    "features": "interiors,secrets,companions,stealth,hunger"
+  },
+  "buildStartedAt": 1797467787360,
+  "startBody": {
+    "answers": {
+      "genre": "survival_sandbox",
+      "camera": "first",
+      "size": "M",
+      "combat": "mixed",
+      "length": "standard",
+      "difficulty": "tough",
+      "narrative": "some",
+      "tone": "intense",
+      "features": "interiors,secrets,companions,stealth,hunger"
+    },
+    "mature": true,
+    "review": true
+  },
+  "controlsSent": null,
+  "changesSent": 1,
+  "changesShown": "What we changed to make it playable\n\nThe game differs from what you asked for in these ways:\n\nThe step \"Bring 5 Scrap to Marla Osei at Marla's Pawn\" in \"A Pistol from Marla\" became a talk with Marla Osei: the playtest could not finish it.\nThe theft of the Bread Van in \"Bread Van Run\" became a drive to the Varga Workshop: the playtest could not get away with the Bread Van.\nThe escape step in \"Cut the Yard Chains\" was removed.\nThe stealth step in \"Free Dani at Teague's Warehouse\" became a walk to Teague's Warehouse: the playtest could not follow unseen.\nThe way to \"Spill Yards\" no longer waits for a switch or a choice: it was opened to make the game playable.\n\"Bread Van Sprint\" lost its time limit.\nYou now need 1 Plank Barricade, not 4, in \"Boards and Nails\".\n\"Teague\" hits harder than written (about a third more damage each hit): the playtest found it too easy for the difficulty you chose.\n\"Teague\" takes more hits to beat than written (a little more health): the playtest found it too easy for the difficulty you chose.",
+  "play": {
+    "playNowShown": true,
+    "titleShown": false,
+    "titleMs": 180002,
+    "creator": {
+      "reviseButton": true,
+      "controlsSave": true,
+      "inGallery": true,
+      "galleryNote": false,
+      "contentNotice": true,
+      "privateTag": false
+    },
+    "reviseLabel": "Edit game, 3 of 3 edits left",
+    "published": true,
+    "version": 1
+  },
+  "published": true,
+  "version": 1,
+  "finishedAt": 1797468501493,
+  "shots": {
+    "asked": 0,
+    "uploaded": 0,
+    "status": []
+  },
+  "status": "done",
+  "gameId": "r4zx9szfzm9mz7wx",
+  "cost": {
+    "usd": 3.0572,
+    "tokensIn": 865035,
+    "tokensOut": 76223,
+    "images": 8
+  },
+  "changes": [
+    "The step \"Bring 5 Scrap to Marla Osei at Marla's Pawn\" in \"A Pistol from Marla\" became a talk with Marla Osei: the playtest could not finish it.",
+    "The theft of the Bread Van in \"Bread Van Run\" became a drive to the Varga Workshop: the playtest could not get away with the Bread Van.",
+    "The escape step in \"Cut the Yard Chains\" was removed.",
+    "The stealth step in \"Free Dani at Teague's Warehouse\" became a walk to Teague's Warehouse: the playtest could not follow unseen.",
+    "The way to \"Spill Yards\" no longer waits for a switch or a choice: it was opened to make the game playable.",
+    "\"Bread Van Sprint\" lost its time limit.",
+    "You now need 1 Plank Barricade, not 4, in \"Boards and Nails\".",
+    "\"Teague\" hits harder than written (about a third more damage each hit): the playtest found it too easy for the difficulty you chose.",
+    "\"Teague\" takes more hits to beat than written (a little more health): the playtest found it too easy for the difficulty you chose."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 4740
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 124646
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 29926
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 44144
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 364111
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 314743
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 312530
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 40
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 714133
+}
