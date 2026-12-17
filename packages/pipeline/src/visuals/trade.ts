@@ -14,47 +14,15 @@
  * Why a closed table and not the library's tags: a character's tags mix trades with places, colours, moods and
  * eras ("library", "green", "cheerful", "1930s"), and a role tag says what an asset does in play ("merchant",
  * "guard"), not always its trade. Which words are trades, and which trades may stand for each other, is a
- * judgement; it sits here, in one table, so it is read and argued with in one place.
+ * judgement; it sits in one table (assets/trade.ts, which the picker reads too since #273), so it is read and
+ * argued with in one place.
  */
 import type { Asset } from "@gen/spec";
 import { lookHead } from "../assets/cardhero";
 import { assetNature, needNature } from "./kind";
+import { TRADES } from "../assets/trade";
 
-/**
- * Trades, in groups of near-synonyms: a pick from the same group as the look's trade is a fair picture of it
- * (a guard for a soldier, a sailor for a dock worker, a mage for a wizard, a scribe for a librarian). Plural and
- * feminine forms are listed where they differ by more than an "s". Left out on purpose, because one word names
- * several trades: "captain" (of a ship, the guard, the police), "clerk" (of a shop, an office, a hotel), "keeper".
- */
-export const TRADES: readonly (readonly string[])[] = [
-  ["chef", "cook", "baker", "cooking"],
-  ["librarian", "archivist", "scribe", "scholar", "bookkeeper", "professor"],
-  ["shepherd", "shepherdess", "herder", "goatherd", "farmer", "farmhand", "rancher", "gardener", "milkmaid"],
-  ["sailor", "mariner", "deckhand", "fisherman", "fisher", "angler", "skipper", "dockhand", "docker", "dockworker", "stevedore"],
-  ["diver"],
-  ["guard", "watchman", "sentry", "soldier", "knight", "warrior", "trooper", "mercenary", "squire"],
-  ["officer", "cop", "policeman", "policewoman", "patrolman", "sheriff", "deputy", "constable", "detective", "inspector", "marshal", "investigator", "sergeant"],
-  ["merchant", "trader", "shopkeeper", "vendor", "peddler", "pawnbroker", "grocer", "storekeeper"],
-  ["innkeeper", "landlady", "landlord", "barkeep", "bartender", "barmaid", "hotelier", "concierge", "receptionist", "bellhop"],
-  ["blacksmith", "smith", "armorer", "armourer"],
-  ["mechanic", "engineer", "tinker", "tinkerer", "inventor", "clockmaker", "watchmaker", "toymaker"],
-  ["doctor", "nurse", "medic", "healer", "physician", "apothecary", "herbalist"],
-  ["wizard", "witch", "mage", "sorcerer", "sorceress", "warlock", "alchemist", "magician"],
-  ["priest", "priestess", "monk", "nun", "cleric", "friar"],
-  ["king", "queen", "prince", "princess", "duke", "duchess", "noble", "nobleman", "noblewoman", "emperor", "empress"],
-  ["miner", "prospector"],
-  ["hunter", "ranger", "trapper", "tracker", "scout"],
-  ["thief", "rogue", "burglar", "pickpocket", "bandit", "smuggler", "outlaw", "pirate"],
-  ["driver", "courier", "cabbie", "chauffeur", "trucker", "messenger", "postman", "mailman"],
-  ["pilot", "aviator"],
-  ["explorer", "climber", "mountaineer", "archaeologist"],
-  ["scientist", "researcher", "chemist"],
-  ["teacher", "tutor", "governess"],
-  ["painter", "artist", "musician", "bard", "singer", "minstrel", "dancer"],
-  ["tailor", "seamstress", "weaver"],
-  ["maid", "butler", "servant", "housekeeper", "valet", "footman", "steward"],
-  ["reporter", "journalist"],
-];
+export { TRADES };
 
 const GROUP_OF = new Map<string, number>();
 TRADES.forEach((g, i) => g.forEach((w) => GROUP_OF.set(w, i)));

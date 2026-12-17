@@ -39,8 +39,9 @@ describe("a person of the wrong trade", () => {
     // Independently of the title card's rule, which also refuses it.
     expect(cardHeroMismatch(n.text, asset("chr_chef"))).toBeTruthy();
     const row = baseCoverage(spec, assets, libraryManifest).all.find((x) => x.slot === "player")!;
-    expect(row.how).toBe("poor");
-    expect(row.why).toMatch(/^a librarian drawn by Chef Hero; /);
+    // Since #273 the picker itself refuses another trade (assets/trade.ts): the report gives its verdict, a wrong kind.
+    expect(row.how).toBe("wrong_kind");
+    expect(row.why).toMatch(/^a librarian drawn by Chef Hero \(a chef\); /);
   });
 
   it("a scribe for a landlady is poor; cannery row's Ma Dolan asks for no trade, so the rule says nothing of her", () => {

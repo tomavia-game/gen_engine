@@ -17,9 +17,10 @@
 import { WHEELED, vehicleHead } from "./open";
 import type { Asset } from "@gen/spec";
 import { stem } from "@gen/assets/search";
-import { assetFigure, figureOf, fitsFigure, isCastSlot, namesFigure, type Figure } from "./figure";
+import { assetFigure, figureOf, fitsFigure, folkOf, isCastSlot, namesFigure, type Figure } from "./figure";
 import { SETTINGS } from "./setting";
 import type { SlotNeed } from "./slots";
+import { craftsOf, otherTrade, sharesTrade, type Craft } from "./trade";
 
 /** Kinds of object, by the nouns that name them. An asset is of the kind when its name, tags or roles carry one. */
 const THINGS: Record<string, string[]> = {
@@ -100,6 +101,9 @@ const PEOPLE: Record<string, string[]> = {
 /** Titles that name a trade (Dr. Pell is a doctor); honorifics and ranks of royalty say nothing an asset's name should match. */
 const TRADE_TITLES = new Set(["doctor", "captain", "professor", "sheriff", "governor", "mayor", "inspector", "officer", "nurse", "chef", "judge"]);
 
+/** Titles that are one trade and no other (trade.ts reads them with the look). */
+const CRAFT_TITLES = new Set(["inspector", "sheriff", "chef", "nurse"]);
+
 /** Vehicle kinds whose law vehicles must look like the law (police art); mounts and carts have none. */
 const POLICE_KINDS = new Set(["car", "fast_car", "heavy", "bike", "hover", "boat"]);
 
@@ -158,6 +162,11 @@ export interface Kind {
   titles: string[];
   /** Kinds of person a character's look names ("inspector": police): art of that kind ranks ahead, without being required. */
   trades: string[];
+  /**
+   * The hero and named characters: the trades the whole look and the name's title name (trade.ts, #273). Art of
+   * another trade is not the kind; art of the same trade ranks first; absent when the look names none.
+   */
+  crafts?: Craft[];
   /** Vehicles: the asset must carry one of these roles. */
   roles?: string[];
   /** Vehicles: and none of these (a cab is not drawn as a police car). */
@@ -214,6 +223,9 @@ export function kindOf(need: SlotNeed): Kind | undefined {
   const titles = (head === "npc" || head === "player") && need.name ? toks(need.name).map(stem).filter((t) => TRADE_TITLES.has(t)) : [];
   const trades = new Set<string>();
   if (head === "player" || head === "npc" || head === "ped") for (const t of toks(first)) if (PEOPLE_OF.has(stem(t))) trades.add(PEOPLE_OF.get(stem(t))!);
+  // The trade of the hero and of a named character, from the whole look and the title ("Inspector Wren"): only for people.
+  // Of the titles only those that are a trade and nothing else: "Dr." and "Professor" are as often a scientist, a captain sails or flies.
+  const crafts = (head === "player" || head === "npc") && need.kind === "character" ? craftsOf(`${titles.filter((t) => CRAFT_TITLES.has(t)).join(" ")} ${need.text}`) : [];
   // The look says what it is first; the name and the game's other words ("Storm Wisp" for a "little grey cloud
   // puff", "Mrs." and "her" for a woman the look leaves vague) only fill in what the look leaves open.
   let figure: Figure | undefined;
@@ -225,19 +237,19 @@ export function kindOf(need: SlotNeed): Kind | undefined {
     const all = figureOf([need.text, need.name ?? "", need.about ?? ""].join(" "));
     const sex = look.sex ?? all.sex;
     const age = look.age ?? all.age;
-    if (species || sex || age) figure = { ...(species ? { species } : {}), ...(sex ? { sex } : {}), ...(age ? { age } : {}) };
+    if (species || sex || age || look.folk) figure = { ...(species ? { species } : {}), ...(sex ? { sex } : {}), ...(age ? { age } : {}), ...(look.folk ? { folk: look.folk } : {}) };
   }
   // A siren vehicle is the law: police art (vehicles.ts asks for it across car kinds).
   const vehicle = head === "vehicle" && need.prefer[0] && !need.key.startsWith("vehicle:_");
   const law = vehicle && need.prefer.includes("siren");
   const roles = vehicle ? (law && POLICE_KINDS.has(need.prefer[0]!) ? ["police"] : [need.prefer[0]!]) : undefined;
-  if (!figure && !groups.size && !roles && !titles.length && !trades.size) return undefined;
+  if (!figure && !groups.size && !roles && !titles.length && !trades.size && !crafts.length) return undefined;
   const label = vehicle && roles?.[0] === "police" ? `a law ${need.prefer[0]} (sirens)`
     : figure?.species ? `${an(figure.species === "human" ? "person" : figure.species)}${figure.sex ? ` (${figure.sex === "f" ? "woman" : "man"})` : ""}`
     : figure?.sex ? (figure.sex === "f" ? "a woman" : "a man")
     : figure?.age ? (figure.age === "adult" ? "a grown-up" : "a child")
     : heads.size ? an([...heads][0]!) : groups.size ? an([...groups][0]!) : an(need.prefer[0] ?? "thing");
-  return { label, ...(figure ? { figure } : {}), groups: [...groups], heads: [...heads], titles, trades: [...trades], ...(roles ? { roles } : {}), ...(vehicle && !law ? { notRoles: ["police"] } : {}), ...(vehicle && !law && WHEELED.has(need.prefer[0]!) && vehicleHead(need.name) ? { named: vehicleHead(need.name)! } : {}), groupFlags: head !== "vehicle" };
+  return { label, ...(figure ? { figure } : {}), groups: [...groups], heads: [...heads], titles, trades: [...trades], ...(crafts.length && (!figure?.species || figure.species === "human") ? { crafts } : {}), ...(roles ? { roles } : {}), ...(vehicle && !law ? { notRoles: ["police"] } : {}), ...(vehicle && !law && WHEELED.has(need.prefer[0]!) && vehicleHead(need.name) ? { named: vehicleHead(need.name)! } : {}), groupFlags: head !== "vehicle" };
 }
 
 const assetWords = new WeakMap<Asset, { all: Set<string>; name: Set<string> }>();
@@ -261,6 +273,20 @@ function wordsOf(a: Asset) {
   return out;
 }
 
+/**
+ * The hero whose trade no library art shows (#273): the reason, else undefined. The stand-in is still drawn, and
+ * the flag puts the hero first in the image queue (spend.ts), so a picture of the look is made when the game's
+ * allowance has room. Named characters are not flagged for this: a plain villager may stand in for them.
+ */
+export function tradeMissing(need: SlotNeed, a: Asset, kind: Kind | undefined): string | undefined {
+  if (need.key !== "player" || !kind?.crafts?.length || sharesTrade(a, kind.crafts)) return undefined;
+  const word = kind.crafts[0]!.word;
+  return `${an(word)} drawn by ${a.name} (the library has no ${word} that fits)`;
+}
+
+/** Whether the art shows the trade the look names (ranking: such art comes first). */
+export const ofTrade = (a: Asset, kind: Kind | undefined): boolean => !!kind?.crafts?.length && sharesTrade(a, kind.crafts);
+
 /** Whether an asset is in one of the kind's groups. */
 export function inGroups(a: Asset, kind: Kind): boolean {
   if (!kind.groups.length) return true;
@@ -271,6 +297,8 @@ export function inGroups(a: Asset, kind: Kind): boolean {
 /** Whether an asset has the body and roles the kind needs (the hard part: figure and vehicle role). */
 export function hasBody(a: Asset, kind: Kind): boolean {
   if (kind.figure && !fitsFigure(a, kind.figure)) return false;
+  // Another trade's tools and clothes: an inspector is not the line cook, a beekeeper not the archer (#273).
+  if (kind.crafts && otherTrade(a, kind.crafts)) return false;
   if (kind.notRoles?.some((r) => a.roles.includes(r))) return false;
   if (kind.roles && !kind.roles.some((r) => a.roles.includes(r))) {
     // The library's Stagecoach is the stagecoach, though the game wrote it as `heavy` and the library files it as a `cart`.
@@ -353,6 +381,10 @@ export function unnamedSight(need: SlotNeed, a: Asset): string | undefined {
 
 /** Why an asset is not the kind the slot asks for, in a few words ("a person drawn by Kobold Miner"). */
 export function mismatchReason(a: Asset, kind: Kind): string {
+  const other = kind.crafts && (!kind.figure || fitsFigure(a, kind.figure)) ? otherTrade(a, kind.crafts) : undefined;
+  if (other) return `${an(kind.crafts![0]!.word)} drawn by ${a.name} (${an(other)})`;
+  const folk = kind.figure?.folk && folkOf(assetFigure(a).words);
+  if (folk && folk !== kind.figure!.folk) return `${kind.label} drawn by ${a.name} (${an(folk)})`;
   const what = assetFigure(a).head.species;
   const drawn = (kind.roles && !kind.roles.some((r) => a.roles.includes(r))) || kind.notRoles?.some((r) => a.roles.includes(r)) ? `${a.name} (${a.roles.filter((r) => r !== "vehicle").slice(0, 2).join(", ")})`
     : kind.figure?.species && what && what !== kind.figure.species ? `${a.name} (${an(what === "human" ? "person" : what)})` : a.name;

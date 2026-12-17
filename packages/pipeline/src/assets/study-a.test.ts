@@ -331,7 +331,8 @@ describe("round B: the matching model does not trade a named match for a near on
     const spec: GameSpec = { ...base, player: { ...base.player, look: { ...base.player.look, tags: "young human librarian, green cardigan, ink-stained apron, brass lantern in one hand, long quill-shaped sword" } } };
     const offline = resolveNeeds(manifest, entityNeeds(spec)).get("player")!;
     expect(offline.slot.asset).toBe("chr_archive_librarian");
-    expect(offline.candidates.map((c) => c.asset.id)).toContain("chr_chef");
+    // Since #273 the chef is not offered at all: a cook is another trade than a librarian.
+    expect(offline.candidates.map((c) => c.asset.id)).not.toContain("chr_chef");
     const { assets } = job(spec, () => ({ picks: [{ slot: "player", asset: "chr_chef", fit: "good", hue: 0 }] }));
     assets.startEarly(spec, { sprites: false });
     const { resolved } = await assets.finish(spec);
