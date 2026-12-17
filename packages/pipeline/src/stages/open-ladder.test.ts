@@ -4,7 +4,7 @@ import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { settleFinale } from "../compile/open/seals";
 const REGIONAL = FIXTURES.top_lanternfox!;
 import { buildWorld, checkOpenWorld } from "@gen/worldgen";
-import { dropUnplayed, finaleHome, settleSamePlace, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, stripStatic, surePath } from "./open-ladder";
+import { blockUnplayed, dropUnplayed, finaleHome, settleSamePlace, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, stripStatic, surePath } from "./open-ladder";
 import { choiceFix, gateFix, pylonFix, settleCounts, winFix } from "./repair";
 import { diffSpecs } from "../revise/diff";
 import { staticCheck } from "@gen/verify";
@@ -499,6 +499,24 @@ describe("dropUnplayed", () => {
     const left = dropUnplayed(s, report([], [unplayed(ai, 0)]));
     expect(JSON.stringify(a.stages)).toBe(was);
     expect(left[0]).toMatch(/left as it is/);
+  });
+});
+
+// #281: the build blocks on an unplayed story stage; the code stays a warning for stored games.
+describe("blockUnplayed", () => {
+  const warned = (qi: number, k: number): Issue => ({ code: "playtest.open_stage_unplayed", severity: "warn", path: `quests[${qi}].stages[${k}]`, message: "passed in the moment it began" });
+
+  it("raises a stage of a mission of two or more to an error, so the open step drops it", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m3c_file");
+    const one = s.quests.findIndex((q) => q.id === "m1_wheels");
+    const r = report([], [warned(qi, 1), warned(one, 0)]);
+    expect(blockUnplayed(s, r)).toBe(1);
+    expect(r.issues.map((i) => i.severity)).toEqual(["error", "warn"]);
+    dropUnplayed(s, r);
+    expect(s.quests[qi]!.stages.map((x) => x.objective.type)).toEqual(["reach", "deliver"]);
+    // A mission's only stage stays a warning: dropping cannot give it a played stage.
+    expect(s.quests[one]!.stages).toHaveLength(1);
   });
 });
 
