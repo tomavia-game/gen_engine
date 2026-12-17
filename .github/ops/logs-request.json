@@ -1,4 +1,8 @@
 {
-  "note": "2026-12-17 nothing asked for: the hotel-heron build record (#272) has been read",
-  "skip": true
+  "note": "2026-12-17 stream K, issue 290: the build record of our own study job bn5kjxzc725p6pc9 (sky-islands on the Milestone 5 build)",
+  "group": "worker",
+  "pattern": "bn5kjxzc725p6pc9",
+  "minutes": 90,
+  "limit": 20,
+  "record": "bn5kjxzc725p6pc9"
 }
