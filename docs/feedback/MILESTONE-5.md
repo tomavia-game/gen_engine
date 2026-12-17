@@ -75,7 +75,24 @@ Earlier trees of the wave, each run by the lead after a merge: CI green on `989f
 
 ## After the release (17 December, UTC)
 
-(filled in as the confirmations run)
+Written by the lead at 05:50 UTC. Everything here was done on the live site against the Milestone 5 build, with the study's runner, from one address.
+
+| When | What | Result |
+|---|---|---|
+| 05:27 | Issues closed with the release | #267, #269, #270, #278, #280, #287 |
+| 05:28 | Sting Operation: "Make the Hornet Queen a little easier." | **Made and published** as version 2 in 34 seconds ($0.003). The page says "The Hornet Queen is easier to beat". #271 closed |
+| 05:29 | Shellbound: the shopkeeper edit that was not made in rounds C and D | **Made and published** as version 4 in 39 seconds ($0.38). #264 closed. Leftovers filed as #289: the page says "Not done: ... the Strong Claw is added as a weapon but is not in his stock" while the new shopkeeper does sell an upgrade whose text names another seller; an unused weapon; a rule written for a character who does not exist |
+| 05:30 | Pearls in the Snow: "...naming the wrong guest loses." | **Refused** as unsupported ("The engine can only lose this game when the hero falls or a time limit runs out"), although the vocabulary has a `lose` action. Part of #289 |
+| 05:32 | Pearls in the Snow: "Make naming the right guest the final step of the game." (the site's own suggestion) | **Published** as version 2 in 110 seconds ($0.52), and **still broken**: the stored accusation page with four wrong names is kept, the new page with the right name cannot be reached, and a new switch sets the right answer's flag, so the game is won without naming anyone. Filed as #288. #272 stays open |
+| 05:33 to 05:38 | The sky-islands prompt, made new (round e) | **Failed** after 276 seconds ($2.63): "the test player could not find the way to secret" in two missions. A new shape: a step that asks for a hidden stash the bot cannot reach, with no simpler form in the ladder, and a sentence that shows an internal word. Filed as #290. #169 stays open |
+
+What this proves and what it does not:
+
+- **Proven on the live build:** an easier boss by edit (#271) and a shopkeeper by edit (#264).
+- **Not proven:** the mystery (#272: the fix serves new builds and edits on the section path; the edit of the stored game went another way, #288), the sky islands (#169, now #290), the boat world (#268), heroes of their trade (#273). The address had used its eight games for the day by 05:33, so the remaining prompts wait for 00:00 UTC on 18 December.
+- **Last Ferry Out** is still published with its dead end. Stream K found why its mend did not pass (wave 5c, `docs/feedback/streams/k-wave5c.md`): the bot's road router priced the road through a gate the player had cut open like a road through a standing wall, took the shorter road and paced at the wall. A person could walk it. With the fix the game passes full verification locally with its stored mend. The fix is merged on the integration branch (`a7ac300ed`) and is not released yet; the republish by name waits for the owner's word, because it publishes a change line and an easier boss.
+
+Wave 5c is out to three streams (briefs sent 05:34 and 05:42): L on #288, E on #289, K on #290. Spend after the release: $3.53 (four edit requests $0.90, the failed job $2.63).
 
 ## Not in this release
 
