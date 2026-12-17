@@ -74,3 +74,12 @@ On this branch with the integration head (`be9f3819`) merged:
 - How many stored worlds hold a road through a thin standing wall: the scan read the built maps, not the live worlds.
 - That a person finishes the game: nobody played it. With the heap by hand the dead end of wave 5b is gone on paper and for the bot.
 - The recipes of the published game (#279) are as stored: a re-verify does not recompile.
+
+## Lead's review (17 December, 05:41 UTC)
+
+Merged as `a7ac300ed`. What I read and ran myself:
+
+- **The diff** (`roads.ts`, `nav.ts`). The change is in the bot's road router only: no simulation, generator or spec file moves, so no stored game plays differently for a person. `open` is set only where a cell that is solid in the built map is free now, so a world nobody has dug in keeps its routes on that count.
+- **One thing the notes should say more plainly:** `shut` is read at the first route of every playtest, not only after an edit (`liveRev` starts at -1). An edge whose line crosses two solid cells in a row is priced as blocked for a walker from the start, in every open world, edited or not. That is the intended fix for the thin-wall case, and it changes which road the bot takes in worlds that have such an edge (stream K's scan: 18 of 65 stored open worlds have a land edge priced as crossing solid ground; how many have a thin wall under the old threshold is not counted). The replay gate decides whether any stored game's result moves.
+- **Checks on the merged tree:** verify and pipeline typechecks clean; `roads.test.ts`, `rundry.test.ts` and `identity.test.ts`: 3 files, 13 tests pass. Acceptance and the replay gate against `docs/feedback/replay/m5-be9f3819.tsv` run next and are recorded in the milestone page.
+- **Not proven:** Last Ferry Out is not republished. Its mend would publish a change line and an easier Teague, so the republish by name waits for the owner's word.

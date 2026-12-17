@@ -1,0 +1,109 @@
+{
+  "slug": "sky-shepherd",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797485575134,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "bn5kjxzc725p6pc9",
+  "intakeMs": 14819,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": false,
+  "controls": {
+    "asked": {
+      "gamepadPreset": "pad_swapped"
+    },
+    "steps": [
+      {
+        "did": "controller layout pad_swapped",
+        "status": "Swapped face buttons: A and B change places, and X and Y."
+      }
+    ],
+    "kind": "open",
+    "summary": "Swapped face buttons",
+    "status": "Swapped face buttons: A and B change places, and X and Y.",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"structure\""
+  ],
+  "answers": {
+    "camera": "chase",
+    "length": "standard",
+    "difficulty": "relaxed",
+    "genre": "open_adventure",
+    "size": "L",
+    "combat": "none",
+    "progression": "story",
+    "narrative": "some",
+    "tone": "cozy",
+    "features": "interiors,secrets,bystanders,companions,animals"
+  },
+  "buildStartedAt": 1797485595009,
+  "finishedAt": 1797485870909,
+  "status": "failed",
+  "gameId": "i2mjr95fd6p8b9wr",
+  "cost": {
+    "usd": 2.6342,
+    "tokensIn": 724624,
+    "tokensOut": 65476,
+    "images": 8
+  },
+  "error": "We could not make \"Gloves for the Climb\" (the test player could not find the way to secret) and \"Up the Windy Cliffs\" (the test player could not find the way to secret) playable, so we stopped instead of publishing a game that cannot be finished. Try again, or ask for a smaller world or a shorter story.",
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 13978
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 83012
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 25479
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 47634
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "failed",
+      "note": "Finding art"
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "failed",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "failed",
+      "note": "Keeping the story's start and end"
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "pending"
+    }
+  ],
+  "buildMs": 275900
+}
