@@ -59,7 +59,7 @@ import { settleSimVersion } from "./sim";
 import { offerUpgradeAfterRooms } from "./rooms";
 import { dropDoubleTakes } from "./handovers";
 import { buildAccusation } from "./accusation";
-import { adoptAccusation, sealAccusation } from "./adopt";
+import { adoptAccusation } from "./adopt";
 import { questionBeforeAccusing } from "./questioning";
 import { calmPeace } from "../stages/calm";
 import { promisesPeace } from "@gen/verify/peace";
@@ -1303,8 +1303,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (!ow) adoptAccusation(spec as unknown as GameSpec, fix);
   if (!ow) buildAccusation(spec as unknown as GameSpec, fix);
   if (!ow) decideChoices(spec as unknown as GameSpec, fix);
-  // Regional games: the accusation a quest waits on is passed only by naming the right person, and every page of it can be reached (#288).
-  if (!ow) sealAccusation(spec as unknown as GameSpec, fix);
   // Regional games: the accusation comes after every suspect is questioned and every clue found (stages).
   if (!ow) questionBeforeAccusing(spec as unknown as GameSpec, fix);
   // Regional games: an item a stage asks for that only an unreachable conversation gave gets a chest there (#170).

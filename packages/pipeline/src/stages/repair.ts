@@ -39,12 +39,12 @@ import { STORY_DOOR_LINE } from "../compile/storydoors";
 import { CLUE_LINE } from "../compile/clues";
 import { BOAT_LINE } from "../compile/open/boats";
 import { ACCUSATION_LINE } from "../compile/accusation";
-import { ADOPT_LINE, SEAL_LINE, sealAccusation } from "../compile/adopt";
+import { ADOPT_LINE } from "../compile/adopt";
 import { QUESTION_LINE } from "../compile/questioning";
 
 /** Openings of compile repairs' creator lines (a repair that changes what the player can do says so in Job.changes). */
 /** Code repairs the creator is told in their own plain sentence: a line of the build that opens with one of these is shown. */
-export const CREATOR_LINES = [ACCUSATION_LINE, ADOPT_LINE, SEAL_LINE, QUESTION_LINE, DECIDING_LINE, STORY_DOOR_LINE, CLUE_LINE, CALM_LINE, BOAT_LINE];
+export const CREATOR_LINES = [ACCUSATION_LINE, ADOPT_LINE, QUESTION_LINE, DECIDING_LINE, STORY_DOOR_LINE, CLUE_LINE, CALM_LINE, BOAT_LINE];
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
 import { applyTextFixes } from "../text/keys";
@@ -1147,18 +1147,6 @@ export const runsDryFix: Fix = settleFix("runs-dry", settleRunsDry);
 /** open.teleport_into_seal: the way into a district a mission teleports the player into opens with that mission (compile/open/sealed-teleport.ts, #290). */
 export const sealedTeleportFix: Fix = settleFix("sealed-teleport", settleSealedTeleports);
 
-/** #288: a regional game's accusation that can be passed without the right name, or whose pages cannot be reached. */
-export const accusationFix: Fix = {
-  name: "accusation",
-  apply(spec) {
-    const s: GameSpec = JSON.parse(JSON.stringify(spec));
-    const changes = sealAccusation(s);
-    if (!changes.length) return { spec, changes: [] };
-    pruneDangling(s, () => {});
-    return { spec: parseSpec(s), changes };
-  },
-};
-
 /** Codes a compile settle answers, and its Fix: staticCodeFix applies them, the open ladder's clean rung too. */
 const SETTLE_FIXES: [string, Fix][] = [
   ["open.ending_unreachable", endingFix],
@@ -1171,8 +1159,6 @@ const SETTLE_FIXES: [string, Fix][] = [
   ["open.source_runs_dry", runsDryFix],
   ["open.teleport_into_seal", sealedTeleportFix],
   ["open.tool_tier_skipped", toolTierFix],
-  ["accusation.bypass", accusationFix],
-  ["accusation.pages", accusationFix],
 ];
 
 /** The compile settles the errors of a report call for, applied in order on one spec. */
@@ -1447,9 +1433,6 @@ export const STORED_SETTLES: readonly { code: string; fix: Fix; line: string }[]
   { code: "open.race_not_raced", fix: raceWordsFix, line: "A step that said to race, in a mission with no race, now says what it really asks." },
   { code: "open.source_runs_dry", fix: runsDryFix, line: "What the first steps are made of can now always be gathered by hand, so you cannot run out of it." },
   { code: "open.teleport_into_seal", fix: sealedTeleportFix, line: "The way into a place the story takes you to now opens with that mission, so you cannot be shut in." },
-  // Regional games (#288). One fix settles both codes; applied twice it changes nothing the second time.
-  { code: "accusation.bypass", fix: accusationFix, line: SEAL_LINE },
-  { code: "accusation.pages", fix: accusationFix, line: SEAL_LINE },
 ];
 
 /**

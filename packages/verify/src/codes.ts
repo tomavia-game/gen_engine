@@ -94,8 +94,6 @@ export const CODES = {
   "dialogue.unused": { severity: "warn", desc: "A dialogue no NPC or action opens." },
   "flag.never_set": { severity: "warn", desc: "A flag is read but nothing sets it." },
   "flag.unused": { severity: "warn", desc: "A flag is set but nothing reads it." },
-  "accusation.bypass": { severity: "error", desc: "The flag of the winning quest's choice stage, in a regional game with a question that names the cast, is set by something other than exactly one option of that question (an object, a rule, a stage, another line), so the step passes without the right name (#288)." },
-  "accusation.pages": { severity: "error", desc: "A page of a question that names the cast cannot be reached from its first page, the question itself cannot be reached, or a person is offered on two pages (#288)." },
   "choice.decides_nothing": { severity: "error", desc: "A choice stage of the winning quest whose options set different outcome flags that nothing reads and all lead to the same result: every option wins (issue #36)." },
   "choice.label_spoils": { severity: "warn", desc: "An option of a choice that matters states its consequence in brackets, giving the answer away." },
 

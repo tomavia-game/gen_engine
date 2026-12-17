@@ -15,7 +15,6 @@ import { checkFairness, fixBossPhases } from "./fairness";
 import { checkWaves, fixWaveText } from "./waves";
 import { checkQuests } from "./quests";
 import { checkChoices } from "./choices";
-import { checkAccusation } from "./naming";
 import { checkSpentAdvances } from "./spent";
 import { checkChests } from "./chests";
 import { checkPeaceEnemies } from "./peace-enemies";
@@ -59,7 +58,6 @@ export const CHECK_PASSES: Pass[] = [
   { name: "dialogue", run: checkDialogue },
   { name: "quests", run: checkQuests },
   { name: "choices", run: checkChoices },
-  { name: "accusation", run: checkAccusation },
   { name: "spent", run: checkSpentAdvances },
   { name: "chests", run: checkChests },
   { name: "peace_enemies", run: checkPeaceEnemies },

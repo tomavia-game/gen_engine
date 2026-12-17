@@ -556,9 +556,6 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
       const key = words(n.text).join(" ");
       if (isFiller(n.text)) add("text.filler_line", p, `"${n.text}" says nothing the player can use.`, "Replace it with a line that tells the player something: the next step, a direction, a warning or what is sold.");
       else if (TIC.test(n.text)) add("text.filler_line", p, `"${n.text}" trails off or stammers.`, "Write it as full, plain sentences without ellipses or stammering.");
-      // A later page of a question asked in pages repeats the question on purpose (#288: the text pass took a
-      // second page's question for filler and wrote the next step there instead).
-      else if (seen.has(key) && n.choices.length && d.nodes.some((r) => r !== n && r.text === n.text && r.choices.length && /^_\d+$/.test(n.id.slice(r.id.slice(0, 36).length)) && n.id.startsWith(r.id.slice(0, 36)))) { /* a page */ }
       else if (seen.has(key)) add("text.filler_line", p, `"${n.text}" repeats an earlier line of this conversation.`, "Say something new and useful instead.");
       else if (n.text.length > PLAIN_LIMITS.dialogue) add("text.wordy", p, `This line is ${n.text.length} characters.`, `Keep dialogue lines under ${PLAIN_LIMITS.dialogue} characters.`);
       seen.add(key);
