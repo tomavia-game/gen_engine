@@ -94,6 +94,34 @@ What this proves and what it does not:
 
 Wave 5c is out to three streams (briefs sent 05:34 and 05:42): L on #288, E on #289, K on #290. Spend after the release: $3.53 (four edit requests $0.90, the failed job $2.63).
 
+## Milestone 5c (17 December, UTC)
+
+Written by the lead at 06:43 UTC. The owner asked to wrap the round up at 05:44 UTC ("Republish Last Ferry, ... just wrap up quickly ... commit everything pretty soon").
+
+**What it holds.** Stream K's wave 5c: the test player's road router reads the live world (`packages/verify/src/dynamic/open/roads.ts`, `nav.ts`). A road through a wall the player has cut open is a way again; a road whose line crosses a standing wall of two or more cells is no way for a walker, in every open world from its first route. Bot only: no simulation, generator or `@gen/spec` change, so no stored game plays differently for a person. Also the final report of the round (`FINAL-REPORT.md`) and one recorded count in a stored-games test (`packages/verify/src/stored-hidden-pickups.test.ts`: 33 hidden pickups in 24 stored games, after the three versions edited on the Milestone 5 build were kept).
+
+**Gates** (tree `e5a07539`, then `a23f4cd8` = that tree with docs and the count):
+
+| Gate | Result |
+|---|---|
+| Open-world acceptance at the stored version | 2 of 2 (05:42 to 05:45) |
+| Open-world acceptance at version 3 | 2 of 2 (05:45 to 05:49) |
+| Replay gate against `replay/m5-be9f3819.tsv` | 52 unchanged, 0 fixed, 0 broken, 0 missing (05:49 to 06:16) |
+| CI on `fcd82b80` | 713 test files pass, 1 failed: the stored-pickup count, which moved because study bundles were added; re-recorded and run alone on `a23f4cd8` (2 of 2) |
+
+**Release log.**
+
+| UTC | Step |
+|---|---|
+| 06:21 | `main` `a23f4cd8` |
+| 06:24 | AWS deploy success; health ok (storage aws, pipeline real, access code on, telemetry on) |
+| 06:24 to 06:26 | Last Ferry Out checked by name (dry run, push `404952e0`): passes after a code repair in 39 s; the repair line and Teague's retune as stream K measured locally |
+| 06:26 to 06:28 | Last Ferry Out republished by name on the owner's word (push `959b0035`): **version 2**, 67 s. The change line: "Scrap Heaps can now be gathered by hand, so you can always get Scrap." Teague: health x1.1 to x0.74, damage x1.3 to x1.12 |
+| 06:29 | Live play of version 2 for 40 s: loads, no errors, the guide gives the next step, telemetry 204 |
+| 06:30 | #279 closed |
+
+The site was not redeployed for this release: nothing in it reaches the browser (the router is the test player's, the report is a document).
+
 ## Not in this release
 
 - Minor and polish issues of round D left open on purpose: #274, #275, #276, #277, #282, #283, #284, #285, #286 (#286 would need an additive field in the simulation's state that says why a choice of upgrades was offered).
