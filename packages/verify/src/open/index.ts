@@ -26,6 +26,7 @@ import { checkConsistency } from "./consistency";
 import { checkRaceLines } from "./raceline";
 import { checkRunsDry } from "./rundry";
 import { checkBoughtVehicles } from "./bought";
+import { checkSealedTeleports } from "./sealed-teleport";
 import { checkOpenings } from "./openings";
 import { checkFinaleSeal } from "./finale";
 import { supplyEstimate } from "./supply";
@@ -52,6 +53,7 @@ export { earlyKeys, fromMission, type EarlyKey } from "./keys";
 export { unreachableEndings, metChoiceNodes, choiceSetters, talkReaches, type EndingReach, type ChoiceSite } from "./endings";
 export { boughtVehicles, earlyVehicleGifts, missionsAfter, type BoughtVehicle, type EarlyGift } from "./bought";
 export { runsDry, lastingBlocks, type RunsDry } from "./rundry";
+export { sealedTeleports, type SealedTeleport } from "./sealed-teleport";
 export { findRacesNotRaced, saysRace, type RaceLine } from "./raceline";
 export { consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, activateTwins, type ConsistencyFinding, type SpecFix } from "./consistency";
 
@@ -77,6 +79,7 @@ export function checkOpen(ctx: Ctx): void {
   checkRaceLines(ctx);
   checkRunsDry(ctx);
   checkBoughtVehicles(ctx);
+  checkSealedTeleports(ctx);
   checkOpenings(ctx);
   checkFinaleSeal(ctx);
   for (const row of supplyEstimate(spec)) {

@@ -88,6 +88,16 @@ const cases: Case[] = [
     want: [{ code: "open.district_waves", path: /^regions\[\d+\]\.waves$/ }],
   },
   {
+    // Issue #290: the only way into a district waited on a late mission, and an earlier mission teleported the
+    // player in: the static search counted the district as entered, the built bridge stayed shut.
+    name: "districts: a teleport into a district sealed until a later mission", fixture: S,
+    mutate: (s) => {
+      s.regions.find((r) => r.id === "old_quarter")!.connections.find((c) => c.to === "palm_heights")!.gate = { kind: "quest", ref: "m5_relays", n: 1 };
+      quest(s, "m2_hot_cargo").stages[0]!.begin = [{ do: "teleport", ref: "palm_heights", at: "palm_gazebo" } as GameSpec["quests"][number]["rewards"][number]];
+    },
+    want: [{ code: "open.teleport_into_seal", path: "quests[1].stages[0].begin[0]", message: /locked in palm_heights/ }],
+  },
+  {
     // Issue #77: "Finish 2 deliveries" with no job named ran taxi fares.
     name: "city: a job stage that names no job", fixture: S,
     mutate: (s) => { quest(s, "m2b_loft").stages[0]!.objective.ref = ""; },
