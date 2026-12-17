@@ -1,6 +1,6 @@
 # Stream I, wave 5 (17 Dec 2026): #273, three of four heroes drawn against their looks
 
-Branch `claude/dazzling-turing-xmvez6-art`, built on integration head `1ff8ece2` by merge. One task, no sub-agent, no new library picture, nothing on the live site, no judge call.
+Branch `claude/dazzling-turing-xmvez6-art`, built on integration head `1ff8ece2` by merge (and merged again with `989f7209` before the push; the full gate ran before that second merge, the picker, plan and identity tests and the typechecks after it). One task, no sub-agent, no new library picture, nothing on the live site, no judge call.
 
 ## The cause
 
