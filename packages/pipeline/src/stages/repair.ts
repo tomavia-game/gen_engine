@@ -63,6 +63,7 @@ import { settleCompanionTiming, settleFactionMembers } from "../compile/open/fle
 import { settleKeySources } from "../compile/open/keysource";
 import { settleDistrictWaves } from "../compile/open/waves";
 import { settleRunsDry } from "../compile/open/rundry";
+import { settleSealedTeleports } from "../compile/open/sealed-teleport";
 import { resolveJobRefs } from "../compile/open/flesh/jobref";
 import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFinale, quietWorld } from "./open-optional";
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
@@ -98,6 +99,13 @@ export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textM
   if (s.keep?.length) applyKeep(r.spec, s.keep);
   // A revision that asked to lose when a guarded thing falls (revise/guard.ts): the stage and the rule, in every build.
   if (s.guard) applyGuard(r.spec);
+  // A revision leaves out a weapon it added that nothing in the game uses: not the hero's, no item or upgrade gives
+  // it, no enemy or rule names it ("Added a weapon: the Strong Claw", which nobody could ever hold; GitHub #289).
+  if (typeof s.revision === "object") {
+    const had = new Set(s.revision.weapons);
+    const rest = JSON.stringify({ ...r.spec, weapons: [] });
+    r.spec.weapons = r.spec.weapons.filter((w) => had.has(w.id) || rest.includes(`"${w.id}"`));
+  }
   return { spec: r.spec, repairs: [...repairs, ...textRewrites.map((t) => `text template: ${t}`)], renamed: r.renamed.length, names: namedRenames(parsed, r.spec, r.renamed) };
 }
 
@@ -810,6 +818,22 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
       }
     }
   }
+  // After the last rungs: the missions the final run could not win get their own steps once more, while time is
+  // left (#290: the sure path's second world lost two missions the first had won, each to one step that has a
+  // simpler form, and the ladder had nothing left to try with a minute and a half unused; a whole game was lost
+  // to "find 2 hidden places"). At most three steps; each is kept only when it leaves no more missions unproven.
+  for (let k = 0; k < 3 && !openVerdict(v.spec, v.report).pass && run.deadline.elapsed() <= run.deadline.totalMs + grace; k++) {
+    const st = openStep(v.spec, v.report, tried);
+    if (st.kind === "none" || !st.changes.length || seenBefore(sealing(st.spec).spec)) break;
+    await run.progress("repair", "running", 90, { note: "Simplifying a mission the playtest could not finish" });
+    const w = await verifyFull(run, sealed(st.spec), ladder, `last: ${st.kind}`);
+    ladder.steps.push(st.kind);
+    ladder.fixes.push(`${st.kind}: ${st.changes.join("; ")}`);
+    if (!openVerdict(w.spec, w.report).pass && openVerdict(w.spec, w.report).unproven.length > openVerdict(v.spec, v.report).unproven.length) break;
+    v = w;
+    ladder.cut.push(...st.changes);
+    ladder.path = "simplified";
+  }
   const ov = openVerdict(v.spec, v.report);
   if (!ov.pass) {
     ladder.path = "failed";
@@ -1120,6 +1144,9 @@ export const toolTierFix: Fix = { name: "tool-tiers", apply: (spec) => toolTiers
 /** open.source_runs_dry: the block that drops a material only sources that run out give is mined by hand (compile/open/rundry.ts). */
 export const runsDryFix: Fix = settleFix("runs-dry", settleRunsDry);
 
+/** open.teleport_into_seal: the way into a district a mission teleports the player into opens with that mission (compile/open/sealed-teleport.ts, #290). */
+export const sealedTeleportFix: Fix = settleFix("sealed-teleport", settleSealedTeleports);
+
 /** #288: a regional game's accusation that can be passed without the right name, or whose pages cannot be reached. */
 export const accusationFix: Fix = {
   name: "accusation",
@@ -1142,6 +1169,7 @@ const SETTLE_FIXES: [string, Fix][] = [
   ["city.job_unnamed", jobRefFix],
   ["open.race_not_raced", raceWordsFix],
   ["open.source_runs_dry", runsDryFix],
+  ["open.teleport_into_seal", sealedTeleportFix],
   ["open.tool_tier_skipped", toolTierFix],
   ["accusation.bypass", accusationFix],
   ["accusation.pages", accusationFix],
@@ -1418,6 +1446,7 @@ export const STORED_SETTLES: readonly { code: string; fix: Fix; line: string }[]
   { code: "city.job_unnamed", fix: jobRefFix, line: "A step that asked for jobs now names which job." },
   { code: "open.race_not_raced", fix: raceWordsFix, line: "A step that said to race, in a mission with no race, now says what it really asks." },
   { code: "open.source_runs_dry", fix: runsDryFix, line: "What the first steps are made of can now always be gathered by hand, so you cannot run out of it." },
+  { code: "open.teleport_into_seal", fix: sealedTeleportFix, line: "The way into a place the story takes you to now opens with that mission, so you cannot be shut in." },
   // Regional games (#288). One fix settles both codes; applied twice it changes nothing the second time.
   { code: "accusation.bypass", fix: accusationFix, line: SEAL_LINE },
   { code: "accusation.pages", fix: accusationFix, line: SEAL_LINE },
@@ -1437,5 +1466,5 @@ export const KNOWN_IN_STORED: ReadonlySet<string> = new Set(STORED_SETTLES.map((
  * tiers), then sources.
  * Each is a no-op on a game that does not need it.
  */
-export const STORED_FIXES: readonly Fix[] = [gateFix, winFix, pylonFix, endingFix, companionFix, factionFix, wavesFix, keySourceFix, jobRefFix, raceWordsFix, runsDryFix, toolTierFix, sourceFix];
+export const STORED_FIXES: readonly Fix[] = [gateFix, winFix, pylonFix, endingFix, companionFix, factionFix, wavesFix, keySourceFix, jobRefFix, raceWordsFix, runsDryFix, sealedTeleportFix, toolTierFix, sourceFix];
 

@@ -58,6 +58,8 @@ The changed line: `hotel-heron.json seed 110167165` (round A's hotel, `docs/stud
 
 After that the newer integration head was merged (`7e4f03ea`; one conflict in `ROOT-CAUSES.md`, both sides kept). It brought open-world bot changes of stream K; on the merged tree the two typechecks are clean and the tests of this wave pass (the four mystery and count tests of verify; pipeline `compile`, `revise`, `text`, `elements` and the two rebalance tests: 120 files, 923 passed, 8 skipped). The whole suites and the gate were not run again there.
 
+A third integration head (`45bbb788`, stream K's wave 5d and stream E's #289) was merged last; four conflicts, both sides kept (`stages/repair.ts`: K's new settle beside the accusation's; `ROOT-CAUSES.md`; the stored-pickups note and the log request file as the integration branch has them). On that tree: the pipeline typecheck is clean and the mystery tests, the mutation suite, the stored count and pipeline `revise`, `stages`, `elements` pass (88 files, 805 passed, 8 skipped).
+
 Not run: the open-world acceptance run and the browser flows (no simulation, generator, guide, bot, site or server code changed here). No model call was made.
 
 ## For the lead

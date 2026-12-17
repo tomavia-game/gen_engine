@@ -31,9 +31,10 @@ export interface Sections {
   /**
    * Set while a revision of a published game is proved (revise/run.ts). A design goal the brief's checklist misses
    * is then no reason for a model repair round: the creator asked for one change, and a model given the whole game
-   * to mend a goal nobody mentioned changed a quest step on Shellbound (GitHub #264).
+   * to mend a goal nobody mentioned changed a quest step on Shellbound (GitHub #264). With the published game's
+   * weapon ids, every build also leaves out a weapon the edit added that nothing in the game uses (GitHub #289).
    */
-  revision?: boolean;
+  revision?: boolean | { weapons: string[] };
   /** Open-world sections (docs/OPENWORLD.md); absent for every other game. */
   open?: OpenSections;
   /**

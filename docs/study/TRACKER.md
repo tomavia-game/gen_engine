@@ -41,6 +41,7 @@ Left open on purpose (minor or polish): #274, #275, #276, #277, #282, #283, #284
 - **New:** #288 `[L]` major (the mystery's edit leaves it winnable without naming anyone), #289 `[E]` major (the shop edit's leftovers; a losing choice refused as impossible), #290 `[K]` major (the sky-islands game fails on a hidden stash the test player cannot reach; "the way to secret").
 - **Still open, fixed in code, waiting for live proof:** #272, #273, #268, #169 (now with #290), #279 (the published game is not mended yet), #281 (the escape).
 - **On GitHub now:** 257 study issues, 135 closed, 122 open.
+- **06:30 UTC:** #279 closed (Last Ferry Out republished as version 2 with its mend, played live). Now 257 study issues, 136 closed, 121 open.
 
 ## Totals
 
