@@ -256,6 +256,16 @@ export function factLines(before: GameSpec, after: GameSpec, changes: Change[], 
     if (a.length || b.length) out.push(`${name} is in: ${a.join(", ") || "nowhere"} before; ${b.join(", ") || "nowhere"} now`);
     if (!changes.some((c) => thingIds(c).includes(id))) out.push(`${name}: nothing about it changed`);
   }
+  // Who sells what, where a shop is new or its goods changed: "a shopkeeper who sells a stronger claw" is made by a
+  // character with goods, which the kinds above do not say (Shellbound's Marn read as "no sale is shown").
+  const itemName = (id: string) => nameIn(after, id) ?? id;
+  for (const n of after.npcs) {
+    const goods = (n.shop ?? []).map((g) => g.item);
+    const had = before.npcs.find((x) => x.id === n.id);
+    if (!goods.length || (had && JSON.stringify((had.shop ?? []).map((g) => g.item)) === JSON.stringify(goods))) continue;
+    const place = after.regions.find((r) => r.id === n.region)?.name;
+    out.push(`${n.name}${had ? "" : " (a new character)"}${place ? ` in ${place}` : ""} sells: ${goods.map(itemName).join(", ")}`);
+  }
   // Wave counts are a structure fact a creator asks about; said as a direction.
   for (const r of after.regions) {
     const was = before.regions.find((x) => x.id === r.id)?.waves;
@@ -283,7 +293,7 @@ async function modelCheck(run: Run, request: string, parts: AskPart[], listed: s
       if (v.verdict !== "done" && !reason) continue;
       // A reason that speaks of the checker's own inputs ("the facts don't show", "the change list") is the checker
       // not knowing, in words a creator cannot use: no verdict (round C's darker caves).
-      if (v.verdict !== "done" && /\bfacts?\b|\bchange list\b|\bnot shown\b|\bno evidence\b/i.test(reason)) continue;
+      if (v.verdict !== "done" && /\bfacts?\b|\bchange list\b|\bshown\b|\bno evidence\b/i.test(reason)) continue;
       got.set(i, { verdict: v.verdict, reason });
     }
     return got;

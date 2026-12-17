@@ -1729,3 +1729,43 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** stream K, `204dbb91`. Compile `compile/open/altars.ts` (`settleGivingAltars`): an altar whose item nothing else hands out asks for nothing and its stage hands the item over (one no stage names becomes a chest). `sureReserve` in `stages/repair.ts`: the ladder goes to the sure path while two full runs no longer fit in the time left.
 - **Check:** `packages/pipeline/src/compile/open/altars.test.ts` (the bot cannot finish the mission as written, finishes it once settled); `packages/pipeline/src/stages/sure-reserve.test.ts`. On the record's authored sections the ladder ends ok with no mission cut in 4 full runs (before: 9 runs, four missions cut).
 - **Rule:** an object that takes an item is never the only source of that item; and a ladder always keeps the time for its last, widest step.
+
+### #271: an easier boss ended "could not reach the end" on a game proved minutes before (wave 5)
+
+- **Seen in:** round D, `hive-wardens` (Sting Operation), the edit "Make the Hornet Queen a little easier."; severity major; area verify, pipeline
+- **Symptom:** the simplest edit there is ended "The new version could not be finished by our playtest: it could not reach the end." on a tough game whose build had just beaten that boss.
+- **Root cause:** verification replays each main-quest stage from where it begins (`inject.quest_stage`) against the boss as written, at full health, because the balance pass has not run yet, and gave a boss-defeat stage the flat 150 s of any stage. The build had eased this boss to x0.4 health. The edit weakened her attacks, the playthrough reached her a little differently, and the invulnerable replay at full health ran a few seconds past 150 s (it passes at 200 s). The edit's proof and the build's proof were the same check on either side of its cap. It is not tied to simulation version 3: any change that moves a long boss fight by seconds could cross it, in an edit or in a new build.
+- **Fix:** stream E, `22095d9f`: a stage that ends with a boss down gets the boss checks' time on top (`stageCap`, `packages/verify/src/dynamic/inject.ts`). An edit that asks for nothing harder also starts its tuning from the published multipliers (verify's `keep`, `packages/pipeline/src/revise/direct.ts`), so what the build eased stays eased while the edit is proved.
+- **Check:** `packages/pipeline/src/revise/easier.test.ts` (the stored bundle, the real verification: the weakened boss verifies clean and the request publishes with no number above the published one), `packages/verify/src/dynamic/inject-cap.test.ts`.
+- **Rule:** a check that asks whether a step can be finished is never a race against a cap sized for a different fight, and an edit is proved from the numbers the published game plays with.
+- **Round D:** replayed locally on the kept bundle: published in 8.5 s. Owed: the same edit on the live site.
+
+### #264: "add a shopkeeper who sells a stronger claw" refused for changing what was not asked (wave 5)
+
+- **Seen in:** rounds C and D, `tide-knight` (Shellbound, version 3); severity major; area pipeline
+- **Symptom:** "The new version also changed parts of the game you did not ask about, so we did not publish it." The same kind of edit on another game worked.
+- **Root cause:** two faults. (1) Shellbound misses one line of its own brief's checklist (a goal about delivering the lanterns). The build of any section edit spent a model repair round on that design goal, and the round changed a step of the main quest. (2) When the rewrite let the village's existing shopkeeper sell the claw and say so, the new lines of his own dialogue counted as a change to missions.
+- **Fix:** stream E, `75303c90`: proved as a revision (`Sections.revision`), a checklist miss alone starts no model repair round (`stages/repair.ts`); the check of what was asked is told who sells what, and a verdict about what is "shown" is no verdict (`revise/asked.ts`). `05efcfb2`: a character whose record the edit changed inside its areas brings its own dialogue along (`revise/confine.ts`).
+- **Check:** `packages/pipeline/src/revise/shopkeeper.test.ts` (the stored bundle, the real verification; fails with a `repair_skeleton` call when the rule is off), `packages/pipeline/src/revise/confine.test.ts`.
+- **Rule:** an edit repairs only what the edit broke; a published game's own unmet design goals are not the creator's request.
+- **Round D:** replayed locally on the kept bundle three times after the fixes: published each time (a new shopkeeper, a claw to buy). Owed: the same edit on the live site.
+
+## Round D (17 December 2026)
+
+### #267: a job stopped by a slow writing model is told as "Something went wrong", after measuring twice
+
+- **Seen in:** round D, `moon-rover` (Savant open world), job `r26jr84v35674ejh`: 187 s, then the generic failure sentence.
+- **Symptom:** SubQ answered at 17 to 29 tokens a second. The pace check stopped the job before spending, with a sentence written for the creator, and the creator never saw it.
+- **Root cause:** two. (1) The stop was a `PipelineError` with a message only; the server shows a failure's own sentence only for errors that carry a known `detail.code`, and classed this one `internal`. (2) The server's plan phase treats every failed plan as "build without a plan", so the build phase ran the same 90 s measurement again and stopped the same way.
+- **Fix:** `slowFail()` in `packages/pipeline/src/stages/pace-plan.ts` puts `detail.code = "pace.slow_model"` and the sentence on the error; `packages/server/src/jobs/failure.ts` tells that sentence (`REASONED_CODES`) and classes the stop as `timeout`; `planPhase` in `packages/server/src/jobs/run.ts` ends the job on it (`isPaceStop`).
+- **Check:** `pace-plan.test.ts` (the error carries code and sentence), `failure.test.ts` (told, classed, not confused with other errors), `review.test.ts` (the job fails in the plan phase with the sentence and the build is never started).
+- **Rule:** a stop the engine takes on purpose carries a code and a sentence for the creator; a new one is added to `REASONED_CODES` with a test, or the creator reads "Something went wrong".
+
+### #270: "there is no a race track with laps and a starting grid"
+
+- **Seen in:** round D, `lagoon-cup`, the idea page's notice for a kind of game that cannot be made.
+- **Root cause:** the notice put "there is no" before each kind's phrase; three of the eight phrases bring an article and two are plural.
+- **Fix:** `packages/pipeline/src/stages/unsupported.ts`: "that takes <phrase>, which this engine does not have", in the notice, the question's help line and the note to the model.
+- **Check:** `unsupported.test.ts` builds the notice for every kind in the list and refuses "no a" and "no an".
+- **Rule:** a sentence built around a list of phrases is tested with every phrase of the list.
+
