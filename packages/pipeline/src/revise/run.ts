@@ -554,6 +554,8 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const prove = async (sections: Sections, done: Done, unfinished: Unfinished): Promise<Ended | Retry> => {
   /* ------------------------------------------------------ compile and prove */
   // A request to lose when a guarded thing falls: every build has the defend stage and the rule (revise/guard.ts).
+  // Proved as a revision: no model repair round for a design goal of the brief (stages/repair.ts, GitHub #264).
+  sections = { ...sections, revision: true };
   const guard = wantsGuard(base, input.prompt);
   if (guard) {
     sections = { ...sections, guard: true };

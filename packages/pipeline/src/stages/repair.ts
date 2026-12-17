@@ -291,6 +291,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     if (!errors.length) break;
     // Checklist misses are design goals (reported as warnings): worth one model round on schedule, never a second.
     if (!errors.some((i) => i.code !== "checklist.fail") && rounds > 0) break;
+    // In a revision they are worth none (Sections.revision): the published game's own goals are not the request.
+    if (sections.revision && !errors.some((i) => i.code !== "checklist.fail")) break;
     // Code first: what code can fix does not need a model round.
     const coded = staticCodeFix(v.spec, errors);
     if (coded) {
@@ -307,6 +309,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     }
     rounds++;
     await run.progress("repair", "running", 82 + rounds * 2, { note: `Fixing ${errors.length} problems (round ${rounds})` });
+    // Which problems a model round was spent on: the operator's log, so a repair that strays can be traced to its cause.
+    run.log(`[repair] round ${rounds} for: ${errors.slice(0, 4).map((i) => `${i.code} ${i.path}`).join(" | ")}`);
     const next = await repairRound(run, sections, v.spec, errors);
     if (!next || next === sections) break;
     try {
