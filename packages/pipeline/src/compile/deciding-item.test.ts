@@ -27,7 +27,11 @@ describe("deciding choice: the item a winning rule checks", () => {
     const valli = node!.choices.find((c) => /Valli/.test(c.text))!;
     expect(valli.do.some((x) => x.do === "lose")).toBe(false);
     expect(valli.do.some((x) => x.do === "set_flag" && x.ref === "accusation_made")).toBe(true);
-    for (const c of node!.choices.filter((x) => !/Valli/.test(x.text))) {
+    // Six names were written: they are asked in two pages (#272), and a wrong name loses on either page.
+    const pages = spec.dialogues.find((d) => d.id === "dining_accusation")!.nodes.filter((n) => /^accuse(_\d+)?$/.test(n.id));
+    const names = pages.flatMap((n) => n.choices).filter((x) => x.text !== "Someone else");
+    expect(names.length).toBe(6);
+    for (const c of names.filter((x) => !/Valli/.test(x.text))) {
       expect(c.do.some((x) => x.do === "lose"), c.text).toBe(true);
       expect(c.do.some((x) => x.do === "set_flag" && x.ref === "accusation_made"), c.text).toBe(false);
     }

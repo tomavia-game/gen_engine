@@ -1,0 +1,2418 @@
+{
+ "note": "Round D's mystery \"Pearls in the Snow\" (job fx7w5pie23aahq3h, issue #272): the authored sections of our own study's game. The narrative wrote the accusation with six names in the owner's conversation; the quest ended on a reach.",
+ "seed": 988529157,
+ "axes": {
+  "view": "top",
+  "genre": "top_down_adventure",
+  "secondaryGenre": "",
+  "combat": "none",
+  "structure": "stages",
+  "progression": "abilities",
+  "narrative": "some",
+  "mood": "heroic",
+  "length": "standard",
+  "difficulty": "relaxed",
+  "tone": "Cold, quiet and sly: a snowbound seaside hotel of fog",
+  "tags": [
+   "exploration",
+   "dungeon",
+   "quests",
+   "town",
+   "boss",
+   "cozy",
+   "stealth",
+   "puzzle",
+   "pacing",
+   "teach_test_twist",
+   "abilities",
+   "gating",
+   "dialogue",
+   "endings"
+  ],
+  "references": [],
+  "implies": {
+   "view": "top",
+   "tags": [
+    "exploration",
+    "dungeon",
+    "quests",
+    "town",
+    "boss",
+    "cozy",
+    "stealth",
+    "puzzle",
+    "pacing",
+    "teach_test_twist",
+    "abilities",
+    "gating",
+    "dialogue",
+    "endings",
+    "atmosphere"
+   ],
+   "genres": [
+    "top_down_adventure"
+   ],
+   "minutes": [
+    10,
+    15
+   ],
+   "difficulty": "relaxed",
+   "death": "respawn",
+   "weapons": [
+    "none"
+   ],
+   "treatment": [
+    "painted"
+   ],
+   "uiTheme": [
+    "parchment"
+   ],
+   "sfxKit": [
+    "soft"
+   ],
+   "music": [
+    "adventurous",
+    "epic",
+    "triumphant"
+   ],
+   "palettes": [
+    "verdant_dawn",
+    "sunny_meadow",
+    "golden_hour",
+    "sky_blue"
+   ]
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Pearls in the Snow",
+   "tagline": "Question six snowbound hotel guests, catch their lies, and accuse the pearl thief.",
+   "tone": "Cold, quiet and sly: a snowbound seaside hotel of fog, candlelight and polite lies.",
+   "minutes": 15,
+   "difficulty": "relaxed",
+   "fantasy": "You are the sharp inspector who notices everything and catches every lie with proof.",
+   "loop": "Search rooms for clues, sneak past watchful staff and hazards, then show each clue to the guest it exposes and hear the truth.",
+   "twist": "Every guest lies, but catching five harmless lies clears them, leaving the clue that names the real thief.",
+   "twistMechanics": "Six quest-item clues; each guest dialogue has a start needing has_item clue and caught flag not set, which sets caught; the Dining Room choice reads caught flags.",
+   "player": {
+    "name": "Inspector Wren",
+    "concept": "A patient police inspector stuck at the hotel by a blizzard, with only her wits.",
+    "lookTags": "slim woman, long grey wool coat, red scarf, flat cap, holding a brass magnifying glass",
+    "startAbilities": [
+     "dash",
+     "sprint"
+    ],
+    "laterAbilities": [
+     "light"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Magnifying Glass",
+     "kind": "none",
+     "role": "primary"
+    }
+   ],
+   "items": [
+    {
+     "name": "Pass Key",
+     "kind": "key",
+     "purpose": "Opens the Guest Wing door."
+    },
+    {
+     "name": "Brass Lantern",
+     "kind": "ability",
+     "purpose": "Grants light to search the dark Wine Cellar."
+    },
+    {
+     "name": "Poker Chip",
+     "kind": "quest",
+     "purpose": "Shows Colonel Brask was up gambling. Show it to Colonel Brask."
+    },
+    {
+     "name": "Wet Shawl",
+     "kind": "quest",
+     "purpose": "Shows Vela Hart went out to the Frozen Pier. Show it to Vela Hart."
+    },
+    {
+     "name": "Torn Letter",
+     "kind": "quest",
+     "purpose": "Shows Dr. Ormond owes Odile money. Show it to Dr. Ormond."
+    },
+    {
+     "name": "Pawn Ticket",
+     "kind": "quest",
+     "purpose": "Shows Lady Marrow pawned her own jewels. Show it to Lady Marrow."
+    },
+    {
+     "name": "Fake Pearl",
+     "kind": "quest",
+     "purpose": "Shows Felix Dunn made a copy necklace. Show it to Felix Dunn."
+    },
+    {
+     "name": "Paint Clasp",
+     "kind": "quest",
+     "purpose": "Necklace clasp smeared with blue paint. Show it to Nell Ashby."
+    },
+    {
+     "name": "Hot Cocoa",
+     "kind": "heal",
+     "purpose": "Restores one heart."
+    },
+    {
+     "name": "Silver Spoon",
+     "kind": "collectible",
+     "purpose": "Hidden hotel spoons to find for fun."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Odile Crane",
+     "role": "quest giver",
+     "concept": "The proud hotel owner asks you to find her pearls; she secretly fears a guest she loves took them.",
+     "region": "Hotel Lobby"
+    },
+    {
+     "name": "Colonel Brask",
+     "role": "suspect",
+     "concept": "Says he slept all night; he really gambled in the Boathouse and lost.",
+     "region": "Hotel Lobby"
+    },
+    {
+     "name": "Vela Hart",
+     "role": "suspect",
+     "concept": "Singer who says she never left her room; she met a secret sweetheart on the pier.",
+     "region": "Guest Wing"
+    },
+    {
+     "name": "Dr. Ormond",
+     "role": "suspect",
+     "concept": "Says he barely knows Odile; he owes her money and is ashamed.",
+     "region": "Guest Wing"
+    },
+    {
+     "name": "Lady Marrow",
+     "role": "suspect",
+     "concept": "Claims she is rich; she pawned her own jewels and hides being broke.",
+     "region": "Hotel Lobby"
+    },
+    {
+     "name": "Felix Dunn",
+     "role": "suspect",
+     "concept": "Jeweller who says the pearls were real; Odile paid him for a copy to fool thieves.",
+     "region": "Frozen Pier"
+    },
+    {
+     "name": "Nell Ashby",
+     "role": "suspect and thief",
+     "concept": "Quiet painter who says she painted in the lobby all night; she stole the real pearls.",
+     "region": "Hotel Lobby"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Hotel Lobby",
+     "biome": "castle",
+     "layout": "top_town",
+     "difficulty": 1,
+     "purpose": "Meet Odile and the guests, hear every claim, and get the Pass Key.",
+     "gateIn": "",
+     "landmarks": [
+      "Front Desk",
+      "Fireplace Lounge"
+     ]
+    },
+    {
+     "name": "Guest Wing",
+     "biome": "castle",
+     "layout": "top_dungeon",
+     "difficulty": 3,
+     "purpose": "Search guest rooms while slipping past the Night Porter; push-block puzzle hides the Brass Lantern.",
+     "gateIn": "Pass Key",
+     "landmarks": [
+      "Room Row",
+      "Linen Closet"
+     ]
+    },
+    {
+     "name": "Frozen Pier",
+     "biome": "beach",
+     "layout": "top_overworld",
+     "difficulty": 4,
+     "purpose": "Cross icy, gull-swept docks to search the Boathouse and question Felix.",
+     "gateIn": "",
+     "landmarks": [
+      "Boathouse",
+      "Old Lighthouse"
+     ]
+    },
+    {
+     "name": "Wine Cellar",
+     "biome": "dungeon",
+     "layout": "top_dungeon",
+     "difficulty": 5,
+     "purpose": "Search the dark cellar by lantern, dodge steam pipes and rats, find the Paint Clasp.",
+     "gateIn": "light",
+     "landmarks": [
+      "Hidden Safe"
+     ]
+    },
+    {
+     "name": "Dining Room",
+     "biome": "castle",
+     "layout": "top_town",
+     "difficulty": 2,
+     "purpose": "Relight 4 candles in the blackout, gather the guests, and accuse the thief.",
+     "gateIn": "Talk to all six guests",
+     "landmarks": [
+      "Long Table"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Night Porter",
+     "archetype": "guard",
+     "concept": "Sleepy porter guarding Room Row; step in his zone and he shoves you out.",
+     "region": "Guest Wing"
+    },
+    {
+     "name": "Snow Gull",
+     "archetype": "flyer",
+     "concept": "Grumpy gulls swoop over the pier; dash aside to keep your hearts.",
+     "region": "Frozen Pier"
+    },
+    {
+     "name": "Steam Pipe",
+     "archetype": "turret",
+     "concept": "Leaky cellar pipes puff scalding steam on a steady rhythm; time your steps.",
+     "region": "Wine Cellar"
+    },
+    {
+     "name": "Cellar Rat",
+     "archetype": "swarm",
+     "concept": "Squeaking rat packs scurry through the dark; sprint past them.",
+     "region": "Wine Cellar"
+    }
+   ],
+   "bosses": [],
+   "progression": "Pass Key opens the Guest Wing, Brass Lantern opens the Wine Cellar, and six confessions open the Dining Room accusation.",
+   "beats": [
+    "Odile reports her pearl necklace stolen during the blizzard night.",
+    "Each guest states an alibi; you search their rooms and the pier.",
+    "Felix confesses the stolen necklace was a fake copy.",
+    "The Paint Clasp in the Wine Cellar points to Nell Ashby.",
+    "In the Dining Room you accuse one guest; the ending follows your choice."
+   ],
+   "choice": "Accuse one of six guests at the Long Table; accusing Nell recovers the pearls, anyone else lets her slip away.",
+   "checklist": [
+    {
+     "text": "No fighting: the player's only weapon is the Magnifying Glass with no attack.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "text": "There are no bosses and no quest stage that defeats or clears anything.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Six guests can be questioned, plus Odile Crane the hotel owner.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 7
+    },
+    {
+     "text": "Clue items exist that the player shows to guests to catch their lies.",
+     "check": "has_item_kind",
+     "ref": "quest",
+     "n": 0
+    },
+    {
+     "text": "The final accusation in the Dining Room is a choice that changes the ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "The hotel has at least five areas to walk and search from above.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "The Brass Lantern grants light to search the dark Wine Cellar.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Every guest lies. Only one of them is the thief.",
+    "Show the right clue to the right guest to hear the truth.",
+    "Bring the Brass Lantern. The Wine Cellar is pitch dark."
+   ],
+   "titleCard": "Inspector Wren in grey coat and red scarf raises her magnifying glass on a snowy hotel balcony, candlelit windows glowing behind, a foggy pier and dark lighthouse below in blue moonlight."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Inspector Wren",
+    "lookTags": "slim woman, long grey wool coat, red scarf, flat cap, holding a brass magnifying glass",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "dash",
+     "sprint"
+    ],
+    "primary": "magnifying_glass",
+    "secondary": "",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "magnifying_glass",
+     "name": "Magnifying Glass",
+     "kind": "none",
+     "damage": 1,
+     "speed": 3,
+     "range": 1,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "round brass magnifying glass with a wooden handle"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "night_porter",
+     "name": "Night Porter",
+     "archetype": "guard",
+     "lookTags": "stout sleepy man, navy porter uniform, brass buttons, peaked cap, holding a lantern",
+     "toughness": 3,
+     "speed": 2,
+     "power": 1,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "hot_cocoa",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "snow_gull",
+     "name": "Snow Gull",
+     "archetype": "flyer",
+     "lookTags": "fat white seagull, grey wings, yellow beak, frost on feathers",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 3,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "hot_cocoa",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "steam_pipe",
+     "name": "Steam Pipe",
+     "archetype": "turret",
+     "lookTags": "rusty copper cellar pipe with a cracked valve, white steam clouds",
+     "toughness": 2,
+     "speed": 1,
+     "power": 2,
+     "aggression": 3,
+     "element": "fire",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "cellar_rat",
+     "name": "Cellar Rat",
+     "archetype": "swarm",
+     "lookTags": "tiny dark grey rat, pink tail, red eyes, running in a pack",
+     "toughness": 1,
+     "speed": 4,
+     "power": 1,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "silver_spoon",
+       "chance": 0.1
+      }
+     ]
+    }
+   ],
+   "bosses": [],
+   "npcs": [
+    {
+     "id": "odile_crane",
+     "name": "Odile Crane",
+     "role": "quest giver",
+     "lookTags": "tall older woman, silver bun, plum velvet dress, gold hotel keys at belt, stern face",
+     "personality": "Proud and brisk. Hides a fear that someone she loves took the pearls.",
+     "voice": "Short, formal sentences. Calls the player 'Inspector'. Never apologises.",
+     "wants": "Get her pearl necklace back and keep the hotel's name clean.",
+     "region": "hotel_lobby",
+     "at": "front_desk",
+     "shop": []
+    },
+    {
+     "id": "colonel_brask",
+     "name": "Colonel Brask",
+     "role": "suspect",
+     "lookTags": "broad old man, white moustache, green tweed jacket, medal pin, cane",
+     "personality": "Gruff and bluffing. Hates admitting a loss.",
+     "voice": "Barks short claims, says 'Hmph' after them. Calls the player 'young lady'.",
+     "wants": "Keep his gambling loss secret.",
+     "region": "hotel_lobby",
+     "at": "fireplace_lounge",
+     "shop": []
+    },
+    {
+     "id": "vela_hart",
+     "name": "Vela Hart",
+     "role": "suspect",
+     "lookTags": "young woman, wavy black hair, midnight blue gown, silver earrings, sheet music",
+     "personality": "Dreamy and guarded. Protects her sweetheart.",
+     "voice": "Soft and musical, speaks in flowing lines. Calls the player 'darling inspector'.",
+     "wants": "Keep her secret meeting on the pier private.",
+     "region": "guest_wing",
+     "at": "room_row",
+     "shop": []
+    },
+    {
+     "id": "dr_ormond",
+     "name": "Dr. Ormond",
+     "role": "suspect",
+     "lookTags": "thin man, round glasses, brown suit, black doctor's bag, receding grey hair",
+     "personality": "Nervous, polite and ashamed of his debt.",
+     "voice": "Careful and precise, clears his throat before answers. Calls the player 'Inspector Wren'.",
+     "wants": "Hide that he owes Odile money.",
+     "region": "guest_wing",
+     "at": "linen_closet",
+     "shop": []
+    },
+    {
+     "id": "lady_marrow",
+     "name": "Lady Marrow",
+     "role": "suspect",
+     "lookTags": "elegant woman, tall feathered hat, emerald coat, empty jewel box in hand, pale powder face",
+     "personality": "Vain and snobbish, secretly broke.",
+     "voice": "Haughty and drawling. Says 'my dear' and talks about her fortune.",
+     "wants": "Keep up the look of being rich.",
+     "region": "hotel_lobby",
+     "at": "front_desk",
+     "shop": []
+    },
+    {
+     "id": "felix_dunn",
+     "name": "Felix Dunn",
+     "role": "suspect",
+     "lookTags": "small man, curled moustache, yellow waistcoat, jeweller's eyeglass, fur hat",
+     "personality": "Chatty and proud of his craft. Sworn to secrecy by Odile.",
+     "voice": "Quick and fussy, talks about gems. Calls the player 'my good inspector'.",
+     "wants": "Keep his promise to Odile, but not be blamed.",
+     "region": "frozen_pier",
+     "at": "boathouse",
+     "shop": []
+    },
+    {
+     "id": "nell_ashby",
+     "name": "Nell Ashby",
+     "role": "suspect and thief",
+     "lookTags": "quiet young woman, paint-stained smock, brown braid, blue paint on fingers, sketchbook",
+     "personality": "Calm, polite and watchful. Hides a clever, desperate secret.",
+     "voice": "Quiet, even and calm. Says 'Of course' often. Calls the player 'Inspector'.",
+     "wants": "Slip away with the real pearls.",
+     "region": "hotel_lobby",
+     "at": "fireplace_lounge",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "pass_key",
+     "name": "Pass Key",
+     "kind": "key",
+     "lookTags": "small brass key, round head, red tassel",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "brass_lantern",
+     "name": "Brass Lantern",
+     "kind": "ability",
+     "lookTags": "small brass lantern, glass sides, warm yellow flame",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "poker_chip",
+     "name": "Poker Chip",
+     "kind": "quest",
+     "lookTags": "round red card chip, gold rim",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "wet_shawl",
+     "name": "Wet Shawl",
+     "kind": "quest",
+     "lookTags": "damp lilac shawl, frost on fringe",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "torn_letter",
+     "name": "Torn Letter",
+     "kind": "quest",
+     "lookTags": "ripped cream paper, ink scrawl, wax seal piece",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "pawn_ticket",
+     "name": "Pawn Ticket",
+     "kind": "quest",
+     "lookTags": "small yellow paper ticket, black stamp",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "fake_pearl",
+     "name": "Fake Pearl",
+     "kind": "quest",
+     "lookTags": "white glass bead on thin silver chain, dull shine",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "paint_clasp",
+     "name": "Paint Clasp",
+     "kind": "quest",
+     "lookTags": "small silver necklace clasp, smear of blue paint",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "hot_cocoa",
+     "name": "Hot Cocoa",
+     "kind": "heal",
+     "lookTags": "white steaming mug, brown cocoa, small marshmallow",
+     "ref": "",
+     "n": 50
+    },
+    {
+     "id": "silver_spoon",
+     "name": "Silver Spoon",
+     "kind": "collectible",
+     "lookTags": "small shiny silver teaspoon, engraved handle",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "upgrades": [],
+   "objects": [
+    {
+     "id": "lobby_checkpoint",
+     "type": "checkpoint",
+     "name": "Lobby Hearth",
+     "lookTags": "stone fireplace with warm orange flames and a red armchair",
+     "region": "hotel_lobby",
+     "at": "fireplace_lounge",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "lobby_sign",
+     "type": "sign",
+     "name": "Hotel Notice",
+     "lookTags": "wooden signboard with brass corners and neat white lettering",
+     "region": "hotel_lobby",
+     "at": "front_desk",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Guest Wing is east. It needs the Pass Key from Odile Crane.",
+     "hidden": false
+    },
+    {
+     "id": "pass_key_chest",
+     "type": "chest",
+     "name": "Desk Drawer",
+     "lookTags": "small dark wood drawer chest with a brass lock",
+     "region": "hotel_lobby",
+     "at": "front_desk",
+     "gate": {
+      "kind": "flag",
+      "ref": "odile_briefed",
+      "n": 1
+     },
+     "item": "pass_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "guest_wing_door",
+     "type": "door",
+     "name": "Guest Wing Door",
+     "lookTags": "tall oak door with a brass number plate and heavy lock",
+     "region": "hotel_lobby",
+     "at": "front_desk",
+     "gate": {
+      "kind": "key",
+      "ref": "pass_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "shawl_pickup",
+     "type": "pickup",
+     "name": "Wet Shawl",
+     "lookTags": "damp blue wool shawl draped over a chair",
+     "region": "guest_wing",
+     "at": "room_row",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "wet_shawl",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "letter_chest",
+     "type": "chest",
+     "name": "Writing Desk",
+     "lookTags": "small oak writing desk with scattered papers and an ink pot",
+     "region": "guest_wing",
+     "at": "room_row",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "torn_letter",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "pawn_chest",
+     "type": "chest",
+     "name": "Dresser Drawer",
+     "lookTags": "pale painted dresser with a half open drawer and a lace runner",
+     "region": "guest_wing",
+     "at": "room_row",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "pawn_ticket",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "lantern_chest",
+     "type": "chest",
+     "name": "Linen Chest",
+     "lookTags": "large white cloth covered trunk holding a glowing brass lantern",
+     "region": "guest_wing",
+     "at": "linen_closet",
+     "gate": {
+      "kind": "flag",
+      "ref": "linen_block_moved",
+      "n": 1
+     },
+     "item": "brass_lantern",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "linen_plate",
+     "type": "pressure_plate",
+     "name": "Linen Plate",
+     "lookTags": "square stone floor plate with a faint brass ring",
+     "region": "guest_wing",
+     "at": "linen_closet",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "linen_block_moved",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "linen_block",
+     "type": "push_block",
+     "name": "Laundry Crate",
+     "lookTags": "heavy wooden crate stacked with folded white sheets",
+     "region": "guest_wing",
+     "at": "linen_closet",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "chip_pickup",
+     "type": "pickup",
+     "name": "Poker Chip",
+     "lookTags": "round red gambling chip lying on snowy boards",
+     "region": "frozen_pier",
+     "at": "boathouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "poker_chip",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "pier_sign",
+     "type": "sign",
+     "name": "Pier Sign",
+     "lookTags": "frosted wooden sign post with chipped blue paint",
+     "region": "frozen_pier",
+     "at": "old_lighthouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Boathouse is north. Felix Dunn waits by the Old Lighthouse. Dash past Snow Gulls.",
+     "hidden": false
+    },
+    {
+     "id": "cellar_portal",
+     "type": "portal",
+     "name": "Cellar Stairs",
+     "lookTags": "narrow stone stairway going down into darkness with an iron rail",
+     "region": "guest_wing",
+     "at": "linen_closet",
+     "gate": {
+      "kind": "ability",
+      "ref": "light",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "wine_cellar",
+     "hidden": false
+    },
+    {
+     "id": "fake_pearl_chest",
+     "type": "chest",
+     "name": "Pearl Case",
+     "lookTags": "small velvet lined jewel case with a tiny silver latch",
+     "region": "frozen_pier",
+     "at": "old_lighthouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "fake_pearl",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "clasp_safe",
+     "type": "chest",
+     "name": "Hidden Safe",
+     "lookTags": "small iron safe set in a brick wall with a round dial",
+     "region": "wine_cellar",
+     "at": "hidden_safe",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "paint_clasp",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "dining_portal",
+     "type": "portal",
+     "name": "Dining Room Doors",
+     "lookTags": "double doors with gold handles and frosted glass panes",
+     "region": "hotel_lobby",
+     "at": "fireplace_lounge",
+     "gate": {
+      "kind": "flag",
+      "ref": "all_guests_questioned",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "dining_room",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "hotel_lobby",
+     "name": "Hotel Lobby",
+     "biome": "castle",
+     "layout": "top_town",
+     "size": "S",
+     "difficulty": 1,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "odile_crane"
+      },
+      {
+       "beat": "npc",
+       "ref": "colonel_brask"
+      },
+      {
+       "beat": "landmark",
+       "ref": "front_desk"
+      },
+      {
+       "beat": "npc",
+       "ref": "lady_marrow"
+      },
+      {
+       "beat": "npc",
+       "ref": "nell_ashby"
+      },
+      {
+       "beat": "treasure",
+       "ref": "pass_key"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "front_desk",
+       "name": "Front Desk",
+       "tags": "dark wood reception desk, brass bell, key rack, green lamp"
+      },
+      {
+       "id": "fireplace_lounge",
+       "name": "Fireplace Lounge",
+       "tags": "stone fireplace, red armchairs, crackling fire, woolen rug"
+      }
+     ],
+     "connections": [
+      {
+       "to": "guest_wing",
+       "gate": {
+        "kind": "key",
+        "ref": "pass_key",
+        "n": 1
+       }
+      },
+      {
+       "to": "frozen_pier",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "dining_room",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Odile Crane and four guests wait here with their alibis."
+    },
+    {
+     "id": "guest_wing",
+     "name": "Guest Wing",
+     "biome": "castle",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "vela_hart"
+      },
+      {
+       "beat": "landmark",
+       "ref": "room_row"
+      },
+      {
+       "beat": "treasure",
+       "ref": "wet_shawl"
+      },
+      {
+       "beat": "npc",
+       "ref": "dr_ormond"
+      },
+      {
+       "beat": "puzzle",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "torn_letter"
+      },
+      {
+       "beat": "landmark",
+       "ref": "linen_closet"
+      },
+      {
+       "beat": "secret",
+       "ref": "silver_spoon"
+      },
+      {
+       "beat": "treasure",
+       "ref": "brass_lantern"
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "room_row",
+       "name": "Room Row",
+       "tags": "long corridor, numbered wooden doors, red runner carpet, sleepy porter"
+      },
+      {
+       "id": "linen_closet",
+       "name": "Linen Closet",
+       "tags": "tall shelves of folded white sheets, pushable crates, small lamp"
+      }
+     ],
+     "connections": [
+      {
+       "to": "hotel_lobby",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "wine_cellar",
+       "gate": {
+        "kind": "ability",
+        "ref": "light",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Search the rooms, but avoid the Night Porter's zone."
+    },
+    {
+     "id": "frozen_pier",
+     "name": "Frozen Pier",
+     "biome": "beach",
+     "layout": "top_overworld",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "dusk",
+     "weather": "snow",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_lighthouse"
+      },
+      {
+       "beat": "npc",
+       "ref": "felix_dunn"
+      },
+      {
+       "beat": "landmark",
+       "ref": "boathouse"
+      },
+      {
+       "beat": "treasure",
+       "ref": "poker_chip"
+      },
+      {
+       "beat": "secret",
+       "ref": "pawn_ticket"
+      },
+      {
+       "beat": "treasure",
+       "ref": "fake_pearl"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "boathouse",
+       "name": "Boathouse",
+       "tags": "weathered blue shed, frosted roof, card table, hanging lantern"
+      },
+      {
+       "id": "old_lighthouse",
+       "name": "Old Lighthouse",
+       "tags": "tall white tower with red stripe, icy steps, snow drifts"
+      }
+     ],
+     "connections": [
+      {
+       "to": "hotel_lobby",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "dining_room",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Snow Gulls swoop here. Felix Dunn waits by the Old Lighthouse."
+    },
+    {
+     "id": "wine_cellar",
+     "name": "Wine Cellar",
+     "biome": "dungeon",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 5,
+     "lighting": "dark",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "maze",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "puzzle",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "hidden_safe"
+      },
+      {
+       "beat": "treasure",
+       "ref": "paint_clasp"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "hidden_safe",
+       "name": "Hidden Safe",
+       "tags": "small iron safe behind wine racks, brass dial, cobwebs"
+      }
+     ],
+     "connections": [
+      {
+       "to": "guest_wing",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "dining_room",
+       "gate": {
+        "kind": "items",
+        "ref": "paint_clasp",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Use your light to find the Paint Clasp in the Hidden Safe."
+    },
+    {
+     "id": "dining_room",
+     "name": "Dining Room",
+     "biome": "castle",
+     "layout": "top_town",
+     "size": "S",
+     "difficulty": 2,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "puzzle",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "long_table"
+      },
+      {
+       "beat": "choice",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "long_table",
+       "name": "Long Table",
+       "tags": "long polished table, white cloth, six chairs, tall candlesticks"
+      }
+     ],
+     "connections": [
+      {
+       "to": "hotel_lobby",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "frozen_pier",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "wine_cellar",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Light the 4 candles, then accuse one guest at the Long Table."
+    }
+   ],
+   "start": "hotel_lobby",
+   "quests": [
+    {
+     "id": "find_the_pearls",
+     "title": "Find the Pearl Thief",
+     "desc": "Odile Crane's pearl necklace is gone and the blizzard traps everyone inside.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Odile Crane in the Hotel Lobby",
+       "objective": {
+        "type": "talk",
+        "ref": "odile_crane",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "set_flag",
+         "ref": "odile_briefed",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Take the Pass Key from the Desk Drawer."
+        }
+       ]
+      },
+      {
+       "text": "Find the Pass Key in the Hotel Lobby",
+       "objective": {
+        "type": "collect",
+        "ref": "pass_key",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Brass Lantern in the Guest Wing",
+       "objective": {
+        "type": "collect",
+        "ref": "brass_lantern",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Take the Cellar Stairs in the Guest Wing."
+        }
+       ]
+      },
+      {
+       "text": "Find the Paint Clasp in the Wine Cellar",
+       "objective": {
+        "type": "collect",
+        "ref": "paint_clasp",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "set_flag",
+         "ref": "all_guests_questioned",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The Dining Room Doors are open. Go accuse the thief."
+        }
+       ]
+      },
+      {
+       "text": "Reach the Long Table in the Dining Room",
+       "objective": {
+        "type": "reach",
+        "ref": "long_table",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [],
+     "next": ""
+    },
+    {
+     "id": "side_spoons",
+     "title": "Collect 3 Silver Spoons",
+     "desc": "Odile Crane is missing her hotel spoons.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find 3 Silver Spoons in the hotel",
+       "objective": {
+        "type": "collect",
+        "ref": "silver_spoon",
+        "to": "",
+        "n": 3
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "hot_cocoa",
+       "n": 1,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "intro_hint",
+     "on": "game_start",
+     "ref": "",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "mysterious",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "hint",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Talk to Odile Crane in the Hotel Lobby. She will tell you what was stolen."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "lantern_found",
+     "on": "item_collected",
+     "ref": "brass_lantern",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You got the Brass Lantern. Go to the Wine Cellar."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "clasp_found",
+     "on": "item_collected",
+     "ref": "paint_clasp",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Paint Clasp is blue. Show it to Nell Ashby."
+      },
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "nell_accused",
+     "on": "dialogue_ended",
+     "ref": "accuse_nell",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "chose_nell",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You caught Nell Ashby. The pearls are safe."
+      },
+      {
+       "do": "set_music",
+       "ref": "triumphant",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "win",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Nell hands over the real pearls. Odile Crane thanks you."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "wrong_accused",
+     "on": "dialogue_ended",
+     "ref": "accuse_wrong",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "lose",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You accused the wrong guest. Nell Ashby slipped away with the pearls."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "nell_accused_dialogue",
+     "on": "dialogue_ended",
+     "ref": "accuse_nell",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "chose_nell",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "find_the_pearls",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "odile_dialogue",
+     "npc": "odile_crane",
+     "starts": [
+      {
+       "node": "accuse",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "caught_nell",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "find_the_pearls",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_odile",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "odile_crane",
+       "text": "Inspector, my pearl necklace is stolen. Find the Pass Key in the Hotel Lobby. It opens the Guest Wing. Question every guest.",
+       "emote": "worried",
+       "next": "first2",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_odile",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "advance_quest",
+         "ref": "find_the_pearls",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "first2",
+       "who": "odile_crane",
+       "text": "Show each guest a clue to catch their lie. Do not waste my time.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "odile_crane",
+       "text": "Inspector, find the Pass Key in the Hotel Lobby. Then search the Guest Wing for clues.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "accuse",
+       "who": "odile_crane",
+       "text": "Inspector, you have the Paint Clasp. Name the thief now. Who took my pearls?",
+       "emote": "worried",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Accuse Colonel Brask",
+         "next": "wrong",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_wrong",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Accuse Vela Hart",
+         "next": "wrong",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_wrong",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Accuse Dr. Ormond",
+         "next": "wrong",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_wrong",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Accuse Lady Marrow",
+         "next": "wrong",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_wrong",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Accuse Felix Dunn",
+         "next": "wrong",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_wrong",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Accuse Nell Ashby",
+         "next": "right",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_nell",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "wrong",
+       "who": "odile_crane",
+       "text": "That guest is innocent, Inspector. The clues say otherwise. Talk to me again and choose the thief.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "clear_flag",
+         "ref": "chose_wrong",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "right",
+       "who": "odile_crane",
+       "text": "Nell Ashby. The Paint Clasp proves it. Thank you, Inspector.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "done",
+       "who": "odile_crane",
+       "text": "Inspector, the Dining Room is where you name the thief. Choose with care.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "brask_dialogue",
+     "npc": "colonel_brask",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "caught_brask",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "caught",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "poker_chip",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "colonel_brask",
+       "text": "Head on to Guest Wing next. You need the Pass Key to get through. I slept all night, young lady. Hmph.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "caught",
+       "who": "colonel_brask",
+       "text": "That Poker Chip, young lady. Fine. I gambled in the Boathouse all night and lost. I saw no thief. Hmph.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "caught_brask",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Colonel Brask is cleared."
+        }
+       ]
+      },
+      {
+       "id": "after",
+       "who": "colonel_brask",
+       "text": "I told you the truth. Go to the Guest Wing with the Pass Key. Hmph.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "vela_dialogue",
+     "npc": "vela_hart",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "caught_vela",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "caught",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "wet_shawl",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "vela_hart",
+       "text": "Head on to the Frozen Pier next, darling inspector. I never left my room, you know.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "caught",
+       "who": "vela_hart",
+       "text": "That Wet Shawl, darling inspector. Yes, I met my sweetheart on the Frozen Pier. I took no pearls.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "caught_vela",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Vela Hart is cleared."
+        }
+       ]
+      },
+      {
+       "id": "after",
+       "who": "vela_hart",
+       "text": "Head on to the Frozen Pier next, darling inspector. Felix Dunn is there.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "ormond_dialogue",
+     "npc": "dr_ormond",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "caught_ormond",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "caught",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "torn_letter",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "dr_ormond",
+       "text": "Head on to the Frozen Pier next, Inspector Wren. Ahem. I barely know Odile.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "caught",
+       "who": "dr_ormond",
+       "text": "Ahem. That Torn Letter is mine, Inspector Wren. I owe Odile money and I am ashamed. I stole nothing.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "caught_ormond",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Dr. Ormond is cleared."
+        }
+       ]
+      },
+      {
+       "id": "after",
+       "who": "dr_ormond",
+       "text": "Head on to the Frozen Pier next, Inspector Wren. Ahem. I have told you everything.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "marrow_dialogue",
+     "npc": "lady_marrow",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "caught_marrow",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "caught",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "pawn_ticket",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "lady_marrow",
+       "text": "Head on to Guest Wing next. You need the Pass Key to get through. My fortune is vast, my dear.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "caught",
+       "who": "lady_marrow",
+       "text": "That Pawn Ticket, my dear. Yes, I pawned my own jewels and I am broke. I did not take the pearls.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "caught_marrow",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Lady Marrow is cleared."
+        }
+       ]
+      },
+      {
+       "id": "after",
+       "who": "lady_marrow",
+       "text": "Search the Guest Wing, my dear. Get the Pass Key first.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "felix_dialogue",
+     "npc": "felix_dunn",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "caught_felix",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "caught",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "fake_pearl",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "felix_dunn",
+       "text": "Head on to the Wine Cellar next, my good inspector. The pearls were real, I swear.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "caught",
+       "who": "felix_dunn",
+       "text": "That Fake Pearl, my good inspector. Odile paid me to make a copy necklace. I kept it secret. I am no thief.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "caught_felix",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Felix Dunn is cleared."
+        }
+       ]
+      },
+      {
+       "id": "after",
+       "who": "felix_dunn",
+       "text": "Head on to the Wine Cellar next. You need the Brass Lantern from the Guest Wing.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "nell_dialogue",
+     "npc": "nell_ashby",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "caught_nell",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "caught",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "paint_clasp",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "nell_ashby",
+       "text": "Head on to Guest Wing next. You need the Pass Key to get through. I painted here all night. Of course.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "caught",
+       "who": "nell_ashby",
+       "text": "Of course, Inspector. That Paint Clasp has my blue paint. Say what you must at the Long Table in the Dining Room.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "caught_nell",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "after",
+       "who": "nell_ashby",
+       "text": "Of course, Inspector. The Long Table in the Dining Room is where you decide.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [],
+   "regions": [
+    {
+     "region": "hotel_lobby",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "guest_wing",
+     "enemies": [
+      {
+       "enemy": "night_porter",
+       "weight": 3
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "frozen_pier",
+     "enemies": [
+      {
+       "enemy": "snow_gull",
+       "weight": 3
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "wine_cellar",
+     "enemies": [
+      {
+       "enemy": "steam_pipe",
+       "weight": 2
+      },
+      {
+       "enemy": "cellar_rat",
+       "weight": 3
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "dining_room",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Reach the Long Table in the Dining Room and accuse the pearl thief.",
+   "tagline": "Question six snowbound guests, show them clues, and accuse the pearl thief.",
+   "synopsis": "You are Inspector Wren, stuck at a snowbound seaside hotel during a blizzard. Search guest rooms and the Frozen Pier for clues, then show each clue to the guest it exposes until their lies break. Accuse the thief at the Long Table.",
+   "intro": [
+    "Odile Crane's pearl necklace vanished in the blizzard. Reach the Long Table in the Dining Room and accuse the thief.",
+    "Start in the Hotel Lobby. Talk to Odile Crane at the Front Desk.",
+    "The snow has cut off the hotel, so the thief is still inside."
+   ],
+   "items": [
+    {
+     "id": "pass_key",
+     "desc": "Opens the Guest Wing door. Find it in the Hotel Lobby."
+    },
+    {
+     "id": "brass_lantern",
+     "desc": "Grants light to search the dark Wine Cellar. Find it in the Guest Wing."
+    },
+    {
+     "id": "poker_chip",
+     "desc": "Show it to Colonel Brask to break his lie about sleeping all night. Found on the Frozen Pier."
+    },
+    {
+     "id": "wet_shawl",
+     "desc": "Show it to Vela Hart to break her lie about never leaving her room. Found in the Guest Wing."
+    },
+    {
+     "id": "torn_letter",
+     "desc": "Show it to Dr. Ormond to break his lie about owing Odile money. Found in the Guest Wing."
+    },
+    {
+     "id": "pawn_ticket",
+     "desc": "Show it to Lady Marrow to break her lie about being rich. Found in the Guest Wing."
+    },
+    {
+     "id": "fake_pearl",
+     "desc": "Show it to Felix Dunn to break his lie that the pearls were real. Found on the Frozen Pier."
+    },
+    {
+     "id": "paint_clasp",
+     "desc": "Show it to Nell Ashby. Its blue paint points to her. Found in the Wine Cellar's Hidden Safe."
+    },
+    {
+     "id": "hot_cocoa",
+     "desc": "Restores one heart when you drink it. Useful after a Snow Gull hit."
+    },
+    {
+     "id": "silver_spoon",
+     "desc": "Collectible. Find hidden hotel spoons; 3 of them complete a side quest."
+    }
+   ],
+   "winText": "You accused Nell Ashby at the Long Table. The Pearls are recovered, and Odile Crane's hotel name is clean.",
+   "loseText": "The thief slipped away before you named anyone. Show each clue to the guest it matches to break their lie, then accuse the right one at the Long Table.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "soft",
+    "health": "hearts",
+    "music": {
+     "title": "mysterious",
+     "explore": "mysterious",
+     "combat": "tense",
+     "boss": "tense"
+    }
+   },
+   "regions": [
+    {
+     "region": "hotel_lobby",
+     "palette": "library_candle"
+    },
+    {
+     "region": "guest_wing",
+     "palette": "moonlit_town"
+    },
+    {
+     "region": "frozen_pier",
+     "palette": "frost_moon"
+    },
+    {
+     "region": "wine_cellar",
+     "palette": "deep_cave"
+    },
+    {
+     "region": "dining_room",
+     "palette": "golden_hour"
+    }
+   ]
+  }
+ }
+}

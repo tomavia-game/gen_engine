@@ -1740,6 +1740,15 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `open-converge.test.ts` ("the sentence for the creator fits its line"); `failure.test.ts` (the job's own sentence: no "cannot Try again", the advice whole, at most 400 characters).
 - **Rule:** text for the creator is shortened where it is written, by leaving things out and saying how many; a cut by character count is only a guard, and a guard cuts at a sentence or a word.
 
+### #287: a one-life run ended by a common foe read "The Deep Warden crushed you" (#134 again)
+
+- **Seen in:** round D, `flooded-mine` ("Sump Light", one life), simulation version 3; severity minor; area sim (the guide's death card)
+- **Symptom:** a Drowned Miner's lunge ended the run in a room of the boss's region, two rooms before the boss; the card named the boss, never met, and gave advice about its leaps.
+- **Root cause:** the death card keeps the model's lose text "where it is true", and the rule for that was: a fall to the boss the text names, or any fall in that boss's region (`loseTextFits` in `packages/sim/src/guide/death.ts`, issue #5). A region holds rooms before its boss, so the second half was true only once the fight had begun. #134's fix (`19f4e48f`) corrected the card's heading and left this rule.
+- **Fix:** the lead, 17 Dec. In the boss's region the lose text is used only while that boss's fight is on (the boss is there, alive and no longer dormant); before that, and for a boss not yet there, the card names what knocked the player down and where, as it does everywhere else. Text only: nothing in how a game plays changes, so no simulation version.
+- **Check:** `packages/sim/src/guide/death.test.ts` ("before the boss is met, a fall in its region names what knocked the player down", with the boss absent and with it dormant, on a one-life game through to the end card; "keeps the model's lose text ... while that boss's fight is on").
+- **Rule:** a line that names a cause is shown only when the simulation saw that cause; "in the same place" is not the same as "by".
+
 ### #271: an easier boss ended "could not reach the end" on a game proved minutes before (wave 5)
 
 - **Seen in:** round D, `hive-wardens` (Sting Operation), the edit "Make the Hornet Queen a little easier."; severity major; area verify, pipeline
@@ -1801,6 +1810,18 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** stream K, branch `openworld-k-w5-boats`. The ladder's `finish` (run by every rung) calls `settleSamePlace`: a race whose start and finish are one place becomes a drive there with no clock, or is dropped (`dropStage`) when the player is already there as it begins; a mission whose race became a drive stops saying "race" (`raceWords`), since the rung may be the ladder's last.
 - **Check:** `packages/pipeline/src/stages/open-ladder.test.ts`, "the finale coming home never leaves a race from a place to itself (#269)" (the city finale with two races copied from the harbor sprint: no same-place race, no `open.stage_invalid`, no `open.race_not_raced` after the rung).
 - **Rule:** no rung of the ladder leaves a stage whose start and end are the same place.
+
+### #272: a mystery published without its accusation (wave 5)
+
+- **Seen in:** round D, "Pearls in the Snow" (job `fx7w5pie23aahq3h`); severity blocker; area pipeline
+- **Symptom:** the game is won by walking to the Long Table in under three minutes; the owner's accusation offers four names, none the culprit, every one "wrong"; the "right" line cannot be reached; the win text says "You accused Nell Ashby".
+- **Root cause:** two faults in compile. The model wrote the accusation with six choices and `normDialogue` kept the first four without a word, cutting the culprit. And the passes that make an accusation a gated step (`buildAccusation`, `questionBeforeAccusing`) act only on a quest whose last stage is a `choice`; the skeleton's quest ended on a `reach`, so the accusation written in a conversation stayed outside the quest. Verify saw a quest that can be finished and passed it on the first run; no check read an ending for an act the game lacks.
+- **Fix:** stream L, wave 5: `pageChoices` in `packages/pipeline/src/compile/compile.ts` (more than four choices are asked in pages, none is cut); `packages/pipeline/src/compile/adopt.ts` (`adoptAccusation`: a question that names the cast becomes the quest's last stage, one name right, the others lose, opened by the steps before it; options without the culprit are rebuilt, and with no sign of who is right the build is blocked by `quest.choice_flag_unset`); `text.ending_act` in `packages/verify/src/text.ts` with its repair in `packages/pipeline/src/text/templates.ts`.
+- **Check:** `packages/pipeline/src/compile/hotel-heron.test.ts` (the recorded sections: six names, the accusation last, six guests questioned, every playtest won; the published shape rebuilt or blocked; the published endings found and mended); `packages/verify/src/dynamic/accusation-endings.test.ts` (the bot plays both endings); `packages/verify/src/mutations.test.ts` ("a win text that says the player accused someone").
+- **Rule:** compile never drops an option a model wrote without saying so, and what a game's text says the player did is a step of the game.
+- **Round D:** found in the confirming round (17 Dec); not yet confirmed on a live build.
+- **Lead's review (17 Dec):** one of the stream's open points was that the guide's line for a choice step names the option to pick ('choose "Accuse Nell Ashby"'), which would have told the player the culprit as soon as the accusation became a step. The guide already said "make your choice" when more than one answer passes the step; it now says the same when another answer to the question loses the game, on the same page or another page of it (`otherAnswerLoses` in `packages/sim/src/guide/plan.ts`, test in `guide.test.ts`). Text only; the test player picks its answer from the solver's path, not from the guide. Applies to stored games too: a published game whose final choice has a losing answer no longer has its answer in the guide.
+- **Rule (added):** the guide tells the player where a decision is made, never which answer to give, when an answer can lose the game.
 
 ### #273: three of four heroes drawn against their looks (an inspector as a line cook, a beekeeper as an archer, a human miner as a dwarf)
 

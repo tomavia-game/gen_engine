@@ -328,6 +328,27 @@ describe("instructions", () => {
     expect(quest(g).instruction).toBe("Talk to Sedge in Lowmarsh Village and make your choice.");
   });
 
+  it("never names the right answer when another answer loses the game (a mystery's accusation, #272)", () => {
+    const losing = (paged: boolean) => setup({
+      objective: { type: "choice", ref: "chose_doubt" },
+      here: [SEDGE],
+      mut: (s) => {
+        const d = s.dialogues.find((x) => x.nodes.some((n) => n.choices.some((c) => c.do.some((a) => a.do === "set_flag" && a.ref === "chose_doubt"))))!;
+        const node = d.nodes.find((n) => n.choices.some((c) => c.do.some((a) => a.do === "set_flag" && a.ref === "chose_doubt")))!;
+        const wrong = { text: "It was the miller.", next: "end", if: [], do: [{ do: "lose" as const, ref: "", n: 0, at: "", text: "The miller is not the one. Try again." }] };
+        if (!paged) { node.choices = [node.choices.find((c) => c.do.some((a) => a.ref === "chose_doubt"))!, wrong]; return; }
+        // The wrong answer on the question's second page, as compile lays out more than four answers.
+        node.choices = [node.choices.find((c) => c.do.some((a) => a.ref === "chose_doubt"))!, { text: "Someone else", next: `${node.id}_2`, if: [], do: [] }];
+        d.nodes.push({ ...node, id: `${node.id}_2`, do: [], choices: [wrong, { text: "Someone else", next: node.id, if: [], do: [] }] });
+      },
+    });
+    for (const paged of [false, true]) {
+      const line = quest(losing(paged)).instruction;
+      expect(line).toBe("Talk to Sedge in Lowmarsh Village and make your choice.");
+      expect(line).not.toContain("letters");
+    }
+  });
+
   it("points at the exit toward a target in another area, then at the target once there", () => {
     const g = setup({ objective: { type: "talk", ref: "hermit_sedge" }, there: [SEDGE] });
     expect(quest(g).instruction).toBe("Talk to Sedge on the Marsh Road. Take the east exit from Lowmarsh Village.");

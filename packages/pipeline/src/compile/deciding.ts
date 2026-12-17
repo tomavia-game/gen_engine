@@ -14,6 +14,7 @@
 import { parseSpec, type Action, type GameSpec } from "@gen/spec";
 import { idleChoices, LABEL_SPOILER, type StageChoice } from "@gen/verify";
 import { clip } from "../util/text";
+import { otherPages } from "./adopt";
 
 /** Words that mark an outcome as the bad one, in a flag name or the line the option leads to. */
 const BAD = /\b(wrong|false|innocent|fail|failed|fails|lost|lose|loses|bad|escapes?|escaped|slips?|got away|gets away|too late|walks free)\b/i;
@@ -130,6 +131,20 @@ export function decideChoices(spec: GameSpec, fix: (msg: string) => void = () =>
     for (const o of c.options) {
       const opt = node.choices[o.index]!;
       opt.text = opt.text.replace(LABEL_SPOILER, " ").replace(/\s+/g, " ").trim();
+    }
+    // A question asked in pages (compile pages more than four choices, #272): the right option is on this page,
+    // so an option on another page that still passes the stage is wrong like the rest.
+    const dlg = spec.dialogues[c.dialogueIndex]!;
+    for (const page of otherPages(dlg, node)) {
+      for (const opt of page.choices) {
+        if (!opt.do.some((a) => a.do === "set_flag" && a.ref === c.flag)) continue;
+        opt.do = opt.do.filter((a) => !(a.do === "set_flag" && a.ref === c.flag));
+        const line = dlg.nodes.find((n) => n.id === opt.next)?.text ?? "";
+        const label = opt.text.replace(LABEL_SPOILER, " ").trim().replace(/[.!?]+$/, "");
+        const text = line && BAD.test(line) && `${line.trim()} Try again.`.length <= ACTION_TEXT_MAX ? `${line.trim()} Try again.` : clip(`That was the wrong choice (${label}). Look again at what you found, and try again.`, ACTION_TEXT_MAX);
+        if (!opt.do.some((a) => a.do === "lose")) opt.do.push({ do: "lose", ref: "", n: 0, at: "", text });
+        opt.text = opt.text.replace(LABEL_SPOILER, " ").replace(/\s+/g, " ").trim();
+      }
     }
     const msg = `quest ${c.quest}: the choice in ${c.dialogue} now decides the ending: ${decision.wrong.map((i) => `"${node.choices[i]!.text}"`).join(", ")} lose (${decision.why})`;
     changes.push(msg);
