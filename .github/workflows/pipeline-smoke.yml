@@ -11,7 +11,7 @@ name: pipeline-smoke
 # same paid prompts on every branch that merged it (2026-12-14).
 on:
   push:
-    branches: [v1-pipeline, fixing_text-pipeline, reliability, openworld, claude/cool-pascal-05g0qz, 'claude/dazzling-turing-xmvez6*']
+    branches: [v1-pipeline, fixing_text-pipeline, reliability, openworld, claude/cool-pascal-05g0qz]
     paths:
       - packages/pipeline/smoke-request
   workflow_dispatch:

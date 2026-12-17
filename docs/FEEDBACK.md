@@ -91,7 +91,7 @@ After the push: the deploy run's annotations, `/api/health` on the live site, th
 
 Things added only so the round could work on branches. The lead removes or reports each before the final deploy.
 
-- Workflow triggers that name the round's branches: `ci.yml` (`branches-ignore` for the stream branches), `pipeline-smoke.yml`, `logs-request.yml` and `telemetry-export.yml` (the `claude/dazzling-turing-xmvez6*` entries). After the round they should name `main` only.
+- Workflow triggers that name the round's branches: `ci.yml` (`branches-ignore` for the stream branches), `pipeline-smoke.yml`, `logs-request.yml` and `telemetry-export.yml` (the `claude/dazzling-turing-xmvez6*` entries). After the round they should name `main` only. **Done 17 Dec 07:01 UTC:** the entries are removed from `ci.yml`, `logs-request.yml` and `pipeline-smoke.yml` (`telemetry-export.yml` no longer had one).
 - Remote branches of the round (the integration branch, eleven stream branches, two probe branches that cannot be deleted from a session): listed for the owner in the final report.
 - The preview deployments of the site made to prove the deploy path.
 - `study-runs/` and other local harness output (git-ignored) on the machines of the round; nothing to do in the repo.

@@ -31,7 +31,6 @@ on:
   push:
     branches:
       - main
-      - "claude/dazzling-turing-xmvez6*"
     paths: [".github/ops/logs-request.json"]
 
 permissions:

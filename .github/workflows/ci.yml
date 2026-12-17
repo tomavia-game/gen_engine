@@ -2,10 +2,6 @@ name: ci
 
 on:
   push:
-    # Stream branches of the feedback round (docs/FEEDBACK.md) are checked on their own
-    # machines and again on the integration branch; leaving them out saves Actions minutes.
-    branches-ignore:
-      - 'claude/dazzling-turing-xmvez6-*'
     # A push that only asks for log lines (logs-request.yml) changes no code.
     paths-ignore:
       - '.github/ops/**'
