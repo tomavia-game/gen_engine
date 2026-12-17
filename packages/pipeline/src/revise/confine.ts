@@ -149,13 +149,26 @@ export function confineCheck(before: GameSpec, after: GameSpec, areas: readonly 
   const t = touched(before, after);
   const lower = t.names.map((n) => n.replace(/^the\s+/i, "").toLowerCase());
   const outside: Confinement["outside"] = [];
-  for (const d of diffById(before, after)) {
+  const diffs = diffById(before, after);
+  // Characters whose own record the edit changed inside its areas (a shopkeeper's goods under "items").
+  const speakers = new Set<string>();
+  for (const d of diffs) {
+    const id = /^npcs\{([^}]+)\}/.exec(d.path)?.[1];
+    const a = areasOfPath(d.path);
+    if (id && a !== "any" && a.some((x) => allowed.has(x))) speakers.add(id);
+  }
+  for (const d of diffs) {
     const a = areasOfPath(d.path);
     if (a === "any" || a.some((x) => allowed.has(x))) continue;
     // Follows from a touched entity: the path is the entity, or its values name it.
     const head = /^[a-z]+\{([^}]+)\}/.exec(d.path)?.[1];
     const vals = [...strings(d.before), ...strings(d.after)];
     if ((head && t.ids.has(head)) || vals.some((v) => t.ids.has(v))) continue;
+    // A conversation follows its speaker: when the edit touched a character (a shopkeeper given a new thing to
+    // sell), new or changed lines of that character's own dialogue belong to the same change (GitHub #264: Pip's
+    // talk about the claw he now sells counted as a change to missions).
+    const talk = /^dialogues\{([^}]+)\}/.exec(d.path)?.[1];
+    if (talk && [...before.npcs, ...after.npcs].some((n) => n.dialogue === talk && (t.ids.has(n.id) || speakers.has(n.id)))) continue;
     if (vals.some((v) => lower.some((n) => v.toLowerCase().includes(n)))) continue;
     outside.push({ path: d.path, areas: a });
   }
