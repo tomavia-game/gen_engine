@@ -36,7 +36,9 @@ export function storedRepairLines(before: GameSpec, after: GameSpec): string[] {
     for (const c of r.connections) {
       const old = was?.connections.find((x) => x.to === c.to)?.gate;
       if (same(old, c.gate)) continue;
-      if (c.gate) out.push(`The way into ${region(c.to)} is locked now: ${how(c.gate)}.`);
+      // A way that was locked and opens with something else now (#290: sooner, with the mission that takes you there).
+      if (c.gate && old) out.push(`The way into ${region(c.to)} has changed: ${how(c.gate)}${old.kind === "quest" && c.gate.kind === "quest" ? `, not "${quest(old.ref)}"` : ""}.`);
+      else if (c.gate) out.push(`The way into ${region(c.to)} is locked now: ${how(c.gate)}.`);
       else out.push(`The way into ${region(c.to)} is open from the start now.`);
     }
     for (const c of was?.connections ?? []) if (c.gate && !r.connections.some((x) => x.to === c.to)) out.push(`The way into ${region(c.to)} is gone.`);

@@ -20,6 +20,7 @@ import {
 import { settleBoughtVehicles } from "./open/bought";
 import { settleGivingAltars } from "./open/altars";
 import { settleRunsDry } from "./open/rundry";
+import { settleSealedTeleports } from "./open/sealed-teleport";
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
 import { RUNS_DEFAULT, SIM_DEFEND, SIM_VERSION, BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, gameVehicleWords, t5 } from "@gen/spec";
@@ -886,6 +887,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open, rules } as Parameters<typeof settleStages>[0], fix);
     // A vehicle the story asks to buy is not handed over first, and costs more than the first prize (#250).
     settleBoughtVehicles({ items, npcs, quests }, fix);
+    // A mission that teleports the player into a district sealed until a later mission opens the way in itself (#290).
+    settleSealedTeleports({ quests, regions, start, open, objects }, fix);
     // #90: a default "Drive to" line takes the game's own word (a game of mounts rides, a game of boats sails).
     rideWords(quests, { vehicles, open });
     // The survival tool ladder meets rung by rung once the seals are final: each needed tool can be made from what
@@ -903,7 +906,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     // Gates nothing opens: the opener goes to the mission before the first one that needs the way, or the gate goes.
     openOrphanGates({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, dialogues, rules } as Parameters<typeof openOrphanGates>[0], fix);
     // The place the story ends in is shut until the story opens it; a key opens something or is a plain item.
-    sealFinale({ regions, quests, items, npcs, objects, start, open }, fix);
+    sealFinale({ regions, quests, items, npcs, objects, start, open, dialogues }, fix);
     // Exploration, street life, needs, animals, crops, jobs, places to buy and companions (docs/FLESHOUT.md).
     const flesh = buildFlesh(c, ctx, { player, items, npcs, regions, quests, peds, blocks, vehicles, factions, enemies, weapons, start, open }, fix);
     // The story bible: acts, endings and the rival; each mission's act; the characters' barks.

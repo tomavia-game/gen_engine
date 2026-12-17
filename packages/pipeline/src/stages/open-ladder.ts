@@ -21,7 +21,7 @@
 import type { GameSpec, Issue, PlaytestResult, Quest, QuestStage, VerifyReport } from "@gen/spec";
 import { settleFinale } from "../compile/open/seals";
 import { finaleRegion } from "@gen/verify";
-import { parseSpec, placeInSentence } from "@gen/spec";
+import { parseSpec, placeInSentence, plural } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
 import { breakStageCycles, breakToolCycles } from "../compile/open/closure";
 import { alignToolLadder, minedLine, neededTools, toolLadder } from "../compile/open/tiers";
@@ -349,6 +349,21 @@ function simplify(spec: GameSpec, q: Quest, k: number, lost = true): string | nu
         const was = o.n;
         o.n = Math.max(1, Math.floor(o.n / 2));
         return `${o.type} ${o.ref} ${was} -> ${o.n}`;
+      }
+      // One thing to find and the playtest still cannot (#290: a hidden stash the player could not get to). A
+      // mission with other steps loses the step (below). A mission that is only this step keeps its place in the
+      // story as a talk with its giver, as a stage that could not be played does (dropUnplayed): cutting the
+      // mission would cost the chain a mission for one step.
+      if (o.type === "discover" && q.stages.length < 2) {
+        const giver = spec.npcs.find((n) => n.id === q.mission?.giver);
+        if (giver) {
+          const what = `discover ${o.ref || "place"}`;
+          st.objective = { type: "talk", ref: giver.id, to: "", n: 1 };
+          st.text = `Talk to ${giver.name}`.slice(0, 80);
+          delete st.timer;
+          delete st.fail;
+          return `${what}: its only stage could not be finished by the playtest; it is a talk with ${giver.id}`;
+        }
       }
       break;
     case "escape":
@@ -1018,6 +1033,47 @@ export const OPEN_UNPROVEN = "open.unproven";
  */
 export const OPEN_REASON_MAX = 340;
 
+/** A kind of place in plain words, for a `discover` step that counts places of one kind. */
+const POI_WORDS: Record<string, string> = {
+  safehouse: "a safehouse", home: "a home", shop: "a shop", armory: "an armory", garage: "a garage", clinic: "a clinic",
+  station: "a station", hangout: "a hangout", race_start: "a start line", camp: "a camp", cave: "a cave", ruin: "a ruin",
+  tower: "a tower", dock: "a dock", workshop: "a workshop", lair: "the lair", landmark: "a new place",
+};
+
+/**
+ * Where a stage sends the player, in the game's own words, for the sentence a creator reads when a mission could
+ * not be proved ("the test player could not find the way to ..."). A place, a person or a thing is named by its
+ * name. A `discover` step has no place: it counts hidden stashes, the game's collectible or places of a kind, and
+ * is named as that (#290: the creator read "the way to secret"). Anything that has no name in the game gives "",
+ * and the sentence then ends at "the way": an internal id or a kind word never reaches a creator.
+ */
+export function goalWords(spec: GameSpec, o: QuestStage["objective"]): string {
+  if (o.type === "discover") {
+    const many = o.n > 1;
+    if (o.ref === "secret") return many ? "the hidden stashes" : "a hidden stash";
+    if (o.ref === "collectible") {
+      const name = spec.items.find((i) => i.id === spec.open?.explore?.collectible)?.name;
+      return name ? `the ${many ? plural(name) : name}` : many ? "the hidden things" : "what is hidden";
+    }
+    if (!o.ref) return many ? "new places" : "a new place";
+    const words = POI_WORDS[o.ref];
+    return words ? (many ? `${words.replace(/^(?:an?|the) /, "")}s`.replace(/ys$/, "ies") : words) : many ? "new places" : "a new place";
+  }
+  for (const id of [o.to, o.ref]) {
+    if (!id) continue;
+    const region = spec.regions.find((r) => r.id === id)?.name;
+    if (region) return placeInSentence(region);
+    const lm = spec.regions.flatMap((r) => r.landmarks).find((l) => l.id === id)?.name;
+    if (lm) return placeInSentence(lm);
+    const who = spec.npcs.find((n) => n.id === id)?.name;
+    if (who) return who;
+    const thing = spec.objects.find((x) => x.id === id)?.name || spec.items.find((i) => i.id === id)?.name || (spec.vehicles ?? []).find((v) => v.id === id)?.name
+      || [...spec.enemies, ...spec.bosses].find((e) => e.id === id)?.name;
+    if (thing) return `the ${thing}`;
+  }
+  return "";
+}
+
 /**
  * Why the open-world ladder stopped, in the game's own names (skills/plain-game-language): the missions that
  * could not be made playable and, for each, what kept it from being finished. Missions a static error names
@@ -1026,7 +1082,6 @@ export const OPEN_REASON_MAX = 340;
 export function openFailureReason(spec: GameSpec, report: VerifyReport, unproven: string[]): string {
   const title = (id: string) => spec.quests.find((q) => q.id === id)?.title || id;
   const itemName = (id: string) => spec.items.find((i) => i.id === id)?.name || id;
-  const placeName = (id: string) => spec.regions.find((r) => r.id === id)?.name || spec.regions.flatMap((r) => r.landmarks).find((l) => l.id === id)?.name || id;
   const why = new Map<string, string>();
   for (const n of namedStages(spec, report)) {
     if (why.has(n.quest)) continue;
@@ -1039,7 +1094,7 @@ export function openFailureReason(spec: GameSpec, report: VerifyReport, unproven
   for (const f of missionFaults(spec, report)) {
     if (why.has(f.quest)) continue;
     const st = spec.quests.find((q) => q.id === f.quest)?.stages[f.stage];
-    const place = st ? placeName(st.objective.to || st.objective.ref) : "";
+    const place = st ? goalWords(spec, st.objective) : "";
     why.set(f.quest, f.route ? `the test player could not find the way${place ? ` to ${place}` : ""}` : f.code === "playtest.open_mission_lost" ? "the test player could not win its fight" : `the test player could not finish ${st?.text ? `"${st.text}"` : "it"}`);
   }
   const named = [...why.keys()].filter((q) => spec.quests.some((x) => x.id === q)).slice(0, 3);
