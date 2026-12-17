@@ -13,6 +13,7 @@ import { missionPlan, runsDry, staticCheck } from "@gen/verify";
 import { playMission } from "@gen/verify/dynamic/open/playtest";
 import { KNOWN_IN_STORED, STORED_FIXES, runsDryFix, settleByCode } from "../../stages/repair";
 import { settleRunsDry } from "./rundry";
+import { storedRepairLines } from "../../stored-lines";
 
 const ferry = (): GameSpec => parseSpec((JSON.parse(readFileSync(new URL("../../../../../docs/study/2026-12-17/bundles/last-ferry.json", import.meta.url), "utf8")) as { spec: unknown }).spec);
 
@@ -41,6 +42,12 @@ describe("a material that runs dry (Last Ferry Out)", () => {
     const start = missionPlan(spec).missions.find((m) => m.quest === "boards_and_nails")!;
     expect(playMission(spec, buildWorld(spec, spec.meta.seed), spec.meta.seed, start).run.outcome).toBe("done");
   }, 300_000);
+
+  it("the republish check tells the creator in one sentence", () => {
+    const before = ferry();
+    const after = runsDryFix.apply(before).spec;
+    expect(storedRepairLines(before, after)).toEqual(["Scrap Heaps can now be gathered by hand, so you can always get Scrap."]);
+  });
 
   it("is a static fix and a stored settle; games without the fault are returned as they are", () => {
     expect(STORED_FIXES).toContain(runsDryFix);
