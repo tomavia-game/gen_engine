@@ -63,6 +63,8 @@ On `60b3b29c` plus this document (the integration head `5b190027` merged first):
 | `pnpm vitest run packages/verify` | 144 files passed, 2 skipped; the one failure of the first run was the stale stored-pickups count, re-counted and passed on its own |
 | Replay gate against `docs/feedback/replay/m4-b5c5338c.tsv` | 48 unchanged, 0 fixed, 0 broken, 0 missing; 4 new lines, round D's four bundles, all PASS |
 
+After that the integration head `43198401` (streams E and K, wave 5) was merged; two conflicts, both settled by keeping both sides (`stages/repair.ts`: the creator lines of this stream and of K; `ROOT-CAUSES.md`). On the merged tree: the pipeline typecheck is clean, and `packages/pipeline/src/compile`, `stages`, `elements`, `text` with the three touched verify tests pass (121 files, 885 tests). The replay gate and the whole suites were not run again on the merged tree.
+
 Not run: the open-world acceptance run (no simulation, generator, guide or bot code changed), the browser flows (nothing in the site, the player or the server changed), the other packages' suites. No paid model run was made: the proof is the recorded sections through today's compile. A fresh build of the same prompt on the live models has not been made.
 
 ## Not mine, mended on the way
