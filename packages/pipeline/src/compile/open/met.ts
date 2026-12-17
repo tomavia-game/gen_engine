@@ -25,6 +25,15 @@
  * - a collect of an item a chest at the same place also holds passed when the player had opened the chest
  *   before: the stage puts the item down there, so the chest holds nothing (when nothing else needs the item).
  *
+ * Two shapes of #281 (study round D, `last-ferry`):
+ * - an escape from a faction that is not the law, whose own begin sends members of that faction: the escape passes
+ *   once none of them sees the player, and the fairness floor places what a stage sends out of the player's sight,
+ *   so it passed one tick after it began. It becomes a run to the player's home (the crew it sends gives chase), or,
+ *   when the crew is sent to the home itself, a fight with the crew it sends;
+ * - a talk with someone directly followed by a delivery to the same person (who offers no choice) of items collected
+ *   before the talk: talking hands over what a later stage of the quest asks for (the sim's early hand-ins), so the
+ *   delivery passed the moment it began. The talk is dropped: the delivery is that walk and that conversation, and its timer counts the walk.
+ *
  * Every change is a fix line; the drops use `dropStage` (begin actions to the stage after, completion actions
  * to the stage before, rules renumbered). A mission's only stage is never dropped. Games whose stages are all
  * acts are left exactly as they are.
@@ -272,6 +281,22 @@ function convert(f: Facts, q: Quest, fix: Fix): void {
       }
       return;
     }
+    if (o.type === "escape" && o.ref) {
+      const crew = ownCrew(s, st, o.ref);
+      const home = s.open?.home ?? "";
+      if (!crew) return;
+      const name = s.factions?.find((x) => x.id === o.ref)?.name ?? o.ref;
+      if (home && crew.at !== home && f.lmRegion.has(home)) {
+        st.objective = { type: "reach", ref: home, to: "", n: 1 };
+        st.text = clip(`Escape to ${lmName(s, home)}`, 80);
+        fix(`mission ${q.id} stage ${si + 1}: escape ${o.ref}, whose crew the stage sends out of sight, passed one tick after it began; it is a run to ${home} with that crew after you`);
+      } else {
+        st.objective = { type: "defeat", ref: crew.ref, to: "", n: Math.max(1, crew.n) };
+        st.text = clip(`Defeat ${name}`, 80);
+        fix(`mission ${q.id} stage ${si + 1}: escape ${o.ref}, whose crew the stage sends out of sight, passed one tick after it began; it is a defeat of the ${Math.max(1, crew.n)} ${crew.ref} it sends`);
+      }
+      return;
+    }
     if ((o.type === "escort" || o.type === "tail") && o.to) {
       const n = s.npcs.find((x) => x.id === o.ref);
       if (!n || !n.at || n.at !== o.to) return;
@@ -290,6 +315,47 @@ function convert(f: Facts, q: Quest, fix: Fix): void {
       fix(`mission ${q.id} stage ${si + 1}: ${was} ${o.ref} to ${o.to}, where ${o.ref} stands, passed at once; it is a walk to ${o.to}`);
     }
   });
+}
+
+/** Is faction `ref` the law (the wanted level's faction, or one of kind "law")? An escape from it counts stars. */
+function isLaw(s: GameSpec, ref: string): boolean {
+  return s.open?.wanted?.faction === ref || s.factions?.find((x) => x.id === ref)?.kind === "law";
+}
+
+/** The members of faction `ref` a stage's own begin sends (a spawn_enemy of a member), when the faction is not the law. */
+function ownCrew(s: GameSpec, st: QuestStage, ref: string): Action | undefined {
+  const fac = s.factions?.find((x) => x.id === ref);
+  if (!fac || isLaw(s, ref)) return undefined;
+  const members = new Set(fac.members);
+  for (const e of s.enemies) if (e.faction === ref) members.add(e.id);
+  return (st.begin ?? []).find((a) => a.do === "spawn_enemy" && members.has(a.ref));
+}
+
+/** Did a collect of at least `n` of `item` come before stage `si` of `q` (earlier in it, or in a mission it requires)? */
+function collectedBefore(f: Facts, q: Quest, si: number, item: string, n: number): boolean {
+  const got = (st: QuestStage) => st.objective.type === "collect" && st.objective.ref === item && st.objective.n >= n;
+  if (q.stages.slice(0, si).some(got)) return true;
+  return [...(f.before.get(q.id) ?? [])].some((id) => f.spec.quests.find((x) => x.id === id)?.stages.some(got));
+}
+
+/**
+ * A talk with someone followed at once by a delivery to the same person: the talk hands the items over (the sim
+ * takes them for a later deliver stage of the quest), so the delivery passed the moment it began. The talk is
+ * dropped, unless the person's dialogue offers a choice (that talk is where the player chooses).
+ */
+function talkThenDeliver(f: Facts, q: Quest, fix: Fix): void {
+  const s = f.spec;
+  for (let si = q.stages.length - 2; si >= 0; si--) {
+    if (q.stages.length < 2) return;
+    const o = q.stages[si]!.objective;
+    const next = q.stages[si + 1]!.objective;
+    if (o.type !== "talk" || next.type !== "deliver" || next.to !== o.ref || !s.npcs.some((n) => n.id === o.ref) || offersChoice(s, o.ref)) continue;
+    // Only when the items were gathered before the talk (a collect of them earlier in the mission or in a mission it
+    // requires): "talk to the smith, then bring him 5 ore" asks for a search after the talk and keeps both.
+    if (!collectedBefore(f, q, si, next.ref, Math.max(1, next.n))) continue;
+    dropStage(q, si, { rules: s.rules, fix });
+    fix(`mission ${q.id} stage ${si + 1}: talk ${o.ref} handed over the ${next.ref} the next stage asks ${o.ref} for, so that delivery passed the moment it began; the talk is dropped (the delivery is the walk and the conversation)`);
+  }
 }
 
 /**
@@ -410,6 +476,7 @@ export function settleMetStages(spec: GameSpec, fix: Fix): void {
   for (const q of spec.quests) {
     if (!q.mission) continue;
     convert(f, q, fix);
+    talkThenDeliver(f, q, fix);
     emptyChests(f, q, fix);
     for (let guard = 0; guard < 8 && dropOne(f, q, fix); guard++);
   }
