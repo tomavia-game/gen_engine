@@ -1,0 +1,1598 @@
+{
+  "v": 1,
+  "game": "r4zx9szfzm9mz7wx",
+  "generatedAt": "2026-12-17",
+  "confidence": "none",
+  "fared": {
+    "game": "r4zx9szfzm9mz7wx",
+    "version": 1,
+    "epoch": 1,
+    "kind": "open_city",
+    "difficulty": "tough",
+    "sessions": 0,
+    "wins": 0,
+    "winRate": 0,
+    "minutes": 0,
+    "minutesToWin": null,
+    "fallsPer": 0,
+    "stuckPer": 0,
+    "helpPer": 0,
+    "pastFirst": 0,
+    "quitAt": null,
+    "quitShare": 0,
+    "people": 0,
+    "confidence": "none"
+  },
+  "all": {
+    "versions": [],
+    "sessions": 0,
+    "wins": 0,
+    "minutes": 0
+  },
+  "notes": [
+    "Sessions, wins, how many reached and finished each stage, falls, stuck events, help opens and boss attempts are exact counts of what arrived.",
+    "Median times come from histograms with buckets a fifth apart, so they are within about a tenth of the true median.",
+    "Minutes per session is the median time played when each session ended, or else at its last quit; a session whose last batch never arrived is missing from it, and one that restarted after a loss counts at both.",
+    "Stuck counts are reports, not spells: someone stuck for long sends one after 45 seconds and more at doubling intervals.",
+    "Finished counts finishes up to the number who reached a stage, so a stage played again after finishing it can count once too often.",
+    "Each session counts its first finish of a stage, also when it came only after failing the stage; its time, and its reading time, are those of the attempt that finished it, not the total over every attempt.",
+    "Positions are left out under 3 sessions.",
+    "Mission counts (offered, started, passed, failed, retried, abandoned) count events, not sessions: a mission offered or failed several times in one session counts each time, and a mission given up after a fail counts as both failed and abandoned."
+  ],
+  "stages": [],
+  "bosses": [],
+  "quits": [],
+  "missions": [
+    {
+      "quest": "boards_and_nails",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "gather",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "craft",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "build",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 3,
+          "objective": "survive",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "saint_brin_clinic",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 3,
+          "objective": "escort",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 4,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "a_pistol_from_marla",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "a1_rain_tags",
+      "kind": "side",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "discover",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "bread_van_run",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "drive",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 3,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "odiles_price",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "tail",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "crane_nine",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "collect",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "escape",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "a2_looter_bounty",
+      "kind": "activity",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "yard_chains",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "collect",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "teagues_warehouse",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "whose_fuel",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "deliver",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 3,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "a3_bread_van_sprint",
+      "kind": "activity",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "race",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "last_ferry_out",
+      "kind": "finale",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "clear",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    }
+  ],
+  "replayed": [],
+  "hotspots": [],
+  "heat": [],
+  "devices": {
+    "device": {},
+    "input": {},
+    "renderer": {},
+    "camera": {},
+    "fps": {},
+    "actions": {},
+    "rebound": {}
+  },
+  "cursor": { "day": "2026-12-17", "key": "" },
+  "releases": 1,
+  "automated": {
+    "sessions": 4,
+    "wins": 0,
+    "stages": [
+      {
+        "quest": "boards_and_nails",
+        "stage": 0,
+        "objective": "gather",
+        "main": true,
+        "reached": 2,
+        "finished": 0,
+        "medianS": null,
+        "falls": 0,
+        "retries": 0,
+        "abandons": 0,
+        "fails": 0,
+        "stuck": 5,
+        "stuckBy": { "wander": 5 },
+        "help": 0,
+        "quits": 0
+      },
+      {
+        "quest": "saint_brin_clinic",
+        "stage": 0,
+        "objective": "reach",
+        "main": true,
+        "reached": 1,
+        "finished": 1,
+        "medianS": 36.3,
+        "falls": 0,
+        "retries": 0,
+        "abandons": 0,
+        "fails": 0,
+        "stuck": 0,
+        "stuckBy": {},
+        "help": 0,
+        "quits": 0
+      },
+      {
+        "quest": "whose_fuel",
+        "stage": 0,
+        "objective": "talk",
+        "main": true,
+        "reached": 1,
+        "finished": 1,
+        "medianS": 62.7,
+        "falls": 0,
+        "retries": 0,
+        "abandons": 0,
+        "fails": 0,
+        "stuck": 0,
+        "stuckBy": {},
+        "help": 0,
+        "quits": 0
+      }
+    ],
+    "bosses": [],
+    "quits": [],
+    "missions": [
+      {
+        "quest": "boards_and_nails",
+        "kind": "story",
+        "offered": 2,
+        "started": 2,
+        "passed": 1,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "gather",
+            "reached": 2,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 5,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "craft",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "build",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 3,
+            "objective": "survive",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "saint_brin_clinic",
+        "kind": "story",
+        "offered": 1,
+        "started": 1,
+        "passed": 1,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "reach",
+            "reached": 1,
+            "finished": 1,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": 36.3
+          },
+          {
+            "stage": 1,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "defeat",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 3,
+            "objective": "escort",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 4,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "a_pistol_from_marla",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 1,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "defeat",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "a1_rain_tags",
+        "kind": "side",
+        "offered": 0,
+        "started": 0,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "discover",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "bread_van_run",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 1,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "reach",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "drive",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "defeat",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 3,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "odiles_price",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 1,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "tail",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "crane_nine",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 1,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "defeat",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "collect",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "escape",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "a2_looter_bounty",
+        "kind": "activity",
+        "offered": 0,
+        "started": 0,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "defeat",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "yard_chains",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "reach",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "defeat",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "collect",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "teagues_warehouse",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 1,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "reach",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "defeat",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "whose_fuel",
+        "kind": "story",
+        "offered": 1,
+        "started": 1,
+        "passed": 1,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "talk",
+            "reached": 1,
+            "finished": 1,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": 62.7
+          },
+          {
+            "stage": 1,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "deliver",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 3,
+            "objective": "reach",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "a3_bread_van_sprint",
+        "kind": "activity",
+        "offered": 0,
+        "started": 0,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "race",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "last_ferry_out",
+        "kind": "finale",
+        "offered": 0,
+        "started": 0,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "clear",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "reach",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "defeat",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      }
+    ]
+  },
+  "acc": {
+    "auto": {
+      "1": {
+        "acts": { "attack": 5, "dash": 146, "interact": 42, "jump": 2, "next": 2 },
+        "again": {
+          "area:fishgut_docks": { "n": 6, "s": 3 },
+          "area:int_teagues_warehouse": { "n": 4, "s": 2 },
+          "area:int_varga_workshop": { "n": 3, "s": 1 },
+          "area:pier_twelve_terminal": { "n": 1, "s": 1 },
+          "area:rope_street": { "n": 7, "s": 3 }
+        },
+        "batches": 61,
+        "began": 4,
+        "bosses": {},
+        "cam": { "first": 4 },
+        "dev": { "desktop": 4 },
+        "diff": { "tough": 4 },
+        "endLost": {},
+        "endWon": {},
+        "fallArea": { "open": 1, "pier_twelve_terminal": 1 },
+        "fallBy": { "looter_brute": 1, "spitter": 1 },
+        "falls": 2,
+        "fallsBoss": 0,
+        "fps": [1325, 125, 52, 0, 20],
+        "grid": {
+          "int_harbor_office": {
+            "c": { "25": 7, "31": 9, "32": 5, "33": 2, "34": 1, "44": 2, "49": 11, "50": 1, "53": 2 },
+            "cs": 2,
+            "h": 7,
+            "n": 4,
+            "w": 9
+          },
+          "int_marlas_pawn": {
+            "c": { "28": 3, "36": 1, "44": 1 },
+            "cs": 2,
+            "h": 6,
+            "n": 1,
+            "w": 8
+          },
+          "int_teagues_warehouse": {
+            "c": {
+              "15": 1,
+              "17": 3,
+              "19": 5,
+              "20": 1,
+              "23": 1,
+              "24": 22,
+              "25": 1,
+              "28": 16,
+              "29": 1,
+              "31": 4,
+              "32": 2,
+              "33": 2,
+              "34": 22
+            },
+            "cs": 2,
+            "h": 5,
+            "n": 7,
+            "w": 7
+          },
+          "int_varga_workshop": {
+            "c": { "8": 2, "15": 5, "16": 22, "23": 2, "24": 23, "31": 5 },
+            "cs": 2,
+            "h": 5,
+            "n": 9,
+            "w": 7
+          },
+          "open": {
+            "c": {
+              "36": 1,
+              "37": 8,
+              "76": 1,
+              "77": 4,
+              "78": 1,
+              "80": 3,
+              "118": 2,
+              "123": 2,
+              "161": 2,
+              "162": 1,
+              "166": 1,
+              "209": 1,
+              "253": 1,
+              "288": 1,
+              "293": 2,
+              "294": 1,
+              "295": 1,
+              "296": 6,
+              "297": 1,
+              "330": 2,
+              "334": 1,
+              "335": 1,
+              "336": 4,
+              "369": 1,
+              "370": 4,
+              "371": 6,
+              "372": 10,
+              "373": 4,
+              "374": 3,
+              "376": 1,
+              "408": 3,
+              "409": 1,
+              "410": 1,
+              "411": 3,
+              "412": 2,
+              "413": 2,
+              "414": 1,
+              "446": 4,
+              "447": 4,
+              "448": 1,
+              "449": 4,
+              "450": 2,
+              "451": 18,
+              "452": 5,
+              "453": 11,
+              "454": 3,
+              "455": 4,
+              "456": 9,
+              "458": 12,
+              "459": 3,
+              "460": 31,
+              "461": 4,
+              "486": 2,
+              "488": 5,
+              "489": 8,
+              "490": 37,
+              "491": 13,
+              "492": 16,
+              "493": 9,
+              "494": 12,
+              "495": 11,
+              "496": 9,
+              "497": 4,
+              "498": 3,
+              "499": 16,
+              "500": 117,
+              "501": 26,
+              "502": 6,
+              "503": 14,
+              "530": 1,
+              "531": 3,
+              "532": 8,
+              "533": 41,
+              "534": 35,
+              "535": 27,
+              "536": 19,
+              "537": 6,
+              "538": 1,
+              "539": 9,
+              "540": 3,
+              "541": 5,
+              "542": 11,
+              "545": 3,
+              "574": 5,
+              "575": 5,
+              "576": 72,
+              "577": 16,
+              "578": 5,
+              "579": 6,
+              "580": 5,
+              "585": 3,
+              "587": 33,
+              "588": 5,
+              "589": 6,
+              "617": 5,
+              "618": 9,
+              "629": 3,
+              "631": 9,
+              "632": 9,
+              "660": 3,
+              "661": 2,
+              "674": 2,
+              "675": 11,
+              "703": 6,
+              "704": 4,
+              "747": 1,
+              "748": 10,
+              "787": 4,
+              "826": 2,
+              "828": 8,
+              "829": 1,
+              "830": 1,
+              "832": 3,
+              "833": 1,
+              "834": 2,
+              "835": 2,
+              "869": 2,
+              "871": 12,
+              "876": 1,
+              "877": 4,
+              "878": 5,
+              "879": 3,
+              "880": 1,
+              "886": 9,
+              "921": 2,
+              "923": 2,
+              "924": 1,
+              "926": 1,
+              "927": 1,
+              "928": 2,
+              "929": 7,
+              "1005": 2
+            },
+            "cs": 6,
+            "h": 43,
+            "n": 61,
+            "w": 43
+          },
+          "pier_twelve_terminal": {
+            "c": { "644": 3, "646": 3, "647": 1, "649": 3, "685": 3, "723": 1, "725": 8 },
+            "cs": 2,
+            "h": 22,
+            "n": 2,
+            "w": 37
+          }
+        },
+        "gridDrop": 0,
+        "help": 3,
+        "helpEarly": 3,
+        "hot": {
+          "open": {
+            "13,8": {
+              "dt10": 454,
+              "g": { "13,8": 1 },
+              "how": { "wander": 1 },
+              "n": 1
+            },
+            "14,9": {
+              "dt10": 453,
+              "g": { "20,8": 1 },
+              "how": { "wander": 1 },
+              "n": 1
+            },
+            "18,8": {
+              "dt10": 451,
+              "g": { "13,8": 1 },
+              "how": { "wander": 1 },
+              "n": 1
+            },
+            "19,8": {
+              "dt10": 453,
+              "g": { "13,8": 1 },
+              "how": { "wander": 1 },
+              "n": 1
+            },
+            "27,2": {
+              "dt10": 456,
+              "g": {},
+              "how": { "wander": 1 },
+              "n": 1
+            }
+          }
+        },
+        "inp": { "keyboard": 4 },
+        "kind": { "open_city": 4 },
+        "lost": 0,
+        "people": 0,
+        "played10": 13622,
+        "posHeld": 0,
+        "quests": {
+          "a_pistol_from_marla": {
+            "done": 0,
+            "dt": {},
+            "mk": "story",
+            "ms": { "passed": 1 }
+          },
+          "boards_and_nails": {
+            "done": 0,
+            "dt": {},
+            "mk": "story",
+            "ms": { "offered": 2, "passed": 1, "started": 2 }
+          },
+          "bread_van_run": {
+            "done": 0,
+            "dt": {},
+            "mk": "story",
+            "ms": { "passed": 1 }
+          },
+          "crane_nine": {
+            "done": 0,
+            "dt": {},
+            "mk": "story",
+            "ms": { "passed": 1 }
+          },
+          "odiles_price": {
+            "done": 0,
+            "dt": {},
+            "mk": "story",
+            "ms": { "passed": 1 }
+          },
+          "saint_brin_clinic": {
+            "done": 1,
+            "dt": { "24": 1 },
+            "mk": "story",
+            "ms": { "offered": 1, "passed": 1, "started": 1 }
+          },
+          "teagues_warehouse": {
+            "done": 0,
+            "dt": {},
+            "mk": "story",
+            "ms": { "passed": 1 }
+          },
+          "whose_fuel": {
+            "done": 1,
+            "dt": { "27": 1 },
+            "mk": "story",
+            "ms": { "offered": 1, "passed": 1, "started": 1 }
+          }
+        },
+        "quitHist": { "22": 1, "41": 1 },
+        "quits": 2,
+        "r": { "3d": 4 },
+        "rebound": {},
+        "restarts": 0,
+        "resumes": 0,
+        "resumesBare": 0,
+        "ses": 4,
+        "stages": {
+          "boards_and_nails#0": {
+            "abandon": 0,
+            "done": 0,
+            "dones": 0,
+            "dt": {},
+            "fail": 0,
+            "falls": 0,
+            "help": 0,
+            "k": "gather",
+            "main": true,
+            "quits": 0,
+            "reach": 2,
+            "restarts": 0,
+            "retry": 0,
+            "starts": 2,
+            "stuck": { "wander": 5 },
+            "tDone": {}
+          },
+          "saint_brin_clinic#0": {
+            "abandon": 0,
+            "done": 1,
+            "dones": 1,
+            "dt": { "24": 1 },
+            "fail": 0,
+            "falls": 0,
+            "help": 0,
+            "k": "reach",
+            "main": true,
+            "quits": 0,
+            "reach": 1,
+            "read": { "13": 1 },
+            "restarts": 0,
+            "retry": 0,
+            "starts": 1,
+            "stuck": {},
+            "tDone": { "32": 1 }
+          },
+          "whose_fuel#0": {
+            "abandon": 0,
+            "done": 1,
+            "dones": 1,
+            "dt": { "27": 1 },
+            "fail": 0,
+            "falls": 0,
+            "help": 0,
+            "k": "talk",
+            "main": true,
+            "quits": 0,
+            "reach": 1,
+            "read": { "16": 1 },
+            "restarts": 0,
+            "retry": 0,
+            "starts": 1,
+            "stuck": {},
+            "tDone": { "41": 1 }
+          }
+        },
+        "stuck": 5,
+        "stuckBy": { "wander": 5 },
+        "wall10": 17577,
+        "won": 0
+      }
+    },
+    "game": "r4zx9szfzm9mz7wx",
+    "v": 1,
+    "versions": {}
+  }
+}

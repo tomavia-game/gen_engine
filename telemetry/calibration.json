@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-17",
   "sessions": 0,
   "games": 0,
   "baseline": "profile",
@@ -12,5 +12,5 @@
   "paceByDifficulty": {},
   "fallsByDifficulty": {},
   "readingByDifficulty": {},
-  "automatedLeftOut": { "sessions": 27, "games": 7 }
+  "automatedLeftOut": { "sessions": 38, "games": 10 }
 }
