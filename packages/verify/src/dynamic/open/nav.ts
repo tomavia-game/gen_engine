@@ -49,6 +49,8 @@ export class OpenNav {
   /** How far along the road route the walker is (`at`), and the last subgoal aimed at along it (`sub`, at `sub.at`). */
   private progress: { route: Route | null; at: number; sub?: { x: number; y: number; at: number } } = { route: null, at: 0 };
   private roadGoal = { x: 0, y: 0 };
+  /** The block-edit revision the roads' live reading was made at (-1: never). */
+  private liveRev = -1;
   lastNote = "";
   /** Last local goal (for logs). */
   sub = { x: 0, y: 0 };
@@ -146,7 +148,15 @@ export class OpenNav {
     const t = this.host.tick;
     const r = this.route;
     const end = r?.points[r.points.length - 1];
-    const stale = !r || !end || Math.hypot(end.x - x, end.y - y) > 3 || t - this.routeT > 600 || project(r.points, p.x, p.y).off > 14;
+    // The world's blocks changed (a seal cut, a barricade placed): which walls on the roads have a way through
+    // is read again, and the route with it.
+    const rev = this.host.sim.state?.open?.edits.rev ?? 0;
+    const edited = rev !== this.liveRev;
+    if (edited) {
+      this.liveRev = rev;
+      this.roads.refreshLive((ax, ay) => this.host.sim.solidAt(ax, ay));
+    }
+    const stale = edited || !r || !end || Math.hypot(end.x - x, end.y - y) > 3 || t - this.routeT > 600 || project(r.points, p.x, p.y).off > 14;
     if (force || stale) {
       this.route = this.roads.route(p.x, p.y, x, y, "foot");
       this.routeT = t;

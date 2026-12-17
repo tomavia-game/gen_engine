@@ -1861,6 +1861,15 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Rule:** what a look says a person does (its trade, by word or by tool) and what folk it is are part of the kind, like the species: art that shows another is refused before the text score is read, and a hero with no fitting art is flagged so its picture is made. A pick that is not flagged can never get a picture, so every way a hero can be wrong needs a flag.
 - **Not covered:** no game was generated on the fix; the library still has no beekeeper and no human miner; looks that name no trade (an "elegant woman" drawn by a stable hand) are not caught; the edit that drew a peddler written as "she" with a man's sheet could not be replayed (its bundle is not stored). Detail and the table of stored heroes: `docs/feedback/streams/i-wave5.md`.
 
+### Wave 5c: the test player paced at a wall beside a gate it had cut ("Free Dani at Teague's Warehouse", Last Ferry Out)
+
+- **Seen in:** round D, `last-ferry`, three times in wave 5b whenever the chain's timing moved (an escape changed, a stage dropped, the Scrap Heap mined by hand): "take the mission from reno: no headway".
+- **Symptom:** the bot stands in the Spill Yards and walks to and fro south of the border wall for a minute; a person walks through the cut in four seconds.
+- **Root cause:** the bot's road router priced a road edge by the share of its length on solid ground in the built map. A street through a wall two tiles thick was under the threshold and counted as a clean road; the avenue through the Chained Gate the player had cut was over it and cost 25 times its length, because the cut is not in the built map. Every route between the two districts went through the standing wall, and the planner flipped between that route and the whole path its window found through the cut.
+- **Fix:** stream K. `RoadMap.refreshLive` (`packages/verify/src/dynamic/open/roads.ts`): a wall that stands on an edge's line shuts it for a walker; an edge whose wall has been cut, on the line or up to three tiles beside it, is a way again. Read again when the world's blocks change (`nav.ts` `routeTo`).
+- **Check:** `packages/verify/src/dynamic/open/roads.test.ts` (three tests; the first asserts the old route through the wall). The published game brought forward with the stored fixes passes full verification on its seed.
+- **Rule:** a route planner reads the world as it is now, not as it was built; and a wall is a wall whatever share of a road it covers.
+
 ### #288: an edit published an accusation a switch passes (wave 5c)
 
 - **Seen in:** round D, the edit of "Pearls in the Snow" published as version 2 (job `zazgrju3hutk55j6`); severity blocker; area pipeline

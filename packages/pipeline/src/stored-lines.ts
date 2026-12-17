@@ -86,6 +86,13 @@ export function storedRepairLines(before: GameSpec, after: GameSpec): string[] {
     const was = [...before.enemies, ...before.bosses].find((x) => x.id === e.id);
     for (const d of was?.drops ?? []) if (!(e.drops ?? []).some((x) => x.item === d.item)) out.push(`${plural(e.name || e.id)} no longer drop ${item(d.item)}: the story hands it out.`);
   }
+  // A block mined by hand now (compile/open/rundry.ts: what it drops came only from sources that run out).
+  for (const b of after.blocks ?? []) {
+    const was = (before.blocks ?? []).find((x) => x.id === b.id);
+    if (!was || (was.tool === b.tool && was.tier === b.tier)) continue;
+    const drops = b.drops.map((d) => item(d.item)).join(" and ");
+    if (b.tool === "hand" || b.tier === 0) out.push(`${plural(b.name || b.id)} can now be gathered by hand${drops ? `, so you can always get ${drops}` : ""}.`);
+  }
   return out;
 }
 
