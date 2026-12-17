@@ -18,8 +18,8 @@
  * again (`alignToolLadder`), so the material grows where the tools held by then reach it.
  */
 import type { GameSpec, Item, Recipe } from "@gen/spec";
-import { buildModel, skippedTiers, type SkippedTier } from "@gen/verify";
-import { alignToolLadder } from "./tiers";
+import { buildModel, skippedTiers, unmineableStages, type HeldSpec, type SkippedTier } from "@gen/verify";
+import { alignToolLadder, minedLine } from "./tiers";
 import { titleish } from "./context";
 
 const TOOLISH = new Set(["tool", "weapon"]);
@@ -112,6 +112,30 @@ function mendRung(s: GameSpec, f: SkippedTier, fix: (m: string) => void): boolea
   }
 
   return changed;
+}
+
+/**
+ * A story stage gathers from blocks no tool the player can make there mines (issue #279, verify
+ * `open.stage_unmineable`): Last Ferry Out's first stage asked for Scrap from Scrap Heaps (a pick of tier 1), and the
+ * only pick was made of Scrap. `skippedTiers` covers a tier the ladder skips; this covers a class or tier the ladder
+ * never reaches at that point of the story. By then the recipes make what their words name (tables.ts recipeOutput)
+ * and the first rung of each class is bootstrapped from bare hands (closure.ts breakToolCycles), so what is left is a
+ * stage whose block outranks every tool the player can have there. The smallest mend, per stage: the lowest of its
+ * blocks is mined with the best tool of its class the player can make there, or by hand when there is none (the
+ * circle is broken at the stage's own block, the cheapest point). Returns nothing; each change is a fix line.
+ */
+export function settleStageTools(s: HeldSpec, fix: (m: string) => void): void {
+  const blocks = s.blocks ?? [];
+  for (let round = 0; round < 8; round++) {
+    const f = unmineableStages(s)[0];
+    if (!f) return;
+    const b = blocks.find((x) => x.id === f.blocks[0]);
+    if (!b || (b.tier ?? 0) <= f.best) return;
+    const was = b.tier ?? 0;
+    b.tier = f.best;
+    const q = s.quests[f.qi]!;
+    fix(`${minedLine(b.id, was, b.tier)}: stage ${f.si + 1} of ${q.id} gathers ${f.item} from it, and ${f.best ? `the best ${f.tool} the player can make by then is tier ${f.best}` : `no ${f.tool} can be made by then from what bare hands reach`} (issue #279)`);
+  }
 }
 
 /** A recipe some other part of the game names by id (a blueprint item, an unlock action, a stage). */

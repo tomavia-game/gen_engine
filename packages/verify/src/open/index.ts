@@ -20,6 +20,7 @@ import { checkMissions } from "./missions";
 import { checkStory } from "./story";
 import { checkSurvival } from "./survival";
 import { checkSourceLoops } from "./held";
+import { checkUnmineableStages } from "./mineable";
 import { checkWild } from "./wild";
 import { checkConsistency } from "./consistency";
 import { checkRaceLines } from "./raceline";
@@ -42,6 +43,7 @@ export { supplyEstimate, naturalSupply, supplyDemand, districtFreeTiles, SUPPLY_
 export { missionPlan, missionPlanFrom, planFor, storyMoney, PLAN_HOUR, type MissionPlan, type MissionStart } from "./plan";
 export { ladderItems, skippedTiers, type SkippedTier } from "./survival";
 export { givenAt, reachAt, questsBefore, sourceLoops, MAX_HANDED, type HeldSpec, type StoryPoint, type SourceLoop } from "./held";
+export { unmineableStages, stageBlocks, byHand, type UnmineableStage } from "./mineable";
 export { openingDistricts, sealedDistricts, dropUnkeptOpenings, unkeptOpenings, type UnkeptOpening } from "./openings";
 export { finaleSeal, finaleRegion, idleKeys, type FinaleSeal } from "./finale";
 export { winDisagrees } from "./missions";
@@ -66,6 +68,7 @@ export function checkOpen(ctx: Ctx): void {
   checkStory(ctx);
   checkSurvival(ctx);
   checkSourceLoops(ctx);
+  checkUnmineableStages(ctx);
   checkWild(ctx);
   checkWanted(ctx);
   checkExplore(ctx);

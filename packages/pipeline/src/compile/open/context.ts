@@ -34,6 +34,8 @@ export interface OpenCtx {
   plan: FleshPlan;
   /** Raw content of the fleshed-out systems once prepared (compile/open/flesh/prepare.ts). */
   flesh?: FleshRaw;
+  /** What a recipe written for a tool makes, by its index in `raw.recipes` (outputs.ts planToolOutputs, issue #279). */
+  outputs?: Map<number, string>;
   /** Raw records of the open-world tables, in the order their ids were registered. */
   raw: { vehicles: Rec[]; factions: Rec[]; peds: Rec[]; blocks: Rec[]; recipes: Rec[] };
 }
