@@ -576,6 +576,15 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
 }
 
 /**
+ * Whether the open ladder should stop taking single steps and go to the sure path: fewer than two full runs
+ * of this game fit in the time left (one for the step it would take now, one for the sure path after it).
+ * Never before a run of the ladder has been timed.
+ */
+export function sureReserve(leftMs: number, runMs: number): boolean {
+  return runMs > 0 && leftMs < 2 * runMs;
+}
+
+/**
  * The open-world ladder (stages/open-ladder.ts): act on the missions that failed, never
  * on the districts or the story chain as a whole. Passes only when every story mission
  * and the finale were won by the bot on the final spec; otherwise the job fails.
@@ -614,8 +623,17 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
   const tried = new Map<string, number>();
   let seeds = 0;
   type Rung = { step: string; spec: GameSpec; changes: string[] };
+  // What one full run of this game costs, measured on the ladder's own runs (the first is the build's, timed outside).
+  let runMs = 0;
   for (let attempt = 0; attempt < budgetOf(run).ladderAttempts && !openVerdict(v.spec, v.report).pass; attempt++) {
     if (run.deadline.elapsed() > run.deadline.totalMs + grace) break;
+    // Time is kept back for the sure path (#169, round D: one story mission cut per full run until the clock ran
+    // out, and the one step that cuts every unproven mission at once was never played). When less than two runs
+    // are left, the next run is the sure path's, not another single cut.
+    if (sureReserve(run.deadline.totalMs + grace - run.deadline.elapsed(), runMs)) {
+      run.log(`[repair] open ladder: ${Math.round((run.deadline.totalMs + grace - run.deadline.elapsed()) / 1000)} s left, a full run takes ${Math.round(runMs / 1000)} s; going to the sure path`);
+      break;
+    }
     const cur = v.spec;
     const report = v.report;
     // The rungs, cheapest first; the first that changes something and does not lead back to a game already played is taken.
@@ -710,7 +728,9 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
     ladder.fixes.push(`${step}: ${changes.join("; ")}`);
     ladder.path = "simplified";
     await run.progress("repair", "running", 90, { note: step === "seed" ? "Trying another world" : "Simplifying a mission the playtest could not finish" });
+    const t0 = run.deadline.elapsed();
     v = await verifyFull(run, take(chosen.sealed, step === "open"), ladder, step);
+    runMs = Math.max(runMs, run.deadline.elapsed() - t0);
   }
   // The sure path: every district, the home, the first mission and the finale, the way to the finale opened and
   // the unproven missions between them cut; played on this seed and one more. Only if it fails does the job fail.

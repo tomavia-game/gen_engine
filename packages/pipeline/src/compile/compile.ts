@@ -18,6 +18,7 @@ import {
   type Item, type Npc, type Quest, type Region, type Rule, type Upgrade, type View, type Weapon, type WorldObject, type Look,
 } from "@gen/spec";
 import { settleBoughtVehicles } from "./open/bought";
+import { settleGivingAltars } from "./open/altars";
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
 import { RUNS_DEFAULT, SIM_DEFEND, SIM_VERSION, BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, gameVehicleWords, t5 } from "@gen/spec";
@@ -829,6 +830,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     sealPromised(regions, start, quests, npcs, fix);
     // World-shape issues V1 reports (seal kinds, one crossing per seal, no rep gate at home), repaired in code.
     fixSeals(regions, start, items, quests, fix, { layout: open.layout, vehicles });
+    // An altar written as a giver (its item has no source anywhere) gives: it asks for nothing and its stage hands the item over (#169).
+    settleGivingAltars({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, rules }, fix);
     // What the main chain must have can be had: put down what nothing gives, price what only shops sell low.
     settleRecipeInputs({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, fix, animalGives(c, ctx, items));
     settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, home, fix, animalGives(c, ctx, items, true));
