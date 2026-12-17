@@ -234,6 +234,7 @@ describe("open-world ladder steps", () => {
     const fin = s.quests.find((q) => q.id === "m6_finale")!;
     // Two races in far districts before the fight, copied from the city's harbor sprint (as in lagoon-cup's finale).
     const sprint = s.quests.find((q) => q.id === "a_harbor_sprint")!.stages[0]!;
+    fin.desc = `Race from the Harbor Sprint Start to Lighthouse Point and back. ${fin.desc}`;
     fin.stages.splice(1, 0, JSON.parse(JSON.stringify(sprint)), { ...JSON.parse(JSON.stringify(sprint)), objective: { type: "race", ref: "lighthouse_point", to: "race_line", n: 6 } });
     const before = parseSpec(s);
     expect(staticCheck(before).issues.filter((i) => i.code === "open.stage_invalid")).toEqual([]);
@@ -249,6 +250,8 @@ describe("open-world ladder steps", () => {
     expect(after.stages[1]!.timer).toBeUndefined();
     expect(r.changes.some((c) => /race started and ended at .*; it is a drive/.test(c))).toBe(true);
     expect(r.changes.some((c) => /where the player already is; dropped/.test(c))).toBe(true);
+    // The finale no longer says "race" anywhere: the rung may be the ladder's last.
+    expect(staticCheck(r.spec).issues.filter((i) => i.code === "open.race_not_raced")).toEqual([]);
     // The guard leaves a game with no such stage untouched.
     const plain = city();
     expect(settleSamePlace(plain)).toEqual([]);

@@ -31,6 +31,7 @@ import { obtainable } from "../compile/open/flesh/settle";
 import { settleSources } from "../compile/open/sources";
 import { reconcileQuests } from "../text/final";
 import { blocking } from "./fixes";
+import { raceWords } from "./consistency";
 import { plainFinale, quietWorld } from "./open-optional";
 import { dropUnreachableEndings } from "../compile/open/endings";
 
@@ -132,8 +133,15 @@ export interface OpenStep {
  * What healing the cuts took away (an ending whose choice went with a cut mission) is added to `changes`, so it
  * reaches the ladder's record and the creator's list of changes like every other cut.
  */
-const finish = (s: GameSpec, plain: boolean, changes: string[]): GameSpec => {
-  changes.push(...settleSamePlace(s));
+const finish = (spec: GameSpec, plain: boolean, changes: string[]): GameSpec => {
+  let s = spec;
+  const same = settleSamePlace(s);
+  if (same.length) {
+    // A race that became a drive stops saying "race" now: the rung may be the ladder's last (open.race_not_raced).
+    const rw = raceWords(s);
+    s = rw.spec;
+    changes.push(...same, ...rw.changes);
+  }
   pruneDangling(s, () => {});
   changes.push(...healCuts(s));
   settleFinale(s, { plain });
