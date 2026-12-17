@@ -40,3 +40,10 @@ A second fault showed only in the local replay (no model, so no teleports): the 
 - The worker's probe on the city reference game: a teleport that fires while the player is inside a building's interior left the bot walking in and out of that interior until the time cap, whatever the gate. It did not happen in the record's game (the teleport fired outdoors). It is a separate fault of teleports from interiors (sim or bot), not looked into here; it deserves its own issue.
 - The new last step did not fire in the local replay (the seal fix passed first), so it is covered by reading and by the stage tests, not by a replay that needed it.
 - No stored game has a teleport (65 open worlds scanned), so the new error and mend move no stored game.
+
+## 5. Gates (on the tree before the last integration merge)
+
+- Typecheck of `@gen/verify` and `@gen/pipeline`: clean.
+- vitest, verify `open` and `dynamic/open`, pipeline `stages`, `compile`, identity, `rebalance`, `revise`, `republish`: 1485 passed, 0 failed, 12 skipped. The identity hashes did not move.
+- Open-world acceptance: 2 of 2 at the stored version, 2 of 2 with `GEN_ACCEPT_SIM=3`.
+- Replay gate against `docs/feedback/replay/m5-be9f3819.tsv`: 52 unchanged, 0 fixed, 0 broken, 0 missing.
