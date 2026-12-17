@@ -640,10 +640,11 @@ describe("open-world compile fills what the design says code owns", () => {
   it("a choice stage no dialogue offers becomes a talk with the giver", () => {
     const a = city();
     const m3 = a.open!.missions!.missions.find((m) => m.id === "m3_runner")!;
-    // Before the hand-over to Rook (a talk with Rook right after handing him the ledger is that same conversation).
-    m3.stages.splice(m3.stages.length - 1, 0, { ...m3.stages[m3.stages.length - 1]!, text: "Choose who gets the ledger", type: "choice", ref: "chose_police", to: "", n: 1 });
+    // Before the ledger is grabbed: a talk with Rook right after handing him the ledger is that same conversation, and
+    // one right before handing it over hands it over (#281, compile/open/met.ts), so either is settled away.
+    m3.stages.splice(1, 0, { ...m3.stages[1]!, text: "Choose who gets the ledger", type: "choice", ref: "chose_police", to: "", n: 1 });
     const { spec, repairs } = compile(a);
-    const st = spec.quests.find((q) => q.id === "m3_runner")!.stages.at(-2)!;
+    const st = spec.quests.find((q) => q.id === "m3_runner")!.stages[1]!;
     expect(st.objective).toMatchObject({ type: "talk", ref: "rook_tamsin" });
     expect(repairs.some((r) => /no dialogue offers the choice chose_police/.test(r))).toBe(true);
   });

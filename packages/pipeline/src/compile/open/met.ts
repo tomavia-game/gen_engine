@@ -25,6 +25,13 @@
  * - a collect of an item a chest at the same place also holds passed when the player had opened the chest
  *   before: the stage puts the item down there, so the chest holds nothing (when nothing else needs the item).
  *
+ * One shape of #281 (study round D, `last-ferry`): a talk with someone directly followed by a delivery to the same
+ * person (who offers no choice) of items collected before the talk: talking hands over what a later stage of the
+ * quest asks for (the sim's early hand-ins), so the delivery passed the moment it began. The talk is dropped: the
+ * delivery is that walk and that conversation, and its timer counts the walk. (The other shape, an escape from a
+ * crew its own stage sends out of sight, is left as written: made a played fight or a run home, a later mission's
+ * playtest of that game got stuck; see docs/study/ROOT-CAUSES.md, #281.)
+ *
  * Every change is a fix line; the drops use `dropStage` (begin actions to the stage after, completion actions
  * to the stage before, rules renumbered). A mission's only stage is never dropped. Games whose stages are all
  * acts are left exactly as they are.
@@ -292,6 +299,33 @@ function convert(f: Facts, q: Quest, fix: Fix): void {
   });
 }
 
+/** Did a collect of at least `n` of `item` come before stage `si` of `q` (earlier in it, or in a mission it requires)? */
+function collectedBefore(f: Facts, q: Quest, si: number, item: string, n: number): boolean {
+  const got = (st: QuestStage) => st.objective.type === "collect" && st.objective.ref === item && st.objective.n >= n;
+  if (q.stages.slice(0, si).some(got)) return true;
+  return [...(f.before.get(q.id) ?? [])].some((id) => f.spec.quests.find((x) => x.id === id)?.stages.some(got));
+}
+
+/**
+ * A talk with someone followed at once by a delivery to the same person: the talk hands the items over (the sim
+ * takes them for a later deliver stage of the quest), so the delivery passed the moment it began. The talk is
+ * dropped, unless the person's dialogue offers a choice (that talk is where the player chooses).
+ */
+function talkThenDeliver(f: Facts, q: Quest, fix: Fix): void {
+  const s = f.spec;
+  for (let si = q.stages.length - 2; si >= 0; si--) {
+    if (q.stages.length < 2) return;
+    const o = q.stages[si]!.objective;
+    const next = q.stages[si + 1]!.objective;
+    if (o.type !== "talk" || next.type !== "deliver" || next.to !== o.ref || !s.npcs.some((n) => n.id === o.ref) || offersChoice(s, o.ref)) continue;
+    // Only when the items were gathered before the talk (a collect of them earlier in the mission or in a mission it
+    // requires): "talk to the smith, then bring him 5 ore" asks for a search after the talk and keeps both.
+    if (!collectedBefore(f, q, si, next.ref, Math.max(1, next.n))) continue;
+    dropStage(q, si, { rules: s.rules, fix });
+    fix(`mission ${q.id} stage ${si + 1}: talk ${o.ref} handed over the ${next.ref} the next stage asks ${o.ref} for, so that delivery passed the moment it began; the talk is dropped (the delivery is the walk and the conversation)`);
+  }
+}
+
 /**
  * A collect stage whose item a chest at the stage's own place also holds: opened before, the chest made the stage
  * pass the moment it began. When nothing but this mission's stages from this one on needs the item, the chest
@@ -410,6 +444,7 @@ export function settleMetStages(spec: GameSpec, fix: Fix): void {
   for (const q of spec.quests) {
     if (!q.mission) continue;
     convert(f, q, fix);
+    talkThenDeliver(f, q, fix);
     emptyChests(f, q, fix);
     for (let guard = 0; guard < 8 && dropOne(f, q, fix); guard++);
   }
