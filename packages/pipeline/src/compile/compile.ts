@@ -72,6 +72,7 @@ import { settleFlesh } from "./open/flesh/settle";
 import { resolveJobRefs } from "./open/flesh/jobref";
 import { resolveTameRefs } from "./open/flesh/tameref";
 import { settleRides } from "./open/rides";
+import { settleBoatRides } from "./open/boats";
 import { settleCollectibleHunts } from "./open/flesh/hunt";
 import { settleCompanionTiming, settleFactionMembers } from "./open/flesh/cast";
 import { settleDistrictWaves } from "./open/waves";
@@ -1181,6 +1182,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // A tame stage that names no animal tames the one its mission means; no mount before the mission gives it (#82).
   if (ow) resolveTameRefs(spec as unknown as GameSpec, fix);
   // A ride stage in a world where no ride stands anywhere gives its ride at its start (issue #169).
+  // A city world on a land map that puts the player in a boat: the missions' rides move to land (issue #268).
+  if (ow) settleBoatRides(spec as unknown as GameSpec, fix);
   if (ow) settleRides(spec as unknown as GameSpec, fix);
   // A hunt for the collectible counts the collectible; its text names no total (issue #128).
   if (ow) settleCollectibleHunts(spec as unknown as GameSpec, fix);
