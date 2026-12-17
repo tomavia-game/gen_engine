@@ -277,6 +277,7 @@ export const CODES = {
   // A warning for now: the sim asks for the act (the fix for stages passing on history); a stage left that is
   // already true when it begins passes harmlessly. It becomes an error again when compile drops the common
   // shapes itself, so that it does not cost most jobs a second full playtest.
+  "playtest.open_guide_undoable": { severity: "warn", desc: "During a mission's playtest the guide named a craft whose inputs the player did not hold, for longer than a few seconds: a step that cannot be done." },
   "playtest.open_race_short": { severity: "error", desc: "A race stage passed within a few seconds of beginning in the playtest: the player never drives a race." },
   "playtest.open_stage_unplayed": { severity: "warn", desc: "A stage of a story mission or the finale began and passed within one step of the simulation, so the player never played it (a talk to someone already talked to, an escape with nothing in pursuit)." },
   "playtest.open_finale_home": { severity: "info", desc: "The finale was played from its planned start at home after getting stuck on the way from the previous mission's end (the repair ladder's last rung)." },

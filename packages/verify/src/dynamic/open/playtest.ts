@@ -487,6 +487,7 @@ export function openIssues(spec: GameSpec, rep: OpenPlaytestReport): Issue[] {
   out.push(...trafficIssues(rep.traffic));
   out.push(...unplayedIssues(spec, rep.runs));
   out.push(...shortRaceIssues(spec, rep.runs));
+  out.push(...guideIssues(spec, rep.runs));
   for (const r of rep.runs) {
     if (!r.restarted) continue;
     const title = spec.quests.find((q) => q.id === r.quest)?.title ?? r.quest;
@@ -500,6 +501,23 @@ export function openIssues(spec: GameSpec, rep: OpenPlaytestReport): Issue[] {
  * (bot.ts watches them, unplayed.ts): one error per stage, with the seeds it happened on. The
  * open repair ladder drops such a stage.
  */
+/** Craft lines of the guide that stood without their inputs during a run (guidewatch.ts): one warning per line. */
+export function guideIssues(spec: GameSpec, runs: MissionRun[]): Issue[] {
+  const out: Issue[] = [];
+  const seen = new Set<string>();
+  for (const r of runs) {
+    const qi = spec.quests.findIndex((q) => q.id === r.quest);
+    for (const f of r.guideFaults ?? []) {
+      if (seen.has(f.line)) continue;
+      seen.add(f.line);
+      out.push(issue("playtest.open_guide_undoable", qi >= 0 && f.stage >= 0 ? `quests[${qi}].stages[${f.stage}]` : qi >= 0 ? `quests[${qi}]` : "",
+        `While "${spec.quests[qi]?.title ?? r.quest}" was played (seed ${r.seed}) the guide said "${f.line}" for ${f.seconds} s although the player did not hold what it takes (${f.lacks}): a step the guide names that cannot be done.`,
+        "The guide must name where the missing input comes from first; check the recipes for a ring (an item made only from what is made of it)."));
+    }
+  }
+  return out;
+}
+
 /** Race stages the bot finished within seconds of their start (unplayed.ts `brief`): one error per stage. */
 export function shortRaceIssues(spec: GameSpec, runs: MissionRun[]): Issue[] {
   const seen = new Map<string, { qi: number; k: number; seeds: number[] }>();
