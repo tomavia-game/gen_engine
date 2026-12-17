@@ -116,6 +116,7 @@ jobs:
               echo "::notice title=Build record::job $RECORD: $(jq -r '"\(.outcome) after \(.seconds) s, \(.failure.kind // "no failure") at \(.failure.stage // "-"), codes \((.failure.codes // []) | join(" "))"' record.json | tr -d '\n\r' | cut -c1-300) ($BYTES bytes)"
               # Every line gets a fixed prefix, so nothing in a record can be read by the runner as a command.
               echo "=== RECORD SUMMARY job=$RECORD ==="
+              # The summary is a convenience and must never keep the record itself from being printed (#288).
               jq -r '
                 def cap: tostring | gsub("[\n\r\t]+"; " ") | .[0:300];
                 (.pipeline.repair.ladder // {}) as $l
@@ -128,7 +129,8 @@ jobs:
                   ((.pipeline.issues // [])[:60][] | "issue \(cap)"),
                   ((.pipeline.notes // [])[:60][] | "note \(cap)"),
                   ((.changes // [])[:20][] | "change \(cap)")
-              ' record.json | sed 's/^/S: /'
+              ' record.json > summary.txt || echo "no summary: this record has another shape (an edit's record), read the record itself" >> summary.txt
+              sed 's/^/S: /' summary.txt
               echo "=== RECORD BEGIN job=$RECORD bytes=$BYTES (gzip, then base64) ==="
               gzip -9 -c record.json | base64 -w 100 | sed 's/^/R: /'
               echo "=== RECORD END ==="
