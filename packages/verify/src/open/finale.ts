@@ -16,7 +16,7 @@ import type { Action, GameSpec, Gate, Quest } from "@gen/spec";
 import { portalWays, specialDoorWays } from "@gen/worldgen";
 import type { Ctx } from "../context";
 
-type Shape = Pick<GameSpec, "regions" | "quests" | "items" | "npcs" | "objects" | "start"> & { open?: { home?: string } | undefined };
+type Shape = Pick<GameSpec, "regions" | "quests" | "items" | "npcs" | "objects" | "start"> & { open?: { home?: string } | undefined; dialogues?: GameSpec["dialogues"] | undefined };
 
 export interface FinaleSeal {
   /** The special region the finale ends in. */
@@ -60,6 +60,14 @@ function placesOf(s: Shape, q: Quest): Set<string> {
     add(st.objective.ref);
     add(st.objective.to);
     for (const a of st.begin ?? []) add(a.at);
+    // A choice is made with whoever's dialogue sets its flag (#290: "Tell Thrum your choice" in the mission before
+    // the finale, Thrum standing in the finale's hall, and the hall sealed behind that same mission).
+    if (st.objective.type === "choice" && st.objective.ref) {
+      const speakers = (s.dialogues ?? []).filter((d) => d.nodes.some((n) => n.choices.some((c) => c.do.some((a) => a.do === "set_flag" && a.ref === st.objective.ref)))).map((d) => d.id);
+      const where = s.npcs.filter((n) => speakers.includes(n.dialogue ?? "")).map((n) => n.region);
+      // Only when every speaker stands in one place: a choice two people offer can be made with either.
+      if (where.length && where.every((r) => r === where[0])) out.add(where[0]!);
+    }
   }
   return out;
 }

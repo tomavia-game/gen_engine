@@ -865,7 +865,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     // Gates nothing opens: the opener goes to the mission before the first one that needs the way, or the gate goes.
     openOrphanGates({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, dialogues, rules } as Parameters<typeof openOrphanGates>[0], fix);
     // The place the story ends in is shut until the story opens it; a key opens something or is a plain item.
-    sealFinale({ regions, quests, items, npcs, objects, start, open }, fix);
+    sealFinale({ regions, quests, items, npcs, objects, start, open, dialogues }, fix);
     // Exploration, street life, needs, animals, crops, jobs, places to buy and companions (docs/FLESHOUT.md).
     const flesh = buildFlesh(c, ctx, { player, items, npcs, regions, quests, peds, blocks, vehicles, factions, enemies, weapons, start, open }, fix);
     // The story bible: acts, endings and the rival; each mission's act; the characters' barks.

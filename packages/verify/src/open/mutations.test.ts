@@ -650,6 +650,30 @@ describe("open-world mutations", () => {
     }
   });
 
+  it("a place where an earlier mission's choice is made is not sealed behind that mission (#290)", () => {
+    const spec = openFixture(S);
+    for (const r of spec.regions) for (const c of r.connections) if (c.to === "nightjar_tower") delete c.gate;
+    const sealedBefore = finaleSeal(spec);
+    expect(sealedBefore).not.toBeNull();
+    // "Tell them your choice" in the mission before the finale, and the only one who offers it stands in the tower.
+    const src = spec.npcs.find((n) => n.dialogue && spec.dialogues.some((d) => d.id === n.dialogue && d.nodes.some((x) => x.choices.length)))!;
+    const dlg = structuredClone(spec.dialogues.find((d) => d.id === src.dialogue)!);
+    dlg.id = "keeper_talk";
+    dlg.nodes.find((x) => x.choices.length)!.choices[0]!.do.push({ do: "set_flag", ref: "side_chosen", n: 0, at: "", text: "" });
+    spec.dialogues.push(dlg);
+    const there = spec.regions.find((r) => r.id === "nightjar_tower")!;
+    const was = { region: src.region, at: src.at };
+    const npc = { ...structuredClone(src), id: "tower_keeper", name: "Tower Keeper", dialogue: dlg.id, region: there.id, at: there.landmarks[0]?.id ?? "" };
+    spec.npcs.push(npc);
+    // Standing there alone does not open the place: only the step that needs them does.
+    expect(finaleSeal(spec)).not.toBeNull();
+    quest(spec, "m5_relays").stages.push({ text: `Tell ${npc.name} your choice`, objective: { type: "choice", ref: "side_chosen", to: "", n: 1 }, then: [] } as never);
+    expect(finaleSeal(spec)).toBeNull();
+    // The same choice offered out in a district: the tower is sealed as before.
+    Object.assign(npc, was);
+    expect(finaleSeal(spec)).toMatchObject({ by: sealedBefore!.by });
+  });
+
   it("a key lying in a district's treasure chest is a source for the plan", () => {
     // Two locks and two passes: the chest's pass is held from the first mission on (one pass does not open two
     // locks), so every mission start injects it. The chest is where a player gets it.
