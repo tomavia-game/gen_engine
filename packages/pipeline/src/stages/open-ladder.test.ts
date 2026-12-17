@@ -4,7 +4,7 @@ import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { settleFinale } from "../compile/open/seals";
 const REGIONAL = FIXTURES.top_lanternfox!;
 import { buildWorld, checkOpenWorld } from "@gen/worldgen";
-import { dropUnplayed, finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, stripStatic, surePath } from "./open-ladder";
+import { dropUnplayed, finaleHome, settleSamePlace, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, stripStatic, surePath } from "./open-ladder";
 import { choiceFix, gateFix, pylonFix, settleCounts, winFix } from "./repair";
 import { diffSpecs } from "../revise/diff";
 import { staticCheck } from "@gen/verify";
@@ -227,6 +227,32 @@ describe("open-world ladder steps", () => {
     expect(w.areas.open!.exits.some((e) => e.toArea === tower.id && districtAt(w.areas.open!, e.rect.x, e.rect.y) === r.spec.start)).toBe(true);
     // A finale that was won, or lost in the fight, is not moved.
     expect(finaleStuckOnWay(s, report(story(s).map((q) => row(q))))).toBe(false);
+  });
+
+  it("the finale coming home never leaves a race from a place to itself (#269)", () => {
+    const s = city();
+    const fin = s.quests.find((q) => q.id === "m6_finale")!;
+    // Two races in far districts before the fight, copied from the city's harbor sprint (as in lagoon-cup's finale).
+    const sprint = s.quests.find((q) => q.id === "a_harbor_sprint")!.stages[0]!;
+    fin.stages.splice(1, 0, JSON.parse(JSON.stringify(sprint)), { ...JSON.parse(JSON.stringify(sprint)), objective: { type: "race", ref: "lighthouse_point", to: "race_line", n: 6 } });
+    const before = parseSpec(s);
+    expect(staticCheck(before).issues.filter((i) => i.code === "open.stage_invalid")).toEqual([]);
+    const qi = before.quests.findIndex((q) => q.id === "m6_finale");
+    const stuckFin: Issue = { code: "playtest.open_mission_stuck", severity: "error", path: `quests[${qi}]`, message: `Mission "x" (m6_finale, finale, seed 1) is stuck at Harbor Row on m6_finale stage 2: no headway for 20s at 131.7,186.6` };
+    const r = finaleHome(before, report(story(before).slice(0, -1).map((q) => row(q)), [stuckFin]));
+    expect(r.kind).toBe("home");
+    const after = r.spec.quests.find((q) => q.id === "m6_finale")!;
+    // No stage starts and ends at one place; the first race is a drive home, the second (already there) is gone.
+    expect(after.stages.some((st) => st.objective.type === "race" && st.objective.ref === st.objective.to)).toBe(false);
+    expect(staticCheck(r.spec).issues.filter((i) => i.code === "open.stage_invalid")).toEqual([]);
+    expect(after.stages.map((st) => st.objective.type)).toEqual(["reach", "drive", "defeat"]);
+    expect(after.stages[1]!.timer).toBeUndefined();
+    expect(r.changes.some((c) => /race started and ended at .*; it is a drive/.test(c))).toBe(true);
+    expect(r.changes.some((c) => /where the player already is; dropped/.test(c))).toBe(true);
+    // The guard leaves a game with no such stage untouched.
+    const plain = city();
+    expect(settleSamePlace(plain)).toEqual([]);
+    expect(plain).toEqual(city());
   });
 
   it("the sure path softens a boss the bot lost to", () => {
