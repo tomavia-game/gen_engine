@@ -75,7 +75,7 @@ const TOOLS: Record<string, string> = {
   bow: "archer", quiver: "archer", crossbow: "archer", longbow: "archer",
   pickaxe: "miner", pickax: "miner", wrench: "mechanic", spanner: "mechanic",
   wand: "wizard", spellbook: "wizard", scrubs: "nurse", stethoscope: "doctor",
-  laundry: "maid", pitchfork: "farmer", stable: "farmer", velvet: "noblewoman", elegant: "noblewoman",
+  laundry: "maid", pitchfork: "farmer", stable: "farmer", velvet: "noblewoman",
   lute: "bard", violin: "musician", guitar: "musician", easel: "painter", sketchbook: "painter", smock: "painter",
   wetsuit: "diver", snorkel: "diver", scuba: "diver", tricorn: "pirate", cutlass: "pirate", anvil: "blacksmith", beekeeping: "beekeeper",
 };
@@ -114,11 +114,13 @@ export interface Craft {
 export const craftsOf = (look: string): Craft[] => read(look).map(([group, word]) => ({ group, word }));
 
 const cache = new WeakMap<Asset, Craft[]>();
-/** The trades a piece of art shows: trade words in its name and tags, tools in its description too. */
+/** The trades a piece of art shows: trade words in its name and its own tags, tools in its description too. */
 export function assetCrafts(a: Asset): Craft[] {
   let hit = cache.get(a);
   if (!hit) {
-    const named = read(`${a.name} ${a.tags.join(" ")}`);
+    // A tag that only repeats a role says how the art plays, not what it shows: a blacksmith who keeps a shop
+    // ("merchant") is a blacksmith.
+    const named = read(`${a.name} ${a.tags.filter((t) => !a.roles.includes(t)).join(" ")}`);
     const seen = new Set(named.map(([g]) => g));
     const tools = toks(a.desc.replace(/\bbow[- ]?ties?\b/gi, " ")).filter(isTool).map((t): [number, string] => [GROUP_OF.get(t)!, TOOLS[t]!]).filter(([g]) => !seen.has(g));
     cache.set(a, (hit = [...named, ...tools].map(([group, word]) => ({ group, word }))));

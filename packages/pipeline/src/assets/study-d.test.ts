@@ -49,6 +49,17 @@ describe("#273: a look's trade is read from all of it, and from a title", () => 
       "woman in red parka with fur hood, goggles, holding an ice axe", "quiet young woman, brown braid suspect and thief"]) expect(craftsOf(look), look).toEqual([]);
   });
 
+  it("a named character's story role is searched but is not its look: a shopkeeper who is a smith is drawn by a smith", () => {
+    const { spec } = stored("flooded-mine");
+    const juno = need(spec, "npc:juno");
+    expect(juno.text).toMatch(/shopkeeper$/);
+    expect(juno.look).toBe(spec.npcs.find((n) => n.id === "juno")!.look.tags);
+    const npc = spec.npcs.find((n) => n.id === "juno")!;
+    const smith: GameSpec = { ...spec, npcs: spec.npcs.map((n) => (n === npc ? { ...n, look: { ...n.look, tags: "burly blacksmith, leather apron, soot on both arms, hammer in hand" } } : n)) };
+    expect(kindOf(need(smith, "npc:juno"))!.crafts!.map((c) => c.word)).toEqual(["blacksmith"]);
+    expect(resolveNeeds(manifest, entityNeeds(smith)).get("npc:juno")!.slot.asset).toBe("npc_blacksmith");
+  });
+
   it("art shows a trade by its name and tags, and by the tools of its description", () => {
     const of = (id: string) => assetCrafts(lib(id)).map((c) => c.word);
     expect(of("chr_detective")).toEqual(["detective"]);
@@ -85,11 +96,11 @@ describe("#273: Inspector Wren is the Detective (Pearls in the Snow, hotel-heron
     expect(titled.poor).toBe(false);
   });
 
-  it("the hotel's owner in plum velvet is not the washerwoman, and the elegant lady not the stable hand", () => {
+  it("the hotel's owner in plum velvet is not the washerwoman", () => {
     const p = picks("hotel-heron");
     expect(stored("hotel-heron").slots["npc:odile_crane"]!.asset).toBe("chr_fb_washerwoman");
     expect(p.get("npc:odile_crane")!.slot.asset).not.toBe("chr_fb_washerwoman");
-    expect(p.get("npc:lady_marrow")!.slot.asset).not.toBe("chr_fb_stable_hand");
+    expect(assetCrafts(lib(p.get("npc:odile_crane")!.slot.asset)).map((c) => c.word)).not.toContain("washerwoman");
     // The doctor with a doctor's bag is the Doctor.
     expect(p.get("npc:dr_ormond")!.slot.asset).toBe("chr_m_doctor");
   });

@@ -327,7 +327,8 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
     const other = style === "adult" ? "chibi" : style === "chibi" ? "adult" : undefined;
     if (cast && other && styleOf(cands[0]!.asset) === other) {
       const top = cands[0]!;
-      const alike = (deep.length ? deep : cands).filter((c) => styleOf(c.asset) === style && c.score >= top.score * CAST_FRESH_SHARE && c.text >= Math.max(POOR_TEXT_SCORE, top.text * 0.5));
+      // The trade before the proportions: a chibi blacksmith is not given up for an adult arms dealer (#273).
+      const alike = (deep.length ? deep : cands).filter((c) => styleOf(c.asset) === style && c.score >= top.score * CAST_FRESH_SHARE && c.text >= Math.max(POOR_TEXT_SCORE, top.text * 0.5) && (!ofTrade(top.asset, kind) || ofTrade(c.asset, kind)));
       if (alike.length) cands = [...alike, ...cands.filter((c) => !alike.includes(c))].slice(0, Math.max(cands.length, 4));
     }
     // A named sight: the candidate that is the thing its name says comes first when one stands in the pool

@@ -225,7 +225,7 @@ export function kindOf(need: SlotNeed): Kind | undefined {
   if (head === "player" || head === "npc" || head === "ped") for (const t of toks(first)) if (PEOPLE_OF.has(stem(t))) trades.add(PEOPLE_OF.get(stem(t))!);
   // The trade of the hero and of a named character, from the whole look and the title ("Inspector Wren"): only for people.
   // Of the titles only those that are a trade and nothing else: "Dr." and "Professor" are as often a scientist, a captain sails or flies.
-  const crafts = (head === "player" || head === "npc") && need.kind === "character" ? craftsOf(`${titles.filter((t) => CRAFT_TITLES.has(t)).join(" ")} ${need.text}`) : [];
+  const crafts = (head === "player" || head === "npc") && need.kind === "character" ? craftsOf(`${titles.filter((t) => CRAFT_TITLES.has(t)).join(" ")} ${need.look ?? need.text}`) : [];
   // The look says what it is first; the name and the game's other words ("Storm Wisp" for a "little grey cloud
   // puff", "Mrs." and "her" for a woman the look leaves vague) only fill in what the look leaves open.
   let figure: Figure | undefined;
