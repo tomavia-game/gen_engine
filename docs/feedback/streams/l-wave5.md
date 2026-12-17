@@ -54,7 +54,16 @@ What is left is a separate rule question, not built: a five-region talking game 
 
 ## What was run on the tip
 
-RESULTS
+On `60b3b29c` plus this document (the integration head `5b190027` merged first):
+
+| Check | Result |
+|---|---|
+| `pnpm --filter @gen/pipeline typecheck`, `pnpm --filter @gen/verify typecheck` | clean |
+| `pnpm vitest run packages/pipeline` (with `elements/identity.test.ts`: no hash re-recorded, no prompt or schema changed) | 220 files, all passed |
+| `pnpm vitest run packages/verify` | 144 files passed, 2 skipped; the one failure of the first run was the stale stored-pickups count, re-counted and passed on its own |
+| Replay gate against `docs/feedback/replay/m4-b5c5338c.tsv` | 48 unchanged, 0 fixed, 0 broken, 0 missing; 4 new lines, round D's four bundles, all PASS |
+
+Not run: the open-world acceptance run (no simulation, generator, guide or bot code changed), the browser flows (nothing in the site, the player or the server changed), the other packages' suites. No paid model run was made: the proof is the recorded sections through today's compile. A fresh build of the same prompt on the live models has not been made.
 
 ## Not mine, mended on the way
 
