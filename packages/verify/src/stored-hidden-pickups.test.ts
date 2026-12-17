@@ -100,5 +100,6 @@ describe("stored games: hidden pickups and their reveals", () => {
  * bundle-v2.json and bundle-v3.json): 27 in 20. An edited version of a stored game counts as a stored game here, so
  * this number moves whenever a study keeps one.
  * Re-counted on 17 December when round D's four published games and their edited versions were stored: 32 in 23.
+ * And again the same day when the three versions edited on the Milestone 5 build were stored: 33 in 24.
  */
-const RECORDED = { pickups: 32, games: 23, revealed: 3 };
+const RECORDED = { pickups: 33, games: 24, revealed: 3 };

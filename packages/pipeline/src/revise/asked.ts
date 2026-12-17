@@ -142,6 +142,19 @@ function kindOf(part: AskPart, f: Facts): PartKind {
 /** Up (harder) or down (easier) for one balance change: every tier and multiplier that rises is harder. */
 const harderOf = (c: Change) => (c.dir === "up" ? 1 : c.dir === "down" ? -1 : 0);
 
+/** Words by which a part asks for something to be sold; "a stall" or "a shop" alone asks for a place. */
+const SELL_WORDS = /\b(?:sells?|selling|sold|for sale|to buy|buy|buys)\b/i;
+const STRONGER_WORDS = /\b(?:stronger|better|sharper|more powerful|upgraded?)\b/i;
+/** Words that name an attack or a weapon: only then is "stronger" judged by what raises an attack. */
+const ATTACK_WORDS = /\b(?:attacks?|weapons?|claws?|pinch|swords?|blades?|daggers?|knife|knives|axes?|spears?|bows?|arrows?|guns?|pistols?|rifles?|hammers?|staffs?|wands?|punch|hits?|damage)\b/i;
+/** Goods a character sells now and did not before (a new character's whole stock). */
+export function newGoods(before: GameSpec, after: GameSpec): { seller: string; item: string }[] {
+  return after.npcs.flatMap((n) => {
+    const had = new Set((before.npcs.find((x) => x.id === n.id)?.shop ?? []).map((g) => g.item));
+    return (n.shop ?? []).filter((g) => !had.has(g.item)).map((g) => ({ seller: n.name, item: g.item }));
+  });
+}
+
 /**
  * The verdict code can give for one part, or undefined when only the model can say. Reasons are plain words built
  * from the two games only.
@@ -193,6 +206,28 @@ export function byCode(part: AskPart, f: Facts): { verdict: Verdict; reason: str
     if (bal.some((c) => harderOf(c) === way) || dial.length) return { verdict: "done", reason: "" };
     if (bal.some((c) => harderOf(c) === -way)) return { verdict: "not_done", reason: `${who} ended up ${way > 0 ? "easier" : "harder"}, not ${way > 0 ? "harder" : "easier"}` };
     return { verdict: "not_done", reason: `nothing about how hard ${who} is changed` };
+  }
+  // Something to buy: decided from who sells what now and did not before. "A stronger claw" is sold when the new
+  // goods hold a weapon or an upgrade that raises damage (Shellbound's Sharp Claw, an upgrade, read as "the stronger
+  // claw is not sold" because a weapon the edit also added was in nobody's stock; GitHub #289). Code decides only
+  // what it can see: the thing asked for by its id or name, or a stronger attack; anything else is the check's.
+  if (kind === "add" && SELL_WORDS.test(ask)) {
+    const goods = newGoods(f.before, f.after);
+    if (!goods.length) return { verdict: "not_done", reason: "nobody sells anything new" };
+    const itemOf = (id: string) => f.after.items.find((i) => i.id === id);
+    const asked = goods.some((g) => {
+      const it = itemOf(g.item);
+      return (!!part.ref && (g.item === part.ref || it?.ref === part.ref)) || (!!it?.name && low(ask).includes(low(it.name)));
+    });
+    if (asked) return { verdict: "done", reason: "" };
+    if (!STRONGER_WORDS.test(ask) || !ATTACK_WORDS.test(ask)) return undefined;
+    const stronger = goods.some((g) => {
+      const it = itemOf(g.item);
+      const up = f.after.upgrades.find((u) => u.id === it?.ref || u.id === g.item);
+      return up?.stat === "damage" || f.after.weapons.some((w) => w.id === it?.ref || w.id === g.item);
+    });
+    if (stronger) return { verdict: "done", reason: "" };
+    return { verdict: "partly", reason: `${goods[0]!.seller} sells ${goods.map((g) => itemOf(g.item)?.name ?? g.item).join(" and ")}, and none of it makes an attack stronger` };
   }
   if (kind === "add") {
     const added = f.changes.filter((c) => c.kind === "added" || c.kind === "objects-added");
@@ -264,7 +299,12 @@ export function factLines(before: GameSpec, after: GameSpec, changes: Change[], 
     const had = before.npcs.find((x) => x.id === n.id);
     if (!goods.length || (had && JSON.stringify((had.shop ?? []).map((g) => g.item)) === JSON.stringify(goods))) continue;
     const place = after.regions.find((r) => r.id === n.region)?.name;
-    out.push(`${n.name}${had ? "" : " (a new character)"}${place ? ` in ${place}` : ""} sells: ${goods.map(itemName).join(", ")}`);
+    const does = (id: string) => {
+      const it = after.items.find((i) => i.id === id);
+      const up = after.upgrades.find((u) => u.id === it?.ref);
+      return up ? ` (an upgrade: ${up.stat === "damage" ? "attacks hit harder" : up.stat === "max_hp" ? "more health" : up.stat === "armor" ? "less damage taken" : "a stat goes up"})` : after.weapons.some((w) => w.id === it?.ref) ? " (a weapon)" : "";
+    };
+    out.push(`${n.name}${had ? "" : " (a new character)"}${place ? ` in ${place}` : ""} sells: ${goods.map((g) => `${itemName(g)}${does(g)}`).join(", ")}`);
   }
   // Wave counts are a structure fact a creator asks about; said as a direction.
   for (const r of after.regions) {

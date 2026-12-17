@@ -609,7 +609,9 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (!dlg) return fix(`dialogue ${dialogueIds[i]}: no usable nodes; dropped`);
     const owner = t.npc.resolve(d.npc) || t.npc.resolve(dlg.nodes.find((x) => t.npc.has(x.who))?.who);
     dialogues.push(dlg);
-    writtenFor.set(dlg.id, slug(str(d.npc) || owner || ""));
+    // Empty when written for nobody: slug's fallback ("x") would read as a name nobody has.
+    const forName = str(d.npc).trim() || owner;
+    writtenFor.set(dlg.id, forName ? slug(forName) : "");
     const npc = npcs.find((x) => x.id === owner && !x.dialogue);
     if (npc) npc.dialogue = dlg.id;
   });
@@ -622,10 +624,46 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     npc.dialogue = pair.id;
     fix(`npc ${npc.id}: runs the conversation written for ${writtenFor.get(pair.id)}`);
   }
+  // A conversation written for a name nobody has, beside exactly one person who has no conversation: the same
+  // person under two names (an edit's people part called the new shopkeeper "Barnaby", its dialogue part
+  // "dune_clawsmith"; GitHub #289). The person runs it and speaks its lines, instead of a one-line greeting beside
+  // a conversation nobody can open.
+  {
+    const silent = npcs.filter((x) => !x.dialogue);
+    const claimed = new Set(npcs.map((x) => x.dialogue).filter(Boolean));
+    // A conversation something starts (a rule, a quest step, another conversation) is a scene with its own way in,
+    // not a person's lost talk: handing it over would put a narrator's words in a bystander's mouth.
+    const opened = new Set<string>();
+    const scan = (v: unknown, raw: boolean): void => {
+      if (Array.isArray(v)) return v.forEach((x) => scan(x, raw));
+      if (!v || typeof v !== "object") return;
+      const a = v as Record<string, unknown>;
+      if (a.do === "start_dialogue" && a.ref) opened.add(raw ? resolveRef("dialogue", a.ref, ctx) : String(a.ref));
+      for (const x of Object.values(a)) scan(x, raw);
+    };
+    scan([quests, dialogues], false);
+    scan(list(sk.rules), true);
+    // Whom it was written for: its authored `npc` field only. A stored game's unowned conversation decompiles with
+    // an empty one, so an edit never hands it to a character it adds.
+    const forWhom = (dl: Dialogue) => writtenFor.get(dl.id) ?? "";
+    const nobody = (w: string) => !!w && w !== "narrator" && w !== "player" && !t.npc.has(w);
+    const ownerless = dialogues.filter((dl) => !claimed.has(dl.id) && !opened.has(dl.id) && nobody(forWhom(dl)));
+    if (silent.length === 1 && ownerless.length === 1) {
+      const [npc, dl] = [silent[0]!, ownerless[0]!];
+      npc.dialogue = dl.id;
+      for (const n of dl.nodes) if (n.who === "narrator") n.who = npc.id;
+      fix(`npc ${npc.id}: runs the conversation written for ${forWhom(dl)}, a name nobody has`);
+    }
+  }
   for (const npc of npcs) {
     if (npc.dialogue) continue;
     const id = t.dialogue.add(`${npc.id}_talk`);
-    dialogues.push({ id, starts: [{ node: "hello", if: [] }], nodes: [{ id: "hello", who: npc.id, text: clip(`${npc.bible.wants}`, 280) || "Safe travels.", emote: "neutral", next: "end", choices: [], do: [] }] });
+    // A shopkeeper nobody wrote a line for says what they sell: an instruction the player can use. What a person
+    // "wants" is a note about them in the third person ("To give Sir Pinch a stronger claw before the trip"), and
+    // read as their greeting it told the player nothing (GitHub #289). Everyone else keeps the line as it was.
+    const goods = npc.shop.map((g) => items.find((x) => x.id === g.item)?.name).filter((x): x is string => !!x);
+    const said = goods.length ? `I sell ${goods.length > 1 ? `${goods.slice(0, -1).join(", ")} and ${goods[goods.length - 1]}` : goods[0]}.` : `${npc.bible.wants}`;
+    dialogues.push({ id, starts: [{ node: "hello", if: [] }], nodes: [{ id: "hello", who: npc.id, text: clip(said, 280) || "Safe travels.", emote: "neutral", next: "end", choices: [], do: [] }] });
     npc.dialogue = id;
     fix(`npc ${npc.id}: no dialogue arrived; added a one-line greeting`);
   }

@@ -51,7 +51,10 @@ export const CAPABILITIES: readonly Capability[] = [
     words: /\b(?:sand|snow|rain|thunder|dust)?storms?\b[^.]{0,40}\b(?:more often|less often|more frequent|oftener|last(?:s|ing)? (?:longer|shorter)|hurt|damage|slow (?:me|you|the player))|\bweather\b[^.]{0,40}\b(?:more often|change(?:s)? (?:more|over time)|hurt|damage|affect(?:s)? (?:play|me|the player))/i,
   },
   { id: "lives", line: "There is no count of lives: when the hero falls the game either returns them to a checkpoint or ends the run.", applies: always },
-  { id: "losing", line: "A game is lost only when the hero falls or an overall time limit runs out (in an open world a mission can also fail by its own conditions). A guarded thing that falls starts its step again, except that a game with waves to survive can be made to end when the thing guarded there falls.", applies: always },
+  // True to the engine: a rule or a dialogue choice can carry the `lose` action (vocab.ts; the guide already reads a
+  // choice whose other answer loses, sim guide/plan.ts). The earlier line said a game is lost only by a fall or a time
+  // limit, and "naming the wrong guest loses" was refused for it (Pearls in the Snow, GitHub #289).
+  { id: "losing", line: "A game can be lost when the hero falls with no way back, when an overall time limit runs out, or when a rule or an answer in a conversation ends it (naming the wrong suspect, for one); in an open world a mission can also fail by its own conditions. A guarded thing that falls starts its step again, except that a game with waves to survive can be made to end when the thing guarded there falls.", applies: always },
   { id: "physics", line: "There is no physics simulation: things do not tumble, stack or ragdoll.", applies: always },
   { id: "voices", line: "There are no recorded voices: characters speak in text.", applies: always },
   { id: "services", line: "There are no online services: no leaderboards, achievements or purchases.", applies: always },
