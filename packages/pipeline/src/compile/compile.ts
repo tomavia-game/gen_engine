@@ -73,6 +73,7 @@ import { resolveJobRefs } from "./open/flesh/jobref";
 import { resolveTameRefs } from "./open/flesh/tameref";
 import { settleRides } from "./open/rides";
 import { settleBoatRides } from "./open/boats";
+import { settleDistrictsBehind } from "./open/behind";
 import { settleCollectibleHunts } from "./open/flesh/hunt";
 import { settleCompanionTiming, settleFactionMembers } from "./open/flesh/cast";
 import { settleDistrictWaves } from "./open/waves";
@@ -1184,6 +1185,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // A ride stage in a world where no ride stands anywhere gives its ride at its start (issue #169).
   // A city world on a land map that puts the player in a boat: the missions' rides move to land (issue #268).
   if (ow) settleBoatRides(spec as unknown as GameSpec, fix);
+  // A district reached only through a dungeon whose door is in another district gets a crossing to it (issue #268).
+  if (ow) settleDistrictsBehind(spec as unknown as GameSpec, fix);
   if (ow) settleRides(spec as unknown as GameSpec, fix);
   // A hunt for the collectible counts the collectible; its text names no total (issue #128).
   if (ow) settleCollectibleHunts(spec as unknown as GameSpec, fix);
