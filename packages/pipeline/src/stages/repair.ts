@@ -768,6 +768,23 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
       }
     }
   }
+  // After the sure path: the missions its last run could not win get their own step once more (#290: the sure
+  // path's second world lost two missions the first had won, each to one step with a simpler form, and the
+  // ladder had nothing left to try, so a whole game was lost to "find 2 hidden places").
+  if (!openVerdict(v.spec, v.report).pass && ladder.steps.includes("sure") && run.deadline.elapsed() <= run.deadline.totalMs + grace) {
+    const st = openStep(v.spec, v.report, tried);
+    if (st.kind !== "none" && st.changes.length && !seenBefore(sealing(st.spec).spec)) {
+      await run.progress("repair", "running", 90, { note: "Simplifying a mission the playtest could not finish" });
+      const w = await verifyFull(run, sealed(st.spec), ladder, `after sure: ${st.kind}`);
+      ladder.steps.push(st.kind);
+      ladder.fixes.push(`${st.kind}: ${st.changes.join("; ")}`);
+      if (openVerdict(w.spec, w.report).pass || openVerdict(w.spec, w.report).unproven.length <= openVerdict(v.spec, v.report).unproven.length) {
+        v = w;
+        ladder.cut.push(...st.changes);
+        ladder.path = "simplified";
+      }
+    }
+  }
   // The plain finale: still unproven, and not for want of a way there: the world made quiet and the finale made
   // "go to the boss's place, defeat the boss". Kept only when it is no worse.
   const fin = v.spec.quests.find((q) => q.mission?.kind === "finale");
