@@ -1,4 +1,9 @@
 {
-  "note": "2026-12-17 nothing asked for: round D's three failed jobs have been read (the Savant job's log, the two open worlds' build records)",
-  "skip": true
+  "note": "2026-12-17 wave 5, #272: the build record of the study's own hotel-heron job (published without its accusation)",
+  "group": "worker",
+  "pattern": "fx7w5pie23aahq3h",
+  "minutes": 150,
+  "context": false,
+  "limit": 300,
+  "record": "fx7w5pie23aahq3h"
 }
