@@ -110,11 +110,16 @@ export function attachOrphans(spec: GameSpec, fix: (msg: string) => void): void 
       continue;
     }
     // A narrator's check: each start whose line does something becomes a rule on that start's conditions.
+    const elsewhere = JSON.stringify({ ...spec, dialogues: spec.dialogues.filter((x) => x.id !== d.id) });
     let made = 0;
     for (const st of d.starts) {
       const node = d.nodes.find((n) => n.id === st.node);
       const acts = (node?.do ?? []).filter((a) => a.do !== "start_dialogue");
       if (!node || !acts.length) continue;
+      // A line that only notes it was said (a flag nothing outside this conversation reads) does nothing a player
+      // needs: a greeting, not a narrator's check. Made a rule, it showed a shopkeeper's pitch as a notice one second
+      // into the game, from a character who did not exist (GitHub #289).
+      if (acts.every((a) => a.do === "set_flag" && !!a.ref && !elsewhere.includes(`"${a.ref}"`))) continue;
       const text = (node.text ?? "").trim();
       spec.rules.push({
         id: ruleId(`auto_${d.id}_${node.id}`), on: "timer", ref: "", n: 1, if: st.if.map((c) => ({ ...c })), once: true,

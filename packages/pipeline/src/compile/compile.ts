@@ -621,10 +621,32 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     npc.dialogue = pair.id;
     fix(`npc ${npc.id}: runs the conversation written for ${writtenFor.get(pair.id)}`);
   }
+  // A conversation written for a name nobody has, beside exactly one person who has no conversation: the same
+  // person under two names (an edit's people part called the new shopkeeper "Barnaby", its dialogue part
+  // "dune_clawsmith"; GitHub #289). The person runs it and speaks its lines, instead of a one-line greeting beside
+  // a conversation nobody can open.
+  {
+    const silent = npcs.filter((x) => !x.dialogue);
+    const claimed = new Set(npcs.map((x) => x.dialogue).filter(Boolean));
+    // Whom it was written for: its `npc` field, else its own id ("dune_clawsmith_talk").
+    const forWhom = (dl: Dialogue) => writtenFor.get(dl.id) || (/_talk$/.test(dl.id) ? dl.id.replace(/_talk$/, "") : "");
+    const ownerless = dialogues.filter((dl) => !claimed.has(dl.id) && !!forWhom(dl) && !t.npc.has(forWhom(dl)));
+    if (silent.length === 1 && ownerless.length === 1) {
+      const [npc, dl] = [silent[0]!, ownerless[0]!];
+      npc.dialogue = dl.id;
+      for (const n of dl.nodes) if (n.who === "narrator") n.who = npc.id;
+      fix(`npc ${npc.id}: runs the conversation written for ${forWhom(dl)}, a name nobody has`);
+    }
+  }
   for (const npc of npcs) {
     if (npc.dialogue) continue;
     const id = t.dialogue.add(`${npc.id}_talk`);
-    dialogues.push({ id, starts: [{ node: "hello", if: [] }], nodes: [{ id: "hello", who: npc.id, text: clip(`${npc.bible.wants}`, 280) || "Safe travels.", emote: "neutral", next: "end", choices: [], do: [] }] });
+    // A shopkeeper nobody wrote a line for says what they sell: an instruction the player can use. What a person
+    // "wants" is a note about them in the third person ("To give Sir Pinch a stronger claw before the trip"), and
+    // read as their greeting it told the player nothing (GitHub #289). Everyone else keeps the line as it was.
+    const goods = npc.shop.map((g) => items.find((x) => x.id === g.item)?.name).filter((x): x is string => !!x);
+    const said = goods.length ? `I sell ${goods.length > 1 ? `${goods.slice(0, -1).join(", ")} and ${goods[goods.length - 1]}` : goods[0]}.` : `${npc.bible.wants}`;
+    dialogues.push({ id, starts: [{ node: "hello", if: [] }], nodes: [{ id: "hello", who: npc.id, text: clip(said, 280) || "Safe travels.", emote: "neutral", next: "end", choices: [], do: [] }] });
     npc.dialogue = id;
     fix(`npc ${npc.id}: no dialogue arrived; added a one-line greeting`);
   }

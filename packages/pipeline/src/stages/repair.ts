@@ -98,6 +98,13 @@ export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textM
   if (s.keep?.length) applyKeep(r.spec, s.keep);
   // A revision that asked to lose when a guarded thing falls (revise/guard.ts): the stage and the rule, in every build.
   if (s.guard) applyGuard(r.spec);
+  // A revision leaves out a weapon it added that nothing in the game uses: not the hero's, no item or upgrade gives
+  // it, no enemy or rule names it ("Added a weapon: the Strong Claw", which nobody could ever hold; GitHub #289).
+  if (typeof s.revision === "object") {
+    const had = new Set(s.revision.weapons);
+    const rest = JSON.stringify({ ...r.spec, weapons: [] });
+    r.spec.weapons = r.spec.weapons.filter((w) => had.has(w.id) || rest.includes(`"${w.id}"`));
+  }
   return { spec: r.spec, repairs: [...repairs, ...textRewrites.map((t) => `text template: ${t}`)], renamed: r.renamed.length, names: namedRenames(parsed, r.spec, r.renamed) };
 }
 
