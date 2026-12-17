@@ -16,8 +16,17 @@ const KNOWN_ERRORS = new Set([
 
 const CODE = /^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+/;
 
+/** The code the pipeline puts on the error when a slow writing model stops a job before it spends (issue #267). */
+export const PACE_STOP_CODE = "pace.slow_model";
+
+/** True for that stop: the plan phase ends the job on it instead of going on to a build that would measure again. */
+export function isPaceStop(err: unknown): boolean {
+  const e = (err ?? {}) as { name?: unknown; detail?: { code?: unknown } };
+  return e.name === "PipelineError" && e.detail?.code === PACE_STOP_CODE;
+}
+
 export function classifyFailure(err: unknown, stage: StageId, startedAt: number, now = Date.now()): JobFailure {
-  const e = (err ?? {}) as { name?: unknown; message?: unknown; status?: unknown; statusCode?: unknown; detail?: { issues?: unknown }; cause?: unknown };
+  const e = (err ?? {}) as { name?: unknown; message?: unknown; status?: unknown; statusCode?: unknown; detail?: { issues?: unknown; code?: unknown }; cause?: unknown };
   const name = err instanceof PublishError ? "PublishError" : typeof e.name === "string" && KNOWN_ERRORS.has(e.name) ? e.name : "Error";
   const message = typeof e.message === "string" ? e.message : "";
   const status = [e.status, e.statusCode].find((x): x is number => typeof x === "number" && x >= 100 && x < 600);
@@ -35,6 +44,8 @@ export function classifyFailure(err: unknown, stage: StageId, startedAt: number,
   }
   if (err instanceof PublishError) return { ...base, kind: "storage" };
   if (name === "RefusalError" || (name === "PipelineError" && /can't be made|cannot be made/i.test(message))) return { ...base, kind: "refused" };
+  // The pace check's stop (pipeline stages/pace-plan.ts): the writing model is too slow for any game to fit the time left.
+  if (name === "PipelineError" && e.detail?.code === PACE_STOP_CODE) return { ...base, kind: "timeout" };
   if (name === "TimeoutError" || name === "AbortError" || (name === "PipelineError" && /out of time/i.test(message))) return { ...base, kind: "timeout" };
   if (status !== undefined || name === "SchemaRejectedError" || /^(APIError|APIConnectionError|RateLimitError|ModelError|ProviderError)$/.test(name)) {
     return { ...base, kind: "model", ...(status !== undefined ? { status } : {}) };
@@ -45,9 +56,10 @@ export function classifyFailure(err: unknown, stage: StageId, startedAt: number,
 
 /**
  * Failure codes whose error carries a sentence the engine built for the creator (`detail.reason`):
- * the regional ladder's (structure.core_lost) and the open-world ladder's (open.unproven).
+ * the regional ladder's (structure.core_lost), the open-world ladder's (open.unproven) and the pace
+ * check's stop (pace.slow_model: the model is slow, try later or switch it off).
  */
-const REASONED_CODES = new Set(["structure.core_lost", "open.unproven"]);
+const REASONED_CODES = new Set(["structure.core_lost", "open.unproven", PACE_STOP_CODE]);
 
 /**
  * The creator-facing sentence of a failure the engine can explain in the game's own terms

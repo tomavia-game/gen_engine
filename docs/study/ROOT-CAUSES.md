@@ -1740,3 +1740,23 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/pipeline/src/revise/shopkeeper.test.ts` (the stored bundle, the real verification; fails with a `repair_skeleton` call when the rule is off), `packages/pipeline/src/revise/confine.test.ts`.
 - **Rule:** an edit repairs only what the edit broke; a published game's own unmet design goals are not the creator's request.
 - **Round D:** replayed locally on the kept bundle three times after the fixes: published each time (a new shopkeeper, a claw to buy). Owed: the same edit on the live site.
+
+## Round D (17 December 2026)
+
+### #267: a job stopped by a slow writing model is told as "Something went wrong", after measuring twice
+
+- **Seen in:** round D, `moon-rover` (Savant open world), job `r26jr84v35674ejh`: 187 s, then the generic failure sentence.
+- **Symptom:** SubQ answered at 17 to 29 tokens a second. The pace check stopped the job before spending, with a sentence written for the creator, and the creator never saw it.
+- **Root cause:** two. (1) The stop was a `PipelineError` with a message only; the server shows a failure's own sentence only for errors that carry a known `detail.code`, and classed this one `internal`. (2) The server's plan phase treats every failed plan as "build without a plan", so the build phase ran the same 90 s measurement again and stopped the same way.
+- **Fix:** `slowFail()` in `packages/pipeline/src/stages/pace-plan.ts` puts `detail.code = "pace.slow_model"` and the sentence on the error; `packages/server/src/jobs/failure.ts` tells that sentence (`REASONED_CODES`) and classes the stop as `timeout`; `planPhase` in `packages/server/src/jobs/run.ts` ends the job on it (`isPaceStop`).
+- **Check:** `pace-plan.test.ts` (the error carries code and sentence), `failure.test.ts` (told, classed, not confused with other errors), `review.test.ts` (the job fails in the plan phase with the sentence and the build is never started).
+- **Rule:** a stop the engine takes on purpose carries a code and a sentence for the creator; a new one is added to `REASONED_CODES` with a test, or the creator reads "Something went wrong".
+
+### #270: "there is no a race track with laps and a starting grid"
+
+- **Seen in:** round D, `lagoon-cup`, the idea page's notice for a kind of game that cannot be made.
+- **Root cause:** the notice put "there is no" before each kind's phrase; three of the eight phrases bring an article and two are plural.
+- **Fix:** `packages/pipeline/src/stages/unsupported.ts`: "that takes <phrase>, which this engine does not have", in the notice, the question's help line and the note to the model.
+- **Check:** `unsupported.test.ts` builds the notice for every kind in the list and refuses "no a" and "no an".
+- **Rule:** a sentence built around a list of phrases is tested with every phrase of the list.
+

@@ -4,7 +4,7 @@ import type { StoredJob } from "../storage/types";
 import { publishVersion } from "../publish";
 import { isConfirmedMature } from "../mature";
 import { JobHost } from "./host";
-import { classifyFailure, creatorReason, UNPROVEN_MESSAGE } from "./failure";
+import { classifyFailure, creatorReason, isPaceStop, UNPROVEN_MESSAGE } from "./failure";
 import { failureDetail, saveBuildRecord } from "./record";
 import { runRevisionJob } from "./revise";
 
@@ -60,6 +60,9 @@ async function planPhase(deps: ServerDeps, host: JobHost, input: PipelineInput):
     return true;
   } catch (err) {
     console.error(`[gen/server] job ${job.id}: plan failed`, err);
+    // A writing model too slow for any game ends the job here with its own sentence (issue #267): the build
+    // phase would only measure the pace again, a minute and a half later, and stop the same way.
+    if (!job.plan && isPaceStop(err)) throw err;
     if (!job.plan) {
       await host.update((j) => {
         j.phase = "build";

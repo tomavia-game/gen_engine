@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { classifyFailure, creatorReason, UNPROVEN_MESSAGE } from "./failure";
+import { classifyFailure, creatorReason, isPaceStop, PACE_STOP_CODE, UNPROVEN_MESSAGE } from "./failure";
 import { PublishError } from "../publish";
 
 const named = (name: string, message = "secret prompt text and sk-key", extra: Record<string, unknown> = {}) => Object.assign(new Error(message), { name }, extra);
@@ -43,6 +43,17 @@ describe("classifyFailure", () => {
     expect(creatorReason(named("TypeError", "x", { detail: { code: "structure.core_lost", reason } }))).toBeUndefined();
     expect(creatorReason(named("PipelineError", "x", { detail: { code: "structure.core_lost", reason: "no" } }))).toBeUndefined();
     expect(creatorReason(named("PipelineError", "x", { detail: { code: "structure.core_lost", reason: "y".repeat(900) } }))!.length).toBe(400);
+  });
+
+  it("a job stopped because the writing model is too slow is told in the stop's own words (issue #267)", () => {
+    const reason = "The writing model is running too slowly right now to finish a game in time, so we stopped before spending more. Please try again later, or switch off SubQ Savant to use the usual models.";
+    const err = named("PipelineError", reason, { detail: { code: PACE_STOP_CODE, reason } });
+    expect(isPaceStop(err)).toBe(true);
+    expect(creatorReason(err)).toBe(reason);
+    // Out of time, not a crash: the study's job was classed "internal" and showed "Something went wrong".
+    expect(classifyFailure(err, "brief", 0, 91_000)).toEqual({ stage: "brief", kind: "timeout", error: "PipelineError", seconds: 91 });
+    expect(isPaceStop(named("PipelineError", reason))).toBe(false);
+    expect(isPaceStop(named("Error", reason, { detail: { code: PACE_STOP_CODE } }))).toBe(false);
   });
 
   it("passes on the open-world ladder's sentence too: which missions the test player could not finish", () => {
