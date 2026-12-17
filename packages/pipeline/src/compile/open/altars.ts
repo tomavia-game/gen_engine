@@ -17,7 +17,7 @@
  */
 import type { Action, GameSpec } from "@gen/spec";
 
-type Spec = Pick<GameSpec, "player" | "npcs" | "quests" | "objects" | "enemies" | "bosses" | "regions"> & { recipes?: GameSpec["recipes"]; blocks?: GameSpec["blocks"]; rules?: GameSpec["rules"] };
+type Spec = Pick<GameSpec, "player" | "npcs" | "quests" | "objects" | "enemies" | "bosses" | "regions"> & { recipes?: GameSpec["recipes"]; blocks?: GameSpec["blocks"]; rules?: GameSpec["rules"]; dialogues?: GameSpec["dialogues"] };
 
 /** Object types that hand the player their item (as @gen/verify supply.ts GIVING_OBJECTS). */
 const GIVING = new Set(["chest", "pickup", "breakable"]);
@@ -40,6 +40,8 @@ export function handedOut(s: Spec): Set<string> {
     }
   }
   for (const r of s.rules ?? []) acts((r as { do?: Action[] }).do);
+  // What a character hands over in talk ("Take this offering to the shrine") is a source like any other.
+  for (const d of s.dialogues ?? []) for (const n of d.nodes) { acts(n.do); for (const c of n.choices) acts(c.do); }
   for (const o of s.objects) if (o.item && GIVING.has(o.type)) out.add(o.item);
   for (const e of [...s.enemies, ...s.bosses]) for (const d of (e as { drops?: { item: string }[] }).drops ?? []) out.add(d.item);
   for (const r of s.regions) for (const b of r.beats) if ((b.beat === "treasure" || b.beat === "secret") && b.ref) out.add(b.ref);
@@ -48,8 +50,14 @@ export function handedOut(s: Spec): Set<string> {
   return out;
 }
 
-export function settleGivingAltars(s: Spec, fix: (m: string) => void): void {
+/**
+ * `also`: items with a source this list cannot see from the spec's parts (what animals drop when hunted).
+ * Called after the rule that puts down what a collect or deliver stage needs (`settleMissionItems`): a real
+ * altar whose offering nothing gave has its offering by then, and stays an altar that takes it.
+ */
+export function settleGivingAltars(s: Spec, fix: (m: string) => void, also: readonly string[] = []): void {
   const given = handedOut(s);
+  for (const id of also) given.add(id);
   for (const o of s.objects) {
     if (o.type !== "altar" || !o.item || given.has(o.item)) continue;
     // A delivery to the altar is a real altar's work, whatever its own item.

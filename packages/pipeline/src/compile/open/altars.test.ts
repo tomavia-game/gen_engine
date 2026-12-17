@@ -10,6 +10,7 @@ import { buildWorld } from "@gen/worldgen";
 import { missionPlan } from "@gen/verify";
 import { playMission } from "@gen/verify/dynamic/open/playtest";
 import { handedOut, settleGivingAltars } from "./altars";
+import { settleMissionItems } from "./missions";
 
 const QUEST = "m1_wheels";
 function withShrine(): GameSpec {
@@ -74,5 +75,36 @@ describe("an altar whose item nothing gives (#169)", () => {
       settleGivingAltars(c, (m) => fixes.push(m));
       expect(fixes).toEqual([]);
     }
+  });
+
+  it("an offering a character hands over in talk, or an animal drops, is a source: the altar keeps taking it", () => {
+    const talk = withShrine();
+    talk.dialogues[0]!.nodes[0]!.do = [...talk.dialogues[0]!.nodes[0]!.do, { do: "give_item", ref: "shrine_chime", n: 1, at: "", text: "" }];
+    expect(handedOut(talk).has("shrine_chime")).toBe(true);
+    const fixes: string[] = [];
+    settleGivingAltars(talk, (m) => fixes.push(m));
+    expect(fixes).toEqual([]);
+    expect(talk.objects.find((o) => o.id === "garage_shrine")!.item).toBe("shrine_chime");
+
+    const hunted = withShrine();
+    settleGivingAltars(hunted, (m) => fixes.push(m), ["shrine_chime"]);
+    expect(fixes).toEqual([]);
+    expect(hunted.objects.find((o) => o.id === "garage_shrine")!.item).toBe("shrine_chime");
+  });
+
+  it("a real altar whose offering a collect stage asks for and nothing gave: compile's order puts the offering down first and the altar stays", () => {
+    // "Collect the chime, then ring the bell with it": the rule that settles mission items runs first (compile.ts)
+    // and puts the chime down for the collect stage. Run the other way round, the bell would ask for nothing, the
+    // stage would hand the chime over afterwards, and the collect stage before it would have nothing to collect.
+    const s = withShrine();
+    const q = s.quests.find((x) => x.id === QUEST)!;
+    q.stages.splice(q.stages.length - 1, 0, { text: "Collect the Shrine Chime", objective: { type: "collect", ref: "shrine_chime", to: "", n: 1 }, then: [] } as GameSpec["quests"][number]["stages"][number]);
+    const log: string[] = [];
+    settleMissionItems(s, "rooks_garage", (m) => log.push(m));
+    settleGivingAltars(s, (m) => log.push(m));
+    const collect = q.stages.at(-2)!;
+    expect((collect.begin ?? []).some((a) => a.do === "spawn_item" && a.ref === "shrine_chime")).toBe(true);
+    expect(s.objects.find((o) => o.id === "garage_shrine")!.item).toBe("shrine_chime");
+    expect(log.filter((l) => /an altar whose item/.test(l))).toEqual([]);
   });
 });

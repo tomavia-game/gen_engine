@@ -10,7 +10,8 @@ import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
 import { missionPlan, staticCheck } from "@gen/verify";
 import { playMission, runOrder } from "@gen/verify/dynamic/open/playtest";
-import { boatsCarryPlayer, settleBoatRides } from "./boats";
+import { BOAT_LINE, boatsCarryPlayer, settleBoatRides } from "./boats";
+import { CREATOR_LINES } from "../../stages/repair";
 
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
 
@@ -45,6 +46,10 @@ describe("boat rides on a land map (#268)", () => {
     expect(s.open!.startVehicle).toBe("sedan");
     expect(s.vehicles!.filter((v) => v.kind === "boat").map((v) => v.id).sort()).toEqual(["harbor_skiff", "scooter", "street_racer"]);
     expect(fixes.some((f) => /no waterway between them/.test(f))).toBe(true);
+    // The creator asked for boats and gets missions on a land ride: one plain sentence says so (no ids, the ride by
+    // its name), and the build shows the creator every line that opens this way (stages/repair.ts).
+    expect(fixes.filter((f) => f.startsWith(BOAT_LINE))).toEqual([`${BOAT_LINE}: this engine cannot yet race or time a boat between districts, so the missions use the Sedan instead. The boats stay in the harbours.`]);
+    expect(CREATOR_LINES).toContain(BOAT_LINE);
     expect(fixes.some((f) => /m1_wheels, a_harbor_sprint hand over Sedan instead of a boat/.test(f))).toBe(true);
     expect(staticCheck(parseSpec(s)).issues.filter((i) => i.severity === "error")).toEqual([]);
   });

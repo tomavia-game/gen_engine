@@ -13,13 +13,19 @@
  * none. A drive stage that asked for a boat asks for any ride. A world with a crossing that asks for a boat (a
  * vehicle gate) has a waterway by design and is left as it is. The boats stay in the game as they were written
  * (harbour traffic, the law's launches, boats parked at piers), so the town keeps its water; they are only no
- * longer what a mission needs. Each change has a line the creator reads.
+ * longer what a mission needs. The creator reads one plain line about it (`BOAT_LINE`); the other lines are the build's log.
  *
  * Compile only: stored games keep the rides they were proved with.
  */
 import type { Action, GameSpec, Vehicle } from "@gen/spec";
 
 type Fix = (m: string) => void;
+
+/**
+ * How the creator's line about this repair opens (stages/repair.ts shows the lines that open with it). A creator
+ * who asked for a boat game gets missions on a land ride: that is told in plain words, never left to be found in play.
+ */
+export const BOAT_LINE = "The story missions are driven on land";
 
 /** Kinds that travel the roads of a land map (not a boat; a hover vehicle crosses water as well and is left as it is). */
 const LAND = new Set(["car", "fast_car", "heavy", "bike", "cart", "mount"]);
@@ -64,6 +70,7 @@ export function settleBoatRides(spec: GameSpec, fix: Fix): void {
   const ride = landRide(spec, fix);
   const name = (id: string) => boats.get(id)?.name || id;
   fix(`open world: this map is land with water inside its districts and no waterway between them, so a boat cannot be proved on the missions; they use ${ride.name} (${ride.kind}) instead, and the boats stay in the harbours`);
+  fix(`${BOAT_LINE}: this engine cannot yet race or time a boat between districts, so the missions use the ${ride.name.replace(/^the\s+/i, "")} instead. The boats stay in the harbours.`);
   if (boats.has(o.startVehicle)) {
     fix(`open world: the player starts with ${ride.name} instead of the boat ${name(o.startVehicle)}`);
     o.startVehicle = ride.id;

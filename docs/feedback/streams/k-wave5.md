@@ -60,3 +60,21 @@ On the merged tree (this branch after merging the worker):
 **Not proven anywhere:** that the same prompts build on the live site. A fresh build writes a different game each time; what is proven is last night's two games as written.
 
 Spend: $0.
+
+## Lead's review before the merge (17 Dec, 02:07 to 02:20 UTC)
+
+Read in full: `altars.ts`, `boats.ts`, `behind.ts`, the diffs of `compile.ts`, `open-ladder.ts` and `repair.ts`. Merged by fast-forward at `3f1382b5`, then three adjustments on the integration branch:
+
+1. **The creator is told about the land rides.** "The creator reads about four lines" above was not so: the four lines open with `open world:` and go to the build's log; the creator's list shows only lines that open with one of `CREATOR_LINES`. `BOAT_LINE` ("The story missions are driven on land: ...") is added there and emitted by `settleBoatRides`, with a test.
+2. **The altar rule runs after the mission-item rule, and that rule no longer counts what an altar takes as a source.** Before, "collect the offering, then use the altar" with no source for the offering was stuck with or without the new rule (the old rule saw the altar's own item as a source and put nothing down); with the new rule first it would also have turned a real altar into a free one.
+3. **More sources are seen:** what a character hands over in talk and what animals give keep an altar a real altar.
+
+4. **A sentence is said once.** The boat game's list said "You now need 3 Brass Pennants, not 6, in "Pennant Hunt"." twice (two steps of one mission lost the same count); `creatorChanges` now returns each sentence once (`changes.test.ts`, which fails without the fix).
+
+Checked on the adjusted tree (02:17 to 02:20 UTC): pipeline typecheck clean; `packages/pipeline/src/compile`, `src/stages` and the identity test, 103 files, 637 tests passed, identity hashes unmoved. The ladder replays of both records again, no model, 300 s budget:
+
+| Record | Result | Full runs | Steps | Districts | What the creator's list says |
+|---|---|---|---|---|---|
+| sky-shepherd (world seed 1145516004) | ok, 138.8 s | 4 | clean, sure, sure | 6 of 6 | 5 lines; no mission cut; two deliveries became talks, two ways opened |
+| lagoon-cup (world seed 1975160169) | ok, 45.0 s | 5 | seed, simplify, simplify, settle | 6 of 6 | 6 lines, the last: "The story missions are driven on land: this engine cannot yet race or time a boat between districts, so the missions use the Quay Scooter instead. The boats stay in the harbours." |
+
