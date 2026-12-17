@@ -641,7 +641,12 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   for (const npc of npcs) {
     if (npc.dialogue) continue;
     const id = t.dialogue.add(`${npc.id}_talk`);
-    dialogues.push({ id, starts: [{ node: "hello", if: [] }], nodes: [{ id: "hello", who: npc.id, text: clip(`${npc.bible.wants}`, 280) || "Safe travels.", emote: "neutral", next: "end", choices: [], do: [] }] });
+    // A shopkeeper nobody wrote a line for says what they sell: an instruction the player can use. What a person
+    // "wants" is a note about them in the third person ("To give Sir Pinch a stronger claw before the trip"), and
+    // read as their greeting it told the player nothing (GitHub #289). Everyone else keeps the line as it was.
+    const goods = npc.shop.map((g) => items.find((x) => x.id === g.item)?.name).filter((x): x is string => !!x);
+    const said = goods.length ? `I sell ${goods.length > 1 ? `${goods.slice(0, -1).join(", ")} and ${goods[goods.length - 1]}` : goods[0]}.` : `${npc.bible.wants}`;
+    dialogues.push({ id, starts: [{ node: "hello", if: [] }], nodes: [{ id: "hello", who: npc.id, text: clip(said, 280) || "Safe travels.", emote: "neutral", next: "end", choices: [], do: [] }] });
     npc.dialogue = id;
     fix(`npc ${npc.id}: no dialogue arrived; added a one-line greeting`);
   }

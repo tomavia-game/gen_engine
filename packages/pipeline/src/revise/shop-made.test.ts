@@ -134,4 +134,13 @@ describe("the same rewrite on version 3, with the fixes", () => {
     expect(changes).toContain("Added a character: Barnaby.");
     expect(s.models.calls).not.toContain("revise_check");
   }, 240_000);
+
+  it("a shopkeeper nobody wrote a line for says what he sells, not a note about what he wants", async () => {
+    const s = reviseSetup(v3, REQUEST, triageOut({ areas: ["items"], adds: true, concerns: ["tidewhistle_village", "pip"] }), edits, { balance: v3b.balance ?? {} });
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, storedFails: async () => false, verify: passes as never });
+    expect(r.output.outcome).toBe("published");
+    const after = r.output.bundle!.spec;
+    const talk = after.dialogues.find((d) => d.id === after.npcs.find((n) => n.id === "barnaby")!.dialogue)!;
+    expect(talk.nodes.map((n) => n.text)).toEqual(["I sell Sharp Claw and Kelp Cake."]);
+  }, 240_000);
 });
