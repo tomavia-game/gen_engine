@@ -75,7 +75,25 @@ export function creatorReason(err: unknown): string | undefined {
   // What to try next is part of the sentence (issue #171). The regional ladder's sentence ends with it; the
   // open-world ladder's says what could not be made and stops, so the advice is added here, and is never cut off.
   const advice = /\bTry\b/.test(reason) ? "" : ` ${TRY_NEXT[e.detail.code] ?? ""}`.trimEnd();
-  return `${reason.slice(0, 400 - advice.length)}${advice}`;
+  return `${fitReason(reason, 400 - advice.length)}${advice}`;
+}
+
+/**
+ * A reason that fits the room left for it, never cut in the middle of a sentence or a word (#278: three missions
+ * named, and the creator read "...a game that cannot Try again, or ask for..."). As written when it fits; else the
+ * whole sentences of it that fit; else, for one sentence longer than the room, its words up to the room and "...".
+ * The pipeline keeps its own sentences inside the room (`OPEN_REASON_MAX`); this is the guard behind it.
+ */
+export function fitReason(reason: string, room: number): string {
+  if (reason.length <= room) return reason;
+  let whole = "";
+  for (const s of reason.match(/[^.!?]+[.!?]+(?:\s+|$)/g) ?? []) {
+    if ((whole + s).trimEnd().length > room) break;
+    whole += s;
+  }
+  if (whole.trim().length >= 20) return whole.trimEnd();
+  const cut = reason.slice(0, room - 3);
+  return `${/\s/.test(cut) ? cut.replace(/\s+\S*$/, "") : cut}...`;
 }
 
 /** What a creator can try after a failure whose sentence does not say it, by the failure's code. */

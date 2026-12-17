@@ -17,7 +17,7 @@ import { settleFinale } from "../compile/open/seals";
 import { settleSources } from "../compile/open/sources";
 import { compile } from "../compile/compile";
 import { decompile } from "../compile/decompile";
-import { namedStages, openFailureReason, OPEN_UNPROVEN, stageStep, surePath } from "./open-ladder";
+import { namedStages, openFailureReason, OPEN_REASON_MAX, OPEN_UNPROVEN, stageStep, surePath } from "./open-ladder";
 import { degrade, endingFix, finaleSealHeld, islandsFix, settleByCode, sourceFix, specHash, TOLD } from "./repair";
 
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
@@ -170,6 +170,31 @@ describe("the sentence for the creator when the open ladder fails", () => {
     expect(OPEN_UNPROVEN).toBe("open.unproven");
     expect(openFailureReason(s, rep, s.quests.filter((q) => q.mission?.kind === "story").map((q) => q.id)))
       .toBe(`We could not make "${quest(s, "m2_hot_cargo").title}" playable: nothing in the game gives enough of the Stray Kid, so we stopped instead of publishing a game that cannot be finished.`);
+  });
+});
+
+describe("the sentence for the creator fits its line (#278)", () => {
+  it("with three missions named and long step lines, missions are dropped and counted; the sentence is whole", () => {
+    const s = city();
+    const story = s.quests.filter((q) => q.mission?.kind === "story").slice(0, 3);
+    expect(story).toHaveLength(3);
+    const issues = story.map((q) => {
+      // A step the sentence does not name by its item: its own line is quoted, at the longest a line can be.
+      const k = q.stages.findIndex((st) => !["collect", "deliver", "gather", "craft", "build"].includes(st.objective.type));
+      expect(k).toBeGreaterThanOrEqual(0);
+      q.stages[k]!.text = `Drive the long way round the whole harbour and back to where the mission began ${q.id}`.slice(0, 80);
+      return err("open.stage_invalid", `quests[${s.quests.indexOf(q)}].stages[${k}]`, "The stage can never be done.");
+    });
+    const told = openFailureReason(s, report(issues), story.map((q) => q.id));
+    expect(told.length).toBeLessThanOrEqual(OPEN_REASON_MAX);
+    expect(told.endsWith(", so we stopped instead of publishing a game that cannot be finished.")).toBe(true);
+    expect(told).toMatch(/ and \d more missions? playable, so we stopped/);
+    expect(told.startsWith(`We could not make "${story[0]!.title}" (`)).toBe(true);
+    // Short enough as it is: all three are named, as before.
+    for (const q of story) for (const st of q.stages) if (st.text.startsWith("Drive the long way round")) st.text = "Go";
+    const all = openFailureReason(s, report(issues), story.map((q) => q.id));
+    for (const q of story) expect(all).toContain(`"${q.title}"`);
+    expect(all).not.toMatch(/ more missions? /);
   });
 });
 

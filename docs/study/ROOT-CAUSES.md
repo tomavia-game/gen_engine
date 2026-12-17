@@ -1731,6 +1731,15 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Rule:** an object that takes an item is never the only source of that item; and a ladder always keeps the time for its last, widest step.
 - **Lead's review (17 Dec):** three things found reading the fix before the merge. The rule ran before `settleMissionItems`, and that rule counted an altar's own item as a source of it: "collect the offering, then use the altar" with no source for the offering got nothing put down, and the new rule then freed the altar and handed the offering over after the stage that had to collect it. Now `itemSources` (`compile/open/missions.ts`) does not count what an altar takes, the offering is put down for the collect stage, and the altar rule runs after it and leaves that altar alone. What a character hands over in talk, and what animals give, are sources too (`handedOut`, the `also` list). Tests in `altars.test.ts`.
 
+### #278: a failure sentence cut off in the middle ("...a game that cannot Try again, or ask for...")
+
+- **Seen in:** round D, `lagoon-cup` (failed), job `m4ayf6yi2uset2d2`; severity minor; area pipeline and server
+- **Symptom:** with three missions named, the creator's sentence ended "...instead of publishing a game that cannot Try again, or ask for a smaller world or a shorter story."
+- **Root cause:** the open-world ladder's sentence (`openFailureReason`) names up to three missions with a reason each and had no length of its own; the server keeps the advice whole and cut the reason to what was left of 400 characters, at whatever character that was (`reason.slice(0, 400 - advice.length)`, #171's fix).
+- **Fix:** the lead, 17 Dec. `openFailureReason` (`stages/open-ladder.ts`) drops missions from the end and counts them ("... and 2 more missions playable, so we stopped ...") until the sentence is within `OPEN_REASON_MAX`. Behind it, `fitReason` (`packages/server/src/jobs/failure.ts`) keeps the whole sentences that fit, and for one sentence longer than the room its words up to the room and "...", never half a sentence without a mark or half a word.
+- **Check:** `open-converge.test.ts` ("the sentence for the creator fits its line"); `failure.test.ts` (the job's own sentence: no "cannot Try again", the advice whole, at most 400 characters).
+- **Rule:** text for the creator is shortened where it is written, by leaving things out and saying how many; a cut by character count is only a guard, and a guard cuts at a sentence or a word.
+
 ### #271: an easier boss ended "could not reach the end" on a game proved minutes before (wave 5)
 
 - **Seen in:** round D, `hive-wardens` (Sting Operation), the edit "Make the Hornet Queen a little easier."; severity major; area verify, pipeline

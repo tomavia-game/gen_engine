@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { classifyFailure, creatorReason, isPaceStop, PACE_STOP_CODE, UNPROVEN_MESSAGE } from "./failure";
+import { classifyFailure, creatorReason, fitReason, isPaceStop, PACE_STOP_CODE, UNPROVEN_MESSAGE } from "./failure";
 import { PublishError } from "../publish";
 
 const named = (name: string, message = "secret prompt text and sk-key", extra: Record<string, unknown> = {}) => Object.assign(new Error(message), { name }, extra);
@@ -45,6 +45,19 @@ describe("classifyFailure", () => {
     expect(creatorReason(named("PipelineError", "x", { detail: { code: "structure.core_lost", reason: "y".repeat(900) } }))!.length).toBe(400);
   });
 
+  it("a reason too long for the line keeps whole sentences and the advice; it is never cut mid-sentence (issue #278)", () => {
+    // What the creator of lagoon-cup read in round D ended "...a game that cannot Try again, or ask for a smaller world".
+    const first = 'We could not make "The Lagoon Cup" (its step "Race from Cup Buoy to Sandbar Light, 6 rings" can never be done), "Crane Row Run" (the test player could not finish "Drive the Swift Gull to Crane Row") and "Copper Dash" (the test player could not find the way to Clocktower Steps) playable, so we stopped instead of publishing a game that cannot be finished.';
+    const told = creatorReason(named("PipelineError", "x", { detail: { code: "open.unproven", reason: first } }))!;
+    expect(told.length).toBeLessThanOrEqual(400);
+    expect(told).not.toMatch(/cannot Try again/);
+    expect(told.endsWith(" Try again, or ask for a smaller world or a shorter story.")).toBe(true);
+    // Two sentences of which only the first fits: the first is kept whole.
+    const a = `We could not make "Crane Row Run" playable: the test player could not finish its drive. ${"The harbour was too wide for the test player to cross in the time the mission gives. ".repeat(6)}`.trim();
+    expect(fitReason(a, 200)).toBe('We could not make "Crane Row Run" playable: the test player could not finish its drive. The harbour was too wide for the test player to cross in the time the mission gives.');
+    expect(fitReason("Short and whole.", 200)).toBe("Short and whole.");
+  });
+
   it("a job stopped because the writing model is too slow is told in the stop's own words (issue #267)", () => {
     const reason = "The writing model is running too slowly right now to finish a game in time, so we stopped before spending more. Please try again later, or switch off SubQ Savant to use the usual models.";
     const err = named("PipelineError", reason, { detail: { code: PACE_STOP_CODE, reason } });
@@ -66,8 +79,11 @@ describe("classifyFailure", () => {
     expect(creatorReason(err)).toBe(`${reason} Try again, or ask for a smaller world or a shorter story.`);
     // A long sentence is cut, the advice never is; a sentence that already says what to try is left as it is.
     const long = creatorReason(named("PipelineError", "x", { detail: { code: "open.unproven", reason: `We could not make ${"a very long mission title ".repeat(30)}playable.` } }))!;
-    expect(long.length).toBe(400);
-    expect(long.endsWith(" Try again, or ask for a smaller world or a shorter story.")).toBe(true);
+    expect(long.length).toBeLessThanOrEqual(400);
+    // One sentence longer than the room: its words up to the room, then "...", never half a word (#278).
+    expect(long).toMatch(/ [a-z]+\.\.\. Try again, or ask for a smaller world or a shorter story\.$/);
+    const kept = long.slice(0, long.indexOf("..."));
+    expect(`We could not make ${"a very long mission title ".repeat(30)}playable.`.startsWith(`${kept} `)).toBe(true);
     expect(creatorReason(named("PipelineError", "x", { detail: { code: "open.unproven", reason: `${reason} Try a smaller map.` } }))).toBe(`${reason} Try a smaller map.`);
     // The job's failure names codes only: the mission's id on the first line is not a code and is not copied.
     const failure = classifyFailure(err, "repair", 0, 0);

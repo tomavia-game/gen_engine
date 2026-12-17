@@ -1012,6 +1012,13 @@ export function stageStep(spec: GameSpec, report: VerifyReport, tried: Map<strin
 export const OPEN_UNPROVEN = "open.unproven";
 
 /**
+ * The longest sentence `openFailureReason` writes. The creator's line holds 400 characters and the server adds
+ * what to try after the sentence (`creatorReason` in packages/server jobs/failure.ts); a longer sentence was cut
+ * off in the middle ("...a game that cannot Try again, or ask for...", #278, lagoon-cup of round D).
+ */
+export const OPEN_REASON_MAX = 340;
+
+/**
  * Why the open-world ladder stopped, in the game's own names (skills/plain-game-language): the missions that
  * could not be made playable and, for each, what kept it from being finished. Missions a static error names
  * come first (when nothing could be played, every mission is unproven, and naming all of them says nothing).
@@ -1040,8 +1047,18 @@ export function openFailureReason(spec: GameSpec, report: VerifyReport, unproven
     const left = unproven.slice(0, 3).map((q) => `"${title(q)}"`);
     return `We could not make ${left.length ? list(left) : "the story"} playable: the test player could not finish ${left.length > 1 ? "them" : "it"}, so we stopped instead of publishing a game that cannot be finished.`;
   }
-  if (named.length === 1) return `We could not make "${title(named[0]!)}" playable: ${why.get(named[0]!)}, so we stopped instead of publishing a game that cannot be finished.`;
-  return `We could not make ${list(named.map((q) => `"${title(q)}" (${why.get(q)})`))} playable, so we stopped instead of publishing a game that cannot be finished.`;
+  const END = ", so we stopped instead of publishing a game that cannot be finished.";
+  const part = (q: string) => `"${title(q)}" (${why.get(q)})`;
+  // A sentence is never cut: missions are dropped from the end, and counted, until it fits (#278).
+  for (let n = named.length; n >= 1; n--) {
+    const more = named.length - n;
+    const shown = named.slice(0, n);
+    const s = !more && n === 1 ? `We could not make "${title(shown[0]!)}" playable: ${why.get(shown[0]!)}${END}`
+      : !more ? `We could not make ${list(shown.map(part))} playable${END}`
+      : `We could not make ${shown.map(part).join(", ")} and ${more} more ${more > 1 ? "missions" : "mission"} playable${END}`;
+    if (s.length <= OPEN_REASON_MAX) return s;
+  }
+  return `We could not make "${title(named[0]!)}" playable: the test player could not finish it${END}`;
 }
 
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
