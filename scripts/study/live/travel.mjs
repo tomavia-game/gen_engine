@@ -96,7 +96,7 @@ export const FOOT_RIDE = 8;
 /** Steps about the vehicle itself: stay on. */
 const VEHICLE_STEP = /\b(drive|steer|race|deliver it|park|lose the|escape|chase|ram|wreck|tail|get in|get on|ride)\b/i;
 /** Steps done on foot: a person, a creature, a thing to use; the how line says walk, feed, talk or press interact. */
-const FOOT_STEP = /\{interact\}|\b(walk up|walk over|walk to|feed|talk|tame|pick up|collect|search|open|use|buy|give|hand|press e)\b/i;
+const FOOT_STEP = /\{interact\}|\b(walk up|walk over|walk to|feed|talk|tame|pick up|collect|search|open|use|buy|give|hand|press e|break|aim at|chop|dig|mine|gather|craft|build|place)\b/i;
 
 /** Does this guide step need the player on foot? `target` is the guide's target (an entity id means a person or creature). */
 export function needsFeet(guide, target) {

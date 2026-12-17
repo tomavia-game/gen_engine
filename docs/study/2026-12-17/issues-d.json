@@ -88,5 +88,234 @@
     ],
     "body": "**Severity:** blocker · **Area:** pipeline (mysteries told by talking: the accusation, the core of the request) · **Owner:** stream L · **Seen in:** round D (17 December 2026), `hotel-heron` (\"Pearls in the Snow\", game `ya48x73gmqtaz659`), job `fx7w5pie23aahq3h`, live site on the Milestone 4 build\n\n## What the creator sees\nThe prompt: question six guests, search their rooms, catch them in lies by showing what was found, accuse one in the dining room, \"the ending depends on whether I accuse the right guest\". The game is published. The creator is told three changes (two spoons instead of three, four creatures taken out, about 2 minutes instead of 15). Nothing says the questioning and the accusation are not part of the game.\n\n## Evidence\n`docs/study/2026-12-17/bundles/hotel-heron.json`:\n\n- The main quest is five steps: talk to the owner, find the Pass Key, find the Brass Lantern, find the Paint Clasp, reach the Long Table. Reaching the table wins. No step asks the player to question a guest, show a clue or accuse anyone. The simulated player finishes in 2.8 minutes.\n- The owner's dialogue holds an `accuse` node with four choices: Colonel Brask, Vela Hart, Dr. Ormond, Lady Marrow. The thief, Nell Ashby, is not one of them (nor is Felix Dunn), each of the four leads to the `wrong` line, the `right` line can never be reached, and no quest step asks for the talk.\n- Win text: \"You accused Nell Ashby at the Long Table. The Pearls are recovered …\". Lose text: \"The thief slipped away before you named anyone. Show each clue to the guest it matches to break their lie, then accuse the right one at the Long Table.\" The game has no way to lose.\n- Six guests each have a `caught` line for their clue; five of the six clue items are in no quest step.\n\n## Cause as far as it is known\nThis is the part of #36 and #170 that stream L listed as owed: an accusation the model wrote that names only some of the cast is not rebuilt, and the quest goes around it. The check that the core of the request is kept passed a game whose deciding choice is missing, and the text check passed a win line about an act the player never does.\n\n## What a fix must show\nFor this prompt: the accusation is a step of the main quest, offers every suspect, decides the ending, and opens after the guests are questioned; or the job fails and says so. The win and lose texts describe what the game does. A test with an accusation that leaves out the culprit. The game is made again on the live site.",
     "number": 272
+  },
+  {
+    "key": "d-hh-02",
+    "owner": "I",
+    "area": "assets",
+    "severity": "major",
+    "title": "Round D: three of four heroes drawn against their looks: an inspector as a line cook (the library has a detective), a beekeeper girl as a hooded archer, a human miner as a dwarf (#176 again)",
+    "seen": [
+      "hotel-heron",
+      "hive-wardens",
+      "flooded-mine"
+    ],
+    "games": [
+      "hotel-heron",
+      "hive-wardens",
+      "flooded-mine"
+    ],
+    "body": "**Severity:** major · **Area:** assets (the picker) · **Owner:** stream I · **Seen in:** round D (17 December 2026), `hotel-heron` (\"Pearls in the Snow\", game `ya48x73gmqtaz659`), made on the live Milestone 4 build\n\n## What the player sees\nThe hero, Inspector Wren, written as \"slim woman, long grey wool coat, red scarf, flat cap, holding a brass magnifying glass\", is drawn with `chr_line_cook`: a cook in a white toque and an apron, on every screen of the game. Odile Crane, the proud owner of the hotel, is drawn as a maid carrying a laundry basket. The Long Table, where the game ends, is a ring of mossy standing stones in a walled nook of the dining room.\n\n## The other two games of the round\n- `hive-wardens` (\"Sting Operation\"): Tansy, \"tiny round girl, white beekeeper suit, mesh veil hat, yellow gloves, honey-dipper staff, brass smoker on belt\", is drawn with `chr_ranger_girl`, a green-hooded archer with a bow (`docs/study/2026-12-17/img/hive-wardens-01-porch-pit-meadow.webp`). Granny Comb is `chr_m_neighbour`.\n- `flooded-mine` (\"Sump Light\"): Tamsin Coyle, \"Stocky human miner, oilskin coat, brass helmet…\", is drawn with `chr_dwarf_miner` (#57's \"wrong species\"). The edit's new peddler, \"Wiry human peddler, patched green coat\" and called \"she\", is `chr_m_clerk`.\n- `last-ferry` is the one that fits: `chr_fb_ferry_mechanic`, drawn for it.\n\n## Evidence\n- `docs/study/2026-12-17/bundles/hotel-heron.json`: `player.look.asset` is `chr_line_cook`.\n- `library/manifest.json` holds `chr_detective`: \"Playable hero: a detective in a long coat and hat with a magnifying glass.\"\n- Screenshots: `docs/study/2026-12-17/img/hotel-heron-01-hero-cook-odile-maid.webp` (Odile as a maid, the hero as a cook), `img/hotel-heron-04-long-table-stones.webp`.\n- Document: `docs/study/2026-12-17/hotel-heron.md`, \"Pictures\".\n\n## Why it matters\n#176 (a scribe drawn as a cook, then an aviator for a librarian) was closed at Milestone 4 with `30386839`: hero art of the game's own subject ranks first, by a word of the title or tagline. This game was made on that build. Its title and tagline (\"Pearls in the Snow\", \"Question six snowbound guests…\") do not name the subject, so the subject rule had nothing to match, and the look's own words (coat, magnifying glass) lost to whatever ranked the cook first.\n\n## What a fix must show\nOn the stored spec the hero resolves to `chr_detective`, by the look's words; a test on this bundle holds it.",
+    "number": 273
+  },
+  {
+    "key": "d-hh-03",
+    "owner": "D",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round D: \"Avoid the Night Porter\" in a mystery with no enemies at all (#50 on a new game)",
+    "seen": [
+      "hotel-heron"
+    ],
+    "games": [
+      "hotel-heron"
+    ],
+    "body": "**Severity:** minor · **Area:** pipeline (the promise check) · **Owner:** stream D · **Seen in:** round D, `hotel-heron` (\"Pearls in the Snow\"), Milestone 4 build\n\n## What the player sees\nEntering the Guest Wing, the banner reads \"Guest Wing: search Room Row for the Brass Lantern. Avoid the Night Porter.\" The game was asked for with no fighting and has no enemies in any region, so there is no Night Porter to avoid.\n\n## Evidence\n- `docs/study/2026-12-17/bundles/hotel-heron.json`: every region's `enemies` is `[]`; no enemy named Night Porter is defined.\n- Screenshot: `docs/study/2026-12-17/img/hotel-heron-02-guest-wing-night-porter.webp`.\n\n## Why it matters\n#50 (text promises what the game lacks) is fixed in part: its `enemy` detector removed the same kind of line from the stored round A hotel (`d-controls-mechanic-hits.md`, rows 43 to 47, \"Sentry Lamps\", \"The Night Porter guards the Staff Corridor\"). Here the line is in a region banner of a new game and reached the player.\n\n## What a fix must show\nA banner, intro or sign that names an enemy no region spawns is repaired before the game ships; a test on this bundle.",
+    "number": 274
+  },
+  {
+    "key": "d-hh-04",
+    "owner": "D",
+    "area": "pipeline",
+    "severity": "polish",
+    "title": "Round D: the side quest card says \"Collect 3 Silver Spoons\" and asks for 2",
+    "seen": [
+      "hotel-heron"
+    ],
+    "games": [
+      "hotel-heron"
+    ],
+    "body": "**Severity:** polish · **Area:** pipeline (text) · **Owner:** stream D · **Seen in:** round D, `hotel-heron`\n\n## What the player sees\nThe quest card's title is \"COLLECT 3 SILVER SPOONS\" and its line underneath is \"Collect 2 Silver Spoons (0 of 2)\", from the first second of play.\n\n## Evidence\n`docs/study/2026-12-17/bundles/hotel-heron.json`: quest `side_spoons` is titled \"Collect 3 Silver Spoons\"; its one stage is `collect silver_spoon` n 2. Screenshot `docs/study/2026-12-17/img/hotel-heron-03-lamp-block-plate.webp` (the card on the right).\n\n## What a fix must show\nA quest title that names a count differs from no stage's count; a check on the compiled spec.",
+    "number": 275
+  },
+  {
+    "key": "d-hh-05",
+    "owner": "L",
+    "area": "runtime",
+    "severity": "minor",
+    "title": "Round D: the hotel's push block is drawn as a desk lamp and its plate is called \"the switch\"; on another world of this spec the bot cannot solve it",
+    "seen": [
+      "hotel-heron"
+    ],
+    "games": [
+      "hotel-heron"
+    ],
+    "body": "**Severity:** minor · **Area:** runtime and worldgen (how a puzzle reads) · **Owner:** stream L · **Seen in:** round D, `hotel-heron`\n\n## What the player sees\nIn the Guest Wing the guide first says \"Use the switch in Guest Wing\" with the marker \"the switch\", then \"Push the block onto the Linen Plate in Guest Wing\". The block is drawn as a green banker's desk lamp. Standing on the plate shows the prompt \"E Pull switch\". Nothing in the room looks pushable.\n\nThe study's live script (which cannot push blocks) stood on the plate for six minutes while the guide switched, correctly, between \"Push the block…\" and \"Open the Linen Chest…\" as it stepped on and off.\n\n## Evidence\n- Screenshots: `docs/study/2026-12-17/img/hotel-heron-03-lamp-block-plate.webp`; the run's 68 shots are in the study's run folder (not committed).\n- Bot play (`scripts/study/botplay.ts`): on the play page's seed every skill solves it. On seed 2 (another world of this spec) low, mid and high all softlock there: \"push block puzzle has no solution the bot can find\" (`docs/study/2026-12-17/hotel-heron.md`).\n\n## What a fix must show\nA push block is drawn as something that reads as pushable; the plate's marker and prompt name a plate, not a switch; a world whose block puzzle the bot cannot solve is not shipped (here it was not, on the play seed, but the seed is part of the spec).",
+    "number": 276
+  },
+  {
+    "key": "d-hh-06",
+    "owner": "D",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round D: every suspect in the mystery opens with a direction, \"Head on to … next\" (#70 again)",
+    "seen": [
+      "hotel-heron"
+    ],
+    "games": [
+      "hotel-heron"
+    ],
+    "body": "**Severity:** minor · **Area:** pipeline (dialogue text pass) · **Owner:** stream D · **Seen in:** round D, `hotel-heron`, Milestone 4 build\n\n## What the player sees\nThe six suspects' first lines:\n- Brask: \"Head on to Guest Wing next. You need the Pass Key to get through.\"\n- Vela: \"Head on to the Frozen Pier next, darling inspector.\"\n- Ormond: \"Head on to the Frozen Pier next, Inspector Wren.\"\n- Marrow: \"Head on to Guest Wing next. You need the Pass Key to get through.\"\n- Felix: \"Head on to the Wine Cellar next, my good inspector.\"\n- Nell (the thief): \"Head on to Guest Wing next. You need the Pass Key to get through.\"\n\nSuspects at a crime scene speak like signposts, and two of them send the player to the Frozen Pier, which no step of the main quest needs.\n\n## Evidence\n`docs/study/2026-12-17/bundles/hotel-heron.json`, dialogues `*_dialogue`, node `first`. Document: `docs/study/2026-12-17/hotel-heron.md`, \"The directions in every mouth\".\n\n## Why it matters\n#70 (directions in every mouth) was closed at Milestone 4 (`6219606d`: `isFoe`, `foeLine`, `directionLine`). This game was made on that build. The direction prefix looks like the text pass's own template, added to a line that already had content.\n\n## What a fix must show\nA suspect's or bystander's line gets a direction only when the guide needs one from that person; a test on this bundle.",
+    "number": 277
+  },
+  {
+    "key": "d-lc-04",
+    "owner": "F",
+    "area": "server",
+    "severity": "minor",
+    "title": "Round D: a failed open world's sentence is cut off mid-sentence: \"…a game that cannot Try again, or ask for a smaller world\"",
+    "seen": [
+      "lagoon-cup"
+    ],
+    "games": [
+      "lagoon-cup"
+    ],
+    "body": "**Severity:** minor · **Area:** server (how a failure is told) · **Owner:** stream F · **Seen in:** round D, `lagoon-cup` (failed), Milestone 4 build\n\n## What the creator sees\nVerbatim from the job (`docs/study/2026-12-17/data/lagoon-cup/job.json`, `error`):\n\n> We could not make \"The Lagoon Cup\" (its step \"Race from Cup Buoy to Sandbar Light, 6 rings\" can never be done), \"Crane Row Run\" (the test player could not finish \"Drive the Swift Gull to Crane Row\") and \"Copper Dash\" (the test player could not find the way to Clocktower Steps) playable, so we stopped instead of publishing a game that cannot Try again, or ask for a smaller world or a shorter story.\n\nThe reason is cut off after \"a game that cannot\", and the advice follows it directly. The same job's failure on sky-shepherd, with one mission named, ends correctly: \"…a game that cannot be finished. Try again, or ask for a smaller world or a shorter story.\"\n\n## Cause\n`packages/server/src/jobs/failure.ts` (`creatorReason`, #171's fix `eae1eaaf`) keeps the advice whole and cuts the reason to fit 400 characters: `reason.slice(0, 400 - advice.length)`. With three missions named the reason is longer than that and is cut mid-sentence, with no full stop, before the advice.\n\n## What a fix must show\nWith several missions named, the creator reads a whole sentence and the advice; the reason is shortened by dropping names, never mid-word; a test with this job's three missions.",
+    "number": 278
+  },
+  {
+    "key": "d-lf-01",
+    "owner": "K",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "Round D: Last Ferry Out's first stage asks for Scrap from Scrap Heaps no tool can mine: the \"wood pick\" recipe makes Scrap, and the first Scrap is in the villain's warehouse across the city",
+    "seen": [
+      "last-ferry"
+    ],
+    "games": [
+      "last-ferry"
+    ],
+    "body": "**Severity:** major · **Area:** pipeline (compile of survival recipes and tools) · **Owner:** stream K · **Seen in:** round D (17 December 2026), `last-ferry` (\"Last Ferry Out\", game `r4zx9szfzm9mz7wx`), live Milestone 4 build, simulation version 3\n\n## What the player sees\nThe first story mission, Boards and Nails. Hal Brody: \"Gather 6 Scraps on Rope Street… Dig through the Scrap Heaps.\" The tracker: \"Chop 6 Scraps on Rope Street. 0/6\". NEXT: \"Break the Looter Radio Box in the Harbor Office at the Fishgut Docks to get a Scrap. A Hatchet needs 3 Scraps. You have 0.\" The map routes the new player out of Rope Street to Fishgut Docks; the second radio box is inside Teague's Warehouse, the villain's base, in act 1. Walking up to a Scrap Heap does nothing useful. After 8 sim minutes of following the guide, night falls at 0/6.\n\n## Evidence (`docs/study/2026-12-17/bundles/last-ferry.json`)\n- The Scrap Heap block needs tool `pick` tier 1. **No item in the game is a pick** (the tools are the Crowbar, the Bolt Cutters and the Hatchet).\n- Recipe `r_wood_pick` makes **1 Scrap** from 2 Planks and 2 Cloth Rags; Planks are made from Scrap (`r_plank`, and `r_barricade` also makes Planks, not a barricade).\n- `cook_roast_rat` and `cook_roast_gull` both make Roast Rat from 1 Scrap.\n- The Hatchet (`street_axe`) costs 3 Scrap at a Workbench, which costs 4 Planks and 2 Scrap. Fallen Street Trees need an axe.\n- The only Scrap without a tool: two breakable radio boxes (`relay_box_a`, `relay_box_b`) in Fishgut Docks.\n- Screenshots: `docs/study/2026-12-17/img/last-ferry-01-map-first-scrap-harbor-office.webp`, `img/last-ferry-03-warehouse-grass-post-box.webp`, `img/last-ferry-04-make-planks-loop-night.webp`. Document: `docs/study/2026-12-17/last-ferry.md`, \"The first mission, as a person meets it\".\n\n## Cause as far as it is known\nThe recipe list looks like #196's cause again: a model's recipe names an item that does not exist (a wood pick) and its output falls back by name to another item (Scrap), so the first tool rung is gone and the first stage's block cannot be mined. `settleToolTiers` (`7fbe7318`) mends a tier that is skipped; here no pick tier exists at all, so nothing was mended. The bot passes (127 s) because it finds the radio boxes. #216 was closed as confirmed because the game built; the build fault is gone, the player's loop is not.\n\n## What a fix must show\nOn this spec, the first stage's named block can be mined with a tool the player can make from what Rope Street gives; no recipe's output is an item other than the one its id names; a test on this bundle.",
+    "number": 279
+  },
+  {
+    "key": "d-lf-02",
+    "owner": "K",
+    "area": "sim",
+    "severity": "major",
+    "title": "Round D: the guide loops \"Make 2 Planks. A Scrap needs 2 Planks. You have 4.\" with 0 Scrap through nightfall (#217's loop, in the player's guide)",
+    "seen": [
+      "last-ferry"
+    ],
+    "games": [
+      "last-ferry"
+    ],
+    "body": "**Severity:** major · **Area:** sim (the guide's crafting plan, `packages/sim/src/guide/`) · **Owner:** stream K · **Seen in:** round D, `last-ferry`, live Milestone 4 build\n\n## What the player sees\nAfter breaking the two radio boxes the guide says, from 17:50 on day 1 until the run was stopped at 22:00: \"Make 2 Planks. A Scrap needs 2 Planks. You have 4. HOW: Press C to open crafting, pick a Plank and make it.\" The player holds 4 Planks and 0 Scrap; a Plank costs 1 Scrap, so the step cannot be done, and the reason given (a Scrap needs 2 Planks, you have 4) says the opposite of the step. The stage stays 0/6.\n\n## Evidence\n- Screenshot: `docs/study/2026-12-17/img/last-ferry-04-make-planks-loop-night.webp`.\n- Recipes in `docs/study/2026-12-17/bundles/last-ferry.json`: `r_plank` (1 Scrap gives 2 Planks) and `r_wood_pick` (2 Planks and 2 Cloth Rags give 1 Scrap): a cycle.\n- The bot does not loop: it passes the mission in 127 s (`botplay.md` in the study's run folder), so #217 (the bot's planner) is confirmed fixed; the guide has its own planner.\n\n## What a fix must show\nThe guide never names a step whose inputs the player cannot get without the step's own output; on a recipe cycle it names the source outside the cycle (here the radio boxes or the trees); a test on this bundle's recipes.",
+    "number": 280
+  },
+  {
+    "key": "d-lf-03",
+    "owner": "K",
+    "area": "verify",
+    "severity": "major",
+    "title": "Round D: \"Escape Teague's Crew\" and \"Bring 3 Fuel Cans to Captain Odile\" pass the tick they begin; no check stopped the build (#39)",
+    "seen": [
+      "last-ferry"
+    ],
+    "games": [
+      "last-ferry"
+    ],
+    "body": "**Severity:** major · **Area:** verify and compile (stages that pass on history) · **Owner:** stream K · **Seen in:** round D, `last-ferry`, live Milestone 4 build, simulation version 3\n\n## What happens\n- Crane Nine, stage 3/3, \"Escape Teague's Crew\" (`escape teagues_crew`): it spawns three Looter Gunmen and passes the same tick. The mission ends after the Bolt Cutters are picked up; the escape is never played.\n- Decide Who Gets the Fuel, stage 3/4, \"Bring 3 Fuel Cans to Captain Odile at the Harbor Office\" (deliver, with a 3-minute timer and `time_out` fail): passes the tick it begins for a player who holds 3 cans, and hands over the Ferry Ticket without the walk to Odile.\n\n## Evidence\nThe study's bot play on the play seed: \"Stages never seen active: 3 (each passed the tick it began: its objective already held)\" for both missions (`docs/study/2026-12-17/last-ferry.md`). The game's wanted level has no faction (`open.wanted.faction` is empty), which is the likely reason the escape holds at once; not established.\n\n## Why it matters\n#39 (talk and reach stages pass the tick they begin) is open with one leftover, and `playtest.open_stage_unplayed` (`47e96efe`) was meant to catch exactly this. The escape is also the one stage where simulation version 3's escape rule (`SIM_ESCAPE_ALIVE`) would show, so this game cannot show it.\n\n## What a fix must show\nOn this bundle, compile or the static checks refuse or mend an escape whose objective holds before it begins and a deliver that passes without the delivery; a test.",
+    "number": 281
+  },
+  {
+    "key": "d-lf-04",
+    "owner": "I",
+    "area": "worldgen",
+    "severity": "minor",
+    "title": "Round D: grass floors inside Teague's Warehouse and Pier Twelve Terminal, a post box for a radio box, a flat rope coil filling the first-person view, an empty minimap in the finale",
+    "seen": [
+      "last-ferry"
+    ],
+    "games": [
+      "last-ferry"
+    ],
+    "body": "**Severity:** minor · **Area:** worldgen and assets · **Owner:** stream I · **Seen in:** round D, `last-ferry`, first person, live Milestone 4 build\n\n## What the player sees\n- Inside Teague's Warehouse the floor is a green lawn, with dock cranes and street lamps standing indoors (`docs/study/2026-12-17/img/last-ferry-03-warehouse-grass-post-box.webp`).\n- The Looter Radio Box (\"grey steel radio box with a bent antenna and blinking red light\") is drawn as a red post box (`prop_city_post_box`).\n- In Pier Twelve Terminal (the finale) the floor is grass too, a flat picture of a rope coil fills half the first-person view, and the minimap is an empty circle (`img/last-ferry-06-terminal-grass-rope-minimap.webp`).\n\n## Why it matters\n#165 (open ground drawn as indoor floorboards) is the same slot confusion the other way round; stream I listed it as needing an outdoor and an indoor ground slot from the generator. In first person the flat props are at eye level and fill the view.\n\n## What a fix must show\nAn interior's floor is never a grass slot; a first-person check of this game's interiors.",
+    "number": 282
+  },
+  {
+    "key": "d-hw-02",
+    "owner": "B",
+    "area": "runtime",
+    "severity": "minor",
+    "title": "Round D: the first pit of Sting Operation is drawn as a flower meadow and its spikes are below the camera; the Hornet Nest is a candy land",
+    "seen": [
+      "hive-wardens"
+    ],
+    "games": [
+      "hive-wardens"
+    ],
+    "body": "**Severity:** minor · **Area:** runtime (side-view camera and foreground) and worldgen · **Owner:** stream B · **Seen in:** round D (17 December 2026), `hive-wardens` (\"Sting Operation\", game `nupfxsb55xw9vxrn`), live Milestone 4 build\n\n## What the player sees\nOn Hive Porch, the first screen, three floating platforms stand over what looks like a sunny meadow full of flowers. It is a pit 13 tiles deep with spikes along its floor (row 37 of the built area `hive_porch`, x 24 to 45). The camera's lower edge is above that row, so no spike is ever on screen. A player who misses a jump drops \"into the meadow\", loses a heart and is put back; after three falls: \"The spikes knocked you down in Hive Porch. Go around the spikes, or dash over them.\"\n\nThe last region, the Hornet Nest, is drawn as a candy land: lollipop trees, a cupcake house, candy-cane posts (`biome: candyland`, `palette: candy_pop` in the spec).\n\n## Evidence\n- Screenshots: `docs/study/2026-12-17/img/hive-wardens-01-porch-pit-meadow.webp`, `img/hive-wardens-02-spikes-death.webp`, `img/hive-wardens-04-hornet-nest-candy.webp`.\n- The built world: `buildWorld(spec, spec.meta.seed).areas.hive_porch.tiles`, rows 23 to 37 (tile 4, spikes, on row 37 only).\n- Document: `docs/study/2026-12-17/hive-wardens.md`.\n\n## What a fix must show\nA hazard the player can fall onto is on screen when the player is above it, or the pit is drawn as a pit (no meadow foreground over it); a side-view check on this bundle.",
+    "number": 283
+  },
+  {
+    "key": "d-hw-03",
+    "owner": "D",
+    "area": "runtime",
+    "severity": "polish",
+    "title": "Round D: the collectible counter reads 2/1, 3/1, 4/1 (\"Find the Bee Bloom\" asks for one and more are placed)",
+    "seen": [
+      "hive-wardens"
+    ],
+    "games": [
+      "hive-wardens"
+    ],
+    "body": "**Severity:** polish · **Area:** runtime HUD and compile · **Owner:** stream D · **Seen in:** round D, `hive-wardens`\n\n## What the player sees\nThe counter under the hearts starts at 0/1 and reads 2/1, 3/1 and 4/1 as Bee Blooms are picked up. The side quest is \"Find the Bee Bloom on Hive Porch\" (one); the item text says \"Collect them all to brag to Granny Comb\".\n\n## Evidence\nScreenshots `docs/study/2026-12-17/img/hive-wardens-01-porch-pit-meadow.webp` (2/1), `img/hive-wardens-03-bloom-counter-3-of-1.webp` (3/1), `img/hive-wardens-04-hornet-nest-candy.webp` (4/1). Spec: quest `find_blooms` collects `bee_bloom` n 1.\n\n## What a fix must show\nThe counter's target is the number placed (or the quest's count matches it); never a count above its target.",
+    "number": 284
+  },
+  {
+    "key": "d-fm-01",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round D: an added shopkeeper speaks a template (\"I sell Healing Flask. … Pay in Coal Lump. Wants Coal Lumps to buy a ticket…\"), and the one line the edit rewrote advertises the old shop",
+    "seen": [
+      "flooded-mine"
+    ],
+    "games": [
+      "flooded-mine"
+    ],
+    "body": "**Severity:** minor · **Area:** pipeline (revise, the text of an addition) · **Owner:** stream E · **Seen in:** round D (17 December 2026), `flooded-mine` (\"Sump Light\", game `hjfuqmqi825tcvb6`), edit 1, published as version 2\n\n## What was asked and what was made\n\"Add a shop in the first room that sells a healing flask.\" Published in 31 s for $0.28: \"Added a character: Nell the Peddler. Added an item: the Healing Flask. Rewrote 1 other line of text. The Upper Drifts: 1 object added.\"\n\n## What the player reads\n- Nell the Peddler's only line: \"I sell Healing Flask. Healing Flask: heals you once from the quick slot. Pay in Coal Lump. Wants Coal Lumps to buy a ticket up to dry ground once the flood stops.\" The last sentence is her character note (`bible.wants`) read out in the third person; \"Healing Flask\" and \"Coal Lump\" have no article or plural.\n- The one rewritten line, the Upper Drifts banner, went from \"Upper Drifts: Old Hesk can help. Watch for Cave Bats and Rock Crabs.\" to \"Upper Drifts: Juno sells Miner's Tonics near the start.\" It names the game's other shopkeeper, not the new one, and drops the warning about the region's foes.\n\n## Evidence\n`docs/study/2026-12-17/data/flooded-mine/bundle.json` (version 1) and `bundle-v2.json` (version 2): dialogue `nell_the_peddler_talk`, `regions[0].intro`; `revisions.json`.\n\n## What a fix must show\nAn added character's line is written as speech and passes the dialogue skill's checks; a rewritten banner names what the edit added and keeps the region's warnings; a test on this edit.",
+    "number": 285
+  },
+  {
+    "key": "d-fm-02",
+    "owner": "L",
+    "area": "runtime",
+    "severity": "polish",
+    "title": "Round D: the choice after a cleared room is the level-up card, titled \"LEVEL 3\" a second time",
+    "seen": [
+      "flooded-mine"
+    ],
+    "games": [
+      "flooded-mine"
+    ],
+    "body": "**Severity:** polish · **Area:** runtime HUD · **Owner:** stream L · **Seen in:** round D, `flooded-mine` (\"Sump Light\"), simulation version 3\n\n## What the player sees\nSimulation version 3 offers a choice of three each time a room that shut its doors is cleared (#221). The card that shows it is the level-up card: \"LEVEL 3 · Choose an upgrade.\" In the live run the player reached level 3, then cleared a room and was shown \"LEVEL 3\" again with three other upgrades; the level bar did not move. Nothing says the choice came from the room.\n\n## Evidence\nScreenshot `docs/study/2026-12-17/img/flooded-mine-02-room-choice-level-3-again.webp`. In Node (`scripts/study/node/room-choices.ts`), the bot takes 12 upgrade choices in the run against 4 level-ups.\n\n## What a fix must show\nA room's choice card says it is for the cleared room (\"Room cleared: choose an upgrade\"), and a level-up card says level up; a render test.",
+    "number": 286
+  },
+  {
+    "key": "d-fm-03",
+    "owner": "G",
+    "area": "sim",
+    "severity": "minor",
+    "title": "Round D: the one-life card says \"The Deep Warden crushed you\" for a death in a room before the boss (#134 in a regional game)",
+    "seen": [
+      "flooded-mine"
+    ],
+    "games": [
+      "flooded-mine"
+    ],
+    "body": "**Severity:** minor · **Area:** sim (the death card's cause) · **Owner:** stream G · **Seen in:** round D (17 December 2026), `flooded-mine` (\"Sump Light\", one life), live Milestone 4 build\n\n## What the player sees\nAt 313 s a Drowned Miner's lunge ends the run in a room of Warden's Sump, before the boss. The card: \"KNOCKED DOWN · The Deep Warden crushed you. Watch for its leaps, dash out of the way, then try again. · You had one life. The run ends here; the next one starts in rebuilt rooms.\" The Deep Warden was never met. In a game with one life this card is the end of the run, and its advice is about the wrong foe.\n\n## Evidence\n- Screenshot `docs/study/2026-12-17/img/flooded-mine-03-death-card-blames-boss.webp`.\n- The live run's fight log (`fights.mjs`): \"Killing hit: drowned_miner attack, anim dash (last tell: lunge, 0.58 s before)\".\n- Spec: `lose.text` is \"The Deep Warden crushed you. Watch for its leaps, dash out of the way, then try again.\" and `lose.death` is `permadeath`.\n\n## Why it matters\n#134 (the knockout card does not fit what happened) was closed at Milestone 4 (`19f4e48f`, `guide/death.test.ts`). The permadeath path still shows the spec's lose text whatever the cause.\n\n## What a fix must show\nThe one-life card names what ended the run (as the respawn card does) and keeps the boss's advice for a death at the boss; a test on this bundle.",
+    "number": 287
   }
 ]

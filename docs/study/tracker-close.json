@@ -1,180 +1,36 @@
 {
  "close": {
-  "256": [
-   "f8849d34 (stream E)",
-   "Milestone 4"
+  "221": [
+   "2b7b2896 (SIM_ROOM_CLEARED)",
+   "Milestone 4, confirmed in round D"
   ],
-  "252": [
-   "444d34bf (stream B)",
-   "Milestone 4"
+  "220": [
+   "9363a473, b1acc7ac, efc184a5, c1f51fe6",
+   "Milestone 4, confirmed in round D"
   ],
-  "250": [
-   "4506f356 (stream K)",
-   "Milestone 4"
+  "219": [
+   "fa7553de, 9e696942 (settleFactionSides)",
+   "Milestone 4, confirmed in round D"
   ],
-  "239": [
-   "51dd06e8 (stream B)",
-   "Milestone 4"
+  "218": [
+   "b193176d",
+   "Milestone 4, confirmed in round D"
   ],
-  "212": [
-   "c0cc922a, ef282843, 9bf6ec93 (stream K)",
-   "Milestone 4"
-  ],
-  "211": [
-   "5f54345a, e8cf9e6a (stream K; for games of simulation version 3)",
-   "Milestone 4"
-  ],
-  "208": [
-   "960894c5 (stream C, HUD only)",
-   "Milestone 4"
-  ],
-  "200": [
-   "91017e22, cf778bf4 (stream E)",
-   "Milestone 4"
-  ],
-  "195": [
-   "fb9596ba (stream I)",
-   "Milestone 4"
-  ],
-  "194": [
-   "6e4bf353 (stream B, D)",
-   "Milestone 4"
-  ],
-  "193": [
-   "099afa64, 27f2bd30 (stream B)",
-   "Milestone 4"
-  ],
-  "191": [
-   "3be9cae6 (stream E)",
-   "Milestone 4"
-  ],
-  "190": [
-   "2d230891 (stream E)",
-   "Milestone 4"
-  ],
-  "185": [
-   "fd2ef49f (stream F, the record-and-show half the issue allows)",
-   "Milestone 4"
-  ],
-  "179": [
-   "5312206c (stream I)",
-   "Milestone 4"
-  ],
-  "177": [
-   "b909e478, c940d9b6 (stream I)",
-   "Milestone 4"
-  ],
-  "176": [
-   "30386839 (stream I, round C form)",
-   "Milestone 4"
-  ],
-  "173": [
-   "cd445e6e (stream I)",
-   "Milestone 4"
-  ],
-  "171": [
-   "b011e8c6, 0ef2dbce, eae1eaaf (stream F)",
-   "Milestone 4"
-  ],
-  "167": [
-   "f8849d34, test 4b1f22ca (stream G)",
-   "Milestone 4"
-  ],
-  "162": [
-   "93382535 (stream C; for games of simulation version 3)",
-   "Milestone 4"
-  ],
-  "157": [
-   "aec19352, 2653037b (stream C)",
-   "Milestone 4"
-  ],
-  "154": [
-   "3595c328 (stream C)",
-   "Milestone 4"
-  ],
-  "146": [
-   "cf7efadd, ba0bca43 (stream I, \"completed now\"; rain and an interior are not part of it)",
-   "Milestone 4"
-  ],
-  "141": [
-   "4b211b81 (stream D)",
-   "Milestone 4"
-  ],
-  "134": [
-   "19f4e48f (stream C)",
-   "Milestone 4"
-  ],
-  "133": [
-   "5af841fa (stream D)",
-   "Milestone 4"
-  ],
-  "131": [
-   "93382535 (stream C; for games of simulation version 3)",
-   "Milestone 4"
-  ],
-  "130": [
-   "0c1a2633 (stream C)",
-   "Milestone 4"
-  ],
-  "127": [
-   "29c5a313 (stream L)",
-   "Milestone 4"
-  ],
-  "126": [
-   "a2f225ff, 9911c958 (stream D, boss-hud-check 10 of 10)",
-   "Milestone 4"
-  ],
-  "125": [
-   "39d9e713, test b16b4731 (stream G)",
-   "Milestone 4"
-  ],
-  "115": [
-   "d97147e1, dac1022c (stream D)",
-   "Milestone 4"
-  ],
-  "100": [
-   "291cfece (stream G)",
-   "Milestone 4"
-  ],
-  "70": [
-   "6219606d (stream L)",
-   "Milestone 4"
-  ],
-  "69": [
-   "b8cf164d, b9780f0a, 1adf68eb, d7cb7bf9 (stream L; for games of the simulation version that reads it)",
-   "Milestone 4"
-  ],
-  "64": [
-   "63665051 (stream L)",
-   "Milestone 4"
-  ],
-  "51": [
-   "d4036cb9 (stream G, BALANCE_WINDOW per difficulty)",
-   "Milestone 4"
-  ],
-  "43": [
-   "90647ec, 96b6384, e52b8a0e (stream K; what is left is a wish, not a fault)",
-   "Milestone 4"
-  ],
-  "37": [
-   "704c1626 (stream L)",
-   "Milestone 4"
-  ],
-  "33": [
-   "ce3952a7, 244a3a26 (stream K: \"nothing is owed for a player\")",
-   "Milestone 4"
+  "217": [
+   "stream K (open/held.ts, handOverClosed, the planner's other sources)",
+   "Milestone 4, confirmed in round D"
   ]
  },
  "stay": {
-  "36": "fixed in part (confirming round): L: one part fixed now (4307738a); owed: a model-written accusation naming only some of the cast",
-  "39": "fixed in part (confirming round): K: fixed before, one leftover",
+  "36": "round D: seen again on Pearls in the Snow: the accusation leaves out the thief and Felix, every answer loops, the right line has no way in (#272). Before: fixed in part (confirming round): L: one part fixed now (4307738a); owed: a model-written accusation naming only some of the cast",
+  "39": "round D: seen again on Last Ferry Out: an escape and a deliver pass the tick they begin (#281). Before: fixed in part (confirming round): K: fixed before, one leftover",
   "40": "fixed in part (confirming round): K: two parts fixed now (d167a9d0), three leftovers",
-  "44": "confirming round: K: fixed before; owed only the confirming game of the live round",
+  "44": "round D: not confirmable: sky-shepherd failed to build again. Before: confirming round: K: fixed before; owed only the confirming game of the live round",
   "45": "fixed in part (confirming round): K: fixed in part, the rest is a wish",
   "48": "fixed in part (confirming round): F: fixed now in four parts (df1cd82c), two parts left",
-  "50": "fixed in part (confirming round): D: fixed in part now (four detectors repair by default)",
+  "50": "round D: seen again on Pearls in the Snow: \"Avoid the Night Porter\" with no enemies (#274). Before: fixed in part (confirming round): D: fixed in part now (four detectors repair by default)",
   "55": "fixed in part (confirming round): I: fixed now for what round C showed (30386839); a remainder listed",
-  "57": "fixed in part (confirming round): I: fixed now for what round C showed (30386839); a remainder listed",
+  "57": "round D: seen again: a human miner drawn as a dwarf on Sump Light (#273). Before: fixed in part (confirming round): I: fixed now for what round C showed (30386839); a remainder listed",
   "61": "fixed in part (confirming round): B: fixed before in part; I: fixed now for the cause round C showed (ba0bca43)",
   "71": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
   "72": "a fix is on main, but the fault still showed in round C (or the stream says it is not fixed) (no row in a wave 4 table)",
@@ -204,7 +60,7 @@
   "137": "no commit recorded for a fix (no row in a wave 4 table)",
   "138": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
   "139": "fixed in part (confirming round): C: fixed for open worlds; for regional games it failed the replay bar and stays off",
-  "140": "fixed in part (confirming round): D: fixed before, in part (A3 to A7 in d-controls-hud.md)",
+  "140": "round D: seen again on Last Ferry Out: the Eat chip and Warmth overflow, THEN lines cut, the act chip over screens. Before: fixed in part (confirming round): D: fixed before, in part (A3 to A7 in d-controls-hud.md)",
   "144": "no fix recorded (no row in a wave 4 table)",
   "145": "no commit recorded for a fix (no row in a wave 4 table)",
   "147": "no fix recorded (no row in a wave 4 table)",
@@ -222,11 +78,11 @@
   "161": "no fix recorded (no row in a wave 4 table)",
   "163": "not fixed: I: not fixed (needs the generator or renderer to mark an indoor safehouse)",
   "164": "fixed in part (confirming round): D: the hint fixed now (f5c5b0d5); the taming food in the quick slot not fixed",
-  "165": "not fixed: I: not fixed (needs an outdoor-ground slot from the generator)",
+  "165": "round D: the reverse seen on Last Ferry Out: grass floors inside Teague's Warehouse and the terminal (#282). Before: not fixed: I: not fixed (needs an outdoor-ground slot from the generator)",
   "166": "no fix recorded (no row in a wave 4 table)",
   "168": "no fix recorded (no row in a wave 4 table)",
-  "169": "confirming round: K: one more cause fixed now (dea54100); proof needs a live build",
-  "170": "confirming round: L: fixed in two parts, one cause left; proof needs a live build",
+  "169": "round D: failed again on the Milestone 4 build: four use-an-object missions stuck, the runs spent (sky-shepherd.md). Before: confirming round: K: one more cause fixed now (dea54100); proof needs a live build",
+  "170": "round D: the hotel built and was published, but without its accusation (#272); confirmed by play. Before: confirming round: L: fixed in two parts, one cause left; proof needs a live build",
   "172": "no fix recorded (no row in a wave 4 table)",
   "174": "no fix recorded (no row in a wave 4 table)",
   "175": "no fix recorded (no row in a wave 4 table)",
@@ -240,11 +96,11 @@
   "187": "no fix recorded (no row in a wave 4 table)",
   "188": "no fix recorded (no row in a wave 4 table)",
   "189": "no fix recorded (no row in a wave 4 table)",
-  "192": "confirming round: E: fixed now (8d259a03, 48bd77aa, dae78860); the second attempt has passed only with fake models, so proof needs a live edit",
-  "196": "fixed in part (confirming round): K: fixed now (7fbe7318), one part not fixed",
+  "192": "round D: not tried in round D. Before: confirming round: E: fixed now (8d259a03, 48bd77aa, dae78860); the second attempt has passed only with fake models, so proof needs a live edit",
+  "196": "round D: seen again on Last Ferry Out: the wood-pick recipe makes Scrap and no pick exists (#279). Before: fixed in part (confirming round): K: fixed now (7fbe7318), one part not fixed",
   "197": "no fix recorded (no row in a wave 4 table)",
   "198": "no fix recorded (no row in a wave 4 table)",
-  "199": "confirming round: E: fixed in part (bbdbfec3, 58c32eb6, e2618a8c); G: bot fix c30eee85; proof needs a live edit",
+  "199": "round D: not tried in round D: its game's edit key is on another machine. Before: confirming round: E: fixed in part (bbdbfec3, 58c32eb6, e2618a8c); G: bot fix c30eee85; proof needs a live edit",
   "201": "no fix recorded (no row in a wave 4 table)",
   "202": "no fix recorded (no row in a wave 4 table)",
   "203": "no fix recorded (no row in a wave 4 table)",
@@ -256,17 +112,10 @@
   "213": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
   "214": "fixed in part (confirming round): L: fixed in part before; the rest not fixed",
   "215": "tracking issue (no row in a wave 4 table)",
-  "216": "confirming round: proof needs a live build",
-  "217": "confirming round: proof needs a live build",
-  "218": "confirming round: D: b193176d on main; the game is made again in the confirming round",
-  "219": "confirming round: proof needs a live build",
-  "220": "confirming round: L: fixed (9363a473, b1acc7ac, efc184a5, c1f51fe6); proof needs a live build",
-  "221": "confirming round: L: fixed behind the simulation version (2b7b2896); proof needs a live build",
   "223": "after-round list or tomorrow's confirming round (no row in a wave 4 table)",
   "225": "after-round list or tomorrow's confirming round (no row in a wave 4 table)",
   "229": "after-round list or tomorrow's confirming round (no row in a wave 4 table)",
-  "230": "after-round list or tomorrow's confirming round (no row in a wave 4 table)",
-  "233": "confirming round: proof needs a live build (Savant intake)",
+  "233": "round D: not confirmed: the Savant job was stopped by the pace check before intake finished (#267). Before: confirming round: proof needs a live build (Savant intake)",
   "244": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
   "245": "no fix recorded (no row in a wave 4 table)",
   "246": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
@@ -277,8 +126,28 @@
   "259": "no fix recorded (no row in a wave 4 table)",
   "261": "no fix recorded (no row in a wave 4 table)",
   "262": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
-  "263": "confirming round: proof needs a live edit",
-  "264": "confirming round: proof needs a live edit",
-  "266": "fixed in part (confirming round): E: fixed now as far as words allow (417dda97); a rename the published text carries not refused before the rebuild"
+  "264": "round D: not made again in round D (the lead's edit on tide-knight). Before: confirming round: proof needs a live edit",
+  "266": "fixed in part (confirming round): E: fixed now as far as words allow (417dda97); a rename the published text carries not refused before the rebuild",
+  "267": "new in round D (d-mr-01)",
+  "268": "new in round D (d-lc-01)",
+  "269": "new in round D (d-lc-02)",
+  "270": "new in round D (d-lc-03)",
+  "271": "round D: the refusal page suggests \"Make the game a little easier or harder\" to a request that asked for exactly that. Before: new in round D (d-hw-01)",
+  "272": "round D: confirmed by play: won at the Long Table at 1:11 from the dining-room state, the end card names an accusation that never happened (hotel-heron.md). Before: new in round D (d-hh-01)",
+  "273": "new in round D (d-hh-02)",
+  "274": "new in round D (d-hh-03)",
+  "275": "new in round D (d-hh-04)",
+  "276": "new in round D (d-hh-05)",
+  "277": "new in round D (d-hh-06)",
+  "278": "new in round D (d-lc-04)",
+  "279": "new in round D (d-lf-01)",
+  "280": "new in round D (d-lf-02)",
+  "281": "new in round D (d-lf-03)",
+  "282": "new in round D (d-lf-04)",
+  "283": "new in round D (d-hw-02)",
+  "284": "new in round D (d-hw-03)",
+  "285": "new in round D (d-fm-01)",
+  "286": "new in round D (d-fm-02)",
+  "287": "new in round D (d-fm-03)"
  }
 }
