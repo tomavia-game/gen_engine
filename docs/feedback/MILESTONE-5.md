@@ -2,7 +2,7 @@
 
 Written by the lead on 17 December 2026. Milestone 4 went live on 16 December at 16:14 UTC (`docs/feedback/MILESTONE-4.md`), the evals results followed on `main` at `e090fbff`, and the confirming round (round D, `docs/study/2026-12-17/ROUND-D.md`) made seven games on that build in the first hour of 17 December: four published, three failed to build, and three of five edits were made. The study stream played the four games and filed 15 more issues (#273 to #287). Wave 5 took what round D showed: the three failed builds, the two edits that were not made, the mystery that could be won without solving it, the heroes drawn against their looks, and the survival game whose guide and recipes led nowhere. Each stream's own page is `docs/feedback/streams/<x>-wave5.md` (K's second task: `k-wave5b.md`).
 
-**State of this page:** every gate passed on the final tree `be9f3819` (04:18 to 05:09 UTC on 17 December); the release log below is filled in as the release runs.
+**State of this page:** released on 17 December 2026 at 05:09 UTC (`main` `3027c689`); the site followed at 05:21. Every gate passed on the final tree `be9f3819`. The live confirmations are under "After the release".
 
 ## What it holds
 
@@ -64,7 +64,18 @@ Earlier trees of the wave, each run by the lead after a merge: CI green on `989f
 
 ## Release log (17 December 2026, times in UTC)
 
-(filled in as the release runs)
+| Time | Step | Result |
+|---|---|---|
+| 05:09 | `main` had not moved since `e090fbff`; push to `main` (`3027c689`, 64 commits; ancestry checked) | accepted |
+| 05:10 to 05:12 | AWS deploy | success; the API's health: storage aws, pipeline real, access code on, models `savant`, telemetry on |
+| 05:12 to 05:19 | Check of every published game, in a push of its own (`4195a5a0`), read from the job's log | 19 games: 17 pass as they are, 2 pass with new numbers, 0 pass after a code repair, 0 fail, 0 skipped; 2 of those pass with known conditions (Rain Ring Courier; Last Ferry Out with `open.source_runs_dry`, whose mend was not kept because the playtest failed with it, as stream K found). Nothing was published |
+| 05:19 to 05:21 | Site deployed from `4195a5a0` | done |
+| 05:22 | Live look | home, gallery (19 cards), `/evals` and its 23 linked pages answer 200 with no console error and no failed request |
+| 05:23 to 05:26 | Live play | Sting Operation and Last Ferry Out start and play; the play-data request is accepted (204) |
+
+## After the release (17 December, UTC)
+
+(filled in as the confirmations run)
 
 ## Not in this release
 
