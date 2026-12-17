@@ -147,3 +147,11 @@ The lesson for the next bisect: when a line breaks at a commit that only switche
 ## Wave 5, stream E (`05efcfb2`, against `m4-b5c5338c.tsv`): 48 unchanged, 0 broken, 4 new
 
 The change: a replayed stage that ends with a boss down gets the boss checks' time on top of the flat 150 s (`stageCap` in `packages/verify/src/dynamic/inject.ts`, issue #271). It can only let a replay finish that ran out of time before, and no stored line changed. The four new lines are round D's bundles (`flooded-mine`, `hive-wardens`, `hotel-heron`, `last-ferry`), all PASS; the result is kept as `w5-05efcfb2.tsv`. The run was made at `22095d9f`; the two later commits touch only the edit path, which the gate does not run.
+
+## Wave 5b, stream K (`35fe6855`, against `m4-b5c5338c.tsv`): 48 unchanged, 0 broken, 4 new
+
+The four new lines are the round D bundles, which the baseline does not hold. Three pass as they do without this wave's changes. The fourth is meant to fail:
+
+| Line | Result | Cause | Owner |
+|---|---|---|---|
+| `last-ferry`, seed 745874125 | FAIL, `open.source_runs_dry` (it passes on the tree before this wave) | The new static error (`packages/verify/src/open/rundry.ts`): the first story stage needs Scrap, which only two breakable boxes give while every lasting source needs Scrap first; the test player wins, a person who crafts in another order is stuck (issues #279 to #281). No playtest is lost: every mission is still won on the game as stored. The gate repairs nothing; the stored settle (the Scrap Heap mined by hand) then meets a route fault in a later mission, so a republish keeps the game as stored (`docs/feedback/streams/k-wave5b.md`, "Republish") | K |

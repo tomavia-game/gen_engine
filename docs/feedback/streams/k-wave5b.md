@@ -71,4 +71,19 @@ Read from `reverify` (`packages/pipeline/src/rebalance.ts`), `settleByCode`, `ST
 
 ## What was run
 
-(filled at hand-in)
+On the final tree (the three branches and the lead's head merged; `35fe6855` holds the code, later commits only notes):
+
+- Typecheck of sim, verify and pipeline: clean. `@gen/spec` was not touched; no simulation version constant was added.
+- `vitest run` of the sim's guide and open folders, verify's open and dynamic/open, the pipeline's stages, compile, revise, the republish refusal tests and `identity.test.ts`: 2019 passed, none failed; the identity hashes did not move.
+- The open-world acceptance run: 2 of 2 at the stored version and 2 of 2 with `GEN_ACCEPT_SIM=3`.
+- The replay gate against `docs/feedback/replay/m4-b5c5338c.tsv`: 48 unchanged, 0 fixed, 0 broken, 0 missing, 4 new (the round D bundles); of those, `last-ferry` fails on `open.source_runs_dry`, as meant. In `docs/feedback/replay/README.md`.
+- The published game with every stored fix applied, verified in full on its seed: fails on "Free Dani at Teague's Warehouse" (the route fault above).
+- No model or image call; nothing on the live site. Spend: $0.
+
+## Not proven
+
+- That a person can now finish Last Ferry Out: nobody played it. What is shown is that the dead end has a name and a mend, and that the guide no longer names the impossible craft.
+- A build of this prompt with models ending as a game without these faults.
+- The escape of #281 played by anyone: it still passes at once.
+- The route fault in "Free Dani at Teague's Warehouse": seen three times, not diagnosed.
+- The full guide-following run of part d: designed, not built.
