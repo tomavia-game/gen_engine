@@ -38,11 +38,28 @@ describe("death line", () => {
     expect(g.state.deathText).toMatch(/^A Paper Wraith shot you down on the Marsh Road\. Watch for its aim line/);
   });
 
-  it("keeps the model's lose text in the region of the boss it names", () => {
+  it("keeps the model's lose text in the region of the boss it names while that boss's fight is on", () => {
     const g = inRegion("mill_cellars");
     run(g, 2);
+    const boss = spawnBoss(g, "the_unread", g.player.x + 6, g.player.y)!;
+    boss.boss!.st = "idle";
     knockDown(g, spawnEnemy(g, "mill_rat", g.player.x + 2, g.player.y, false)!);
     expect(g.state.deathText).toBe(BOSS_LOSE);
+  });
+
+  it("before the boss is met, a fall in its region names what knocked the player down (#287)", () => {
+    // Round D, Sump Light (one life): a Drowned Miner ended the run two rooms before the boss and the card read
+    // "The Deep Warden crushed you". The boss not there yet, or there and still dormant: the foe is named.
+    for (const dormant of [false, true]) {
+      const g = inRegion("mill_cellars", "permadeath");
+      run(g, 2);
+      if (dormant) expect(spawnBoss(g, "the_unread", g.player.x + 6, g.player.y)!.boss!.st).toBe("dormant");
+      knockDown(g, spawnEnemy(g, "mill_rat", g.player.x + 2, g.player.y, false)!);
+      expect(g.state.deathText).toMatch(/^A Mill Rat knocked you down /);
+      expect(g.state.deathText).not.toContain("Unread");
+      const end = run(g, 120).find((e) => e.t === "end");
+      expect(end && end.t === "end" ? end.text : "").toMatch(/^A Mill Rat knocked you down /);
+    }
   });
 
   it("keeps the lose text for the boss itself", () => {

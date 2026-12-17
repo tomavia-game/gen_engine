@@ -188,6 +188,17 @@ export class Planner {
     return this.k.dialogues.get(h.dialogue)?.nodes.find((n) => n.id === h.node)?.choices[h.choice]?.text ?? "";
   }
 
+  /**
+   * Whether another answer to the question a choice belongs to ends the game as lost. A question of more than
+   * four answers is asked in pages ("accuse", "accuse_2", ...: compile pages it), so the pages count as one.
+   */
+  private otherAnswerLoses(h: { dialogue: string; node: string; choice: number }): boolean {
+    const stem = (id: string) => id.replace(/_\d+$/, "").slice(0, 36);
+    const nodes = this.k.dialogues.get(h.dialogue)?.nodes ?? [];
+    return nodes.some((n) => (n.id === h.node || stem(n.id) === stem(h.node))
+      && n.choices.some((c, i) => !(n.id === h.node && i === h.choice) && c.do.some((a) => a.do === "lose")));
+  }
+
   private ruleLive(i: number): Rule | null {
     const r = this.g.spec.rules[i];
     if (!r || (r.once && this.g.d.rulesFired.includes(r.id))) return null;
@@ -692,7 +703,10 @@ export class Planner {
         // When more than one answer at the same point sets the flag, the decision is the
         // player's: say there is a choice to make, never which answer to give.
         const h = act.home;
-        const open = h.choice >= 0 && acts.some((b) => b.home.type === "dialogue" && b.home.dialogue === h.dialogue && b.home.node === h.node && b.home.choice >= 0 && b.home.choice !== h.choice);
+        // The same when another answer to the question loses the game (a mystery's accusation, #272): naming
+        // the right answer in the guide would give the game's one decision away.
+        const open = h.choice >= 0 && (acts.some((b) => b.home.type === "dialogue" && b.home.dialogue === h.dialogue && b.home.node === h.node && b.home.choice >= 0 && b.home.choice !== h.choice)
+          || this.otherAnswerLoses(h));
         const choice = open ? "" : this.choiceText(act);
         const extra = open ? "and make your choice" : choice ? `and choose "${choice}"` : "";
         for (const npc of k.dialogueOwners.get(act.home.dialogue) ?? []) if ((plan = this.talk(npc, extra))) break;

@@ -479,9 +479,19 @@ export function winNames(spec: Spec): string[] {
 /** Soft length limits for text read during play (the schema's hard limits are larger). */
 export const PLAIN_LIMITS = { dialogue: 200, intro: 160, stage: 70, questTitle: 44, feedback: 90, goal: 160, bark: 90, call: 120, ending: 200 } as const;
 
+/** A sentence that says the player accused, or must accuse, someone. */
+const ACCUSE_ACT = /\baccus(e|ed|es|ing|ation)\b/i;
+export function accusingSentences(text: string): string[] {
+  return (text.match(/[^.!?]+[.!?]*/g) ?? []).map((x) => x.trim()).filter((x) => ACCUSE_ACT.test(x));
+}
+/** The game asks the player to name someone: a `choice` stage in a quest, or a win decided by a flag. */
+export function holdsAccusation(spec: Spec): boolean {
+  return spec.win.kind === "flag" || spec.quests.some((q) => q.stages.some((st) => st.objective.type === "choice"));
+}
+
 export type PlainCode =
   | "text.goal_missing" | "text.goal_vague" | "text.quest_giver_vague" | "text.shop_vague" | "text.filler_line"
-  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk" | "text.cut_off" | "text.no_such_move" | "text.sign_repeats_banner" | "text.double_toast" | "text.self_named" | "text.foe_directions" | "text.unknown_place" | "text.xp_promise" | "text.run_promise" | "text.draft_promise";
+  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk" | "text.cut_off" | "text.no_such_move" | "text.sign_repeats_banner" | "text.double_toast" | "text.self_named" | "text.foe_directions" | "text.unknown_place" | "text.xp_promise" | "text.run_promise" | "text.draft_promise" | "text.ending_act";
 
 export interface PlainIssue {
   code: PlainCode;
@@ -629,6 +639,13 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
   told("meta.synopsis", spec.meta.synopsis ?? "");
   told("meta.tagline", spec.meta.tagline ?? "");
   spec.text.intro.forEach((l, i) => told(`text.intro[${i}]`, l));
+
+  // An ending that names an act no step holds (#272: "You accused Nell Ashby" in a game won by reaching a table).
+  if (!spec.open && !holdsAccusation(spec)) {
+    for (const [path, text] of [["win.text", spec.win.text ?? ""], ["lose.text", spec.lose.text ?? ""]] as const) {
+      if (accusingSentences(text).length) add("text.ending_act", path, `"${text}" speaks of accusing someone; no step of the game asks the player to name anyone.`, "Say what the player did to end the game (the last step of the main quest), and nothing about an accusation.");
+    }
+  }
 
   // Loops the engine does not run (round C, Fox Fold): other rooms on a new run; a draft after every room.
   const loopLines: [string, string][] = [
