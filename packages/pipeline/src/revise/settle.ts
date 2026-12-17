@@ -38,7 +38,7 @@ export interface StoredSettle {
 
 export async function settleStored(stored: GameSpec): Promise<StoredSettle> {
   const none: StoredSettle = { spec: stored, codes: [], lines: [], paths: [] };
-  if (!stored.open) return none;
+  // A regional game is read too: the accusation codes (#288) are conditions of a stored regional game.
   const had = new Set(blocking((await runVerify(stored, { staticOnly: true })).report).map((i) => i.code));
   let cur = stored;
   const codes: string[] = [];

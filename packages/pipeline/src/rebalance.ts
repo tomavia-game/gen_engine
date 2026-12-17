@@ -317,10 +317,11 @@ async function reverifyAt(bundle: GameBundle, env: Record<string, string | undef
   // the fixed order of STORED_FIXES (stages/repair.ts): endings, companions, factions, keys, jobs, then sources
   // (an item a mission stage asks for that nothing gives). Only what a check reports is touched.
   let forward = base;
-  if (base.open) {
+  // A regional game is read too: the accusation settles (#288) are its only codes in that list.
+  {
     const codes = new Set(blocking((await runVerify(base, { staticOnly: true })).report).map((i) => i.code));
     forward = settleByCode(base, codes).spec;
-    if ([...codes].some((c) => SOURCE_CODES.has(c))) forward = sourceFix.apply(forward).spec;
+    if (base.open && [...codes].some((c) => SOURCE_CODES.has(c))) forward = sourceFix.apply(forward).spec;
   }
   const first = await reverifyOne(bundle, forward, env, play);
   if (first.ok || forward === base) return first;
