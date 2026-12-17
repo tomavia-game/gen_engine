@@ -55,8 +55,22 @@ Nothing was republished. That decision is the owner's.
 
 ## What was run
 
-(filled at hand-in)
+On this branch with the integration head (`be9f3819`) merged:
+
+- Typecheck of verify and pipeline: clean. No change to the simulation, the generator or `@gen/spec`.
+- `vitest run` of verify's open and dynamic/open, the pipeline's stages, compile, the republish tests and `identity.test.ts`: 1058 passed, none failed; the identity hashes did not move.
+- The open-world acceptance run: 2 of 2 at the stored version and 2 of 2 with `GEN_ACCEPT_SIM=3`.
+- The replay gate against `docs/feedback/replay/m4-b5c5338c.tsv`: 48 unchanged, 0 fixed, 0 broken, 0 missing. Four new lines, the round D bundles the baseline does not hold: `flooded-mine`, `hive-wardens` and `hotel-heron` pass as before this wave; `last-ferry` fails on `open.source_runs_dry` as since wave 5b (the game as stored; the gate repairs nothing).
+- The republish check on the published game, locally (`reverify`, no model, nothing published): **ok**, the repair kept, no condition carried. What a re-verify by name would publish:
+  - one change line: "Scrap Heaps can now be gathered by hand, so you can always get Scrap."
+  - the playtest line: "Playtested for a tough game: our test player (practised skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Teague on try 3 and had 20 seconds to spare on the tightest timer."
+  - the boss's numbers: Teague, before health x1.1 and damage x1.3, after health x0.74 and damage x1.12 (never harder than published).
+  Two runs of the check gave "try 2" and "try 3" and slightly different numbers (damage x1.14 alone the first time): the human stage runs on a wall clock, so the exact figures of the real check can differ again.
+- No model or image call; nothing on the live site. Spend: $0.
 
 ## Not proven
 
-(filled at hand-in)
+- Why the published chain passes, by a trace of that run: it is inferred from the failing run's trace.
+- How many stored worlds hold a road through a thin standing wall: the scan read the built maps, not the live worlds.
+- That a person finishes the game: nobody played it. With the heap by hand the dead end of wave 5b is gone on paper and for the bot.
+- The recipes of the published game (#279) are as stored: a re-verify does not recompile.
