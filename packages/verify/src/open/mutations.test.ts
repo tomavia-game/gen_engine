@@ -374,6 +374,16 @@ const cases: Case[] = [
     want: [{ code: "open.tool_tier_skipped", severity: "warn", path: /^items\[\d+\]\.n$/, message: /pick stone_pick counts for tier 2, but it can be made without anything a tier 1 pick mines \(stone_rock, coal_rock\)/ }],
   },
   {
+    // Issue #279 (Last Ferry Out): "Gather Scrap from Scrap Heaps", every pick made of Scrap, and the only Scrap
+    // outside the heaps in a breakable box. The box closes the chain as sets, so open.source_loop stays quiet.
+    name: "a stage gathers from rock no pick reaches without the rock's own stone", fixture: V,
+    mutate: (s) => {
+      recipe(s, "r_wood_pick").inputs = [{ item: "stone", n: 2 }];
+      s.objects.push({ id: "stone_box", type: "breakable", name: "Stone Box", look: { tags: "a crate of loose stones" }, region: "greenhollow", at: "", item: "stone" } as GameSpec["objects"][number]);
+    },
+    want: [{ code: "open.stage_unmineable", severity: "warn", path: "quests[3].stages[0].objective", message: /gathers stone from stone_rock, which need a pick of tier 1/ }],
+  },
+  {
     name: "a mission says race and has no race stage", fixture: S,
     mutate: (s) => { quest(s, "m1_wheels").stages[0]!.text = "Race to the garage"; },
     want: [{ code: "open.race_not_raced", path: /quests\[\d+\]\.stages\[0\]\.text/, message: /tells the player to race/ }],
