@@ -1,0 +1,109 @@
+{
+  "plan": {
+    "title": "Woolly Skies",
+    "pitch": "Ride sky-goats across floating islands, find lost lambs and calm the thunder spirit. You are Pip, a young sky shepherd, and a thunder spirit's storm has scattered your village's lambs across the floating islands. Ride your woolly goat over wind roads and rope bridges and bring the lambs home to the Home Fold, though a proud rival shepherd wants them for his own fold and thunder still scares you.",
+    "loop": "Ride your goat along wind roads, help villagers, spot lost lambs and lead them home. Every lamb you return clears the storm a little.",
+    "view": "open",
+    "camera": "chase",
+    "places": [
+      {
+        "name": "Meadowfold",
+        "about": "Learn to move, talk and tame your first Woolly Goat by the Home Fold."
+      },
+      {
+        "name": "Windmill Reach",
+        "about": "Ride wind roads between islands and fix Tobin's windmill by pushing gear blocks."
+      },
+      {
+        "name": "Blossom Isles",
+        "about": "Vault gaps in rope bridges and dodge Burr Hoppers to find hidden lambs."
+      },
+      {
+        "name": "Cloudcrag",
+        "about": "Climb windy cliffs with Wren and fetch the Calming Bell from Bell Tower."
+      },
+      {
+        "name": "Storm Crown",
+        "about": "Dodge lightning gates, ring four storm bells, and calm the thunder spirit."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Pip",
+        "role": "You",
+        "about": "Pip wants to bring every lost lamb home and calm the storm over the sky islands."
+      },
+      {
+        "name": "Grandma Ilse",
+        "role": "mentor and main giver",
+        "about": "She wants Pip to bring the lambs home and learn the courage she once found at Storm Crown."
+      },
+      {
+        "name": "Tobin",
+        "role": "giver",
+        "about": "He wants his windmill turning again so the islands get their flour."
+      },
+      {
+        "name": "Wren",
+        "role": "giver and companion",
+        "about": "She wants her little brother Finn safe and the bridges calm enough to mend."
+      },
+      {
+        "name": "Pell",
+        "role": "shopkeeper",
+        "about": "He wants Wool Tufts for his Sweet Clover and Honey Buns."
+      },
+      {
+        "name": "Bram",
+        "role": "rival",
+        "about": "He wants everyone to call him the best shepherd in the sky."
+      },
+      {
+        "name": "Moss",
+        "role": "informant",
+        "about": "He wants someone to listen to his stories about the old shrines."
+      },
+      {
+        "name": "Finn",
+        "role": "family to save",
+        "about": "He wants to be a brave shepherd like Pip."
+      },
+      {
+        "name": "Thrum",
+        "role": "thunder spirit",
+        "about": "He wants someone to hear him, because he is lonely high above the herds."
+      }
+    ],
+    "story": [
+      {
+        "title": "Home Pasture",
+        "about": "The storm scattered the lambs. Tame a Woolly Goat at the Home Fold in Meadowfold and start bringing them home. Missions: A Goat of Your Own, Wind Road to the Mill, Turn the Big Wheel."
+      },
+      {
+        "title": "Bridges in Bloom",
+        "about": "Bram is taking lambs for his own fold. Cross into Blossom Isles and find the lambs before he does. Missions: A Letter for Wren, Lambs in the Blossoms, Gloves for the Climb."
+      },
+      {
+        "title": "Into the Thunder",
+        "about": "Finn is stuck on Cloudcrag and Bram has gone for the Calming Bell. Climb with Wren, save Finn and ring the Bell. Missions: Up the Windy Cliffs, Finn on Eagle Ledge, Ring the Calming Bell."
+      },
+      {
+        "title": "Calm the Thunder",
+        "about": "Cross the bridge to Storm Crown, time your way past the Spark Wisps and lightning gates, ring all four storm bells and open Thunder Hall with the Calming Bell to calm Thrum at the Storm Altar."
+      }
+    ],
+    "systems": [
+      "Missions from people on the map",
+      "Ride or sail between districts",
+      "A shop that sells better gear",
+      "Buildings you can go into and search",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "People in the street who talk back",
+      "Allies who follow you and fight beside you",
+      "Animals to hunt and tame, including one you can ride",
+      "A story in 3 acts with 2 endings"
+    ],
+    "minutes": 30
+  },
+  "planRound": 0
+}

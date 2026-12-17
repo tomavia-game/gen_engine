@@ -29,7 +29,22 @@ interface Adj {
   w: number;
   /** Share of the edge's length over water or solid ground in the built map (0 for a bridge: road floor). */
   wet: number;
+  /**
+   * A walker can get through where this edge crosses solid ground, in the live world: the wall on its line has
+   * been cut (a seal mined through, a barricade taken down), on the line or a step or two beside it. Set by
+   * `RoadMap.refreshLive`; false until then, so an untouched world is routed exactly as the built map reads.
+   */
+  open: boolean;
+  /**
+   * The edge's line runs through a wall that stands: two or more solid cells in a row in the live world with no
+   * cut beside them. The built map's share (`wet`) misses a thin wall on a long edge (two tiles of fifty are
+   * under its threshold), and such an edge is no way for a walker however long it is. Set by `refreshLive`.
+   */
+  shut: boolean;
 }
+
+/** How far beside an edge's line a cut through a wall still counts as that edge's way through, in tiles. */
+const CUT_BESIDE = 3;
 
 const BUCKET = 16;
 
@@ -49,8 +64,8 @@ export class RoadMap {
       if (!a || !b || e.a === e.b) continue;
       const len = Math.hypot(a.x - b.x, a.y - b.y);
       const wet = e.kind === "water" ? 1 : this.wetShare(a, b);
-      this.adj[e.a]!.push({ to: e.b, len, kind: e.kind, w: e.w, wet });
-      this.adj[e.b]!.push({ to: e.a, len, kind: e.kind, w: e.w, wet });
+      this.adj[e.a]!.push({ to: e.b, len, kind: e.kind, w: e.w, wet, open: false, shut: false });
+      this.adj[e.b]!.push({ to: e.a, len, kind: e.kind, w: e.w, wet, open: false, shut: false });
     }
     this.cols = Math.ceil(area.w / BUCKET);
     this.nodes.forEach((n, i) => {
@@ -79,6 +94,57 @@ export class RoadMap {
       if (t === Tile.Water || t === Tile.Solid || t === Tile.Pit) wet++;
     }
     return wet / n;
+  }
+
+  /**
+   * Reads the live world for the land edges that cross solid ground in the built map (wave 5c, Last Ferry Out:
+   * the road through the Chained Gate the player had cut open cost as much as a road through a wall that still
+   * stood, the shorter one won, and the walker paced at the wall until the playtest called the mission stuck).
+   * An edge is open when every stretch of solid ground on its line has, at one sideways step of at most
+   * `CUT_BESIDE` tiles, a CUT cell beside each of its cells: a cell that is solid in the built map and free now
+   * (the cut may be a column beside the road's own line). Ground that was always free beside the line does not
+   * count, so a world nobody has dug in is routed exactly as before. Water and pits on the line are never open.
+   * The same walk marks an edge shut when a wall stands on its line (see `Adj.shut`).
+   * Called when the world's blocks change.
+   */
+  refreshLive(solid: (x: number, y: number) => boolean): void {
+    const area = this.area;
+    const tile = (x: number, y: number) => (x < 0 || y < 0 || x >= area.w || y >= area.h ? Tile.Solid : area.tiles[Math.floor(y) * area.w + Math.floor(x)]!);
+    const live = (x: number, y: number) => solid(Math.floor(x) + 0.5, Math.floor(y) + 0.5);
+    const cut = (x: number, y: number) => tile(x, y) === Tile.Solid && !live(x, y);
+    this.nodes.forEach((a, i) => {
+      for (const e of this.adj[i]!) {
+        if (e.kind === "water") continue;
+        const b = this.nodes[e.to]!;
+        const d = Math.hypot(b.x - a.x, b.y - a.y);
+        const n = Math.max(1, Math.ceil(d));
+        const px = -(b.y - a.y) / d;
+        const py = (b.x - a.x) / d;
+        let open = true;
+        let shut = false;
+        // Offsets that still work for the stretch of blocked cells being walked; reset on a free cell.
+        let ok: number[] | null = null;
+        // Solid cells in a row with no cut beside them.
+        let wall = 0;
+        for (let k = 1; k < n; k++) {
+          const x = a.x + ((b.x - a.x) * k) / n;
+          const y = a.y + ((b.y - a.y) * k) / n;
+          const t = tile(x, y);
+          if (t === Tile.Water || t === Tile.Pit) { open = false; ok = null; wall = 0; }
+          else if (!live(x, y)) { ok = null; wall = 0; }
+          else {
+            const all: number[] = ok ?? Array.from({ length: 2 * CUT_BESIDE + 1 }, (_, j) => j - CUT_BESIDE).filter((o) => o !== 0);
+            ok = all.filter((o) => cut(x + px * o, y + py * o));
+            if (!ok.length) {
+              open = false;
+              if (++wall >= 2) shut = true;
+            }
+          }
+        }
+        e.open = open && e.wet > 0.05;
+        e.shut = shut;
+      }
+    });
   }
 
   /** Up to `k` nodes nearest a point (straight-line), nearest first, usable by the mover. */
@@ -244,7 +310,9 @@ function edgeCost(a: Adj, mover: Mover): number {
   if (mover === "boat" || mover === "hover") return 1;
   // A land edge that crosses water or walls along its line is no way for a walker or a car: priced so a route
   // takes it only when nothing else connects (the graph stays one component, so routes still exist).
-  const wet = a.wet > 0.05 ? 25 : 1;
+  // On foot, a wall on the line that has been cut through in the live world is a way again (refreshLive).
+  // And a wall that stands on the line shuts it for a walker, however small its share of the edge.
+  const wet = (a.wet > 0.05 && !(a.open && mover === "foot")) || (a.shut && mover === "foot") ? 25 : 1;
   if (mover !== "car") return wet;
   // Cars are faster on wide roads; paths are narrow and slow.
   return wet * (a.kind === "path" ? 2.2 : a.kind === "avenue" ? 0.9 : 1);

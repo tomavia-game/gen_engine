@@ -155,3 +155,7 @@ The four new lines are the round D bundles, which the baseline does not hold. Th
 | Line | Result | Cause | Owner |
 |---|---|---|---|
 | `last-ferry`, seed 745874125 | FAIL, `open.source_runs_dry` (it passes on the tree before this wave) | The new static error (`packages/verify/src/open/rundry.ts`): the first story stage needs Scrap, which only two breakable boxes give while every lasting source needs Scrap first; the test player wins, a person who crafts in another order is stuck (issues #279 to #281). No playtest is lost: every mission is still won on the game as stored. The gate repairs nothing; the stored settle (the Scrap Heap mined by hand) then meets a route fault in a later mission, so a republish keeps the game as stored (`docs/feedback/streams/k-wave5b.md`, "Republish") | K |
+
+## Wave 5c, stream K (the bot's road router reads cut and standing walls; against `m4-b5c5338c.tsv`): 48 unchanged, 0 broken, 4 new
+
+The same four new lines as wave 5b, with the same results: three round D bundles pass, `last-ferry` fails on `open.source_runs_dry` (the game as stored). No stored game's line moved with the router change.
