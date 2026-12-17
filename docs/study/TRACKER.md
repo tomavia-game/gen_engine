@@ -42,6 +42,7 @@ Left open on purpose (minor or polish): #274, #275, #276, #277, #282, #283, #284
 - **Still open, fixed in code, waiting for live proof:** #272, #273, #268, #169 (now with #290), #279 (the published game is not mended yet), #281 (the escape).
 - **On GitHub now:** 257 study issues, 135 closed, 122 open.
 - **06:30 UTC:** #279 closed (Last Ferry Out republished as version 2 with its mend, played live). Now 257 study issues, 136 closed, 121 open.
+- **07:44 UTC, the final release:** #289 and #290 fixed and released (tests on the recorded live jobs), open until a live game or edit confirms them. #288's fix was left out after review and stays open with the review written in the issue. Still 257 study issues, 136 closed, 121 open.
 
 ## Totals
 

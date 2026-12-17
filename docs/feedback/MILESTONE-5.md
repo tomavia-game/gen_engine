@@ -122,6 +122,39 @@ Written by the lead at 06:43 UTC. The owner asked to wrap the round up at 05:44 
 
 The site was not redeployed for this release: nothing in it reaches the browser (the router is the test player's, the report is a document).
 
+## The final release (17 December, UTC)
+
+Written by the lead at 07:59 UTC.
+
+**What it holds.**
+
+| Part | From | What changes |
+|---|---|---|
+| The shop edit's leftovers (#289) | stream E, with four review fixes by the lead's reviewer | An edit's item text names the true seller; a conversation written for a name nobody has goes to the one character without one, and never a narrator's scene or a conversation something already opens; an unused new weapon is left out; "add a shopkeeper who sells X" is judged by code only when something is sold, against what was asked; the re-balance after an edit is told in one sentence; a request for a losing answer is no longer refused as impossible |
+| A teleport into a sealed district (#290) | stream K | The cause of the sky-islands failure: a mission carried the player into a district that was still sealed, and a person could not get out either. New static error `open.teleport_into_seal` with a mend (the way opens with the mission that carries the player in); the finale seal counts where a choice is spoken; a `discover` step the test player cannot prove has a last simpler form; the creator's sentence names every `discover` target in the game's words |
+| Workflow tidy | the lead | The triggers no longer name the round's branches |
+
+**Left out:** stream L's fix for #288 (the mystery's edit). It was merged at `bd390830` and reverted at `c5be6d3a` after an independent review found that the new checks `accusation.bypass` and `accusation.pages` flag mysteries that play correctly and that the model-free mend can name the wrong culprit (details in #288). No `@gen/spec` change in this release.
+
+**Gates.**
+
+| Gate | Tree | Result |
+|---|---|---|
+| Typechecks verify, pipeline, server | `45bbb788` and `bd390830` | clean |
+| Open-world acceptance, stored version and version 3 | `45bbb788` | 2 of 2 and 2 of 2 (06:46 to 06:54) |
+| Replay gate against `replay/m5-be9f3819.tsv` | `bd390830` | 51 unchanged, 0 broken; the one changed line (round A's hotel, already failing, also `accusation.bypass`) comes from the code that was reverted. The release tree's packages equal `45bbb788` exactly |
+| CI | `c5be6d3a` | 717 test files pass, 2 skipped (07:15 to 07:44) |
+
+**Release log.**
+
+| UTC | Step |
+|---|---|
+| 07:44 | `main` `c5be6d3a` |
+| 07:46 | AWS deploy success; health ok |
+| 07:47 to 07:55 | Check of all 19 published games (push `c90cfb25`): 15 pass as they are, 4 with new numbers, 0 after a code repair, 0 fail, 0 skipped; 1 with a known condition (Rain Ring Courier, `open.faction_shared_member`). Last Ferry Out passes as it is. Nothing published |
+| 07:55 to 07:57 | Site deployed from `c90cfb25` |
+| 07:58 | Live look: home, gallery, `/evals` and 23 linked pages, 26 in all, each 200 with no errors |
+
 ## Not in this release
 
 - Minor and polish issues of round D left open on purpose: #274, #275, #276, #277, #282, #283, #284, #285, #286 (#286 would need an additive field in the simulation's state that says why a choice of upgrades was offered).
