@@ -86,3 +86,12 @@ Not run: the open-world acceptance run (no simulation, generator, guide or bot c
 - The length question above.
 - An edit of a stored mystery that takes the section path compiles its sections again, and would now come out with pages or an adopted accusation the request did not ask for. Stream E's check for unasked changes decides what happens then; not tried.
 - The live game `ya48x73gmqtaz659` is unchanged: a published game is not rebuilt by a compile fix. It needs a new build or a removal; that is the lead's and the owner's call.
+
+## Lead's review before the merge (17 Dec, 02:42 to 02:52 UTC)
+
+Read: `adopt.ts` in full and the diffs of `compile.ts`, `deciding.ts`, `questioning.ts`, `repair.ts`, the text pass and `verify/src/text.ts`. The two fixtures hold the study game's own spec and sections and nothing else (scanned for edit keys: 0 hits). Merged at `82c0017f` (a merge commit: the integration branch had moved by the study's documents and two fixes of the lead's).
+
+- Open point 1 is closed by the lead: the guide no longer names the answer where another answer loses the game (`otherAnswerLoses`, `packages/sim/src/guide/plan.ts`).
+- Open points 2 to 4 stay open; point 5 (the live game) is the lead's: an edit with the study's key after the release, which also tries point 4.
+- On the merged tree: pipeline, verify and sim typechecks clean; `packages/pipeline/src/compile`, `src/text`, the identity test and the stream's verify tests, 76 files, 544 tests pass; the guide's tests, 111 pass.
+
