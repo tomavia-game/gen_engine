@@ -1,4 +1,9 @@
 {
-  "note": "2026-12-17 nothing asked for: the hotel-heron build record (#272) has been read",
-  "skip": true
+  "note": "2026-12-17 wave 5c, #288: the build record of the study's own edit of hotel-heron (version 2)",
+  "group": "worker",
+  "pattern": "zazgrju3hutk55j6",
+  "minutes": 60,
+  "context": false,
+  "limit": 300,
+  "record": "zazgrju3hutk55j6"
 }
