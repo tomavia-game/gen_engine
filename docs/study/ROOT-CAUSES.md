@@ -1720,3 +1720,13 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/runtime/src/ui/notices.test.ts`, "#208"; the seat view unit test over every vehicle kind; the rig's unit tests and `scripts/chase-first-frame.mjs` (8 of 12 doors fail before, 0 after); `scripts/sign-body-shots.mjs`.
 - **Rule:** what is drawn for a vehicle or a fight follows its own kind and its first frame, not a default.
 - **Round C:** confirming round (17 Dec).
+
+### #272: a mystery published without its accusation (wave 5)
+
+- **Seen in:** round D, "Pearls in the Snow" (job `fx7w5pie23aahq3h`); severity blocker; area pipeline
+- **Symptom:** the game is won by walking to the Long Table in under three minutes; the owner's accusation offers four names, none the culprit, every one "wrong"; the "right" line cannot be reached; the win text says "You accused Nell Ashby".
+- **Root cause:** two faults in compile. The model wrote the accusation with six choices and `normDialogue` kept the first four without a word, cutting the culprit. And the passes that make an accusation a gated step (`buildAccusation`, `questionBeforeAccusing`) act only on a quest whose last stage is a `choice`; the skeleton's quest ended on a `reach`, so the accusation written in a conversation stayed outside the quest. Verify saw a quest that can be finished and passed it on the first run; no check read an ending for an act the game lacks.
+- **Fix:** stream L, wave 5: `pageChoices` in `packages/pipeline/src/compile/compile.ts` (more than four choices are asked in pages, none is cut); `packages/pipeline/src/compile/adopt.ts` (`adoptAccusation`: a question that names the cast becomes the quest's last stage, one name right, the others lose, opened by the steps before it; options without the culprit are rebuilt, and with no sign of who is right the build is blocked by `quest.choice_flag_unset`); `text.ending_act` in `packages/verify/src/text.ts` with its repair in `packages/pipeline/src/text/templates.ts`.
+- **Check:** `packages/pipeline/src/compile/hotel-heron.test.ts` (the recorded sections: six names, the accusation last, six guests questioned, every playtest won; the published shape rebuilt or blocked; the published endings found and mended); `packages/verify/src/dynamic/accusation-endings.test.ts` (the bot plays both endings); `packages/verify/src/mutations.test.ts` ("a win text that says the player accused someone").
+- **Rule:** compile never drops an option a model wrote without saying so, and what a game's text says the player did is a step of the game.
+- **Round D:** found in the confirming round (17 Dec); not yet confirmed on a live build.

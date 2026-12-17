@@ -54,6 +54,7 @@ import { settleSimVersion } from "./sim";
 import { offerUpgradeAfterRooms } from "./rooms";
 import { dropDoubleTakes } from "./handovers";
 import { buildAccusation } from "./accusation";
+import { adoptAccusation } from "./adopt";
 import { questionBeforeAccusing } from "./questioning";
 import { calmPeace } from "../stages/calm";
 import { promisesPeace } from "@gen/verify/peace";
@@ -1237,6 +1238,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // Regional games: a mid-quest "choice" nothing reachable offers is a milestone written as a stage (#170).
   if (!ow) attachOrphans(spec as unknown as GameSpec, fix);
   if (!ow) dropHollowChoices(spec as unknown as GameSpec, fix);
+  // Regional games: an accusation written in a conversation while the quest ends on another step becomes its last stage (#272).
+  if (!ow) adoptAccusation(spec as unknown as GameSpec, fix);
   if (!ow) buildAccusation(spec as unknown as GameSpec, fix);
   if (!ow) decideChoices(spec as unknown as GameSpec, fix);
   // Regional games: the accusation comes after every suspect is questioned and every clue found (stages).
@@ -1523,6 +1526,41 @@ function normPhases(raw: Rec[], ctx: Ctx, fallbackMinion: string): Boss["phases"
   return phases;
 }
 
+/** Choices on one page of a question with more than four (the fourth leads on to the next page). */
+const PAGE_CHOICES = 3;
+/** The choice that leads to the next page; "Someone else" when the page's choices name people of the cast. */
+const MORE_PEOPLE = "Someone else";
+const MORE_THINGS = "Something else";
+
+/**
+ * A question written with more than four choices is asked in pages of three and a fourth choice that leads on,
+ * from the last page back to the first (the node keeps its line on every page). Nothing a model wrote as an
+ * option is lost. Pages are "<node>_2", "<node>_3": for a node "accuse" these are the ids accusation.ts uses.
+ */
+function pageChoices(nodes: DialogueNode[], extra: Map<string, DialogueNode["choices"]>, ids: string[], ctx: Ctx, dialogue: string): void {
+  for (const [nodeId, rest] of extra) {
+    const first = nodes.find((n) => n.id === nodeId)!;
+    const all = [...first.choices, ...rest];
+    const names = ctx.t.npc.ids.map((x) => ctx.t.npc.name(x).toLowerCase()).filter(Boolean);
+    const people = all.filter((c) => names.some((nm) => c.text.toLowerCase().includes(nm))).length * 2 > all.length;
+    const pageId = (k: number) => (k === 0 ? nodeId : `${nodeId.slice(0, 36)}_${k + 1}`);
+    const count = Math.ceil(all.length / PAGE_CHOICES);
+    // Room for the pages (a conversation holds at most 40 nodes) and free ids, else the old cut stands, said aloud.
+    if (nodes.length + count - 1 > 40 || Array.from({ length: count - 1 }, (_, k) => pageId(k + 1)).some((x) => ids.includes(x))) {
+      first.choices = all.slice(0, 4);
+      ctx.repairs.push(`dialogue ${dialogue}: node ${nodeId} had ${all.length} choices and no room for pages; ${all.length - 4} were cut`);
+      continue;
+    }
+    for (let k = 0; k < count; k++) {
+      const page = all.slice(k * PAGE_CHOICES, (k + 1) * PAGE_CHOICES);
+      page.push({ text: people ? MORE_PEOPLE : MORE_THINGS, next: pageId((k + 1) % count), if: [], do: [] });
+      if (k === 0) first.choices = page;
+      else { nodes.push({ ...first, id: pageId(k), do: [], choices: page }); ids.push(pageId(k)); }
+    }
+    ctx.repairs.push(`dialogue ${dialogue}: node ${nodeId} had ${all.length} choices, more than a question can show; they are asked in ${count} pages`);
+  }
+}
+
 function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string): Dialogue | null {
   const rawNodes = list(d.nodes).slice(0, 40);
   const ids: string[] = [];
@@ -1540,13 +1578,16 @@ function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string): Dialogue |
     return alias.get(s) ?? alias.get(slug(s, "")) ?? "end";
   };
   const owner = ctx.t.npc.resolve(d.npc);
+  const extra = new Map<string, DialogueNode["choices"]>();
   const nodes: DialogueNode[] = rawNodes.map((nd, i) => {
     const whoRaw = str(nd.who).toLowerCase();
     const who = whoRaw === "player" || whoRaw === "narrator" ? whoRaw : ctx.t.npc.resolve(nd.who) || owner || "narrator";
     const choices = list(nd.choices)
       .map((c) => ({ text: clip(c.text, 80, { clause: true }), next: target(c.next), if: normConds(c.if, ctx), do: normActions(c.do, ctx, 6, { winText }) }))
-      .filter((c) => c.text)
-      .slice(0, 4);
+      .filter((c) => c.text);
+    // A node holds at most four choices. Further ones are never cut (#272: the cut took the culprit out of a
+    // six-name accusation): they are asked on following pages, below.
+    if (choices.length > 4) extra.set(ids[i]!, choices.splice(3));
     // Choices hidden by conditions must leave at least one always-available option.
     if (choices.length && choices.every((c) => c.if.length)) choices[0]!.if = [];
     return {
@@ -1554,6 +1595,7 @@ function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string): Dialogue |
       next: choices.length ? "end" : target(nd.next === ids[i] ? "end" : nd.next), choices, do: normActions(nd.do, ctx, 6, { winText }),
     };
   });
+  pageChoices(nodes, extra, ids, ctx, id);
   for (const nd of nodes) for (const c of nd.choices) if (c.do.length === 0 && c.next === nd.id) c.next = "end";
   const starts = list(d.starts)
     .map((s) => ({ node: alias.get(str(s.node)) ?? alias.get(slug(s.node, "")) ?? "", if: normConds(s.if, ctx) }))

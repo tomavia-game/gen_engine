@@ -7,7 +7,7 @@
  */
 import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, type GameSpec } from "@gen/spec";
 import { itemRead } from "@gen/verify/uses";
-import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, xpPromiseSentences, XP_PROMISE, runPromiseSentences, draftPromiseSentences, draftTruth, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, plainTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
+import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, xpPromiseSentences, XP_PROMISE, accusingSentences, runPromiseSentences, draftPromiseSentences, draftTruth, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, plainTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { RUN_TRUTH } from "./loops";
@@ -514,6 +514,15 @@ export function enforcePlainText(spec: Spec): Enforced {
       const next = splitSentences(cur).map((x) => (bad.has(x) ? draftTruth(x) : x)).filter((x) => !draftPromiseSentences(spec, x).length).join(" ");
       if (next) set(i.path, next, "the choice of three comes on a level-up, not after every room");
     }
+  }
+  // An ending that speaks of an accusation no step holds (#272): those sentences go; an ending left empty is rebuilt
+  // from the main quest (the win) or says plainly that the game was lost.
+  for (const i of plainTextIssues(spec)) {
+    if (i.code !== "text.ending_act") continue;
+    const cur = getText(spec, i.path) ?? "";
+    const gone = new Set(accusingSentences(cur));
+    const rest = splitSentences(cur).filter((x) => !gone.has(x) && !accusingSentences(x).length).join(" ");
+    set(i.path, rest || (i.path === "win.text" ? clip(`You did it: ${lowerFirst(goalTemplate(spec).replace(/\.$/, ""))}.`, PLAIN_LIMITS.ending) : "You did not make it. Try again."), "the ending no longer speaks of an accusation the game does not hold");
   }
   // One event, one toast (#120): the rule's toast gives way to the stage's own, which sits with the step it reports.
   const doubled = new Set(doubleToasts(spec).map((d) => d.path));
