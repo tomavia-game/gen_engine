@@ -1,0 +1,92 @@
+[
+  {
+    "key": "d-mr-01",
+    "owner": "lead",
+    "area": "server",
+    "severity": "major",
+    "title": "[lead] Round D: a Savant game that stops because the model answers too slowly tells the creator \"Something went wrong\", after three minutes",
+    "seen": [
+      "moon-rover-01"
+    ],
+    "games": [
+      "moon-rover"
+    ],
+    "body": "**Severity:** major · **Area:** server and pipeline (the pace check, how a failure is told) · **Owner:** stream lead · **Seen in:** round D (17 December 2026), `moon-rover`, job `r26jr84v35674ejh`, made with the SubQ Savant switch on, live site on the Milestone 4 build\n\n## What the creator sees\nThe idea page first says \"We could not read your idea in detail in time, so these choices start from its plain words.\" The build then runs for 187 s and ends with \"Something went wrong while making your game. Please try again with the same idea or a new one.\" No game, $0.001 spent. Nothing tells the creator that SubQ Savant was slow, or that switching it off would work.\n\n## Evidence\nData: `docs/study/2026-12-17/data/moon-rover/` (`job.json`: `failure: {stage: brief, kind: internal, seconds: 181}`). The worker's log for the job (read with a log request):\n\n- `[models] call failed: provider=subq model=subq-savant-1.4 role=small stage=pace_check ms=90845 error=timeout`\n- `[models] subq pace=17 tok/s scale=4.0 open=2 plan=fail (a regional game would need ~2361 s, 749 s left)`\n- `job r26jr84v35674ejh: plan failed PipelineError: The writing model is running too slowly right now to finish a game in time, so we stopped before spending more. Please try again later, or switch off SubQ Savant to use the usual models.`\n- ninety seconds later the same pace check and the same error again from `runPipeline`, then `failed after 181328 ms`.\n\n## Cause as far as it is known\nStopping is right: at 17 to 29 tokens a second no game fits the worker's time. Two things are wrong around it. (1) The stop's own sentence, which is written for the creator, is replaced by the generic one: the failure is classed `internal`. (2) The plan phase fails on pace and the job goes on to the build phase, which measures the pace again for another 90 s before failing the same way.\n\n## What a fix must show\nA job stopped by the pace check shows the creator the stop's own sentence (slow model, try later or switch Savant off) and is classed as a stop, not an internal fault; a pace failure in the plan phase ends the job there; a test holds both. #233 stays open until a Savant open world is made on the live site.",
+    "number": 267
+  },
+  {
+    "key": "d-lc-01",
+    "owner": "K",
+    "area": "pipeline",
+    "severity": "blocker",
+    "title": "[K] Round D: a boat-racing open world fails to build after 446 s and $2.71: boats cannot cross between districts, timed sails run out, races end in seconds",
+    "seen": [
+      "lagoon-cup-01"
+    ],
+    "games": [
+      "lagoon-cup"
+    ],
+    "body": "**Severity:** blocker · **Area:** pipeline and worldgen (open worlds whose vehicles are boats) · **Owner:** stream K · **Seen in:** round D (17 December 2026), `lagoon-cup` (\"Bellwater Wake\"), job `m4ayf6yi2uset2d2`, live site on the Milestone 4 build\n\n## What the creator sees\nThe idea page says racing games cannot be made yet and offers the closest kind; the creator picks \"City of crime\". After 446 s: \"We could not make \"The Lagoon Cup\" (its step \"Race from Cup Buoy to Sandbar Light, 6 rings\" can never be done), \"Crane Row Run\" (the test player could not finish \"Drive the Swift Gull to Crane Row\") and \"Copper Dash\" (the test player could not find the way to Clocktower Steps) playable, so we stopped instead of publishing a game that cannot be finished.\" No game, $2.71 spent.\n\n## Evidence\nData: `docs/study/2026-12-17/data/lagoon-cup/`. The build record (job id above; `scripts/ops/read-build-record.sh`, docs/OPERATIONS.md) holds the game as written and the ladder: ten full runs on three world seeds, steps `seed, open, soften, simplify, simplify, sure, sure, home, home`. In the first run five of fourteen missions are stuck and three are lost. What is left at the end:\n\n- `playtest.open_mission_stuck` Copper Dash stage 3, \"Sail to the Clocktower Steps in Copper Reach\": no headway for 20 s at 119.1, 0.9; \"the target is in Copper Reach; the way from Sunbar Lagoon is blocked\" (after the ladder had opened every gate between the districts).\n- `playtest.open_mission_failed` Crane Row Run stage 2, \"Drive the Swift Gull to Crane Row\": time ran out, also after a retry.\n- `playtest.open_mission_failed` the finale, \"Race from Cup Buoy to Sandbar Light, 6 rings\": time ran out at checkpoint 5 of 6.\n- `playtest.open_race_short` Garden Loop stage 3 and the first mission's race: finished within 5 seconds of the start.\n- Earlier runs: the first mission (\"Race to the Race Office\"), \"A Faster Hull\", \"Buy the Copper Dart\" and \"Up the Bell Tower\" stuck.\n\n## Cause as far as it is known\nNot established. The pattern says the world does not give boats a way through: a target in another district is unreachable by water, timers are written for a road, and race rings are laid where a boat covers them in seconds or cannot. Round C's land racing game (redline-canyon) built; this is the first world of the study in which every vehicle is a boat.\n\n## What a fix must show\nThe record's spec builds and every story mission and the finale are won by the bot on water (or the pipeline moves a boat world it cannot prove to roads and says so); a fixture or a test holds a boat-only world; the game is made again on the live site.",
+    "number": 268
+  },
+  {
+    "key": "d-lc-02",
+    "owner": "K",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "[K] Round D: the ladder's last rung moves the finale's races to the first giver's place, which makes each a race from a place to itself",
+    "seen": [
+      "lagoon-cup-02"
+    ],
+    "games": [
+      "lagoon-cup"
+    ],
+    "body": "**Severity:** major · **Area:** pipeline (`packages/pipeline/src/stages/open-ladder.ts`, the `home` step) · **Owner:** stream K · **Seen in:** round D (17 December 2026), `lagoon-cup`, job `m4ayf6yi2uset2d2`\n\n## What the creator sees\nThe failure sentence names the finale's step as one that \"can never be done\".\n\n## Evidence\nThe ladder's last two runs (`finale home`) record: \"the finale is offered by Odile Brune, who offered the first mission; the finale's race at cup_buoy moved to Race Office in Bellwater Quay; the finale's race at sandbar_light moved to Race Office in Bellwater Quay; …\". Both runs then fail the static check: `open.stage_invalid quests[12].stages[1].objective.to: Stage 2 of the_lagoon_cup races from race_office to itself` (and stage 3).\n\n## Cause as far as it is known\nThe `home` step moves every place of the finale to one place without looking at stages that need two different places. A race keeps its type with the start and the end now equal.\n\n## What a fix must show\nWhen the step would leave a stage with the same start and end, the stage takes the simpler form the ladder already has for it (a drive or a walk to the place) or is dropped; a test with a finale that holds a race.",
+    "number": 269
+  },
+  {
+    "key": "d-lc-03",
+    "owner": "lead",
+    "area": "pipeline",
+    "severity": "polish",
+    "title": "[lead] Round D: the notice for a kind of game that cannot be made reads \"there is no a race track with laps and a starting grid\"",
+    "seen": [
+      "lagoon-cup-03"
+    ],
+    "games": [
+      "lagoon-cup"
+    ],
+    "body": "**Severity:** polish · **Area:** pipeline (the notice for a request the engine cannot make) · **Owner:** stream lead · **Seen in:** round D (17 December 2026), `lagoon-cup`, the idea page\n\n## What the creator sees\n\"We can't make racing games yet: there is no a race track with laps and a starting grid. The closest we can make is \"City of crime\" …\" and, on the question card, \"There is no a race track with laps and a starting grid in this engine yet.\"\n\n## Evidence\n`docs/study/2026-12-17/data/lagoon-cup/job.json` (`notice`) and `state.json`.\n\n## Cause as far as it is known\nThe sentence puts \"no\" before a noun phrase that brings its own article.\n\n## What a fix must show\nThe sentence reads correctly for every kind in the list; a test over the whole list.",
+    "number": 270
+  },
+  {
+    "key": "d-hw-01",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "[E] Round D: \"Make the Hornet Queen a little easier\" on a boss rush published minutes earlier is not made: \"the new version could not be finished by our playtest\"",
+    "seen": [
+      "hive-wardens-01"
+    ],
+    "games": [
+      "hive-wardens"
+    ],
+    "body": "**Severity:** major · **Area:** pipeline (edits after generation, the proof of an easier boss) · **Owner:** stream E · **Seen in:** round D (17 December 2026), `hive-wardens` (\"Sting Operation\", game `nupfxsb55xw9vxrn`, tough, simulation version 3), edit job `w27yn49q2ueysjy4`, live site on the Milestone 4 build\n\n## What the creator sees\nAfter 62 s: \"Your edit could not be made. The new version could not be finished by our playtest: it could not reach the end. Your game is unchanged. That edit was not counted.\" The suggestions under it include \"Make the game a little easier or harder\", which is what was asked.\n\n## Evidence\nData: `docs/study/2026-12-17/data/hive-wardens/` (`revisions.json`, `bundle.json`). The game itself was verified and published eight minutes before, with the simulated player beating Hornet Queen on the third try. The edit cost $0.0018, so the change was made without a model's rewrite and failed in the proof.\n\n## Cause as far as it is known\nNot established. A boss made easier cannot make a game that was just proven unfinishable, so the proof of the edit differs from the proof of the build (another seed, another time budget, the difficulty window for a tough game, or the door this build keeps shut until the story opens it: \"Rose Bed Gate\").\n\n## What a fix must show\nThe same edit on the kept bundle publishes a version with an easier Hornet Queen; a test with a tough boss rush at simulation version 3; then the edit is sent again on the live game.",
+    "number": 271
+  },
+  {
+    "key": "d-hh-01",
+    "owner": "L",
+    "area": "pipeline",
+    "severity": "blocker",
+    "title": "[L] Round D: the hotel mystery is published without its accusation: the game is won by walking to the Long Table, the thief is not among the choices, and the win text says \"You accused Nell Ashby\"",
+    "seen": [
+      "hotel-heron-01"
+    ],
+    "games": [
+      "hotel-heron"
+    ],
+    "body": "**Severity:** blocker · **Area:** pipeline (mysteries told by talking: the accusation, the core of the request) · **Owner:** stream L · **Seen in:** round D (17 December 2026), `hotel-heron` (\"Pearls in the Snow\", game `ya48x73gmqtaz659`), job `fx7w5pie23aahq3h`, live site on the Milestone 4 build\n\n## What the creator sees\nThe prompt: question six guests, search their rooms, catch them in lies by showing what was found, accuse one in the dining room, \"the ending depends on whether I accuse the right guest\". The game is published. The creator is told three changes (two spoons instead of three, four creatures taken out, about 2 minutes instead of 15). Nothing says the questioning and the accusation are not part of the game.\n\n## Evidence\n`docs/study/2026-12-17/bundles/hotel-heron.json`:\n\n- The main quest is five steps: talk to the owner, find the Pass Key, find the Brass Lantern, find the Paint Clasp, reach the Long Table. Reaching the table wins. No step asks the player to question a guest, show a clue or accuse anyone. The simulated player finishes in 2.8 minutes.\n- The owner's dialogue holds an `accuse` node with four choices: Colonel Brask, Vela Hart, Dr. Ormond, Lady Marrow. The thief, Nell Ashby, is not one of them (nor is Felix Dunn), each of the four leads to the `wrong` line, the `right` line can never be reached, and no quest step asks for the talk.\n- Win text: \"You accused Nell Ashby at the Long Table. The Pearls are recovered …\". Lose text: \"The thief slipped away before you named anyone. Show each clue to the guest it matches to break their lie, then accuse the right one at the Long Table.\" The game has no way to lose.\n- Six guests each have a `caught` line for their clue; five of the six clue items are in no quest step.\n\n## Cause as far as it is known\nThis is the part of #36 and #170 that stream L listed as owed: an accusation the model wrote that names only some of the cast is not rebuilt, and the quest goes around it. The check that the core of the request is kept passed a game whose deciding choice is missing, and the text check passed a win line about an act the player never does.\n\n## What a fix must show\nFor this prompt: the accusation is a step of the main quest, offers every suspect, decides the ending, and opens after the guests are questioned; or the job fails and says so. The win and lose texts describe what the game does. A test with an accusation that leaves out the culprit. The game is made again on the live site.",
+    "number": 272
+  }
+]

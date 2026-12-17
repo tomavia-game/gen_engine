@@ -125,6 +125,26 @@ A republished open world starts saved progress over (a browser save is refused w
 
 **Two faults found by the dry run, fixed in `5c6adafb`:** a game was moved only when a report line was true for it (a regional game at version 2 asked to move to 3 stayed at 2 while the report read as a check); and version 3's one line was 261 characters where the report keeps 200. A move now goes by the stored version, each rule has a line of its own for the games it is true for, and a district's dropped wave fights get a sentence.
 
+## The confirming round (17 December, UTC)
+
+Round D on the live site, 00:15 to 01:08, on this milestone's build (`e090fbff`). The page with every result is `docs/study/2026-12-17/ROUND-D.md`.
+
+| What the round was to confirm | Result |
+|---|---|
+| The zombie port city builds (#216) | **confirmed**: "Last Ferry Out" published, 13 missions, crafting and building kept; closed |
+| A content edit on the racing game (#263) | **confirmed**: a night race added as version 4; closed |
+| "Darker caves" as an edit (#265) | confirmed again: version 3 in 17 s |
+| A game of runs gets a new chain each run (#220) | the game is published with `meta.runs` 3; the playthrough decides |
+| New games play by simulation version 3 | yes, in all four published games |
+| A shop as an edit (#264) | made on a new game (31 s); **not made** on the round C game it was filed for: "changed parts of the game you did not ask about" |
+| The sky-islands world builds (#169) | **no**: fails again after 577 s and $2.30; four story missions stuck one after another |
+| A Savant open world (#233) | **not shown**: SubQ was too slow at that hour, the pace check stopped the job, and the creator was told "Something went wrong" (#267) |
+| The hotel mystery builds with its core (#170) | it builds; **the core is lost and the creator is not told** (#272, a blocker) |
+| A boat-racing world (new prompt) | **no**: fails after 446 s and $2.71 (#268, #269) |
+| An easier boss as an edit on a new boss rush | **not made**: "could not be finished by our playtest" (#271) |
+
+Four of seven jobs published; three of five edits published; $13.31. What this says about the milestone: the fixes for city worlds, edits and regional games hold; open worlds that are not cities (islands, water) and a mystery told by talking are not reliable yet. A fifth wave takes these five findings and nothing else.
+
 ## Not in this release
 
 - Five kinds of false promise stay warnings; about fifteen of round C's twenty are of kinds no detector reads yet (`docs/feedback/streams/d-wave4.md`).

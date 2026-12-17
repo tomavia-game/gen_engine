@@ -12,6 +12,8 @@ An issue is put to close when a wave 4 table says its fix is on main (fixed befo
 
 **The rules of simulation version 3 (#69, #131, #162, #211) reach the published games since 19:23 UTC:** the 14 games stored at version 1 were republished at version 3 on the owner's word (`docs/feedback/MILESTONE-4.md`, "After the release").
 
+**After round D (17 December 2026, 01:20 UTC), not yet reconciled row by row:** #216 and #263 are closed as confirmed on the live site; #169, #170, #233, #264 and #36 carry the round's evidence and stay open; six issues were filed from the round's results (#267 to #272: two blockers, three majors, one polish; `2026-12-17/issues-d.json`). 239 issues, 122 closed, 117 open. The rows below are the state of 16 December.
+
 ## Totals
 
 | | Count |

@@ -1,9 +1,4 @@
 {
-  "note": "2026-12-17 confirming round: sky-shepherd of our own study failed as unproven; its log lines and build record",
-  "group": "worker",
-  "pattern": "cycx6j8nz4pvrxsd",
-  "minutes": 150,
-  "context": false,
-  "limit": 300,
-  "record": "cycx6j8nz4pvrxsd"
+  "note": "2026-12-17 nothing asked for: round D's three failed jobs have been read (the Savant job's log, the two open worlds' build records)",
+  "skip": true
 }
