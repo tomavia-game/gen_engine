@@ -986,6 +986,8 @@ describe("mutation suite", () => {
       ...Object.keys(CODES).filter((k) => k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
       // Open-world codes (L1's life.* and C1's city.* among them) and the content limits are exercised by open/mutations.test.ts on the open fixtures.
       ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k.startsWith("life.") || k.startsWith("city.") || k === "text.limit"),
+      // The accusation codes need a game with a question that names its cast: exercised by naming.test.ts on round D's mystery.
+      "accusation.bypass", "accusation.pages",
       // V1 survival-depth codes are exercised by open/wild.test.ts.
       ...Object.keys(CODES).filter((k) => k.startsWith("wild."))]);
     const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));
