@@ -40,4 +40,12 @@ Nothing in `@gen/spec`. `Sections.revision` (pipeline-internal, not stored) now 
 
 ## Gates
 
-GATES
+- Typecheck: `@gen/spec`, `@gen/pipeline`, `@gen/server`: clean.
+- `packages/pipeline/src/revise`, `stages`, `text`, `compile`, `elements/identity.test.ts`, `packages/server/src/revise.test.ts` and `packages/server/src/revise`: 153 files, 1127 passed, 8 skipped. The one failure in that run was the new greeting test, read while its code was being changed; run again with `compile` and `identity`: 66 files, 345 passed.
+- After merging the integration head `fcd82b80`: the pipeline typecheck, and `packages/pipeline/src/revise` with `identity.test.ts` and the server's `revise.test.ts`: 37 files, 376 passed, 8 skipped.
+- Replay gate against `docs/feedback/replay/m5-be9f3819.tsv`: **52 unchanged, 0 fixed, 0 broken, 0 missing** (`last-ferry` fails as in the baseline, `open.source_runs_dry`). It ran at `2fdbc8f2`, before the greeting commit (compile only, which the gate does not run) and before the last merge, which brought stream K's changes to the open-world bot's roads.
+- Not run: the browser flows (no change to the site, the player or the server), anything on the live site.
+
+## Money
+
+One local replay, $0.16. Stream total: about $13.98 of $16.
