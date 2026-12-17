@@ -75,7 +75,7 @@ Earlier trees of the wave, each run by the lead after a merge: CI green on `989f
 
 ## After the release (17 December, UTC)
 
-Written by the lead at 05:50 UTC. Everything here was done on the live site against the Milestone 5 build, with the study's runner, from one address.
+Written by the lead at 05:43 UTC. Everything here was done on the live site against the Milestone 5 build, with the study's runner, from one address.
 
 | When | What | Result |
 |---|---|---|

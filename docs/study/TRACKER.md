@@ -35,7 +35,7 @@ Written by the lead at 04:44 UTC on 17 December; the rows below are as the study
 
 Left open on purpose (minor or polish): #274, #275, #276, #277, #282, #283, #284, #285, #286.
 
-### After the release (written 05:50 UTC, 17 December)
+### After the release (written 05:43 UTC, 17 December)
 
 - **Closed at the release (05:27):** #267, #269, #270, #278, #280, #287. **Closed on live proof (05:33):** #271 (the easier boss edit was made and published), #264 (the shopkeeper edit was made and published).
 - **New:** #288 `[L]` major (the mystery's edit leaves it winnable without naming anyone), #289 `[E]` major (the shop edit's leftovers; a losing choice refused as impossible), #290 `[K]` major (the sky-islands game fails on a hidden stash the test player cannot reach; "the way to secret").
