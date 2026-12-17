@@ -1,9 +1,9 @@
 {
-  "note": "2026-12-17 confirming round: the Savant open world of our own study failed in the brief step with an internal error",
+  "note": "2026-12-17 confirming round: lagoon-cup of our own study failed as unproven; its log lines and build record",
   "group": "worker",
-  "pattern": "r26jr84v35674ejh",
-  "minutes": 120,
-  "context": true,
-  "limit": 400,
-  "record": "r26jr84v35674ejh"
+  "pattern": "m4ayf6yi2uset2d2",
+  "minutes": 150,
+  "context": false,
+  "limit": 300,
+  "record": "m4ayf6yi2uset2d2"
 }
