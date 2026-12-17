@@ -319,6 +319,10 @@ export function craftPlan(p: Planner, r: Recipe, crafts: number, text?: string):
       const have = p.c.inv(input.item);
       const plan = p.sub(`item:${input.item}`, () => `${capitalize(out)} needs ${itemCount(k, input.item, input.n)}. You have ${have}.`, () => p.acquire(input.item, need));
       if (plan) return plan;
+      // An input short and no way found to get it (on a recipe cycle the only way is this very craft: issue #280,
+      // "Make 2 Planks" from Scrap while the Scrap was to be made of Planks). The craft cannot be done, so it is
+      // no step: the caller tries the item's next source (a block, a drop, a shop) or says what the stage wants.
+      return null;
     }
   }
   const station = r.station ? stationSpot(p, r.station) : null;

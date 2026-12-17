@@ -251,8 +251,13 @@ function gather(p: Planner, o: Objective, q: QuestData | null): Plan | null {
     const b = blocks.reduce((a, x) => (x.tier < a.tier ? x : a));
     const tool = toolItem(g.spec, b.tool, b.tier);
     if (tool) {
-      const plan = p.sub(`item:${tool}`, () => `${capitalize(plural(b.name))} need ${itemOne(k, tool)} to mine.`, () => p.acquire(tool, 1));
+      const why = () => `${capitalize(plural(b.name))} need ${itemOne(k, tool)} to mine.`;
+      const plan = p.sub(`item:${tool}`, why, () => p.acquire(tool, 1));
       if (plan) return plan;
+      // No way to the tool: on a recipe cycle it is made of what it mines (issue #280, a Hatchet of Scrap to chop
+      // Scrap). Another source of the item itself (a drop, a shop, a container) is a step the player can take.
+      const other = p.sub(`item:${o.ref}`, why, () => p.acquire(o.ref, p.c.inv(o.ref) + left));
+      if (other) return other;
     }
   }
   let spot: Spot | null = null;
@@ -273,7 +278,11 @@ function gather(p: Planner, o: Objective, q: QuestData | null): Plan | null {
       }
     }
   }
-  return p.go({ text: sentence(`${mineVerb(b0)} ${what}${where ? ` ${where}` : ""}${soFar(have, n)}`), reason: "", spot });
+  // Nothing found that gets the tool or the item: the stage's own words, with the plain truth of what is missing.
+  const low = !ok.length ? blocks.reduce((a, x) => (x.tier < a.tier ? x : a)) : null;
+  const lowTool = low ? toolItem(g.spec, low.tool, low.tier) : "";
+  const reason = p.guiding && low && lowTool ? `${capitalize(plural(low.name))} need ${itemOne(k, lowTool)} to mine.` : "";
+  return p.go({ text: sentence(`${mineVerb(b0)} ${what}${where ? ` ${where}` : ""}${soFar(have, n)}`), reason, spot });
 }
 
 function craft(p: Planner, o: Objective, q: QuestData | null): Plan | null {
