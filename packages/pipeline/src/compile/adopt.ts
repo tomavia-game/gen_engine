@@ -35,6 +35,15 @@ const act = (a: Partial<Action> & { do: string }): Action => ({ ref: "", n: 0, a
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 const names = (text: string, n: Npc) => !!norm(n.name) && ` ${norm(text)} `.includes(` ${norm(n.name)} `);
 
+/** The other pages of the question `node` is a page of (empty for a question on one node). */
+export function otherPages(d: Dialogue, node: Node): Node[] {
+  for (const root of d.nodes) {
+    const pages = pagesOf(d, root);
+    if (pages.length > 1 && pages.includes(node)) return pages.filter((p) => p !== node);
+  }
+  return [];
+}
+
 export interface Naming {
   d: Dialogue;
   /** The first page of the question, then its further pages. */
@@ -44,7 +53,7 @@ export interface Naming {
 }
 
 /** The pages of a question: the node, and the nodes "<id>_2", "<id>_3" its bare last choices lead on to. */
-function pagesOf(d: Dialogue, root: Node): Node[] {
+export function pagesOf(d: Dialogue, root: Node): Node[] {
   const pages = [root];
   for (;;) {
     const link = pages[pages.length - 1]!.choices.find((c) => !c.do.length && c.next.startsWith(`${root.id.slice(0, 36)}_`) && !pages.some((p) => p.id === c.next));

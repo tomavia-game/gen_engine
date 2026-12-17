@@ -23,6 +23,7 @@ So the fault is in compile, in two places, and neither a repair nor the ladder t
 |---|---|---|
 | (b) No choice is cut | A question with more than four choices is asked in pages of three and a fourth choice that leads on ("Someone else" when the choices name people, else "Something else"), from the last page back to the first. Only with no room for pages (40 nodes) does the old cut stand, and compile then says so. | `packages/pipeline/src/compile/compile.ts` (`pageChoices`) |
 | (b) The accusation is a step | New pass `adoptAccusation`, before `buildAccusation`. In a regional game whose winning quest has no `choice` stage, a question that asks the player to name one of the cast (three or more options, each naming a different person, with a word of accusing in the question) becomes the quest's last stage. The right option is the one that leads somewhere else than all the others; else the option naming the one person the win text names. It sets the stage's flag; every other name loses with a plain line. The question opens once the stage before has passed; the model's own condition on it is replaced (it waited for one suspect's confession, which no step asked for). | `packages/pipeline/src/compile/adopt.ts` |
+| (b) Pages and the older passes | A paged question is one question to the passes after it: when `decideChoices` finds the right option on one page, an option on another page that still passes the stage loses too (found on the smoke detective's test data: six names written, and with pages the three on the second page still won); `questionBeforeAccusing` counts every page's names as suspects. | `compile/deciding.ts`, `compile/questioning.ts`, `compile/adopt.ts` (`otherPages`) |
 | (b) Questioning and clues | Nothing new: with the quest ending in a `choice`, wave 4's `questionBeforeAccusing` adds a stage for each guest and each clue, and gates the question on them. | `compile/questioning.ts` (unchanged) |
 | (b) Rebuilt or blocked | Options that leave the culprit out: an option for the person the win text names is added, in the other options' words, leading to the line that names them. When nothing says who is right, the stage is added on a flag no option sets, so `quest.choice_flag_unset` (an error) blocks the build and the model repair is asked; the job fails if that does not mend it. | `compile/adopt.ts` |
 | (c) Endings | New check `text.ending_act` (warning, repaired in code): a win or lose text that speaks of accusing while no quest has a `choice` stage and the win is not decided by a flag. The text pass drops those sentences; an ending left empty is rebuilt from the goal. | `packages/verify/src/text.ts`, `codes.ts`; `packages/pipeline/src/text/templates.ts`, `pass.ts` |
@@ -55,6 +56,10 @@ What is left is a separate rule question, not built: a five-region talking game 
 
 RESULTS
 
+## Not mine, mended on the way
+
+`packages/verify/src/stored-hidden-pickups.test.ts` records how many hidden pickups the stored games hold. Round D's bundles arrived with the integration head and the count was stale (27 in 20; now 32 in 23). Re-counted in this branch; the lead is told, in case the same line is changed elsewhere.
+
 ## Decisions
 
 - **A wrong name loses.** The prompt says the ending depends on the accusation. The model's own wrong line let the player guess again until right, which decides nothing. A wrong name now ends the game as lost with Retry, like the accusation `buildAccusation` writes.
@@ -68,4 +73,5 @@ RESULTS
 - The guide's line for a `choice` stage names the option to take ('choose "Accuse Nell Ashby"'). In a mystery that gives the culprit away. It is the guide's existing behaviour for every choice stage (wave 4's hotel has it too); changing it is a guide change and needs the replay gate on a tree with every stream's work. Told to the lead.
 - The sixth clue has no step when the quest is full (16 stages).
 - The length question above.
+- An edit of a stored mystery that takes the section path compiles its sections again, and would now come out with pages or an adopted accusation the request did not ask for. Stream E's check for unasked changes decides what happens then; not tried.
 - The live game `ya48x73gmqtaz659` is unchanged: a published game is not rebuilt by a compile fix. It needs a new build or a removal; that is the lead's and the owner's call.
