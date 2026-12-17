@@ -39,11 +39,12 @@ import { STORY_DOOR_LINE } from "../compile/storydoors";
 import { CLUE_LINE } from "../compile/clues";
 import { BOAT_LINE } from "../compile/open/boats";
 import { ACCUSATION_LINE } from "../compile/accusation";
+import { ADOPT_LINE } from "../compile/adopt";
 import { QUESTION_LINE } from "../compile/questioning";
 
 /** Openings of compile repairs' creator lines (a repair that changes what the player can do says so in Job.changes). */
 /** Code repairs the creator is told in their own plain sentence: a line of the build that opens with one of these is shown. */
-export const CREATOR_LINES = [ACCUSATION_LINE, QUESTION_LINE, DECIDING_LINE, STORY_DOOR_LINE, CLUE_LINE, CALM_LINE, BOAT_LINE];
+export const CREATOR_LINES = [ACCUSATION_LINE, ADOPT_LINE, QUESTION_LINE, DECIDING_LINE, STORY_DOOR_LINE, CLUE_LINE, CALM_LINE, BOAT_LINE];
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
 import { applyTextFixes } from "../text/keys";

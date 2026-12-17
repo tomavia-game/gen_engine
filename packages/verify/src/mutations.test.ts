@@ -889,6 +889,14 @@ const cases: Case[] = [
   },
 
   {
+    name: "a win text that says the player accused someone in a game with no step that names anyone (#272)", fixture: L,
+    mutate: (s) => {
+      s.win.text = "You accused the fox at the Long Table. The lanterns are safe.";
+    },
+    want: [{ code: "text.ending_act", path: "win.text" }],
+  },
+
+  {
     name: "a choice after every room is no promise when a rule offers it on each cleared room (#221)", fixture: L,
     mutate: (s) => {
       s.progression.xp = true;

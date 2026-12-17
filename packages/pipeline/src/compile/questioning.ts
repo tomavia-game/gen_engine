@@ -14,6 +14,7 @@
  * rules on later stage numbers follow the shift. The creator reads one line (`QUESTION_LINE`).
  */
 import { isAccusePage } from "./accusation";
+import { otherPages } from "./adopt";
 import { QUEST_STAGES_MAX, type GameSpec } from "@gen/spec";
 import { staticSupply } from "@gen/verify";
 import { stepPhrase } from "../text/templates";
@@ -40,7 +41,9 @@ export function questionBeforeAccusing(spec: GameSpec, fix: (msg: string) => voi
   const setsFlag = (n: Node) => n.choices.some((c) => c.do.some((a) => a.do === "set_flag" && a.ref === flag));
   const asks = spec.dialogues.flatMap((d) => {
     const paged = d.nodes.some((n) => isAccusePage(n.id) && setsFlag(n));
-    return d.nodes.filter((n) => setsFlag(n) || (paged && isAccusePage(n.id))).map((n) => ({ d, n }));
+    // Pages compile made of a question written with more than four choices count like the builder's own pages.
+    const pageOf = new Set(d.nodes.filter(setsFlag).flatMap((n) => otherPages(d, n)));
+    return d.nodes.filter((n) => setsFlag(n) || (paged && isAccusePage(n.id)) || pageOf.has(n)).map((n) => ({ d, n }));
   });
   if (!asks.length) return;
   const asker = spec.npcs.find((p) => asks.some((a) => a.d.id === p.dialogue))?.id ?? "";
