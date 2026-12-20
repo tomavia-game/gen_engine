@@ -2,7 +2,7 @@ import { link, mkdir, readFile, readdir, rename, rm, writeFile, copyFile as fsCo
 import { existsSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { randomBytes } from "node:crypto";
-import { TELEMETRY_LIMITS, parseTelemetryBatch, type AssetManifest, type ReferenceCard, type Shot, type TelemetryBatch } from "@gen/spec";
+import { TELEMETRY_LIMITS, parseTelemetryBatch, type AssetManifest, type FeedbackEntry, type ReferenceCard, type Shot, type TelemetryBatch } from "@gen/spec";
 import { dayKey } from "../util";
 import {
   EMPTY_MANIFEST,
@@ -29,6 +29,7 @@ import type { Job } from "@gen/spec";
  *   db/telsalt/<day>.json       the telemetry sender-hash secret of one UTC day (private)
  *   db/teldata.json             the live copy of the play-data aggregates (private)
  *   db/builds/<jobId>.json     build records (operator-only, never served)
+ *   db/feedback/<at>-<id>.json player feedback (private, never served)
  *   <dataDir>/files/<key>        public files (bundles, per-game assets)
  *   <dataDir>/telemetry/<day>/<minute ms>#<random>.json   raw play telemetry, { receivedAt, batch, newSender? },
  *                                arrival in whole minutes (telemetryKey);
@@ -240,6 +241,25 @@ export class LocalStorage implements Storage {
   async getCounter(name: string): Promise<number> {
     const cur = await this.readJson<{ n: number; expires: number }>(this.db("counters", `${encodeURIComponent(name)}.json`));
     return cur && cur.expires > Date.now() ? cur.n : 0;
+  }
+
+  async putFeedback(entry: FeedbackEntry): Promise<void> {
+    await this.writeAtomic(this.db("feedback", `${String(entry.at).padStart(15, "0")}-${encodeURIComponent(entry.id)}.json`), JSON.stringify(entry));
+  }
+
+  async listFeedback(limit: number): Promise<FeedbackEntry[]> {
+    let names: string[];
+    try {
+      names = await readdir(this.db("feedback"));
+    } catch {
+      return [];
+    }
+    const out: FeedbackEntry[] = [];
+    for (const name of names.filter((n) => n.endsWith(".json")).sort().reverse().slice(0, limit)) {
+      const e = await this.readJson<FeedbackEntry>(this.db("feedback", name));
+      if (e) out.push(e);
+    }
+    return out;
   }
 
   async putBuildRecord(jobId: string, json: string): Promise<void> {

@@ -238,3 +238,15 @@ The export leaves batches younger than its settle window for the next run: three
 - **Intake runs inside the 30-second API request.** Its model call is capped at 30 seconds by its own deadline, which leaves little margin under the Lambda timeout and Vercel's proxy.
 - **The library sync uploads** `library/_jobs/` and `library/ledger.jsonl` to the public CDN along with the art. They contain no secrets, only generation records and costs.
 - **Stale comment.** `deploy-aws.yml` says branches other than `main` use `auto` "while @gen/pipeline is not merged yet"; the pipeline is merged, and `auto` now selects the real pipeline.
+
+## Player feedback
+
+Every play page has a **Feedback** button: a player picks 1 to 5 stars (optional) and writes up to
+`FEEDBACK_LIMITS.maxChars` characters (`packages/spec/src/feedback.ts`). `POST /api/games/:id/feedback`
+stores it privately (DynamoDB items under `pk = "feedback"`, local `db/feedback/`), with the game's
+id and version and nothing about the sender; one address may send `FEEDBACK_LIMITS.perIpPerDay` a day.
+
+Read it at **`/feedback`** on the site: one card per game with its picture, tagline, synopsis, a link
+to play it and every piece of feedback, newest first. The page asks for a key: `FEEDBACK_KEY` on the
+API if set, otherwise the access code (`CREATE_ACCESS_CODE`); with neither (local development) it is
+open. The same list is `GET /api/feedback` with the key in `x-feedback-key` or `?key=`.

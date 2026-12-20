@@ -1,4 +1,4 @@
-import { PLAN_LIMITS, REVISION_LIMITS, type ApiHealth, type GameBundle, type GameRecord, type Job, type MatureTheme, type ModelChoice, type RevisionInfo } from "@gen/spec";
+import { FEEDBACK_LIMITS, PLAN_LIMITS, REVISION_LIMITS, parseFeedback, type ApiHealth, type FeedbackEntry, type FeedbackListItem, type GameBundle, type GameRecord, type Job, type MatureTheme, type ModelChoice, type RevisionInfo } from "@gen/spec";
 import type { ApiContext, ServerDeps } from "./deps";
 import { HttpError, badRequest, conflict, notFound, refused } from "./errors";
 import { assertAccessCode, assertBudget, recordSpend, takeIpSlot } from "./guards";
@@ -466,6 +466,41 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     return json(200, { game: publicGame(await saveGameControls(deps, game, body.controls)) });
   }
 
+  /** POST /api/games/:id/feedback: a player's feedback on a game. Nothing about the sender is stored. */
+  async function sendFeedback(id: string, request: Request, ctx: ApiContext | undefined): Promise<Response> {
+    const body = await readJson(request, LIMITS.json);
+    const parsed = parseFeedback(body);
+    if (typeof parsed === "string") throw badRequest(parsed);
+    const game = await storage.getGame(checkId(id));
+    if (!game) throw notFound("That game does not exist.");
+    const ip = clientIp(config, request, ctx?.clientIp);
+    if ((await storage.addToCounter(`fbip#${ip}#${dayKey()}`, 1, COUNTER_TTL_SECONDS)) > FEEDBACK_LIMITS.perIpPerDay) {
+      throw new HttpError(429, "rate_limited", "You have sent a lot of feedback today. Please come back tomorrow.");
+    }
+    const entry: FeedbackEntry = { id: newId(), gameId: game.id, version: game.version, at: Date.now(), ...parsed };
+    await storage.putFeedback(entry);
+    return json(200, { ok: true });
+  }
+
+  /** GET /api/feedback: every piece of feedback, newest first, with its game. Operator-only (config.feedbackKey). */
+  async function listFeedback(request: Request, url: URL): Promise<Response> {
+    if (config.feedbackKey) {
+      const given = (request.headers.get("x-feedback-key") ?? url.searchParams.get("key") ?? "").trim().toLowerCase();
+      if (given !== config.feedbackKey.toLowerCase()) throw new HttpError(401, "unauthorized", "The feedback list needs its key.");
+    }
+    const raw = Number(url.searchParams.get("limit"));
+    const limit = Number.isInteger(raw) && raw > 0 ? Math.min(raw, FEEDBACK_LIMITS.maxList) : FEEDBACK_LIMITS.maxList;
+    const entries = await storage.listFeedback(limit);
+    const games = new Map<string, StoredGame | null>();
+    const items: FeedbackListItem[] = [];
+    for (const e of entries) {
+      if (!games.has(e.gameId)) games.set(e.gameId, await storage.getGame(e.gameId));
+      const g = games.get(e.gameId);
+      items.push({ ...e, title: g?.title ?? "(deleted game)", tagline: g?.tagline ?? "", synopsis: g?.synopsis ?? "", thumbUrl: g?.thumbUrl ?? "" });
+    }
+    return json(200, { feedback: items });
+  }
+
   async function serveFile(path: string, request: Request): Promise<Response> {
     if (!(storage instanceof LocalStorage)) throw notFound();
     const decoded = decodeURIComponent(path);
@@ -528,6 +563,8 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       "games/:id/publish": ["POST", () => publishGame(id, request, url)],
       "telemetry/": ["POST", () => postTelemetry(request, ctx)],
       "games/:id/controls": ["POST", () => saveControls(id, request)],
+      "games/:id/feedback": ["POST", () => sendFeedback(id, request, ctx)],
+      "feedback/": ["GET", () => listFeedback(request, url)],
     };
     if (parts.length > 5) throw notFound();
     const shape = parts.length === 2 ? `${resource}/` : `${resource}/:id${action ? `/${parts.slice(3).join("/")}` : ""}`;

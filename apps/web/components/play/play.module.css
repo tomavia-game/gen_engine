@@ -584,3 +584,32 @@
   box-shadow: none;
   animation: none;
 }
+
+/* --------------------------------------------------------------- feedback */
+.feedbackStars {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 10px;
+}
+.feedbackStar {
+  font-size: 28px;
+  line-height: 1;
+  background: none;
+  border: 0;
+  padding: 2px;
+  cursor: pointer;
+  color: rgba(0, 0, 0, 0.25);
+}
+.feedbackStar[data-on] {
+  color: #c08a1e;
+}
+.feedbackText {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  background: rgba(255, 255, 255, 0.6);
+  resize: vertical;
+}

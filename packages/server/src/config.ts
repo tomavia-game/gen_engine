@@ -20,6 +20,12 @@ export interface Config {
   /** When set, POST /api/jobs must present it (body accessCode or x-access-code header). */
   createAccessCode?: string;
   maxPromptChars: number;
+  /**
+   * The key GET /api/feedback (the operator's list of player feedback) asks for, in the
+   * x-feedback-key header or ?key=. FEEDBACK_KEY, else the access code. With neither set
+   * (local development) the list is open.
+   */
+  feedbackKey?: string;
   /** Comma-separated origins (or "*") allowed by CORS in the handler. Empty disables handler CORS. */
   allowedOrigins: string[];
   /** Use the leftmost X-Forwarded-For entry as the client IP (set when behind a trusted proxy). */
@@ -147,6 +153,7 @@ export function loadConfig(env: Env = process.env): Config {
     maxJobsPerIpPerDay: num(env, "MAX_JOBS_PER_IP_PER_DAY", 8),
     dailySpendCapUsd: num(env, "DAILY_SPEND_CAP_USD", 50),
     createAccessCode: env.CREATE_ACCESS_CODE?.trim() || undefined,
+    feedbackKey: env.FEEDBACK_KEY?.trim() || env.CREATE_ACCESS_CODE?.trim() || undefined,
     maxPromptChars: num(env, "MAX_PROMPT_CHARS", 600),
     allowedOrigins: (env.ALLOWED_ORIGIN ?? "")
       .split(",")

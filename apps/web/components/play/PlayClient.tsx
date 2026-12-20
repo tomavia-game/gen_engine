@@ -14,6 +14,7 @@ import { Glyph } from "../Glyph";
 import { JobNotes } from "../make/JobNotes";
 import { Player } from "../player/Player";
 import { useCreatorArea } from "./creator/CreatorArea";
+import { FeedbackDialog } from "./FeedbackDialog";
 import { ControlsSave, useSaveControls } from "./ControlsSave";
 import { PublishDialog } from "./PublishDialog";
 import { useFullscreen, useIdle, usePlayLock, usePortraitHint } from "./hooks";
@@ -42,6 +43,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   const [dataCard, setDataCard] = useState(false);
   // Only for an old draft made before every finished game went to the gallery (version 0, unpublished).
   const [publishOpen, setPublishOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   // The creator's note: the game is in the gallery, with the job's notes (lib/notes.ts: what changed, what it reused, ...).
   const [jobNoteGroups, setJobNoteGroups] = useState<JobNoteGroup[]>([]);
   const [noteOpen, setNoteOpen] = useState(false);
@@ -325,6 +327,10 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
           ) : null}
           {isCreator ? <ControlsSave game={game} /> : null}
           {creator.button}
+          <button type="button" className={`btn ${styles.tool}`} onClick={() => setFeedbackOpen(true)} aria-label="Send feedback on this game" data-testid="feedback-open">
+            <Glyph name="book" size={19} />
+            <span className={styles.toolText}>Feedback</span>
+          </button>
           <button type="button" className={`btn ${styles.tool}`} onClick={() => void share()} aria-label="Share this game">
             <Glyph name="share" size={19} />
             <span className={styles.toolText}>Share</span>
@@ -394,6 +400,16 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
           }}
         />
       ) : null}
+
+      <FeedbackDialog
+        open={feedbackOpen}
+        game={game}
+        onClose={() => setFeedbackOpen(false)}
+        onSent={() => {
+          setFeedbackOpen(false);
+          flash("Thanks! Your feedback was sent.");
+        }}
+      />
 
       {creator.overlay}
 

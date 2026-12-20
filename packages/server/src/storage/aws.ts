@@ -10,7 +10,7 @@ import {
   DeleteCommand,
 } from "@aws-sdk/lib-dynamodb";
 import { S3Client, GetObjectCommand, PutObjectCommand, CopyObjectCommand, NoSuchKey } from "@aws-sdk/client-s3";
-import { TELEMETRY_LIMITS, parseTelemetryBatch, type AssetManifest, type Job, type ReferenceCard, type Shot, type TelemetryBatch } from "@gen/spec";
+import { TELEMETRY_LIMITS, parseTelemetryBatch, type AssetManifest, type FeedbackEntry, type Job, type ReferenceCard, type Shot, type TelemetryBatch } from "@gen/spec";
 import { dayKey } from "../util";
 import {
   EMPTY_MANIFEST,
@@ -36,6 +36,7 @@ import {
  *                              gsi1pk="published", gsi1sk=publishedAt for the library listing,
  *                              with ver (the version number, for reading) and rev (the write counter every write is conditional on)
  *   refs          / <gameId>   doc (JSON string): the game's reference card; one Query reads them all
+ *   feedback      / <at>#<id>  doc (JSON string): one piece of player feedback; one Query reads them newest first
  *   ctr#<name>    / ctr        n (number), ttl          per-IP daily jobs, daily spend, telemetry caps
  *                              (ctr#telok#<session id>: that session's first batch was accepted)
  *   telacc#<game> / acc       doc (JSON string), ttl 1 year: the telemetry export's accumulator for a game
@@ -328,6 +329,37 @@ export class AwsStorage implements Storage {
   }
 
   /** A DynamoDB item, not an S3 object: the CDN serves every key of the bucket, and a record holds the game as written. */
+  async putFeedback(entry: FeedbackEntry): Promise<void> {
+    const sk = `${String(entry.at).padStart(15, "0")}#${entry.id}`;
+    await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk: "feedback", sk, doc: JSON.stringify(entry) } }));
+  }
+
+  async listFeedback(limit: number): Promise<FeedbackEntry[]> {
+    const out: FeedbackEntry[] = [];
+    let start: Record<string, unknown> | undefined;
+    do {
+      const res = await this.ddb.send(
+        new QueryCommand({
+          TableName: this.table,
+          KeyConditionExpression: "pk = :p",
+          ExpressionAttributeValues: { ":p": "feedback" },
+          ScanIndexForward: false,
+          Limit: limit - out.length,
+          ExclusiveStartKey: start,
+        }),
+      );
+      for (const it of res.Items ?? []) {
+        try {
+          out.push(JSON.parse(it.doc as string) as FeedbackEntry);
+        } catch {
+          // An unreadable item is skipped, never fatal to the list.
+        }
+      }
+      start = res.LastEvaluatedKey as Record<string, unknown> | undefined;
+    } while (start && out.length < limit);
+    return out;
+  }
+
   async putBuildRecord(jobId: string, json: string): Promise<void> {
     await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk: `build#${jobId}`, sk: "build", json, ttl: this.nowSec() + JOB_TTL } }));
   }

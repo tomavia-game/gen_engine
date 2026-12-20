@@ -20,7 +20,7 @@ export function corsHeaders(cfg: Config, request: Request): Record<string, strin
   return {
     "access-control-allow-origin": allow,
     "access-control-allow-methods": "GET, POST, OPTIONS",
-    "access-control-allow-headers": "content-type, x-edit-token, x-access-code",
+    "access-control-allow-headers": "content-type, x-edit-token, x-access-code, x-feedback-key",
     "access-control-max-age": "600",
     ...(allow === "*" ? {} : { vary: "Origin" }),
   };

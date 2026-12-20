@@ -1,4 +1,4 @@
-import type { AssetManifest, GameCheck, GameRecord, Job, ReferenceCard, RevisionEntry, Shot, ControlsSpec, TelemetryBatch } from "@gen/spec";
+import type { AssetManifest, FeedbackEntry, GameCheck, GameRecord, Job, ReferenceCard, RevisionEntry, Shot, ControlsSpec, TelemetryBatch } from "@gen/spec";
 import { newId } from "../util";
 
 /** A job as stored: the public Job minus the edit token, plus server-only fields. */
@@ -281,6 +281,13 @@ export interface Storage {
    */
   putPlayData(data: PlayData): Promise<void>;
   getPlayData(): Promise<PlayData | null>;
+
+  /**
+   * Player feedback on games (feedback.ts in @gen/spec). Private: never in the bucket, never
+   * under /api/files/. Listed newest first, at most `limit`.
+   */
+  putFeedback(entry: FeedbackEntry): Promise<void>;
+  listFeedback(limit: number): Promise<FeedbackEntry[]>;
 
   /** Public base URL of the asset library (no trailing slash). */
   libraryBase(): string;

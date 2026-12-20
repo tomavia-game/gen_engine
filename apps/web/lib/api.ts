@@ -7,7 +7,7 @@
  * exponential backoff. Calls that are not safe to repeat (creating a job)
  * only retry when the server says it did not process the request.
  */
-import type { ApiHealth, ApproveJobRequest, CreateJobRequest, GameBundle, GameRecord, Job, ModelChoice, ReviseGameRequest, Shot, ControlsSpec, SaveControlsRequest } from "@gen/spec";
+import type { ApiHealth, ApproveJobRequest, FeedbackListItem, SendFeedbackRequest, CreateJobRequest, GameBundle, GameRecord, Job, ModelChoice, ReviseGameRequest, Shot, ControlsSpec, SaveControlsRequest } from "@gen/spec";
 import { getAccessCode } from "./creator";
 import { offeredModels } from "./models";
 
@@ -241,6 +241,16 @@ export function createApiClient(opts: ApiClientOptions = {}) {
       const init = json("POST", body);
       init.headers = { ...(init.headers as Record<string, string>), "x-edit-token": editToken };
       return (await request<{ game: GameRecord }>(path(`/games/${enc(id)}/controls`), init, "unprocessed-only")).game;
+    },
+    /** A player's feedback on a game. Not repeated on failure, so it is never stored twice. */
+    async sendFeedback(id: string, body: SendFeedbackRequest): Promise<void> {
+      await request<{ ok: true }>(path(`/games/${enc(id)}/feedback`), json("POST", body), "unprocessed-only");
+    },
+    /** The operator's list of every piece of feedback, newest first. */
+    async listFeedback(key: string): Promise<FeedbackListItem[]> {
+      const init = json("GET");
+      init.headers = { ...(init.headers as Record<string, string>), "x-feedback-key": key };
+      return (await request<{ feedback: FeedbackListItem[] }>(path("/feedback"), init, "idempotent")).feedback;
     },
     async listGames(limit = 24): Promise<GameRecord[]> {
       return (await request<{ games: GameRecord[] }>(path(`/games?limit=${limit}`), json("GET"), "idempotent")).games;
