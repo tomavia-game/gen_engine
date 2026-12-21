@@ -1,6 +1,8 @@
 {
-  "note": "2026-12-21 clearing the previous check so the next push can ask for it again",
+  "note": "2026-12-21 release of player feedback (a form on every play page, a private /feedback list): every published game is checked on the new build before the site follows; nothing is published by this check",
   "deleteGames": [
     "8tbip5hc2yvqnfwm"
-  ]
+  ],
+  "republish": "all",
+  "republishMark": false
 }
