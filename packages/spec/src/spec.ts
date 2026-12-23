@@ -861,11 +861,13 @@ export type ChecklistItem = z.infer<typeof ChecklistItem>;
  * The current generator version (meta.gen). 2: a top arena places the pylons a defend stage names in the
  * arena (#69 d), and wave and defend attackers go for a defend target nearer than the player (#69 c).
  */
-export const GEN_VERSION = 2;
+export const GEN_VERSION = 3;
 /** The first generator version with the defended-pylon placement in a top arena (#69 d). */
 export const GEN_ARENA_PYLONS = 2;
 /** The first generator version whose wave and defend attackers go for a defend target nearer than the player (#69 c). */
 export const GEN_SIEGE = 2;
+export const GEN_PEOPLE_SEEN = 3;
+export const GEN_PEOPLE_AT = 3;
 
 /**
  * The current simulation version (meta.sim), the twin of GEN_VERSION for the rules a game is played by.
