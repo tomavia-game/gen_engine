@@ -3,7 +3,7 @@
  * a freshly generated world, reported as PlaytestResult rows plus issues a
  * repair model can act on (where the bot got stuck, on what, and why).
  */
-import type { BuiltWorld, GameSpec, Issue } from "@gen/spec";
+import type { BuiltWorld, Difficulty, GameSpec, Issue } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import type { VerifyStage } from "../pipeline";
 import { Bot, type PlaytestRun, type Wallet } from "./bot";
@@ -14,6 +14,9 @@ import { carelessPushes } from "./careless";
 import { permadeathIssues } from "./permadeath";
 import { OPENING_SECONDS, openingIssues } from "./opening";
 import { keepOf } from "./keep";
+import { namedGoods, shopPriceIssues } from "./human/shops";
+import { keepOrder } from "./world";
+import { enemyCost, hazardFalls, hazardWords, regionTally } from "./hurt";
 
 export interface PlayOptions {
   seed: number;
@@ -32,8 +35,11 @@ export interface PlayOptions {
 
 export function playthrough(spec: GameSpec, world: BuiltWorld, o: PlayOptions): { bot: Bot; run: PlaytestRun } {
   const sim = createSim({ spec, world, seed: o.seed, balance: o.balance });
-  const bot = new Bot(sim, spec, { seed: o.seed, skill: o.skill ?? "mid", maxSeconds: playCap(spec, o.maxSeconds), hints: o.hints, trace: o.trace, maxBossAttempts: o.maxBossAttempts ?? 2, human: o.human, ...(o.deadline !== undefined ? { deadline: o.deadline } : {}) });
-  return { bot, run: bot.run() };
+  const tally = regionTally(sim);
+  const bot = new Bot(sim, spec, { onEvents: tally.take, seed: o.seed, skill: o.skill ?? "mid", maxSeconds: playCap(spec, o.maxSeconds), hints: o.hints, trace: o.trace, maxBossAttempts: o.maxBossAttempts ?? 2, human: o.human, ...(o.deadline !== undefined ? { deadline: o.deadline } : {}) });
+  const run = bot.run();
+  tally.attach(run.regions);
+  return { bot, run };
 }
 
 /** Issues for one playtest: softlocks with their place and objective, unreachable ledges, missing spawns. */
@@ -111,8 +117,11 @@ export function regionIssues(spec: GameSpec, run: PlaytestRun): Issue[] {
     if (!reg || reg.boss) continue;
     const share = r.damage / Math.max(1, r.maxHp);
     if (r.deaths > 0 || share > 2) {
-      out.push(issue("playtest.region_hard", `regions[${ri}]`, `${id} cost the mid-skill bot ${r.deaths} deaths and ${Math.round(share * 100)}% of its health in ${Math.round(r.seconds)}s.`,
-        `Lower ${id}'s difficulty or thin its enemy mix; auto-balance scales the enemy damage there.`));
+      const cost = enemyCost(r, reg.enemies.map((e) => e.enemy));
+      const hazards = hazardWords(hazardFalls(r));
+      const foes = cost.falls > 0 || cost.damage * 2 >= r.damage;
+      out.push(issue("playtest.region_hard", `regions[${ri}]`, `${id} cost the mid-skill bot ${r.deaths} deaths${hazards ? ` (${hazards})` : ""} and ${Math.round(share * 100)}% of its health in ${Math.round(r.seconds)}s.`,
+        foes ? `Lower ${id}'s difficulty or thin its enemy mix; auto-balance scales the enemy damage there.` : `Its hazards did this, not its enemies: take a hazards beat out of ${id} or lower its difficulty. Auto-balance has no number for hazards.`));
     } else if (reg.enemies.length && share < 0.03 && r.seconds > 20) {
       out.push(issue("playtest.region_trivial", `regions[${ri}]`, `${id} cost the mid-skill bot almost nothing (${Math.round(share * 100)}% health in ${Math.round(r.seconds)}s).`,
         `Raise ${id}'s difficulty or add a gauntlet or ambush beat if it should threaten the player.`));
@@ -177,6 +186,37 @@ export function shopIssues(spec: GameSpec, wallet: Wallet, opts: { fix: boolean 
   return out;
 }
 
+const SHOP_SKILL = { relaxed: "low", standard: "mid", tough: "high" } as const;
+
+export function namedPrices(spec: GameSpec, wallets: readonly { who: string; wallet: Wallet; won: boolean }[], difficulty: Difficulty): Issue[] {
+  const best = new Map<string, { price: number; found: Issue }>();
+  const at = (s: GameSpec, path: string) => { const m = /^npcs\[(\d+)\]\.shop\[(\d+)\]/.exec(path)!; return { ni: Number(m[1]), good: s.npcs[Number(m[1])]!.shop[Number(m[2])]! }; };
+  for (const w of wallets) {
+    const trial = structuredClone(spec);
+    for (const found of shopPriceIssues(trial, w.wallet, { difficulty, who: w.who, fix: true, won: true })) {
+      if (!found.fixed || found.code !== "human.shop_named") continue;
+      const { ni, good } = at(trial, found.path);
+      const met = w.wallet.marks.findIndex((m) => m.kind === "region" && m.id === spec.npcs[ni]!.region);
+      if (!w.won && !w.wallet.marks.slice(met + 1).some((m) => m.kind === "boss")) continue;
+      const price = good.price;
+      if (price < (best.get(found.path)?.price ?? Infinity)) best.set(found.path, { price, found });
+    }
+  }
+  const out: Issue[] = [];
+  const was = spec.npcs.map((n) => n.shop.map((e) => e.price));
+  for (const [path, { price, found }] of best) {
+    const { good } = at(spec, path);
+    if (good.price <= price) continue;
+    good.price = price;
+    out.push({ ...found, code: "playtest.shop_unaffordable", severity: "warn" });
+  }
+  for (const [path, { price }] of best) {
+    const { ni, good } = at(spec, path);
+    out.push(...keepOrder(spec, ni, was[ni]!, was[ni]![spec.npcs[ni]!.shop.indexOf(good)]!, price, "playtest.shop_unaffordable"));
+  }
+  return out;
+}
+
 export const playtestStage: VerifyStage = {
   name: "playtest",
   kind: "dynamic",
@@ -206,6 +246,19 @@ export const playtestStage: VerifyStage = {
       const shops = shopIssues(fixed, d.main.bot.wallet, { fix: true });
       if (shops.some((i) => i.fixed)) ctx.spec = fixed;
       ctx.report.issues.push(...shops);
+    }
+    if (d.main && namedGoods(ctx.spec).size > 0) {
+      const difficulty = spec.meta.difficulty;
+      const skill = SHOP_SKILL[difficulty];
+      const wallets = [{ who: "mid-skill bot", wallet: d.main.bot.wallet, won: d.main.run.result.outcome === "won" }];
+      if (skill !== "mid") {
+        const other = playthrough(spec, worldFor(ctx, d.main.seed), { seed: d.main.seed, skill, maxSeconds: ctx.options.maxSeconds, hints: d.hints, ...(keep ? { balance: { ...keep.start } } : {}) });
+        wallets.push({ who: `${skill}-skill bot`, wallet: other.bot.wallet, won: other.run.result.outcome === "won" });
+      }
+      const fixed = structuredClone(ctx.spec);
+      const named = namedPrices(fixed, wallets, difficulty);
+      if (named.length) ctx.spec = fixed;
+      ctx.report.issues.push(...named);
     }
     // The first minutes as a newcomer plays them (opening.ts): a fall outside a boss fight is a difficulty cliff.
     const first = seeds[0]!;

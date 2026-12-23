@@ -169,3 +169,17 @@ Stream L's run on `439cf80d` against `m5-be9f3819.tsv`: 51 unchanged, 1 changed,
 The change: the side-view bot steers off a bounce pad, and its route map counts a door as open as soon as its gate is met. Both can move how the bot plays a stored regional game; no stored verdict moved. The three new lines are this round's bundles (`museum-night`, `pharaoh-tiles`, `ronin-bridge`), all PASS.
 
 Against `main-before.tsv` the same run lists 17 broken, 1 fixed and 7 changed lines. None is this change's: each has the same verdict and codes in `m5-be9f3819.tsv`, made before it, and is explained in the sections above. The result is not kept as a baseline.
+
+## Round F, proving, worker E (#301 and the pay check of #86; against `m5-be9f3819.tsv`): 52 unchanged, 0 broken, 3 new
+
+The change: only the enemies that dealt a place's falls are eased, enemies that do not come back pay their drops once, and shop prices follow what the world and the bots pay. No verdict and no list of codes of a stored game moved. Against `main-before.tsv` the run shows 17 `BROKEN`, 1 `FIXED` and 7 `CHANGED` lines plus the later rounds' bundles; none is this change's: the 52 lines that `m5-be9f3819.tsv` holds are identical, so every one was there before it. A run of the same base with only the bot's route changes also gives the same 55 lines.
+
+The new lines are round F's bundles:
+
+| Line | Result | Cause | Owner |
+|---|---|---|---|
+| `ronin-bridge`, seed 1356509552 | PASS | New bundle. Its shop is repaired on the way: bracer 15 to 2, Iron Armour 30 to 13, rice ball 5 to 2 (the world pays at most 22 coins, 13 expected; the bots hold 2 to 5 before the boss) | E |
+| `pharaoh-tiles`, seed 637136993 | PASS | New bundle. Its falls are on spikes, so `jackal_statue.damage` stays as written | E |
+| `museum-night`, seed 1025527966 | PASS, `inject.quest_stage` | New bundle. The same code stands on the tree before this change; its falls are on spikes, so `night_guard.damage` stays as written | E |
+
+One more stored game gets another price from verification: `drowned-archive` of 2026-12-14 (Steel Quill 60 to 4).

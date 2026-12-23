@@ -11,8 +11,9 @@
  * (every branch, once); rule actions when the trigger is met (once, or without
  * bound for `once: false`); quest `then` and rewards as stages complete, with
  * deliveries consuming what they take; boss drops at chance 1 (once); enemy
- * drops (without bound once a dropping enemy is in reach); shops (without
- * bound when the currency is). Repeat until nothing changes.
+ * drops (drops.ts: one copy per drop and enemy, without bound only from enemies
+ * that come back, and in open worlds); shops (without bound when the currency
+ * is, otherwise what the most money ever held buys). Repeat until nothing changes.
  *
  * What remains closed at the fixed point, with the count held at that moment,
  * is a shortfall: an `items` gate the player stands before with too few
@@ -35,6 +36,7 @@ import { playerHitDamage } from "../fairness";
 import { GIVING_OBJECTS } from "../supply";
 import { flagUses } from "../dialogue";
 import { forEachActionList } from "../view";
+import { enemyDrops, siegeDrops, spawnedAs, unlistedWaves, type Drop } from "./drops";
 
 export interface Shortfall {
   kind: "gate" | "collect" | "deliver";
@@ -59,6 +61,8 @@ export interface CountResult {
   /** Highest count held at any point, per item; Infinity when renewable. */
   peak: Map<string, number>;
   renewable: Set<string>;
+  usual: Map<string, number>;
+  fromEnemies: Map<string, number>;
   shortfalls: Shortfall[];
   /** Areas the fixed point entered. */
   entered: Set<string>;
@@ -102,6 +106,9 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
   const held = new Map<string, Map<string, number>>();
   const peak = new Map<string, number>();
   const renewable = new Set<string>();
+  const usual = new Map<string, number>();
+  const fromEnemies = new Map<string, number>();
+  const bought = new Map<string, number>();
   const abilities = new Set<string>(spec.player.abilities);
   const flags = new Set<string>();
   const bosses = new Set<string>();
@@ -120,8 +127,9 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
   const bossInWorld = new Set(Object.values(world.areas).flatMap((a) => a.spawns.filter((s) => s.kind === "boss").map((s) => s.ref)));
 
   const have = (item: string) => (renewable.has(item) ? Infinity : counts.get(item) ?? 0);
-  const gain = (item: string, n: number, from: string) => {
+  const gain = (item: string, n: number, from: string, expected = n) => {
     if (!items.has(item) || n <= 0) return;
+    usual.set(item, (usual.get(item) ?? 0) + expected);
     const c = (counts.get(item) ?? 0) + n;
     counts.set(item, c);
     peak.set(item, Math.max(peak.get(item) ?? 0, c));
@@ -139,6 +147,15 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
     const it = items.get(item)!;
     if (it.kind === "ability" && it.ref) abilities.add(it.ref);
     changed = true;
+  };
+  const lastBoss = spec.win.kind === "boss" ? spec.win.ref : spec.win.kind === "quest" ? spec.quests.find((q) => q.id === spec.win.ref)?.stages.filter((st) => st.objective.type === "defeat").at(-1)?.objective.ref ?? "" : "";
+  const pay = (drops: Drop[]) => {
+    for (const d of drops) {
+      if (spec.open || d.most === Infinity) { forever(d.item); continue; }
+      if (!items.has(d.item)) continue;
+      fromEnemies.set(d.item, (fromEnemies.get(d.item) ?? 0) + d.most);
+      gain(d.item, d.most, d.from, d.usual);
+    }
   };
   const spend = (item: string, n: number) => {
     if (renewable.has(item)) return;
@@ -194,7 +211,7 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
 
   /* ---------------------------------------------------------- spec actions */
   /** `noItems`: run a choice branch's effects but not its item grants (strict counts take those from `branchGives`). */
-  const run = (actions: Action[], from: string, repeat: boolean, noItems = false) => {
+  const run = (actions: Action[], from: string, repeat: boolean, noItems = false, again = repeat) => {
     for (const a of actions) {
       switch (a.do) {
         case "give_item": case "spawn_item":
@@ -205,7 +222,7 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
         case "start_quest": if (!quests.has(a.ref) && spec.quests.some((q) => q.id === a.ref)) { quests.set(a.ref, 0); changed = true; } break;
         case "grant_ability": if (!abilities.has(a.ref)) { abilities.add(a.ref); changed = true; } break;
         case "open": for (const ar of Object.values(world.areas)) for (const s of ar.spawns) if (s.ref === a.ref && !opened.has(`${ar.id}:${s.uid}`)) { opened.add(`${ar.id}:${s.uid}`); changed = true; } break;
-        case "spawn_enemy": if (canDamage) for (const d of spec.enemies.find((e) => e.id === a.ref)?.drops ?? []) if (d.chance > 0) forever(d.item); break;
+        case "spawn_enemy": if (canDamage) pay(enemyDrops(spec, a.ref, again ? Infinity : Math.max(1, a.n), false)); break;
         case "teleport": enter(areaOfRegion(a.ref), `from:${a.ref}`); break;
         default: break;
       }
@@ -222,11 +239,11 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
   };
   const runDialogue = (d: GameSpec["dialogues"][number], from: string) => {
     for (const node of d.nodes) {
-      run(node.do, from, false);
-      if (!strict || !exclusive(node)) { for (const c of node.choices) run(c.do, from, false); continue; }
+      run(node.do, from, false, false, true);
+      if (!strict || !exclusive(node)) { for (const c of node.choices) run(c.do, from, false, false, true); continue; }
       // Only what every committing branch gives is certain.
       const branches = node.choices.filter((c) => c.do.length > 0);
-      for (const c of branches) run(c.do, from, false, true);
+      for (const c of branches) run(c.do, from, false, true, true);
       const gives = branches.map((c) => branchGives(c.do));
       for (const [item, n] of gives[0]!) gain(item, Math.min(...gives.map((g) => g.get(item) ?? 0)), from);
     }
@@ -329,6 +346,7 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
     changed = false;
     for (const id of [...entered.keys()]) {
       const a = world.areas[id]!;
+      if (canDamage && !spec.open) once(`waves:${id}`, () => pay(unlistedWaves(spec, spec.regions.find((r) => r.id === a.regionId), a)));
       // Skip areas with nothing left to find: every relevant spawn taken and every exit followed.
       const pending = a.spawns.some((s) => relevant(s) && !taken.has(`${a.id}:${s.uid}`))
         || a.exits.some((e) => !entered.get(e.toArea)?.has(world.areas[e.toArea]?.anchors[e.toAnchor] ? e.toAnchor : "start"));
@@ -351,14 +369,15 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
             if (!canDamage) break;
             taken.add(uid);
             met.add(s.ref);
-            for (const d of spec.enemies.find((e) => e.id === s.ref)?.drops ?? []) if (d.chance > 0) forever(d.item);
+            pay(enemyDrops(spec, spawnedAs(spec, spec.regions.find((r) => r.id === a.regionId), a, s), 1, !s.dormant));
             changed = true;
             break;
           case "boss":
             if (!canDamage) break;
             taken.add(uid);
             bosses.add(s.ref);
-            for (const d of spec.bosses.find((b) => b.id === s.ref)?.drops ?? []) if (d.chance >= 1) gain(d.item, 1, `boss ${s.ref}`);
+            for (const d of spec.bosses.find((b) => b.id === s.ref)?.drops ?? []) if (d.chance >= 1 && !(s.ref === lastBoss && d.item === spec.progression.currency)) gain(d.item, 1, `boss ${s.ref}`);
+            if (s.ref !== lastBoss) for (const m of new Set(spec.bosses.find((b) => b.id === s.ref)?.phases.flatMap((p) => p.attacks.map((x) => x.minion)))) if (m) pay(enemyDrops(spec, m, Infinity, false));
             changed = true;
             break;
           case "object": {
@@ -404,7 +423,16 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
       const d = spec.dialogues.find((x) => x.id === n.dialogue);
       if (d) once(`dlg:${d.id}`, () => runDialogue(d, `${n.id}'s dialogue`));
       const cur = spec.progression.currency;
-      for (const e of n.shop) if (e.price === 0 || (cur && renewable.has(cur))) forever(e.item);
+      for (const [si, e] of n.shop.entries()) {
+        if (e.price === 0 || (cur && renewable.has(cur))) { forever(e.item); continue; }
+        if (!cur || e.item === cur || spec.open) continue;
+        const key = `${n.id}:${si}`;
+        const can = Math.floor((peak.get(cur) ?? 0) / e.price);
+        const more = can - (bought.get(key) ?? 0);
+        if (more <= 0) continue;
+        bought.set(key, can);
+        gain(e.item, more, `${n.id}'s shop`);
+      }
     }
     spec.rules.forEach((r, ri) => {
       const ok = (() => {
@@ -433,6 +461,7 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
       let k = quests.get(q.id);
       while (k !== undefined && k < q.stages.length) {
         const st = q.stages[k]!;
+        if (st.objective.type === "defend" && canDamage && !spec.open && met.has(st.objective.ref)) once(`siege:${q.id}:${k}`, () => pay(siegeDrops(spec, st.objective.ref)));
         const m = objectiveMet(st.objective);
         if (!m) break;
         if (m === "deliver") {
@@ -491,7 +520,7 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
   for (const b of spec.bosses) for (const d of b.drops) if (d.chance >= 1) addF(d.item, 1);
   forEachActionList(spec, (arr) => (arr as Action[]).forEach((a) => { if (a.do === "give_item" || a.do === "spawn_item") addF(a.ref, Math.max(1, a.n)); }));
   return {
-    placed, specFinite, peak, renewable, shortfalls, entered: new Set(entered.keys()), npcs,
+    placed, specFinite, peak, renewable, usual, fromEnemies, shortfalls, entered: new Set(entered.keys()), npcs,
     closed: [...blocked].map(([k, b]) => `${k} (${b.label}: ${b.gate.kind} ${b.gate.ref} ${b.gate.n})`),
   };
 }
