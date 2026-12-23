@@ -763,6 +763,16 @@ function plateAt(g: Game, cx: number, cy: number): boolean {
   return false;
 }
 
+export const blockHolds = (g: Game, plate: Entity): boolean =>
+  (g.d.state.entities as Entity[]).some((x) => x.alive && x.kind === "object" && x.variant === "push_block" && overlap(g, x, plate, 0.3));
+
+export function blockReaches(g: Game, block: Entity, plate: Entity): boolean {
+  if (g.side) return true;
+  const o = block.obj!;
+  const to = new Set([Math.floor(plate.y) * g.area.w + Math.floor(plate.x)]);
+  return pushReaches(g, block, o.cx, o.cy, to) || pushReaches(g, block, o.sx, o.sy, to);
+}
+
 /**
  * Top view: the block rests off every plate, the area has a plate, and no
  * sequence of pushes brings the block onto one (a push needs the cell ahead
@@ -775,8 +785,14 @@ function blockStuck(g: Game, e: Entity): boolean {
   const w = g.area.w;
   for (const x of g.d.state.entities as Entity[]) if (x.alive && x.variant === "pressure_plate") plates.add(Math.floor(x.y) * w + Math.floor(x.x));
   if (!plates.size) return false;
-  const start = o.cy * w + o.cx;
-  if (plates.has(start)) return false;
+  return !pushReaches(g, e, o.cx, o.cy, plates);
+}
+
+function pushReaches(g: Game, e: Entity, bx: number, by: number, plates: Set<number>): boolean {
+  const o = e.obj!;
+  const w = g.area.w;
+  const start = by * w + bx;
+  if (plates.has(start)) return true;
   const free = (x: number, y: number) => (x === o.cx && y === o.cy) || (!g.grid.blocked(x, y, 0) && g.grid.at(x, y) !== Tile.Pit && !blockAt(g, x, y, e));
   const seen = new Set<number>([start]);
   const queue = [start];
@@ -787,12 +803,12 @@ function blockStuck(g: Game, e: Entity): boolean {
     for (const [dx, dy] of PUSH_DIRS) {
       const n = (cy + dy) * w + cx + dx;
       if (seen.has(n) || !free(cx + dx, cy + dy) || !free(cx - dx, cy - dy)) continue;
-      if (plates.has(n)) return false;
+      if (plates.has(n)) return true;
       seen.add(n);
       queue.push(n);
     }
   }
-  return true;
+  return false;
 }
 
 const PUSH_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
@@ -1039,6 +1055,8 @@ export function updateObject(g: Game, e: Entity): void {
   OBJECT_IMPLS[e.variant]?.update?.(g, e);
 }
 
+export const pickupPull = (g: Game): number => (g.has("magnet") ? FEEL.magnetRange : 1.6) * (1 + (g.mods.pickup_range ?? 0) / 100);
+
 function updatePickup(g: Game, e: Entity): void {
   const p = g.player;
   if (!p.alive) return;
@@ -1053,7 +1071,7 @@ function updatePickup(g: Game, e: Entity): void {
   const dy = py - ey;
   const d = Math.hypot(dx, dy);
   const range = FEEL.pickupRange * (1 + (g.mods.pickup_range ?? 0) / 100);
-  const magnet = (g.has("magnet") ? FEEL.magnetRange : 1.6) * (1 + (g.mods.pickup_range ?? 0) / 100);
+  const magnet = pickupPull(g);
   if (d < range) {
     g.remove(e);
     if (e.uid) memory(g, g.area.id).gone.push(e.uid);
