@@ -5,10 +5,6 @@
  * every count requirement: items gates, collect and deliver stages, and shop
  * prices against finite currency.
  *
- * A price above all the money a regional world can pay is lowered to what a
- * first play is expected to take in (chance drops at their chance); whether a
- * price can be paid at all is asked of the most the world can pay.
- *
  * Code-first fix: when a gate or objective needs a little more than the
  * player can hold at that point (at least half of it exists there), its count
  * is lowered to what exists, in the spec and in the built world, and the
