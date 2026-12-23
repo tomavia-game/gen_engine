@@ -18,6 +18,8 @@ Current pages say how the system works now. `node scripts/docs-check.mjs` (run b
 | [ASSETS.md](ASSETS.md), [OPENWORLD-ASSETS.md](OPENWORLD-ASSETS.md) | The art library, slots, how art is matched and how more is generated. |
 | [OPERATIONS.md](OPERATIONS.md) | Deploying, checking, limits, switches, request files, rollback. |
 
+[design/reference-games.md](design/reference-games.md) holds the notes behind the pattern cards. A test in `packages/design` keeps its card lists in step with the code; it is internal and never reaches a prompt.
+
 Each package has a `README.md` with its entry points, layout, invariants and commands; `packages/sim/ARCHITECTURE.md` goes deeper on the simulation. `AGENTS.md` and `CLAUDE.md` at the root are the working rules.
 
 ## Archive
@@ -27,6 +29,5 @@ Each package has a `README.md` with its entry points, layout, invariants and com
 | [PLAN.md](PLAN.md) | The original build plan. |
 | [FEEDBACK.md](FEEDBACK.md), `feedback/` | The feedback round of 2026-12: stream notes, milestones, reviews, the replay baseline. |
 | `study/` | Playthrough studies of generated games and their root causes. |
-| [design/reference-games.md](design/reference-games.md) | Notes on the reference games the pattern cards were distilled from. |
 
 The replay gate still reads its baseline from `feedback/replay/` and the stored study bundles from `study/`; those files are data, not documentation.
