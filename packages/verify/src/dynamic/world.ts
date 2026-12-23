@@ -32,6 +32,7 @@ import { dyn, issue, planHints, timed, worldFor } from "./shared";
 import { runStatic } from "../static";
 import { sparseAreas } from "../ramp";
 import { mechanicMessage, worldEnemyHits } from "../mechanics";
+import { directionHits, directionMessage, hasDirections, playedSeeds } from "../directions";
 import { forEachActionList } from "../view";
 
 /** A shortfall is fixed by lowering the count only when at least this share of the need exists at that point. */
@@ -286,6 +287,10 @@ export const worldStage: VerifyStage = {
       reconcile(ctx, first.counts);
       for (const seed of seeds.slice(1)) {
         ctx.report.issues.push(...checkWorldCounts(ctx.spec, worldFor(ctx, seed), { fix: false, label: label(seed) }).issues);
+      }
+      if (hasDirections(ctx.spec)) for (const h of directionHits(ctx.spec, playedSeeds(ctx.spec).map((seed) => worldFor(ctx, seed)))) {
+        const m = directionMessage(h);
+        ctx.report.issues.push(issue("text.wrong_direction", h.path, m.message, m.hint));
       }
     });
   },

@@ -9,7 +9,7 @@ import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { gateOpen, type GateSpec } from "../logic/gates";
 import type { Knowledge, Placement } from "./knowledge";
-import { compass, definite, fromPlace, inPlace } from "./words";
+import { definite, fromPlace, inPlace, snappedCompass } from "./words";
 
 /** Everything one recompute needs, gathered once. */
 export class Ctx {
@@ -198,12 +198,7 @@ export class Ctx {
       if (v) return `Take the exit at the ${v} of ${placeInSentence(from)}.`;
       return `Take the exit at the ${h || (nx < 0 ? "left" : "right")} end of ${placeInSentence(from)}.`;
     }
-    // Snap to the four main directions unless the exit really sits in a corner.
-    let dx = nx;
-    let dy = ny;
-    if (Math.abs(nx) < 0.5 * Math.abs(ny)) dx = 0;
-    else if (Math.abs(ny) < 0.5 * Math.abs(nx)) dy = 0;
-    return `Take the ${compass(dx, dy)} exit ${fromPlace(from)}.`;
+    return `Take the ${snappedCompass(nx, ny)} exit ${fromPlace(from)}.`;
   }
 
   /** The target an exit makes in the current area. */

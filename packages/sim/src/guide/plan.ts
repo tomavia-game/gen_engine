@@ -69,7 +69,7 @@ export class Planner {
   /** Quests whose current stage is being planned (see `within`). */
   private planning = new Set<string>();
 
-  constructor(readonly c: Ctx, readonly guiding: boolean) {}
+  constructor(readonly c: Ctx, readonly guiding: boolean, readonly fetching = false) {}
 
   get k() {
     return this.c.k;
@@ -560,6 +560,19 @@ export class Planner {
     return this.go({ text: sentence(`Reach ${name} ${where}`), reason: "", spot: { area: lm.area, x: lm.x, y, label: name } });
   }
 
+  private givenInTalk(item: string): Plan | null {
+    const one = itemOne(this.k, item);
+    for (const act of this.k.itemActs.get(item) ?? []) {
+      if (act.home.type !== "dialogue" || !this.dialogueGives(act)) continue;
+      for (const npc of this.k.dialogueOwners.get(act.home.dialogue) ?? []) {
+        const choice = this.choiceText(act);
+        const plan = this.talk(npc, choice ? `and choose "${choice}" to get ${one}` : `to get ${one}`);
+        if (plan) return plan;
+      }
+    }
+    return null;
+  }
+
   /** Get n of an item (counting what is held): pickups and containers first, then people, shops, quests, foes and rules. */
   acquire(item: string, n: number): Plan | null {
     const k = this.k;
@@ -608,14 +621,8 @@ export class Planner {
       return this.go(this.withHow(plan, p.type === "breakable" ? "step:break" : "step:open", definite(name)));
     }
     const acts = k.itemActs.get(item) ?? [];
-    for (const act of acts) {
-      if (act.home.type !== "dialogue" || !this.dialogueGives(act)) continue;
-      for (const npc of k.dialogueOwners.get(act.home.dialogue) ?? []) {
-        const choice = this.choiceText(act);
-        const plan = this.talk(npc, choice ? `and choose "${choice}" to get ${one}` : `to get ${one}`);
-        if (plan) return plan;
-      }
-    }
+    const given = this.givenInTalk(item);
+    if (given) return given;
     for (const shop of k.shops.get(item) ?? []) {
       const sp = c.nearest(this.alive(shop.npc, "npc"));
       if (!sp) continue;
@@ -830,6 +837,10 @@ export class Planner {
         const toName = isNpc ? npcName(k, o.to) : definite(k.objects.get(o.to)?.name || "altar");
         if (this.guiding && c.inv(o.ref) < 1) {
           const plan = this.sub(`item:${o.ref}`, () => `${capitalize(toName)} is waiting for ${itemCount(k, o.ref, left)}.`, () => this.acquire(o.ref, left));
+          if (plan) return plan;
+        }
+        if (this.fetching && c.inv(o.ref) < 1) {
+          const plan = this.sub(`item:${o.ref}`, () => "", () => this.givenInTalk(o.ref) ?? this.acquire(o.ref, left));
           if (plan) return plan;
         }
         const what = itemCount(k, o.ref, o.n);

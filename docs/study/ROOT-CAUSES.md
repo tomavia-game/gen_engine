@@ -1991,3 +1991,33 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/pipeline/src/assets/placed.test.ts`: on the stored game neither the lost creatures nor the Date Snack is a candidate, a promise that arrives after the preview removes them before the first image, the hero is asked for first even when the match model calls its pick good, and the stored bundle's three pictures are all reported.
 - **Rule:** images are spent on the game as it will ship, as far as code can know it, and what was made is compared with what shipped.
 - **Not covered:** an image call that times out is not made again, so a hero can still keep a poor pick. What the ladder cuts after the images are made can still waste one; the creator is told.
+
+### #320: the sign says "East: Maple Pass", the exit is north
+
+- **Seen in:** round F, "Red Maple Pass" (`ronin-bridge`); severity minor; area pipeline. 12 of the 175 different stored specs (edited versions counted) name a wrong side, in 14 lines; in 12 of the lines the right side is north.
+- **Symptom:** a sign or a villager sends the player to a side of the map with no way out, while the guide names another.
+- **Root cause:** the model writes signs before the map exists and guesses "east" for the next place. The generator puts the way onward in the north wall of a village. Nothing compared the two.
+- **Fix:** stream Promises. `directionHits` (`packages/verify/src/directions.ts`) reads six exact forms that name a region or landmark with a compass word, in signs and conversations of top-view regional games, against the worlds the game is played in, with the guide's own compass (`snappedCompass`, `packages/sim/src/guide/words.ts`, taken out of `exitDirections` unchanged). `fixDirections` (`packages/pipeline/src/text/directions.ts`) writes the right side, or no side when the place is not next door or the runs differ.
+- **Check:** `text.wrong_direction` (a warning); `packages/verify/src/directions.test.ts` ("fails on the stored ronin-bridge game"); `packages/pipeline/src/text/directions.test.ts`.
+- **Rule:** text written before the map gives no side of it unless code has read the map since.
+- **Not covered:** side view, where a sign's "East" is the usual word for the way to the right and the guide says left and right; open worlds; quest lines and toasts, which can show anywhere; a place named in another form than its name.
+
+### #50 (round F): "beat each Bridge Captain" for seals that lie in chests
+
+- **Seen in:** round F, "Red Maple Pass" (`ronin-bridge`), six lines; severity minor; area pipeline. None of the other 104 regional specs among the 175 stored has it, beyond one line the `source` detector already found.
+- **Symptom:** Elder Sato, the place's banner, the summary and the seal's own text say each captain carries a seal. The three seals are in three chests at the bridges; the world holds one captain, 47 tiles or more from any of them.
+- **Root cause:** the writer sees an enemy that drops a seal and an enemy list for the region, and tells of a captain at each bridge. The list is a random mix: how many of a kind are placed, and where, is the generator's. `text.promise_unkept` asked only whether the kind is placed at all.
+- **Fix:** stream Promises. `carrierHits` (`packages/verify/src/carriers.ts`, the detector `carrier` of `mechanicPromiseHits`) reads who is said to carry, drop or be beaten for a thing, and who is to be fought at a landmark, against drops, chests and the played world. The text pass (`MECHANIC_REPAIR_ON` in `packages/pipeline/src/text/mechanics.ts`) puts the true place in the same sentence, and `mendSources` does so for text an edit wrote.
+- **Check:** `text.promise_unkept`; `packages/verify/src/carriers.test.ts` ("fails on the stored ronin-bridge game"); `packages/pipeline/src/text/carriers.test.ts`.
+- **Rule:** a line that says how many of a foe there are, or where, is held against the built world, not against the enemy list.
+- **Not covered:** open worlds; bosses at a landmark; lines that only speak of the foe (Jiro's "A Bridge Captain fights only when you step on the bridge" stays). The game still has one captain: a spec cannot tie an enemy to a landmark.
+
+### #319: the tracker says to bring a letter the player does not have
+
+- **Seen in:** round F, "Red Maple Pass" (`ronin-bridge`), quest "Fumi's errand"; severity minor; area sim.
+- **Symptom:** from the first second the tracker reads "Bring Fumi's Letter to Jiro in Maple Pass." The letter is still with Fumi, and nothing says so.
+- **Root cause:** the planner's "get the item first" step runs only for the guide, and the guide follows main quests. A side quest's line is written in the planner's other mode, which describes the stage and never asks whether the item is held.
+- **Fix:** stream Promises. In a regional game a side quest's `deliver` stage, while none of the item is held, reads and points at where to get it: a person who gives it first, then the guide's other sources (`packages/sim/src/guide/plan.ts`, `fetching`). With the item held, or with no source found, the line is as before. It has no simulation version: no regional bot reads a side quest's line or target. On the 19 stored regional games with such a stage, one bot run each (up to 400 s of play) gave the same guide, main quest, player position and health at every step with and without the change.
+- **Check:** `packages/sim/src/guide/guide.test.ts` ("a side quest's delivery names where to get the item until it is held"); `packages/verify/src/side-fetch.test.ts` (the stored game; the main quest and the guide as before).
+- **Rule:** a tracker line names something the player can do now.
+- **Not covered:** main quests, whose guide line already says it under the stage; open worlds, whose bots read mission lines; a side delivery of several with some already held.

@@ -934,7 +934,9 @@ and no spec id ever reaches a sentence.
   and each area's door cells.
 - **Planner** (`guide/plan.ts`) turns a want into a `Plan` (one imperative
   sentence plus the spot to go to). In instruction mode it describes the quest
-  stage itself; in guide mode it also works back through what is in the way:
+  stage itself (a regional side quest's delivery first names where to get an item
+  the player holds none of, a person who gives it before a chest, because no guide
+  step ever says it for a side quest); in guide mode it also works back through what is in the way:
   a closed exit on the route (any gate kind), a locked door between the player
   and the spot (a 0-1 flood over the area's open cells that counts doors
   crossed, so side view finds doors without proving jumps), a gated chest or

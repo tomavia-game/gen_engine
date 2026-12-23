@@ -102,4 +102,4 @@ describe("stored games: hidden pickups and their reveals", () => {
  * Re-counted on 17 December when round D's four published games and their edited versions were stored: 32 in 23.
  * And again the same day when the three versions edited on the Milestone 5 build were stored: 33 in 24.
  */
-const RECORDED = { pickups: 33, games: 24, revealed: 3 };
+const RECORDED = { pickups: 35, games: 26, revealed: 3 };

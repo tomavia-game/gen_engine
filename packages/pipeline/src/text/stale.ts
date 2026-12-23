@@ -15,6 +15,7 @@ import { abilityPhrase, goneNames, hasSource, livingSpec, namesPhrase, obtainabl
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { finalText, questSummary } from "./final";
+import { directionsLeft, fixDirections } from "./directions";
 import { keepMechanicPromises, MECHANIC_REPAIR, mechanicLeft, shippedWorld } from "./mechanics";
 import { SMALL_TALK, bossSay, directionLine, enforcePlainText, goalTemplate, itemEffect, questTitleTemplate, shopLine, stepLine, stepPhrase, storyTemplate } from "./templates";
 
@@ -191,12 +192,14 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
   // empty by default: the review of c864fda6 showed a false hit deleting true instructions). The rest stay warnings.
   if (MECHANIC_REPAIR.kinds.size) rewrites.push(...keepMechanicPromises(spec, fallback, world));
   rewrites.push(...dropUnkeptPromises(spec));
+  rewrites.push(...fixDirections(spec));
   rewrites.push(...enforcePlainText(spec).rewrites);
   // A line still naming something unkept is a warning: the game is sound, the line is only wrong.
   const left = [
     ...staleNameIssues(spec, gone),
     ...staleNameIssues(spec, unkept).filter((i) => !own(spec, unkept).has(i.path)).map((i): Issue => ({ ...i, code: "text.promise_unkept", severity: "warn" })),
     ...mechanicLeft(spec, world),
+    ...directionsLeft(spec),
   ];
   return { gone, unkept, rewrites, left };
 }

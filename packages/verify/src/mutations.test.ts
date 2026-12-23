@@ -1005,7 +1005,7 @@ describe("mutation suite", () => {
       // On the real table it fires in the pipeline, which sees the resolved art: a state whose stand-in is drawn from
       // the thing's own sprite is missing when that sprite is unresolved (packages/pipeline/src/visuals/plan.test.ts, act.test.ts).
       "visual.state_uncovered",
-      ...Object.keys(CODES).filter((k) => k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
+      ...Object.keys(CODES).filter((k) => k === "text.wrong_direction" || k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
       // Open-world codes (L1's life.* and C1's city.* among them) and the content limits are exercised by open/mutations.test.ts on the open fixtures.
       ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k.startsWith("life.") || k.startsWith("city.") || k === "text.limit"),
       // V1 survival-depth codes are exercised by open/wild.test.ts.

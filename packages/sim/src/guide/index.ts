@@ -101,7 +101,7 @@ export function stageInstruction(g: Game, q: QuestData): { text: string; target:
 
 function instructionIn(c: Ctx, o: Objective, q: QuestData, fallback: string): { text: string; target: ObjectiveTarget | null } {
   let plan: Plan | null = null;
-  const p = new Planner(c, false);
+  const p = new Planner(c, false, !c.g.spec.open && c.g.spec.quests.some((x) => x.id === q.id && !x.main));
   try {
     plan = p.objective(o, q);
   } catch (err) {

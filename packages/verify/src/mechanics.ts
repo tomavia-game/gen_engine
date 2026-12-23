@@ -41,10 +41,11 @@ import { forEachActionList } from "./view";
 import { itemRead } from "./uses";
 import { flagUses } from "./dialogue";
 import { openEnemies } from "./open/presence";
+import { carrierHits } from "./carriers";
 
 type Spec = GameSpec;
 
-export type MechanicKind = "gift" | "source" | "kill" | "ability" | "guard" | "enemy" | "effect" | "buy" | "set" | "dead" | "absent";
+export type MechanicKind = "gift" | "source" | "kill" | "ability" | "guard" | "enemy" | "effect" | "buy" | "set" | "dead" | "absent" | "carrier";
 
 export interface MechanicHit {
   kind: MechanicKind;
@@ -923,12 +924,14 @@ function buyHits(spec: Spec): MechanicHit[] {
 export function worldEnemyHits(spec: Spec, world: BuiltWorld): MechanicHit[] {
   if (spec.open) return [];
   const without = new Set(enemyHits(spec).map((h) => `${h.path}\u0000${h.sentence}`));
-  return enemyHits(spec, world).filter((h) => !without.has(`${h.path}\u0000${h.sentence}`));
+  const placed = enemyHits(spec, world).filter((h) => !without.has(`${h.path}\u0000${h.sentence}`));
+  const said = new Set(mechanicPromiseHits(spec).map((h) => `${h.path}\u0000${h.sentence}`));
+  return [...placed, ...carrierHits(spec, world).filter((h) => !said.has(`${h.path}\u0000${h.sentence}`) && !placed.some((x) => x.path === h.path && x.sentence === h.sentence))];
 }
 
 /** Every mechanic promise the game does not keep. `world`: a built regional world, for enemies placed per region. */
 export function mechanicPromiseHits(spec: Spec, world?: BuiltWorld): MechanicHit[] {
-  const all = [...giftHits(spec), ...sourceHits(spec), ...killHits(spec), ...abilityHits(spec), ...guardHits(spec), ...lostGameHits(spec), ...enemyHits(spec, world), ...setHits(spec), ...deadHits(spec), ...absentHits(spec), ...effectHits(spec), ...buyHits(spec)];
+  const all = [...giftHits(spec), ...sourceHits(spec), ...killHits(spec), ...abilityHits(spec), ...guardHits(spec), ...lostGameHits(spec), ...enemyHits(spec, world), ...setHits(spec), ...deadHits(spec), ...absentHits(spec), ...effectHits(spec), ...buyHits(spec), ...carrierHits(spec, world)];
   // One hit per sentence: the first detector to read it says why.
   const seen = new Set<string>();
   return all.filter((h) => { const k = `${h.path}\u0000${h.sentence}`; if (seen.has(k)) return false; seen.add(k); return true; });
