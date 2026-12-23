@@ -3,6 +3,7 @@ import type { BuiltWorld, GameSpec, ResolvedAssets, SimState, UiCommand, View } 
 import type { HudProps, HudStore, InputKind, InputSource, SaveAccess } from "../contracts";
 import type { GameInput } from "../input/dom";
 import type { Notices } from "./notices";
+import type { KitRuntime } from "./kits/runtime";
 
 export interface HudCtx {
   spec: GameSpec;
@@ -27,6 +28,7 @@ export interface HudCtx {
   graphics?: HudProps["graphics"];
   cameraChoice?: HudProps["camera"];
   controls?: HudProps["controls"];
+  kit?: KitRuntime;
 }
 
 export const HudContext = createContext<HudCtx | null>(null);
