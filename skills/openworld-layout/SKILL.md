@@ -38,7 +38,7 @@ An open world is one seamless map made of districts. Players find their way by n
 11. **Roofs need climbing.** Walkable roofs only when the player has `climb` from the start or from an early mission.
 12. **Nothing the story needs goes in a generated building or a stash.** Loot is money, ammo, food, heals or materials, never a key or a quest item. A mission target sits at a named landmark.
 13. **One collectible** (an item of kind `collectible`) hidden around the world and counted on screen: name it as a set ("Brass Gull Pins"), and give it a reward in a side mission or a rule if any.
-14. **Notes are short reads,** items of kind `note` whose description is the text: two or three plain sentences in a character's voice that add to the story or point at a place ("The crates come in at dawn, Pier Nine. Tell no one."). A note may set a flag, never hold the only copy of a step.
+14. **Notes are short reads,** items of kind `note` whose description is the text: at most three short sentences in a character's hand that add to the story or point at a place ("Crates come in at dawn. Pay the guard, not the gulls."). A note may set a flag, never hold the only copy of a step.
 15. **A `discover` stage needs what it asks for:** enough landmarks of the place kind it names (home excluded), or secrets or interiors for `secret`.
 
 ## Checklist
@@ -51,7 +51,7 @@ An open world is one seamless map made of districts. Players find their way by n
 - [ ] Two to four named landmarks per district, each with a point-of-interest kind?
 - [ ] Every name plain enough to read in "Go to <landmark> in <district>"?
 - [ ] Exploration tiers fit the family; roofs only with `climb`; nothing the story needs in loot or a generated room?
-- [ ] Notes are plain short reads; the collectible is named as a set?
+- [ ] Notes are three short sentences at most; the collectible is named as a set?
 
 ## Examples
 
@@ -62,4 +62,4 @@ An open world is one seamless map made of districts. Players find their way by n
 - Before: a landmark called "The Place Where It Happened".
   After: "Beacon Point" (`tower`): the player can be told "Drive to Beacon Point in Gull Docks".
 - Before (a note): "They know. The water remembers. It always remembers."
-  After: "Torn Note": "The crates come in at dawn at Pier Nine. Pay the guard, not the gulls."
+  After (a note): "Crates come in at dawn. Pay the guard, not the gulls."
