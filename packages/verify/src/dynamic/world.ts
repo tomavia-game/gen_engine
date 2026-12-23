@@ -29,6 +29,7 @@ import { checkWorld, islandsJoined, type CheckIssue } from "@gen/worldgen";
 import type { StageContext, VerifyStage } from "../pipeline";
 import { countWorld, type CountResult, type ReachCache, type Shortfall } from "./count";
 import { dyn, issue, planHints, timed, worldFor } from "./shared";
+import { placementIssues } from "../placement";
 import { runStatic } from "../static";
 import { sparseAreas } from "../ramp";
 import { mechanicMessage, worldEnemyHits } from "../mechanics";
@@ -164,6 +165,7 @@ export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix:
     issues.push(issue("world.check", ri >= 0 ? `regions[${ri}]` : "", `${tag}The world check flags ${ci.kind} in ${ci.area}: ${ci.what}.`,
       `Usually a generator limit; if a playtest also stalls there, simplify the beats of ${ci.area} near that spot.`));
   }
+  issues.push(...placementIssues(spec, world, tag));
   // Islands promised by the brief: every district on its own land, joined only by bridges.
   for (const j of islandsJoined(spec, world)) {
     issues.push(issue("open.islands_joined", "", `${tag}The game asks for islands, but the land of ${j.a} and ${j.b} touches at ${j.x},${j.y} with no bridge between them.`,

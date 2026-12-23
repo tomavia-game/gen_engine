@@ -1,0 +1,44 @@
+import { GEN_ONE_COPY, GEN_OPEN_SECRETS, Tile, type BuiltWorld, type GameSpec, type Issue } from "@gen/spec";
+import { copiesOf, everBreaksBlocks, neededItems, progress, singleItems, type PlacedCopy } from "@gen/worldgen";
+import { issue } from "./dynamic/shared";
+
+export interface DoubledItem { item: string; copies: PlacedCopy[] }
+export interface SealedItem { item: string; copy: PlacedCopy }
+
+const applies = (spec: GameSpec) => !spec.open && spec.meta.view === "top";
+
+export function doubledItems(spec: GameSpec, world: BuiltWorld): DoubledItem[] {
+  if (!applies(spec)) return [];
+  return [...singleItems(spec, world)].map((item) => ({ item, copies: copiesOf(spec, world, item) })).filter((d) => d.copies.length > 1);
+}
+
+export function sealedItems(spec: GameSpec, world: BuiltWorld): SealedItem[] {
+  if (!applies(spec) || everBreaksBlocks(spec)) return [];
+  if (!Object.values(world.areas).some((a) => a.tiles.includes(Tile.Breakable))) return [];
+  const open = progress(spec, world).touch;
+  const held = progress(spec, world, { blocksHold: true }).touch;
+  return [...neededItems(spec)].flatMap((item) => copiesOf(spec, world, item)
+    .filter(({ area, spawn: s }) => held.has(area) && !held.get(area)!(s.x, s.y, false) && !!open.get(area)?.(s.x, s.y, false))
+    .map((copy) => ({ item, copy })));
+}
+
+const at = (c: PlacedCopy) => `${c.spawn.ref} in ${c.area} at ${c.spawn.x},${c.spawn.y}`;
+
+function pathOf(spec: GameSpec, copy: PlacedCopy): string {
+  const object = copy.written ? spec.objects.findIndex((o) => o.id === copy.spawn.ref) : -1;
+  if (object >= 0) return `objects[${object}]`;
+  const region = spec.regions.findIndex((r) => r.id === copy.area);
+  return region >= 0 ? `regions[${region}]` : "";
+}
+
+export function placementIssues(spec: GameSpec, world: BuiltWorld, tag = ""): Issue[] {
+  const severity = (since: number) => ((spec.meta.gen ?? 1) >= since ? "error" : "warn");
+  return [
+    ...doubledItems(spec, world).map(({ item, copies }) => issue("world.item_doubled", pathOf(spec, copies.find((c) => c.written) ?? copies[0]!),
+      `${tag}The game needs ${item} once, but the built world holds ${copies.length}: ${copies.map(at).join("; ")}.`,
+      `Keep one source of ${item}: one object or one treasure beat, in a place the player reaches before the gate it opens.`, severity(GEN_ONE_COPY))),
+    ...sealedItems(spec, world).map(({ item, copy }) => issue("world.item_sealed", pathOf(spec, copy),
+      `${tag}${item} (${at(copy)}) lies behind blocks that only an attack breaks, and the player never has one.`,
+      `Give the player a weapon that breaks blocks, or place ${item} where the player can walk.`, severity(GEN_OPEN_SECRETS))),
+  ];
+}
