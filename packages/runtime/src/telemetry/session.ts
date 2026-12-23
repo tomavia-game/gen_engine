@@ -1,4 +1,4 @@
-import { TELEMETRY_LIMITS, type CameraMode, type GameSpec, type TelemetryBatch, type TelemetryKind } from "@gen/spec";
+import { loadClassOf, screenClassOf, type CameraMode, type GameSpec, type TelemetryBatch, type TelemetryKind } from "@gen/spec";
 import type { SessionHeader } from "@gen/telemetry/record/types";
 import type { InputKind } from "../contracts";
 
@@ -65,6 +65,9 @@ export interface HeaderInput {
   r: "2d" | "3d";
   cam?: CameraMode;
   automated?: boolean;
+  probe?: boolean;
+  width?: number;
+  loadSeconds?: number;
 }
 
 export function automatedBrowser(nav: { webdriver?: boolean } | undefined = (globalThis as { navigator?: { webdriver?: boolean } }).navigator): boolean {
@@ -87,7 +90,8 @@ export function sessionHeader(h: HeaderInput): SessionHeader | null {
   if (h.spec.open && h.r === "3d" && h.cam) header.cam = h.cam;
   if (h.build && BUILD.test(h.build)) header.build = h.build;
   if (h.automated ?? automatedBrowser()) header.auto = true;
+  if (h.probe) header.probe = true;
+  if (h.width !== undefined && h.width > 0) header.scr = screenClassOf(h.width);
+  if (h.loadSeconds !== undefined) header.load = loadClassOf(h.loadSeconds);
   return header;
 }
-
-export const FLUSH_MS = TELEMETRY_LIMITS.flushSeconds * 1000;
