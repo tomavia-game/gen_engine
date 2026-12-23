@@ -69,6 +69,9 @@ export const BATCH_CAPS = {
   help: 20,
   quitPairs: 10,
   restart: 6,
+  fault: 12,
+  ui: 40,
+  cam: 20,
 } as const;
 
 export const TILE_MARGIN = 8;
@@ -178,9 +181,14 @@ function event(l: Lookup, ev: TelemetryEvent): TelemetryEvent | null {
       if (!l.areas.has(ev.a)) return null;
       const p = pointIn(l, ev.a, ev.x, ev.y);
       if (!p) return null;
-      const { gx, gy, ...rest } = ev;
-      const g = gx !== undefined && gy !== undefined ? pointIn(l, ev.a, gx, gy) : null;
-      return at(l, { ...rest, ...p, ...(g ? { gx: g.x, gy: g.y } : {}), dt: stageS(ev.dt) });
+      const { gx, gy, p: pressed, ga, ...rest } = ev;
+      const target = ga !== undefined && l.areas.has(ga) ? ga : undefined;
+      const g = gx !== undefined && gy !== undefined ? pointIn(l, target ?? ev.a, gx, gy) : null;
+      const acts = pressed?.filter((a) => ACTIONS.has(a));
+      return at(l, {
+        ...rest, ...p, ...(g ? { gx: g.x, gy: g.y } : {}), ...(g && target ? { ga: target } : {}),
+        ...(acts && acts.length ? { p: [...new Set(acts)] } : {}), dt: stageS(ev.dt),
+      });
     }
     case "again": {
       const ok = ev.what === "area" ? l.areas.has(ev.id) : ev.what === "boss" ? l.bosses.has(ev.id) : own(c.missions, ev.id);
@@ -191,14 +199,23 @@ function event(l: Lookup, ev: TelemetryEvent): TelemetryEvent | null {
       return { ...ev, n: counter(ev.n), dt: stageS(ev.dt) };
     case "help":
       return optArea(l, at(l, ev));
-    case "quit":
-      return optBoss(l, optArea(l, at(l, { ...ev, played: sessionS(ev.played) })));
+    case "quit": {
+      const { x, y, ...rest } = ev;
+      const p = x !== undefined && y !== undefined && ev.a !== undefined && l.areas.has(ev.a) ? pointIn(l, ev.a, x, y) : null;
+      return optBoss(l, optArea(l, at(l, { ...rest, ...(p ?? {}), played: sessionS(ev.played) })));
+    }
     case "resume":
       return optBoss(l, optArea(l, at(l, ev.played === undefined ? ev : { ...ev, played: sessionS(ev.played) })));
     case "restart":
       return at(l, ev);
     case "end":
       return { ...ev, played: sessionS(ev.played), falls: counter(ev.falls) };
+    case "fault":
+      return optArea(l, at(l, ev));
+    case "ui":
+      return at(l, ev.dt === undefined ? ev : { ...ev, dt: stageS(ev.dt) });
+    case "cam":
+      return ev;
   }
 }
 
@@ -213,7 +230,11 @@ export function sanitizeBatch(batch: TelemetryBatch, closed: ClosedSet): { batch
   }
   const kept = capEvents(clean, batch.seq);
   dropped += clean.length - kept.length;
-  const { build: _build, grid, acts, rebound, fps, auto, cam, ...head } = batch;
+  const {
+    build: _build, grid, acts, rebound, fps, auto, cam,
+    probe: _probe, scr: _scr, load: _load, lost: _lost, hid: _hid, idle: _idle, menu: _menu, path: _path, veh: _veh, wpn: _wpn, dmg: _dmg,
+    ...head
+  } = batch;
   const out: TelemetryBatch = {
     ...head,
     kind: closed.kind,

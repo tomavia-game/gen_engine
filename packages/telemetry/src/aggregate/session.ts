@@ -151,6 +151,8 @@ export class SessionGuard {
           return upTo("quits", SESSION_CAPS.quits);
         case "resume":
           return upTo("resumes", get("quits"));
+        case "fault": case "ui": case "cam":
+          return upTo(e.e, SESSION_CAPS.help);
       }
     };
     const ev: TelemetryEvent[] = [];
