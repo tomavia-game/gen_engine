@@ -2,7 +2,7 @@ import {
   GENRES, OPEN_LENGTH_MINUTES, ONBOARDING_AXES, axisById, designSheet, impliedBy, isGenreId, isOpenGenre, namedSandbox, pickOnboardingQuestions, recipeFor, sheetFamily,
   type AxisId, type GenreId, type Implies, type OnboardingAxis, type SheetId, type SheetQuestion,
 } from "@gen/design";
-import { CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, type CameraMode, type OnboardingQuestion, type OpenFeature, type View } from "@gen/spec";
+import { CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, isHudKit, type CameraMode, type HudKitId, type OnboardingQuestion, type OpenFeature, type View } from "@gen/spec";
 import type { IntakeOut } from "./intake";
 import { clamp, clip, num, slug, str } from "../util/text";
 import { preferenceLines } from "../prompts/preferences";
@@ -28,6 +28,7 @@ export interface Axes {
   camera?: CameraMode;
   size?: "S" | "M" | "L";
   features?: OpenFeature[];
+  hud?: HudKitId;
   notes?: string;
   mature?: boolean;
   decided?: SheetId[];
@@ -318,6 +319,7 @@ export function designChoices(state: IntakeState, answers: Record<string, string
   let camera: CameraMode | undefined;
   let size: DesignChoices["size"];
   let features: OpenFeature[] | undefined;
+  let hud: HudKitId | undefined;
   let text = "";
   const given = new Set<string>();
   const decided = new Set<SheetId>(Object.keys(state.known ?? {}).filter((k) => state.known?.[k as AxisId]) as AxisId[]);
@@ -343,7 +345,10 @@ export function designChoices(state: IntakeState, answers: Record<string, string
     if (isAxis(target)) choice[target] = opt.id;
     else if (target === "camera" && Object.hasOwn(CAMERA_MODES, opt.id)) camera = opt.id as CameraMode;
     else if (target === "size" && (SIZES as readonly string[]).includes(opt.id)) size = opt.id as DesignChoices["size"];
-    else continue;
+    else {
+      if (target === "hud" && isHudKit(opt.id)) hud = opt.id;
+      continue;
+    }
     decided.add(target);
     picked.push(target === "difficulty" ? axisAnswer("difficulty", opt) : { question: q.text, kind: "one", picked: [{ label: opt.label, ...(opt.hint ? { hint: opt.hint } : {}) }] });
   }
@@ -365,6 +370,7 @@ export function designChoices(state: IntakeState, answers: Record<string, string
     ...(open && camera ? { camera } : {}),
     ...(open && size ? { size } : {}),
     ...(open && features ? { features } : {}),
+    ...(hud ? { hud } : {}),
     ...(note ? { notes: note } : {}),
     decided: [...decided],
   };

@@ -19,6 +19,7 @@ The contracts every other package shares: the vocabulary, the `GameSpec` schema,
 | `verify.ts` | `Issue`, `PlaytestResult`, `VerifyReport`, `Verify` |
 | `api.ts` | `Job`, `StageStatus`, `GameRecord`, `GameBundle`, `Shot` |
 | `pipeline.ts` | `PipelineHost`, `RunIntake`, `RunPipeline` |
+| `hud.ts` | `HUD_KITS`, `HUD_AUTO_KITS`, `HudSpec` (the optional `spec.meta.hud`: kit, accent, nav, density, offers), `isHudKit` (docs/HUD.md) |
 
 ## Commands
 

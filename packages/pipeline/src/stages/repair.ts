@@ -70,7 +70,7 @@ export interface Built {
 
 export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textMode" | "host">>, s: Sections, opts: { enforce?: boolean } = {}): Built {
   const elements = !!run.host && elementsOn(run.host.env);
-  const { spec, repairs } = compile({ seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables, open: s.open, ...(elements ? { elements } : {}), ...(s.sim !== undefined ? { sim: s.sim } : {}), ...(s.runs !== undefined ? { runs: s.runs } : {}) });
+  const { spec, repairs } = compile({ seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables, open: s.open, ...(elements ? { elements } : {}), ...(s.sim !== undefined ? { sim: s.sim } : {}), ...(s.runs !== undefined ? { runs: s.runs } : {}), ...(s.hud !== undefined ? { hud: s.hud } : {}) });
   applyTextFixes(spec, s.textFixes);
   const textRewrites = (opts.enforce ?? run.textMode !== "measure") ? enforcePlainText(spec).rewrites : [];
   const parsed = parseSpec(spec);

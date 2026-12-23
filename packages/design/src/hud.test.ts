@@ -20,6 +20,13 @@ function spread(spec: GameSpec, hint?: { genre?: string }, n = 300): Map<HudKitI
 }
 
 describe("automatic HUD choice", () => {
+  it("does not move when a game is renamed", () => {
+    for (const name of Object.keys(FIXTURES)) {
+      const spec = base(name);
+      expect(chooseHud({ ...spec, meta: { ...spec.meta, title: "A New Name", tagline: "Different words" } }).kit, name).toBe(chooseHud(spec).kit);
+    }
+  });
+
   it("gives the same answer for the same game every time", () => {
     for (const name of Object.keys(FIXTURES)) {
       const a = chooseHud(base(name));

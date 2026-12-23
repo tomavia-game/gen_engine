@@ -9,7 +9,7 @@ import { enforcePlainText } from "../text/templates";
 
 function authored(): Authoring {
   const j = JSON.parse(readFileSync(path.join(__dirname, "fixtures/hotel-heron.sections.json"), "utf8"));
-  return { seed: j.seed, axes: j.axes, ...j.sections };
+  return { seed: j.seed, axes: j.axes, ...j.sections, hud: null };
 }
 const errors = (spec: Parameters<typeof runStatic>[0]) => runStatic(spec).issues.filter((i) => i.severity === "error" && !i.fixed);
 const GUESTS = ["colonel_brask", "vela_hart", "dr_ormond", "lady_marrow", "felix_dunn", "nell_ashby"];

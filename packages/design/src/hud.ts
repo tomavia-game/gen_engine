@@ -65,7 +65,13 @@ export function guessGenre(spec: GameSpec): GenreId {
   return spec.progression.xp ? "dungeon_crawler" : "top_down_adventure";
 }
 
-export function hudScores(spec: GameSpec, hint?: { genre?: string }): Record<AutoKit, number> {
+export interface HudHint {
+  genre?: string | undefined;
+  mature?: boolean | undefined;
+  kit?: string | undefined;
+}
+
+export function hudScores(spec: GameSpec, hint?: HudHint): Record<AutoKit, number> {
   const genre = hint?.genre && isGenreId(hint.genre) ? hint.genre : guessGenre(spec);
   const out = Object.fromEntries(HUD_AUTO_KITS.map((k) => [k, 0])) as Record<AutoKit, number>;
   const add = (w: Weights | undefined) => {
@@ -78,7 +84,7 @@ export function hudScores(spec: GameSpec, hint?: { genre?: string }): Record<Aut
   for (const t of TONE_HUD) if (t.words.test(tone)) add(t.add);
   if (spec.meta.camera === "first") add({ diegetic: 2, tactical: 1 });
   if (spec.meta.camera === "overhead" || (spec.open && !spec.meta.camera)) add({ arcade: 1, pixel: 1 });
-  if (spec.meta.mature) add({ storybook: -3, tactical: 1, diegetic: 1 });
+  if (spec.meta.mature || hint?.mature) add({ storybook: -3, tactical: 1, diegetic: 1 });
   return out;
 }
 
@@ -97,7 +103,7 @@ function hash(text: string): number {
 const BAND = 1.5;
 const MAX_CANDIDATES = 3;
 
-export function hudCandidates(spec: GameSpec, hint?: { genre?: string }): { kit: AutoKit; weight: number }[] {
+export function hudCandidates(spec: GameSpec, hint?: HudHint): { kit: AutoKit; weight: number }[] {
   const scores = hudScores(spec, hint);
   const ranked = (HUD_AUTO_KITS as AutoKit[]).map((kit) => ({ kit, score: scores[kit] })).sort((a, b) => b.score - a.score || a.kit.localeCompare(b.kit));
   const top = ranked[0]!.score;
@@ -119,13 +125,13 @@ export function hudNav(kit: HudKitId, spec: GameSpec): HudNav | undefined {
   return "map";
 }
 
-export function chooseHud(spec: GameSpec, hint?: { genre?: string; kit?: string }): HudSpec {
+export function chooseHud(spec: GameSpec, hint?: HudHint): HudSpec {
   let kit: HudKitId;
   if (hint?.kit && isHudKit(hint.kit)) kit = hint.kit;
   else {
     const list = hudCandidates(spec, hint);
     const total = list.reduce((n, c) => n + c.weight, 0);
-    let at = (hash(`${spec.meta.title}|${spec.meta.seed}`) / 0x100000000) * total;
+    let at = (hash(`${spec.start}|${spec.meta.seed}`) / 0x100000000) * total;
     kit = list[list.length - 1]!.kit;
     for (const c of list) {
       if (at < c.weight) {

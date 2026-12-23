@@ -18,7 +18,8 @@ async function fingerprint(spec: GameSpec, env: Record<string, string>) {
   const requests = models.requests
     .map((q) => sha({ label: q.label, role: q.role, system: q.system, context: q.context, user: q.user, schema: q.schema, schemaName: q.schemaName, effort: q.effort, maxTokens: q.maxTokens }))
     .sort();
-  return { requests: sha(requests), spec: sha(r.output.bundle.spec), encounters: models.requests.find((q) => q.label === "encounters") };
+  const { hud, ...meta } = r.output.bundle.spec.meta;
+  return { requests: sha(requests), spec: sha({ ...r.output.bundle.spec, meta }), hud, encounters: models.requests.find((q) => q.label === "encounters") };
 }
 
 const BEFORE: Record<string, { requests: string; spec: string }> = {
@@ -32,6 +33,7 @@ describe("elements switched off leave the pipeline unchanged", () => {
     it(`${name}: same prompts, schemas and spec as before elements`, async () => {
       const plain = await fingerprint(FIXTURES[name]!, {});
       expect({ requests: plain.requests, spec: plain.spec }).toEqual(BEFORE[name]);
+      expect(Object.keys(plain.hud ?? {})).toEqual(["kit"]);
       const off = await fingerprint(FIXTURES[name]!, { MODEL_PRESET: "savant", PIPELINE_ELEMENTS: "0" });
       expect({ requests: off.requests, spec: off.spec }).toEqual(BEFORE[name]);
       expect(off.encounters?.context).toBeUndefined();
