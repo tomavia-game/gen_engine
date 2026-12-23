@@ -163,3 +163,13 @@ The same four new lines as wave 5b, with the same results: three round D bundles
 ## Wave 5c (#288): one changed line
 
 Stream L's run on `439cf80d` against `m5-be9f3819.tsv`: 51 unchanged, 1 changed, nothing broken. `hotel-heron.json seed 110167165` (round A's hotel) already failed with `choice.decides_nothing` and now also reports `accusation.bypass` ("3 names of the accusation pass the step"): the new check on an accusation's flag states the same fault. The run's result is not kept as a baseline.
+
+## Round F, stream Promises (`61d9e82`, against the same gate run on its base `118e7e9`): 54 unchanged, 1 broken
+
+Both runs were made on one machine; the after run is `f-promises-61d9e82.tsv` (24 pass, 31 fail; the base run gave 25 and 30).
+
+| Line | Result | Cause | Owner |
+|---|---|---|---|
+| `museum-night`, seed 1025527966 | BROKEN, `choice.option_no_end` | The new static error of issue #306, and a true case: "Keep The Lantern Girl for my family" ends nothing, the last stage waits on the other option's flag and the question is asked again for ever. No playtest is lost (the bots pick the option that wins, as before). The gate repairs nothing; a rebuild of the stored game is mended by `compile/fates.ts`, and `mendFinalFate` mends the stored spec without a model, which no stored path calls yet. | Promises |
+
+`ronin-bridge` keeps its line: the choice nobody is shown (#315) is now a failed `has_choice` checklist line, which is not blocking. `text.wrong_direction`, the carrier kind of `text.promise_unkept`, `finale.early` and the wider `text.count_mismatch` are warnings and change no line. The side-quest tracker text of #319 changed no line: no regional bot reads a side quest's line.
