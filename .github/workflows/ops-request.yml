@@ -23,6 +23,12 @@ name: ops-request
 # dry run (packages/server/scripts/republish.ts; docs/OPERATIONS.md, "Republishing a game").
 # "republishSim": true with a list (never with "all") verifies and publishes those games at the
 # current simulation version, their numbers never made harder.
+#
+# "publishVariants" (optional): a list of variant sets (the folders under variants/), or "all"
+# for every set that is not an example. Each built variant becomes its own gallery game, or
+# the next version of the game it already is; "publishVariantsApply": true does it, otherwise
+# it is a dry run. "unpublishVariants" with "unpublishVariantsApply" takes named sets out of
+# the gallery again (packages/server/scripts/variants.ts; variants/README.md).
 on:
   push:
     branches: [v1, main]
@@ -54,7 +60,7 @@ jobs:
           fi
           echo "::notice title=Request::$(jq -r '.note // "no note"' infra/ops-request.json | head -c 200)"
           node infra/ops-plan.mjs "$RUNNER_TEMP/prev.json" infra/ops-request.json | tee "$RUNNER_TEMP/plan.txt"
-          grep -E '^(delete|drafts|only|expect|republish|republishApply|republishMark|republishSim)=[a-z0-9,-]*$' "$RUNNER_TEMP/plan.txt" >> "$GITHUB_OUTPUT"
+          grep -E '^(delete|drafts|only|expect|republish|republishApply|republishMark|republishSim|variants|variantsApply|variantsDown|variantsDownApply)=[a-z0-9,-]*$' "$RUNNER_TEMP/plan.txt" >> "$GITHUB_OUTPUT"
 
       - name: Delete the games newly listed
         if: steps.plan.outputs.delete != ''
@@ -83,17 +89,17 @@ jobs:
           echo "::notice title=Gallery::$left published games remain"
 
       - uses: pnpm/action-setup@v4
-        if: steps.plan.outputs.drafts != '' || steps.plan.outputs.republish != ''
+        if: steps.plan.outputs.drafts != '' || steps.plan.outputs.republish != '' || steps.plan.outputs.variants != '' || steps.plan.outputs.variantsDown != ''
 
       - uses: actions/setup-node@v4
-        if: steps.plan.outputs.drafts != '' || steps.plan.outputs.republish != ''
+        if: steps.plan.outputs.drafts != '' || steps.plan.outputs.republish != '' || steps.plan.outputs.variants != '' || steps.plan.outputs.variantsDown != ''
         with:
           node-version: 22
           cache: pnpm
 
       # No secrets and no package scripts: nothing a dependency runs at install time can see a key.
       - name: Install (scripts off)
-        if: steps.plan.outputs.drafts != '' || steps.plan.outputs.republish != ''
+        if: steps.plan.outputs.drafts != '' || steps.plan.outputs.republish != '' || steps.plan.outputs.variants != '' || steps.plan.outputs.variantsDown != ''
         run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: List or publish the old drafts
@@ -138,3 +144,30 @@ jobs:
             ARGS+=(--sim)
           fi
           pnpm --filter @gen/server exec tsx scripts/republish.ts "${ARGS[@]}"
+
+      - name: Publish or take down variant sets
+        if: steps.plan.outputs.variants != '' || steps.plan.outputs.variantsDown != ''
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          SETS: ${{ steps.plan.outputs.variants }}
+          APPLY: ${{ steps.plan.outputs.variantsApply }}
+          DOWN: ${{ steps.plan.outputs.variantsDown }}
+          DOWN_APPLY: ${{ steps.plan.outputs.variantsDownApply }}
+        run: |
+          set -euo pipefail
+          export STORAGE=aws AWS_REGION="$(jq -r .region infra/outputs.json)" TABLE_NAME="$(jq -r .table infra/outputs.json)" BUCKET_NAME="$(jq -r .bucket infra/outputs.json)" CDN_BASE="$(jq -r .cdnBase infra/outputs.json)"
+          if [[ -n "$DOWN" ]]; then
+            [[ "$DOWN" =~ ^[a-z0-9,-]+$ ]] || { echo "::error title=Bad variant sets::$DOWN"; exit 1; }
+            IFS=',' read -ra NAMES <<< "$DOWN"
+            ARGS=(unpublish "${NAMES[@]}")
+            if [[ "$DOWN_APPLY" == "true" ]]; then ARGS+=(--apply); fi
+            pnpm --filter @gen/server exec tsx scripts/variants.ts "${ARGS[@]}"
+          fi
+          if [[ -n "$SETS" ]]; then
+            [[ "$SETS" =~ ^[a-z0-9,-]+$ ]] || { echo "::error title=Bad variant sets::$SETS"; exit 1; }
+            IFS=',' read -ra NAMES <<< "$SETS"
+            ARGS=(publish "${NAMES[@]}")
+            if [[ "$APPLY" == "true" ]]; then ARGS+=(--apply); fi
+            pnpm --filter @gen/server exec tsx scripts/variants.ts "${ARGS[@]}"
+          fi
