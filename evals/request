@@ -17,7 +17,11 @@
 # (in an earlier request, or an earlier line of this one) instead of starting a new run; nothing is run
 # twice. A workflow run is cut at 60 minutes, so a line-up's five games times three go in two or three requests.
 #   @parallel N
-# runs up to N lines at a time (1 to 3; default 1), never two of the same suite and subject.
+# runs up to N lines at a time (1 to 5; default 1), never two of the same suite and subject.
+#   @minutes M
+# starts no line and no new item once M minutes (1 to 50) have passed since the first line started. A
+# run that stopped that way is left unfinished in its file, and the same line with --extend in the next
+# request goes on from there, so put --extend on every line of a request that has @minutes.
 # Anything else on a line rejects it. Blank lines and lines starting with # are ignored, so a file of
 # comments only runs nothing.
 #
@@ -42,16 +46,44 @@
 # @job gold-second
 # @job refs-all
 
-# 2026-12-23, probe: one item, one repetition for each new model id, one game for the new Claude line-up,
-# and --extend and @parallel themselves, before any larger batch.
+# 2026-12-23, probe (done, $1.02): one item, one repetition for each new model id, one game for the new
+# Claude line-up, and --extend and @parallel themselves, before any larger batch.
+# @branch claude/kind-brown-w3409o
+# @parallel 3
+# vector claude-sonnet-5-6 --reps 1 --items minimap_icon
+# vector claude-opus-5-6 --reps 1 --items minimap_icon
+# vector claude-fable-5-2 --reps 1 --items minimap_icon
+# vector subq-savant-1.5 --reps 1 --items minimap_icon
+# vector gpt-6.3-astra --reps 1 --items minimap_icon
+# match claude-opus-5-6 --reps 1 --items stored_mole_shop
+# elements claude-sonnet-5-6 --reps 1 --items side_emberwake
+# games claude-next --reps 1 --items top
+# vector claude-sonnet-5-6 --reps 1 --items simple_tree --extend
+
+# 2026-12-23, batch 1: the line-ups that never ran on whole games, the new Claude line-up, the new Claude
+# models on the three text jobs, then the pipeline's default models on the same code.
 @branch claude/kind-brown-w3409o
-@parallel 3
-vector claude-sonnet-5-6 --reps 1 --items minimap_icon
-vector claude-opus-5-6 --reps 1 --items minimap_icon
-vector claude-fable-5-2 --reps 1 --items minimap_icon
-vector subq-savant-1.5 --reps 1 --items minimap_icon
-vector gpt-6.3-astra --reps 1 --items minimap_icon
-match claude-opus-5-6 --reps 1 --items stored_mole_shop
-elements claude-sonnet-5-6 --reps 1 --items side_emberwake
-games claude-next --reps 1 --items top
-vector claude-sonnet-5-6 --reps 1 --items simple_tree --extend
+@parallel 5
+@minutes 36
+games savant --extend
+games openai-next --extend
+games claude-next --extend
+games savant-next --extend
+vector claude-sonnet-5-6 --extend
+match claude-sonnet-5-6 --extend
+elements claude-sonnet-5-6 --extend
+vector claude-opus-5-6 --extend
+match claude-opus-5-6 --extend
+elements claude-opus-5-6 --extend
+vector claude-fable-5-2 --extend
+match claude-fable-5-2 --extend
+elements claude-fable-5-2 --extend
+vector claude-haiku-5-5 --extend
+match claude-haiku-5-5 --extend
+elements claude-haiku-5-5 --extend
+vector claude-sonnet-5-5 --extend
+match claude-sonnet-5-5 --extend
+elements claude-sonnet-5-5 --extend
+vector claude-opus-5-5 --extend
+match claude-opus-5-5 --extend
+elements claude-opus-5-5 --extend
