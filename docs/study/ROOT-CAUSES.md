@@ -1900,3 +1900,33 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/verify/src/naming.test.ts`; `packages/pipeline/src/compile/hotel-heron-v2.test.ts` (the published version refused as stored, mended without a model, won by both bots, not winnable without the right name).
 - **Rule:** a step that waits on a choice is passed by that choice and by nothing else, and a rule that lets a game be proved around its own goal is an error, not a warning.
 - **Round D:** found in the confirming round (17 Dec); the live game is unchanged until it is re-verified.
+
+## Round F: world
+
+### #298, #317: ancient Egypt drawn as an East Asian temple, feudal Japan as a European market town (picker part)
+
+- **Seen in:** `pharaoh-tiles`, `ronin-bridge` (`docs/study/2026-12-23/`).
+- **Symptom:** pagodas and red lanterns inside the Great Pyramid, a samurai as the Egyptian apprentice, a shopkeeper in an apron as the cat Miu; half-timbered houses, a manor for the torii shrine and a carved pumpkin for the Stone Lantern in Kaede Village.
+- **Root cause:** nothing in the picker knew a culture. The `temple` set is East Asian and no theme rule sent Egypt elsewhere; "castle" and "feudal" made Japan `medieval`; characters were searched among `character` art only, so an animal could not be an animal.
+- **Fix:** `packages/pipeline/src/assets/culture.ts` (a game's culture, a picture's origin, and the filter used by `rankPool`), `CULTURE_ART` and `plainAnimal` in `slots.ts`; the creator's line `thinArtNote`.
+- **Check:** `packages/pipeline/src/assets/study-f-culture.test.ts`, on the stored specs.
+- **Rule:** a picture of another culture is chosen only when no neutral or fitting one exists, and where a picture belongs is decided in one file.
+- **Not covered:** the library has little Egyptian or Japanese art; most stand-ins are neutral, not right.
+
+### #55: a katana lord drawn as a Wild West gunslinger
+
+- **Seen in:** `ronin-bridge`, `boss:kuroda`.
+- **Symptom:** the bandit lord in black armour with a katana was a man in a red duster with two revolvers.
+- **Root cause:** the guard against another setting's art, `refineForOpenWorld`, returned at once for a game without `spec.open`, so "bandit", "lord" and "grey beard" decided alone.
+- **Fix:** the culture filter above; and for a regional game whose words name its age, `otherAges` (`setting.ts`) as the `avoid` list of the hero, named characters, enemies and bosses.
+- **Check:** `study-f-culture.test.ts` ("draws the bandit lord without guns or the Wild West", "ranks other ages down once the game's words name its own").
+- **Rule:** a guard on what art fits a game's setting holds for every kind of game, not only the kind it was found in.
+
+### #309: a swan fountain drawn as a gazebo, a rope line as a nightclub
+
+- **Seen in:** `museum-night`, eight of eleven landmarks.
+- **Symptom:** landmarks were buildings that have nothing to do with their names, and no report said so.
+- **Root cause:** the named thing was looked for only in the region's own set (the guard of #59 and #231), then any structure of the biome was taken; `unnamedSight` knew the pick was wrong and only reordered; the visual plan left landmarks out. The alternates, which the browser draws by position, were any structure too.
+- **Fix:** `sightCandidates` and `isThing` in `offline.ts`: another plain set, then a building that shares a word with the look, then the place's own sign. `baseCoverage` lists a landmark that is not its name as `poor`.
+- **Check:** `study-f-culture.test.ts` ("landmarks"); the cases of #59 and #231 in `study-a-world.test.ts` and `study-c.test.ts` still hold.
+- **Rule:** when the picker knows its pick is not the thing, it draws a plain marker and says so.
