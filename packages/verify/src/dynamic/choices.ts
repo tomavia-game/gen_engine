@@ -28,6 +28,7 @@ export interface ChoiceOutcome {
   mode: SimMode;
   /** The quest's stage index after the pick (-1 done). */
   stage: number;
+  ending?: string;
 }
 
 const idle = (ui?: UiCommand): InputFrame => ({ moveX: 0, moveY: 0, aimX: 0, aimY: 0, buttons: 0, ...(ui ? { ui } : {}) });
@@ -51,18 +52,23 @@ export function probeChoice(spec: GameSpec, world: BuiltWorld, seed: number, c: 
       sim.step(idle(sim.state.mode === "dialogue" ? { type: "dialogue_advance" } : undefined));
     }
     const qv = sim.state.quests.find((q) => q.id === c.quest);
-    return { option: o.index, text: o.text, mode: sim.state.mode, stage: qv ? (qv.state === "done" ? -1 : qv.stage) : -2 };
+    const end = sim.drainEvents().find((e) => e.t === "end");
+    return { option: o.index, text: o.text, mode: sim.state.mode, ...(end?.t === "end" ? { ending: end.text } : {}), stage: qv ? (qv.state === "done" ? -1 : qv.stage) : -2 };
   });
 }
 
 /** The pick did something: the game ended or the quest moved past the choice stage. */
 const tookEffect = (o: ChoiceOutcome, stage: number) => o.mode === "won" || o.mode === "lost" || o.stage === -1 || o.stage > stage;
 
-const outcomeKey = (o: ChoiceOutcome) => (o.mode === "won" || o.mode === "lost" ? o.mode : `stage ${o.stage}`);
+const outcomeKey = (o: ChoiceOutcome) => (o.mode === "won" ? `won: ${o.ending ?? ""}` : o.mode === "lost" ? "lost" : `stage ${o.stage}`);
+
+const endsLater = (spec: GameSpec, c: StageChoice) => spec.rules.some((r) => r.do.some((a) => a.do === "win")
+  && r.if.some((x) => x.test === "flag" && c.options.some((o) => o.finishes && o.outcomeFlags.includes(x.ref))));
 
 /** One choice played option by option; an issue when every pick took effect and all end the same way. */
 export function judgeChoice(spec: GameSpec, world: BuiltWorld, seed: number, c: StageChoice, at: Injection = {}): { outcomes: ChoiceOutcome[]; issue?: Issue } {
   const outcomes = probeChoice(spec, world, seed, c, at);
+  if (endsLater(spec, c) && outcomes.every((o) => o.mode !== "won" && o.mode !== "lost")) return { outcomes };
   if (isDecidedFate(c) || !outcomes.every((o) => tookEffect(o, c.stageIndex)) || new Set(outcomes.map(outcomeKey)).size > 1) return { outcomes };
   return {
     outcomes,

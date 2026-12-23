@@ -1903,6 +1903,16 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 
 ## Round F: promises
 
+### #315: the choice to spare the boss is written, promised twice and never offered
+
+- **Seen in:** round F, `ronin-bridge` (Red Maple Pass); severity major, blocker for the stream; area pipeline (with verify). The regional form of #40.
+- **Symptom:** the plan and the boss's last line promise "spare me or end it"; the game is won on the last hit and no choice is shown.
+- **Root cause:** three. Nothing opened the conversation `kuroda_fate`: `attachOrphans` knows conversations named for an object or a landmark, not for a boss. Two model stages named one choice differently: the rule reads `chose_spare`, the options set `kuroda_spared` and `kuroda_slain`, and the rule runs on the defeat, before any choice. The winning quest ends on the defeat, so the win fires in the same tick. Verify's `has_choice` counted every node with two options, shown or not.
+- **Fix:** stream Promises. `packages/pipeline/src/compile/bosschoice.ts` (`joinChoiceFlags`, `settleBossChoice`, called in `compile.ts` before `attachOrphans`): the choice opens once the boss is defeated, a `choice` stage makes the win wait for it, either option passes the stage and wins with its own text, and the waiting rule runs after the choice. `packages/verify/src/opened.ts` (`reach`, moved from `compile/orphans.ts`, and `choiceNodes`) lists what the player can be shown, and `has_choice` in `checklist.ts` counts only that. The played probe (`packages/verify/src/dynamic/choices.ts`) takes two wins with different closing texts for two endings.
+- **Check:** `packages/pipeline/src/compile/bosschoice.test.ts` (the stored bundle played through the simulation to the hit, both options, and won by the bots) and the `has_choice` cases in `packages/verify/src/checklist.test.ts`. Of 155 different stored specs, 96 promise a choice and four fail the new `has_choice`, each on a choice that cannot be shown: `ronin-bridge`, and in `packages/pipeline/smoke-results` the paper boat of `regional-check`, the boss rush of `reliability-a` and the frozen island of `open-c`.
+- **Rule:** a promise is kept by what the player can reach, not by what the spec contains; and a win never fires while the choice that names its ending is still to be made.
+- **Not done:** an unopened choice named for a villager (the paper boat's `hazel_confess`) is not attached to that person. An unreachable choice stays a `checklist.fail`, told to the creator, and no new blocking code was added: a leftover that code cannot place would fail a job whose game is otherwise sound.
+
 ### #306: "Keep the painting" ends nothing; only the other answer finishes the game
 
 - **Seen in:** museum-night ("The Lantern Girl"), round F; severity blocker; area pipeline

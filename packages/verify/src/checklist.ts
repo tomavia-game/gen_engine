@@ -6,6 +6,7 @@ import { forEachActionList } from "./view";
 import { usedEnemies } from "./structure";
 import { scatteredItems, staticSupply } from "./supply";
 import { fightsIn, playerWeaponIds } from "./peace";
+import { choiceNodes } from "./opened";
 
 export type ChecklistResult = VerifyReport["checklist"][number];
 
@@ -52,8 +53,9 @@ export function evaluateItem(spec: GameSpec, c: ChecklistItem): ChecklistResult 
     }
     case "min_quests": return atLeast(spec.quests.length, "quest");
     case "has_choice": {
-      const n = spec.dialogues.reduce((k, d) => k + d.nodes.filter((x) => x.choices.length >= 2).length, 0);
-      return atLeast(n, "dialogue node with a choice");
+      const { offered, unopened } = choiceNodes(spec);
+      const r = atLeast(offered.length, "dialogue node with a choice");
+      return r.pass || !unopened.length ? r : { ...r, note: `${r.note}; never shown to the player: ${unopened.slice(0, 4).join(", ")}` };
     }
     case "has_shop": {
       const n = spec.npcs.filter((x) => x.shop.length > 0).length;

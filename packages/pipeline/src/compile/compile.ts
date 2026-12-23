@@ -50,6 +50,7 @@ import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
 import { settleUnspentCurrency } from "./currency";
 import { settleGenVersion } from "./gen";
+import { joinChoiceFlags, settleBossChoice } from "./bosschoice";
 import { attachOrphans, dropHollowChoices, sourceNeededItems } from "./orphans";
 import { guardPylons } from "./guard";
 import { oneBossPerArena } from "./bossarena";
@@ -1306,6 +1307,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // Regional games: a final choice whose options were meant to matter but all win gets a lose on its wrong options (#36).
   // Regional games: a final choice no conversation offers is offered by the person where the choice is (round B hotel).
   // Regional games: a mid-quest "choice" nothing reachable offers is a milestone written as a stage (#170).
+  if (!ow) joinChoiceFlags(spec as unknown as GameSpec, fix);
+  if (!ow) settleBossChoice(spec as unknown as GameSpec, fix);
   if (!ow) attachOrphans(spec as unknown as GameSpec, fix);
   if (!ow) dropHollowChoices(spec as unknown as GameSpec, fix);
   // Regional games: an accusation written in a conversation while the quest ends on another step becomes its last stage (#272).
