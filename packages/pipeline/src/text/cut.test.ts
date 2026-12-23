@@ -106,6 +106,22 @@ describe("what the cutter does to a line", () => {
     expect(s.text.intro).toEqual([]);
   });
 
+  it("writes every quote mark straight", () => {
+    const s = written(FIXTURES.open_saltmarrow!);
+    s.items[0]!.desc = "Rook’s “spare” key.";
+    cutToStyle(s);
+    expect(s.items[0]!.desc).toBe("Rook's \"spare\" key.");
+  });
+
+  it("lets a speaker say the player's name once", () => {
+    const s = written(FIXTURES.open_saltmarrow!);
+    const me = s.player.name;
+    for (const n of s.npcs) n.barks = [];
+    s.npcs[0]!.barks = [{ if: [], text: `${me}, the van is late.` }, { if: [], text: `Rent is due, ${me}.` }];
+    cutToStyle(s);
+    expect(s.npcs[0]!.barks.map((b) => b.text)).toEqual([`${me}, the van is late.`, "Rent is due."]);
+  });
+
   it("never gives two quests one title", () => {
     const s = written(FIXTURES.open_saltmarrow!);
     s.quests[0]!.title = "Red Van in the Harbour Snow";

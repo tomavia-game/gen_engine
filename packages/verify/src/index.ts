@@ -19,7 +19,7 @@ export {
   TIC, OBJECTIVE_VERBS, canJump, saysJump, xpPromiseSentences, XP_PROMISE, accusingSentences, holdsAccusation, maskNames, DODGE_CONTEXT, CROSSING, bannerSentences, signRepeatsBanner, doubleToasts, selfNamedSentences, foeDirections, isFoe, PLAIN_LIMITS, namedEntities, goneNames, namesPhrase, readableText, staleNameIssues, type NamedEntity, type TextString, type Target, type QuestStep, type PlainIssue, type PlainCode,
 } from "./text";
 export {
-  textKinds, gameNames, questTitles, nameCounter, recitedTitle, tellsFor, writtenLimits, longestTurn, styleIssues, type KindedText, type NameCounter,
+  textKinds, gameNames, questTitles, nameCounter, recitedTitle, tellsFor, writtenLimits, longestTurn, styleIssues, callsByName, dropName, namedAgain, sameOpenings, type KindedText, type NameCounter,
 } from "./text-style";
 export { evaluateChecklist, evaluateItem, obtainableAbilities, type ChecklistResult } from "./checklist";
 export { staticSupply, scatteredItems, type Supply } from "./supply";

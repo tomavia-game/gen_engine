@@ -1,6 +1,6 @@
 import { endsCutOff, overLimit, splitSentences, wordCount, type GameSpec, type TextKind, type TextLimit, type TextLimits } from "@gen/spec";
 import {
-  TIC, gameNames, isFiller, mentions, keptTextIssues, nameCounter, namesPhrase, questTitles, recitedTitle, stageLineFits, startsWithVerb, tellsFor, textKinds, winNames, writtenLimits,
+  TIC, dropName, gameNames, isFiller, mentions, keptTextIssues, nameCounter, namedAgain, namesPhrase, questTitles, recitedTitle, stageLineFits, startsWithVerb, tellsFor, textKinds, winNames, writtenLimits,
   type KindedText, type NameCounter,
 } from "@gen/verify";
 import { getText, setText } from "./keys";
@@ -255,7 +255,20 @@ function distinctTitles(spec: Spec, history: Map<string, string[]>): void {
   });
 }
 
+function straighten(spec: Spec): void {
+  for (const s of textKinds(spec)) {
+    const plain = s.text.replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
+    if (plain !== s.text) write(spec, s.path, plain);
+  }
+}
+
+function quietName(spec: Spec): void {
+  for (const s of namedAgain(spec)) write(spec, s.path, dropName(s.text, spec.player.name));
+}
+
 function cutOnce(spec: Spec, limits: TextLimits): boolean {
+  straighten(spec);
+  quietName(spec);
   const names = gameNames(spec);
   const desk: Desk = { spec, limits, names, mask: maskOf(names), titles: questTitles(spec), named: nameCounter(spec) };
   const was = JSON.stringify(spec);

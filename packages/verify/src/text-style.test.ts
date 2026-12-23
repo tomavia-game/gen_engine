@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec, type TextDensity } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { collectText, plainTextIssues, type PlainCode } from "./text";
-import { longestTurn, nameCounter, textKinds } from "./text-style";
+import { dropName, longestTurn, nameCounter, textKinds } from "./text-style";
 
 const city = (density: TextDensity = "lean"): GameSpec => {
   const s = structuredClone(FIXTURES.open_saltmarrow!);
@@ -109,12 +109,23 @@ describe("the written-style checks", () => {
     const [a, b, c] = s.npcs;
     a!.barks = [{ if: [], text: "I can pay you Friday." }, { if: [], text: "I can wait a day." }, { if: [], text: "Rent is due." }];
     expect(at(s, "text.same_shape")).toEqual(["npcs[0].barks[1].text"]);
-    a!.barks = [{ if: [], text: "The van is late again." }];
-    b!.barks = [{ if: [], text: "The van is not mine." }];
-    c!.barks = [{ if: [], text: "The van is full." }, { if: [], text: "Nobody asked me." }];
+    a!.barks = [{ if: [], text: "Nobody saw the van leave." }];
+    b!.barks = [{ if: [], text: "Nobody saw the van come back." }];
+    c!.barks = [{ if: [], text: "Nobody saw the van at all." }, { if: [], text: "The van is late." }, { if: [], text: "The van is full again." }];
     expect(at(s, "text.same_shape")).toEqual(["npcs[2].barks[0].text"]);
     s.meta.text = { voice: "plain", density: "full" };
     expect(at(s, "text.same_shape")).toEqual([]);
+  });
+
+  it("text.same_shape: a speaker who calls the player by name a second time", () => {
+    const s = city();
+    for (const n of s.npcs) n.barks = [];
+    const me = s.player.name;
+    s.npcs[0]!.barks = [{ if: [], text: `${me}, the van is late.` }, { if: [], text: `Rent is due, ${me}.` }, { if: [], text: `Nobody asked ${me} to come.` }];
+    expect(at(s, "text.same_shape")).toEqual(["npcs[0].barks[1].text"]);
+    expect(dropName(`Rent is due, ${me}.`, me)).toBe("Rent is due.");
+    expect(dropName(`${me}, the van is late.`, me)).toBe("The van is late.");
+    expect(dropName(`Nobody asked ${me} to come.`, me)).toBe(`Nobody asked ${me} to come.`);
   });
 
   it("text.long_talk: lines in a row before a choice or the end", () => {

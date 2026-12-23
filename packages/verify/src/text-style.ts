@@ -1,5 +1,5 @@
 import {
-  TELL_MEANS, TEXT_LIMITS, bossIsPerson, overLimit, plural, splitSentences, textTells, wordCount, writtenTextStyle,
+  maskTextNames, TELL_MEANS, TEXT_LIMITS, bossIsPerson, overLimit, plural, splitSentences, textTells, wordCount, writtenTextStyle,
   type GameSpec, type TellHit, type TextKind, type TextLimit, type TextLimits, type TextTell,
 } from "@gen/spec";
 import { GENERIC_WORDS, namedEntities, type PlainIssue } from "./text";
@@ -219,11 +219,18 @@ export function styleIssues(spec: Spec): PlainIssue[] {
       out.push({ code: "text.recites", path: s.path, message: `"${s.text}" names ${said.length} things of the game; a spoken line names at most ${limits.anchors}.`, hint: "Keep the one that matters. The tracker and the marker show the rest." });
     }
   }
-  for (const s of sameOpenings(textKinds(spec))) {
+  for (const s of sameOpenings(textKinds(spec), names)) {
     out.push({
       code: "text.same_shape", path: s.path,
       message: `"${s.text}" opens with "${s.opening}" like ${s.by === "speaker" ? "another line of the same speaker" : "two other lines in the game"}.`,
       hint: "Start from a different word, or cut the line.",
+    });
+  }
+  for (const s of namedAgain(spec)) {
+    out.push({
+      code: "text.same_shape", path: s.path,
+      message: `"${s.text}" calls the player ${spec.player.name} again; ${s.speaker} has said the name once already.`,
+      hint: "Cut the name.",
     });
   }
   spec.dialogues.forEach((d, i) => {
@@ -236,18 +243,19 @@ export function styleIssues(spec: Spec): PlainIssue[] {
   return out;
 }
 
-const opener = (text: string, n: number): string => {
-  const words = straight(text).toLowerCase().replace(/[^a-z0-9' ]+/g, " ").split(/\s+/).filter(Boolean);
-  return words.length > n ? words.slice(0, n).join(" ") : "";
+const opener = (text: string, n: number, names: readonly string[]): string => {
+  const words = straight(maskTextNames(text, names)).replace(/[^A-Za-z0-9' ]+/g, " ").split(/\s+/).filter(Boolean);
+  const first = words.slice(0, n);
+  return words.length > n && !first.includes("Name") && !/^(the|a|an)$/i.test(first[0]!) ? first.join(" ").toLowerCase() : "";
 };
 
-export function sameOpenings(lines: readonly KindedText[]): { path: string; text: string; opening: string; by: "speaker" | "game" }[] {
+export function sameOpenings(lines: readonly KindedText[], names: readonly string[] = []): { path: string; text: string; opening: string; by: "speaker" | "game" }[] {
   const out: { path: string; text: string; opening: string; by: "speaker" | "game" }[] = [];
   const hit = new Set<string>();
   const spoken = lines.filter((l) => l.spoken && l.kind !== "choice");
   const mine = new Map<string, number>();
   for (const l of spoken) {
-    const two = opener(l.text, 2);
+    const two = opener(l.text, 2, names);
     if (!two || !l.speaker) continue;
     const key = `${l.speaker}|${two}`;
     const n = (mine.get(key) ?? 0) + 1;
@@ -259,7 +267,7 @@ export function sameOpenings(lines: readonly KindedText[]): { path: string; text
   }
   const all = new Map<string, number>();
   for (const l of spoken) {
-    const three = opener(l.text, 3);
+    const three = opener(l.text, 3, names);
     if (!three) continue;
     const n = (all.get(three) ?? 0) + 1;
     all.set(three, n);
@@ -267,6 +275,33 @@ export function sameOpenings(lines: readonly KindedText[]): { path: string; text
       hit.add(l.path);
       out.push({ path: l.path, text: l.text, opening: three, by: "game" });
     }
+  }
+  return out;
+}
+
+const escaped = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export function callsByName(text: string, name: string): boolean {
+  const n = escaped(name.trim());
+  return !!n && new RegExp(`(?:^|[.!?] )${n}, |, ${n}(?=[.!?,]|$)`).test(straight(text));
+}
+
+export function dropName(text: string, name: string): string {
+  const n = escaped(name.trim());
+  if (!n) return text;
+  return text
+    .replace(new RegExp(`, ${n}(?=[.!?,]|$)`, "g"), "")
+    .replace(new RegExp(`(^|[.!?] )${n}, (\\w)`, "g"), (_m, lead: string, c: string) => `${lead}${c.toUpperCase()}`);
+}
+
+export function namedAgain(spec: Spec, lines: readonly KindedText[] = textKinds(spec)): KindedText[] {
+  const player = spec.player.name;
+  const said = new Set<string>();
+  const out: KindedText[] = [];
+  for (const l of lines) {
+    if (!l.spoken || !l.speaker || l.kind === "choice" || !callsByName(l.text, player)) continue;
+    if (said.has(l.speaker)) out.push(l);
+    said.add(l.speaker);
   }
   return out;
 }

@@ -74,13 +74,14 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
     hint: "Neighbourly. First names, people before things.",
     register: "Neighbourly. The speaker knows the player's character by first name and talks about people before things.",
     rules: [
-      "First names. Contractions. Offers rather than orders: I'd, could you, there's.",
+      "First names for other people; the player's own name once in a conversation at most.",
+      "Contractions. Offers rather than orders: I'd, could you, there's.",
       "People before things: who needs it, who made it, who is waiting.",
       "A plain fact from daily life is welcome when it is short (soup, rent, a bad knee).",
     ],
     never: ["a pet name such as dear, friend, love or child", "gushing or thanks piled on thanks", "advice about feelings"],
     lines: {
-      giver: "Tam, there's a pump in the boat shed nobody's using. Bring it round?",
+      giver: "There's a pump in the boat shed nobody's using. Bring it round?",
       shop: "Take the rope. You can owe me.",
       passerby: "Marta's been asking after you.",
       foe: "I liked you, Tam. That's the shame of it.",
