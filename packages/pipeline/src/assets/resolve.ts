@@ -32,6 +32,7 @@ import { JUDGE_HOLD_USD, judgeSprite, oneBody } from "../visuals/judge";
 import { checkBaseSprite } from "../visuals/imageCheck";
 import { GENERIC, cardHeroMismatch, lookHead } from "./cardhero";
 import { imageHoldUsd, type ImageCallKind } from "../providers/cost";
+import { GaveUpImage, mayAskAgain, spriteTimeout } from "./secondTry";
 
 export const STYLE_BIBLE =
   "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.";
@@ -137,15 +138,15 @@ export class AssetJob {
 
   /** Image calls wait here so at most IMAGE_CALLS_AT_ONCE are open; a call's own time limit starts when it leaves the queue. */
   private open = 0;
-  private waiting: (() => void)[] = [];
-  private async gated<T>(call: () => Promise<T>): Promise<T> {
-    if (this.open >= IMAGE_CALLS_AT_ONCE) await new Promise<void>((go) => this.waiting.push(go));
+  private waiting: { go: () => void; giveUp?: () => void }[] = [];
+  private async gated<T>(call: () => Promise<T>, giveUp?: () => void): Promise<T> {
+    if (this.open >= IMAGE_CALLS_AT_ONCE) await new Promise<void>((go, drop) => this.waiting.push({ go, ...(giveUp ? { giveUp: () => (giveUp(), drop(new GaveUpImage())) } : {}) }));
     else this.open++;
     try {
       return await call();
     } finally {
       const next = this.waiting.shift();
-      if (next) next();
+      if (next) next.go();
       else this.open--;
     }
   }
@@ -171,6 +172,15 @@ export class AssetJob {
     if (this.imagesUsed >= this.maxImages()) return { outcome: "allowance", why: `the game's image allowance (${this.maxImages()}) went to slots ranked above it` };
     if (this.run.meter.committed + takeHold(kind) > this.maxUsd()) return { outcome: "dollar_cap", why: "the game's spend cap left no room for its image" };
     return { outcome: "not_asked", why: "no image was asked for" };
+  }
+
+  private takeSecond(): boolean {
+    if (this.takeImage()) return true;
+    const last = this.waiting.findLast((w) => w.giveUp);
+    if (!last || this.run.meter.committed > this.maxUsd()) return false;
+    this.waiting.splice(this.waiting.indexOf(last), 1);
+    last.giveUp!();
+    return this.takeImage();
   }
 
   /** Record what became of a slot queued for a sprite (the visual plan reads it: `planView().outcomes`). A made sprite's record is never overwritten. */
@@ -424,12 +434,26 @@ export class AssetJob {
     const settle = () => void (!settled && ((settled = true), this.settleImage("sprite")));
     let judgeSettled = false;
     const settleJudge = () => void (!judgeSettled && ((judgeSettled = true), this.settleJudge()));
+    const giveUp = () => {
+      this.note(n.key, this.noImageOutcome());
+      settle();
+      settleJudge();
+      this.imagesUsed--;
+    };
     try {
       const view = spec.meta.view === "side" ? "seen from the side, facing right, full body" : "three-quarter top-down view, full body, facing the viewer slightly right";
       const prompt = `${STYLE_BIBLE} A single game sprite on a fully transparent background, ${view}, centred with a little padding, nothing cropped: ${n.text}.${n.kind === "boss" ? " Large, imposing, readable from far away." : ""}`;
-      const img = await timed(this.run, "sprites", () =>
-        this.gated(() => sendImage(this.run, { label: `sprite:${n.key}`, fast: n.kind === "enemy", prompt, ...IMAGE_CALLS.sprite, transparent: true, format: "png", timeoutMs: this.run.deadline.callTimeout(70_000, 20_000) })).finally(settle),
-      );
+      const ask = async () => sendImage(this.run, { label: `sprite:${n.key}`, fast: n.kind === "enemy", prompt, ...IMAGE_CALLS.sprite, transparent: true, format: "png", timeoutMs: spriteTimeout(this.run) });
+      const askAgain = (err: unknown) => {
+        settle();
+        settleJudge();
+        if (!mayAskAgain(this.run, n.key, err) || !this.takeSecond()) throw err;
+        settled = judgeSettled = false;
+        this.run.log(`[sprite ${n.key}] no answer (${String((err as Error).message).slice(0, 120)}): asked once more with the same prompt`);
+        this.run.notes.push("the hero's image call got no answer and was made once more");
+        return ask();
+      };
+      const img = await timed(this.run, "sprites", () => this.gated(() => ask().catch(askAgain), giveUp).finally(settle));
       const id = `gen:${n.key}`;
       // Before use: the mechanical checks, then the judge of kind (visuals/judge.ts). A failed image is dropped once,
       // never asked for again; the library pick stays and its cost stays booked.
@@ -448,6 +472,7 @@ export class AssetJob {
       this.note(n.key, verdict.judged === "passed" ? { outcome: "generated", why: "made and judged the right kind", judged: "passed" } : { outcome: "generated", why: `made; not judged: ${verdict.why}`, judged: "not_judged", cause: verdict.cause });
       if (verdict.judged === "not_judged") this.run.log(`[sprite ${n.key}] kept on the mechanical checks, not judged: ${verdict.why}`);
     } catch (err) {
+      if (err instanceof GaveUpImage) return this.run.log(`[sprite ${n.key}] not started: ${err.message}`);
       this.run.log(`[sprite ${n.key}] failed: ${String((err as Error).message).slice(0, 200)}`);
       this.note(n.key, { outcome: "failed", why: "its image failed or was refused" });
     } finally {

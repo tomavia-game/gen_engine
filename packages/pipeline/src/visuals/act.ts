@@ -39,7 +39,7 @@ export const stateImagesOn = (env: Record<string, string | undefined>) => env.PI
 const manifestOf = (lib: AssetManifest, r: ResolvedAssets): AssetManifest => ({ ...lib, assets: [...lib.assets, ...Object.values(r.assets).filter((a) => a.id.startsWith("gen:") || a.id.startsWith("ref:"))] });
 
 /**
- * Slots whose sprite image call failed or was refused: never asked for again (no rephrasing, no retry). A failed
+ * Slots whose sprite image call failed or was refused: never asked for again here (no rephrasing, no retry). A failed
  * attempt the router retried with success is booked as its own failed row (router.ts `paidOnFailure`): that slot has a sprite.
  */
 const failedSprites = (run: Run) => {
