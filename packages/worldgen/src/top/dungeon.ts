@@ -8,6 +8,7 @@
  */
 import { Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
+import { opensSecrets } from "../breaking";
 import { SIZE_MUL } from "../content";
 import { planHosts, placeHosts, type HostSet } from "../hosts";
 import { gateSpec, keyDoorPlan, sameGate, type LayoutCtx } from "../layout";
@@ -350,7 +351,10 @@ export function corridorBetween(kit: TopKit, l: Link, c: Corr) {
     kit.b.deco("rock", (c.horiz ? c.mid : c.ax) - 0.4, (c.horiz ? c.by : c.mid) - 0.5, "mid", { scale: 0.8 });
   }
   // Secret side rooms hide behind a cracked wall in the corridor.
-  if (l.secret) {
+  if (l.secret && opensSecrets(kit.spec)) {
+    const [x, y] = c.horiz ? [c.mid, c.by] : [c.bx, c.mid];
+    for (const dx of [0.5, 1.5]) kit.b.deco("hanging", x + dx, y + 1.5, "mid", { sway: true });
+  } else if (l.secret) {
     if (c.horiz) { kit.b.set(c.mid, c.by, Tile.Breakable); kit.b.set(c.mid, c.by + 1, Tile.Breakable); kit.b.set(c.mid + 1, c.by, Tile.Breakable); kit.b.set(c.mid + 1, c.by + 1, Tile.Breakable); }
     else { kit.b.set(c.bx, c.mid, Tile.Breakable); kit.b.set(c.bx + 1, c.mid, Tile.Breakable); kit.b.set(c.bx, c.mid + 1, Tile.Breakable); kit.b.set(c.bx + 1, c.mid + 1, Tile.Breakable); }
   }

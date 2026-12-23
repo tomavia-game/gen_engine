@@ -52,6 +52,12 @@ export interface Progress {
   arrivals: Map<string, { x: number; y: number }[]>;
   /** Final reach per area. */
   touch: Map<string, Touch>;
+  collected: Set<string>;
+}
+
+export interface ProgressOptions {
+  without?: string;
+  blocksHold?: boolean;
 }
 
 export function checkWorld(spec: GameSpec, world: BuiltWorld): CheckReport {
@@ -127,13 +133,16 @@ export function isDoorSpawn(spec: GameSpec, s: Spawn): boolean {
 }
 
 /** Run the abstract playthrough to a fixed point. */
-export function progress(spec: GameSpec, world: BuiltWorld): Progress {
+export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOptions = {}): Progress {
+  const { without } = opts;
+  const waitsAt = (q: GameSpec["quests"][number]) => (without ? q.stages.findIndex((s) => s.objective.ref === without) : -1);
   const itemDef = new Map(spec.items.map((i) => [i.id, i]));
   const items = new Map<string, number>();
   const abilities = new Set<string>(spec.player.abilities);
   const flags = new Set<string>();
   const bosses = new Set<string>();
   const gain = (id: string, n = 1) => {
+    if (id === without) return;
     items.set(id, (items.get(id) ?? 0) + n);
     const it = itemDef.get(id);
     if (it?.kind === "ability" && it.ref) abilities.add(it.ref);
@@ -147,8 +156,12 @@ export function progress(spec: GameSpec, world: BuiltWorld): Progress {
   };
   for (const it of spec.player.items) gain(it.item, it.n);
   // Rules and quest rewards fire on events this search does not model; treat their grants as available.
-  for (const r of spec.rules) apply(r.do);
-  for (const q of spec.quests) { apply(q.rewards); for (const s of q.stages) apply(s.then); }
+  for (const r of spec.rules) if (!without || r.ref !== without) apply(r.do);
+  for (const q of spec.quests) {
+    const waits = waitsAt(q);
+    if (waits < 0) apply(q.rewards);
+    for (const s of waits < 0 ? q.stages : q.stages.slice(0, waits)) apply(s.then);
+  }
 
   // Flags that something in the world can set; a gate on a flag nothing sets is a spec fault, not geometry.
   const flagSources = new Set<string>();
@@ -165,6 +178,7 @@ export function progress(spec: GameSpec, world: BuiltWorld): Progress {
       case "ability": return abilities.has(g.ref);
       case "flag": return flags.has(g.ref) || !flagSources.has(g.ref);
       case "boss": return bosses.has(g.ref) || !bossSpawned.has(g.ref);
+      case "quest": return !spec.quests.some((q) => q.id === g.ref && waitsAt(q) >= 0);
       default: return true;
     }
   };
@@ -188,7 +202,7 @@ export function progress(spec: GameSpec, world: BuiltWorld): Progress {
       const area = world.areas[areaId];
       if (!area) continue;
       const closed = new Set(area.spawns.filter((s) => s.props?.gate && isDoorSpawn(spec, s) && !open(s.props.gate)).map((s) => s.uid));
-      const t = reachUnion(spec, area, abilities, closed, points);
+      const t = reachUnion(spec, area, abilities, closed, points, !!opts.blocksHold);
       touch.set(areaId, t);
       for (const s of area.spawns) {
         const key = `${areaId}/${s.uid}`;
@@ -219,15 +233,15 @@ export function progress(spec: GameSpec, world: BuiltWorld): Progress {
     }
     if (!changed) break;
   }
-  return { items, abilities, flags, bosses, arrivals, touch };
+  return { items, abilities, flags, bosses, arrivals, touch, collected };
 }
 
-function reachUnion(spec: GameSpec, area: Area, abilities: Set<string>, closed: Set<string>, points: { x: number; y: number }[]): Touch {
+function reachUnion(spec: GameSpec, area: Area, abilities: Set<string>, closed: Set<string>, points: { x: number; y: number }[], blocksHold: boolean): Touch {
   if (area.view === "side") {
     const j = jumper(spec.player, [...abilities].sort());
     const reaches: Reach[] = points.map((p) => sideReach(area, j, { abilities, closed }, p));
     return (x, y, far) => reaches.some((r) => sideTouch(r, x, y, j.H, far));
   }
-  const seen = points.map((p) => topReach(area, { abilities, closed }, p));
+  const seen = points.map((p) => topReach(area, { abilities, closed, blocksHold }, p));
   return (x, y, far) => seen.some((s) => topTouch(s, area, x, y, far ? 3 : 1));
 }

@@ -4,7 +4,7 @@
  */
 export { buildWorld, GENERATORS } from "./build";
 export { listSlots } from "./slots";
-export { checkWorld, checkArea, type CheckIssue, type CheckReport } from "./check";
+export { checkWorld, checkArea, progress, type CheckIssue, type CheckReport } from "./check";
 export { renderAscii, renderPpm } from "./preview";
 export { checkOpenWorld, unlockedDistricts, type OpenCheckReport, type SupplyCount } from "./check/open";
 export { renderOpenPpm } from "./open/preview";
@@ -14,3 +14,5 @@ export { enemyFloor, type EnemyFloor } from "./density";
 export { islandsJoined, type IslandsJoin } from "./check/islands";
 export { skyChannels } from "./open/islands";
 export { specialDoorWays, portalWays, type SpecialDoorWay, type PortalWay } from "./open/ways";
+export { startBreaksBlocks, everBreaksBlocks, screensSecrets } from "./breaking";
+export { copiesOf, mayDouble, neededItems, singleItems, type PlacedCopy } from "./single";

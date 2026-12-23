@@ -45,6 +45,8 @@ The rule: a change in `@gen/worldgen` or `@gen/sim` that would alter a stored ga
 |---|---|---|---|
 | 2 | `GEN_ARENA_PYLONS` | A pylon a defend stage names is placed inside the arena room of a `top_arena` | `packages/worldgen/src/top/arena.ts` |
 | 2 | `GEN_SIEGE` | During an active defend stage, wave enemies nearer the defended object than the player go for it | `packages/sim/src/logic/defend.ts` |
+| 3 | `GEN_ONE_COPY` | A top-view regional world holds one copy of a key item the game needs once, reached before the gate it opens (#307) | `packages/worldgen/src/single.ts` |
+| 3 | `GEN_OPEN_SECRETS` | A hero whose starting kit cannot break blocks gets secrets screened by bushes or hangings instead of breakable blocks (#299) | `packages/worldgen/src/breaking.ts`, read in `top/overworld.ts` and `top/dungeon.ts` |
 
 `GEN_VERSION` is the newest number. Who writes the field:
 
