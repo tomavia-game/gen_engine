@@ -85,7 +85,7 @@ export function keepOneCopy(spec: GameSpec, world: BuiltWorld): void {
     const copies = copiesOf(spec, world, item);
     if (copies.length < 2) continue;
     const inTime = () => {
-      const got = progress(spec, world, { without: item }).collected;
+      const got = progress(spec, world, { without: item, provenPlates: true }).collected;
       return (c: PlacedCopy) => got.has(`${c.area}/${c.spawn.uid}`);
     };
     const reached = inTime();
@@ -112,6 +112,8 @@ export function keepOneCopy(spec: GameSpec, world: BuiltWorld): void {
     } else {
       mover.spawn.x = from.x;
       mover.spawn.y = from.y;
+      if (written.some((w) => spec.quests.some((q) => q.stages.some((s) => s.objective.ref === w.spawn.ref)))) continue;
+      for (const c of copies) if (c !== place) remove(world, c);
     }
   }
 }

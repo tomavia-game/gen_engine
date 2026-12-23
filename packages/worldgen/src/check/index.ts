@@ -18,6 +18,7 @@ import type { Action, Area, BuiltWorld, GameSpec, Spawn } from "@gen/spec";
 import { isFlying } from "../content";
 import { jumper } from "../physics";
 import { planWorld, type RegionPlan } from "../plan";
+import { objectType, platesReached } from "../top/push";
 import { sideInSolid, sideReach, sideTouch, type Reach } from "./side";
 import { topInSolid, topReach, topTouch } from "./top";
 import { checkOpenWorldAll } from "./open";
@@ -57,6 +58,7 @@ export interface Progress {
 
 export interface ProgressOptions {
   without?: string;
+  provenPlates?: boolean;
   blocksHold?: boolean;
 }
 
@@ -194,6 +196,11 @@ export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOption
   };
   addArrival(world.startArea, world.areas[world.startArea]?.anchors[world.startAnchor]);
 
+  const heldPlates = new Set<string>();
+  if (opts.provenPlates) for (const [id, a] of Object.entries(world.areas)) if (a.view === "top") {
+    const reached = platesReached(a, spec);
+    for (const s of a.spawns) if (objectType(spec, s) === "pressure_plate" && !reached.has(s.uid)) heldPlates.add(`${id}/${s.uid}`);
+  }
   const collected = new Set<string>();
   const touch = new Map<string, Touch>();
   for (let iter = 0; iter < 40; iter++) {
@@ -214,7 +221,7 @@ export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOption
         const giver = s.kind === "pickup" || (s.kind === "object" && (s.objectType === "chest" || s.objectType === "breakable" || s.objectType === "pickup" || ["chest", "breakable", "pickup"].includes(spec.objects.find((o) => o.id === s.ref)?.type ?? "")));
         const item = s.kind === "pickup" ? s.ref : giver ? s.props?.item : undefined;
         if (item) gain(item);
-        if (s.props?.flag && !s.props.gate) flags.add(s.props.flag);
+        if (s.props?.flag && !s.props.gate && !heldPlates.has(key)) flags.add(s.props.flag);
         if (s.kind === "boss") {
           bosses.add(s.ref);
           for (const d of spec.bosses.find((b) => b.id === s.ref)?.drops ?? []) gain(d.item);

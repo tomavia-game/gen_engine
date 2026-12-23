@@ -34,6 +34,15 @@ describe("one copy of a key item (#307, #261)", () => {
     expect(copiesOf(night, after, "gold_key_card")[0]!.spawn).toMatchObject({ ref: "chest_gold_card", x: 9.5, y: 20.5 });
   });
 
+  it("a written copy that waits on a plate no block reaches gives way to the generated one", () => {
+    const spec = structuredClone(atVersion(night, GEN_ONE_COPY));
+    spec.objects = spec.objects.filter((o) => o.id !== "block_statue");
+    const before = copiesOf(spec, buildWorld(atVersion(spec, 2)), "red_key_card");
+    const after = copiesOf(spec, buildWorld(spec), "red_key_card");
+    expect(before.map((c) => c.written).sort()).toEqual([false, true]);
+    expect(after.map((c) => c.written)).toEqual([false]);
+  });
+
   it("no needed single item lies twice and every place is reached, on five seeds of three games", () => {
     for (const spec of [night, tiles, library].map((s) => atVersion(s, GEN_ONE_COPY))) for (const seed of [spec.meta.seed, 1, 2, 3, 4]) {
       const world = buildWorld(spec, seed);
