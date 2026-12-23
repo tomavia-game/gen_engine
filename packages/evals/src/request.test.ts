@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { argsOf, parseRequest, type Known } from "./request";
+import { argsOf, laneOf, nextRun, parseRequest, type Known } from "./request";
 import { SUBJECTS } from "./subjects";
 
 const known: Known = {
@@ -34,6 +34,21 @@ describe("evals request file", () => {
     ]);
     expect(argsOf(runs[1]!)).toEqual(["games", "--model", "lineup-claude", "--items", "side,city"]);
     expect(argsOf(runs[2]!)).toEqual(["vector", "--model", "claude-haiku-5-5", "--reps", "2", "--items", "tree"]);
+  });
+
+  it("reads --extend and the number of runs at a time, and never starts two runs of one subject together", () => {
+    const { runs, errors, parallel } = parseRequest(["@parallel 3", "games claude --items side,top", "games claude --items city --extend", "games openai --extend --reps 2", "vector claude-opus-5-6"].join("\n"), known);
+    expect(errors).toEqual([]);
+    expect(parallel).toBe(3);
+    expect(runs[1]).toEqual({ line: 3, suite: "games", subject: "lineup-claude", items: ["city"], extend: true });
+    expect(argsOf(runs[1]!)).toEqual(["games", "--model", "lineup-claude", "--items", "city", "--extend"]);
+    expect(argsOf(runs[2]!)).toEqual(["games", "--model", "lineup-openai", "--reps", "2", "--extend"]);
+    const busy = new Set([laneOf(runs[0]!)]);
+    expect(nextRun(runs.slice(1), busy)).toBe(runs[2]);
+    expect(nextRun([runs[1]!], busy)).toBeUndefined();
+    expect(nextRun(runs.slice(1), new Set())).toBe(runs[1]);
+    expect(parseRequest("@parallel 9\n@parallel two\n@parallel", known).errors).toHaveLength(3);
+    expect(parseRequest("vector gpt-6-luna", known).parallel).toBeUndefined();
   });
 
   it("finds nothing to run in a file of comments", () => {

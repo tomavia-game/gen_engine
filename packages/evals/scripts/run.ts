@@ -17,11 +17,11 @@ async function main() {
     return;
   }
   const model = flag("model") ?? flag("lineup");
-  if (!model) throw new Error("usage: eval <suite> --model <id> [--reps N] [--items a,b] [--resume] [--dry]");
+  if (!model) throw new Error("usage: eval <suite> --model <id> [--reps N] [--items a,b] [--resume] [--extend] [--dry]");
   const suite = await loadSuite(suiteId);
   const dry = has("dry");
   const { run, file } = await runSuite(suite, findSubject(model), {
-    dry, resume: has("resume"),
+    dry, resume: has("resume"), extend: has("extend"),
     ...(flag("reps") ? { reps: Number(flag("reps")) } : {}),
     ...(flag("items") ? { items: flag("items")!.split(",") } : {}),
     log: (l) => console.log(`[${suiteId} ${model}] ${l}`),

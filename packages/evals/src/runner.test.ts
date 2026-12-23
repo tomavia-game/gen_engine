@@ -62,6 +62,32 @@ describe("runSuite", () => {
     expect(calls).toBe(2);
   });
 
+  it("extends an earlier run on the same code with the items it lacks, and runs nothing twice", async () => {
+    const roots = scratch();
+    const sol = findSubject("gpt-6.2-sol");
+    const tree = { code: "t1", library: "l1", dirty: false };
+    const first = await runSuite(toy, sol, { dry: true, roots, date: "2026-12-14T00:00:00.000Z", commit: "aaaaaaa1", provenance: tree, items: ["a", "boom"] });
+    let calls = 0;
+    const counting: Suite = { ...toy, run: (c, i, r) => (calls++, toy.run(c, i, r)) };
+    const second = await runSuite(counting, sol, { dry: true, roots, date: "2026-12-15T00:00:00.000Z", commit: "bbbbbbb2", provenance: tree, items: ["b", "boom"], extend: true });
+    expect(calls).toBe(2);
+    expect(second.file).toBe(first.file);
+    expect(second.run).toMatchObject({ id: first.run.id, date: first.run.date, commit: "aaaaaaa1", complete: true });
+    expect(second.run.inputs.items).toEqual(["a", "b", "boom"]);
+    expect(second.run.items.map((i) => `${i.item}#${i.rep}`)).toEqual(["a#1", "a#2", "b#1", "b#2", "boom#1", "boom#2"]);
+    expect(second.run.limits.some((l) => l.includes("partial"))).toBe(false);
+    expect(second.run.notes.some((n) => n.startsWith("Measured in 2 sittings"))).toBe(true);
+    const whole = await runSuite(toy, sol, { dry: true, roots: scratch(), date: "2026-12-14T00:00:00.000Z", commit: "aaaaaaa1", provenance: tree });
+    expect(second.run.inputs.hash).toBe(whole.run.inputs.hash);
+    expect(second.run.summary).toEqual(whole.run.summary);
+    expect(listRuns(roots.results)).toHaveLength(1);
+
+    const other = await runSuite(counting, sol, { dry: true, roots, date: "2026-12-16T00:00:00.000Z", commit: "ccccccc3", provenance: { ...tree, code: "t2" }, items: ["a"], extend: true });
+    expect(other.file).not.toBe(first.file);
+    expect(calls).toBe(4);
+    await expect(runSuite(toy, sol, { dry: true, roots, provenance: { ...tree, dirty: true }, extend: true })).rejects.toThrow(/clean tree/);
+  });
+
   it("refuses a subject of the wrong kind and a Claude run without a key", async () => {
     await expect(runSuite(toy, findSubject("gpt-image-2"), { dry: true, roots: scratch() })).rejects.toThrow(/measures text/);
     expect(missingCredentials(findSubject("claude-opus-5-5"), {})).toMatch(/workflow/);
@@ -91,6 +117,9 @@ describe("subjects and summaries", () => {
     expect(new Set(SUBJECTS.map((s) => s.id)).size).toBe(SUBJECTS.length);
     expect(priced(findSubject("claude-opus-5-5"))).toBe(true);
     expect(priced(findSubject("gpt-6.3-astra"))).toBe(false);
+    for (const id of ["claude-sonnet-5-6", "claude-opus-5-6", "claude-fable-5-2", "lineup-claude-next", "lineup-claude-fable"]) expect(priced(findSubject(id)), id).toBe(true);
+    expect(priced(findSubject("subq-savant-1.5"))).toBe(false);
+    expect(findSubject("savant-next").env).toMatchObject({ MODEL_PRESET: "savant", MODEL_SAVANT: "subq:subq-savant-1.5" });
     expect(findSubject("claude").id).toBe("lineup-claude");
   });
 

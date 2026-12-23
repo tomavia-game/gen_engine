@@ -3,7 +3,7 @@ import { RefusalError, SchemaRejectedError } from "../util/retry";
 import { instructedJsonSuffix, looksLikeSchemaRejection, parseJsonText } from "./json";
 import type { ImageInput, JsonRequest, Usage } from "./types";
 
-const FALLBACK_MODELS = /^claude-(opus-5-5|sonnet-5-5|fable-5)/;
+const FALLBACK_MODELS = /^claude-(opus-5-[56]|sonnet-5-[56]|fable-5)/;
 const CACHE_CONTEXT_MIN_CHARS = 4000;
 
 export interface ClaudeResult {
@@ -80,6 +80,9 @@ export class AnthropicProvider {
       .map((b) => b.text)
       .join("");
     const stop = String(msg.stop_reason ?? "");
+    if (stop === "schema_enforcement_failed") {
+      throw Object.assign(new Error(`${req.label}: reply was not valid JSON for the schema`), { usage, stop, raw: text.slice(0, 6000), retryable: true });
+    }
     try {
       return { value: parseJsonText(text), usage, model: msg.model, stop };
     } catch {
