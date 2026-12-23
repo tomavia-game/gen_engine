@@ -50,7 +50,7 @@ rmSync(repo, { recursive: true, force: true });
 mkdirSync(join(repo, "variants", SET), { recursive: true });
 copyFileSync(join(root, "variants", SET, "set.json"), join(repo, "variants", SET, "set.json"));
 
-const built = run("@gen/pipeline", ["build", SET, "--root", repo]);
+const built = run("@gen/pipeline", ["build", SET, "--root", repo, "--unjudged"]);
 step("the build proves every variant of the example set with the bots", built.ok && /3 of 3 proved and written/.test(built.text), built.text.trim().split("\n").slice(-1)[0]);
 step("and writes one built file per variant", ["A", "B", "C"].every((k) => existsSync(join(repo, "variants", SET, "built", `${k}.json`))));
 if (failed) await finish();

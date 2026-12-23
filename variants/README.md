@@ -79,6 +79,8 @@ scripts/heavy.sh pnpm --filter @gen/pipeline variants build hud-city --only B,C
 
 For each variant the build makes the spec, parses it, resolves its art against `library/manifest.json`, and verifies it the way a stored game is verified for a republish (`reverify` in `packages/pipeline/src/rebalance.ts`: the static checks, the bots, the balance pass and the test player of the game's difficulty; no model call). A proven variant is written to `built/<key>.json`; one that is not proven is reported with the checks' codes, its old file is removed, and it is never published. The command exits non-zero when any variant is not proven. Commit the `built/` folder.
 
+Build when nothing else heavy runs on the machine. The playtests have wall-clock budgets, so a busy machine cuts them short. A variant the bots finished but the test player had no time to judge is played once more; if that fails too it is reported as `human.unproven` and not written. Build it again later, or pass `--unjudged` to accept it with the line that says it was not played through.
+
 A 2D game takes about 20 seconds per variant and 200 KB; an open world about 70 seconds and 400 KB, most of it art that the set stores once.
 
 Each built file records a hash of what it was made from (the base, the patches, the replacement spec). The publish refuses a file whose hash no longer matches its set and asks for a rebuild. The hash does not see a change to the simulation, the generator or the checks, so build every set again on the tree that is released.

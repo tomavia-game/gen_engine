@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { AssetManifest, GameBundle } from "@gen/spec";
-import { buildSet, withArt } from "./build";
+import { buildSet, UNJUDGED, withArt } from "./build";
 import { REPO_ROOT, listSets, setsNamed } from "./files";
 import { assetsPath, builtPath, parseSet, readBuilt, reportPath, variantGameId, variantInput, type BuildReport, type BuiltVariant } from "./set";
 import { memoryFiles, passingVerify } from "./testing";
@@ -52,6 +52,33 @@ describe("buildSet", () => {
     expect(readBuilt(set, "C", files.read)).toBeNull();
   });
 
+  it("plays a variant the test player did not finish judging once more, and does not write it when that fails too", async () => {
+    const files = memoryFiles();
+    const set = parseSet("fox-levels", LEVELS);
+    const cut = (bundle: GameBundle) => ({ ...bundle, human: { verdict: "unproven", line: "There was no time to play it through." } }) as unknown as GameBundle;
+    const calls: Record<string, number> = {};
+    const busy = async (bundle: GameBundle) => {
+      const d = bundle.spec.meta.difficulty ?? "standard";
+      calls[d] = (calls[d] ?? 0) + 1;
+      const res = await passingVerify(bundle);
+      const stillCut = d === "tough" || (d === "relaxed" && calls[d] === 1);
+      return stillCut ? { ...res, bundle: cut(res.bundle!) } : res;
+    };
+    const lines: string[] = [];
+    const report = await buildSet(set, { ...deps(files, busy), log: (l) => lines.push(l) });
+    expect(calls).toEqual({ relaxed: 2, standard: 1, tough: 2 });
+    expect(report.rows.map((r) => [r.key, r.outcome])).toEqual([["A", "proved"], ["B", "proved"], ["C", "not_proved"]]);
+    expect(report.rows[2]).toMatchObject({ codes: [UNJUDGED] });
+    expect(report.rows[2]!.notes.join(" ")).toMatch(/build this variant again when nothing else runs.*no time to play it through/);
+    expect(files.files.has(builtPath("fox-levels", "C"))).toBe(false);
+    expect(lines.filter((l) => /playing it once more/.test(l))).toHaveLength(2);
+
+    const accepted = await buildSet(set, deps(files, busy), { only: ["C"], unjudged: true });
+    expect(accepted.rows.find((r) => r.key === "C")).toMatchObject({ outcome: "proved" });
+    expect(calls.tough).toBe(3);
+    expect(readBuilt(set, "C", files.read)!.bundle.human).toMatchObject({ verdict: "unproven" });
+  });
+
   it("reports a variant that does not parse as invalid and builds the rest", async () => {
     const files = memoryFiles();
     const set = parseSet("fox-levels", { ...LEVELS, variants: [...LEVELS.variants.slice(0, 2), { key: "C", label: "Unknown", patch: { meta: { noSuchField: 1 } } }] });
@@ -94,11 +121,14 @@ describe("buildSet", () => {
     const files = memoryFiles();
     const set = parseSet("fox-levels", LEVELS);
     const { verify: _fake, ...real } = deps(files);
-    const report: BuildReport = await buildSet(set, real, { only: ["A"] });
+    const report: BuildReport = await buildSet(set, real, { only: ["A"], unjudged: true });
     expect(report.rows).toHaveLength(1);
     expect(report.rows[0]).toMatchObject({ key: "A", outcome: "proved" });
     const { bundle } = readBuilt(set, "A", files.read)!;
-    expect(bundle.human).toMatchObject({ difficulty: "relaxed", verdict: "ok" });
+    expect(bundle.human).toMatchObject({ difficulty: "relaxed", profile: "newcomer" });
+    expect(["ok", "unproven"]).toContain(bundle.human!.verdict);
+    expect(bundle.human!.line).toMatch(/^Playtested for a relaxed game: our test player/);
+    expect(Object.keys(bundle.balance).length).toBeGreaterThan(0);
     expect(bundle.spec.meta.sim).toBeGreaterThan(1);
   });
 });

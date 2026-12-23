@@ -13,11 +13,14 @@ const option = (name: string): string | undefined => {
   return value;
 };
 const only = (option("--only") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+const unjudgedAt = args.indexOf("--unjudged");
+const unjudged = unjudgedAt >= 0;
+if (unjudged) args.splice(unjudgedAt, 1);
 const files = repoFiles(option("--root"));
 const [command, ...names] = args;
 
 if (!["build", "check", "list"].includes(command ?? "") || (command !== "list" && !names.length)) {
-  console.error("usage: variants build <set>... [--only A,B] | variants check <set>... | variants list");
+  console.error("usage: variants build <set>... [--only A,B] [--unjudged] | variants check <set>... | variants list");
   process.exit(2);
 }
 
@@ -33,7 +36,7 @@ try {
     const manifest = JSON.parse(readFileSync(process.env.GEN_MANIFEST ?? join(REPO_ROOT, "library/manifest.json"), "utf8")) as AssetManifest;
     for (const id of names) {
       const set = loadSet(id, files.read);
-      const report = await buildSet(set, { ...files, manifest, env: process.env, log: (line) => console.log(line) }, { check: command === "check", ...(only.length ? { only } : {}) });
+      const report = await buildSet(set, { ...files, manifest, env: process.env, log: (line) => console.log(line) }, { check: command === "check", unjudged, ...(only.length ? { only } : {}) });
       for (const r of report.rows) {
         if (r.outcome === "proved" || r.outcome === "static_ok") continue;
         failed = true;

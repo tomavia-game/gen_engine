@@ -21,7 +21,12 @@ export interface BuildDeps {
 export interface BuildOptions {
   only?: string[];
   check?: boolean;
+  unjudged?: boolean;
 }
+
+export const UNJUDGED = "human.unproven";
+
+const unjudged = (res: ReverifyResult): boolean => !!res.ok && res.bundle?.human?.verdict === "unproven";
 
 export function withArt(spec: GameSpec, manifest: AssetManifest): { spec: GameSpec; assets: ResolvedAssets } {
   const offline = resolveAssetsOffline(spec, manifest, "");
@@ -53,7 +58,18 @@ export async function buildSet(set: VariantSet, deps: BuildDeps, opts: BuildOpti
         say(`${set.id} ${v.key}: ${errors.length ? "static checks fail" : "static checks pass"}`);
         continue;
       }
-      const res = await verify({ spec: art.spec, assets: art.assets, balance: input.balance ?? {} }, deps.env);
+      const source: GameBundle = { spec: art.spec, assets: art.assets, balance: input.balance ?? {} };
+      let res = await verify(source, deps.env);
+      if (unjudged(res) && !opts.unjudged) {
+        say(`${set.id} ${v.key}: the test player ran out of clock (${seconds()} s); playing it once more`);
+        res = await verify(source, deps.env);
+      }
+      if (unjudged(res) && !opts.unjudged) {
+        drop();
+        rows.push({ ...row, outcome: "not_proved", seconds: seconds(), codes: [UNJUDGED], notes: ["The bots finished it, but the test player did not finish judging it, twice. Its clock is wall time and a busy machine cuts it: build this variant again when nothing else runs, or pass --unjudged to accept it as it is.", ...(res.bundle?.human?.line ? [res.bundle.human.line] : [])] });
+        say(`${set.id} ${v.key}: NOT JUDGED by the test player (${seconds()} s)`);
+        continue;
+      }
       if (!res.ok || !res.bundle) {
         drop();
         rows.push({ ...row, outcome: "not_proved", seconds: seconds(), ...(res.codes?.length ? { codes: res.codes } : {}), notes: res.notes.slice(0, 8) });
@@ -70,7 +86,7 @@ export async function buildSet(set: VariantSet, deps: BuildDeps, opts: BuildOpti
       };
       deps.write(builtPath(set.id, v.key), JSON.stringify(built));
       rows.push({ ...row, outcome: "proved", seconds: seconds(), notes });
-      say(`${set.id} ${v.key}: proved (${seconds()} s) ${row.gameId}`);
+      say(`${set.id} ${v.key}: proved (${seconds()} s) ${row.gameId}${res.bundle.human ? `, test player: ${res.bundle.human.verdict}` : ""}`);
     } catch (err) {
       if (!(err instanceof SetError)) throw err;
       drop();
