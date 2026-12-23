@@ -149,7 +149,7 @@ async function towardGuide(page, seconds, { attack = true, jump = true } = {}) {
     }
     for (const k of keys) await page.keyboard.down(k);
     await sleep(300);
-    if (!top && jump && step % 2 === 0) await page.keyboard.press("Space");
+    if (!top && (jump === "blocked" ? still >= 1 : jump && step % 2 === 0)) await page.keyboard.press("Space");
     if (attack) await page.keyboard.press("KeyJ");
     if (near || step % 4 === 3) await page.keyboard.press("KeyE");
     await sleep(300);
@@ -255,7 +255,7 @@ const RUN = {
     }),
   deaths: (browser, gameId, n) =>
     visit(browser, gameId, `deaths ${n}`, async ({ page }) => {
-      await towardGuide(page, DEATH_SECONDS, { attack: false });
+      await towardGuide(page, DEATH_SECONDS, { attack: false, jump: "blocked" });
       await hide(page);
     }),
   follow: (browser, gameId, n) =>
