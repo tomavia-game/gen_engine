@@ -76,6 +76,15 @@ describe("session header", () => {
   });
 });
 
+describe("screen, load and probe", () => {
+  const base = { spec: FIXTURES.side_emberwake!, gameId: "abcdefgh1234", version: "1", session: "s".repeat(22), dev: "desktop" as const, inp: "keyboard" as const, r: "2d" as const, automated: false };
+  it("are classes and a mark, and absent when unknown", () => {
+    expect(sessionHeader({ ...base, probe: true, width: 1000, loadSeconds: 5 })).toMatchObject({ probe: true, scr: "m", load: "ok" });
+    const plain = sessionHeader({ ...base, probe: false, width: 0 })!;
+    for (const k of ["probe", "scr", "load"]) expect(plain).not.toHaveProperty(k);
+  });
+});
+
 describe("drafts and automated browsers", () => {
   const base = { spec: FIXTURES.side_emberwake!, gameId: "abcdefgh1234", session: "s".repeat(22), dev: "desktop" as const, inp: "keyboard" as const, r: "2d" as const };
   it("sends nothing for an unpublished draft", () => {

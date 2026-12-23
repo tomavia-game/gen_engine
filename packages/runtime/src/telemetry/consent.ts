@@ -42,5 +42,14 @@ export function setTelemetryPref(value: boolean, env: ConsentEnv = browserEnv())
 }
 
 export function telemetryAllowed(env: ConsentEnv = browserEnv()): boolean {
-  return !browserSaysNo(env) && loadTelemetryPref(env) !== "off";
+  return whyNotAllowed(env) === null;
+}
+
+export function browserAskedFirst(env: ConsentEnv = browserEnv()): boolean {
+  return loadTelemetryPref(env) === null && browserSaysNo(env);
+}
+
+export function whyNotAllowed(env: ConsentEnv = browserEnv()): "switched_off" | "browser" | null {
+  if (loadTelemetryPref(env) === "off") return "switched_off";
+  return browserAskedFirst(env) ? "browser" : null;
 }

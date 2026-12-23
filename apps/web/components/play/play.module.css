@@ -476,9 +476,11 @@
   line-height: 1.35;
   box-shadow: var(--shadow-lift);
 }
-.dataCard p {
+.dataCardText {
   flex: 1;
   min-width: 0;
+}
+.dataCard p {
   margin: 0;
   overflow-wrap: anywhere;
 }

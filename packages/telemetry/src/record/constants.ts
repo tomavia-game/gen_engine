@@ -9,6 +9,11 @@ export const RECORD = {
   farTiles: 24,
   closeShare: 0.25,
   closeMin: 4,
+  pushShare: 0.5,
+  spellActions: 4,
+
+  idleSeconds: 10,
+  pathSeconds: 5,
 
   attackerSeconds: 4,
   nearFoe: 3,
