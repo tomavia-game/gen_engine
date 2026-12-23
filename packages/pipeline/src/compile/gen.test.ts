@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GEN_ARENA_PYLONS, parseSpec, type GameSpec } from "@gen/spec";
+import { GEN_ARENA_PYLONS, GEN_ONE_COPY, GEN_OPEN_SECRETS, parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { compile } from "./compile";
 import { decompile } from "./decompile";
@@ -23,6 +23,20 @@ describe("generator version (meta.gen)", () => {
     settleGenVersion(s);
     expect(s.meta.gen).toBe(GEN_ARENA_PYLONS);
     expect(recompile(spec).meta.gen).toBe(GEN_ARENA_PYLONS);
+  });
+
+  it("a top-view game whose key item could lie twice, or whose hero cannot break a secret's screen, gets version 3 (#307, #299)", () => {
+    const stored = (slug: string) => parseSpec((JSON.parse(readFileSync(path.join(__dirname, `../../../../docs/study/2026-12-23/bundles/${slug}.json`), "utf8")) as { spec: unknown }).spec);
+    const night = stored("museum-night"), tiles = stored("pharaoh-tiles");
+    expect(night.meta.gen).toBeUndefined();
+    expect(tiles.meta.gen).toBeUndefined();
+    expect(recompile(night).meta.gen).toBe(GEN_ONE_COPY);
+    expect(recompile(tiles).meta.gen).toBe(GEN_OPEN_SECRETS);
+    const single = structuredClone(tiles);
+    single.objects = single.objects.filter((o) => o.item !== "jackal_key");
+    single.weapons.find((w) => w.id === "reed_pen")!.kind = "melee_swing";
+    settleGenVersion(single);
+    expect(single.meta.gen).toBeUndefined();
   });
 
   it("no fixture gets one, so their compiled specs are unchanged", () => {
