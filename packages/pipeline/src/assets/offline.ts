@@ -16,6 +16,7 @@ import { entitySlots, themeArtBiome, themeObjectFamily, worldSlotNeeds, type Slo
 import { askedFor, cultureOf, standing, withoutForeign } from "./culture";
 import { SETTINGS, eraOf, presentDay } from "./setting";
 import { namesThing, singular } from "./shots";
+import { isBuildingName, isCaveSight, sameKindOfSight } from "./sights";
 import { assetFigure, figureOf, fitsFigure, isCastSlot } from "./figure";
 import { fitsKind, hasBody, headBonus, kindOf, mismatchReason, nameBonus, ofTrade, styleOf, tradeMissing, unnamedSight, unnamedThing, type Kind } from "./kind";
 
@@ -114,7 +115,8 @@ const TOWN_SETS = new Set(["city", "downtown", "suburbs", "harbor", "factory"]);
 
 function isThing(a: Asset, need: SlotNeed): boolean {
   const last = a.name.toLowerCase().split(/[^a-z-]+/).filter(Boolean).pop() ?? "";
-  if (singular(last) !== need.thing![0] || a.tiles < 1) return false;
+  if (singular(last) !== need.thing![0] || a.tiles < 1 || a.roles.includes("sign")) return false;
+  if (isBuildingName(need.thing![0]!) && !isBuilding(a) && !nameWords(need.named ?? "").some((w) => singular(w) !== need.thing![0] && tokenize(a.name).includes(w))) return false;
   return !a.biomes.length || a.biomes.some((b) => PLAIN_SETS.has(b) || (TOWN_SETS.has(need.biome ?? "") && TOWN_SETS.has(b)));
 }
 
@@ -141,8 +143,16 @@ function sightCandidates(manifest: AssetManifest, need: SlotNeed, cands: Candida
   const top = cands[0]!;
   const named = cands.filter((c) => !unnamedSight(need, c.asset) && c.score >= top.score * 0.5);
   if (named.length) return named;
-  const near = cands.filter((c) => (c === top || isBuilding(c.asset)) && related(need, c.asset));
-  if (near.length) return near;
+  const noun = need.thing![0]!;
+  const sameKind = (a: Asset) => sameKindOfSight(noun, need.biome, a);
+  if (need.culture && isBuildingName(noun)) {
+    const own = manifest.assets.filter((a) => a.kind === "prop" && isBuilding(a) && standing(a, need) === "own" && sameKind(a));
+    const home = own.filter((a) => a.biomes.includes((need.artBiome ?? need.biome)!));
+    if (own.length) return rankPool(home.length ? home : own, need, 12);
+  }
+  const alike = cands.filter((c) => sameKind(c.asset));
+  if (alike.length && (need.culture || isCaveSight(noun, need.biome) || alike[0] === top)) return alike;
+  if (related(need, top.asset)) return [top];
   const signs = placeSigns(manifest, need);
   return signs.length ? signs : [top];
 }
