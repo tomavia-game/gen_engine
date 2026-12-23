@@ -2,8 +2,6 @@ import { formatShare, formatUsd } from "./format";
 import type { MethodFacts, RankGroup } from "./facts";
 import { numberWords } from "./suite";
 
-export const DATED = "as of the ranked runs of 14 December 2026";
-
 const list = (xs: string[], sep = ", ") => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(sep)}${sep === ", " ? "" : ";"} and ${xs[xs.length - 1]}`);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const of = (a: number, b: number) => `${numberWords(a)} of ${numberWords(b)}`;
@@ -20,7 +18,8 @@ export function boardSentence(groups: RankGroup[]): string {
 export function methodIntro(f: MethodFacts): string[] {
   const image = f.image && f.ranked.image.length ? `${numberWords(f.ranked.image.length)} image models on ${numberWords(f.image.sheets)} sheets${f.image.editModels.length && f.image.edits ? `, ${f.image.editModels.length === f.ranked.image.length ? "all" : numberWords(f.image.editModels.length)} of them also on ${numberWords(f.image.edits)} sprite edits` : ""}` : "";
   const text = f.ranked.text.length ? `${numberWords(f.ranked.text.length)} text models (${list(f.ranked.text)}) on drawing, on picking art and on combining gameplay elements` : "";
-  const games = f.ranked.lineup.length ? `whole games on two prompts (a side-view and a top-view game) for the line-up${f.ranked.lineup.length > 1 ? "s" : ""} ${list(f.ranked.lineup)}` : "";
+  const prompts = Math.max(0, ...f.games.map((g) => Object.keys(g.byItem).length));
+  const games = f.ranked.lineup.length ? `whole games on ${prompts === 1 ? "one prompt" : `${numberWords(prompts)} prompts`} for the line-up${f.ranked.lineup.length > 1 ? "s" : ""} ${list(f.ranked.lineup)}` : "";
   const ranked = [image, text, games].filter(Boolean);
   const earlier = f.earlierGames ? `${f.earlierGames.games === 1 ? "one whole game" : `${numberWords(f.earlierGames.games)} whole games`} in ${f.earlierGames.runs === 1 ? "one run" : `${numberWords(f.earlierGames.runs)} runs`} of the line-up ${list(f.earlierGames.lineups)}${f.earlierGames.openWorlds ? `, ${f.earlierGames.openWorlds === 1 ? "one of them an open world" : `among them ${numberWords(f.earlierGames.openWorlds)} open worlds`}` : ""}` : "";
   const worst = [...f.games].sort((a, b) => a.shipped / a.of - b.shipped / b.of)[0];
@@ -28,7 +27,7 @@ export function methodIntro(f: MethodFacts): string[] {
     "Each suite is a fixed set of inputs (briefs, games, prompts) that the engine really hands to a model. A run gives every input to one model, or one line-up of models, through the same code the product uses, and records what came back.",
     "Almost every column is measured in code from the output: whether it parses, passes the library's checks or the game verifier, how many elements or colours it has, how long it took and what it cost. Two runs on the same inputs differ only where the model itself varies. A few columns are scored by blind judges (marked “judged”), and a few are counted in code against reference answers that models wrote (marked “against model-written labels”).",
     "Each number on the site is the mean per item over every repetition of the newest complete run, and n says how many values stand behind it. When a mean leaves out some results (a failed answer has nothing to judge), it says over how many of the run's items it stands. How models are ranked against each other is below.",
-    `State on ${f.date ?? "the date of the newest run"}: ${numberWords(f.subjects)} models and line-ups have runs. Ranked: runs of three repetitions made on one version of the code and the art library (3,189 assets, ${DATED})${ranked.length ? `: ${list(ranked, "; ")}` : ""}. Listed but not ranked: the earlier runs made while the suites were being built (one or two repetitions, older code), which include ${[...f.neverRanked, earlier].filter(Boolean).length ? list([...f.neverRanked, earlier].filter(Boolean)) : "no model that is not also ranked"}. Not run at all (${DATED}): open worlds at three repetitions, whole games written by SubQ Savant (a game takes it about twelve minutes) and any whole game with pictures generated for it.${worst && worst.shipped < worst.of ? ` Two prompts and three repetitions are a small sample: a line-up that shipped ${of(worst.shipped, worst.of)} games is not shown to be worse on every kind of game.` : ""}`,
+    `State on ${f.date ?? "the date of the newest run"}: ${numberWords(f.subjects)} models and line-ups have runs. Ranked: runs of three repetitions made on one version of the code and the art library${ranked.length ? `: ${list(ranked, "; ")}` : ""}. Listed but not ranked: runs on older code (the ranked runs of 14 December 2026 and the runs made while the suites were being built)${[...f.neverRanked, earlier].filter(Boolean).length ? `, which include ${list([...f.neverRanked, earlier].filter(Boolean))}` : ""}. Not run at all: any whole game with pictures generated for it (the whole-games suite runs with images off), and a whole-game line-up with Claude Fable 5.2 in it.${worst && worst.shipped < worst.of ? ` ${cap(numberWords(prompts))} prompts and three repetitions are a small sample: a line-up that shipped ${of(worst.shipped, worst.of)} games is not shown to be worse on every kind of game.` : ""}`,
   ];
 }
 
@@ -70,6 +69,7 @@ export function findingsText(f: MethodFacts): string[] {
   }
   if (f.games.length) {
     const g = f.games.map((x) => `${x.label} shipped ${of(x.shipped, x.of)}`);
+    const prompts = Math.max(0, ...f.games.map((x) => Object.keys(x.byItem).length));
     const failing = f.games.filter((x) => x.failed > 0);
     const view = (id: string) => (id === "side" ? "side-view game" : id === "top" ? "top-view game" : `game from the "${id}" prompt`);
     const why = failing.map((x) => {
@@ -83,7 +83,7 @@ export function findingsText(f: MethodFacts): string[] {
     });
     const allEngine = failing.length > 0 && failing.every((x) => x.engineCaused === x.failed);
     out.push(
-      `Whole games on two prompts: ${list(g)}.${why.length ? ` ${why.join(" ")}` : ""}${allEngine ? " Why the other line-up shipped the same prompt is not known (its records were not read), so shipping is shown and not ranked, and on these two prompts the suite shows no proven difference between the line-ups." : ""}`,
+      `Whole games on ${prompts === 1 ? "one prompt" : `${numberWords(prompts)} prompts`}: ${list(g)}.${why.length ? ` ${why.join(" ")}` : ""}${allEngine ? " Why the other line-up shipped the same prompt is not known (its records were not read), so shipping is shown and not ranked, and on these prompts the suite shows no proven difference between the line-ups." : ""}`,
     );
   }
   if (f.vectorBoard.length) {
@@ -117,9 +117,6 @@ export function findingsText(f: MethodFacts): string[] {
       parts.push(`An edit counts as usable only when it passes the measured checks and both judges accept it: ${list(usable.map((e) => `${e.label} ${Math.round(e.usable!.mean * e.usable!.n)} of ${e.usable!.n}`))}.`);
     out.push(parts.join(" "));
   }
-  out.push(
-    "The picking suite was measured before a fix to the engine's matching job: it builds each shortlist from the game's refined needs, which changes the open-world games' shortlists most. That fix is in the art stream's hand-in and not yet in the code these runs were made on. The ranked picking numbers are for the job as it was on the Milestone 1 build; the labelled answers for the open-world games have to be redone before that suite is run again.",
-  );
   return out;
 }
 
@@ -129,6 +126,6 @@ export const LIVE_CONTEXT_TEXT = [
 
 export const PRICES_TEXT = [
   "Spend is metered by the pipeline's own cost meter from the tokens and images each request used, at the list prices in the pipeline's price table (packages/pipeline/src/providers/prices.ts). Nothing is read from a provider's invoice.",
-  "“est.” marks dollars for a run in which at least one model has no list price in that table. A text model without one is priced at the rates of a listed model of the same tier (GPT-6.1 Terra as GPT-6.2 Sol, GPT-6.3 Astra as GPT-6.2 Astra); an image model without one at the rates of the art library's image model. An estimate can be wrong in either direction, so a run with an estimated price is shown but never ranked on a dollar column.",
+  "“est.” marks dollars for a run in which at least one model has no list price in that table. A text model without one is priced at the rates of a listed model of the same tier (GPT-6.1 Terra as GPT-6.2 Sol, GPT-6.3 Astra as GPT-6.2 Astra, SubQ Savant 1.5 as SubQ Savant 1.4); an image model without one at the rates of the art library's image model. An estimate can be wrong in either direction, so a run with an estimated price is shown but never ranked on a dollar column.",
   "What the evals shown here cost is the sum of the spend recorded in their result files. On 14 December 2026 the workflow that runs the Claude models also ran by accident: eleven runs went to the end on other branches of the repository, because the file that requests runs travelled with merges and the workflow listed every branch, and one more run on the integration branch was cancelled. About $42 was spent on them. That figure is not computed from files shown here: it comes from the round's spend ledger (docs/feedback/LEDGER.md, which books $42.48) and from the evals stream's notes on the workflow runs (docs/feedback/streams/a-evals.md: $38.13 for ten runs, read from each run's own result file inside the workflow run, about $3.80 for the eleventh, at most about $0.55 for the cancelled one). The results of those runs are not shown on these pages, and most of their result files are not in the repository. They were made on other versions of the code and the older art library, so the ranking rule would exclude them anyway. The workflow now runs a request only on the branch the request names.",
 ];

@@ -89,26 +89,51 @@
 # match claude-opus-5-5 --extend
 # elements claude-opus-5-5 --extend
 
-# 2026-12-23, batch 2: the whole-game runs go on; the pipeline's own Claude and OpenAI line-ups start on
+# 2026-12-23, batch 2 (done, $33.19; the lines from image-gen on were not started in its 36 minutes and
+# moved to batch 3): the whole-game runs go on; the pipeline's own Claude and OpenAI line-ups start on
 # the same code; drawing for every other text model; the image models; then the default models' text jobs.
+# @branch claude/kind-brown-w3409o
+# @parallel 5
+# @minutes 36
+# games savant --extend
+# games openai-next --extend
+# games claude-next --extend
+# games savant-next --extend
+# games claude --extend
+# games openai --extend
+# elements claude-haiku-5-5 --extend
+# vector claude-sonnet-5-5 --extend
+# vector claude-opus-5-5 --extend
+# vector gpt-6.1-terra --extend
+# vector gpt-6.3-astra --extend
+# vector gpt-6-luna --extend
+# vector gpt-6.2-sol --extend
+# vector gpt-6.2-astra --extend
+# vector subq-savant-1.4 --extend
+# vector subq-savant-1.5 --extend
+# image-gen gpt-image-2.6-sunburst --extend
+# image-gen gpt-image-2.6-flare --extend
+# image-gen gpt-image-2.5-sunburst --items character,enemy,boss,vehicle,props,texture,effects,items,backdrop --extend
+# image-gen gpt-image-2 --items character,enemy,boss,vehicle,props,texture,effects,items,backdrop --extend
+# image-gen gpt-image-2.5-flare --items character,enemy,boss,vehicle,props,texture,effects,items,backdrop --extend
+# match claude-sonnet-5-5 --extend
+# elements claude-sonnet-5-5 --extend
+# match claude-opus-5-5 --extend
+# elements claude-opus-5-5 --extend
+# match gpt-6.1-terra --extend
+# elements gpt-6.1-terra --extend
+# match gpt-6.3-astra --extend
+# elements gpt-6.3-astra --extend
+
+# 2026-12-23, batch 3: the whole-game runs go on; the image models; picking art and combining elements for
+# the default models and the other text models.
 @branch claude/kind-brown-w3409o
 @parallel 5
 @minutes 36
 games savant --extend
-games openai-next --extend
-games claude-next --extend
 games savant-next --extend
 games claude --extend
 games openai --extend
-elements claude-haiku-5-5 --extend
-vector claude-sonnet-5-5 --extend
-vector claude-opus-5-5 --extend
-vector gpt-6.1-terra --extend
-vector gpt-6.3-astra --extend
-vector gpt-6-luna --extend
-vector gpt-6.2-sol --extend
-vector gpt-6.2-astra --extend
-vector subq-savant-1.4 --extend
 vector subq-savant-1.5 --extend
 image-gen gpt-image-2.6-sunburst --extend
 image-gen gpt-image-2.6-flare --extend
@@ -123,3 +148,13 @@ match gpt-6.1-terra --extend
 elements gpt-6.1-terra --extend
 match gpt-6.3-astra --extend
 elements gpt-6.3-astra --extend
+match subq-savant-1.5 --extend
+elements subq-savant-1.5 --extend
+match gpt-6-luna --extend
+elements gpt-6-luna --extend
+match subq-savant-1.4 --extend
+elements subq-savant-1.4 --extend
+match gpt-6.2-sol --extend
+elements gpt-6.2-sol --extend
+match gpt-6.2-astra --extend
+elements gpt-6.2-astra --extend
