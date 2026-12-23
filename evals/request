@@ -176,10 +176,11 @@
 # @branch claude/kind-brown-w3409o
 # match gpt-6.1-terra --extend
 
-# 2026-12-23, batch 6: the same run, one sitting per line. Each sitting keeps what the ones before it wrote.
-@branch claude/kind-brown-w3409o
-match gpt-6.1-terra --extend
-match gpt-6.1-terra --extend
-match gpt-6.1-terra --extend
-match gpt-6.1-terra --extend
-match gpt-6.1-terra --extend
+# 2026-12-23, batch 6 (done, $0.24): the same run, one sitting per line; the second line finished it and the
+# last three had nothing to add. Every run of 23 December is complete: $92.92 metered in all.
+# @branch claude/kind-brown-w3409o
+# match gpt-6.1-terra --extend
+# match gpt-6.1-terra --extend
+# match gpt-6.1-terra --extend
+# match gpt-6.1-terra --extend
+# match gpt-6.1-terra --extend

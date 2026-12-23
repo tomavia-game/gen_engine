@@ -800,7 +800,7 @@
  "notes": [
   "A model in this run has no list price in the pipeline's table; its dollars are an estimate at the rates of a priced model of the same tier (image models: the library's image model).",
   "A second labeller that is not a Claude model (openai:gpt-6.2-astra) labelled the same 201 slots from the same shortlists without seeing the first labeller's answers. They share at least one acceptable asset (or both accept none) on 95% of slots, the mean Jaccard overlap of their acceptable sets is 0.79, and Cohen's kappa over 1503 accept-or-reject decisions is 0.80. \"Gold agreement\" scores against the first labeller, \"second labeller\" against the second, and \"both labellers\" only counts picks both accept, on slots where they share an acceptable asset.",
-  "Measured in 8 sittings on the same code and library; a later sitting added items and repetitions the earlier ones had not run, and nothing was run twice."
+  "Measured in 5 sittings on the same code and library; a later sitting added items and repetitions the earlier ones had not run, and nothing was run twice."
  ],
  "limits": [
   "Six games: the four hand-written fixtures and two generated specs copied from stored smoke results.",
