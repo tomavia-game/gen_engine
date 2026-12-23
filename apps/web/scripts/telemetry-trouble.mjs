@@ -23,7 +23,7 @@ const WIDTH = Number(arg("width", "480"));
 const HEIGHT = Number(arg("height", "300"));
 const WALL_SECONDS = Number(arg("wall-seconds", "150"));
 const DEATH_SECONDS = Number(arg("death-seconds", "150"));
-const FOLLOW_SECONDS = Number(arg("follow-seconds", "240"));
+const FOLLOW_SECONDS = Number(arg("follow-seconds", "200"));
 const ownServer = !arg("base");
 const port = 3100 + Math.floor(Math.random() * 400);
 const base = (arg("base") ?? `http://localhost:${port}`).replace(/\/+$/, "");
@@ -91,7 +91,7 @@ async function look(page) {
     if (!s) return null;
     const me = s.entities.find((e) => e.id === s.player.entity);
     const g = s.guide?.target;
-    return { mode: s.mode, area: s.areaId, x: me?.x ?? 0, y: me?.y ?? 0, gx: g?.x ?? null, gy: g?.y ?? null, deaths: s.stats?.deaths ?? 0, top: s.view === "top" || s.spec?.meta?.view === "top" };
+    return { mode: s.mode, area: s.areaId, x: me?.x ?? 0, y: me?.y ?? 0, gx: g?.x ?? null, gy: g?.y ?? null, deaths: s.stats?.deaths ?? 0, clock: s.tick / 60 };
   });
 }
 
@@ -111,14 +111,20 @@ async function begin(page) {
 
 const KEYS = { left: "ArrowLeft", right: "ArrowRight", up: "ArrowUp", down: "ArrowDown" };
 
-async function towardGuide(page, seconds, { attack = true, jump = true } = {}) {
+function gameClock(first, seconds) {
   const t0 = Date.now();
+  const from = first?.clock ?? 0;
+  return (s) => (s?.clock ?? from) - from < seconds && Date.now() - t0 < seconds * 5000;
+}
+
+async function towardGuide(page, seconds, { attack = true, jump = true } = {}) {
   let step = 0;
   let still = 0;
   let side = 1;
   let last = null;
-  while (Date.now() - t0 < seconds * 1000) {
-    const s = await look(page);
+  let s = await look(page);
+  const going = gameClock(s, seconds);
+  for (; going(s); s = await look(page)) {
     if (!s) break;
     if (s.mode !== "playing") {
       await page.keyboard.press("Enter");
@@ -155,13 +161,13 @@ async function towardGuide(page, seconds, { attack = true, jump = true } = {}) {
 async function intoWall(page, seconds) {
   const first = await look(page);
   const away = first && first.gx !== null && first.gx < first.x ? KEYS.right : KEYS.left;
-  const t0 = Date.now();
+  const going = gameClock(first, seconds);
   await page.keyboard.down(away);
   let step = 0;
-  while (Date.now() - t0 < seconds * 1000) {
+  for (let s = first; going(s); ) {
     await sleep(2000);
     if (step % 5 === 4) await page.keyboard.press("Space");
-    const s = await look(page);
+    s = await look(page);
     if (s && s.mode !== "playing") {
       await page.keyboard.up(away);
       await page.keyboard.press("Enter");
@@ -249,7 +255,7 @@ const RUN = {
     }),
   deaths: (browser, gameId, n) =>
     visit(browser, gameId, `deaths ${n}`, async ({ page }) => {
-      await towardGuide(page, DEATH_SECONDS, { attack: false, jump: false });
+      await towardGuide(page, DEATH_SECONDS, { attack: false });
       await hide(page);
     }),
   follow: (browser, gameId, n) =>

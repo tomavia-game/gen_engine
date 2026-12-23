@@ -25,6 +25,12 @@ describe("stuck classification", () => {
     const roaming = path(45, (i) => [10 + 4 * Math.cos(i), 10 + 4 * Math.sin(i)]);
     expect(classify(roaming.xs, roaming.ys, 45, 45, null, 1)).toBe("circling");
   });
+  it("pushing: held a direction, hopped now and then, and still got nowhere", () => {
+    const xs = Array.from({ length: 45 }, () => 1);
+    const ys = Array.from({ length: 45 }, (_, i) => (i % 10 === 0 ? 25 : 28));
+    expect(classify(xs, ys, 45, 45, null, 0.98)).toBe("pushing");
+    expect(classify(xs, ys, 45, 45, null, 0.1)).toBe("circling");
+  });
   it("circling: moved a lot inside a small circle", () => {
     const p = path(45, (i) => [10 + 4 * Math.cos(i), 10 + 4 * Math.sin(i)]);
     expect(classify(p.xs, p.ys, 45, 45, { x: 12, y: 12 })).toBe("circling");

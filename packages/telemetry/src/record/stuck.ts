@@ -32,8 +32,9 @@ export function classify(xs: ArrayLike<number>, ys: ArrayLike<number>, n: number
   cy /= n;
   let r = 0;
   for (let i = 0; i < n; i++) r = Math.max(r, Math.hypot(xs[i]! - cx, ys[i]! - cy));
-  if (len / Math.max(1, spanSeconds) < RECORD.idleSpeed || r < RECORD.idleRadius) return still;
-  if (r <= RECORD.circleRadius) return "circling";
+  const speed = len / Math.max(1, spanSeconds);
+  if (speed < RECORD.idleSpeed || r < RECORD.idleRadius) return still;
+  if (r <= RECORD.circleRadius) return movingShare >= RECORD.pushShare && speed < RECORD.pushSpeed ? "pushing" : "circling";
   if (target) {
     const d0 = Math.hypot(xs[0]! - target.x, ys[0]! - target.y);
     const d1 = Math.hypot(xs[n - 1]! - target.x, ys[n - 1]! - target.y);

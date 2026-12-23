@@ -11,6 +11,7 @@ export const RECORD = {
   closeShare: 0.25,
   closeMin: 4,
   pushShare: 0.5,
+  pushSpeed: 1,
   spellActions: 4,
 
   idleSeconds: 10,

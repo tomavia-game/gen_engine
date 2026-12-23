@@ -1,90 +1,78 @@
 # @gen/telemetry
 
-How people really play the games, recorded anonymously and turned into files under `telemetry/` at the repository root. The design is in `docs/feedback/streams/h-telemetry.md`; the wire format and every file format are contracts in `packages/spec/src/telemetry.ts`.
+How people play the games, recorded without names and turned into the files under `telemetry/` at the repository root. The system as a whole is in `docs/TELEMETRY.md`; the wire format and every file format are contracts in `packages/spec/src/telemetry.ts`.
 
 | Folder | What |
 |---|---|
-| `src/record/` | The pure recorder: sim state and events in, `TelemetryBatch`es out. Runs in the browser collector and under the headless bots. |
-| `src/aggregate/` | The aggregator: raw batches folded into per-game accumulators, the files derived from them, and the export run. |
-| `src/data.ts` | The committed files imported as JSON (`CALIBRATION`, `TELEMETRY_INDEX`, `LESSONS`) and the pure `lessonsFor(query, max, from)`, for tools and tests. The pipeline and the server do not read play data from here: they get it through the pipeline host seam, from the copy the export hands back (`ExportReport.live`). Import it as `@gen/telemetry/data`; it is not re-exported from the index, so the browser bundle never carries it. |
-| `src/aggregate/fixtures/` | `calibration.sample.json`, `index.sample.json`, `lessons.sample.json`, and `game.sample.json` (the file of one city game, with its `missions` section): the aggregator's real output on nine synthetic games over every floor (`aggregate/samples.ts`), for the readers' tests (stream G, stream F, the pipeline). `samples.test.ts` regenerates them and fails when they drift; rewrite them after a deliberate change with `UPDATE_SAMPLES=1`. |
+| `src/record/` | The pure recorder: sim state, sim events and signals from the page in, `TelemetryBatch`es out. Runs in the browser collector and under the headless bots (`botSession.ts`) |
+| `src/aggregate/` | The export: raw batches checked against a game's closed set, folded into per-game accumulators and per-play traces, and the files derived from them |
+| `src/brief/` | Briefs: findings from a game's traces and summary, their markdown, the index across games, the issue planner |
+| `scripts/` | The commands `brief`, `repro` and `issues` |
+| `src/data.ts` | The committed index, lessons and calibration as imports, for tools and tests (`@gen/telemetry/data`; never in the browser bundle) |
+| `src/aggregate/fixtures/` | The aggregator's real output on nine synthetic games, for the readers' tests. `samples.test.ts` fails when they drift; `UPDATE_SAMPLES=1` rewrites them |
+
+## Commands
+
+```bash
+pnpm --filter @gen/telemetry brief <gameId> [--dir telemetry] [--json]
+pnpm --filter @gen/telemetry brief --all
+pnpm --filter @gen/telemetry repro <gameId> --quest <id> --stage <n> [--area <id> --at <x>,<y>] [--seed <n>] [--seconds <n>]
+pnpm --filter @gen/telemetry repro <gameId> --finding <n>
+pnpm --filter @gen/telemetry issues --dir telemetry [--dry-run]
+```
+
+`brief` and `repro` find the game's bundle in the fixture games, then in the local data folder (`.data` or `DATA_DIR`), then on the published API; `--bundle <file>`, `--data <folder>` and `--base <site>` name another source. `repro` rebuilds the world, brings the game to the stage, puts the player on the tile and plays twice: a bot that knows the world, then a bot that follows only the guide. Its exit code is 0 when the first bot finished. `issues` reads `briefs/` and calls `gh`; it needs `GH_TOKEN`.
+
+## The recorder
+
+`createRecorder({ spec, world, header })` is fed every frame (`frame(state, events, ms)`), every input frame (`input`) and what only the page knows (`signal`: hidden, visible, paused, a panel, a fault, a lost batch, the device). It emits nothing before play begins. `flush()` returns the next batch.
+
+- **Stuck** (`stuck.ts`): a spell without progress on the current objective is reported after 45 seconds of play, then at doubling windows up to six minutes; the open part of a spell is reported when the player leaves. Each report says how the player moved: `idle`, `pushing` (a direction held half the time or more while getting nowhere), `circling`, `far` from the guide's target, or `wander`. Dialogue, menus, a hidden page and boss fights do not count.
+- **Places**: tiles, never finer. The path (`path.ts`) is one point every five seconds, thinned to 24 points per batch.
+- **What was used**: presses per action, seconds per vehicle, attacks per weapon, health lost per source, panels opened and for how long (`panels.ts`), seconds hidden, idle and in menus.
+- **Faults**: named from `FAULT_WORDS` by the page; the recorder never sees an error message.
 
 ## The closed-set rule
 
-The ingest route is an anonymous write channel, and the export commits what it folds to the repository and, through lessons, into model prompts. So **nothing a client sent reaches a committed file or a prompt unless it is a member of a closed set the code already knows** (design review 1, ruling 7).
+Nothing a client sent reaches a committed file or a prompt unless it is a member of a closed set the code already knows.
 
-- `closedSetFromSpec(spec, areaIds)` (`aggregate/closed.ts`) reads, from the game version's own stored bundle, its quests with the objective type of each stage, which are main, which are missions and of what kind, its areas (and for an open world its districts), bosses, and what can knock the player down (enemies, bosses, vehicles, creatures, passers-by, objects), plus the kind and difficulty. The caller builds the world for `areaIds`; this module imports nothing but `@gen/spec`.
-- `sanitizeBatch(batch, closed)` returns a `SanitizedBatch` (a branded type; `foldBatch` accepts nothing else): an event naming a quest, stage, area, boss, mission or re-entry the game does not have is dropped and counted; optional stage and area fields that do not name one are removed; `k`, `main`, `mk`, the header's `kind` and `diff` are written from the closed set, never taken from the client; a fall's `by` outside the game's causes and `FALL_WORDS` becomes "unknown"; `acts` and `rebound` keep only `TELEMETRY_ACTIONS`; grids of unknown areas go; `build` goes (no file holds it); durations are clamped to 3 hours (a session's `played` to 12), counters to 99, presses per batch to 5000.
-- `runExport` needs `closed(game, version)`. A version without one (bundle missing, game deleted) is skipped (`report.unknown`), and so is every batch of an unpublished draft (`gv` 0, `report.drafts`). Closed sets are cached per version within a run.
-- Lesson subjects are vocabulary ids or fixed words per topic (`isLessonSubject`), texts are fixed templates over the vocabulary's own words and numbers in a plain character set (`LESSON_TEXT`); `parseLessons` rejects anything else, and `lessonsFor` checks both again where a prompt block is built.
+- `closedSetFromSpec(spec, areaIds, areaSizes)` (`aggregate/closed.ts`) reads from the game version's own bundle its quests with each stage's objective type, its areas and their sizes, bosses, missions, vehicles, weapons, and what can hurt the player.
+- `sanitizeBatch(batch, closed)` returns a `SanitizedBatch`, the only thing `foldBatch` and the traces accept. An event naming something the game does not have is dropped and counted; optional fields that name nothing are removed; kinds and difficulty are written from the closed set; tiles are clamped to the area; durations and counters are clamped; `build` is removed.
+- A trace is built from sanitized batches only, and its id is a hash of the game and the play's id (`traceIdOf`).
+- Briefs, issue titles and bodies are written by code from ids of the bundle, fixed words and numbers (`brief/clean.ts` checks every string again).
+- Lesson subjects are vocabulary ids or fixed words, and their texts are fixed templates; `parseLessons` rejects anything else.
 
-`aggregate/hostile.test.ts` is the proof: a marker string and invented ids in every string field, numbers at the schema's bounds and a build id appear in no written byte; one sender flooding a game with 500 sessions of three-hour stages and bosses never won moves the calibration's G blocks at most to the edge of the honest games' range (and they are absent with fewer than three games); automated sessions change nothing in the index, lessons or calibration; content epochs merge and start over as they should.
-
-## Automated play
-
-A batch with `auto: true` (the collector sets it when `navigator.webdriver` is on: the study's harness and the end-to-end proof) is folded into a second per-version section of the accumulator (`acc.auto`). A game's file shows it apart (`automated`: sessions, wins, stages, bosses, quits, no positions); every other section is people's play only, and automated sessions never reach `fared`, the index, lessons, calibration or any confidence. A version's play joins the game's file at 3 new address-days and 3 new people's sessions of that version, or 3 new automated sessions of it ("Releases" below); until then it is held in the pending store.
-
-## Content epochs
-
-The accumulator stays per version, but a game's numbers come from its latest **content epoch**: the versions since the last publish whose reason was not a controls save (ruling 11). `runExport({ epochs })` takes the versions that begin an epoch, per game (default `[1]`, one epoch). `summarizeGame`, `fared` (with `fared.epoch`, the epoch's first version, and `fared.version`, the newest with data), the index row, lessons and calibration use the merged accumulator of that epoch (`aggregate/epoch.ts`), so a controls-only version does not reset a game's numbers and a revised boss does not inherit the old one's. Baselines are looked up per version, the newest in the epoch that has one. `all` still totals every version.
-
-## Floors and robust statistics
-
-- A version of a game enters the committed file in groups: 3 new address-days and 3 new people's sessions of that version since its last release, or 3 new automated sessions of it. Its row in the index, and its part in lessons and calibration, come from the released people's play of its latest epoch (3 sessions, 3 address-days).
-- A game is used across games (the index's "ok" rows, lessons, calibration and G's blocks; decided once, in `playedGames`) only when its own confidence is "ok": `minSessionsForConfidence` (10) sessions and `minPeopleForConfidence` (5) `people`. `people` is the sum of the route's `newSender` bit: an address counted once per game per UTC day, so address-days, not people (one person on three days or on three networks counts three times; automated sessions never add).
-- Calibration rows and lessons are "ok" only with `minSessionsForConfidence` (10) sessions and `minGamesForConfidence` (3) distinct games (lessons: 30 players in 3 games, and they exist only from 20 players in 2). The blocks stream G acts on (`pace`, `paceByDifficulty`, `bossesByDifficulty`, `fallsByDifficulty`, `readingByDifficulty`) leave a key out below those floors. Step rows carry `readS`, the quartiles over games of each game's median reading time (null without readings).
-- Every pooled number is a per-game value first (a median over the game's stages, a share of its fights, its falls per ten minutes) and then the median across games, never a pooled mean over sessions; people-over-bot ratios are clamped to [0.25, 8] and shares to [0, 1]. `bossesByDifficulty.wonByAttempt` is the per-slot median, scaled so it and `quit` sum to 1.
-- The calibration says what its bot side is (`baseline`: "profile" for the proving profile from the bundle, "bot" for `baselineFromAcc`), and gives `pace` per difficulty too, since each difficulty has its own profile.
-
-## The accumulator, and why
-
-Raw batches are kept privately for 90 days (`TELEMETRY_LIMITS.retentionDays`) and then deleted, but the files must describe every game ever played. So each game's file carries, last, an accumulator (`acc`): everything the export remembers about the game, kept per game version, because a revised game changes its stages. The export folds new batches into it and derives the readable part again; the accumulator is the only memory.
-
-For that to work forever the fold is pure, additive and order-free (`aggregate/acc.ts`):
-
-- Every field is a count, an integer sum (durations in tenths of a second, so float rounding cannot make the result depend on order), a log-spaced fixed-bucket histogram (`aggregate/hist.ts`: buckets a fifth apart from 0.5 s, so a median is within about 10% from half a second to three hours) or a sparse grid. Folding batches in any order, or folding two halves and merging (`mergeAcc`), gives the same accumulator.
-- Nothing joins the batches of a session. What would need a join is carried in the events by the recorder: `n` on `stage`, `stage_done`, `again` and `boss`; `seq` 0 marks a new session and `begin` one that played; a `resume` cancels the latest `quit` and repeats its `played`, `boss` and stage, so the quit is taken back out exactly; a `quit` with `boss` (the page closed mid-fight) counts as walking away from that fight until a resume takes it back.
-- Grids of one area with different shapes keep the smallest shape and count the others as dropped (a rule that gives the same result in any order).
-- No session id is ever stored.
-
-What is exact and what is estimated (each game file says so in `notes`): sessions, wins, how many reached and finished each stage, falls, stuck events, help opens and boss attempts are exact counts of what arrived. Medians come from the histograms. Minutes per session is the median time played when each session ended (the recorder sends no quit after an end), or else at its last quit not taken back; a session whose last batch never arrived is missing, and one that restarted after a loss counts twice. "Finished" is finishes capped at the sessions that reached a stage (`stage_done.n` is the start it finishes), so a stage played again after finishing it can count once too often. Stuck counts are reports: one long spell sends several, at doubling intervals. Rebinds are counted per change, as a share of sessions. Boss fights per attempt are exact up to attempt 8 (a fight has one event at each attempt number up to its last); attempts 9 and over share a slot. "Sessions that fought a boss" in the calibration is the game's most fought boss, a floor. Mission counts are counts of mission events, not sessions, within per-session limits set by the export's session guard (`aggregate/session.ts`): per session a mission is passed once, offered and started once plus once after each abandon kept, and each stage fails or is given up at most 1 + `SESSION_CAPS.replaysPerStage` times and is retried at most `replaysPerStage` times (a mission given up after a fail counts as failed and abandoned). Stage times and reading times come from each session's first finish of a stage, which the session guard takes as the first `stage_done` it admits for that session and stage whatever its `n` (a stage finished only after failing it counts; later finishes in the session are replays), and likewise the first start it admits is the session's reach. The time of such a finish is that of the attempt that succeeded, not the total over every attempt (the notes say so); mission events from players before the recorder remembered the last stage name no stage for an abandon, and the notes give how many. Reading time (`stage_done.read`, simulated seconds of play from a stage becoming current to the first step with movement or a button press, capped at the stage's `dt`) sits in a histogram per stage whose lowest bucket is under half a second, so readings below 0.5 s are only told apart roughly.
-
-## Files
-
-Written by `runExport`, two-space JSON with a stable key order and a trailing newline, numbers to three significant digits:
-
-| File | Contract | Built by |
-|---|---|---|
-| `games/<id>.json` | `GameSummary`: `fared` (the index row), stages with reached, finished, median seconds, falls, retries, abandons, stuck, help and quits; bosses with wins by attempt; where people quit; for a game with missions, `missions` (every mission of the version's closed set in spec order, with its events by state and per stage reached, finished, failed, abandoned, stuck and the median time; also under `automated`); what was replayed; stuck hotspots with where the guide pointed; a heat grid per area; devices; `cursor`; `acc` last | `summarizeGame` |
-| `index.json` | `TelemetryIndex` | `buildIndex` |
-| `lessons.json`, `LESSONS.md` | `Lessons`; the page groups them by topic | `buildLessons`, `lessonsMarkdown` |
-| `calibration.json` | `Calibration`, for stream G's human model | `buildCalibration` |
-| `state.json` | `{ v, cursor: { day, key: "" } \| null, exports, lastExportAt }` (the day only; the exact key is private; `lastExportAt` and every file's `generatedAt` are the run's UTC day) | `runExport` |
-
-The bot side of the calibration and the lessons is a plain `Baseline` per `"<game>@<version>"` (bot seconds per stage keyed `"<quest>:<stage>"`, per boss attempts and seconds, falls per ten minutes), usually from the record stream G writes on a game's bundle; `baselineFromAcc` derives one from bot sessions recorded through the recorder. Without a baseline the bot fields are null.
-
-Lessons are produced only above a floor (`LESSON_FLOOR`: 20 players in 2 games; "ok" confidence from 30 in 3) from per-game rates and their median across games, and only when they say something: a stage type that loses clearly more players than the rest of its kind of game (at least 10 points and three standard errors), one that takes people clearly longer against the bot, bosses rarely won on the first try or never won, a first step many never finish, causes of knock-downs clearly more common than in other kinds of game, win rates by difficulty and by session length, and in open worlds a mission stage type whose attempts end in a fail or an abandon clearly more often than other mission stages (an abandon right after a fail is the same attempt, estimated as fails not followed by a retry; when it shares an id with a drop-off finding the stronger one stays). They are ranked by distance from the norm and capped at 40. Each `text` is one plain sentence built from the numbers, naming no game or player.
+`aggregate/hostile.test.ts` is the proof: marker strings and invented ids in every string field, numbers at the schema's bounds and a build id appear in no written byte of any file, trace or brief; one sender flooding a game cannot move the calibration beyond the honest games' range; scripted and probe plays change nothing people's numbers rest on.
 
 ## The export run
 
-`runExport({ source, dir, now, closed, epochs?, settleMs?, baselines?, stepKind?, baselineKind?, pending?, sessions?, cursorStore?, maxRows? })`:
+`runExport(options)` (`aggregate/export.ts`):
 
-1. Reads `state.json` (the day read to and the export number) and the private position (`CursorStore`, default `dir/pending/cursor.json`: the exact key, saved with the run's number before any file is written). `startCursor` picks where to read from: the private position when its number is the committed one (the run was pushed), the position before it when it is one ahead (the run's files never landed, so it is made again), the committed cursor when it still carries a key (a state written before the position became private). Absent both: `now` minus the retention days.
-2. Walks the UTC days from there to today, paging the source (`RawSource`, the shape of the server's `Storage.listTelemetry`), sanitises each batch against its version's closed set, passes it through the per-session guard and folds it into its game's **held** accumulator. Batches that fail `TelemetryBatch`, drafts and versions without a closed set are counted and skipped; batches a held accumulator has already seen (its own exact cursor) are skipped. The walk stops at the first batch received within the settle window (two minutes by default), and at `maxRows` rows (default `MAX_ROWS`, 25,000) with `more: true`, the cursor on the last row read.
-3. A game's file holds released play; its held play lives in a private `pending` store (`PendingStore`: a save replaces the whole entry and carries the exact cursor and the file's release count it sits on). Held play is released into the file in groups only, per version of the game: a version's people's play when its held accumulator is at the floor by itself (`humanAtFloor`: 3 sessions, 3 `people`, which are address-days, not proven people); a version's automated play from 3 new automated sessions. Other held versions stay held. (An address-day is not a person: one person on three days or on three networks makes a group alone.) So a game under the floor has no file, no row in the index and nothing in the lessons or calibration, and a committed change is always a group, never one session. A file carries `releases`; when a held entry's `base` is not the file's count, a run released part of it and its private writes were lost: the game's held play is then dropped whole with a note, the versions that were not released included (the run cannot know what went into the file; nothing is counted twice, nothing held is published). Production backs the store with the private table; without one the export keeps it in `dir/pending/`, for tests and local use only (ignored by git).
-4. With nothing new, writes nothing, so the workflow makes no commit.
-5. Otherwise saves the private position, builds every file in memory, then writes the released game files, `index.json`, `lessons.json`, `LESSONS.md`, `calibration.json` (these four only when a game file was written, from released play of every game), the pending saves, the guard's state, and `state.json` last. Committed cursors are `publicCursor`: the day with an empty key. An unreadable game file starts over and the report says so; the export never crashes on a bad file.
+1. Reads `state.json` and the private position, and decides where to read from. A private position one ahead of `state.json` means the last run's files never landed: that run is made again from its start.
+2. Walks the days from there, pages the source, sanitizes each batch, passes it through the per-play guard (`session.ts`: each first reach, first finish and boss attempt counts once per play) and folds it into its game's accumulator and trace. It stops at the first batch younger than the settle window and at the row budget.
+3. Writes every game that got a batch: `games/<id>.json` (`summarizeGame`) and `traces/<id>.json` (`mergeGameTraces`: the newest 60 plays of people and 12 scripted ones; a long play keeps its first 100 and last 500 events and says how many were cut). Probe batches go only to `probe.json` (`mergeProbes`).
+4. Rebuilds `index.json`, `lessons.json`, `LESSONS.md` and `calibration.json` from every game's file, and writes `state.json` last.
+5. With nothing new it writes nothing.
 
-`ExportReport` gives batches read and skipped (and of those, drafts and unknown versions), events dropped by the closed-set check, the games whose files were written and those whose play was held back, the automated totals of games that got automated batches in the run, new sessions, the run's number, the exact cursor (private: print or commit only `publicCursor` of it), whether the walk stopped at the settle window or the row budget, the files written, any problems, and `live`: the index, lessons and calibration exactly as written (null when they were not), for the caller to store where the running server reads them.
+`writeBriefs({ fs, dir, catalog })` (`brief/write.ts`) then writes `briefs/<id>.json` and `.md` for every game with findings, `briefs/index.json` and `BRIEFS.md`, and removes the brief of a game that has none left. The server calls both (`packages/server/src/telemetryExportRun.ts`) and holds every private write in an outbox until the files are pushed.
 
-## Privacy in the files
+The accumulator at the end of a game's file (`acc`) is the export's only memory of the game once raw batches expire. The fold is additive and order-free: counts, integer sums, log-spaced histograms and sparse grids, so batches in any order give the same file.
 
-- A game with fewer than 3 sessions that began play appears in no committed file (see the export run).
-- No session id, nothing typed, nothing per session; a test scans every written file for session ids and for any string that is neither an id or enum from the input nor written by the code.
-- Positions (heat grid, stuck hotspots) appear in a game's file only from `TELEMETRY_LIMITS.minSessionsForPositions` sessions; below that they are also removed from the stored accumulator (counted as held back), so positions of one or two players never reach the repository.
-- The heat grid is at most 32 cells on its longer side and each cell is a level from 1 to 9 relative to the busiest cell, not a count.
-- Under `minSessionsForConfidence` sessions or `minPeopleForConfidence` people a summary is marked low confidence (`fared.people` gives the count); every lesson and calibration row carries its sample size.
+## Floors
+
+A game's file, traces and brief start with one play. A game is used across games (lessons, calibration, the index's `ok` rows) only from 10 sessions by 5 address-days, and a number that crosses games needs 3 such games. Pooled numbers are a per-game value first and then the median across games, never a mean over sessions.
+
+## Briefs
+
+`buildBrief({ traces, summary, catalog })` (`brief/brief.ts`):
+
+- `facts.ts` turns each trace into per-objective facts: seconds stalled, knock-downs by cause, boss attempts, help and map opens, how the play ended and where.
+- `findings.ts` makes a finding where the facts cross a threshold in `thresholds.ts`, counts the sessions it hurt out of those that reached the place, and ranks serious findings first, then by sessions hurt.
+- `causes.ts` reads a likely cause from the numbers: tiers against the region's difficulty, the guide's distance from the player, the same trouble at one tile, the test player's own time.
+- `read.ts`, `repro.ts` and `prove.ts` add the code to read, the reproduce command and what a fix must prove.
+- `across.ts` builds the index and names trouble seen in more than one game, which points at the engine.
+- `issues.ts` plans one issue per game with a serious finding: create, update, reopen or close, found again by a marker in the body.
 
 ## Tests
 
-`pnpm vitest run packages/telemetry`. `aggregate/testing.ts` makes synthetic sessions (and `closedFor(game)`, `foldThrough`, `accOf`, `synthFromSpec` so tests fold through a closed set like the export) from a small description of a game and a seed (quests, stages with drop, fall, stuck and help rates, missions with fail, give-up and abandon rates, a reading time, a boss with a win chance per attempt; missions and reading times draw from a second generator per session and ride in existing batches, so adding them changes no other number); the tests check the fold's order independence and merge, the summaries against the generator's numbers, the privacy floors, the index, lessons (a seeded bad objective is found with its numbers, nothing under the floors) and calibration, and the export run (cursor, settle window, exactly once across runs and after a failed run, corrupted files).
+`scripts/heavy.sh pnpm vitest run packages/telemetry`. `aggregate/testing.ts` makes synthetic sessions from a small description of a game and a seed; `brief/testkit.ts` makes traces. The tests cover the recorder against scripted states, the fold's order independence, the summaries against the generator's numbers, the export run (position, settle window, exactly once across runs and after a failed run, corrupted files), the traces, the hostile inputs, the findings and their causes, the reproduce command on planted faults, and the issue planner.

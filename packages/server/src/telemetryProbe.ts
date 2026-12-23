@@ -243,14 +243,17 @@ export async function checkProbe(opts: CheckProbeOptions): Promise<boolean> {
     log("warning: probe-sent.json cannot be read");
     return false;
   }
+  const kept = await readProbeSessions(files, `${dir}/probe.json`);
+  const arrived = new Set(kept.sessions.map((s) => s.id));
+  for (const e of sent.filter((x) => x.day === today)) {
+    log(arrived.has(e.id) ? `notice: today's probe ${e.id} is in the export` : `notice: today's probe ${e.id} is not in the export yet; a run after the settle window brings it`);
+  }
   const due = sent.filter((e) => e.day < today);
   if (due.length === 0) {
     log("notice: no probe old enough to check yet");
     return true;
   }
 
-  const kept = await readProbeSessions(files, `${dir}/probe.json`);
-  const arrived = new Set(kept.sessions.map((s) => s.id));
   const oldest = kept.sessions.map((s) => s.day).sort()[0];
   const mayHaveRotated = (e: ProbeSent) => kept.full && oldest !== undefined && e.day <= oldest;
   const missing = due.filter((e) => !arrived.has(e.id) && !mayHaveRotated(e));

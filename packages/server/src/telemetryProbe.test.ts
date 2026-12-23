@@ -200,12 +200,18 @@ describe("telemetry:probe check", () => {
   it("has nothing to check without a ledger or with only today's probe", async () => {
     const nothing = { passed: true, lines: ["notice: no probe old enough to check yet"] };
     expect(await runCheck(null, null)).toEqual(nothing);
-    expect(await runCheck([sent(A, TODAY)], null)).toEqual(nothing);
+    const early = await runCheck([sent(A, TODAY)], null);
+    expect(early).toEqual({ passed: true, lines: [`notice: today's probe ${A} is not in the export yet; a run after the settle window brings it`, ...nothing.lines] });
+    const arrived = await runCheck([sent(A, TODAY)], probeFile([[A, TODAY]]));
+    expect(arrived.lines[0]).toBe(`notice: today's probe ${A} is in the export`);
   });
 
   it("passes when every older probe is in the export", async () => {
     const r = await runCheck([sent(A, "2026-12-12"), sent(B, "2026-12-13"), sent("cccccccccccc", TODAY)], probeFile([[A, "2026-12-12"], [B, "2026-12-13"]]));
-    expect(r).toEqual({ passed: true, lines: ["notice: 2 of 2 probes are in the export, 0 rotated out"] });
+    expect(r).toEqual({
+      passed: true,
+      lines: ["notice: today's probe cccccccccccc is not in the export yet; a run after the settle window brings it", "notice: 2 of 2 probes are in the export, 0 rotated out"],
+    });
   });
 
   it("fails for a probe that never arrived, also when the probe file is missing", async () => {
