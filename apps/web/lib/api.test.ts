@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { ApiError, backoffDelay, createApiClient, isTransientStatus } from "./api";
+import { nextPollDelay, pollNotice } from "./progress";
 
 const job = { id: "job_1", status: "questions", prompt: "p", stages: [], pct: 5, reveal: {}, createdAt: 1, updatedAt: 1 };
 
@@ -178,6 +179,52 @@ describe("api client", () => {
     const { c, f } = client(async () => respond(200, { spec: {}, assets: {}, balance: {} }));
     await c.getBundle("https://cdn.example.com/games/a/v1.json");
     expect(f.mock.calls[0][0]).toBe("https://cdn.example.com/games/a/v1.json");
+  });
+});
+
+describe("api client: answers that are not our API's", () => {
+  const CHALLENGE = { error: { code: "challenge", message: "This request requires a challenge to be completed." } };
+  const failure = async (status: number, body: unknown) => {
+    const { c, f } = client(async () => respond(status, body));
+    return { err: (await c.getJob("j").catch((e: unknown) => e)) as ApiError, asked: f.mock.calls.length };
+  };
+
+  it("never shows the words of the host in front of the API, and asks once per poll", async () => {
+    for (const status of [401, 403, 429]) {
+      const { err, asked } = await failure(status, CHALLENGE);
+      expect(err).toBeInstanceOf(ApiError);
+      expect(err.outside).toBe(true);
+      expect(err.code).toBeUndefined();
+      expect(err.message).not.toMatch(/challenge|request/i);
+      expect(asked).toBe(1);
+    }
+  });
+
+  it("knows them by an unknown code, a missing sentence or a body that is not JSON", async () => {
+    for (const [status, body] of [
+      [403, "<html>Security Checkpoint</html>"],
+      [403, { error: "Host words", code: "challenge" }],
+      [429, { message: "Rate Exceeded." }],
+      [500, { message: "Internal Server Error" }],
+      [502, { error: { code: "502", message: "Host words" } }],
+    ] as const) {
+      const { err } = await failure(status, body);
+      expect(err.outside).toBe(true);
+      expect(err.message).not.toMatch(/checkpoint|host words|exceeded|internal/i);
+    }
+  });
+
+  it("keeps our own API's sentence and code", async () => {
+    const { err } = await failure(429, { error: "You have made 8 games today. Please come back tomorrow.", code: "rate_limited" });
+    expect(err).toMatchObject({ outside: false, code: "rate_limited", message: "You have made 8 games today. Please come back tomorrow." });
+  });
+
+  it("the progress page says it in the site's own words and keeps polling, more gently the longer it lasts", async () => {
+    const { err } = await failure(403, CHALLENGE);
+    expect(pollNotice(err, true)).toBe("We can't reach the workshop right now. The build goes on without this page. This page keeps trying; you can also reload it.");
+    expect(pollNotice(err, false)).toBe("We can't reach the workshop right now. This page keeps trying; you can also reload it.");
+    expect([1, 2, 3, 4, 5, 50].map((n) => nextPollDelay({ status: "running" }, n, err.outside))).toEqual([2_000, 4_000, 8_000, 16_000, 30_000, 30_000]);
+    expect(nextPollDelay({ status: "running" }, 0)).toBe(1_000);
   });
 });
 

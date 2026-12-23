@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Job, Reveal } from "@gen/spec";
+import type { ApiError } from "../../lib/api";
 import { jobModel } from "../../lib/models";
 import { jobNotes } from "../../lib/notes";
-import { displayPct, headline, newReveals, timing } from "../../lib/progress";
+import { displayPct, headline, newReveals, pollNotice, timing } from "../../lib/progress";
 import { JobNotes } from "./JobNotes";
 import { ModelTag } from "../ModelTag";
 import { Dial } from "./Dial";
@@ -27,7 +28,7 @@ function splitNote(note: string): [string, string] {
   return m ? [m[1], m[2]] : ["", note];
 }
 
-export function Progress({ job, reveal, startedAt, pollError }: { job: Job; reveal: Reveal; startedAt: number; pollError?: string }) {
+export function Progress({ job, reveal, startedAt, pollError }: { job: Job; reveal: Reveal; startedAt: number; pollError?: ApiError }) {
   const done = job.status === "done";
   const now = useNow(!done, 200);
   const time = timing(startedAt, now);
@@ -135,9 +136,14 @@ export function Progress({ job, reveal, startedAt, pollError }: { job: Job; reve
           <StageLedger stages={job.stages} />
         </div>
         {pollError ? (
-          <p className={styles.pollError} role="status">
-            {pollError} Retrying…
-          </p>
+          <div className={styles.pollError} role="status" data-testid="poll-error">
+            <p>{pollNotice(pollError, true)}</p>
+            {pollError.outside ? (
+              <button type="button" className="btn btn-brass" onClick={() => window.location.reload()}>
+                Reload
+              </button>
+            ) : null}
+          </div>
         ) : null}
       </aside>
 

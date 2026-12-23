@@ -1967,3 +1967,13 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** generator version 3 (`GEN_PEOPLE_AT`): the person joins the landmark's beat, unless a key door, a gated door, a puzzle or a boss lies on the way there. The beat left empty stays a calm place.
 - **Check:** `people.test.ts` (over 40 tiles as published, under 4 at version 3; a key door, a puzzle or a boss between keeps the person before it); `packages/pipeline/src/compile/hotel-w4-c.test.ts` (the bot could not reach a person moved past a puzzle); `away` in `checkWorld`, reported as the warning `world.check`.
 - **Rule:** where the spec names a place for a person, the world puts them there; where it cannot, the check says so.
+
+### #295: the progress page showed the host's own words and could not learn how the build went
+
+- **Seen in:** `rooftop-post`, `pharaoh-tiles`, round F; area site, progress page
+- **Symptom:** the page stops at 50% and says "This request requires a challenge to be completed. Retrying…".
+- **Root cause:** the site's `/api` rewrite has the host's security checkpoint in front of it, and `errorFromResponse` (`apps/web/lib/api.ts`) showed the sentence of any JSON error, whoever wrote it.
+- **Fix:** an error is ours only when its body is `{ error: "<sentence>", code: "<a code of ErrorCode>" }` (a missing code is allowed). Any other answer gets the site's own sentence (`ApiError.outside`); the job polls go on, 2 seconds apart at first and up to 30, once per poll; the progress page offers Reload. The first good answer sets everything back, also when the build has ended by then.
+- **Check:** `apps/web/lib/api.test.ts` ("answers that are not our API's"); the `gallery` flow answers the job poll with that 403 until the build has ended, reads the page, then lets the next poll through.
+- **Rule:** the site shows only sentences this repository wrote. `OWN_CODES` is typed by the server's `ErrorCode`, so a new code that is not listed fails the type check.
+- **Not covered:** a build that asks for screenshots while the polls are refused waits `SHOTS_LIMITS.waitMs` and goes on without them. Whether the job poll should pass the checkpoint is the owner's decision (`docs/OPERATIONS.md`).

@@ -181,6 +181,7 @@ export function useRevision(opts: {
     async function tick() {
       if (!active) return;
       let current: Job | undefined;
+      let outside = false;
       try {
         current = await api.getJob(active.jobId, { signal: ctrl.signal });
         if (!alive) return;
@@ -193,16 +194,17 @@ export function useRevision(opts: {
         }
       } catch (err) {
         if (!alive || ctrl.signal.aborted) return;
-        if (err instanceof ApiError && err.status === 404) {
+        if (err instanceof ApiError && err.status === 404 && !err.outside) {
           clearRunningRevision(gameId, active.jobId);
           setActive(undefined);
           setJob(undefined);
           return;
         }
         errors += 1;
+        outside = err instanceof ApiError && err.outside;
         setPollError("We lost touch with the workshop for a moment. Still checking on your edit.");
       }
-      const delay = nextPollDelay(current, errors) ?? 1_000;
+      const delay = nextPollDelay(current, errors, outside) ?? 1_000;
       if (alive) timer = setTimeout(tick, delay);
     }
     void tick();

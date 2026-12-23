@@ -4,6 +4,7 @@
  * Kept free of React and the DOM so it can be unit tested.
  */
 import type { Job, Reveal, StageStatus } from "@gen/spec";
+import { UNREACHABLE, type ApiError } from "./api";
 import { NOTE_GROUP_CAP, noteLines } from "./notes";
 
 /** The end-to-end target the product promises: about six minutes from start to a playable game. */
@@ -38,13 +39,18 @@ export function isRefusal(job: Pick<Job, "status" | "stages" | "answers">): bool
   return job.stages.every((s) => s.id === "intake" || s.status === "pending" || s.status === "skipped");
 }
 
-/** Polling cadence: about once a second, backing off while the network is failing, never past 10 s. */
-export function nextPollDelay(job: Pick<Job, "status"> | undefined, consecutiveErrors: number): number | null {
+/** Polling cadence: about once a second, backing off while the network is failing, never past 10 s (30 s while something in front of the API answers instead of it). */
+export function nextPollDelay(job: Pick<Job, "status"> | undefined, consecutiveErrors: number, outside = false): number | null {
   if (job && isTerminal(job)) return null;
   // Waiting for the creator: nothing changes until they answer.
   if (job?.status === "questions" || job?.status === "review") return null;
   if (consecutiveErrors <= 0) return 1_000;
-  return Math.min(10_000, 1_000 * 2 ** Math.min(consecutiveErrors, 4));
+  return Math.min(outside ? 30_000 : 10_000, 1_000 * 2 ** Math.min(consecutiveErrors, 5));
+}
+
+export function pollNotice(error: Pick<ApiError, "message" | "outside">, building: boolean): string {
+  if (!error.outside) return `${error.message} Retrying…`;
+  return `${UNREACHABLE} ${building ? "The build goes on without this page. " : ""}This page keeps trying; you can also reload it.`;
 }
 
 /** "1:07" style clock. Negative values clamp to zero. */
