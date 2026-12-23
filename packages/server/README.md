@@ -36,7 +36,7 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 |---|---|
 | `GET /api/health` | `ok`, storage, pipeline mode, whether an access code is set, the model choices, whether play data is on |
 | `POST /api/jobs` | Intake inside the request. Answers with the design sheet's questions, or a refusal |
-| `GET /api/jobs/:id` | Status, stages, cost, the plan, the result. A job with no update for `STALE_JOB_MS` reads as failed |
+| `GET /api/jobs/:id` | Status, stages, cost, the plan, the result. A job with no update for `STALE_JOB_MS` reads as failed; that time must stay above the worker's timeout in `infra/stack.yaml` |
 | `POST /api/jobs/:id/start` | Answers, notes, `mature`, `review`, `controls`. Returns the edit token, once |
 | `POST /api/jobs/:id/approve` | Builds the reviewed plan, or revises it from a change request |
 | `POST /api/jobs/:id/shots`, `/shots/started` | Screenshots from the creator's browser for the visual check |
@@ -68,7 +68,7 @@ Job status is one of `questions`, `running`, `needs_shots`, `review`, `done`, `f
 | Feedback | `feedback` |
 | Play data | Raw batches by day, the pending store, the session guard, the live copy |
 
-**Everything in the bucket is public.** Anything private (build records, raw play data, feedback) lives in the table. Locally the same split holds: only the data folder's `files/` and the library are served.
+**Everything in the bucket is public.** Anything private (build records, raw play data, feedback) lives in the table. A table item holds at most 400 KB, so a build record (`RECORD_MAX_BYTES`), a screenshot (`SHOT_LIMITS`) and a chunk of play data (`PLAY_DATA_CHUNK`) are each capped under it. Locally the same split holds: only the data folder's `files/` and the library are served.
 
 ## Invariants
 
