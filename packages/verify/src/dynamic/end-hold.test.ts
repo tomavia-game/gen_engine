@@ -1,9 +1,3 @@
-/**
- * Pearls in the Snow's verdict (#155): the narrator's line and the banner of the accusation are on
- * screen before the end card. Played in the engine from the accusation, as the choice probe does, on
- * the game as shipped (the right accusation) and with a wrong accusation made to lose as the
- * deciding repair does (packages/pipeline/src/compile/deciding.ts).
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -18,7 +12,6 @@ function hotel(): GameSpec {
   return parseSpec((JSON.parse(readFileSync(file, "utf8")) as { spec: unknown }).spec);
 }
 
-/** Open Mr. Bram's accusation at its choice, pick `option`, and record what the player sees until the game ends. */
 function accuse(spec: GameSpec, option: number) {
   const probe = structuredClone(spec);
   const d = probe.dialogues.find((x) => x.id === "mr_bram_talk")!;

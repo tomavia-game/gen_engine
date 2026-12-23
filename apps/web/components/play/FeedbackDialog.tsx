@@ -5,7 +5,6 @@ import { FEEDBACK_LIMITS, type GameRecord } from "@gen/spec";
 import { api, ApiError } from "../../lib/api";
 import styles from "./play.module.css";
 
-/** A player's feedback on the game: optional stars and a few words. Shown to everyone who plays. */
 export function FeedbackDialog({ open, game, onClose, onSent }: { open: boolean; game: GameRecord; onClose(): void; onSent(): void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [text, setText] = useState("");

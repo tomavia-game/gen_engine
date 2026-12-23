@@ -1,20 +1,3 @@
-/**
- * The player and vehicles: getting in, driving, getting out.
- *
- * - Interact within VEHICLE.enterRange of a vehicle's edge gets in (VEHICLE.enterTime
- *   of animation with input locked). Vehicles the player does not own need the
- *   `hotwire` ability; a driver is thrown out (a theft, reported to listeners).
- * - While driving, the move stick is a world direction (the input layer has already
- *   made it camera-relative): drive.ts steers toward it. Dash is the handbrake (a
- *   gallop on mounts), Jump the horn (or the siren on vehicles that have one).
- * - Interact again gets out on the nearest free side (VEHICLE.exitTime lock); it
- *   always works, burning or not, and a rider far out on water is put on the nearest
- *   shore rather than refused only when the vehicle is burning.
- *
- * The player entity stays in the list while driving: it rides at the vehicle's
- * centre with Flag.Driving (renderers draw the vehicle instead) and a small body so
- * walkers shoved off the vehicle do not touch it.
- */
 import { Button, Flag, SIM_STEP_VEHICLE, TOP, VEHICLE } from "@gen/spec";
 import type { Entity } from "../../entity";
 import { setAnim, setFlag } from "../../entity";
@@ -30,10 +13,8 @@ import { notify, vehicleEvent } from "./events";
 import { onImpact } from "./collide";
 import { park } from "./ai";
 
-/** Body size while riding: small enough that nothing shoved off the vehicle overlaps it. */
 const RIDE = 0.2;
 
-/** The vehicle the player is in, or null. */
 export function playerVehicle(g: Game): Entity | null {
   const id = vdata(g).drive;
   if (!id) return null;
@@ -43,12 +24,10 @@ export function playerVehicle(g: Game): Entity | null {
 
 export const isDriving = (g: Game) => !!playerVehicle(g);
 
-/** May the player take this vehicle? */
 export function canTake(g: Game, v: Entity): boolean {
   return !!(v.flags & Flag.Owned) || g.has("hotwire");
 }
 
-/** Distance from the player to a vehicle's collider edge. */
 function edgeDist(g: Game, v: Entity): number {
   const p = g.player;
   const dx = Math.max(0, Math.abs(p.x - v.x) - v.w / 2);
@@ -56,7 +35,6 @@ function edgeDist(g: Game, v: Entity): number {
   return Math.sqrt(dx * dx + dy * dy);
 }
 
-/** The vehicle the player could get into now (nearest within reach, not burning, slow enough). */
 export function enterable(g: Game): Entity | null {
   const p = g.player;
   const R = VEHICLE.enterRange + 2;
@@ -73,7 +51,6 @@ export function enterable(g: Game): Entity | null {
   return best;
 }
 
-/** Is `v` what the guide's current step points at: its target entity, or a target spot on the vehicle itself? */
 export function stepWantsVehicle(g: Game, v: Entity): boolean {
   const t = g.d.state.guide?.target;
   if (!t || t.area !== g.area.id) return false;
@@ -82,13 +59,7 @@ export function stepWantsVehicle(g: Game, v: Entity): boolean {
   return (t.x - v.x) ** 2 + (t.y - v.y) ** 2 <= reach * reach;
 }
 
-/**
- * Is an NPC or object closer than the vehicle and offered for interaction already? Then Interact is theirs.
- * The prompt follows the same rule (system.ts): it moves to the vehicle when the vehicle would take the press.
- */
 export function otherInteractCloser(g: Game, v: Entity): boolean {
-  // From simulation version 3 (#162): the vehicle the current step sends the player to takes the press whenever it
-  // is in reach, whoever stands nearer ("Get on the Bramble" opened the lines of the person beside it).
   if ((g.spec.meta.sim ?? 1) >= SIM_STEP_VEHICLE && stepWantsVehicle(g, v)) return false;
   const p = g.player;
   const dv = edgeDist(g, v);
@@ -100,10 +71,6 @@ export function otherInteractCloser(g: Game, v: Entity): boolean {
   return false;
 }
 
-/**
- * Start getting in. Returns false (with a hint) when the player may not take it.
- * `instant` skips the animation (injections, missions putting the player in).
- */
 export function enterVehicle(g: Game, v: Entity, instant = false): boolean {
   const d = vdata(g);
   if (d.drive || !v.alive || v.gone || wrecking(v)) return false;
@@ -115,8 +82,6 @@ export function enterVehicle(g: Game, v: Entity, instant = false): boolean {
   const driven = v.ai.drv === "ai";
   if (!(v.flags & Flag.Owned)) {
     if (driven || (v.ai.crew as string[] | undefined)?.length) unloadCrew(g, v);
-    // Taking it is the crime; getting back into a car the player already took (out to clear the way, back
-    // after a stop) is not a second theft, or every stop would add a star.
     if (!v.ai.taken || driven) notify("theft", g, v, driven);
     v.ai.taken = true;
   } else if ((v.ai.crew as string[] | undefined)?.length) unloadCrew(g, v);
@@ -165,11 +130,6 @@ function finishEnter(g: Game, v: Entity): void {
   );
 }
 
-/**
- * Get out. `force` skips the animation and the shore rule (deaths, explosions, area
- * changes). Returns false only when a rider on open water is not burning and no
- * shore is near (they can steer to one).
- */
 export function exitVehicle(g: Game, force = false): boolean {
   const d = vdata(g);
   const v = playerVehicle(g);
@@ -203,7 +163,6 @@ export function exitVehicle(g: Game, force = false): boolean {
   return true;
 }
 
-/** Back on foot: the walker's body and flags. */
 function clearDriving(g: Game): void {
   const p = g.player;
   const d = vdata(g);
@@ -213,7 +172,6 @@ function clearDriving(g: Game): void {
   p.h = TOP.bodyH;
 }
 
-/** A hard crash on a bike: the rider is thrown off and hurt. */
 export function throwRider(g: Game, v: Entity, speed: number): void {
   const p = g.player;
   exitVehicle(g, true);
@@ -224,10 +182,6 @@ export function throwRider(g: Game, v: Entity, speed: number): void {
   g.hint("thrown", "Hard crashes throw you off a bike. Ease off before corners.");
 }
 
-/**
- * The vehicle system's prePlayer: the enter and exit animations, Interact to get in
- * or out, and driving. Returns true when the on-foot controller must not run.
- */
 export function playerVehicleTick(g: Game): boolean {
   const d = vdata(g);
   const p = g.player;
@@ -241,7 +195,6 @@ export function playerVehicleTick(g: Game): boolean {
         d.lockKind = "";
         return false;
       }
-      // Step toward the door.
       const k = Math.min(1, g.dt / Math.max(g.dt, d.lock + g.dt));
       p.x += (v.x - p.x) * k;
       p.y += (v.y - p.y) * k;
@@ -299,7 +252,6 @@ function drivePlayer(g: Game, v: Entity): void {
   if (!v.gone && vdata(g).drive === v.id) ride(g, v);
 }
 
-/** Keep the player at the vehicle's centre. */
 export function ride(g: Game, v: Entity): void {
   const p = g.player;
   p.x = v.x;

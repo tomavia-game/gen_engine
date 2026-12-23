@@ -1,22 +1,6 @@
-/**
- * G2: map and minimap markers for the systems of docs/FLESHOUT.md that the sim does not
- * mark itself, read from the built world and the state the HUD already has:
- * - doors of the ordinary buildings that can be entered (X1; a point of interest with an
- *   interior keeps its own marker),
- * - secrets already found (X1), so the player sees which corners are done,
- * - companions (L1), following their entity.
- * And one restyle: the sim marks a property with the same icon whether it is for sale or
- * owned; an owned one (not a safehouse) is drawn as "owned" so the legend can tell them apart.
- * Pure: the minimap and the map screen call it every frame.
- */
 import type { Area, MapMarker, SimState } from "@gen/spec";
 import { chunkGrid, isExplored } from "./geo";
 
-/**
- * `fog`: the explored-chunk bits when the map is fogged (doors in unexplored chunks stay
- * hidden), null when the whole map is known. Doors carry no label: there are dozens, and
- * the legend names the glyph.
- */
 export function fleshMarkers(state: SimState, area: Area, fog: Uint8Array | null = null): MapMarker[] {
   const o = state.open;
   const out: MapMarker[] = [];
@@ -44,7 +28,6 @@ export function fleshMarkers(state: SimState, area: Area, fog: Uint8Array | null
   return out;
 }
 
-/** The sim's markers with an owned property told apart from one for sale. */
 export function restyleMarkers(markers: readonly MapMarker[], state: SimState): MapMarker[] {
   const owned = new Set((state.open?.properties ?? []).filter((p) => p.owned).map((p) => p.name));
   if (!owned.size) return markers as MapMarker[];

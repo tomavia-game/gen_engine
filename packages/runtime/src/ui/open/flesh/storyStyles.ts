@@ -1,7 +1,3 @@
-/**
- * Styles of the M1 story HUD (StoryHud.tsx), built only from the theme variables and
- * the open-world HUD's own colours so every theme carries over.
- */
 const css = String.raw;
 
 export const STORY_CSS = css`

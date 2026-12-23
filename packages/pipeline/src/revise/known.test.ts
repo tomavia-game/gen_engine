@@ -1,13 +1,3 @@
-/**
- * A stored open world with a condition the newer checks report (stream K's KNOWN_IN_STORED: here a story key a
- * chest hands out before the mission that gives it, open.key_early) takes a difficulty edit on the direct path, and
- * its full verification plays: the stored game's own condition is carried as known (a warning), so the static
- * error no longer stops the playtests.
- *
- * This is the one real full verification of an open world among the revision tests (about 20 seconds on the build
- * machine for this survival world; the boss checks and the confirming playtest are fakes). What proveDirect hands to
- * verification, and the game without a condition, are checked fast in known.fast.test.ts.
- */
 import { describe, expect, it } from "vitest";
 import { parseSpec } from "@gen/spec";
 import { runVerify } from "../adapters/verify";

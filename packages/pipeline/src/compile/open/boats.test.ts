@@ -1,9 +1,3 @@
-/**
- * A city world on a land map whose rides are boats (issue #268, lagoon-cup of round D: every vehicle a boat, the
- * missions' races and timed sails could not be proved, the game failed after ten full runs of the ladder). The
- * reduced fixture is the city reference game with the player's rides (the starting scooter, the racer the harbor
- * sprint lends) turned into boats: compile moves the rides a mission needs to land, and keeps the boats.
- */
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -15,10 +9,6 @@ import { CREATOR_LINES } from "../../stages/repair";
 
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
 
-/**
- * The city with its player rides afloat: the scooter it starts on and the racer the sprint lends are boats, and
- * the first story mission begins with the harbor sprint's race (as lagoon-cup's story missions did).
- */
 function boatCity(): GameSpec {
   const raw = structuredClone(OPEN_FIXTURES.open_saltmarrow!) as GameSpec;
   for (const v of raw.vehicles ?? []) if (v.id === "scooter" || v.id === "street_racer") v.kind = "boat";
@@ -42,12 +32,9 @@ describe("boat rides on a land map (#268)", () => {
     const kind = (id: string) => s.vehicles!.find((v) => v.id === id)!.kind;
     expect(kind(s.open!.startVehicle)).not.toBe("boat");
     expect(given(s).every((id) => kind(id) !== "boat")).toBe(true);
-    // Not the law's car and not the rival's runner the story chases: an ordinary car of the town.
     expect(s.open!.startVehicle).toBe("sedan");
     expect(s.vehicles!.filter((v) => v.kind === "boat").map((v) => v.id).sort()).toEqual(["harbor_skiff", "scooter", "street_racer"]);
     expect(fixes.some((f) => /no waterway between them/.test(f))).toBe(true);
-    // The creator asked for boats and gets missions on a land ride: one plain sentence says so (no ids, the ride by
-    // its name), and the build shows the creator every line that opens this way (stages/repair.ts).
     expect(fixes.filter((f) => f.startsWith(BOAT_LINE))).toEqual([`${BOAT_LINE}: this engine cannot yet race or time a boat between districts, so the missions use the Sedan instead. The boats stay in the harbours.`]);
     expect(CREATOR_LINES).toContain(BOAT_LINE);
     expect(fixes.some((f) => /m1_wheels, a_harbor_sprint hand over Sedan instead of a boat/.test(f))).toBe(true);
@@ -74,8 +61,6 @@ describe("boat rides on a land map (#268)", () => {
     expect(start).toBeTruthy();
     const play = (g: GameSpec) => playMission(g, buildWorld(g, 1), 1, start).run;
     const old = play(boatCity());
-    // In the boat world the bot leaves the boat (it cannot follow rings laid on streets), takes a car from the
-    // street, and runs out of the clock measured for the boat racer's speed: lagoon-cup's "time ran out".
     expect(old.outcome).not.toBe("done");
     expect(play(parseSpec(fixed)).outcome).toBe("done");
   }, 120_000);

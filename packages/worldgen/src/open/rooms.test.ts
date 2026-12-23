@@ -1,7 +1,3 @@
-/**
- * #27: rooms match their signs. Each kind of interior asks for the room pieces of its kind
- * (`slot.prop(biome, "furniture", place)`), and never for another room's.
- */
 import { describe, expect, it } from "vitest";
 import { slot } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";

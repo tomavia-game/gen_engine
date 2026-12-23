@@ -1,8 +1,3 @@
-/**
- * Parity: shooting and melee on foot, against the reference behaviours of shipped games
- * (docs/feedback/research/mechanics-reference.md, section 3). Each `it` is one behaviour,
- * measured by driving the real sim or, where the behaviour is a table, over the whole table.
- */
 import { describe, expect, it, beforeAll, afterAll } from "vitest";
 import {
   ARSENAL, Button, difficultyDamageMul, difficultyHpMul, ENEMY_ATTACK_COOLDOWN, ENEMY_DAMAGE, ENEMY_HP, ENEMY_TELL_TIME, FAIR,
@@ -19,42 +14,27 @@ import { bareSpec, game, OPEN_TOP, world } from "../test-utils";
 import { city, onRoad } from "../open/crime/test-helpers";
 import { crime } from "../open/crime/data";
 
-// The top-view aim assist is built but off by default (FEEL.aimAssistDeg 0) until the bots are re-proven with it:
-// this file measures the built behaviour, so it switches it on for itself.
 const BUILT_AIM = 20;
 let aimWas = 0;
 beforeAll(() => ((aimWas = FEEL.aimAssistDeg), ((FEEL as { aimAssistDeg: number }).aimAssistDeg = BUILT_AIM)));
 afterAll(() => ((FEEL as { aimAssistDeg: number }).aimAssistDeg = aimWas));
 
-/** Reference thresholds (research note section 3.2 and 3.3; [C] community convention, [D] developer, [M] measured). */
 export const COMBAT_REF = {
-  /** 3.2 / 3.3 #1 [C]: soft-lock cone, half-angle in degrees (typical 15-30; the behaviour names ~20). */
   assistConeDeg: 20,
-  /** 3.3 #3 [D S35, M S34]: hit pause on an ordinary hit, frames, and the cap for any hit. */
   hitPauseLight: [1, 6] as const,
   hitPauseCap: 20,
-  /** 3.2 [C]: knockback per light hit, in body widths (0.3-1); we accept a little more. */
   knockbackBodies: [0.3, 1.5] as const,
-  /** Convention: a gun fires on the press, no startup. Frames from the press to the shot. */
   gunStartupFrames: 0,
-  /** 3.2 [C]: automatic fire, shots per second (pistol 3-5, SMG 10-15). */
   autoRate: [3, 15] as const,
-  /** 3.2 / 3.3 #5 [C]: reload 1-2.5 s; a faster reload is only kinder, so only the top is a limit. */
   reloadMax: 2.5,
-  /** 3.2 / 3.3 #9 [C]: an ordinary enemy dies in 2-5 pistol hits (time to kill 0.5-1.5 s). */
   pistolHits: [2, 5] as const,
   ttkMax: 1.5,
-  /** 3.3 #9 [C]: the player survives at least this long under fire from one ordinary gunman. */
   surviveOneGunman: 4,
-  /** 3.2 [C]: melee light attack startup 4-8 frames (sooner is kinder), active at least 2, a full swing under 25. */
   meleeStartupMax: 8,
   meleeActiveMin: 2,
   meleeSwingMax: 25,
-  /** 3.3 #6 [C]: a melee press up to ~8 frames before the recovery ends fires on the first allowed frame. */
   comboBufferFrames: 8,
-  /** 3.3 #8 [C]: a light hit staggers a basic enemy for 0.2-0.5 s and cancels an attack in startup. */
   stagger: [0.2, 0.5] as const,
-  /** Convention: the swing moves the player slightly forward (tiles). */
   lunge: [0.05, 1] as const,
 };
 
@@ -62,7 +42,6 @@ function weapon(kind: Weapon["kind"], o: Partial<Weapon> = {}): Weapon {
   return { id: "w_test", name: "Test", kind, damage: 3, speed: 3, range: 3, knockback: 2, element: "none", count: 1, spread: 0, pierce: 0, bounce: 0, homing: false, arc: false, ...o };
 }
 
-/** A top-view game with one test weapon, `facing` aim, and still, harmless dummies at offsets from the player. */
 function arena(w: Weapon, dummies: [number, number][], map = OPEN_TOP, mut?: (s: GameSpec) => void): { g: Game; d: Entity[] } {
   const spec = bareSpec("top", (s) => {
     s.weapons.push(w);
@@ -87,7 +66,6 @@ function arena(w: Weapon, dummies: [number, number][], map = OPEN_TOP, mut?: (s:
 
 const hitsOn = (ev: SimEvent[], id: number) => ev.filter((e) => e.t === "hit" && e.target === id).length;
 
-/** Steps one tick at a time until an event matches; returns the tick count (1-based) or -1. */
 function ticksUntil(g: Game, pred: (e: SimEvent) => boolean, max: number, buttons = 0): number {
   for (let i = 1; i <= max; i++) if (run(g, 1, { buttons: i === 1 ? buttons : 0 }).some(pred)) return i;
   return -1;
@@ -109,14 +87,12 @@ describe("shooting", () => {
   });
 
   it("aim assist never locks through a wall, and picks the enemy nearest the aim line", () => {
-    // A wall (row y 5, x 16..20) between the player (14.5, 6.5) and a dummy up and to the right: the shot goes as aimed.
     const rows = OPEN_TOP.split("\n");
     rows[6] = rows[6]!.replace("#............................#", "#...............#####........#");
     const { g, d } = arena(weapon("ranged_shot"), [[5, -3.5]], rows.join("\n"));
     g.player.dir = Math.atan2(-3.5, 5) + (12 * Math.PI) / 180;
     const ev = run(g, 1, { buttons: Button.Attack }).concat(run(g, 40));
     expect(hitsOn(ev, d[0]!.id)).toBe(0);
-    // Two dummies in the cone, 15 and 5 degrees off: the one nearer the line is hit.
     const a = (deg: number, r: number): [number, number] => [r * Math.cos((deg * Math.PI) / 180), r * Math.sin((deg * Math.PI) / 180)];
     const two = arena(weapon("ranged_shot"), [a(-15, 4), a(5, 7)]);
     two.g.player.dir = 0;
@@ -155,14 +131,12 @@ describe("shooting", () => {
     const held = g.state.player.inventory.pistol_ammo!;
     const ev = run(g, 1, { buttons: Button.Reload });
     expect(ev.some((e) => e.t === "weapon" && e.state === "reload")).toBe(true);
-    // Cancel by switching to the fists and back: nothing is lost.
     run(g, 1, { buttons: Button.Prev });
     expect(crime(g).reload.pistol).toBeUndefined();
     expect(g.state.player.inventory.pistol_ammo).toBe(held);
   });
 
   it("time to kill: an ordinary enemy dies in 2-5 pistol hits within 1.5 s, at every region difficulty", () => {
-    // Ordinary: toughness 2; a pistol: ranged_shot of damage tier 2-3 and speed tier 2-3.
     for (let diff = 1; diff <= 5; diff++) {
       for (const dmg of [2, 3]) {
         for (const spd of [2, 3]) {
@@ -178,7 +152,6 @@ describe("shooting", () => {
   });
 
   it("one ordinary gunman needs at least 4 s of hits to fell the player", () => {
-    // Ordinary: power 2, aggression 3, against a player of health tier 3, at every region difficulty.
     for (let diff = 1; diff <= 5; diff++) {
       const dmg = Math.round(t5(ENEMY_DAMAGE, 2) * difficultyDamageMul(diff));
       const hits = Math.ceil(t5(PLAYER_HP, 3) / dmg);

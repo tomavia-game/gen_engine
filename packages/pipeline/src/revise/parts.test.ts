@@ -1,4 +1,3 @@
-/** The pieces of a revision in isolation: balance operations, merging replies, targets, keyword reading. */
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { REVISION_BALANCE } from "@gen/spec";
@@ -25,9 +24,7 @@ describe("balance operations", () => {
     expect(spec.regions.find((r) => r.id === "pinewood")!.difficulty).toBe(ember.regions.find((r) => r.id === "pinewood")!.difficulty - REVISION_BALANCE.regionStep);
     expect(spec.bosses[0]!.toughness).toBe(Math.max(1, ember.bosses[0]!.toughness - 2));
     expect(notes.length).toBe(4);
-    // The input is not changed.
     expect(ember.meta.difficulty).toBe("standard");
-    // Already at the end: nothing moves.
     expect(applyBalanceOps(spec, [{ target: "game", ref: "", direction: "easier", steps: 2 }]).notes).toEqual([]);
   });
 
@@ -39,15 +36,11 @@ describe("balance operations", () => {
     expect(bal["the_unread.damage"]).toBeCloseTo(1.25, 3);
     expect(bal["marsh_slime.damage"]).toBe(0.8);
     expect(carriedBias(bal, fox)).toEqual(bias);
-    // Easier then harder cancels out; more than two steps is capped.
     expect(combineBias(bias, biasFor(fox, [{ target: "boss", ref: "the_unread", direction: "easier", steps: 1 }]))).toEqual({ the_unread: { hp: 0.96, damage: 0.938 } });
     const lots = combineBias(combineBias(bias, bias), bias);
     expect(lots.the_unread!.hp).toBeCloseTo(REVISION_BALANCE.harder.hp ** 2, 3);
-    // A harder bias the bot cannot beat backs off one step at a time.
     expect(softenBias(bias)).toEqual({});
-    // Bounds hold whatever auto-balance found.
     expect(biasBalance({ "the_unread.hp": 5.9 }, combineBias(bias, bias))["the_unread.hp"]).toBe(REVISION_BALANCE.hp[1]);
-    // A game op biases every boss; a region op the region's boss.
     expect(Object.keys(biasFor(fox, [{ target: "game", ref: "", direction: "easier", steps: 1 }]))).toEqual(["the_unread"]);
     expect(Object.keys(biasFor(fox, [{ target: "region", ref: "mill_cellars", direction: "easier", steps: 1 }]))).toEqual(["the_unread"]);
   });
@@ -69,7 +62,6 @@ describe("merging a revision reply", () => {
     expect(guardMerge(old, next, allowed)).toEqual({ ...old, title: "New" });
     const same = { ...next, stages: [{ text: "Go now", objective: { type: "kill", ref: "y", n: 3 } }] };
     expect(guardMerge(old, same, allowed)).toEqual({ ...old, title: "New", stages: [{ text: "Go now", objective: old.stages[0]!.objective }] });
-    // New entries and empty text are ignored.
     expect(mergeReply({ npcs: [{ id: "a", name: "A" }] }, { npcs: [{ id: "a", name: "" }, { id: "b", name: "B" }] }, allowed)).toEqual({ npcs: [{ id: "a", name: "A" }] });
   });
 
@@ -91,7 +83,6 @@ describe("what a request touches", () => {
     expect(t.find((x) => x.section === "skeleton")).toMatchObject({ keys: ["quests"], allow: expect.arrayContaining(["title"]) });
     const m = targetsFor(["text", "missions"], { open: undefined, rename: false });
     expect(m.find((x) => x.section === "skeleton" && x.keys.includes("quests"))!.allow).toBeUndefined();
-    // A look edit and a text edit of the same entries may change both kinds of fields.
     const both = mergeTargets([{ section: "skeleton", keys: ["npcs"], allow: ["name"] }, { section: "skeleton", keys: ["npcs"], allow: ["lookTags"] }]);
     expect(both).toEqual([{ section: "skeleton", keys: ["npcs"], allow: ["lookTags", "name"] }]);
     expect(targetsFor(["balance"], { open: undefined, rename: false })).toEqual([]);

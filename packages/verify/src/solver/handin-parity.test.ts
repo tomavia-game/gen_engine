@@ -1,10 +1,3 @@
-/**
- * Hand-ins in the solver and the sim agree (review of stream L, minor 3). The same small games run
- * through the sim (interactNpc, giveItem, the quest update) and the solver (Engine.talk, give, the
- * stage settling) step by step; after every step each quest's stage, each deliver stage's hand-ins
- * and the bag must be the same. A drift in either (tryDeliver / handedInLater in
- * packages/sim/src/logic/quests.ts, handIn / handed / handedLater in search.ts) fails here.
- */
 import { describe, expect, it } from "vitest";
 import type { GameSpec, Quest } from "@gen/spec";
 import { bareSpec, game, OPEN_TOP, world } from "@gen/sim/test-utils";

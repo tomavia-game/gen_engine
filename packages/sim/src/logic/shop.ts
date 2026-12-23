@@ -1,4 +1,3 @@
-/** Shops: an NPC's stock priced in the game's currency item. */
 import type { Game } from "../game";
 import { giveItem, takeItem } from "./items";
 

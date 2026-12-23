@@ -1,15 +1,3 @@
-/**
- * The "inject" stage: targeted checks that put the game into a situation with
- * Sim.inject instead of replaying from the start.
- *
- * - Boss phases: start each fight at each phase (with the player made
- *   invulnerable, so this tests the fight's mechanics, not its difficulty)
- *   and require the phases to advance to a win.
- * - Gates: in front of every gated door and exit, without the requirement
- *   the player must not get through; with it injected, they must.
- * - Main quest stages: from the situation recorded when each stage began in
- *   the main playthrough, the stage must complete.
- */
 import { Tile, type Area, type BuiltWorld, type GameSpec, type Injection, type Issue, type Sim } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import type { VerifyStage } from "../pipeline";
@@ -19,16 +7,10 @@ import { WorldKnowledge, type GateRef } from "./knowledge";
 import { dyn, issue, stageBudget, timed, placePath, worldFor } from "./shared";
 import type { Task } from "./types";
 
-/**
- * Is the door (centre x, y; w by h tiles) within a tile of one of the area's exits gated by the same lock (same
- * kind, or key and items alike, on the same ref with the same count)? An exit gated by something else (a key door
- * beside an ability exit) does not stand in for the door: its check tests only its own gate.
- */
 export function doorInExit(area: Pick<BuiltWorld["areas"][string], "exits">, x: number, y: number, w: number, h: number, gate: { kind: string; ref: string; n?: number }): boolean {
   return area.exits.some((e) => sameLock(e.gate, gate) && x + w / 2 >= e.rect.x - 1 && x - w / 2 <= e.rect.x + e.rect.w + 1 && y + h / 2 >= e.rect.y - 1 && y - h / 2 <= e.rect.y + e.rect.h + 1);
 }
 
-/** The same lock: same ref and count, and the same kind (a key and an items gate on one item count as one). */
 function sameLock(g: { kind: string; ref?: string; n?: number } | undefined, gate: { kind: string; ref: string; n?: number }): boolean {
   const lockish = (k: string) => k === "key" || k === "items";
   if (!g || g.ref !== gate.ref) return false;
@@ -37,11 +19,9 @@ function sameLock(g: { kind: string; ref?: string; n?: number } | undefined, gat
 }
 
 export interface InjectLimits {
-  /** Simulated seconds per boss-phase check. */
   bossSeconds: number;
   gateSeconds: number;
   stageSeconds: number;
-  /** Wall-clock budget for the whole stage (ms). */
   budgetMs: number;
 }
 
@@ -50,11 +30,6 @@ export const INJECT_LIMITS: InjectLimits = { bossSeconds: 120, gateSeconds: 7, s
 export interface InjectResult {
   issues: Issue[];
   checks: { kind: "boss" | "gate" | "stage"; what: string; pass: boolean; note: string }[];
-  /**
-   * Checks the wall-clock budget left unrun, one entry per check, by kind ("boss phase", "gated door", "gated
-   * exit", "quest stage"). Reported, never a verdict: under load the same tree runs fewer checks, and the report
-   * says how many (inject.budget). A door's way-back run is part of its door check and has no budget of its own.
-   */
   skipped?: string[];
 }
 
@@ -62,11 +37,8 @@ function fresh(spec: GameSpec, world: BuiltWorld, seed: number, inj: Injection, 
   const sim = createSim({ spec, world, seed, autostart: true });
   sim.inject(inj);
   sim.drainEvents();
-  // The player is invulnerable in these checks, so forward-model dodging would only cost time.
   return { sim, bot: new Bot(sim, spec, { seed, hints, maxBossAttempts: 1, maxDodges: inj.godMode ? 0 : undefined, fearless: !!inj.godMode }) };
 }
-
-/* ------------------------------------------------------------- bosses */
 
 export function checkBossPhases(spec: GameSpec, world: BuiltWorld, seed: number, hints: PlanHints, starts: { ref: string; at: Injection }[], lim = INJECT_LIMITS, budgetEnd = Infinity): InjectResult {
   const out: InjectResult = { issues: [], checks: [], skipped: [] };
@@ -106,7 +78,6 @@ export function checkBossPhases(spec: GameSpec, world: BuiltWorld, seed: number,
   return out;
 }
 
-/** A free point a few tiles from (x, y) on the same floor, for placing the player. */
 function approach(area: Area, x: number, y: number): { x: number; y: number } {
   const side = area.view === "side";
   for (const d of [5, -5, 4, -4, 6, -6, 3, -3, 8, -8]) {
@@ -122,8 +93,6 @@ function approach(area: Area, x: number, y: number): { x: number; y: number } {
   }
   return { x, y };
 }
-
-/* -------------------------------------------------------------- gates */
 
 function requirement(g: GateRef): Injection | null {
   switch (g.kind) {
@@ -153,7 +122,6 @@ export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hint
   const know = new WorldKnowledge(spec, world);
   for (const [areaId, area] of Object.entries(world.areas)) {
     const side = area.view === "side";
-    // Gated doors.
     for (const s of area.spawns) {
       if (s.kind !== "object" || know.typeOf(s) !== "door") continue;
       const gate = know.gateOf(s);
@@ -162,8 +130,6 @@ export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hint
       if (!req) continue;
       const w = s.props?.w ?? 1;
       const h = s.props?.h ?? (side ? 3 : 1);
-      // A door standing in an exit: its far side is the next area, and the ground "beyond" it in this
-      // area is reached by walking round, which is no leak. The exit check below proves it.
       if (doorInExit(area, s.x, s.y, w, h, gate)) continue;
       const vertical = h >= w;
       const cy = side ? s.y : s.y;
@@ -178,7 +144,6 @@ export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hint
       const b = a && pts.find((p) => (vertical ? Math.sign(p.x - s.x) !== Math.sign(a.x - s.x) : Math.sign(p.y - s.y) !== Math.sign(a.y - s.y)));
       if (!a || !b) continue;
       if (performance.now() > budgetEnd) { out.skipped!.push("gated door"); continue; }
-      // On the given side of the doorway and still beside it (a long way round elsewhere is not a leak of this door).
       const onSide = (sim: Sim, to: { x: number; y: number }) => {
         const p = sim.state.entities.find((e) => e.id === sim.state.player.entity)!;
         return vertical
@@ -190,7 +155,6 @@ export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hint
       const task: Task = { kind: "go", area: areaId, x: b.x, y: b.y, r: 0.4, why: `pass ${label}` };
       const base: Injection = { area: areaId, pos: a, godMode: true, clearEnemies: true };
       const without = fresh(spec, world, seed, base, hints);
-      // Hold nothing the gate wants (the start inventory might).
       without.sim.inject({ items: gate.kind === "key" || gate.kind === "items" ? { [gate.ref]: 0 } : undefined });
       without.bot.runUntil(() => crossed(without.sim), lim.gateSeconds, task);
       const leaked = crossed(without.sim);
@@ -200,12 +164,6 @@ export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hint
       const pass = !leaked && opened;
       out.checks.push({ kind: "gate", what: label, pass, note: leaked ? "passable without its requirement" : opened ? "" : "did not open with its requirement" });
       const where = placePath(spec, world, areaId, s.x, s.y);
-      // A door that repeats the lock of the way on beyond it (the exit past the door checks the same item and
-      // count) is said as a warning, not a refusal, only when the player who got past it can also get back:
-      // from where the leak left them, with the door still shut and nothing it wants held, the bot walks or
-      // jumps back to the near side. Otherwise a player past the door early stands between a shut door and a
-      // shut exit, a softlock, and the leak stays an error (stream A's clock tower: a gate tower beside high
-      // ground on every world seed).
       const lockedOn = leaked && leakHeldBeyond(gate, exitBeyond(area, s.x, s.y, vertical, b), () => {
         const pl = without.sim.state.entities.find((e) => e.id === without.sim.state.player.entity)!;
         const back = fresh(spec, world, seed, { ...base, pos: { x: pl.x, y: pl.y } }, hints);
@@ -216,7 +174,6 @@ export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hint
       if (leaked) out.issues.push(issue("inject.gate_leaks", where.path, `The ${label} let the player through without ${gate.ref}${lockedOn ? "; the way on stays locked at the exit beyond it, which checks the same gate, and the player can get back" : ""}.`, `Close the way around the door at ${where.where}, or move the door to a chokepoint.`, lockedOn ? "warn" : undefined));
       if (!opened) out.issues.push(issue("inject.gate_open", where.path, `Holding ${gate.ref}, the player still could not get through the ${label} at ${where.where}.`, `Check the door's gate matches what the player is given (${gate.kind} ${gate.ref}).`));
     }
-    // Gated exits.
     for (const e of area.exits) {
       if (!e.gate) continue;
       const gate: GateRef = { kind: e.gate.kind, ref: e.gate.ref, n: e.gate.n };
@@ -246,8 +203,6 @@ export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hint
   }
   return out;
 }
-
-/* ------------------------------------------------------- quest stages */
 
 export function checkStages(spec: GameSpec, world: BuiltWorld, seed: number, hints: PlanHints, starts: { quest: string; stage: number; at: Injection; seconds: number }[], lim = INJECT_LIMITS, budgetEnd = Infinity): InjectResult {
   const out: InjectResult = { issues: [], checks: [], skipped: [] };
@@ -279,14 +234,6 @@ export function checkStages(spec: GameSpec, world: BuiltWorld, seed: number, hin
   return out;
 }
 
-/**
- * Simulated seconds a replayed stage may take: the fixed cap to get there and start, plus what the
- * stage itself asks for, so a longer stage never outruns it (the scarecrow arena's "Survive 12 waves",
- * twelve 45 s waves, against a flat 150 s). A survive stage in a game with waves gets each wave's
- * time limit plus the break after it (logic/waves.ts: a wave ends when its enemies are down or its
- * time runs out, the next comes after a short break); without waves, its n seconds. A defend stage
- * counts only seconds held while under attack: twice its n.
- */
 export const WAVE_BREAK_ALLOWANCE = 5;
 export function stageCap(spec: GameSpec, o: { type: string; ref: string; n: number } | undefined, lim = INJECT_LIMITS): number {
   if (!o) return lim.stageSeconds;
@@ -298,11 +245,6 @@ export function stageCap(spec: GameSpec, o: { type: string; ref: string; n: numb
     return lim.stageSeconds + o.n * (wave + WAVE_BREAK_ALLOWANCE);
   }
   if (o.type === "defend") return lim.stageSeconds + 2 * o.n;
-  // A stage that ends with a boss down is replayed against the boss as written, at full health: the balance pass
-  // has not run yet, and a boss it later eases (Sting Operation's Hornet Queen, health x0.4) can take an
-  // invulnerable bot longer than the flat cap. The fight gets the boss checks' own time on top, so the check stays
-  // what it is, whether the stage can be finished from where it begins, and is not a race (GitHub #271: weaker
-  // attacks moved that replay from under 150 s to over it, and the easier boss "could not reach the end").
   if (o.type === "defeat" && spec.bosses.some((b) => b.id === o.ref)) return lim.stageSeconds + lim.bossSeconds;
   return lim.stageSeconds;
 }
@@ -330,11 +272,6 @@ export const injectStage: VerifyStage = {
   },
 };
 
-/**
- * The inject stage's issues and checklist line from its parts. Checks the wall-clock budget skipped are said, as
- * one info issue (inject.budget) and in the checklist note, never counted for or against the game: the verdict is
- * what it was, and a replay under load shows why it ran fewer checks.
- */
 export function injectReport(parts: InjectResult[]): { issues: Issue[]; checklist: { id: string; pass: boolean; note: string } } {
   const issues = parts.flatMap((p) => p.issues);
   const checks = parts.flatMap((p) => p.checks);
@@ -346,22 +283,12 @@ export function injectReport(parts: InjectResult[]): { issues: Issue[]; checklis
   return { issues, checklist: { id: "inject", pass: checks.every((c) => c.pass), note: `${checks.filter((c) => c.pass).length}/${checks.length} injection checks passed${said ? `; ${said}` : ""}` } };
 }
 
-/**
- * A defeat stage whose boss the world holds back until the area's last wave (worldgen top/arena.ts, #68): the
- * stage begins once the waves are done, but a snapshot does not carry the area's wave memory, so the injected
- * replay would run every wave again before the boss appears. The boss is brought in as the waves end would
- * (the sim's bossPhase injection of a held boss marks the waves done and spawns it).
- */
 export function heldBossAt(spec: GameSpec, world: BuiltWorld, o: { type: string; ref: string }, at: Injection): Pick<Injection, "bossPhase"> {
   if (o.type !== "defeat" || !spec.bosses.some((b) => b.id === o.ref) || !at.area) return {};
   const held = world.areas[at.area]?.spawns.some((sp) => sp.kind === "boss" && sp.ref === o.ref && sp.dormant);
   return held ? { bossPhase: { ref: o.ref, phase: 0 } } : {};
 }
 
-/**
- * The exit that lies beyond a door: the nearest exit of the area on the far side (the side of `far`) of the
- * doorway, along the door's crossing axis. A door guards the way to that exit, not to every exit of a hub.
- */
 export function exitBeyond<E extends { rect: { x: number; y: number; w: number; h: number } }>(area: { exits: readonly E[] }, x: number, y: number, vertical: boolean, far: { x: number; y: number }): E | undefined {
   const side = vertical ? Math.sign(far.x - x) : Math.sign(far.y - y);
   let best: E | undefined;
@@ -374,16 +301,6 @@ export function exitBeyond<E extends { rect: { x: number; y: number; w: number; 
   return best;
 }
 
-/**
- * Does this exit (the one beyond a door) check the same lock as the door: a key or items gate on the same item
- * and the same count? Then a player past the door early is still stopped at the way on. Side-view key gates are
- * never on exits (worldgen exitGateFor: the door is the only lock), so a key door that leaks stays an error.
- */
-/**
- * Is a door's leak held, so a warning rather than an error? Only when the exit beyond the door checks the same
- * lock (same item, same count) AND the player who got past can come back to the near side with the door shut
- * (`cameBack`, a third injection; it runs only when the exit matches). Anything less is a possible softlock.
- */
 export function leakHeldBeyond(gate: { kind: string; ref: string; n?: number }, beyond: { gate?: { kind: string; ref?: string; n?: number } } | undefined, cameBack: () => boolean): boolean {
   return exitHoldsLock(beyond, gate) && cameBack();
 }

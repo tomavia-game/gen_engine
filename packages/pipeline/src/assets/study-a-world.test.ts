@@ -1,11 +1,3 @@
-/**
- * The world side of the art issues found by the playthrough study of 2026-12-14 (round A), checked on the
- * study's own games (`docs/study/2026-12-14/data/<slug>/bundle.json`) resolved offline against today's
- * library: projectiles and held art that follow the weapon (#88), objects drawn as what they are called
- * (#60), tile sets that follow what the place is (#59), and an era for period cities (#89). Each case
- * names the issue and the finding; every one of them failed on the resolver as it was before the fix.
- * Properties are asserted rather than ids, unless one asset is plainly the answer.
- */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -20,7 +12,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 const manifest = JSON.parse(readFileSync(path.join(root, "library/manifest.json"), "utf8")) as AssetManifest;
 const study = (slug: string): GameSpec => parseSpec(JSON.parse(readFileSync(path.join(root, "docs/study/2026-12-14/data", slug, "bundle.json"), "utf8")).spec);
 
-/** Resolve a game and look up the asset of a slot. */
 function resolved(spec: GameSpec, m: AssetManifest = manifest) {
   const byId = new Map(m.assets.map((a) => [a.id, a]));
   const { needs } = allNeeds(spec);
@@ -34,7 +25,6 @@ function resolved(spec: GameSpec, m: AssetManifest = manifest) {
 }
 
 const words = (a: Asset) => [a.name.toLowerCase(), ...a.tags].join(" ");
-/** A firearm's shot: gun art, or by its own name a bullet (the storybook shots all carry the tag "bullet"). */
 const isGunShot = (a: Asset) => a.roles.includes("gun") || /\b(bullet|pellet)\b/.test(a.name.toLowerCase());
 
 describe("#88: projectiles and held art follow the weapon, not the shooter", () => {
@@ -43,17 +33,14 @@ describe("#88: projectiles and held art follow the weapon, not the shooter", () 
   const rain = resolved(study("ringside-couriers"));
 
   it("Fog and Rye: the revolver, the gunman, the detective and Krall's machine gun fire bullets (cannery-row-07)", () => {
-    // Before: a wooden arrow, a black bomb, candy and a laser bolt.
     for (const key of ["proj:revolver", "proj:krall_gunman", "proj:detective", "proj:victor_krall", "proj:drum_machine_gun"]) {
       expect(isGunShot(fog.asset(key)), `${key} = ${fog.asset(key).id}`).toBe(true);
     }
     expect(fog.asset("proj:revolver").id).not.toBe("prj_wooden_arrow");
-    // The detective's sawn-off shotgun fires a spread of pellets.
     expect(fog.asset("proj:detective").roles).toContain("shotgun");
   });
 
   it("Fog and Rye: the fire bottle flies as a burning bottle and is held as its icon (cannery-row-07)", () => {
-    // Before: a rocket in flight and a fire staff in the hand.
     const shot = fog.asset("proj:fire_bottle");
     expect(shot.id).not.toBe("prj_rocket");
     expect(words(shot)).toMatch(/\b(flask|bottle)\b/);
@@ -68,12 +55,10 @@ describe("#88: projectiles and held art follow the weapon, not the shooter", () 
   });
 
   it("Tick Tock Climb: the cog toss throws the gear shot and holds a cog, not a pistol or a cannon (clockwork-mouse-10)", () => {
-    // Before: `prj_shuriken` in flight, `wpn_cannon_arm` in the hand.
     expect(clock.asset("proj:cog_toss").id).toBe("prj_gear_shot");
     const held = clock.asset("weapon:cog_toss");
     expect(words(held)).toMatch(/\b(gear|cog)\b/);
     expect(held.roles).not.toContain("gun");
-    // The cuckoo turret (no element, nothing in its look that flies) no longer fires a wooden arrow; the brass owl not a bullet.
     expect(clock.asset("proj:cuckoo_turret").id).not.toBe("prj_wooden_arrow");
     expect(isGunShot(clock.asset("proj:brass_owl"))).toBe(false);
   });
@@ -102,15 +87,12 @@ describe("#60: an object is drawn as what it is called when the renderers can dr
       const a = asset(k);
       expect(a.id).not.toMatch(/^obj_pylon/);
       expect(words(a)).toMatch(/pumpkin/);
-      // A pylon is lit until it breaks: one standing picture is all it needs.
       expect(a.frames.idle![0]!.py).toBeGreaterThanOrEqual(a.frames.idle![0]!.h * 0.9);
     }
     expect(words(asset("object:barn_apple_crate"))).toMatch(/apple/);
   });
 
   it("The Drowned Archive: the heavy bookcase is never a squashed tall shelf (drowned-archive-07)", () => {
-    // The library's bookcases are a 5-tile building and a tall narrow shelf; a push block is stretched to its square
-    // collider, so the role art stays until a square bookcase exists (shopping list).
     const a = resolved(study("drowned-archive")).asset("object:first_bookcase");
     const f = a.frames.idle![0]!;
     expect(a.roles.includes("push_block") || (/bookcase|bookshelf/.test(words(a)) && f.w / f.h > 0.65)).toBe(true);
@@ -145,7 +127,6 @@ describe("#59: the tile set follows what the place is", () => {
     expect(asset("backdrop:castle:far").biomes).toContain("library");
     for (const k of ["landmark:front_desk", "landmark:empty_safe", "landmark:lobby_fireplace"]) expect(asset(k).id, k).not.toBe("prop_castle_battlement_wall");
     for (const k of keys.filter((x) => x.startsWith("prop:castle:"))) expect(["prop_castle_cannon", "prop_castle_dropped_helmet", "prop_castle_battlement_wall"], k).not.toContain(asset(k).id);
-    // The cake shelf was a bone pressure plate; the cellar's chest, stairs and plate were bone.
     for (const k of keys.filter((x) => x.startsWith("landmark:") || x.startsWith("prop:"))) expect(asset(k).roles, k).not.toContain("object");
     for (const k of keys.filter((x) => /^objtype:\w+:dungeon$/.test(x))) expect(asset(k).roles, k).not.toContain("crypt");
     for (const k of ["object:frozen_pearls", "object:dining_portal"]) expect(asset(k).roles, k).not.toContain("crypt");
@@ -161,7 +142,6 @@ describe("#59: the tile set follows what the place is", () => {
     for (const spec of [...Object.values(REGIONAL_FIXTURES), ...Object.values(OPEN_FIXTURES)] as GameSpec[]) {
       for (const b of ["castle", "dungeon", "temple", "library", "ruins", "crypt"]) expect(themeArtBiome(spec, b), `${spec.meta.title} ${b}`).toBeUndefined();
     }
-    // A castle that is a castle stays one; a clock tower in a city's name does not turn a town into a factory.
     const keep = structuredClone(Object.values(REGIONAL_FIXTURES)[0] as GameSpec);
     keep.meta = { ...keep.meta, title: "The Knight's Keep", tagline: "Storm the keep and free the king." };
     expect(themeArtBiome(keep, "castle")).toBeUndefined();
@@ -185,7 +165,6 @@ describe("#89: a period city avoids plainly present-day art", () => {
   });
 
   it("period art wins in a period game and nowhere else", () => {
-    // The library's 1930s vehicles (role `period`, made after the study) now draw Fog and Rye's.
     const fog = resolved(study("cannery-row"), manifest);
     for (const k of ["vehicle:beer_truck", "vehicle:police_sedan", "vehicle:rattler_coupe"]) expect(fog.asset(k).roles, k).toContain("period");
     const rain = resolved(study("ringside-couriers"), manifest);

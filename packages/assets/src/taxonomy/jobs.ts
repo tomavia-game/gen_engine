@@ -1,7 +1,3 @@
-/**
- * Turns the taxonomy into generation jobs. One job is one image request; it
- * yields one or more library assets whose metadata is fully known up front.
- */
 import type { AnimName, Asset, AssetKind, BiomeId } from "@gen/spec";
 import { BIOMES, DECOR_CATEGORIES, type DecorCategory } from "@gen/spec";
 import type { ImageModel, ImageQuality, ImageSize } from "../client";
@@ -41,31 +37,16 @@ export interface Entry {
   solid?: Asset["solid"];
   maxSize?: number;
   pivot?: PivotMode;
-  /** Stateful objects: the two state animations, first one doubles as idle. */
   states?: [AnimName, AnimName];
-  /** Sheet entries: further animation names that reuse the idle frame (a wreck sprite is `wreck` too). */
   alias?: AnimName[];
 }
 
-/** `dirs`: one vehicle or mount from six angles (`dirPrompt`), sliced into `frames.dir` and `frames.top`. */
 export type JobType = "sheet" | "poses" | "states" | "texture" | "strip" | "backdrop" | "dirs" | "flipbook";
 
-/**
- * `flipbook`: one effect drawn as a sequence, one drawing per cell of the job's grid, read left to
- * right and top row first. The cells become `frames.idle` in order, all the same size.
- */
 export interface FlipSpec {
-  /** Size of one output frame in pixels. */
   cell: [number, number];
-  /** Columns of the output image (frames wrap into rows). */
   cols: number;
-  /**
-   * How frames are registered on each other. `center`: as drawn, on the centre of each grid cell (an
-   * explosion that grows and rises). `bottom`: on the base of each drawing (a fire that stays put).
-   * `each`: every drawing centred on its own box (separate pieces that are used one at a time).
-   */
   anchor: "center" | "bottom" | "each";
-  /** Turn the frames neutral grey so a renderer can tint them (smoke). */
   gray?: boolean;
 }
 
@@ -78,27 +59,18 @@ export interface Job {
   size: ImageSize;
   quality: ImageQuality;
   prompt: string;
-  /**
-   * Texture jobs: `match` makes the edges meet without blending a shifted copy in (facades, whose
-   * windows the usual seam repair would ghost into the storey joint).
-   */
   seam?: "match";
-  /** Flipbook jobs: how the cells become frames. */
   flip?: FlipSpec;
   cols: number;
   rows: number;
   entries: Entry[];
-  /** poses: animation per cell. states: the two states. */
   anims?: AnimName[];
-  /** Height of the reference pose in the atlas. */
   height?: number;
 }
 
 const SUN: ImageModel = "gpt-image-2.6-sunburst";
 const FLARE: ImageModel = "gpt-image-2.6-flare";
 let uid = uniqueIds();
-
-/* ------------------------------------------------------------- biome props */
 
 const CAT_WORDS: Record<DecorCategory, string[]> = {
   tall: ["tall", "scenery"], bush: ["bush", "foliage"], rock: ["obstacle", "solid"], small: ["detail", "ground"], structure: ["building", "landmark", "large"],
@@ -192,8 +164,6 @@ function biomeJobs(biome: BiomeId): Job[] {
   return jobs;
 }
 
-/* -------------------------------------------------------------- characters */
-
 const NPC_POSES = ["standing idle", "walking with left foot forward", "walking with right foot forward", "hopping happily with both feet off the ground", "talking with one hand raised in a friendly gesture", "startled and leaning back in surprise"];
 const ANIM_HERO: AnimName[] = ["idle", "walk", "walk", "jump", "attack", "hurt"];
 const ANIM_NPC: AnimName[] = ["idle", "walk", "walk", "jump", "cast", "hurt"];
@@ -255,8 +225,6 @@ function bossJobs(): Job[] {
   }));
 }
 
-/* ------------------------------------------------------------------- items */
-
 function chunk<T>(a: T[], n: number): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n));
@@ -271,7 +239,6 @@ export function grid(n: number, maxCols: number): { cols: number; rows: number }
 const ITEM_ROLE: Record<string, string> = { key: "key", consumable: "consumable", quest: "quest item", currency: "currency", ability: "ability", upgrade: "upgrade", weapon: "weapon", collectible: "collectible", heal: "healing" };
 
 function itemJobs(): Job[] {
-  // Round-robin across kinds so the first sheets (the vertical slice) cover every kind.
   const lists = Object.entries(ITEMS).map(([k, v]) => v.map((e) => ({ kind: k, e })));
   const flat: { kind: string; e: string }[] = [];
   for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (i < l.length) flat.push(l[i]);
@@ -362,10 +329,8 @@ function objectJobs(): Job[] {
   return jobs;
 }
 
-/** Every job in priority order: the vertical slice first, then everything else. */
 export function allJobs(): Job[] {
   uid = uniqueIds();
-  // Biomes with an art set; the open-world biomes join when A1 (docs/OPENWORLD-ASSETS.md) writes theirs.
   const biomes = (Object.keys(BIOMES) as BiomeId[]).filter((b) => BIOME_ART[b]);
   const jobs = [
     ...biomes.flatMap(biomeJobs),
@@ -377,9 +342,7 @@ export function allJobs(): Job[] {
     ...weaponJobs(),
     ...fxJobs(),
     ...objectJobs(),
-    // Open world last, so older ids never change (docs/OPENWORLD-ASSETS.md).
     ...openWorldJobs(uid),
-    // Fleshing-out art (docs/FLESHOUT.md, A2) after that, for the same reason.
     ...fleshJobs(uid),
     ...feedbackJobs(uid),
   ];

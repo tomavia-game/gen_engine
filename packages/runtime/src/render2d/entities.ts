@@ -1,10 +1,3 @@
-/**
- * Entity drawing. One pooled view per sim entity: sprite frames keyed by
- * `EntityView.anim`, procedural motion wherever frames are missing (breathing,
- * walk bob and lean, squash and stretch, hurt flash, tell shiver, death pop,
- * spawn pop-in), weapon swings with trails, shadows, health bars, pickup bob
- * and sparkle, interact markers, projectiles, zones and telegraphs.
- */
 import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { Flag, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
 import type { Palette } from "@gen/design";
@@ -50,7 +43,6 @@ const ANIM_FRAMES: Record<Anim, AnimName[]> = {
   spawn: ["idle"],
 };
 
-/** Object types drawn stretched to their collider instead of at sprite height. */
 const FIT_TYPES = /platform|push_block|crusher|laser_gate/;
 
 const SIDE_ORDER: Record<string, number> = { zone: 0, object: 1, npc: 2, ped: 2, creature: 2, vehicle: 2, pickup: 3, enemy: 4, boss: 5, player: 6, projectile: 7 };
@@ -95,14 +87,12 @@ class EntityGfx {
   slash: Sprite | null = null;
   bar: { bg: Sprite; fill: Sprite; lag: Sprite; c: Container } | null = null;
   marker: Sprite | null = null;
-  /** Top view: a faint copy of the player drawn above walls and canopies, so it never vanishes behind them. */
   ghost: Sprite | null = null;
   weaponUp = false;
   ring: Sprite | null = null;
   fit: Graphics | null = null;
   visual: Visual | null = null;
   visualKey = "";
-  // Interpolation.
   px = 0;
   py = 0;
   pz = 0;
@@ -110,7 +100,6 @@ class EntityGfx {
   cy = 0;
   cz = 0;
   tick = -1;
-  // Motion state.
   sq = 0;
   sqV = 0;
   walk = 0;
@@ -127,16 +116,12 @@ class EntityGfx {
   phase: number;
   trailT = 0;
   recheck = 0;
-  /** Seconds to the next stun star. */
   starT = 0;
   e: EntityView | null = null;
-  /** Hurt flash memory (assets/hitFlash.ts): tells a new hit from the same one and keeps its peak. */
   memo = flashMemo();
-  /** Mean luminance of the drawn frame with its tint, and the frame it was measured on. */
   luma = 0.5;
   lumaTex: Texture | null = null;
   lumaTint = -1;
-  /** The body's sprite box over the view's area, from the last draw. */
   share = 0;
 
   constructor(readonly id: number, env: EntityEnv) {
@@ -157,21 +142,14 @@ class EntityGfx {
 }
 
 export class EntityLayer {
-  /** Sorted world layer (entities; in top view also walls and mid decor). */
   readonly layer = new Container();
-  /** Above lighting: bars, markers. */
   readonly overlay = new Container();
   private gfx = new Map<number, EntityGfx>();
   private time = 0;
   private markerTex: Texture;
   private playerId = -1;
   private readonly tl = topLookInit();
-  /** Visible area in tiles; entities well outside it skip drawing. */
   view = { x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 };
-  /**
-   * Regional top view (render2d/cover.ts): how much of the player scenery hides this frame and how bright
-   * that scenery is lit (0..1). Null keeps the ghost as it was (the open world's 2D layer does not set it).
-   */
   ghostCover: { wall: number; faded: number; under: number } | null = null;
 
   constructor(private env: EntityEnv) {
@@ -188,20 +166,16 @@ export class EntityLayer {
     return this.gfx.get(id);
   }
 
-  /** Interpolated world position (tiles) of an entity, for the camera and lights. */
   pos(id: number, alpha: number): { x: number; y: number } | null {
     const g = this.gfx.get(id);
     if (!g) return null;
     return { x: g.px + (g.cx - g.px) * alpha, y: g.py + (g.cy - g.py) * alpha };
   }
 
-  /* -------------------------------------------------------------- events */
-
   onAttack(id: number, weapon: string, kind: string, dir: number, combo: number): void {
     const g = this.gfx.get(id);
     if (!g) return;
     if (!/melee/.test(kind) && kind !== "swing" && kind !== "thrust" && kind !== "spin") {
-      // Ranged and other attacks: a small recoil so firing has weight.
       g.recoil = 0.12;
       return;
     }
@@ -248,14 +222,11 @@ export class EntityLayer {
     }
   }
 
-  /* --------------------------------------------------------------- sync */
-
   sync(entities: readonly EntityView[], tick: number, alpha: number, dt: number, playerId: number): void {
     this.time += dt;
     this.playerId = playerId;
     for (const g of this.gfx.values()) g.seen = false;
     for (const e of entities) {
-      // Open world: vehicles are drawn by render2d/open/vehicles.ts.
       if (e.kind === "vehicle") continue;
       let g = this.gfx.get(e.id);
       if (!g) {
@@ -272,8 +243,6 @@ export class EntityLayer {
       g.seen = true;
       g.e = e;
       if (tick !== g.tick) {
-        // New sim tick: shift current to previous. Large jumps (teleports, respawns) snap.
-        // From the pose one tick back, even when this frame ran several steps (render3d/open/smooth.ts).
         const n = ticksSince(g.tick, tick);
         const jump = isJump(Math.hypot(e.x - g.cx, e.y - g.cy), n, 3);
         g.px = jump ? e.x : prevPose(g.cx, e.x, n);
@@ -287,19 +256,16 @@ export class EntityLayer {
       const v = this.view;
       const m = e.kind === "boss" ? 12 : 6;
       const vis = e.x > v.x0 - m && e.x < v.x1 + m && e.y > v.y0 - m && e.y < v.y1 + m;
-      // The player in a vehicle is drawn as the vehicle.
       g.root.visible = vis && !(e.kind === "player" && e.flags & Flag.Driving);
       if (g.bar) g.bar.c.visible = vis && g.bar.c.visible;
       if (g.marker) g.marker.visible = vis && g.marker.visible;
       if (vis || e.telegraphs.length) this.draw(g, e, alpha, dt);
       else {
-        // Keep interpolation and spawn state current while off screen.
         g.spawnT = 1;
       }
     }
     const pg = this.gfx.get(playerId);
     if (pg && pg.e && pg.seen && this.env.view === "top") this.drawGhost(pg, pg.root.visible ? this.occluder(pg) : null);
-    // Entities that left the state: play out death or fade, then free.
     for (const [id, g] of this.gfx) {
       if (g.seen) continue;
       if (g.dieT < 0) g.dieT = g.e && (g.e.kind === "projectile" || g.e.kind === "pickup") ? 0.25 : 0;
@@ -335,11 +301,9 @@ export class EntityLayer {
         return lib.visual(`npc:${e.ref}`, `ph:npc:${e.ref}`, () => creatureArt("npc", e.ref, { accent, tint }));
       case "ped":
         return lib.visual(`ped:${e.ref}`, `ph:ped:${e.ref}`, () => creatureArt("npc", e.ref, { accent, tint }));
-      // V1 animals (G2): their own art when the library has it, else a creature placeholder, never the projectile orb.
       case "creature":
         return lib.visual(`creature:${e.ref}`, `ph:creature:${e.ref}`, () => creatureArt("enemy", e.ref, { accent, tint }));
       case "pickup": {
-        // A block item shows its block's art and a gun its weapon, as the bag and hotbar do.
         const slots = itemIconRef(spec, e.ref).slots;
         const key = slots.find((k) => lib.has(k)) ?? slots[slots.length - 1]!;
         return lib.visual(key, `ph:item:${e.ref}`, () => itemArt(e.ref, accent));
@@ -367,7 +331,6 @@ export class EntityLayer {
       let idx = 0;
       if (names[i] === "walk") idx = Math.floor(g.walk) % list.length;
       else if (list.length > 1) idx = Math.floor((e.animT / 60) * 8) % list.length;
-      // The first choice being present means the frames carry the pose.
       return { f: list[idx]!, procedural: i > 0 || names[i] === "idle" };
     }
     return { f: { tex: v.texture, ax: 0.5, ay: 1 }, procedural: true };
@@ -378,7 +341,6 @@ export class EntityLayer {
     const top = env.view === "top";
     const x = g.px + (g.cx - g.px) * alpha;
     const y = g.py + (g.cy - g.py) * alpha;
-    // Open worlds: roofs are flat in top view, so a raised body gets a small lift instead of its height; sneaking dims it.
     const tl = topLook(top ? e.flags : 0, g.pz + (g.cz - g.pz) * alpha, this.tl);
     const z = tl.z;
     g.root.position.set(x * T, y * T);
@@ -388,7 +350,6 @@ export class EntityLayer {
     if (e.kind === "zone") return this.drawZone(g, e, x, y);
 
     const key = e.kind + ":" + e.ref;
-    // A placeholder is re-checked a few times a second in case its texture has since loaded.
     g.recheck -= dt;
     if (!g.visual || g.visualKey !== key || (g.visual.placeholder && g.recheck <= 0)) {
       g.visual = this.visualFor(e);
@@ -404,7 +365,6 @@ export class EntityLayer {
     g.sprite.anchor.set(f.ax, f.ay);
     g.flash.anchor.set(f.ax, f.ay);
 
-    // Size: the visual's intended height times slot and entity scale.
     let sx: number, sy: number;
     const objType = e.kind === "object" ? this.objectType(e) : "";
     if (objType && FIT_TYPES.test(objType)) {
@@ -416,7 +376,6 @@ export class EntityLayer {
     }
     const flip = v.facing === "right" ? (e.facing < 0 ? -1 : 1) : 1;
 
-    // Procedural motion.
     const speed = Math.hypot(e.vx, top ? e.vy : 0);
     const grounded = (e.flags & Flag.Grounded) !== 0 || top;
     if (!top && grounded && !g.wasGrounded && g.lastVy > 4) {
@@ -425,7 +384,6 @@ export class EntityLayer {
     }
     g.wasGrounded = grounded;
     g.lastVy = e.vy;
-    // Damped spring back to neutral, sub-stepped so long frames cannot blow it up.
     const k = 220, d = 2 * Math.sqrt(k) * 0.55;
     for (let left = dt; left > 1e-6; left -= 1 / 120) {
       const h = Math.min(left, 1 / 120);
@@ -436,7 +394,6 @@ export class EntityLayer {
     let stretch = g.sq + tl.squash;
     let lean = 0, bob = 0, offX = 0;
     const creature = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc";
-    // Animals and passers-by walk with the same cycle (their walk frames advance with it).
     const walker = walks(e.kind);
     if (walker) {
       if (e.anim === "move" || e.anim === "climb") {
@@ -466,7 +423,6 @@ export class EntityLayer {
           stretch -= Math.sin(t * Math.PI) * 0.08;
         }
       } else if (e.anim === "tell") {
-        // Shiver and swell: the enemy is about to do something.
         offX = Math.sin(this.time * 60) * 0.035;
         stretch += 0.05 + Math.sin(this.time * 18) * 0.03;
       } else if (e.anim === "hurt") {
@@ -475,10 +431,8 @@ export class EntityLayer {
         stretch += 0.06;
       }
     }
-    // Stunned (a foe's stun anim, or the player's Stunned flag): the body wobbles under circling stars.
     const stunned = walker && isStunned(e);
     if (stunned) lean = Math.sin(this.time * 9) * 0.14;
-    // An object state the art has no frame for gets a drawn stand-in (a chest lit inside, a door ajar).
     const so = objType ? objectStandIn(objType, e.anim, (n) => !!v.frames[n]?.length) : null;
     if (so) offX += so.shiftX * ((f.tex.width * sx) / T);
     if (g.recoil > 0) {
@@ -492,7 +446,6 @@ export class EntityLayer {
     }
     if (objType === "saw") lean = this.time * 8;
 
-    // Spawn pop-in with overshoot.
     let pop = 1;
     if (g.spawnT < 1) {
       g.spawnT = Math.min(1, g.spawnT + dt / 0.32);
@@ -508,7 +461,6 @@ export class EntityLayer {
     g.body.rotation = lean;
     g.body.position.set(offX * T, (bob - z) * T);
 
-    // Shadow: always in top view; side view only for grounded creatures.
     const hTiles = (f.tex.height * sy) / T;
     if (top || (grounded && creature)) {
       g.shadow.visible = true;
@@ -519,7 +471,6 @@ export class EntityLayer {
       g.shadow.position.set(tl.shadowDx * T, top ? tl.shadowDy * T : 2);
     } else g.shadow.visible = false;
 
-    // Tints and flashes.
     let tint = v.tint;
     if (e.flags & Flag.Burning) tint = mix(tint, 0xff8a4a, 0.35);
     if (e.flags & Flag.Chilled) tint = mix(tint, 0x9fdcff, 0.45);
@@ -528,9 +479,6 @@ export class EntityLayer {
     if (e.anim === "tell") tint = mix(tint, hex(env.palette.accent), 0.25 + 0.2 * tellWave(this.time));
     if (so && so.dim < 1) tint = mix(tint, 0x000000, 1 - so.dim);
     g.sprite.tint = tint;
-    // Hurt flash (assets/hitFlash.ts, #142): capped and shortened for a body that fills much of
-    // the screen (then an outline flash carries the hit), warm instead of white on pale art, and
-    // not re-armed to full by hits inside the refractory time.
     const wTiles = (f.tex.width * Math.abs(sx) * tl.scale) / T;
     const share = (wTiles * ((f.tex.height * sy * tl.scale) / T)) / Math.max(1, env.cam.viewW * env.cam.viewH);
     g.share = share;
@@ -556,18 +504,14 @@ export class EntityLayer {
     else if (e.flags & Flag.Hidden) a = 0.45;
     if (e.anim === "dead") a *= Math.max(0, 1 - e.animT / 30);
     g.body.alpha = a * tl.alpha;
-    // Rim: a slightly larger copy behind the sprite outlines creatures against busy painted scenery.
-    // Hostiles get a dark red edge, the player a warm light one; one extra batched sprite each.
     if (creature) {
       g.rim.visible = true;
       if (g.rim.texture !== f.tex) g.rim.texture = f.tex;
       g.rim.anchor.set(0.5);
-      // A large body's hit shows as an outline flash: the rim grows to a visible edge in the flash colour.
       const grow = 1 + 0.09 / Math.max(0.6, hTiles) + 0.035 * hf.rim;
       g.rim.scale.set(sx * grow, sy * (1 + (grow - 1) * 0.7));
       g.rim.position.set((0.5 - f.ax) * f.tex.width * sx, (0.5 - f.ay) * f.tex.height * sy);
       const hostile = (e.flags & Flag.Hostile) !== 0;
-      // In dark scenes a dark edge disappears, so hostiles get a dim red glow instead.
       const dim = env.lights.preset.level < 0.6;
       g.rim.tint = e.kind === "player" ? 0xfff2d8 : hostile ? (dim ? 0xff5a48 : 0x3a0a14) : 0x1a1424;
       const sil = env.lights.silhouette;
@@ -581,7 +525,6 @@ export class EntityLayer {
       }
     } else g.rim.visible = false;
 
-    // Aura: elites glow, the player gets a faint backlight in dark scenes so it stays the clearest thing.
     const darkScene = env.lights.preset.level < 0.6;
     if (so && so.glow > 0) {
       g.aura.visible = true;
@@ -599,7 +542,6 @@ export class EntityLayer {
       g.aura.alpha = e.kind === "player" ? 0.22 : e.kind === "pickup" ? 0.35 + 0.15 * Math.sin(this.time * 3 + g.phase) : 0.4;
     } else g.aura.visible = false;
 
-    // Status particles.
     if (env.quality === "high" && creature && a > 0) {
       if (e.flags & Flag.Burning && Math.random() < 0.4) env.fx.flame(x, y - hTiles * 0.5, 0.25);
       if (e.flags & Flag.Poisoned && Math.random() < 0.15) env.fx.trail(x + (Math.random() - 0.5) * 0.5, y - hTiles * 0.6, 0x9dff4a, 0.18, 0.5, false);
@@ -615,17 +557,13 @@ export class EntityLayer {
       env.fx.flame(x, y - hTiles * (objType === "campfire" ? 0.25 : 0.85), 0.32, objType === "flame_jet" ? -3 : -1);
     }
 
-    // Lights from the entity.
     if (e.light > 0) env.lights.add(env.cam, x, y - hTiles * 0.6, e.light, e.kind === "player" ? 0xffe2b0 : hex(env.palette.key), 1, objType ? 1 : 0);
     else if (objType && e.anim === "on" && /torch|campfire|checkpoint/.test(objType)) env.lights.add(env.cam, x, y - hTiles * 0.7, 5, 0xffb060, 1, 1);
     else if (e.kind === "pickup") env.lights.add(env.cam, x, y - 0.4, 1.6, hex(env.palette.accent), 0.7, 0, 0.6);
-    // In dark scenes every creature carries a faint light of its own so it always reads.
     if (creature && e.kind !== "player" && env.lights.preset.level < 0.7) env.lights.add(env.cam, x, y - hTiles * 0.5, Math.max(1.6, hTiles * 1.1), e.flags & Flag.Hostile ? 0xffd0c0 : 0xffffff, 0.5, 0, 0);
 
     this.drawSwing(g, hTiles, dt);
     if (e.kind === "player" && env.view === "top") {
-      // The see-through copy is drawn after every body is placed (sync), so it knows what covers the player.
-      // A soft ring at the feet marks the player among busy painted scenery.
       if (!g.ring) {
         g.ring = new Sprite(env.tex.particle.ring);
         g.ring.anchor.set(0.5);
@@ -674,7 +612,6 @@ export class EntityLayer {
     const reach = (this.env.spec.weapons.find((q) => q.id === s.weapon)?.range ?? 3) * 0.25 + 0.8;
     const cy = -hTiles * 0.45 * T;
     const wl = reach * 0.85 * T;
-    // Library weapons are drawn pointing up ("vertical") or right; the blade length follows that axis.
     w.scale.set(wl / (g.weaponUp ? w.texture.height : w.texture.width));
     let ang = s.dir;
     let ext = 0.15;
@@ -685,7 +622,6 @@ export class EntityLayer {
     else ext = 0.1 + Math.sin(k * Math.PI) * 0.45;
     w.rotation = ang + (g.weaponUp ? Math.PI / 2 : 0);
     w.position.set(Math.cos(ang) * ext * T, cy + Math.sin(ang) * ext * T);
-    // Trail: a crescent that sweeps with the blade and fades.
     const col = s.element !== "none" ? elementColor(s.element) : 0xffffff;
     sl.tint = col;
     sl.rotation = s.kind === "thrust" ? s.dir : ang - s.side * 0.5;
@@ -739,7 +675,6 @@ export class EntityLayer {
     b.fill.tint = frac > 0.5 ? mix(0xf2d34a, 0x6ae06a, (frac - 0.5) * 2) : mix(0xe2483a, 0xf2d34a, frac * 2);
   }
 
-  /** Mean luminance of a body's frame with its tint, measured when the frame or tint changes. */
   private lumaOf(g: EntityGfx, tex: Texture, tint: number): number {
     if (g.lumaTex !== tex || g.lumaTint !== tint) {
       const m = spriteLuma(tex.source?.resource, tex.frame);
@@ -751,11 +686,6 @@ export class EntityLayer {
     return g.luma;
   }
 
-  /**
-   * #142: the luminance of the largest foe drawn in front of the player that covers it (top view:
-   * a body further down the screen is in front), or null when nothing does. A boss twice the
-   * player's height standing just below it hides it; the ghost then shows through with contrast.
-   */
   private occluder(pg: EntityGfx): number | null {
     const pb = pg.body.getBounds();
     if (pb.width <= 0) return null;
@@ -765,14 +695,12 @@ export class EntityLayer {
       if (g === pg || !mayCover(drawnOf(g), p)) continue;
       const b = g.body.getBounds();
       const ix = Math.min(b.maxX, pb.maxX) - Math.max(b.minX, pb.minX), iy = Math.min(b.maxY, pb.maxY) - Math.max(b.minY, pb.minY);
-      // Covers at least a third of the player's box.
       if (ix <= 0 || iy <= 0 || ix * iy < pb.width * pb.height * 0.33) continue;
       if (b.width * b.height > area) (best = g), (area = b.width * b.height);
     }
     return best ? best.luma : null;
   }
 
-  /** The luminance of the foe covering the player this frame (occluder), or null: read by ghostLook. */
   private ghostFoe: number | null = null;
 
   private drawGhost(g: EntityGfx, occluderLuma: number | null = null): void {
@@ -794,7 +722,6 @@ export class EntityLayer {
   private ghostLook(g: EntityGfx): void {
     const s = g.ghost;
     if (!s) return;
-    // #142 first: under a foe drawn in front (a boss), a stronger copy in the colour that contrasts with that body.
     if (this.ghostFoe !== null) {
       const look = foeGhost(this.ghostFoe);
       s.tint = look.tint;
@@ -805,27 +732,21 @@ export class EntityLayer {
     const gc = this.ghostCover;
     if (!gc) {
       s.tint = GHOST_PLAIN.tint;
-      // Drawn over itself it changes nothing visible; behind a wall or canopy it shows a soft figure.
       s.alpha = GHOST_PLAIN.alpha * g.body.alpha;
       return;
     }
-    // Regional top view: the scenery over the player is already faded (cover.ts). The ghost is always drawn, as
-    // before (it is what shows a hero standing behind a boss or a tall object); behind faded scenery it takes an
-    // ink that contrasts with what covers them (cover.ts `ghostStyle`).
     const look = ghostStyle(gc.wall, gc.faded, gc.under);
     s.tint = look.tint;
     s.alpha = look.alpha * g.body.alpha;
     s.visible = g.root.visible;
   }
 
-  /** Set this frame's cover of the player (after the cover pass, which runs after `sync`) and restyle the ghost. */
   setGhostCover(c: { wall: number; faded: number; under: number } | null): void {
     this.ghostCover = c;
     const g = this.gfx.get(this.playerId);
     if (g) this.ghostLook(g);
   }
 
-  /** The drawn box of an entity's body sprite in tiles, with its sort line (render2d/cover.ts). */
   private boxOf(g: EntityGfx, out: CoverBox): CoverBox {
     const t = g.sprite.texture;
     const w = t.width * Math.abs(g.sprite.scale.x * g.body.scale.x), h = t.height * Math.abs(g.sprite.scale.y * g.body.scale.y);
@@ -838,10 +759,6 @@ export class EntityLayer {
     return out;
   }
 
-  /**
-   * Who scenery must not hide, as drawn boxes: the player first, then threats on screen (enemies,
-   * bosses), then people a marker points at (an interact marker, or `marked`, the guide's target).
-   */
   coverSubjects(marked: number | undefined, out: CoverBox[] = []): CoverBox[] {
     out.length = 0;
     const v = this.view;
@@ -851,25 +768,21 @@ export class EntityLayer {
     for (const g of this.gfx.values()) {
       const e = g.e;
       if (!e || g === pg || !g.seen || !g.root.visible) continue;
-      // A foe that is not drawn (a hidden ambusher: `apply` gives it alpha 0; a dying one) is no subject: fading the bush in front of it would give it away.
       if (!drawnBody(e, g.dieT, g.body.alpha)) continue;
       const threat = e.kind === "boss" || (e.kind === "enemy" && (e.flags & Flag.Hostile) !== 0);
       const markedOne = e.id === marked || (!!g.marker?.visible && (e.kind === "npc" || e.kind === "ped"));
       if (!threat && !markedOne) continue;
-      // In the player's view only (this.view carries a margin; strip it back to the screen).
       if (e.x < v.x0 + 2 || e.x > v.x1 - 2 || e.y < v.y0 + 2 || e.y > v.y1 - 4) continue;
       out.push(this.boxOf(g, { x0: 0, y0: 0, x1: 0, y1: 0, foot: 0 }));
     }
     return out;
   }
 
-  /** World y (tiles) of the top of what is drawn for an entity: its sprite, or its interact marker above it. */
   drawnTop(id: number): number | null {
     const g = this.gfx.get(id);
     if (!g?.e || !g.root.visible) return null;
     const t = g.sprite.texture;
     let top = (g.root.y + g.body.y - t.height * Math.abs(g.sprite.scale.y * g.body.scale.y) * g.sprite.anchor.y) / T;
-    // The marker's resting top (its highest bounce), so a pin placed above it does not jitter with it.
     if (g.marker?.visible) top -= 0.25 + 0.18 + (g.marker.texture.height * g.marker.scale.y) / T;
     return top;
   }
@@ -888,7 +801,6 @@ export class EntityLayer {
     const m = g.marker;
     m.visible = true;
     const bounce = Math.abs(Math.sin(this.time * 3.2)) * 0.18;
-    // Above the drawn top of the body (its anchor, lift, bob and squash included), clear by a margin.
     const top = y + g.body.y / T - hTiles * g.sprite.anchor.y * Math.abs(g.body.scale.y);
     m.position.set(x * T, (top - 0.25 - bounce) * T);
     m.scale.set((0.55 * T) / 64);
@@ -898,7 +810,6 @@ export class EntityLayer {
     const env = this.env;
     const col = elementColor(e.variant, hex(env.palette.accent));
     const hostile = (e.flags & Flag.Hostile) !== 0;
-    // Hostile shots lean toward the accent so they read as danger.
     const c = hostile ? mix(col, hex(env.palette.accent), 0.35) : col;
     const size = Math.max(0.3, Math.max(e.w, e.h)) * (e.scale || 1);
     if (!g.visual) {
@@ -978,7 +889,6 @@ export class EntityLayer {
       g.aura.alpha = 1 - k;
       g.aura.scale.set((rw * 2.2) / 128);
     } else {
-      // Lingering pool: a soft puddle that breathes, a hot core, rising motes.
       g.sprite.visible = true;
       const breathe = 1 + Math.sin(t * 3 + g.phase) * 0.03;
       g.sprite.scale.set(((rw * 2.1) / 128) * breathe, ((rh * 2.1) / 128) * breathe);
@@ -1001,14 +911,12 @@ export class EntityLayer {
 
   private drawDeath(g: EntityGfx): void {
     const t = Math.min(1, g.dieT / 0.4);
-    // Pop up, then shrink and fade.
     const s = t < 0.25 ? 1 + (t / 0.25) * 0.25 : 1.25 * (1 - (t - 0.25) / 0.75);
     g.body.scale.set(Math.sign(g.body.scale.x || 1) * Math.max(0, s) * (1 + t * 0.3), Math.max(0, s) * (1 - t * 0.2));
     g.body.alpha = 1 - t;
     g.flash.visible = true;
     g.flash.tint = 0xffffff;
     g.flash.blendMode = "add";
-    // A large body's death pop stays a partial flash too (#142).
     g.flash.alpha = (t < 0.3 ? 1 : 1 - t) * (1 - 0.55 * sizeK(g.share));
     g.shadow.alpha *= 0.9;
     g.aura.alpha *= 0.85;
@@ -1061,7 +969,6 @@ function markerCanvas(accent: number): HTMLCanvasElement {
   return c;
 }
 
-/** The part of an entity's view `mayCover` reads (render2d/drawn.ts). */
 function drawnOf(g: EntityGfx): DrawnBody {
   return { e: g.e, seen: g.seen, dieT: g.dieT, visible: g.root.visible, z: g.root.zIndex, alpha: g.body.alpha, cx: g.cx, cy: g.cy };
 }

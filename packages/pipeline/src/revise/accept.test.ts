@@ -15,15 +15,12 @@ const report = (over: Partial<VerifyReport> = {}): VerifyReport => ({ ok: true, 
 const ladder = (over: Partial<RepairResult["ladder"]> = {}): RepairResult["ladder"] => ({
   path: "first", fullRuns: 1, seeds: [], fixes: [], codes: [], runs: [], steps: [], cut: [], authoredRegions: 3, ...over,
 });
-/** Every story mission and the finale won, as an open world's playtests report them. */
 const openWon = (spec: GameSpec) => play({ questsDone: spec.quests.filter((q) => q.mission?.kind === "story" || q.mission?.kind === "finale").map((q) => q.id) });
 const input = (over: Partial<AcceptInput> & { areas?: RevisionArea[] } = {}): AcceptInput => ({
   before: top, written: top, after: top, report: report(), ladder: ladder(), areas: ["enemies"], ...over,
 });
-/** A name as it reads inside a sentence ("The Unread" -> "the Unread"). */
 const bare = (n: string) => n.replace(/^the /i, "");
 const error = (code: string, path: string, message: string): Issue => ({ code, severity: "error", path, message });
-/** Plain words only: no issue codes or spec paths reach the creator. */
 const plainWords = (s: string) => expect(s, s).not.toMatch(/[a-z]+\.[a-z_]+|\[\d+\]|_/);
 
 describe("acceptRevision: never ship a worse game", () => {
@@ -68,7 +65,6 @@ describe("acceptRevision: never ship a worse game", () => {
     expect(acceptRevision(input({ ladder: ladder({ path: "simplified", steps: ["single"] }) })).ok).toBe(false);
     const won = report({ playtests: [openWon(city)] });
     for (const steps of [["sure"], ["seed", "home"]]) expect(acceptRevision(input({ before: city, written: city, after: city, report: won, ladder: ladder({ path: "simplified", steps }) })).ok).toBe(false);
-    // Smaller repairs are fine: another world seed, a softer boss.
     expect(acceptRevision(input({ ladder: ladder({ path: "simplified", steps: ["softer"] }) })).ok).toBe(true);
   });
 
@@ -83,7 +79,6 @@ describe("acceptRevision: never ship a worse game", () => {
   it("refuses to lose what the request did not ask to remove", () => {
     const gone = top.regions[1]!;
     const without = { ...clone(top), regions: top.regions.filter((r) => r.id !== gone.id) };
-    // The repair cut it: the rewrite kept it.
     const cut = acceptRevision(input({ written: top, after: without }));
     expect(cut.ok).toBe(false);
     if (!cut.ok) {
@@ -91,9 +86,7 @@ describe("acceptRevision: never ship a worse game", () => {
       expect(cut.reason).toContain("which you did not ask to remove");
       expect(cut.suggestions).toContain("Ask to change a place rather than remove it.");
     }
-    // The rewrite removed it, but the request was about text: still a loss.
     expect(acceptRevision(input({ written: without, after: without, areas: ["text"] })).ok).toBe(false);
-    // The rewrite removed it and the request was about places: what the creator asked for.
     expect(acceptRevision(input({ written: without, after: without, areas: ["places"] })).ok).toBe(true);
 
     const boss = top.bosses[0]!;
@@ -124,7 +117,6 @@ describe("acceptRevision: never ship a worse game", () => {
     const a = acceptRevision(input({ before, written: before, after: fewer }));
     expect(a.ok).toBe(false);
     if (!a.ok) expect(a.reason).toContain("Lots of enemies to fight");
-    // The rewrite asked for fewer enemies: fine.
     expect(acceptRevision(input({ before, written: fewer, after: fewer })).ok).toBe(true);
   });
 

@@ -1,24 +1,8 @@
-/**
- * A hand-built open world for tests, until the real generator (W1,
- * packages/worldgen/src/open) lands. It has the shape the sim relies on and nothing
- * more: one "open" area of OPEN.size tiles with a 4-tile solid border, districts laid
- * out on a grid (districtMap), a road every 32 tiles, small solid buildings between
- * roads, a POI and anchors (`<id>`, `door:<id>`) per landmark, NPCs and spec objects at
- * their landmarks, enemy camps per district, optional filler spawns, street lights,
- * chunk indexes, a safe circle at home, and one small area per other region and per
- * interior landmark, joined by exits.
- *
- * Not a generator: no seals, no terrain, no road graph beyond nodes at crossings. Other
- * open-world packages may use it for their own tests.
- */
 import { OPEN, Tile, isOpenWorld, type Area, type Building, type BuiltWorld, type Decor, type DistrictInfo, type GameSpec, type Poi, type Spawn } from "@gen/spec";
 
 export interface TestWorldOptions {
-  /** Enemy camps per district (3 to 5 enemies each). Default 4. */
   camps?: number;
-  /** Extra harmless spawns (breakable crates and pickups) per chunk, for load tests. Default 0. */
   filler?: number;
-  /** Item id the filler pickups use; default the first item of the spec. */
   fillerItem?: string;
 }
 
@@ -44,7 +28,6 @@ export function openTestWorld(spec: GameSpec, seed = 1, opts: TestWorldOptions =
   const isRoad = (v: number) => v % ROAD_EVERY < ROAD_W;
 
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (x < 4 || y < 4 || x >= N - 4 || y >= N - 4) solid(x, y);
-  // Buildings between roads: two or three blocks per 32 x 32 lot.
   const buildings: Building[] = [];
   for (let by = 0; by < N; by += ROAD_EVERY) {
     for (let bx = 0; bx < N; bx += ROAD_EVERY) {
@@ -60,10 +43,8 @@ export function openTestWorld(spec: GameSpec, seed = 1, opts: TestWorldOptions =
       }
     }
   }
-  // Roads stay open.
   for (let y = 4; y < N - 4; y++) for (let x = 4; x < N - 4; x++) if (isRoad(x) || isRoad(y)) tiles[y * N + x] = Tile.Empty;
 
-  // Districts on a grid.
   const regions = spec.regions.filter((r) => r.layout === "top_open");
   const k = regions.length;
   const cols = Math.ceil(Math.sqrt(k));
@@ -120,11 +101,9 @@ export function openTestWorld(spec: GameSpec, seed = 1, opts: TestWorldOptions =
   let uid = 0;
   const push = (sp: Omit<Spawn, "uid">) => spawns.push({ ...sp, uid: `${sp.kind[0]}${uid++}` } as Spawn);
 
-  // POIs on the roads of their district.
   regions.forEach((r, i) => {
     const d = districts[i]!;
     r.landmarks.forEach((l, j) => {
-      // A road crossing inside the district, offset so landmarks do not overlap.
       const gx = Math.floor((d.rect.x + ROAD_EVERY) / ROAD_EVERY) * ROAD_EVERY + 2;
       const gy = Math.floor((d.rect.y + ROAD_EVERY) / ROAD_EVERY) * ROAD_EVERY + 2;
       const x = Math.min(d.rect.x + d.rect.w - 4, gx + (j % 2) * ROAD_EVERY + (j >> 1) * 10) + 0.5;
@@ -148,7 +127,6 @@ export function openTestWorld(spec: GameSpec, seed = 1, opts: TestWorldOptions =
   anchors.start = { x: homeAt.x - 2, y: homeAt.y };
   clear(anchors.start.x, anchors.start.y, 1);
 
-  // Other regions: a small area each, its door in the district it connects from.
   for (const r of spec.regions) {
     if (r.layout === "top_open") continue;
     const from = regions.find((d) => d.connections.some((c) => c.to === r.id)) ?? regions.find((d) => r.connections.some((c) => c.to === d.id));
@@ -162,7 +140,6 @@ export function openTestWorld(spec: GameSpec, seed = 1, opts: TestWorldOptions =
     extra.push(a);
   }
 
-  // NPCs and spec objects at their landmarks (or in their own area).
   const near = (x: number, y: number, i: number) => ({ x: x + ((i % 3) - 1) * 1.5, y: y + 1.5 + Math.floor(i / 3) });
   let ni = 0;
   for (const n of spec.npcs) {
@@ -175,7 +152,6 @@ export function openTestWorld(spec: GameSpec, seed = 1, opts: TestWorldOptions =
     if (a) push({ kind: "object", ref: o.id, ...near(a.x, a.y, ni++) });
   }
 
-  // Enemy camps away from home.
   const camps = opts.camps ?? 4;
   regions.forEach((r, i) => {
     const d = districts[i]!;
@@ -195,7 +171,6 @@ export function openTestWorld(spec: GameSpec, seed = 1, opts: TestWorldOptions =
     }
   });
 
-  // Filler for load tests: harmless objects and pickups in every chunk.
   const filler = opts.filler ?? 0;
   const item = opts.fillerItem ?? spec.items[0]?.id ?? "";
   if (filler > 0) {
@@ -210,11 +185,9 @@ export function openTestWorld(spec: GameSpec, seed = 1, opts: TestWorldOptions =
     }
   }
 
-  // Street lights along the roads.
   const decor: Decor[] = [];
   for (let y = ROAD_EVERY; y < N - 4; y += ROAD_EVERY) for (let x = 8; x < N - 8; x += 8) decor.push({ key: "prop:city:lamp", x: x + 0.5, y: y - 0.5, layer: "mid", scale: 1, flip: false, light: { r: 4, color: "#ffd890" } });
 
-  // Chunk indexes.
   const ch = OPEN.chunk;
   const ccols = Math.ceil(N / ch);
   const chunkSpawns: number[][] = Array.from({ length: ccols * ccols }, () => []);
@@ -222,7 +195,6 @@ export function openTestWorld(spec: GameSpec, seed = 1, opts: TestWorldOptions =
   spawns.forEach((s, i) => chunkSpawns[Math.floor(s.y / ch) * ccols + Math.floor(s.x / ch)]!.push(i));
   decor.forEach((s, i) => chunkDecor[Math.floor(s.y / ch) * ccols + Math.floor(s.x / ch)]!.push(i));
 
-  // Road graph: nodes at crossings, edges between neighbours.
   const nodes: { x: number; y: number }[] = [];
   const edges: { a: number; b: number; kind: "street"; w: number }[] = [];
   const nIdx = (x: number, y: number) => y * ccols + x;
@@ -249,7 +221,6 @@ export function openTestWorld(spec: GameSpec, seed = 1, opts: TestWorldOptions =
   return { seed, areas, startArea: "open", startAnchor: "start", blocks: [""] };
 }
 
-/** A walled 20 x 14 room with an exit back to the open area. */
 function room(id: string, region: string, layout: string, parent: string | undefined, backAnchor: string): Area {
   const w = 20;
   const h = 14;

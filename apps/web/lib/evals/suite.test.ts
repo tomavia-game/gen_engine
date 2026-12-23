@@ -75,7 +75,6 @@ describe("suite page assembly", () => {
   });
 
   it("puts an item under the block it belongs to by what it is, and shows an edit by the edit columns only", () => {
-    // A real edit item of the ranked runs (2.6 Flare, the inkpot's hurt pose): it carries the sheet checks' raw values unprefixed.
     const jar = item("edit-jar-hurt", 1, {
       metrics: { backgroundClean: 1, sliceOk: 1, heightRatio: 1.0269, limbGain: 3, checksPassed: 1, editsPassed: 1, usablePerImage: 1, usdPerUsable: 0.04809, sizeRatio: 3.0458, keptBase: 1 },
       judged: { faithfulness: { scores: [2, 2], mean: 2, n: 2, spread: 0 } },
@@ -105,7 +104,6 @@ describe("suite page assembly", () => {
     const items = [{ id: "side", label: "Side view" }, { id: "top", label: "Top view" }];
     const by = (rs: EvalRun[]) => (e: { id: string }) => rs.find((r) => r.id === e.id)?.items ?? [];
     expect(commonItemLabels([entry(a.id), entry(b.id)], by([a, b]), items)).toEqual(["Top view"]);
-    // A line-up outside the ranking set (older code) does not narrow the games.
     expect(commonItemLabels([entry(a.id), entry(b.id, { code: "old", date: "2026-12-01" }), entry("games--c")], by([a, b, { ...a, id: "games--c" }]), items)).toEqual(["Side view", "Top view"]);
     expect(commonItemLabels([entry(a.id)], by([a]), items)).toEqual([]);
   });
@@ -115,7 +113,6 @@ describe("suite page assembly", () => {
     const items = [{ id: "side", label: "Side" }, { id: "top", label: "Top" }];
     const games = [run("x", [item("side", 1), item("top", 1)])];
     expect(sampleGroups(metrics, items, games)).toEqual([{ heading: false, items }]);
-    // A suite with item scopes still groups by them, with headings.
     const img = { ...run("y", [item("character", 1, { metrics: { checksPassed: 1 } }), item("edit-jar-hurt", 1)]), suite: "image-gen" as const };
     const scoped = [md("ok", { scope: "sheets" }), md("edit.b", { scope: "edits" })];
     const groups = sampleGroups(scoped, [{ id: "character", label: "C" }, { id: "edit-jar-hurt", label: "E" }], [img]);
@@ -130,7 +127,6 @@ describe("suite page assembly", () => {
     expect(resultsBehind(e, judged, [judged])).toBe(24);
     expect(coverageText(e.summary["judged.r"], 24)).toBe("over 20 of 24 items");
     expect(coverageText(e.summary.ok, 24)).toBeNull();
-    // A scoped column is measured against its own scope, not against every item of the run.
     expect(resultsBehind(e, editJ, [edit, editJ])).toBe(18);
     expect(resultsBehind({ items: 7, summary: {} }, judged, [judged])).toBe(7);
   });

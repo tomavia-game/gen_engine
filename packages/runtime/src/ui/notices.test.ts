@@ -36,7 +36,6 @@ describe("notices", () => {
       const v = n.visible("major")[0];
       if (v && order[order.length - 1] !== v.title) order.push(v.title);
     }
-    // The oldest plain banner went; the reward card is shown in its turn.
     expect(order).toEqual(["Dock Run", "Old Quarter", "Wave 2", "The Heights"]);
   });
 
@@ -132,7 +131,6 @@ describe("notices", () => {
       { t: "end", result: "won", text: "Done." },
     ], spec);
     expect(n.visible("major")[0]).toMatchObject({ title: "The Rime Warden", sub: "Keeper of the Long Night", tone: "boss" });
-    // Objective changes are cards in the same lane, queued behind the boss banner.
     expect(n.queuedCount("major")).toBe(1);
     expect(n.visible("minor")).toHaveLength(1);
     expect(n.visible("minor")[0]!.count).toBe(2);
@@ -190,7 +188,6 @@ describe("cards queue behind an open world's call (#140)", () => {
     const n = new Notices(c.now);
     n.observe({ mode: "playing", open: open(call) });
     n.push("major", { title: "Hot Crates", sub: "Objective complete", kind: "objective" });
-    // Held: the card is queued or hidden, and its clock does not run.
     expect(n.held).toBe(true);
     c.advance(LANES.major.max * 2);
     n.tick();

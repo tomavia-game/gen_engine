@@ -1,5 +1,3 @@
-/** Colour helpers shared by placeholders, procedural textures and the renderer. Colours are 0xRRGGBB numbers. */
-
 export function hex(c: string | undefined, fallback = 0xffffff): number {
   if (!c) return fallback;
   const s = c.startsWith("#") ? c.slice(1) : c;
@@ -31,7 +29,6 @@ export const scale = (c: number, k: number): number => {
 export const lighten = (c: number, t: number) => mix(c, 0xffffff, t);
 export const darken = (c: number, t: number) => mix(c, 0x000000, t);
 
-/** Per-channel multiply, as a multiply blend would. */
 export function mul(a: number, b: number): number {
   const [ar, ag, ab] = rgb(a);
   const [br, bg, bb] = rgb(b);
@@ -43,7 +40,6 @@ export function luma(c: number): number {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 }
 
-/** HSL with h in degrees, s and l in 0..1. */
 export function toHsl(c: number): [number, number, number] {
   const [r8, g8, b8] = rgb(c);
   const r = r8 / 255, g = g8 / 255, b = b8 / 255;
@@ -79,7 +75,6 @@ export const css = (c: number, a = 1): string => {
   return a >= 1 ? `rgb(${r},${g},${b})` : `rgba(${r},${g},${b},${a})`;
 };
 
-/** Element colours used for hit sparks, projectiles, pools and status tints. */
 export const ELEMENT_COLORS: Record<string, number> = {
   none: 0xfff2d6,
   fire: 0xff7a2a,
@@ -91,7 +86,6 @@ export const ELEMENT_COLORS: Record<string, number> = {
 export const elementColor = (e: string | undefined, fallback = 0xfff2d6): number =>
   (e ? ELEMENT_COLORS[e] ?? matchElement(e) : undefined) ?? fallback;
 
-/** Variants like "pool_fire" or "ice_bolt" carry the element inside the string. */
 function matchElement(s: string): number | undefined {
   for (const k of Object.keys(ELEMENT_COLORS)) if (k !== "none" && s.includes(k)) return ELEMENT_COLORS[k];
   return undefined;

@@ -1,25 +1,13 @@
-/**
- * Finishing an open area: slope-limited elevation, materials per tile, the
- * per-chunk decor budget, chunk indexes for streaming, and the `OpenArea` block.
- */
 import { OPEN, Tile, slot, type Area, type DistrictInfo, type OpenArea, type Poi, type RoadGraph } from "@gen/spec";
 import { S, type OpenGen } from "./gen";
 
-/** Decor per chunk after thinning (docs/OPENWORLD.md: 60). */
 export const DECOR_PER_CHUNK = 60;
 
-/**
- * Walkable neighbours never differ in height by more than OPEN.maxStep: heights
- * are lowered (never raised) by a Dijkstra-like pass from the lowest tiles, so
- * roads cut through hills as ramps and clearings sit level.
- */
 export function relaxElevation(g: OpenGen): void {
   const { N, elev } = g;
   const step = OPEN.maxStep;
   const walk = new Uint8Array(N * N);
   for (let i = 0; i < N * N; i++) walk[i] = g.tile[i] !== Tile.Solid && g.tile[i] !== Tile.Water ? 1 : 0;
-  // Forward and backward sweeps until nothing changes: the same fixed point as a
-  // Dijkstra from the lowest tiles, much cheaper on a grid.
   for (let iter = 0; iter < 256; iter++) {
     let changed = false;
     for (let y = 0; y < N; y++)
@@ -50,8 +38,6 @@ export function materials(g: OpenGen): void {
   const { N, b } = g;
   const park = slot.terrain("meadow", "floor");
   const floor = b.floor!;
-  // Material index per district and tile class, created on first use (so the order
-  // of `materials` follows the tiles, deterministically).
   const lut = g.districts.map(() => new Int32Array(40).fill(-1));
   const keyOf = (di: number, code: number): string => {
     const d = g.districts[di]!;
@@ -85,12 +71,10 @@ export function materials(g: OpenGen): void {
       continue;
     }
     b.mat[i] = 0;
-    // An islands channel under a sky biome: the floor names the void (islands.ts).
     floor[i] = g.skyGap && t === Tile.Water && g.island?.[i] ? mat(di, 34) : mat(di, s);
   }
 }
 
-/** Keep at most DECOR_PER_CHUNK decor entries per chunk, by priority then order. */
 export function thinDecor(g: OpenGen): void {
   const { b } = g;
   const c = OPEN.chunk;

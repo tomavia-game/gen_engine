@@ -1,7 +1,3 @@
-// Node checks of the passive player (play-live.mjs --mode passive, live/act.mjs) on made-up states, no browser:
-//   node scripts/study/live/passive-check.mjs
-// The passive player never attacks: it waits at the spot farthest from what the game asks it to look after,
-// runs from foes that come close, and never gives up as stuck.
 import { Player, hideSpot, fleeVector, PASSIVE_KEEP } from "./act.mjs";
 
 let bad = 0;
@@ -11,8 +7,6 @@ const check = (ok, what) => {
 };
 const ATTACK = ["KeyJ", "KeyK", "KeyL"];
 
-// The waiting spot: a yard with the defend target (P) at the bottom, a corridor, and a hall at the top.
-// The farthest open 5x5 patch is the hall's far corner; the corridor and the yard are not chosen.
 {
   const rows = [
     "####################",
@@ -57,7 +51,6 @@ const ATTACK = ["KeyJ", "KeyK", "KeyL"];
   check(hideSpot([8.5, 12.5, { x: 4, y: 4 }])?.x === 4, "--passive-spot is used as given");
 }
 
-// Which way to run.
 {
   const v = fleeVector(5, 5, [{ x: 7, y: 5 }], null);
   check(v.x < -0.99, `a foe to the east: run west (${v.x.toFixed(2)}, ${v.y.toFixed(2)})`);
@@ -69,8 +62,6 @@ const ATTACK = ["KeyJ", "KeyK", "KeyL"];
   check(q.x < -0.99, "no pull when the spot lies behind the foe");
 }
 
-// One slice of passive play: run from a close foe without attacking, turn along a wall when pinned,
-// walk to the spot, stand still there.
 {
   const held = [], taps = [], walked = [];
   const h = {
@@ -96,7 +87,6 @@ const ATTACK = ["KeyJ", "KeyK", "KeyL"];
   check(!taps.some((k) => ATTACK.includes(k)) && !held.some((k) => ATTACK.some((a) => k.includes(a))), "no attack key pressed in any slice");
 }
 
-// The loop: passive mode plays until the game ends, never records a stuck beat or gives up.
 {
   const seq = [];
   for (let i = 0; i < 12; i++) seq.push({ mode: "playing", tick: 600 * i });

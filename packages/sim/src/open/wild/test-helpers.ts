@@ -1,7 +1,3 @@
-/**
- * Shared helpers for V1's tests (not part of the public API): a copy of the survival
- * fixture with needs, food, crops, animals and fishing set, and an arena game.
- */
 import { Block, Creature, Item, Recipe, Tile, Vehicle, type GameSpec } from "@gen/spec";
 import type { Entity } from "../../entity";
 import { Game } from "../../game";
@@ -11,7 +7,6 @@ import { valeSpec, valeWorld } from "../survival/test-helpers";
 import { creatureDef } from "./data";
 import { makeCreature } from "./creatures";
 
-/** The survival fixture without quests, with every V1 field set (wave 2 adds them to the fixture itself). */
 export function wildVale(mut?: (s: GameSpec) => void): GameSpec {
   return valeSpec((s) => {
     addWild(s);
@@ -19,10 +14,6 @@ export function wildVale(mut?: (s: GameSpec) => void): GameSpec {
   });
 }
 
-/**
- * Add V1's fields to a copy of the survival fixture: hunger and warmth, food, cooking at a
- * campfire, a crop whose seeds tall grass also drops, animals of every kind, a rod and fish.
- */
 export function addWild(s: GameSpec): void {
   {
     plain(s);
@@ -60,10 +51,6 @@ export function addWild(s: GameSpec): void {
   }
 }
 
-/**
- * A game whose player stands in the middle of a cleared square of open ground near home
- * (17 x 17 tiles, a pond of water `pond` tiles to the east when asked).
- */
 export function wildArena(opts: { spec?: GameSpec; items?: Record<string, number>; pond?: boolean; seed?: number } = {}): { g: Game; cx: number; cy: number } {
   const spec = opts.spec ?? wildVale();
   const seed = opts.seed ?? 1;
@@ -86,7 +73,6 @@ export function wildArena(opts: { spec?: GameSpec; items?: Record<string, number
   return { g, cx, cy };
 }
 
-/** Put a wild animal at a point. */
 export function addAnimal(g: Game, id: string, x: number, y: number): Entity {
   const c = creatureDef(g, id);
   if (!c) throw new Error(`no creature ${id}`);
@@ -95,12 +81,10 @@ export function addAnimal(g: Game, id: string, x: number, y: number): Entity {
 
 export const creatures = (g: Game) => (g.state.entities as Entity[]).filter((e) => e.kind === "creature" && !e.gone);
 
-/** Face a point. */
 export function face(g: Game, x: number, y: number): void {
   g.player.dir = Math.atan2(y - g.player.y, x - g.player.x);
 }
 
-/** Press interact for one tick, then let a few ticks pass. */
 export function interact(g: Game, wait = 4) {
   return [...run(g, 1, { buttons: 1 << 5 }), ...run(g, wait)];
 }

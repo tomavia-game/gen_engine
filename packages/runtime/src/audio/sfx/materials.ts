@@ -1,8 +1,3 @@
-/**
- * What a block of the open world is made of, for its mining and placing sounds:
- * "wood", "stone", "metal" or "soft". The look's words win (a plank wall is wood
- * whatever its kind), then the block kind decides. Pure.
- */
 import type { Block } from "@gen/spec";
 
 const BY_KIND: Record<string, string> = {

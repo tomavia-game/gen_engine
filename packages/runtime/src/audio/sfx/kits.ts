@@ -1,38 +1,20 @@
-/**
- * The four SFX kits from SFX_KITS. A kit does not pick different sounds; it
- * changes how every sound is rendered: oscillator shapes, envelope lengths,
- * noise colour, saturation, pitch stepping and room. So a game's whole sound
- * palette shifts together.
- */
 import type { SfxKit } from "@gen/spec";
 
 export interface Kit {
-  /** Replaces the "main" waveform in recipes: the kit's characteristic tone. */
   main: OscillatorType;
-  /** Replaces the "soft" waveform: rounder support tones. */
   soft: OscillatorType;
-  /** Multiplies decay times. */
   decay: number;
-  /** Multiplies attack times (floored at 1 ms). */
   attack: number;
-  /** Multiplies noise filter frequencies. */
   noiseShift: number;
   noiseVol: number;
   toneVol: number;
-  /** 0 clean; above 0 a tanh saturator after the voice. */
   drive: number;
-  /** Chiptune: glides become semitone staircases and noise is periodic. */
   quantize: boolean;
-  /** Eerie: a resonant band-pass blended in for a hollow tone. */
   hollow: number;
-  /** Reverb send. */
   reverb: number;
-  /** Cents of detune for a doubled oscillator, 0 for none. */
   detune: number;
   fmIndex: number;
-  /** Multiplies tone low-pass cutoffs. */
   bright: number;
-  /** Overall trim so kits sit at the same loudness (measured offline with dev-audio/render.mjs). */
   gain: number;
 }
 

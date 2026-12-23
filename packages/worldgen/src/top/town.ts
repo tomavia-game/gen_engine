@@ -1,11 +1,3 @@
-/**
- * top_town: a safe settlement. A main street runs from the arrival edge to the
- * far edge, a cross street meets it at a square with a central set piece, and
- * buildings stand on lots along both streets as solid footprints with their
- * doors facing the road. NPCs wait at their doors, shops get stalls, the rest
- * beat is a hearth on the square. A ring of trees or walls closes the town.
- * No enemies unless the region's beats ask for a fight.
- */
 import { Tile, slot, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder } from "../canvas";
 import { ORGANIC, SIZE_MUL } from "../content";
@@ -17,7 +9,6 @@ import { decorateTop, landmarkTop } from "./decor";
 import { TopKit, type Rect } from "./kit";
 
 interface Lot extends Rect {
-  /** Door cell on the footprint edge and the cell in front of it. */
   door: { x: number; y: number };
   front: { x: number; y: number };
   dist: number;
@@ -35,18 +26,15 @@ export function buildTopTown(ctx: LayoutCtx): Area {
   const kit = new TopKit(b, spec, plan, rng.fork("kit"));
   const hostPlan = planHosts(spec, kit.content, "top");
 
-  // Open ground inside an organic ring.
   kit.carveBlob(W / 2, H / 2, W / 2 - 4, H / 2 - 4);
   for (let y = 4; y < H - 4; y++) for (let x = 4; x < W - 4; x++) if (Math.abs(x - W / 2) < W / 2 - 7 && Math.abs(y - H / 2) < H / 2 - 6) kit.carve(x, y);
 
-  // Streets.
   const phase = rng.range(0, 3);
   const mainX = (y: number) => Math.round(W / 2 + Math.sin(y * 0.11 + phase) * 2);
   const sq: Rect = { x: Math.round(W / 2 - 7), y: Math.round(H * 0.45 - 5), w: 14, h: 10 };
   const crossY = sq.y + Math.floor(sq.h / 2) - 1;
   for (let y = 1; y < H - 1; y++) for (let d = -1; d <= 1; d++) kit.carve(mainX(y) + d, y, true);
   for (let x = 5; x < W - 5; x++) for (let d = 0; d < 3; d++) kit.carve(x, crossY + d, true);
-  // Back lanes parallel to the cross street, so houses stand in rows.
   const lanes: number[] = [];
   for (const ly of [crossY - Math.round(H * 0.24), crossY + Math.round(H * 0.26)]) {
     if (ly < 9 || ly > H - 10) continue;
@@ -54,7 +42,6 @@ export function buildTopTown(ctx: LayoutCtx): Area {
     for (let x = 9; x < W - 9; x++) for (let d = 0; d < 2; d++) kit.carve(x, ly + d, true);
   }
   kit.carveRect(sq, true);
-  // Side roads for extra exits are laid before any house, so no building stands across them.
   for (const [list, y0] of [[plan.exits.filter((e) => !e.back), 1], [plan.exits.filter((e) => e.back), H - 2]] as const)
     list.forEach((_, k) => {
       if (list.length === 1) return;
@@ -63,10 +50,8 @@ export function buildTopTown(ctx: LayoutCtx): Area {
     });
   const streets = (x: number, y: number) => b.floor?.[y * W + x] === kit.pathMat;
 
-  // The square's centrepiece: the first landmark without a beat of its own, or a well.
   const cx = sq.x + sq.w / 2, cy = sq.y + sq.h / 2;
 
-  // Lots along every street and lane, houses shoulder to shoulder.
   const lots: Lot[] = [];
   const taken = (r: Rect) => {
     for (let y = r.y - 1; y < r.y + r.h + 1; y++)
@@ -82,7 +67,6 @@ export function buildTopTown(ctx: LayoutCtx): Area {
     b.fill(r.x, r.y, r.w, r.h, Tile.Solid);
     return true;
   };
-  // Along the main street (vertical), both sides.
   for (const side of [-1, 1]) {
     let y = 4;
     while (y < H - 8) {
@@ -94,7 +78,6 @@ export function buildTopTown(ctx: LayoutCtx): Area {
       y += tryLot({ x, y, w, h }, { x: doorX, y: dy }, { x: doorX - side, y: dy }) ? h + rng.int(1, 2) : 2;
     }
   }
-  // Along the cross street and the lanes (horizontal), both sides.
   for (const [row, rows] of [[crossY, 3], ...lanes.map((l) => [l, 2] as [number, number])] as [number, number][]) {
     for (const side of [-1, 1]) {
       let x = 5;
@@ -109,22 +92,18 @@ export function buildTopTown(ctx: LayoutCtx): Area {
   }
   lots.sort((a, z) => a.dist - z.dist);
   for (const l of lots) {
-    // Paths from each door to the street.
     let { x, y } = l.front;
     for (let k = 0; k < 6 && !streets(x, y); k++) { kit.carve(x, y, true); kit.keep.add(y * W + x); if (l.front.x !== l.door.x) x += l.front.x - l.door.x; else y += l.front.y - l.door.y; }
     kit.keep.add(l.front.y * W + l.front.x);
     b.decoKey(slot.objectType("door", region.biome), l.door.x + 0.5, l.door.y + 0.5, "mid");
     b.deco("structure", l.x + l.w / 2, l.y + l.h - 0.2, "mid", { scale: Math.max(l.w, l.h) / 5 });
     if (rng.chance(0.6)) b.deco("light", l.front.x + 0.5 + (l.front.y === l.door.y ? 0 : 1.2), l.front.y + 0.5 + (l.front.y === l.door.y ? 1.2 : 0), "mid", { light: { r: 4, color: "#ffcf7a" }, scale: 0.8 });
-    // Yards: a fence run and a garden on the far side.
     if (rng.chance(0.4)) {
       const fy = l.y + l.h + 1;
       for (let fx = l.x; fx < l.x + l.w; fx++) if (b.get(fx, fy) === Tile.Empty && !streets(fx, fy) && !kit.keep.has(fy * W + fx)) b.set(fx, fy, Tile.Low);
     }
   }
 
-  /* -------------------------------------------------------- the square */
-  // A fountain in the middle, market stalls on the corners, benches.
   const fx = Math.floor(cx) + 2, fy = Math.floor(cy) - 3;
   const fountain: [number, number][] = [];
   for (let y = fy; y < fy + 2; y++) for (let x = fx; x < fx + 2; x++) fountain.push([x, y]);
@@ -143,18 +122,15 @@ export function buildTopTown(ctx: LayoutCtx): Area {
   for (const [x, y] of [[sq.x - 0.5, sq.y - 0.5], [sq.x + sq.w + 0.5, sq.y - 0.5], [sq.x - 0.5, sq.y + sq.h + 0.5], [sq.x + sq.w + 0.5, sq.y + sq.h + 0.5]])
     b.deco("light", x!, y!, "mid", { light: { r: 5, color: "#ffcf7a" } });
 
-  /* ------------------------------------------------ gardens and trees */
   const organic = ORGANIC.has(region.biome);
   for (let k = 0; k < (W * H) / 220; k++) {
     const w = rng.int(4, 6), h = rng.int(3, 4);
     const x = rng.int(5, W - 6 - w), y = rng.int(5, H - 6 - h);
     const r: Rect = { x, y, w, h };
     if (taken(r)) continue;
-    // A fenced plot with a gate gap; rows of crops or flowers inside.
     const gate = x + rng.int(1, w - 2);
     for (let xx = x; xx < x + w; xx++) { if (xx !== gate) b.set(xx, y, Tile.Low); b.set(xx, y + h - 1, Tile.Low); }
     for (let yy = y; yy < y + h; yy++) { b.set(x, yy, Tile.Low); b.set(x + w - 1, yy, Tile.Low); }
-    // One planting in the plot reads as a garden; a full bed is noise.
     b.deco(rng.chance(0.5) ? "bush" : "small", x + w / 2, y + h / 2 + 0.1, "mid", { sway: organic, scale: 0.9 });
   }
   for (let k = 0; k < (W * H) / 200; k++) {
@@ -163,7 +139,6 @@ export function buildTopTown(ctx: LayoutCtx): Area {
     b.set(x, y, Tile.Solid);
     b.deco(organic ? "tall" : "rock", x + 0.5, y + 0.9, "mid", { sway: organic, scale: rng.range(1, 1.4) });
   }
-  // Anything walled off by houses or gardens becomes part of a yard.
   {
     const seen = new Uint8Array(W * H);
     const q = [[mainX(H - 3), H - 3]];
@@ -178,7 +153,6 @@ export function buildTopTown(ctx: LayoutCtx): Area {
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (b.get(x, y) === Tile.Empty && !seen[y * W + x] && !streets(x, y)) b.set(x, y, Tile.Low);
   }
 
-  /* --------------------------------------------------------------- beats */
   const beats = region.beats.map((beat, index) => ({ beat, index, hosts: hostPlan.byBeat[index]! })).filter((x) => x.beat.beat !== "exit");
   for (const e of hostPlan.extras) beats.push({ beat: { beat: e.kind === "npc" ? "npc" : "landmark", ref: e.ref ?? "" }, index: e.before - 0.5, hosts: e.hosts });
   beats.sort((a, z) => a.index - z.index);
@@ -186,12 +160,10 @@ export function buildTopTown(ctx: LayoutCtx): Area {
   const hostAtDoor = (l: Lot, hosts: HostSet, beat: BeatRef) => {
     l.used = true;
     const npcSpot = l.front;
-    // The landmark is the building itself; its anchor stands at the door.
     for (const id of hosts.landmarks) { b.decoKey(slot.landmark(id), l.x + l.w / 2, l.y + l.h - 0.2, "mid", { scale: 1.6 }); b.anchor(id, npcSpot.x + 0.5, npcSpot.y + 0.5); }
     const rest: HostSet = { landmarks: [], npcs: hosts.npcs, objects: hosts.objects };
     placeHosts(b, spec, rest, { x: npcSpot.x + 0.5, y: npcSpot.y + 0.5 }, (i) => { const p = kit.freeNear(npcSpot.x, npcSpot.y, [], i); return { x: p.x + 0.5, y: p.y + 0.5 }; }, (id, x, y) => landmarkTop(kit, id, x, y));
     if (beat.beat === "shop") {
-      // A market stall in front of the shop.
       const s = kit.freeNear(npcSpot.x + 2, npcSpot.y + 1);
       b.deco("structure", s.x + 0.5, s.y + 0.5, "mid", { scale: 0.7 });
       b.deco("container", s.x + 1.5, s.y + 0.7, "mid");
@@ -216,8 +188,6 @@ export function buildTopTown(ctx: LayoutCtx): Area {
       kit.zone({ ...sq, beat: bt, mood: "calm" });
       continue;
     }
-    // Anything else gets an open corner of town.
-    // Corners never overlap, so one beat cannot bury another.
     let corner: Rect = { x: 6, y: 8, w: 12, h: 10 };
     for (let t = 0; t < 12; t++) {
       corner = { x: rng.pick([6, W - 18]), y: rng.int(8, H - 18), w: 12, h: 10 };
@@ -229,13 +199,10 @@ export function buildTopTown(ctx: LayoutCtx): Area {
     roomBeat(kit, corner, m.beat, Math.floor(m.index), m.hosts, 0, 1, undefined, false);
   }
   if (!squareUsed) { b.deco("structure", cx, cy, "mid", { scale: 1.2 }); b.deco("light", cx - 2.5, cy + 1, "mid", { light: { r: 5, color: "#ffcf7a" } }); b.deco("light", cx + 2.5, cy + 1, "mid", { light: { r: 5, color: "#ffcf7a" } }); }
-  // Plain houses still feel lived in.
   for (const l of lots.filter((x) => !x.used)) if (rng.chance(0.5)) b.deco(rng.pick(["container", "sign", "bush"] as const), l.front.x + 0.5 + rng.pick([-1.2, 1.2]), l.front.y + 0.5, "mid", { sway: ORGANIC.has(region.biome) });
 
-  // The fountain basin goes in last, after every path through the square is cut.
   for (const [x, y] of fountain) if (!b.spawns.some((s) => Math.floor(s.x) === x && Math.floor(s.y) === y)) { b.set(x, y, Tile.Water, 0); b.setFloor(x, y, kit.floorMat); }
 
-  /* --------------------------------------------------------------- exits */
   const arrive = { x: mainX(H - 3) + 0.5, y: H - 3.5 };
   if (region.id === spec.start || !plan.from) b.anchor("start", arrive.x, arrive.y);
   if (plan.from) b.anchor(`from:${plan.from}`, arrive.x, arrive.y);

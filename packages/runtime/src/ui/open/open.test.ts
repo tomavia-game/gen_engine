@@ -33,9 +33,6 @@ describe("open-world control tokens", () => {
 const city = OPEN_FIXTURES.open_saltmarrow!;
 const vale = OPEN_FIXTURES.open_sundered_vale!;
 
-/* ------------------------------------------------------------- tiny world */
-
-/** A 64 x 64 open area: a road along y = 20 from x 4 to 60 with a branch north, water at the right edge, one building. */
 function tinyWorld(): BuiltWorld {
   const w = 64, h = 64;
   const tiles = new Array(w * h).fill(Tile.Empty);
@@ -89,8 +86,6 @@ function quest(spec: GameSpec, id: string, patch: Partial<QuestView> = {}): Ques
   };
 }
 
-/* -------------------------------------------------------------------- geo */
-
 describe("map geometry", () => {
   it("round-trips the explored bitset", () => {
     const b64 = encodeExplored([0, 3, 9, 63], 64);
@@ -103,7 +98,6 @@ describe("map geometry", () => {
   it("routes along the roads, and falls back to a straight line", () => {
     const g = tinyWorld().areas.open!.open!.roads;
     expect(nearestNode(g, { x: 5, y: 22 })).toBe(0);
-    // Node 4 has no edges, so it is never the nearest node.
     expect(nearestNode(g, { x: 50, y: 50 })).not.toBe(4);
     expect(roadPath(g, 0, 3)).toEqual([0, 1, 3]);
     expect(roadPath(g, 0, 4)).toBeNull();
@@ -111,7 +105,6 @@ describe("map geometry", () => {
     expect(r[0]).toEqual({ x: 4, y: 24 });
     expect(r.at(-1)).toEqual({ x: 30, y: 2 });
     expect(r.slice(1, -1)).toEqual([{ x: 4, y: 20 }, { x: 30, y: 20 }, { x: 30, y: 4 }]);
-    // Close by, walk straight.
     expect(routeTo(g, { x: 20, y: 20 }, { x: 25, y: 22 })).toHaveLength(2);
   });
 
@@ -150,13 +143,10 @@ describe("map geometry", () => {
     expect(px(0, 10, 30)).toEqual([...pal.roofEdge]);
     expect(px(2, 12, 32)).toEqual([...pal.roof]);
     expect(px(3, 40, 40)).toEqual([...pal.block.tree!]);
-    // Mined: the edit clears the tree.
     expect(px(3, 40, 40, new Map([[40 * 64 + 40, [Tile.Empty, 0]]]))).not.toEqual([...pal.block.tree!]);
     expect([...chunksOfCells(area, [40 * 64 + 40, 0, 0, 5, 0, 0])].sort()).toEqual([0, 3]);
   });
 });
-
-/* -------------------------------------------------------------- markers */
 
 describe("markers", () => {
   it("has a look and a legend name for every POI kind, mission kind and marker role", () => {
@@ -177,13 +167,10 @@ describe("markers", () => {
     expect(markerName("garage", name)).toBe("Garage (repair, lose Spire Security)");
     expect(markerName("station", name)).toBe("Spire Security station");
     for (const k of Object.keys(MARKER_STYLES)) expect(markerName(k, name), k).not.toMatch(/police/i);
-    // A game with no law faction keeps the plain words.
     expect(markerName("enforcer", "")).toBe("Police chasing you");
     expect(markerName("shop", name)).toBe("Shop");
   });
 });
-
-/* ------------------------------------------------------------- missions */
 
 describe("mission wording", () => {
   it("shows the finale or story mission before side jobs", () => {
@@ -208,8 +195,6 @@ describe("mission wording", () => {
   });
 });
 
-/* ------------------------------------------------------------- crafting */
-
 describe("crafting model", () => {
   const inv = { oak_log: 3, plank: 6, fiber: 3, stone: 1 };
   const views = (vale.recipes ?? []).filter((r) => r.known).map((r) => ({
@@ -219,7 +204,6 @@ describe("crafting model", () => {
 
   it("groups by station: by hand, then stations in reach, then the rest; ready first", () => {
     const g = recipeGroups(vale, inv, views);
-    // The campfire (cooking) joined the Vale in R2.
     expect(g.map((x) => x.title)).toEqual(["By hand", "At a Workbench", "At a Furnace", "At an Anvil", "At a Campfire"]);
     expect(g[1]!.near).toBe(true);
     expect(g[2]!.near).toBe(false);
@@ -249,15 +233,12 @@ describe("crafting model", () => {
   });
 });
 
-/* --------------------------------------------------------------- status */
-
 describe("status words and open-world notices", () => {
   it("formats the clock and warns before a dangerous night", () => {
     expect(clockText(17.6)).toBe("17:36");
     expect(clockText(0.05)).toBe("00:03");
     expect(nightWarning(vale, { hour: 19.9, day: 1, phase: "dusk", sun: 0.2 })).toBeGreaterThan(0);
     expect(nightWarning(vale, { hour: 12, day: 1, phase: "day", sun: 1 })).toBeNull();
-    // Calm nights never warn.
     expect(nightWarning(city, { hour: 19.9, day: 1, phase: "dusk", sun: 0.2 })).toBeNull();
   });
 
@@ -285,7 +266,6 @@ describe("status words and open-world notices", () => {
     t += 5000;
     handleOpenEvents(n, [{ t: "money", n: -5, total: 805 }], city, t);
     expect(lastMoney(n)?.n).toBe(-5);
-    // Regional games ignore all of it.
     const r = new Notices(() => t);
     handleOpenEvents(r, ev, FIXTURES.top_lanternfox!, t);
     expect(r.visible("major")).toHaveLength(0);
@@ -299,15 +279,12 @@ describe("status words and open-world notices", () => {
     expect(n.visible("minor")).toHaveLength(0);
     handleOpenEvents(n, [rep("nightjar", -35, "hostile")], city, 0);
     expect(n.visible("minor").map((x) => x.title)).toEqual(["The Nightjar Syndicate is now hostile. They attack you on sight."]);
-    // Further losses at the same attitude say nothing new.
     handleOpenEvents(n, [rep("nightjar", -45, "hostile")], city, 0);
     expect(n.visible("minor")).toHaveLength(1);
     handleOpenEvents(n, [rep("brass_gulls", 35, "friendly")], city, 0);
     expect(n.visible("minor").at(-1)).toMatchObject({ title: "The Brass Gulls are now friendly. They will not attack you.", tone: "good" });
-    // The law follows the wanted level, not reputation: no card.
     handleOpenEvents(n, [rep("harbor_watch", -40, "hostile")], city, 0);
     expect(n.visible("minor")).toHaveLength(2);
-    // A loaded save: the state's reputation, not the spec's start, is where the HUD begins.
     const m = new Notices(() => 0);
     const st = { open: { rep: { nightjar: -50 } } } as unknown as SimState;
     handleOpenEvents(m, [{ t: "toast", text: "Loaded" }], city, 0, st);
@@ -321,8 +298,6 @@ describe("status words and open-world notices", () => {
     expect(agoText(0, 26 * 3600_000)).toBe("yesterday");
   });
 });
-
-/* -------------------------------------------------------------- render */
 
 function ctx(spec: GameSpec, s: SimState, world?: BuiltWorld): HudCtx {
   const input = { kind: "keyboard", read: () => ({}), onKindChange: () => () => {}, pushUi: () => {}, consumePause: () => false, destroy: () => {} } as unknown as InputSource;
@@ -398,10 +373,7 @@ describe("open-world HUD markup", () => {
   });
 });
 
-/* ------------------------------------------------------------ weapon card */
-
 describe("weapon card and wheel say what a weapon has (#157)", () => {
-  // Fog and Rye's kinds: knuckles, a revolver, a fire bottle with no ammo item; Rain Courier's counted grenade.
   const spec = {
     ...city,
     weapons: [

@@ -1,4 +1,3 @@
-/** The wave package of the 2026-12-14 study on Straw Sentinel (pumpkin-watch): #68, #108, #109, #69. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

@@ -1,52 +1,27 @@
-/**
- * Survival's saved data (g.d.ow.survival) and its per-Game caches.
- *
- * Saved data is plain JSON and is all a save needs: the block edits of the open area,
- * the mining target in progress, build mode, learned recipes, the counters missions
- * and bots read, storage contents. Caches (block definitions by index, the edit index,
- * light positions, the road mask, live placed objects) are rebuilt by the load hook.
- */
 import type { Block, GameSpec, Recipe, RecipeView } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { owData } from "../systems";
 
-/** Bump when SurvivalData changes shape and add a step to `migrateSurvival`. */
 export const SURVIVAL_VERSION = 1;
 
 export interface SurvivalData {
   v: number;
-  /**
-   * Edits of the open area's block layer, oldest change first: flat triples
-   * [cell index, tile, block index]. Also what state.open.edits.cells shows.
-   */
   edits: number[];
-  /** Increases on every edit (state.open.edits.rev). */
   rev: number;
-  /** The block being mined: its cell, hits landed, hits needed, and the play time of the last hit. */
   hit: { cell: number; n: number; need: number; at: number } | null;
-  /** Throttle for refusal hints: the last text and when it was shown. */
   said: { text: string; at: number };
-  /** Build mode: the block item in hand, the last cell placed on and the cooldowns; null outside build mode. */
   build: { item: string; last: number; cd: number; mineCd: number } | null;
-  /** Recipes learned in play (unlock_recipe, blueprints, injection); spec recipes with `known` are known anyway. */
   learned: string[];
-  /** Monotonic counters: items gathered by mining, items crafted, blocks mined and placed, by id. */
   got: Record<string, number>;
   made: Record<string, number>;
   mined: Record<string, number>;
   placed: Record<string, number>;
-  /** Placement log for build objectives, oldest first: flat triples [sequence, block index, cell], capped. */
   log: number[];
-  /** Sequence number of the last placement (0 before any). */
   seq: number;
-  /** Storage contents by cell index of the placed storage block. */
   boxes: Record<string, Record<string, number>>;
-  /** Cell of the storage box open in the inventory menu, -1 for none. */
   box: number;
-  /** Ticks until the next placed-object streaming pass. */
   objT: number;
-  /** Tool kinds whose first use has been explained. */
   taught: string[];
 }
 
@@ -69,30 +44,17 @@ export function migrateSurvival(d: SurvivalData): void {
   d.v = SURVIVAL_VERSION;
 }
 
-/* ------------------------------------------------------------ definitions */
-
-/** Block definitions by block index, for a (spec, world) pair. Never saved. */
 export interface BlockTable {
-  /** Block id by index; index 0 is "". BuiltWorld.blocks first, then spec blocks it does not list, in spec order. */
   ids: string[];
-  /** Spec block by index (undefined at 0 and for ids the spec does not define). */
   defs: (Block | undefined)[];
   byId: Map<string, number>;
-  /** Item id to the block index it places (block items). */
   placeOf: Map<string, number>;
-  /** Item id to the block indices that drop it. */
   dropsOf: Map<string, number[]>;
   recipes: Recipe[];
 }
 
 const tables = new WeakMap<GameSpec, Map<readonly string[] | undefined, BlockTable>>();
 
-/**
- * The block index space. Indices below BuiltWorld.blocks.length are the world's; spec
- * blocks the world does not list (blocks that are only ever placed) follow in spec order,
- * so the same (spec, world) always gives the same indices. Renderers resolving the block
- * index of an edit triple use the same rule (`blockIds`).
- */
 export function blockTable(g: Game): BlockTable {
   return blockTableOf(g.spec, g.world.blocks);
 }
@@ -120,35 +82,24 @@ export function blockTableOf(spec: GameSpec, worldBlocks: readonly string[] | un
       dropsOf.set(d.item, l);
     }
   });
-  // Items of kind "block" name their block by ref, even when the block's own `item` is empty.
   for (const it of spec.items) if (it.kind === "block" && it.ref && byId.has(it.ref) && !placeOf.has(it.id)) placeOf.set(it.id, byId.get(it.ref)!);
   t = { ids, defs, byId, placeOf, dropsOf, recipes: spec.recipes ?? [] };
   m.set(worldBlocks, t);
   return t;
 }
 
-/** Block ids by block index for a (spec, world): what edit triples and OpenArea.block index into. */
 export function blockIds(spec: GameSpec, worldBlocks: readonly string[] | undefined): readonly string[] {
   return blockTableOf(spec, worldBlocks).ids;
 }
 
-/* ----------------------------------------------------------------- caches */
-
 export interface SurvivalCache {
   area: string;
-  /** Cell to the offset of its triple in SurvivalData.edits. */
   editAt: Map<number, number>;
-  /** Cells holding light blocks now (natural ones not mined, plus placed ones). */
   lights: Set<number>;
-  /** Cells of placed beds (rest points that keep spawns away). */
   beds: Set<number>;
-  /** Cells holding blocks with an object (placed ones only), and their live entity when streamed in. */
   objects: Map<number, Entity | null>;
-  /** Cells inside roads, POI doors and exits, where nothing may be placed; built once per area. */
   keepClear: Uint8Array | null;
-  /** Cells of world blocks by block index, built lazily for source searches. */
   byBlock: Map<number, number[]>;
-  /** Reused recipe views and station scratch set. */
   recipeViews: RecipeView[];
   near: Set<string>;
 }
@@ -168,7 +119,6 @@ export function resetSurvivalCache(g: Game): SurvivalCache {
   const prev = caches.get(g);
   caches.delete(g);
   const c = scache(g);
-  // The road mask and the world index depend on the area only.
   if (prev && prev.area === g.area.id) {
     c.keepClear = prev.keepClear;
     c.byBlock = prev.byBlock;
@@ -177,7 +127,6 @@ export function resetSurvivalCache(g: Game): SurvivalCache {
   return c;
 }
 
-/** True when the game has blocks or recipes: everything in survival is a no-op otherwise. */
 export function hasSurvival(g: Game): boolean {
   return !!g.spec.open && ((g.spec.blocks?.length ?? 0) > 0 || (g.spec.recipes?.length ?? 0) > 0);
 }

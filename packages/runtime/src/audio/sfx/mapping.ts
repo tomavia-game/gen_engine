@@ -1,24 +1,14 @@
-/**
- * SimEvent -> sound calls. Pure (time is passed in) so every event type is
- * covered by tests. `EVENT_SOUNDS` is typed over the full SimEvent union, so
- * adding an event to the contract without deciding its sound fails to compile.
- */
 import type { GameSpec, ItemKind, SimEvent, SimState } from "@gen/spec";
 import type { SoundName, SoundParams } from "./sounds";
 import { blockMaterial } from "./materials";
 
 export interface SfxCall {
   sound: SoundName;
-  /** Higher wins when voices run out. 0..10. */
   priority: number;
-  /** 0..1 before kit and bus gain. */
   vol: number;
-  /** -1 (left) .. 1 (right). */
   pan: number;
   params: SoundParams;
-  /** Seconds after now. */
   delay?: number;
-  /** Turn every other effect down by `db` for `s` seconds while this one plays (the vehicle blast). */
   duck?: { db: number; s: number };
 }
 
@@ -29,25 +19,17 @@ export interface MapContext {
   state: SimState;
   now: number;
   playerId: number;
-  /** World x/y -> pan and distance gain. */
   at(x: number, y: number): { pan: number; vol: number };
   itemKind(id: string): ItemKind | undefined;
-  /** Events in the same batch, for de-duplication. */
   batch: readonly SimEvent[];
   streak(): number;
-  /** Open world: guns (weapons with ammo) bang instead of the fantasy shot. */
   isGun(weaponId: string): boolean;
-  /** Open world: an arsenal game, whose enemies shoot guns too. */
   guns: boolean;
-  /** Open world: what a block is made of, for mining and placing sounds. */
   material(blockId: string): string;
-  /** Open world: a vehicle's kind by its spec id ("car" when unknown). */
   vehicleKind(ref: string): string;
 }
 
-/** Tiles from the camera centre to full left or right. */
 export const PAN_SPAN = 12;
-/** Furthest pan; never hard-left/right, which sounds detached. */
 export const PAN_MAX = 0.75;
 
 const call = (sound: SoundName, priority: number, extra: Partial<SfxCall> = {}): SfxCall =>
@@ -61,16 +43,13 @@ const WEAPON_SOUNDS: Record<string, SoundName | null> = {
   melee_swing: "swing", melee_thrust: "thrust", melee_spin: "spin", ranged_shot: "shot", ranged_charge: "charge_shot",
   thrown_bomb: "bomb_throw", boomerang: "boomerang", orbit: "orbit", aura: "aura", auto_shot: "auto_shot",
   heal_pulse: "heal_pulse", none: null,
-  // Open world (R2): automatic guns and sprayers (flamethrowers, hoses).
   ranged_auto: "gun_auto", ranged_spray: "gun_spray",
 };
 
 const PICKUP_SOUNDS: Record<ItemKind, SoundName> = {
   key: "pickup_key", consumable: "pickup_item", quest: "pickup_quest", currency: "pickup_currency",
   ability: "pickup_ability", upgrade: "pickup_upgrade", weapon: "pickup_weapon", collectible: "pickup_collectible", heal: "pickup_heal",
-  // Open-world item kinds (R2).
   tool: "pickup_tool", block: "pickup_block", material: "pickup_material", ammo: "pickup_ammo", vehicle: "pickup_vehicle", blueprint: "pickup_blueprint",
-  // docs/FLESHOUT.md item kinds, on the nearest existing sound until the presentation pass.
   food: "pickup_item", seed: "pickup_material", armor: "pickup_tool", note: "pickup_quest",
 };
 
@@ -94,28 +73,19 @@ const JOB_SOUNDS = { start: "job_start", step: "job_step", done: "job_done", fai
 
 const OBJECT_SOUNDS = { open: "obj_open", close: "obj_close", on: "obj_on", off: "obj_off", break: "obj_break", use: "obj_use" } as const;
 
-/** The vehicle blast turns the other effects down by about 6 dB for about 400 ms (research note, section 2.5). */
 export const BLAST_DUCK = { db: -6, s: 0.4 } as const;
-/** Blast size (sound strength) by vehicle kind; unknown kinds are a car. */
 const BLAST_SIZE: Record<string, number> = { heavy: 1, boat: 0.9, cart: 0.6, car: 0.7, fast_car: 0.7, hover: 0.6, bike: 0.4, mount: 0.4 };
 
 type Destruct = Extract<SimEvent, { t: "destruct" }>;
 
-/** What each destruction stage sounds like (destruction.ts). intact and gone are silent; wreck is the layered blast. */
 export const DESTRUCT_STAGE_SOUNDS: Record<Destruct["stage"], SoundName | null> = {
   intact: null, dented: "metal_crunch", smoking: "engine_cough", burning: "veh_wreck", wreck: "veh_blast", gone: null,
 };
 
-/**
- * Sounds for a change of damage stage. The sim fires, in one tick, `vehicle` wreck, `destruct`
- * burning, `explosion` (with `source`) and `destruct` wreck: the fire's whoosh belongs to the
- * `vehicle` event and the blast to `destruct` wreck, so neither sounds twice.
- */
 export function destructSounds(e: Destruct, c: MapContext): SfxCall[] {
   const sound = DESTRUCT_STAGE_SOUNDS[e.stage];
   if (!sound) return [];
   if (e.stage === "burning" && c.batch.some((b) => b.t === "vehicle" && b.state === "wreck" && b.id === e.id)) return [];
-  // A crash already sounds its own metal; a dent from it adds nothing.
   if (e.stage === "dented" && c.batch.some((b) => b.t === "crash" && b.id === e.id)) return [];
   if (e.stage === "wreck") {
     const size = BLAST_SIZE[c.vehicleKind(e.ref)] ?? BLAST_SIZE.car!;
@@ -127,7 +97,6 @@ export function destructSounds(e: Destruct, c: MapContext): SfxCall[] {
 
 export const EVENT_SOUNDS: EventSounds = {
   hit: (e, c) => {
-    // The player's own damage is voiced by player_hurt.
     if (e.target === c.playerId) return [];
     const params = { element: e.element, strength: Math.min(1, e.dmg / 30) };
     const out = [placed(c, e.x, e.y, e.crit ? "crit" : "hit", e.crit ? 7 : 5, { params })];
@@ -139,7 +108,6 @@ export const EVENT_SOUNDS: EventSounds = {
   death: (e, c) => {
     if (e.kind === "player") return [call("player_death", 10)];
     if (e.kind !== "enemy") return [];
-    // A kill hit already voiced this death.
     if (c.batch.some((b) => b.t === "hit" && b.target === e.id && b.killed)) return [];
     return [placed(c, e.x, e.y, "enemy_death", 4)];
   },
@@ -151,14 +119,12 @@ export const EVENT_SOUNDS: EventSounds = {
   },
   attack: (e, c) => {
     if (e.id !== c.playerId) return [placed(c, e.x, e.y, "enemy_attack", 3, { vol: 0.8 })];
-    // A gun with single shots bangs; automatic and spray guns keep their own kind sounds.
     if (e.kind === "ranged_shot" && c.isGun(e.weapon)) return [placed(c, e.x, e.y, "gunshot", 6)];
     const sound = e.kind in WEAPON_SOUNDS ? WEAPON_SOUNDS[e.kind] : "swing";
     return sound ? [placed(c, e.x, e.y, sound, 5, { params: { combo: e.combo } })] : [];
   },
   shoot: (e, c) => {
     if (e.id === c.playerId) {
-      // The attack event already voiced the player's weapon.
       if (c.batch.some((b) => b.t === "attack" && b.id === c.playerId)) return [];
       return [placed(c, e.x, e.y, "shot", 4)];
     }
@@ -170,7 +136,6 @@ export const EVENT_SOUNDS: EventSounds = {
     return ent?.kind === "boss" ? [placed(c, e.x, e.y, "boss_tell", 8)] : [placed(c, e.x, e.y, "tell", 6)];
   },
   explosion: (e, c) => {
-    // A vehicle going up: its `destruct` wreck event plays the layered blast, so the generic one stays quiet.
     if (e.source !== undefined && c.batch.some((b) => b.t === "destruct" && b.stage === "wreck" && b.id === e.source)) return [];
     return [placed(c, e.x, e.y, "explosion", 7, { params: { element: e.element, strength: Math.min(1, e.r / 4) } })];
   },
@@ -182,7 +147,6 @@ export const EVENT_SOUNDS: EventSounds = {
   object: (e, c) => [placed(c, e.x, e.y, OBJECT_SOUNDS[e.state], 5)],
   checkpoint: (e, c) => [placed(c, e.x, e.y, "checkpoint", 7)],
   quest: (e, c) => {
-    // A mission's own start and result jingles already voice its quest.
     if (e.state !== "advanced" && c.batch.some((b) => b.t === "mission" && b.quest === e.quest)) return [];
     return [call(e.state === "started" ? "quest_start" : e.state === "advanced" ? "quest_advance" : "quest_done", 8)];
   },
@@ -198,17 +162,14 @@ export const EVENT_SOUNDS: EventSounds = {
   area: () => [call("area", 5)],
   respawn: (e, c) => [placed(c, e.x, e.y, "respawn", 8)],
   end: (e) => [call(e.result === "won" ? "win" : "lose", 10)],
-  // Visual-only or handled through state (music mood).
   shake: () => [],
   hitstop: () => [],
   flash: () => [],
   ambience: () => [],
-  // Open-world events (R2). Continuous sounds (engine, sirens, night) follow state: audio/open/loops.ts.
   vehicle: (e, c) => [placed(c, e.x, e.y, VEHICLE_SOUNDS[e.state], e.state === "wreck" ? 8 : e.state === "skid" ? 4 : 6, {
     vol: e.state === "siren_on" || e.state === "siren_off" ? 0.6 : 1,
   })],
   crash: (e, c) => [placed(c, e.x, e.y, "crash", 7, { params: { strength: Math.min(1, e.speed / 20) } })],
-  // Damage stages (destruction.ts).
   destruct: (e, c) => destructSounds(e, c),
   wanted: (e) => {
     if (e.level === e.from) return [];
@@ -218,7 +179,6 @@ export const EVENT_SOUNDS: EventSounds = {
   weapon: (e) => [call(WEAPON_STATE_SOUNDS[e.state], e.state === "empty" ? 6 : 5)],
   money: (e, c) => {
     if (e.n === 0) return [];
-    // A pickup of the currency already chimed for the same coins.
     if (e.n > 0 && c.batch.some((b) => b.t === "pickup" && c.itemKind(b.item) === "currency")) return [];
     return [call(e.n > 0 ? "cash_in" : "cash_out", 6)];
   },
@@ -232,10 +192,7 @@ export const EVENT_SOUNDS: EventSounds = {
     params: { material: c.material(e.block), strength: e.progress },
   })],
   craft: () => [call("craft", 7)],
-  // docs/FLESHOUT.md events (G2). Frequent ones (chatter, climbing, crops, job steps) are
-  // short, quiet and low priority; the ones the player must notice are full cues.
   say: (e, c) => {
-    // Chatter: one quiet blip per batch, placed at the speaker.
     if (c.batch.find((b) => b.t === "say") !== e) return [];
     const ent = c.state.entities.find((x) => x.id === e.id);
     return ent ? [placed(c, ent.x, ent.y, "say_blip", 2, { vol: 0.45 })] : [call("say_blip", 2, { vol: 0.35 })];
@@ -252,7 +209,6 @@ export const EVENT_SOUNDS: EventSounds = {
   eat: () => [call("eat", 5, { vol: 0.8 })],
   tame: () => [call("tame", 8)],
   grown: (e, c) => {
-    // A field ripening at once is one chime.
     if (c.batch.find((b) => b.t === "grown") !== e) return [];
     return [placed(c, e.x, e.y, "grown", 2, { vol: 0.5 })];
   },
@@ -260,7 +216,6 @@ export const EVENT_SOUNDS: EventSounds = {
   job: (e) => [call(JOB_SOUNDS[e.state], e.state === "step" ? 5 : 8, { vol: e.state === "step" ? 0.7 : 1 })],
   property: (e, c) => {
     if (e.state === "bought") return [call("property_buy", 9)];
-    // Income: the money event of the same tick already chimes.
     if (c.batch.some((b) => b.t === "money" && b.n > 0)) return [];
     return [call("cash_in", 4, { vol: 0.6 })];
   },
@@ -272,7 +227,6 @@ export const EVENT_SOUNDS: EventSounds = {
   lesson: (e) => [call(e.state === "show" ? "lesson" : "lesson_done", 5, { vol: 0.7 })],
 };
 
-/** Seconds between currency pickups that keep a streak going. */
 export const STREAK_WINDOW = 1.5;
 
 export class EventMapper {

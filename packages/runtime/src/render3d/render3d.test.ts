@@ -63,7 +63,6 @@ describe("3D lighting", () => {
     for (let i = 0; i < 40; i++) l.add({ x: i, y: 0, h: 1, r: 4, color: 0xffaa66, i: 1, prio: i === 7 ? 10 : 1 });
     l.end(0, 0);
     expect(pool()).toBe(n);
-    // The highest-priority request always gets a slot.
     const lit = l.group.children.filter((o) => (o as THREE.PointLight).isPointLight && o.visible).map((o) => o.position.x);
     expect(lit).toContain(7);
     l.dispose();

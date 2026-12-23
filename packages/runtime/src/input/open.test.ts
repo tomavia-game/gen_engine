@@ -42,7 +42,6 @@ function pad(opts: { axes?: number[]; pressed?: number[]; values?: Record<number
   return { connected: true, mapping: "standard", axes: opts.axes ?? [0, 0, 0, 0], buttons };
 }
 
-/** A renderer stub: a camera heading and a screen mapping of 10 px per tile. */
 function renderer(yaw = 0, turn?: (r: number) => void): FrameContext["renderer"] {
   return {
     view: () => ({ yaw }),
@@ -91,7 +90,6 @@ describe("camera-relative input", () => {
   it("aims a mouse at the world point under it and sends it as the cursor", () => {
     const c = core(true);
     c.mouseMove(150, 50, 0);
-    // The player stands at (10, 5): the cursor (15, 5) is due east.
     const f = readFrame(asSource(c), { renderer: renderer(0.9), state: state(), spec: city, aimFrom: { x: 100, y: 50 } });
     expect(f.cursor).toEqual({ x: 15, y: 5 });
     expect(f.aimX).toBeCloseTo(5);
@@ -121,7 +119,6 @@ describe("camera-relative input", () => {
     c.keyDown("KeyZ");
     frame(c, city, state(), renderer(0, (r) => turns.push(r)));
     c.keyUp("KeyZ");
-    // Without twin-stick aim the right stick turns the camera instead of aiming.
     c.padUpdate(readPads([pad({ axes: [0, 0, 0.9, 0] })], "top", "open"), 0);
     const f = frame(c, city, state(), renderer(0, (r) => turns.push(r)));
     expect(turns[0]).toBe(1);
@@ -145,7 +142,6 @@ describe("right-button drag turns the camera", () => {
     expect(f.buttons & Button.Secondary).toBe(0);
     expect(by.length).toBe(1);
     expect(by[0]).toBeCloseTo(60 * DRAG_RAD_PER_PX);
-    // The timer firing later does not turn a drag into a press.
     c.commitRightButton();
     c.mouseButton(2, false, 30);
     expect(readFrame(asSource(c), { renderer: withDrag(by), state: state(), spec: city }).buttons & Button.Secondary).toBe(0);
@@ -200,7 +196,6 @@ describe("open-world buttons", () => {
     expect(c.read().buttons & Button.Next).toBe(0);
     c.wheel(-100, 2000);
     expect(c.read().buttons & Button.Prev).toBeTruthy();
-    // Small deltas (a touchpad) accumulate to a notch.
     c.wheel(15, 3000);
     expect(c.read().buttons).toBe(0);
     c.wheel(30, 3010);
@@ -216,10 +211,8 @@ describe("open-world buttons", () => {
     expect(f.buttons & Button.Next).toBeTruthy();
     expect(f.buttons & Button.Reload).toBeTruthy();
     expect(f.buttons & Button.Item).toBeTruthy();
-    // The d-pad no longer walks in the open profile.
     expect(f.moveX).toBe(0);
     expect(f.moveY).toBe(0);
-    // G2: a tap of Back is the map (on release); held, it is "What now?" (the HUD's), not the map.
     c.padUpdate(readPads([pad({ pressed: [Pad.Back] })], "top", "open"), 100);
     expect(c.consumePause()).toBe(false);
     expect(c.takeIntent()).toBe(null);
@@ -244,7 +237,6 @@ describe("open-world buttons", () => {
   });
 
   it("drops the jump bit on foot and keeps it as the horn in a vehicle", () => {
-    // Without exploration (the reference city has it since R2, and there Jump climbs on foot too).
     const flat = { ...city, open: { ...city.open!, explore: undefined } } as typeof city;
     const c = core();
     c.keyDown("KeyG");
@@ -373,7 +365,6 @@ describe("controls reference", () => {
         expect(controlLabel(a, kind, "top", "open").length, `${a} ${kind}`).toBeGreaterThan(0);
       }
     }
-    // Classic labels are unchanged by default and in the classic profile.
     expect(bindingLabel("secondary", "gamepad", "top")).toEqual(["RB"]);
     expect(controlLabel("secondary", "gamepad", "top", "open")).toEqual(["LT"]);
   });

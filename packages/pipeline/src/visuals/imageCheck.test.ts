@@ -1,10 +1,3 @@
-/**
- * The checks a state image passes before use (code review 5, f7). Test data: the three state images of the one
- * real run with state images on (`docs/feedback/streams/b-visuals/plan/`): each file is the atlas the run wrote,
- * the base sprite on the left and the pose on its right. The pose is put back on a transparent canvas with a
- * margin, as the model returned it before `composeAtlas` trimmed it. The paste pot's hurt pose grew arms and legs
- * on a legless jar; the hero's hurt and the ram's wind-up are usable.
- */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -14,7 +7,6 @@ import { checkStateImage } from "./imageCheck";
 
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../docs/feedback/streams/b-visuals/plan");
 
-/** Split a stored atlas at the first run of clear columns after the base sprite. */
 async function split(name: string): Promise<{ base: Uint8Array; pose: Uint8Array }> {
   const r = await decode(new Uint8Array(readFileSync(path.join(dir, `${name}-states.webp`))));
   const clearCol = (x: number) => {
@@ -34,7 +26,6 @@ async function split(name: string): Promise<{ base: Uint8Array; pose: Uint8Array
   return { base: await encodeWebp(base, 84), pose: await encodePng(onCanvas(pose)) };
 }
 
-/** The pose on a transparent square with a margin, as an image model returns a sprite. */
 function onCanvas(img: Raster): Raster {
   const side = Math.round(Math.max(img.w, img.h) * 1.3);
   const out = blank(side, side);
@@ -53,7 +44,6 @@ describe("the stored run's three state images", () => {
     const { base, pose } = await split("enemy_paste_pot");
     const v = await checkStateImage(pose, base);
     expect(v.rejected).toMatch(/another body/);
-    // Its box and area alone would have passed: the outline is what tells.
     expect(v.pose!.aspect / v.base!.aspect).toBeGreaterThan(0.9);
     expect(v.pose!.area / v.base!.area).toBeGreaterThan(0.7);
   });

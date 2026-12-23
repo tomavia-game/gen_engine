@@ -1,4 +1,3 @@
-/** V1 static checks: creature refs, steeds, seeds, tame food, hunger food; the solver sees animals, fish and crops as sources. */
 import { describe, expect, it } from "vitest";
 import { Quest, Recipe, type GameSpec, type Issue } from "@gen/spec";
 import { addWild } from "@gen/sim/open/wild/test-helpers";
@@ -24,7 +23,6 @@ describe("wild static checks", () => {
   });
 
   it("the V1 test copy's own creatures, food and crops have no wild errors", () => {
-    // The copy renames the fixture's animals, so the fixture's taming stages (under quests) no longer match.
     const errors = staticCheck(wild()).issues.filter((i) => i.severity === "error" && !i.path.startsWith("quests"));
     expect(codes(errors), describeIssues(errors)).toEqual([]);
   });

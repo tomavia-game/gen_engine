@@ -1,4 +1,3 @@
-/** Defining behaviour of the group archetypes (spawner, splitter, swarm, healer), determinism and coverage. */
 import { describe, expect, it } from "vitest";
 import { ENEMY_ARCHETYPES, Flag } from "@gen/spec";
 import { damage, kill } from "../combat/damage";
@@ -31,7 +30,6 @@ describe("spawner", () => {
       expect(first).not.toBeNull();
       expect(Math.abs(first!.x - mark!.x)).toBeLessThan(0.6);
       expect(maxAlive).toBe(cap);
-      // Kill one: it replaces it.
       kill(g, byRef(g, "m")[0]!, g.player.id);
       run(g, 400);
       expect(byRef(g, "m").length).toBe(cap);
@@ -128,7 +126,6 @@ describe("healer", () => {
       });
       expect(healed).toBe(true);
       expect(t.hp).toBeGreaterThan(before);
-      // The player walks at it: it backs off.
       g.player.x = h.x - 3;
       run(g, 60);
       expect(Math.abs(h.x - g.player.x)).toBeGreaterThan(KEEP_AWAY - 1);
@@ -157,7 +154,6 @@ describe("determinism", () => {
       run(b, 1, f);
     }
     expect(stateHash(a)).toBe(stateHash(b));
-    // Save, load into the copy, and continue identically.
     b.load(a.save());
     for (let t = 0; t < 300; t++) {
       run(a, 1, { moveX: 1 });

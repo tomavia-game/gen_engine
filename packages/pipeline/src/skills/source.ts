@@ -1,25 +1,11 @@
-/**
- * Skill source format: `skills/<name>/SKILL.md` at the repository root, in the
- * Agent Skills convention (YAML front matter with `name` and `description`,
- * then a Markdown body). The worker runs as one bundled Lambda file and cannot
- * read the folder at run time, so `scripts/build-skills.ts` renders every
- * skill into `bundle.gen.ts`; `skills.test.ts` fails when the two differ.
- *
- * Pure functions only (no file system) so the test and the script share them.
- */
-
 export interface Skill {
-  /** Lower-case words joined by hyphens; equals the folder name. */
   name: string;
-  /** When to use it (the front matter description). */
   description: string;
-  /** The Markdown body after the front matter, trimmed. */
   body: string;
 }
 
 const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-/** Parse one SKILL.md. Throws with a readable message when the file is malformed. */
 export function parseSkill(md: string, folder?: string): Skill {
   const text = md.replace(/\r\n/g, "\n");
   const m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(text);
@@ -42,7 +28,6 @@ export function parseSkill(md: string, folder?: string): Skill {
   return { name, description, body };
 }
 
-/** The generated module's source for a set of skills, sorted by name so the output is stable. */
 export function renderBundle(skills: readonly Skill[]): string {
   const sorted = [...skills].sort((a, b) => a.name.localeCompare(b.name));
   const entries = sorted.map((s) => `  {\n    name: ${JSON.stringify(s.name)},\n    description: ${JSON.stringify(s.description)},\n    body: ${JSON.stringify(s.body)},\n  },`);

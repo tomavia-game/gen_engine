@@ -1,10 +1,3 @@
-/**
- * A room that stays shut until it is cleared, with the enemies a stage asks for in the next room: the bot
- * must finish whoever is left in its own room so the door opens, not report "no walkable path". From a
- * stored generated game ("make GTA", seed 9153, finale stage 3 "Defeat 5 Tower Guards"): one gunner at 9 hp
- * who was not an objective target kept the room sealed, and the run was a softlock at 57 s. The replay gate's
- * verdict on that game depended on it.
- */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";

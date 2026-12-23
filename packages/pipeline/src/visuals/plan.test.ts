@@ -7,7 +7,6 @@ import { resolveStateSlots } from "../assets/states";
 import { planVisuals, reconcileVisualIssues } from "./plan";
 import { visualStateIssues } from "@gen/verify";
 
-/** What the asset stage resolves offline, with the state slots post-processed as AssetJob.finish does. */
 function resolved(spec: GameSpec, manifest: AssetManifest): ResolvedAssets {
   const r = resolveAssetsOffline(spec, manifest, "");
   resolveStateSlots(spec, manifest, r.slots);
@@ -22,7 +21,6 @@ describe("planVisuals", () => {
       expect(c.reachable, name).toBe(c.items.length);
       expect(c.matched + c.derived + c.generated + c.missing, name).toBe(c.reachable);
       expect(c.ms, name).toBeLessThan(50);
-      // Today's wrecks are single views: the runtime's derived wreck covers them.
       for (const i of c.items.filter((x) => x.state === "vehicle.wreck")) expect(i.how, `${name} ${i.subject}`).toBe("derived");
     }
   });
@@ -33,13 +31,10 @@ describe("planVisuals", () => {
     const car = (city.vehicles ?? []).find((v) => v.kind === "car")!;
     expect(c.items.find((i) => i.state === "vehicle.wreck" && i.subject === car.id)).toEqual({ state: "vehicle.wreck", subject: car.id, how: "matched", slot: "vehicle:_wreck_car", name: car.name });
     expect(c.items.find((i) => i.state === "world.explosion")).toMatchObject({ how: "matched", slot: "fx:explosion" });
-    // Both open-world renderers draw the painted smoke (DRAWN_FX.open): the smoking stage is matched by it.
     expect(c.items.find((i) => i.state === "vehicle.smoking" && i.subject === car.id)).toMatchObject({ how: "matched", slot: "fx:smoke" });
-    // A bundle made before the smoke had a slot draws the stand-in, and the plan says so.
     const old = resolved(city, stateArtManifest);
     delete old.slots["fx:smoke"];
     expect(planVisuals(city, old, stateArtManifest).items.find((i) => i.state === "vehicle.smoking" && i.subject === car.id)).toMatchObject({ how: "derived" });
-    // The same slot in a regional game is drawn by nobody: the stand-in (DRAWN_FX.regional is empty).
     const side = FIXTURES.side_emberwake!;
     const rs = resolved(side, stateArtManifest);
     rs.slots["fx:smoke"] = { asset: "fx_smoke_seq" };
@@ -78,12 +73,10 @@ describe("planVisuals", () => {
     const r = resolved(side, legacyManifest);
     const lib = new Map(legacyManifest.assets.map((a) => [a.id, a]));
     const hero = lib.get(r.slots.player!.asset)!;
-    // What AssetJob.generateOne makes: one still image, an idle frame only.
     r.slots.player = { asset: "gen:player", url: "u" };
     r.assets["gen:player"] = { ...hero, id: "gen:player", frames: { idle: hero.frames.idle! } };
     const c = planVisuals(side, r, legacyManifest);
     expect(c.items.find((i) => i.state === "player.hurt")).toMatchObject({ how: "derived" });
-    // With a made hurt frame in the asset it is generated.
     r.assets["gen:player"] = { ...r.assets["gen:player"]!, frames: { idle: hero.frames.idle!, hurt: hero.frames.idle! } };
     expect(planVisuals(side, r, legacyManifest).items.find((i) => i.state === "player.hurt")).toMatchObject({ how: "generated", slot: "player" });
   });
@@ -97,9 +90,7 @@ describe("planVisuals", () => {
     expect(c.missing).toBeGreaterThan(0);
     const hurt = c.items.find((i) => i.state === "enemy.hurt" && i.subject === enemy.id)!;
     expect(hurt).toEqual({ state: "enemy.hurt", subject: enemy.id, how: "missing", slot: `enemy:${enemy.id}`, name: enemy.name });
-    // Statuses drawn as a tint on "every enemy" are not tied to this one's art.
     expect(c.items.filter((i) => i.how === "missing").every((i) => i.subject === enemy.id)).toBe(true);
-    // The static check (no art to see) reports nothing on the real table; the plan adds the issue.
     expect(visualStateIssues(side)).toEqual([]);
     const issues = reconcileVisualIssues([], c);
     const mine = issues.find((i) => i.path === `visuals.enemy.hurt.${enemy.id}`)!;
@@ -113,10 +104,8 @@ describe("planVisuals", () => {
     const car = (city.vehicles ?? []).find((v) => v.kind === "car")!;
     delete r.slots[`vehicle:${car.id}`];
     const c = planVisuals(city, r, legacyManifest);
-    // The legacy single-view class wreck does not cover it, and the charred stand-in has nothing to char.
     expect(c.items.find((i) => i.state === "vehicle.wreck" && i.subject === car.id)?.how).toBe("missing");
     expect(c.items.find((i) => i.state === "vehicle.burning" && i.subject === car.id)?.how).toBe("missing");
-    // Smoke drawn in code needs no art.
     expect(c.items.find((i) => i.state === "vehicle.smoking" && i.subject === car.id)?.how).toBe("derived");
   });
 
@@ -137,25 +126,15 @@ describe("planVisuals", () => {
     for (const [name, spec] of Object.entries(FIXTURES)) {
       const c = planVisuals(spec, resolved(spec, art!), art!);
       expect(c.missing, name).toBe(0);
-      // An explosion's painted art is drawn only by the open-world renderers (DRAWN_FX): in a regional game it is the stand-in.
       const open = !!spec.open;
       for (const i of c.items.filter((x) => x.state === "vehicle.wreck" || x.state === "vehicle.explode" || x.state === "world.explosion")) expect(i.how, `${name} ${i.state} ${i.subject}`).toBe(open ? "matched" : "derived");
-      // Painted smoke and fire are drawn in open worlds only (DRAWN_FX.open); breakables' and blocks' effects by nobody.
       for (const i of c.items.filter((x) => x.state === "vehicle.smoking" || x.state === "vehicle.burning")) expect(i.how === "matched" && (i.slot ?? "").startsWith("fx:"), `${name} ${i.state} ${i.subject}`).toBe(open);
       for (const i of c.items.filter((x) => x.state === "block.mined" || x.state === "object.broken")) expect(i.how === "matched" && (i.slot ?? "").startsWith("fx:"), `${name} ${i.state} ${i.subject}`).toBe(false);
     }
   });
 });
 
-/**
- * Stream B review item d. From 28376569 to 72d050d0 the asset stage wrote an `fx:<name>` slot for every effect a
- * reached state names, in every kind of game, whenever the library had art for it (fire and smoke art came in
- * 5ef9184b, before that range), and the plan counted any such slot as matched. A stored report is a record and is
- * not rewritten; anything that recomputes the report (finishGame's `planReport`, `scripts/visual-plan.ts --bundle`)
- * calls `planVisuals`, which answers for today's renderers (DRAWN_FX).
- */
 describe("a bundle made before DRAWN_FX, recomputed today", () => {
-  /** What the asset stage of that range resolved: every effect the reached states name, drawn or not. */
   function oldResolved(spec: GameSpec): ResolvedAssets {
     const r = resolveAssetsOffline(spec, stateArtManifest, "");
     resolveStateSlots(spec, stateArtManifest, r.slots);

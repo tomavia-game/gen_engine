@@ -1,4 +1,3 @@
-/** Quest tracker, boss bar, wave and timer, interact prompt and ability slots. */
 import { Button, type QuestView } from "@gen/spec";
 import type { ReactElement } from "react";
 import { useHud } from "../context";
@@ -10,9 +9,6 @@ import { resolveSlot } from "../assets";
 import { SpriteImg } from "../SlotImage";
 import { ItemIcon } from "./Status";
 
-/* ------------------------------------------------------------------ quests */
-
-/** Main quest first, then the side quests that changed most recently. */
 export function pickQuests(quests: readonly QuestView[], flash: Record<string, number>, sides = 2): QuestView[] {
   const all = activeQuests(quests, flash);
   const main = all.filter((q) => q.main).slice(0, 1);
@@ -30,7 +26,6 @@ function Progress({ q }: { q: QuestView }): ReactElement | null {
   );
 }
 
-/** The highlighted "Next" step when something stands between the player and the quest stage. */
 function NextLine({ instruction, reason }: { instruction: string; reason: string }): ReactElement {
   return (
     <div className="gx-next">
@@ -77,8 +72,6 @@ export function QuestTracker(): ReactElement | null {
   );
 }
 
-/* -------------------------------------------------------------------- boss */
-
 export function BossBar(): ReactElement | null {
   const { state } = useHud();
   const b = state.boss;
@@ -106,8 +99,6 @@ export function BossBar(): ReactElement | null {
   );
 }
 
-/* ------------------------------------------------------------ wave & timer */
-
 export function WaveAndTimer(): ReactElement | null {
   const { state } = useHud();
   const w = state.wave;
@@ -131,8 +122,6 @@ export function WaveAndTimer(): ReactElement | null {
   );
 }
 
-/* ----------------------------------------------------------------- interact */
-
 export function InteractPrompt(): ReactElement | null {
   const { state, spec } = useHud();
   const target = interactTarget(state, spec);
@@ -144,8 +133,6 @@ export function InteractPrompt(): ReactElement | null {
     </div>
   );
 }
-
-/* -------------------------------------------------------------- ability slots */
 
 interface SlotDef {
   action: GlyphAction;

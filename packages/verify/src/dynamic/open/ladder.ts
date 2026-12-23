@@ -1,10 +1,3 @@
-/**
- * The survival ladder run (docs/OPENWORLD.md, "Proving completable within the time
- * budget", step 2): from a fresh start, play the story missions in order with real
- * physics until the last tool tier on the ladder is crafted, within OPEN_CAPS.ladder.
- * Gathering and crafting are the content of a survival game, so they are proven by
- * playing, not by injection.
- */
 import type { BuiltWorld, GameSpec, Issue } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import { issue } from "../shared";
@@ -16,29 +9,21 @@ export const LADDER_CAP = 1800;
 
 export interface LadderRun extends OpenRunResult {
   seed: number;
-  /** The tool items of the ladder, lowest tier first, and the ones crafted (in order). */
   tiers: string[];
   reached: string[];
-  /** Simulated second each tier was first held. */
   at: Record<string, number>;
-  /** Missions passed on the way. */
   missions: string[];
 }
 
-/** The ladder: for each tool kind a gate needs, the tool items by tier up to the highest gate tier; none without tool gates. */
 export function ladderTools(spec: GameSpec): string[] {
   const tools = spec.items.filter((i) => i.kind === "tool");
   const gateTier = new Map<string, number>();
   for (const r of spec.regions) for (const c of r.connections) if (c.gate?.kind === "tool") gateTier.set(c.gate.ref ?? "", Math.max(gateTier.get(c.gate.ref ?? "") ?? 0, c.gate.n ?? 1));
-  // Only the tools a gate asks for: with no tool gate (or only an axe gate) nothing waits on a pick, and a game
-  // whose gates the ladder opened has no ladder left to prove.
   const kinds = [...gateTier.keys()];
   const out: string[] = [];
   for (const k of kinds) {
     const top = gateTier.get(k)!;
     const byTier = tools.filter((t) => t.ref === k && (t.n ?? 1) <= top && spec.recipes?.some((r) => r.item === t.id)).sort((a, b) => (a.n ?? 1) - (b.n ?? 1));
-    // One rung per tier: a game with a "Wooden Pick" and a "Wood Pick" of the same tier has one first rung, and
-    // either of them stands on it (`ladderHeld`).
     const seen = new Set<number>();
     for (const t of byTier) {
       const n = t.n ?? 1;
@@ -50,7 +35,6 @@ export function ladderTools(spec: GameSpec): string[] {
   return out;
 }
 
-/** Is this rung reached: the tool itself in the bag, or another tool of its kind at its tier or above? */
 export function ladderHeld(spec: GameSpec, inventory: Record<string, number>, tool: string): boolean {
   if ((inventory[tool] ?? 0) > 0) return true;
   const t = spec.items.find((i) => i.id === tool);
@@ -58,7 +42,6 @@ export function ladderHeld(spec: GameSpec, inventory: Record<string, number>, to
   return spec.items.some((i) => i.kind === "tool" && i.ref === t.ref && (i.n ?? 1) >= (t.n ?? 1) && (inventory[i.id] ?? 0) > 0);
 }
 
-/** Play the story missions from a fresh start until every ladder tool has been held. Null when the game has no ladder. */
 export function runLadder(spec: GameSpec, world: BuiltWorld, seed: number, o: Partial<OpenBotOptions> = {}, cap = LADDER_CAP): LadderRun | null {
   const tiers = ladderTools(spec);
   if (!tiers.length) return null;
@@ -99,8 +82,6 @@ export function runLadder(spec: GameSpec, world: BuiltWorld, seed: number, o: Pa
 export function ladderIssues(spec: GameSpec, run: LadderRun): Issue[] {
   if (run.outcome === "done") return [];
   const missing = run.tiers.filter((t) => !run.reached.includes(t));
-  // Blocking only when a missing tool opens a gate on the way to the finale; a slow climb to a tool only a side
-  // district asks for is worth knowing, not a reason to reject the game.
   const onWay = finaleGates(spec);
   const tool = (id: string) => spec.items.find((i) => i.id === id);
   const blocks = missing.some((id) => onWay.some((g) => g.ref === tool(id)?.ref && (g.n ?? 1) >= (tool(id)?.n ?? 1)));
@@ -115,7 +96,6 @@ export function ladderIssues(spec: GameSpec, run: LadderRun): Issue[] {
     "Make each tier quicker to reach: more of the needed blocks near home and near the seal (abundance), fewer inputs per recipe, or a mission stage that points at the next tool sooner.", blocks ? undefined : "warn")];
 }
 
-/** Tool gates on the connections between the start district and the finale's district (fewest crossings). */
 export function finaleGates(spec: GameSpec): { ref?: string; n?: number }[] {
   const fin = spec.quests.find((q) => q.mission?.kind === "finale");
   if (!fin) return [];
@@ -124,7 +104,6 @@ export function finaleGates(spec: GameSpec): { ref?: string; n?: number }[] {
   const target = fin.stages.map((st) => regionOfRef(st.objective.ref) ?? regionOfRef(st.objective.to)).filter(Boolean).pop()
     ?? regionOfRef(fin.mission?.giver ?? "") ?? regionOfRef(fin.mission?.at ?? "");
   if (!target) return [];
-  // Breadth-first over connections both ways, remembering the connection used.
   const prev = new Map<string, { from: string; gate?: { kind: string; ref?: string; n?: number } }>([[spec.start, { from: "" }]]);
   const queue = [spec.start];
   while (queue.length) {

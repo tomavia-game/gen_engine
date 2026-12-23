@@ -1,9 +1,3 @@
-// How much ground the open-world orbit camera shows, for the sim's "on screen" rules (spawn
-// fairness, despawn). Casts the four screen corners and edge midpoints onto the ground at the
-// focus height and reports, per aspect, the farthest visible ground point from the player (the
-// radius a spawn must stay outside to be off screen at any camera heading) and the box ahead,
-// behind and to each side. Pure geometry from OrbitCam, no WebGL.
-// Usage: npx tsx scripts/view-extent.ts
 import * as THREE from "three";
 import { OrbitCam } from "../src/render3d/open/orbitCam";
 
@@ -27,7 +21,6 @@ function extent(cam: OrbitCam, w: number, h: number) {
     for (const sy of [-1, -0.5, 0, 0.5, 1]) {
       ray.setFromCamera(new THREE.Vector2(sx, sy), c);
       const p = ray.ray.intersectPlane(plane, new THREE.Vector3());
-      // A corner above the horizon sees to the fog: count it as the draw radius.
       const d = p ? new THREE.Vector2(p.x - cam.fx, p.z - cam.fy) : fwd.clone().multiplyScalar(96);
       far = Math.max(far, d.length());
       ahead = Math.max(ahead, d.dot(fwd));
@@ -47,7 +40,6 @@ for (const [name, w, h] of aspects) {
   car.resize(w, h);
   car.drive = { heading: -Math.PI / 2, speed: 22 };
   car.snap(0, 0, { x: 0, y: 0, w: 1, h: 1 }, false);
-  // Settle the drive blend and pull-back at top speed.
   for (let i = 0; i < 600; i++) car.update(1 / 60, 0, 0, 0, -22, { x: 0, y: 0, w: 1, h: 1 }, false);
   car.fx = 0;
   car.fy = 0;

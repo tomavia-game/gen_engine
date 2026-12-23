@@ -1,14 +1,3 @@
-/**
- * G2: the shared layout of the flesh HUD layers (docs/FLESHOUT.md, wave 2). One status
- * column on the left holds the small, always-on readouts of the new systems (needs, the
- * collectible counter, the roof and sneak badges, companions), so they stack instead of
- * overlapping; the shared chip and bar styles of the HUD (`gx-chip`, `gx-bar`) draw them.
- *
- * Desktop: below the health block, above the minimap cluster. Touch (the minimap is top
- * left there): in portrait under the minimap's menu row, clear of the stick; in landscape
- * right of the minimap cluster, under the top-centre cards. Phones get a narrower column
- * and smaller type.
- */
 export const FLESH_CSS = `
 .gx-fl-col{position:absolute;left:var(--gx-el);top:calc(var(--gx-et) + 6.6em);bottom:calc(var(--gx-eb) + 18em);display:flex;flex-direction:column;align-items:flex-start;gap:.4em;width:min(14em,34cqw);pointer-events:none;overflow:hidden;transition:opacity .2s}
 /* A landscape phone has no height between the menu row and the stick: the column sits right of the minimap cluster, under the top-centre cards, left of the player. */

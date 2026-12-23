@@ -1,8 +1,3 @@
-/**
- * Rooms: which room the player is in, entity activation (dormant outside the
- * player's room and view), ambush spawns, seal rooms, arena locks and the
- * camera target and bounds.
- */
 import { SIM_ROOM_CLEARED, type Room } from "@gen/spec";
 import type { Entity } from "./entity";
 import { Team } from "./entity";
@@ -18,9 +13,6 @@ function findRoom(g: Game, id: string): Room | undefined {
 }
 
 export function hostilesIn(g: Game, roomId: string, ids?: number[]): number {
-  // Only the room's foes still inside it count: one that wandered or fled out
-  // through a doorway before the room sealed is beyond reach of a player shut
-  // in, and would keep the room sealed for good.
   const r = g.area.rooms.find((x) => x.id === roomId)?.rect;
   let n = 0;
   for (const e of g.d.state.entities as Entity[]) {
@@ -42,7 +34,6 @@ function enterRoom(g: Game, room: Room): void {
   if (!isWaveRegion(g) || room.beat !== "waves") {
     for (const sp of g.area.spawns) {
       if (!sp.dormant || sp.room !== room.id || mem.gone.includes(sp.uid) || mem.woke.includes(sp.uid)) continue;
-      // A boss held for the waves (worldgen top/arena.ts) arrives with the last wave (logic/waves.ts), not on entry (review B3).
       if (sp.kind === "boss" && isWaveRegion(g)) continue;
       mem.woke.push(sp.uid);
       const e = spawnFrom(g, sp, true);
@@ -52,14 +43,8 @@ function enterRoom(g: Game, room: Room): void {
   trySeal(g, room);
 }
 
-/**
- * Seal a room with live enemies once the player is properly inside: not
- * standing in or beside one of its doorways (a room's rect may include the
- * doorway cells, and a door must never shut the player out of its room).
- */
 function trySeal(g: Game, room: Room): void {
   if (g.d.sealed.includes(room.id) || !(room.seal || hasRoomDoor(g, room.id)) || hostilesIn(g, room.id) === 0) return;
-  // A room that seals until its enemies die must not trap a player who cannot hurt them (a pacifist game).
   if (!playerCanFight(g)) return;
   for (const e of g.d.state.entities as Entity[]) {
     if (e.kind === "object" && e.obj?.type === "door" && e.obj.sealRoom === room.id && outsideDoor(g, e, room)) return;
@@ -67,7 +52,6 @@ function trySeal(g: Game, room: Room): void {
   seal(g, room, true);
 }
 
-/** Is the player in or on the outer side of this doorway of the room (near it)? */
 export function outsideDoor(g: Game, door: Entity, room: Room): boolean {
   const p = g.player;
   const py = g.side ? p.y - p.h / 2 : p.y;
@@ -84,14 +68,12 @@ export function outsideDoor(g: Game, door: Entity, room: Room): boolean {
   return (py - dy) * inward < door.h / 2 + p.h / 2 + 0.05 && Math.abs(py - dy) < 3;
 }
 
-/** World convention: a door spawned with `room` set (and no gate) seals while that room has live enemies. */
 function hasRoomDoor(g: Game, roomId: string): boolean {
   for (const e of g.d.state.entities as Entity[]) if (e.kind === "object" && e.obj?.type === "door" && e.obj.sealRoom === roomId) return true;
   return false;
 }
 
 function seal(g: Game, room: Room, on: boolean): void {
-  // The guide says "clear the room" while it holds the player, and goes back to the route after (#135).
   g.d.guideDirty = true;
   if (on) g.d.sealed.push(room.id);
   else g.d.sealed = g.d.sealed.filter((r) => r !== room.id);
@@ -154,14 +136,10 @@ export function updateRooms(g: Game): void {
       queueHint(g, "special");
     }
   }
-  // Unseal cleared rooms.
   for (const id of d.sealed) {
     if (hostilesIn(g, id) === 0) {
       const r = findRoom(g, id);
       if (r) seal(g, r, false);
-      // #221: a cleared room is a signal (a roguelite's choice after every room), but only for games played at
-      // SIM_ROOM_CLEARED or later: a signal runs a quest pass in its tick, and a stored game must play as verified.
-      // Once a game per room, so a room the player fled and came back to (or whose foes came back) is not a second choice.
       if (r && (g.spec.meta.sim ?? 1) >= SIM_ROOM_CLEARED && !g.spec.open && !(d.roomsCleared ?? []).includes(id)) {
         d.roomsCleared = [...(d.roomsCleared ?? []), id];
         g.signal("room_cleared", id, 0);
@@ -169,13 +147,11 @@ export function updateRooms(g: Game): void {
       break;
     }
   }
-  // #30: the foes keeping the player shut in, for the HUD's markers on the last few.
   if (room && d.sealed.includes(room.id) && !d.bossId) {
     const ids: number[] = [];
     hostilesIn(g, room.id, ids);
     s.sealFoes = ids;
   } else if (s.sealFoes) delete s.sealFoes;
-  // Keep the player inside a sealed room or a boss arena.
   let clampRect = null as null | { x: number; y: number; w: number; h: number };
   const boss = d.bossId ? g.get(d.bossId) : undefined;
   if (boss && boss.alive && boss.boss && boss.boss.st !== "dormant") clampRect = boss.boss.arena;
@@ -225,7 +201,6 @@ export function updateCamera(g: Game): void {
   if (!cb || cb.x !== b.x || cb.y !== b.y || cb.w !== b.w || cb.h !== b.h) cam.bounds = { x: b.x, y: b.y, w: b.w, h: b.h };
 }
 
-/** Does the player have any way to damage enemies (a damaging weapon equipped, stomp or ground pound)? */
 export function playerCanFight(g: Game): boolean {
   const w = g.d.state.player.weapons;
   for (const id of [w.primary, w.secondary, w.special]) {

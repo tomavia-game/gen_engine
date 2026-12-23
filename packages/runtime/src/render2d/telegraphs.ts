@@ -1,8 +1,3 @@
-/**
- * Telegraph drawing. Every attack warning is drawn in the palette accent with
- * a dark under-stroke so it reads on any ground, and fills as `t` approaches
- * 1. The last fifth flashes so the moment of impact is unmistakable.
- */
 import { Graphics } from "pixi.js";
 import type { Telegraph } from "@gen/spec";
 import { darken, lighten } from "../assets/color";
@@ -30,7 +25,6 @@ export class TelegraphLayer {
     const pulse = 0.5 + 0.5 * Math.sin(this.time * (late ? 40 : 14));
     const col = late && pulse > 0.5 ? lighten(this.accent, 0.6) : this.accent;
     const dark = darken(this.accent, 0.75);
-    // A dark base under the accent keeps warnings readable on pale ground as well as dark.
     const fillA = 0.18 + t * 0.12;
     const edge = (w: number) => ({ width: w * T, color: col, alpha: 0.95, join: "round" as const });
     const under = (w: number) => ({ width: w * T, color: dark, alpha: 0.7, join: "round" as const });
@@ -41,7 +35,6 @@ export class TelegraphLayer {
         g.circle(x, y, r).fill({ color: dark, alpha: fillA });
         g.circle(x, y, Math.max(1, r * t)).fill({ color: col, alpha: 0.28 + t * 0.2 });
         g.circle(x, y, r).stroke(under(0.16)).circle(x, y, r).stroke(edge(0.08));
-        // Crosshair ticks.
         for (let i = 0; i < 4; i++) {
           const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
           g.moveTo(x + Math.cos(a) * r * 0.78, y + Math.sin(a) * r * 0.78).lineTo(x + Math.cos(a) * r * 0.95, y + Math.sin(a) * r * 0.95).stroke(edge(0.05));
@@ -71,7 +64,6 @@ export class TelegraphLayer {
         if (tg.shape === "line") g.poly(quad(0, len * t)).fill({ color: col, alpha: 0.3 + t * 0.2 });
         else g.poly(quad(0, len, t)).fill({ color: col, alpha: 0.3 + t * 0.2 });
         g.poly(quad(0, len)).stroke(under(0.16)).poly(quad(0, len)).stroke(edge(0.08));
-        // Chevrons show direction.
         const step = Math.max(0.9 * T, w);
         for (let l = step * 0.8; l < len - step * 0.3; l += step) {
           const k = 0.32 * Math.min(w, 1.2 * T);

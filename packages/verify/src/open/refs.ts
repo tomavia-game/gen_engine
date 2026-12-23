@@ -1,17 +1,9 @@
-/**
- * Reference sites of the open-world tables and settings (V1).
- *
- * `refSites` in ../refs.ts calls `openSites` once per spec; every site added here
- * takes part in the dangling-reference fix, the error report and id renames like
- * any other. Games without the open tables add nothing.
- */
 import type { Action, GameSpec, Gate, MissionFailRef } from "@gen/spec";
 import type { RefKind, RefSite } from "../refs";
 
 type Holder = Record<string, unknown>;
 type Drop = NonNullable<RefSite["drop"]>;
 
-/** The site builders of refSites, handed over so this file adds sites the same way. */
 export interface SiteKit {
   site(o: Holder, key: string, path: string, kind: RefKind | null, optional: boolean, extra?: Partial<Pick<RefSite, "region" | "scope" | "drop">>): void;
   push(s: RefSite): void;
@@ -21,11 +13,9 @@ export interface SiteKit {
   gate(g: Gate | undefined, path: string): void;
 }
 
-/** What a stage fail condition's ref names (MISSION_FAILS in vocab.ts). */
 export function failKind(kind: MissionFailRef["kind"]): { kind: RefKind | null; optional: boolean } {
   switch (kind) {
     case "npc_dies": return { kind: "npc", optional: false };
-    // Empty means the stage's own target or mission vehicle.
     case "target_escapes": return { kind: "enemy_or_vehicle", optional: true };
     case "vehicle_wrecked": return { kind: "vehicle", optional: true };
     case "object_destroyed": return { kind: "object", optional: false };

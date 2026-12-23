@@ -1,12 +1,6 @@
 import type { z } from "zod";
 import type { GameSpec } from "../spec";
 
-/**
- * Reference game 2: a top-down adventure.
- * Exercises: town, overworld and dungeon layouts, twin-stick aiming, delivery
- * quests, a shop and currency, a dialogue choice with a lasting consequence,
- * locked doors and keys, a puzzle beat, dark lighting, and a three-phase boss.
- */
 export const topLanternfox: z.input<typeof GameSpec> = {
   version: 1,
   meta: {

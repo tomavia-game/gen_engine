@@ -1,11 +1,3 @@
-/**
- * The cost hold of an image in flight (code review 5, f6; stream B review items c1 and c2), on the real asset
- * stage with a fake image provider:
- * - c1: the hold is at least what the call it covers can cost, by kind of image (the 1536x1024 title card costs
- *   more than a 1024 sprite; an edit sends an input picture too), priced from the prices table;
- * - c2: every path from taking an image to its call settling releases the hold, whatever step throws or rejects
- *   (the library, the hero pick, the model call itself, storing the picture, the progress update).
- */
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
@@ -24,7 +16,6 @@ import { entitySlots } from "./slots";
 const spec: GameSpec = FIXTURES.side_emberwake!;
 const brief = { titleCard: "A lamplighter on a rooftop at dusk.", fantasy: "", twist: "", tone: "warm", player: { lookTags: "small fox lamplighter, red scarf" }, regions: [] } as unknown as BriefOut;
 
-/** What one picture of this size really books at medium quality: the measured 1024 count (fake.ts) scaled by area. */
 const realUsage = (req: Pick<ImageRequest, "size" | "images">): Usage => {
   const [w, h] = req.size.split("x").map(Number) as [number, number];
   return { tokensIn: 100, tokensOut: 0, cachedIn: 0, cacheWrite: 0, images: 1, imageTokensOut: Math.round((1450 * w * h) / (1024 * 1024)), ...(req.images?.length ? { imageTokensIn: 0 } : {}) };
@@ -34,7 +25,6 @@ function setup(env: Record<string, string>, opts: { image?: (req: ImageRequest, 
   const clock = new VirtualClock();
   const meter = new CostMeter();
   const models = new FakeModels(spec, clock, meter, {});
-  // The picture is booked at its size's real usage, not the fake's one 1024 figure.
   const real = async (req: ImageRequest) => {
     meter.record({ label: req.label, model: "gpt-image-2.6-sunburst", kind: "image", usage: realUsage(req), ms: 1, ok: true });
     return { bytes: fakePng(64, 64), mime: `image/${req.format}` };
@@ -55,7 +45,6 @@ describe("c1: the hold covers what the call can cost", () => {
     for (const [kind, call] of Object.entries(IMAGE_CALLS)) {
       const edit = "edit" in call && call.edit;
       for (const model of Object.keys(IMAGE_PRICES)) {
-        // A long prompt (500 tokens), the picture's output tokens, and for an edit the input picture as reported or estimated.
         for (const imageTokensIn of edit ? [0, EDIT_IMAGE_IN_TOKENS_ESTIMATE] : [undefined]) {
           const u: Usage = { tokensIn: 500, tokensOut: 0, cachedIn: 0, cacheWrite: 0, images: 1, imageTokensOut: imageOutTokens(call), ...(imageTokensIn !== undefined ? { imageTokensIn } : {}) };
           expect(imageHold(kind as keyof typeof IMAGE_CALLS), `${kind} at ${model}`).toBeGreaterThanOrEqual(imageCost(model, u));
@@ -63,10 +52,8 @@ describe("c1: the hold covers what the call can cost", () => {
         expect(imageHold(kind as keyof typeof IMAGE_CALLS)).toBeGreaterThanOrEqual(IMAGE_PRICES[model]!.perImageFallback);
       }
     }
-    // The wide card holds more than a square sprite, and an edit more than a plain sprite.
     expect(imageHold("titlecard")).toBeGreaterThan(imageHold("sprite"));
     expect(imageHold("edit")).toBeGreaterThan(imageHold("sprite"));
-    // The derivation, written down: 600 prompt tokens at $5/M, 1,500 or 2,250 image tokens at $30/M, an edit's 1,500 input tokens at $10/M.
     expect(imageHold("sprite")).toBeCloseTo(0.048, 6);
     expect(imageHold("titlecard")).toBeCloseTo(0.0705, 6);
     expect(imageHold("edit")).toBeCloseTo(0.063, 6);
@@ -82,7 +69,6 @@ describe("c1: the hold covers what the call can cost", () => {
     await job.titleCard;
     expect(meter.usd).toBeLessThanOrEqual(cap);
     expect(meter.calls.filter((c) => c.label === "titlecard")).toHaveLength(0);
-    // A sprite still fits under the same cap.
     expect(job.takeImage()).toBe(true);
   });
 });
@@ -100,7 +86,6 @@ describe("c2: a hold is released on every path", () => {
     it(`title card: ${name}`, async () => {
       const { job, meter } = setup({ MAX_USD_PER_GAME: "1" }, opts);
       job.startTitleCard(brief);
-      // It never rejects (finish() awaits it): no URL when the card could not be made, else the card made without the library.
       await job.titleCard;
       expect(meter.reserved).toBe(0);
     });

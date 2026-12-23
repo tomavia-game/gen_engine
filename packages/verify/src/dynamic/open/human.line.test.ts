@@ -1,9 +1,3 @@
-/**
- * The open world's playtest line and replay issue say only what was run (stream G, feedback round, MUST 4): no
- * "finished every mission" when the test player played none, no person at the controls, no "had no time to fight"
- * for a boss that was fought and eased, and never "beat" for a boss judged too hard. The replay is stubbed, so these
- * run in milliseconds.
- */
 import { describe, expect, it, vi } from "vitest";
 import { HUMAN_OPEN, parseSpec, TEST_PLAYER, TEST_PLAYER_NOTE, type HumanBossResult } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -39,7 +33,6 @@ describe("the open world's playtest line says what was run", () => {
     const eased = humanLine(spec, "standard", "average", [result({ verdict: "unproven", tries: 5, wonShare: 0, judged: 3 })], [], { easedUntested: [boss.id] });
     expect(eased).not.toContain("had no time to fight");
     expect(eased).toContain(`${first} found ${boss.name} too hard, so we made ${boss.name} easier; that easier version was not tested`);
-    // A boss never fought keeps the sentence that is true of it.
     expect(humanLine(spec, "standard", "average", [result({ verdict: "unproven", tries: 0, wonShare: 0, judged: 0 })], [])).toContain(`${first} had no time to fight ${boss.name}`);
   });
   it("never says 'beat' of a boss judged too hard", () => {

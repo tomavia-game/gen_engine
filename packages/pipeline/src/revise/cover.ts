@@ -1,17 +1,3 @@
-/**
- * The change list is complete (round ruling on revisions, study 2026-12-14-b issues #204 to #206): every
- * path that differs between the stored and the published spec, and every boss or enemy multiplier of the
- * bundle's balance that moved, is covered by a line of the change list. diff.ts writes the lines it knows;
- * what none of them covers gets one generic line here that names the thing and what moved ("The Brass
- * Owl: damage higher.", "Gear Works: 1 hazard and 1 platform added."), so a change can never be silent.
- * Numbers are said as a direction, never as figures.
- *
- * Coverage is decided per thing, not per leaf: the differing paths are grouped by what they belong to (a
- * boss, an enemy, a place, an item, a quest, a character, the hero, the world, the game itself) and by the
- * kind of change, and a group is covered when a line names the thing and says that kind of change (a
- * balance change also in the same direction). Art and bookkeeping paths (confine.ts `areasOfPath` "any")
- * are never reported. Deterministic: built from the two specs and balances only.
- */
 import { DIALS } from "./dials";
 import { bossInSentence, personInSentence, placeInSentence, type GameSpec } from "@gen/spec";
 import { areasOfPath, diffById, type DiffEntry } from "./confine";
@@ -21,25 +7,17 @@ type Dir = "up" | "down" | "mixed";
 export type Balance = Record<string, number>;
 
 export interface CoverOptions {
-  /** The stored bundle's balance (multipliers the creator feels though they are not in the spec). */
   balanceBefore?: Balance;
-  /** The balance that ships with the revised game. */
   balanceAfter?: Balance;
 }
 
-/** What one differing path is, for the change list. */
 export interface Change {
   path: string;
-  /** The thing it belongs to: `bosses:owl`, `regions:gear_works`, `game`, `hero`, `world`. */
   thing: string;
-  /** The kind of change; balance kinds are `balance:<aspect>`. */
   kind: string;
   dir?: Dir;
-  /** For objects added or removed: their types. */
   types?: string[];
-  /** Ids of things the revision added or removed that this path refers to (a way to a new place). */
   refs?: string[];
-  /** For a `field:` kind, the path's field names under the thing (`["beats", "kind"]`): said in a creator's words (FIELD_WORDS). */
   field?: string[];
 }
 
@@ -48,7 +26,6 @@ const cap = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
 const low = (s: string) => s.toLowerCase().replace(/[“”"]/g, "").replace(/\s+/g, " ");
 const bare = (s: string) => low(s.trim()).replace(/^the\s+/, "");
 
-/** Tables addressed by id whose entries are things a creator knows by name. */
 const NAMED = new Set(["bosses", "enemies", "regions", "items", "weapons", "upgrades", "npcs", "quests", "vehicles", "factions", "creatures", "jobs", "properties", "blocks", "peds"]);
 const HAZARDS = new Set(["spikes", "saw", "flame_jet", "crusher", "laser_gate"]);
 const PLATFORMS = new Set(["moving_platform", "falling_platform", "bounce_pad", "ladder"]);
@@ -60,14 +37,12 @@ const table = (spec: GameSpec, t: string): Rec[] => {
 const entry = (spec: GameSpec, t: string, id: string) => table(spec, t).find((x) => x.id === id);
 const nameOfEntry = (x: Rec | undefined) => (x ? (typeof x.name === "string" && x.name.trim() ? x.name : typeof x.title === "string" ? x.title : "") : "");
 
-/** Balance keys of one thing: `<id>.hp` and `<id>.damage`, already carrying any revision bias. `bias.` keys are bookkeeping. */
 const BAL_KEY = /^([^.]+)\.(hp|damage)$/;
 
 function sign(before: unknown, after: unknown): Dir | undefined {
   return typeof before === "number" && typeof after === "number" ? (after > before ? "up" : after < before ? "down" : undefined) : undefined;
 }
 
-/** Ids of every entry the revision added or removed, by table. */
 function addedOrRemoved(before: GameSpec, after: GameSpec): Map<string, string> {
   const out = new Map<string, string>();
   for (const t of [...NAMED, "objects"]) {
@@ -86,7 +61,6 @@ const strings = (x: unknown, out: string[] = []): string[] => {
   return out;
 };
 
-/** The aspect of a boss's or enemy's tier field. */
 function tierAspect(rest: string): string | undefined {
   if (/^\.power$|\.attacks\[\d+\]\.power$/.test(rest)) return "attacks";
   if (/^\.toughness$/.test(rest)) return "toughness";
@@ -95,7 +69,6 @@ function tierAspect(rest: string): string | undefined {
   return undefined;
 }
 
-/** What one differing path belongs to and what kind of change it is; null for art and bookkeeping. */
 export function classify(d: DiffEntry, before: GameSpec, after: GameSpec, gone: Map<string, string>): Change | null {
   if (areasOfPath(d.path) === "any") return null;
   const refs = [...new Set(strings(d.before).concat(strings(d.after)).filter((s) => gone.has(s)).map((s) => gone.get(s)!))];
@@ -114,7 +87,6 @@ export function classify(d: DiffEntry, before: GameSpec, after: GameSpec, gone: 
     }
     if (t === "rules") return base(`rules:${id}`, !rest ? (d.before === undefined ? "added" : "removed") : "rule");
     if (t === "behaviors") {
-      // A behaviour is what an enemy or boss does: the creator knows it by them.
       const who = [...after.enemies, ...after.bosses].find((x) => (x as unknown as Rec).behavior === id) ?? [...before.enemies, ...before.bosses].find((x) => (x as unknown as Rec).behavior === id);
       return base(who ? `${after.bosses.some((b) => b.id === who.id) || before.bosses.some((b) => b.id === who.id) ? "bosses" : "enemies"}:${who.id}` : `behaviors:${id}`, "behaviour");
     }
@@ -149,7 +121,6 @@ export function classify(d: DiffEntry, before: GameSpec, after: GameSpec, gone: 
     if (isText && areasOfPath(d.path) !== "any" && (areasOfPath(d.path) as string[]).includes("text")) return base(thing, "text");
     return base(thing, `field:${field(rest)}`, { ...(dir ? { dir } : {}), field: fieldParts(rest) });
   }
-  // Paths outside the tables.
   const head = d.path.split(/[.[]/)[0]!;
   const thing = head === "player" ? "hero" : head === "open" ? "world" : "game";
   if (d.path === "meta.title") return base("game", "title");
@@ -166,12 +137,10 @@ export function classify(d: DiffEntry, before: GameSpec, after: GameSpec, gone: 
   return base(thing, `field:${field(rest)}`, { ...(dir ? { dir } : {}), field: fieldParts(rest) });
 }
 
-/** The field names of a path under its thing, without indexes and ids: `.beats[3].kind` -> ["beats", "kind"]. */
 function fieldParts(rest: string): string[] {
   return rest.replace(/\[\d+\]|\{[^}]+\}/g, "").split(".").filter(Boolean);
 }
 
-/** A field path in words: `.mission.reward` -> "reward", `.waves.count` -> "waves count". */
 function field(rest: string): string {
   const parts = rest.replace(/\[\d+\]|\{[^}]+\}/g, "").split(".").filter(Boolean);
   const last = parts.slice(-2).join(" ");
@@ -179,7 +148,6 @@ function field(rest: string): string {
   return (words[last] ?? (last || "settings")).replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ").toLowerCase();
 }
 
-/** The balance multipliers that moved, per boss or enemy; a missing key is 1 (the sim's default). */
 export function balanceChanges(before: GameSpec, after: GameSpec, o: CoverOptions): Change[] {
   const a = o.balanceBefore ?? {};
   const b = o.balanceAfter ?? {};
@@ -195,7 +163,6 @@ export function balanceChanges(before: GameSpec, after: GameSpec, o: CoverOption
   return out;
 }
 
-/** Every change a creator could notice, art and bookkeeping left out. */
 export function changesOf(before: GameSpec, after: GameSpec, o: CoverOptions = {}): Change[] {
   const gone = addedOrRemoved(before, after);
   const out: Change[] = [];
@@ -206,7 +173,6 @@ export function changesOf(before: GameSpec, after: GameSpec, o: CoverOptions = {
   return [...out, ...balanceChanges(before, after, o)];
 }
 
-/** A rule in plain words, from what fires it: "after wave 9", "when the Brass Owl is beaten". */
 function ruleWhen(spec: GameSpec, r: GameSpec["rules"][number]): string {
   const name = (id: string) => nameOfEntry([...spec.bosses, ...spec.enemies, ...spec.regions, ...spec.items, ...spec.quests].find((x) => x.id === id) as unknown as Rec) || id.replace(/_/g, " ");
   switch (r.on) {
@@ -223,13 +189,11 @@ function ruleWhen(spec: GameSpec, r: GameSpec["rules"][number]): string {
   }
 }
 
-/** A rule's words: the texts it shows (banners, toasts) and the plain "after wave 9". */
 function ruleNames(spec: GameSpec, id: string): string[] {
   const r = spec.rules.find((x) => x.id === id);
   return r ? [...r.do.map((a) => a.text).filter((t) => t.trim().length >= 6), ruleWhen(spec, r)] : [];
 }
 
-/** Names a line may call a thing by (before and after, without "the"). */
 function namesOf(before: GameSpec, after: GameSpec, thing: string): string[] {
   if (thing === "game") return [after.meta.title, before.meta.title, "the game", "whole game"];
   if (thing.startsWith("rules:")) return [...ruleNames(after, thing.slice(6)), ...ruleNames(before, thing.slice(6))];
@@ -240,7 +204,6 @@ function namesOf(before: GameSpec, after: GameSpec, thing: string): string[] {
   return [nameOfEntry(entry(after, t, id)), nameOfEntry(entry(before, t, id))].filter((n) => n.trim().length >= 3);
 }
 
-/** How a thing is named at the head of a generic line. */
 function sayThing(before: GameSpec, after: GameSpec, thing: string): string {
   if (thing === "game") return "The game";
   if (thing === "hero") return "Your hero";
@@ -261,7 +224,6 @@ function sayThing(before: GameSpec, after: GameSpec, thing: string): string {
 
 const UP = /\b(harder|stronger|tougher|faster|more|higher)\b/;
 const DOWN = /\b(easier|weaker|slower|less|lower|fewer|softer)\b/;
-/** Words that say each kind of change. */
 const WORDS: Record<string, RegExp> = {
   text: /rewr|says|line|text|word|reads/,
   speech: /says|talk|line|rewr|speech/,
@@ -288,7 +250,6 @@ const WORDS: Record<string, RegExp> = {
   "objects-changed": /chang|moved|differen/,
 };
 
-/** Whether a line says a change of this kind, in this direction. */
 function says(line: string, c: Change): boolean {
   if (c.kind.startsWith("balance:")) {
     if (c.dir === "mixed") return /chang|differen|easier|harder/.test(line);
@@ -296,10 +257,8 @@ function says(line: string, c: Change): boolean {
     const generic = c.dir === "up" ? /\bharder\b/ : /\beasier\b/;
     if (generic.test(line) || speedOnly?.test(line)) return true;
     if (c.kind === "balance:speed") return false;
-    // "hits harder", "health lower": a word for the aspect beside the direction.
     return (c.dir === "up" ? UP : DOWN).test(line) && /damage|hit|health|tough|attack|strong|weak|difficult/.test(line) && !/\b(faster|slower)\b/.test(line);
   }
-  // A field said by its own words, or by diff.ts's "works differently" / "behaves differently" about that thing.
   if (c.kind.startsWith("field:")) return line.includes(c.kind.slice(6)) || (c.thing !== "game" && /differently/.test(line));
   if (c.kind === "timer") return c.dir === "up" ? /less time|tighter|faster/.test(line) : c.dir === "down" ? /more time|longer/.test(line) : /\btime/.test(line);
   if (c.kind === "wave-count") return c.dir === "up" ? /more waves|number of waves/.test(line) : c.dir === "down" ? /fewer waves|number of waves/.test(line) : /number of waves/.test(line);
@@ -309,29 +268,23 @@ function says(line: string, c: Change): boolean {
   return (WORDS[c.kind] ?? /chang/).test(line);
 }
 
-/** A line that only names things in passing (the new goal sentence) does not cover them. */
 const PASSING = /^new goal:/;
 const OTHER_TEXT = /other lines? of text|lines? to keep the game inside/;
 
-/** Whether the lines already cover one change. */
 function covered(lines: string[], c: Change, names: (thing: string) => string[], fresh: ReadonlySet<string>): boolean {
   const named = (l: string, thing: string) => (thing === "game" ? true : names(thing).some((n) => l.includes(bare(n))));
-  // A thing the revision added or removed is covered by the line that names it, whatever changed in it.
   const isNew = (thing: string) => lines.some((l) => !PASSING.test(l) && named(l, thing) && /\b(add|added|new|remov)/.test(l));
-  // A world dial a revision turned (dials.ts) is said by that dial's own sentence.
   if (c.thing === "world") {
     const dial = Object.values(DIALS).find((d) => c.path === d.path);
     if (dial && lines.some((l) => l === low(dial.up) || l === low(dial.down))) return true;
   }
   if (c.kind === "added" || c.kind === "removed") return isNew(c.thing);
   if (c.thing !== "game" && fresh.has(c.thing) && isNew(c.thing)) return true;
-  // A path that only points at something added or removed (a way to a new place) is said by that thing's line.
   if (c.refs?.length && c.refs.every((r) => isNew(r))) return true;
   if ((c.kind === "text") && lines.some((l) => OTHER_TEXT.test(l))) return true;
   return lines.some((l) => !(PASSING.test(l) && c.thing !== "game") && named(l, c.thing) && says(l, c));
 }
 
-/** The changes no line covers. */
 export function uncovered(before: GameSpec, after: GameSpec, lines: readonly string[], o: CoverOptions = {}): Change[] {
   const changes = changesOf(before, after, o);
   const fresh = new Set(changes.filter((c) => c.kind === "added" || c.kind === "removed").map((c) => c.thing));
@@ -347,7 +300,6 @@ const dirWord = (d: Dir | undefined) => (d === "up" ? "higher" : d === "down" ? 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const andList = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
-/** What moved in one thing, as short phrases ("damage higher", "2 hazards added"). */
 function phrases(cs: Change[]): string[] {
   const out: string[] = [];
   const by = new Map<string, Change[]>();
@@ -399,40 +351,27 @@ function phrases(cs: Change[]): string[] {
   return [...new Set(out)];
 }
 
-/**
- * The engine's field names in a creator's words, for the generic line ("Juniper Heights: what you find there
- * changed.", never "beats changed"). Keyed by the field as the spec names it (the first field under the thing is
- * tried first, then the last); a field with no entry is said as UNKNOWN_FIELD, never by its raw name. Each entry is
- * a noun phrase that reads before "higher", "lower" or "changed". Other streams adding a spec field add its words here.
- */
 export const FIELD_WORDS: Readonly<Record<string, string>> = {
-  // Places.
   beats: "what you find there", connections: "the ways in and out", landmarks: "the named spots there", waves: "its waves",
   biome: "its setting", layout: "its layout", size: "its size", lighting: "its lighting", weather: "its weather", district: "the district it is in",
   difficulty: "difficulty", enemies: "who fights there", boss: "the boss there", palette: "its colours", intro: "its opening lines",
-  // Fighters.
   toughness: "toughness", speed: "speed", power: "how hard it hits", aggression: "how readily it attacks", element: "its element",
   flying: "whether it flies", minion: "the helpers it calls", behavior: "how it behaves", archetype: "how it fights", movement: "how it moves",
   phases: "how the fight unfolds", attacks: "its attacks", untilHpPct: "when the fight changes", drops: "what it drops", faction: "the side it is on",
   look: "how it looks", hp: "health", damage: "damage", bite: "how hard it bites", night: "when it comes out", abundance: "how many there are",
-  // Items, weapons, upgrades.
   kind: "what kind it is", ref: "what it gives", n: "amount", range: "its reach", knockback: "how far it knocks back", count: "how many shots it fires",
   spread: "how wide it fires", pierce: "whether shots go through", bounce: "whether shots bounce", homing: "whether shots follow their target",
   arc: "whether shots arc", ammo: "its ammunition", mag: "shots before reloading", stat: "what it improves", amount: "how much it gives",
   maxStacks: "how many times you can take it", price: "its price", desc: "its description",
-  // People and the world's groups.
   role: "their role", bible: "their background", dialogue: "what they say", region: "where they are", at: "where it is", barks: "what they call out",
   shop: "what is sold", lines: "what they say", nerve: "how easily they scare", members: "its members", turf: "where it holds ground",
   attitude: "how it treats you", ranks: "its ranks", rivals: "its rivals", color: "its colour", vehicles: "its vehicles",
-  // Quests, missions and jobs.
   stages: "its steps", objective: "what a step asks", rewards: "what it gives you", reward: "what it pays", next: "what comes after it",
   main: "whether it is the main story", auto: "whether it starts by itself", mission: "the mission", target: "its target", pay: "what it pays",
   timer: "its time limit", vehicle: "its vehicle", item: "the item it needs", income: "what it earns", safehouse: "whether you can rest there",
-  // Vehicles, blocks, creatures.
   handling: "how it handles", seats: "its seats", weapon: "its weapon", siren: "its siren", traffic: "how often it is on the roads",
   regions: "where it appears", tool: "the tool it needs", tier: "how strong a tool it needs", hardness: "how hard it is to break",
   solid: "whether you can walk through it", light: "the light it gives", grow: "how it grows", food: "the food it gives", gives: "what it gives",
-  // The hero, the world and the game.
   jump: "jumping", aim: "aiming", abilities: "abilities", primary: "the main weapon", secondary: "the second weapon", special: "the special move",
   items: "the starting items", currency: "money", xp: "experience", draft: "the upgrade choices", hints: "the hints", recipes: "the recipes",
   clock: "the day and night clock", wanted: "the wanted level", arsenal: "the weapons on offer", startVehicle: "the starting vehicle",
@@ -442,31 +381,20 @@ export const FIELD_WORDS: Readonly<Record<string, string>> = {
   death: "what happens when you fall", timeLimit: "the time limit", danger: "how dangerous it is",
 };
 
-/** What a field with no entry in FIELD_WORDS is called. */
 export const UNKNOWN_FIELD = "something about it";
 
-/** A field path's words: its first field's entry, else its last's; "" when neither has one. */
 export function plainField(parts: readonly string[]): string {
   for (const p of [parts[0], parts[parts.length - 1]]) if (p && Object.hasOwn(FIELD_WORDS, p)) return FIELD_WORDS[p]!;
   return "";
 }
 
-/**
- * Generic lines for what the given lines do not cover, one per thing, in the order the things first differ:
- * "<the thing>: <what moved>." Appended after diff.ts's own lines, before the cap.
- */
 export function coverLines(before: GameSpec, after: GameSpec, lines: readonly string[], o: CoverOptions = {}): string[] {
   const p = coverParts(before, after, lines, o);
   return [...p.balance, ...p.other];
 }
 
-/** Kinds that each get a line of their own, never folded into the thing's other changes (review of round C, M4). */
 const SOLO = new Set(["timer", "wave-count", "time-limit", "win", "lose"]);
 
-/**
- * coverLines in two classes: the lines for balance that moved (never folded by the cap, capChangeLines `always`)
- * and the rest.
- */
 export function coverParts(before: GameSpec, after: GameSpec, lines: readonly string[], o: CoverOptions = {}): { balance: string[]; other: string[] } {
   const miss = uncovered(before, after, lines, o);
   const by = new Map<string, Change[]>();
@@ -484,7 +412,6 @@ export function coverParts(before: GameSpec, after: GameSpec, lines: readonly st
   return out;
 }
 
-/** Every path a change list leaves silent: empty when the list is complete (the test of this ruling). */
 export function silentPaths(before: GameSpec, after: GameSpec, lines: readonly string[], o: CoverOptions = {}): string[] {
   return uncovered(before, after, lines, o).map((c) => c.path);
 }

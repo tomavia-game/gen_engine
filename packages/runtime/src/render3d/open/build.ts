@@ -1,11 +1,3 @@
-/**
- * Building and mining feedback: the ghost block at the build cursor (green
- * where it can go, red where it cannot, from `BuildView.ok`), and a crack
- * shell over blocks being mined that deepens with each hit, a shake on each
- * hit and a progress ring above the block that fills toward the break, both
- * fading when the player stops. The ring never hides behind the block or the
- * see-through hole that keeps the player visible.
- */
 import * as THREE from "three";
 import type { BuildView, GameSpec } from "@gen/spec";
 import { makeCanvas } from "../../assets/procedural";
@@ -23,7 +15,6 @@ interface Crack {
   ringMat: THREE.SpriteMaterial;
 }
 
-/** Steps of the progress ring (one texture each). */
 const RING_STEPS = 12;
 
 function ringCanvas(step: number): HTMLCanvasElement {
@@ -92,7 +83,6 @@ export class BuildFx {
     }
   }
 
-  /** A hit on a block: x, y are tile coordinates, progress 0..1. */
   hit(x: number, y: number, block: string, progress: number): void {
     const k = `${x},${y}`;
     let c = this.cracks.get(k);
@@ -120,7 +110,6 @@ export class BuildFx {
     c.ring.position.set(x + 0.5, this.ground(x + 0.5, y + 0.5) + Math.min(tall, 1.6) + 0.7, y + 0.5);
   }
 
-  /** A block is gone or placed: drop its cracks. */
   clearAt(x: number, y: number): void {
     const k = `${x},${y}`;
     const c = this.cracks.get(k);
@@ -139,7 +128,6 @@ export class BuildFx {
       const h = def ? blockHeight(def) : 1;
       const z = this.ground(build.x + 0.5, build.y + 0.5);
       const pulse = 0.5 + 0.5 * Math.sin(this.time * 6);
-      // Red must read as "no" over any ground (orange on grass was ambiguous): stronger and edged in red.
       this.ghostMat.color.set(build.ok ? 0x6aff8a : 0xff2a2a);
       this.ghostMat.opacity = build.ok ? 0.22 + 0.16 * pulse : 0.42 + 0.18 * pulse;
       this.edgeMat.color.set(build.ok ? 0xd8ffe0 : 0xff4a3a);
@@ -154,7 +142,6 @@ export class BuildFx {
       const fade = c.t < 1.2 ? 1 : Math.max(0, 1 - (c.t - 1.2) / 0.5);
       c.mat.opacity = (0.45 + 0.55 * c.progress) * fade;
       c.ringMat.opacity = fade;
-      // Each hit shakes the block and pops the ring.
       const shake = c.t < 0.15 ? Math.sin(c.t * 120) * 0.06 : 0;
       c.mesh.position.x = c.x + 0.5 + shake;
       const pop = c.t < 0.15 ? 1 + (0.15 - c.t) * 1.6 : 1;

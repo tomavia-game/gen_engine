@@ -1,11 +1,3 @@
-/**
- * The solver's softlock path played in the sim (round B's detective hotel, 2026-12-14).
- * - The claim the solver made before it modelled early hand-ins: from the start, talk to Lucy Crane
- *   holding the Pawn Ticket. Played in the sim, she is handed the ticket for the later "show it to
- *   Lucy" stage and the find stage passes: the claim is outranked.
- * - A real softlock: without that later stage nothing is owed to Lucy, her conversation takes the
- *   ticket, and the find stage stays open: the claim stands.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSpec } from "@gen/spec";
@@ -23,7 +15,6 @@ describe("replaying the solver's softlock path in the sim", () => {
     expect(softlockPath(spec)).toBeNull();
     const root = search(buildModel(spec)).nodes[0]!;
     expect(root.s.count("pawn_ticket")).toBe(1);
-    // The step as the solver takes it: the talk, then its closure (which does nothing more here).
     const e = new Engine(buildModel(spec));
     const after = e.talk(root.s.clone(), "lucy_crane").flatMap((x) => e.closure(x))[0]!;
     const r = replaySoftlock(spec, buildWorld(spec, 1), 1, FIND_TICKET, [root, { s: after, parent: 0, label: "talk to lucy_crane", succ: [] }]);
@@ -56,8 +47,6 @@ describe("replaying the solver's softlock path in the sim", () => {
     const spec = load();
     const root = search(buildModel(spec)).nodes[0]!;
     expect(root.s.count("lantern")).toBe(1);
-    // After talking to Lucy the solver's state has lost the lantern: nothing in the talk takes it, so an
-    // event of the closure did (as a landmark rule that takes an item would).
     const after = root.s.clone();
     after.items.set("lantern", 0);
     const r = replaySoftlock(spec, buildWorld(spec, 1), 1, FIND_TICKET, [root, { s: after, parent: 0, label: "talk to lucy_crane", succ: [] }]);
@@ -66,9 +55,6 @@ describe("replaying the solver's softlock path in the sim", () => {
   }, 60_000);
 
   it("a talk whose closure fires an enter_landmark rule that closes a gate: the claim stays an error", () => {
-    // The reader's case: talking to Lucy opens the way to the Guest Wing (a flag gate on met_lucy); walking
-    // onto Vera's Room there fires a rule that clears the flag and shuts the player out again. The solver's
-    // eager closure walks onto it; the replay only talks, so the path cannot be played.
     const spec = load();
     const hall = spec.regions.find((r) => r.id === "front_hall")!;
     hall.connections = hall.connections.map((c) => (c.to === "guest_wing" ? { ...c, gate: { kind: "flag", ref: "met_lucy", n: 1 } } : c));

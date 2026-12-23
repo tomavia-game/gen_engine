@@ -1,19 +1,3 @@
-/**
- * The asset stage.
- *
- * - Every slot first gets an offline pick (./offline.ts): world slots by biome
- *   and role with alternates, entities by look tags and suitability roles.
- * - The small model then chooses among each entity slot's shortlist in one
- *   call and sets hue rotations; the offline picks stand if it fails or time is short.
- * - Custom sprites are generated last, where the visual plan's classifier finds the pick wrong, poor or
- *   missing, in the one order of onscreen.ts (the hero and bosses, then wrong kind, poor, unresolved, each by
- *   how much the thing is on screen), within the image cap. Each image passes the mechanical checks and the
- *   judge of kind (visuals/judge.ts) before it is used; the job keeps a record of every queued slot (`outcomes`).
- * - The title card is generated separately, starting right after the brief.
- *
- * Started early from the preview spec (after the skeleton) so generation
- * overlaps the fill stages; finish() resolves the final spec, reusing work.
- */
 import type { Asset, AssetManifest, GameSpec, ResolvedAssets } from "@gen/spec";
 import { assetMatchSchema, type AssetMatchOut, type BriefOut } from "../authoring/schemas";
 import { ASSET_MATCH_SYSTEM } from "../prompts/stages";
@@ -40,43 +24,22 @@ const EMPTY_MANIFEST: AssetManifest = { version: 1, style: "", generatedAt: "", 
 
 type Slot = ResolvedAssets["slots"][string];
 
-/**
- * How well a slot's asset fits. `wrong_kind`: the asset is not the kind of thing the look names (a person drawn
- * by a creature, a law car by a car without sirens; `kindMismatch` says which); it is drawn all the same, and like
- * `poor` it is worth a custom sprite where the slot has priority.
- */
 export type PickFit = "good" | "ok" | "poor" | "wrong_kind" | "none";
 
 interface Pick {
   slot: Slot;
   fit: PickFit;
   candidates: Candidate[];
-  /** Set with fit `wrong_kind`: what the look asks for and what draws it (offline.ts `OfflinePick.kindMismatch`). */
   kindMismatch?: string;
 }
 
-/** The fit an offline pick starts with. */
 export const offlineFit = (p: OfflinePick): PickFit => (!p.slot.asset ? "none" : p.kindMismatch ? "wrong_kind" : p.poor ? "poor" : "ok");
 
-/** The model may choose another shortlisted asset only when it scores at least this share of the offline pick (#56). */
 export const MODEL_MARGIN = 0.6;
 
-/**
- * Images one game may have made for it when the stack sets no MAX_IMAGES_PER_GAME: the title card and seven
- * sprites. From round B's six live records (docs/feedback/streams/b-visuals.md, decision 9): about five things a
- * game still want a picture drawn after the library is matched properly, eight at the 90th percentile; a sprite
- * costs about $0.041 and takes 23 s (32 s at the 90th percentile) on the production image model, so eight images
- * are about $0.37 a game. infra/stack.yaml's MaxImagesPerGame default is the same number. Clamped to 0..12.
- */
 export const DEFAULT_MAX_IMAGES = 8;
-/** Image calls one job keeps open at a time; the rest wait their turn (seven sprites: two waves, about a minute). */
 export const IMAGE_CALLS_AT_ONCE = 4;
 
-/**
- * The image calls the asset stage and the visual plan make, as far as their price goes: the title card is a
- * 1536x1024 picture, a sprite a 1024x1024 one, a state image an edit of a sprite (one input picture). The calls
- * read their size and quality from here, so the cost hold of each kind matches the call it covers.
- */
 export const IMAGE_CALLS = {
   titlecard: { size: "1536x1024", quality: "medium" },
   sprite: { size: "1024x1024", quality: "medium" },
@@ -84,32 +47,15 @@ export const IMAGE_CALLS = {
 } as const satisfies Record<string, ImageCallKind>;
 export type ImageKind = keyof typeof IMAGE_CALLS;
 
-/**
- * The cost held on the meter for an image of this kind from when it is taken from the allowance until its call
- * settles (code review 5, f6; stream B c1): the most one attempt of that call can cost by the prices table
- * (cost.ts `imageHoldUsd`). At today's prices: sprite $0.048, title card $0.0705, edit $0.063. It replaced one
- * flat $0.06, which was under the title card's real cost (about $0.066).
- */
 export const imageHold = (kind: ImageKind): number => imageHoldUsd(IMAGE_CALLS[kind]);
-/**
- * What taking one image holds: the picture's hold, and for a sprite the judge's too (`JUDGE_HOLD_USD`), so the
- * cap never makes a sprite and then leaves its judge no room (stream B, m2 item 2d). Each part is released when
- * it settles (`settleImage`, `settleJudge`).
- */
 export const takeHold = (kind: ImageKind): number => imageHold(kind) + (kind === "sprite" ? JUDGE_HOLD_USD : 0);
 
-/**
- * Whether an asset is named for the word: the head of its name (its last word: an "Archive Librarian" is a
- * librarian, a "Guard Dog" is a dog and not a guard) is the word, or its plural or singular. Tags do not count:
- * a pick merely tagged `woman` names nothing.
- */
 export const namesIt = (a: { name: string }, word: string): boolean => {
   const w = word.replace(/s$/, "");
   const head = a.name.toLowerCase().split(/[^a-z]+/).filter(Boolean).pop() ?? "";
   return head === word || head === w || head === `${w}s`;
 };
 
-/** A fit that marks a slot for a custom sprite. */
 export const needsSprite = (fit: PickFit | undefined): boolean => !fit || fit === "poor" || fit === "wrong_kind" || fit === "none";
 
 export class AssetJob {
@@ -117,25 +63,18 @@ export class AssetJob {
   private manifestLoaded?: Promise<void>;
   private picks = new Map<string, Pick>();
   private generated = new Map<string, { slot: Slot; asset: Asset }>();
-  /** The processed file of each generated sprite, for the visual plan's state images (an edit of the sprite). */
   private spriteFiles = new Map<string, Uint8Array>();
   private early?: Promise<void>;
-  /** The library character the title card was told to draw as the hero (titleHeroFor). */
   private titleHero?: Asset;
   titleCard?: Promise<string | undefined>;
   imagesUsed = 0;
-  /** Releases of the meter holds of images taken and not yet settled, by kind (`takeImage`, `settleImage`). */
   private holds = new Map<ImageKind, (() => void)[]>();
-  /** Releases of the judge's part of each sprite taken and not yet judged (`takeImage`, `settleJudge`). */
   private judgeHolds: (() => void)[] = [];
-  /** What became of each slot queued for a sprite (the visual plan's record: visuals/base.ts `SpriteOutcome`). */
   private outcomes = new Map<string, SpriteOutcome>();
-  /** What came from published games close to this one (run.references): `reference.counts(resolved)`. */
   readonly reference = new ReferenceUse();
 
   constructor(private run: Run) {}
 
-  /** Image calls wait here so at most IMAGE_CALLS_AT_ONCE are open; a call's own time limit starts when it leaves the queue. */
   private open = 0;
   private waiting: (() => void)[] = [];
   private async gated<T>(call: () => Promise<T>): Promise<T> {
@@ -156,16 +95,11 @@ export class AssetJob {
   private maxUsd(): number {
     return Number(this.run.host.env.MAX_USD_PER_GAME ?? 1.5) || 1.5;
   }
-  /**
-   * One more image fits the count cap, the spend cap and the image switch. The spend cap counts what is spent
-   * and what is held for images in flight (`meter.committed`), so parallel images cannot overshoot it.
-   */
   private canGenerate(kind: ImageKind = "sprite"): boolean {
     if (this.run.host.env.PIPELINE_NO_IMAGES === "1") return false;
     return this.imagesUsed < this.maxImages() && this.run.meter.committed + takeHold(kind) <= this.maxUsd();
   }
 
-  /** Why `takeImage` refused: the switch, the count cap or the dollar cap. */
   noImageOutcome(kind: ImageKind = "sprite"): SpriteOutcome {
     if (this.run.host.env.PIPELINE_NO_IMAGES === "1") return { outcome: "images_off", why: "images are switched off for this job" };
     if (this.imagesUsed >= this.maxImages()) return { outcome: "allowance", why: `the game's image allowance (${this.maxImages()}) went to slots ranked above it` };
@@ -173,7 +107,6 @@ export class AssetJob {
     return { outcome: "not_asked", why: "no image was asked for" };
   }
 
-  /** Record what became of a slot queued for a sprite (the visual plan reads it: `planView().outcomes`). A made sprite's record is never overwritten. */
   note(key: string, o: SpriteOutcome): void {
     if (this.outcomes.get(key)?.outcome === "generated") return;
     this.outcomes.set(key, o);
@@ -186,12 +119,6 @@ export class AssetJob {
     ));
   }
 
-  /**
-   * Title card: 1536x1024, no text, composed from the brief. Resolves to its URL, or undefined when it could not
-   * be made (it never rejects). The image's cost hold is released on every path (stream B c2): when the call
-   * settles, or in `finally` when a step before it threw (the library, the hero pick, building the request); an
-   * image whose call never went out is also given back to the count cap.
-   */
   startTitleCard(brief: BriefOut): void {
     if (!this.takeImage("titlecard")) {
       this.titleCard = Promise.resolve(undefined);
@@ -207,8 +134,6 @@ export class AssetJob {
     };
     this.titleCard = timed(this.run, "titlecard", async () => {
       try {
-        // The title card draws the hero the game will show: the library character the hero's look tags pick
-        // (held for the hero slot below), described as the library describes it (issue #7).
         await this.loadLibrary();
         const hero = this.titleHeroFor(brief.player?.lookTags ?? "");
         const prompt = [
@@ -236,34 +161,21 @@ export class AssetJob {
     });
   }
 
-  /**
-   * The library hero for the title card: the offline pick for the hero's look tags, when it is a good one.
-   * Remembered so the hero slot keeps it (the title card and the game show one character).
-   */
   private titleHeroFor(tags: string): Asset | undefined {
     if (!tags.trim() || !this.manifest.assets.length) return undefined;
     const need: SlotNeed = { key: "player", kind: "character", text: tags, prefer: ["hero"], world: false, genPriority: 100 };
     const pick = resolveNeeds(this.manifest, [need]).get("player");
     if (!pick?.slot.asset || pick.poor) return undefined;
     const hero = pick.candidates.find((c) => c.asset.id === pick.slot.asset)?.asset;
-    // Only a pick of the right kind that names what the hero is (cardhero.ts, #63); else the card follows the look tags alone.
     if (!hero || cardHeroMismatch(tags, hero)) return undefined;
     this.titleHero = hero;
     return this.titleHero;
   }
 
-  /**
-   * Slots already decided (a revision keeps the art the game had, revise/assets.ts): matching and finish()
-   * leave them exactly as given, and other characters are matched around them.
-   */
   keep(slots: ResolvedAssets["slots"]): void {
     for (const [k, slot] of Object.entries(slots)) this.picks.set(k, { slot, fit: "good", candidates: [] });
   }
 
-  /**
-   * Match entity slots and generate the priority sprites from the preview spec, in the background.
-   * `sprites: false` matches only (no images are generated: a revision costs text calls only).
-   */
   startEarly(preview: GameSpec, opts: { sprites?: boolean } = {}): void {
     this.early = (async () => {
       await this.loadLibrary();
@@ -272,13 +184,7 @@ export class AssetJob {
     })().catch((err) => this.run.log(`[assets] early pass failed: ${String((err as Error).message).slice(0, 200)}`));
   }
 
-  /**
-   * Offline picks for every entity slot, then one small-model call that
-   * chooses among each slot's shortlist and sets hue shifts. When the call
-   * fails or time is short the offline picks stand.
-   */
   private async matchEntities(spec: GameSpec): Promise<void> {
-    // The same needs every other path resolves (offline.ts `entityNeeds`), so what ships is what the audits measure.
     const needs = entityNeeds(spec).filter((n) => !this.picks.has(n.key));
     const offline = resolveNeeds(this.manifest, needs);
     for (const [k, p] of offline) this.picks.set(k, { slot: p.slot, fit: offlineFit(p), candidates: p.candidates, ...(p.kindMismatch ? { kindMismatch: p.kindMismatch } : {}) });
@@ -312,11 +218,6 @@ export class AssetJob {
       this.run.notes.push("asset matching model failed; offline search picks used");
       return;
     }
-    // The model chooses among the shortlist (issue #56), but never: a character of another species or sex than its
-    // tags say, nor an asset another named character already has (figure.ts; issues #7 and #27); an asset of another
-    // kind than the look names while the offline pick is of it (kind.ts); an asset scoring far below the offline pick
-    // (an alien blob at 1.3 for a thistle puff whose offline pick scored 11.2). Its "ok" never clears an offline
-    // poor or wrong-kind flag: the fit of what is drawn is judged again from the look.
     const taken = (except: string) => castAssets(needs, (k) => this.picks.get(k)?.slot.asset, except);
     for (const n of ask) {
       const cur = this.picks.get(n.key)!;
@@ -332,9 +233,6 @@ export class AssetJob {
         if (offline && chosen.score < offline.score * MODEL_MARGIN) continue;
         const kind = kindOf(n);
         if (kind && offline && fitsKind(offline.asset, kind) && !fitsKind(chosen.asset, kind)) continue;
-        // The offline pick is named for what the look says the thing is ("young human librarian": the Archive
-        // Librarian) and the model's choice is not (a chef, second on words like "apron"): the name stands.
-        // Heads that only say "a person" ("old woman", "tall man") name nothing, and the pick must be the slot's kind.
         const head = lookHead(n.text);
         if (head && !GENERIC.has(head) && offline && offline.asset.kind === n.kind && namesIt(offline.asset, head) && !namesIt(chosen.asset, head)) continue;
         if (isCastSlot(n.key)) {
@@ -348,37 +246,25 @@ export class AssetJob {
       const alts = cur.candidates.filter((c) => c !== chosen).slice(0, 3).map((c) => c.asset.id);
       this.picks.set(n.key, { slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}) }, fit, candidates: cur.candidates, ...(judged.kindMismatch ? { kindMismatch: judged.kindMismatch } : {}) });
     }
-    // Portraits follow their character.
     for (const n of needs) if (n.sameAs && this.picks.get(n.sameAs)) this.picks.set(n.key, { ...this.picks.get(n.sameAs)!, slot: { asset: this.picks.get(n.sameAs)!.slot.asset, ...(this.picks.get(n.sameAs)!.slot.hue ? { hue: this.picks.get(n.sameAs)!.slot.hue } : {}) } });
   }
 
-  /**
-   * The hero shows the character the title card drew, while that character still fits the hero's look tags
-   * (they can change between the brief and the spec). Returns the pinned slot key, or "".
-   */
   private pinTitleHero(needs: SlotNeed[]): string {
     const n = needs.find((x) => x.key === "player");
     const hero = this.titleHero;
     const cur = n && this.picks.get(n.key);
     if (!n || !hero || !cur || !fitsFigure(hero, figureOf(n.text))) return "";
-    // Never pin a character that is the wrong kind for the spec's tags, nor vouch for a pick matching judged poor (#63).
     if (cardHeroMismatch(n.text, hero) || (cur.slot.asset === hero.id && cur.fit === "poor")) return "";
     const holder = needs.find((x) => x.key !== n.key && isCastSlot(x.key) && x.kind === "character" && this.picks.get(x.key)?.slot.asset === hero.id);
     if (holder && !this.handOver(holder, needs, hero.id, n.key)) return "";
     if (cur.slot.asset !== hero.id) {
       const alts = [cur.slot.asset, ...(cur.slot.alts ?? [])].filter((id) => id && id !== hero.id).slice(0, 3);
       this.picks.set(n.key, { slot: { asset: hero.id, ...(alts.length ? { alts } : {}) }, fit: "ok", candidates: cur.candidates });
-      // The hero's portrait follows now: the model pass that would also do it can be skipped when time is short.
       for (const p of needs) if (p.sameAs === n.key) this.picks.set(p.key, { ...this.picks.get(n.key)!, slot: { asset: hero.id } });
     }
     return n.key;
   }
 
-  /**
-   * Another named character got the title card's hero: it takes its next candidate that still fits its own look
-   * and no other character has (the hero's own pick is free: the hero is moving off it), and its portrait follows.
-   * False when it has none (the hero then stays as picked).
-   */
   private handOver(holder: SlotNeed, needs: SlotNeed[], heroId: string, heroKey: string): boolean {
     const cur = this.picks.get(holder.key)!;
     const taken = new Set(needs.filter((x) => x.key !== holder.key && x.key !== heroKey && isCastSlot(x.key) && x.kind === "character").map((x) => this.picks.get(x.key)?.slot.asset));
@@ -393,9 +279,6 @@ export class AssetJob {
 
   private async generateSprites(spec: GameSpec): Promise<void> {
     await this.reference.reuseSprites(this.run.references, spec, this.picks, this.generated, { gameId: this.run.gameId, host: this.run.host, log: this.run.log });
-    // The one order (onscreen.ts through spend.ts): the hero and bosses, then wrong kind, poor, unresolved, each by
-    // how much the thing is on screen. The picker's verdict (`wrong_kind`, #56) is read first there. The needs are
-    // the refined ones the job resolved (entityNeeds, stream I), so the queue and the picks speak of the same look.
     const queue = spendQueue(spec, entityNeeds(spec).filter((n) => !this.generated.has(n.key)), (k) => {
       const p = this.picks.get(k);
       return p && { asset: p.slot.asset, fit: p.fit };
@@ -417,7 +300,6 @@ export class AssetJob {
   }
 
   private async generateOne(n: SlotNeed, spec: GameSpec): Promise<void> {
-    // Released once, when the call settles or when anything before it threw (stream B c2).
     let settled = false;
     const settle = () => void (!settled && ((settled = true), this.settleImage("sprite")));
     let judgeSettled = false;
@@ -429,11 +311,8 @@ export class AssetJob {
         this.gated(() => sendImage(this.run, { label: `sprite:${n.key}`, fast: n.kind === "enemy", prompt, ...IMAGE_CALLS.sprite, transparent: true, format: "png", timeoutMs: this.run.deadline.callTimeout(70_000, 20_000) })).finally(settle),
       );
       const id = `gen:${n.key}`;
-      // Before use: the mechanical checks, then the judge of kind (visuals/judge.ts). A failed image is dropped once,
-      // never asked for again; the library pick stays and its cost stays booked.
       const check = await checkBaseSprite(img.bytes, { oneBody: oneBody(n) });
       if (check.rejected) return this.reject(n.key, check.rejected);
-      // Loaded on demand: sprite processing needs sharp, which searching never does.
       const { processSprite } = await import("@gen/assets/process");
       const processed = await processSprite(img.bytes, { kind: n.kind, id, name: n.text.slice(0, 60), tags: n.text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).slice(0, 12), roles: n.prefer });
       const verdict = await judgeSprite(this.run, spec, n, processed.file, () => true, { held: true }).finally(settleJudge);
@@ -459,12 +338,10 @@ export class AssetJob {
     this.note(key, { outcome: "rejected", why });
   }
 
-  /** Resolve every slot of the final spec. Waits for the early pass and the title card. */
   async finish(spec: GameSpec): Promise<{ resolved: ResolvedAssets; spec: GameSpec; worldError?: string }> {
     await this.loadLibrary();
     await this.early;
     const { needs, worldError } = allNeeds(spec);
-    // Slots new since the preview (and every world slot) resolve offline.
     const fresh = resolveNeeds(this.manifest, needs.filter((n) => !this.picks.has(n.key)));
     for (const [k, p] of fresh) this.picks.set(k, { slot: p.slot, fit: offlineFit(p), candidates: p.candidates, ...(p.kindMismatch ? { kindMismatch: p.kindMismatch } : {}) });
     this.reference.preferWorld(this.run.references, needs, this.picks);
@@ -487,17 +364,12 @@ export class AssetJob {
       slots.titlecard = tc.slot;
       extra.push(tc.asset);
     }
-    // State visuals (stream B): fx:* and the directional class wrecks, offline, after every other slot.
     resolveStateSlots(spec, this.manifest, slots);
     const resolved: ResolvedAssets = { base: this.run.host.cdnBase, slots, assets: referencedAssets(this.manifest, slots, extra) };
     if (worldError) this.run.notes.push(`world slots unavailable: buildWorld failed (${worldError})`);
     return { resolved, spec: applyToSpec(spec, resolved), ...(worldError ? { worldError } : {}) };
   }
 
-  /**
-   * A named character who is also a boss shows the boss's final asset, generated or not, at person scale, and
-   * its portrait follows (issue #62; slots.ts `followBoss`). Slots a revision kept (`keep`) stay as they were.
-   */
   private followBoss(needs: SlotNeed[], slots: ResolvedAssets["slots"]): void {
     const kept = (k: string) => (p => !!p && p.fit === "good" && !p.candidates.length)(this.picks.get(k));
     for (const n of needs) {
@@ -511,26 +383,14 @@ export class AssetJob {
     }
   }
 
-  /*
-   * The visual plan's view of this job (packages/pipeline/src/visuals/act.ts): what each slot's pick was
-   * judged, which sprites were made, and a way to make more within the same caps. Read-only on the
-   * matching and generation above.
-   */
-
-  /** Each slot's fit as matching left it, the generated sprites and their files. */
   planView(): { fits: ReadonlyMap<string, PickFit>; generated: ReadonlyMap<string, { slot: Slot; asset: Asset }>; files: ReadonlyMap<string, Uint8Array>; manifest: AssetManifest; canGenerate: boolean; slots: ReadonlyMap<string, Slot>; outcomes: ReadonlyMap<string, SpriteOutcome> } {
     return { fits: new Map([...this.picks].map(([k, p]) => [k, p.fit])), generated: this.generated, files: this.spriteFiles, manifest: this.manifest, canGenerate: this.canGenerate("sprite"), slots: new Map([...this.picks].map(([k, p]) => [k, p.slot])), outcomes: this.outcomes };
   }
 
-  /** The early pass (matching and sprites from the preview spec), for work that follows its sprites. */
   earlyPass(): Promise<void> {
     return this.early ?? Promise.resolve();
   }
 
-  /**
-   * Take one image of this kind from the game's allowance (count cap, spend cap, image switch); false when none is
-   * left. Its cost hold (`imageHold`) stays on the meter until `settleImage` of the same kind (every take settles once).
-   */
   takeImage(kind: ImageKind = "sprite"): boolean {
     if (!this.canGenerate(kind)) return false;
     this.imagesUsed++;
@@ -541,17 +401,14 @@ export class AssetJob {
     return true;
   }
 
-  /** An image call taken with `takeImage` has settled (its real cost is on the meter): release one hold of its kind. Holds of a kind are alike. */
   settleImage(kind: ImageKind = "sprite"): void {
     this.holds.get(kind)?.shift()?.();
   }
 
-  /** A sprite's judge has settled or was skipped: release the judge's part of its hold (`takeImage`). */
   settleJudge(): void {
     this.judgeHolds.shift()?.();
   }
 
-  /** Make a custom sprite for each need (images already taken with `takeImage`), as the early pass does; returns the ones made. */
   async generateNow(spec: GameSpec, needs: SlotNeed[]): Promise<Map<string, { slot: Slot; asset: Asset; file: Uint8Array }>> {
     await Promise.all(needs.map((n) => this.generateOne(n, spec)));
     const out = new Map<string, { slot: Slot; asset: Asset; file: Uint8Array }>();
@@ -563,7 +420,6 @@ export class AssetJob {
     return out;
   }
 
-  /** Visual-check fix: use the next alternate for a slot. */
   static rematch(resolved: ResolvedAssets, key: string): boolean {
     const s = resolved.slots[key];
     if (!s?.alts?.length) return false;
@@ -573,16 +429,10 @@ export class AssetJob {
   }
 }
 
-/**
- * The assets the other cast members hold (the hero and named characters drawn as characters, `isCastSlot`), so
- * no two characters end with one picture: the model's pick (above) and a visual-check rematch (visuals/rematch.ts)
- * both skip them. `except` is the slot being chosen for.
- */
 export function castAssets(needs: readonly SlotNeed[], assetOf: (key: string) => string | undefined, except: string): Set<string> {
   return new Set(needs.filter((x) => isCastSlot(x.key) && x.kind === "character" && x.key !== except).map((x) => assetOf(x.key)).filter((a): a is string => !!a));
 }
 
-/** How the title card describes a library hero: its description without the catalogue prefix, and its tags. */
 export function heroLine(a: Asset): string {
   const desc = a.desc.replace(/^[^:]{0,24}:\s*/, "").trim();
   const tags = a.tags.filter((t) => !["hero", "player", "chibi", "character", "humanoid", "npc"].includes(t)).slice(0, 10).join(", ");
@@ -597,7 +447,6 @@ function titleAsset(url: string): Asset {
   };
 }
 
-/** Write resolved asset ids and hue shifts into the spec's look refs, and the title card into look. */
 export function applyToSpec(spec: GameSpec, r: ResolvedAssets): GameSpec {
   const s: GameSpec = JSON.parse(JSON.stringify(spec));
   const set = (look: { asset?: string; hue?: number } | undefined, key: string) => {

@@ -1,7 +1,3 @@
-/**
- * Static checks of side jobs and property (city.ts): the city fixture with C1 content is
- * clean, and each targeted break fires its code at the path to edit.
- */
 import { describe, expect, it } from "vitest";
 import type { GameSpec, Issue } from "@gen/spec";
 import { cityAdditions } from "@gen/sim/open/city/test-helpers";
@@ -65,7 +61,6 @@ describe("side jobs and property: static checks", () => {
     const without = check((s) => {
       buyFirst(s);
       s.jobs = [];
-      // The loft mission's own job stage goes with the jobs, or the story would not finish.
       for (const q of s.quests) q.stages = q.stages.filter((st) => st.objective.type !== "job");
       for (const r of s.regions) for (const l of r.landmarks) if (l.poi === "job") l.poi = "landmark";
     }).find((i) => i.code === "city.buy_unaffordable");

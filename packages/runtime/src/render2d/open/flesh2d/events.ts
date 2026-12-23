@@ -1,18 +1,7 @@
-/**
- * One-shot effects of the fleshed-out open-world events in the 2D fallback (docs/FLESHOUT.md):
- * mining chips and debris, climbing dust, a zip line's streak, a door flash, a race gate's
- * ring, a found secret's glint, a grown crop's sparkle, a tamed animal's hearts, a companion
- * joining or going down, a street event starting, and the fishing splash and catch.
- *
- * Runs on the shared effect emitters of render2d/fx.ts through the narrow `FleshFx` sink, so
- * the presentation probes can record what it does. Events without a place (tame, fish,
- * companion) are placed from the state: the animal, the bobber, the companion.
- */
 import { Flag, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 import { darken, lighten, mix } from "../../../assets/color";
 import { blockColor, oreColor } from "../paint";
 
-/** The emitters of render2d/fx.ts this module uses (Fx satisfies it). */
 export interface FleshFx {
   dust(x: number, y: number, n: number, spread: number, up: number, dirX?: number, size?: number): void;
   sparks(x: number, y: number, color: number, n: number, speed?: number, dir?: number, cone?: number): void;
@@ -28,11 +17,8 @@ export interface FleshFx {
 export interface FleshWorld {
   state: SimState;
   spec: GameSpec;
-  /** Water colour of the scene, for splashes. */
   water: number;
-  /** Where the bobber last floated, for a catch or a miss after the line is gone. */
   bobber: { x: number; y: number } | null;
-  /** Open sky between islands (assets/skyFloor.ts skyTest): no splash there. */
   sky?: ((x: number, y: number) => boolean) | null;
 }
 
@@ -48,7 +34,6 @@ export const COL = {
   grown: 0xf4d35e,
 } as const;
 
-/** The colour of a block's chips and dust: its ore fleck for ore, else its surface tone. */
 export function blockTone(spec: Pick<GameSpec, "blocks">, id: string): number {
   const b = spec.blocks?.find((s) => s.id === id);
   const words = `${b?.name ?? ""} ${b?.look.tags ?? ""}`.toLowerCase();
@@ -77,7 +62,6 @@ function playerAt(state: SimState): { x: number; y: number } | null {
   return state.entities.find((e) => e.id === state.player.entity) ?? null;
 }
 
-/** Fire the effects of one event. Returns how many effect calls it made (0: not one of these events). */
 export function fleshEvent(fx: FleshFx, ev: SimEvent, w: FleshWorld): number {
   let n = 0;
   const call = (f: () => void) => {
@@ -89,7 +73,6 @@ export function fleshEvent(fx: FleshFx, ev: SimEvent, w: FleshWorld): number {
       const cx = ev.x + 0.5, cy = ev.y + 0.5;
       const col = blockTone(w.spec, ev.block);
       if (ev.state === "hit") {
-        // Chips fly and the tile flashes where it cracks; more chips as it nears breaking.
         call(() => fx.debris(cx, cy, col, 3 + Math.round(4 * Math.max(0, Math.min(1, ev.progress)))));
         call(() => fx.sparks(cx, cy - 0.2, lighten(col, 0.5), 4, 6));
         call(() => fx.glow(cx, cy, 0xffffff, 0.5, 0.1, 0.55));
@@ -100,7 +83,6 @@ export function fleshEvent(fx: FleshFx, ev: SimEvent, w: FleshWorld): number {
         call(() => fx.ring(cx, cy, lighten(col, 0.4), 0.2, 1.1, 0.3, false, 0.6));
         call(() => fx.handle({ t: "shake", amount: 0.4 }));
       } else {
-        // Placed: a puff where it lands.
         call(() => fx.dust(cx, cy + 0.35, 7, 1.2, 0.6, 0, 0.35));
         call(() => fx.ring(cx, cy, lighten(col, 0.5), 0.3, 0.9, 0.25, false, 0.55));
       }
@@ -113,7 +95,6 @@ export function fleshEvent(fx: FleshFx, ev: SimEvent, w: FleshWorld): number {
       } else if (ev.state === "vault") {
         call(() => fx.dust(ev.x, ev.y, 6, 1, 0.6, 0, 0.32));
       } else {
-        // A scuff of dust at the wall foot (up) or the landing (down), and a pale ring: a level changed.
         call(() => fx.dust(ev.x, ev.y, ev.state === "down" ? 9 : 6, 1.2, 0.5, 0, 0.36));
         call(() => fx.ring(ev.x, ev.y - 0.3, 0xffffff, 0.2, 1, 0.3, true, 0.5));
       }
@@ -131,7 +112,6 @@ export function fleshEvent(fx: FleshFx, ev: SimEvent, w: FleshWorld): number {
       call(() => fx.lights.push({ x: ev.x + 0.5, y: ev.y + 0.5, r: 4.5, color: COL.secret, life: 0, max: 0.9 }));
       break;
     case "building":
-      // A warm flash at the door, as light spills out of (or after) the opened door.
       call(() => fx.glow(ev.x, ev.y, COL.door, 1, 0.35, 0.9));
       call(() => fx.ring(ev.x, ev.y, COL.door, 0.3, 1.3, 0.3, true, 0.7));
       call(() => fx.dust(ev.x, ev.y + 0.2, 4, 0.8, 0.3, 0, 0.3));
@@ -177,7 +157,6 @@ export function fleshEvent(fx: FleshFx, ev: SimEvent, w: FleshWorld): number {
       const b = f ? { x: f.x, y: f.y } : w.bobber ?? playerAt(w.state);
       if (!b) break;
       const water = lighten(w.water, 0.45);
-      // Over open sky there is no water to splash: only the catch's stars at the player.
       if (w.sky?.(b.x, b.y)) {
         const p = playerAt(w.state);
         if (ev.state === "catch" && p) call(() => fx.stars(p.x, p.y - 1.4, 0x9fdcff, 10, 0.6, 1.8));

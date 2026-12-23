@@ -1,8 +1,3 @@
-/**
- * #28: a fall in a regional game sends the player back to where they came into the area (or a
- * campfire touched since), not to a campfire areas back; a boss arena keeps the checkpoint
- * outside it.
- */
 import { describe, expect, it } from "vitest";
 import type { Room } from "@gen/spec";
 import { hurtPlayer } from "./combat/damage";

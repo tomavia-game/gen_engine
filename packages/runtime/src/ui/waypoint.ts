@@ -1,13 +1,3 @@
-/**
- * Waypoint geometry: where the objective marker goes on screen. Pure, in CSS
- * pixels relative to the HUD root, so it is tested without a renderer.
- *
- * - On screen: the marker sits above the target.
- * - Off screen: an arrow on the edge of an inset rectangle (kept clear of the HUD
- *   corners and the touch controls), on the line from the player to the target,
- *   rotated to point along it.
- */
-
 export interface Insets {
   top: number;
   right: number;
@@ -21,21 +11,16 @@ export interface Point {
 }
 
 export interface WaypointInput {
-  /** Projected anchor point (above the target) and whether the renderer counts it as in view. */
   target: Point & { visible: boolean };
-  /** The player's projected position, the arrow's origin. Null falls back to the centre. */
   origin: Point | null;
   width: number;
   height: number;
-  /** Keep-out margins for the edge arrow. */
   insets: Insets;
-  /** How far inside the screen the anchor must be to count as on screen. */
   margin?: number;
 }
 
 export type WaypointPlacement =
   | { mode: "on"; x: number; y: number }
-  /** `angle` is the direction toward the target in radians (0 = right, PI/2 = down). */
   | { mode: "edge"; x: number; y: number; angle: number };
 
 export function placeWaypoint(i: WaypointInput): WaypointPlacement {
@@ -55,7 +40,6 @@ export function placeWaypoint(i: WaypointInput): WaypointPlacement {
     dx = 0;
     dy = -1;
   }
-  // Exit point of the ray from the origin through the inset rectangle.
   let s = Infinity;
   if (dx > 0) s = Math.min(s, (x1 - ox) / dx);
   if (dx < 0) s = Math.min(s, (x0 - ox) / dx);
@@ -65,7 +49,6 @@ export function placeWaypoint(i: WaypointInput): WaypointPlacement {
   return { mode: "edge", x: clamp(ox + dx * s, x0, x1), y: clamp(oy + dy * s, y0, y1), angle: Math.atan2(dy, dx) };
 }
 
-/** A rough distance in tiles, read as metres: "6 m", "25 m", "140 m". */
 export function formatDistance(tiles: number): string {
   const d = Math.max(0, tiles);
   const n = d < 10 ? Math.max(1, Math.round(d)) : d < 50 ? Math.round(d / 5) * 5 : Math.round(d / 10) * 10;
@@ -79,7 +62,6 @@ export interface Rect {
   bottom: number;
 }
 
-/** How far a marker reaches from its anchor point on each side (the arrow plus its label). */
 export interface Extent {
   left: number;
   right: number;
@@ -87,12 +69,6 @@ export interface Extent {
   down: number;
 }
 
-/**
- * Slide a marker out of HUD widgets it overlaps (the tracker, the status block,
- * touch buttons), to the nearest spot just clear of the widget whose anchor is
- * still inside `bounds`. A few passes cover a marker pushed from one widget into
- * another; if nothing fits it stays where it was.
- */
 export function dodge(p: Point, ext: Extent, avoid: readonly Rect[], bounds: Rect, pad = 6): Point {
   const hits = (q: Point) => avoid.find((r) =>
     q.x + ext.right > r.left - pad && q.x - ext.left < r.right + pad && q.y + ext.down > r.top - pad && q.y - ext.up < r.bottom + pad);
@@ -108,29 +84,20 @@ export function dodge(p: Point, ext: Extent, avoid: readonly Rect[], bounds: Rec
       { x: hit.right + pad + ext.left, y: cur.y },
     ].filter(inBounds);
     if (!options.length) return p;
-    // Prefer a spot that is clear of every widget, then the nearest.
     options.sort((a, b) => (hits(a) ? 1 : 0) - (hits(b) ? 1 : 0) || Math.hypot(a.x - cur.x, a.y - cur.y) - Math.hypot(b.x - cur.x, b.y - cur.y));
     cur = options[0]!;
   }
   return hits(cur) ? p : cur;
 }
 
-/** Gap in tiles between the drawn top of a target and the point the pin stands on (the CSS adds 0.4 em more). */
 export const PIN_CLEAR = 0.15;
 
-/**
- * World y of the point the objective pin stands on. With the renderer's drawn top of a live target
- * (`HudProps.drawnTop`) it is clear above the head, whatever the sprite's height (#209: on a top-view
- * person the collider is under a tile while the sprite is one and a half, so half the collider put the
- * pin on the face). Without it, above the collider as before: side view positions are at the feet.
- */
 export function pinAnchorY(ty: number, th: number, view: "side" | "top", drawnTop: number | null | undefined): number {
   const fallback = ty - (view === "side" ? th : th * 0.5);
   if (drawnTop == null || !Number.isFinite(drawnTop)) return fallback;
   return Math.min(fallback, drawnTop - PIN_CLEAR);
 }
 
-/** Marker opacity by the player's distance to the target in tiles: gone when standing on it. */
 export function nearFade(tiles: number, near = 1.5, far = 3.5): number {
   if (tiles <= near) return 0;
   if (tiles >= far) return 1;

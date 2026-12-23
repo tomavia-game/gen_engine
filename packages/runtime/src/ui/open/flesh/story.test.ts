@@ -30,14 +30,12 @@ describe("story HUD", () => {
     expect(html).toContain("Rook Tamsin");
     expect(html).toContain("Meet me at the pier.");
     expect(html).toContain("Hang up");
-    // Hidden while a dialogue or menu has the screen.
     expect(render(hud({ call: { from: "rook_tamsin", name: "Rook Tamsin", text: "Meet me.", t: 3 } }), true)).toBe("");
   });
 
   it("shows the act banner while its card has its turn, and a small chip on the map or pause screen", () => {
     const act = { n: 2, of: 3, title: "The Tower", intro: "Take the fight to the Syndicate.", banner: 4 };
     const c = hud({ act });
-    // #29: the act event becomes a card in the notice queue (ui/open/status.ts).
     handleOpenEvents(c.notices, [{ t: "act", n: 2, title: act.title, text: act.intro }], spec, 0);
     const html = render(c);
     expect(html).toContain("gx-ow-actbanner");
@@ -67,7 +65,6 @@ describe("story HUD", () => {
     expect(noticeLabel({ sneaking: false, notice: 0.3 })).toBe("Someone is noticing you");
     expect(tailLabel({ sneaking: false, notice: 0, tail: -1 })).toBe("Too close");
     expect(tailLabel({ sneaking: false, notice: 0, tail: 0 })).toBe("Good distance");
-    // Nothing to show: not sneaking, nobody watching, no tail.
     expect(render(hud({ stealth: { sneaking: false, notice: 0 } }))).toBe("");
   });
 });

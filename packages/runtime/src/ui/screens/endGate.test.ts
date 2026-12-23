@@ -1,4 +1,3 @@
-/** #154: the end card's "Play again" takes only a deliberate press made after the card was seen. */
 import { describe, expect, it } from "vitest";
 import { END_GUARD, EndGate } from "./endGate";
 
@@ -14,19 +13,15 @@ const key = (at: number, repeat = false) => ({ code: "Enter", at, repeat });
 describe("end card gate (#154)", () => {
   it("is long enough to read the title: nothing restarts in the first second and a half", () => {
     expect(END_GUARD.ms).toBeGreaterThanOrEqual(1500);
-    // The old guard let any press through 800 ms after the card mounted.
     expect(opened().allows(OPEN + 900, key(OPEN + 900))).toBe(false);
     expect(opened().allows(OPEN + 1499, null)).toBe(false);
     expect(opened().allows(OPEN + 1600, key(OPEN + 1600))).toBe(true);
   });
 
   it("ignores a key that went down before the guard ended, however late the page handles it", () => {
-    // Pressed for the last line of the conversation, just before the win, and handled two seconds later by a slow page.
     expect(opened().allows(OPEN + 2000, key(OPEN - 50))).toBe(false);
-    // Pressed while the card was in its guard and held: its auto-repeat never counts either.
     expect(opened().allows(OPEN + 2000, key(OPEN + 1000))).toBe(false);
     expect(opened().allows(OPEN + 2500, key(OPEN + 2500, true))).toBe(false);
-    // A fresh press after the guard restarts.
     expect(opened().allows(OPEN + 2600, key(OPEN + 2600))).toBe(true);
   });
 

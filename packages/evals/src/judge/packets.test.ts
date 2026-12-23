@@ -34,7 +34,6 @@ describe("judge packets", () => {
     expect(readdirSync(folder).sort()).toEqual(["A.webp", "B.webp", "C.webp", "brief.md"]);
     const text = readdirSync(folder).map((f) => f + readFileSync(path.join(folder, "brief.md"), "utf8")).join("") + rubricText("vector");
     expect(text).not.toMatch(/m1|m2|m3|gpt|claude|subq/i);
-    // Letters are not the same model in every folder.
     const orders = Object.values(a.key.folders).map((f) => Object.values(f).map((x) => x.run).join(","));
     expect(new Set(orders).size).toBeGreaterThan(1);
   });
@@ -53,6 +52,6 @@ describe("judge packets", () => {
     expect(out.runs[0]!.summary["judged.readability"]).toMatchObject({ mean: 3, min: 3, max: 3, n: 1 });
     expect(out.runs[0]!.notes.join(" ")).toMatch(/blind judges/);
     expect(out.runs[1]!.items.every((i) => !i.judged)).toBe(true);
-    expect(out.ignored).toHaveLength(3); // style is not in the vector rubric, Z is not a letter, 9 is not a score
+    expect(out.ignored).toHaveLength(3);
   });
 });

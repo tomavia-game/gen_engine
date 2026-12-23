@@ -1,20 +1,3 @@
-// Screenshots of a vehicle being destroyed in the 3D open world (docs/feedback/streams/b-visuals.md):
-// intact, damaged, critical, burning, the blast at about 80 and 300 ms, and the wreck with its scorch
-// mark, in each camera, as small WebP files. Also prints the renderer's cost with a wreck burning.
-// The vehicle's stages are forced on the way to the renderer (dev/wreck.ts says how and why).
-//
-// Usage (one browser at a time on the build machine):
-//   scripts/heavy.sh --browser node packages/runtime/scripts/wreck-shots.mjs [options]
-//   --bundle <file>      a bundle JSON (spec, assets, optionally world; a published game's bundle.json works;
-//                        its library base is pointed at the repo's library unless --cdn)
-//                        default: the open_saltmarrow fixture (built by build-open3d.ts if missing)
-//   --art <git ref>      also inject stream I's state art from that ref (wreck classes with five views,
-//                        fx:explosion, fx:fire, fx:smoke, fx:debris_metal, fx:scorch) into the bundle; shot names get "_art"
-//   --stages smoking,burning,fresh,wreck   only these shots (the others still play, unshot)
-//   --cameras overhead,chase,first   --veh <vehicle id>   --quality low|high   --out DIR   --name <tag>
-//   --perf-only          skip the shots; print the cost at low quality with a vehicle burning
-//   --old                the blast as the sim made it before the husks (the vehicle removed at the blast)
-//   --inside             the vehicle is the player's own, at the player (first person sits inside it); shot names get "_inside"
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -35,14 +18,13 @@ const arg = (name, def) => {
 const out = arg("out", join(repo, "docs/feedback/streams/b-visuals/open3d"));
 const cameras = arg("cameras", "overhead,chase,first").split(",");
 const quality = arg("quality", "high");
-let port = Number(arg("port", "5191")); // 0: any free port
+let port = Number(arg("port", "5191"));
 const artRef = arg("art", "");
 const perfOnly = process.argv.includes("--perf-only");
 const inside = process.argv.includes("--inside");
 const only = arg("stages", "") ? new Set(arg("stages").split(",")) : null;
 const want = (s) => !only || only.has(s);
 
-// The bundle: written to dev/dist/wreck/<name>.json so the page can fetch it.
 const dist = join(root, "dev/dist/wreck");
 await mkdir(dist, { recursive: true });
 let file = arg("bundle", "");
@@ -56,10 +38,6 @@ if (!process.argv.includes("--cdn")) bundle.assets.base = "/library/";
 if (artRef) injectArt(bundle, artRef);
 await writeFile(join(dist, `${name}.json`), JSON.stringify(bundle));
 
-/**
- * Stream I's state art from a git ref: the files go next to the bundle and the slots point at them
- * by URL, so the repo's library is not touched.
- */
 function injectArt(b, ref) {
   const manifest = JSON.parse(execFileSync("git", ["show", `${ref}:library/manifest.json`], { cwd: repo, maxBuffer: 1 << 28 }).toString());
   const byId = new Map(manifest.assets.map((a) => [a.id, a]));
@@ -107,8 +85,6 @@ try {
     const err = await page.evaluate(() => window.__error);
     if (err) throw new Error(err);
   };
-  // A WebP about 640 px wide at quality 70, encoded by the browser from the screenshot.
-  // The overhead camera sees a lot of street: its shots are the middle 640 by 360 at full size.
   let crop = null;
   const shot = async (file) => {
     const png = await page.screenshot({ timeout: 300000, ...(crop ? { clip: crop } : {}) });
@@ -135,21 +111,19 @@ try {
       const info = await page.evaluate(() => window.__wreck.info());
       const tag = `${name}_${cam}${inside ? "_inside" : ""}`;
       const files = [];
-      // Each stage runs long enough for its smoke and flames to build up (about 1.5 s of play).
       for (const s of ["intact", "dented", "smoking", "burning"]) {
         await stage(s);
         await run(s === "intact" ? 4 : 90);
         if (want(s)) files.push(await shot(join(out, `${tag}_${s}.webp`)));
       }
       await stage("blast");
-      await run(5); // about 80 ms
+      await run(5);
       if (want("blast")) files.push(await shot(join(out, `${tag}_blast080.webp`)));
-      await run(13); // about 300 ms
+      await run(13);
       if (want("blast")) files.push(await shot(join(out, `${tag}_blast300.webp`)));
       await run(60);
       await stage("wreck");
       await run(20);
-      // A fresh wreck: its embers still burn (they die out over about four seconds of the husk).
       if (want("fresh")) files.push(await shot(join(out, `${tag}_wreck_fresh.webp`)));
       await run(130);
       if (want("wreck")) files.push(await shot(join(out, `${tag}_wreck.webp`)));
@@ -158,7 +132,6 @@ try {
       console.log(`${cam}: ${files.length} shots in ${Math.round((Date.now() - t0) / 1000)} s, ${JSON.stringify(info)}`);
     }
   }
-  // Renderer cost at low quality, overhead, with the vehicle burning (the most effects at once).
   await open(`camera=overhead&quality=low`);
   await stage("burning");
   await run(60);

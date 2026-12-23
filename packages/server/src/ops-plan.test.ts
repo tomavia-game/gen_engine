@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-/** Runs infra/ops-plan.mjs on two versions of the request file, as the ops-request workflow does. */
 function plan(prev: unknown, next: unknown): { ok: boolean; out: Record<string, string>; text: string } {
   const dir = mkdtempSync(join(tmpdir(), "ops-plan-"));
   writeFileSync(join(dir, "prev.json"), JSON.stringify(prev));
@@ -24,7 +23,6 @@ describe("the ops request plan", () => {
   it("does nothing when the request did not change, whatever was left in it", () => {
     const left = { note: "x", deleteGames: ["aaaaaaaa1"], publishDrafts: "apply", publishDraftsCount: 3, republish: ["bbbbbbbb1"], republishApply: true };
     expect(plan(left, left).out).toEqual(NOTHING);
-    // Only the note changed: still nothing.
     expect(plan(left, { ...left, note: "y" }).out).toEqual(NOTHING);
   });
 
@@ -40,7 +38,6 @@ describe("the ops request plan", () => {
     expect(noCount.ok).toBe(false);
     expect(noCount.text).toContain("::error");
     expect(plan({}, { publishDrafts: ["dddddddd1", "eeeeeeee1"] }).out).toMatchObject({ drafts: "only", only: "dddddddd1,eeeeeeee1" });
-    // A leftover apply runs again only if its count line changes.
     expect(plan({ publishDrafts: "apply", publishDraftsCount: 7 }, { publishDrafts: "apply", publishDraftsCount: 7, deleteGames: ["aaaaaaaa1"] }).out).toMatchObject({ drafts: "", delete: "aaaaaaaa1" });
   });
 
@@ -78,9 +75,7 @@ describe("the ops request plan", () => {
     expect(all.text).toContain('republishSim goes with named games, never with republish "all"');
     expect(plan({}, { republishSim: true }).ok).toBe(false);
     expect(plan({}, { republish: ["z3kzksdssb3vbgi4"], republishSim: "yes" }).ok).toBe(false);
-    // Without it a republish stays at each game's own version.
     expect(plan({}, { republish: ["z3kzksdssb3vbgi4"] }).out.republishSim).toBe("false");
-    // A leftover republishSim does nothing on a later push.
     const left = { republish: ["z3kzksdssb3vbgi4"], republishSim: true, republishApply: true };
     expect(plan(left, { ...left, note: "later" }).out).toEqual(NOTHING);
   });

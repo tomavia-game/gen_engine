@@ -15,7 +15,6 @@ const req = (over: Partial<JsonRequest> = {}): JsonRequest => ({
   role: "top", label: "brief", system: "sys", user: "make a game", schema, schemaName: "brief", effort: "medium", maxTokens: 16000, timeoutMs: 60_000, ...over,
 });
 
-/** A Responses API reply as the SDK returns it. */
 const reply = (text: string, over: { status?: string; out?: number } = {}) => ({
   status: over.status ?? "completed",
   output_text: text,
@@ -56,7 +55,6 @@ describe("run pace", () => {
     expect(timeProfile({})).toEqual({ callScale: 1, deadlineScale: 1 });
     expect(timeProfile({ ANTHROPIC_API_KEY: "k" })).toEqual({ callScale: 1, deadlineScale: 1 });
     expect(timeProfile({ MODEL_PRESET: "savant" })).toEqual({ callScale: SUBQ_PROFILE.callScale, deadlineScale: SUBQ_PROFILE.deadlineScale });
-    // One role on SubQ is enough: the run waits for its slowest model.
     expect(timeProfile({ MODEL_SMALL: "subq:subq-savant-1.4" }).callScale).toBe(SUBQ_PROFILE.callScale);
   });
   it("stretches call caps through the deadline, never past what is left", () => {
@@ -87,7 +85,6 @@ describe("SubQ replies", () => {
     fakeClient(o, [reply("not json"), reply('{"title":"x","kind":"a"}', { out: 16000 })]);
     const e2 = await o.json("gpt-6-luna", req()).catch((e) => e);
     expect(isRetryable(e2)).toBe(false);
-    // A full allowance with status "completed" is OpenAI's normal finished reply.
     expect((await o.json("gpt-6-luna", req())).value).toEqual({ title: "x", kind: "a" });
   });
   it("a plain-text refusal is a refusal, never retried", async () => {
@@ -153,7 +150,6 @@ describe("router with the savant preset", () => {
     });
     const models = createModels({ env: {}, meter: new CostMeter(), clock: new VirtualClock() });
     await models.json(req({ effort: "high" }));
-    // Strict replies are trusted (OpenAI enforces the schema): one call, nothing changed.
     expect(calls).toHaveLength(1);
     expect(calls[0]!.instructed).toBe(false);
     expect(calls[0]!.req).toEqual(req({ effort: "high" }));
@@ -205,7 +201,6 @@ describe("a streamed call that never opens", () => {
     vi.useFakeTimers();
     try {
       const p = createSubQ({});
-      // A connection that is accepted and never answers: the request settles only when its signal aborts.
       const create = vi.fn((_body: unknown, o: { signal: AbortSignal }) => new Promise((_res, rej) => o.signal.addEventListener("abort", () => rej(new Error("Request was aborted.")))));
       (p.client as unknown as { responses: { create: unknown } }).responses = { create };
       const call = p.json("subq-savant-1.4", req({ timeoutMs: 60_000 }), { instructed: true });
@@ -215,7 +210,6 @@ describe("a streamed call that never opens", () => {
       await vi.advanceTimersByTimeAsync(2_000);
       await failed;
 
-      // Once the stream has opened (here: a server that answers whole), the cap's timer no longer fires.
       const sent = fakeClient(p, [reply(JSON.stringify({ title: "x", kind: "a" }))]);
       await p.json("subq-savant-1.4", req({ timeoutMs: 60_000 }), { instructed: true });
       expect(sent).toHaveLength(1);

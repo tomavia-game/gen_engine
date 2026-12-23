@@ -1,8 +1,3 @@
-/**
- * Shared top-view building blocks. Positions are cell centres (x + 0.5,
- * y + 0.5). Everything starts as wall; generators carve floors, paths,
- * water and pits, then place objects and enemies.
- */
 import { Tile, slot, type Enemy, type GameSpec, type Spawn } from "@gen/spec";
 import { AreaBuilder, type GateSpec, type SpawnProps } from "../canvas";
 import { Content, isFlying } from "../content";
@@ -24,7 +19,6 @@ export class TopKit {
   readonly zones: TopZone[] = [];
   readonly floorMat: number;
   readonly pathMat: number;
-  /** Cells kept clear of furniture and obstacles (doors, paths, arrival). */
   readonly keep = new Set<number>();
 
   constructor(readonly b: AreaBuilder, readonly spec: GameSpec, readonly plan: RegionPlan, readonly rng: Rng) {
@@ -46,7 +40,6 @@ export class TopKit {
     for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) this.carve(x, y, path);
   }
 
-  /** A blob with a wobbly edge: organic clearings. */
   carveBlob(cx: number, cy: number, rx: number, ry: number, path = false): void {
     const wob = this.rng.fork("blob", cx, cy);
     const k = [wob.range(0, 6.28), wob.range(0, 6.28), wob.range(0.08, 0.2)];
@@ -59,7 +52,6 @@ export class TopKit {
       }
   }
 
-  /** A winding path of a given width between two points. */
   carvePath(ax: number, ay: number, bx: number, by: number, width = 3, wander = 0.35): { x: number; y: number }[] {
     const pts: { x: number; y: number }[] = [];
     let x = ax, y = ay;
@@ -81,7 +73,6 @@ export class TopKit {
     return pts;
   }
 
-  /** Straight corridor between two cell centres (L-shaped), keeping it clear. */
   corridor(ax: number, ay: number, bx: number, by: number, width = 2): void {
     const h0 = Math.min(ax, bx), h1 = Math.max(ax, bx);
     for (let x = h0; x <= h1; x++) for (let k = 0; k < width; k++) { this.carve(x, ay + k); this.keep.add((ay + k) * this.w + x); }
@@ -97,7 +88,6 @@ export class TopKit {
     return walkable(this.b.get(x, y)) && this.b.get(x, y) !== Tile.Hazard;
   }
 
-  /** Free floor with every neighbour also walkable: room to stand and fight. */
   open(x: number, y: number, r = 1): boolean {
     for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (!this.isFloor(x + dx, y + dy)) return false;
     return true;
@@ -107,8 +97,6 @@ export class TopKit {
     if (!this.isFloor(x, y)) return false;
     return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !walkable(this.b.get(x + dx!, y + dy!)));
   }
-
-  /* ------------------------------------------------------------- objects */
 
   object(type: string, x: number, y: number, props?: SpawnProps, extra: Partial<Spawn> = {}): Spawn {
     return this.b.object(type, x + 0.5, y + 0.5, props, extra);
@@ -126,7 +114,6 @@ export class TopKit {
     return this.object("checkpoint", x, y);
   }
 
-  /** A door filling a corridor: w by h cells starting at (x, y). */
   door(x: number, y: number, w: number, h: number, gate?: GateSpec, extra: Partial<Spawn> = {}, ref?: string): Spawn {
     const props: SpawnProps = { w, h };
     if (gate) props.gate = { ...gate };
@@ -136,8 +123,6 @@ export class TopKit {
     if (ref) return this.b.spawn("object", ref, cx, cy, { props, ...extra });
     return this.b.object("door", cx, cy, props, extra);
   }
-
-  /* ------------------------------------------------------------- enemies */
 
   isSafe(x: number, y: number): boolean {
     return !this.safe.some((s) => Math.hypot(s.x - x, s.y - y) < s.r);
@@ -175,9 +160,7 @@ export class TopKit {
     return this.b.spawn("enemy", e.id, c.x + 0.5, c.y + 0.5, extra);
   }
 
-  /** A free floor cell near (x, y), spiralling outward. */
   freeNear(x: number, y: number, avoid: { x: number; y: number }[] = [], r0 = 0): { x: number; y: number } {
-    // Strict pass first (clear of kept cells and other spawns), then any floor at all.
     for (const strict of [true, false])
       for (let r = r0; r < (strict ? 15 : Math.max(this.w, this.h)); r++)
         for (let dy = -r; dy <= r; dy++)

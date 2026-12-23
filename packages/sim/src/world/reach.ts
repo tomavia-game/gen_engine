@@ -1,25 +1,8 @@
-/**
- * Walking reach: which tiles of the loaded area the player can walk to now, from where they stand.
- *
- * A 4-neighbour flood over the live grid from the origin tile: a tile is passable when the mover's mask lets
- * it through (`blocks` in grid.ts), so solid tiles, shut doors and gates (objects write Solid into the grid)
- * and, for a walker, water and pits stop it. The flood visits at most `REACH_LIMIT` tiles; past that a tile
- * counts as not reached (the callers ask "can the player walk there now", and no is the safe answer for a
- * place that far).
- *
- * Cached per grid (one per loaded area): the flood is kept while the grid's version (`Grid.ver`, bumped by
- * every tile write) and the mask are unchanged and the origin is still inside what it reached (for a flood
- * cut short, still the tile it started from). Buffers are allocated once per grid, so a query when nothing
- * changed allocates nothing and costs one array read. Deterministic, and independent of history (a loaded game
- * answers as the one that played on): the result depends on the live tiles and the origin tile only.
- */
 import { M, blocks, type Grid } from "./grid";
 
-/** Most tiles one flood visits (a large regional area is about this size; an open world is larger). */
 export const REACH_LIMIT = 24_000;
 
 interface Reach {
-  /** Tile i was reached by the flood stamped `stamp`. */
   seen: Uint32Array;
   stamp: number;
   queue: Int32Array;
@@ -32,7 +15,6 @@ interface Reach {
 
 const cache = new WeakMap<Grid, Reach>();
 
-/** The mover mask for walking reach: the player's, without crossing pits (falling in is not walking there). */
 export const walkMask = (playerMask: number): number => playerMask & ~M.PassPit;
 
 function flood(grid: Grid, r: Reach, ox: number, oy: number, mask: number): void {
@@ -72,11 +54,6 @@ function flood(grid: Grid, r: Reach, ox: number, oy: number, mask: number): void
   }
 }
 
-/**
- * Can a mover with `mask` standing at (ox, oy) walk to tile (tx, ty) now? The target tile must be reached; when
- * the mover could not stand on it (a foe hovering over water, a person behind a counter), one of its eight
- * neighbours.
- */
 export function canWalk(grid: Grid, mask: number, ox: number, oy: number, tx: number, ty: number): boolean {
   const { w, h } = grid;
   let r = cache.get(grid);

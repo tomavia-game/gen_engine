@@ -1,20 +1,3 @@
-/**
- * Run the whole pipeline for one prompt with a local host.
- *
- *   NODE_USE_ENV_PROXY=1 pnpm --filter @gen/pipeline gen "a game about being a lighthouse keeper's cat"
- *     [--no-images] [--out DIR] [--seed N] [--answer question=option ...] [--deadline MS] [--mature] [--open] [--static] [--savant] [--refs DIR]
- *
- * --savant runs every text stage on SubQ Savant (MODEL_PRESET=savant), as the site's
- * switch does.
- *
- * --mature stands for the creator ticking the 18+ box: it takes effect only when
- * intake found mature themes, as on the server.
- *
- * Writes intake.json, bundle.json, report.json, visuals.json, debug.json (timings, cost per
- * call, authoring sections) and generated images to the output folder
- * (default packages/pipeline/out/<slug>). Uses OpenAI stand-ins unless
- * ANTHROPIC_API_KEY is set.
- */
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -32,9 +15,7 @@ function parseArgs(argv: string[]) {
     const a = argv[i]!;
     if (a === "--no-images") out.noImages = true;
     else if (a === "--mature") out.mature = true;
-    // Stop after the text pass with static checks only (games the engine cannot play yet).
     else if (a === "--static") out.staticOnly = true;
-    // Generate open worlds before the engine enables them (PIPELINE_OPEN_WORLD=1).
     else if (a === "--open") out.open = true;
     else if (a === "--savant") out.savant = true;
     else if (a === "--out") out.outDir = argv[++i]!;
@@ -88,7 +69,6 @@ async function main() {
     async requestShots() {
       return null;
     },
-    // The reference library of this machine: one card per game made with --refs (docs/REFERENCES.md).
     ...(refsDir
       ? {
           async loadReferences(): Promise<ReferenceCard[]> {
@@ -124,9 +104,7 @@ async function main() {
   const total = Date.now() - t0;
   await writeFile(path.join(outDir, "bundle.json"), JSON.stringify(output.bundle, null, 2));
   await writeFile(path.join(outDir, "report.json"), JSON.stringify(output.report, null, 2));
-  // The visual plan's report (states, base art, state images): what the job stores as Job.visuals.
   if (output.visuals) await writeFile(path.join(outDir, "visuals.json"), JSON.stringify(output.visuals, null, 2));
-  // What a server does at publish: the card joins the library, so the next run can use it.
   if (output.reference) {
     const card: ReferenceCard = { ...output.reference, gameId: output.reference.gameId || gameId, version: 1, at: Date.now() };
     await writeFile(path.join(outDir, "reference.json"), JSON.stringify(card, null, 1) + "\n");
@@ -156,7 +134,6 @@ async function main() {
     ...warns.map((e) => `warn ${e.code} ${e.path}: ${e.message}`),
     ...(output.reuse?.lines ?? []).map((l) => `reuse ${l}`),
     ...debug.notes.map((n) => `note ${n}`),
-    // What the creator sees under "What we changed" (Job.changes).
     ...(output.changes ?? []).map((c) => `change ${c}`),
   ].join("\n");
   await writeFile(path.join(outDir, "summary.txt"), summary + "\n");

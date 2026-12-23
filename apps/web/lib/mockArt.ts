@@ -1,10 +1,3 @@
-/**
- * Procedural stand-in title cards for mock mode: layered painted ridges under
- * a glowing sky, so the progress reveal, gallery and share image can be
- * designed against something that looks like the real storybook art.
- * Mock only; real title cards come from the pipeline's image stage.
- */
-
 export type Motif = "beacon" | "lanterns" | "pines" | "lighthouse" | "tower" | "windmill";
 
 export interface ArtPalette {
@@ -147,7 +140,6 @@ function motifSvg(p: ArtPalette, pts: [number, number][], rand: () => number, co
   }
 }
 
-/** A 1280x720 SVG title card. Deterministic for a given palette key and seed. */
 export function titleCardSvg(key: string, seed = 7): string {
   const p = ART[key] ?? ART.ember;
   const rand = rng(seed * 9301 + key.length * 49297);

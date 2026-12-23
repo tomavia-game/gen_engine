@@ -6,7 +6,6 @@ import { inTable } from "./vocab_check";
 import { isOpenGenre, openFamilyFor } from "./open";
 
 const viewsOf = (v: "side" | "top" | "any") => (v === "any" ? (["side", "top"] as const) : ([v] as const));
-/** Valid in the recipe's view; for "any" recipes, valid in at least one view. */
 const okFor = (table: Parameters<typeof inTable>[0], id: string, v: "side" | "top" | "any", open = false) =>
   viewsOf(v).some((view) => inTable(table, id, view, open));
 
@@ -21,7 +20,6 @@ describe("genre recipes", () => {
 
   it("every vocabulary id exists and suits the recipe's view", () => {
     const bad: string[] = [];
-    // Open-world recipes may use open-world vocabulary that is not enabled yet (see open.ts).
     const check = (r: (typeof GENRE_RECIPES)[number], table: Parameters<typeof inTable>[0], ids: readonly string[]) => {
       for (const id of ids) if (!okFor(table, id, r.view, !!r.open)) bad.push(`${r.id}: ${table} ${id}`);
     };

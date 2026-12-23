@@ -1,4 +1,3 @@
-/** The suite page's tables: results, flags, tallies, and the per-item sample cards. */
 import Link from "next/link";
 import type { EvalItem, EvalRun, IndexEntry, MetricDef, Stat } from "@gen/evals/record";
 import { itemView } from "@gen/evals/catalogue";
@@ -9,10 +8,6 @@ import { coverageText, flagCellText, flagCount, humanize, resultsBehind, type Fl
 import { EstTag, JudgedTag, KindTag, kindColClass, MetricHeading, modelHref, providerLabel, Value } from "./parts";
 import styles from "./evals.module.css";
 
-/**
- * Rows are subjects, columns every metric a latest run reports; the best value per column is marked.
- * A cell a run does not report says so in words, and links to the run notes when the run has any.
- */
 export function ResultsTable({ entries, metrics, best, caption, unranked, suiteMetrics, notesFor, block }: { entries: IndexEntry[]; metrics: MetricDef[]; best: Map<string, Set<string>>; caption: string; unranked?: Map<string, string[]>; suiteMetrics?: MetricDef[]; notesFor?: Set<string>; block?: string }) {
   return (
     <div className={styles.scroller} tabIndex={0} role="region" aria-label={caption}>
@@ -70,7 +65,6 @@ export function ResultsTable({ entries, metrics, best, caption, unranked, suiteM
   );
 }
 
-/** The spread across repetitions in a table cell: short, with the full sentence as its title. */
 function CellSpread({ stat, metric }: { stat: Stat; metric: MetricDef }) {
   const full = spreadText(stat, metric.unit);
   if (!full || stat.repMin === undefined || stat.repMax === undefined) return null;
@@ -83,7 +77,6 @@ function CellSpread({ stat, metric }: { stat: Stat; metric: MetricDef }) {
   );
 }
 
-/** One cell per item and model, every repetition written out: "r1 yes · r2 – · r3 –" with "1 of 3" under it. */
 export function FlagTableView({ table, subjects, itemLabel }: { table: FlagTable; subjects: { id: string; label: string }[]; itemLabel: (id: string) => string }) {
   const rows = subjects.filter((s) => table.cells.has(s.id));
   return (
@@ -131,7 +124,6 @@ export function FlagTableView({ table, subjects, itemLabel }: { table: FlagTable
   );
 }
 
-/** Counted lists: one row per name (an issue code, a cut), one column per model, summed over every item. */
 export function TallyTableView({ table, subjects }: { table: TallyTable; subjects: { id: string; label: string }[] }) {
   const cols = subjects.filter((s) => table.cells.has(s.id));
   return (
@@ -168,13 +160,10 @@ export function TallyTableView({ table, subjects }: { table: TallyTable; subject
   );
 }
 
-/** One model's output for one item: the sample, its own numbers and any judged scores. */
 export function SampleCard({ run, item, metrics, heading, headingHref }: { run: EvalRun; item: EvalItem; metrics: MetricDef[]; heading: string; headingHref?: string }) {
   const defs = new Map(metrics.map((m) => [m.id, m]));
   const sample = item.samples?.[0];
   const reps = run.items.filter((i) => i.item === item.item).length;
-  // The item as its own block reports it: an edit shows the edit columns (its usable verdict among them), never the sheet checks.
-  // Only values with a column definition: a raw key is never shown as a label.
   const own = Object.entries(itemView(run.suite, item).metrics).filter(([k]) => !["ok", "seconds", "usd"].includes(k) && defs.has(k));
   return (
     <article className={item.ok ? styles.sample : styles.sampleFailed}>
@@ -183,7 +172,6 @@ export function SampleCard({ run, item, metrics, heading, headingHref }: { run: 
         <span className={item.ok ? styles.ok : styles.error}>{item.ok ? "finished" : "failed"}</span>
       </div>
       {sample ? (
-        // Plain <img>: samples are small static WebP files; the image optimiser adds nothing for them.
         // eslint-disable-next-line @next/next/no-img-element
         <img className={styles.sampleImg} src={sample} width={256} height={256} loading="lazy" decoding="async" alt={`${heading}: output for ${item.item}, repetition ${item.rep}`} />
       ) : null}

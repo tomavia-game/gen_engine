@@ -3,23 +3,12 @@ import type { InputKind, InputSource } from "../contracts";
 import { createDomInput } from "./dom";
 
 export interface InputOptions {
-  /** Element that receives keyboard focus and pointer events (the game container). */
   target: HTMLElement;
   view: View;
-  /** Top view: aim with the mouse / right stick when the game uses twin-stick aiming. */
   twinStick: boolean;
-  /** Device to assume before any input arrives. Defaults to touch on coarse-pointer devices, else keyboard. */
   initialKind?: InputKind;
 }
 
-/**
- * Keyboard, mouse, gamepad and touch input.
- *
- * The returned object is also a `GameInput` (see `isGameInput`): the HUD uses
- * its extra methods to switch between game and menu mode, receive menu
- * navigation, tell it which buttons the game uses, and feed touch controls.
- * Mouse aim (`read(aimFrom)`) is in CSS pixels relative to `target`.
- */
 export function createInput(options: InputOptions): InputSource {
   return createDomInput(options);
 }

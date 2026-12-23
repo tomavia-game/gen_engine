@@ -1,35 +1,3 @@
-// Acceptance flow for controls a user can edit (docs/feedback/streams/d-controls.md, ACCEPTANCE rows
-// 2.5 and 2.6), in headless Chromium against the real API with the fixture pipeline:
-//   a. on the design sheet of a side-view game, change two bindings by pressing keys (Jump to Z,
-//      Attack to X), see the summary and status say so, and build;
-//   b. a clash is swapped on the sheet with a plain line, and refused by the server with a 400
-//      that names both actions;
-//   c. the built game's spec carries the bindings, Z jumps and Space does not, the pause menu's
-//      list names Z;
-//   d. Pause, Controls: rebind Jump to C; after a reload C still jumps;
-//   e. as the creator, "Save as this game's controls": the saved line, the next version, the game
-//      not restarted; a second save without a change publishes nothing;
-//   f. a fresh browser gets the creator's saved controls (bundle, key, hint) and no creator tools;
-//   g. an open world shows its Driving rows with their keys on the sheet and in Pause, Controls;
-//   i. on that open world, a player with a save reloads after the creator saved new controls: Continue
-//      is still offered and loads the save, and the new keys are in force;
-//   h. screenshots of the sheet section, the in-game Controls screen and the fresh browser's hint.
-// No model call: the site must run the fixture pipeline (PIPELINE=fake).
-//
-// Usage (from the repo root; Playwright resolves from the machine's global NODE_PATH):
-//   scripts/heavy.sh --browser node apps/web/scripts/controls-flow.mjs --serve fake
-//   node apps/web/scripts/controls-flow.mjs --base http://localhost:3000 --out DIR   # a site already running with PIPELINE=fake
-// Flags:
-//   --serve fake|none   fake starts `next dev` with the real API in process and the fixture pipeline;
-//                       none (default) uses the site at --base and starts nothing
-//   --port N            port for --serve (default 3101)
-//   --base URL          the site (default http://localhost:<port>)
-//   --out DIR           screenshots (default apps/web/scripts/out/controls-flow, git-ignored)
-//   --make-timeout MS   making one game (default 600000)
-//   --step-ms MS        FAKE_PIPELINE_STEP_MS for --serve fake (default 150)
-// Environment: GEN_ACCESS_CODE, when the site asks for an access code (CREATE_ACCESS_CODE on the server).
-// The flow makes three jobs from one address: a site run with --base must allow that many in its daily
-// limit (MAX_JOBS_PER_IP_PER_DAY, default 8; a fresh DATA_DIR resets the count).
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { mkdir, mkdtemp } from "node:fs/promises";
@@ -58,7 +26,6 @@ const secs = () => `${Math.round((Date.now() - T0) / 1000)} s`;
 
 const results = [];
 let failed = false;
-/** The page a failed step screenshots. */
 let current;
 async function check(step, fn) {
   try {
@@ -88,13 +55,10 @@ const assert = (cond, msg) => {
 };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-/* ------------------------------------------------------------ the server */
-
 let server;
 async function startServer() {
   if (serve === "none") return;
   if (serve !== "fake") throw new Error(`--serve ${serve}: only "fake" or "none"`);
-  // A data folder of its own per run, outside the watched app, so earlier runs' jobs never count against the per-address daily limit.
   const env = { ...process.env, PORT: String(port), PIPELINE: "fake", FAKE_PIPELINE_STEP_MS: stepMs, DATA_DIR: await mkdtemp(join(tmpdir(), "controls-flow-")) };
   delete env.NEXT_PUBLIC_MOCK_API;
   delete env.CREATE_ACCESS_CODE;
@@ -111,7 +75,6 @@ async function startServer() {
         return;
       }
     } catch {
-      /* not yet */
     }
     await new Promise((r) => setTimeout(r, 1000));
   }
@@ -123,11 +86,8 @@ function stopServer() {
   try {
     process.kill(-server.pid, "SIGTERM");
   } catch {
-    /* gone */
   }
 }
-
-/* --------------------------------------------------------------- helpers */
 
 async function api(path, init) {
   const res = await fetch(`${base}${path}`, init);
@@ -146,7 +106,6 @@ async function bundleOf(game) {
   return res.json();
 }
 
-/** Home page to the design sheet; returns the job id. */
 async function sheetFor(page, prompt) {
   await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
   await page.waitForLoadState("networkidle", { timeout: 120_000 }).catch(() => {});
@@ -156,15 +115,12 @@ async function sheetFor(page, prompt) {
     assert(accessCode, "the site asks for an access code: set GEN_ACCESS_CODE");
     await code.fill(accessCode);
   }
-  // The first page of a freshly started dev server compiles on demand; on a busy machine the
-  // form is not ready to be clicked within the default 30 s (seen twice with the suites running).
   await page.locator("form button[type=submit]").first().click({ timeout: 180_000 });
   await page.waitForURL(/\/make\//, { timeout: 120_000 });
   await page.waitForSelector("[data-testid=controls-section]", { timeout: 120_000 });
   return decodeURIComponent(new URL(page.url()).pathname.split("/")[2]);
 }
 
-/** Untick "Show me the plan first" and press Generate. */
 async function generate(page) {
   const review = page.locator("input[name=review]");
   if (await review.isChecked()) await review.uncheck();
@@ -173,7 +129,6 @@ async function generate(page) {
   await submit.click();
 }
 
-/** Waits on the progress screen until the play page opens. */
 async function untilPlayPage(page) {
   const deadline = Date.now() + makeTimeout;
   while (!/\/g\//.test(page.url())) {
@@ -186,7 +141,6 @@ async function untilPlayPage(page) {
   return decodeURIComponent(new URL(page.url()).pathname.split("/")[2]);
 }
 
-/** Polls a job by the API until it is done; uploads no screenshots when it asks (as the page does when it cannot take them). */
 async function untilJobDone(jobId) {
   const deadline = Date.now() + makeTimeout;
   let posted = false;
@@ -204,7 +158,6 @@ async function untilJobDone(jobId) {
   }
 }
 
-/** Publish from the play bar when the game is still private (the gallery stream may publish it already). */
 async function publishIfPrivate(page) {
   await page.waitForSelector("[data-version]", { timeout: 60_000 });
   const publish = page.getByRole("button", { name: /^Publish$/ });
@@ -215,7 +168,6 @@ async function publishIfPrivate(page) {
   }
 }
 
-/** In-page reads of the PlayerController (`[data-gen-player].__genPlayer`). */
 const playerState = (page) =>
   page.evaluate(() => {
     const s = document.querySelector("[data-gen-player]")?.__genPlayer?.state;
@@ -224,7 +176,6 @@ const playerState = (page) =>
     return { mode: s.mode, tick: s.tick, x: p?.x, y: p?.y, vy: p?.vy, z: p?.z };
   });
 
-/** Waits for the player, then presses Enter (title, intro, dialogue) until the game is being played. */
 async function enterPlay(page) {
   await page.waitForFunction(() => document.querySelector("[data-gen-player]")?.__genPlayer?.state, null, { timeout: 180_000 });
   await page.focus("[data-gen-player]").catch(() => {});
@@ -237,7 +188,6 @@ async function enterPlay(page) {
   }
   const s = await playerState(page);
   assert(s?.mode === "playing", `the game is in mode ${s?.mode}`);
-  // Settle: the player stands on the ground (no vertical speed) for a moment.
   await page.waitForFunction(
     (t0) => {
       const s = document.querySelector("[data-gen-player]")?.__genPlayer?.state;
@@ -250,10 +200,6 @@ async function enterPlay(page) {
   return s;
 }
 
-/**
- * Holds a key and watches the sim (not the clock): whether the player left the ground within
- * 30 ticks. Returns the rise in tiles. Waits for the player to land again afterwards.
- */
 async function rise(page, code) {
   await page.focus("[data-gen-player]").catch(() => {});
   await page.evaluate(() => {
@@ -281,7 +227,6 @@ async function rise(page, code) {
     window.__jump.on = false;
     window.__jump.upAt = document.querySelector("[data-gen-player]").__genPlayer.state.tick;
   });
-  // Let the jump finish and the player land before the next one.
   await page.waitForFunction(
     () => {
       const j = window.__jump;
@@ -309,18 +254,15 @@ async function closePause(page) {
     await page.waitForTimeout(300);
   }
 }
-/** Keys the pause menu's controls list shows for a row name ("Jump"). */
 const pauseListKeys = (page, name) =>
   page.evaluate((n) => {
     const row = [...document.querySelectorAll(".gx-pause .gx-controls .gx-ctrl-row")].find((r) => r.firstElementChild?.textContent?.trim() === n);
     if (!row) return null;
     return [...row.querySelectorAll(".gx-glyph")].map((g) => g.getAttribute("aria-label") ?? g.textContent ?? "").join(" | ") || row.textContent;
   }, name);
-/** Every on-screen hint line (the sim's token text) that mentions a word. */
 const hintsWith = (page, word) =>
   page.evaluate((w) => [...document.querySelectorAll(".gx-toktext")].map((e) => e.getAttribute("aria-label") ?? "").filter((t) => new RegExp(w, "i").test(t)), word);
 
-/** Pause, Controls, Change on a row, press a key; returns the status line. */
 async function rebindInMenu(page, action, code) {
   await page.click("[data-gx-controls-open]");
   await page.waitForSelector("[data-gx-ctl]");
@@ -331,7 +273,6 @@ async function rebindInMenu(page, action, code) {
   return (await page.textContent("[data-gx-ctl-status]"))?.trim() ?? "";
 }
 
-/** The status line's words, without its Undo button. */
 const sheetStatus = async (page) =>
   page.evaluate(() => {
     const p = document.querySelector("[data-testid=controls-status]")?.cloneNode(true);
@@ -348,15 +289,7 @@ async function captureOnSheet(page, action, slot, code) {
   return sheetStatus(page);
 }
 
-/**
- * The Driving rows of an open world and the key caps they must show. Accelerate and Brake follow
- * Move up and Move down; the handbrake, the horn and Get out have rows of their own (design
- * review 15) on the keys they had: Dash's Shift and Space, G, Talk's E. (The horn row showed
- * Jump's G and Space while it followed Jump; Space is the handbrake in a vehicle.)
- */
 const DRIVING = { accelerate: ["W", "Up"], brake: ["S", "Down"], handbrake: ["Shift", "Space"], horn: ["G"], exit: ["E"] };
-
-/* ------------------------------------------------------------------ flow */
 
 await mkdir(out, { recursive: true });
 await startServer();
@@ -372,7 +305,6 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
-  // g (first half, so the open world builds while the side-view steps run): the sheet's Driving rows.
   let openJob = "";
   let openGame = "";
   const openSheet = await check("g1. open world: the sheet's Controls section shows the Driving rows with their keys", async () => {
@@ -390,7 +322,6 @@ try {
     await page.locator("[data-testid=controls-row-accelerate]").scrollIntoViewIfNeeded();
     await shot(page, "sheet-open-driving");
     await generate(page);
-    // The build runs on the server; this page goes on to the side-view game once it has started.
     for (let i = 0; i < 60; i++) {
       const { body } = await api(`/api/jobs/${encodeURIComponent(openJob)}`);
       if ((body.job ?? body).status !== "questions") break;
@@ -400,7 +331,6 @@ try {
   });
   const openDone = openSheet ? untilJobDone(openJob).then((j) => j, (e) => e) : null;
 
-  // a. The side-view sheet.
   let sideJob = "";
   const sheetOk = await check("a1. side view sheet: Controls section opens on the usual controls", async () => {
     sideJob = await sheetFor(page, "A tiny knight climbs a frozen mountain to ring the bell at the top");
@@ -433,7 +363,6 @@ try {
     const s = await sheetSummary(page);
     const issues = await page.locator("[data-testid=controls-issues]").count();
     assert(issues === 0, "issues are listed after a swap");
-    // Undo puts back the controls as they were before that one change.
     await page.click("[data-testid=controls-undo]");
     const back = await sheetSummary(page);
     const undone = await rowText(page, "special");
@@ -477,7 +406,6 @@ try {
     return `${m.page} px in ${m.view} px`;
   });
 
-  // The lead saw both on the live sheet: the sticky top bar over the section's heading, and a Reset that looked switched off.
   await check("a5. the heading clears the site's top bar and Reset reads as a button, desktop and phone", async () => {
     const seen = [];
     for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
@@ -504,7 +432,6 @@ try {
     return seen.join("; ");
   });
 
-  // b. The server refuses a clash it is sent directly.
   await check("b2. the server refuses one key on two actions with a 400 naming both", async () => {
     const created = await api("/api/jobs", {
       method: "POST",
@@ -524,7 +451,6 @@ try {
     return `400 "${msg}"`;
   });
 
-  // Build the side-view game through the UI.
   let gameId = "";
   const built = await check("a5. Generate builds the game and opens its play page", async () => {
     await generate(page);
@@ -534,7 +460,6 @@ try {
   if (!built) throw new Error("no side-view game");
   await publishIfPrivate(page);
 
-  // c. The built game obeys the sheet.
   await check("c1. the built game's spec.controls holds the two bindings", async () => {
     const g = await gameRecord(gameId);
     const b = await bundleOf(g);
@@ -556,7 +481,6 @@ try {
     await openPause(page);
     const jump = await pauseListKeys(page, "Jump");
     assert(jump && /\bZ\b/.test(jump) && !/Space/.test(jump), `pause list Jump "${jump}"`);
-    // The attack row is named after the weapon; find it by its key.
     const xRow = await page.evaluate(() =>
       [...document.querySelectorAll(".gx-pause .gx-controls .gx-ctrl-row")]
         .map((r) => `${r.firstElementChild?.textContent?.trim()}: ${[...r.querySelectorAll(".gx-glyph")].map((g) => g.getAttribute("aria-label") ?? g.textContent ?? "").join(" | ")}`)
@@ -567,7 +491,6 @@ try {
     return `pause list Jump "${jump}", "${xRow}"; ${hints.length ? `hints ${JSON.stringify(hints)}` : "no jump hint on screen"}`;
   });
 
-  // d. Rebind in the pause menu, reload, still there.
   await check("d1. Pause, Controls: change Jump to C", async () => {
     const line = await rebindInMenu(page, "jump", "KeyC");
     assert(/Jump is now C/.test(line), `status "${line}"`);
@@ -588,7 +511,6 @@ try {
     return `C ${c.toFixed(2)} tiles, Z ${z.toFixed(2)}; stored ${stored.join(", ")}`;
   });
 
-  // e. Save as this game's controls.
   let savedVersion = 0;
   await check("e1. Save as this game's controls: saved line, next version, game not restarted", async () => {
     const v0 = (await gameRecord(gameId)).version;
@@ -629,7 +551,6 @@ try {
   });
   await closePause(page);
 
-  // f. A fresh browser: no localStorage, not the creator.
   await check("f1. a fresh browser gets the saved controls: bundle, key, hint; no creator tools", async () => {
     const other = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
     const p2 = await other.newPage();
@@ -665,7 +586,6 @@ try {
     }
   });
 
-  // g (second half): the open world's Pause, Controls.
   if (!openDone) skip("g2. open world: Pause, Controls shows the Driving rows with their keys", "the open-world job did not start");
   else {
     await check("g2. open world: Pause, Controls shows the Driving rows with their keys", async () => {
@@ -673,7 +593,6 @@ try {
       if (job instanceof Error) throw job;
       openGame = job.gameId;
       const id = openGame;
-      // Back to the build's page, as the creator would: it remembers the game's edit token and opens the game.
       await page.goto(`${base}/make/${encodeURIComponent(openJob)}`, { waitUntil: "domcontentloaded" });
       await untilPlayPage(page);
       await enterPlay(page);
@@ -694,7 +613,6 @@ try {
     });
   }
 
-  // i. A player with a save; the creator saves new controls; the player reloads and still has Continue.
   if (!openGame) skip("i1. open world: a player's save survives the creator saving new controls (Continue, new keys)", "no open-world game");
   else {
     await check("i1. open world: a player's save survives the creator saving new controls (Continue, new keys)", async () => {
@@ -703,13 +621,10 @@ try {
       try {
         await p3.goto(`${base}/g/${encodeURIComponent(openGame)}`, { waitUntil: "domcontentloaded" });
         await enterPlay(p3);
-        // Walk a little so the save holds a state of its own.
         await p3.keyboard.down("KeyD");
         const t = (await playerState(p3)).tick;
         await p3.waitForFunction((t0) => document.querySelector("[data-gen-player]").__genPlayer.state.tick > t0 + 20, t, { timeout: 120_000 });
         await p3.keyboard.up("KeyD");
-        // The game saves at safehouses, beds, mission ends and every two minutes of play (about twenty minutes under
-        // software WebGL); the flow hands the runtime's save writer the sim's own save event instead of waiting.
         const saved = await p3.evaluate(() => {
           const c = document.querySelector("[data-gen-player]").__genPlayer;
           const events = [{ t: "save", label: "Controls flow" }];
@@ -720,7 +635,6 @@ try {
         });
         assert(saved.wrote && saved.keys.length, `no save written: ${JSON.stringify(saved)}`);
         current = page;
-        // The creator: Jump from G to N in Pause, Controls, then save for everyone.
         const v0 = (await gameRecord(openGame)).version;
         if (!(await page.locator("[data-gx-ctl]").count())) {
           await openPause(page);
@@ -738,7 +652,6 @@ try {
         const g1 = await gameRecord(openGame);
         assert(g1.version === v0 + 1, `version ${v0} -> ${g1.version}`);
         current = p3;
-        // The player comes back.
         await p3.reload({ waitUntil: "domcontentloaded" });
         await p3.waitForFunction(() => document.querySelector("[data-gen-player]")?.__genPlayer?.state, null, { timeout: 180_000 });
         const cont = p3.getByRole("button", { name: /Continue/ });

@@ -1,14 +1,7 @@
-/**
- * Canvas drawing shared by the minimap and the map screen. The ground is drawn from
- * one small offscreen canvas per chunk (pixels from geo.ts), built on first use and
- * rebuilt only for chunks the player's edits touch. Markers, the route and the player
- * are drawn on top in screen space so they stay upright and the same size at any zoom.
- */
 import type { Area, BuiltWorld, GameSpec } from "@gen/spec";
 import { blockKinds, chunkGrid, chunkPixels, chunksOfCells, editMap, isExplored, type MapPalette, type Pt } from "./geo";
 import type { MarkerStyle } from "./markers";
 
-/** Pixels per tile in the cached chunk images. */
 const PPT = 3;
 
 export class ChunkCanvases {
@@ -22,7 +15,6 @@ export class ChunkCanvases {
     this.kinds = blockKinds(world, spec);
   }
 
-  /** Apply the sim's edits; only chunks whose cells changed are redrawn. */
   sync(edits: { rev: number; cells: number[] } | undefined): void {
     if (!edits || edits.rev === this.rev) return;
     const stale = chunksOfCells(this.area, this.cells);
@@ -51,7 +43,6 @@ export class ChunkCanvases {
 
 const caches = new WeakMap<Area, Map<MapPalette, ChunkCanvases>>();
 
-/** One chunk cache per area and palette, shared by the minimap and the map screen. */
 export function chunkCanvases(area: Area, world: BuiltWorld, spec: GameSpec, pal: MapPalette): ChunkCanvases {
   let m = caches.get(area);
   if (!m) caches.set(area, (m = new Map()));
@@ -60,12 +51,10 @@ export function chunkCanvases(area: Area, world: BuiltWorld, spec: GameSpec, pal
   return c;
 }
 
-/** A view of the map: centre in tiles, CSS pixels per tile, rotation and the canvas size in CSS pixels. */
 export interface Cam {
   cx: number;
   cy: number;
   scale: number;
-  /** Radians the world is turned on screen (minus the camera yaw). */
   rot: number;
   w: number;
   h: number;
@@ -83,7 +72,6 @@ export function toWorld(cam: Cam, sx: number, sy: number): Pt {
   return { x: cam.cx + dx * c - dy * s, y: cam.cy + dx * s + dy * c };
 }
 
-/** Ground chunks in view, with fog over unexplored ones. */
 export function drawGround(ctx: CanvasRenderingContext2D, cam: Cam, cc: ChunkCanvases, explored: Uint8Array | null, fog: string): void {
   const area = cc.area;
   const { size, cols, rows } = chunkGrid(area);
@@ -96,7 +84,6 @@ export function drawGround(ctx: CanvasRenderingContext2D, cam: Cam, cc: ChunkCan
   ctx.imageSmoothingEnabled = cam.scale < PPT * 1.2;
   const c0 = Math.max(0, Math.floor((cam.cx - reach) / size)), c1 = Math.min(cols - 1, Math.floor((cam.cx + reach) / size));
   const r0 = Math.max(0, Math.floor((cam.cy - reach) / size)), r1 = Math.min(rows - 1, Math.floor((cam.cy + reach) / size));
-  // A hair of overlap hides seams between chunk images at fractional scales.
   const ov = 0.6 / cam.scale;
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
@@ -114,7 +101,6 @@ export function drawGround(ctx: CanvasRenderingContext2D, cam: Cam, cc: ChunkCan
   ctx.restore();
 }
 
-/** The GPS route as a thick line with a dark casing, in screen space. */
 export function drawRoute(ctx: CanvasRenderingContext2D, cam: Cam, pts: readonly Pt[], color: string, width: number): void {
   if (pts.length < 2) return;
   ctx.save();
@@ -135,7 +121,6 @@ export function drawRoute(ctx: CanvasRenderingContext2D, cam: Cam, pts: readonly
   ctx.restore();
 }
 
-/** The wanted search circle. */
 export function drawSearch(ctx: CanvasRenderingContext2D, cam: Cam, c: { x: number; y: number; r: number }, on: boolean): void {
   const s = toScreen(cam, c.x, c.y);
   ctx.save();
@@ -158,7 +143,6 @@ function path2d(d: string): Path2D | null {
   return p;
 }
 
-/** A marker: a coloured disc with a white outline and its icon. `r` is the disc radius in CSS pixels. */
 export function drawMarker(ctx: CanvasRenderingContext2D, st: MarkerStyle, x: number, y: number, r: number, ring = false): void {
   ctx.save();
   if (ring) {
@@ -188,14 +172,12 @@ export function drawMarker(ctx: CanvasRenderingContext2D, st: MarkerStyle, x: nu
     ctx.lineWidth = 2.4;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    // Light discs (race checkpoints, the target) need a dark icon to read.
     ctx.strokeStyle = st.color === "#f8fafc" || st.color === "#ffd23f" ? "#1a1408" : "#fff";
     ctx.stroke(p);
   }
   ctx.restore();
 }
 
-/** The player: an arrow pointing along `angle` (screen radians, 0 = right). */
 export function drawPlayer(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, r: number): void {
   ctx.save();
   ctx.translate(x, y);
@@ -217,7 +199,6 @@ export function drawPlayer(ctx: CanvasRenderingContext2D, x: number, y: number, 
   ctx.restore();
 }
 
-/** Text with a dark halo, for district names and labels on the map. */
 export function drawLabel(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, font: string, color = "#fff"): void {
   ctx.save();
   ctx.font = font;
@@ -232,7 +213,6 @@ export function drawLabel(ctx: CanvasRenderingContext2D, text: string, x: number
   ctx.restore();
 }
 
-/** Size a canvas's backing store to its CSS box at the device pixel ratio; true when it changed. */
 export function fitCanvas(c: HTMLCanvasElement): { w: number; h: number; dpr: number; changed: boolean } {
   const dpr = Math.min(2, (typeof window !== "undefined" && window.devicePixelRatio) || 1);
   const w = c.clientWidth, h = c.clientHeight;

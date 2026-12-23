@@ -1,14 +1,7 @@
-/**
- * The figures the method page states, computed from the loaded index and run files so they cannot go
- * stale. Pure: the caller passes the index, a way to read a run and the gold set's agreement file;
- * nothing here touches the disk. Every field is optional where the data may lack it, and the text in
- * `method-text.ts` leaves a sentence out rather than print a number it does not have.
- */
 import type { EvalIndex, EvalRun, IndexEntry, MetricDef, SuiteInfo } from "@gen/evals/record";
 import { latestRuns, rankOn, unrankedRuns } from "./rank";
 import { commonItemLabels } from "./suite";
 
-/** `packages/evals/src/suites/match/gold/agreement.json`: how far the two labellers of the gold set agree. */
 export interface Agreement {
   first: string;
   second: string;
@@ -22,12 +15,9 @@ export interface RankGroup {
 
 export interface EditFacts {
   label: string;
-  /** Edits the limb hint flagged, and edits in the run. */
   flagged: number;
   edits: number;
-  /** `edit.usable` from the index when the run reports it: the share and the count behind it. */
   usable?: { mean: number; n: number };
-  /** The "hurt" edits of the inkpot: how many, the judges' faithfulness range, how many passed the measured checks. */
   jarHurt?: { n: number; faithMin: number; faithMax: number; passed: number };
 }
 
@@ -35,38 +25,26 @@ export interface GameFacts {
   label: string;
   shipped: number;
   of: number;
-  /** Per view prompt ("side", "top"): shipped and run. */
   byItem: Record<string, { ok: number; of: number }>;
-  /** Failed results, and how many of them the run file marks as caused by the engine (flag `cause: "engine"`). */
   failed: number;
   engineCaused: number;
 }
 
 export interface MethodFacts {
-  /** Newest date among the latest runs, "14 December 2026". */
   date?: string;
-  /** Models and line-ups with at least one run. */
   subjects: number;
-  /** Subjects with at least one ranked latest run, by kind, as labels. */
   ranked: { image: string[]; text: string[]; lineup: string[] };
-  /** Subjects with runs but no ranked number anywhere. */
   neverRanked: string[];
   image?: { sheets: number; edits: number; editModels: string[] };
-  /** Earlier, unranked runs of the whole-games suite. */
   earlierGames?: { runs: number; games: number; openWorlds: number; lineups: string[] };
   games: GameFacts[];
-  /** Labels of the games every compared line-up shipped: the items the shipped-only games columns are ranked on. */
   commonGames: string[];
-  /** Judged readability of the drawing suite, as the board ranks it. */
   vectorBoard: RankGroup[];
-  /** Ranked text models whose drawings were not all valid. */
   vectorNotAllValid: string[];
-  /** Fewest sheets any ranked image model passed the library's checks on, of how many. */
   imageChecks?: { passed: number; of: number };
   styleFirst: string[];
   speed?: { fast: string; slow: string; ratio: number; fastUsd?: number; slowUsd?: number };
   edits: EditFacts[];
-  /** True when the suite has a size check on edits (a metric `edit.…size…`). */
   editSizeCheck: boolean;
   picking?: { models: number; lo: number; hi: number; baseline?: number; allTie: boolean; metricLabel: string };
   agreement?: { overlap: number; kappa: number; slots: number; labellers: string };
@@ -76,7 +54,6 @@ const LONG_DATE = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { d
 
 const isEdit = (item: string) => item.startsWith("edit-");
 
-/** The board's order as groups of tied labels: [[A, B, C], [D], [E, F, G]]. */
 export function rankGroups(entries: IndexEntry[], metric: MetricDef): RankGroup[] {
   const out: RankGroup[] = [];
   for (const r of rankOn(entries, metric).ranked) {
@@ -93,7 +70,6 @@ export function methodFacts(index: EvalIndex, loadRun: (e: IndexEntry) => EvalRu
   const latest = latestRuns(index);
   const dates = latest.map((r) => r.date).sort();
 
-  // Ranked: a latest run ranked on at least one ranked metric of its suite.
   const rankedIds = new Set<string>();
   for (const s of index.suites) {
     const off = new Set(unrankedRuns(index, s).map((u) => u.entry.id));
@@ -104,12 +80,10 @@ export function methodFacts(index: EvalIndex, loadRun: (e: IndexEntry) => EvalRu
   const rankedSubjects = new Set(rankedEntries.map((e) => e.subject.id));
   const neverRanked = [...new Map(index.runs.filter((r) => !rankedSubjects.has(r.subject.id)).map((r) => [r.subject.id, r.subject.label])).values()];
 
-  // Image suite: sheets and edits, checks, style, speed, the edits.
   const img = suite("image-gen");
   const imgRanked = rankedEntries.filter((e) => e.suite === "image-gen");
   const imgRuns = imgRanked.map((e) => ({ e, run: loadRun(e) }));
   const image = img ? { sheets: img.items.filter((i) => !isEdit(i.id)).length, edits: img.items.filter((i) => isEdit(i.id)).length, editModels: imgRuns.filter((x) => x.run.items.some((i) => isEdit(i.item))).map((x) => x.e.subject.label) } : undefined;
-  // The sheets' validity column: "Passes library checks".
   const checksId = metricOf(img, (m) => m.category === "validity" && m.scope !== "edits" && !m.id.startsWith("edit."))?.id ?? "checksPassed";
   let imageChecks: MethodFacts["imageChecks"];
   for (const { run } of imgRuns) {
@@ -155,7 +129,6 @@ export function methodFacts(index: EvalIndex, loadRun: (e: IndexEntry) => EvalRu
   }
   const editSizeCheck = !!img?.metrics.some((m) => /^edit\..*size/i.test(m.id));
 
-  // Drawing suite: the judged readability board, and who did not always draw valid SVG.
   const vec = suite("vector");
   const vecLatest = latestRuns(index, "vector");
   const readability = metricOf(vec, (m) => m.id === "judged.readability");
@@ -163,7 +136,6 @@ export function methodFacts(index: EvalIndex, loadRun: (e: IndexEntry) => EvalRu
   const validity = metricOf(vec, (m) => m.category === "validity");
   const vectorNotAllValid = validity ? rankedEntries.filter((e) => e.suite === "vector" && e.summary[validity.id] && e.summary[validity.id]!.mean < 1).map((e) => e.subject.label) : [];
 
-  // Picking suite: agreement with the labels both labellers accept.
   const match = suite("match");
   const both = metricOf(match, (m) => m.id === "goldAgreementBoth");
   let picking: MethodFacts["picking"];
@@ -187,7 +159,6 @@ export function methodFacts(index: EvalIndex, loadRun: (e: IndexEntry) => EvalRu
     agreementFacts = { overlap: agreement.overall.overlap, kappa: agreement.overall.kappa, slots: agreement.overall.slots, labellers: `${name(agreement.first)} and ${name(agreement.second)}` };
   }
 
-  // Whole games: the ranked line-ups, and the earlier single runs.
   const games: GameFacts[] = [];
   for (const e of rankedEntries.filter((x) => x.suite === "games")) {
     const run = loadRun(e);

@@ -1,12 +1,3 @@
-/**
- * "Rescue" that is only a conversation (#106). The regional objectives have no escort or free
- * objective and nothing moves a person home after their stage, so a talk stage written as
- * "Free Pell in the Upper Stacks" is a talk, and Pell stays where he was. Until the engine can
- * move the person (see docs/study/ROOT-CAUSES.md #106 for the field it would take), the text
- * must not promise more than happens: such a stage reads "Find <name> in <place>", and a
- * sentence in the win text or in that person's lines that says they went home or got back is
- * dropped. Regional games only.
- */
 import type { GameSpec } from "@gen/spec";
 
 const RESCUE = /^(?:Rescue|Free|Save)\b/i;

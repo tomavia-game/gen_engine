@@ -1,11 +1,3 @@
-/**
- * Genre recipes: the starting shape for each kind of game this runtime makes.
- *
- * Intake picks a genre; the design brief starts from its recipe and the pattern
- * cards it links, then bends both to the prompt. Every vocabulary id here is
- * typed against @gen/spec and checked by tests against the recipe's view (and,
- * for region plans, against the layout's view).
- */
 import type {
   AbilityId, AimMode, BeatId, BlockKind, BossMovement, BossPattern, DistrictStyle, EnemyArchetype, FactionKind, LayoutId,
   LightingId, MissionKind, MusicMood, ObjectiveType, OpenFamily, PoiKind, ToolKind, UpgradeStat, VehicleKind, WeaponKind,
@@ -16,7 +8,6 @@ import { GENRES, type GenreId } from "./genre_ids";
 export { GENRES, type GenreId } from "./genre_ids";
 
 export interface RegionPlan {
-  /** What this region does in the game: "tutorial stage", "dungeon", "finale arena". */
   role: string;
   layout: LayoutId;
   size: "S" | "M" | "L";
@@ -26,33 +17,21 @@ export interface RegionPlan {
 
 export interface EnemyMix {
   name: string;
-  /** Archetypes, highest weight first. */
   archetypes: EnemyArchetype[];
   why: string;
 }
 
-/**
- * The open-world part of a recipe (docs/OPENWORLD.md). Present only on the
- * open-world genres; its ids may be open-world vocabulary that is not enabled
- * yet (validated with `open` in vocab_check).
- */
 export interface OpenRecipe {
   family: OpenFamily;
-  /** District count and how to lay them out. */
   districts: string;
   styles: DistrictStyle[];
-  /** Point-of-interest kinds a world of this family usually has. */
   pois: PoiKind[];
   vehicles: VehicleKind[];
   factions: FactionKind[];
-  /** Block kinds and tool kinds of the survival ladder (survival and both). */
   blocks: BlockKind[];
   tools: ToolKind[];
-  /** Story missions in order: kind, then what it asks and what it opens. */
   missions: { kind: MissionKind; shape: string }[];
-  /** Side activities worth offering. */
   activities: string[];
-  /** Day and night, wanted level and money in one or two sentences. */
   systems: string;
 }
 
@@ -60,31 +39,25 @@ export interface GenreRecipe {
   id: GenreId;
   name: string;
   view: "side" | "top" | "any";
-  /** The experience in two or three sentences. */
   summary: string;
   player: {
-    /** Abilities at the start. */
     start: AbilityId[];
-    /** Abilities granted during play, in order. */
     earned: AbilityId[];
     weapons: WeaponKind[];
     aim: AimMode;
     hp: number;
     speed: number;
-    /** Side view only. */
     jump?: number;
     note: string;
   };
   regions: {
     count: [number, number];
     note: string;
-    /** Example plan, in play order. */
     plan: RegionPlan[];
   };
   enemyMixes: EnemyMix[];
   boss: {
     movement: BossMovement[];
-    /** Patterns per phase, first phase first. */
     phases: BossPattern[][];
     note: string;
   };
@@ -93,7 +66,6 @@ export interface GenreRecipe {
     xp: boolean;
     shop: boolean;
     currency: boolean;
-    /** Upgrade stats worth offering, for drafts, shops or quest rewards. */
     upgrades: UpgradeStat[];
     note: string;
   };
@@ -109,16 +81,12 @@ export interface GenreRecipe {
   lighting: LightingId[];
   weather: WeatherId[];
   pitfalls: string[];
-  /** Pattern card tags to retrieve with. */
   tags: string[];
-  /** Pattern cards that matter most for this genre. */
   cards: string[];
-  /** Open-world genres only. */
   open?: OpenRecipe;
 }
 
 export const GENRE_RECIPES: readonly GenreRecipe[] = [
-  /* ----------------------------------------------------- action platformer */
   {
     id: "action_platformer",
     name: "Action platformer",
@@ -177,7 +145,6 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     cards: ["jumps_inside_the_envelope", "one_idea_per_stage", "dash_as_the_core_verb", "teach_test_twist", "side_boss_asks_jump_questions", "region_identity", "level_one_teaches_silently"],
   },
 
-  /* -------------------------------------------------- precision platformer */
   {
     id: "precision_platformer",
     name: "Precision platformer",
@@ -234,7 +201,6 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     cards: ["jumps_inside_the_envelope", "checkpoints_respect_time", "wall_jump_climbs", "turret_rhythm_lanes", "one_idea_per_stage", "vertical_payoff"],
   },
 
-  /* --------------------------------------------------------- metroidvania */
   {
     id: "metroidvania_lite",
     name: "Metroidvania-lite",
@@ -294,7 +260,6 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     cards: ["see_the_gate_before_the_key", "hub_and_spokes", "shortcuts_unlock_backwards", "ability_is_also_a_weapon", "secrets_reward_curiosity", "final_boss_callbacks", "npcs_change_with_progress"],
   },
 
-  /* ----------------------------------------------------------- run and gun */
   {
     id: "run_and_gun",
     name: "Run and gun",
@@ -349,7 +314,6 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     cards: ["run_and_gun_forward_pressure", "guns_with_personality", "enemy_roles_triangle", "flyers_own_the_air", "fairness_is_readability", "movement_shapes_the_arena"],
   },
 
-  /* ------------------------------------------------ top-down action adventure */
   {
     id: "top_down_adventure",
     name: "Top-down action adventure",
@@ -404,7 +368,6 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     cards: ["dungeon_lock_and_key_loop", "dungeon_treasure_is_the_answer", "town_with_a_heartbeat", "overworld_density", "errand_with_a_story", "top_down_roll_rhythm", "boss_exams_the_region"],
   },
 
-  /* --------------------------------------------------------- dungeon crawler */
   {
     id: "dungeon_crawler",
     name: "Dungeon crawler",
@@ -457,7 +420,6 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     cards: ["dungeon_lock_and_key_loop", "room_variety_menu", "puzzle_room_grammar", "light_in_the_dark", "priority_targets", "shield_phase_breather"],
   },
 
-  /* ---------------------------------------------------- roguelite chambers */
   {
     id: "roguelite_chambers",
     name: "Roguelite chambers",
@@ -510,7 +472,6 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     cards: ["chamber_run_rhythm", "draft_for_synergy", "run_variety_from_mix", "heal_economy_in_runs", "risky_shortcut_choice", "top_down_roll_rhythm"],
   },
 
-  /* --------------------------------------------------------- survivor arena */
   {
     id: "survivor_arena",
     name: "Survivor arena",
@@ -561,7 +522,6 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     cards: ["survivor_power_curve", "wave_escalation_script", "greed_and_pickup_pull", "survivor_elite_interrupts", "draft_for_synergy", "brute_and_swarm"],
   },
 
-  /* ------------------------------------------------------ twin-stick shooter */
   {
     id: "twin_stick_shooter",
     name: "Twin-stick shooter",
@@ -613,7 +573,6 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     cards: ["twin_stick_spacing", "guns_with_personality", "bullet_bosses_top_down", "snipers_and_cover", "enemy_roles_triangle", "fairness_is_readability"],
   },
 
-  /* --------------------------------------------------------------- boss rush */
   {
     id: "boss_rush",
     name: "Boss rush",
@@ -669,7 +628,6 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     cards: ["boss_rush_variety", "boss_three_act_phases", "commit_and_punish_windows", "movement_shapes_the_arena", "boss_voice_in_three_lines", "checkpoints_respect_time"],
   },
 
-  /* --------------------------------------------------------- story adventure */
   {
     id: "story_adventure",
     name: "Story adventure",
@@ -721,7 +679,6 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     cards: ["errand_with_a_story", "quest_chain_that_turns", "voice_in_few_words", "choice_with_visible_consequence", "npcs_change_with_progress", "ending_world_reacts", "bookend_opening_and_ending"],
   },
 
-  /* -------------------------------------------------------- cosy exploration */
   {
     id: "cozy_exploration",
     name: "Cosy exploration",
@@ -772,7 +729,6 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     cards: ["relaxed_games_still_have_texture", "summit_as_the_goal", "errand_with_a_story", "collectible_sets", "overworld_density", "landmarks_pull_the_player"],
   },
 
-  /* ------------------------------------------------------------ stealth puzzle */
   {
     id: "stealth_puzzle",
     name: "Stealth and puzzle adventure",
@@ -823,7 +779,6 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     cards: ["shadows_and_patrols", "puzzle_room_grammar", "puzzle_under_pressure", "guard_posts", "turret_rhythm_lanes", "light_in_the_dark"],
   },
 
-  /* ------------------------------------------------------------ collectathon */
   {
     id: "collectathon",
     name: "Collectathon",
@@ -876,7 +831,6 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     cards: ["collectible_sets", "breadcrumb_trails", "collect_n_to_open", "bounce_chains", "secrets_reward_curiosity", "glide_and_wide_skies"],
   },
 
-  /* ---------------------------------------------------------- city sandbox */
   {
     id: "city_sandbox",
     name: "City sandbox",
@@ -963,7 +917,6 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     },
   },
 
-  /* ------------------------------------------------------ survival sandbox */
   {
     id: "survival_sandbox",
     name: "Survival sandbox",
@@ -1050,7 +1003,6 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     },
   },
 
-  /* -------------------------------------------------------- open adventure */
   {
     id: "open_adventure",
     name: "Open adventure",
@@ -1138,17 +1090,14 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
 
 const BY_ID = new Map<string, GenreRecipe>(GENRE_RECIPES.map((r) => [r.id, r]));
 
-/** The recipe for a genre id, or undefined for an unknown id. */
 export function recipeFor(genreId: string): GenreRecipe | undefined {
   return BY_ID.get(genreId);
 }
 
-/** Recipes usable in a view ("any" recipes are usable in both). */
 export function recipesForView(view: "side" | "top"): GenreRecipe[] {
   return GENRE_RECIPES.filter((r) => r.view === "any" || r.view === view);
 }
 
-/** A recipe as compact prompt text. Region plans for the other view are dropped. */
 export function recipeForPrompt(r: GenreRecipe, view: "side" | "top"): string {
   const plans = r.regions.plan.filter((p) => p.layout.startsWith(view));
   const lines = [
@@ -1183,7 +1132,6 @@ function openRecipeLines(o: OpenRecipe): string[] {
   ].filter(Boolean);
 }
 
-// Keep the genre list and the recipes in lockstep.
 if (GENRE_RECIPES.length !== GENRES.length) {
   throw new Error("@gen/design: every genre id needs exactly one recipe");
 }

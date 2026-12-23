@@ -40,7 +40,6 @@ describe("AI drivers (pursuit, routes, flight) for S3 and S5", () => {
     const g = vehicleGame(cityVehicleSpec());
     const v = spawnVehicle(g, "sedan", 66, ROAD_Y + 1, { dir: 0, crew: ["enemy:syndicate_driver"] })!;
     const net = roadNet(g)!;
-    // A point further from every street and avenue than the plain routing searches (24 tiles).
     let target: { x: number; y: number } | null = null;
     for (let y = 2; y < 254 && !target; y += 2) for (let x = 2; x < 254 && !target; x += 2) {
       const ep = nearestEdge(net, x, y, 90, ["street", "avenue"]);
@@ -61,7 +60,6 @@ describe("AI drivers (pursuit, routes, flight) for S3 and S5", () => {
     const mine = rideAt(g, "hatchback", 130, ROAD_Y + 1, 0);
     const cop = spawnVehicle(g, "watch_cruiser", 70, ROAD_Y + 1, { dir: 0, crew: ["enemy:watch_officer"] })!;
     pursue(cop, g.player.id, false);
-    // The player drives east at half speed.
     hold(g, 12, 0.5, 0);
     const d = Math.hypot(cop.x - mine.x, cop.y - mine.y);
     expect(d).toBeLessThan(VEHICLE.pursueGap * 3);
@@ -82,7 +80,6 @@ describe("AI drivers (pursuit, routes, flight) for S3 and S5", () => {
   it("a wedged AI vehicle is put back on a road node", () => {
     const g = vehicleGame(cityVehicleSpec());
     const v = spawnVehicle(g, "sedan", 66, ROAD_Y + 1, { dir: 0, crew: ["enemy:syndicate_driver"] })!;
-    // Wall it in on three sides and ask it to drive into the wall.
     for (let y = 96; y <= 100; y++) g.grid.set(69, y, 1);
     driveTo(g, v, 200, ROAD_Y + 1);
     g.player.x = 66;
@@ -98,8 +95,6 @@ describe("AI drivers (pursuit, routes, flight) for S3 and S5", () => {
     driveTo(g, v, 200, ROAD_Y + 1);
     g.player.x = 66;
     g.player.y = 140;
-    // Held like a car against a kerb it cannot climb: back most of a tile, then forward to where it was,
-    // every two seconds. Each push forward moves it, and none brings it nearer than it already came.
     let reset = false;
     let last = v.x;
     hold(g, VEHICLE.stuckReset * 2 + 4, 0, 0, 0, (i) => {
@@ -151,7 +146,6 @@ describe("give_vehicle and spawn_vehicle", () => {
       expect(e.flags & (1 << 9)).toBeTruthy();
     }
     expect(vdata(g).lastSpawned.length).toBe(2);
-    // Still live after driving far away.
     g.player.x = 20;
     g.player.y = 20;
     hold(g, 1, 0, 0);

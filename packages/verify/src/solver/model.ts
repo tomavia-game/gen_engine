@@ -1,25 +1,3 @@
-/**
- * The abstract world the progression search runs over.
- *
- * Built once per spec. Turns regions, beats, objects and NPCs into positions
- * along each region's ordered beats, gates into ids, and every way to obtain
- * an item, ability or flag into a source list used for explanations.
- *
- * Modelling assumptions (documented so the integrator can judge results):
- * - A region's beats are traversed in order. A `key_door` beat naming a gated
- *   door blocks the beats after it until the gate opens; a `boss` beat blocks
- *   until the region's boss is defeated; `combat_room`, `miniboss` and `waves`
- *   block when the player cannot deal damage. A key_door with no ref is a
- *   self-contained lock the generator keys by construction.
- * - Connections leave from the region's first `exit` beat (or its entry when
- *   it has none). Portals are connections at the portal's position.
- * - A door object whose gate equals the gate of a connection out of the same
- *   region is that connection's door: one gate, opened once.
- * - Once reached, a region can be revisited (generators build return paths).
- * - Key gates consume one key. Every other gate kind is a standing condition.
- * - Open worlds add tools, mining, crafting, missions, money, reputation and vehicles;
- *   their assumptions are listed in ../open/model.ts.
- */
 import type { Action, Boss, GameSpec, Gate, Npc, Rule, WorldObject } from "@gen/spec";
 import { buildIndex, type Index } from "../context";
 import { forEachActionList } from "../view";
@@ -63,11 +41,9 @@ export interface Treasure {
   path: string;
 }
 
-/** Where an action list runs. */
 export type ActionHome =
   | { type: "rule"; rule: number }
   | { type: "dialogue"; dialogue: string; node: string; choice?: number }
-  /** `begin`: the stage's begin actions, which run when the stage starts rather than when it completes. */
   | { type: "quest"; quest: string; stage?: number; begin?: boolean };
 
 export type Source =
@@ -80,17 +56,13 @@ export type Source =
   | { type: "action"; home: ActionHome; n: number; path: string }
   | { type: "item"; item: string; path: string }
   | { type: "behavior"; path: string }
-  /** The generator scatters copies (secrets, default treasure, coin trails) in these regions: count unknown statically. */
   | { type: "scatter"; regions: string[] }
-  /* Open world. */
   | { type: "recipe"; recipe: string; path: string }
   | { type: "block"; block: string; path: string }
-  /** Money paid on completing a mission. */
   | { type: "reward"; quest: string; path: string };
 
 export const INF = 1_000_000;
 const NON_DAMAGING = new Set(["none", "heal_pulse"]);
-// A portal is on the list for the stage that names it ("Use the Den Door Portal"); the way it opens is a connection of its own (below).
 const INTERACTABLE = new Set(["switch", "pressure_plate", "torch", "altar", "pylon", "checkpoint", "campfire", "sign", "chest", "pickup", "breakable", "push_block", "door", "portal"]);
 
 export interface Model {
@@ -98,7 +70,6 @@ export interface Model {
   ix: Index;
   conns: ConnInfo[];
   gates: Map<string, GateInfo>;
-  /** Item id to the key gates that consume it. */
   keyGates: Map<string, string[]>;
   blockers: Map<string, Blocker[]>;
   beatCount: Map<string, number>;
@@ -108,7 +79,6 @@ export interface Model {
   treasures: Treasure[];
   bossAt: Map<string, Placed<Boss>>;
   landmarkAt: Map<string, { region: string; pos: number }>;
-  /** Objects some reveal action targets: hidden until revealed. */
   revealable: Set<string>;
   rules: Rule[];
   rulesOn: Map<string, number[]>;
@@ -118,14 +88,11 @@ export interface Model {
   questStarters: Map<string, { home: ActionHome | { type: "next"; quest: string } | { type: "auto" } | { type: "mission"; quest: string }; path: string }[]>;
   damagingWeapons: Set<string>;
   startCanDamage: boolean;
-  /** Item id to the regions where the generator may scatter copies. */
   scatter: Map<string, Set<string>>;
   interactable: (o: WorldObject) => boolean;
-  /** Present on open-world games (see ../open/model.ts). */
   open?: OpenModel;
 }
 
-/** Map an action-list path (from forEachActionList) to where it runs. */
 export function homeOf(path: string, spec: GameSpec): ActionHome {
   let m = /^rules\[(\d+)\]/.exec(path);
   if (m) return { type: "rule", rule: Number(m[1]) };
@@ -173,7 +140,6 @@ export function buildModel(spec: GameSpec): Model {
     conns.push(info);
   }));
 
-  // Objects: position, and gate id (merged with a matching connection gate for doors).
   const objectPos = (o: WorldObject): number => {
     const r = ix.regions.get(o.region);
     if (!r) return 0;
@@ -213,7 +179,6 @@ export function buildModel(spec: GameSpec): Model {
 
   spec.regions.forEach((r) => {
     const list: Blocker[] = [];
-    // A district of an open world has no order: nothing in it waits behind a beat.
     if (open && isDistrict(r)) { blockers.set(r.id, list); return; }
     r.beats.forEach((b, i) => {
       if (b.beat === "key_door" && b.ref) {
@@ -246,7 +211,6 @@ export function buildModel(spec: GameSpec): Model {
 
   const treasures: Treasure[] = [];
   spec.regions.forEach((r, ri) => r.beats.forEach((b, bi) => {
-    // Only treasure beats honour their ref; a secret beat's ref is ignored by the generators (see supply.ts).
     if (b.beat === "treasure" && b.ref && ix.items.has(b.ref)) {
       treasures.push({ key: `t:${r.id}:${bi}`, region: r.id, pos: bi, item: b.ref, path: `regions[${ri}].beats[${bi}]` });
     }
@@ -263,7 +227,6 @@ export function buildModel(spec: GameSpec): Model {
   const rulesOn = new Map<string, number[]>();
   spec.rules.forEach((r, i) => rulesOn.set(r.on, [...(rulesOn.get(r.on) ?? []), i]));
 
-  // Sources of items, abilities, flags; quest starters.
   const itemSources = new Map<string, Source[]>();
   const addItem = (item: string, s: Source) => itemSources.set(item, [...(itemSources.get(item) ?? []), s]);
   const abilitySources = new Map<string, Source[]>();
@@ -312,8 +275,6 @@ export function buildModel(spec: GameSpec): Model {
     }
     spec.recipes?.forEach((r, ri) => addItem(r.item, { type: "recipe", recipe: r.id, path: `recipes[${ri}]` }));
     for (const mine of open.mines) for (const d of mine.drops) addItem(d.item, { type: "block", block: mine.block, path: `blocks[${mine.index}]` });
-    // What a side job hands the player to carry (a courier's parcel), in the districts it runs in, as often as
-    // the job is taken. (Exploration finds are scatter, supply.ts; animals' drops and a herd's produce are mines, wild.ts.)
     const districts = spec.regions.filter(isDistrict).map((r) => r.id);
     for (const j of spec.jobs ?? []) {
       if (j.item && ix.items.has(j.item)) addItem(j.item, { type: "scatter", regions: j.regions?.length ? j.regions : districts });

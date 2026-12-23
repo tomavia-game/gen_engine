@@ -1,14 +1,3 @@
-/**
- * Play a game with the playtest bot and print a readable report.
- *
- *   pnpm --filter @gen/verify playtest <fixture|path/to/spec.json> [--seed n] [--skill low|mid|high]
- *        [--trace [file]] [--log] [--balance '{"boss.hp":1.2}'] [--verify]
- *
- * --trace writes the bot's positions (every half second) as JSON lines, to
- * <file> or to the OS temp directory. --log prints the bot's decision log.
- * --verify runs the whole verify() pipeline (static, playtest, injection,
- * balance) instead of a single playthrough and prints its report.
- */
 import { readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

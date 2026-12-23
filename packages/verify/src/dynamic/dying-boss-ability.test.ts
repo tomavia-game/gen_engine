@@ -1,9 +1,3 @@
-/**
- * #230: round C's Ladle and Lid (kitchen-titans, play seed 183261282). On a flat floor the mid bot beat the Dough
- * Golem, decided the next boss needed a dash, walked back for the Whisk Boots chest and was shut out by the door
- * the next wave had closed. In the instant the Golem's health was gone and its arena had not opened yet the
- * navigator found no way on, asked whether a move the player lacks would give one, and answered "dash".
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

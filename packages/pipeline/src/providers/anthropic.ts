@@ -3,19 +3,6 @@ import { RefusalError, SchemaRejectedError } from "../util/retry";
 import { instructedJsonSuffix, looksLikeSchemaRejection, parseJsonText } from "./json";
 import type { ImageInput, JsonRequest, Usage } from "./types";
 
-/**
- * Claude via the Messages API.
- *
- * - Structured output through output_config.format (json_schema), adaptive
- *   thinking with an explicit effort (Opus 5.5 and Haiku 5.5 default to medium).
- * - Streaming with finalMessage(), so long skeleton outputs never hit HTTP timeouts.
- * - The stable system prompt (and long pattern-card context) carry
- *   cache_control breakpoints; everything that varies comes after them.
- * - Opus 5.5 and Sonnet 5.5 opt into server-side refusal fallbacks
- *   ("default" routing); a refusal that survives the chain raises RefusalError.
- *
- * Untested against the live API in the build workspace (no Claude key there).
- */
 const FALLBACK_MODELS = /^claude-(opus-5-5|sonnet-5-5|fable-5)/;
 const CACHE_CONTEXT_MIN_CHARS = 4000;
 
@@ -23,7 +10,6 @@ export interface ClaudeResult {
   value: unknown;
   usage: Usage;
   stop: string;
-  /** Model that actually served the request (differs after a fallback). */
   model: string;
 }
 

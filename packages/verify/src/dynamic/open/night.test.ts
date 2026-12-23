@@ -1,9 +1,3 @@
-/**
- * Home before dark, played by the bot (issue: in a survival world the dusk warning came too late
- * and the guide kept pointing away from home). On the generated survival reference world the bot
- * sets out on a mission that leads far from home late in the day, following only the engine's
- * guide: the warning turns it round in time, and it is under shelter when night falls.
- */
 import { describe, expect, it } from "vitest";
 import { CLOCK, parseSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -29,7 +23,6 @@ describe("the bot following the guide at dusk on a survival world", () => {
       const at = startPlacement(spec, world, start)!;
       inj.area = at.area;
       inj.pos = at.pos;
-      // The mission is running (its first stage leads far from home), and night is two minutes away.
       inj.quests = { ...(inj.quests ?? {}), q4_iron: 0 };
       inj.hour = CLOCK.night - (120 * 24) / dayLength(g);
       inj.godMode = true;

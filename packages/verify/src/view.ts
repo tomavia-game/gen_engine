@@ -1,9 +1,3 @@
-/**
- * View compatibility: every vocabulary id must exist in `meta.view` and be
- * enabled. Removable uses (a beat, a start ability, an unreferenced object)
- * are removed; uses that carry design weight (a layout, an ability gate or
- * ability item) are errors with a suggested replacement.
- */
 import {
   ABILITIES, AIM_MODES, BEATS, ENEMY_ARCHETYPES, LAYOUTS, OBJECT_TYPES, BOSS_PATTERNS, WEAPON_KINDS,
   type VocabEntry, type View,
@@ -61,7 +55,6 @@ export function fixView(ctx: Ctx): void {
     changed = true;
   });
 
-  // Objects of a type the view lacks: drop them unless something names them.
   const referenced = new Set(refSites(spec).filter((s) => s.kind === "object" || s.kind === "npc_or_object" || s.kind === "place" || s.kind === "object_or_tag" || s.kind === "destroy_target").map((s) => s.value));
   const badObjects: number[] = [];
   spec.objects.forEach((o, oi) => {
@@ -76,7 +69,6 @@ export function fixView(ctx: Ctx): void {
   });
   if (badObjects.length) { removeAt(spec.objects, badObjects); changed = true; }
 
-  // grant_ability actions for abilities the view lacks do nothing: drop them.
   const dropFrom: { arr: { do: string; ref: string }[]; i: number; path: string }[] = [];
   const scan = (arr: { do: string; ref: string }[], path: string) => arr.forEach((a, i) => {
     if (a.do === "grant_ability" && Object.hasOwn(ABILITIES, a.ref) && !inView(ABILITIES, a.ref, view)) dropFrom.push({ arr, i, path: `${path}[${i}]` });
@@ -88,7 +80,6 @@ export function fixView(ctx: Ctx): void {
     changed = true;
   }
 
-  // Teach beats naming a view-less ability lose the ref.
   spec.regions.forEach((r, ri) => r.beats.forEach((b, bi) => {
     if (b.beat === "teach" && Object.hasOwn(ABILITIES, b.ref) && !inView(ABILITIES, b.ref, view)) {
       ctx.fixed("view.ability", `regions[${ri}].beats[${bi}].ref`, `Teach beat names "${b.ref}", which does not exist in the ${view} view; ref cleared.`);
@@ -123,7 +114,6 @@ export function checkView(ctx: Ctx): void {
   }));
   spec.objects.forEach((o, oi) => { if (o.gate?.kind === "ability") abilityUse(o.gate.ref, `objects[${oi}].gate.ref`, `Object ${o.id}'s gate`); });
 
-  // Disabled ids anywhere else (none today; guards future vocab changes).
   const dis = (table: Record<string, VocabEntry>, id: string, path: string) => {
     if (!enabled(table, id)) ctx.add("vocab.disabled", path, `"${id}" is disabled in this engine build.`, "Pick an enabled alternative.");
   };
@@ -133,11 +123,9 @@ export function checkView(ctx: Ctx): void {
 }
 
 type ActionList = { do: string; ref: string }[];
-/** Visit every action list in the spec with its path. */
 export function forEachActionList(spec: import("@gen/spec").GameSpec, fn: (arr: ActionList, path: string) => void): void {
   spec.quests.forEach((q, qi) => {
     q.stages.forEach((s, si) => {
-      // Open-world stages run `begin` when they start (absent in every other game).
       if (s.begin) fn(s.begin, `quests[${qi}].stages[${si}].begin`);
       fn(s.then, `quests[${qi}].stages[${si}].then`);
     });

@@ -1,7 +1,3 @@
-/**
- * File-system side of the skills bundle, for the build script and the sync
- * test only. Never imported by run-time code (the Lambda has no skills folder).
- */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

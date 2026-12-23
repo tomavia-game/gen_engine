@@ -1,21 +1,10 @@
-/**
- * #30: the last few enemies of a wave, or of a room the player is shut in until they are beaten,
- * get a marker, so the player never hunts the screen for the one that is left: a small pin over each when it is on screen, an arrow at the edge
- * pointing at it when it is not. Drawn like the objective waypoint (Waypoint.tsx): its own
- * animation frame loop, projecting through `ctx.project`, writing styles directly.
- */
 import { useEffect, useRef, type ReactElement } from "react";
 import type { EntityView, SimState } from "@gen/spec";
 import { useHud } from "../context";
 import { placeWaypoint } from "../waypoint";
 
-/** Wave enemies left at or below this many each get a marker. */
 export const WAVE_MARK = 3;
 
-/**
- * The foes to mark now: the living ones of a wave when WAVE_MARK or fewer remain, or of a room the
- * player is shut in until its foes are beaten (SimState.sealFoes), else none.
- */
 export function waveStragglers(s: Pick<SimState, "wave" | "entities" | "mode" | "sealFoes">): EntityView[] {
   if (s.mode !== "playing") return [];
   const w = s.wave;

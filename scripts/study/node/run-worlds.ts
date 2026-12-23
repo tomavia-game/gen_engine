@@ -1,4 +1,3 @@
-// Compare the run worlds of a roguelite (#220): rooms, foes, rooms that shut with foes, and a hash of the tiles per area and run. node_modules/.bin/tsx scripts/study/node/run-worlds.ts <bundle.json>
 import { readFileSync } from "node:fs";
 import { parseSpec, runWorldSeed } from "../../../packages/spec/src/index.ts";
 import { buildWorld } from "../../../packages/worldgen/src/index.ts";

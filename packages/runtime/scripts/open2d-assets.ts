@@ -1,7 +1,3 @@
-// Resolve the open-world fixtures' slots from the real library (no model call) for the
-// open-world 2D harness, with the state-visual slots (class wrecks, effects) the asset stage adds.
-// Writes dev/dist/open/<game>.json.
-// Usage: pnpm --filter @gen/runtime exec tsx scripts/open2d-assets.ts
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

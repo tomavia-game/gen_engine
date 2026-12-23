@@ -30,8 +30,6 @@ describe("fixtures", () => {
       }
     });
 
-    // Regional games build one area per region; open worlds build one open area for all districts plus
-    // interiors (their shape is checked in src/open/open.test.ts).
     if (!(name in REGIONAL_FIXTURES)) continue;
     it(`${name}: one area per region with anchors and exits wired`, () => {
       const world = buildWorld(spec);
@@ -55,7 +53,6 @@ describe("fixtures", () => {
 });
 
 describe("beats produce something recognisable", () => {
-  // Regional games: one area per region (open worlds place landmarks as sites; src/open/open.test.ts).
   for (const [name, spec] of Object.entries(REGIONAL_FIXTURES)) {
     it(name, () => {
       const world = buildWorld(spec);
@@ -146,7 +143,6 @@ describe("synthetic specs: every layout, beat, size and difficulty", () => {
       const spec = syntheticSpec({ layout, seed: 5, beats: ["intro", ...beats.filter((b) => b !== "intro" && b !== "exit").slice(0, 13), "exit"], size: "M", difficulty: 6 });
       expect(() => buildWorld(spec)).not.toThrow();
     }
-    // Every enabled layout, top_open and top_interior included (W1, docs/OPENWORLD.md).
     expect(available(LAYOUTS).sort()).toEqual([...ALL_LAYOUTS].sort());
   });
 
@@ -192,7 +188,6 @@ describe("progression search", () => {
     const world = buildWorld(spec);
     const area = world.areas.frozen_stair!;
     const door = area.spawns.find((s) => s.ref === "summit_gate")!;
-    // Turn the key door into a lever door whose lever stands on the far side of the gate.
     door.props!.gate = { kind: "flag", ref: "far_lever", n: 1 };
     const exit = area.exits.find((e) => e.toArea === "summit")!;
     area.spawns.push({ uid: "o999", kind: "object", ref: "far_lever_obj", objectType: "switch", x: exit.rect.x + 0.5 + (exit.rect.x === 0 ? 1 : -1), y: exit.rect.y + exit.rect.h, props: { flag: "far_lever" } });
@@ -202,7 +197,6 @@ describe("progression search", () => {
   it("counts items for item gates", () => {
     const spec = parseSpec(JSON.parse(readFileSync(join(examples, "metroidvania_clockwork_city", "bundle.json"), "utf8")).spec);
     const world = buildWorld(spec, 1234);
-    // With only the one mainspring a rule hands out, the clock heart stays shut.
     for (const a of Object.values(world.areas)) a.spawns = a.spawns.filter((s) => s.ref !== "reservoir_spring_chest" && s.ref !== "flume_spring_chest");
     expect(checkWorld(spec, world).issues.some((i) => i.area === "clock_heart")).toBe(true);
   });

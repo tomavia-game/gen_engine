@@ -1,7 +1,3 @@
-/**
- * What other systems (S3 crime, S5 missions) and bots use from the vehicle system.
- * See packages/sim/ARCHITECTURE.md, "Vehicles and ambient life".
- */
 export { VEHICLE_KINDS_IMPL, kindImpl, type VehicleKindImpl } from "./kinds";
 export { vehicleStats, vehicleDef, type VehStats } from "./stats";
 export { makeVehicle, isVehicle, statsOf, forwardSpeed, speedOf, wrecking, wrecked, damageTop, type VehicleOptions } from "./entity";

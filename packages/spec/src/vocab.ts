@@ -1,37 +1,14 @@
-/**
- * The runtime's vocabulary.
- *
- * Every id a model may write into a game spec is declared here, with the one-line
- * description that is shown to the model. The simulation must implement every id
- * marked `enabled`. A test in @gen/sim asserts that, so prompts cannot drift from
- * the engine. Adding a mechanic to the engine means: add it here, implement it in
- * the sim, and it becomes available to every future game.
- *
- * Tiers: wherever a field is described as a "tier", it is an integer 1..5 that the
- * sim maps to real numbers through the tables in tuning.ts, scaled by region
- * difficulty and by auto-balance. Models write intent (tiers); code owns numbers.
- */
-
 export type View = "side" | "top";
 export const VIEWS: readonly View[] = ["side", "top"];
 
 export interface VocabEntry {
-  /** Shown to the model. One line, concrete, mechanical. */
   desc: string;
-  /** Views this entry works in. Omitted means both. */
   views?: readonly View[];
-  /** False hides the entry from prompts until the sim implements it. */
   enabled?: boolean;
-  /**
-   * False: the sim implements it and specs may use it, but prompts do not list it (an id the
-   * pipeline's own code writes, such as the defend lose rule, issue #69). Omitted means listed.
-   */
   prompt?: boolean;
 }
 
 const v = <T extends Record<string, VocabEntry>>(t: T): { readonly [K in keyof T]: VocabEntry } => t;
-
-/* ------------------------------------------------------------------ player */
 
 export const ABILITIES = v({
   double_jump: { desc: "Second jump in mid-air.", views: ["side"] },
@@ -45,15 +22,9 @@ export const ABILITIES = v({
   shield_block: { desc: "Hold special to block frontal damage; a well-timed block reflects projectiles." },
   magnet: { desc: "Pickups fly to the player from a distance." },
   light: { desc: "Carries a light that reveals dark areas." },
-  // Open world (docs/OPENWORLD.md). Disabled until the work package named in the comment enables it.
-  /** S2 vehicles. */
   hotwire: { desc: "Can take parked or moving vehicles that belong to others; without it only vehicles the player owns can be driven.", views: ["top"] },
-  // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the work package named in the comment enables it.
-  /** X1 exploration. */
   vault: { desc: "Jump with the jump button: hop low walls, fences and one-tile gaps, and leap between rooftops that are close together.", views: ["top"] },
-  /** X1 exploration. */
   climb: { desc: "Climb ladders, drainpipes and vines to rooftops and ledges, ride zip lines, and drop back down.", views: ["top"] },
-  /** M1 missions: stealth. */
   sneak: { desc: "Hold the sneak button to move quietly: guards, the law and animals notice the player only from close by.", views: ["top"] },
 });
 export type AbilityId = keyof typeof ABILITIES;
@@ -71,9 +42,7 @@ export const WEAPON_KINDS = v({
   auto_shot: { desc: "Automatically fires at the nearest enemy on a cooldown." },
   heal_pulse: { desc: "Special: restores health on a long cooldown." },
   none: { desc: "No attack. For peaceful, stealth, puzzle or story games." },
-  /** S3 arsenal. */
   ranged_auto: { desc: "Fires continuously while the attack button is held: machine pistols, rifles, hoses. Uses ammo from its magazine and reloads when empty.", views: ["top"] },
-  /** S3 arsenal. */
   ranged_spray: { desc: "Short cone of fire, water or gas that hits everything in it while held. Uses ammo.", views: ["top"] },
 });
 export type WeaponKind = keyof typeof WEAPON_KINDS;
@@ -94,8 +63,6 @@ export const ELEMENTS = v({
   arcane: { desc: "Arcane: ignores shields." },
 });
 export type ElementId = keyof typeof ELEMENTS;
-
-/* ----------------------------------------------------------------- enemies */
 
 export const ENEMY_ARCHETYPES = v({
   walker: { desc: "Patrols back and forth, turning at walls and ledges. Hurts on contact." },
@@ -153,8 +120,6 @@ export const BOSS_MOVEMENT = v({
 });
 export type BossMovement = keyof typeof BOSS_MOVEMENT;
 
-/* ------------------------------------------------------------------- world */
-
 export const BIOMES = v({
   forest: { desc: "Temperate woodland: oaks, pines, ferns, mossy rocks." },
   meadow: { desc: "Open grassland with flowers, hedges and low stone walls." },
@@ -186,7 +151,6 @@ export const BIOMES = v({
   candyland: { desc: "Sweets, frosting, lollipop trees, bright colours." },
   library: { desc: "Bookshelves, desks, candles, ladders, scrolls." },
   farm: { desc: "Fields, barns, hay, crops, scarecrows." },
-  // Open world art (docs/OPENWORLD-ASSETS.md). Enabled by A1 when the library has their sets.
   downtown: { desc: "Modern city centre: towers, glass shopfronts, traffic lights, billboards." },
   suburbs: { desc: "Modern residential streets: houses with yards, fences, mailboxes, parked cars." },
   harbor: { desc: "Docks and industrial waterfront: cranes, containers, warehouses, piers." },
@@ -203,9 +167,7 @@ export const LAYOUTS = v({
   top_arena: { desc: "A large open arena for wave survival.", views: ["top"] },
   top_chambers: { desc: "A chain of combat chambers with a reward or choice between each. Roguelite run structure.", views: ["top"] },
   top_town: { desc: "A safe settlement: buildings, NPCs, shops. No enemies by default.", views: ["top"] },
-  /** W1 world generation. Every top_open region of a game is one district of a single seamless world. */
   top_open: { desc: "A district of the open world. All top_open regions join into one seamless map with roads or paths; landmarks become points of interest; gated connections seal the district behind water, walls or cliffs with one crossing.", views: ["top"] },
-  /** W1 world generation. */
   top_interior: { desc: "A small indoor space (house, shop, warehouse, bunker) entered through a door from a district of the open world.", views: ["top"] },
 });
 export type LayoutId = keyof typeof LAYOUTS;
@@ -287,20 +249,13 @@ export const OBJECT_TYPES = v({
   ladder: { desc: "Climbable.", views: ["side"] },
   pylon: { desc: "A destructible object tied to a boss shield phase or a defend objective." },
   campfire: { desc: "A rest point: heals and may open a level-up or shop menu." },
-  /** S1 open core. */
   safehouse: { desc: "Saves the game, heals, and becomes the respawn point. Open worlds place one at every safehouse or home point of interest.", views: ["top"] },
-  /** S4 survival. */
   bed: { desc: "Sleep through the night when no enemy is near; sets the respawn point and saves.", views: ["top"] },
-  /** S4 survival. */
   storage: { desc: "A box that keeps items the player puts in and takes out on interact.", views: ["top"] },
-  /** S3 economy and crime. */
   garage: { desc: "Repairs the vehicle driven into it and clears the wanted level, for a price in the game's currency.", views: ["top"] },
-  /** S5 missions: generated by race objectives, rarely authored. */
   race_gate: { desc: "A race checkpoint ring; passing through it in order advances a race objective.", views: ["top"] },
 });
 export type ObjectType = keyof typeof OBJECT_TYPES;
-
-/* ------------------------------------------------------------------- logic */
 
 export const OBJECTIVES = v({
   reach: { desc: "Arrive at a region or landmark. ref = region or landmark id." },
@@ -313,30 +268,20 @@ export const OBJECTIVES = v({
   choice: { desc: "A dialogue choice sets a flag. ref = flag id." },
   defend: { desc: "Keep an object alive for n seconds. ref = object id." },
   clear: { desc: "Defeat every enemy in a region. ref = region id." },
-  // Open world objectives (S5 missions unless noted). Every one has an engine-written instruction and a target.
   escape: { desc: "Lose the pursuit: get the wanted level below n stars (n = 1 means cleared); with ref a faction id, get out of sight of every hostile member of it instead. Breaking line of sight and leaving the search circle does it.", views: ["top"] },
   chase: { desc: "Catch the fleeing target before it gets away: defeat enemy ref or wreck vehicle ref, which this stage's begin actions spawn and which flees toward landmark to.", views: ["top"] },
   race: { desc: "Drive through n checkpoints along the roads from landmark ref to landmark to, in order. Pair with a stage timer or rival racers.", views: ["top"] },
   escort: { desc: "Bring NPC ref safely to landmark to; they follow on foot or ride along. Fails if they die.", views: ["top"] },
   steal: { desc: "Take vehicle ref (spawned by begin actions, or the nearest of that kind) and drive it to landmark to.", views: ["top"] },
   destroy: { desc: "Destroy n objects or vehicles: ref = an object id, a vehicle id, or a prefix shared by several object ids (relay_box matches relay_box_a and relay_box_b).", views: ["top"] },
-  /** S4 survival counts these. */
   gather: { desc: "Mine or harvest n of item ref from the world during this stage (counts what is gathered, not what is held).", views: ["top"] },
-  /** S4 survival. */
   craft: { desc: "Craft n of item ref at the right station.", views: ["top"] },
-  /** S4 survival. */
   build: { desc: "Place n blocks of block ref (or any built block when ref is empty) within the home area, or at landmark to.", views: ["top"] },
   drive: { desc: "Arrive at landmark to while driving or riding a vehicle of kind ref (empty = any vehicle).", views: ["top"] },
-  // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the named work package enables it.
-  /** M1 missions. */
   tail: { desc: "Follow NPC ref (on foot, or in the vehicle this stage's begin actions give them) to landmark to without being noticed and without losing them: stay behind, not too close and not too far.", views: ["top"] },
-  /** X1 exploration. */
   discover: { desc: "Find n places: ref = a point of interest kind (tower, ruin, cave), 'secret' for hidden stashes, 'collectible' for the game's collectible only, or empty for any place not yet on the map.", views: ["top"] },
-  /** V1 survival depth. */
   tame: { desc: "Tame n of creature ref by feeding it the food it likes.", views: ["top"] },
-  /** C1 city depth. */
   job: { desc: "Finish n fares, deliveries or targets of side job ref.", views: ["top"] },
-  /** C1 city depth. */
   buy: { desc: "Buy property ref.", views: ["top"] },
 });
 export type ObjectiveType = keyof typeof OBJECTIVES;
@@ -361,28 +306,26 @@ export const TRIGGERS = v({
   wave_cleared: { desc: "A wave ends. n = wave number (0 = any)." },
   var_reached: { desc: "A variable reaches a value. ref = variable name, n = value." },
   dialogue_ended: { desc: "A conversation closes. ref = dialogue id." },
-  /** #221 */ room_cleared: { desc: "The player clears a room that shut its doors, once per room in a game (regional games played at SIM_ROOM_CLEARED or later). ref = room id. Written by compile only.", prompt: false },
-  /** #69 */ object_destroyed: { desc: "An object with health falls: it breaks, or the target of an active defend stage is worn down (the stage starts again). ref = object id.", prompt: false },
-  // Open world triggers; the comment names the work package that fires each.
-  /** S2 */ vehicle_entered: { desc: "The player gets into a vehicle. ref = vehicle id (empty = any).", views: ["top"] },
-  /** S2 */ vehicle_wrecked: { desc: "A vehicle is destroyed. ref = vehicle id (empty = any).", views: ["top"] },
-  /** S3 */ wanted_changed: { desc: "The wanted level reaches n stars (0 = cleared).", views: ["top"] },
-  /** S3 */ crime: { desc: "The player commits a crime the law sees. ref = crime kind: assault, theft, vandalism, murder, vehicle (empty = any).", views: ["top"] },
-  /** S1 */ time_of_day: { desc: "The clock reaches hour n (0-23). Fires every day.", views: ["top"] },
-  /** S1 */ night_began: { desc: "Night falls (n = day number, 0 = any).", views: ["top"] },
-  /** S1 */ day_began: { desc: "Morning comes (n = day number, 0 = any).", views: ["top"] },
-  /** S4 */ crafted: { desc: "The player crafts item ref (empty = anything).", views: ["top"] },
-  /** S4 */ block_mined: { desc: "The player mines or harvests block ref (empty = any).", views: ["top"] },
-  /** S4 */ block_placed: { desc: "The player places block ref (empty = any).", views: ["top"] },
-  /** S5 */ mission_failed: { desc: "A quest's stage fails. ref = quest id (empty = any).", views: ["top"] },
-  /** S3 */ rep_reached: { desc: "Reputation with faction ref reaches n (-100..100) from either side.", views: ["top"] },
-  // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the named work package fires it.
-  /** X1 */ discovered: { desc: "The player finds a place for the first time. ref = landmark id, a point of interest kind, or 'secret' (empty = any).", views: ["top"] },
-  /** X1 */ entered_building: { desc: "The player goes inside a building. ref = landmark id (empty = any building).", views: ["top"] },
-  /** M1 */ act_began: { desc: "Story act n begins (1-based).", views: ["top"] },
-  /** V1 */ tamed: { desc: "The player tames creature ref (empty = any).", views: ["top"] },
-  /** C1 */ job_done: { desc: "The player finishes a fare, delivery or target of side job ref (empty = any).", views: ["top"] },
-  /** C1 */ property_bought: { desc: "The player buys property ref (empty = any).", views: ["top"] },
+  room_cleared: { desc: "The player clears a room that shut its doors, once per room in a game (regional games played at SIM_ROOM_CLEARED or later). ref = room id. Written by compile only.", prompt: false },
+  object_destroyed: { desc: "An object with health falls: it breaks, or the target of an active defend stage is worn down (the stage starts again). ref = object id.", prompt: false },
+  vehicle_entered: { desc: "The player gets into a vehicle. ref = vehicle id (empty = any).", views: ["top"] },
+  vehicle_wrecked: { desc: "A vehicle is destroyed. ref = vehicle id (empty = any).", views: ["top"] },
+  wanted_changed: { desc: "The wanted level reaches n stars (0 = cleared).", views: ["top"] },
+  crime: { desc: "The player commits a crime the law sees. ref = crime kind: assault, theft, vandalism, murder, vehicle (empty = any).", views: ["top"] },
+  time_of_day: { desc: "The clock reaches hour n (0-23). Fires every day.", views: ["top"] },
+  night_began: { desc: "Night falls (n = day number, 0 = any).", views: ["top"] },
+  day_began: { desc: "Morning comes (n = day number, 0 = any).", views: ["top"] },
+  crafted: { desc: "The player crafts item ref (empty = anything).", views: ["top"] },
+  block_mined: { desc: "The player mines or harvests block ref (empty = any).", views: ["top"] },
+  block_placed: { desc: "The player places block ref (empty = any).", views: ["top"] },
+  mission_failed: { desc: "A quest's stage fails. ref = quest id (empty = any).", views: ["top"] },
+  rep_reached: { desc: "Reputation with faction ref reaches n (-100..100) from either side.", views: ["top"] },
+  discovered: { desc: "The player finds a place for the first time. ref = landmark id, a point of interest kind, or 'secret' (empty = any).", views: ["top"] },
+  entered_building: { desc: "The player goes inside a building. ref = landmark id (empty = any building).", views: ["top"] },
+  act_began: { desc: "Story act n begins (1-based).", views: ["top"] },
+  tamed: { desc: "The player tames creature ref (empty = any).", views: ["top"] },
+  job_done: { desc: "The player finishes a fare, delivery or target of side job ref (empty = any).", views: ["top"] },
+  property_bought: { desc: "The player buys property ref (empty = any).", views: ["top"] },
 });
 export type TriggerType = keyof typeof TRIGGERS;
 
@@ -395,16 +338,15 @@ export const CONDITIONS = v({
   hp_pct: { desc: "Player health percent compared to n with op." },
   has_ability: { desc: "The player has ability ref." },
   chance: { desc: "True n percent of the time." },
-  /** S3 */ wanted: { desc: "The wanted level (0-5 stars) compared to n with op.", views: ["top"] },
-  /** S2 */ in_vehicle: { desc: "The player is driving or riding: ref = vehicle id or vehicle kind (empty = any vehicle); op 'not' for on foot.", views: ["top"] },
-  /** S1 */ hour: { desc: "The clock hour (0-23) compared to n with op.", views: ["top"] },
-  /** S1 */ night: { desc: "It is night (op 'is') or day (op 'not').", views: ["top"] },
-  /** S3 */ rep: { desc: "Reputation with faction ref (-100..100) compared to n with op.", views: ["top"] },
-  /** S4 */ knows_recipe: { desc: "The player knows recipe ref.", views: ["top"] },
-  // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the named work package implements it.
-  /** M1 */ act: { desc: "The story act (1-based) compared to n with op.", views: ["top"] },
-  /** L1 */ has_companion: { desc: "NPC ref is following the player (empty = anyone is).", views: ["top"] },
-  /** C1 */ owns: { desc: "The player owns property ref.", views: ["top"] },
+  wanted: { desc: "The wanted level (0-5 stars) compared to n with op.", views: ["top"] },
+  in_vehicle: { desc: "The player is driving or riding: ref = vehicle id or vehicle kind (empty = any vehicle); op 'not' for on foot.", views: ["top"] },
+  hour: { desc: "The clock hour (0-23) compared to n with op.", views: ["top"] },
+  night: { desc: "It is night (op 'is') or day (op 'not').", views: ["top"] },
+  rep: { desc: "Reputation with faction ref (-100..100) compared to n with op.", views: ["top"] },
+  knows_recipe: { desc: "The player knows recipe ref.", views: ["top"] },
+  act: { desc: "The story act (1-based) compared to n with op.", views: ["top"] },
+  has_companion: { desc: "NPC ref is following the player (empty = anyone is).", views: ["top"] },
+  owns: { desc: "The player owns property ref.", views: ["top"] },
 });
 export type ConditionType = keyof typeof CONDITIONS;
 
@@ -435,31 +377,29 @@ export const ACTIONS = v({
   teleport: { desc: "Move the player to region ref (at = landmark id, optional)." },
   grant_ability: { desc: "Give the player ability ref." },
   grant_upgrade: { desc: "Apply upgrade ref." },
-  /** Round C #227: written by compile only (a boss rush offers one after each boss but the last). */
   offer_upgrade: { desc: "Open the choice of three upgrades, as a level-up does.", prompt: false },
   set_checkpoint: { desc: "Save the respawn point here." },
   slow_time: { desc: "Slow motion for n seconds." },
   buff_enemies: { desc: "Enemies in the current region get n percent more speed until the region is left." },
   win: { desc: "End the game in victory. text = closing line." },
   lose: { desc: "End the game in defeat. text = closing line." },
-  /** S3 */ add_wanted: { desc: "Raise the wanted level by n stars (negative lowers it).", views: ["top"] },
-  /** S3 */ clear_wanted: { desc: "Clear the wanted level.", views: ["top"] },
-  /** S3 */ add_rep: { desc: "Change reputation with faction ref by n tiers (-3..3; tuning turns tiers into points).", views: ["top"] },
-  /** S3 */ give_money: { desc: "Give money of reward tier n (1-5) in the game's currency (negative takes it).", views: ["top"] },
-  /** S2 */ give_vehicle: { desc: "Park vehicle ref, owned by the player, at at (landmark id; empty = beside the player). In a stage's begin actions it is the mission's vehicle and is replaced, not duplicated, on retry.", views: ["top"] },
-  /** S2 */ spawn_vehicle: { desc: "Spawn n of vehicle ref at at (landmark id), driven by enemy text (an enemy id) when given; the crew is hostile. Spawns from a stage's begin actions are removed on retry and abandon.", views: ["top"] },
-  /** S1 */ set_time: { desc: "Set the clock to hour n (0-23).", views: ["top"] },
-  /** S4 */ unlock_recipe: { desc: "Teach the player recipe ref.", views: ["top"] },
-  /** S5 */ fail_quest: { desc: "Fail the current stage of quest ref (the player may retry it). text = why.", views: ["top"] },
-  /** S1 */ mark: { desc: "Put a map marker on at (landmark or object id) labelled text, until unmark.", views: ["top"] },
-  /** S1 */ unmark: { desc: "Remove the map marker on at.", views: ["top"] },
-  // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the named work package implements it.
-  /** M1 */ call: { desc: "A phone or radio call from NPC ref: their name and text show for a few seconds without stopping play. For mission chatter, warnings, taunts and what to do next.", views: ["top"] },
-  /** M1 */ set_ending: { desc: "Choose the ending shown when the game is won. ref = ending id.", views: ["top"] },
-  /** L1 */ recruit: { desc: "NPC ref joins the player as a companion and follows them until dismissed.", views: ["top"] },
-  /** L1 */ dismiss: { desc: "Companion ref goes back to their post (empty = every companion).", views: ["top"] },
-  /** L1 */ world_event: { desc: "Start street event ref near the player now.", views: ["top"] },
-  /** C1 */ give_property: { desc: "The player now owns property ref without paying.", views: ["top"] },
+  add_wanted: { desc: "Raise the wanted level by n stars (negative lowers it).", views: ["top"] },
+  clear_wanted: { desc: "Clear the wanted level.", views: ["top"] },
+  add_rep: { desc: "Change reputation with faction ref by n tiers (-3..3; tuning turns tiers into points).", views: ["top"] },
+  give_money: { desc: "Give money of reward tier n (1-5) in the game's currency (negative takes it).", views: ["top"] },
+  give_vehicle: { desc: "Park vehicle ref, owned by the player, at at (landmark id; empty = beside the player). In a stage's begin actions it is the mission's vehicle and is replaced, not duplicated, on retry.", views: ["top"] },
+  spawn_vehicle: { desc: "Spawn n of vehicle ref at at (landmark id), driven by enemy text (an enemy id) when given; the crew is hostile. Spawns from a stage's begin actions are removed on retry and abandon.", views: ["top"] },
+  set_time: { desc: "Set the clock to hour n (0-23).", views: ["top"] },
+  unlock_recipe: { desc: "Teach the player recipe ref.", views: ["top"] },
+  fail_quest: { desc: "Fail the current stage of quest ref (the player may retry it). text = why.", views: ["top"] },
+  mark: { desc: "Put a map marker on at (landmark or object id) labelled text, until unmark.", views: ["top"] },
+  unmark: { desc: "Remove the map marker on at.", views: ["top"] },
+  call: { desc: "A phone or radio call from NPC ref: their name and text show for a few seconds without stopping play. For mission chatter, warnings, taunts and what to do next.", views: ["top"] },
+  set_ending: { desc: "Choose the ending shown when the game is won. ref = ending id.", views: ["top"] },
+  recruit: { desc: "NPC ref joins the player as a companion and follows them until dismissed.", views: ["top"] },
+  dismiss: { desc: "Companion ref goes back to their post (empty = every companion).", views: ["top"] },
+  world_event: { desc: "Start street event ref near the player now.", views: ["top"] },
+  give_property: { desc: "The player now owns property ref without paying.", views: ["top"] },
 });
 export type ActionType = keyof typeof ACTIONS;
 
@@ -471,11 +411,8 @@ export const GATE_KINDS = v({
   boss: { desc: "Opens when boss ref is defeated." },
   items: { desc: "Needs n of item ref (not consumed)." },
   clear: { desc: "Opens when all enemies nearby are defeated." },
-  /** S4: the survival ladder's gate. W1 builds it as a wall of blocks that only that tier can mine. */
   tool: { desc: "Needs a tool of kind ref (pick, axe, shovel) of at least tier n to mine through.", views: ["top"] },
-  /** S3 */
   rep: { desc: "Opens when reputation with faction ref is at least n (-100..100).", views: ["top"] },
-  /** S2: a district reached only by boat, mount or hover vehicle. */
   vehicle: { desc: "Needs a vehicle of kind ref (boat, mount, hover) to cross.", views: ["top"] },
 });
 export type GateKind = keyof typeof GATE_KINDS;
@@ -490,17 +427,16 @@ export const ITEM_KINDS = v({
   weapon: { desc: "Equips a weapon when picked up." },
   collectible: { desc: "Counted toward a total shown in the HUD." },
   heal: { desc: "Restores health immediately on pickup." },
-  /** S4 */ tool: { desc: "A tool. ref = tool kind (axe, pick, shovel), n = tier 1-5. The best tool held is used automatically when mining.", views: ["top"] },
-  /** S4 */ block: { desc: "A placeable block. ref = block id. Placing one uses it up; mining the block gives its drops.", views: ["top"] },
-  /** S4 */ material: { desc: "A crafting material (wood, ore, cloth). No direct effect.", views: ["top"] },
-  /** S3 */ ammo: { desc: "Ammunition. ref = weapon id it loads (empty = every weapon that uses this item), n = rounds per pickup as a tier 1-5.", views: ["top"] },
-  /** S2 */ vehicle: { desc: "Ownership of vehicle ref: picking it up parks that vehicle, owned by the player, at the nearest road.", views: ["top"] },
-  /** S4 */ blueprint: { desc: "Teaches recipe ref when picked up.", views: ["top"] },
-  // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the named work package implements it.
-  /** V1 */ food: { desc: "Eaten from the quick slot or the inventory: fills hunger by tier n (1-5) and heals a little.", views: ["top"] },
-  /** V1 */ seed: { desc: "Planted on open ground to grow crop block ref, harvested when grown.", views: ["top"] },
-  /** C1 */ armor: { desc: "Worn as soon as it is picked up or bought: absorbs damage of tier n (1-5) until it is used up.", views: ["top"] },
-  /** X1 */ note: { desc: "A note, tape or journal page found while exploring: reading it shows its desc; ref = a flag it sets (optional).", views: ["top"] },
+  tool: { desc: "A tool. ref = tool kind (axe, pick, shovel), n = tier 1-5. The best tool held is used automatically when mining.", views: ["top"] },
+  block: { desc: "A placeable block. ref = block id. Placing one uses it up; mining the block gives its drops.", views: ["top"] },
+  material: { desc: "A crafting material (wood, ore, cloth). No direct effect.", views: ["top"] },
+  ammo: { desc: "Ammunition. ref = weapon id it loads (empty = every weapon that uses this item), n = rounds per pickup as a tier 1-5.", views: ["top"] },
+  vehicle: { desc: "Ownership of vehicle ref: picking it up parks that vehicle, owned by the player, at the nearest road.", views: ["top"] },
+  blueprint: { desc: "Teaches recipe ref when picked up.", views: ["top"] },
+  food: { desc: "Eaten from the quick slot or the inventory: fills hunger by tier n (1-5) and heals a little.", views: ["top"] },
+  seed: { desc: "Planted on open ground to grow crop block ref, harvested when grown.", views: ["top"] },
+  armor: { desc: "Worn as soon as it is picked up or bought: absorbs damage of tier n (1-5) until it is used up.", views: ["top"] },
+  note: { desc: "A note, tape or journal page found while exploring: reading it shows its desc; ref = a flag it sets (optional).", views: ["top"] },
 });
 export type ItemKind = keyof typeof ITEM_KINDS;
 
@@ -523,15 +459,12 @@ export const UPGRADE_STATS = v({
 });
 export type UpgradeStat = keyof typeof UPGRADE_STATS;
 
-/* ---------------------------------------------------------- look and sound */
-
 export const TREATMENTS = v({
   painted: { desc: "The library's native hand-painted storybook look." },
   pixel: { desc: "Pixelated with a limited palette, like a 32-bit game." },
   silhouette: { desc: "Dark shapes against glowing backdrops and fog." },
   noir: { desc: "Near monochrome with one accent colour." },
   dream: { desc: "Soft bloom and pastel haze." },
-  // Disabled: edge glow on painted art stays noisy and the player gets lost. Revisit with art made for it.
   neon: { desc: "Dark world with bright glowing edges.", enabled: false },
 });
 export type TreatmentId = keyof typeof TREATMENTS;
@@ -573,12 +506,6 @@ export type SfxKit = keyof typeof SFX_KITS;
 export const EMOTES = ["neutral", "happy", "sad", "angry", "surprised", "worried", "smug", "thinking"] as const;
 export type Emote = (typeof EMOTES)[number];
 
-/* -------------------------------------------------------------- open world */
-// Tables used only by open-world games (spec.open set). See docs/OPENWORLD.md.
-// Each id starts disabled; the work package named on the table enables what it ships,
-// and packages/sim/src/open/impls.ts holds the implementation table the coverage test checks.
-
-/** The two sandbox families and the shared core. Not a model-facing table on its own; used by spec.open.family. */
 export const OPEN_FAMILIES = v({
   city: { desc: "City sandbox: vehicles and traffic, pedestrians, a wanted level with escalating enforcers, factions, guns and ammo, money and shops, missions from givers on the map." },
   survival: { desc: "Survival sandbox: resource blocks and tool tiers, crafting stations and recipes, placing and mining blocks, dangerous nights, a gather-craft-build ladder that opens the way to a final boss." },
@@ -587,7 +514,6 @@ export const OPEN_FAMILIES = v({
 });
 export type OpenFamily = keyof typeof OPEN_FAMILIES;
 
-/** S2 vehicles. How each kind moves and what it collides with is in VEHICLE in tuning.ts. */
 export const VEHICLE_KINDS = v({
   car: { desc: "Four wheels on roads and open ground. The everyday ride: steady and quick.", views: ["top"] },
   fast_car: { desc: "A car built for speed: the fastest on roads, slides in turns, fragile.", views: ["top"] },
@@ -600,7 +526,6 @@ export const VEHICLE_KINDS = v({
 });
 export type VehicleKind = keyof typeof VEHICLE_KINDS;
 
-/** S3 crime and factions. */
 export const FACTION_KINDS = v({
   law: { desc: "Police, guards or patrols. Ignore the player until a crime raises the wanted level, then pursue with ranks that escalate per star.", views: ["top"] },
   gang: { desc: "A crew that holds turf districts. Neutral until provoked or until reputation falls; rival gangs fight each other.", views: ["top"] },
@@ -610,7 +535,6 @@ export const FACTION_KINDS = v({
 });
 export type FactionKind = keyof typeof FACTION_KINDS;
 
-/** W1 world generation and the HUD map. Landmarks with a poi kind become points of interest with a map icon. */
 export const POI_KINDS = v({
   safehouse: { desc: "The player's hideout: saves, heals, respawn point. A safehouse object inside.", views: ["top"] },
   home: { desc: "The survival home base: a safe clearing with a bed; building near it counts for build objectives.", views: ["top"] },
@@ -629,15 +553,13 @@ export const POI_KINDS = v({
   workshop: { desc: "A public crafting station anyone may use.", views: ["top"] },
   lair: { desc: "Where the final boss waits.", views: ["top"] },
   landmark: { desc: "A named sight with no service: a statue, a fountain, a great tree.", views: ["top"] },
-  // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the named work package places and implements it.
-  /** X1 */ rooftop: { desc: "A place on a roof reached by climbing: a lookout, a stash, a pigeon loft.", views: ["top"], enabled: false },
-  /** C1 */ property: { desc: "A place the player can buy: it becomes a safehouse and may pay income every day.", views: ["top"] },
-  /** C1 */ job: { desc: "Where a side job starts: a taxi rank, a courier depot, a bounty board.", views: ["top"] },
-  /** V1 */ fishing: { desc: "A good fishing spot at the water's edge.", views: ["top"] },
+  rooftop: { desc: "A place on a roof reached by climbing: a lookout, a stash, a pigeon loft.", views: ["top"], enabled: false },
+  property: { desc: "A place the player can buy: it becomes a safehouse and may pay income every day.", views: ["top"] },
+  job: { desc: "Where a side job starts: a taxi rank, a courier depot, a bounty board.", views: ["top"] },
+  fishing: { desc: "A good fishing spot at the water's edge.", views: ["top"] },
 });
 export type PoiKind = keyof typeof POI_KINDS;
 
-/** W1 world generation: how a top_open district is laid out. */
 export const DISTRICT_STYLES = v({
   downtown: { desc: "Dense grid of streets and tall blocks, plazas, heavy traffic.", views: ["top"] },
   residential: { desc: "Curving streets of houses and yards, light traffic.", views: ["top"] },
@@ -654,7 +576,6 @@ export const DISTRICT_STYLES = v({
 });
 export type DistrictStyle = keyof typeof DISTRICT_STYLES;
 
-/** S4 survival: what a block is and how the renderers draw it. */
 export const BLOCK_KINDS = v({
   tree: { desc: "A tree or giant stalk: chopped with an axe, drops wood. Drawn as an upright sprite.", views: ["top"] },
   plant: { desc: "A bush, crop or flower: harvested by hand, drops fibre, food or seeds. Not solid.", views: ["top"] },
@@ -665,23 +586,19 @@ export const BLOCK_KINDS = v({
   station: { desc: "A crafting station block (workbench, furnace, anvil). Recipes name the station they need.", views: ["top"] },
   light: { desc: "A placeable light: torch, lamp, brazier. Keeps night creatures from spawning nearby.", views: ["top"] },
   seal: { desc: "Ancient or reinforced wall that guards a place; only a tool of the block's tier breaks it.", views: ["top"] },
-  /** V1 survival depth (docs/FLESHOUT.md). */
   crop: { desc: "A planted crop: grows in stages once its seed is planted; harvested by hand when grown for food and more seeds. Not solid.", views: ["top"] },
 });
 export type BlockKind = keyof typeof BLOCK_KINDS;
 
-/** S4 survival. */
 export const TOOL_KINDS = v({
   hand: { desc: "Bare hands: plants, soil and tier 0 blocks only.", views: ["top"] },
   axe: { desc: "Chops trees and wooden built blocks.", views: ["top"] },
   pick: { desc: "Mines rock, ore, seals, stone and metal built blocks.", views: ["top"] },
   shovel: { desc: "Digs soil quickly.", views: ["top"] },
-  /** V1 survival depth (docs/FLESHOUT.md). */
   rod: { desc: "A fishing rod: use it at the water's edge to catch fish.", views: ["top"] },
 });
 export type ToolKind = keyof typeof TOOL_KINDS;
 
-/** S5 missions: what can fail a mission stage. Dying always fails an active timed or escort stage. */
 export const MISSION_FAILS = v({
   time_out: { desc: "The stage timer runs out.", views: ["top"] },
   npc_dies: { desc: "NPC ref dies (escorts, allies, witnesses).", views: ["top"] },
@@ -695,15 +612,6 @@ export const MISSION_FAILS = v({
 });
 export type MissionFail = keyof typeof MISSION_FAILS;
 
-/* ------------------------------------------------ fleshing out open worlds */
-// Tables added by docs/FLESHOUT.md. Each id starts disabled; the work package named on the
-// table enables what it ships. Sim-implemented tables have an implementation table in
-// packages/sim/src/open/impls.ts that coverage.test.ts checks.
-
-/**
- * F1 first person (runtime). How the 3D camera frames play. spec.meta.camera names the
- * one a game starts in; the player can switch in the pause menu. Only 3D open worlds use it.
- */
 export const CAMERA_MODES = v({
   overhead: { desc: "A raised camera looking down at the player and the streets around: the widest view, best for driving and building.", views: ["top"] },
   chase: { desc: "A third-person camera behind the player's shoulder that the mouse or right stick turns: the view of a city crime game.", views: ["top"] },
@@ -711,7 +619,6 @@ export const CAMERA_MODES = v({
 });
 export type CameraMode = keyof typeof CAMERA_MODES;
 
-/** L1 life: things that happen in the street without a mission. Never needed for progress. */
 export const WORLD_EVENTS = v({
   mugging: { desc: "A bystander is being robbed nearby: stop the thief and the victim pays or thanks the player.", views: ["top"] },
   brawl: { desc: "Members of two factions fight in the street; the player can back a side or keep clear.", views: ["top"], enabled: false },
@@ -725,7 +632,6 @@ export const WORLD_EVENTS = v({
 });
 export type WorldEvent = keyof typeof WORLD_EVENTS;
 
-/** L1 life: what a companion does while following the player. */
 export const COMPANION_ROLES = v({
   fighter: { desc: "Fights beside the player with their own weapon.", views: ["top"] },
   medic: { desc: "Stays back and heals the player when the fighting stops.", views: ["top"] },
@@ -733,7 +639,6 @@ export const COMPANION_ROLES = v({
 });
 export type CompanionRole = keyof typeof COMPANION_ROLES;
 
-/** C1 city depth: repeatable paid work outside the missions. Never needed for progress. */
 export const JOB_KINDS = v({
   taxi: { desc: "Pick up fares in the job's vehicle and drive each to where they ask before their patience runs out.", views: ["top"] },
   courier: { desc: "Carry packages from the depot to marked doors against the clock.", views: ["top"] },
@@ -745,7 +650,6 @@ export const JOB_KINDS = v({
 });
 export type JobKind = keyof typeof JOB_KINDS;
 
-/** V1 survival depth: animals. Hostile monsters stay enemies; these are the living world. */
 export const CREATURE_KINDS = v({
   prey: { desc: "Shy game that runs from the player; drops meat and hide.", views: ["top"] },
   herd: { desc: "Calm grazing animals; tame ones stay near home and give something every day (milk, wool, eggs).", views: ["top"] },
@@ -755,11 +659,6 @@ export const CREATURE_KINDS = v({
 });
 export type CreatureKind = keyof typeof CREATURE_KINDS;
 
-/**
- * Optional systems a creator can ask for on the design sheet (onboarding) and that the
- * compiler turns into spec.open settings. Design-level: @gen/design says which family each
- * suits and which are on by default; the pipeline test checks every enabled id maps to spec fields.
- */
 export const OPEN_FEATURES = v({
   interiors: { desc: "Ordinary buildings can be entered and searched for loot.", views: ["top"] },
   rooftops: { desc: "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines.", views: ["top"] },
@@ -777,26 +676,17 @@ export const OPEN_FEATURES = v({
 });
 export type OpenFeature = keyof typeof OPEN_FEATURES;
 
-/** Kinds of mission, for the map icon, the mission card and pacing. */
 export const MISSION_KINDS = ["story", "side", "activity", "finale"] as const;
 export type MissionKind = (typeof MISSION_KINDS)[number];
 
-/** Crimes the law reacts to (S3), the ref of the `crime` trigger. */
 export const CRIMES = ["assault", "theft", "vandalism", "murder", "vehicle", "trespass"] as const;
 export type Crime = (typeof CRIMES)[number];
 
-/**
- * Themes that make a game mature. Intake detects them; when the creator confirms they
- * are 18 or older, prompts write them straight. See "Mature content" in docs/OPENWORLD.md.
- */
 export const MATURE_THEMES = ["violence", "guns", "crime", "police", "drugs", "gore", "language"] as const;
 export type MatureTheme = (typeof MATURE_THEMES)[number];
 
-/* ----------------------------------------------------------------- helpers */
-
 export const ids = <T extends Record<string, unknown>>(t: T) => Object.keys(t) as (keyof T & string)[];
 
-/** Entries usable in a view and not disabled. */
 export function available<T extends Record<string, VocabEntry>>(table: T, view?: View): (keyof T & string)[] {
   return ids(table).filter((k) => {
     const e = table[k]!;
@@ -804,7 +694,6 @@ export function available<T extends Record<string, VocabEntry>>(table: T, view?:
   });
 }
 
-/** Markdown-ish table of a vocabulary for prompts: "- id: description". */
 export function describe<T extends Record<string, VocabEntry>>(table: T, view?: View): string {
   return available(table, view)
     .map((k) => `- ${k}: ${table[k]!.desc}`)

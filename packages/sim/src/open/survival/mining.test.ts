@@ -1,4 +1,3 @@
-/** Mining from the swing: tools, tier floors, drops, counters, events and refusals. */
 import { describe, expect, it } from "vitest";
 import { BLOCK_KINDS, Tile, blockHits, type SimEvent } from "@gen/spec";
 import { run } from "../../testing";
@@ -27,11 +26,9 @@ describe("mining", () => {
     expect(minedCount(g, "oak_tree")).toBe(1);
     expect(g.blockAt(cx + 1, cy)).toBe("");
     expect(g.solidAt(cx + 1.5, cy + 0.5)).toBe(false);
-    // The drops start at the block, so the HUD can fly them to the player.
     const pick = all.find((e) => e.t === "pickup" && e.item === "oak_log") as { x: number; y: number };
     expect(pick.x).toBeCloseTo(cx + 1.5);
     expect(all.some((e) => e.t === "shake")).toBe(true);
-    // Hand on a tree is the wrong tool: the hint names the axe once.
     expect(all.filter((e) => e.t === "hint" && /Axe would chop/.test(e.text))).toHaveLength(1);
     expect(n + 1).toBe(blockHits(2, 0, 0, false));
   });
@@ -75,17 +72,13 @@ describe("mining", () => {
       expect(mineOut(ok.g, ok.cx + 1, ok.cy), `${b.id} with ${Object.keys(right)}`).toBeGreaterThan(0);
       expect(ok.g.blockAt(ok.cx + 1, ok.cy)).toBe("");
       if (b.tier > 0) {
-        // One tier short: refused.
         const low = arenaGame([[b.id, 1, 0]], tools[b.tier - 1]!);
         expect(mineOut(low.g, low.cx + 1, low.cy, 6), b.id).toBe(-1);
       } else if (b.tool !== "hand") {
-        // Tier 0 with the wrong tool: still mines, slower.
         const slow = arenaGame([[b.id, 1, 0]], b.tool === "axe" ? { wood_pick: 1 } : { wood_axe: 1 });
         expect(mineOut(slow.g, slow.cx + 1, slow.cy), b.id).toBeGreaterThan(mineOut(arenaGame([[b.id, 1, 0]], right).g, slow.cx + 1, slow.cy));
       }
     }
-    // The fixture covers every block kind.
-    // (crop is a docs/FLESHOUT.md kind the fixture does not have until its work package lands.)
     expect([...kinds].sort()).toEqual(Object.keys(BLOCK_KINDS).filter((k) => k !== "soil" && k !== "crop").sort());
   });
 
@@ -101,7 +94,6 @@ describe("mining", () => {
     run(g, 120, { buttons: 4, cursor: { x: cx + 1.5, y: cy + 0.5 } });
     expect(g.blockAt(cx + 1, cy)).toBe("");
     expect(g.state.player.inventory.plank_wall_item).toBe(1);
-    // Taking your own block back is not gathering.
     expect(gathered(g, "plank_wall_item")).toBe(0);
     expect(g.grid.at(cx + 1, cy)).toBe(Tile.Empty);
   });
@@ -117,8 +109,6 @@ describe("mining", () => {
   });
 
   describe("with a weapon that does not swing", () => {
-    // The fixture's sling as the Attack weapon: mining watches melee swings, so without bare hands a
-    // player holding it could never gather.
     const slinger = (pointer?: (cx: number, cy: number) => { x: number; y: number }) => {
       const a = arenaGame([["oak_tree", 1, 0]], {}, valeSpec((s) => void (s.player.primary = "sling")));
       a.g.player.dir = 0;
@@ -146,7 +136,6 @@ describe("mining", () => {
     it("Attack with the pointer aimed far past the tree is still a shot", () => {
       const { g, cx, cy, press } = slinger((x, y) => ({ x: x + 12.5, y: y + 0.5 }));
       const ev = press().concat(press());
-      // The shot can stop on the solid tree before a tick ends, so the attack event is the proof it was fired.
       expect(ev.some((e) => e.t === "attack" && (e as { kind: string }).kind === "ranged_shot")).toBe(true);
       expect(hits(ev)).toHaveLength(0);
       expect(g.blockAt(cx + 1, cy)).toBe("oak_tree");
@@ -167,10 +156,8 @@ describe("mining", () => {
     }
     expect(g.blockAt(cx + 1, cy)).toBe("");
     expect(swingTicks.length).toBe(taps);
-    // Every swing landed: a hit each, the last one fells it.
     expect(hits(ev).length).toBe(taps - 1);
     expect(ev.filter((e) => e.t === "block" && e.state === "mined")).toHaveLength(1);
-    // Paced by the weapon's cooldown, never one swing per tick.
     for (let i = 1; i < swingTicks.length; i++) expect(swingTicks[i]! - swingTicks[i - 1]!).toBeGreaterThan(5);
   });
 });

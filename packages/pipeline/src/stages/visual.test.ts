@@ -1,7 +1,3 @@
-/**
- * The visual check asks whether the hero is what its tags say (issue #7) and whether the
- * streets and rooms fit the game's setting (issue #27).
- */
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { SHOTS_LIMITS, type GameBundle } from "@gen/spec";

@@ -1,12 +1,9 @@
-/** Geometry for the small SVG charts: scales, ticks and label placement. Pure, so it is tested. */
-
 export interface Scale {
   (v: number): number;
   ticks: number[];
   log: boolean;
 }
 
-/** Round tick values (1, 2, 5 times a power of ten) covering [lo, hi]. */
 export function niceTicks(lo: number, hi: number, count = 5): number[] {
   if (!(hi > lo)) return [lo];
   const raw = (hi - lo) / Math.max(1, count);
@@ -18,7 +15,6 @@ export function niceTicks(lo: number, hi: number, count = 5): number[] {
   return out;
 }
 
-/** Linear scale over a domain widened to round ticks. */
 export function linearScale(lo: number, hi: number, r0: number, r1: number, count = 5): Scale {
   if (!(hi > lo)) hi = lo + 1;
   const ticks = niceTicks(lo, hi, count);
@@ -30,7 +26,6 @@ export function linearScale(lo: number, hi: number, r0: number, r1: number, coun
   return f;
 }
 
-/** Log scale over whole decades, for dollars that differ by tens of times between models. */
 export function logScale(lo: number, hi: number, r0: number, r1: number): Scale {
   const a = Math.floor(Math.log10(lo));
   const b = Math.max(a + 1, Math.ceil(Math.log10(hi)));
@@ -45,7 +40,6 @@ export function logScale(lo: number, hi: number, r0: number, r1: number): Scale 
   return f;
 }
 
-/** Log when every value is positive and they span twenty times or more; linear from zero otherwise. */
 export function autoScale(values: number[], r0: number, r1: number): Scale {
   const pos = values.filter((v) => v > 0);
   const min = Math.min(...pos), max = Math.max(...values, 0);
@@ -60,10 +54,6 @@ export interface LabelBox {
   anchor: "start" | "end";
 }
 
-/**
- * Places a text label beside each point, flipping to the left near the right edge and nudging
- * down (then up) past labels already placed, so names do not print over each other.
- */
 export function placeLabels(points: { x: number; y: number; text: string }[], opts: { right: number; charWidth: number; lineHeight: number; top: number; bottom: number }): LabelBox[] {
   const placed: { x0: number; x1: number; y: number }[] = [];
   const order = points.map((p, i) => ({ p, i })).sort((a, b) => a.p.y - b.p.y || a.p.x - b.p.x);

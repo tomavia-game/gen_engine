@@ -1,14 +1,3 @@
-/**
- * "Where they get stuck": time without objective progress, and what the player was doing
- * meanwhile, read from the once-a-second position samples.
- *
- * The clock only runs while the recorder counts play time (mode "playing", page visible),
- * so dialogue, menus, shops, the offer card, sleep, pause and a hidden tab never add to it.
- * A spell gives its first event after RECORD.stuckFirst seconds; each further event of the
- * same spell waits for a window twice as long as the one before, up to RECORD.stuckCap,
- * so an hour lost in one place is a handful of events. Each event's `dt` is the length of
- * the window it classifies: a spell's whole length is the sum of its events' `dt`.
- */
 import type { StuckKind } from "@gen/spec";
 import { RECORD } from "./constants";
 
@@ -16,12 +5,9 @@ const CAP = Math.ceil(RECORD.stuckCap / RECORD.sampleSeconds) + 8;
 
 export interface StuckFinding {
   how: StuckKind;
-  /** Median position over the window. */
   x: number;
   y: number;
-  /** Window length in ticks. */
   ticks: number;
-  /** 0 for the first event of a spell, then 1, 2, ... */
   repeat: number;
 }
 
@@ -30,7 +16,6 @@ export interface Point {
   y: number;
 }
 
-/** Classify a window of samples. `target` is where the guide pointed in the same area, or null. */
 export function classify(xs: ArrayLike<number>, ys: ArrayLike<number>, n: number, spanSeconds: number, target: Point | null): StuckKind {
   if (n < 2) return "idle";
   let len = 0;
@@ -77,7 +62,6 @@ export class StuckWatch {
   private windowTicks: number = RECORD.stuckFirst * 60;
   private spell = 0;
 
-  /** Objective progress (or no objective to be stuck on): a new spell starts now. */
   progress(now: number): void {
     this.windowStart = now;
     this.windowTicks = RECORD.stuckFirst * 60;
@@ -92,10 +76,8 @@ export class StuckWatch {
     if (this.len < CAP) this.len++;
   }
 
-  /** Run once per sample: a finding when the current window is over, else null. */
   check(now: number, target: Point | null): StuckFinding | null {
     if (now - this.windowStart < this.windowTicks) return null;
-    // The samples of this window, oldest first.
     const xs: number[] = [];
     const ys: number[] = [];
     for (let k = this.len; k >= 1; k--) {

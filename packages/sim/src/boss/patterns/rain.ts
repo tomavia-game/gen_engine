@@ -1,11 +1,3 @@
-/**
- * rain: marks spots across the arena (one under the player, the rest spread
- * out at least 2.2 tiles apart), then projectiles fall onto them.
- * Side view: each mark is a vertical column from the arena ceiling to the
- * floor; a pellet falls down it. Top view: each mark is a circle on the
- * ground; a rock drops onto it and bursts there. Marks stay until the drop
- * lands. Power 3+ calls a second, offset wave with its own tell.
- */
 import type { BossPatternModule } from "../registry";
 import { halt, tellReady } from "../../ai/helpers";
 import { expireMarks, mainTell, markTell, maxShotSpeed } from "../../ai/kit";
@@ -75,7 +67,6 @@ export const rain: BossPatternModule = {
           markTell(b, "rect", x!, a.y + 0.2, Math.max(1, f - a.y - 0.2), COLUMN_W, Math.PI / 2, depth / speed);
           land = Math.max(land, depth / speed);
         } else {
-          // Dropped from above: a short lob onto the mark that bursts on landing.
           const sx = x! - 1.2;
           const sy = y! - 2.2;
           const speed = Math.min(maxShotSpeed(g), 6);

@@ -36,7 +36,6 @@ describe("fog as distance haze (#143)", () => {
   });
 
   it("closes in with strength but never fogs the ground round the player, in every camera", () => {
-    // focus: overhead dist, chase boom, first person (0).
     for (const focus of [24, 6, 0]) {
       const base = { near: focus + 20, far: focus + 58 };
       let lastFar = Infinity;
@@ -48,10 +47,8 @@ describe("fog as distance haze (#143)", () => {
         expect(h.far).toBeLessThan(lastFar);
         lastFar = h.far;
       }
-      // Full fog: the street a span past the clear ring is fog.
       expect(hazeRange(base.near, base.far, focus, 1).far).toBeLessThanOrEqual(focus + FOG_CLEAR + FOG_SPAN);
     }
-    // A clear-weather near already inside the clear ring is pushed out, not left on the player.
     expect(hazeRange(2, 30, 6, 1).near).toBe(6 + FOG_CLEAR);
   });
 
@@ -63,7 +60,6 @@ describe("fog as distance haze (#143)", () => {
     expect(lum(day)).toBeGreaterThan(lum(night) + 60);
     const [nr, , nb] = rgb(night);
     expect(nb).toBeGreaterThan(nr);
-    // Strength 1 lands most of the way to the fog's own colour.
     expect(Math.abs(lum(day) - lum(FOG_DAY))).toBeLessThan(Math.abs(lum(brown) - lum(FOG_DAY)));
     expect(Math.abs(lum(night) - lum(FOG_NIGHT))).toBeLessThan(40);
   });

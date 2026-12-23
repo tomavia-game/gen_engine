@@ -1,11 +1,5 @@
 "use client";
 
-/**
- * The design sheet's Controls section (docs/feedback/streams/d-controls.md): folded like
- * "More options", with a tab per device, presets, every action of the kind of game the
- * sheet is about to make, and rebinding by pressing the new key or button. The logic is in
- * `lib/controls.ts`; this component holds only the capture listeners and the markup.
- */
 import { useEffect, useId, useRef, useState } from "react";
 import { CONTROL_PRESETS, type ControlDevice, type ControlsSpec, type Job } from "@gen/spec";
 import {
@@ -43,7 +37,6 @@ export function ControlsSection({
   const [tab, setTab] = useState<ControlsTab>("keyboard");
   const [capture, setCapture] = useState<Capture | null>(null);
   const [status, setStatus] = useState("");
-  // One step of undo for a rebind or a removed key: the controls as they were before it. Any other change drops it.
   const [undo, setUndo] = useState<ControlsSpec | null>(null);
   const change = (next: ControlsSpec, undoTo: ControlsSpec | null = null) => {
     setUndo(undoTo);
@@ -51,10 +44,8 @@ export function ControlsSection({
   };
   const issues = issueLines(kind, value);
   const ids = useId();
-  // A press on the slot that is capturing stops the capture; its click must not start it again.
   const skipClick = useRef(false);
 
-  // The creator changed the kind of game: keep only what fits it.
   const lastKind = useRef(kind);
   useEffect(() => {
     if (lastKind.current === kind) return;
@@ -68,7 +59,6 @@ export function ControlsSection({
     setCapture(null);
   }, [kind, value, onChange]);
 
-  // While capturing: the next key, mouse button (held-button actions only) or pad button.
   useEffect(() => {
     if (!capture) return;
     const finish = (r: Captured) => {
@@ -113,7 +103,6 @@ export function ControlsSection({
         finish({ input: v.input });
         return;
       }
-      // The slot's own click must not start the capture again; any other control keeps its click.
       if (v.do === "stop") skipClick.current = true;
       setCapture(null);
       setStatus("Nothing changed.");
@@ -229,7 +218,6 @@ export function ControlsSection({
                         {row.editable
                           ? Array.from({ length: slotCount(row) }, (_, slot) => {
                               const input = row.inputs[slot];
-                              // Each slot names its own key ("Left Shift", "Right Shift"); never a raw code.
                               const label = input ? inputLabel(device, input) : "";
                               const on = capture?.action === row.action.id && capture.slot === slot && capture.device === device;
                               return (

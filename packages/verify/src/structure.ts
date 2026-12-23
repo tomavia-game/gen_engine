@@ -1,12 +1,8 @@
-/**
- * Region graph shape and per-region beat sanity.
- */
 import type { GameSpec } from "@gen/spec";
 import type { Ctx } from "./context";
 import { forEachActionList } from "./view";
 import { openEnemies } from "./open/presence";
 
-/** Beats that give a layout its purpose: a region needs at least one. */
 const LAYOUT_CORE: Record<string, readonly string[]> = {
   side_linear: ["platforming", "gauntlet", "hazards", "moving_platforms", "vertical", "ambush", "exit"],
   side_vertical: ["vertical", "platforming", "moving_platforms", "hazards"],
@@ -18,7 +14,6 @@ const LAYOUT_CORE: Record<string, readonly string[]> = {
   top_chambers: ["combat_room", "choice", "treasure", "ambush", "waves", "miniboss"],
   top_town: ["npc", "shop", "rest", "landmark"],
 };
-/** Beats that contradict a layout. */
 const LAYOUT_CLASH: Record<string, readonly string[]> = {
   top_town: ["combat_room", "ambush", "waves", "boss", "miniboss", "gauntlet"],
   side_arena: ["vertical", "moving_platforms", "maze"],
@@ -72,7 +67,6 @@ export function fixStructure(ctx: Ctx): void {
     }
   });
 
-  // Empty optional strings in look refs and titles are noise for later stages.
   if (spec.look.titleCard === "") { delete spec.look.titleCard; ctx.fixed("cleanup.empty", "look.titleCard", "Empty title card removed.", undefined, "info"); }
   ctx.invalidate();
 }
@@ -80,7 +74,6 @@ export function fixStructure(ctx: Ctx): void {
 export function checkStructure(ctx: Ctx): void {
   const { spec, ix } = ctx;
 
-  // Connectivity ignoring gates; portals and teleports count as edges.
   const edges = regionEdges(spec);
   const seen = new Set<string>();
   const stack = ix.regions.has(spec.start) ? [spec.start] : [];
@@ -153,7 +146,6 @@ export function checkStructure(ctx: Ctx): void {
   });
 }
 
-/** Region adjacency from connections and portals (gates ignored). */
 export function regionEdges(spec: GameSpec): Map<string, string[]> {
   const m = new Map<string, string[]>();
   const add = (a: string, b: string) => m.set(a, [...(m.get(a) ?? []), b]);
@@ -162,7 +154,6 @@ export function regionEdges(spec: GameSpec): Map<string, string[]> {
   return m;
 }
 
-/** Enemies that can appear anywhere: region mixes, minions, spawns, miniboss beats. */
 export function usedEnemies(spec: GameSpec): Set<string> {
   const used = new Set<string>();
   for (const r of spec.regions) {
@@ -170,7 +161,6 @@ export function usedEnemies(spec: GameSpec): Set<string> {
     for (const b of r.beats) if (b.beat === "miniboss" && b.ref) used.add(b.ref);
   }
   for (const e of spec.enemies) if (e.minion && used.has(e.id)) used.add(e.minion);
-  // A second pass catches minions of minions.
   for (const e of spec.enemies) if (e.minion && used.has(e.id)) used.add(e.minion);
   for (const b of spec.bosses) for (const p of b.phases) for (const a of p.attacks) if (a.minion) used.add(a.minion);
   forEachActionList(spec, (arr) => arr.forEach((a) => { if (a.do === "spawn_enemy") used.add(a.ref); }));

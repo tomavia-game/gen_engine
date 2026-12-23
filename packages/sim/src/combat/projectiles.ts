@@ -1,9 +1,3 @@
-/**
- * Projectiles: straight shots with spread, pierce, wall bounce and homing;
- * gravity arcs (side) and lobs (top); bombs with fuses; boomerangs; orbit orbs.
- * A projectile's (x, y) is the centre of its circle in top view and the bottom
- * of its box in side view, like every other entity.
- */
 import { Flag } from "@gen/spec";
 import type { Entity } from "../entity";
 import { Team } from "../entity";
@@ -19,12 +13,10 @@ import { hitObject } from "../objects";
 export interface ShotOpts {
   owner: number;
   team: number;
-  /** Centre of the projectile at launch. */
   x: number;
   y: number;
   dir: number;
   speed: number;
-  /** Travel distance in tiles (lifetime = range / speed). */
   range: number;
   dmg: number;
   element: string;
@@ -34,14 +26,12 @@ export interface ShotOpts {
   pierce?: number;
   bounce?: number;
   homing?: boolean;
-  /** Side view gravity in tiles/s^2. */
   grav?: number;
   r?: number;
   fuse?: number;
   blast?: number;
   linger?: string;
   crit?: boolean;
-  /** Top-view lob target. */
   lobX?: number;
   lobY?: number;
   src?: string;
@@ -49,7 +39,6 @@ export interface ShotOpts {
 
 const q: Entity[] = [];
 
-/** Systems that adjust a shot as it is fired (X1: shots to and from a roof fly over the wall below it). */
 export const SHOT_HOOKS: ((g: Game, e: Entity) => void)[] = [];
 
 export function spawnShot(g: Game, o: ShotOpts): Entity {
@@ -107,7 +96,6 @@ export function updateProjectile(g: Game, e: Entity): void {
     return;
   }
 
-  // Top-view lobs fly over everything to their target point.
   if (p.ft > 0) {
     p.ftT += dt;
     const f = Math.min(1, p.ftT / p.ft);
@@ -119,7 +107,7 @@ export function updateProjectile(g: Game, e: Entity): void {
       if (p.kind === "lob") {
         explode(g, e.x, e.y, Math.max(0.6, p.blast), p.dmg, p.team, p.element, p.owner, p.linger);
         g.remove(e);
-      } else p.ft = 0; // a bomb rests until its fuse ends
+      } else p.ft = 0;
     }
     return;
   }
@@ -147,14 +135,13 @@ export function updateProjectile(g: Game, e: Entity): void {
       }
       if (!e.ai.back) {
         e.ai.back = true;
-        p.hits.length = 0; // hits again on the way back
+        p.hits.length = 0;
         e.collide = false;
       }
       const sp = Math.hypot(e.vx, e.vy) || 10;
       e.vx = (dx / d) * sp;
       e.vy = (dy / d) * sp;
     } else {
-      // Decelerate on the way out so the turn reads.
       const k = 1 - dt * 1.2;
       e.vx *= k;
       e.vy *= k;
@@ -210,10 +197,6 @@ function breakAhead(g: Game, e: Entity, vx: number, vy: number): void {
   if (vy) hitObjectIn(g, e, Math.floor(e.x), Math.floor(y + Math.sign(vy) * r));
 }
 
-/**
- * A hittable object (a crate, a relay box) fills its cell with Solid, so a shot stops at the cell's edge
- * before its box touches the object: the shot hits the object there, as a swing would.
- */
 function hitObjectIn(g: Game, e: Entity, cx: number, cyy: number): void {
   const p = e.proj!;
   const near = g.spatial.query(cx - 1, cyy - 1, cx + 2, cyy + 2, q);
@@ -260,11 +243,6 @@ function isTarget(t: Entity, team: number): boolean {
   return t.kind === "player";
 }
 
-/**
- * Open worlds: a hostile shot reaching a player who is driving hits the vehicle instead
- * (S2 registers it). Return true when the shot was dealt with (hit the vehicle or
- * missed it); the player's own box is then not tested.
- */
 export type DriverShield = (g: Game, shot: Entity, p: NonNullable<Entity["proj"]>) => boolean;
 let driverShield: DriverShield | null = null;
 export function registerDriverShield(f: DriverShield | null): void {
@@ -285,7 +263,6 @@ function hitTargets(g: Game, e: Entity, p: NonNullable<Entity["proj"]>): void {
       if (e.vx * fx + e.vy * fy < 0) {
         g.emit({ t: "blocked", target: pl.id, x: pl.x, y });
         if (P.blockT <= FEEL.perfectBlock) {
-          // Perfect block: reflect toward where it came from, now hurting enemies.
           p.team = e.team = Team.Player;
           p.owner = pl.id;
           p.hits.length = 0;
@@ -311,7 +288,6 @@ function hitTargets(g: Game, e: Entity, p: NonNullable<Entity["proj"]>): void {
     if (!isTarget(t, p.team) || p.hits.includes(t.id)) continue;
     if (!boxHit(g, x, y, p.r, t)) continue;
     if (p.kind === "orbit") {
-      // Orbs hit each target at most once per cooldown window.
       const key = `h${t.id}`;
       if ((e.ai[key] ?? -1) > e.t) continue;
       e.ai[key] = e.t + FEEL.orbitHitCooldown;

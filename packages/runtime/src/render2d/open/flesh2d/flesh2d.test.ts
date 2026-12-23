@@ -35,7 +35,6 @@ describe("top-view look of raised and sneaking entities", () => {
     expect(l.shadowDx).toBeGreaterThan(0);
     expect(l.shadowDy).toBeGreaterThan(0);
     expect(l.sort).toBeGreaterThan(0);
-    // Climbing: the lift grows with the height.
     expect(topLook(Flag.Raised, 0.5, topLookInit()).z).toBeLessThan(l.z);
     expect(liftOf(Flag.Raised, 5.8)).toBeCloseTo(ROOF_LIFT);
     expect(liftOf(0, 0.6)).toBe(0.6);

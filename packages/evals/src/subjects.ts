@@ -1,14 +1,8 @@
-/**
- * What can be measured: text models, image models and line-ups (the three text roles of a whole game).
- * A subject's `env` is laid over the process environment for its run; it is the only way a suite
- * chooses models, so every suite goes through the pipeline's own router.
- */
 import { TEXT_PRICES, IMAGE_PRICES } from "@gen/pipeline/providers/prices";
 import type { Subject } from "./record";
 
 export interface SubjectDef extends Subject {
   env: Record<string, string>;
-  /** The pipeline tier this model stands in (prices fall back by tier; reports group by it). */
   tier?: "small" | "mid" | "top";
 }
 
@@ -49,35 +43,25 @@ export function findSubject(id: string): SubjectDef {
   return s;
 }
 
-/** Provider-qualified refs a subject bills under, as the cost meter names them. */
 export function billedRefs(s: SubjectDef): string[] {
   if (s.kind === "image") return [s.models.model!];
   if (s.kind === "text") return [`${s.provider}:${s.models.model}`];
   return [s.models.small!, s.models.mid!, s.models.top!];
 }
 
-/**
- * Models with no list price in the pipeline's table, and the priced model of the same tier whose
- * rates stand in. Without this the pipeline prices an unknown model by the ROLE a call ran in
- * (a top model asked in the small role would be billed at the small tier's rates), which made
- * estimated dollars depend on the suite. Runs of these models are marked `usdEstimated`.
- */
 export const PRICE_STAND_INS: Record<string, string> = {
   "openai:gpt-6.1-terra": "openai:gpt-6.2-sol",
   "openai:gpt-6.3-astra": "openai:gpt-6.2-astra",
 };
 
-/** Puts the stand-in rates into the pipeline's table for this process. Safe to call more than once. */
 export function applyPriceStandIns(): void {
   for (const [ref, like] of Object.entries(PRICE_STAND_INS)) TEXT_PRICES[ref] ??= TEXT_PRICES[like]!;
 }
 
-/** True when every model of the subject has a list price of its own; otherwise its dollars are estimates. */
 export function priced(s: SubjectDef): boolean {
   return billedRefs(s).every((r) => (s.kind === "image" ? r in IMAGE_PRICES : r in TEXT_PRICES && !(r in PRICE_STAND_INS)));
 }
 
-/** Providers whose credentials a run of this subject needs. */
 export function providersOf(s: SubjectDef): Set<string> {
   if (s.kind !== "lineup") return new Set([s.provider]);
   return new Set(billedRefs(s).map((r) => r.split(":")[0]!));

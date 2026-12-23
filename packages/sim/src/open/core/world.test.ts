@@ -1,4 +1,3 @@
-/** Districts, the map and markers, menus and the waypoint. */
 import { describe, expect, it } from "vitest";
 import { OPEN, districtAt } from "@gen/spec";
 import { memory } from "../../area";
@@ -26,7 +25,6 @@ describe("districts", () => {
     expect(ev.filter((e) => e.t === "banner" && e.text === d.name)).toHaveLength(1);
     expect(g.state.flags.entered).toBe(true);
     expect(g.d.quests.find((q) => q.id === "go")!.state).toBe("done");
-    // Back and forth: no second banner.
     const start = g.area.anchors.start!;
     place(g, start.x, start.y);
     run(g, 2);
@@ -66,7 +64,6 @@ describe("map", () => {
     expect(ev.filter((e) => e.t === "discover" && e.poi === far.id)).toHaveLength(1);
     expect(g.state.open!.markers.some((m) => m.id === `poi:${far.id}`)).toBe(true);
     expect(run(g, OPEN.streamEvery * 2).filter((e) => e.t === "discover" && e.poi === far.id)).toHaveLength(0);
-    // The explored bitset round trips through base64.
     const bits = decodeBits(g.state.open!.explored, Math.ceil((cols * cols) / 8));
     expect(encodeBits(bits)).toBe(g.state.open!.explored);
   });

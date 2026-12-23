@@ -1,4 +1,3 @@
-/** The death screen's line says what knocked the player down, where, and what to try (#5). */
 import { describe, expect, it } from "vitest";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
@@ -48,8 +47,6 @@ describe("death line", () => {
   });
 
   it("before the boss is met, a fall in its region names what knocked the player down (#287)", () => {
-    // Round D, Sump Light (one life): a Drowned Miner ended the run two rooms before the boss and the card read
-    // "The Deep Warden crushed you". The boss not there yet, or there and still dormant: the foe is named.
     for (const dormant of [false, true]) {
       const g = inRegion("mill_cellars", "permadeath");
       run(g, 2);
@@ -103,7 +100,6 @@ describe("death line", () => {
     expect(named.mode).toBe("lost");
     expect(named.text).toMatch(/^Time ran out\./);
     expect(named.text).not.toContain("Unread");
-    // Lose text about the clock itself is kept.
     expect(timed("The tide came in before you rang the bell. Run straight for the Bell Tower.").text).toBe("The tide came in before you rang the bell. Run straight for the Bell Tower.");
   });
 });

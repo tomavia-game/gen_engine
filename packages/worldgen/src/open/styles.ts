@@ -1,29 +1,18 @@
-/**
- * What each district style means for the generator: terrain relief, how the
- * world's edge looks next to it, and for urban styles the block, lot and
- * building sizes. Sizes are tiles; floors are building storeys.
- */
 import type { District } from "./gen";
 
 export interface UrbanStyle {
-  /** BSP block size range (between street centrelines, minus the street). */
   block: [number, number];
-  /** Building depth from the frontage, width along it, gap between neighbours, front yard. */
   depth: [number, number];
   width: [number, number];
   gap: number;
   yard: number;
   floors: [number, number];
-  /** The deepest BSP level becomes narrow lanes (paths) instead of streets. */
   lanes: boolean;
-  /** Fenced yards behind buildings (industrial lots). */
   fence: boolean;
 }
 
 export interface StyleInfo {
-  /** Height of the rolling noise, in tiles. */
   amp: number;
-  /** 1: terraced into plateaus with cliff edges (highlands). */
   terrace: number;
   urban?: UrbanStyle;
 }
@@ -48,7 +37,6 @@ export const styleOf = (d: District): StyleInfo => STYLES[d.style] ?? STYLES.wil
 const SEA = new Set(["beach", "underwater", "harbor"]);
 const ROCK = new Set(["mountain", "snow", "cave", "crystal_cave", "volcano", "desert"]);
 
-/** What the impassable ring around the world looks like next to a district. */
 export function borderKind(d: District): "sea" | "cliff" | "forest" | "wall" {
   const water = d.region.district?.water;
   if (SEA.has(d.region.biome) || d.style === "harbor" || d.style === "shore" || water === "coast") return "sea";
@@ -57,7 +45,6 @@ export function borderKind(d: District): "sea" | "cliff" | "forest" | "wall" {
   return "forest";
 }
 
-/** What seals a district behind a gate: water, a cliff or a wall. */
 export function barrierKind(d: District, canSwim: boolean, gateKinds: string[]): "river" | "cliff" | "wall" {
   if (gateKinds.includes("tool")) return d.urban ? "wall" : "cliff";
   const water = d.region.district?.water ?? "none";

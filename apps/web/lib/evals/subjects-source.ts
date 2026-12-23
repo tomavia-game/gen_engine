@@ -1,8 +1,3 @@
-/**
- * Builds the text of `subjects.json` from `@gen/evals/subjects`. Used only by the generator script
- * and the test that keeps the JSON current; pages read the JSON, so the Next build never loads the
- * pipeline's price table through this.
- */
 import { SUBJECTS } from "@gen/evals/subjects";
 import type { ExpectedSubject } from "./rank";
 

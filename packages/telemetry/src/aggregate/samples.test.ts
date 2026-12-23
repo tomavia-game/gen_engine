@@ -1,8 +1,3 @@
-/**
- * The committed sample files (`fixtures/*.sample.json`) are the aggregator's output on the
- * sample games: regenerated here and compared byte for byte. After a deliberate change to the
- * aggregator, rewrite them with `UPDATE_SAMPLES=1 pnpm vitest run packages/telemetry/src/aggregate/samples.test.ts`.
- */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

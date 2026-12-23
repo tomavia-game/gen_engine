@@ -1,4 +1,3 @@
-/** A quest item written as a secret beat is placed: worldgen fills secrets with bonus pickups (smoke detective's Pawn Ticket). */
 import { describe, expect, it } from "vitest";
 import { REGIONAL_FIXTURES as FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";

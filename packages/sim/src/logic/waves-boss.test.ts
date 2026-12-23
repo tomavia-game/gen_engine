@@ -7,9 +7,7 @@ import { FEEL } from "../feel";
 import { asciiWorld, run } from "../testing";
 import { bareSpec, game, OPEN_TOP } from "../test-utils";
 
-/** Issue #68: a boss listed as a dormant spawn in a wave region arrives when the last wave is cleared. */
 describe("a boss after the waves", () => {
-  /** The simulation version of the games setup() makes (withRule sets it; absent: version 1, every stored game). */
   let sim: number | undefined;
   function setup() {
     const spec = bareSpec("top", (s) => {
@@ -46,7 +44,6 @@ describe("a boss after the waves", () => {
 
   it("is not there when the area loads", () => {
     const g = setup();
-    // The boss spawn is not instantiated on area load while the waves are still to come.
     expect(alive(g, "boss")).toEqual([]);
   });
 
@@ -55,7 +52,6 @@ describe("a boss after the waves", () => {
     run(g, 240);
     for (const e of alive(g, "enemy")) kill(g, e, g.player.id);
     run(g, 240);
-    // The player stands where the boss will appear, and can be hurt, as the last wave dies.
     g.d.pl.godMode = false;
     g.player.x = 20.5;
     g.player.y = 6.5;
@@ -80,11 +76,6 @@ describe("a boss after the waves", () => {
     expect(checked).toBeGreaterThan(0);
   });
 
-  /**
-   * Both body rules, each by the simulation version of the game: `oldRule` (no meta.sim, every stored game) for the
-   * premise that a fighting boss's body hurts on touch, `newRule` (meta.sim = SIM_BOSS_BODY) for the rule under which
-   * a body at rest is harmless, since it shows no tell.
-   */
   function withRule(on: boolean, fn: () => void): void {
     sim = on ? SIM_BOSS_BODY : undefined;
     try {
@@ -94,10 +85,8 @@ describe("a boss after the waves", () => {
     }
   }
   const oldRule = (fn: () => void) => withRule(false, fn);
-  /** The new premise: a game of simulation version 2. */
   const newRule = (fn: () => void) => () => withRule(true, fn);
 
-  /** Clear both waves and run until the boss has appeared and finished its intro (st idle, no attack ended yet). */
   function afterIntro(g: ReturnType<typeof setup>): Entity {
     for (let wave = 1; wave <= 2; wave++) {
       run(g, 240);
@@ -191,7 +180,6 @@ describe("a boss after the waves", () => {
     for (let wave = 1; wave <= 2; wave++) { run(g, 240); for (const e of alive(g, "enemy")) kill(g, e, g.player.id); }
     let boss: Entity | undefined;
     for (let t = 0; t < 60 && !boss; t++) { run(g, 1); boss = alive(g, "boss")[0]; }
-    // Back to dormant (as after a death), then a heavier damage multiplier arrives.
     resetBoss(g);
     const before = boss!.boss!.contact;
     (g as unknown as { balance: Record<string, number> }).balance = { "the_unread.damage": 2 };

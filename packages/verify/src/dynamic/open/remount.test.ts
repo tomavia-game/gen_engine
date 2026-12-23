@@ -1,10 +1,3 @@
-/**
- * Issue #85 (Woolwind, "Tamsin's Bun Run"): a talk target far away streams in and out of the world as the bot
- * travels, so the guide's target gains and loses its entity and `guideGoal` flips between a `talk` goal and a
- * `go` goal. The bot walked every talk goal (feet) and rode every far go goal, so it dismounted and remounted
- * every second about 65 tiles out and the run timed out. Now a far talk target is ridden to like any far place,
- * and the bot gets down only within the distance it walks anyway.
- */
 import { describe, expect, it } from "vitest";
 import { OPEN, parseSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -24,7 +17,6 @@ describe("a far person to talk to is ridden to, not walked to (issue #85)", () =
     for (const e of g.state.entities as Entity[]) if (e.kind === "vehicle" || e.kind === "ped" || e.kind === "enemy") g.remove(e);
     g.compact();
     g.drainEvents();
-    // The person: the first character whose place lies 60 to 120 tiles from the start.
     const pois = a.open!.pois;
     const p0 = { x: g.player.x, y: g.player.y };
     const npc = spec.npcs.map((n) => ({ n, poi: pois.find((p) => p.id === n.at) }))
@@ -35,8 +27,6 @@ describe("a far person to talk to is ridden to, not walked to (issue #85)", () =
     const bot = new OpenBot(g, spec, { seed: 1 });
     const tx = npc.poi!.x;
     const ty = npc.poi!.y;
-    // What guideGoal returns as the person streams in and out beyond the live radius: a talk goal, then a plain go
-    // goal, each half a second; within it they are always live, so the goal is a talk.
     const near = () => Math.hypot(g.player.x - tx, g.player.y - ty) < OPEN.activeRadius;
     bot.director = (b) => (near() || Math.floor(b.state.tick / 30) % 2 === 0
       ? { goal: { kind: "talk", area: "open", npc: npc.n.id, x: tx, y: ty, why: "guide: talk" }, label: "guide" }
@@ -54,7 +44,6 @@ describe("a far person to talk to is ridden to, not walked to (issue #85)", () =
     }, 120);
     expect(res.outcome, res.stuck?.note).toBe("done");
     expect(mounts, "boardings after the first").toBe(0);
-    // It gets down within the distance it would walk anyway (driveOver), not out at the edge of the stream.
     expect(gotDownAt, "the distance the bot first got down at").toBeLessThan(bot.opts.driveOver + 4);
   }, 120_000);
 });

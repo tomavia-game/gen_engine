@@ -7,7 +7,6 @@ type Props = { params: Promise<{ id: string }> };
 
 export const dynamic = "force-dynamic";
 
-/** The game owns the screen: no pinch zoom, draw under the notch, dark browser chrome. */
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -22,7 +21,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const game = await getGameRecord(id);
   if (!game) return { title: "Game not found", robots: { index: false } };
   if (!game.published) {
-    // An old draft (made before automatic publishing) stays private: say nothing about it to crawlers or link unfurlers.
     return { title: "A game in the workshop", robots: { index: false, follow: false } };
   }
   const image = { url: `/g/${encodeURIComponent(id)}/opengraph-image`, width: 1200, height: 630, alt: `${game.title}: ${game.tagline}` };

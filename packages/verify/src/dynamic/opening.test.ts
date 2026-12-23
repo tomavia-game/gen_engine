@@ -1,7 +1,3 @@
-/**
- * The newcomer's opening (opening.ts): the low-skill bot's first minutes. Falls outside boss regions are a warning
- * naming the region; the reference games' openings are clean.
- */
 import { describe, expect, it } from "vitest";
 import { buildWorld } from "@gen/worldgen";
 import type { GameSpec } from "@gen/spec";

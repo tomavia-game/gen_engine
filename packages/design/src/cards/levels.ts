@@ -1,11 +1,6 @@
-/**
- * Level pacing, secrets, metroidvania gating, dungeon structure, overworlds
- * and towns.
- */
 import { card, type PatternCard } from "./card";
 
 export const LEVEL_CARDS: readonly PatternCard[] = [
-  /* ---------------------------------------------------------------- pacing */
   card({
     id: "teach_test_twist",
     title: "Teach, test, twist, then let it go",
@@ -119,7 +114,6 @@ export const LEVEL_CARDS: readonly PatternCard[] = [
       "A climb that ends in a corridor; the summit should open up.",
   }),
 
-  /* ---------------------------------------------------------------- gating */
   card({
     id: "see_the_gate_before_the_key",
     title: "Show the locked path long before opening it",
@@ -191,7 +185,6 @@ export const LEVEL_CARDS: readonly PatternCard[] = [
       "Requiring every collectible to finish, or making the count gate so low the collectibles do not matter.",
   }),
 
-  /* ------------------------------------------------------------- dungeons */
   card({
     id: "dungeon_lock_and_key_loop",
     title: "A dungeon is a loop of locks and keys",
@@ -263,7 +256,6 @@ export const LEVEL_CARDS: readonly PatternCard[] = [
       "Puzzles with many objects and no clear goal, or puzzles whose solution needs an action the player has never seen.",
   }),
 
-  /* ------------------------------------------------------- overworld, town */
   card({
     id: "town_with_a_heartbeat",
     title: "A town where everyone wants something",

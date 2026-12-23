@@ -1,7 +1,3 @@
-/**
- * Item icons by ITEM_KINDS entry, plus held weapons, projectiles and effects.
- * Each entry: "name: prompt description".
- */
 import type { ItemKind } from "@gen/spec";
 
 export const ITEMS: Record<ItemKind, string[]> = {
@@ -35,15 +31,12 @@ export const ITEMS: Record<ItemKind, string[]> = {
     "watermelon slice: a slice of watermelon", "pie: a whole cherry pie", "tea cup: a steaming cup of tea",
     "ice cream: an ice cream cone", "peach: a fuzzy peach", "sandwich: a sandwich",
   ],
-  // Open-world item kinds: empty until A1 adds them (docs/OPENWORLD-ASSETS.md). Empty lists
-  // add no jobs, so existing job ids and library files are unchanged.
   tool: [],
   block: [],
   material: [],
   ammo: [],
   vehicle: [],
   blueprint: [],
-  // docs/FLESHOUT.md item kinds: no library icons yet (the art pass adds them).
   food: [],
   seed: [],
   armor: [],
@@ -112,7 +105,6 @@ export const ITEMS: Record<ItemKind, string[]> = {
   ],
 };
 
-/** Held weapons, drawn upright with the grip at the bottom (vertical) or pointing right (horizontal). */
 export const WEAPONS_VERTICAL: string[] = [
   "steel shortsword: a short steel sword with a brown leather grip", "knight longsword: a long sword with a cross guard and blue grip", "wooden sword: a wooden practice sword",
   "flame sword: a sword with a burning red blade", "ice sword: a sword with a pale blue ice blade", "crystal blade: a sword with a purple crystal blade",

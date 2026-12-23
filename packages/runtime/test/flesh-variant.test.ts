@@ -5,12 +5,11 @@ import { createSim } from "@gen/sim";
 import { buildWorld } from "@gen/worldgen";
 import { fleshVariant } from "../dev/flesh";
 
-/** The dev variants (`?flesh=1`) must build and play: browser checks of the new systems stand on them. */
 describe("flesh dev variants", () => {
   for (const [name, fixture] of Object.entries(OPEN_FIXTURES)) {
     it(`${name} builds and runs with every system on`, () => {
       const spec = fleshVariant(fixture);
-      if (spec === fixture) return; // the fixture already carries the systems
+      if (spec === fixture) return;
       expect(spec.open!.explore && spec.open!.life && spec.open!.story).toBeTruthy();
       const world = buildWorld(spec, spec.meta.seed ?? 1);
       const area = world.areas[world.startArea]!;

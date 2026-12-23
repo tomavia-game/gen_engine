@@ -1,8 +1,3 @@
-/**
- * Which chunks serve which beat. Several variants per beat; the stage picks
- * one by seed, and ability-dependent variants fall back to a plain one when
- * the player lacks the ability at that point.
- */
 import {
   ambush, boss, climb, descent, floaters, gauntlet, hazards, intro, keyDoor, landmark, miniboss, movingPlatforms,
   npc, puzzle, rest, secret, stairsLeap, stones, teach, treasure, waves, type Chunk,
@@ -34,7 +29,6 @@ export const SIDE_CHUNKS: Record<string, Chunk[]> = {
   boss: [boss],
 };
 
-/** Short variants for layouts where the beat is not the main event (around an arena). */
 export const COMPACT: Record<string, Chunk[]> = {
   platforming: [stones, floaters],
   vertical: [climb],
@@ -44,14 +38,9 @@ export const COMPACT: Record<string, Chunk[]> = {
   moving_platforms: [movingPlatforms],
 };
 
-/** Abilities that make a variant the natural choice when the player has them. */
 const STRUCTURED = new Set<Chunk>([islands, twoTier, tunnel, terraces]);
 const PREFERS: [Chunk, string][] = [[chimneySecret, "wall_jump"], [shaftClimb, "wall_jump"], [dashSecret, "dash"]];
 
-/**
- * Pick a variant: unused ones first (duplicates in a list weigh more), and a
- * strong preference for a variant built around an ability the player holds.
- */
 export function pickChunk(list: Chunk[], used: Set<unknown>, abilities: readonly string[], rng: { weighted<T>(a: readonly T[], w: (t: T) => number): T }): Chunk {
   const fresh = list.filter((c) => !used.has(c));
   const pool = fresh.length ? fresh : list;
@@ -62,5 +51,4 @@ export function pickChunk(list: Chunk[], used: Set<unknown>, abilities: readonly
   });
 }
 
-/** Filler traversal used to grow larger stages: the structured pieces first. */
 export const FILLERS: Chunk[] = [tunnel, twoTier, islands, terraces, shaftClimb, stones, climb];

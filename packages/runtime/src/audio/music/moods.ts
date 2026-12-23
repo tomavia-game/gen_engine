@@ -1,23 +1,3 @@
-/**
- * Musical material for the twelve moods in MUSIC_MOODS.
- *
- * Each mood is a small piece of hand-written music: tempo, key, scale, an
- * eight-bar A progression and an eight-bar B progression, plus rhythm patterns
- * for bass, pads, arpeggio and drums, and the rhythm cells a lead melody is
- * built from. `compose.ts` turns this into note events; the melody itself is
- * generated from the game's seed, so every game has its own tune over these
- * changes.
- *
- * Pattern strings have one character per sixteenth note (16 per 4/4 bar, 12 per
- * 3/4 bar).
- *   bass:  R root, 3 third, 5 fifth, 7 seventh, 8 octave, a approach to the next
- *          chord's root, - hold the previous note, . rest
- *   drums: X accent, x normal, g ghost, . rest
- *   arp/pad stabs: x play, . rest
- * Progressions are roman numerals relative to the tonic (see theory.parseChord);
- * a bar holding "IV V" splits evenly between two chords.
- * Lead `cells` are whole-bar rhythms in sixteenths; negative values are rests.
- */
 import type { MusicMood } from "@gen/spec";
 import type { ScaleName } from "../theory";
 
@@ -34,15 +14,11 @@ export type DrumPatterns = Partial<Record<DrumVoice, string>>;
 export interface MoodDef {
   bpm: number;
   beatsPerBar: 3 | 4;
-  /** MIDI note of the tonic in the lead's octave. */
   tonic: number;
-  /** Scale melodies draw passing tones from. */
   scale: ScaleName;
-  /** 0 straight, 1 full triplet swing on off-beat eighths. */
   swing: number;
   progA: string[];
   progB: string[];
-  /** Where the A section's closing phrase lands: on the tonic, or left open on the chord root. */
   cadence: "tonic" | "open";
   bass: { inst: BassInst; A: string; B?: string };
   pad: { inst: PadInst; style: "sustain" | "pulse" | "stabs"; stabs?: string; lo: number; hi: number };
@@ -50,19 +26,14 @@ export interface MoodDef {
   lead: {
     inst: LeadInst;
     cells: number[][];
-    /** Semitones relative to the tonic. */
     lo: number;
     hi: number;
-    /** Largest melodic leap in scale steps. */
     leap: number;
-    /** Per bar of each eight-bar section: x plays, . rests. Cadence bars always play. */
     bars?: string;
   };
   drums: { kit: DrumKit; A: DrumPatterns; B?: DrumPatterns; fills: boolean } | null;
-  /** Reverb and delay send, 0..1. */
   space: number;
   echo: number;
-  /** Output trim so moods sit at the same loudness (measured offline). */
   gain: number;
 }
 

@@ -1,9 +1,3 @@
-/**
- * Static estimate of the raw items a survival game consumes: every gather,
- * collect, craft and build objective plus one craft of every recipe, expanded
- * through recipes down to items no recipe makes. The generator places at least
- * three times this from natural blocks; the world check reports it per item.
- */
 import type { GameSpec } from "@gen/spec";
 
 export function demandOfSpec(spec: GameSpec): Map<string, number> {

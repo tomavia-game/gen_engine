@@ -1,8 +1,3 @@
-/**
- * The core for story games (gen-detective-1): a detective game written with four places, seven
- * people and an accusation where wrong names lose shipped as the spine, "talk -> reach" through
- * two places with one person. That husk must never ship.
- */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
@@ -16,7 +11,6 @@ import { CostMeter } from "../providers/cost";
 import { Deadline, type Clock } from "../util/clock";
 import { PipelineError } from "../errors";
 
-// Static checks find nothing; a full run is won only by a game whose winning quest has no choice (the spine).
 vi.mock("../adapters/verify", () => ({
   playtestsAvailable: () => true,
   textFinder: () => [],
@@ -71,8 +65,6 @@ describe("the core for story games", () => {
   }, 120_000);
 
   it("a spine that keeps the people and the choice is still accepted", () => {
-    // Lanternfox: four people with conversations, three of them in the start and the final region.
-    // Its brief names keys, which is a lock promise (#67) the spine's open ways would break: not what this test is about.
     const s = structuredClone(FIXTURES.top_lanternfox!);
     s.brief.checklist = s.brief.checklist.filter((c) => !/\b(keys?|locks?|locked)\b/i.test(c.text));
     const core = coreOf(s, { genre: "top_down_adventure" });

@@ -1,9 +1,3 @@
-/**
- * #126: in a side-view boss fight the boss bar and the bark caption go to the top centre, so
- * they never sit on the floor strip the 2D camera puts at the bottom of a locked boss room.
- * The browser check (scripts/boss-hud-check.mjs) proves it against the player's projected
- * position on the study's Tick Tock Climb fight; this pins the decision and where it renders.
- */
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -37,7 +31,6 @@ describe("where the boss bar renders (#126)", () => {
       store, spec, assets: { base: "", slots: {}, assets: {} }, input, paused: false, onPauseToggle: () => {}, onRestart: () => {}, onVolume: () => {},
     }));
   };
-  /** The markup of the slot `cls` (its opening tag up to the next slot of the play layout). */
   const slot = (h: string, cls: string) => {
     const at = h.indexOf(`class="${cls}`);
     if (at < 0) return "";

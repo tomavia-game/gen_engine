@@ -1,14 +1,3 @@
-/**
- * Optimistic progression solver over the region graph.
- *
- * Starting in the start region, repeatedly collect everything obtainable in
- * accessible regions (treasure beats, chests, shops, NPC dialogue gifts, boss
- * and enemy drops, rewards of completable quests, rule actions) and open every
- * gate whose need is met, until nothing changes. What stays locked at the
- * fixpoint can never be opened. Dialogue and rule conditions are ignored
- * (optimistic): the solver proves impossibility, not possibility; playtest
- * bots prove the rest.
- */
 import { openTables, type Action, type Gate, type GameSpec } from "@gen/spec";
 
 export interface SolveState {
@@ -18,11 +7,8 @@ export interface SolveState {
   flags: Set<string>;
   bosses: Set<string>;
   quests: Set<string>;
-  /** Open worlds: the highest tool tier held per tool kind. */
   tools: Map<string, number>;
-  /** Connections still locked although their source region is reachable. */
   locked: { from: string; to: string; gate: Gate }[];
-  /** Objects with gates that stay closed. */
   lockedObjects: { id: string; region: string; gate: Gate }[];
 }
 
@@ -44,8 +30,6 @@ export function gateOpen(g: Gate | undefined, s: Pick<SolveState, "items" | "abi
       return s.bosses.has(g.ref);
     case "clear":
       return true;
-    // Open worlds: a tool gate needs that tool kind at the tier (docs/OPENWORLD.md). Reputation and
-    // vehicle gates are treated as open (optimistic: reputation comes from missions, vehicles from traffic).
     case "tool":
       return (s.tools?.get(g.ref) ?? 0) >= g.n;
     default:
@@ -114,7 +98,6 @@ export function solve(spec: GameSpec): SolveState {
       }
       case "clear":
         return reachable(o.ref);
-      // Open worlds: gathering and crafting need the item to be obtainable; an escort needs the npc.
       case "gather":
       case "craft":
         return s.items.has(o.ref);
@@ -172,7 +155,6 @@ export function solve(spec: GameSpec): SolveState {
       }
     }
     for (const rule of spec.rules) if (run(rule.do)) changed = true;
-    // Open worlds: natural blocks in reached regions give their drops to a good enough tool; recipes craft.
     for (const b of blocks) {
       if (b.abundance <= 0 || !b.regions.some(reachable)) continue;
       if (b.tier > 0 && (s.tools.get(b.tool) ?? 0) < b.tier) continue;
@@ -204,7 +186,6 @@ export function solve(spec: GameSpec): SolveState {
   return s;
 }
 
-/** Breadth-first order of regions from start, ignoring gates. */
 export function regionOrder(spec: Pick<GameSpec, "regions" | "start">): string[] {
   const seen = [spec.start];
   for (let i = 0; i < seen.length; i++) {

@@ -1,21 +1,3 @@
-// What an ops request asks for that the commit before it did not: the plan ops-request.yml acts on.
-//
-//   node infra/ops-plan.mjs <previous ops-request.json> <new ops-request.json>
-//
-// Prints key=value lines (the workflow appends them to $GITHUB_OUTPUT). A line left in the file from an
-// earlier request does nothing on a later push: only what CHANGED since the previous commit is acted on.
-//   delete=<ids newly listed in deleteGames>
-//   drafts=<"" | dry-run | apply | only>   only=<ids>   expect=<count>
-//       acts when publishDrafts or publishDraftsCount changed. "apply" (every old draft) needs
-//       publishDraftsCount, the number a dry run printed, so it cannot happen by a leftover or by guesswork.
-//   republish=<ids>   republishApply=<true|false>
-//       acts when republish or republishApply changed. republish may be "all": a check of every
-//       published game that never publishes. republishMark=true (a check only) records each verdict
-//       on its game, where that game's creator can see it.
-//   republishSim=<true|false>
-//       with republish: each named game is verified and published at the current simulation version
-//       (its numbers never made harder). Named games only: refused with "all".
-// Exits 1 with an ::error line on a malformed request; nothing is printed to act on then.
 import { readFileSync } from "node:fs";
 
 const ID = /^[a-z0-9]{8,32}$/;
@@ -58,7 +40,6 @@ export function plan(prev, next) {
     out.republishMark = String(next.republishMark === true);
     if (next.republishApply !== undefined && typeof next.republishApply !== "boolean") errors.push("republishApply must be true or false");
     if (next.republish === "all") {
-      // Every published game can only be checked, never republished in one request.
       if (next.republishApply === true) errors.push('republish "all" is a check only: list the games to republish them');
       else Object.assign(out, { republish: "all", republishApply: "false" });
     } else {

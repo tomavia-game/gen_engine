@@ -1,4 +1,3 @@
-/** Barks (Npc.barks, L1): range, conditions, the interval, facing, never during dialogue. */
 import { describe, expect, it } from "vitest";
 import { LIFE, type GameSpec, type SimEvent } from "@gen/spec";
 import type { Game } from "../../game";

@@ -1,12 +1,3 @@
-/**
- * Side-view movement parity (docs/feedback/research/mechanics-reference.md section 5.4, and the
- * stream brief). Every number is measured by driving the real controller with scripted input on a
- * hand-made room; thresholds are SIDE_REF in ./reference.ts.
- *
- * Behaviours that would change `sideEnvelope` or what generated levels require (jump height, fall
- * speed, the arc the world generator models) are kept as documented `it.todo`s with the measured
- * value: generated levels and the bots are built on that envelope.
- */
 import { afterAll, describe, expect, it, beforeAll } from "vitest";
 import { Button, Flag, SIDE, type SimEvent } from "@gen/spec";
 import type { Game } from "../game";
@@ -15,9 +6,6 @@ import { run, until } from "../testing";
 import { bareSpec, FLAT_SIDE, game, world } from "../test-utils";
 import { SIDE_REF, within } from "./reference";
 
-// The dash's ledge pop and the wider wall-jump reach are built but off by default (SIDE.dashLedgeSnap 0,
-// SIDE.wallJumpReach at the old 0.06) until the bots are re-proven with them: this file measures the built
-// behaviour, so it switches them on for itself.
 const BUILT_SIDE = { dashLedgeSnap: 0.25, wallJumpReach: 0.2 };
 const sideWas = { dashLedgeSnap: 0, wallJumpReach: 0 };
 beforeAll(() => {
@@ -35,12 +23,9 @@ const side = (abilities: string[] = [], map = FLAT_SIDE): Game =>
 const jumped = (ev: SimEvent[], fx = "jump") => ev.some((e) => e.t === "move_fx" && e.fx === fx);
 const invulnerable = (g: Game) => (g.state.entities.find((e) => e.id === g.player.id)!.flags & Flag.Invulnerable) !== 0;
 
-/** Measured values, printed once at the end for the parity table. */
 const measured: Record<string, number> = {};
 const note = (k: string, v: number) => ((measured[k] = Math.round(v * 1000) / 1000), v);
 afterAll(() => console.log("side parity measured", JSON.stringify(measured)));
-
-/* -------------------------------------------------------------- measures */
 
 function runToTopFrames(): number {
   const g = side();
@@ -65,7 +50,6 @@ function stopFrames(): number {
   return n;
 }
 
-/** One tick of full input from standing still: on the ground, then in the air at the apex. */
 function airAccelShare(): number {
   const g = side();
   run(g, 5);
@@ -93,7 +77,6 @@ const LEDGE = `
   #............................#
   ##############################`;
 
-/** Most airborne frames after walking off a ledge on which a jump press still jumps. */
 function coyoteFrames(): number {
   let best = 0;
   for (let k = 1; k <= 16; k++) {
@@ -107,7 +90,6 @@ function coyoteFrames(): number {
   return best;
 }
 
-/** Most frames between a jump press in the air and the take-off it produces on landing. */
 function bufferFrames(): number {
   const fall = () => {
     const g = side();
@@ -121,7 +103,6 @@ function bufferFrames(): number {
     run(ref, 1);
     land++;
   }
-  // Landing on tick `land` after release; the take-off comes on the next tick.
   let best = 0;
   for (let p = land; p >= 2; p--) {
     const g = fall();
@@ -133,7 +114,6 @@ function bufferFrames(): number {
   return best;
 }
 
-/** Highest rise of the feet with jump held for `hold` ticks, and the vertical speed of every tick. */
 function jumpArc(hold: number, ticks = 120): { apex: number; vys: number[]; apexTick: number; landTick: number } {
   const g = side();
   run(g, 10);
@@ -177,7 +157,6 @@ const CEILING = `
   #............................#
   ##############################`;
 
-/** Largest overlap of the head with a ceiling corner (in body widths) that the jump slides past. */
 function headCornerBodies(): number {
   let best = 0;
   const w = side([], CEILING).player.w;
@@ -210,7 +189,6 @@ const STEP = `
   #...........##################
   ##############################`;
 
-/** How far below a ledge top (tiles) the feet may be, falling and pressing toward it, and still get on. */
 function ledgeSnapTiles(): number {
   let best = 0;
   for (let d = 0.02; d < 0.8; d += 0.02) {
@@ -230,7 +208,6 @@ function ledgeSnapTiles(): number {
   return best;
 }
 
-/** Wall slide on the left wall of the flat room (wall_jump ability). */
 function onWall(): Game {
   const g = side(["wall_jump"]);
   run(g, 5);
@@ -240,7 +217,6 @@ function onWall(): Game {
   return g;
 }
 
-/** Ticks, from the wall jump on, during which holding toward the wall does not slow the kick. */
 function wallJumpLockFrames(): number {
   const g = onWall();
   run(g, 1, { moveX: -1, buttons: Button.Jump });
@@ -253,7 +229,6 @@ function wallJumpLockFrames(): number {
   return n;
 }
 
-/** Furthest gap (tiles) between body and wall from which a falling player can wall jump. */
 function wallJumpReachTiles(): number {
   let best = 0;
   for (let d = 0.01; d < 1; d += 0.01) {
@@ -287,7 +262,6 @@ function dash(air: boolean, hold: boolean): { dist: number; frames: number } {
   return { dist: g.player.x - x0, frames };
 }
 
-/** Seconds between the starts of two dashes when Dash is tapped every other tick. */
 function dashCooldown(): number {
   const g = side(["dash"]);
   run(g, 5);
@@ -303,7 +277,6 @@ function hurtInvulnSeconds(): number {
   const g = side();
   run(g, 5);
   hurtPlayer(g, 1, { source: 0, element: "none", kb: 0, dirX: 1, dirY: 0, kind: "contact" });
-  // Ticks from the hit on during which the view carries the Invulnerable flag (hit-stop included).
   let n = 0;
   run(g, 1);
   while (invulnerable(g) && n < 600) {
@@ -312,8 +285,6 @@ function hurtInvulnSeconds(): number {
   }
   return (n + 1) / 60;
 }
-
-/* ----------------------------------------------------------------- tests */
 
 describe("side-view movement parity (research 5.4)", () => {
   it("#1 reaches full run speed in 3-12 frames", () => {
@@ -350,9 +321,6 @@ describe("side-view movement parity (research 5.4)", () => {
     expect(within(note("apexHangShare", hang / rise), SIDE_REF.apexHangShare)).toBe(true);
   });
 
-  // Measured: the band is |vy| < 2.2 tiles/s, 0.12 of the tier-3 jump speed (Celeste 0.38).
-  // Widening it raises the real jump above sideEnvelope.jumpHeight (about +13% at 0.4), which
-  // the generator, the reachability checker and the bots' route estimates read as exact.
   it.todo("#6 the hang band covers |vy| under 25-50% of the jump speed (measured 0.12; widening it raises the jump above sideEnvelope)");
 
   it("falling gravity is 1.5-2.5x rising gravity, and the rise takes at least as long as the fall (#7)", () => {
@@ -372,18 +340,12 @@ describe("side-view movement parity (research 5.4)", () => {
     expect(t.max).toBeCloseTo(SIDE.maxFallSpeed, 6);
   });
 
-  // Measured: cap 24 tiles/s over a tier-3 jump speed of 18 = 1.33 (tier 1: 1.85, tier 5: 1.04).
-  // Raising maxFallSpeed changes the worldgen arc model (worldgen/src/physics.ts reads it), so
-  // generated geometry would change; holding down for a faster fall is not in the controller.
   it.todo("#8 terminal fall speed is 1.5-2.3x the jump speed, and holding down raises it (measured 1.33 at jump tier 3; the cap is read by worldgen)");
 
   it("#9 a head overlapping a ceiling corner by up to half a body width slides round it", () => {
     expect(within(note("headCornerBodies", headCornerBodies()), SIDE_REF.headCornerBodies)).toBe(true);
   });
 
-  // Implemented (SIDE.ledgeSnap, collide.ts snapOntoLedge) but off: switched on, the guide-following
-  // bot in verify ends up on a one-way platform above the side_emberwake seed-2 boss and never
-  // drops down to it. Measured with it off: 0 tiles; with 0.25: 0.2 tiles.
   it.todo("landing a few pixels short of a ledge top while pressing toward it snaps up onto it (implemented, off until the bot drops through to a boss below it)");
 
   it("the fall ledge snap, when switched on, catches a ledge a few pixels short", () => {
@@ -413,8 +375,6 @@ describe("side-view movement parity (research 5.4)", () => {
     expect(within(note("wallSlideShare", g.player.vy / SIDE.maxFallSpeed), SIDE_REF.wallSlideShare)).toBe(true);
   });
 
-  // The slide holds one speed; Celeste eases it toward the full fall speed over 1.2 s. A faster
-  // slide would make generated wall-jump shafts harder than the envelope the bots proved.
   it.todo("#11 the wall slide speeds up toward the full fall speed over about 1.2 s (measured: constant)");
 
   it("#12 dash: a fixed length, ground or air, tap or hold, in a short burst with a short cooldown", () => {

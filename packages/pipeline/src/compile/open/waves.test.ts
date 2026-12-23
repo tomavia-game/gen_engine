@@ -5,7 +5,6 @@ import { runStatic } from "@gen/verify";
 import { STORED_FIXES, settleByCode, wavesFix } from "../../stages/repair";
 import { settleDistrictWaves } from "./waves";
 
-/** Waves as the courier city's Coil Yards had them: the settings and a waves beat. */
 const addWaves = (r: GameSpec["regions"][number]) => {
   r.waves = { count: 5, seconds: 30 };
   r.beats.push({ beat: "waves", ref: "" });
@@ -36,7 +35,6 @@ describe("a district has no waves (issue #212)", () => {
     const r = settleByCode(s, new Set(["open.district_waves"]));
     expect(r.changes).toHaveLength(1);
     expect(r.spec.regions.find((x) => x.id === "glass_mile")!.waves).toBeUndefined();
-    // A game without the condition is untouched.
     expect(wavesFix.apply(city()).changes).toEqual([]);
   });
 });

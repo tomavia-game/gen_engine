@@ -1,4 +1,3 @@
-/** The workshop mark: a north star inside a brass ring with eight ticks. */
 export function Emblem({ size = 34, className }: { size?: number; className?: string }) {
   const ticks = Array.from({ length: 8 }, (_, i) => i * 45);
   return (

@@ -1,7 +1,3 @@
-/**
- * What the other open-world systems use from the core. See packages/sim/ARCHITECTURE.md,
- * "Open-world core", for the contract.
- */
 export { core, cache, openArea, type CoreData, type RestPoint } from "./data";
 export {
   registerSpawnKind, pin, unpin, isPinned, liveCount, room, ensureLive, liveSpawn, instantiate, difficultyAt, scaleToDistrict,

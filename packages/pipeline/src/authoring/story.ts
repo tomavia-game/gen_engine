@@ -1,14 +1,3 @@
-/**
- * The story bible (docs/FLESHOUT.md, P1): one top-model call after the brief that
- * every later stage of an open world reads, so missions, dialogue and barks agree.
- *
- * It holds the premise, the player character, the rival, a cast of eight to twelve
- * named characters with what each wants and how they relate, three acts (each with a
- * turning point and the outline of its story missions, which gives the per-act mission
- * calls a shared id plan), the finale, the choices whose flags later content reads, and
- * two or three endings (the last unconditional). Plain words and names only: no
- * numbers, no mechanics.
- */
 import { S, type Infer } from "../schema/builder";
 
 export const storySchema = () =>
@@ -64,5 +53,4 @@ export const storySchema = () =>
   });
 export type StoryOut = Infer<ReturnType<typeof storySchema>>;
 
-/** How many acts the bible writes; the spec allows five. */
 export const STORY_ACTS = 3;

@@ -1,13 +1,3 @@
-/**
- * Combining existing visuals: the pipeline's asset job (packages/pipeline/src/assets/resolve.ts) on six
- * fixed games, with the model under test in the small role and images off, scored against a gold set
- * of acceptable library assets per slot.
- *
- * The job runs exactly as in a game (`startEarly` then `finish`): offline picks, one `asset_match`
- * call over each slot's shortlist, the job's own checks on the answer (figure fit, one sprite per
- * named character) and the compile into `ResolvedAssets`. The suite only watches the call and
- * measures what came out.
- */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -39,14 +29,12 @@ function items(): SuiteItem[] {
   return matchGames().map((g) => ({
     id: g.id,
     label: g.label,
-    // What the model sees is a function of the prompt, the schema, the spec and the library; what it is scored against is the gold set.
     input: [ASSET_MATCH_SYSTEM, schema, `library ${lib}`, JSON.stringify(g.spec), readFileSync(path.join(GOLD_DIR, `${g.id}.json`), "utf8"), JSON.stringify(loadSecond(g.id) ?? null)].join("\n"),
   }));
 }
 
 const r4 = (n: number) => Math.round(n * 1e4) / 1e4;
 
-// How far the gold set's two labellers agree (gold/agreement.json, written by scripts/gold-second.ts).
 const AGREEMENT = loadAgreement();
 const LABELLERS = agreementSentence(AGREEMENT);
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -69,7 +57,6 @@ export const suite: Suite = {
     "The model is shown six candidates per slot; the job's own checks (figure fit, one sprite per named character) can overrule a pick, so agreement measures the job with this model, not the model alone.",
     "Three repetitions per game by default; agreement is a share over the labelled slots of each game whose shortlist is still the one they were labelled against (17 to 45 per game when labelled).",
   ],
-  // Read once when a run starts: the labellers' agreement, and how many slots the library has made stale since labelling.
   get notes() {
     const stale = staleSentence(goldFreshness());
     return stale ? [LABELLERS, stale] : [LABELLERS];
@@ -85,7 +72,6 @@ export const suite: Suite = {
     const byId = new Map(manifest.assets.map((a) => [a.id, a]));
     const meter = new CostMeter();
     const { models, seen } = watchLabel(ctx.models(meter, { json: (req) => firstCandidates(req.user) }), LABEL, ctx.now);
-    // Images off: the job makes no title card or custom sprite, so only the library is matched.
     const env = { ...ctx.env, PIPELINE_NO_IMAGES: "1" };
     const host: PipelineHost = {
       env, cdnBase: "", loadLibrary: async () => manifest,
@@ -109,14 +95,12 @@ export const suite: Suite = {
     const usd = meter.usd;
     const score = (picks: RawPick[], slots: typeof baseline) => scoreMatch({ asked, picks, slots, baseline, byId, gold });
     const base = score([], baseline).baselineAgreement;
-    // Gold agreement of every labeller is scored only over slots whose label is still valid for this library.
     const cov = goldCoverage(gold, asked);
     const staleFlag: Record<string, string> = cov.stale.length ? { stale: `${cov.stale.length} of ${asked.length} slots left out of gold agreement: the art library changed since they were labelled` } : {};
     const common = { slots: asked.length, goldSlots: cov.fresh.length, staleSlots: cov.stale.length, goldCoverage: r4(cov.coverage), modelSeconds, dollars: Math.round(usd * 1e6) / 1e6, ...(base === undefined ? {} : { baselineAgreement: r4(base) }) };
     if (seen.req) await ctx.saveRaw(`${item.id}-${rep}.request.txt`, seen.req.user);
     if (!seen.req) return { ok: false, usd, metrics: { ...common, validIds: 0, schemaValid: 0 }, error: `the asset job did not ask the model: ${run.notes.join("; ") || "no slot had a choice"}` };
     if (seen.error || seen.reply === undefined) {
-      // The job kept its offline picks: for this suite that is the model failing, not the harness.
       return { ok: false, usd, metrics: { ...common, validIds: 0, schemaValid: 0 }, flags: { fallback: "offline picks", ...staleFlag }, error: `model failed, offline picks used: ${seen.error ?? "no reply"}` };
     }
     await ctx.saveRaw(`${item.id}-${rep}.reply.json`, JSON.stringify(seen.reply, null, 1));

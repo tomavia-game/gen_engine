@@ -1,8 +1,3 @@
-/**
- * An edit that does not ask for a harder game never publishes a fight harder than the published one
- * (never-harder.ts), on the stored open-world western of the 2026-12-16 study: its published record holds the boss
- * at health x0.51 and damage x0.25, and a live edit that added a chase published him at x1 and x1.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -25,9 +20,7 @@ describe("the published numbers hold against a fresh measurement", () => {
 
   it("per key the lower of published and fresh: a fresh record with no entry for the boss does not raise him", () => {
     expect(holdPublished({}, stored.balance, spec, [])).toEqual({ balance: stored.balance, kept: [`${boss}.damage`, `${boss}.hp`] });
-    // A fresh number that is easier stands; one that is harder is held.
     expect(holdPublished({ [`${boss}.hp`]: 0.56, [`${boss}.damage`]: 0.23 }, stored.balance, spec, []).balance).toEqual({ [`${boss}.hp`]: 0.51, [`${boss}.damage`]: 0.23 });
-    // A key the published record does not have is x1: a fresh number above it is held at x1, below it stands.
     const enemy = spec.enemies[0]!.id;
     expect(holdPublished({ [`${enemy}.damage`]: 1.25 }, stored.balance, spec, []).balance[`${enemy}.damage`]).toBe(1);
     expect(holdPublished({ [`${enemy}.damage`]: 0.8 }, stored.balance, spec, []).balance[`${enemy}.damage`]).toBe(0.8);
@@ -37,7 +30,6 @@ describe("the published numbers hold against a fresh measurement", () => {
     const fresh = { [`${boss}.hp`]: 0.9, [`${boss}.damage`]: 0.6 };
     expect(holdPublished(fresh, stored.balance, spec, [{ target: "boss", ref: boss, direction: "harder", steps: 1 }]).balance).toEqual(fresh);
     expect(holdPublished(fresh, stored.balance, spec, [{ target: "game", ref: "", direction: "harder", steps: 1 }]).balance).toEqual(fresh);
-    // Easier, speed, or another thing made harder do not lift the hold for him.
     expect(holdPublished(fresh, stored.balance, spec, [{ target: "boss", ref: boss, direction: "easier", steps: 1 }]).balance).toEqual(stored.balance);
     expect(holdPublished(fresh, stored.balance, spec, [{ target: "enemy", ref: spec.enemies[0]!.id, direction: "harder", steps: 1 }]).balance).toEqual(stored.balance);
     expect(holdPublished(fresh, stored.balance, spec, [{ target: "game", ref: "", direction: "harder", steps: 1, aspect: "speed" }]).balance).toEqual(stored.balance);
@@ -48,7 +40,6 @@ describe("the published numbers hold against a fresh measurement", () => {
       revise_skeleton_fighters: () => ({ enemies: [{ id: "road_agent", name: "Road Agent", archetype: "charger", lookTags: "masked rider in a long coat", toughness: 2, speed: 3, power: 2, aggression: 3, element: "none", flying: false, minion: "", drops: [] }] }),
     };
     const s = reviseSetup(spec, "Add a stagecoach chase where I catch the rail baron's payroll coach before it reaches the station.", triageOut({ areas: ["enemies"], adds: true }), wolf, { balance: stored.balance });
-    // Verification replaced: the rebuilt game passes and its fresh record has no entry for the boss, as on the live run.
     const verify = async (run: Parameters<typeof build>[0], sections: Parameters<typeof build>[1]): Promise<RepairResult> => {
       const out = build(run, sections).spec;
       return {
@@ -67,8 +58,6 @@ describe("the published numbers hold against a fresh measurement", () => {
 });
 
 describe("#167: a one-enemy revision does not re-balance the boss upward (Straw Sentinel)", () => {
-  // The stored game before the live revision "Make the crows a little slower.", whose record then raised the Stag to
-  // health x2.31 and damage x1.34. The edit asked about one enemy's speed: the published numbers hold.
   const pw = JSON.parse(readFileSync(path.join(__dirname, "../../../../docs/study/2026-12-14/data/pumpkin-watch/bundle.json"), "utf8")) as { spec: unknown; balance: Record<string, number> };
   const pwSpec = parseSpec(pw.spec);
   it("the fresh numbers the revision measured are held at the published ones", () => {

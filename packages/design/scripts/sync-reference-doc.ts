@@ -1,7 +1,3 @@
-/**
- * Refresh the `Cards:` lines in docs/design/reference-games.md from the card
- * data. Run from the repo root: pnpm tsx packages/design/scripts/sync-reference-doc.ts
- */
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { syncReferenceDoc } from "../src/reference";

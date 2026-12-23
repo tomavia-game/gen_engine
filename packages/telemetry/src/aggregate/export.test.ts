@@ -21,11 +21,9 @@ const foldBatch = (acc: GameAcc, b: TelemetryBatch) => foldThrough(acc, [b], CLO
 
 interface Row { day: string; key: string; receivedAt: number; batch: TelemetryBatch; newSender?: boolean }
 
-/** Batches of both games interleaved, one every 20 minutes from T0 (so they span several days). */
 function rows(): Row[] {
   const a = synthSessions(SAMPLE_GAME, 30, 1);
   const b = synthSessions(CITY, 20, 2);
-  // Spread both games evenly over the whole span, keeping each one's own order.
   const all: TelemetryBatch[] = [
     ...a.map((x, i) => ({ x, at: i / a.length })),
     ...b.map((x, i) => ({ x, at: (i + 0.5) / b.length })),
@@ -49,7 +47,6 @@ const DATA = rows();
 const END = DATA[DATA.length - 1]!.receivedAt + 10 * 60_000;
 const DIR = "/t";
 
-/** Every file but state.json; a game file without its write time and cursor (a game untouched by a later run keeps the earlier ones). */
 function snapshot(fs: { files: Map<string, string> }): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, v] of fs.files) {
@@ -85,7 +82,6 @@ describe("runExport", () => {
     const text = fs.files.get("/t/games/gamealpha1.json")!;
     expect(text.endsWith("}\n")).toBe(true);
     expect(text.indexOf('"acc"')).toBeGreaterThan(text.indexOf('"devices"'));
-    // The missions section comes from the version's closed set: the city game's mission, none for the other.
     expect(game.missions).toBeUndefined();
     const city = parseGameSummary(JSON.parse(fs.files.get("/t/games/citygame7.json")!))!;
     expect(city.missions!.map((m) => [m.quest, m.kind, m.stages.length])).toEqual([["m_a", "story", 2]]);
@@ -103,8 +99,6 @@ describe("runExport", () => {
     expect(first.read).toBeLessThan(DATA.length);
     const second = await runExport({ source: sourceOf(DATA), dir: DIR, now: END, fs: two });
     expect(first.read + second.read).toBe(DATA.length);
-    // What is released when depends on the split (a file changes only in groups of new people);
-    // the play itself, released plus held, does not.
     expect(totalPlay(two.files, DIR)).toEqual(totalPlay(one.files, DIR));
     expect(JSON.parse(two.files.get("/t/state.json")!).exports).toBe(2);
   });
@@ -177,9 +171,6 @@ describe("runExport", () => {
     };
     await expect(runExport({ source: sourceOf(DATA.slice(0, 70)), dir: DIR, now: END, fs: failing })).rejects.toThrow("disk full");
     const r = await runExport({ source: sourceOf(DATA), dir: DIR, now: END, fs });
-    // The failed run stored its private position but its state.json never landed, so the next
-    // run is made from where the failed one started; the held play's own cursors skip what the
-    // failed run had already saved there.
     expect(r.read + r.skipped).toBe(DATA.length - 40);
     const ref = memoryFs();
     await runExport({ source: sourceOf(DATA), dir: DIR, now: END, fs: ref });
@@ -195,7 +186,6 @@ describe("runExport", () => {
       const r = await runExport({ source: sourceOf(DATA), dir, now: END, baselines: async () => null });
       expect(r.wrote.length).toBe(7);
       expect((await readdir(join(dir, "games"))).sort()).toEqual(["citygame7.json", "gamealpha1.json"]);
-      // The committed state names the day only; the exact position is in the private folder.
       expect(JSON.parse(await readFile(join(dir, "state.json"), "utf8")).cursor).toEqual({ day: utcDay(DATA[DATA.length - 1]!.receivedAt), key: "" });
       expect(JSON.parse(await readFile(join(dir, "pending", "cursor.json"), "utf8")).cursor.key).toBe(DATA[DATA.length - 1]!.key);
     } finally {
@@ -214,7 +204,6 @@ function memoryPending(): PendingStore & { map: Map<string, GameAcc> } {
   };
 }
 
-/** Rows of the given batches, one a minute from `start`. */
 function rowsOf(batches: TelemetryBatch[], start: number): Row[] {
   return batches.map((batch, i) => {
     const receivedAt = start + i * 60_000;
@@ -234,10 +223,8 @@ describe("games under the floor", () => {
     const r1 = await runExport({ source: sourceOf(early), dir: DIR, now: T0 + DAY, fs, pending });
     expect(r1.games).toEqual([]);
     expect(r1.pending).toEqual(["gamealpha1"]);
-    // The per-session guard's private state sits beside the pending store (never committed).
     expect([...fs.files.keys()].filter((k) => !k.startsWith("/t/pending/"))).toEqual(["/t/state.json"]);
     expect(pending.map.get("gamealpha1")!.versions["1"]!.began).toBe(2);
-    // Repeating the run (state lost) folds nothing twice.
     fs.files.delete("/t/state.json");
     await runExport({ source: sourceOf(early), dir: DIR, now: T0 + DAY, fs, pending });
     expect(pending.map.get("gamealpha1")!.versions["1"]!.began).toBe(2);
@@ -245,7 +232,6 @@ describe("games under the floor", () => {
     const all = [...early, ...rowsOf(of(2), T0 + 2 * DAY)];
     const r2 = await runExport({ source: sourceOf(all), dir: DIR, now: T0 + 3 * DAY, fs, pending });
     expect(r2.games).toEqual(["gamealpha1"]);
-    // Nothing is held any more; the entry keeps only the position and the release it belongs to.
     expect(pending.map.get("gamealpha1")).toMatchObject({ versions: {}, base: 1 });
     const game = parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!;
     expect(game.fared.sessions).toBe(3);
@@ -270,7 +256,6 @@ describe("games under the floor", () => {
     const file1 = parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!;
     expect(file1.releases).toBe(1);
 
-    // One more person plays: no committed file of the game changes, the play waits privately.
     data = [...data, ...rowsOf(later.filter((b) => b.s === sid[0]), day(2))];
     const r2 = await runExport({ source: sourceOf(data), dir: DIR, now: day(3), fs });
     expect(r2.read).toBeGreaterThan(0);
@@ -278,12 +263,10 @@ describe("games under the floor", () => {
     expect(r2.pending).toEqual(["gamealpha1"]);
     expect(r2.wrote).toEqual(["state.json"]);
     expect(committed()).toEqual(before);
-    // A second: still nothing.
     data = [...data, ...rowsOf(later.filter((b) => b.s === sid[1]), day(4))];
     const r3 = await runExport({ source: sourceOf(data), dir: DIR, now: day(5), fs });
     expect(r3.games).toEqual([]);
     expect(committed()).toEqual(before);
-    // The third: the three are released together, and nothing is left held.
     data = [...data, ...rowsOf(later.filter((b) => b.s === sid[2]), day(6))];
     const r4 = await runExport({ source: sourceOf(data), dir: DIR, now: day(7), fs });
     expect(r4.games).toEqual(["gamealpha1"]);
@@ -303,7 +286,6 @@ describe("games under the floor", () => {
     const opts = { dir: DIR, fs, epochs: async () => [1, 2] as const };
     const held = () => JSON.parse(fs.files.get("/t/pending/gamealpha1.json")!) as GameAcc;
     const file = () => parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!.acc as GameAcc;
-    // Version 1 has a file from four people. After a republish three people play version 2 and a fourth plays one session of version 1.
     let data = rowsOf(synthSessions(v1, 4, 61), T0);
     await runExport({ ...opts, source: sourceOf(data), now: T0 + DAY });
     const v1Before = file().versions["1"]!;
@@ -311,19 +293,15 @@ describe("games under the floor", () => {
     data = [...data, ...rowsOf([...synthSessions(v2, 3, 63), ...straggler], T0 + 2 * DAY)];
     const r = await runExport({ ...opts, source: sourceOf(data), now: T0 + 3 * DAY });
     expect(r.games).toEqual(["gamealpha1"]);
-    // Version 2 is released; version 1's committed numbers do not move, and the one session is still held.
     expect(file().versions["2"]!.people).toBe(3);
     expect(file().versions["1"]).toEqual(v1Before);
     expect(Object.keys(held().versions)).toEqual(["1"]);
     expect(held().versions["1"]).toMatchObject({ began: 1, people: 1 });
-    // The game released one version and still holds another: it is in both lists.
     expect(r.pending).toEqual(["gamealpha1"]);
-    // One more on version 1: two are still not a group.
     data = [...data, ...rowsOf(synthSessions(v1, 1, 64), T0 + 4 * DAY)];
     const r2 = await runExport({ ...opts, source: sourceOf(data), now: T0 + 5 * DAY });
     expect(r2.games).toEqual([]);
     expect(file().versions["1"]).toEqual(v1Before);
-    // The third: version 1's three are released together.
     data = [...data, ...rowsOf(synthSessions(v1, 1, 65), T0 + 6 * DAY)];
     const r3 = await runExport({ ...opts, source: sourceOf(data), now: T0 + 7 * DAY });
     expect(r3.games).toEqual(["gamealpha1"]);
@@ -342,7 +320,6 @@ describe("games under the floor", () => {
       expect(text, path).not.toContain(last.key);
       expect(text, path).not.toContain(last.key.split("#")[0]!);
     }
-    // No committed file carries a time finer than a day: not the arrival, and not the run's own clock.
     for (const [path, text] of fs.files) {
       if (path.includes("/pending/")) continue;
       expect(text, path).not.toMatch(/\d{2}:\d{2}/);
@@ -356,14 +333,12 @@ describe("games under the floor", () => {
   });
 
   it("a run whose files were never committed is made again from where it started; a state written with the exact key is still read", async () => {
-    // A failed push: the private position is one export ahead of the committed state.
     const data = rowsOf(synthSessions(SAMPLE_GAME, 6, 34), T0);
     const fs = memoryFs();
     const cut = Math.floor(data.length / 2);
     await runExport({ source: sourceOf(data.slice(0, cut)), dir: DIR, now: T0 + DAY, fs });
     const pushed = new Map(fs.files);
     await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs });
-    // The second run's files and private writes are lost, all but its private position.
     const position = fs.files.get("/t/pending/cursor.json")!;
     fs.files.clear();
     for (const [k, v] of pushed) fs.files.set(k, v);
@@ -374,7 +349,6 @@ describe("games under the floor", () => {
     await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs: ref });
     expect(totalPlay(fs.files, DIR)).toEqual(totalPlay(ref.files, DIR));
 
-    // A state.json from before the exact position became private, and no private position yet.
     const old = memoryFs();
     old.files.set("/t/state.json", JSON.stringify({ v: 1, cursor: { day: data[cut - 1]!.day, key: data[cut - 1]!.key }, exports: 1, lastExportAt: null }));
     const r = await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs: old });
@@ -391,7 +365,6 @@ describe("games under the floor", () => {
     const pushed = new Map(fs.files);
     const position = () => JSON.parse(fs.files.get("/t/pending/cursor.json")!);
     const startKey = position().cursor.key;
-    // Each failed push: the files and the private writes go back, only the private position stays.
     const lose = () => {
       const kept = fs.files.get("/t/pending/cursor.json")!;
       fs.files.clear();
@@ -404,7 +377,6 @@ describe("games under the floor", () => {
     lose();
     const r3 = await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs });
     expect(r3.read + r3.skipped).toBe(data.length - a);
-    // Still export 2, still starting where the first failed run started.
     expect(position()).toMatchObject({ exports: 2, prev: { key: startKey }, cursor: { key: data[data.length - 1]!.key } });
     lose();
     const r4 = await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs });
@@ -439,17 +411,15 @@ describe("games under the floor", () => {
       expect(f.files).toEqual(before);
       return f;
     };
-    await attempt(2, { ...priv, exports: 4 }); // two ahead: a reverted commit
-    await attempt(2, { ...priv, exports: 1 }); // behind: a restored table
-    await attempt(2, null); // the private position is gone and state.json names only a day
-    await attempt(null, priv); // state.json deleted after two exports
-    // The decision of a person: go on from the day after the committed one. Nothing of that day is read again.
+    await attempt(2, { ...priv, exports: 4 });
+    await attempt(2, { ...priv, exports: 1 });
+    await attempt(2, null);
+    await attempt(null, priv);
     const f = await attempt(2, { ...priv, exports: 4 });
     const later = [...data, ...rowsOf(synthSessions(SAMPLE_GAME, 1, 43), T0 + 2 * DAY)];
     const r = await runExport({ source: sourceOf(later), dir: DIR, now: T0 + 3 * DAY, fs: f, resume: "next-day" });
     expect(r.read + r.skipped).toBe(later.length - data.length);
     expect(JSON.parse(f.files.get("/t/pending/cursor.json")!).exports).toBe(3);
-    // The plain cases, as a table.
     const c = (key: string) => ({ day: "2026-12-10", key });
     const st = (exports: number, cursor: { day: string; key: string } | null) => ({ v: 1 as const, cursor, exports, lastExportAt: null });
     expect(startCursor(st(0, null), null)).toBeNull();
@@ -484,7 +454,6 @@ describe("games under the floor", () => {
     const more = [...data, ...rowsOf(synthSessions(SAMPLE_GAME, 2, 36), T0 + 2 * DAY)];
     const r2 = await runExport({ source: sourceOf(more), dir: DIR, now: T0 + 3 * DAY, fs, pending });
     expect(r2.games).toEqual(["gamealpha1"]);
-    // The release's private writes were lost: the store still holds the two sessions the file now has.
     pending.map.set("gamealpha1", stale);
     const third = [...more, ...rowsOf(synthSessions(SAMPLE_GAME, 3, 37), T0 + 4 * DAY)];
     const r3 = await runExport({ source: sourceOf(third), dir: DIR, now: T0 + 5 * DAY, fs, pending });
@@ -523,20 +492,17 @@ describe("games under the floor", () => {
     expect(fs.files.has("/t/games/citygame7.json")).toBe(true);
     expect(fs.files.get("/t/index.json")).not.toContain("gamealpha1");
     expect(fs.files.get("/t/calibration.json")!).not.toContain("gamealpha1");
-    // citygame7 is listed (5 sessions, 5 people) at low confidence and, under the confidence floors, not used across games.
     expect(JSON.parse(fs.files.get("/t/index.json")!).games.map((g: { game: string; confidence: string }) => [g.game, g.confidence])).toEqual([["citygame7", "low"]]);
     expect(JSON.parse(fs.files.get("/t/calibration.json")!).games).toBe(0);
   });
 });
 
 describe("what the files may contain", () => {
-  /** Strings the aggregator's and the contract's code contain: any non-input string in a file must come from there. */
   const here = dirname(fileURLToPath(import.meta.url));
   const code = [
     ...readdirSync(here).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts") && f !== "testing.ts" && f !== "samples.ts").map((f) => readFileSync(join(here, f), "utf8")),
     readFileSync(join(here, "../../../spec/src/telemetry.ts"), "utf8"),
   ].join("\n");
-  /** Prose and times written by code from numbers. */
   const PROSE = new Set(["notes", "text", "generatedAt", "lastExportAt"]);
 
   function inputStrings(batches: TelemetryBatch[]): Set<string> {
@@ -561,7 +527,6 @@ describe("what the files may contain", () => {
     const fromCode = (s: string) => /^[A-Za-z][A-Za-z0-9_]*$/.test(s) && code.includes(s);
     const allowed = (s: string): boolean => {
       if (s === "" || input.has(s) || /^-?[0-9.]+$/.test(s) || /^[.1-9]+$/.test(s) || /^[<0-9+-]+$/.test(s)) return true;
-      // Composite keys and ids: "<quest>#<stage>", "<what>:<id>", "<cx>,<cy>", "<topic>.<subject>.<kind>".
       const parts = s.split(/[#:,@|.]/);
       if (parts.length > 1 && parts.every((p) => input.has(p) || /^[0-9]+$/.test(p) || fromCode(p))) return true;
       return fromCode(s);

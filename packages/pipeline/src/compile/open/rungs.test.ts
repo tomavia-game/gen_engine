@@ -10,10 +10,8 @@ import { STORED_FIXES, toolTierFix } from "../../stages/repair";
 
 const ROOT = path.join(__dirname, "../../../../..");
 const stored = (rel: string): GameSpec => parseSpec((JSON.parse(readFileSync(path.join(ROOT, rel), "utf8")) as { spec: unknown }).spec);
-/** Last Light Ice, round B (issue #196): the Salvage Pick (tier 2, the Ice Wall's key) is made from driftwood and fibre. */
 const iceShelf = () => stored("docs/study/2026-12-14-b/data/ice-shelf/bundle.json");
 const vale = () => parseSpec(OPEN_FIXTURES.open_sundered_vale!);
-// A warning: a stored game keeps its ladder (its edits rebuild it as it is); compile mends a game being made.
 const errors = (s: GameSpec) => new Set(staticCheck(s).issues.map((i) => i.code));
 const picks = (s: GameSpec) => s.items.filter((i) => i.kind === "tool" && i.ref === "pick").map((i) => [i.id, i.n]);
 

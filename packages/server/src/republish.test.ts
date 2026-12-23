@@ -29,7 +29,6 @@ describe("republishGames", () => {
     expect(game.history!.map((h) => h.reason)).toEqual(["created", "rebalanced"]);
     expect((await stored(deps, "games/live000000000001/v2/bundle.json")).balance).toEqual({ "boss.hp": 1, "fake.rebalanced": 1 });
     expect((await stored(deps, "games/live000000000001/v1/bundle.json")).balance).toEqual({ "boss.hp": 1 });
-    // Asked again, the game is already what this build would publish.
     expect((await republishGames(deps, ["live000000000001"], { apply: true }))[0]).toMatchObject({ outcome: "unchanged" });
     expect((await deps.storage.getGame("live000000000001"))!.version).toBe(2);
   });
@@ -83,7 +82,6 @@ describe("republishGames", () => {
     expect(row.outcome).toBe("would_republish");
     expect(row.conditions).toEqual([known, notKept]);
     expect(row.notes.slice(0, 2)).toEqual([known, notKept]);
-    // A pipeline that says it by structure (codes, and whether its repairs were dropped) is read by that, whatever its notes say.
     const structured = (extra: Record<string, unknown>, notes = ["a note", known, notKept]) => ({ ...deps, pipeline: { ...deps.pipeline, reverify: async (b: GameBundle) => ({ ...(await deps.pipeline.reverify!(b, {})), notes, ...extra }) } });
     const check = async (d: Parameters<typeof republishGames>[0]) => (await republishGames(d, ["cond00000000000a"], { apply: false }))[0]!;
     const both = await check(structured({ conditions: ["open.key_early", "open.companion_early"], repairsNotKept: true }));
@@ -91,9 +89,7 @@ describe("republishGames", () => {
     expect(both.notes).toEqual([known, notKept, "a note"]);
     expect((await check(structured({ repairsNotKept: true }, ["reworded"]))).conditions).toEqual([REPAIRS_NOT_KEPT]);
     expect((await check(structured({ conditions: ["open.key_early"] }, ["reworded"]))).conditions).toEqual(["known conditions: open.key_early"]);
-    // Structure that says "none" wins over a note that looks like a condition.
     expect((await check(structured({ conditions: [], repairsNotKept: false }))).conditions).toBeUndefined();
-    // A plain pass has none; a failure has none either (its notes say why it failed).
     const plain = (await republishGames(deps, ["cond00000000000a"], { apply: false }))[0]!;
     expect(plain.conditions).toBeUndefined();
     const failing = { ...deps, pipeline: { ...deps.pipeline, reverify: async () => ({ ok: false, notes: [known], codes: ["playtest.softlock"] }) } };
@@ -105,7 +101,6 @@ describe("republishGames", () => {
     const mine = { jobId: "j", editTokenHash: "h" };
     await publishVersion(deps, { gameId: "moved0000000000a", bundle: bundle("An Unprovable Game"), reason: "created", create: mine });
     await publishVersion(deps, { gameId: "moved0000000000b", bundle: bundle("An Unprovable Game"), reason: "created", create: mine });
-    // While the first game is being verified, its creator publishes a revision: version 2 is a different game.
     const racing = {
       ...deps,
       pipeline: {
@@ -122,7 +117,6 @@ describe("republishGames", () => {
     const a = (await deps.storage.getGame("moved0000000000a"))!;
     expect(a.version).toBe(2);
     expect(a.check).toBeUndefined();
-    // The game that did not move is marked as before.
     expect((await deps.storage.getGame("moved0000000000b"))!.check).toMatchObject({ version: 1, verdict: "fails" });
   });
 
@@ -133,15 +127,12 @@ describe("republishGames", () => {
     await publishVersion(deps, { gameId: "mark00000000000a", bundle: bundle("An Unprovable Game"), reason: "created", create: mine });
     await publishVersion(deps, { gameId: "mark00000000000b", bundle: bundle(), reason: "created", create: mine });
     const failing = { ...deps, pipeline: { ...deps.pipeline, reverify: async (b: GameBundle) => (/unprovable/i.test(b.spec.meta.title) ? { ok: false, notes: ["x"], codes: ["inject.quest_stage"] } : deps.pipeline.reverify!(b, {})) } };
-    // Without mark nothing is written.
     await republishGames(failing, "all", { apply: false });
     expect((await deps.storage.getGame("mark00000000000a"))!.check).toBeUndefined();
     await republishGames(failing, "all", { apply: false, mark: true });
     expect((await deps.storage.getGame("mark00000000000a"))!.check).toMatchObject({ version: 1, verdict: "fails", codes: ["inject.quest_stage"] });
     expect((await deps.storage.getGame("mark00000000000b"))!.check).toMatchObject({ version: 1, verdict: "new_numbers" });
-    // Its bundle and version are untouched.
     expect((await deps.storage.getGame("mark00000000000a"))!.version).toBe(1);
-    // The creator sees it; nobody else does, and the gallery listing never carries it.
     const { req } = await import("./testing");
     const game = async (headers: Record<string, string> = {}) => ((await (await handler(req("GET", "/api/games/mark00000000000a", undefined, headers))).json()) as { game: { check?: unknown } }).game;
     expect((await game({ "x-edit-token": "creator-token" })).check).toMatchObject({ verdict: "fails" });
@@ -149,7 +140,6 @@ describe("republishGames", () => {
     expect((await game({ "x-edit-token": "someone-else" })).check).toBeUndefined();
     const list = (await (await handler(req("GET", "/api/games"))).json()) as { games: { check?: unknown }[] };
     expect(list.games.every((g) => g.check === undefined)).toBe(true);
-    // A new version starts unchecked.
     await publishVersion(deps, { gameId: "mark00000000000a", bundle: bundle("Mended"), reason: "revised" });
     expect((await deps.storage.getGame("mark00000000000a"))!.check).toBeUndefined();
     expect((await game({ "x-edit-token": "creator-token" })).check).toBeUndefined();
@@ -171,7 +161,6 @@ describe("republishGames", () => {
       pipeline: {
         ...deps.pipeline,
         reverify: async (b: GameBundle) => {
-          // A revision lands while verification runs.
           await publishVersion(deps, { gameId: "live000000000003", bundle: bundle("Revised Meanwhile"), reason: "revised", expectedVersion: 1 });
           return { ok: true, bundle: { ...b, balance: { x: 2 } }, notes: [] };
         },
@@ -191,7 +180,6 @@ describe("republishGames", () => {
       const up = o?.sim === "current";
       return { ok: true, bundle: { ...x, spec: up ? { ...x.spec, meta: { ...x.spec.meta, sim: 2 } } : x.spec }, notes: [], ...(up ? { simChanged: ["Bosses now hurt you only when they attack."] } : {}) };
     } } };
-    // Without the option the game stays at its own version.
     expect((await republishGames(sim, ["live00000000000s"], { apply: false }))[0]).toMatchObject({ outcome: "unchanged" });
     expect(asked).toEqual([undefined]);
     const row = (await republishGames(sim, ["live00000000000s"], { apply: true, sim: "current" }))[0]!;

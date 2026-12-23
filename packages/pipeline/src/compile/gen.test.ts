@@ -1,4 +1,3 @@
-/** New games with a defended pylon in a top arena are built with generator version 2; nothing else gets meta.gen (#69 d). */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

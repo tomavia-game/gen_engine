@@ -1,4 +1,3 @@
-/** D2: the cameras, the cutaway's samples and the entities follow the player's level (a roof, a ladder, a jump). */
 import { describe, expect, it } from "vitest";
 import { CAMERA } from "@gen/spec";
 import { CameraRig, climbTilt, followLift } from "./rig";
@@ -27,7 +26,6 @@ describe("camera on a roof", () => {
     rig.resize(1280, 720);
     rig.setMode("first");
     rig.snap(50, 50, B, false);
-    // Climb 3.8 tiles in about 0.9 s.
     for (let i = 0; i <= 54; i++) {
       rig.lift = (3.8 * i) / 54;
       rig.update(1 / 60, 50, 50, 0, 0, B, false);
@@ -76,9 +74,7 @@ describe("climbTilt and followLift", () => {
     expect(climbTilt("first", -6, 0.5, 5)).toBeLessThan(-0.3);
     expect(climbTilt("chase", 4, 0, 5)).toBeCloseTo(climbTilt("first", 4, 0, 5) / 2, 9);
     expect(climbTilt("first", 0.1, 0, 5)).toBe(0);
-    // A zip line runs mostly sideways.
     expect(climbTilt("first", -1.5, 11, 5)).toBe(0);
-    // The player just looked around: their view is left alone.
     expect(climbTilt("first", 4, 0, 0.3)).toBe(0);
   });
 
@@ -95,7 +91,6 @@ describe("climbTilt and followLift", () => {
 describe("standOn", () => {
   it("stands a raised entity on the roof deck even where the sim's height falls short of it", () => {
     expect(standOn(0.2, 3.92, true, 4.3)).toEqual({ foot: 4.3, base: 4.3 });
-    // In the air over the roof (a jump) the feet are above the deck; the shadow is on the deck.
     expect(standOn(1, 5, true, 4.3)).toEqual({ foot: 6, base: 4.3 });
   });
 

@@ -1,11 +1,3 @@
-/**
- * X1 exploration: buildings to enter, rooftops, climbing, vaulting, secrets (docs/FLESHOUT.md).
- *
- * Registers the package's OpenSystem (order 15), the `discover` objective, the
- * `discovered` and `entered_building` triggers, the `note` item kind, the `vault` and
- * `climb` abilities, the guide's describer for `discover` and its route guide for roofs,
- * and the level rules for hits and shots.
- */
 import { HIT_VETOES } from "../../combat/damage";
 import { SHOT_HOOKS } from "../../combat/projectiles";
 import { TRIGGER_IMPLS } from "../../logic";

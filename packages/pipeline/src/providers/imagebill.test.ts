@@ -1,7 +1,3 @@
-/**
- * What a failed image call is booked at (code review 5, f6), and how an edit's input image is priced (f6c).
- * The provider is mocked; no request leaves the process.
- */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { VirtualClock } from "../testing/fake";
 import { RefusalError } from "../util/retry";

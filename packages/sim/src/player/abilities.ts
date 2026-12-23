@@ -1,8 +1,3 @@
-/**
- * Where each ABILITIES id is implemented. Abilities are checked with
- * `g.has(id)` inside the controllers and systems listed; this table exists so
- * the coverage test can prove every enabled id is handled.
- */
 export const ABILITY_IMPLS: Record<string, { where: string }> = {
   double_jump: { where: "player/side.ts jumps (airJumps)" },
   dash: { where: "player/side.ts air dash, player/top.ts dodge roll" },

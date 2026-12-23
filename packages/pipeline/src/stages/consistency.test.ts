@@ -1,9 +1,3 @@
-/**
- * The consistency pass in the pipeline (stages/consistency.ts): code fixes for drop_tool,
- * count_unmet and choice_unset; dialogue promises to the text repair with the reason, the
- * helper's rewrite as the fallback; and the pass after the ladder, which keeps a code fix
- * only when static verification finds nothing new.
- */
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -20,7 +14,6 @@ const quest = (s: GameSpec, id: string) => s.quests.find((q) => q.id === id)!;
 const codes = (s: GameSpec) => consistencyFindings(s).map((f) => f.code);
 const report = (issues: Issue[] = []): VerifyReport => ({ ok: true, issues, playtests: [], checklist: [], balance: {} }) as unknown as VerifyReport;
 
-/** Rook (who gives no mission dialogue in the fixture) gets a line; m3 is made Rook's so the line is a giver's. */
 function promising(text: string): GameSpec {
   const s = city();
   s.dialogues.push({ id: "rook_talk", starts: [{ node: "a", if: [] }], nodes: [{ id: "a", who: "rook_tamsin", text, emote: "neutral", next: "end", choices: [], do: [] }] });
@@ -49,7 +42,6 @@ describe("code fixes", () => {
   it("a choice nobody is asked becomes a talk, or is set by a dialogue choice", () => {
     const sets = (sp: GameSpec, flag: string) =>
       sp.dialogues.some((d) => d.nodes.some((n) => n.who === "bramble" && n.choices.some((c) => c.do.some((a) => a.do === "set_flag" && a.ref === flag))));
-    // Bramble puts a choice to the player in the reference game (stay or leave): one of its options sets the flag.
     const s = vale();
     quest(s, "s_lanterns").stages[0]!.objective = { type: "choice", ref: "lit_the_way", to: "", n: 1 };
     expect(sets(s, "lit_the_way")).toBe(false);
@@ -57,7 +49,6 @@ describe("code fixes", () => {
     expect(quest(r.spec, "s_lanterns").stages[0]!.objective).toMatchObject({ type: "choice", ref: "lit_the_way" });
     expect(sets(r.spec, "lit_the_way")).toBe(true);
     expect(codes(r.spec)).not.toContain("open.choice_unset");
-    // Without any choice in Bramble's conversations, the stage becomes a talk with Bramble.
     const t = vale();
     for (const d of t.dialogues) for (const n of d.nodes) if (n.who === "bramble") n.choices = [];
     quest(t, "s_lanterns").stages[0]!.objective = { type: "choice", ref: "lit_the_way", to: "", n: 1 };
@@ -67,22 +58,19 @@ describe("code fixes", () => {
   });
 
   it("a stage that names a companion or a giver it does not ask for gets its text from the objective", () => {
-    // Both reference games name no stranger: "Rook's Garage" is a place, a talk stage names whom it asks for.
     for (const s of [city(), vale()]) expect(strangerInStage(s).changes).toEqual([]);
     const s = city();
     const q = quest(s, "m5b_ledger");
     const si = q.stages.findIndex((x) => x.objective.type === "defeat");
-    // Benny Quill is a companion; the stage asks for three Nightjar Shooters.
     expect(s.open!.life!.companions.map((c) => c.npc)).toContain("benny_quill");
     q.stages[si]!.text = "Defeat Benny Quill and his crew at Pier Four";
-    // A talk stage naming its own target, and one in a mission nobody gives, are left alone.
     const talk = q.stages.findIndex((x) => x.objective.type === "talk");
     q.stages[talk]!.text = "Tell Captain Marrow who gets the ledger";
     const r = codeConsistency(s);
     expect(quest(r.spec, "m5b_ledger").stages[si]!.text).toBe("Defeat 3 Nightjar Shooters at Pier Four in Harbor Row");
     expect(quest(r.spec, "m5b_ledger").stages[talk]!.text).toBe("Tell Captain Marrow who gets the ledger");
     expect(r.changes.some((c) => /named Benny Quill/.test(c))).toBe(true);
-    expect(quest(s, "m5b_ledger").stages[si]!.text).toBe("Defeat Benny Quill and his crew at Pier Four"); // not mutated
+    expect(quest(s, "m5b_ledger").stages[si]!.text).toBe("Defeat Benny Quill and his crew at Pier Four");
   });
 
   it("fixes several problems at once and leaves dialogue promises to the text repair", () => {
@@ -100,7 +88,6 @@ describe("code fixes", () => {
 });
 
 describe("the tool ladder in story order (#25)", () => {
-  /** The tools each story mission makes, in story order, as [mission, tool, tier]. */
   const toolCrafts = (s: GameSpec) => storyOrder(s).flatMap((qi) => s.quests[qi]!.stages
     .filter((st) => st.objective.type === "craft" && s.items.find((i) => i.id === st.objective.ref)?.kind === "tool")
     .map((st) => [s.quests[qi]!.id, st.objective.ref, s.items.find((i) => i.id === st.objective.ref)!.n] as const));
@@ -112,11 +99,9 @@ describe("the tool ladder in story order (#25)", () => {
     const first = quest(s, "a_pick_of_driftwood");
     expect(first.stages.map((st) => st.objective.ref)).toEqual(["oak_log", "workbench_item", "wood_pick"]);
     expect(first.stages[2]!.text).toBe("Make the Wood Pick at the Workbench");
-    // The description already asked for the Wooden Pick: it stays as written.
     expect(first.desc).toBe(authored.quests.find((q) => q.id === "a_pick_of_driftwood")!.desc);
     const stone = quest(s, "stone_from_fernwood");
     expect(stone.stages.map((st) => st.objective.ref)).toEqual(["stone", "stone_beetle", "furnace_item", "stone_pick"]);
-    // Tiers walked in order, each tool asked for once.
     const crafts = toolCrafts(s);
     const tools = crafts.map((c) => c[1]);
     expect(new Set(tools).size).toBe(tools.length);
@@ -124,10 +109,8 @@ describe("the tool ladder in story order (#25)", () => {
     expect(picks).toEqual([...picks].sort((a, b) => a - b));
     expect(picks.slice(0, 2)).toEqual([1, 2]);
     expect(repeatedCrafts(s)).toEqual([]);
-    // Text and stages agree once the final text pass has run.
     finalText(s, authored);
     expect(strayItems(s)).toEqual([]);
-    // Idempotent: a second pass changes nothing.
     expect(walkToolTiers(s).changes).toEqual([]);
   });
 
@@ -152,7 +135,6 @@ describe("the tool ladder in story order (#25)", () => {
 
   it("with no lower tier to make, the repeat is dropped and the later description stops asking for it", () => {
     const s = fogboundExcerpt();
-    // The player starts with the Wood Pick: the first mission's Stone Pick is the next tier, so the stone mission repeats it.
     s.player.items = [...s.player.items, { item: "wood_pick", n: 1 }];
     const { spec, changes } = codeConsistency(s);
     expect(changes.some((c) => /instead of/.test(c))).toBe(false);
@@ -160,7 +142,6 @@ describe("the tool ladder in story order (#25)", () => {
     expect(stone.stages.map((st) => st.objective.ref)).toEqual(["stone", "stone_beetle", "furnace_item"]);
     expect(stone.desc).not.toMatch(/craft a Furnace and the Stone Pick/);
     expect(stone.desc).toMatch(/^Gather 6 Stones/);
-    // Saying what the pick does is not asking to make it: that sentence stays.
     expect(stone.desc).toMatch(/The Stone Pick breaks the Ironroot Seal\.$/);
     expect(dropRepeatedCrafts(spec).changes).toEqual([]);
   });
@@ -176,7 +157,6 @@ describe("dialogue promises", () => {
     expect(lines[0]!.problem).toMatch(/Their missions ask only:/);
     const cands = withPromiseCandidates(s, []);
     expect(cands).toEqual([{ path: lines[0]!.path, text: lines[0]!.text, problems: [lines[0]!.problem] }]);
-    // A line already listed for another problem gets the reason added.
     const both = withPromiseCandidates(s, [{ path: lines[0]!.path, text: lines[0]!.text, problems: ["too long"] }]);
     expect(both).toHaveLength(1);
     expect(both[0]!.problems).toHaveLength(2);

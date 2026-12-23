@@ -1,14 +1,9 @@
-/**
- * The recorder runs in the browser beside the renderer and under the headless bots: it must
- * not read a clock, draw random numbers, touch the DOM or pull verify into the bundle.
- */
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const here = dirname(fileURLToPath(import.meta.url));
-/** The harness that plays bots imports verify on purpose and is not part of the recorder. */
 const HOST_ONLY = new Set(["botSession.ts", "testkit.ts"]);
 
 describe("recorder hygiene", () => {

@@ -1,6 +1,3 @@
-/**
- * Round C of the playthrough study (2026-12-16), on the specs as stored (`docs/study/2026-12-16/data/<slug>/bundle.json`).
- */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -74,7 +71,6 @@ describe("#238: a western's stagecoach is a stagecoach and a horse to ride is a 
   });
 });
 
-// keeps the import used by later describes
 void entityNeeds;
 
 describe("#231: a playful kitchen is not a dungeon and a temple (Ladle and Lid, kitchen-titans)", () => {
@@ -131,7 +127,6 @@ describe("#55, #57, #176 in round C: what was still owed", () => {
       expect(p.kindMismatch, key).toMatch(word);
       expect(p.poor, key).toBe(true);
     }
-    // Art that is the thing is not reported: the paper crane, the inkwell.
     expect(picks("paper-fox").get("enemy:paper_crane")!.kindMismatch).toBeUndefined();
     expect(picks("paper-fox").get("enemy:inkwell")!.kindMismatch).toBeUndefined();
   });
@@ -158,12 +153,10 @@ describe("#55, #57, #176 in round C: what was still owed", () => {
     expect(town.get("prop:city:light")!.slot.asset).not.toBe("prop_city_gas_lamp");
     expect(town.get("terrain:city:road")!.slot.asset).not.toBe("tex_city_road");
     expect(town.get("prop:meadow:tall")!.slot.asset).not.toMatch(/blossom/);
-    // The neon strip keeps its own downtown set.
     expect(byId.get(town.get("terrain:downtown:facade")!.slot.asset)!.biomes).toContain("downtown");
   });
 
   it("the measure: of the 107 slots round C's documents call wrong, at most 17 keep their picture unreported", () => {
-    // docs/feedback/streams/i-art/roundc-wrong.json is the list compiled from the seven published games' documents.
     const list = JSON.parse(readFileSync(path.join(root, "docs/feedback/streams/i-art/roundc-wrong.json"), "utf8")) as { slug: string; slot: string | null; stored: string }[];
     const slots = list.filter((e) => e.slot);
     expect(slots.length).toBe(107);
@@ -204,9 +197,6 @@ describe("#146 again (round B's Rain Ring Courier, stored): a ring station is a 
 });
 
 describe("#61 in round C: the picture goes to the final boss before a minor enemy", () => {
-  // Fox Fold (paper-fox): six pictures went to minor things while the Shredder, the named final boss, kept a brass
-  // boiler engine that nothing had flagged. Sunward Dunes (oasis-keepers): the one picture went to a minor enemy
-  // while Simoom was a heap of letters. The queue was right; the boss was never in it, because its pick was "ok".
   async function firstSprites(slug: string, cap: number) {
     const { spec } = stored(slug);
     const clock = new VirtualClock();

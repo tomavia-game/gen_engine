@@ -1,21 +1,10 @@
-/**
- * A scripted open-world SimState for the 3D harness, standing in for the sim's
- * open core (S1) and vehicles (S2) until they land: a clock (fixed or sweeping
- * through the day), traffic following the road graph in the right-hand lane,
- * pedestrians on the sidewalks, the player on foot or driving a route with a
- * siren car in pursuit, and for games with blocks a few edits, mining hits
- * and a build ghost. It never reads the renderer; the renderer only reads it.
- */
 import { Flag, VEHICLE, type Area, type BuiltWorld, type EntityView, type GameSpec, type OpenView, type SimEvent, type SimState } from "@gen/spec";
 
 export interface MockOpts {
   hour: number;
-  /** Advance the clock this many hours per real second (0 = fixed). */
   sweep: number;
   drive: boolean;
-  /** A siren car follows the player. */
   chase: boolean;
-  /** Survival: show edits, mining and the build ghost. */
   build: boolean;
   seed: number;
 }
@@ -33,7 +22,6 @@ function rng(seed: number): () => number {
 
 interface Mover {
   e: EntityView;
-  /** Current edge and direction along it. */
   edge: number;
   fwd: boolean;
   t: number;
@@ -79,7 +67,6 @@ export class MockOpenSim {
     let id = 1;
     this.player = ent(id++, "player", "player", start.x, start.y, { w: 0.7, h: 0.7, hp: 100, maxHp: 100, flags: Flag.Grounded });
     const entities: EntityView[] = [this.player];
-    // Parked vehicles near the start.
     for (const s of a.spawns) if (s.kind === "vehicle" && Math.hypot(s.x - start.x, s.y - start.y) < 90) entities.push(ent(id++, "vehicle", s.ref, s.x, s.y, { dir: s.props?.dir ?? 0, flags: s.props?.owned ? Flag.Owned : 0, hp: 200, maxHp: 200 }));
     const traffic = (spec.vehicles ?? []).filter((v) => (v.traffic ?? 0) > 0 && v.kind !== "boat");
     const streets = roads.edges.map((e, i) => ({ e, i })).filter(({ e }) => e.kind === "street" || e.kind === "avenue");
@@ -118,7 +105,6 @@ export class MockOpenSim {
       }
     }
     if (o.chase && !o.drive) {
-      // On foot: a parked cruiser with its lights going near the start.
       const cop = spec.vehicles?.find((v) => v.siren);
       if (cop) entities.push(ent(id++, "vehicle", cop.id, start.x + 5, start.y + 3, { dir: Math.PI, flags: Flag.Siren }));
     }
@@ -164,14 +150,12 @@ export class MockOpenSim {
     return { hour: h, day: 1, phase, sun: Math.max(0, Math.sin(((h - 6) / 12) * Math.PI)) };
   }
 
-  /** Place a mover on its edge at t, in its lane (right-hand traffic), and update its view. */
   private place(m: Mover, dt: number): void {
     const roads = this.area.open!.roads;
     const e = roads.edges[m.edge]!;
     const a = roads.nodes[m.fwd ? e.a : e.b]!, b = roads.nodes[m.fwd ? e.b : e.a]!;
     const len = Math.max(0.01, Math.hypot(b.x - a.x, b.y - a.y));
     const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len;
-    // Right of the direction of travel: (-uy, ux) is to the right in screen terms (y down).
     const rx = -uy, ry = ux;
     const x = a.x + (b.x - a.x) * m.t + rx * m.lane, y = a.y + (b.y - a.y) * m.t + ry * m.lane;
     const v = m.e;
@@ -195,7 +179,6 @@ export class MockOpenSim {
     if (m.t >= 1) {
       const node = m.fwd ? e.b : e.a;
       const opts = (this.adj[node] ?? []).filter((i) => i !== m.edge);
-      // Peds turn back at the end of the block now and then; cars pick a turn.
       const next = opts.length && !(m.ped && this.r() < 0.3) ? opts[Math.floor(this.r() * opts.length)]! : m.edge;
       if (next === m.edge) m.fwd = !m.fwd;
       else {
@@ -223,7 +206,6 @@ export class MockOpenSim {
       this.trail.push({ x: this.car.e.x, y: this.car.e.y, dir: this.car.e.dir });
       if (this.trail.length > 600) this.trail.shift();
       if (this.chaser) {
-        // The cruiser follows the player's own path about a second and a half behind.
         const p = this.trail[Math.max(0, this.trail.length - 90)]!;
         const c = this.chaser.e;
         c.vx = (p.x - c.x) * 60;
@@ -235,7 +217,6 @@ export class MockOpenSim {
       const sp = Math.hypot(this.car.e.vx, this.car.e.vy);
       s.open!.vehicle = { entity: this.car.e.id, ref: this.car.e.ref, name: this.car.e.ref, kind: "fast_car", hp: 300, maxHp: 300, speed: sp, maxSpeed: VEHICLE.topSpeed[4], owned: true, weapon: "" };
     } else {
-      // On foot: an easy stroll around the start.
       const a = this.tick / 60 * 0.25;
       const x = this.home.x + Math.cos(a) * 1.5, y = this.home.y + Math.sin(a) * 0.6;
       this.player.vx = (x - this.player.x) * 60;
@@ -251,14 +232,12 @@ export class MockOpenSim {
     if (this.o.build && this.spec.blocks?.length) this.survival();
   }
 
-  /** Survival extras: a ring of mined and placed blocks, mining hits and the build ghost. */
   private survival(): void {
     const s = this.state, a = this.area;
     const blocks = this.world.blocks ?? [];
     const hx = Math.round(this.home.x), hy = Math.round(this.home.y);
     if (this.tick === 1) {
       const cells: number[] = [];
-      // Clear a few natural blocks nearby (mined) and build a short cobble wall.
       let n = 0;
       for (let r = 4; r < 20 && n < 6; r++)
         for (let k = 0; k < 16 && n < 6; k++) {
@@ -275,7 +254,6 @@ export class MockOpenSim {
       if (torch > 0) cells.push((hy + 2) * a.w + hx + 4, 0, torch);
       s.open!.edits = { rev: 1, cells };
     }
-    // Hit the nearest rock or tree every half second, cycling progress.
     if (this.tick % 30 === 0) {
       let best = -1, bd = 1e9;
       for (let y = hy - 12; y <= hy + 12; y++)

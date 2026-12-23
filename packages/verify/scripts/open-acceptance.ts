@@ -1,32 +1,9 @@
-/**
- * Open-world acceptance: the per-mission runs (chained) and the survival ladder on
- * generated worlds, timed in plain Node (vitest's transform slows the bots several
- * fold; open.acceptance.test.ts runs this in a child process).
- *
- *   tsx scripts/open-acceptance.ts <fixture> [seed,seed,...] [drill] [islands] [sim=N]   (the words after the fixture in any order)
- *
- * With `islands`, the fixture is built with `open.layout = "islands"` (every district its own island,
- * joined by bridges): a probe of the islands layout, not part of the acceptance run.
- *
- * With `drill`, every timed or failable stage of a story mission is failed once on purpose and retried
- * (OpenBotOptions.drill); the mission must still pass. Each mission then plays from its planned start (not
- * chained), so a drill shifts no later mission, with one real retry more than usual: the drill changes the
- * traffic the bot meets, and a tight clock lost to a parked van is the bot's driving, not Retry.
- *
- * With GEN_ACCEPT_SIM=N in the environment the fixture is played by simulation version N (the acceptance test
- * passes its environment on), so the rules of the current version are proven on the reference games:
- * GEN_OPEN_ACCEPTANCE=1 GEN_ACCEPT_SIM=3 scripts/heavy.sh pnpm vitest run packages/verify/src/dynamic/open/open.acceptance.test.ts
- * The word `sim=N` after the fixture does the same for one run by hand.
- *
- * Prints one JSON line per seed: { fixture, seed, runs: [{quest, kind, outcome, seconds, cpuMs, unplayed, note}], traffic, escapes, ladder, cpuMs, simSeconds, wallMs }.
- */
 import { parseSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
 import { missionPlan } from "../src/open/plan";
 import { openPlaytests } from "../src/dynamic/open/playtest";
 
-// The words after the fixture come in any order: a seed list (digits and commas), "drill", "islands".
 const [name = "open_saltmarrow", ...rest] = process.argv.slice(2);
 const seedArg = rest.find((a) => /^\d+(,\d+)*$/.test(a));
 const drill = rest.includes("drill");
@@ -36,8 +13,6 @@ const unknown = rest.filter((a) => a !== seedArg && a !== "drill" && a !== "isla
 if (unknown.length) throw new Error(`open-acceptance: unknown argument ${unknown.join(" ")} (seeds as 1,2,3; "drill"; "islands"; sim=3)`);
 const raw = OPEN_FIXTURES[name];
 if (!raw) throw new Error(`unknown open fixture ${name}`);
-// GEN_ACCEPT_SIM=N plays the fixture by simulation version N (spec.meta.sim): the reference games are stored without
-// a version, so the rules a NEW game gets (SIM_VERSION) are proven on them only when asked for by number.
 const simN = Number(process.env.GEN_ACCEPT_SIM) || (simArg ? Number(simArg.slice(4)) : 0);
 const base = simN > 1 ? { ...raw, meta: { ...raw.meta, sim: simN } } : raw;
 const spec = parseSpec(islands ? { ...base, open: { ...base.open!, layout: "islands" } } : base);

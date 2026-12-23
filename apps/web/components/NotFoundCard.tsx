@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Emblem } from "./Emblem";
 
-/** Friendly dead end shared by unknown games and unknown pages. */
 export function NotFoundCard({ title, text }: { title: string; text: string }) {
   return (
     <div style={{ minHeight: "70dvh", display: "grid", placeItems: "center", padding: "48px 16px" }}>

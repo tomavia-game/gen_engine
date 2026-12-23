@@ -15,18 +15,16 @@ describe("night readability of smoke and husks", () => {
     const n = nightSmoke(SMOKE_DARK, 1, false);
     expect(lum(n)).toBeGreaterThan(lum(SMOKE_DARK) + 30);
     expect(lum(nightSmoke(SMOKE_DARK, 0.5, false))).toBeLessThan(lum(n));
-    // Light smoke is already light: no channel goes down.
     const l = nightSmoke(SMOKE_LIGHT, 1, false);
     for (const s of [16, 8, 0]) expect((l >> s) & 255).toBeGreaterThanOrEqual((SMOKE_LIGHT >> s) & 255);
     const f = nightSmoke(SMOKE_DARK, 1, true);
-    expect((f >> 16) & 255).toBeGreaterThan(f & 255); // warmer: more red than blue
+    expect((f >> 16) & 255).toBeGreaterThan(f & 255);
   });
   it("raises a husk's tint only by night", () => {
     expect(huskTint(0)).toBe(1);
     expect(huskTint(1)).toBe(NIGHT_READ.huskLift);
     expect(huskTint(2)).toBe(NIGHT_READ.huskLift);
     expect(huskTint(0.5)).toBeCloseTo((1 + NIGHT_READ.huskLift) / 2, 6);
-    // A fresh husk is lit by its own embers: the lift rises over their 4 s.
     expect(huskTint(1, 0)).toBe(1);
     expect(huskTint(1, 2)).toBeCloseTo((1 + NIGHT_READ.huskLift) / 2, 6);
     expect(huskTint(1, 30)).toBe(NIGHT_READ.huskLift);
@@ -52,7 +50,6 @@ describe("the husk's smoulder", () => {
     expect(fx.smoke).toBeGreaterThan(0);
     expect(fx.smokeColor).toBe(SMOULDER.wispColor);
     expect(fx.flames).toBeGreaterThan(0);
-    // Early on the fresh wreck's own smoke and embers lead, as before.
     const early = stageFx("wreck", 0, 1, "high");
     expect(early.smokeColor).toBe(0x4a4644);
     expect(early.flameSize).toBe(0.45);

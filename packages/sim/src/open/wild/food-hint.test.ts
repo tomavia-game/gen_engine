@@ -1,4 +1,3 @@
-/** #164 (sky-shepherd): the first-food hint fits the game: no hunger named without hunger, taming food is for taming. */
 import { describe, expect, it } from "vitest";
 import { parseSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";

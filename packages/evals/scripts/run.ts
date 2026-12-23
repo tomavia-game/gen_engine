@@ -1,13 +1,3 @@
-/**
- * Runs one suite for one model (or line-up) and writes one result file, then rebuilds the index.
- *
- *   pnpm --filter @gen/evals eval <suite> --model <id> [--reps N] [--items a,b] [--resume] [--dry]
- *   pnpm --filter @gen/evals eval list
- *
- * Results: evals/runs/<suite>/<model>--<date>-<commit>.json and evals/index.json (a dry run writes
- * to packages/evals/out/dry instead, with fake models, and spends nothing). EVALS_DIR moves both.
- * In the build workspace run paid suites with OPENAI_API_KEY=proxy-injected SUBQ_API_KEY=proxy-injected.
- */
 import { loadAllSuites, loadSuite } from "../src/suites/index";
 import { runSuite } from "../src/runner";
 import { roots, writeIndex } from "../src/store";

@@ -39,7 +39,6 @@ describe("publishDrafts", () => {
     expect(await deps.storage.getGame("draft00000000002")).toMatchObject({ published: true, mature: true, themes: ["violence"] });
     expect((await deps.storage.getGame("draft00000000003"))!.published).toBe(false);
     expect((await deps.storage.getGame("live000000000001"))!.version).toBe(3);
-    // Running it again finds nothing left but the unreadable one.
     expect((await publishDrafts(deps, { apply: true })).map((r) => r.outcome)).toEqual(["skipped"]);
   });
 

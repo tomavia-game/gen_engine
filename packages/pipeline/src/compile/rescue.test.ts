@@ -1,7 +1,3 @@
-/**
- * "Rescue" that is only a conversation (#106), on the shipped Drowned Archive: "Free Pell in the
- * Upper Stacks" is a talk and Pell stays; the text must not promise more.
- */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";

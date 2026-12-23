@@ -1,22 +1,3 @@
-/**
- * One module per job kind (JOB_KINDS), registered as JOB_KIND_IMPLS. Each chooses the
- * next step (`begin` after the start and after each one done), watches it every tick and
- * writes its instruction. The run engine (./jobs.ts) handles starting, the vehicle,
- * paying and ending.
- *
- *   taxi       fares wait at the kerb out of sight; drive each to a place JOBS.routeMin to
- *              routeMax tiles away by road before the clock runs out.
- *   courier    parcels from the depot (JOBS.courierLoad a round) to marked doors, each
- *              against the clock; back to the depot when the van is empty.
- *   vigilante  a marked criminal of the job's target enemy appears out of sight; each one
- *              stopped pays more than the last (the streak).
- *   bounty     one named target far away (JOBS.bountyMin to bountyMax); the next is posted
- *              when it is down.
- *   rampage    as many members of the job's faction as possible in JOBS.rampageSeconds;
- *              more are sent as they fall, from out of sight.
- *
- * `hunt` and `supply` (survival flavoured) are not built: they stay disabled.
- */
 import { JOBS, MISSION, type SideJob } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -31,15 +12,10 @@ import {
 import { districtPhrase, hostileSpot, kerbOutOfSight, near, routeDestination } from "./places";
 
 export interface JobKindImpl {
-  /** The job is done at the wheel: of its own vehicle, or of any when it names none. */
   drives(job: SideJob): boolean;
-  /** Choose the next step (after the start, after boarding, after each one done). */
   begin(g: Game, job: SideJob, run: JobRun): void;
-  /** Per playing tick in the open area: progress, completion, failure. */
   tick(g: Game, job: SideJob, run: JobRun): void;
-  /** The current step's instruction, one or two plain sentences. */
   say(g: Game, job: SideJob, run: JobRun): string;
-  /** The prompt line: what the job is, for the offer. */
   offer(g: Game, job: SideJob): string;
 }
 
@@ -50,18 +26,14 @@ const factionName = (g: Game, id: string) => g.spec.factions?.find((f) => f.id =
 const the = (name: string) => (/^the /i.test(name) ? name : `the ${name}`);
 const secs = (n: number) => `${Math.max(0, Math.ceil(n))} seconds`;
 
-/** Is the player (or the vehicle they drive) within the arrival radius of the step's point? */
 function arrived(g: Game, run: JobRun, r = ARRIVE): boolean {
   const p = g.player;
   return run.step.has && near(p.x, p.y, run.step.x, run.step.y, r);
 }
 
-/** Wait for a place: `find` steps try again next tick. */
 function waiting(run: JobRun, phase: string): void {
   if (run.step.phase !== phase || run.step.has) run.step = emptyStep(phase);
 }
-
-/* ------------------------------------------------------------------ taxi */
 
 const taxi: JobKindImpl = {
   drives: () => true,
@@ -130,13 +102,10 @@ function findFare(g: Game, run: JobRun): void {
   }
 }
 
-/* --------------------------------------------------------------- courier */
-
 const courier: JobKindImpl = {
   drives: (job) => !!job.vehicle,
   begin(g, job, run) {
     const depot = jobPlace(g, job);
-    // Starting at the depot loads the first round; started from the van elsewhere, the depot comes first.
     if (!depot || near(g.player.x, g.player.y, depot.x, depot.y, JOBS.offerRange + ARRIVE)) {
       run.carried = JOBS.courierLoad;
       nextDoor(g, job, run);
@@ -198,9 +167,6 @@ function toDepot(g: Game, job: SideJob, run: JobRun): void {
   g.d.guideDirty = true;
 }
 
-/* ------------------------------------------------- vigilante and bounty */
-
-/** The enemy a vigilante or bounty job marks: its target, else a member of a faction that is not the law. */
 function markedEnemy(g: Game, job: SideJob): string {
   if (job.target && g.spec.enemies.some((e) => e.id === job.target)) return job.target;
   const law = g.spec.open?.wanted.faction ?? "";
@@ -244,7 +210,6 @@ function huntKind(far: boolean): JobKindImpl {
       const down = !!s.ent && seen(g).felled.some((f) => f.id === s.ent);
       if (!down) {
         if (!e || !e.alive) return place(g, run, job);
-        // Keep the marker where the target is (it moves).
         s.x = Math.round(e.x * 100) / 100;
         s.y = Math.round(e.y * 100) / 100;
         return;
@@ -267,9 +232,6 @@ function huntKind(far: boolean): JobKindImpl {
   };
 }
 
-/* --------------------------------------------------------------- rampage */
-
-/** Members of a faction the player brought down since the last tick. */
 const felled = (g: Game, faction: string): number => seen(g).felled.filter((f) => factionOfRef(g, f.ref) === faction).length;
 
 const rampage: JobKindImpl = {
@@ -290,7 +252,6 @@ const rampage: JobKindImpl = {
       const at = hostileSpot(g, JOBS.targetMin * 0.75, JOBS.targetMin + 10);
       if (at) spawnTarget(g, run, members[Math.floor(g.rand() * members.length) % members.length]!, at.x, at.y, null);
     }
-    // The nearest member is the target to point at.
     let best: Entity | undefined;
     let bd = Infinity;
     for (const id of run.ents) {

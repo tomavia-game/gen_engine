@@ -1,6 +1,3 @@
-/**
- * Combat readability and enemy design: how archetypes combine into encounters.
- */
 import { card, type PatternCard } from "./card";
 
 export const COMBAT_CARDS: readonly PatternCard[] = [

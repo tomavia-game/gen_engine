@@ -18,7 +18,6 @@ describe("evals request file", () => {
   it("skips the line that names the request's branch", () => {
     const { runs, errors } = parseRequest(["@branch claude/some-branch", "vector claude-opus-5-5", "@branch"].join("\n"), known);
     expect(runs).toEqual([{ line: 2, suite: "vector", subject: "claude-opus-5-5" }]);
-    // A branch line without a name is not a directive: it is rejected like any unknown line.
     expect(errors).toHaveLength(1);
   });
 

@@ -1,49 +1,22 @@
-/**
- * The fleshed-out open-world systems (docs/FLESHOUT.md, P2): what a game will have, decided
- * in code, and the authoring sections the models write for it.
- *
- * `fleshPlan` is the one place where the design sheet's systems (`axes.features`, else the
- * family's defaults), the family, the world size, the difficulty and the 18+ confirmation
- * become tiers and switches: `open.explore`, `open.life`, `open.needs`, the abilities the
- * player starts with, which tables the models write and which of the new mission objectives
- * the missions may use. Compile, the prompts, the plan review and the fake pipeline all read
- * it, so they agree.
- *
- * Two optional sections run in parallel with sandbox, crafting and the missions:
- * - streets (city, core, both): bystander lines and nerve, side jobs, places to buy, armour,
- *   companions, the notes and the collectible;
- * - wild (survival, core, both): animals, food and cooking, crops and seeds, the fishing rod,
- *   companions in a survival game, and the notes and collectible when streets is not written.
- * Each schema carries only the fields of the systems this game has. Tiers, ids and names only.
- */
 import { COMPANION_ROLES, CREATURE_KINDS, JOB_KINDS, OPEN_FEATURES, available, type OpenFamily, type OpenFeature } from "@gen/spec";
 import { defaultFeatures, featuresFor } from "@gen/design";
 import { S, type Infer, type Sch } from "../schema/builder";
 import type { Axes } from "./axes";
 
-/** The abilities the fleshed-out systems hand out (X1 and M1). */
 export type FleshAbility = "climb" | "vault" | "sneak";
 
-/** The new mission objectives (docs/FLESHOUT.md); each is allowed only where the game has what it needs. */
 export const FLESH_OBJECTIVES = ["discover", "tail", "tame", "job", "buy"] as const;
 export type FleshObjective = (typeof FLESH_OBJECTIVES)[number];
 
 export interface FleshPlan {
   family: OpenFamily;
-  /** The systems this game has (OPEN_FEATURES ids). */
   features: OpenFeature[];
-  /** open.explore tiers (0-5); null when the game has no exploration. */
   explore: { interiors: number; roofs: number; secrets: number } | null;
-  /** A hidden collectible and notes to read (both need secrets or interiors to be placed). */
   collectible: boolean;
   notes: boolean;
-  /** open.life switches; event kinds and companions are settled against the built spec. */
   life: { talk: boolean; rob: boolean; events: number } | null;
-  /** How many companions the models may write (0 = none). */
   companions: number;
-  /** open.needs tiers; null when off. */
   needs: { hunger: number; warmth: number } | null;
-  /** Abilities the player starts with. */
   abilities: FleshAbility[];
   jobs: boolean;
   property: boolean;
@@ -51,13 +24,11 @@ export interface FleshPlan {
   animals: boolean;
   farming: boolean;
   fishing: boolean;
-  /** New mission objectives the missions may use in this game. */
   objectives: FleshObjective[];
 }
 
 const DIFF: Record<string, number> = { relaxed: 1, standard: 2, tough: 3 };
 
-/** Exploration tiers per family: cities are dense with doors and roofs, the wilds with secrets. */
 const EXPLORE_TIERS: Record<OpenFamily, { interiors: number; roofs: number; secrets: number }> = {
   city: { interiors: 3, roofs: 3, secrets: 2 },
   both: { interiors: 2, roofs: 2, secrets: 3 },
@@ -65,26 +36,17 @@ const EXPLORE_TIERS: Record<OpenFamily, { interiors: number; roofs: number; secr
   survival: { interiors: 1, roofs: 0, secrets: 3 },
 };
 
-/**
- * The systems a game has: the creator's ticks (kept only where they suit the family), or the
- * family's defaults when the sheet was not answered. Only systems @gen/spec enables count.
- */
 export function effectiveFeatures(family: OpenFamily, axes: Pick<Axes, "features">): OpenFeature[] {
   const ok = new Set<string>(featuresFor(family));
   if (axes.features) return axes.features.filter((f) => ok.has(f));
   return defaultFeatures(family);
 }
 
-/**
- * Everything the fleshed-out systems decide in code for one game (docs/FLESHOUT.md, "Authoring
- * notes"). `mature` is the creator's 18+ confirmation (only then can bystanders be robbed).
- */
 export function fleshPlan(family: OpenFamily, axes: Pick<Axes, "features" | "difficulty" | "size" | "mature">): FleshPlan {
   const features = effectiveFeatures(family, axes);
   const on = (f: OpenFeature) => features.includes(f);
   const diff = DIFF[axes.difficulty] ?? 2;
   const tiers = EXPLORE_TIERS[family];
-  // A compact world has fewer doors and stashes; a sprawling one keeps the family's tiers.
   const small = axes.size === "S" ? 1 : 0;
   const lower = (n: number) => (n > 0 ? Math.max(1, n - small) : 0);
   const explore = on("interiors") || on("rooftops") || on("secrets")
@@ -124,15 +86,9 @@ export function fleshPlan(family: OpenFamily, axes: Pick<Axes, "features" | "dif
   return plan;
 }
 
-/** Whether a game writes the streets section (city-side systems) and the wild section (survival-side systems). */
 export const writesStreets = (p: FleshPlan): boolean => p.family !== "survival" && (!!p.life || p.jobs || p.property || p.armor || p.companions > 0 || p.notes || p.collectible);
 export const writesWild = (p: FleshPlan): boolean => p.animals || p.farming || p.fishing || !!p.needs || (p.family === "survival" && (p.notes || p.collectible || p.companions > 0));
 
-/**
- * Every enabled OPEN_FEATURES id and the plan fields it switches on. The test in
- * flesh.test.ts checks that each enabled feature changes the plan, so an id cannot be
- * enabled without a mapping.
- */
 export const FEATURE_FIELDS: Readonly<Record<OpenFeature, readonly string[]>> = {
   interiors: ["open.explore.interiors", "items (note)"],
   rooftops: ["open.explore.roofs", "player.abilities (climb, vault)"],
@@ -149,9 +105,6 @@ export const FEATURE_FIELDS: Readonly<Record<OpenFeature, readonly string[]>> = 
   fishing: ["creatures (fish)", "items (rod)"],
 };
 
-/* ------------------------------------------------------------- the plan in plain words */
-
-/** The systems a game will have, in the player's words, for the plan review (GamePlan.systems). */
 export function fleshSystems(p: FleshPlan): string[] {
   const out: string[] = [];
   const ex = p.explore;
@@ -172,11 +125,8 @@ export function fleshSystems(p: FleshPlan): string[] {
   return out;
 }
 
-/* ------------------------------------------------------------------- the sections */
-
 const NERVES = ["flee", "fight", "call"] as const;
 
-/** Fields of the streets section, by system. */
 function streetsFields(p: FleshPlan): Record<string, Sch<unknown>> {
   const f: Record<string, Sch<unknown>> = {};
   if (p.life?.talk) {
@@ -228,7 +178,6 @@ function streetsFields(p: FleshPlan): Record<string, Sch<unknown>> {
   return f;
 }
 
-/** The notes and the collectible (exploration). */
 function findsFields(p: FleshPlan): Record<string, Sch<unknown>> {
   const f: Record<string, Sch<unknown>> = {};
   if (p.notes) {
@@ -242,7 +191,6 @@ function findsFields(p: FleshPlan): Record<string, Sch<unknown>> {
   return f;
 }
 
-/** Fields of the wild section, by system. */
 function wildFields(p: FleshPlan): Record<string, Sch<unknown>> {
   const f: Record<string, Sch<unknown>> = {};
   const kinds = available(CREATURE_KINDS, "top").filter((k) => (k === "fish" ? p.fishing : p.animals));
@@ -297,7 +245,6 @@ function wildFields(p: FleshPlan): Record<string, Sch<unknown>> {
 export const streetsSchema = (p: FleshPlan) => S.obj(streetsFields(p)) as Sch<StreetsOut>;
 export const wildSchema = (p: FleshPlan) => S.obj(wildFields(p)) as Sch<WildOut>;
 
-/* The widest shape of each section (every system on): what compile and decompile read. */
 const fullPlan = (family: OpenFamily): FleshPlan => ({
   family, features: Object.keys(OPEN_FEATURES) as OpenFeature[], explore: { interiors: 1, roofs: 1, secrets: 1 }, collectible: true, notes: true,
   life: { talk: true, rob: false, events: 1 }, companions: 2, needs: { hunger: 1, warmth: 1 }, abilities: [], jobs: true, property: true, armor: true,
@@ -322,23 +269,15 @@ const fullWild = () => S.obj(wildFields(fullPlan("survival")) as {
   collectible: Sch<{ name: string; lookTags: string }>;
 });
 
-/** The widest schemas of the two sections (every system on), for a revision that edits a compiled game's sections. */
 export const fullStreetsSchema = () => fullStreets();
 export const fullWildSchema = () => fullWild();
 
-/** The streets section as written (every field optional: a game writes only its systems). */
 export type StreetsOut = Partial<Infer<ReturnType<typeof fullStreets>>>;
-/** The wild section as written. */
 export type WildOut = Partial<Infer<ReturnType<typeof fullWild>>>;
 
-/**
- * Settings carried through decompile so a compiled game rebuilds with the same tiers (the
- * canonicalising round trip, repairs, the fake pipeline). Models never write this.
- */
 export interface FleshSettings {
   explore?: { interiors: number; roofs: number; secrets: number; collectible: string; loot: string[] } | null;
   life?: { talk: boolean; rob: boolean; events: number; eventKinds: string[] } | null;
   needs?: { hunger: number; warmth: number } | null;
-  /** Pedestrian lines and nerve by ped id (from a compiled game). */
   peds?: { id: string; lines: string[]; nerve: string }[];
 }

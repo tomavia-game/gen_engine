@@ -1,13 +1,8 @@
-/**
- * Judged scores exist only where code cannot measure. Judges are blind: they see a brief and
- * unnamed outputs (letters), never a model name, a price or a measured number.
- */
 import type { SuiteId } from "../record";
 
 export interface Criterion {
   id: string;
   label: string;
-  /** What 1, 3 and 5 mean; the whole instruction a judge gets for this criterion. */
   scale: string;
 }
 

@@ -1,9 +1,3 @@
-/**
- * Enemies and bosses. Enemy line: id | name | prompt subject | theme | archetypes | body roles.
- * Bodies: humanoid, quadruped, flying, slime, undead, robot, insect, plant,
- * blob, construct, spirit, serpent, aquatic. Biomes are inferred from theme.
- */
-
 export interface EnemyDef {
   id: string;
   name: string;
@@ -46,7 +40,6 @@ const parse = (lines: string[]): EnemyDef[] =>
   });
 
 export const ENEMIES: EnemyDef[] = parse([
-  // forest
   "enm_moss_slime | Moss Slime | a round green slime with moss and a tiny sprout on top | forest | walker,splitter,hopper | slime",
   "enm_acorn_beetle | Acorn Beetle | a beetle with an acorn-cap shell | forest | walker,charger | insect",
   "enm_thorn_wolf | Thorn Wolf | a lean wolf with bramble thorns along its back | forest | chaser,charger | quadruped",
@@ -59,7 +52,6 @@ export const ENEMIES: EnemyDef[] = parse([
   "enm_flower_turret | Snap Flower | a rooted carnivorous flower that spits seeds | forest | turret,ambusher | plant",
   "enm_goblin_scout | Goblin Scout | a green goblin with a dagger and a leather cap | forest | chaser,guard | humanoid",
   "enm_beehive_nest | Buzzing Hive | a hanging beehive nest | forest | spawner | construct",
-  // cave
   "enm_cave_spider | Cave Spider | a purple cave spider with glowing eyes | cave | ambusher,chaser | insect",
   "enm_rock_crab | Rock Crab | a crab with a boulder for a shell | cave | shielded,walker | quadruped",
   "enm_gem_bat | Gem Bat | a bat with crystal-studded wings | cave | flyer,swarm | flying",
@@ -70,7 +62,6 @@ export const ENEMIES: EnemyDef[] = parse([
   "enm_rock_golem | Pebble Golem | a small golem of stacked rocks | cave | brute,walker | construct",
   "enm_kobold_miner | Kobold Miner | a small lizard kobold with a pickaxe and candle helmet | cave | chaser,guard | humanoid",
   "enm_crystal_shard | Shard Sprite | a floating crystal shard with eyes | cave | orbiter,shooter | flying,construct",
-  // undead
   "enm_skeleton_soldier | Skeleton Soldier | a skeleton with a rusty sword and a round shield | undead | shielded,guard,walker | undead,humanoid",
   "enm_dungeon_rat | Plague Rat | a big grey rat with red eyes | undead | chaser,swarm | quadruped",
   "enm_armored_jailer | Armored Jailer | a hulking jailer in iron armour with a key ring and a mace | undead | brute,guard | humanoid",
@@ -83,7 +74,6 @@ export const ENEMIES: EnemyDef[] = parse([
   "enm_necro_acolyte | Necro Acolyte | a hooded acolyte with a skull staff | undead | healer,shooter | humanoid",
   "enm_coffin_mimic | Coffin Mimic | a coffin with teeth that opens to bite | undead | ambusher | construct",
   "enm_bone_pile | Bone Pile | a heap of bones that spits skeleton minions | undead | spawner | undead",
-  // ice
   "enm_frost_mite | Frost Mite | a small blue ice beetle | ice | walker | insect",
   "enm_snow_bat | Snow Bat | a white bat with icy wings | ice | flyer | flying",
   "enm_icicle_imp | Icicle Imp | a blue imp throwing icicles | ice | shooter,lobber | humanoid",
@@ -94,7 +84,6 @@ export const ENEMIES: EnemyDef[] = parse([
   "enm_penguin_soldier | Penguin Grunt | an angry penguin with a helmet and an ice spear | ice | guard,walker | animal,humanoid",
   "enm_snowball_golem | Snowball Golem | a living snowman with coal eyes throwing snowballs | ice | lobber,turret | construct",
   "enm_ice_crystal_turret | Frost Crystal | a rooted ice crystal that fires shards | ice | turret | construct",
-  // fire
   "enm_magma_slime | Magma Slime | a slime of molten rock | fire | hopper,splitter | slime",
   "enm_fire_imp | Fire Imp | a little red imp with a fireball | fire | shooter,teleporter | humanoid",
   "enm_lava_salamander | Lava Salamander | an orange salamander with glowing spots | fire | chaser,walker | quadruped",
@@ -103,7 +92,6 @@ export const ENEMIES: EnemyDef[] = parse([
   "enm_obsidian_brute | Obsidian Brute | a hulking obsidian golem with lava cracks | fire | brute,shielded | construct",
   "enm_fire_spirit | Will o Flame | a living flame with eyes | fire | orbiter,teleporter | spirit,flying",
   "enm_cinder_turret | Cinder Vent | a rock vent that spits fire | fire | turret | construct",
-  // desert
   "enm_sand_scorpion | Sand Scorpion | a yellow scorpion with a big stinger | desert | chaser,ambusher | insect",
   "enm_cactus_walker | Cactus Walker | a walking cactus with an angry face | desert | walker,shooter | plant",
   "enm_dust_devil | Dust Devil | a small whirlwind with eyes | desert | chaser,teleporter | spirit",
@@ -112,7 +100,6 @@ export const ENEMIES: EnemyDef[] = parse([
   "enm_desert_bandit | Desert Bandit | a masked desert bandit with a scimitar | desert | chaser,guard | humanoid",
   "enm_scarab_swarm | Scarab | a blue scarab beetle | desert | swarm | insect",
   "enm_jackal_warrior | Jackal Warrior | a jackal-headed warrior with a khopesh | desert | guard,charger | humanoid",
-  // swamp / jungle
   "enm_bog_frog | Bog Frog | a fat bog frog with a long tongue | swamp | hopper,ambusher | animal",
   "enm_mosquito | Giant Mosquito | a giant mosquito | swamp | flyer,swarm | flying,insect",
   "enm_swamp_crocodile | Crocodile Brute | a crocodile on two legs with a club | swamp | brute,charger | humanoid",
@@ -124,7 +111,6 @@ export const ENEMIES: EnemyDef[] = parse([
   "enm_tribal_mask | Mask Warrior | a warrior with a big wooden mask and a spear | jungle | guard,shielded | humanoid",
   "enm_jungle_snake | Jungle Python | a green python | jungle | chaser,ambusher | serpent",
   "enm_parrot_bomber | Parrot Bomber | a colourful parrot dropping bombs | jungle | flyer,lobber | flying",
-  // sea
   "enm_crab_soldier | Crab Soldier | a red crab with a little helmet and big claws | sea | shielded,walker | animal",
   "enm_jellyfish | Jellyfish | a glowing pink jellyfish | sea | flyer,swarm | aquatic,flying",
   "enm_pufferfish | Pufferfish | a spiky pufferfish | sea | exploder | aquatic",
@@ -134,7 +120,6 @@ export const ENEMIES: EnemyDef[] = parse([
   "enm_seagull | Seagull | a mean seagull | sea | flyer | flying",
   "enm_pirate_skeleton | Pirate Skeleton | a skeleton pirate with a cutlass | sea | walker,guard | undead,humanoid",
   "enm_starfish_spinner | Starfish Spinner | a spinning starfish | sea | orbiter,charger | aquatic",
-  // machine
   "enm_drone | Drone | a small hovering drone with a red eye | machine | flyer,shooter | robot,flying",
   "enm_clockwork_soldier | Clockwork Soldier | a wind-up clockwork soldier with a rifle | machine | shooter,walker | robot",
   "enm_sentry_turret | Sentry Turret | a sentry gun turret on a tripod | machine | turret,sniper | robot",
@@ -147,7 +132,6 @@ export const ENEMIES: EnemyDef[] = parse([
   "enm_robot_factory | Bot Assembler | a small robot assembler machine | machine | spawner | robot,construct",
   "enm_laser_eye | Laser Eye | a floating eye orb with a laser lens | machine | sniper,orbiter | robot,flying",
   "enm_rat_bot | Rust Rat | a rusty mechanical rat | machine | swarm,chaser | robot",
-  // alien
   "enm_alien_blob | Space Blob | a translucent purple alien blob | alien | splitter,hopper | slime",
   "enm_alien_grunt | Alien Grunt | a small green alien soldier with a ray gun | alien | shooter,chaser | humanoid",
   "enm_alien_crawler | Crawler | a many-legged alien crawler | alien | chaser,ambusher | insect",
@@ -156,7 +140,6 @@ export const ENEMIES: EnemyDef[] = parse([
   "enm_alien_brute | Void Brute | a huge alien brute with armour plates | alien | brute | humanoid",
   "enm_alien_hive | Alien Hive Pod | a pulsing alien egg pod | alien | spawner | construct",
   "enm_alien_phaser | Phase Stalker | a slender alien that phases in and out | alien | teleporter | humanoid",
-  // sweet
   "enm_gummy_bear | Gummy Brute | a big angry red gummy bear | sweet | brute,walker | blob",
   "enm_jelly_slime | Jelly Slime | a wobbly green jelly slime | sweet | hopper,splitter | slime",
   "enm_candy_corn | Candy Corn Soldier | a candy corn soldier with a toothpick sword | sweet | walker,guard | humanoid",
@@ -165,7 +148,6 @@ export const ENEMIES: EnemyDef[] = parse([
   "enm_gumdrop_bat | Gumdrop Bat | a bat made of gumdrops | sweet | flyer,swarm | flying",
   "enm_cookie_golem | Cookie Golem | a golem of cookies | sweet | brute,shielded | construct",
   "enm_cherry_bomb | Cherry Bomb | a cherry with a lit fuse stem | sweet | exploder | blob",
-  // shadow
   "enm_shadow_imp | Shadow Imp | a dark imp made of shadow with yellow eyes | shadow | teleporter,chaser | spirit",
   "enm_shadow_knight | Shade Knight | a knight of black smoke | shadow | guard,shielded | humanoid",
   "enm_dark_eye | Dark Eye | a floating eyeball with tentacles | shadow | orbiter,shooter | flying",
@@ -176,20 +158,17 @@ export const ENEMIES: EnemyDef[] = parse([
   "enm_haunted_armor | Haunted Armor | an empty suit of armour with a ghostly glow | shadow | guard,brute | construct",
   "enm_shadow_spawner | Dark Portal | a swirling dark portal | shadow | spawner | construct",
   "enm_mirror_wraith | Mirror Wraith | a wraith that blinks between mirrors | shadow | teleporter,sniper | spirit,flying",
-  // sky
   "enm_cloud_puff | Cloud Puff | a grumpy little cloud | sky | flyer,lobber | flying",
   "enm_harpy | Harpy | a harpy with feathery wings | sky | flyer | flying",
   "enm_wind_spirit | Wind Spirit | a swirling wind spirit | sky | orbiter,swarm | spirit,flying",
   "enm_sky_pirate | Sky Pirate | a sky pirate with goggles and a crossbow | sky | sniper,shooter | humanoid",
   "enm_thunder_bird | Storm Bird | a blue bird with lightning feathers | sky | flyer,charger | flying",
-  // castle
   "enm_castle_guard | Castle Guard | a castle guard in a helmet with a halberd | castle | guard,shielded | humanoid",
   "enm_crossbowman | Crossbowman | a crossbowman in a tabard | castle | sniper,shooter | humanoid",
   "enm_knight_charger | Lance Knight | a knight with a lance | castle | charger | humanoid",
   "enm_battle_mage | Battle Mage | a mage with a spellbook | castle | shooter,healer | humanoid,caster",
   "enm_cannon_turret | Castle Cannon | a castle cannon | castle | turret,lobber | construct",
   "enm_rat_thief | Rat Thief | a rat thief with a bag | castle | chaser,teleporter | animal",
-  // extras
   "enm_lantern_moth | Lantern Moth | a fluffy moth with a glowing lantern abdomen | forest | flyer,orbiter | flying,insect",
   "enm_sewer_slime | Sewer Sludge | a grimy green sludge slime with a bottle cap stuck in it | swamp | walker,splitter | slime",
   "enm_sand_golem | Sand Golem | a crumbling golem of packed sand and sandstone | desert | brute,shielded | construct",

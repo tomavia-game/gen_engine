@@ -1,7 +1,3 @@
-/**
- * Genre ids. Kept in their own module so cards and recipes can both import
- * them without a cycle.
- */
 export const GENRES = [
   "action_platformer",
   "precision_platformer",
@@ -17,7 +13,6 @@ export const GENRES = [
   "cozy_exploration",
   "stealth_puzzle",
   "collectathon",
-  // Open worlds (docs/OPENWORLD.md): one seamless world with missions and a final goal.
   "city_sandbox",
   "survival_sandbox",
   "open_adventure",

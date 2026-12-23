@@ -1,9 +1,3 @@
-/**
- * Sky and horizon: a gradient dome from the palette (stars at night), and the
- * biome's backdrop layers wrapped as painted rings standing around the area,
- * far beyond the play space, tinted toward the palette's far and mid colours
- * and the haze so they read as distance.
- */
 import * as THREE from "three";
 import { hex, mix } from "../assets/color";
 import { backdropCanvas } from "../assets/procedural";
@@ -28,10 +22,10 @@ export class Sky3 {
       depthWrite: false,
       fog: false,
       uniforms: { uTop: { value: col(top) }, uHor: { value: col(hor) }, uHaze: { value: col(mix(hex(p.haze), hor, 0.5)) } },
-      vertexShader: /* glsl */ `
+      vertexShader: `
         varying vec3 vDir;
         void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: /* glsl */ `
+      fragmentShader: `
         uniform vec3 uTop, uHor, uHaze;
         varying vec3 vDir;
         void main() {
@@ -60,7 +54,6 @@ export class Sky3 {
       this.group.add(this.stars);
     }
 
-    // Backdrop rings around the area: far (big, distant) and mid (closer, darker).
     const cx = ctx.area.w / 2, cy = ctx.area.h / 2;
     const R = Math.hypot(ctx.area.w, ctx.area.h) / 2;
     const layers: ["far" | "mid", number, number, string][] = [
@@ -85,13 +78,11 @@ export class Sky3 {
       const circ = Math.PI * 2 * radius;
       const repeats = Math.max(1, Math.round(circ / (height * aspect)));
       const geo = new THREE.CylinderGeometry(radius, radius, height, 96, 1, true);
-      // The library images have v = 0 at the top (flipY off): map the cylinder so the image stands upright.
       const uv = geo.getAttribute("uv") as THREE.BufferAttribute;
       for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * repeats, 1 - uv.getY(i));
       const tint = col(mix(mix(0xffffff, hex(tintS), 0.55), hex(p.haze), depth === "far" ? 0.35 : 0.15)).multiplyScalar(1 - dim * 0.75);
       const mat = new THREE.MeshBasicMaterial({ map: tex, color: tint, side: THREE.BackSide, transparent: true, alphaTest: 0.05, fog: false, depthWrite: false });
       const m = new THREE.Mesh(geo, mat);
-      // Stand on the ground a little below level so the base hides in the skirt and fog.
       m.position.set(cx, height / 2 - 2, cy);
       m.renderOrder = depth === "far" ? -9 : -8;
       m.frustumCulled = false;

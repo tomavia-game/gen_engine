@@ -1,9 +1,3 @@
-/**
- * Explains why something the search never reached is out of reach, as a
- * chain of requirements ("summit ← boss gate on frozen_stair → summit ←
- * boss rime_warden is fought in summit"). A chain that comes back to a
- * requirement already on the stack is a circular dependency.
- */
 import type { Gate } from "@gen/spec";
 import type { Model, Source, ActionHome } from "./model";
 import type { Union } from "./search";
@@ -37,12 +31,10 @@ export class Explainer {
     return rest ? { steps: [first, ...rest.steps], cycle: rest.cycle } : { steps: [first], cycle: false };
   }
 
-  /** Pick the explanation among alternatives that all fail. */
   private pick(ws: (Why | null)[]): Why | null {
     const real = ws.filter((w): w is Why => !!w);
-    if (real.length < ws.length) return null; // some alternative works
+    if (real.length < ws.length) return null;
     if (!real.length) return null;
-    // An alternative that loops back cannot help; the cause is a non-looping one. Only when every alternative loops is it circular.
     const plain = real.filter((w) => !w.cycle).sort((a, b) => a.steps.length - b.steps.length);
     return plain[0] ?? real.sort((a, b) => a.steps.length - b.steps.length)[0]!;
   }
@@ -96,9 +88,6 @@ export class Explainer {
     });
   }
 
-  /* ------------------------------------------------------- open world */
-
-  /** Tool, reputation and vehicle gates (and any gate a mission requires). */
   private openGate(gate: Gate, label: string): Why | null {
     switch (gate.kind) {
       case "tool": return this.chain(`${label} a ${gate.ref} of tier ${gate.n}`, this.tool(gate.ref, gate.n));
@@ -108,7 +97,6 @@ export class Explainer {
     }
   }
 
-  /** Whether a gate (without a gate id: a mission requirement) ever holds. */
   private gateHolds(g: Gate): boolean {
     const u = this.u;
     switch (g.kind) {
@@ -125,7 +113,6 @@ export class Explainer {
     }
   }
 
-  /** Explain a gate that has no gate id (a mission requirement). */
   requirement(g: Gate): Why | null {
     if (this.gateHolds(g)) return null;
     const label = `it needs`;
@@ -246,7 +233,6 @@ export class Explainer {
     });
   }
 
-  /** The new objective types (see the search's openMet). */
   private openObjective(o: { type: string; ref: string; to: string; n: number }): Why | null {
     const om = this.m.open;
     if (!om) return null;

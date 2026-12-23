@@ -1,9 +1,3 @@
-/**
- * The ten open-world objective types (docs/OPENWORLD.md, "Missions"): progress for the
- * core quest engine (OBJECTIVE_IMPLS) and the counters behind it. Counters live in the
- * stage record (data.ts), are updated once per playing tick and on signals, and count
- * only what happens during the stage, so a retried stage starts again from zero.
- */
 import { BLOCKS, MISSION, type Objective } from "@gen/spec";
 import type { QuestData } from "../../data";
 import type { Game } from "../../game";
@@ -23,19 +17,12 @@ const counter = (g: Game, q: QuestData, key: string): number => stageOf(g, q.id)
 
 const near = (ax: number, ay: number, bx: number, by: number, r: number) => (ax - bx) ** 2 + (ay - by) ** 2 <= r * r;
 
-/** Is faction `ref` the law, the faction the wanted level belongs to? */
 export function isLawFaction(g: Game, ref: string): boolean {
   if (!ref) return false;
   if (g.spec.open?.wanted?.faction === ref) return true;
   return g.spec.factions?.find((f) => f.id === ref)?.kind === "law";
 }
 
-/**
- * Has the player shaken off the pursuit an escape objective names? Without a faction: the wanted
- * level is under the bound. With one: none of its members sees the player, and in a mission
- * (`stars`) with the law named the wanted level is under the bound as well: the law's pursuit is
- * its stars, and a stage that passed while they were still on was never played (round A).
- */
 export function escaped(g: Game, o: Objective, stars = false): boolean {
   const deps = missionDeps();
   const under = () => deps.wanted(g) < Math.max(1, o.n);
@@ -46,7 +33,6 @@ export function escaped(g: Game, o: Objective, stars = false): boolean {
 
 export const MISSION_OBJECTIVES: Record<string, ObjectiveImpl> = {
   escape: {
-    // One tick has to pass: the stage's begin actions may just have raised the wanted level.
     progress: (g, o, q) => {
       const s = stageOf(g, q.id);
       return s && s.t > 0 && escapeFree(g, s) && escaped(g, o, !!s.c.since) ? 1 : 0;
@@ -64,18 +50,11 @@ export const MISSION_OBJECTIVES: Record<string, ObjectiveImpl> = {
   drive: { progress: (g, _o, q) => counter(g, q, "arrived"), goal: () => 1 },
 };
 
-// These objectives exist only in open worlds. Should one reach a regional game (compile and
-// the static checks keep them out), it counts as met rather than holding the quest forever.
 for (const impl of Object.values(MISSION_OBJECTIVES)) {
   const progress = impl.progress;
   impl.progress = (g, o, q) => (g.spec.open ? progress(g, o, q) : Math.max(1, impl.goal?.(g, o) ?? o.n));
 }
 
-/**
- * Throttle share for a chased vehicle: at most MISSION.chaseShare of the top speed of the
- * vehicle the player drives (on foot: of the fastest common car in the spec's traffic,
- * one anyone can take), so a chase can be won in whatever the player is driving.
- */
 export function chaseShare(g: Game, ref: string): number {
   const own = vehicleSpeed(g.spec, ref);
   if (own <= 0) return 1;
@@ -86,35 +65,25 @@ export function chaseShare(g: Game, ref: string): number {
   return Math.max(0.2, Math.min(1, (MISSION.chaseShare * best) / own));
 }
 
-/** Counters a stage starts from (the survival system's gathered count for gather). */
 export function initCounters(g: Game, s: StageData, o: Objective): void {
   s.c = {};
   s.inv = {};
   if (o.type === "gather") s.inv[o.ref] = gathered(g, o.ref);
 }
 
-/** Per playing tick, for one active stage. */
 export function tickObjective(g: Game, s: StageData, o: Objective): void {
   const deps = missionDeps();
   const p = g.player;
   switch (o.type) {
     case "gather":
-      // Gathering counts what was mined or harvested during the stage, not what is held.
       s.c.gathered = Math.max(0, gathered(g, o.ref) - (s.inv[o.ref] ?? 0));
       break;
     case "chase": {
-      // The target lives in the area the stage spawned it in: elsewhere (an interior) it is
-      // only out of sight, not caught.
       if (s.spawnArea && g.area.id !== s.spawnArea) break;
       const list = tagged(g, s.quest).filter((e) => e.ref === o.ref);
       const alive = list.filter((e) => !deps.wrecked(g, e) && e.alive);
       if (list.length) s.c.seen = 1;
       if (s.c.seen && !alive.length) s.c.caught = 1;
-      // The target waits where it was spawned until the player comes within chaseStart in a vehicle,
-      // or hurts it, then runs: a chase begins in reach and with a ride, wherever the stage was taken
-      // (and on every retry). A target spawned beside the place the mission is taken does not drive
-      // off while the player is still on foot looking for a vehicle (round A: ringside-couriers-04).
-      // A chased walker (no vehicle) runs once the player is within chaseStart, on foot or not.
       if (!s.c.go && alive.some((e) => ((e.kind !== "vehicle" || !!deps.vehicle(g)) && near(e.x, e.y, p.x, p.y, MISSION.chaseStart)) || e.hp < e.maxHp)) s.c.go = 1;
       if (s.c.go) ramChased(g, s, alive);
       const dest = destination(g, o);
@@ -155,7 +124,6 @@ export function tickObjective(g: Game, s: StageData, o: Objective): void {
   }
 }
 
-/** Signals that count toward a stage: crafted items, placed blocks, wrecked vehicles. */
 export function signalObjective(g: Game, s: StageData, o: Objective, type: string, ref: string, n: number): void {
   switch (type) {
     case "crafted":
@@ -175,12 +143,10 @@ export function signalObjective(g: Game, s: StageData, o: Objective, type: strin
   }
 }
 
-/** Where building counts for a build objective: its `to` landmark, else the home. */
 export function buildSite(g: Game, o: Objective): { area: string; x: number; y: number } | null {
   return landmarkPoint(g, o.to) ?? landmarkPoint(g, g.spec.open?.home ?? "");
 }
 
-/** A placed block counts when it is the objective's block (any built block when none is named) near the site. */
 function buildCounts(g: Game, o: Objective, block: string): boolean {
   if (o.ref) {
     if (block !== o.ref) return false;
@@ -190,11 +156,9 @@ function buildCounts(g: Game, o: Objective, block: string): boolean {
   }
   const site = buildSite(g, o);
   if (!site) return true;
-  // The player places within reach, so their position stands for the block's.
   return site.area === g.area.id && near(g.player.x, g.player.y, site.x, site.y, BLOCKS.homeRadius + BLOCKS.reach);
 }
 
-/** Did the core respawn the player since this stage began? */
 export function respawnedSince(g: Game, s: StageData): boolean {
   return core(g).respawns !== s.respawns;
 }

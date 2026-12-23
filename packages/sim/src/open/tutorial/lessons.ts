@@ -1,40 +1,19 @@
-/**
- * The opening lessons of an open world (OpenView.tutorial): move, look, use something,
- * the map, then the family's first verbs (driving and the wanted level in a city;
- * gathering, crafting and building in a survival world). One lesson is on screen at a
- * time. Each is finished by doing the thing it teaches, and each shows once per save.
- *
- * Lessons never take input away and never wait on each other: a lesson whose moment has
- * not come (the wanted level before anyone is after the player) is passed over until it
- * has, and a lesson left undone for LESSON_MAX seconds steps aside for good, so nothing
- * here can hold up a player or a bot. Text is engine-written from the game's names, with
- * the control tokens hints use.
- */
 import type { Game } from "../../game";
 import { rideWords } from "../../guide/ride";
 import { definite, indefinite } from "../../guide/words";
 import { mineVerb } from "../../guide/open";
 import type { TutorialData } from "./data";
 
-/** Seconds a lesson stays up undone before it steps aside. */
 export const LESSON_MAX = 40;
-/** Seconds between one lesson finishing and the next appearing. */
 export const LESSON_GAP = 1.5;
-/** Seconds of play before the first lesson, so the intro and the region banner read first. */
 export const LESSON_START = 1;
-/** Tiles of walking that finish the move lesson. */
 const MOVE_TILES = 4;
-/** The overhead camera turns in the renderer, which the sim cannot see: the look lesson finishes on a turn of the
- * chase or first-person camera (InputFrame.look), or after this many seconds on screen. */
 const LOOK_SECONDS = 7;
 
 export interface Lesson {
   about: string;
-  /** The words, with control tokens. */
   text(g: Game): string;
-  /** Whether its moment has come (default: always). */
   when?(g: Game, t: TutorialData): boolean;
-  /** Whether it is done, given what happened since it appeared. */
   done(g: Game, t: TutorialData): boolean;
 }
 
@@ -48,7 +27,6 @@ function lawName(g: Game): string {
   return f ? definite(f.name) : "the law";
 }
 
-/** The first natural block the player can take by hand or with what they start with: a tree, a bush. */
 function firstBlock(g: Game): { name: string; verb: string } | null {
   const blocks = (g.spec.blocks ?? []).filter((b) => (b.kind === "tree" || b.kind === "plant" || b.kind === "rock" || b.kind === "soil") && b.drops.length);
   if (!blocks.length) return null;
@@ -66,7 +44,6 @@ function hasBlockItem(g: Game): boolean {
   return (g.spec.blocks ?? []).some((b) => b.item && (inv[b.item] ?? 0) > 0);
 }
 
-/** "Walk up to Rook and press {interact} to talk." when the guide points at a person, else the general line. */
 function interactText(g: Game): string {
   const gd = g.d.state.guide;
   const who = gd?.target?.label ?? "";
@@ -147,7 +124,6 @@ const BUILD: Lesson = {
   done: (_g, t) => saw(t, "block_placed"),
 };
 
-/** The lessons of this game, in order. */
 export function lessonsFor(g: Game): Lesson[] {
   const out: Lesson[] = [MOVE, LOOK, INTERACT, MAP];
   const fam = g.spec.open?.family ?? "core";

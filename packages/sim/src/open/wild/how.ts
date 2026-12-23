@@ -1,9 +1,3 @@
-/**
- * G2: the `how` lines of survival depth (guide/how.ts, GuideView.how): taming, and the
- * steps the wild item sources write (guide.ts: harvest, grow, plant, hunt, fish, collect),
- * plus eating and warming up, which the to-do list names. Every press names its control
- * with a token; the prompt over the thing uses the same verb.
- */
 import type { HowCtx } from "../../guide/registry";
 import { registerHow } from "../../guide/registry";
 import { registerTodoSource } from "../tutorial/todo";
@@ -19,7 +13,6 @@ function tame(h: HowCtx): string {
   return `With its food in your bag, walk up slowly and press {interact} to feed it.${times}`;
 }
 
-/** The how lines and the free-roam source of survival depth (one line in register.ts). */
 export function registerWildHow(): void {
   registerTodoSource(wildTodo);
   registerHow("tame", tame);

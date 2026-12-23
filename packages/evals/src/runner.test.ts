@@ -59,7 +59,7 @@ describe("runSuite", () => {
     let calls = 0;
     const counting: Suite = { ...toy, run: (c, i, r) => (calls++, toy.run(c, i, r)) };
     await runSuite(counting, findSubject("gpt-6.2-sol"), { ...opts, resume: true });
-    expect(calls).toBe(2); // only the two crashed repetitions run again
+    expect(calls).toBe(2);
   });
 
   it("refuses a subject of the wrong kind and a Claude run without a key", async () => {
@@ -82,7 +82,6 @@ describe("index", () => {
     expect(EvalIndex.parse(JSON.parse(readFileSync(path.join(roots.results, "index.json"), "utf8")))).toEqual(index);
     expect(index.runs.filter((r) => r.latest).map((r) => r.id).sort()).toEqual(["vector--gpt-6-luna--20261214-aaaaaaa", "vector--gpt-6.2-sol--20261215-bbbbbbb"]);
     expect(buildIndex(listRuns(roots.results), [toy])).toEqual(index);
-    // The toy borrows the "vector" id, so the real vector columns follow the common ones.
     expect(index.suites[0]!.metrics.map((m) => m.id).slice(0, 3)).toEqual(["ok", "seconds", "usd"]);
   });
 });

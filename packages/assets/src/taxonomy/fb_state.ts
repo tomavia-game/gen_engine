@@ -1,11 +1,3 @@
-/**
- * Feedback round, stream I (docs/feedback/streams/i-art.md): state visuals for stream B
- * (its art brief is in docs/feedback/streams/b-visuals.md, "The slot contract for state visuals"):
- * directional wrecks per vehicle size class, and effect flipbooks (explosion, fire, smoke,
- * debris, scorch marks, a water blast). Asset ids and roles are the brief's, exactly: stream B's
- * resolver finds them by role.
- * Jobs are appended after every older job (see jobs_fb.ts), so no existing id changes.
- */
 import type { VehicleKind } from "@gen/spec";
 import { VEHICLE } from "@gen/spec";
 import { dirPrompt, flipPrompt } from "../style";
@@ -13,7 +5,6 @@ import type { FlipSpec, Job } from "./jobs";
 import { SUN, type Uid } from "./jobs_ow";
 import { makeTags } from "./tags";
 
-/** One burnt-out hulk per size class, drawn in the six views of a vehicle sheet so it keeps the vehicle's heading. */
 const WRECK_DIRS: { id: string; name: string; cls: VehicleKind; subject: string; extra?: string }[] = [
   { id: "veh_wreck_car_dirs", name: "Burnt Car Hulk", cls: "car", subject: "burnt-out four-door car wreck, a dead hulk: paint burnt away to soot black and rust brown, every window gone, all four tyres flat, bonnet buckled upward, roof sagging in the middle" },
   { id: "veh_wreck_truck_dirs", name: "Burnt Truck Hulk", cls: "heavy", subject: "burnt-out box truck wreck, a dead hulk: cab and cargo box burnt to soot black and rust brown, windows gone, tyres flat, cargo box panels buckled and its roof caved in" },

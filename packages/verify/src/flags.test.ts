@@ -4,7 +4,6 @@ import { openFixture } from "./open/testkit";
 import { flagUses } from "./dialogue";
 import { verify } from "./pipeline";
 
-/** Study #114 (cannery-row-16): `chose_give_ledger` was read by a bark and an ending and still reported unused. */
 function withChoiceFlag(read: "bark" | "ending" | "none"): GameSpec {
   const s = openFixture("open_saltmarrow");
   const d = s.dialogues.find((x) => x.nodes.some((n) => n.choices.length))!;

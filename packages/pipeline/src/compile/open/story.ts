@@ -1,41 +1,20 @@
-/**
- * The story of an open world (docs/FLESHOUT.md, P1 and M1): the story bible becomes
- * `spec.open.story` (acts, endings, the rival), each mission gets its act, and the
- * narrative's barks become `Npc.barks`.
- *
- * Compile settles what the simulation relies on:
- * - acts are 1..n and a story mission never belongs to an earlier act than the one before it;
- * - endings: those waiting on a flag nothing sets are dropped (with any set_ending naming
- *   them), conditional endings come first and the last one has no conditions, so one
- *   always applies;
- * - barks: at most four per character, conditional lines first and the everyday greeting
- *   last, conditions only on flags something sets and quests that exist.
- */
 import type { Action, Cond, Ending, GameSpec, Npc, OpenWorld, Quest } from "@gen/spec";
 import { clip, int, slug, str, uniqueSlug } from "../../util/text";
 import type { Ctx } from "../logic";
 import { list, o, type OpenCtx, type Rec } from "./context";
 
-/** Most barks one character gets (the spec allows six). */
 export const MAX_BARKS = 4;
 
-/** Register the bible's ending ids before actions are normalised, so `set_ending` can name them. */
 export function registerEndings(oc: OpenCtx, ctx: Ctx): void {
   const used = new Set<string>();
   list(oc.story.endings).slice(0, 4).forEach((e, i) => {
-    // The bible's id when it wrote one (set_ending actions name it), else one from the title.
     const id = uniqueSlug(slug(str(e.id).trim() || e.title, `ending_${i + 1}`), used);
     ctx.t.ending.add(id, e.title, `ending_${i + 1}`);
   });
 }
 
-/** The act a raw mission names (0 when none). */
 export const rawAct = (m: Rec): number => int(o(m.mission).act ?? m.act, 0, 0, 5);
 
-/**
- * `spec.open.story` from the bible, and each mission's act. Returns undefined when the
- * game has no bible (missions then carry no act, as before).
- */
 export function buildStory(oc: OpenCtx, ctx: Ctx, s: Pick<GameSpec, "quests" | "npcs" | "dialogues" | "rules">, fix: (m: string) => void): OpenWorld["story"] | undefined {
   const st = oc.story;
   const rawActs = list(st.acts).slice(0, 5);
@@ -47,11 +26,6 @@ export function buildStory(oc: OpenCtx, ctx: Ctx, s: Pick<GameSpec, "quests" | "
   return { acts, endings, rival };
 }
 
-/**
- * Missions' acts: clamped to the acts that exist, and in order along the story chain (a
- * story mission written for an earlier act than the one before it joins that one's act).
- * Missions without an act take the act of the mission they require. No acts: no act.
- */
 export function assignActs(quests: Quest[], acts: number, fix: (m: string) => void): void {
   const missions = quests.filter((q) => q.mission);
   if (!acts) {
@@ -77,7 +51,6 @@ export function assignActs(quests: Quest[], acts: number, fix: (m: string) => vo
   }
 }
 
-/** Every action list of the spec, for finding and removing set_ending actions. */
 function actionLists(s: Pick<GameSpec, "quests" | "dialogues" | "rules">): Action[][] {
   const out: Action[][] = [];
   for (const q of s.quests) {
@@ -107,14 +80,12 @@ function buildEndings(oc: OpenCtx, ctx: Ctx, s: Pick<GameSpec, "quests" | "dialo
     out.push({ id, title: clip(e.title || "The End", 50), text, if: cond });
   });
   if (!out.length) return out;
-  // Conditional endings first, then one that always applies (the sim shows the first whose conditions hold).
   const conditional = out.filter((e) => e.if.length);
   const plain = out.filter((e) => !e.if.length);
   const sorted = [...conditional, ...plain];
   if (plain.length > 1) fix(`endings: ${plain.length} had no conditions; only the first of them can show`);
   const lastE = sorted[sorted.length - 1]!;
   if (lastE.if.length) (lastE.if = []), fix(`ending ${lastE.id}: the last ending always applies`);
-  // set_ending naming an ending that did not survive is removed.
   const kept = new Set(sorted.map((e) => e.id));
   for (const l of actionLists(s)) {
     for (let i = l.length - 1; i >= 0; i--) {
@@ -125,10 +96,6 @@ function buildEndings(oc: OpenCtx, ctx: Ctx, s: Pick<GameSpec, "quests" | "dialo
   return sorted;
 }
 
-/**
- * Barks from the narrative section: `{ npc, text, when, ref }` records. `when` is
- * always, flag, not_flag, quest_done or quest_active.
- */
 export function buildBarks(raw: unknown, ctx: Ctx, npcs: Npc[], quests: Quest[], fix: (m: string) => void, acts = 0): void {
   const by = new Map<string, { cond: Cond[]; text: string }[]>();
   for (const b of list(raw)) {
@@ -146,7 +113,6 @@ export function buildBarks(raw: unknown, ctx: Ctx, npcs: Npc[], quests: Quest[],
       if (!q || !quests.some((x) => x.id === q)) continue;
       cond = [{ test: "quest", ref: q, op: when === "quest_done" ? "done" : when === "quest_active" ? "active" : "inactive", n: 0 }];
     } else if (when === "act") {
-      // From that act on; a game without acts, or an act it does not have, keeps no such line.
       const n = int(b.ref, 0, 0, 5);
       if (n < 1 || n > acts) continue;
       cond = [{ test: "act", ref: "", op: "ge", n }];

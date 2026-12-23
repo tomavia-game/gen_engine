@@ -1,10 +1,3 @@
-/**
- * Full verification of an open-world fixture, with the cost of each stage.
- *
- *   pnpm --filter @gen/verify exec tsx scripts/open-verify.ts open_saltmarrow 1
- *
- * Also measures the bare sim tick (warm, no bot) on the same world for the budget.
- */
 import { NO_INPUT, parseSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { createSim } from "@gen/sim";
@@ -16,7 +9,6 @@ const [name = "open_saltmarrow", seedArg = "1"] = process.argv.slice(2);
 const spec = parseSpec(OPEN_FIXTURES[name]);
 const seeds = seedArg.split(",").map(Number);
 
-// Bare tick cost: 600 warm-up ticks, then 3,600 measured, walking in a circle.
 {
   const world = buildWorld(spec, seeds[0]!);
   const sim = createSim({ spec, world, seed: seeds[0]!, autostart: true });

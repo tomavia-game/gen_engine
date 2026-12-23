@@ -1,13 +1,3 @@
-/**
- * Real coverage records for the creator's page tests (apps/web/lib/notes.test.ts reads the files in samples/).
- * The web app cannot import the pipeline, so the records it renders are made here by the plan itself, from two
- * reference games resolved offline, and this test holds the stored files to what the plan makes today. After a
- * deliberate change to the plan's record, rewrite them with UPDATE_VISUAL_SAMPLES=1.
- *
- *   side_emberwake  a regional game with no vehicles; its hero drawn new, one enemy unresolved, one kept poor
- *                   because the game's image allowance went elsewhere, one image thrown away by the judge
- *   open_saltmarrow a city open world as the offline picker leaves it, with no record of the job's images
- */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,7 +12,6 @@ import { planVisuals } from "./plan";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-/** The record as a job stores it, without the timing (which differs run to run). */
 function stored(v: VisualCoverage): VisualCoverage {
   const { ms: _ms, ...rest } = v;
   return JSON.parse(JSON.stringify(rest)) as VisualCoverage;

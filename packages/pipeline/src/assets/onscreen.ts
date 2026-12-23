@@ -1,59 +1,12 @@
-/**
- * The one rule for which entity slots get an image made for this game, and in what order (stream B, "the
- * planning process to find if new visuals need to be generated"; docs/PIPELINE.md, "The visual plan").
- *
- * The early pass (`AssetJob.startEarly` on the preview spec, through spend.ts `spriteQueue`), the plan's later
- * pass (visuals/act.ts `actOnPlan` on the final spec) and the plan's report (visuals/base.ts, which orders its
- * rows by `onScreen` and says why no image was made) all read this file and nothing else for it.
- *
- * HOW MUCH A THING IS ON SCREEN, read from the spec (0 to 100; higher is seen more):
- *   player                      100  in every frame of the game
- *   start vehicle                95  (report order only: a vehicle is never generated)
- *   final boss / other boss   90/70  the climax and each act's peak: kept at the top with the hero
- *   the player's primary weapon  85  drawn with every attack, all game
- *   secondary / special weapon   75
- *   the currency item            80  on every pickup and in the HUD
- *   an item held at the start    75
- *   an enemy                 60..30  by how often it spawns: its summed spawn weight over the regions, plus its
- *                                    toughness, ranks it (the old "signature enemy" ranking); the first scores 60,
- *                                    each next one 5 less, never below 30
- *   a named character            55  a quest or mission giver (a mission names it, or its dialogue starts a quest)
- *                                50  a shopkeeper; 40 any other
- *   a creature (animal)     25..45  20 + 5 x its abundance tier
- *   a passer-by (ped)            30
- *   another weapon or item   10..70  10 + 10 x the times the spec names it (placed in an object, dropped, sold,
- *                                    tamed with, required by a gate or an objective, given by an action), at most 70
- *   another vehicle              35  (report order only)
- *   a projectile                  5  (report order only)
- *
- * WHICH SLOTS MAY BE GENERATED (`ineligible` says why not): one image must be able to stand for the thing.
- * Not vehicles (a sheet of five directional views and a top view), not projectiles (the engine draws a shot
- * small and turned to its flight from the element set; a painted 1024 picture of a bullet is a wasted image),
- * not world pieces (terrain tiles, caps, backdrops, props, landmarks: tiled or biome-matched sets that one
- * picture cannot replace), not portraits (they follow their character), and nothing seen less than
- * `SPEND_FLOOR` (an item nothing in the spec places, gives, sells or asks for).
- *
- * THE ORDER, among eligible slots the plan classed as needing art (`wrong_kind`, `poor`, `none`):
- *   1. the hero and the bosses, by on-screen score (then wrong kind and unresolved before poor);
- *   2. every other `wrong_kind` slot, then every `poor` one, then every unresolved one, each by on-screen score.
- * So a revolver drawn by a ray gun or a 1930s woman drawn by a scribe (wrong kind) is made before a third enemy
- * type whose pick is merely poor, and a held weapon (85) outranks any enemy (at most 60) of the same class.
- *
- * Pure and deterministic: no model call, no clock.
- */
 import type { GameSpec } from "@gen/spec";
 import { openTables } from "@gen/spec";
 
-/** The least on-screen score a slot needs for an image to be spent on it. */
 export const SPEND_FLOOR = 20;
 
-/** The plan's classes of a slot that needs art made for this game. */
 export type NeedsArt = "wrong_kind" | "poor" | "none";
 
-/** Keys of the spec whose string values name another thing's id (item, weapon, enemy, npc...). */
 const REF_KEYS = new Set(["item", "ref", "food", "gives", "to", "giver"]);
 
-/** How many times the spec names each id under a reference key (a thing's own entry names it under `id`, never counted). */
 function countRefs(spec: GameSpec): Map<string, number> {
   const out = new Map<string, number>();
   const walk = (v: unknown, key: string) => {
@@ -68,7 +21,6 @@ function countRefs(spec: GameSpec): Map<string, number> {
 
 const memo = new WeakMap<GameSpec, Map<string, number>>();
 
-/** Every entity slot key of the spec with its on-screen score (see the header). Memoised per spec object. */
 function scores(spec: GameSpec): Map<string, number> {
   const hit = memo.get(spec);
   if (hit) return hit;
@@ -77,7 +29,6 @@ function scores(spec: GameSpec): Map<string, number> {
   m.set("player", 100);
   const finalBoss = spec.win.kind === "boss" ? spec.win.ref : spec.regions.map((r) => r.boss).filter(Boolean).pop();
   for (const b of spec.bosses) m.set(`boss:${b.id}`, b.id === finalBoss ? 90 : 70);
-  // Enemies: the old signature ranking (appearances, then toughness), extended to every enemy.
   const appearances = new Map<string, number>();
   for (const r of spec.regions) for (const e of r.enemies) appearances.set(e.enemy, (appearances.get(e.enemy) ?? 0) + e.weight);
   const ranked = [...spec.enemies].sort((a, b) => (appearances.get(b.id) ?? 0) + b.toughness - ((appearances.get(a.id) ?? 0) + a.toughness));
@@ -102,14 +53,12 @@ function scores(spec: GameSpec): Map<string, number> {
   return m;
 }
 
-/** How much a slot's thing is on screen (header). Keys the spec does not score (projectiles, world pieces) get 5 or 0. */
 export function onScreen(spec: GameSpec, key: string): number {
   const s = scores(spec).get(key);
   if (s !== undefined) return s;
   return key.startsWith("proj:") ? 5 : 0;
 }
 
-/** The part of a slot need the rule reads. */
 export interface RuleNeed {
   key: string;
   kind: string;
@@ -117,7 +66,6 @@ export interface RuleNeed {
   sameAs?: string;
 }
 
-/** Why one image cannot stand for this kind of slot, or undefined when it can (the on-screen floor aside). */
 export function ineligibleKind(n: RuleNeed): string | undefined {
   const head = n.key.split(":")[0];
   if (n.sameAs || head === "portrait") return "follows another slot's art";
@@ -127,7 +75,6 @@ export function ineligibleKind(n: RuleNeed): string | undefined {
   return undefined;
 }
 
-/** Why no image may be spent on this slot, or undefined when one may. */
 export function ineligible(spec: GameSpec, n: RuleNeed): string | undefined {
   const kind = ineligibleKind(n);
   if (kind) return kind;
@@ -136,7 +83,6 @@ export function ineligible(spec: GameSpec, n: RuleNeed): string | undefined {
   return undefined;
 }
 
-/** One candidate in the order. */
 export interface SpendRow {
   key: string;
   how: NeedsArt;
@@ -145,10 +91,8 @@ export interface SpendRow {
 
 const top = (k: string) => k === "player" || k.startsWith("boss:");
 const CLASS_RANK: Record<NeedsArt, number> = { wrong_kind: 0, poor: 1, none: 2 };
-/** Among the hero and bosses of one score: the wrong kind and unresolved before poor (as before issue #61's order). */
 const TOP_RANK: Record<NeedsArt, number> = { wrong_kind: 0, none: 0, poor: 1 };
 
-/** The order images are spent in (header, "THE ORDER"). */
 export function spendOrder(a: SpendRow, b: SpendRow): number {
   const ta = top(a.key), tb = top(b.key);
   if (ta !== tb) return ta ? -1 : 1;

@@ -7,16 +7,12 @@ import { mergeReveal, nextPollDelay } from "../../lib/progress";
 
 export interface JobState {
   job?: Job;
-  /** Reveals merged across polls so nothing that appeared disappears. */
   reveal: Reveal;
-  /** Latest polling error, cleared on the next success. */
   error?: ApiError;
   notFound: boolean;
-  /** Replace the job with a fresher copy from a mutation (start, shots). */
   setJob(job: Job): void;
 }
 
-/** Load a job and keep polling it about once a second until it needs input or finishes. */
 export function useJob(id: string): JobState {
   const [job, setJobState] = useState<Job>();
   const [reveal, setReveal] = useState<Reveal>({});
@@ -33,7 +29,7 @@ export function useJob(id: string): JobState {
   const setJob = useCallback(
     (j: Job) => {
       accept(j);
-      setKick((k) => k + 1); // restart polling, e.g. after start
+      setKick((k) => k + 1);
     },
     [accept],
   );
@@ -76,7 +72,6 @@ export function useJob(id: string): JobState {
   return { job, reveal, error, notFound, setJob };
 }
 
-/** A clock that ticks while `active`, for timers and eased numbers. */
 export function useNow(active: boolean, intervalMs = 250): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {

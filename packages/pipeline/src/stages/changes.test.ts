@@ -15,11 +15,8 @@ describe("the creator's change list names what the ladder took (issue #48)", () 
     const authored = top();
     const lines = creatorChanges(authored, openFix.apply(authored).spec);
     expect(lines).toContain('The way to "The Mill Cellars" no longer needs the Cellar Key: it was opened to make the game playable.');
-    // The door object on the same way is the same lock; the cellars' own locked door (a beat, no gate) is named with its puzzle,
-    // and the chest that held the key nothing needs any more goes with it (#67).
     expect(lines.filter((l) => /Cellar/.test(l) && /no longer needs/.test(l))).toHaveLength(1);
     expect(lines).toContain('"The Mill Cellars" was made simpler to make the game playable: it lost its puzzle, its treasure and its locked door.');
-    // Emberwake's key door holds the way to the summit: one line for the way, none for its door or beat.
     const e = side();
     const el = creatorChanges(e, openFix.apply(e).spec);
     expect(el.filter((l) => /Beacon Key/.test(l))).toHaveLength(1);
@@ -54,7 +51,6 @@ describe("the creator's change list names what the ladder took (issue #48)", () 
     const now = r.spec.bosses[0]!.name;
     expect(lines).toContain(`The boss now called "${now}" was renamed, because the name first written for it belongs to an existing game.`);
     expect(lines.join(" ")).not.toMatch(/Rime Warden/);
-    // Running text that mentions the name is not a name change.
     expect(names.every((n) => /(name|title)$/.test(n.path))).toBe(true);
   });
 
@@ -69,7 +65,6 @@ describe("the creator's change list names what the ladder took (issue #48)", () 
     const e = side();
     expect(creatorChanges(e, bossFix().apply(e).spec)).toContain('The boss "The Rime Warden" was made easier to make the game playable: it has less health and its attacks are softer.');
 
-    // As the trim and plain steps leave it: the enemy's own behaviour is gone.
     const withMoves = side();
     withMoves.enemies[0]!.behavior = "lunge";
     const lines = creatorChanges(withMoves, side());
@@ -100,7 +95,6 @@ const city = (): GameSpec => parseSpec(structuredClone(OPEN_FIXTURES.open_saltma
 const vale = (): GameSpec => parseSpec(structuredClone(OPEN_FIXTURES.open_sundered_vale!));
 const quest = (s: GameSpec, id: string) => s.quests.find((q) => q.id === id)!;
 
-/** The changed game: a copy of the written one, edited the way a repair ladder does. */
 function changed(authored: GameSpec, edit: (s: GameSpec) => void): string[] {
   const s = structuredClone(authored);
   edit(s);
@@ -109,7 +103,6 @@ function changed(authored: GameSpec, edit: (s: GameSpec) => void): string[] {
 
 describe("open-world missions say what they lost, in plain words (round A, ringside-couriers-04)", () => {
   it("two steps that lost the same count are said once (round D, lagoon-cup)", () => {
-    // Two collect steps of one mission for the same thing, both lowered: one sentence, not the same sentence twice.
     const base = city();
     const q = base.quests.find((x) => x.mission && x.stages.some((st) => ["collect", "deliver", "defeat", "gather"].includes(st.objective.type) && st.objective.n > 1));
     if (!q) throw new Error("the city fixture has no counted step to copy");
@@ -175,8 +168,6 @@ describe("open-world missions say what they lost, in plain words (round A, rings
   });
 
   it("a fail condition or time limit another step of the mission keeps is told of the step, never of the whole mission (issue #48, round C)", () => {
-    // Round C, redline-canyon: "Follow Fitz no longer fails if you are seen" while its next step still did.
-    // Here two steps of one mission fail when seen (as written), and the ladder softens only the first.
     const twice = (s: ReturnType<typeof city>) => {
       const st = quest(s, "m3c_file").stages;
       st[2]!.fail = [{ kind: "spotted", ref: "harbor_watch", n: 0 }];
@@ -193,7 +184,6 @@ describe("open-world missions say what they lost, in plain words (round A, rings
     const timed = twice(city());
     delete quest(timed, "m3c_file").stages[1]!.timer;
     expect(creatorChanges(base, timed)).toEqual(['The step "Take the bribe file without being seen" in "The Bribe File" lost its time limit; another step of the mission still has one.']);
-    // Lost on every step that had it: true of the whole mission, said of the mission.
     const all = twice(city());
     for (const st of quest(all, "m3c_file").stages) st.fail = (st.fail ?? []).filter((f) => f.kind !== "spotted");
     expect(creatorChanges(base, all)).toEqual(['"The Bribe File" no longer fails if you are seen.']);
@@ -233,7 +223,6 @@ describe("open-world missions say what they lost, in plain words (round A, rings
   it("orders the most important first and keeps at most 12 lines, with no ids", () => {
     const authored = city();
     const lines = changed(authored, (s) => {
-      // Counts and lost limits first in the spec, a cut mission and a changed chase later: the order is by weight.
       quest(s, "m5_relays").stages[0]!.objective.n = 1;
       delete quest(s, "m5_relays").stages[0]!.timer;
       const st = quest(s, "m3_runner").stages[0]!;
@@ -260,7 +249,6 @@ describe("open-world missions say what they lost, in plain words (round A, rings
     const lines = changed(authored, (s) => (s.regions.find((r) => r.id === "glass_mile")!.connections.find((c) => c.to === "nightjar_tower")!.gate = { kind: "quest", ref: "m5b_ledger", n: 1 }));
     const tower = authored.regions.find((r) => r.id === "nightjar_tower")!.name;
     expect(lines).toEqual([`The way to "${tower}" no longer waits for a switch or a choice: it opens when you finish "The Ledger's Price".`]);
-    // A key that became a plain story item, with its lock still in place, is no lost lock.
     const key = changed(vale(), (s) => (s.items.find((i) => i.id === "sunkey")!.kind = "quest"));
     expect(key.filter((l) => /no longer needs|opened/.test(l))).toEqual([]);
   });

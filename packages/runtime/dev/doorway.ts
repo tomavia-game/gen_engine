@@ -1,21 +1,3 @@
-/**
- * Door harness (scripts/doorway-check.mjs, issue #132): an open-world bundle on the real sim and the
- * real 3D renderer, driven the way the play page's controller drives them (player/controller.ts): a
- * requestAnimationFrame loop feeds the wall time to the same FixedStep, steps the sim with no input,
- * calls `renderer.setArea` without awaiting it on each `area` event and draws a frame. After every
- * frame it copies the canvas (the drawing buffer is not preserved past the task) at a small size and
- * logs the share of pixels that are not black, with the sim tick and the wall time, so the script can
- * say how long the player looked at a black world while the sim ran on.
- *
- *   bundle=<path under dev/>   camera=overhead|chase|first   quality=low|high   hour=<0..24>   r2d=1 (the 2D renderer)
- *
- * window.__door = { door(interior), leave(), log(), clear(), shot(width), info() }:
- *   door(id)   puts the player in front of the open area's exit into that interior and walks them in
- *   leave()    the same with the current interior's exit back to the parent
- *   log()      [{ wall, tick, area (sim), shown (renderer), lit (0..1), ev }] since the last clear()
- *   shot(w)    a webp data url of the canvas after the next drawn frame
- *   shotAfter(area, ticks, w)  the same, at the first frame once `ticks` have passed since the sim entered `area`
- */
 import { NO_INPUT, type BuiltWorld, type GameSpec, type ResolvedAssets, type SimEvent } from "@gen/spec";
 import { Renderer3D } from "../src/render3d";
 import { Renderer2D } from "../src/render2d";
@@ -69,7 +51,6 @@ async function main(): Promise<void> {
   const r3 = r instanceof Renderer3D ? r : null;
   if (r3?.open) await Promise.race([r3.open.artReady, new Promise((res) => setTimeout(res, 20000))]);
 
-  // A small copy of the canvas right after each frame: the share of pixels brighter than near black.
   const cv = document.createElement("canvas");
   cv.width = 96;
   cv.height = 54;
@@ -83,13 +64,11 @@ async function main(): Promise<void> {
   };
 
   const clock = new FixedStep();
-  /** The held move while walking through a door (cleared once the sim changes area). */
   let walk: { x: number; y: number; from: string } | null = null;
   const rows: Row[] = [];
   let last = performance.now();
   let pendingShot: ((s: string) => void) | null = null;
   let shotW = 320;
-  /** A shot armed for later: the first frame once `ticks` have passed since the sim entered `area` (whatever is on screen). */
   let armed: { area: string; ticks: number; from: number; done: (s: string) => void } | null = null;
   const shown = (): string => r.stats.area;
   const tick = (now: number): void => {
@@ -128,8 +107,6 @@ async function main(): Promise<void> {
     }
   };
 
-  // Put the player a couple of tiles in front of an exit, on open ground, and walk them into it (the sim
-  // ignores an exit the player was put on: they must step onto it).
   const walkInto = (exit: { rect: { x: number; y: number; w: number; h: number } }) => {
     const c = { x: exit.rect.x + exit.rect.w / 2, y: exit.rect.y + exit.rect.h / 2 };
     for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]] as const) {

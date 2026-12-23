@@ -1,8 +1,3 @@
-/**
- * Mutation suite for the dynamic checks: break a generated world or a spec in
- * a way a real generator or model could, and require the playtest, injection
- * or balance stage to catch it and say where and why.
- */
 import { Tile, type BuiltWorld } from "@gen/spec";
 import { buildWorld } from "@gen/worldgen";
 import { describe, expect, it } from "vitest";
@@ -73,7 +68,6 @@ describe("dynamic checks catch real problems", () => {
     const dmg = report.balance["the_unread.damage"] ?? 1;
     const reported = report.issues.some((i) => i.code === "balance.failed" || i.code === "balance.boss_window");
     expect(hp * dmg < 0.8 || reported, JSON.stringify(report.balance)).toBe(true);
-    // The fight after balancing was measured and recorded.
     expect(report.playtests.length).toBeGreaterThanOrEqual(1);
   }, 120_000);
 });

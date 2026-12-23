@@ -1,8 +1,3 @@
-/**
- * Prompt text per stage. Each `system` is byte-stable for a given view (it is
- * the cached prefix); `context` carries retrieved pattern cards and the genre
- * recipe; `user` carries everything specific to this game.
- */
 import type { View } from "@gen/spec";
 import { ONBOARDING_AXES, QUESTION_GUIDANCE, axisById, cardsForPrompt, recipeFor, recipeForPrompt, selectPatternCards, type AxisId } from "@gen/design";
 import type { Axes } from "../authoring/axes";
@@ -20,7 +15,6 @@ Studio rules:
 - Player-facing text tells the player what to do: plain, specific and short, in second person, using the game's own names for places, people and things. A twelve-year-old must understand every line on the first read. Personality comes after the information, never instead of it. No riddles, no ellipses, no markup, no emoji.
 - Every id you write is lower_snake_case and every reference uses an id that exists.`;
 
-/** Genre recipe and pattern cards through @gen/design's prompt helpers, which keep reference-game names out. */
 export function designKnowledge(view: View, genres: string[], tags: string[], n = 6): string {
   const lines = ["# Design knowledge for this game"];
   for (const g of genres) {
@@ -34,7 +28,6 @@ export function designKnowledge(view: View, genres: string[], tags: string[], n 
 
 const optionLabel = (axis: AxisId, id: string) => axisById(axis).options.find((o) => o.id === id)?.label ?? id;
 
-/** What "no fighting" rules out, in the vocabulary's own words. Added to the axes of a no-combat game only. */
 export const NO_FIGHTING =
   "No fighting, and that is a promise to the creator: no bosses, no quest or mission stage that defeats, clears or chases anything, no combat beats, no gate opened by beating a boss or clearing a place, every weapon of kind none (or no weapon), no companion who fights. The game is won by finishing its main quest or its finale, never by a fight. The climax is a set-piece of timing, puzzles or a chase the player runs, and the checklist includes the no-fighting requirement.";
 
@@ -55,15 +48,10 @@ export function axesText(axes: Axes): string {
     `Combat: ${optionLabel("combat", axes.combat)}; world: ${optionLabel("structure", axes.structure)}; growth: ${optionLabel("progression", axes.progression)}; story: ${optionLabel("narrative", axes.narrative)}`,
     `Feel: ${optionLabel("tone", axes.mood)}${axes.tone ? ` (${axes.tone})` : ""}; length: ${optionLabel("length", axes.length)}; difficulty: ${axes.difficulty}. The feel sets look, sound, mood and word choice; it never makes text vaguer.`,
     suggests.length ? `These choices suggest: ${suggests.join("; ")}.` : "",
-    // Only for a game whose creator chose no fighting (study #49, sky-shepherd): every stage that
-    // reads the axes is told what that rules out, so no stage writes a fight a repair must remove.
-    // Every other game's prompts are unchanged.
     axes.combat === "none" ? NO_FIGHTING : "",
     axes.references.length ? `References (feel and mechanics only, never names or content): ${axes.references.map((r) => r.feel).join(" | ")}` : "",
   ].filter(Boolean).join("\n");
 }
-
-/* ------------------------------------------------------------------ intake */
 
 const AXES_TEXT = ONBOARDING_AXES.map((a) =>
   [`## ${a.id}: "${a.question}" (impact ${a.impact})`, a.why, ...a.options.map((o) => `- ${o.id}: ${o.label}. ${o.desc}`)].join("\n"),
@@ -75,7 +63,7 @@ export const INTAKE_SYSTEM = `${HOUSE}
 
 # Your job: intake
 Read the player's request and decide:
-1. ${INTAKE_SAFETY /* mature content (M1): prompts/mature.ts */}
+1. ${INTAKE_SAFETY }
 2. References. If the request names or evokes an existing game or work, list it and describe what to borrow in generic mechanical terms (e.g. "tight jump with wall slides and dash", "dense interconnected map with ability gates"). The game will never use its names or content.
 3. The design axes below. For each axis, "known" is the option the request clearly settles, or "" when it does not; "guess" is your best reading for every axis (it becomes the preselected answer). Guesses must agree with each other and with the genre's nature.
    Default to a game with real play in it. Most people who type a theme ("a fox courier in a haunted marsh", "a robot gardener on the moon") expect things to dodge, fight or outwit, a climax, and something to get better at. Guess combat "none" and a gentle genre only when the request clearly asks for it (peaceful, relaxing, cosy, no fighting, for a small child). Atmosphere words (haunted, lonely, quiet, at night) are tone, not a request for no combat.
@@ -92,9 +80,6 @@ export function intakeUser(prompt: string): string {
   return `Player's request:\n"""${prompt.slice(0, 1200)}"""`;
 }
 
-/* ------------------------------------------------------------------- brief */
-
-/** `open`: an open-world game (docs/OPENWORLD.md). Every other game gets exactly the prompt it had. */
 export function briefSystem(view: View, open = false): string {
   return `${HOUSE}
 
@@ -121,8 +106,6 @@ Be concise: every text field is one sentence of at most 20 words; lists stay at 
 
 ${stageSkills("brief", open)}`;
 }
-
-/* ------------------------------------------------------------ open worlds */
 
 const OPEN_BRIEF = `
 # This game is an open world
@@ -161,7 +144,6 @@ export function briefOpenUser(prompt: string, axes: Axes, family: string, briefJ
   ].join("\n\n");
 }
 
-/** The id plan of an open world's shared names, from the brief-open section, for the open-world parts. */
 export function openPlanText(plan: string): string {
   return plan ? `Open-world id plan (use these ids exactly):\n${plan}` : "";
 }
@@ -223,9 +205,6 @@ export function briefUser(prompt: string, axes: Axes, preferences: string[]): st
   ].filter(Boolean).join("\n\n");
 }
 
-/* ---------------------------------------------------------------- skeleton */
-
-/** `open`: an open-world game, whose regions are districts and whose quests are written as missions. */
 export function skeletonSystem(view: View, open = false): string {
   return `${HOUSE}
 
@@ -292,8 +271,6 @@ export function skeletonUser(prompt: string, axes: Axes, briefJson: string, idPl
   ].join("\n\n");
 }
 
-/* --------------------------------------------------------------- narrative */
-
 export function narrativeSystem(view: View, open = false): string {
   return `${HOUSE}
 
@@ -323,8 +300,6 @@ export function narrativeUser(briefJson: string, skeletonDigest: string, briefin
   return `Design brief:\n${briefJson}\n\nSkeleton (ids you may reference):\n${skeletonDigest}\n\n${briefing ? `What each character must tell the player (put it in their first line, with these exact names):\n${briefing}\n\n` : ""}Write the dialogues.`;
 }
 
-/* -------------------------------------------------------------- encounters */
-
 export function encountersSystem(view: View, open = false): string {
   return `${HOUSE}
 
@@ -343,8 +318,6 @@ ${open ? `In this open world, district enemy mixes spawn around the player: set 
 export function encountersUser(briefJson: string, idPlan: string): string {
   return `Design brief:\n${briefJson}\n\nId plan (reference regions, enemies and bosses only by these ids):\n${idPlan}\n\nWrite the encounters.`;
 }
-
-/* ------------------------------------------------------------------ tables */
 
 export function tablesSystem(view: View, open = false): string {
   return `${HOUSE}
@@ -369,8 +342,6 @@ export function tablesUser(briefJson: string, plan: string, facts = ""): string 
   return `Design brief:\n${briefJson}\n\nThe game so far (reference regions and items only by these ids):\n${plan}\n\n${facts ? `Facts for the text (use these exact names):\n${facts}\n\n` : ""}Write the tables.`;
 }
 
-/* ------------------------------------------------------------------ repair */
-
 export function repairSystem(view: View, open = false): string {
   return `${HOUSE}
 
@@ -386,8 +357,6 @@ export function repairUser(briefJson: string, sectionsJson: string, issues: stri
   return `Design brief:\n${briefJson}\n\nIds that exist in the rest of the game:\n${digest}\n\nIssues to fix:\n${issues}\n\nCurrent sections:\n${sectionsJson}\n\nReturn the fixed sections.`;
 }
 
-/* ------------------------------------------------------------- text repair */
-
 export const TEXT_REPAIR_SYSTEM = `You are the game's editor. Code checks and a first-time tester found player-facing lines that do not tell the player what to do. You receive the game's names and facts, what each quest-giver must say, and the failing lines with their problems. Rewrite those lines so a new player can act on them, following the skills below.
 - Use only names from the facts, spelled exactly. Never invent places, people or items.
 - Keep each line's job: a conversation line stays in that character's voice (one short clause of personality, after the information); an objective stays an instruction; a goal stays one sentence.
@@ -396,12 +365,8 @@ export const TEXT_REPAIR_SYSTEM = `You are the game's editor. Code checks and a 
 
 ${stageSkills("text_repair")}`;
 
-/* ------------------------------------------------------------- asset match */
-
 export const ASSET_MATCH_SYSTEM = `You are the art director matching a game's characters and objects to a library of hand-painted storybook sprites.
 For each slot, pick the candidate that best matches the description in form and role (a fox courier needs a fox-like character, not a knight). Silhouette and species matter more than colour, because colour can be shifted: set hue (degrees, -180..180) to rotate the asset's dominant hue toward what the description and the game's palette want, or 0 to keep it. Choose "" when no candidate is acceptable. Rate the fit honestly: good, ok or poor.`;
-
-/* ------------------------------------------------------------ visual check */
 
 export const VISUAL_SYSTEM = `You are a visual QA lead for 2D games. Judge the screenshots against this rubric:
 - playerReadable: the player character stands out clearly from the background and enemies.

@@ -1,4 +1,3 @@
-/** Player per-tick entry: block state, regeneration, then the view's controller. */
 import { Button, Flag } from "@gen/spec";
 import type { Game } from "../game";
 import { setFlag } from "../entity";
@@ -15,12 +14,10 @@ export function updatePlayer(g: Game): void {
   e.hurtT++;
   if (e.telegraphs.length) e.telegraphs.length = 0;
 
-  // shield_block: hold Special.
   const blocking = g.has("shield_block") && g.held(Button.Special) && P.dashT <= 0 && P.pound === 0 && !P.climbing;
   P.blockT = blocking ? (P.blockT < 0 ? 0 : P.blockT + g.dt) : -1;
   setFlag(e, Flag.Shielded, blocking);
 
-  // Regeneration: `regen` percent of max health per 10 seconds.
   const regen = pct(g.mods, "regen");
   if (regen > 0 && e.hp < e.maxHp) {
     P.regenAcc += (regen * e.maxHp * g.dt) / 10;
@@ -36,7 +33,6 @@ export function updatePlayer(g: Game): void {
   else updateTopPlayer(g);
   setFlag(e, Flag.Grounded, g.side ? e.grounded : true);
   if (g.side) {
-    // Hide the facing direction change while blocking so the shield stays put.
     if (!blocking) e.dir = e.facing > 0 ? 0 : Math.PI;
   }
 }

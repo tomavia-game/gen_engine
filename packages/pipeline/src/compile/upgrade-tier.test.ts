@@ -1,4 +1,3 @@
-/** A percent upgrade's amount of 1 to 5 is a tier (round C, c-pf-07: Gold Foil Fold gave 1% max health). */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -15,9 +14,9 @@ describe("upgrade amounts written as tiers", () => {
     const out = compile({ seed: spec.meta.seed, axes: d.axes, brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables }).spec;
     const amount = (id: string) => out.upgrades.find((u) => u.id === id)!.amount;
     expect(amount("fold_gold_foil")).toBe(UPGRADE_TIER_PCT[1]);
-    expect(amount("fold_heavy_card")).toBe(15); // damage 15: a percent as written
-    expect(amount("fold_sticky_glue")).toBe(3); // lifesteal 3%: a real step, left alone
-    expect(amount("fold_twin_darts")).toBe(1); // projectile_count: flat
+    expect(amount("fold_heavy_card")).toBe(15);
+    expect(amount("fold_sticky_glue")).toBe(3);
+    expect(amount("fold_twin_darts")).toBe(1);
   });
 
   it("the table: 1..5 on a tier stat, 6..100 and other stats unchanged", () => {

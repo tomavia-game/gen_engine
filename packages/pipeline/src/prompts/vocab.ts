@@ -1,12 +1,3 @@
-/**
- * The engine vocabulary as prompt text. Byte-stable per view (and memoised),
- * so it sits in the cached prefix of every stage's system prompt.
- *
- * Open-world games (`open`) see the open-world vocabulary too: the open-world
- * ids of the shared tables and the open-world tables (docs/OPENWORLD.md).
- * Every other game's text leaves them out, so it is exactly what it was before
- * open worlds existed.
- */
 import {
   ABILITIES, ACTIONS, AIM_MODES, BEATS, BIOMES, BLOCK_KINDS, BOSS_MOVEMENT, BOSS_PATTERNS, CONDITIONS, DISTRICT_STYLES, ELEMENTS,
   ENEMY_ARCHETYPES, FACTION_KINDS, GATE_KINDS, ITEM_KINDS, LAYOUTS, LIGHTING, MISSION_FAILS, MISSION_KINDS, MUSIC_MOODS, OBJECTIVES,

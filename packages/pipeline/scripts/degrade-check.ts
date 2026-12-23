@@ -1,4 +1,3 @@
-/** Verify a smoke result's spec and degrade it in repeated passes, as the pipeline does: tsx scripts/degrade-check.ts <result.json> */
 import { readFileSync } from "node:fs";
 import { verify } from "@gen/verify";
 import { degrade } from "../src/stages/repair";

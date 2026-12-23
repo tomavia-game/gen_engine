@@ -1,9 +1,3 @@
-/**
- * The leak of a door is a warning only when the way back is proven inside the injection: the exit beyond the door
- * checks the same lock, and a third run, started where the leak left the player with the door shut and nothing it
- * wants held, gets back to the near side. Otherwise a player past the door early is stuck between a shut door and
- * a shut exit, and the leak stays an error (review of b8cfe557).
- */
 import { describe, expect, it } from "vitest";
 import { parseSpec, Tile, type BuiltWorld } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -13,7 +7,6 @@ import { checkGates, INJECT_LIMITS } from "./inject";
 const hints = { flags: new Set<string>(), steps: [] } as never;
 const leakOf = (r: ReturnType<typeof checkGates>, door: string) => r.issues.find((i) => i.code === "inject.gate_leaks" && i.message.includes(`door ${door} `));
 
-/** Lanternfox's marsh road: the Cellar Key door in the wall, with a gap cut beside it (a leak both ways). */
 function marsh(exitTo: string, n: number): { spec: ReturnType<typeof parseSpec>; world: BuiltWorld } {
   const spec = parseSpec(FIXTURES.top_lanternfox!);
   const world = buildWorld(spec, spec.meta.seed);
@@ -39,8 +32,6 @@ describe("a leaking door and the way back", () => {
     expect(leakOf(checkGates(spec, world, spec.meta.seed, hints, INJECT_LIMITS), "mill_door")?.severity).toBe("error");
   });
   it("the way round is a drop the player cannot climb back: an error, even with the same lock on the exit beyond", () => {
-    // Emberwake's summit: the door under the pillar gets a key gate; a ladder on the near side reaches a passage
-    // cut through the pillar's top, and the far side has nothing to climb back up by.
     const spec = parseSpec(FIXTURES.side_emberwake!);
     const world = buildWorld(spec, spec.meta.seed);
     const a = world.areas.summit!;

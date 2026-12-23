@@ -1,24 +1,3 @@
-// HUD layout checks on the HUD dev page (dev-ui/, mock state, no renderer, no model calls).
-//
-//   tracker (#141)  a quest title of PLAIN_LIMITS.questTitle characters (@gen/verify) in the
-//                   tracker, in each of the six UI themes, at 1280x720 and a phone held sideways
-//                   (844x390, touch): no text in the tracker is clipped (every text line lies
-//                   inside each box that clips it, so an ellipsis or a line clamp fails) and
-//                   each quest's title ends above its instruction.
-//   title (#140)    the title screen with a synopsis near the spec's 400-character limit (Fog and
-//                   Rye's, made longer): no line cut.
-//   open (#140)     an open world (`?state=ow_busy`, dev-ui/openMocks.ts) with a phone call, an
-//                   "Objective complete" card and a region banner waiting, a toast, the
-//                   collectible chip and a NEXT panel with a long "Then" line all at once: no
-//                   two HUD boxes intersect and no text is clipped; then the call is hung up and
-//                   the queued cards show, one at a time, again with no intersection. And inside a
-//                   building with a long name (`?state=ow_inside`): the "Inside ..." label under
-//                   the minimap and the "Then" line are whole.
-//
-// Usage (one browser at a time on the build machine):
-//   scripts/heavy.sh --browser node packages/runtime/scripts/hud-layout.mjs --out DIR
-// Options: --only tracker,title,open  --themes parchment,neon,...  --sizes desktop,phone
-// One PASS or FAIL line per step, non-zero exit on a FAIL, screenshots in --out.
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -42,11 +21,9 @@ const SIZES = {
   phone: { viewport: { width: 844, height: 390 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
 };
 
-// The longest quest title a game may have, from the text check that enforces it.
 const verifyText = await readFile(join(repo, "packages/verify/src/text.ts"), "utf8");
 const LIMIT = Number(/questTitle:\s*(\d+)/.exec(verifyText)?.[1] ?? 0);
 const LONG_TITLE = (() => {
-  // Straw Sentinel's title (#141) made as long as the limit allows, in plain words.
   const words = "Guard the Pumpkin Field till Dawn at Wexmoor Lantern Hollow Gate".split(" ");
   let t = "";
   for (const w of words) if ((t ? t.length + 1 : 0) + w.length <= LIMIT) t = t ? `${t} ${w}` : w;
@@ -70,7 +47,6 @@ const say = (ok, step, detail) => {
   console.log(l);
 };
 
-/** In the page: helpers for clipped text and intersecting boxes. */
 const PROBE = () => {
   const hidden = (e) => {
     for (let n = e; n && n.nodeType === 1; n = n.parentElement) {
@@ -80,7 +56,6 @@ const PROBE = () => {
     return false;
   };
   const label = (e) => `${e.tagName.toLowerCase()}.${[...e.classList].join(".")}`;
-  /** Text lines (Range rects) that fall outside a box that clips them, under `root`. */
   window.__clipped = (sel) => {
     const outp = [];
     for (const root of document.querySelectorAll(sel)) {
@@ -111,7 +86,6 @@ const PROBE = () => {
     }
     return outp;
   };
-  /** Pairs of visible boxes (each matched element) that intersect by more than a pixel. */
   window.__overlaps = (sels) => {
     const els = [];
     for (const q of sels) for (const e of document.querySelectorAll(q)) {
@@ -145,7 +119,6 @@ async function open(size, query) {
   return { page, errors, close: () => ctx.close() };
 }
 
-// ------------------------------------------------------------------ #141
 if (only.includes("tracker")) {
   if (LONG_TITLE.length !== LIMIT || !LIMIT) say(false, "tracker setup", `could not build a ${LIMIT}-character title`);
   for (const size of sizes) for (const theme of THEMES) {
@@ -174,7 +147,6 @@ if (only.includes("tracker")) {
   }
 }
 
-// ------------------------------------------------------------------ #140: title screen
 if (only.includes("title")) {
   for (const size of sizes) {
     const { page, errors, close } = await open(size, { state: "title", synopsis: SYNOPSIS });
@@ -187,7 +159,6 @@ if (only.includes("title")) {
   }
 }
 
-// ------------------------------------------------------------------ #140: open world
 const OPEN_BOXES = [
   ".gx-ow-panel>*", ".gx-center>*", ".gx-fl-top>*", ".gx-fl-col>*", ".gx-fl-col .gx-chip", ".gx-fl-bottom>*", ".gx-toast", ".gx-hp", ".gx-hearts",
   ".gx-counters", ".gx-ow-cluster>*", ".gx-ow-right>*", ".gx-tc>*", ".gx-trbtns", ".gx-tbtn", ".gx-ow-actbanner", ".gx-ow-mbtns",
@@ -202,13 +173,10 @@ if (only.includes("open")) {
       return r;
     };
     const present = (sels) => page.evaluate((s) => s.filter((q) => !document.querySelector(q)), sels);
-    // 1. Everything at once: the call is up, the cards wait behind it.
     const missing = await present([".gx-ow-call", ".gx-toast", ".gx-ow-explore .gx-chip", ".gx-cl-after", ".gx-ow-panel"]);
     const all = await measure("all");
     const bad1 = [...all.hits, ...all.clipped, ...missing.map((m) => `${m} not shown`)];
     say(!bad1.length, `open ${size} all-at-once`, bad1.length ? bad1.slice(0, 4).join("; ") : `call, toast, collectible chip, NEXT panel and ${all.n} boxes up, none intersect, no text cut`);
-    // 2. Hang up: the queued cards show one at a time.
-    // Hang up the way the device would (a tap keeps the HUD in its touch layout).
     if (SIZES[size].hasTouch) await page.tap(".gx-ow-calldismiss").catch(() => null);
     else await page.click(".gx-ow-calldismiss").catch(() => null);
     const seen = [];
@@ -228,7 +196,6 @@ if (only.includes("open")) {
     if (errors.length) say(false, `open ${size} page errors`, errors.slice(0, 3).join(" | "));
     await close();
 
-    // 3. Inside a building with a long name.
     const ins = await open(size, { state: "ow_inside" });
     const r3 = await ins.page.evaluate(({ boxes, text }) => ({
       ...window.__overlaps(boxes), clipped: window.__clipped(text),

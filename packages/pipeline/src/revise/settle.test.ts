@@ -1,11 +1,3 @@
-/**
- * Stream K's compile-settled conditions on the section path (settle.ts): a stored open world with one of them is
- * settled first, the settled game is the baseline of the rebuild gate and the confinement guard, and the change list
- * names each settle that changed the game. A game without any of the conditions is untouched by all this.
- *
- * Verification of the rebuilt game is replaced (bundles.test.ts does the same): the question is the path, the gate,
- * the guard and the change list, not the playtests.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -26,7 +18,6 @@ const KEY_LINE = STORED_SETTLES.find((x) => x.code === "open.key_early")!.line;
 const LINES = new Set(STORED_SETTLES.map((x) => x.line));
 const unmeasured: CheckBossFight = (spec) => ({ measured: false, pass: false, difficulty: spec.meta.difficulty, profile: "average" });
 
-/** Verification replaced: the game as built, one won playtest, no repair. */
 const passes = async (run: Parameters<typeof build>[0], sections: Parameters<typeof build>[1]): Promise<RepairResult> => {
   const out = build(run, sections).spec;
   return {
@@ -35,13 +26,11 @@ const passes = async (run: Parameters<typeof build>[0], sections: Parameters<typ
     ladder: { path: "first", fullRuns: 1, seeds: [], fixes: [], codes: new Set(), runs: [], steps: [], cut: [], authoredRegions: out.regions.length },
   } as unknown as RepairResult;
 };
-/** The same, but the ladder had to repair the game. */
 const laddered = async (run: Parameters<typeof build>[0], sections: Parameters<typeof build>[1]): Promise<RepairResult> => {
   const r = await passes(run, sections);
   return { ...r, ladder: { ...r.ladder, path: "ladder", steps: ["cut a side mission"] } } as unknown as RepairResult;
 };
 
-/** A text edit forced onto the section path: Bramble renamed, with the enemies also triaged (a structural area). */
 const renameBramble = (spec: GameSpec, verify = passes) => {
   const s = reviseSetup(spec, "Give Bramble a new name, and look at the enemies too", triageOut({ areas: ["text", "enemies"], rename: true }), {
     revise_skeleton_people_text: (cur) => ({ npcs: (cur.npcs as { id: string; name: string }[]).filter((n) => n.id === "bramble").map((n) => ({ ...n, name: "Thistle" })) }),
@@ -88,7 +77,6 @@ describe("a stored open world with a key handed out early, on the section path",
     const plain = await renameBramble(stored, throws as never);
     expect(plain.output.outcome).toBe("unproven");
     expect(plain.output.reason).toMatch(/^Our test player could not finish the game with that change in it/);
-    // The same game, and the rewrite adds an enemy: the sentence is about the test player, not the engine's repair.
     const s = reviseSetup(stored, "Add a frost wolf enemy", triageOut({ areas: ["enemies"], adds: true }), {
       revise_skeleton_fighters: () => ({ enemies: [{ id: "frost_wolf", name: "Frost Wolf", archetype: "charger", lookTags: "grey wolf", toughness: 2, speed: 3, power: 2, aggression: 3, element: "ice", flying: false, minion: "", drops: [] }] }),
     });

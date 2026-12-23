@@ -11,7 +11,6 @@ function weapon(kind: Weapon["kind"], o: Partial<Weapon> = {}): Weapon {
   return { id: "w_test", name: "Test", kind, damage: 3, speed: 3, range: 3, knockback: 2, element: "none", count: 1, spread: 0, pierce: 0, bounce: 0, homing: false, arc: false, ...o };
 }
 
-/** A game with one test weapon in the primary slot and frozen target dummies at the given offsets. */
 function setup(view: "side" | "top", w: Weapon, dummies: [number, number][], mut?: (s: GameSpec) => void): { g: Game; d: Entity[] } {
   const spec = bareSpec(view, (s) => {
     s.weapons.push(w);
@@ -68,7 +67,6 @@ describe("weapon kinds", () => {
     const { g } = setup("side", weapon("melee_swing", { count: 1, speed: 1 }), [[5, 0]]);
     run(g, 1, { buttons: Button.Attack });
     run(g, 34);
-    // Press 7 ticks before the cooldown ends.
     const ev = run(g, 1, { buttons: Button.Attack }).concat(run(g, 15));
     expect(ev.filter((e) => e.t === "attack").length).toBe(1);
   });
@@ -298,7 +296,6 @@ describe("elements and the damage pipeline", () => {
     expect(ev.filter((e) => e.t === "player_hurt").length).toBe(1);
     const ev2 = run(g, 20);
     expect(ev2.filter((e) => e.t === "player_hurt").length).toBeLessThanOrEqual(1);
-    // Dashing through an enemy never hurts.
     const r = setup("side", weapon("none"), [[2.2, 0]]);
     r.d[0]!.dmg = 10;
     const ev3 = run(r.g, 1, { moveX: 1, buttons: Button.Dash }).concat(run(r.g, 8, { moveX: 1 }));

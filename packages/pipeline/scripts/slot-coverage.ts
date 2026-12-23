@@ -1,11 +1,3 @@
-/**
- * Slot coverage of the real library for specs on disk (smoke results, bundles) or
- * for the built-in fixtures, open-world ones included:
- *   tsx scripts/slot-coverage.ts <json files with .spec or .bundle.spec>...
- *   tsx scripts/slot-coverage.ts --fixtures [names...]
- * Open-world slots (vehicle:, ped:, creature:, block:, poi: and street terrain) are counted
- * like every other slot; `-v` lists every open-world pick.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

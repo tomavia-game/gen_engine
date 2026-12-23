@@ -7,7 +7,6 @@ import { LOCK_FILE, appendLock, checkLock, freeFile, libraryFiles, readLock } fr
 
 const library = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../library");
 
-/** A small library folder on disk. */
 function temp(files: Record<string, string>): string {
   const dir = mkdtempSync(path.join(tmpdir(), "lib-lock-"));
   for (const [f, text] of Object.entries(files)) {
@@ -19,7 +18,6 @@ function temp(files: Record<string, string>): string {
 
 describe("the library's lock (a shipped file never changes its bytes and never disappears)", () => {
   it("every library file is locked, and every locked file is there with the bytes it was locked with", () => {
-    // Fails when a picture was redrawn under its old file name, deleted, or added without `pnpm --filter @gen/assets gen --lock`.
     const issues = checkLock(library);
     expect(issues.map((i) => `${i.file}: ${i.problem}`)).toEqual([]);
   });
@@ -38,7 +36,6 @@ describe("the library's lock (a shipped file never changes its bytes and never d
       expect(fileOf(id), id).toBe(old.replace(".webp", "_r1.webp"));
       expect(lock.has(old), old).toBe(true);
     }
-    // The two that were caught before a release are byte for byte what the release shipped.
     expect(lock.get("vehicle/veh_fb_war_horse.webp")!.sha256.slice(0, 12)).toBe("3893c6143442");
     expect(lock.get("texture/haunted/tex_road_haunted_trail.webp")!.sha256.slice(0, 12)).toBe("3df3cc28e79b");
   });
@@ -81,7 +78,7 @@ describe("the library's lock (a shipped file never changes its bytes and never d
   it("gives a redraw of a locked picture a new file name, and the same bytes the old one", () => {
     const dir = temp({ "character/a.webp": "one" });
     const bytes = (s: string) => new TextEncoder().encode(s);
-    expect(freeFile(dir, "character/a.webp", bytes("anything"))).toBe("character/a.webp"); // not locked yet
+    expect(freeFile(dir, "character/a.webp", bytes("anything"))).toBe("character/a.webp");
     appendLock(dir);
     expect(freeFile(dir, "character/a.webp", bytes("one"))).toBe("character/a.webp");
     expect(freeFile(dir, "character/a.webp", bytes("redrawn"))).toBe("character/a_r1.webp");
@@ -93,17 +90,12 @@ describe("the library's lock (a shipped file never changes its bytes and never d
   });
 
   it("a reprocess that makes the same bytes as the newest redraw keeps it, and an entry never moves back to the retired name", () => {
-    // The reviewer's case: the runner always asks with the base name.
     const dir = temp({ "vehicle/horse.webp": "released", "vehicle/horse_r1.webp": "redrawn", "character/chef.webp": "new sheet", "character/chef_r1.webp": "new sheet" });
     appendLock(dir);
     const bytes = (s: string) => new TextEncoder().encode(s);
-    // Same bytes as the redraw: nothing new is written.
     expect(freeFile(dir, "vehicle/horse.webp", bytes("redrawn"))).toBe("vehicle/horse_r1.webp");
-    // Another picture again: the next name.
     expect(freeFile(dir, "vehicle/horse.webp", bytes("third"))).toBe("vehicle/horse_r2.webp");
-    // Even the released bytes do not bring the entry back to the base name once a redraw exists.
     expect(freeFile(dir, "vehicle/horse.webp", bytes("released"))).toBe("vehicle/horse_r2.webp");
-    // The chef: the old name holds the new sheet's bytes, and the entry still stays on the new name.
     expect(freeFile(dir, "character/chef.webp", bytes("new sheet"))).toBe("character/chef_r1.webp");
   });
 

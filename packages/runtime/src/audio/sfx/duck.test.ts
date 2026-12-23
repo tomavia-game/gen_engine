@@ -27,7 +27,6 @@ describe("ducking under the vehicle blast", () => {
     d.duck(1.2, -3, 0.4);
     expect(log[4]![1]).toBeCloseTo(dbToGain(-9), 5);
     expect(log[5]).toEqual(["set", 1, 1.6]);
-    // A later, separate duck starts fresh.
     d.duck(5, -3, 0.4);
     expect(log[7]![1]).toBeCloseTo(dbToGain(-3), 5);
   });

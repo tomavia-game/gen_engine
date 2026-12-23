@@ -1,11 +1,3 @@
-/**
- * Reference integrity.
- *
- * `refSites` enumerates every place in a spec that names another id, with what
- * it must resolve to and, when the reference is optional, how to drop it.
- * The same enumeration drives the dangling-reference fix, the error report,
- * and id renames, so a new reference field only needs adding here.
- */
 import {
   ABILITIES, CRIMES, ENEMY_ARCHETYPES, ITEM_KINDS, LAYOUTS, LIGHTING, MUSIC_MOODS, OBJECTIVES, TOOL_KINDS, VEHICLE_KINDS, WEAPON_KINDS, WEATHER,
   type Action, type Cond, type GameSpec, type Gate,
@@ -18,7 +10,6 @@ export type RefKind =
   | "dialogue" | "behavior" | "landmark" | "region_or_landmark" | "npc_or_object" | "place" | "object_or_tag"
   | "ability" | "teach" | "mood" | "weather" | "lighting" | "node" | "state" | "who" | "name"
   | "objective_type" | "archetype" | "layout" | "weapon_kind" | "item_kind"
-  // Open world (V1): ids in the open tables and the open vocabulary tables.
   | "vehicle" | "faction" | "block" | "recipe" | "vehicle_kind" | "tool_kind" | "vehicle_or_kind"
   | "enemy_or_vehicle" | "destroy_target" | "crime";
 
@@ -26,18 +17,13 @@ export interface RefSite {
   path: string;
   kind: RefKind;
   value: string;
-  /** An empty value is allowed. */
   optional: boolean;
-  /** Region for landmark lookups that must be local. */
   region?: string;
-  /** Dialogue or behavior index for local node/state lookups. */
   scope?: number;
-  /** Safe removal of an optional reference. Absent: a dangling value is an error. */
   drop?: { what: string; apply: () => void };
   set(v: string): void;
 }
 
-/** Mechanics a teach beat or hint may name besides abilities. */
 export const BASIC_MECHANICS = new Set(["move", "jump", "attack", "dash", "interact", "shoot", "dodge", "special", "item", "block", "aim"]);
 
 const gateKind = (g: Gate): RefKind | null =>
@@ -66,7 +52,6 @@ export const actionKinds = (a: Action): { ref: RefKind | null; at: RefKind | nul
     case "grant_ability": return { ref: "ability", at: null };
     case "grant_upgrade": return { ref: "upgrade", at: null };
     case "set_flag": case "clear_flag": case "set_var": case "add_var": return { ref: "name", at: null };
-    // Open world.
     case "add_rep": return { ref: "faction", at: null };
     case "give_vehicle": return { ref: "vehicle", at: "landmark" };
     case "spawn_vehicle": return { ref: "vehicle", at: "place" };
@@ -99,7 +84,6 @@ export function triggerKind(on: string): { kind: RefKind | null; optional: boole
     case "quest_started": case "quest_stage": case "quest_done": return { kind: "quest", optional: false };
     case "interact": return { kind: "object", optional: false };
     case "dialogue_ended": return { kind: "dialogue", optional: false };
-    // Open world.
     case "vehicle_entered": case "vehicle_wrecked": return { kind: "vehicle", optional: true };
     case "crime": return { kind: "crime", optional: true };
     case "crafted": return { kind: "item", optional: true };
@@ -110,13 +94,8 @@ export function triggerKind(on: string): { kind: RefKind | null; optional: boole
   }
 }
 
-/**
- * What an objective's ref and to must name. `refOptional` and `toOptional` mark fields
- * that may be empty (only open-world objectives have optional ones).
- */
 export const objectiveKinds = (type: string): { ref: RefKind | null; to: RefKind | null; refOptional?: boolean; toOptional?: boolean } => {
   switch (type) {
-    // Open world (vocabulary descriptions in @gen/spec vocab.ts).
     case "escape": return { ref: "faction", to: null, refOptional: true };
     case "chase": return { ref: "enemy_or_vehicle", to: "landmark", toOptional: true };
     case "race": return { ref: "landmark", to: "landmark" };
@@ -191,7 +170,6 @@ export function refSites(spec: GameSpec): RefSite[] {
         const atRegion = a.do === "teleport" ? a.ref : undefined;
         site(a as Holder, "at", `${p}.at`, k.at, true, { drop: clearDrop(a as Holder, "at", "the at field"), region: atRegion });
       }
-      // spawn_vehicle names its driver (an enemy id) in text.
       if (a.do === "spawn_vehicle" && a.text) site(a as Holder, "text", `${p}.text`, "enemy", true, { drop: clearDrop(a as Holder, "text", "the driver") });
     });
   };
@@ -236,7 +214,6 @@ export function refSites(spec: GameSpec): RefSite[] {
     const bp = `bosses[${bi}]`;
     b.phases.forEach((ph, pi) => ph.attacks.forEach((a, ai) => {
       const needs = a.pattern === "summon" || a.pattern === "shield_phase";
-      // summon and shield_phase minions are checked (with a better message) by the fairness pass.
       if (!needs) site(a as Holder, "minion", `${bp}.phases[${pi}].attacks[${ai}].minion`, "enemy", true, { drop: clearDrop(a as Holder, "minion", "the unused minion") });
     }));
     b.drops.forEach((d, i) =>
@@ -256,7 +233,6 @@ export function refSites(spec: GameSpec): RefSite[] {
     const k: RefKind | null = it.kind === "ability" ? "ability" : it.kind === "weapon" ? "weapon" : it.kind === "upgrade" ? "upgrade"
       : it.kind === "tool" ? "tool_kind" : it.kind === "block" ? "block" : it.kind === "vehicle" ? "vehicle"
         : it.kind === "blueprint" ? "recipe" : it.kind === "ammo" ? "weapon" : null;
-    // An ammo item with no ref loads every weapon that names it as ammo.
     site(it as Holder, "ref", `items[${ii}].ref`, k, it.kind === "ammo");
   });
 
@@ -336,7 +312,7 @@ export function refSites(spec: GameSpec): RefSite[] {
         const steps = s[key];
         steps.forEach((st, i) => {
           const k: RefKind | null = st.do === "spawn_minion" ? "enemy" : st.do === "give_item" ? "item" : null;
-          const optional = st.do === "spawn_minion"; // empty spawns the host's own minion
+          const optional = st.do === "spawn_minion";
           site(st as Holder, "ref", `${sp}.${key}[${i}].ref`, k, optional, { drop: removeDrop(steps, i, `the ${st.do} step`) });
         });
       }
@@ -368,7 +344,6 @@ export function refSites(spec: GameSpec): RefSite[] {
 
 const isAbility = (v: string) => Object.hasOwn(ABILITIES, v);
 
-/** Does `site.value` resolve? Empty values are handled by the caller. */
 export function resolves(site: RefSite, spec: GameSpec, ix: Index): boolean {
   const v = site.value;
   const landmarkOk = (region?: string) => {
@@ -477,7 +452,6 @@ function candidates(site: RefSite, spec: GameSpec, ix: Index): string[] {
 
 const shortList = (xs: string[]) => (xs.length > 8 ? `${xs.slice(0, 8).join(", ")}, ...` : xs.join(", "));
 
-/** Fix pass: drop dangling optional references. */
 export function fixRefs(ctx: Ctx): void {
   const sites = refSites(ctx.spec);
   const ix = ctx.ix;
@@ -489,12 +463,10 @@ export function fixRefs(ctx: Ctx): void {
       opts.length ? `If it mattered, use one of: ${shortList(opts)}.` : undefined);
     fixes.push(s.drop.apply);
   }
-  // Reverse document order keeps earlier array indices valid while splicing.
   for (let i = fixes.length - 1; i >= 0; i--) fixes[i]!();
   if (fixes.length) ctx.invalidate();
 }
 
-/** Report pass: every reference that still does not resolve is an error. */
 export function checkRefs(ctx: Ctx): void {
   const ix = ctx.ix;
   for (const s of refSites(ctx.spec)) {
@@ -521,7 +493,6 @@ function hintFor(s: RefSite, spec: GameSpec, ix: Index): string {
   return opts.length ? `Use one of: ${shortList(opts)}, or add the missing ${KIND_WORD[s.kind]}.` : `Add the missing ${KIND_WORD[s.kind]} or remove this reference.`;
 }
 
-/** References that resolve but to the wrong sort of thing. */
 function checkRefKinds(ctx: Ctx): void {
   const { spec, ix } = ctx;
   const gateCheck = (g: Gate | undefined, path: string) => {

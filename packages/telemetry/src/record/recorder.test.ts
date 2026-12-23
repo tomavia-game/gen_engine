@@ -4,7 +4,6 @@ import { RECORD } from "./constants";
 import { Driver, entity, makeSpec, makeState, makeWorld, quest } from "./testkit";
 import type { Recorder } from "./types";
 
-/** Every batch the recorder has, each checked against the wire schema. */
 function batches(rec: Recorder): TelemetryBatch[] {
   const out: TelemetryBatch[] = [];
   for (let b = rec.take(); b; b = rec.take()) {
@@ -54,7 +53,6 @@ describe("quest stages", () => {
     const done = of(ev, "stage_done");
     expect(done.map((e) => [e.i, e.k, e.dt, e.falls, e.n])).toEqual([[0, "talk", 10, 0, 1], [1, "collect", 5, 0, 1], [2, "defeat", 1.5, 0, 1]]);
     expect(of(ev, "quest_done")).toEqual([{ e: "quest_done", t: 16, q: "q1", dt: 16.5, main: true }]);
-    // Titles and instructions never travel.
     expect(JSON.stringify(ev)).not.toMatch(/Title|Do the thing|Go there|well/);
   });
 
@@ -124,26 +122,22 @@ describe("quest stages", () => {
     s.quests[0]!.stage = 2;
     d.tick([{ t: "quest", quest: "run", state: "advanced", text: "" }]);
     d.run(2);
-    // The sim already reset the quest when the failure is seen (a fail and abandon in one tick).
     s.quests[0]!.state = "inactive";
     s.quests[0]!.stage = 0;
     s.mode = "playing";
     d.tick([mev("failed"), mev("abandoned")]);
     d.run(2);
-    // Taken again, abandoned straight from stage 0 without a failure.
     s.quests[0]!.state = "active";
     d.tick([mev("started")]);
     d.run(1);
     s.quests[0]!.state = "inactive";
     d.tick([mev("abandoned")]);
     d.run(1);
-    // A quest never seen active has no last stage to name.
     d.tick([{ t: "mission", quest: "ghost", state: "abandoned", title: "", text: "", reward: 0 }]);
     const ev = events(d.rec);
     expect(of(ev, "mission").map((e) => [e.q, e.s, e.i])).toEqual([
       ["run", "started", 0], ["run", "failed", 2], ["run", "abandoned", 2], ["run", "started", 0], ["run", "abandoned", 0], ["ghost", "abandoned", undefined],
     ]);
-    // An abandoned stage ends unfinished: no stage_done, and the next take starts it again.
     expect(of(ev, "stage_done").map((e) => e.i)).toEqual([0]);
     expect(of(ev, "stage").filter((e) => e.q === "run").map((e) => [e.i, e.n])).toEqual([[0, 1], [2, 1], [0, 2]]);
   });
@@ -176,12 +170,10 @@ describe("reading time", () => {
     d.run(3, undefined, move);
     s.quests[0]!.stage = 1;
     d.tick([{ t: "quest", quest: "q1", state: "advanced", text: "" }], move);
-    // Held movement on the step after the stage began ends its reading at once.
     d.run(2, undefined, move);
     s.quests[0]!.stage = 2;
     d.tick([{ t: "quest", quest: "q1", state: "advanced", text: "" }], still);
     d.run(1, undefined, still);
-    // A held button is not a press; the next rising edge is.
     d.tick([], press);
     d.run(1, undefined, press);
     s.quests[0]!.state = "done";
@@ -207,10 +199,8 @@ describe("reading time", () => {
     s.quests[0]!.stage = 2;
     d.tick([{ t: "quest", quest: "q1", state: "advanced", text: "" }], still);
     const done = of(events(d.rec), "stage_done");
-    // Stage 0: 1 s, then 2 s of dialogue (not play, its presses do not count), then 1.5 s of play.
     expect(done[0]).toMatchObject({ i: 0, read: 2.5 });
     expect(done[0]!.dt).toBeGreaterThan(4.5);
-    // Stage 1: no input at all: the whole stage, at most its dt.
     expect(done[1]).toMatchObject({ i: 1, read: 4, dt: 4 });
   });
 
@@ -446,7 +436,6 @@ describe("signals", () => {
       { e: "resume", t: 3, a: "field", played: 3, q: "q1", i: 0, k: "talk" },
       { e: "restart", t: 5, q: "q1", i: 0, k: "talk" },
     ]);
-    // The new sim's quest starts again (n = 2) and its area counts as a second visit.
     expect(of(ev, "stage").map((e) => e.n)).toEqual([1, 2]);
     expect(of(ev, "again")).toEqual([{ e: "again", t: 5, what: "area", id: "field", n: 2 }]);
   });
@@ -496,7 +485,6 @@ describe("per-batch counters", () => {
     d.run(10, (i) => (d.me.x = i < 300 ? 10 : 100));
     const g = d.rec.take()!.grid!;
     expect(g).toHaveLength(1);
-    // 200 tiles on the long side: ceil(200 / 48) = 5 tiles a cell.
     expect(g[0]).toMatchObject({ a: "field", cs: 5, w: 40, h: 12 });
     const cells = new Map<number, number>();
     for (let k = 0; k < g[0]!.c.length; k += 2) cells.set(g[0]!.c[k]!, g[0]!.c[k + 1]!);
@@ -537,7 +525,6 @@ describe("batches", () => {
     for (let a = 0; a < 10; a++) areas[`area_${a}`] = { w: 3000, h: 3000 };
     const s = makeState({ areaId: "area_0", quests: [quest({ id: "q_with_a_rather_long_identifier_for_size_tests" })] });
     const d = new Driver(s, makeSpec([{ id: "q_with_a_rather_long_identifier_for_size_tests", types: ["collect"] }]), makeWorld(areas));
-    // Thousands of area changes and the player teleported to a new cell every second.
     for (let k = 0; k < 4000; k++) {
       s.areaId = `area_${k % 10}`;
       const me = d.me;
@@ -556,7 +543,6 @@ describe("batches", () => {
       expect((b.grid ?? []).length).toBeLessThanOrEqual(6);
     }
     const ev = out.flatMap((b) => b.ev);
-    // The fall and the begin survive; area re-entries were the ones dropped.
     expect(of(ev, "fall")).toHaveLength(1);
     expect(of(ev, "begin")).toHaveLength(1);
     expect(of(ev, "help").length).toBe(80);

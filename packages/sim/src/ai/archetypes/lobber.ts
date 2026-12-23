@@ -1,22 +1,13 @@
-/**
- * lobber: keeps a middle distance and lobs bombs at where the player stands.
- * The landing spot is marked by a circle telegraph that follows the player
- * for half the tell, then locks; after the throw a marker stays on the spot
- * until the bomb lands. Side view: a real gravity arc that explodes on
- * landing. Top view: a lob that flies over obstacles to the marked point.
- */
 import { setAnim, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import type { Archetype } from "../registry";
 import { canSee, centerY, endTell, enemyShot, halt, startTell, tellReady } from "../helpers";
 import { approach, enemyDef, expireMarks, facePlayer, idleMove, mainTell, markTell, maxShotSpeed, floorBelow, recover, recovering, retreat } from "../kit";
 
-/** Side-view bomb gravity (lighter than the player's so arcs stay readable). */
 export const LOB_GRAVITY = 20;
 
 const blastOf = (g: Game, e: Entity) => 1.0 + 0.1 * (enemyDef(g, e)?.power ?? 2);
 
-/** Where a bomb aimed at the player should land. */
 function target(e: Entity, g: Game): { x: number; y: number } {
   const p = g.player;
   if (!g.side) return { x: p.x, y: p.y };
@@ -24,10 +15,6 @@ function target(e: Entity, g: Game): { x: number; y: number } {
   return { x: p.x, y: Number.isNaN(f) ? p.y : f };
 }
 
-/**
- * Side view: launch velocity for a gravity arc from (sx, sy) to (tx, ty)
- * within `cap`, preferring a pleasant flight time. Returns [vx, vy, time].
- */
 export function ballistic(sx: number, sy: number, tx: number, ty: number, grav: number, cap: number): [number, number, number] {
   const dx = tx - sx;
   const dy = ty - sy;
@@ -48,11 +35,6 @@ export function ballistic(sx: number, sy: number, tx: number, ty: number, grav: 
   return fit ?? slowest;
 }
 
-/**
- * Side view: the x nearest `tx` (stepping toward the thrower) that `lobBomb` can land a bomb on with an arc
- * under the speed cap, the floor there given by `floorAt`. A target beyond reach would get a clamped launch
- * speed and land short of its mark; a mark placed here is where the bomb really lands.
- */
 export function lobReachX(e: Entity, g: Game, tx: number, floorAt: (x: number) => number): number {
   const cap = Math.min(e.shotSpeed, maxShotSpeed(g));
   let x = tx;
@@ -75,7 +57,6 @@ export function lobBomb(e: Entity, g: Game, tx: number, ty: number, blast: numbe
     const sp = Math.hypot(vx, vy);
     const shot = enemyShot(e, g, Math.atan2(vy, vx), { kind: "bomb", grav: LOB_GRAVITY, fuse: T + 0.04, blast, speed: sp, r: 0.25, ...o });
     if (shot) {
-      // enemyShot launches from the body edge; start from the arc origin instead.
       shot.x = sx;
       shot.y = sy + 0.25;
     }

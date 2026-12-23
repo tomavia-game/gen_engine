@@ -1,8 +1,3 @@
-/**
- * A story key's only source is the mission that gives it (issue #81): an object that also holds it
- * is shut until that mission is done (it still opens, later, so it is not a chest of nothing), and
- * a shop that sells it or an enemy that drops it no longer does.
- */
 import type { GameSpec } from "@gen/spec";
 import { earlyKeys } from "@gen/verify";
 

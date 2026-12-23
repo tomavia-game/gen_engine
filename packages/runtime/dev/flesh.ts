@@ -1,15 +1,3 @@
-/**
- * Dev-only variants of the two open-world reference games with every fleshing-out system
- * switched on (exploration, life, city depth, survival depth, story acts), for browser
- * checks while the reference fixtures themselves do not carry these fields yet.
- *
- *   player.html?game=open_saltmarrow&flesh=1
- *   harnessOpen.html?game=open_sundered_vale&flesh=1
- *
- * A spec that already has any of the fields is returned unchanged, so this becomes a no-op
- * once the fixtures gain them. The content mirrors the helpers the sim's tests use
- * (`open/city/test-helpers`, `open/wild/test-helpers`, `open/life/testkit`, `open/explore/testkit`).
- */
 import { GameSpec } from "@gen/spec";
 
 const has = (s: GameSpec) => !!(s.open?.explore || s.open?.life || s.open?.needs || s.open?.story || s.jobs?.length || s.creatures?.length);
@@ -30,14 +18,12 @@ function city(s: GameSpec): void {
   const region = (id: string) => s.regions.find((r) => r.id === id)!;
   for (const a of ["climb", "vault", "sneak"] as const) if (!s.player.abilities.includes(a)) s.player.abilities.push(a);
 
-  // Exploration: buildings to enter, roofs to climb, stashes, a collectible and a note.
   s.items.push(
     { id: "brass_gull", name: "Brass Gull", kind: "collectible", look, desc: "A small brass bird. Find them all.", ref: "", n: 0 },
     { id: "torn_letter", name: "Torn Letter", kind: "note", look, desc: "Meet me at the old pier at dusk.", ref: "read_letter", n: 0 },
   );
   s.open!.explore = { interiors: 3, roofs: 3, secrets: 3, collectible: "brass_gull", loot: ["medkit", "pistol_ammo"] };
 
-  // Life: bystanders who talk and can be robbed, street events, a companion.
   s.open!.life = {
     talk: true,
     rob: true,
@@ -57,7 +43,6 @@ function city(s: GameSpec): void {
   }
   for (const n of s.npcs) n.barks = [{ if: [], text: `${n.name.split(" ")[0]} here. Watch yourself out there.` }];
 
-  // City depth: side jobs, a property, armour in a shop.
   const oq = region("old_quarter");
   oq.landmarks.push({ id: "cab_rank", name: "Gull Cabs", tags: "taxi rank with a striped awning", poi: "job" });
   oq.landmarks.push({ id: "quay_loft", name: "Quay Loft", tags: "narrow loft over a boat shed", poi: "property" });
@@ -83,7 +68,6 @@ function survival(s: GameSpec): void {
   const tags = (t: string) => ({ ...s.items[0]!.look, tags: t });
   if (!s.player.abilities.includes("vault")) s.player.abilities.push("vault");
 
-  // Needs, food, cooking, a crop, animals of every kind, a rod and fish.
   s.open!.needs = { hunger: 3, warmth: 2 };
   s.items.push(
     item({ id: "raw_venison", name: "Raw Venison", kind: "food", look: tags("raw red meat"), n: 1 }),
@@ -104,7 +88,6 @@ function survival(s: GameSpec): void {
   s.open!.story!.endings = [{ id: "won", title: "The vale is free", text: "The Hollow King is gone. The vale is yours to build in.", if: [] }];
 }
 
-/** Raw additions for the survival game that need schema defaults (blocks, recipes, creatures); parsed as a whole spec below. */
 function survivalTables(raw: Record<string, unknown[]>): void {
   raw.blocks!.push(
     { id: "wheat_crop", name: "Wheat", kind: "crop", look: { tags: "golden wheat" }, tool: "hand", hardness: 1, solid: false, grow: 1, drops: [{ item: "wheat", n: 2 }, { item: "wheat_seeds", n: 2 }] },
@@ -127,7 +110,6 @@ function survivalTables(raw: Record<string, unknown[]>): void {
   grass?.drops.push({ item: "wheat_seeds", n: 1 });
 }
 
-/** The spec with every fleshing-out system on. Specs that are not open worlds, or already use the systems, come back as they are. */
 export function fleshVariant(spec: GameSpec): GameSpec {
   if (!spec.open || has(spec)) return spec;
   const s = structuredClone(spec);

@@ -1,8 +1,3 @@
-/**
- * An abilities game keeps its ability gates through the repair ladder (#243, Tide Knight). The reduced
- * fixture is the shipped game with its gates put back (testdata/tide-knight.authored.json). A fake verifier
- * decides what passes; the real ladder (`verifyAndRepair`) runs.
- */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
@@ -16,9 +11,7 @@ import { decompile } from "../compile/decompile";
 import { regionFix } from "./fixes";
 import { abilityGates, coreOf } from "./core";
 
-/** What the fake verifier lets pass; set per test. */
 let passes: (s: GameSpec) => boolean = () => true;
-/** Where the fake bot gets stuck when it does not pass. */
 let stuckIn = "tidewhistle_village";
 
 vi.mock("../adapters/verify", () => ({
@@ -93,7 +86,6 @@ describe("ability gates on the repair ladder (#243)", () => {
     const lantern = JSON.parse(JSON.stringify(FIXTURES.top_lanternfox)) as GameSpec;
     const axes = { ...decompile(lantern).axes };
     expect(coreOf(lantern, axes).abilities).toBeUndefined();
-    // Passes once the cellars lose their key door and puzzle (the narrow open on the stuck region).
     passes = (s) => !s.regions.find((x) => x.id === "mill_cellars")!.beats.some((b) => b.beat === "key_door" || b.beat === "puzzle");
     stuckIn = "mill_cellars";
     const r = await ladderOn(lantern, axes);
@@ -102,5 +94,4 @@ describe("ability gates on the repair ladder (#243)", () => {
   }, 120_000);
 });
 
-/** The ladder's steps and fixes for (iv), recorded by running the same test on the code before #243 (80ef67d9). */
 const STEPS_BEFORE = { steps: ["trim", "open_here"], fixes: ["seed+1", "simplify", "seed+2", "seed+3", "trim", "open_here"] };

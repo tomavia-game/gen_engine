@@ -1,8 +1,3 @@
-/**
- * X1 exploration in the sim: climbing, roofs, jumps, zip lines, drops, vaulting,
- * secrets, going into buildings, the level rules for hits, the objective and triggers,
- * the view, and saves. Runs on the hand-made block of testkit.ts.
- */
 import { describe, expect, it } from "vitest";
 import { Button, EXPLORE, Flag, NO_INPUT, type InputFrame, type SimEvent } from "@gen/spec";
 import type { Game } from "../../game";
@@ -14,7 +9,6 @@ import { ITEMS, exploreGame } from "./testkit";
 
 const frame = (mx = 0, my = 0, buttons = 0): InputFrame => ({ ...NO_INPUT, moveX: mx, moveY: my, buttons });
 
-/** Step `n` ticks with this input, collecting events. */
 function run(g: Game, n: number, f: InputFrame = frame(), out: SimEvent[] = []): SimEvent[] {
   for (let i = 0; i < n; i++) {
     g.step(f);
@@ -23,7 +17,6 @@ function run(g: Game, n: number, f: InputFrame = frame(), out: SimEvent[] = []):
   return out;
 }
 
-/** Press a button once (released first so it counts as a press), then let the move finish. */
 function press(g: Game, button: number, mx = 0, my = 0, settle = 120): SimEvent[] {
   const ev = run(g, 2, frame(mx, my));
   ev.push(...run(g, 1, frame(mx, my, button)));
@@ -53,7 +46,6 @@ describe("climbing and roofs", () => {
     expect(p.level).toBe(1);
     expect(p.z).toBeCloseTo(2 * EXPLORE.floorH + EXPLORE.roofLift, 3);
     expect(p.flags & Flag.Raised).toBeTruthy();
-    // Back down from the top of the ladder.
     expect(view(g).prompt).toBe("climb");
     const down = press(g, Button.Jump);
     expect(down.some((e) => e.t === "climb" && e.state === "down")).toBe(true);
@@ -74,11 +66,9 @@ describe("climbing and roofs", () => {
     const A = world.areas.open!.open!.buildings[b.A]!.rect;
     put(g, A.x + 1.5, A.y + 2.5);
     expect(ed(g).level).toBe(1);
-    // Walk west into the edge: the roof holds.
     run(g, 90, frame(-1, 0));
     expect(g.player.x).toBeGreaterThanOrEqual(A.x + EXPLORE.edgeMargin - 1e-6);
     expect(ed(g).level).toBe(1);
-    // East to the edge facing B, then jump.
     run(g, 120, frame(1, 0));
     expect(g.player.x).toBeLessThanOrEqual(A.x + A.w - EXPLORE.edgeMargin + 1e-6);
     expect(view(g).prompt).toBe("jump");
@@ -121,7 +111,6 @@ describe("climbing and roofs", () => {
     const expected = Math.round((g.player.maxHp * (4 - EXPLORE.safeDrop) * EXPLORE.dropHurtPct) / 100);
     expect(g.player.hp).toBe(g.player.maxHp - expected);
 
-    // However far the fall, from full health the player lives.
     put(g, E.x + 1.5, E.y + 0.5 + EXPLORE.edgeMargin);
     g.player.hp = g.player.maxHp;
     run(g, 2, frame(0, -1));
@@ -154,7 +143,6 @@ describe("vaulting", () => {
     expect(ev.some((e) => e.t === "climb" && e.state === "vault")).toBe(true);
     expect(g.player.x).toBeGreaterThan(fx + 1);
     expect(ed(g).level).toBe(0);
-    // Straight back: still cooling down.
     put(g, fx + 1.6, y);
     ed(g).vcd = EXPLORE.vaultCooldown;
     press(g, Button.Jump, -1, 0, 5);
@@ -234,7 +222,6 @@ describe("the discover objective and saves", () => {
     expect(g.d.quests.find((q) => q.id === "hunt")?.state).toBe("done");
   });
 
-  // Issue #128: a hunt for the collectible counted any stash.
   it("a discover of the collectible counts only the collectible and guides to it", () => {
     const { g, b } = exploreGame([], (s) => {
       s.quests.push(quest({ id: "hunt", title: "Gull hunt", main: true, stages: [{ text: "Find a Brass Gull", objective: { type: "discover", ref: "collectible", n: 1 } }] }));
@@ -258,7 +245,6 @@ describe("the discover objective and saves", () => {
       s.quests.push(quest({ id: "hunt", title: "Treasure hunt", main: true, stages: [{ text: "Find hidden things", objective: { type: "discover", ref: "secret", n: 4 } }] }));
       s.rules.push(rule({ id: "start", on: "game_start", do: [{ do: "start_quest", ref: "hunt" }] }));
     });
-    // Only the two finds on roofs are left (the stage started before these were found, so they count).
     ed(g).found.push("stash_ground", "gull_ground", "bF_0");
     put(g, b.ladderA.x + 1, b.ladderA.y + 1);
     run(g, 2);
@@ -267,7 +253,6 @@ describe("the discover objective and saves", () => {
     put(g, b.x0 + 11.5, b.y0 + 4.2);
     press(g, Button.Interact, 0, 0, 5);
     expect(ed(g).found).toContain("letter");
-    // The first stage is done; the guide is about the next thing or the quest is over.
     expect(g.d.quests.find((q) => q.id === "hunt")?.state).toBe("done");
   });
 
@@ -290,7 +275,6 @@ describe("the discover objective and saves", () => {
     press(a, Button.Jump);
     put(a, b.x0 + 11.5, b.y0 + 4.2);
     press(a, Button.Interact, 0, 0, 5);
-    // Mid-jump back to A.
     run(a, 30, frame(-1, 0));
     a.step(frame(-1, 0, Button.Jump));
     a.drainEvents();

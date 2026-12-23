@@ -1,9 +1,3 @@
-/**
- * The mature-content flow as the web app drives it: the questions step asks for the
- * creator's 18+ confirmation only when intake found themes, the start request carries
- * it, and the finished game carries the content notice and the gallery tag. Runs the
- * web API client against the real handler (@gen/server, fake pipeline) and the mock API.
- */
 import { describe, expect, it } from "vitest";
 import type { Job } from "@gen/spec";
 import { makeTestServer, pollJob } from "@gen/server/testing";
@@ -58,7 +52,6 @@ describe("web flow against the server (fake pipeline)", () => {
     const game = await api.getGame(done.gameId!);
     expect(needsContentNotice(game)).toBe(true);
     expect(contentNotice(game)).toBe("Contains: guns, crime, police");
-    // Published when the job finished: no publish step.
     expect(game).toMatchObject({ published: true, version: 1, mature: true });
     const listed = await api.listGames();
     expect(listed.find((g) => g.id === game.id)?.mature).toBe(true);

@@ -1,4 +1,3 @@
-/** #69 step e: Straw Sentinel ("keep the Lantern Pumpkins safe until dawn") gets the defence it promised. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -13,12 +12,10 @@ import { compile } from "./compile";
 import { decompile } from "./decompile";
 import { guardPylons } from "./guard";
 
-/** A new game from the stored one: decompiled and compiled again, played under the defend rules (SIM_DEFEND). */
 const recompile = (spec: GameSpec) => {
   const d = decompile(spec);
   return compile({ seed: spec.meta.seed, axes: d.axes, brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, sim: SIM_DEFEND });
 };
-/** Round B's pumpkin patch: the pumpkin is defended only in a side quest, and its fall changes nothing. */
 function patch(): GameSpec {
   const file = path.join(__dirname, "../../../../docs/study/2026-12-14-b/data/pumpkin-watch/bundle-v3.json");
   return parseSpec((JSON.parse(readFileSync(file, "utf8")) as { spec: unknown }).spec);
@@ -50,7 +47,6 @@ describe("guard repair (#69)", () => {
     expect(rule.ref).toBe("lantern_pumpkin_west");
     expect(rule.do[0]!.text).toBe("The West Lantern Pumpkin fell. Stay beside it and strike the enemies that reach it, then try again.");
     expect(runStatic(spec).issues.map((i) => i.code)).not.toContain("quest.unguarded");
-    // The arena stands the defended pumpkin inside the fight (worldgen top/arena.ts).
     const area = Object.values(buildWorld(spec, spec.meta.seed).areas)[0]!;
     const arena = area.rooms.find((r) => r.beat === "waves")!.rect;
     const sp = area.spawns.find((s) => s.ref === "lantern_pumpkin_west")!;

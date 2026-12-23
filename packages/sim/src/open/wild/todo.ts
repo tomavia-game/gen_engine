@@ -1,14 +1,3 @@
-/**
- * G2: survival depth in the free-roam list (OpenView.todo, tutorial/todo.ts):
- *
- *   tame    "Tame the Ridge Goat: feed it Wheat 2 times."  a wild animal nearby whose food
- *           the player holds (the nearest of each kind, at most two)
- *   hungry  "You are hungry. Eat your Roast Venison with {item}."  while hunger is low
- *   cold    "You are getting cold. Stand by a fire or a torch..."  while warmth is low
- *           (the same words as the need's hint, needs.ts `needText`)
- *
- * Nothing in a game without animals or needs. Engine-written from spec names.
- */
 import { NEEDS, type TodoView } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -18,7 +7,6 @@ import { hasWild, wd, wildSpec } from "./data";
 import { needText } from "./needs";
 import { feedsNeeded, tamable } from "./tame";
 
-/** How far away (tiles) a tameable animal still makes the list. */
 export const TAME_TODO_RANGE = 40;
 
 export const wildTodo: TodoSource = (g: Game, here) => {
@@ -26,7 +14,6 @@ export const wildTodo: TodoSource = (g: Game, here) => {
   const out: TodoView[] = [];
   const inv = g.d.state.player.inventory;
   const name = (id: string) => g.spec.items.find((i) => i.id === id)?.name ?? id;
-  // Tameable animals nearby whose food is in the bag: the nearest of each kind.
   const best = new Map<string, { e: Entity; d: number }>();
   for (const e of g.d.state.entities as Entity[]) {
     if (e.kind !== "creature" || !e.alive || e.gone || e.ai.tame) continue;
@@ -46,7 +33,6 @@ export const wildTodo: TodoSource = (g: Game, here) => {
       area: here.area, x: e.x, y: e.y, dist: todoDist(here, here.area, e.x, e.y),
     });
   }
-  // Needs running low: what to do now, at the player.
   const w = wildSpec(g.spec);
   const d = wd(g);
   if (w.hunger && d.hunger < NEEDS.low) {

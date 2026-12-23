@@ -1,38 +1,20 @@
-/**
- * The second attempt of a revision whose playtest could not finish the edit (GitHub #192; the round's lead:
- * "one more attempt before giving up: feed the playtest's finding back into one rewrite of the changed sections,
- * then prove again"). run.ts decides when; this file holds what the second rewrite is told and the record of it.
- *
- * The finding is plain facts from the first run's own record: the repair ladder's lines (what each full run found,
- * the steps it took, what it cut) and the blocking issues of the report or of the failure. Times and decimal
- * measurements are left out (the edit prompts carry no raw numbers); the creator's words never come back here,
- * only the engine's own lines.
- */
 import type { GameSpec } from "@gen/spec";
 import { PipelineError } from "../errors";
 import { blocking } from "../stages/fixes";
 import type { RepairResult } from "../stages/repair";
 
-/** At most this many lines of finding go into the prompt, each at most LINE_MAX characters. */
 const LINES_MAX = 12;
 const LINE_MAX = 220;
 
-/** What the operator's record says of the second attempt. */
 export interface SecondAttempt {
-  /** Whether the second rewrite ran (false: no time left for a rewrite and a full verification). */
   ran: boolean;
-  /** The first attempt's ending, which the creator reads when the second fails too. */
   first: string;
-  /** The finding given to the second rewrite. */
   finding: string[];
-  /** Rewrite calls of the second attempt. */
   calls?: number;
-  /** How the second attempt ended ("published", or the ending it would have had). */
   outcome?: string;
   reason?: string;
 }
 
-/** A line of the ladder or of a report, without times and decimal measurements. */
 function plain(line: string): string {
   return line
     .replace(/:\s*\d+(\.\d+)?s,/g, ":")
@@ -45,7 +27,6 @@ function plain(line: string): string {
     .slice(0, LINE_MAX);
 }
 
-/** The facts of a failed first verification, from what it threw or what it returned. */
 export function playtestFinding(o: { error?: PipelineError; rr?: RepairResult; cutNew?: string[]; verdict?: string }): string[] {
   const out: string[] = [];
   const ladder = (o.rr?.ladder ?? (o.error?.detail?.ladder as RepairResult["ladder"] | undefined)) ?? undefined;
@@ -60,7 +41,6 @@ export function playtestFinding(o: { error?: PipelineError; rr?: RepairResult; c
   return [...new Set(out.map(plain).filter(Boolean))].slice(0, LINES_MAX);
 }
 
-/** The paragraph the second rewrite reads, after the request: what the playtest found and what to change. */
 export function feedbackParagraph(finding: readonly string[]): string {
   return [
     "Your first version of this change is already in the entries below. Our playtest played it and could not finish the game with it. What the playtest found:",
@@ -69,16 +49,13 @@ export function feedbackParagraph(finding: readonly string[]): string {
   ].join("\n");
 }
 
-/** The things a request adds that a playtest can finish or cut: quests and missions, places, fighters, people, items. */
 const things = (s: GameSpec) => [...s.quests.map((q) => ({ id: q.id, name: q.title })), ...s.regions, ...s.enemies, ...s.bosses, ...s.npcs, ...s.items];
 
-/** Ids of those things `after` has and `before` lacks: what a rewrite added (the stored game rebuilds to itself, run.ts rebuildGate). */
 export function addedIds(before: GameSpec, after: GameSpec): string[] {
   const had = new Set(things(before).map((x) => x.id));
   return [...new Set(things(after).map((x) => x.id).filter((id) => !had.has(id)))];
 }
 
-/** What the rewrite added that the verified game no longer has, as "name (id)". */
 export function cutAdded(before: GameSpec, written: GameSpec, verified: GameSpec): string[] {
   const now = new Set(things(verified).map((x) => x.id));
   return addedIds(before, written).filter((id) => !now.has(id)).map((id) => {
@@ -87,10 +64,6 @@ export function cutAdded(before: GameSpec, written: GameSpec, verified: GameSpec
   });
 }
 
-/**
- * What the published game had, the rewrite kept, and the verified game no longer has, as "name (id)": content the
- * repairs cut to get the edit through. Nobody asked for that, so the edit is not published with it (GitHub #192).
- */
 export function cutStored(before: GameSpec, written: GameSpec, verified: GameSpec): string[] {
   const kept = new Set(things(written).map((x) => x.id));
   const now = new Set(things(verified).map((x) => x.id));

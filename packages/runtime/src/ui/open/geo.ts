@@ -1,9 +1,3 @@
-/**
- * Map geometry for the open-world HUD, pure so it is tested in Node: which area the
- * map shows, the explored-chunk bitset, the GPS route over the road graph, and the
- * pixels of one map chunk (rasterised from tiles, roads, buildings and blocks).
- * Drawing those pixels onto canvases lives in mapdraw.ts.
- */
 import { skyMask } from "../../assets/skyFloor";
 import { Tile, type Area, type BuiltWorld, type GameSpec, type MapMarker, type ObjectiveTarget, type RoadGraph, type SimState } from "@gen/spec";
 
@@ -12,20 +6,13 @@ export interface Pt {
   y: number;
 }
 
-/* --------------------------------------------------------------- the area */
-
 export interface MapView {
-  /** The open area the map draws (the parent when the player is inside an interior). */
   area: Area;
-  /** Where the player is on that map: their position, or the door of the building they are in. */
   player: Pt | null;
-  /** Heading of the player (or their vehicle) in radians, 0 = east. */
   dir: number;
-  /** Name of the building the player is inside, else "". */
   inside: string;
 }
 
-/** The open area for the map, or null when the game has none (or the world is missing). */
 export function mapArea(world: BuiltWorld | undefined, areaId: string): Area | null {
   if (!world) return null;
   const here = world.areas[areaId];
@@ -35,7 +22,6 @@ export function mapArea(world: BuiltWorld | undefined, areaId: string): Area | n
   return null;
 }
 
-/** Where the player is drawn on the open map. */
 export function mapView(world: BuiltWorld | undefined, state: SimState): MapView | null {
   const area = mapArea(world, state.areaId);
   if (!area) return null;
@@ -50,7 +36,6 @@ export function mapView(world: BuiltWorld | undefined, state: SimState): MapView
   return { area, player: at, dir: -Math.PI / 2, inside: poi?.name ?? "" };
 }
 
-/** A marker's position on the open map: its own point, or the door of the interior it is in. */
 export function markerPoint(area: Area, m: MapMarker, entities?: SimState["entities"]): Pt | null {
   if (m.area === area.id) {
     const live = m.entity !== undefined ? entities?.find((e) => e.id === m.entity) : undefined;
@@ -60,9 +45,6 @@ export function markerPoint(area: Area, m: MapMarker, entities?: SimState["entit
   return poi ? poi.door ?? { x: poi.x, y: poi.y } : null;
 }
 
-/* ------------------------------------------------------------ exploration */
-
-/** Decodes `OpenView.explored` (base64, bit i = chunk i). Empty or bad input means nothing explored. */
 export function decodeExplored(b64: string): Uint8Array<ArrayBuffer> {
   if (!b64) return new Uint8Array(0);
   try {
@@ -80,7 +62,6 @@ export function isExplored(bits: Uint8Array, chunk: number): boolean {
   return b !== undefined && (b & (1 << (chunk & 7))) !== 0;
 }
 
-/** Inverse of decodeExplored, for mocks and tests. */
 export function encodeExplored(chunks: Iterable<number>, count: number): string {
   const bytes = new Uint8Array(Math.ceil(count / 8));
   for (const c of chunks) if (c >= 0 && c < count) bytes[c >> 3]! |= 1 << (c & 7);
@@ -93,8 +74,6 @@ export function chunkGrid(area: Area): { size: number; cols: number; rows: numbe
   const size = area.open?.chunk ?? 32;
   return { size, cols: Math.ceil(area.w / size), rows: Math.ceil(area.h / size) };
 }
-
-/* ------------------------------------------------------------------ route */
 
 interface Adj {
   nbr: { to: number; len: number }[][];
@@ -122,7 +101,6 @@ function adjacency(g: RoadGraph, water: boolean): Adj {
   return water ? c.water : c.land;
 }
 
-/** Index of the road node nearest a point that has at least one usable edge, or -1. */
 export function nearestNode(g: RoadGraph, p: Pt, water = false): number {
   const adj = adjacency(g, water);
   let best = -1, bd = Infinity;
@@ -138,7 +116,6 @@ export function nearestNode(g: RoadGraph, p: Pt, water = false): number {
   return best;
 }
 
-/** Shortest road path between two nodes (A*), as node indexes, or null when they are not connected. */
 export function roadPath(g: RoadGraph, from: number, to: number, water = false): number[] | null {
   if (from < 0 || to < 0) return null;
   if (from === to) return [from];
@@ -149,7 +126,6 @@ export function roadPath(g: RoadGraph, from: number, to: number, water = false):
   const closed = new Uint8Array(n);
   const goal = g.nodes[to]!;
   const h = (i: number) => Math.hypot(g.nodes[i]!.x - goal.x, g.nodes[i]!.y - goal.y);
-  // A binary heap of [f, node]; graphs are a few hundred nodes, so this stays tiny.
   const heap: [number, number][] = [];
   const push = (f: number, i: number) => {
     heap.push([f, i]);
@@ -201,11 +177,6 @@ export function roadPath(g: RoadGraph, from: number, to: number, water = false):
   return path.reverse();
 }
 
-/**
- * The GPS route from the player to a target: straight to the nearest road, along the
- * roads, and off the road to the target. Falls back to a straight line when the roads
- * do not connect the two (or when walking straight is shorter than reaching a road).
- */
 export function routeTo(g: RoadGraph | undefined, from: Pt, to: Pt, water = false): Pt[] {
   const direct = [from, to];
   if (!g || g.nodes.length < 2) return direct;
@@ -224,10 +195,6 @@ export function pathLength(pts: readonly Pt[]): number {
   return d;
 }
 
-/**
- * Where the route goes: the player's own waypoint while one is set, else the guide's
- * target (the next step), else the main quest's, as long as it is on this map.
- */
 export function routeGoal(state: SimState, area: Area): { at: Pt; label: string; own: boolean } | null {
   const wp = state.open?.waypoint;
   if (wp) return { at: wp, label: "Your waypoint", own: true };
@@ -237,11 +204,8 @@ export function routeGoal(state: SimState, area: Area): { at: Pt; label: string;
     const live = t.entity !== undefined ? state.entities.find((e) => e.id === t.entity) : undefined;
     return { at: live ? { x: live.x, y: live.y } : { x: t.x, y: t.y }, label: t.label, own: false };
   }
-  // Inside a building the target is its door out; on the world map, route from that door instead.
   return null;
 }
-
-/* ---------------------------------------------------------------- pixels */
 
 export type Rgb = readonly [number, number, number];
 
@@ -251,7 +215,6 @@ export interface MapPalette {
   groundDefault: Rgb;
   water: Rgb;
   deep: Rgb;
-  /** Open sky between floating islands (assets/skyFloor.ts): water for the sim, not drawn as water. */
   sky: Rgb;
   street: Rgb;
   avenue: Rgb;
@@ -313,7 +276,6 @@ const DARK: MapPalette = {
   block: Object.fromEntries(Object.entries(LIGHT.block).map(([k, v]) => [k, k === "light" ? v : scale(v, 0.5, [6, 6, 10])])),
 };
 
-/** Light parchment-like maps for the warm themes, dark night maps for the rest. */
 export function paletteFor(theme: string): MapPalette {
   return theme === "parchment" || theme === "cozy" ? LIGHT : DARK;
 }
@@ -321,7 +283,6 @@ export function paletteFor(theme: string): MapPalette {
 const roadCache = new WeakMap<Area, Uint8Array>();
 const buildingCache = new WeakMap<Area, Uint8Array>();
 
-/** Per tile: 0 nothing, 1 path, 2 street, 3 avenue; roads stamped from the graph at their width. */
 export function roadMask(area: Area): Uint8Array {
   const hit = roadCache.get(area);
   if (hit) return hit;
@@ -354,7 +315,6 @@ export function roadMask(area: Area): Uint8Array {
   return m;
 }
 
-/** Per tile: 1 when a building's footprint covers it. */
 export function buildingMask(area: Area): Uint8Array {
   const hit = buildingCache.get(area);
   if (hit) return hit;
@@ -368,7 +328,6 @@ export function buildingMask(area: Area): Uint8Array {
   return m;
 }
 
-/** Edits as a lookup: cell index to [tile, block index]. */
 export function editMap(cells: readonly number[] | undefined): Map<number, [number, number]> {
   const out = new Map<number, [number, number]>();
   if (!cells) return out;
@@ -376,7 +335,6 @@ export function editMap(cells: readonly number[] | undefined): Map<number, [numb
   return out;
 }
 
-/** Block kind for each block index of the world (index 0 is none). */
 export function blockKinds(world: BuiltWorld, spec: GameSpec): string[] {
   const byId = new Map((spec.blocks ?? []).map((b) => [b.id, b.kind]));
   return (world.blocks ?? [""]).map((id) => (id ? byId.get(id) ?? "rock" : ""));
@@ -388,11 +346,6 @@ const hash = (x: number, y: number) => {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
 
-/**
- * RGBA pixels of one chunk at `ppt` pixels per tile. District ground, water, cliffs,
- * roads, building roofs with an outline, and blocks (trees, rock, placed walls), with
- * the player's edits applied. Out-of-area tiles are transparent.
- */
 export function chunkPixels(
   area: Area, kinds: readonly string[], pal: MapPalette, chunk: number, ppt: number, edits?: Map<number, [number, number]>,
 ): { w: number; h: number; data: Uint8ClampedArray<ArrayBuffer> } {
@@ -435,7 +388,6 @@ export function chunkPixels(
         const kind = kinds[blk] ?? "rock";
         put(tx, ty, g);
         const c = pal.block[kind] ?? pal.cliff;
-        // Trees and plants are round blobs on the ground; walls and rock fill the tile.
         if (kind === "tree" || kind === "plant" || kind === "light") {
           const r = kind === "tree" ? ppt * 0.55 : ppt * 0.38;
           for (let py = 0; py < ppt; py++) for (let px = 0; px < ppt; px++) {
@@ -465,7 +417,6 @@ export function chunkPixels(
         continue;
       }
       if (sky?.[i]) {
-        // The void: pale sky, darker in a band along the islands' edges so each island stands out.
         const rim = land(tx - 1, ty) || land(tx + 1, ty) || land(tx, ty - 1) || land(tx, ty + 1);
         put(tx, ty, rim ? scale(pal.sky, 0.78) : n < 0.5 ? pal.sky : scale(pal.sky, 0.96));
       } else if (tile === Tile.Water) put(tx, ty, n < 0.5 ? pal.water : scale(pal.water, 0.97));
@@ -478,7 +429,6 @@ export function chunkPixels(
   return { w, h, data };
 }
 
-/** Chunks touched by a list of edited cells, so only those are redrawn. */
 export function chunksOfCells(area: Area, cells: readonly number[]): Set<number> {
   const { size, cols } = chunkGrid(area);
   const out = new Set<number>();

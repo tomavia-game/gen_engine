@@ -1,13 +1,3 @@
-/**
- * Study finding (round A, finding 6): "Fog and Rye" (cannery-row), an open-world city made as tough, shipped with
- * victor_krall at health x1.34, damage x0.32 from the mid-bot auto-balance, and the bot never died. This prints
- * the practised profile's verdict on the shipped multipliers, then what the open-world human pass steers the boss
- * to at each difficulty (the fixture cloned with meta.difficulty set; mission playtests from its own seed first).
- *
- *   tsx scripts/cannery-row.ts [difficulty,...]
- *
- * One JSON line per row: { row, difficulty, profile, midBalance, balance, boss, verdict, passMs, playtestMs, note }.
- */
 import { readFileSync } from "node:fs";
 import "../src/index";
 import { parseSpec, type Difficulty } from "@gen/spec";
@@ -25,7 +15,6 @@ for (const row of diffs) {
   const worldFor = (s: number) => buildWorld(spec, s);
   const plan = missionPlan(spec);
   const t0 = performance.now();
-  // The shipped row plays with the shipped multipliers (no mid-bot balancing); the others balance as verify does.
   const rep = openPlaytests(spec, worldFor, { seeds: [spec.meta.seed], plan, escape: false, extras: false, ...(row === "shipped" ? { withBalance: raw.balance } : {}) });
   const playtestMs = Math.round(performance.now() - t0);
   const failed = rep.runs.filter((r) => (r.kind === "story" || r.kind === "finale") && r.outcome !== "done").map((r) => `${r.quest}:${r.outcome}${r.stuck ? ` (${r.stuck.note.slice(0, 120)})` : ""}`);

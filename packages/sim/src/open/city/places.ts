@@ -1,13 +1,3 @@
-/**
- * Where job things go: fares at the kerb out of sight, destinations a route of the right
- * length away by road, doors to deliver to, and spots for criminals and bounties. Every
- * choice is drawn with g.rand() and only in districts the player can reach now, so a
- * fare never asks for a sealed district and a target never stands behind a locked bridge.
- *
- * Routing reuses the missions' road routes (roadDistance) and the vehicle system's road
- * net; the spawn rules are the core's (`spawnOk` for harmless things, `hostileSpawnOk`
- * for anything that fights).
- */
 import { districtAt, inPlace, type Area } from "@gen/spec";
 import type { Game } from "../../game";
 import { gateOpen } from "../../logic/gates";
@@ -18,33 +8,23 @@ import { roadNet, sidewalkOffset, lanePoint } from "../vehicles";
 export interface Place {
   x: number;
   y: number;
-  /** What is there: a place name or "the marked door". */
   label: string;
-  /** "at Glass Plaza in the Glass Mile" / "in Harbor Row". */
   where: string;
-  /** Road length from the start, when measured. */
   len: number;
 }
 
-/** "in Harbor Row" for a point of the open area. */
 export function districtPhrase(g: Game, a: Area, x: number, y: number): string {
   const id = districtAt(a, x, y);
   const name = g.spec.regions.find((r) => r.id === id)?.name ?? "";
   return name ? inPlace(name) : "";
 }
 
-/** "at Glass Plaza in the Glass Mile", without repeating a name the district shares. */
 export function atPlace(g: Game, a: Area, name: string, x: number, y: number): string {
   const d = districtPhrase(g, a, x, y);
   if (!name) return d;
   return d && !d.toLowerCase().includes(name.toLowerCase()) ? `at ${name} ${d}` : `at ${name}`;
 }
 
-/**
- * Districts the player can reach now: those already visited, and from them every
- * neighbour whose connection has no gate or an open one (tool and vehicle crossings
- * count only once visited: the guide's own rule).
- */
 export function reachableDistricts(g: Game): Set<string> {
   const open = new Set(g.spec.regions.filter((r) => r.layout === "top_open").map((r) => r.id));
   const seen = new Set(g.d.regionsSeen.filter((r) => open.has(r)));
@@ -52,9 +32,6 @@ export function reachableDistricts(g: Game): Set<string> {
   if (a && g.area === a) seen.add(districtAt(a, g.player.x, g.player.y));
   if (!seen.size && g.spec.open) for (const r of g.spec.regions) if (r.layout === "top_open") { seen.add(r.id); break; }
   const queue = [...seen];
-  // One crossing per pair of districts, closed while any side's declaration of it is closed: a connection is often
-  // listed on both regions with the gate on only one of them (Harbor Row's bridge, listed plainly on the far side),
-  // and the world builds one gated crossing for the pair.
   const pairs = new Map<string, boolean>();
   const key = (u: string, v: string) => (u < v ? `${u}\n${v}` : `${v}\n${u}`);
   for (const r of g.spec.regions) {
@@ -85,7 +62,6 @@ export function reachableDistricts(g: Game): Set<string> {
   return seen;
 }
 
-/** Shuffle in place with the game's RNG. */
 function shuffle<T>(g: Game, list: T[]): T[] {
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(g.rand() * (i + 1)) % (i + 1);
@@ -94,11 +70,6 @@ function shuffle<T>(g: Game, list: T[]): T[] {
   return list;
 }
 
-/**
- * A destination a road route of min..max tiles from `from`: a named place's door when
- * one fits (half the time, or always when `named`), else a kerb on a street. The nearest
- * miss stands in when nothing fits (a small world), so a job always has somewhere to go.
- */
 export function routeDestination(g: Game, from: { x: number; y: number }, min: number, max: number, named: number, exclude: { x: number; y: number }[] = []): Place | null {
   const a = openArea(g);
   if (!a || g.area !== a) return null;
@@ -136,10 +107,6 @@ export function routeDestination(g: Game, from: { x: number; y: number }, min: n
   return best;
 }
 
-/**
- * A kerb out of sight for a fare to wait at: on a street of a reachable district, just
- * beyond what the player can see, never in view (`spawnOk`).
- */
 export function kerbOutOfSight(g: Game): { x: number; y: number } | null {
   const a = openArea(g);
   const net = roadNet(g);
@@ -152,7 +119,6 @@ export function kerbOutOfSight(g: Game): { x: number; y: number } | null {
   for (const ed of net.edges) {
     if (ed.kind === "water" || ed.kind === "path" || ed.len < 6) continue;
     const A = net.nodes[ed.a]!;
-    // Distance from the ring point to the edge's middle is enough to pick a nearby street.
     const d = (A.x + (ed.dx * ed.len) / 2 - pt.x) ** 2 + (A.y + (ed.dy * ed.len) / 2 - pt.y) ** 2;
     if (d < bd) (bd = d), (e = ed);
   }
@@ -163,14 +129,12 @@ export function kerbOutOfSight(g: Game): { x: number; y: number } | null {
   return { x: round2(at.x), y: round2(at.y) };
 }
 
-/** A walkable spot min..max tiles away where something hostile may appear now, in a reachable district. */
 export function hostileSpot(g: Game, min: number, max: number): { x: number; y: number } | null {
   const a = openArea(g);
   if (!a || g.area !== a) return null;
   const ok = reachableDistricts(g);
   const pt = ringPoint(g, min, max);
   if (!walkable(g, pt.x, pt.y) || !hostileSpawnOk(g, pt.x, pt.y) || !ok.has(districtAt(a, pt.x, pt.y))) return null;
-  // Clear around it, so a target does not stand wedged in a doorway.
   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (!walkable(g, pt.x + dx, pt.y + dy)) return null;
   return { x: round2(pt.x), y: round2(pt.y) };
 }

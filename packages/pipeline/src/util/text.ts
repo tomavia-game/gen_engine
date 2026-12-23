@@ -1,7 +1,5 @@
-/** Small text and id helpers shared by compile and the stages. */
 import { clipText, type ClipOptions } from "@gen/spec";
 
-/** lower_snake_case id that satisfies the spec's Id regex (^[a-z][a-z0-9_]{0,47}$). */
 export function slug(input: unknown, fallback = "x"): string {
   const s = String(input ?? "")
     .normalize("NFKD")
@@ -17,11 +15,6 @@ export function slug(input: unknown, fallback = "x"): string {
   return out;
 }
 
-/**
- * Truncate to max characters without cutting a sentence, a word or a title off
- * its name: whole sentences when they fit, else the last whole word with no
- * dangling "the", "of" or "Mr." (see `clipText` in @gen/spec).
- */
 export function clip(input: unknown, max: number, opts?: ClipOptions): string {
   return clipText(input, max, opts);
 }
@@ -34,7 +27,6 @@ export function words(s: string): string[] {
 }
 const STOP = new Set(["the", "a", "an", "of", "and", "with", "in", "on", "to", "for", "at", "by", "or", "is", "its"]);
 
-/** Token-overlap similarity in 0..1 (Dice coefficient on word sets plus a containment bonus). */
 export function similarity(a: string, b: string): number {
   if (!a || !b) return 0;
   if (a === b) return 1;
@@ -48,7 +40,6 @@ export function similarity(a: string, b: string): number {
   return Math.min(1, dice + contain);
 }
 
-/** FNV-1a 32-bit hash, for deterministic choices in code. */
 export function hash(s: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {
@@ -58,7 +49,6 @@ export function hash(s: string): number {
   return h >>> 0;
 }
 
-/** Deterministic PRNG (mulberry32). */
 export function rng(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -99,7 +89,6 @@ export function uniq<T>(xs: T[]): T[] {
   return [...new Set(xs)];
 }
 
-/** A slug not yet in `used` (suffixing _2, _3... within the 48-char limit). Adds it to `used`. */
 export function uniqueSlug(base: string, used: Set<string>): string {
   let id = base;
   for (let i = 2; used.has(id); i++) id = `${base.slice(0, 44).replace(/_+$/, "")}_${i}`;

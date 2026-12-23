@@ -10,7 +10,6 @@ import { dedupeShops, tidyAfterCut } from "./tidy";
 const side = (): GameSpec => parseSpec(FIXTURES.side_emberwake!);
 const top = (): GameSpec => parseSpec(FIXTURES.top_lanternfox!);
 
-/** Emberwake with the dash boots moved into the middle region, which the spine cuts, and text that sells them. */
 function bootsInTheMiddle(): GameSpec {
   const s = side();
   s.regions[0]!.beats = s.regions[0]!.beats.filter((b) => b.ref !== "ember_boots");
@@ -59,13 +58,10 @@ describe("leftovers after a cut (#20)", () => {
   it("a side quest asks for no more than the game holds, an altar nothing uses goes, a quest item is in one chest", () => {
     const before = top();
     const s = structuredClone(before);
-    // A side quest for five letters, of which the game places one.
     s.items.push({ ...s.items.find((i) => i.id === "letter_fen")!, id: "lost_shell", name: "Lost Shell" });
     s.regions[0]!.beats.push({ beat: "treasure", ref: "lost_shell" }, { beat: "treasure", ref: "lost_shell" });
     s.quests.push({ id: "shells", title: "Find the Lost Shells", desc: "Find 5 Lost Shells.", main: false, auto: true, stages: [{ text: "Find 5 Lost Shells", objective: { type: "collect", ref: "lost_shell", to: "", n: 5 }, then: [] }], rewards: [], next: "" });
-    // An altar whose quest was cut.
     s.objects.push(WorldObject.parse({ id: "lamp_altar", type: "altar", name: "Lamp Altar", region: s.regions[0]!.id, item: "letter_fen" }));
-    // A quest item placed twice.
     s.regions[1]!.beats.push({ beat: "treasure", ref: "last_letter" }, { beat: "treasure", ref: "last_letter" });
     const had = staticSupply(parseSpec(s), "last_letter").finite;
     const t = tidyAfterCut(before, parseSpec(s));
@@ -73,7 +69,6 @@ describe("leftovers after a cut (#20)", () => {
     expect(t.spec.objects.some((o) => o.id === "lamp_altar")).toBe(false);
     expect(staticSupply(t.spec, "last_letter").finite).toBeLessThan(had);
     expect(staticSupply(t.spec, "last_letter").finite).toBeGreaterThanOrEqual(1);
-    // The quest's own line follows its count once the text is refreshed.
     refreshText(t.spec, before);
     expect(t.spec.quests.find((q) => q.id === "shells")!.desc).toBe("Find 2 Lost Shells.");
   });
@@ -104,7 +99,6 @@ describe("no cut takes the last source of an item the game still asks for (round
     const { FIXTURES } = await import("@gen/spec/fixtures");
     const { staticSupply } = await import("@gen/verify");
     const before = structuredClone(FIXTURES.side_emberwake!);
-    // Three chests of the beacon key, and a stage that collects all three.
     const home = before.regions.find((r) => r.beats.some((b) => b.beat === "treasure" && b.ref === "beacon_key"))!;
     const i = home.beats.findIndex((b) => b.beat === "treasure" && b.ref === "beacon_key");
     home.beats.splice(i, 0, { beat: "treasure", ref: "beacon_key" }, { beat: "treasure", ref: "beacon_key" });

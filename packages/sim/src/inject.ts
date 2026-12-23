@@ -1,7 +1,3 @@
-/**
- * Injection hooks for verification: put the game into a specific situation
- * directly (no intermediate rewards or dialogue run).
- */
 import type { Injection } from "@gen/spec";
 import type { Entity } from "./entity";
 import type { Game } from "./game";
@@ -80,7 +76,6 @@ export function doInject(g: Game, inj: Injection): void {
   }
   if (inj.bossPhase) {
     let b = (s.entities as Entity[]).find((e) => e.kind === "boss" && e.ref === inj.bossPhase!.ref && e.alive);
-    // A boss held back until the waves are done (#68): the injected situation is the one after the last wave.
     const held = b ? undefined : g.area.spawns.find((sp) => sp.kind === "boss" && sp.ref === inj.bossPhase!.ref && sp.dormant);
     if (held) {
       (memory(g, g.area.id).objs.waves ??= {}).done = true;

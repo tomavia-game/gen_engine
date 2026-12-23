@@ -1,16 +1,3 @@
-/**
- * Writes made-up but well-formed results for every suite, so the site's /evals pages can be built
- * and checked before real runs exist. Nothing it writes is a measurement: never commit its output.
- *
- *   pnpm exec tsx packages/evals/scripts/demo-data.ts /tmp/evals-demo [--samples <dir>]
- *
- * Writes `<out>/index.json` and `<out>/runs/<suite>/*.json`; samples (tiny WebP files) go to
- * `<dir>/demo/...` (default `<out>/samples/demo/...`) and are referenced as `/eval-samples/demo/...`,
- * so copying `<dir>/demo` to `apps/web/public/eval-samples/demo` makes them load in a local build.
- *
- * The values come from a fixed hash, so the output is the same every time. Everything passes
- * through `EvalRun.parse` and `EvalIndex.parse`, so it is valid by construction.
- */
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
@@ -26,8 +13,6 @@ const out = path.resolve(args[0] ?? "/tmp/evals-demo");
 const si = args.indexOf("--samples");
 const sampleRoot = path.resolve(si >= 0 && args[si + 1] ? args[si + 1]! : path.join(out, "samples"));
 
-// ------------------------------------------------------------------ deterministic noise
-
 function hash(s: string): number {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
@@ -37,8 +22,6 @@ const between = (key: string, lo: number, hi: number) => lo + (hi - lo) * hash(k
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 const r6 = (n: number) => Math.round(n * 1e6) / 1e6;
 
-// ------------------------------------------------------------------ suites
-
 const m = (id: string, label: string, unit: MetricDef["unit"], better: MetricDef["better"], about: string, extra: Partial<MetricDef> = {}): MetricDef =>
   ({ id, label, unit, better, kind: "measured", about, ...extra });
 const j = (criterion: string, label: string, about: string, category?: MetricDef["category"]): MetricDef =>
@@ -46,7 +29,6 @@ const j = (criterion: string, label: string, about: string, category?: MetricDef
 
 interface DemoSuite {
   info: SuiteInfo;
-  /** Builds one item's metrics from a subject "strength" in [0, 1] and a noise key. */
   item(subject: SubjectDef, strength: number, item: string, rep: number): Partial<EvalItem> & { metrics: Record<string, number> };
   reps: number;
 }
@@ -81,7 +63,6 @@ const SUITES: DemoSuite[] = [
           j("style_fit", "Style fit (judged)", "Fit with the painted storybook family, scored 1 to 5 by blind judges.", "judged"),
           j("readability", "Readability at game size (judged)", "Whether the asset reads at the size it is shown in play, 1 to 5."),
         ].map((x) => ({ ...x, scope: "sheets" })),
-        // Edits of an existing sprite: only some models can edit, so these columns are their own block.
         m("edit.keptBase", "Kept the outline and palette of the base", "share", "higher", "Share of edits whose shape, foot line and colours stay near the input's.", { scope: "edits", category: "validity" }),
         m("edit.usable", "Usable edits", "share", "higher", "Share of edits that pass the measured checks and both judges accept as the same character.", { scope: "edits" }),
         m("edit.seconds", "Seconds per edit", "seconds", "lower", "Seconds from the request to a processed edit.", { scope: "edits", category: "speed_generation" }),
@@ -267,9 +248,6 @@ const SUITES: DemoSuite[] = [
   },
 ];
 
-// ------------------------------------------------------------------ subjects and runs
-
-/** A made-up strength per subject so rankings look plausible. */
 const STRENGTH: Record<string, number> = {
   "gpt-6-luna": 0.35, "gpt-6.1-terra": 0.55, "gpt-6.2-sol": 0.6, "gpt-6.2-astra": 0.8, "gpt-6.3-astra": 0.85,
   "claude-haiku-5-5": 0.45, "claude-sonnet-5-5": 0.75, "claude-opus-5-5": 0.9, "subq-savant-1.4": 0.3,
@@ -277,7 +255,6 @@ const STRENGTH: Record<string, number> = {
   "lineup-claude": 0.85, "lineup-openai": 0.7, "lineup-openai-next": 0.75, "lineup-savant": 0.3,
 };
 
-/** Subjects deliberately left out of a suite, so the method page has something to say about coverage. */
 const SKIP: Partial<Record<SuiteId, string[]>> = { elements: ["claude-opus-5-5", "gpt-6.1-terra"], "image-gen": ["gpt-image-2"] };
 
 const UNPRICED = new Set(["gpt-6.1-terra", "gpt-6.3-astra"]);
@@ -298,20 +275,13 @@ async function sample(suite: SuiteId, subject: string, item: string, k: number):
   return `/eval-samples/${rel.split(path.sep).join("/")}`;
 }
 
-/** The code and art library most demo runs share; some runs differ on purpose to show each reason a run is not ranked. */
 const CODE = "demo0000000000000000000000000000000tree2";
 const LIBRARY = "demo-library-manifest-sha256-1";
 
 interface MakeOpts { skipItems?: string[]; complete?: boolean; strengthShift?: number; onlyItems?: number; reps?: number; code?: string | null; library?: string; dirty?: boolean }
 
-/** A short, stable hash of item ids, as `Stat.itemsKey`. */
 const itemsKey = (ids: string[]) => Math.floor(hash([...new Set(ids)].sort().join("|")) * 0xffffffff).toString(16).padStart(8, "0");
 
-/**
- * The summary as the results contract has it: ok, seconds and dollars over every item; sheet columns
- * over sheet items only; edit columns (`edit.` ids, judged ones as `edit.judged.*`) over edit items
- * only; every stat with how many distinct items stand behind it and a key of their ids.
- */
 function scopedSummary(items: EvalItem[]): Record<string, Stat> {
   const isEdit = (i: EvalItem) => i.item.startsWith("edit-");
   const withItems = (sum: Record<string, Stat>, subset: EvalItem[], rename: (k: string) => string = (k) => k) => {
@@ -338,13 +308,11 @@ function scopedSummary(items: EvalItem[]): Record<string, Stat> {
 
 async function makeRun(suite: DemoSuite, subject: SubjectDef, date: string, commit: string, opts: MakeOpts = {}): Promise<EvalRun> {
   const k = Math.max(0, Math.min(1, (STRENGTH[subject.id] ?? 0.5) + (opts.strengthShift ?? 0)));
-  // Only the newer image models can edit a sprite: the edit items are their own scope.
   const canEdit = subject.id.startsWith("gpt-image-2.6");
   const list = suite.info.items.slice(0, opts.onlyItems ?? suite.info.items.length).filter((i) => !opts.skipItems?.includes(i.id) && (!i.id.startsWith("edit-") || canEdit));
   const out: EvalItem[] = [];
   for (const it of list) {
     for (let rep = 1; rep <= (opts.reps ?? suite.reps); rep++) {
-      // One item fails outright, to show how a failure looks.
       if (suite.info.id === "vector" && subject.id === "gpt-6-luna" && it.id === "padlock" && rep === 2) {
         out.push({ item: it.id, rep, ok: false, seconds: 30, usd: 0.0003, metrics: { valid: 0 }, error: "timed out after 30 s" });
         continue;
@@ -369,7 +337,6 @@ async function makeRun(suite: DemoSuite, subject: SubjectDef, date: string, comm
     commit, date, runner: subject.provider === "anthropic" || subject.id === "lineup-claude" ? "actions" : "workspace",
     inputs: {
       items: list.map((i) => i.id), hash: "demo" + hash(suite.info.id).toString(16).slice(2, 12), seeds: [1, 2],
-      // null: a file written before code and library were recorded.
       ...(opts.code === null ? {} : { code: opts.code ?? CODE, library: opts.library ?? LIBRARY }), ...(opts.dirty ? { dirty: true } : {}),
     },
     reps: opts.reps ?? suite.reps, spendUsd: spend, ...(UNPRICED.has(subject.id) ? { usdEstimated: true } : {}), seconds: r3(out.reduce((s, i) => s + i.seconds, 0)),
@@ -380,7 +347,6 @@ async function makeRun(suite: DemoSuite, subject: SubjectDef, date: string, comm
 rmSync(path.join(out, "runs"), { recursive: true, force: true });
 rmSync(path.join(sampleRoot, "demo"), { recursive: true, force: true });
 const runs: EvalRun[] = [];
-/** Runs that show each reason a run is not ranked (suite, subject, what differs). */
 const ODD: Record<string, { date?: string; opts: MakeOpts }> = {
   "vector|gpt-6-luna": { date: "2026-12-13T10:00:00.000Z", opts: { code: "demo0000000000000000000000000000000tree1" } },
   "vector|subq-savant-1.4": { date: "2026-12-15T12:00:00.000Z", opts: { dirty: true, code: "demo0000000000000000000000000000000tree3" } },
@@ -388,7 +354,6 @@ const ODD: Record<string, { date?: string; opts: MakeOpts }> = {
   "match|gpt-6-luna": { opts: { library: "demo-library-manifest-sha256-0" } },
   "match|claude-haiku-5-5": { date: "2026-12-12T10:00:00.000Z", opts: { code: null } },
   "image-gen|gpt-image-2.5-flare": { opts: { reps: 1 } },
-  // Eight of the nine sheets: measured on a different set of items, so never ranked with the others.
   "image-gen|gpt-image-2.5-sunburst": { opts: { skipItems: ["backdrop"] } },
   "games|lineup-savant": { opts: { reps: 2 } },
 };
@@ -399,10 +364,8 @@ for (const suite of SUITES) {
     runs.push(await makeRun(suite, s, odd?.date ?? "2026-12-15T10:00:00.000Z", "3accfd1e0000000000000000000000000000beef", odd?.opts));
   }
 }
-// Two runs of one subject: the newer one is the one leaderboards use.
 const vector = SUITES.find((s) => s.info.id === "vector")!;
 runs.push(await makeRun(vector, SUBJECTS.find((s) => s.id === "gpt-6.2-sol")!, "2026-12-14T09:00:00.000Z", "620582b000000000000000000000000000000000", { strengthShift: -0.2 }));
-// A newer run that is still being written: not latest.
 const games = SUITES.find((s) => s.info.id === "games")!;
 runs.push(await makeRun(games, SUBJECTS.find((s) => s.id === "lineup-openai")!, "2026-12-16T08:00:00.000Z", "4bbbbbb000000000000000000000000000000000", { complete: false, onlyItems: 2 }));
 
@@ -411,7 +374,6 @@ for (const r of runs) {
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify(r, null, 1) + "\n");
 }
-// buildIndex takes Suite objects only to describe them; the demo's descriptions replace that part.
 const stubs = SUITES.map((s) => ({ id: s.info.id, title: s.info.title, about: s.info.about, subjectKind: s.info.subjectKind, defaultReps: s.reps, seeds: [], items: [], metrics: [], limits: [], run: async () => ({ ok: false, usd: 0, metrics: {} }) }) satisfies Suite);
 const index = EvalIndex.parse({ ...buildIndex(runs, stubs), suites: SUITES.map((s) => s.info) });
 writeFileSync(path.join(out, "index.json"), JSON.stringify(index, null, 1) + "\n");

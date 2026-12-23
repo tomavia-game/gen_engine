@@ -1,8 +1,3 @@
-/**
- * Storylines are always new (ruling 21): the names close published games took reach the naming
- * stages as names to avoid, never through a pack, never across the mature rule, and a name the
- * finished game still shares is reported.
- */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec, ReferenceCard } from "@gen/spec";
@@ -26,7 +21,6 @@ const SIDE = FIXTURE_REQUESTS.side_emberwake!;
 const sideQuery = (mature = false) => queryOf({ axes: SIDE.axes, prompt: SIDE.prompt, mature });
 const EMBER = FIXTURES.side_emberwake!;
 
-/** A card of the emberwake fixture whose names are replaced. */
 const withTaken = (over: Partial<NonNullable<ReferenceCard["taken"]>>, card = fixtureCard("side_emberwake")): ReferenceCard => ({
   ...card, taken: { ...card.taken!, ...over },
 });
@@ -38,7 +32,6 @@ describe("the names a card records", () => {
     expect(t.title).toBe(EMBER.meta.title);
     expect(t.places).toEqual(expect.arrayContaining(EMBER.regions.map((r) => r.name)));
     expect(t.cast).toEqual(expect.arrayContaining([...EMBER.npcs.map((n) => n.name), ...EMBER.bosses.map((b) => b.name)]));
-    // Quest titles longer than the name rules allow (item 10) are not stored.
     expect(t.quests).toEqual(expect.arrayContaining(EMBER.quests.map((q) => admissibleTakenName(q.title)).filter(Boolean)));
     expect(fixtureCard("side_emberwake").taken).toEqual(t);
   });
@@ -65,7 +58,6 @@ describe("the names a card records", () => {
       };
       walk(pack);
       expect(strings.some((s) => s === "taken")).toBe(false);
-      // URLs are storage keys (the game's id, never a name); everything else is checked whole.
       for (const n of names) for (const s of strings) if (!/^https?:/.test(s)) expect(s, `pack string holds "${n}"`).not.toBe(n.toLowerCase());
       for (const n of names.filter((x) => x.includes(" "))) expect(JSON.stringify(pack).toLowerCase()).not.toContain(n.toLowerCase());
     });
@@ -84,7 +76,6 @@ describe("takenNames", () => {
 
   it("the bar is wider than reuse: a card of the same view and kind below useAt but above NAMES_NEAR_AT still gives names", () => {
     const card = withTaken({ hero: "Nib" });
-    // The same view, kind and genre, another combat and structure, no shared keyword: a score between the two bars.
     const far = { ...card, what: { ...card.what, axes: { ...card.what.axes, combat: "ranged", structure: "arena" }, keywords: ["unrelated"] } };
     const score = similarity(sideQuery(), far);
     expect(score).toBeGreaterThanOrEqual(NAMES_NEAR_AT);
@@ -236,8 +227,6 @@ describe("the name rules (code review 2, item 10)", () => {
   });
 });
 
-/* ------------------------------------------------------- with the fake model layer */
-
 async function prepared(spec: GameSpec, library: ReferenceCard[] | null, opts: { mature?: boolean; prompt?: string; notes?: string; planChanges?: string[]; planChanged?: string[] } = {}) {
   const clock = new VirtualClock();
   const meter = new CostMeter();
@@ -246,7 +235,6 @@ async function prepared(spec: GameSpec, library: ReferenceCard[] | null, opts: {
   if (library) h.host.loadReferences = async () => library;
   const i = await intake("a test game", h.host, { models, meter, clock });
   const state = opts.mature ? { ...(i.state as object), mature: ["violence"] } : i.state;
-  // A reviewed plan whose changes already hold `planChanged` (only what prepareRun reads of it).
   const plan: PlanState | null = opts.planChanged ? { v: 1, intake: state, answers: {}, brief: { regions: [] } as unknown as PlanState["brief"], story: null, changes: opts.planChanged } : null;
   const { run } = await prepareRun({
     jobId: "j", gameId: "g", prompt: opts.prompt ?? "a test game", answers: {}, intake: state, seed: 7, ...(opts.mature ? { mature: true } : {}),
@@ -313,7 +301,6 @@ describe("the naming stages", () => {
     const folded = await prepared(EMBER, card, { planChanged: ["Rename the hero to Luna."] });
     expect(folded.run.takenNames).toEqual(["Weight Shaft"]);
     expect(storedContext(folded.run, "brief")).not.toMatch(/\bLuna\b/);
-    // Not written by the creator: still avoided.
     expect((await prepared(EMBER, card, { prompt: "a lunar platformer" })).run.takenNames).toEqual(["Luna", "Weight Shaft"]);
   });
 
@@ -356,7 +343,6 @@ describe("a whole run with a taken name", () => {
     const r = await make([withTaken({ hero: EMBER.player.name, title: "", places: [], cast: [], quests: [] })]);
     expect(r.models.requests.find((q) => q.label === "brief")!.context).toContain(NAMES_HEADER);
     expect(notes(r)).toEqual([`name also used by another published game: ${EMBER.player.name} (hero)`]);
-    // The card this game leaves has its own names, for the next game.
     expect(r.output.reference!.taken!.hero).toBe(EMBER.player.name);
   });
 

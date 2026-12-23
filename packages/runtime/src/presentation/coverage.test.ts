@@ -8,7 +8,6 @@ const simText = readSimText();
 const ev = evaluate(simText);
 const table = coverageTable();
 
-/** Put a line into the SimEvent union, right after its declaration. */
 const withEvent = (line: string) => simText.replace(/export type SimEvent\s*=/, (m) => `${m}\n  | ${line}`);
 const withFlag = (key: string) => simText.replace(/export const Flag\s*=\s*\{/, (m) => `${m}\n  ${key}: 1 << 30,`);
 
@@ -55,7 +54,6 @@ describe("presentation coverage: the table follows the sim contract", () => {
   });
 
   it("skips planned rows until their kind lands, then holds them like any other", () => {
-    // destruct and Flag.Wrecked were written as planned rows before stream C landed them; they are normal rows now.
     expect(table.filter((r) => r.planned).map((r) => r.id)).toEqual([]);
     const soon = [...table, { id: "event:zz_soon:a", planned: "a later stream" }, { id: "flag:ZzSoon", planned: "a later stream" }];
     const before = checkContract(ev.contract, soon);
@@ -110,7 +108,6 @@ describe("presentation coverage: rules of the table", () => {
   });
 
   it("runs the 2D open-world flesh layer that the flesh2d and look2d probes test", () => {
-    // Renderer2D hands the open scene its effects, overlay and events; the scene runs the layer; the entity layer applies topLook.
     expect(codeOf("render2d/Renderer2D.ts")).toMatch(/buildOpenScene\([^)]*\{ fx: this\.fx, overlay: this\.entities\.overlay \}\)/);
     expect(codeOf("render2d/Renderer2D.ts")).toMatch(/this\.cur\.open\?\.frame\([^)]*, events\)/);
     expect(codeOf("render2d/open/index.ts")).toMatch(/fl\.frame\(state, events, dt, flesh\?\.fx/);

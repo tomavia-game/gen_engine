@@ -1,27 +1,16 @@
-/**
- * Clues shown to a suspect (#64). An item whose text tells the player to "show it to X" promises
- * a moment in X's conversation: something X says when the player has the item. With no line
- * gated on `has_item` that item in X's conversation (and no deliver stage handing it to X), the
- * player can show it to no one. Compile builds the line (packages/pipeline/src/compile/clues.ts)
- * or drops the sentence; a stored spec that still has the promise gets a warning.
- */
 import type { GameSpec } from "@gen/spec";
 import type { Ctx } from "./context";
 
-/** "Show it to Captain Holt in the Frozen Garden." -> "Captain Holt". */
 const SHOW = /(?:^|[.!?]\s+)(Show (?:it|this|them) to ((?:(?:Mr|Mrs|Ms|Dr|St)\.\s+)?[A-Z][^.!?]*?))(?:\s+(?:in|at|on|by|near)\s+[^.!?]*)?[.!?](?=\s|$)/;
 
 export interface UnshownClue {
   item: string;
-  /** The person the text names, when the game has them with a conversation. */
   npc?: string;
-  /** The sentence that makes the promise, as written. */
   sentence: string;
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/^the\s+/, "").trim();
 
-/** Whether `dialogue` has a start or choice gated on holding `item`. */
 export function gatedOn(spec: GameSpec, dialogue: string, item: string): boolean {
   const d = spec.dialogues.find((x) => x.id === dialogue);
   if (!d) return false;
@@ -29,7 +18,6 @@ export function gatedOn(spec: GameSpec, dialogue: string, item: string): boolean
   return (d.starts ?? []).some((st) => has(st.if)) || (d.nodes ?? []).some((n) => (n.choices ?? []).some((c) => has(c.if)));
 }
 
-/** Items whose text says "show it to X" that X's conversation has nothing for. */
 export function unshownClues(spec: GameSpec): UnshownClue[] {
   const out: UnshownClue[] = [];
   for (const it of spec.items) {

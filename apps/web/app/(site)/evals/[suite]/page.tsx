@@ -36,7 +36,6 @@ export default async function SuitePage({ params }: Props) {
   const metrics = suite ? reportedMetrics(suite, latest) : [];
   const best = bestPerColumn(metrics, latest);
   const unranked = new Map(suite ? unrankedRuns(index, suite).map((u) => [u.entry.subject.id, u.reasons] as const) : []);
-  // Said where the items are listed: which of them the ranked runs really cover (from the runs).
   const rankedRuns = runs.filter((r) => !unranked.has(r.subject.id));
   const covers = suite ? coverageSentence(itemCoverage(suite.items, rankedRuns, allRuns.filter((e) => !rankedRuns.some((r) => r.id === e.id)).map(loadRun))) : null;
   const picks = chartPicks(metrics);
@@ -45,21 +44,15 @@ export default async function SuitePage({ params }: Props) {
   const items = itemOrder(suite, runs);
   const itemLabel = (i: string) => items.find((x) => x.id === i)?.label ?? i;
   const subjects = latest.map((e) => ({ id: e.subject.id, label: e.subject.label }));
-  // The same note often applies to several runs ("no list price"): say it once, with who it is about.
   const noteMap = new Map<string, string[]>();
   for (const r of runs) for (const t of new Set([...r.limits.filter((l) => !suite?.limits.includes(l)), ...r.notes])) (noteMap.get(t) ?? noteMap.set(t, []).get(t)!).push(r.subject.label);
   const notes = [...noteMap.entries()];
   const notesFor = new Set(runs.filter((r) => r.notes.length || r.limits.some((l) => !suite?.limits.includes(l))).map((r) => r.subject.id));
-  // A suite whose columns carry a scope (sheets, edits) shows one table per scope, each with only the
-  // models that report it, so no column or ranking mixes different sets of items.
   const scoped = hasScopes(metrics);
   const blocks = scopeBlocks(metrics);
   const allMetrics = suite?.metrics ?? metrics;
-  // Samples follow the same blocks: an item goes under the scope whose columns it reports. The common block of whole
-  // games is computed by the index across line-ups, not a set of items, so it has no samples of its own.
   const itemGroups = sampleGroups(metrics, items, runs);
   const itemScoped = hasItemScopes(metrics);
-  // The games behind the common block, named in its heading.
   const runById = new Map(runs.map((r) => [r.id, r]));
   const commonLabels = commonItemLabels(latest, (e) => runById.get(e.id)?.items ?? [], items);
   const scatterPoints = picks.scatter

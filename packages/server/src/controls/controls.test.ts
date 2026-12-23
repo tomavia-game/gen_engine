@@ -1,8 +1,3 @@
-/**
- * Controls a creator sets (docs/feedback/streams/d-controls.md): on the design sheet (start,
- * through the plan review, into the built spec) and after the build (POST
- * /api/games/:id/controls) on the fake pipeline.
- */
 import { describe, expect, it } from "vitest";
 import type { GameBundle, GameRecord, Job } from "@gen/spec";
 import type { ApiHandler } from "../handler";
@@ -24,7 +19,6 @@ async function bundleOf(handler: ApiHandler, url: string): Promise<GameBundle> {
   return body<GameBundle>(await handler(req("GET", pathOf(url))));
 }
 
-/** Makes a game through the sheet and returns its record and the creator's token. */
 async function makeGame(handler: ApiHandler, start: Record<string, unknown>): Promise<{ game: GameRecord; token: string; job: Job }> {
   const j = await create(handler);
   const res = await handler(req("POST", `/api/jobs/${j.id}/start`, start));
@@ -73,7 +67,6 @@ describe("controls on the design sheet", () => {
     for (const bad of ["wasd", [1], { keyboard: { jump: "KeyZ" } }, { mouse: {} }, { keyboard: { jump: ["NotAKey"] } }]) {
       expect((await handler(req("POST", `/api/jobs/${j.id}/start`, { answers: { view: "side" }, controls: bad }))).status).toBe(400);
     }
-    // Nothing moved: the job can still start.
     expect((await handler(req("POST", `/api/jobs/${j.id}/start`, { answers: { view: "side" } }))).status).toBe(200);
   });
 
@@ -85,7 +78,6 @@ describe("controls on the design sheet", () => {
     );
     const token = started.job.editToken!;
     expect((await pollJob(handler, j.id, (x) => x.status === "review" || x.status === "failed")).status).toBe("review");
-    // A change request, then the build: both phases carry the controls.
     await handler(req("POST", `/api/jobs/${j.id}/approve`, { changes: "a bigger lake" }, { "x-edit-token": token }));
     await pollJob(handler, j.id, (x) => x.status === "review" || x.status === "failed");
     await handler(req("POST", `/api/jobs/${j.id}/approve`, {}, { "x-edit-token": token }));
@@ -98,14 +90,12 @@ describe("controls on the design sheet", () => {
   it("parseStartControls reads the kind from the answers and accepts either regional view when it cannot tell", () => {
     expect(parseStartControls(undefined, {})).toBeUndefined();
     expect(parseStartControls({}, {})).toBeUndefined();
-    // Top view: the pad's A is Talk and use; on a side view it would clash with Jump.
     expect(parseStartControls({ gamepad: { item: ["A"], interact: ["LB"] } }, { genre: "dungeon_crawler" })).toEqual({ gamepad: { item: ["A"], interact: ["LB"] } });
     expect(() => parseStartControls({ gamepad: { item: ["A"], interact: ["LB"] } }, { view: "open" })).toThrow(/both on LB/);
   });
 });
 
 describe("POST /api/games/:id/controls", () => {
-  /** A save with the edit token in the x-edit-token header (the only place the route reads it). */
   const save = (handler: ApiHandler, id: string, b: Record<string, unknown>, headers: Record<string, string> = {}) => {
     const { editToken, ...rest } = b;
     return handler(req("POST", `/api/games/${id}/controls`, rest, typeof editToken === "string" ? { "x-edit-token": editToken, ...headers } : headers));
@@ -117,10 +107,8 @@ describe("POST /api/games/:id/controls", () => {
     const controls = { keyboard: { jump: ["KeyZ"] } };
     const inBody = await handler(req("POST", `/api/games/${game.id}/controls`, { editToken: token, controls }));
     expect(inBody.status).toBe(401);
-    // A page loaded before the change still sends the token in the body: it is told to reload, plainly.
     expect((await body<{ error: string }>(inBody)).error).toBe("This page is out of date. Reload it, then save the controls again.");
     expect((await handler(req("POST", `/api/games/${game.id}/controls?editToken=${encodeURIComponent(token)}`, { controls }))).status).toBe(401);
-    // A wrong token in the body does not spoil a right one in the header: the body is not read for it.
     const both = await handler(req("POST", `/api/games/${game.id}/controls`, { editToken: "wrong-token", controls }, { "x-edit-token": token }));
     expect(both.status).toBe(200);
     expect((await body<{ game: GameRecord }>(both)).game.version).toBe(game.version + 1);
@@ -142,7 +130,6 @@ describe("POST /api/games/:id/controls", () => {
     const res = await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["KeyZ"] } } });
     expect(res.status).toBe(200);
     const { game: g1 } = await body<{ game: GameRecord }>(res);
-    // Every finished game is published as version 1, so a save makes version 2.
     expect(g1).toMatchObject({ published: true, version: game.version + 1 });
     expect(g1.specUrl).not.toBe(game.specUrl);
     const after = await bundleOf(handler, g1.specUrl);
@@ -167,10 +154,8 @@ describe("POST /api/games/:id/controls", () => {
     const { controls: _c, ...rest2 } = v2.spec;
     expect({ ...v2, spec: rest2 }).toEqual(v1);
     expect((await handler(req("GET", pathOf(g2.assetsUrl)))).status).toBe(200);
-    // v1 stays as it was.
     expect("controls" in (await bundleOf(handler, pub.game.specUrl)).spec).toBe(false);
 
-    // The same controls again: no new version.
     const same = (await body<{ game: GameRecord }>(await save(handler, game.id, { editToken: token, controls }))).game;
     expect(same.version).toBe(2);
     expect(same.specUrl).toBe(g2.specUrl);
@@ -201,11 +186,9 @@ describe("POST /api/games/:id/controls", () => {
     const { game, token } = await makeGame(handler, { answers: { view: "side" } });
     const none = (await body<{ game: GameRecord }>(await save(handler, game.id, { editToken: token, controls: {} }))).game;
     expect(none.version).toBe(game.version);
-    // Defaults spelled out are no change either.
     const spelled = (await body<{ game: GameRecord }>(await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["Space"] } } }))).game;
     expect(spelled.version).toBe(game.version);
 
-    // A revision really running on the game (its job exists and is running) refuses the save.
     const stored = (await storage.getGame(game.id))!;
     const now = Date.now();
     await storage.putJob({ id: "jobbeingrevised01", status: "running", prompt: "make it harder", revision: { gameId: game.id, n: 1 }, gameId: game.id, stages: [], pct: 10, reveal: {}, createdAt: now, updatedAt: now, ip: "test" });
@@ -215,8 +198,6 @@ describe("POST /api/games/:id/controls", () => {
     expect((await body<{ error: string }>(busy)).error).toMatch(/being revised/);
     expect((await storage.getGame(game.id))!.version).toBe(game.version);
 
-    // A `revisingJobId` left behind by a job that is gone does not refuse saves for good (code review 5, finding 7):
-    // the route asks activeRevision, which clears it.
     await storage.putGame({ ...(await storage.getGame(game.id))!, revisingJobId: "jobthatisgone0001" });
     const free = await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["KeyZ"] } } });
     expect(free.status).toBe(200);
@@ -227,7 +208,6 @@ describe("POST /api/games/:id/controls", () => {
     const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "30" });
     const { game, token } = await makeGame(handler, { answers: { view: "side" } });
     const stored = (await deps.storage.getGame(game.id))!;
-    // A game made before automatic publishing: version 0, not listed.
     await deps.storage.putGame({ ...stored, published: false, version: 0 });
     const res = await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["KeyZ"] } } });
     expect(res.status).toBe(200);
@@ -235,7 +215,6 @@ describe("POST /api/games/:id/controls", () => {
     expect(g).toMatchObject({ published: false, version: 0 });
     expect((await bundleOf(handler, g.specUrl)).spec.controls).toEqual({ keyboard: { jump: ["KeyZ"] } });
 
-    // Two writers: the record moved on after this save read it.
     const now = (await deps.storage.getGame(game.id))!;
     const { saveGameControls } = await import("./save");
     await deps.storage.putGame({ ...now, version: 3 });
@@ -250,7 +229,6 @@ describe("POST /api/games/:id/controls", () => {
     const keys = ["KeyZ", "KeyX"];
     for (let i = 0; i < CONTROLS_SAVES_PER_DAY; i++) {
       expect((await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: [keys[i % 2]!] } } })).status).toBe(200);
-      // The same again changes nothing and is not counted.
       expect((await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: [keys[i % 2]!] } } })).status).toBe(200);
     }
     const over = await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["KeyC"] } } });

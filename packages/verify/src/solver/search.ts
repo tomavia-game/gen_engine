@@ -1,26 +1,3 @@
-/**
- * Abstract state search over the progression model.
- *
- * States hold regions reached, items, abilities, flags, variables, quest
- * stages, bosses defeated, gates opened and one-shot sources used. Events that
- * only add facts and cannot be regretted (entering an open region, picking up
- * treasure, quest stages whose condition already holds, farming renewable
- * drops) run eagerly inside `closure`. Events where order or choice matters
- * branch: using a key on a door, talking to an NPC (each dialogue path is a
- * branch), using an object, fighting a boss, buying with finite money, and
- * time- or health-based rule triggers.
- *
- * Approximations: `chance` and `hp_pct` conditions count as true; repeatable
- * rules fire once per abstract occasion; item counts cap at CAP (renewable
- * items are INF). The search stops at `maxStates` and says so.
- *
- * Open worlds (`Model.open`, see ../open/model.ts for the assumptions) add tool
- * tiers, mining and crafting (eager when renewable, a branch when it consumes
- * finite items), missions offered by givers (accepting and abandoning are
- * branches; one mission is active at a time), the new objectives, money,
- * reputation and vehicles. Clock, wanted and crime triggers are occasions the
- * player can bring about, like timers.
- */
 import type { Action, Cond, Gate, Objective, Recipe } from "@gen/spec";
 import { INF, type Model } from "./model";
 import { GIVING_OBJECTS } from "../supply";
@@ -45,32 +22,23 @@ export interface Union {
   flags: Set<string>;
   bosses: Set<string>;
   opened: Set<string>;
-  /** Quest id to the highest stage index reached (stages.length = done). */
   quests: Map<string, number>;
   rules: Set<number>;
   pos: Map<string, number>;
   talked: Set<string>;
   interacted: Set<string>;
   enemies: Set<string>;
-  /** Teach beats (by "region:index") reachable without their ability. */
   teachEarly: Set<string>;
-  /* Open world. */
-  /** Tool kind to the highest tier held. */
   tools: Map<string, number>;
-  /** Vehicle kinds the player can drive. */
   vehicleKinds: Set<string>;
-  /** Highest reputation reached per tracked faction. */
   rep: Map<string, number>;
-  /** Recipes craftable at some point. */
   recipes: Set<string>;
-  /** Blocks minable at some point. */
   mines: Set<string>;
 }
 
 export interface SearchResult {
   nodes: Node[];
   complete: boolean;
-  /** Nodes where the game is won (by the condition or by an action). */
   winning: number[];
   union: Union;
   ms: number;
@@ -78,10 +46,8 @@ export interface SearchResult {
 
 type Trigger = { on: string; ref?: string; n?: number; region?: string };
 
-/** Triggers whose rule ref may be empty for "any" (an enemy of any kind, any property, any job, any animal, any place). */
 const ANY_REF = new Set(["enemy_defeated", "property_bought", "job_done", "tamed", "discovered"]);
 
-/** The trigger a finished stage of these objectives fired in play, with the objective's ref (fleshing out, docs/FLESHOUT.md). */
 const STAGE_TRIGGERS: Partial<Record<Objective["type"], string>> = { buy: "property_bought", job: "job_done", tame: "tamed", discover: "discovered" };
 
 const compare = (a: number, op: string, b: number): boolean => {
@@ -96,7 +62,6 @@ const compare = (a: number, op: string, b: number): boolean => {
   }
 };
 
-/** Stages a conversation never completes: they must be played (logic/dialogue.ts in the sim). */
 const CONVO_PLAYED: ReadonlySet<string> = new Set(["defeat", "survive", "defend", "clear"]);
 
 export class Engine {
@@ -106,23 +71,15 @@ export class Engine {
     quests: new Map(), rules: new Set(), pos: new Map(), talked: new Set(), interacted: new Set(), enemies: new Set(),
     teachEarly: new Set(), tools: new Map(), vehicleKinds: new Set(), rep: new Map(), recipes: new Set(), mines: new Set(),
   };
-  /** The open-world model, when the game has one. */
   private readonly o?: OpenModel;
-  /** Items whose count matters beyond "held": using them as keys must branch. */
   private readonly countedItems = new Set<string>();
   private readonly currency: string;
   private readonly regionFoes = new Map<string, string[]>();
   private readonly bossMinions = new Map<string, string[]>();
   private readonly objectsById: Map<string, Model["objects"][number]>;
-  /** Some enemy drops something or some rule listens for enemy defeats. */
   private readonly farmable: boolean;
   private readonly teach: { region: string; idx: number; ability: string; key: string }[] = [];
 
-  /**
-   * Paced (open worlds, for the mission plan): mine and craft only what the active
-   * missions' stages need, so the state at each mission's start is what the missions
-   * before it produced rather than everything the world allows.
-   */
   constructor(readonly m: Model, readonly paced = false) {
     const spec = m.spec;
     for (const q of spec.quests) for (const st of q.stages) {
@@ -145,8 +102,6 @@ export class Engine {
       if (!earlier.length) this.teach.push({ region: r.id, idx: i, ability: b.ref, key: `${r.id}:${i}` });
     });
   }
-
-  /* ------------------------------------------------------------ queries */
 
   winCondition(s: S): boolean {
     const w = this.m.spec.win;
@@ -220,20 +175,17 @@ export class Engine {
     return this.isOpen(this.m.objectGate.get(id), s);
   }
 
-  /** Enemies the player can meet in this state (region mixes, spawns, boss minions, and their minions). */
   enemies(s: S, P: Map<string, number>): Set<string> {
     const out = new Set<string>();
     const addAll = (ids: readonly string[]) => { for (const id of ids) for (const e of this.minionClosure(id)) out.add(e); };
     for (const r of s.regions) addAll(this.regionFoes.get(r) ?? []);
     for (const id of s.spawned) addAll([id]);
-    // The law answers crimes anywhere in the open world.
     if (this.o?.wanted) addAll(this.o.lawFoes);
     for (const [, b] of this.m.bossAt) if (this.at(P, b.region, b.pos)) addAll(this.bossMinions.get(b.value.id) ?? []);
     return out;
   }
 
   private readonly closureCache = new Map<string, string[]>();
-  /** An enemy plus the minions it brings, transitively; empty for unknown ids. */
   private minionClosure(id: string): string[] {
     let c = this.closureCache.get(id);
     if (!c) {
@@ -270,9 +222,7 @@ export class Engine {
       case "hp_pct": case "chance": return true;
       case "rep": return compare(this.repOf(s, c.ref), c.op, c.n);
       case "knows_recipe": { const known = this.known(s, c.ref); return c.op === "not" ? !known : known; }
-      // On foot is always possible; in a vehicle only when one can be had.
       case "in_vehicle": return c.op === "not" || (c.ref ? this.vehicleMatches(s, c.ref) : this.vehicleIds(s).size > 0);
-      // wanted, hour, night: states the player can bring about.
       default: return true;
     }
   }
@@ -280,8 +230,6 @@ export class Engine {
   conds(cs: Cond[], s: S, region?: string): boolean {
     return cs.every((c) => this.cond(c, s, region));
   }
-
-  /* ------------------------------------------------------------ effects */
 
   fire(s: S, t: Trigger): S[] {
     const idxs = this.m.rulesOn.get(t.on);
@@ -348,7 +296,6 @@ export class Engine {
     s.quests.set(qid, k + 1);
     let states = this.o ? this.stageYield(s, q.stages[k]!.objective) : [s];
     states = states.flatMap((x) => this.run(x, q.stages[k]!.then));
-    // A stage that bought, worked, tamed or found something fired that trigger in play.
     const o = q.stages[k]!.objective;
     const done = this.o ? STAGE_TRIGGERS[o.type] : undefined;
     if (done) states = states.flatMap((x) => this.fire(x, { on: done, ref: o.ref }));
@@ -364,11 +311,6 @@ export class Engine {
       .flatMap((x) => (q.next ? this.startQuest(x, q.next) : [x]));
   }
 
-  /**
-   * M1 acts: the current act is the lowest act with an unfinished story mission or finale
-   * (as in the sim's story/acts.ts); when it rises, act_began fires with its number. Act 1
-   * begins at the start of play.
-   */
   actBegan(s: S): S[] {
     const acts = this.m.spec.open?.story?.acts.length ?? 0;
     if (!acts) return [s];
@@ -419,20 +361,12 @@ export class Engine {
         if (a.text && this.m.ix.enemies.has(a.text)) s.spawned.add(a.text);
         return [s];
       case "unlock_recipe": if (this.o?.recipes.has(a.ref)) s.recipes.add(a.ref); return [s];
-      // In the sim an event updates the quests before its rules run (logic/index.ts signal), so a
-      // stage the event met (the accusation's flag, the table reached) is done before the rule's win.
       case "win": return this.settleStages(s).map((x) => { x.won = this.winCondition(x) ? 1 : 2; return x; });
       case "lose": s.lost = true; return [s];
       default: void region; return [s];
     }
   }
 
-  /**
-   * Run a node's or a choice's actions as the sim does (logic/dialogue.ts): an advance_quest
-   * completes only the stage current when the conversation opened (`at`; a quest started in it
-   * began at stage 0) and never a defeat, survive, defend or clear stage. A start_dialogue in the
-   * list continues the same conversation; actions fired by rules run plain.
-   */
   private runConvo(s: S, actions: Action[], at: Map<string, number>): S[] {
     let states = [s];
     for (const a of actions) {
@@ -451,7 +385,6 @@ export class Engine {
     return states;
   }
 
-  /** Complete every active stage the state already meets, as the sim's quest update does. */
   private settleStages(s: S, depth = 0): S[] {
     if (depth > 16 || this.terminal(s)) return [s];
     const P = this.positions(s);
@@ -459,11 +392,6 @@ export class Engine {
     return [s];
   }
 
-  /**
-   * Landmarks whose rules can end the game (a win or lose, directly or through a flag a flag_set
-   * rule reads). Their enter_landmark fires once, on the first approach, so when the player gets
-   * there is a choice: a branch, not an eager step that walks in the moment it is reachable.
-   */
   private endingLandmarks: Set<string> | null = null;
   private endsGame(ref: string): boolean {
     if (!this.endingLandmarks) {
@@ -500,15 +428,11 @@ export class Engine {
         });
       });
     };
-    // Clone before branching so sibling choices do not share mutations.
     const out = walk(s, start.node, new Set());
     this.depth--;
     return out;
   }
 
-  /* ------------------------------------------------------- objectives */
-
-  /** Objectives satisfied by the state itself (not by an action at a place). */
   stateMet(o: Objective, s: S, P: Map<string, number>, q = ""): boolean {
     switch (o.type) {
       case "reach": {
@@ -520,7 +444,6 @@ export class Engine {
         if (this.m.ix.bosses.has(o.ref)) return s.bosses.has(o.ref);
         return this.canDamage(s) && this.enemies(s, P).has(o.ref);
       case "collect": return s.count(o.ref) + (q ? this.handedLater(s, q, o.ref) : 0) >= o.n;
-      // Handed in before the stage came round: the sim's quest update passes it at once.
       case "deliver":
         if (q && this.handed(s, q, s.quests.get(q)!) >= o.n) return true;
         return !!this.o && this.openMet(o, s, P);
@@ -535,9 +458,6 @@ export class Engine {
     }
   }
 
-  /* ------------------------------------------------------- open world */
-
-  /** Highest tier of a tool kind the player holds (0: none). */
   toolTier(s: S, kind: string): number {
     let best = 0;
     for (const [id, t] of this.o!.tools) if (t.kind === kind && t.tier > best && s.count(id) > 0) best = t.tier;
@@ -553,11 +473,6 @@ export class Engine {
     return !!r && (r.known || s.recipes.has(recipe));
   }
 
-  /**
-   * Vehicles the player can drive: owned ones (start vehicle, give_vehicle, ownership
-   * items) and, with hotwire, parked and traffic vehicles of reached districts and
-   * vehicles that stage begin actions spawned.
-   */
   vehicleIds(s: S, ownedOnly = false): Set<string> {
     const o = this.o!;
     const out = new Set<string>(s.vehicles);
@@ -574,13 +489,11 @@ export class Engine {
     return out;
   }
 
-  /** Can the player drive a vehicle that is `ref` (a vehicle id or a vehicle kind)? */
   vehicleMatches(s: S, ref: string): boolean {
     for (const id of this.vehicleIds(s)) if (id === ref || this.o!.vehicles.get(id)?.kind === ref) return true;
     return false;
   }
 
-  /** Is a vehicle `ref` (id or kind) somewhere the player can get at it, whoever owns it? */
   vehiclePresent(s: S, ref: string): boolean {
     const match = (id: string) => id === ref || this.o!.vehicles.get(id)?.kind === ref;
     for (const v of s.spawnedVehicles) if (match(v)) return true;
@@ -612,7 +525,6 @@ export class Engine {
     return this.o!.mines.some((m) => m.block === station && m.regions.some((r) => s.regions.has(r)));
   }
 
-  /** Recipe usable now: known, station at hand, and every input held in the needed number. */
   craftable(s: S, r: Recipe): boolean {
     return this.known(s, r.id) && this.stationOk(s, r.station) && r.inputs.every((x) => s.count(x.item) >= x.n);
   }
@@ -622,7 +534,6 @@ export class Engine {
     return !!l && this.at(P, l.region, l.pos);
   }
 
-  /** The new objective types: satisfiable when their means exist (docs/OPENWORLD.md, "Progression solver"). */
   openMet(o: Objective, s: S, P: Map<string, number>): boolean {
     const om = this.o!;
     switch (o.type) {
@@ -645,7 +556,6 @@ export class Engine {
       }
       case "gather": return this.minable(s, o.ref);
       case "craft": return (om.recipesFor.get(o.ref) ?? []).some((r) => this.craftable(s, r));
-      // V1: an animal that can be tamed, with its food in hand, mined (hunted, grown) or craftable.
       case "tame": return (this.m.spec.creatures ?? []).some((c) => (c.kind === "pet" || c.kind === "herd" || c.kind === "steed") && !!c.food && (!o.ref || c.id === o.ref)
         && (s.count(c.food) > 0 || this.minable(s, c.food) || (om.recipesFor.get(c.food) ?? []).some((r) => this.craftable(s, r))));
       case "build": {
@@ -654,9 +564,6 @@ export class Engine {
         return [...om.blocks.values()].some((b) => (b.kind === "built" || b.kind === "light" || b.kind === "station") && !!b.item && s.count(b.item) > 0);
       }
       case "discover": return discoverMet(this.m.spec, o, s.regions);
-      // C1: a job is met where it starts (its place gives its vehicle; else that vehicle);
-      // jobs that bring targets down need a way to damage. Property: its door is reached
-      // (whether the story pays its price is city.buy_unaffordable, packages/verify/src/open/city.ts).
       case "job": {
         const job = this.m.spec.jobs?.find((j) => j.id === o.ref) ?? (o.ref ? undefined : this.m.spec.jobs?.[0]);
         if (!job) return false;
@@ -672,7 +579,6 @@ export class Engine {
     }
   }
 
-  /** What finishing a gather or craft stage leaves in hand: the item mined (renewable) or crafted. */
   private stageYield(s: S, o: Objective): S[] {
     if (o.type === "gather" && this.m.ix.items.has(o.ref)) return this.give(s, o.ref, INF);
     if (o.type !== "craft" || !this.m.ix.items.has(o.ref)) return [s];
@@ -707,17 +613,14 @@ export class Engine {
     return states;
   }
 
-  /** Money and reputation paid when a mission completes. */
   private missionRewards(s: S, qid: string): S[] {
     const m = this.m.ix.quests.get(qid)!.mission!;
     let states = this.giveMoney(s, rewardMoney(m.reward));
-    // A repeatable activity that pays can be run for money without end.
     if (m.repeat && m.reward > 0 && this.o!.currency && this.m.ix.items.has(this.o!.currency)) states = states.flatMap((x) => this.give(x, this.o!.currency, INF));
     for (const r of m.rep) states = states.flatMap((x) => this.addRep(x, r.faction, repPoints(r.n)));
     return states;
   }
 
-  /** Missions currently active (at most one by the rules of play). */
   activeMissions(s: S): string[] {
     const out: string[] = [];
     for (const [id, k] of s.quests) {
@@ -727,7 +630,6 @@ export class Engine {
     return out;
   }
 
-  /** Is a not-started mission on offer: requirements met and its giver or place reached? */
   offered(s: S, P: Map<string, number>, qid: string): boolean {
     const info = this.o!.missions.get(qid);
     if (!info || s.quests.has(qid)) return false;
@@ -744,7 +646,6 @@ export class Engine {
     return !!m.at && this.landmarkReached(P, m.at);
   }
 
-  /** Eager open-world steps: mining, renewable crafting, and occasions that cannot be regretted. */
   private eagerOpen(s: S): ((x: S) => S[]) | null {
     const o = this.o!;
     const want = this.paced ? this.relevant(s) : null;
@@ -784,10 +685,6 @@ export class Engine {
 
   private readonly relevantCache = new Map<string, Set<string>>();
 
-  /**
-   * Items the active stages need, with what makes them: recipe inputs and station items,
-   * and the tools that mine them or open the tool gates into a place a stage goes to.
-   */
   relevant(s: S): Set<string> {
     const o = this.o!;
     const stages = this.activeStages(s);
@@ -819,12 +716,8 @@ export class Engine {
     return out;
   }
 
-  /** Open-world branches: accept a mission, craft from finite inputs. */
   private branchesOpen(s: S, P: Map<string, number>, out: { label: string; run: (x: S) => S[] }[]): void {
     const o = this.o!;
-    // Play keeps one mission active at a time, but abandoning one is always possible, so any order of
-    // missions can be played. The search lets accepted missions run side by side instead of modelling
-    // abandon: the same orders, far fewer states.
     for (const id of o.missions.keys()) {
       if (this.offered(s, P, id)) out.push({ label: `accept mission ${id}`, run: (x) => this.startQuest(x, id) });
     }
@@ -848,12 +741,9 @@ export class Engine {
     return out;
   }
 
-  /* ------------------------------------------------------------ closure */
-
   private eager(s: S): ((x: S) => S[]) | null {
     if (this.terminal(s)) return null;
     const m = this.m;
-    // In an open world the finale mission's last stage completes on the same blow that wins (its rewards and "Mission passed").
     if (this.o && s.won === 0) {
       const P = this.positions(s);
       for (const { q, o } of this.activeStages(s)) if (this.stateMet(o, s, P, q)) return (x) => this.completeStage(x, q);
@@ -889,7 +779,6 @@ export class Engine {
       if (this.objectReady(s, P, ob.id)) return (x) => { x.used.add(`i:${ob.id}`); return this.give(x, ob.item, 1); };
     }
 
-    // Scattered copies: their number is the world stage's business; here they never run out.
     for (const [item, regions] of m.scatter) {
       if (s.count(item) < INF / 2 && m.ix.items.has(item) && [...regions].some((r) => s.regions.has(r))) return (x) => this.give(x, item, INF);
     }
@@ -908,7 +797,6 @@ export class Engine {
       const rich = !!this.currency && s.count(this.currency) >= INF / 2;
       for (const e of n.value.shop) {
         if (!m.ix.items.has(e.item) || s.count(e.item) >= INF / 2) continue;
-        // Paced (the mission plan): buy only what the active missions need.
         if ((e.price === 0 || rich) && (!this.paced || this.relevant(s).has(e.item))) return (x) => this.give(x, e.item, INF);
       }
     }
@@ -955,8 +843,6 @@ export class Engine {
     return out;
   }
 
-  /* ------------------------------------------------------------ branches */
-
   branches(s: S): { label: string; run: (x: S) => S[] }[] {
     if (this.terminal(s)) return [];
     const m = this.m;
@@ -985,7 +871,6 @@ export class Engine {
       }
     }
 
-    // A landmark whose rules end the game: when to walk up to it is the player's choice (endsGame).
     for (const i of m.rulesOn.get("enter_landmark") ?? []) {
       const r = m.rules[i]!;
       const l = m.landmarkAt.get(r.ref);
@@ -1007,15 +892,11 @@ export class Engine {
     if (this.canDamage(s)) {
       for (const [id, b] of m.bossAt) {
         if (s.bosses.has(id) || !this.at(P, b.region, b.pos)) continue;
-        // Paced: a boss a mission sends the player to fight is fought in that mission, not on a walk past its
-        // door before the mission is taken. The plan would end at that win and leave the missions after it
-        // (the last of the story, the finale) without a start, so no playtest would ever prove them.
         if (this.paced && !this.bossDue(s, id)) continue;
         out.push({ label: `defeat boss ${id}`, run: (x) => this.fightBoss(x, id) });
       }
     }
 
-    // object_destroyed (#69): an object with health may fall whenever enemies reach it; the player cannot rule that out.
     const occasions = ["timer", "at_time", "player_hp_below", "player_died", "object_destroyed"];
     if (this.o) {
       occasions.push("time_of_day", "night_began", "day_began");
@@ -1047,8 +928,6 @@ export class Engine {
     const talked = (o: Objective) => o.type === "talk" && o.ref === npcId;
     const handIn = (o: Objective) => o.type === "deliver" && o.to === npcId;
     if (!npc.dialogue) { this.handIn(s, npcId); return this.completeAt(s, talked, handIn); }
-    // As in the sim (logic/dialogue.ts): the stages are noted, then talking and handing in pass
-    // what they pass, then the conversation runs with its actions bound to the noted stages.
     const at = new Map([...s.quests].filter(([q, k]) => k < (this.m.ix.quests.get(q)?.stages.length ?? 0)));
     this.handIn(s, npcId);
     return this.completeAt(s, talked, handIn)
@@ -1068,14 +947,12 @@ export class Engine {
         return this.fire(x, { on: "flag_set", ref: ob.flag });
       });
     }
-    // Of the objects only an altar takes deliveries (the sim's tryDeliver runs from altar.use).
     states = states.flatMap((x) => (ob.type === "altar" && this.handIn(x, objId), this.completeAt(x,
       (o) => (o.type === "activate" && objectiveTargets(o, objId)) || (o.type === "defend" && o.ref === objId),
       (o) => o.type === "deliver" && o.to === objId)));
     return states.flatMap((x) => this.fire(x, { on: "interact", ref: objId, region: ob.region }));
   }
 
-  /** Complete active stages matched by `plain`, and deliveries matched by `deliver` once enough was handed in. */
   private completeAt(s: S, plain: (o: Objective) => boolean, deliver: (o: Objective) => boolean): S[] {
     for (const { q, o } of this.activeStages(s)) {
       if (plain(o) || (deliver(o) && this.handed(s, q, s.quests.get(q)!) >= o.n)) {
@@ -1085,17 +962,10 @@ export class Engine {
     return [s];
   }
 
-  /** Items handed in for stage `k` of quest `q`. */
   private handed(s: S, q: string, k: number): number {
     return s.got.get(`${q}#${k}`) ?? 0;
   }
 
-  /**
-   * As the sim's tryDeliver: meeting `to` hands over what every started quest still owes it, for
-   * the current stage and any later deliver stage, before a conversation opens. An item handed in
-   * early is gone from the bag, so a dialogue that would take it never sees it, and a collect
-   * stage counts it (handedInLater).
-   */
   private handIn(s: S, to: string): void {
     for (const [id, k] of s.quests) {
       const q = this.m.ix.quests.get(id);
@@ -1113,7 +983,6 @@ export class Engine {
     }
   }
 
-  /** What later deliver stages of quest `q` already hold of `item` (the sim's handedInLater). */
   private handedLater(s: S, q: string, item: string): number {
     const def = this.m.ix.quests.get(q);
     const k = s.quests.get(q);
@@ -1126,10 +995,8 @@ export class Engine {
     return n;
   }
 
-  /** Missions with a stage that asks for a boss's defeat, by boss (lazy). */
   private bossMissions: Map<string, string[]> | null = null;
 
-  /** Is one of the missions that ask for this boss's defeat under way (or does none ask for it)? */
   private bossDue(s: S, id: string): boolean {
     if (!this.bossMissions) {
       this.bossMissions = new Map();
@@ -1163,8 +1030,6 @@ export class Engine {
     });
   }
 
-  /* ------------------------------------------------------------ union */
-
   record(s: S): void {
     const u = this.union;
     const P = this.positions(s);
@@ -1187,12 +1052,6 @@ export class Engine {
     }
   }
 
-  /**
-   * A teach beat is early when some state reaches it without the ability.
-   * Beats with the ability's treasure earlier in the same region are exempt
-   * (the player walks past it first). Called on intermediate closure states too,
-   * because eager pickups would otherwise hide the moment before.
-   */
   private checkTeach(s: S, P = this.positions(s)): void {
     for (const t of this.teach) {
       if (!this.at(P, t.region, t.idx) || s.abilities.has(t.ability) || this.union.teachEarly.has(t.key)) continue;
@@ -1201,7 +1060,6 @@ export class Engine {
   }
 }
 
-/** Does an objective name this object (by id or id prefix)? */
 export function objectiveTargets(o: Objective, objId: string): boolean {
   if (o.type === "activate") return o.ref === objId || (!!o.ref && objId.startsWith(o.ref));
   if (o.type === "defend") return o.ref === objId;
@@ -1244,7 +1102,6 @@ export function search(m: Model, maxStates = 20_000, opts: { paced?: boolean } =
   return { nodes, complete, winning, union: e.union, ms: performance.now() - t0 };
 }
 
-/** The start before its closure: items, abilities, auto quests, game_start and the first region's rules. */
 export function initialStates(m: Model, e: Engine): S[] {
   const spec = m.spec;
   const init = new S();
@@ -1263,7 +1120,6 @@ export function initialStates(m: Model, e: Engine): S[] {
   return states;
 }
 
-/** Labels of the events from the start to node `i`. */
 export function trace(nodes: Node[], i: number): string[] {
   const out: string[] = [];
   for (let n = i; n >= 0 && nodes[n]!.parent >= 0; n = nodes[n]!.parent) out.push(nodes[n]!.label);

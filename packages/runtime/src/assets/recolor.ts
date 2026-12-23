@@ -1,13 +1,7 @@
-/**
- * Recolour shader. Rotates the asset's dominant hue band (centred on
- * `Asset.hue`) by the slot's `hue` while leaving other hues, greys and
- * outlines alone, then multiplies by `tint`. Used once per (asset, hue, tint)
- * to bake a texture, so sprites keep batching at runtime.
- */
 import { Container, Filter, GlProgram, Rectangle, Sprite, Texture, defaultFilterVert, type Renderer } from "pixi.js";
 import { rgb } from "./color";
 
-const fragment = /* glsl */ `
+const fragment = `
 in vec2 vTextureCoord;
 out vec4 finalColor;
 uniform sampler2D uTexture;
@@ -64,11 +58,6 @@ export class RecolorFilter extends Filter {
   }
 }
 
-/**
- * The same hue-band rotation on the CPU, one pass over the image. Used for
- * baking because it does not depend on render-to-texture state (the GPU bake
- * came back black on some drivers); runs once per (asset, hue, tint).
- */
 export function recolorCanvas(img: CanvasImageSource & { width: number; height: number }, centerDeg: number, shiftDeg: number, tint: number, bandDeg = 32): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = img.width;
@@ -110,14 +99,12 @@ export function recolorCanvas(img: CanvasImageSource & { width: number; height: 
   return c;
 }
 
-/** Bake a recoloured copy of a whole texture. The caller owns the result. */
 export function bakeRecolor(renderer: Renderer, tex: Texture, centerDeg: number, shiftDeg: number, tint: number): Texture {
   const res = tex.source.resource as (CanvasImageSource & { width: number; height: number }) | undefined;
   if (typeof document !== "undefined" && res && typeof res.width === "number") {
     try {
       return Texture.from(recolorCanvas(res, centerDeg, shiftDeg, tint));
     } catch {
-      /* fall through to the GPU bake */
     }
   }
   const sprite = new Sprite(tex);

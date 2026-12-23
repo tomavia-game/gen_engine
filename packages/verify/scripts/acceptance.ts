@@ -1,13 +1,3 @@
-/**
- * Full verification of reference games on several seeds, timed in plain Node
- * (vitest's module transform slows the bots several fold, so the acceptance
- * and performance tests run this script in a child process).
- *
- *   tsx scripts/acceptance.ts <fixture> [seed,seed,...]
- *
- * Prints one JSON line per seed: { fixture, seed, ok, won, ms, balance, outcomes }.
- * An empty seed list means the spec's own seed.
- */
 import { FIXTURES } from "@gen/spec/fixtures";
 import { verify } from "../src/pipeline";
 

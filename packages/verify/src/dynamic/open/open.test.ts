@@ -1,9 +1,3 @@
-/**
- * The open-world bot's parts on real generated worlds: road routes, the local window,
- * the ladder's tiers, start injections, issue messages, and two short missions played
- * for real (a survival mission of gathering, crafting and building, and a city escort).
- * The long acceptance runs are in open.acceptance.test.ts.
- */
 import { describe, expect, it } from "vitest";
 import { Tile, districtAt, parseSpec, type Area, type GameSpec, type Sim } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -39,8 +33,6 @@ describe("road routes", () => {
 
 describe("road routes by a district border", () => {
   it("end on the goal district's own roads when the ten nearest road points are all across the border", () => {
-    // From a real run: a furnace put down in a meadow under the caves' wall. The route back to it ran from a
-    // cave road straight at the wall, because every near road point was the caves' own.
     const area = buildWorld(fixture("open_sundered_vale"), 1).areas.open!;
     const roads = new RoadMap(area);
     const district = (q: { x: number; y: number }) => districtAt(area, q.x, q.y);
@@ -59,8 +51,6 @@ describe("road routes by a district border", () => {
       const last = r?.points[r.points.length - 2];
       if (!last || district(last) !== d) across++;
     }
-    // The reference world has dozens of such spots; before the wider look more than half of their routes came
-    // in across the border.
     expect(spots).toBeGreaterThan(20);
     expect(across).toBeLessThanOrEqual(spots / 10);
   });
@@ -68,7 +58,6 @@ describe("road routes by a district border", () => {
 
 describe("a long way round", () => {
   it("the tiles left along the road route shrink as the walker follows it", () => {
-    // The measure of headway where the straight distance does not help (a route that loops round a wall).
     const spec = fixture("open_sundered_vale");
     const world = buildWorld(spec, 1);
     const a = world.areas.open!;
@@ -105,9 +94,7 @@ describe("a long way round", () => {
       return bot.run(() => false, 5, walkIn ? () => walkIn(sim) : undefined);
     };
     expect(wait()).toMatchObject({ outcome: "timeout", seconds: 5 });
-    // Never taken: the run ends after one more cap.
     expect(wait(() => true)).toMatchObject({ outcome: "timeout", seconds: 10 });
-    // Taken three seconds in: the cap starts there.
     const start = createSim({ spec, world, seed: 1, autostart: true }).state.tick;
     const late = wait((sim) => sim.state.tick < start + 180);
     expect(late.outcome).toBe("timeout");
@@ -144,7 +131,6 @@ describe("window navigation", () => {
   });
 
   it("the walk up to someone beside a doorway stays off the doorway", () => {
-    // The door (column 4 of the top row) lies on the straight line from the walker to the person just past it.
     const a = area(["##########", "#........#", "#........#", "#........#", "##########"]);
     a.exits = [{ id: "to_den", rect: { x: 4, y: 1, w: 1, h: 1 }, toArea: "den", toAnchor: "" }];
     const walk = (beside: boolean) => {
@@ -166,15 +152,10 @@ describe("window navigation", () => {
     const shy = walk(true);
     expect(shy.onDoor).toBe(false);
     expect(shy.left).toBeLessThan(0.6);
-    // A goal that is the doorway itself (a place to walk into) keeps it open, as before.
     expect(walk(false).onDoor).toBe(true);
   });
 
   it("does not pace beside a waypoint it stands on at the edge of a doorway's trigger", () => {
-    // From a real run (city, seed 1, a tail on foot): the walker stood just above a shop door whose trigger
-    // reaches half a tile into the street. The path's first waypoint was the centre of the walker's own cell,
-    // inside the trigger's margin, so every step toward it was bent sideways off the doorway and it paced left
-    // and right for ten seconds while the person it followed walked away.
     const rows = Array.from({ length: 18 }, (_, y) => {
       if (y === 0 || y === 17) return "################";
       if (y === 6) return "#.###.##.......#";
@@ -201,7 +182,6 @@ describe("plans and reports", () => {
   it("the survival ladder is the pick tiers its tool gates need", () => {
     expect(ladderTools(fixture("open_sundered_vale"))).toEqual(["wood_pick", "stone_pick", "iron_pick"]);
     expect(ladderTools(fixture("open_saltmarrow"))).toEqual([]);
-    // Gates opened (the repair ladder's sure path removes them): no ladder left to prove, not every tool there is.
     const open = fixture("open_sundered_vale");
     for (const r of open.regions) for (const c of r.connections) if (c.gate?.kind === "tool") delete c.gate;
     expect(ladderTools(open)).toEqual([]);
@@ -214,7 +194,6 @@ describe("plans and reports", () => {
     spec.recipes!.push({ ...structuredClone(spec.recipes!.find((r) => r.item === "wood_pick")!), id: "r_wooden_pick", item: "wooden_pick" });
     expect(ladderTools(spec)).toEqual(["wood_pick", "stone_pick", "iron_pick"]);
     expect(ladderHeld(spec, { wooden_pick: 1 }, "wood_pick")).toBe(true);
-    // A higher tier in the bag stands on the lower rungs too; a lower one does not reach up.
     expect(ladderHeld(spec, { iron_pick: 1 }, "stone_pick")).toBe(true);
     expect(ladderHeld(spec, { wood_pick: 1 }, "stone_pick")).toBe(false);
     expect(ladderHeld(spec, {}, "wood_pick")).toBe(false);
@@ -225,7 +204,6 @@ describe("plans and reports", () => {
     const run: LadderRun = { outcome: "timeout", seconds: 1800, cpuMs: 0, deaths: 0, retries: 0, drove: 0, log: [], seed: 1, tiers: ["wood_pick", "stone_pick", "iron_pick"], reached: ["wood_pick", "stone_pick"], at: {}, missions: [] };
     expect(finaleGates(spec).length).toBeGreaterThan(0);
     expect(ladderIssues(spec, run)[0]).toMatchObject({ code: "playtest.open_ladder", severity: "error" });
-    // The same climb when no gate on the finale's way asks for a pick: a warning.
     const side = fixture("open_sundered_vale");
     for (const r of side.regions) for (const c of r.connections) if (c.gate?.kind === "tool") delete c.gate;
     expect(finaleGates(side)).toEqual([]);
@@ -272,7 +250,6 @@ describe("world counts in open worlds", () => {
   it("count what recipes make and blocks drop as renewable (a gate asking for a crafted item is not short)", () => {
     const spec = fixture("open_sundered_vale");
     const res = countWorld(spec, buildWorld(spec, 1));
-    // Smelted (a recipe) and mined (a block drop): neither is ever short.
     expect(res.renewable.has("iron_ingot")).toBe(true);
     expect(res.renewable.has("iron_ore")).toBe(true);
     expect(res.shortfalls).toEqual([]);
@@ -302,7 +279,6 @@ describe("missions played for real", () => {
     const m = missionPlan(spec).missions.find((x) => x.quest === "m4_witness")!;
     const a = playMission(spec, buildWorld(spec, 1), 1, m);
     expect(a.run.outcome, JSON.stringify(a.run.stuck)).toBe("done");
-    // Deterministic: the same mission on the same world plays out the same.
     const b = playMission(spec, buildWorld(spec, 1), 1, m);
     expect(b.run.seconds).toBe(a.run.seconds);
     expect(b.sim.state.tick).toBe(a.sim.state.tick);

@@ -1,9 +1,3 @@
-/**
- * The pause menu's play-data switch (docs/feedback/streams/h-telemetry.md, decision 7).
- * Built like the menu's other setting rows (graphics, camera): one button that says the
- * current state and what pressing it does. When the browser asks sites not to track, the
- * row says it is off and why, and cannot be switched on.
- */
 import { useState, type ReactElement } from "react";
 import type { TelemetryChoice } from "../../contracts";
 import { useHud } from "../context";

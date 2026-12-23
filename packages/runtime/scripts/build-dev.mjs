@@ -1,4 +1,3 @@
-// Bundle the dev harness pages with esbuild. Usage: node scripts/build-dev.mjs [--watch]
 import { build, context } from "esbuild";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -18,7 +17,6 @@ const options = {
   sourcemap: true,
   jsx: "automatic",
   define: { "process.env.NODE_ENV": '"development"' },
-  // Some engine packages read process.env debug switches; give the browser bundle an empty one.
   banner: { js: "globalThis.process ??= { env: {} };" },
   logLevel: "warning",
 };

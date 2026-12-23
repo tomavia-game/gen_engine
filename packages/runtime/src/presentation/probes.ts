@@ -1,14 +1,3 @@
-/**
- * Probes: feed one sample event or entity into the REAL handler of a presenter with a
- * recording sink, and report what it showed or played. Headless (Node): the 2D and 3D
- * effect handlers get fake particle pools, the audio mapper is pure, the HUD's notice
- * queue is plain data.
- *
- * The open-world renderers run the same effect handlers as the regional ones: Renderer2D
- * and Renderer3D call `fx.handle(ev)` for every event before any open-world layer
- * (coverage.test.ts checks those call sites), so `fx2` and `fx3` probe all four renderers'
- * event effects. What only the open layers add is held to source checks.
- */
 import { Flag, type EntityView, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { PALETTES } from "@gen/design";
@@ -32,7 +21,6 @@ import { BlastClaims, vehLook } from "../render2d/open/wreck2d";
 
 export interface ProbeResult {
   shown: boolean;
-  /** What happened, in a few words, for the report: "12 particles, trauma, flash". */
   what: string;
 }
 
@@ -46,12 +34,9 @@ function summary(parts: [string, number | boolean][]): ProbeResult {
   return { shown: on.length > 0, what: on.map(([k, v]) => (typeof v === "number" ? `${v} ${k}` : k)).join(", ") || "nothing" };
 }
 
-/** The 2D renderers' effects (render2d/fx.ts): particles, damage numbers, trauma, flash, temporary lights. */
 export const fx2: EventProbe = (ev) => {
   let emitted = 0, trauma = 0, broke = 0;
   const num = { t: { text: "", style: {}, visible: false }, x: 0, y: 0, vy: 0, life: 1, max: 1, big: false };
-  // Built without its constructor, which installs a bitmap font through the DOM; every field the
-  // constructor and initialisers set is set here, the handler code is the real one.
   const fx = Object.create(Fx.prototype) as Fx;
   Object.assign(fx, {
     nums: [num], lights: [], r: rng(99), flashColor: 0xffffff, flashAmt: 0, flashDecay: 4,
@@ -65,7 +50,6 @@ export const fx2: EventProbe = (ev) => {
   return summary([["particles", emitted], ["damage number", num.life < num.max], ["trauma", trauma > 0], ["flash", fx.flashAmt > 0], ["light", fx.lights.length], ["terrain break", broke]]);
 };
 
-/** The 3D renderers' effects (render3d/fx.ts). */
 export const fx3: EventProbe = (ev) => {
   let emitted = 0, numbers = 0, broke = 0;
   const ps = { make: () => ({}), emit: () => emitted++ } as unknown as Particles3;
@@ -78,13 +62,11 @@ export const fx3: EventProbe = (ev) => {
 
 const audioState = testState({ entities: [entity({}), enemy(2, 12), entity({ id: 7, kind: "boss", x: 14 }), entity({ id: 4, kind: "npc", x: 11 })] });
 
-/** Sound effects (audio/sfx/mapping.ts), the only event path into audio besides music mood. */
 export const audio: EventProbe = (ev) => {
   const calls = new EventMapper(spec).map([ev], audioState, 0);
   return { shown: calls.length > 0, what: calls.map((c) => c.sound).join(", ") || "silent" };
 };
 
-/** HUD notices (ui/notices.ts and ui/open/status.ts): cards, toasts, barks, counters. */
 export const hud: EventProbe = (ev) => {
   const n = new Notices(() => 1000);
   const pushed: string[] = [];
@@ -106,26 +88,22 @@ export const hud: EventProbe = (ev) => {
   ]);
 };
 
-/** Continuous open-world sounds that follow entity state (audio/open/loops.ts). */
 export const sirenLoop: EntityProbe = (e) => {
   const st: SimState = { ...audioState, entities: [entity({}), e] };
   const s = nearestSiren(st);
   return { shown: !!s, what: s ? "siren loop" : "silent" };
 };
 
-/** The fire crackle loop for anything burning near the camera (audio/fire.ts). */
 export const fireLoop: EntityProbe = (e) => {
   const f = nearestFire({ ...audioState, entities: [entity({}), e] });
   return { shown: !!f, what: f ? "fire crackle loop" : "silent" };
 };
 
-/** The burning-vehicle loop for the fuse: crackle and a hiss rising to the blast (audio/fire.ts). */
 export const fuseLoop: EntityProbe = (e) => {
   const f = nearestFuse({ ...audioState, entities: [entity({}), e] });
   return { shown: !!f, what: f ? `fuse loop (crackle, hiss at ${Math.round(f.fuse * 100)}%)` : "silent" };
 };
 
-/** The engine of the vehicle the player drives, sputtering at the smoking stage (audio/open/loops.ts). */
 export const sputter: EntityProbe = (e) => {
   const vehicle = { entity: e.id, ref: e.ref, name: "", kind: "car", hp: e.hp, maxHp: e.maxHp, speed: 4, maxSpeed: 10, owned: true, weapon: "" };
   const st = { ...audioState, entities: [entity({}), e], open: { vehicle } } as unknown as SimState;
@@ -133,7 +111,6 @@ export const sputter: EntityProbe = (e) => {
   return { shown: on, what: on ? "engine sputter" : "steady engine" };
 };
 
-/** A vehicle going up: the sim's tick (explosion with source, destruct to wreck) through the real mapper. */
 export const vehicleBlast: EntityProbe = (e) => {
   const tick: SimEvent[] = [
     { t: "explosion", x: e.x, y: e.y, r: 2.5, element: "fire", source: e.id },
@@ -144,11 +121,8 @@ export const vehicleBlast: EntityProbe = (e) => {
   return { shown: blast, what: calls.map((c) => `${c.sound}${c.duck ? " (ducks the rest)" : ""}`).join(", ") || "silent" };
 };
 
-/* ------------------------------------------------- the 2D open-world flesh layer */
-
 const valeSpec: GameSpec = OPEN_FIXTURES.open_sundered_vale!;
 let fleshBase: { city: SimState; vale: SimState } | null = null;
-/** A state of the mock open world (render2d/open/mock.ts), built once and cloned per probe. */
 function fleshState(survival: boolean): SimState {
   fleshBase ??= {
     city: mockOpenState(spec, mockOpenWorld(spec), 12),
@@ -157,7 +131,6 @@ function fleshState(survival: boolean): SimState {
   return structuredClone(survival ? fleshBase.vale : fleshBase.city);
 }
 
-/** The state an event leaves behind for the layer to draw: the speaker's line, the companion, the watchers, the line out. */
 function stateAfter(ev: SimEvent, st: SimState): void {
   const o = st.open!;
   const me = st.entities.find((e) => e.id === st.player.entity)!;
@@ -188,11 +161,6 @@ function stateAfter(ev: SimEvent, st: SimState): void {
   }
 }
 
-/**
- * The 2D open-world fallback's layer for the fleshed-out systems (render2d/open/flesh2d/): the
- * event's one-shot effects through a recording sink, and what the layer's plan draws for the state
- * the event leaves behind (bubbles, badges, cones, the event beacon, the fishing line, crops).
- */
 export const flesh2d: EventProbe = (ev) => {
   const survival = ev.t === "tame" || ev.t === "grown" || ev.t === "fish" || ev.t === "block";
   const st = fleshState(survival);
@@ -210,7 +178,6 @@ export const flesh2d: EventProbe = (ev) => {
   ]);
 };
 
-/** How the 2D open-world fallback draws an entity with a flag: its badge in the flesh plan, and its top-view look (lift, dimming). */
 export const look2d: EntityProbe = (e) => {
   const st = fleshState(false);
   (st.entities as EntityView[]).push(e);
@@ -222,10 +189,6 @@ export const look2d: EntityProbe = (e) => {
   ]);
 };
 
-/**
- * The 2D open-world fallback's vehicle effects (render2d/open/vehfx.ts): the event through a
- * recording sink, with a vehicle of the layer's at the event's place (an explosion's `source`).
- */
 export const veh2d: EventProbe = (ev) => {
   const calls: Record<string, number> = {};
   const c = (n: string) => () => void (calls[n] = (calls[n] ?? 0) + 1);
@@ -239,7 +202,6 @@ export const veh2d: EventProbe = (ev) => {
   return summary([...Object.entries(calls), ["temporary light", lights.length]]);
 };
 
-/** How the 2D fallback draws a vehicle entity (render2d/open/wreck2d.vehLook): body mode, smoke, flames, fire light, lamps. */
 export const stage2d: EntityProbe = (e) => {
   const l = vehLook(e, 0, "high");
   return summary([

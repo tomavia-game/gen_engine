@@ -1,10 +1,3 @@
-/**
- * Dense review montages of one animation frame per animated asset.
- *   pnpm --filter @gen/assets exec tsx scripts/review-frames.ts <kind> <anim> <outDir>
- * With anim `dirs`, every frame of each directional asset (`dir` 1 to 5, then `top`)
- * on one row, so a wrong facing or a changed design stands out:
- *   pnpm --filter @gen/assets exec tsx scripts/review-frames.ts vehicle dirs <outDir>
- */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

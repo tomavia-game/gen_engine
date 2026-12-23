@@ -41,7 +41,6 @@ describe("destruction sounds (stream C's destruct stages)", () => {
 
   it("keeps the generic explosion for blasts that are not a vehicle's", () => {
     expect(map([{ t: "explosion", x: 12, y: 5, r: 2, element: "fire" }]).map((c) => c.sound)).toEqual(["explosion"]);
-    // A source that is not a vehicle going up this tick (a grenade thrower, say).
     expect(map([{ ...boom, source: 99 }, d("wreck", { cause: "blast" })]).map((c) => c.sound)).toEqual(["explosion", "veh_blast"]);
     expect(map([{ t: "explosion", x: 12, y: 5, r: 2, element: "fire" }])[0]!.duck).toBeUndefined();
   });
@@ -73,7 +72,6 @@ describe("destruction sounds (stream C's destruct stages)", () => {
   it("adds glass and a metal scrape to a crash at high speed, not to a nudge", () => {
     const layers = (speed: number) => soundDef("crash", { strength: Math.min(1, speed / 20) }).layers.length;
     expect(layers(20)).toBeGreaterThan(layers(4));
-    // The glass starts where the crash's loudness reaches CRASH_GLASS_AT (s = 0.5 + 0.5 * strength).
     const edge = (CRASH_GLASS_AT - 0.5) / 0.5;
     expect(soundDef("crash", { strength: edge }).layers.length).toBe(layers(20));
     expect(soundDef("crash", { strength: edge - 0.05 }).layers.length).toBe(layers(4));

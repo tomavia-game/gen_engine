@@ -1,11 +1,3 @@
-/**
- * Issue #144, the generator's part: every area inside an open world (a landmark's room, an ordinary
- * building's room, a special region) names the open area as its parent, and the open area holds an exit
- * into it, so the HUD can put the player on the open map at that door while they are inside. Ordinary
- * buildings also carry the door and interior on their `buildings` record, as landmarks do on their POI.
- * (Drawing that map, the dark surround outside a room and the room's floor art are the runtime's and the
- * asset library's: see docs/OPENWORLD.md, "Interiors on the map".)
- */
 import { describe, expect, it } from "vitest";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "../build";

@@ -1,31 +1,20 @@
-/**
- * The bot's numbers for a game version, which the calibration and the lessons set people's
- * numbers against. Usually they come from the record stream G writes on a game's bundle
- * (`GameBundle.human`); for bot sessions recorded through the same recorder as people,
- * `baselineFromAcc` derives them from an accumulator.
- */
 import { histQuantile } from "./hist";
 import { dict, getOwn } from "./util";
 import type { GameAcc } from "./acc";
 import { bossStats, latestVersion, stageRefs } from "./summary";
 
 export interface Baseline {
-  /** Bot seconds per quest stage, keyed "<questId>:<stageIndex>". */
   stages: Record<string, number>;
-  /** Per boss: attempts the bot took to win, and seconds of its winning attempt. */
   bosses: Record<string, { attempts: number; seconds: number }>;
-  /** Falls per ten minutes of play outside boss fights. */
   fallsPer10min?: number;
 }
 
-/** Keyed "<game>@<version>". */
 export type Baselines = Record<string, Baseline>;
 
 export function baselineKey(game: string, version: number): string {
   return `${game}@${version}`;
 }
 
-/** A baseline from bot sessions folded into an accumulator: the given version, or the latest. */
 export function baselineFromAcc(acc: GameAcc, version?: number): Baseline | null {
   const v = version === undefined ? latestVersion(acc)?.[1] : getOwn(acc.versions, String(version));
   if (!v) return null;

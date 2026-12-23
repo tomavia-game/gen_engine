@@ -1,8 +1,3 @@
-/**
- * Difficulty on the design sheet, always (feedback round, stream G, deliverable 6): every sheet asks it
- * up front in the Play group, defaulting to intake's reading of the prompt, and the creator's answer is
- * what compile writes to spec.meta.difficulty (the level the playtests prove).
- */
 import { describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec, HumanReport, IntakeOutput } from "@gen/spec";
@@ -36,9 +31,7 @@ describe("the difficulty question is always on the sheet", () => {
     { name: "plain words: hard", prompt: "a really hard platformer with brutal bosses", over: {}, want: "tough" },
     { name: "plain words: for my kid", prompt: "a game for my kid about a friendly dragon", over: {}, want: "relaxed" },
     { name: "plain words: relaxing", prompt: "a relaxing walk through a lantern festival", over: {}, want: "relaxed" },
-    // A cosy genre's guidance rule used to skip the question.
     { name: "a cosy genre", prompt: "a cosy village", over: { known: { ...base.known, genre: "cozy_exploration", view: "top" }, guess: { ...base.guess, genre: "cozy_exploration", view: "top", difficulty: "relaxed" } }, want: "relaxed" },
-    // Recipes whose rule skipped or ranked it: survivor arena, roguelite, stealth.
     { name: "a horde survival game", prompt: "survive the horde", over: { known: { ...base.known, genre: "survivor_arena", view: "top" } }, want: "standard" },
     { name: "an open city", prompt: "an open world crime city with stolen cars", over: { known: { ...base.known, genre: "city_sandbox", structure: "open_world", view: "top" } }, want: "standard" },
   ];
@@ -105,7 +98,6 @@ describe("the answer decides spec.meta.difficulty", () => {
   it("through the fixture pipeline: each answer reaches the compiled spec", async () => {
     expect((await built("a test game", { difficulty: "tough" })).meta.difficulty).toBe("tough");
     expect((await built("a test game", { difficulty: "relaxed" })).meta.difficulty).toBe("relaxed");
-    // No answer: the default, which is intake's reading of the prompt.
     expect((await built("a really hard platformer", {})).meta.difficulty).toBe("tough");
   });
 });
@@ -117,7 +109,6 @@ describe("the bundle carries what the playtests found", () => {
   };
   const report = (h?: HumanReport) => ({ ok: true, issues: [], playtests: [], balance: { hp: 1.1 }, checklist: [], ms: 0, ...(h ? { human: h } : {}) });
 
-  // The finished bundle's human record (finish.ts finishHuman; the unused gameBundle() helper is gone, code review 5 h12).
   it("copies report.human into the bundle when the human stage ran", () => {
     expect(finishHuman(report(human), undefined, false)).toEqual({ human });
   });

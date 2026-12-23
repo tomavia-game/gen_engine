@@ -1,9 +1,3 @@
-/**
- * Heroes and NPCs. Each line: id | name | prompt subject | theme words | body roles.
- * Heroes get the action pose sheet; NPCs get a gentler sheet (talking and
- * waving in place of jumping and attacking).
- */
-
 export interface CharacterDef {
   id: string;
   name: string;

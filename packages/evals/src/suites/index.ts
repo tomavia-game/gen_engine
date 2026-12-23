@@ -1,10 +1,6 @@
 import type { SuiteId } from "../record";
 import type { Suite } from "../suite";
 
-/**
- * Suites load lazily: each pulls in the product code it measures (the pipeline, the verifier, sharp),
- * and a run needs only one.
- */
 const LOADERS: Record<SuiteId, () => Promise<{ suite: Suite }>> = {
   "image-gen": () => import("./image-gen/index"),
   vector: () => import("./vector/index"),

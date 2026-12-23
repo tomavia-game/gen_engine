@@ -9,7 +9,6 @@ const spec = FIXTURES.side_emberwake!;
 const world = {} as BuiltWorld;
 const state = {} as SimState;
 
-/** A recorder that logs what it is told and hands out a batch whenever something happened. */
 function fakeRecorder() {
   const log: string[] = [];
   const signals: HostSignal[] = [];
@@ -119,7 +118,6 @@ describe("telemetry collector", () => {
     vi.advanceTimersByTime(TELEMETRY_LIMITS.flushSeconds * 1000);
     expect(sent).toHaveLength(1);
     expect(sent[0]!.hiding).toBe(false);
-    // Nothing new: the recorder has nothing, nothing is sent.
     vi.advanceTimersByTime(TELEMETRY_LIMITS.flushSeconds * 1000);
     expect(sent).toHaveLength(1);
     c.destroy();
@@ -133,7 +131,6 @@ describe("telemetry collector", () => {
     doc.dispatchEvent(new Event("visibilitychange"));
     expect(r.signals).toEqual([{ t: "hidden" }]);
     expect(sent.map((s) => s.hiding)).toEqual([true]);
-    // pagehide right after: no second "hidden", nothing new to send.
     win.dispatchEvent(new Event("pagehide"));
     expect(r.signals).toEqual([{ t: "hidden" }]);
     expect(sent).toHaveLength(1);

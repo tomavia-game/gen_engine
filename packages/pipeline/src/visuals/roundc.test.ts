@@ -1,7 +1,3 @@
-/**
- * Two faults of the judge of kind that round C's live records show (docs/study/2026-12-16/data, job.json `visuals`),
- * held on the stored games themselves.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { AssetManifest, GameBundle } from "@gen/spec";

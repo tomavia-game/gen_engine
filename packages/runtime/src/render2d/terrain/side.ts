@@ -1,9 +1,3 @@
-/**
- * Side-view terrain: merged, rounded solid shapes filled with the tiling
- * terrain texture, an inner edge shade and outline, cap strips along exposed
- * top edges, plus distinct looks for one-way platforms, ladders, hazards,
- * water and breakable blocks.
- */
 import { Container, FillGradient, Graphics, TilingSprite, type Texture } from "pixi.js";
 import { Tile } from "@gen/spec";
 import { css, darken, hex, lighten, mix } from "../../assets/color";
@@ -45,7 +39,6 @@ export function buildSideTerrain(ctx: SceneCtx): TerrainBuild {
   const outline = mix(darken(groundCol, 0.62), shadowCol, 0.45);
   const at = (x: number, y: number) => tileAt(area, x, y);
 
-  // Interiors get a dim back wall so caves and halls read as enclosed.
   if (look.indoor) {
     const wall = surfaceFill(ctx, [`terrain:${area.biome}:wall`], look.wallStyle, look.wall, 4, "back");
     const g = new Graphics();
@@ -54,7 +47,6 @@ export function buildSideTerrain(ctx: SceneCtx): TerrainBuild {
     back.addChild(g);
   }
 
-  // Solid ground, grouped by material so different strata keep their texture.
   const matIds = new Set<number>();
   for (let i = 0; i < area.tiles.length; i++) if (isSolid(area.tiles[i]!)) matIds.add(area.mat[i] ?? 0);
   const fillG = new Graphics();
@@ -72,7 +64,6 @@ export function buildSideTerrain(ctx: SceneCtx): TerrainBuild {
         for (const h of s.holes) fillG.poly(flat(roundLoop(h, 0.32, 4), T));
         fillG.cut();
       }
-      // Inner edge shade: stacked inside strokes darken toward the boundary.
       for (const loop of [outer, ...s.holes.map((h) => roundLoop(h, 0.32, 4))]) {
         const isHole = loop !== outer;
         const pts = flat(loop, T);
@@ -85,7 +76,6 @@ export function buildSideTerrain(ctx: SceneCtx): TerrainBuild {
   }
   main.addChild(fillG, depthShade(area, shadowCol), shadeG);
 
-  // Cap strips along every exposed top edge.
   const capLayer = new Container();
   const topRuns = rowRuns(area.w, area.h, (x, y) => isSolid(at(x, y)) && !isSolid(at(x, y - 1)) && at(x, y - 1) !== Tile.Breakable);
   for (const run of topRuns) {
@@ -94,7 +84,6 @@ export function buildSideTerrain(ctx: SceneCtx): TerrainBuild {
   }
   main.addChild(capLayer);
 
-  // One-way platforms: planks with a lit top and brackets underneath.
   const plat = new Graphics();
   const plank = surfaceFill(ctx, [`terrain:${area.biome}:platform`], look.indoor && /metal/.test(look.groundStyle) ? "metal" : "wood", look.wood, 2, "plank");
   for (const run of rowRuns(area.w, area.h, (x, y) => at(x, y) === Tile.OneWay)) {
@@ -109,7 +98,6 @@ export function buildSideTerrain(ctx: SceneCtx): TerrainBuild {
   }
   main.addChild(plat);
 
-  // Ladders: two rails and rungs.
   const lad = new Graphics();
   const railCol = lighten(look.wood, 0.08);
   for (const run of colRuns(area.w, area.h, (x, y) => at(x, y) === Tile.Ladder)) {
@@ -119,7 +107,6 @@ export function buildSideTerrain(ctx: SceneCtx): TerrainBuild {
   }
   main.addChild(lad);
 
-  // Hazards.
   const haz = new Graphics();
   const liquid = look.hazard === "lava" || look.hazard === "acid";
   if (liquid) {
@@ -139,12 +126,10 @@ export function buildSideTerrain(ctx: SceneCtx): TerrainBuild {
   }
   main.addChild(haz);
 
-  // Water: translucent body in front of entities, with an animated surface.
   for (const r of mergeRects(area.w, area.h, (x, y) => at(x, y) === Tile.Water)) {
     buildLiquid(ctx, new Graphics(), front, animated, r, look.water, false);
   }
 
-  // Breakable blocks: individual cracked blocks that disappear when broken.
   const breakables = new Map<number, Graphics>();
   const bfill = surfaceFill(ctx, [`terrain:${area.biome}:ground`], look.groundStyle === "soil" ? "rock" : look.groundStyle, lighten(groundCol, 0.12), 2, "brk");
   for (let y = 0; y < area.h; y++)
@@ -170,7 +155,6 @@ export function buildSideTerrain(ctx: SceneCtx): TerrainBuild {
       for (const a of animated) a.update(t);
     },
     breakAt(wx, wy) {
-      // Remove the connected group of breakable cells around the hit point.
       const stack = [[Math.floor(wx), Math.floor(wy)]];
       const seen = new Set<number>();
       for (const [dx, dy] of [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0]]) stack.push([Math.floor(wx) + dx!, Math.floor(wy) + dy!]);
@@ -194,11 +178,6 @@ export function buildSideTerrain(ctx: SceneCtx): TerrainBuild {
   };
 }
 
-/**
- * Air pockets cut off from the sky (they never reach the top row) are caves:
- * they get a dim back wall instead of showing the sky through the rock.
- * Rectangles are padded under the terrain so rounded edges leave no gaps.
- */
 function caveBackWall(ctx: SceneCtx, shadowCol: number): Graphics {
   const { area, look } = ctx;
   const g = new Graphics();
@@ -229,7 +208,6 @@ function caveBackWall(ctx: SceneCtx, shadowCol: number): Graphics {
         }
       }
     }
-    // Very large enclosed spaces (a climb walled in on every side) still read better with the sky behind them.
     enclosed.push(!open && size < w * h * 0.2);
   }
   if (!enclosed.some(Boolean)) return g;
@@ -237,17 +215,11 @@ function caveBackWall(ctx: SceneCtx, shadowCol: number): Graphics {
   const pad = 0.45;
   for (const r of mergeRects(w, h, (x, y) => { const c = comp[y * w + x]!; return c >= 0 && enclosed[c]!; })) {
     g.rect((r.x - pad) * T, (r.y - pad) * T, (r.w + 2 * pad) * T, (r.h + 2 * pad) * T).fill({ texture: wall.texture, matrix: wall.matrix, textureSpace: "global", color: 0xb8b8c0 });
-    // Atmospheric lift: back walls take on the palette's mid tone so dark rock still reads under dim light.
     g.rect((r.x - pad) * T, (r.y - pad) * T, (r.w + 2 * pad) * T, (r.h + 2 * pad) * T).fill({ color: mix(mix(hex(ctx.palette.mid), hex(ctx.palette.haze), 0.3), 0x8a94a8, 0.45), alpha: 0.3 });
   }
   return g;
 }
 
-/**
- * Ground darkens with depth below its surface, so thick terrain reads as mass
- * and the lit top edge stands out. Columns with the same surface and depth are
- * merged into one gradient rectangle.
- */
 function depthShade(area: SceneCtx["area"], shadowCol: number): Graphics {
   const g = new Graphics();
   const grad = new FillGradient({
@@ -285,7 +257,6 @@ function drawSpikes(g: Graphics, x: number, y: number, dir: number, col: number,
     pts.push([{ x: a - w, y: 1 }, { x: a, y: 1 - h }, { x: a + w, y: 1 }]);
   }
   const rot = (p: Pt): Pt => {
-    // Rotate in the unit cell: 0 up, 1 right (from a left wall), 2 down, 3 left.
     const cx = p.x - 0.5, cy = p.y - 0.5;
     const [rx, ry] = dir === 0 ? [cx, cy] : dir === 1 ? [-cy, cx] : dir === 2 ? [-cx, -cy] : [cy, -cx];
     return { x: (x + rx + 0.5) * T, y: (y + ry + 0.5) * T };
@@ -293,12 +264,10 @@ function drawSpikes(g: Graphics, x: number, y: number, dir: number, col: number,
   for (const tri of pts) {
     const p = tri.map(rot);
     g.poly([p[0]!.x, p[0]!.y, p[1]!.x, p[1]!.y, p[2]!.x, p[2]!.y]).fill(col).stroke({ width: 0.045 * T, color: outline, join: "round" });
-    // Lit left face.
     g.poly([p[0]!.x, p[0]!.y, p[1]!.x, p[1]!.y, (p[0]!.x + p[2]!.x) / 2, (p[0]!.y + p[2]!.y) / 2]).fill({ color: 0xffffff, alpha: 0.3 });
   }
 }
 
-/** Water, lava or acid: a body plus a scrolling surface strip. */
 function buildLiquid(ctx: SceneCtx, body: Graphics, layer: Container, animated: { update(t: number): void }[], r: { x: number; y: number; w: number; h: number }, col: number, glowing: boolean): void {
   const x = r.x * T, y = r.y * T, w = r.w * T, h = r.h * T;
   const top = !(r.y > 0 && tileAt(ctx.area, r.x, r.y - 1) === tileAt(ctx.area, r.x, r.y));
@@ -331,8 +300,6 @@ function waveCanvas(col: number, glowing: boolean): HTMLCanvasElement {
   return c;
 }
 
-/* ---------------------------------------------------------------- caps */
-
 function drawCap(ctx: SceneCtx, layer: Container, x0: number, x1: number, y: number, capKey: string | undefined, leftWall: boolean, rightWall: boolean): void {
   const { look, area, palette } = ctx;
   const real = ctx.lib.texture(capKey ?? `cap:${area.biome}`) ?? ctx.lib.texture(`cap:${area.biome}`);
@@ -361,7 +328,6 @@ function drawCap(ctx: SceneCtx, layer: Container, x0: number, x1: number, y: num
     if (kind === "snow" || kind === "frosting") d = depth * (0.65 + 0.35 * Math.sin(x * 2.3 + y) + (n > 0.85 ? 0.5 : 0));
     else if (kind === "grass" || kind === "moss" || kind === "leaves") d = depth * (0.55 + n * 0.9);
     else d = depth * (0.8 + n * 0.3);
-    // Taper the ends so the strip wraps around rounded ledge corners.
     const e = Math.min(x - (x0 + ox0), x1 + ox1 - x);
     if (e < 0.3 && !(leftWall && x - x0 < 0.3) && !(rightWall && x1 - x < 0.3)) d *= 0.4 + (e / 0.3) * 0.6;
     bottom.push(x * T, Y + d * T);
@@ -369,10 +335,8 @@ function drawCap(ctx: SceneCtx, layer: Container, x0: number, x1: number, y: num
   const topY = Y - 0.06 * T;
   const pts = [X0, topY + 0.04 * T, X0 + 0.06 * T, topY, X1 - 0.06 * T, topY, X1, topY + 0.04 * T, ...bottom];
   g.poly(pts).fill(capCol).stroke({ width: 0.05 * T, color: outline, join: "round" });
-  // Lit upper band.
   g.rect(X0 + 0.06 * T, topY + 0.02 * T, X1 - X0 - 0.12 * T, 0.06 * T).fill({ color: lighten(capCol, kind === "snow" ? 0.6 : 0.35), alpha: 0.8 });
   if (kind === "grass" || kind === "moss" || kind === "leaves") {
-    // Blades and tufts poking above the surface.
     for (let x = x0 + 0.05; x < x1 - 0.05; x += 0.16) {
       const n = hash01(Math.round(x * 16), y, 11);
       if (n < 0.35) continue;
@@ -386,7 +350,6 @@ function drawCap(ctx: SceneCtx, layer: Container, x0: number, x1: number, y: num
         g.ellipse(x * T, topY + 0.02 * T, 0.1 * T, 0.05 * T).fill(n > 0.5 ? 0xe0902a : 0xb84a24);
       }
     }
-    // Occasional flower for meadows and forests.
     if (kind === "grass") {
       for (let x = x0 + 0.4; x < x1 - 0.3; x += 0.9) {
         const n = hash01(Math.round(x * 4), y, 17);

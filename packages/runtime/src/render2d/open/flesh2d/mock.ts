@@ -1,18 +1,7 @@
-/**
- * Puts the fleshed-out systems into the mock open-world state (../mock.ts) for the 2D harness,
- * the screenshots and the tests: companions (one down), a bystander and a companion talking,
- * a street event, two watchers with sight cones, a tail target; in a survival world a tame
- * pet beside a wild animal, crops at every stage and a fishing line; optionally the player
- * sneaking or up on a roof. `mockFleshEvents` gives one of each event to fire into a frame.
- *
- * Lines are the fixture's own (ped lines, character barks), as the sim would say them.
- */
 import { Flag, Tile, type BuiltWorld, type EntityView, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 
 export interface FleshMockOpts {
-  /** The player sneaks. */
   sneak?: boolean;
-  /** The player stands on the roof of the nearest building. */
   roof?: boolean;
 }
 
@@ -21,7 +10,6 @@ const ent = (over: Partial<EntityView>): EntityView => ({
   hp: 10, maxHp: 10, flags: 0, hurtT: -1, scale: 1, telegraphs: [], variant: "", light: 0, ...over,
 });
 
-/** Mutates `state`: adds the entities and views. Returns it. */
 export function addFleshMock(spec: GameSpec, world: BuiltWorld, state: SimState, opts: FleshMockOpts = {}): SimState {
   const area = world.areas[world.startArea]!;
   const o = state.open!;
@@ -36,7 +24,6 @@ export function addFleshMock(spec: GameSpec, world: BuiltWorld, state: SimState,
   const bark = (npc: string) => spec.npcs.find((n) => n.id === npc)?.barks?.[0]?.text ?? "";
   const comps = spec.open?.life?.companions ?? [];
 
-  // Companions: the first follows and talks, the second (when there is one) is down.
   o.companions = [];
   comps.forEach((c, i) => {
     const npc = spec.npcs.find((n) => n.id === c.npc);
@@ -45,7 +32,6 @@ export function addFleshMock(spec: GameSpec, world: BuiltWorld, state: SimState,
   });
 
   if (!survival) {
-    // A bystander answering, a street event across the road, two watchers looking this way.
     const ped = spec.peds?.[0];
     if (ped) add({ kind: "ped", ref: ped.id, x: me.x - 3, y: me.y - 2.5, say: ped.lines?.[0] ?? "" });
     o.event = { kind: "mugging", text: "A thief is robbing someone. Stop him.", x: me.x + 7, y: me.y - 4, timeLeft: 30 };
@@ -61,7 +47,6 @@ export function addFleshMock(spec: GameSpec, world: BuiltWorld, state: SimState,
       ],
     };
   } else {
-    // A tame pet next to a wild herd animal, crops at every stage, a line in the nearest water.
     const pet = spec.creatures?.find((c) => c.kind === "pet") ?? spec.creatures?.[0];
     const herd = spec.creatures?.find((c) => c.kind === "herd");
     if (pet) add({ kind: "creature", ref: pet.id, x: me.x - 1.8, y: me.y + 1.4, flags: Flag.Tame | Flag.Ally, w: 0.7, h: 0.6 });
@@ -87,7 +72,6 @@ export function addFleshMock(spec: GameSpec, world: BuiltWorld, state: SimState,
 
   if (opts.sneak) me.flags |= Flag.Sneaking;
   if (opts.roof) {
-    // The building nearest the player; stand in the middle of its roof.
     let b = area.open?.buildings[0], bd = Infinity;
     for (const x of area.open?.buildings ?? []) {
       const d = (x.rect.x + x.rect.w / 2 - me.x) ** 2 + (x.rect.y + x.rect.h / 2 - me.y) ** 2;
@@ -106,11 +90,9 @@ export function addFleshMock(spec: GameSpec, world: BuiltWorld, state: SimState,
   return state;
 }
 
-/** One of each event the flesh layer draws, at places around the player. */
 export function mockFleshEvents(spec: GameSpec, world: BuiltWorld, state: SimState): SimEvent[] {
   const me = state.entities.find((e) => e.id === state.player.entity)!;
   const x = Math.round(me.x), y = Math.round(me.y);
-  // The two rock or ore cells nearest the player (clear of the people around it), for a hit and a mined block.
   const area = world.areas[world.startArea]!;
   const ids = world.blocks ?? [];
   const rocks: { x: number; y: number; d: number; id: string }[] = [];

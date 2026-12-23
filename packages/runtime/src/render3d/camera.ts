@@ -1,12 +1,3 @@
-/**
- * Third-person diorama camera: behind (south of) and above the player with a
- * fixed heading, so "up" on the stick is always north and the controls never
- * rotate under the player. Smoothed follow, look-ahead in the movement
- * direction, clamping to the sim's camera bounds in locked rooms (and to the
- * area otherwise), and trauma shake. Walls that would hide the player are
- * handled by the see-through hole in the materials rather than by moving
- * the camera, so the framing never jumps.
- */
 import * as THREE from "three";
 import { noise1 } from "../assets/hash";
 
@@ -19,14 +10,12 @@ export interface Bounds {
 
 export class Cam3 {
   readonly cam: THREE.PerspectiveCamera;
-  /** Focus point on the ground, in sim tiles. */
   fx = 0;
   fy = 0;
   private lookX = 0;
   private lookY = 0;
   trauma = 0;
   private time = 0;
-  /** Pitch below horizontal, degrees; distance from the focus, tiles. */
   pitch = 50;
   dist = 19;
   fov = 36;
@@ -38,18 +27,15 @@ export class Cam3 {
 
   resize(w: number, h: number): void {
     this.aspect = w / Math.max(1, h);
-    // Portrait screens pull back so the player still sees around them.
     this.dist = this.aspect < 1 ? 19 / Math.max(0.6, this.aspect) : 19;
     this.cam.aspect = this.aspect;
     this.cam.updateProjectionMatrix();
   }
 
-  /** Half the visible width and depth of the ground around the focus, in tiles. */
   private halfView(): { hw: number; hdN: number; hdS: number } {
     const t = Math.tan(((this.fov / 2) * Math.PI) / 180);
     const pr = (this.pitch * Math.PI) / 180;
     const hw = this.dist * t * this.aspect;
-    // Ground distance from the focus to the top and bottom screen edges.
     const half = Math.atan(t);
     const h = this.dist * Math.sin(pr);
     const back = this.dist * Math.cos(pr);
@@ -60,7 +46,6 @@ export class Cam3 {
 
   private clamp(x: number, y: number, b: Bounds, locked: boolean): { x: number; y: number } {
     const { hw, hdN, hdS } = this.halfView();
-    // Unlocked: keep the area mostly in frame but let a little of its surroundings show.
     const mx = locked ? hw * 0.92 : Math.min(hw * 0.55, b.w / 2);
     const mN = locked ? Math.min(hdN * 0.75, b.h / 2) : Math.min(hdN * 0.3, b.h / 2);
     const mS = locked ? Math.min(hdS * 0.9, b.h / 2) : Math.min(hdS * 0.15, b.h / 2);
@@ -78,7 +63,6 @@ export class Cam3 {
 
   update(dt: number, px: number, py: number, vx: number, vy: number, b: Bounds, locked: boolean): void {
     this.time += dt;
-    // Look ahead toward where the player is going, eased so stops do not snap.
     const sp = Math.hypot(vx, vy);
     const ahead = Math.min(2.2, sp * 0.3);
     const tx = sp > 0.2 ? (vx / sp) * ahead : 0, ty = sp > 0.2 ? (vy / sp) * ahead * 0.8 : 0;

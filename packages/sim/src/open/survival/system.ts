@@ -1,8 +1,3 @@
-/**
- * Survival as an OpenSystem (order 30): the block layer and its edits, mining from the
- * swing, build mode, crafting, placed objects and storage. Every hook is a no-op for games
- * without blocks or recipes.
- */
 import { BLOCKS, Button, OPEN_FAIR, Tile, type UiCommand } from "@gen/spec";
 import type { Game } from "../../game";
 import { plural } from "../../guide/words";
@@ -15,7 +10,6 @@ import { applyEdits, blockIdxAt, cellOf, editsView, nearCell, setCell, worldCell
 import { tickMining } from "./mining";
 import { indexObjects, storageMove, streamObjects } from "./objects";
 
-/** Spawn veto: at night nothing hostile appears near a light block; never near a placed bed. */
 export function survivalVeto(g: Game, x: number, y: number): boolean {
   if (!hasSurvival(g) || !g.area.open) return false;
   const k = scache(g);
@@ -33,8 +27,6 @@ export const survivalSystem: OpenSystem = {
     migrateSurvival(d);
     const k = resetSurvivalCache(g);
     applyEdits(g, k);
-    // A loaded game continues exactly: its object entities are live already and the
-    // streaming countdown is saved. A fresh area load streams its placed objects now.
     if (fromSave) indexObjects(g, k);
     else {
       d.objT = 0;
@@ -43,7 +35,6 @@ export const survivalSystem: OpenSystem = {
   },
 
   modes(g) {
-    // A storage box stays open only while its menu is.
     if (hasSurvival(g) && g.d.state.mode === "playing" && sv(g).box >= 0) sv(g).box = -1;
   },
 
@@ -56,7 +47,6 @@ export const survivalSystem: OpenSystem = {
     if (!hasSurvival(g)) return;
     tickMining(g);
     streamObjects(g);
-    // Interact at a station with nothing else to use opens crafting.
     const P = g.d.pl;
     if (g.pressed(Button.Interact) && P.interactBuf > 0 && stationsNear(g, scache(g).near).size) {
       P.interactBuf = 0;
@@ -103,7 +93,6 @@ export const survivalSystem: OpenSystem = {
   inject(g, inj) {
     if (!hasSurvival(g)) return;
     for (const id of inj.recipes ?? []) learnRecipe(g, id, true);
-    // Seals a playthrough already broke: clear their tiles (only the open area holds blocks).
     if (inj.seals?.length && g.area.open) {
       const ids = blockTable(g).ids;
       for (const id of inj.seals) {

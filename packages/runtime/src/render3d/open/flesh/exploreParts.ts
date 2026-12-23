@@ -1,11 +1,3 @@
-/**
- * The solid parts of the exploration layer as plain boxes (no three.js here, so it is
- * testable headless): ladders (two rails and rungs), drainpipes (a pipe with brackets),
- * vines (a green mat with leaf clumps), zip lines (two posts and the cable between),
- * roof clutter on walkable roofs, and door frames with a dark door on enterable
- * buildings. World units are tiles; `z` is up; each box is centred on (x, y, z), sized
- * (sx, sy, sz) before `yaw` (about up) and `pitch` (tilt of its x axis up or down).
- */
 import type { Building, Climb } from "@gen/spec";
 
 export interface Part {
@@ -19,10 +11,6 @@ export interface Part {
 const LADDER = 0x8a8f96, PIPE = 0x5d6670, VINE = 0x3f7a35, LEAF = 0x5a9a45, POST = 0x4b4f55, CABLE = 0x22252a;
 const VENT = 0x9aa1a8, TANK = 0x7a6a58, FRAME = 0xc9b48a, DOOR = 0x2a2420;
 
-/**
- * Every part, in a fixed order. `top(b)` is the height of building b's roof surface less
- * its deck; `stand(x, y)` the ground under a point.
- */
 export function buildExploreParts(buildings: readonly Building[], climbs: readonly Climb[], top: (b: Building) => number, stand: (x: number, y: number) => number): Part[] {
   const out: Part[] = [];
   const add = (p: Omit<Part, "pitch"> & { pitch?: number }) => out.push({ pitch: 0, ...p });
@@ -34,8 +22,6 @@ export function buildExploreParts(buildings: readonly Building[], climbs: readon
       if (!from) continue;
       const z0 = top(from) + 0.12, z1 = top(b) + 0.12;
       const h0 = 1.7, h1 = 1.1;
-      // The start post stands a little behind the start, so a player waiting there (and the
-      // first-person eye) is beside the cable, not inside the post.
       const d0 = Math.hypot(c.to.x - c.x, c.to.y - c.y) || 1;
       const sx = c.x - ((c.to.x - c.x) / d0) * 0.45, sy = c.y - ((c.to.y - c.y) / d0) * 0.45;
       add({ x: sx, y: sy, z: z0 + h0 / 2, sx: 0.12, sy: 0.12, sz: h0, yaw: 0, color: POST });
@@ -43,11 +29,9 @@ export function buildExploreParts(buildings: readonly Building[], climbs: readon
       const dx = c.to.x - sx, dy = c.to.y - sy, dz = z1 + h1 - (z0 + h0);
       const flat = Math.hypot(dx, dy);
       const len = Math.hypot(flat, dz);
-      // three.js yaw turns +x toward -z (our -y); the cable runs along its x axis.
       add({ x: (sx + c.to.x) / 2, y: (sy + c.to.y) / 2, z: (z0 + h0 + z1 + h1) / 2, sx: len, sy: 0.05, sz: 0.05, yaw: Math.atan2(-dy, dx), pitch: Math.atan2(dz, flat), color: CABLE });
       continue;
     }
-    // The wall between the foot (outside) and the top (inside): the ladder stands on it, facing out.
     const nx = Math.sign(Math.round(c.x - c.to.x)), ny = Math.sign(Math.round(c.y - c.to.y));
     const wx = nx > 0 ? b.rect.x + b.rect.w : nx < 0 ? b.rect.x : c.x;
     const wy = ny > 0 ? b.rect.y + b.rect.h : ny < 0 ? b.rect.y : c.y;
@@ -56,7 +40,7 @@ export function buildExploreParts(buildings: readonly Building[], climbs: readon
     const h = Math.max(0.5, t - g);
     const off = 0.06;
     const px = wx + nx * off, py = wy + ny * off;
-    const yaw = nx !== 0 ? Math.PI / 2 : 0; // across the wall
+    const yaw = nx !== 0 ? Math.PI / 2 : 0;
     if (c.kind === "ladder") {
       for (const side of [-0.28, 0.28]) add({ x: px + (ny !== 0 ? side : 0), y: py + (nx !== 0 ? side : 0), z: g + h / 2, sx: 0.07, sy: 0.07, sz: h, yaw: 0, color: LADDER });
       for (let z = g + 0.3; z < t; z += 0.35) add({ x: px, y: py, z, sx: 0.6, sy: 0.05, sz: 0.05, yaw, color: LADDER });
@@ -77,7 +61,6 @@ export function buildExploreParts(buildings: readonly Building[], climbs: readon
       const r = b.rect;
       const n = r.w * r.h >= 20 ? 2 : 1;
       for (let i = 0; i < n; i++) {
-        // Deterministic spots in from the parapet.
         const fx = ((k * 37 + i * 53) % 100) / 100, fy = ((k * 61 + i * 29) % 100) / 100;
         const x = r.x + 1 + fx * Math.max(0, r.w - 2), y = r.y + 1 + fy * Math.max(0, r.h - 2);
         if ((k + i) % 3 === 0) add({ x, y, z: z + 0.45, sx: 0.8, sy: 0.8, sz: 0.9, yaw: 0, color: TANK });
@@ -85,7 +68,6 @@ export function buildExploreParts(buildings: readonly Building[], climbs: readon
       }
     }
     if (b.door && b.interior) {
-      // The door cell is the building tile just inside the front point.
       const r = b.rect;
       const fx = b.door.x, fy = b.door.y;
       const nx = fx >= r.x + r.w ? 1 : fx < r.x ? -1 : 0, ny = fy >= r.y + r.h ? 1 : fy < r.y ? -1 : 0;

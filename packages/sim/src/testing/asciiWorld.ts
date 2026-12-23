@@ -1,51 +1,20 @@
-/**
- * Build small BuiltWorlds from ASCII maps, for tests in any package:
- *
- *   import { asciiWorld } from "@gen/sim/testing";
- *   const world = asciiWorld({
- *     view: "side",
- *     map: `
- *       ##########
- *       #........#
- *       #.P....e.#
- *       ##########`,
- *     legend: { e: { spawn: { kind: "enemy", ref: "frost_mite" } } },
- *   });
- *
- * Default legend (tiles):  `#` Solid  `.` or space Empty  `=` OneWay  `H` Ladder
- * `^` Hazard  `~` Water  `O` Pit  `%` Breakable  `+` Low.
- * `P` marks the "start" anchor (empty tile). Digits `0`-`9` mark anchors "a0".."a9".
- * Any other character must be in `legend`.
- *
- * Spawn positions: side view puts the feet on the bottom of the cell
- * (x + 0.5, y + 1); top view uses the cell centre (x + 0.5, y + 0.5).
- * Spawn uids are `<char><index>` in reading order ("e0", "e1", ...).
- */
 import { Tile, type Area, type BuiltWorld, type Exit, type Room, type Spawn, type Vec2 } from "@gen/spec";
 
 export interface LegendEntry {
-  /** Tile under this character (default Empty). */
   tile?: number;
-  /** Spawn placed at this character. */
   spawn?: Omit<Spawn, "uid" | "x" | "y"> & { uid?: string };
-  /** Anchor name placed at this character. */
   anchor?: string;
 }
 
 export interface AsciiAreaDef {
-  /** Area id (defaults to the key in `areas`, or "main"). */
   id?: string;
-  /** Region id the area belongs to (defaults to the area id). */
   region?: string;
   view: "side" | "top";
-  /** Rows of the map, as one template string or an array. Common indentation is stripped. */
   map: string | string[];
   legend?: Record<string, LegendEntry>;
   rooms?: Room[];
   exits?: Exit[];
-  /** Extra anchors in tile coordinates. */
   anchors?: Record<string, Vec2>;
-  /** Extra spawns in tile coordinates. */
   spawns?: Spawn[];
   layout?: string;
   biome?: string;
@@ -136,7 +105,6 @@ export interface AsciiWorldDef {
   seed?: number;
 }
 
-/** A world from one area definition, or from several keyed by area id. */
 export function asciiWorld(def: AsciiAreaDef | AsciiWorldDef): BuiltWorld {
   if ("areas" in def) {
     const areas: Record<string, Area> = {};

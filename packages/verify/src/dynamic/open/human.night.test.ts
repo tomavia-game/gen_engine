@@ -1,7 +1,3 @@
-/**
- * Two rules of the open-world human pass (code review 5, h6 and h7): a survival game's first light is judged against
- * nightfall, not the dusk warning, and only the finale may end a mission run with the game won.
- */
 import { describe, expect, it } from "vitest";
 import { CLOCK, HUMAN, type GameSpec } from "@gen/spec";
 import { finished, nightCheck, secondsToNightfall, type StageEstimate } from "./human";
@@ -10,7 +6,6 @@ import type { MissionRun } from "./playtest";
 const clock = { startHour: 8, dayLength: 2, nights: true };
 const toNight = ((CLOCK.night - clock.startHour) / 24) * CLOCK.dayLength[1]!;
 
-/** A survival game whose first mission's second stage builds a campfire, reached `at` seconds into the game. */
 function game(at: number) {
   const spec = {
     open: { clock },

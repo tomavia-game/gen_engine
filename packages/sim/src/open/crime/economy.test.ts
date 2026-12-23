@@ -1,4 +1,3 @@
-/** Money: the garage, drops in turf districts, money events, and the city loop on foot. */
 import { describe, expect, it } from "vitest";
 import { Button, ECONOMY, WANTED, districtAt, type SimEvent } from "@gen/spec";
 import type { Entity } from "../../entity";
@@ -21,7 +20,7 @@ describe("garage", () => {
     place(g, gar.x, gar.y + 1);
     g.inject({ wanted: 2, items: { chits: garagePrice() - 1 } });
     run(g, 2);
-    expect(gar.flags & 1024).toBeTruthy(); // Flag.Interactable: the garage offers itself while wanted
+    expect(gar.flags & 1024).toBeTruthy();
     let ev = tap(g, Button.Interact);
     expect(crime(g).stars).toBe(2);
     expect(ev.some((e) => e.t === "toast" && /costs/.test(e.text))).toBe(true);
@@ -32,7 +31,6 @@ describe("garage", () => {
     expect(g.state.player.inventory.chits).toBe(10);
     expect(ev.find((e) => e.t === "money")).toMatchObject({ n: -garagePrice(), total: 10 });
     expect(ev.find((e) => e.t === "wanted")).toMatchObject({ level: 0, from: 2 });
-    // Not wanted: nothing to offer.
     run(g, 2);
     expect(gar.flags & 1024).toBeFalsy();
   });
@@ -52,13 +50,11 @@ describe("money", () => {
     run(g, 1);
     const drops = live(g).filter((x) => x.kind === "pickup" && x.ref === "chits" && Math.hypot(x.x - e.x, x.y - e.y) < 0.5) as Entity[];
     expect(drops.some((d) => d.obj?.n === ECONOMY.drop[3])).toBe(true);
-    // Old Quarter has no turf.
     onRoad(g, 40.5);
     const f = put(g, "gull_hook", 42.5);
     run(g, 1);
     damage(g, f, 9999, { source: g.player.id, element: "none", kb: 0, dirX: 1, dirY: 0, kind: "melee" });
     run(g, 1);
-    // (the spec's own chance drop of one chit may still fall)
     expect(live(g).some((x) => x.kind === "pickup" && x.obj?.n === ECONOMY.drop[3] && Math.hypot(x.x - f.x, x.y - f.y) < 0.5)).toBe(false);
   });
 
@@ -81,7 +77,6 @@ describe("the city on foot", () => {
   it("a theft in front of the law, an escape out of sight and the circle, then a gun bought at the armory", () => {
     const g = city();
     g.inject({ godMode: true });
-    // The vehicle system reports thefts of cars (vehicles.test.ts); here the report is direct.
     onRoad(g, 120.5);
     put(g, "watch_officer", 128.5);
     run(g, 2);
@@ -89,7 +84,6 @@ describe("the city on foot", () => {
     run(g, 1);
     expect(crime(g).stars).toBe(1);
     crime(g).spawnT = 0;
-    // Run: west along the road, then south down the avenue, and keep going until the stars fade.
     const start = { x: g.player.x, y: g.player.y };
     const t = until(g, (s) => (s as typeof g).state.open!.wanted!.level === 0, 60 * 90, (s) => {
       const p = (s as typeof g).player;
@@ -98,7 +92,6 @@ describe("the city on foot", () => {
     const law = live(g).filter((e) => e.kind === "enemy" && e.alive).map((e) => [e.ref, Math.round(e.x), Math.round(e.y), !!e.ai.owPur, e.active]);
     expect(t, JSON.stringify({ c: { ...crime(g), rep: 0 }, p: [g.player.x, g.player.y], law })).toBeGreaterThan(0);
     expect(Math.hypot(g.player.x - start.x, g.player.y - start.y)).toBeGreaterThan(WANTED.searchRadius[1]!);
-    // Dix sells the pistol; buying it puts it on the wheel with its first magazine empty.
     const dix = live(g).find((e) => e.kind === "npc" && e.ref === "dix_halloran")!;
     place(g, dix.x - 0.8, dix.y);
     g.inject({ items: { chits: 200 } });

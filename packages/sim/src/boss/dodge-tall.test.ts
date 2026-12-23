@@ -1,15 +1,3 @@
-/**
- * The fairness floor's proof for tall bosses (FAIR.sideBodyTall, sideBodyClear, sideBodyCross): a grounded
- * side-view boss drawn large, against the smallest kit a side-view player can have (walk and one jump, the
- * lowest speed and jump tiers, no dash, no double jump).
- *
- * - Its body can be got past: a running floor jump crosses it, standing or walking at the player, and a
- *   player it corners against a wall jumps out over it.
- * - The oracle (dodge-suite's telegraph-reading bot, which sees the harm band and width) survives the
- *   body-wide patterns at twice the size. The table of every pattern, scale and movement, with what fails and
- *   why, is in docs/feedback/streams/g-difficulty.md ("The fairness floor's proof (tall bosses)");
- *   GEN_DODGE_MATRIX=1 runs the whole of it (about 25 minutes) and checks every gap is a known one.
- */
 import { describe, expect, it } from "vitest";
 import { BOSS_PATTERNS, Button, FAIR, NO_INPUT, SIDE, SIM_BOSS_BODY, type InputFrame } from "@gen/spec";
 import { atk, bossFight, runOracle } from "./dodge-kit";
@@ -18,7 +6,6 @@ import { harmBand, harmHalfWidth } from "./helpers";
 
 type Fight = ReturnType<typeof bossFight>;
 
-/** Walk and one jump, the lowest tiers. */
 function minKit(scale: number, attacks = [atk("enrage")], movement = "stationary", sim?: number): Fight {
   return bossFight("side", [{ untilHpPct: 0, attacks, bark: "" }], {
     movement,
@@ -32,11 +19,9 @@ function minKit(scale: number, attacks = [atk("enrage")], movement = "stationary
   });
 }
 
-/** Play a rule for `ticks`; count hits and whether the player ever stood on the boss's far side. */
 function play(f: Fight, rule: (f: Fight, i: number) => InputFrame, ticks: number) {
   let hurts = 0;
   let crossed = false;
-  // A boss is harmless until its intro is over: the rule starts once its body can hurt, or nothing here is tested.
   for (let w = 0; w < 600 && f.boss.dmg <= 0; w++) {
     f.g.step(NO_INPUT);
     f.g.drainEvents();
@@ -50,7 +35,6 @@ function play(f: Fight, rule: (f: Fight, i: number) => InputFrame, ticks: number
   return { hurts, crossed };
 }
 
-/** Run at the boss and jump when its body is `lead` tiles ahead. */
 const runJump = (dir: number, lead: number) => (f: Fight): InputFrame => {
   const p = f.g.player;
   const gap = (f.boss.x - p.x) * dir - f.boss.w / 2;
@@ -64,10 +48,8 @@ describe("a tall boss's body can be got past with a single jump", () => {
     expect(harmBand(g, boss)).toBeCloseTo(FAIR.sideBodyClear * g.env.jumpHeight, 5);
     const hw = harmHalfWidth(g, boss);
     expect(hw).toBeLessThan(boss.w * 0.4);
-    // The crossing (both half-widths, both sides) fits in the time above the band at run speed, with room to spare.
     const above = Math.sqrt(1 - FAIR.sideBodyClear) * SIDE.jumpApexTime * (1 + 1 / Math.sqrt(SIDE.fallGravityMul));
     expect(2 * (hw + g.player.w * 0.4)).toBeCloseTo(g.env.runSpeed * above * FAIR.sideBodyCross, 5);
-    // A boss of normal size against the same player, or one a floor jump already clears: no change.
     const small = minKit(0.8);
     expect(harmHalfWidth(small.g, small.boss)).toBe(Infinity);
     const able = bossFight("side", [{ untilHpPct: 0, attacks: [atk("enrage")], bark: "" }], { mut: (s) => (s.bosses[0]!.look.scale = 1) });
@@ -81,14 +63,12 @@ describe("a tall boss's body can be got past with a single jump", () => {
       const over = play(minKit(scale), runJump(1, 0.6), 240);
       expect(over.crossed).toBe(true);
       expect(over.hurts).toBe(0);
-      // A standing boss's body is no attack under the body rule (meta.sim 2); under the old rule walking into it hurts.
       expect(play(minKit(scale, undefined, undefined, SIM_BOSS_BODY), () => ({ ...NO_INPUT, moveX: 1 }), 240).hurts).toBe(0);
       expect(play(minKit(scale), () => ({ ...NO_INPUT, moveX: 1 }), 240).hurts).toBeGreaterThan(0);
     });
   }
 
   it("cornered by a boss that walks at the player, a jump gets out over it", () => {
-    // The player waits at the left wall while the boss stalks in, then runs and jumps over it.
     const f = minKit(2, [atk("enrage")], "stalk");
     f.g.player.x = 2;
     let go = -1;
@@ -102,7 +82,6 @@ describe("a tall boss's body can be got past with a single jump", () => {
   });
 });
 
-/** Patterns the oracle survives with the smallest kit against a boss twice the size. */
 const PROVEN = ["charge", "slam", "dash_combo", "bomb_lob", "teleport_strike", "shield_phase", "sweep_melee"];
 
 describe("boss dodge, tall boss, walk and one jump only", () => {
@@ -115,21 +94,18 @@ describe("boss dodge, tall boss, walk and one jump only", () => {
     }, 120_000);
   }
 
-  // FAIR.sideFanGap: without a dash or a double jump the fan leaves a gap a full jump puts the body in.
   for (const scale of [1, 2, 2.5]) {
     it(`fan at scale ${scale}: the oracle survives several cycles`, () => {
       const f = minKit(scale, attacksFor("fan"));
       const r = runOracle(f.g, f.boss, 1500);
       expect(r.attacks).toBeGreaterThanOrEqual(3);
       expect(r.hurts, `fan: oracle was hit (first at tick ${r.firstHurt})`).toBe(0);
-      // Still a threat: standing still, well clear of the body, is hit by the shots.
       const still = minKit(scale, attacksFor("fan"));
       still.g.player.x = still.boss.x - 7;
       expect(play(still, () => NO_INPUT, 1500).hurts).toBeGreaterThan(0);
     }, 120_000);
   }
 
-  // FAIR.sideStalkClear: a tall boss that walks at the player stops out of reach of its own sweep and burst.
   for (const id of ["sweep_melee", "shield_phase"]) {
     for (const scale of [2, 2.5]) {
       it(`${id} at scale ${scale}, the boss walking at the player: the oracle survives several cycles`, () => {
@@ -142,11 +118,6 @@ describe("boss dodge, tall boss, walk and one jump only", () => {
   }
 });
 
-/**
- * FAIR.sideStalkClear must not make a boss harmless: a tall stalking boss whose only attack is sweep_melee still
- * reaches a player who stands still in the open (it keeps its distance only from a player with no room to step
- * back). This is also the fixture for a boss that would be trivial if it did not.
- */
 describe("a tall stalking boss with only a sweep", () => {
   for (const scale of [2, 2.5]) {
     it(`scale ${scale}: still hits a player standing in the open`, () => {
@@ -157,10 +128,6 @@ describe("a tall stalking boss with only a sweep", () => {
   }
 });
 
-/**
- * Where the oracle's look-ahead is too short (a leap lands 0.6 s after its tell ends, beyond the plans it
- * compares), a plain rule a person would use proves the dodge instead.
- */
 describe("scripted dodges, tall boss, walk and one jump only", () => {
   const arena = (f: Fight) => f.boss.boss!.arena ?? { x: 0, y: 0, w: f.g.area.w, h: f.g.area.h };
   const room = (f: Fight, x: number) => {
@@ -178,7 +145,6 @@ describe("scripted dodges, tall boss, walk and one jump only", () => {
         if (air && !was) leaps++;
         was = air;
         if (tg && (air || tg.t >= 0.5)) return { ...NO_INPUT, moveX: room(ff, tg.x) };
-        // Between leaps, keep off the walls (a mark by a wall leaves no way out), not walking into the boss.
         const a = arena(ff);
         const p = ff.g.player;
         const dir = room(ff, p.x);
@@ -202,7 +168,6 @@ describe("scripted dodges, tall boss, walk and one jump only", () => {
         if (isLow && !wasLow) low++;
         wasLow = isLow;
         if (isLow && tg!.t >= 0.8) return { ...NO_INPUT, buttons: Button.Jump };
-        // Keep holding through the beam for the full arc.
         return st === "beam" && ff.g.player.vy < 0 ? { ...NO_INPUT, buttons: Button.Jump } : NO_INPUT;
       }, 1500);
       expect(low).toBeGreaterThanOrEqual(2);
@@ -211,10 +176,6 @@ describe("scripted dodges, tall boss, walk and one jump only", () => {
   }
 });
 
-/**
- * Every pattern x scale x movement with the smallest kit. A gap listed here is one the oracle cannot dodge,
- * with the reason found (the stream doc has the analysis); anything else failing is a regression.
- */
 const gaps = (why: string, keys: string[]) => Object.fromEntries(keys.map((k) => [k, why]));
 const stalkAll = (id: string) => [1, 2, 2.5].map((s) => `${id}:${s}:stalk`);
 export const KNOWN_GAPS: Record<string, string> = {

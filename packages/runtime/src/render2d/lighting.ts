@@ -1,9 +1,3 @@
-/**
- * Lighting: an ambient multiply layer with additive light holes punched into
- * it, plus a world-space additive glow so light sources bloom. Each LIGHTING
- * id sets how dark the ambient is and how much the player's own light and
- * glows matter; `dark` is a lantern carried through blackness.
- */
 import { Container, Filter, GlProgram, RenderTexture, Sprite, Texture, defaultFilterVert, type Renderer } from "pixi.js";
 import type { Palette } from "@gen/design";
 import { hex, mix, mul, scale } from "../assets/color";
@@ -11,18 +5,13 @@ import { noise1 } from "../assets/hash";
 import { T, type SharedTextures } from "./context";
 import type { Camera } from "./camera";
 
-/**
- * Multiplies the world layer by the light map. Applied as a filter on the
- * world's own layer, so the sky and backdrops behind it are untouched and
- * transparent pixels stay transparent (a multiply sprite would turn them black).
- */
 export class LightApplyFilter extends Filter {
   constructor() {
     super({
       glProgram: GlProgram.from({
         vertex: defaultFilterVert,
         name: "gen-light-apply",
-        fragment: /* glsl */ `
+        fragment: `
 in vec2 vTextureCoord;
 out vec4 finalColor;
 uniform sampler2D uTexture;
@@ -47,14 +36,10 @@ void main() {
 }
 
 export interface LightPreset {
-  /** Brightness of the ambient layer (1 = untouched). */
   level: number;
-  /** Colour cast of the ambient, mixed in by `castAmt`. */
   cast: number;
   castAmt: number;
-  /** Radius in tiles of the light around the player (0 for none). */
   player: number;
-  /** Strength of additive glows around light sources. */
   glow: number;
 }
 
@@ -77,9 +62,7 @@ export function lightPreset(id: string, p: Palette): LightPreset {
 }
 
 export class LightLayer {
-  /** Screen-space multiply sprite showing the light map. */
   readonly overlay: Sprite;
-  /** World-space additive glow container. */
   readonly glow = new Container();
   private root = new Container();
   private bg: Sprite;
@@ -92,7 +75,6 @@ export class LightLayer {
   private time = 0;
   preset: LightPreset;
   ambient = 0xffffff;
-  /** Silhouette treatment: the play layer becomes dark shapes against the lit sky. */
   silhouette = false;
   private lightingId = "day";
 
@@ -117,16 +99,11 @@ export class LightLayer {
   setLighting(id: string): void {
     this.preset = this.silhouette ? { level: 0.12, cast: hex(this.palette.shadow), castAmt: 0.6, player: 0, glow: 0.9 } : lightPreset(id, this.palette);
     this.lightingId = id;
-    // Dark palettes already carry a dim ambient; halve its pull so night and dark keep a readable floor.
     const pal = this.preset.level < 0.7 ? mix(hex(this.palette.ambient), 0xffffff, 0.5) : hex(this.palette.ambient);
     const base = mul(pal, mix(0xffffff, this.preset.cast, this.preset.castAmt));
     this.ambient = scale(base, this.preset.level);
   }
 
-  /**
-   * Set the preset directly (the open world drives it from the clock every frame,
-   * render2d/open/daynight.ts) rather than through a LIGHTING id.
-   */
   setPreset(preset: LightPreset): void {
     if (this.silhouette) return;
     this.preset = preset;
@@ -134,7 +111,6 @@ export class LightLayer {
     this.ambient = scale(mul(pal, mix(0xffffff, preset.cast, preset.castAmt)), preset.level);
   }
 
-  /** True when the ambient layer has a visible effect this frame. */
   get active(): boolean {
     return this.preset.level < 0.99 || this.ambient !== 0xffffff;
   }
@@ -152,12 +128,7 @@ export class LightLayer {
     this.glowUsed = 0;
   }
 
-  /**
-   * Add a light in world tiles. `intensity` 0..1. `flicker` makes flames waver.
-   * `glow` adds a bloom in world space as well.
-   */
   add(cam: Camera, x: number, y: number, r: number, color: number, intensity = 1, flicker = 0, glow = 1): void {
-    // Generous culling margin: the camera may still move a little this frame.
     const m = r + 4;
     if (x < cam.left - m || y < cam.top - m || x > cam.left + cam.viewW + m || y > cam.top + cam.viewH + m) return;
     const f = flicker ? 1 + noise1(this.time * 9 + x * 3.1 + y, 5) * 0.07 * flicker : 1;
@@ -176,8 +147,6 @@ export class LightLayer {
     w.r = r * f;
     this.used++;
     s.visible = true;
-    // The multiply layer gets a desaturated light so complementary ground colours do not band into rainbows;
-    // the additive glow below carries the hue.
     s.tint = mix(color, 0xffffff, 0.55);
     s.alpha = Math.min(1, intensity);
     if (glow > 0 && this.preset.glow > 0) {
@@ -197,9 +166,7 @@ export class LightLayer {
     }
   }
 
-  /** Render the light map. Call after all lights are added, before the main render. */
   end(cam: Camera, cssW: number, cssH: number): void {
-    // Lights are stored in world tiles and placed with the final camera of this frame.
     const k = this.downscale * cam.ppt;
     for (let i = 0; i < this.used; i++) {
       const s = this.pool[i]!, w = this.world[i]!;

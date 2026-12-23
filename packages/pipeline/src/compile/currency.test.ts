@@ -1,4 +1,3 @@
-/** A currency nothing spends becomes a collectible (round B, Straw Sentinel; round A pumpkin-watch). */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -10,7 +9,6 @@ import { decompile } from "./decompile";
 import { UNSPENT_LINE, settleUnspentCurrency } from "./currency";
 import { itemEffect } from "../text/templates";
 
-/** Straw Sentinel's shape: a survivor arena whose enemies drop a "currency" no shop or gate spends. */
 function strawSentinel(): GameSpec {
   const s = structuredClone(REGIONAL_FIXTURES.top_lanternfox!);
   for (const n of s.npcs) n.shop = [];

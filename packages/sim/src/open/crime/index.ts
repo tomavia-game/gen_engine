@@ -1,7 +1,3 @@
-/**
- * What other systems use from the crime system (S5 missions, S2 vehicles, the bots).
- * See packages/sim/ARCHITECTURE.md, "Crime, factions, arsenal, money".
- */
 export { crime, type CrimeData } from "./data";
 export {
   addWanted, clearWanted, setStars, stars, maxStars, hasWanted, reportCrime, reportKnownCrime, lawSeesPlayer, lawMembers, sees, wantedView, inGrace,

@@ -1,11 +1,3 @@
-/**
- * X1 exploration: the collectible counter and the roof badge (docs/FLESHOUT.md).
- *
- * Mounted by OpenHud for every open world; renders nothing unless `state.open.explore`
- * exists. The move prompt (climb, jump across, zip line, drop, vault, search, go in) is a
- * line of the prompt stack (PromptStack.tsx, input/prompts.ts), with the Jump or Interact
- * control; `promptText` is re-exported here for the 3D layer's tests.
- */
 import type { ReactElement } from "react";
 import type { ExploreView } from "@gen/spec";
 import { useHud } from "../../context";
@@ -15,7 +7,6 @@ export { promptText } from "../../../input/prompts";
 
 const uiAttr = { [UI_ATTR]: "" };
 
-/** "Brass Gull 3 / 12", or null when the game hides no collectible. */
 export function counterText(v: ExploreView, name: string): string | null {
   if (!v.total) return null;
   return `${name || "Found"} ${v.found} / ${v.total}`;

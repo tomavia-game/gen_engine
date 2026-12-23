@@ -1,9 +1,3 @@
-/**
- * Waypoints that give the paths of a natural district somewhere to go besides
- * its named places: a lakeshore, a high lookout, and in big districts an open
- * spot far from the rest. The path network joins them, so the wilds are crossed by trails that
- * reach water, high ground (and the ore near it) and the far corners.
- */
 import { Tile } from "@gen/spec";
 import { S, dist, type District, type OpenGen } from "./gen";
 import { waterDist } from "./pois";

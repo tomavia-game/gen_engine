@@ -1,12 +1,3 @@
-/**
- * Top-view movement and dodging parity (docs/feedback/research/mechanics-reference.md section 6.3,
- * and the stream brief). Every number is measured by driving the real controller with scripted
- * input on a hand-made room; thresholds are TOP_REF in ./reference.ts.
- *
- * Behaviours whose fix would shorten the dodge, take invulnerability away, or change what the
- * bots' dodge planning reads (TOP.dashSpeed and TOP.dashTime in verify/src/dynamic/combat.ts) are
- * kept as documented `it.todo`s with the measured value.
- */
 import { afterAll, describe, expect, it } from "vitest";
 import { Button, Flag, TOP, type SimEvent, type Weapon } from "@gen/spec";
 import type { Game } from "../game";
@@ -36,8 +27,6 @@ const measured: Record<string, number> = {};
 const note = (k: string, v: number) => ((measured[k] = Math.round(v * 1000) / 1000), v);
 afterAll(() => console.log("top parity measured", JSON.stringify(measured)));
 
-/* -------------------------------------------------------------- measures */
-
 function walkToTopFrames(): number {
   const g = top();
   run(g, 5);
@@ -61,7 +50,6 @@ function stopFrames(): number {
   return n;
 }
 
-/** A dodge from standing: distance, frames, and on which of its frames a hit is refused. */
 function dodge(): { dist: number; frames: number; safeFrames: number } {
   const probe = (k: number): boolean => {
     const g = top();
@@ -84,7 +72,6 @@ function dodge(): { dist: number; frames: number; safeFrames: number } {
   return { dist: g.player.x - x0, frames, safeFrames };
 }
 
-/** Seconds between the starts of two dodges when Dash is tapped every other tick. */
 function dodgeCooldown(): number {
   const g = top();
   run(g, 5);
@@ -96,7 +83,6 @@ function dodgeCooldown(): number {
   return (starts[1]! - starts[0]!) / 60;
 }
 
-/** Most frames before the cooldown ends at which one Dash press still fires when it ends. */
 function dodgeBufferFrames(): number {
   const ref = top();
   run(ref, 5);
@@ -118,7 +104,6 @@ function dodgeBufferFrames(): number {
   return best;
 }
 
-/** Frames from the end of a dodge until an Attack press swings. */
 function dodgeRecoveryFrames(): number {
   const g = top(["dash"], sword());
   run(g, 5);
@@ -144,7 +129,6 @@ function hurtInvulnSeconds(): number {
   return (n + 1) / 60;
 }
 
-/** A contact hit from the left: how far it carries the player (body widths) and how long input is ignored. */
 function knockback(): { bodies: number; lockFrames: number } {
   const g = top();
   run(g, 5);
@@ -152,7 +136,6 @@ function knockback(): { bodies: number; lockFrames: number } {
   hurtPlayer(g, 1, { source: 0, element: "none", kb: 0, dirX: 1, dirY: 0, kind: "contact" });
   run(g, 60);
   const bodies = (g.player.x - x0) / g.player.w;
-  // Input lock: hold a direction across the knockback; count ticks before the player answers it.
   const h = top();
   run(h, 5);
   hurtPlayer(h, 1, { source: 0, element: "none", kb: 0, dirX: 1, dirY: 0, kind: "contact" });
@@ -169,7 +152,6 @@ function sword(o: Partial<Weapon> = {}): Weapon {
   return { id: "w_parity", name: "Test Sword", kind: "melee_swing", damage: 3, speed: 3, range: 3, knockback: 2, element: "none", count: 1, spread: 0, pierce: 0, bounce: 0, homing: false, arc: false, ...o } as Weapon;
 }
 
-/** A sword and a frozen dummy just in reach; returns frames from the press to the hit, and the swing's length. */
 function swing(): { startup: number; total: number } {
   const g = game(bareSpec("top", (s) => {
     const w = sword();
@@ -196,7 +178,6 @@ function swing(): { startup: number; total: number } {
   return { startup, total };
 }
 
-/** Most frames before the weapon is ready at which one Attack press still swings when it is. */
 function attackBufferFrames(): number {
   const ref = top(["dash"], sword());
   run(ref, 5);
@@ -218,8 +199,6 @@ function attackBufferFrames(): number {
   }
   return best;
 }
-
-/* ----------------------------------------------------------------- tests */
 
 describe("top-view movement and dodging parity (research 6.3)", () => {
   it("#1 reaches full walking speed within 6 frames and stops within 6", () => {
@@ -245,12 +224,8 @@ describe("top-view movement and dodging parity (research 6.3)", () => {
     expect(within(d.safeFrames / d.frames, TOP_REF.dodgeInvulnShare)).toBe(true);
   });
 
-  // Measured: 4.0 tiles = 5.7 collider widths (2-4.5 in the reference). The roll must not get
-  // shorter: pits and gaps the bots cross by rolling, and their dodge planning, assume its length.
   it.todo("#3 the dodge covers 2-4.5 body widths (measured 5.7 collider widths, 4.0 tiles; shortening it breaks rolls across pits)");
 
-  // Measured: invulnerable on every frame of the roll. A vulnerable tail is less forgiving and
-  // would change what the bots' dodge planning and the boss oracle treat as safe (dashT > 0).
   it.todo("the dodge leaves its last frames vulnerable (measured: invulnerable throughout)");
 
   it("#4 a dodge press shortly before the cooldown ends is kept; the cooldown is never longer than it was", () => {
@@ -258,8 +233,6 @@ describe("top-view movement and dodging parity (research 6.3)", () => {
     expect(within(note("dodgeBufferFrames", dodgeBufferFrames()), TOP_REF.dodgeBufferFrames)).toBe(true);
   });
 
-  // Tried at 0.55 s (TOP.dashCooldown): with the round's combat changes the open-world bot then lost the survival
-  // reference game's finale on seed 4, so it is back at 0.7 until the bots' dodge planning copes (stream G).
   it.todo("#4 dodge cooldown is 0.2-0.6 s (measured: 0.70)");
 
   it("control returns right after a dodge ends", () => {
@@ -278,8 +251,6 @@ describe("top-view movement and dodging parity (research 6.3)", () => {
     expect(k.bodies).toBeLessThanOrEqual(TOP_REF.knockbackBodies[1]!);
   });
 
-  // Built (TOP.knockbackHold) and measured at 1.27 body widths with 0.1 s; off because two committed gameplay
-  // elements lost their bot proof with it (pipeline/src/elements/library.test.ts).
   it.todo("#6 a contact hit knocks the player 1-2 body widths clear (measured 0.27 with the hold off)");
 
   it("#6 input is locked for 12-20 frames after a contact hit (hit-stop included: what the player feels)", () => {

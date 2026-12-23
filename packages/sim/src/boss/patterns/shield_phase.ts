@@ -1,14 +1,3 @@
-/**
- * shield_phase: a circle telegraph around the boss, then a shockwave burst
- * and a shield: the boss becomes invulnerable (and shows Flag.Shielded)
- * while its pylons, or its minions when the attack names one, live. The
- * boss keeps attacking meanwhile. The shield always ends: when every pylon
- * or minion is destroyed, on a phase change or fight reset, or after
- * SHIELD_MAX seconds (leftover pylons crumble).
- *
- * The shield is maintained by `shieldTick`, which runs every tick the boss
- * is idle or attacking (see boss/hooks.ts).
- */
 import { Flag } from "@gen/spec";
 import { setFlag, Team, type Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -24,7 +13,6 @@ import { FAIR } from "@gen/spec";
 export const SHIELD_MAX = 15;
 export const burstR = (b: Entity) => b.w * 0.5 + 2.2;
 
-/** Is a shield up right now? */
 export const shieldUp = (b: Entity) => !!b.boss?.shield;
 
 function dropShield(g: Game, b: Entity, crumble: boolean): void {
@@ -44,7 +32,6 @@ function dropShield(g: Game, b: Entity, crumble: boolean): void {
   g.emit({ t: "flash", color: "#ffffff" });
 }
 
-/** Keep the shield's invulnerability in step with its pylons or minions. */
 export function shieldTick(b: Entity, g: Game): void {
   const bb = b.boss;
   if (!bb?.shield) return;
@@ -57,11 +44,6 @@ export function shieldTick(b: Entity, g: Game): void {
   setFlag(b, Flag.Shielded, true);
 }
 
-/**
- * Top view: the nearest cell centre at most 4 tiles from (x, y), inside the arena, that is free
- * and in a clear line of fire from the player (rings outward, so deterministic). A pylon inside a
- * pillar or behind one cannot be shot and would hold the shield for its whole time.
- */
 function freeNear(g: Game, a: { x: number; y: number; w: number; h: number }, x: number, y: number): [number, number] {
   const p = g.player;
   const ok = (px: number, py: number, sight: boolean) => spotFree(g, px, py, 0.9, 0.9, 0) && (!sight || g.grid.los(p.x, p.y, px, py, 1 | 2 | 4));
@@ -82,7 +64,6 @@ function freeNear(g: Game, a: { x: number; y: number; w: number; h: number }, x:
   return [x, y];
 }
 
-/** Side view: x nudged sideways (half tiles, nearest first) until a pylon standing on the floor there fits. */
 function sideSpot(b: Entity, g: Game, a: { x: number; w: number }, x: number): [number, number] {
   for (let k = 0; k <= 16; k++) {
     const nx = x + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.5;
@@ -100,7 +81,6 @@ function placePylons(b: Entity, g: Game, n: number, hp: number): number[] {
     let x: number;
     let y: number;
     if (g.side) {
-      // Spread across the arena floor, away from the boss's own spot.
       x = a.x + (a.w * (k + 1)) / (n + 1);
       if (Math.abs(x - b.x) < b.w) x += x < a.x + a.w / 2 ? b.w * 1.2 : -b.w * 1.2;
       [x, y] = sideSpot(b, g, a, x);
@@ -109,8 +89,6 @@ function placePylons(b: Entity, g: Game, n: number, hp: number): number[] {
       const r = Math.min(a.w, a.h) * 0.35;
       x = a.x + a.w / 2 + Math.cos(ang) * r;
       y = a.y + a.h / 2 + Math.sin(ang) * r;
-      // A pylon inside a pillar cannot be shot (walls stop shots) and would keep the shield up
-      // for its whole time: step to the nearest free cell in the arena.
       [x, y] = freeNear(g, a, x, y);
     }
     const e = spawnObject(g, { uid: "", kind: "object", ref: "pylon", objectType: "pylon", x, y });
@@ -158,7 +136,6 @@ export const shield_phase: BossPatternModule = {
     if (!ids.length) ids = placePylons(b, g, n, 20 + 10 * atk.power);
     if (ids.length) {
       b.boss!.shield = { ids, t: 0, phase: b.boss!.phase };
-      // The guide says what breaks the shield while it is up (guide/index.ts, #136).
       g.d.guideDirty = true;
       shieldTick(b, g);
     }

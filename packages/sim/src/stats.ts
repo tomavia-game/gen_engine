@@ -1,8 +1,3 @@
-/**
- * Tier resolution: spec tiers through tuning.ts tables, region difficulty, the
- * game's difficulty setting and auto-balance multipliers. The only place spec
- * tiers become numbers.
- */
 import {
   BOSS_DAMAGE, BOSS_HP, BOSS_TELL_TIME, DIFFICULTY_SETTING, ENEMY_AGGRO_RANGE, ENEMY_ATTACK_COOLDOWN,
   ENEMY_DAMAGE, ENEMY_HP, ENEMY_SPEED, ENEMY_TELL_TIME, FAIR, KNOCKBACK, MELEE_REACH, PLAYER_HP,
@@ -12,7 +7,6 @@ import {
 
 export type Balance = Record<string, number>;
 
-/** Product of the global key ("enemy.hp") and the per-id key ("<id>.hp"). */
 export function bal(b: Balance | undefined, group: string, id: string, stat: string): number {
   if (!b) return 1;
   return (b[`${group}.${stat}`] ?? 1) * (b[`${id}.${stat}`] ?? 1);
@@ -22,7 +16,6 @@ export function setting(spec: GameSpec) {
   return DIFFICULTY_SETTING[spec.meta.difficulty] ?? DIFFICULTY_SETTING.standard;
 }
 
-/** Upgrade stat totals (percent for multiplicative stats, flat for counts). */
 export type Mods = Record<string, number>;
 
 export function computeMods(spec: GameSpec, upgrades: Record<string, number>): Mods {
@@ -78,7 +71,6 @@ export function bossDamage(spec: GameSpec, boss: Boss, power: number, difficulty
 
 export const bossTell = (speed: number) => Math.max(FAIR.minTell, t5(BOSS_TELL_TIME, speed));
 
-/** Enemy projectiles never outrun the player by more than FAIR.maxProjectileSpeedRatio. */
 export function fairShotSpeed(spec: GameSpec, want: number): number {
   const ps = spec.meta.view === "side" ? t5(SIDE.runSpeed, spec.player.speed) : t5(TOP.moveSpeed, spec.player.speed);
   return Math.min(want, ps * FAIR.maxProjectileSpeedRatio);

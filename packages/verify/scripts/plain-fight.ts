@@ -1,10 +1,3 @@
-/**
- * Boss fights by a person who cannot plan (human/plain.ts) beside the planning human model, per profile
- * (stream G, "A player who cannot plan"). Tries are counted one by one: each seed is one person making up to
- * `tries` attempts (learning carries), and every attempt is reported.
- *
- *   pnpm --filter @gen/verify exec tsx scripts/plain-fight.ts [bitbounce|pumpkin|all] [seeds=5] [tries=4]
- */
 import { readFileSync } from "node:fs";
 import { HUMAN, parseSpec, type GameSpec, type HumanProfile } from "@gen/spec";
 import { buildWorld } from "@gen/worldgen";
@@ -77,8 +70,6 @@ for (const c of cases) {
     continue;
   }
   for (const [bl, balance] of c.balances) {
-    // The scripted browser player measured 0.2 to 0.3 game seconds from each decision to the game seeing the key
-    // (its harness); "average + lag" is the average person with that added to reactions and movement.
     const lagged: HumanProfile = { ...HUMAN.average, reaction: HUMAN.average.reaction + LAG, moveLatency: HUMAN.average.moveLatency + LAG };
     for (const [pid, p] of [...Object.entries(HUMAN), ["average + lag", lagged]] as [string, HumanProfile][]) {
       for (const [who, fight] of (pid === "average + lag" ? [["plain", plainFight]] : [["plans (today)", humanFight], ["plain", plainFight]]) as [string, typeof humanFight][]) {

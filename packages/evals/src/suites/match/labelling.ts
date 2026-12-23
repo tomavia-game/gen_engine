@@ -1,15 +1,3 @@
-/**
- * The gold set's labellers and how far they agree.
- *
- * The first labeller (a Claude agent) labelled `gold/<game>.json` from the slot list and candidates
- * that `scripts/gold-candidates.ts` prints. The second labeller is an OpenAI model that sees the same
- * slots and the same shortlists, but not the first labeller's answers (`scripts/gold-second.ts`,
- * written to `gold/<game>.second.json`). `gold/agreement.json` holds how far the two agree; the
- * suite scores picks against each labeller and against both.
- *
- * Agreement maths are pure and tested here: per slot, the overlap of the two acceptable sets and
- * their Jaccard index; over all slots, Cohen's kappa on every per-candidate accept or reject.
- */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -25,15 +13,11 @@ export function loadGold(game: string): Gold {
   return JSON.parse(readFileSync(path.join(GOLD_DIR, `${game}.json`), "utf8")) as Gold;
 }
 
-/** One slot as both labellers see it: the entity and the shortlist of library assets the asset job offers. */
 export interface LabelSlot {
   key: string;
   kind: string;
-  /** The entity's look, as the asset job searches for it. */
   text: string;
-  /** Roles that suit the slot (hero, flying, an archetype). */
   prefer: string[];
-  /** The slot's shortlist, best first; acceptable ids are chosen from these only. */
   candidates: Asset[];
 }
 
@@ -41,20 +25,12 @@ export function labelSlots(game: MatchGame, m: AssetManifest): LabelSlot[] {
   return askedSlots(game.spec, m).map(({ need, candidates }) => ({ key: need.key, kind: need.kind, text: need.text, prefer: need.prefer, candidates: candidates.map((c) => c.asset) }));
 }
 
-/** The second labeller's file: the same slots as the first, with acceptable ids and a reason each. */
 export interface SecondGold {
   game: string;
   labelledBy: string;
-  /** ISO date of the labelling run. */
   date: string;
-  /** sha256 of the system prompt, the schema and the request text: the same hash means the same question. */
   promptHash: string;
   slots: Record<string, { ok: string[]; why: string }>;
-  /**
-   * Later calls that relabelled only some slots after a library change (`gold-second.ts --slots`):
-   * when, the hash of that request and the slots it answered. `date` and `promptHash` above are the
-   * first call's.
-   */
   updates?: { date: string; promptHash: string; slots: string[] }[];
 }
 
@@ -62,8 +38,6 @@ export function loadSecond(game: string): SecondGold | undefined {
   const f = path.join(GOLD_DIR, `${game}.second.json`);
   return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as SecondGold) : undefined;
 }
-
-// ------------------------------------------------------------------ the second labeller's question
 
 export const SECOND_SYSTEM = [
   "You label a gold set for an evaluation of art matching in a 2D game engine.",
@@ -75,10 +49,6 @@ export const SECOND_SYSTEM = [
 
 const line = (a: Asset) => `${a.id} | ${a.name} | tags: ${a.tags.join(", ") || "-"} | ${a.desc}`;
 
-/**
- * The request for one game: the game's title, tone and places, a catalogue of every asset on any
- * shortlist (each described once, to keep the request small), then each slot with its shortlist ids.
- */
 export function secondRequest(game: MatchGame, slots: LabelSlot[]): string {
   const biomes = [...new Set(game.spec.regions.map((r) => r.biome))].join(", ");
   const assets = new Map<string, Asset>();
@@ -96,7 +66,6 @@ export function secondRequest(game: MatchGame, slots: LabelSlot[]): string {
 
 export const promptHash = (system: string, schema: unknown, user: string) => createHash("sha256").update(`${system}\n${JSON.stringify(schema)}\n${user}`).digest("hex");
 
-/** The reply cleaned to the rules the question states: known slots only, ids from the slot's shortlist, at most five, no repeats. */
 export function cleanReply(reply: { slots?: { slot?: string; ok?: string[]; why?: string }[] }, slots: LabelSlot[]): { slots: SecondGold["slots"]; dropped: string[] } {
   const out: SecondGold["slots"] = {};
   const dropped: string[] = [];
@@ -118,9 +87,6 @@ export function cleanReply(reply: { slots?: { slot?: string; ok?: string[]; why?
   return { slots: out, dropped };
 }
 
-// ------------------------------------------------------------------ library changes
-
-/** What a library change did to one game's gold slots (`scripts/gold-diff.ts`). */
 export interface GoldDiff {
   removed: string[];
   added: string[];
@@ -128,11 +94,6 @@ export interface GoldDiff {
   unchanged: string[];
 }
 
-/**
- * The diff of one game's gold file against the slots the job asks now. A slot that records its
- * shortlist changed when the set of ids differs; one that does not changed when its shortlist now
- * holds an id `previousIds` (the library it was labelled on) lacks, or lost one of its acceptable ids.
- */
 export function diffGold(gold: Pick<Gold, "slots">, now: LabelSlot[], previousIds: Set<string> | undefined): GoldDiff & { why: Record<string, string> } {
   const out = { removed: [] as string[], added: [] as string[], changed: [] as string[], unchanged: [] as string[], why: {} as Record<string, string> };
   const asked = new Set(now.map((s) => s.key));
@@ -166,17 +127,13 @@ export function diffGold(gold: Pick<Gold, "slots">, now: LabelSlot[], previousId
   return out;
 }
 
-/** How much of one game's gold set still answers the question the job asks with this library. */
 export interface GoldFreshness {
   game: string;
-  /** Slots the job asks now. */
   asked: number;
-  /** Asked slots with no valid label (see `goldCoverage`). */
   stale: string[];
   coverage: number;
 }
 
-/** Per game, the gold set's coverage of the slots the job asks with the given library (default: the current one). */
 export function goldFreshness(m: AssetManifest = libraryManifest()): GoldFreshness[] {
   return matchGames().map((g) => {
     const asked = askedSlots(g.spec, m).map(({ need, candidates }) => ({ key: need.key, candidates: candidates.map((c) => c.asset.id) }));
@@ -185,10 +142,6 @@ export function goldFreshness(m: AssetManifest = libraryManifest()): GoldFreshne
   });
 }
 
-/**
- * One plain sentence for a run's notes when the library changed since labelling, or undefined when
- * every asked slot still has a valid label.
- */
 export function staleSentence(fresh: GoldFreshness[]): string | undefined {
   const stale = fresh.filter((f) => f.stale.length);
   if (!stale.length) return undefined;
@@ -197,18 +150,11 @@ export function staleSentence(fresh: GoldFreshness[]): string | undefined {
   return `The art library changed since the gold set was labelled: ${n} of the ${of} slots the job asks across the suite's games (${stale.map((f) => `${f.game} ${f.stale.length} of ${f.asked}`).join(", ")}) are new or now offer a different shortlist, so they were left out of every gold agreement column. Validity, shared sprites, wrong era, time and cost still cover every slot. Relabel them (scripts/gold-diff.ts) before a ranked run.`;
 }
 
-// ------------------------------------------------------------------ agreement
-
 export interface Agreement {
-  /** Slots compared. */
   slots: number;
-  /** Share of slots where the two acceptable sets share an id, or are both empty. */
   overlap: number;
-  /** Mean over slots of |A ∩ B| / |A ∪ B| (1 when both are empty). */
   jaccard: number;
-  /** Cohen's kappa on the accept or reject decision for every candidate of every slot. */
   kappa: number;
-  /** Candidate decisions behind kappa. */
   decisions: number;
 }
 
@@ -223,7 +169,6 @@ const r3 = (n: number) => Math.round(n * 1000) / 1000;
 export function agreementOf(pairs: SlotPair[]): Agreement {
   let overlap = 0;
   let jac = 0;
-  // Decision table over candidates: both accept, only first, only second, both reject.
   let both = 0, onlyA = 0, onlyB = 0, neither = 0;
   for (const p of pairs) {
     const a = new Set(p.first), b = new Set(p.second);
@@ -247,21 +192,14 @@ export function agreementOf(pairs: SlotPair[]): Agreement {
   return { slots: pairs.length, overlap: r3(pairs.length ? overlap / pairs.length : 0), jaccard: r3(pairs.length ? jac / pairs.length : 0), kappa: r3(kappa), decisions: n };
 }
 
-/** Pairs of acceptable sets for the slots both labellers answered. */
 export function pairsOf(first: Gold, second: SecondGold, slots: LabelSlot[]): SlotPair[] {
   return slots.filter((s) => first.slots[s.key] && second.slots[s.key]).map((s) => ({ first: first.slots[s.key]!.ok, second: second.slots[s.key]!.ok, candidates: s.candidates.map((a) => a.id) }));
 }
 
-/**
- * Pairs of acceptable sets from the two files alone, over the slots both hold, with each slot's
- * candidates taken from the shortlist the first labeller recorded: independent of the current
- * library, so `agreement.json` stays what the two labellers actually said.
- */
 export function pairsFromFiles(first: Pick<Gold, "slots">, second: Pick<SecondGold, "slots">): SlotPair[] {
   return Object.keys(first.slots).filter((k) => second.slots[k]).map((k) => ({ first: first.slots[k]!.ok, second: second.slots[k]!.ok, candidates: first.slots[k]!.shortlist ?? [] }));
 }
 
-/** The ids both labellers accept, per slot the second labeller answered (empty where they share none). */
 export function bothGold(first: Pick<Gold, "slots">, second: Pick<SecondGold, "slots">): Pick<Gold, "slots"> {
   const slots: Gold["slots"] = {};
   for (const [k, s] of Object.entries(second.slots)) {
@@ -274,7 +212,6 @@ export function bothGold(first: Pick<Gold, "slots">, second: Pick<SecondGold, "s
 export interface AgreementFile {
   first: string;
   second: string;
-  /** How agreement is computed, in one sentence each, for the reader of the file. */
   about: Record<"overlap" | "jaccard" | "kappa", string>;
   games: Record<string, Agreement>;
   overall: Agreement;
@@ -293,7 +230,6 @@ export function loadAgreement(): AgreementFile | undefined {
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
-/** One plain sentence on how far the labellers agree, for the suite's limits and the runs' notes. */
 export function agreementSentence(a: AgreementFile | undefined): string {
   if (!a) return "The gold set has one labeller; a second labeller's agreement has not been measured yet.";
   const o = a.overall;

@@ -1,12 +1,3 @@
-/**
- * verify: a pipeline of named stages over one spec.
- *
- * Static stages (code-first fixes and static checks, then the checklist) are
- * defined here. Dynamic stages (headless playtests, state injection,
- * auto-balance) live in ./dynamic.ts and are appended after the static ones;
- * they read and may replace `ctx.spec`, and fill `ctx.report.playtests` and
- * `ctx.report.balance`.
- */
 import type { GameSpec, Issue, Verify, VerifyOptions, VerifyReport } from "@gen/spec";
 import type { Ctx, StaticOptions } from "./context";
 import { runStatic } from "./static";
@@ -17,25 +8,18 @@ import { worldFor } from "./dynamic/shared";
 import { outrankSolver } from "./outrank";
 
 export interface StageContext {
-  /** The spec as given to verify. Never mutated. */
   readonly input: GameSpec;
-  /** The current spec. Stages that fix or rebalance replace it. */
   spec: GameSpec;
   readonly options: VerifyOptions;
   readonly report: VerifyReport;
-  /** The static run: its notes hold the progression model and search result ("progress"). */
   static?: Ctx;
-  /** Names of the stages that have run, in order. */
   readonly ran: string[];
-  /** performance.now() when this verification started: a caller's clock (HumanOptions.clockMs) counts from here. */
   readonly startedAt?: number;
 }
 
 export interface VerifyStage {
   name: string;
-  /** Dynamic stages are skipped when options.staticOnly is set. */
   kind: "static" | "dynamic";
-  /** Extra skip rule, e.g. balance honours options.noBalance. */
   skip?(ctx: StageContext): boolean;
   run(ctx: StageContext): void | Promise<void>;
 }
@@ -64,13 +48,10 @@ export const checklistStage: VerifyStage = {
 };
 
 export interface CreateVerifyOptions {
-  /** Options for the static stage (protected-names finder, search cap). */
   static?: StaticOptions;
-  /** Replace the stage list entirely (tests, custom pipelines). */
   stages?: VerifyStage[];
 }
 
-/** The default stage list: static, checklist, then every registered dynamic stage. */
 export function defaultStages(options: StaticOptions = {}): VerifyStage[] {
   return [staticStage(options), checklistStage, ...DYNAMIC_STAGES];
 }
@@ -87,7 +68,6 @@ export function createVerify(opts: CreateVerifyOptions = {}): Verify {
       try {
         await stage.run(ctx);
         ctx.ran.push(stage.name);
-        // Conditions the caller says the stored game already had are carried as warnings (VerifyOptions.known).
         if (options.known?.length) {
           const known = new Set(options.known);
           for (const i of report.issues) {
@@ -111,10 +91,7 @@ export function createVerify(opts: CreateVerifyOptions = {}): Verify {
         message: "No playtest stage ran, so ok reflects static checks only.",
       });
     }
-    // Every whole run won where the solver says it cannot be: the sim outranks the solver (outrank.ts).
     if (dynamicRan) outrankSolver(ctx.spec, report, (seed) => worldFor(ctx, seed));
-    // The bot won a game the solver calls unwinnable: one of the two models is wrong. Counted on its own
-    // (a note, not a verdict), so such disagreements can be found and fixed where they are.
     const unreachable = report.issues.find((i) => i.code === "win.unreachable" && !i.fixed);
     const botWon = report.playtests.find((p) => p.outcome === "won");
     if (unreachable && botWon) {
@@ -124,9 +101,7 @@ export function createVerify(opts: CreateVerifyOptions = {}): Verify {
         hint: "Check which model is wrong: the solver's order of events or the sim's.",
       });
     }
-    // A revision that keeps a stored balance says, per key, what was kept and what was tuned again and why.
     if (options.keep && dynamicRan) finishKeep(ctx, report);
-    // Contract: ok needs no errors and a winning playtest. Until playtests exist (or when skipped), static issues decide.
     report.ok = !hasErrors(report.issues) && (report.playtests.length === 0 || report.playtests.some((p) => p.outcome === "won"));
     report.ms = performance.now() - t0;
     return { spec: ctx.spec, report };

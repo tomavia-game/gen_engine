@@ -1,11 +1,6 @@
-/**
- * Per-batch counters that need no events: presses per action (rising edges of the input
- * buttons) and seconds spent per frame-rate bucket.
- */
 import { Button, FPS_BUCKETS, TELEMETRY_LIMITS } from "@gen/spec";
 import { count } from "./ids";
 
-/** Action names by bit: the `Button` keys in lower case ("jump", "attack", "interact", ...). */
 const NAMES: string[] = [];
 for (const [k, bit] of Object.entries(Button)) NAMES[31 - Math.clz32(bit)] = k.toLowerCase();
 export const ACTION_NAMES: readonly string[] = NAMES;
@@ -15,7 +10,6 @@ export class ActionCounts {
   private readonly n = new Int32Array(32);
   private any = false;
 
-  /** One input frame: counts the buttons pressed this step that were not held the step before, and returns them as a mask. */
   input(buttons: number): number {
     const edges = buttons & ~this.prev;
     let rise = edges;
@@ -29,7 +23,6 @@ export class ActionCounts {
     return edges;
   }
 
-  /** After a restart the new sim starts with nothing held. */
   release(): void {
     this.prev = 0;
   }
@@ -50,7 +43,6 @@ export class ActionCounts {
   }
 }
 
-/** Index into the fps array for a frame of `ms` milliseconds: under 20, 20-29, 30-44, 45-57, 58+. */
 export function fpsBucket(ms: number): number {
   const fps = 1000 / ms + 1e-9;
   for (let i = 0; i < FPS_BUCKETS.length; i++) if (fps < FPS_BUCKETS[i]!) return i;
@@ -58,7 +50,6 @@ export function fpsBucket(ms: number): number {
 }
 
 export class FpsBuckets {
-  /** Milliseconds per bucket; whole seconds go out with a batch and the remainder carries over. */
   private readonly ms = new Float64Array(FPS_BUCKETS.length + 1);
 
   add(frameMs: number): void {

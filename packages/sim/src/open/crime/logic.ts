@@ -1,9 +1,3 @@
-/**
- * The crime system's ids in the core logic tables: triggers wanted_changed, crime,
- * rep_reached; conditions wanted, rep; actions add_wanted, clear_wanted, add_rep,
- * give_money; gate rep. Games without spec.open have no wanted level (0 stars) and no
- * reputation (0); the actions do nothing there.
- */
 import type { Action, Cond, Rule } from "@gen/spec";
 import type { Game } from "../../game";
 import { compare, type TriggerImpl } from "../../logic";
@@ -15,7 +9,6 @@ import { startRep } from "./data";
 
 const ops: Record<string, string> = { is: "eq", not: "ne" };
 
-/** rep_reached: once reputation has moved from where it started to n or past it. */
 function repReached(g: Game, rule: Rule): boolean {
   const f = faction(g, rule.ref);
   if (!f || !g.spec.open) return false;
@@ -25,7 +18,6 @@ function repReached(g: Game, rule: Rule): boolean {
 }
 
 export const CRIME_TRIGGERS: Record<string, TriggerImpl> = {
-  /** n is the star count, matched exactly (0 is "cleared", not "any"). */
   wanted_changed: { match: (r, _ref, n) => r.n === n },
   crime: {},
   rep_reached: { poll: repReached },

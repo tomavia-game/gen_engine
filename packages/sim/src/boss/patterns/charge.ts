@@ -1,8 +1,3 @@
-/**
- * charge: a line telegraph from the boss toward the player (horizontal in side
- * view) that tracks for half the tell, then a fast dash along it. Hitting a
- * wall shakes the screen and leaves the boss stunned and open.
- */
 import { setAnim } from "../../entity";
 import type { BossPatternModule } from "../registry";
 import { aimAtPlayer, centerY, endTell, halt, sense, tellReady } from "../../ai/helpers";
@@ -18,14 +13,8 @@ function lineLen(b: Parameters<BossPatternModule["start"]>[0], g: Parameters<Bos
   return Math.max(2, g.grid.castDist(b.x, centerY(g, b), dir, 16, b.mask) - b.w * 0.5);
 }
 
-/** The dash runs this far past the line's length (the centre's travel, walls aside). */
 const OVERRUN = 1;
 
-/**
- * The drawn line. Under the body rule (bodyRule): from the body's rear edge to where its front stops after the
- * dash (the line's length + OVERRUN, or the wall ahead), so the warning covers every place the strike can hurt.
- * With the rule off: the old line, from the body's centre to where the centre is aimed (dashLine).
- */
 function line(b: Parameters<BossPatternModule["start"]>[0], g: Parameters<BossPatternModule["start"]>[2], dir: number, len: number, oldW: number): DashLine {
   const cy = centerY(g, b);
   const travel = bodyRule(g) ? chargeTravel(g, b, dir, cy, len + OVERRUN) : 0;
@@ -33,7 +22,6 @@ function line(b: Parameters<BossPatternModule["start"]>[0], g: Parameters<BossPa
 }
 
 export const charge: BossPatternModule = {
-  // The body is the attack: the dash along the line telegraph.
   body: true,
   start(b, atk, g) {
     sense(b, g);

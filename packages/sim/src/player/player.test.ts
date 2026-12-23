@@ -21,7 +21,6 @@ describe("side controller metrics", () => {
     const env = sideEnvelope(g.spec.player, []);
     const apex = y0 - minY;
     expect(Math.abs(apex - env.jumpHeight) / env.jumpHeight).toBeLessThan(0.03);
-    // Apex arrives at about jumpApexTime.
     expect(g.player.grounded).toBe(true);
   });
 
@@ -89,11 +88,9 @@ describe("side controller metrics", () => {
     run(g, 5);
     run(g, 2, { buttons: Button.Jump });
     run(g, 1);
-    // Fall back toward the floor, then press jump a few ticks before touching down.
     until(g, () => g.player.vy > 0 && g.player.y > 10.2, 200);
     const bufTicks = Math.floor(SIDE.jumpBufferTime * 60) - 2;
     let ticksToLand = 0;
-    // Find how many ticks until landing by simulating a copy.
     const probe = side();
     probe.load(g.save());
     until(probe, () => probe.player.grounded, 100);
@@ -267,7 +264,6 @@ describe("collision", () => {
       #............................#
       ##############################`;
     const g = side([], map);
-    // Head overlaps the ledge corner (x 4) by 0.15 tiles.
     g.player.x = 4 + g.player.w / 2 - 0.15;
     g.player.y = 9;
     run(g, 3);
@@ -319,7 +315,6 @@ describe("top controller", () => {
     expect(g.player.hp).toBeLessThan(hp);
     expect(g.player.x).toBeLessThan(12);
     run(g, 60);
-    // Roll across from a run-up.
     g.player.invulnT = 0;
     const g2 = top(["dash"], map);
     run(g2, 20);

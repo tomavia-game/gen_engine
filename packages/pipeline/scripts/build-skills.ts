@@ -1,9 +1,3 @@
-/**
- * Regenerate src/skills/bundle.gen.ts from skills/<name>/SKILL.md at the repo root.
- *
- *   pnpm --filter @gen/pipeline skills          # write the bundle
- *   pnpm --filter @gen/pipeline skills --check  # exit 1 if it is out of date
- */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { BUNDLE_FILE, readSkillsDir } from "../src/skills/files";

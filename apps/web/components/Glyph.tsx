@@ -1,4 +1,3 @@
-/** Small engraved line icons. Decorative; callers provide text labels. */
 export type GlyphName = "book" | "sword" | "key" | "ring" | "spiral" | "share" | "expand" | "shrink" | "seal" | "back" | "rotate" | "check" | "close" | "copy";
 
 const PATHS: Record<GlyphName, React.ReactNode> = {

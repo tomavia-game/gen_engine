@@ -1,13 +1,3 @@
-/**
- * Paints one chunk of an open area into a render texture: ground by district,
- * hill shading, paths, sidewalks and roads with lane markings, water, cliffs,
- * flat blocks and buildings (roof plus a facade strip on the south side, with a
- * cast shadow). Everything static that lies flat goes here once; upright things
- * (trees, stations, lamps, decor) are sprites sorted with entities (props.ts).
- *
- * Drawing happens in world units (T per tile) with a one-tile margin around the
- * chunk so rounded edges and shadows continue seamlessly into the next chunk.
- */
 import { Container, Graphics, Matrix, RenderTexture, Sprite } from "pixi.js";
 import type { Area } from "@gen/spec";
 import { css, darken, lighten, mix } from "../../assets/color";
@@ -24,15 +14,12 @@ export interface PaintEnv {
   area: Area;
   grid: OpenGrid;
   markings: Marking[];
-  /** Texture pixels per tile. */
   ppt: number;
-  /** Block ids by index (BuiltWorld.blocks). */
   blockIds: string[];
 }
 
 const M = 1;
 
-/** Render chunk (cx, cy) into `rt` (created when absent). */
 export function paintChunk(env: PaintEnv, cx: number, cy: number, rt?: RenderTexture): RenderTexture {
   const { grid, ppt, ctx } = env;
   const C = grid.chunk;
@@ -50,7 +37,6 @@ export function paintChunk(env: PaintEnv, cx: number, cy: number, rt?: RenderTex
   return target;
 }
 
-/** Cell kind lookup in area coordinates; outside is cliff. */
 function kindAt(g: OpenGrid, x: number, y: number): CellKind {
   return x < 0 || y < 0 || x >= g.w || y >= g.h ? Cell.Cliff : (g.kind[y * g.w + x]! as CellKind);
 }
@@ -74,7 +60,6 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
   const districtsHere = new Set<number>();
   for (let y = ry; y < ry + n; y++) for (let x = rx; x < rx + n; x++) districtsHere.add(district(x, y));
 
-  // 1. Ground, per district.
   for (const d of districtsHere) {
     const biome = biomeOf(d);
     const look = openBiomeLook(biome);
@@ -85,7 +70,6 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
       g.rect((rx + r.x) * T, (ry + r.y) * T, r.w * T, r.h * T).fill({ texture: f.texture, matrix: f.matrix, textureSpace: "global" });
     }
   }
-  // Soft tonal blobs so open ground never looks stamped.
   const r = rng(hashStr(`${rx}:${ry}`));
   const blobs = new Container();
   for (let i = 0; i < (low ? 6 : 16); i++) {
@@ -104,7 +88,6 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
   const g2 = new Graphics();
   world.addChild(g2);
 
-  // 2. Hill shading from the visual elevation, lit from the north-west.
   const elev = area.open!.elev;
   if (elev && !low) {
     const e = (x: number, y: number) => elev[Math.max(0, Math.min(grid.h - 1, y)) * grid.w + Math.max(0, Math.min(grid.w - 1, x))] ?? 0;
@@ -118,7 +101,6 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
     }
   }
 
-  // 3. Paving, paths, sidewalks, roads.
   for (const d of districtsHere) {
     const biome = biomeOf(d);
     const sc = surfaceColors(biome);
@@ -143,7 +125,6 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
     for (const rc of mergeRects(n, n, inRegion((x, y) => inD(x, y) && kindAt(grid, x, y) === Cell.Road))) {
       g2.rect((rx + rc.x) * T, (ry + rc.y) * T, rc.w * T, rc.h * T).fill({ texture: asphalt.texture, matrix: asphalt.matrix, textureSpace: "global" });
     }
-    // Kerbs: a light edge where the sidewalk meets the road, a soft gutter shadow on the road.
     for (let y = ry; y < ry + n; y++) for (let x = rx; x < rx + n; x++) {
       if (!inD(x, y) || kindAt(grid, x, y) !== Cell.Sidewalk) continue;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
@@ -158,7 +139,6 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
   }
   drawMarkings(g2, env, rx, ry, n);
 
-  // 4. Water with a foam line and a dark shore.
   const waterGfx = new Graphics();
   world.addChild(waterGfx);
   for (const s of shapes((x, y) => kindAt(grid, x, y) === Cell.Water)) {
@@ -178,11 +158,8 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
     }
   }
 
-  // 4b. Open sky between floating islands: no water, a sky with soft clouds, a dark rim on the
-  // island's edge and the island's own rock face hanging over the void on its south side.
   drawSky(world, env, rx, ry, n, shapes, poly, (x, y) => biomeOf(district(x, y)));
 
-  // 5. Cliffs and rough ground, low fences.
   const rock = new Graphics();
   world.addChild(rock);
   for (const d of districtsHere) {
@@ -208,7 +185,6 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
     rock.rect(x * T, (y + 0.4) * T, T, 0.2 * T).fill(darken(c, 0.1)).rect(x * T + 0.1 * T, (y + 0.2) * T, 0.14 * T, 0.6 * T).fill(lighten(c, 0.1));
   }
 
-  // 6. Flat blocks: a textured top and a short south face so they read as raised.
   const blocks = new Graphics();
   world.addChild(blocks);
   const shadowsUpright = new Graphics();
@@ -219,14 +195,12 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
     if (!bi) continue;
     const kind = grid.blockKinds[bi] ?? "";
     if (UPRIGHT_BLOCKS.has(kind)) {
-      // A contact shadow for the upright sprite (props.ts) standing here.
       shadowsUpright.ellipse((x + 0.5) * T, (y + 0.78) * T, (kind === "tree" ? 0.55 : 0.4) * T, 0.2 * T).fill({ color: 0x000000, alpha: 0.22 });
       continue;
     }
     drawBlock(blocks, env, x, y, bi, kind);
   }
 
-  // 7. Buildings.
   const cx = Math.floor((rx + M) / grid.chunk), cy = Math.floor((ry + M) / grid.chunk);
   const near = new Set<number>();
   for (let j = cy - 1; j <= cy + 1; j++) for (let i = cx - 1; i <= cx + 1; i++) {
@@ -252,7 +226,6 @@ function drawMarkings(g: Graphics, env: PaintEnv, rx: number, ry: number, n: num
       g.stroke({ width: 0.08 * T, color: 0xe8c040, alpha: 0.9 });
       continue;
     }
-    // Dashes on a fixed world rhythm so they line up across chunks.
     const dash = 1.2, gap = 1.3, period = dash + gap;
     const start = Math.ceil((m.x0 * ux + m.y0 * uy) / period) * period - (m.x0 * ux + m.y0 * uy);
     for (let t = start; t < len; t += period) {
@@ -279,7 +252,6 @@ function drawBlock(g: Graphics, env: PaintEnv, x: number, y: number, bi: number,
   } else {
     g.rect(X, Y, T, T - face).fill(base);
     const r = rng(hashStr(`${id}:${x}:${y}`));
-    // Grain: planks run across, stone gets cracks, ore gets coloured specks.
     if (/plank|wood|log/.test(words)) for (let k = 1; k < 3; k++) g.rect(X, Y + (k * (T - face)) / 3, T, 2).fill({ color: darken(base, 0.35), alpha: 0.7 });
     else if (kind === "built" || /cobble|brick/.test(words)) {
       for (let k = 0; k < 3; k++) g.roundRect(X + 4 + r() * (T - 26), Y + 4 + r() * (T - face - 22), 16 + r() * 8, 12 + r() * 6, 4).fill({ color: lighten(base, 0.12), alpha: 0.8 }).stroke({ width: 1.5, color: darken(base, 0.4), alpha: 0.6 });
@@ -292,7 +264,6 @@ function drawBlock(g: Graphics, env: PaintEnv, x: number, y: number, bi: number,
     }
     if (kind === "seal") g.moveTo(X, Y + T * 0.3).bezierCurveTo(X + T * 0.4, Y, X + T * 0.6, Y + T * 0.6, X + T, Y + T * 0.2).stroke({ width: 3, color: 0x6a4a2a, alpha: 0.8 });
   }
-  // Bevel and the south face.
   g.rect(X, Y, T, 3).fill({ color: 0xffffff, alpha: 0.25 }).rect(X, Y, 3, T - face).fill({ color: 0xffffff, alpha: 0.15 });
   g.rect(X + T - 3, Y, 3, T - face).fill({ color: 0x000000, alpha: 0.15 });
   g.rect(X, Y + T - face, T, face).fill(darken(base, 0.35)).rect(X, Y + T - 3, T, 3).fill({ color: 0x000000, alpha: 0.3 });
@@ -334,16 +305,13 @@ function drawBuilding(shadow: Graphics, body: Graphics, env: PaintEnv, bi: numbe
   const biome = area.open!.districts[d]?.biome ?? area.biome;
   const look = openBiomeLook(biome);
   const seed = hashStr(`${x}:${y}`);
-  // Taller buildings show more facade and cast a longer shadow (light from the north-west).
   const fh = Math.min(h * 0.45, 0.45 + 0.12 * b.floors);
   const sh = Math.min(2.2, 0.25 + 0.16 * b.floors);
   shadow.poly([(x + w) * T, y * T, (x + w + sh) * T, (y + sh * 0.6) * T, (x + w + sh) * T, (y + h + sh * 0.6) * T, (x + sh) * T, (y + h + sh * 0.6) * T, x * T, (y + h) * T, (x + w) * T, (y + h) * T]).fill({ color: 0x0a0814, alpha: 0.28 });
-  // Facade: the library strip tiled along the south wall, or a wall with window rows.
   const fy = (y + h - fh) * T, fw = w * T, fhh = fh * T;
   const facade = ctx.lib.texture(b.facade, x, y);
   const wall = mix(look.wall, roofColor(biome, seed >> 3), 0.3);
   if (facade) {
-    // Facade textures are one storey per tile; the strip shows the lowest storeys foreshortened.
     const k = Math.max(fhh, T * 0.8) / facade.tex.height;
     body.rect(x * T, fy, fw, fhh).fill({ texture: facade.tex, matrix: new Matrix().scale(k, k).translate(x * T, fy), textureSpace: "global" });
   } else {
@@ -357,7 +325,6 @@ function drawBuilding(shadow: Graphics, body: Graphics, env: PaintEnv, bi: numbe
     body.rect(x * T, fy + fhh - 0.08 * T, fw, 0.08 * T).fill({ color: 0x000000, alpha: 0.35 });
   }
   body.rect(x * T, fy, fw, 0.05 * T).fill({ color: 0x000000, alpha: 0.35 });
-  // Roof: library texture or a flat roof with a parapet and some rooftop kit.
   const roofH = (h - fh) * T;
   const roof = ctx.lib.texture(b.roof, x, y);
   const rc = roofColor(biome, seed);
@@ -380,7 +347,6 @@ function drawBuilding(shadow: Graphics, body: Graphics, env: PaintEnv, bi: numbe
     }
   }
   body.rect(x * T, y * T, fw, h * T).stroke({ width: 0.05 * T, color: 0x14101c, alpha: 0.55, alignment: 1 });
-  // A point of interest: a coloured door and a roof badge.
   if (b.poi) {
     const poi = area.open!.pois.find((p) => p.id === b.poi);
     const col = POI_COLORS[poi?.kind ?? ""] ?? 0xf0c860;
@@ -419,7 +385,6 @@ function asphaltCanvas(base: number, size: number): HTMLCanvasElement {
     g.fillStyle = css(r() < 0.5 ? darken(base, 0.25) : lighten(base, 0.12), 0.5);
     g.fillRect(r() * size, r() * size, 1 + r() * 1.5, 1 + r() * 1.5);
   }
-  // A few worn patches and a tar seam.
   for (let i = 0; i < 4; i++) {
     g.fillStyle = css(darken(base, 0.12), 0.35);
     g.beginPath();
@@ -435,7 +400,6 @@ function asphaltCanvas(base: number, size: number): HTMLCanvasElement {
   return c;
 }
 
-/** Depth of an island's rock face drawn over the sky south of it, in tiles. */
 export const SKY_FACE = 0.75;
 
 function drawSky(
@@ -452,7 +416,6 @@ function drawSky(
   const g = new Graphics();
   world.addChild(g);
   const look = openBiomeLook(biomeAt(rx + Math.floor(n / 2), ry + Math.floor(n / 2)));
-  // One sky for the whole world, whichever district owns the channel tile: the airy biome's azure.
   const skyCol = skyColor(openBiomeLook(SKY_BIOME).water);
   const st = ctx.lib.canvasTexture(`ow-sky:${skyCol}`, () => skyCanvas(skyCol));
   const rim = darken(look.rock, 0.55);
@@ -464,15 +427,12 @@ function drawSky(
       for (const h of holes) g.poly(h);
       g.cut();
     }
-    // The island's shadow falls into the sky all round its edge, then a dark rock rim right at it.
     for (const loop of [outer, ...holes]) {
       const al = loop !== outer ? 0 : 1;
       g.poly(loop).stroke({ width: 0.9 * T, color: darken(skyCol, 0.35), alpha: 0.28, alignment: al, join: "round" });
       g.poly(loop).stroke({ width: 0.22 * T, color: rim, alpha: 0.85, alignment: al, join: "round" });
     }
   }
-  // South faces: where an island lies north of the sky, its rock side shows below its edge (the
-  // view is top-down and north-up, so a raised thing shows its south face, as buildings do).
   for (let y = ry; y < ry + n; y++) for (let x = rx; x < rx + n; x++) {
     if (!isSky(x, y) || isSky(x, y - 1) || y - 1 < 0) continue;
     const rock = openBiomeLook(biomeAt(x, y - 1)).rock;
@@ -482,15 +442,12 @@ function drawSky(
   }
 }
 
-/** The biome whose look gives the void its colour. */
 const SKY_BIOME = "sky_islands";
 
-/** The sky's colour in the void: the airy biome's water hue (an azure), lifted. */
 export function skyColor(water: number): number {
   return lighten(water, 0.22);
 }
 
-/** A tileable sky with soft clouds, from a fixed seed (the same every run). */
 function skyCanvas(col: number): HTMLCanvasElement {
   const S = 256;
   const [c, g] = makeCanvas(S, S);

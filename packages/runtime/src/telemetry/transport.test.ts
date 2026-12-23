@@ -7,7 +7,6 @@ const batch: TelemetryBatch = {
   kind: "side", diff: "standard", r: "2d", played: 1, wall: 1, ev: [{ e: "begin", t: 0 }],
 };
 
-/** Resolves pending promise callbacks. */
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
 function fetchAnswering(...statuses: (number | "error")[]) {
@@ -58,7 +57,6 @@ describe("telemetry transport", () => {
       t.send("/x", batch, false);
       await settle();
     }
-    // 500, error, 200 (reset), 500, 503, error: stopped after the sixth.
     expect(f.calls).toHaveLength(6);
     expect(t.stopped).toBe(true);
   });
@@ -117,7 +115,6 @@ describe("telemetry transport", () => {
       expect(JSON.parse(f.calls[0]!.init.body as string).ev[1].read).toBe(2);
       const second = JSON.parse(f.calls[1]!.init.body as string);
       expect(second.ev[1]).toEqual({ e: "stage_done", t: 5, q: "q1", i: 0, k: "reach", dt: 4, falls: 0, n: 1 });
-      // Later batches go in the older form at once, with no second request, and so does a beacon.
       t.send("/api/telemetry", { ...newer, seq: 1 }, false);
       await settle();
       expect(f.calls).toHaveLength(3);
@@ -128,8 +125,6 @@ describe("telemetry transport", () => {
     });
 
     it("does not stop after three refused batches when each is accepted without the newer fields", async () => {
-      // A beacon's answer is never seen, so the older form is learned only from a fetch; here every
-      // first try is refused and every second accepted.
       const f = fetchAnswering(400, 204);
       const t = createTransport({ fetch: f.fn });
       for (let i = 0; i < 5; i++) {

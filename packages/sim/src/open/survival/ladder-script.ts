@@ -1,10 +1,3 @@
-/**
- * A scripted player for the survival ladder, driven only through InputFrames (moves,
- * Attack taps, the craft and build UI commands, a pointer cell) and read-only queries
- * (state, survival/api.ts). The acceptance test uses it to go from nothing to an iron
- * pick on the survival fixture; V2's bots can borrow the approach. Test code: it reads
- * the collision grid for paths, as a bot's navigation would.
- */
 import { Button, NO_INPUT, type InputFrame } from "@gen/spec";
 import type { Game } from "../../game";
 import { MASK } from "../../world/grid";
@@ -15,7 +8,6 @@ import { mineCheck } from "./tools";
 
 export class LadderScript {
   ticks = 0;
-  /** What the script is doing, for failure messages. */
   doing = "";
   private path: number[] = [];
 
@@ -34,7 +26,6 @@ export class LadderScript {
     return this.g.state.player.inventory[item] ?? 0;
   }
 
-  /** Walk until within `near` tiles of (tx, ty), following grid paths; false when no progress is possible. */
   walkTo(tx: number, ty: number, near = 0.6): boolean {
     const g = this.g;
     const p = g.player;
@@ -46,7 +37,6 @@ export class LadderScript {
       const reached = g.grid.path(sx, sy, Math.floor(tx), Math.floor(ty), MASK.player, this.path, 400000);
       if (!this.path.length) return reached && Math.hypot(tx - p.x, ty - p.y) <= near + 0.8;
       const w = g.area.w;
-      // Follow up to 24 cells, then plan again.
       for (let i = 0; i < Math.min(24, this.path.length); i++) {
         const c = this.path[i]!;
         const cx = (c % w) + 0.5;
@@ -69,11 +59,6 @@ export class LadderScript {
     return false;
   }
 
-  /**
-   * Stand next to a block cell and hit it until it is gone. Returns false when the block
-   * cannot be reached (walled in by cliffs or water), so the caller picks another one.
-   * When the way is shut by a seal the tools can break, it breaks through first.
-   */
   mine(cell: number, breakSeals = true): boolean {
     const g = this.g;
     const w = g.area.w;
@@ -109,14 +94,12 @@ export class LadderScript {
     return true;
   }
 
-  /** The way is shut: mine through the nearest seal the tools can break. False when there is none to break. */
   private breakThrough(): boolean {
     const g = this.g;
     const t = blockTable(g);
     const seals = t.defs.flatMap((b, i) => (b?.kind === "seal" && mineCheck(g, b).hits !== Infinity ? [i] : []));
     const skip = new Set<number>();
     let broke = 0;
-    // A crossing is three blocks deep: mine the nearest reachable seal blocks until a few are gone.
     for (let k = 0; k < 12 && broke < 4; k++) {
       const c = nearestCell(g, seals, g.player.x, g.player.y, 1e6, (x) => !skip.has(x));
       if (c < 0) break;
@@ -126,7 +109,6 @@ export class LadderScript {
     return broke > 0;
   }
 
-  /** Mine sources until n of the item are held, skipping blocks that cannot be reached. */
   gather(item: string, n: number): void {
     const g = this.g;
     const t = blockTable(g);
@@ -139,7 +121,6 @@ export class LadderScript {
     }
   }
 
-  /** Craft a recipe `times` times, walking to its station first. */
   craft(recipe: string, times = 1): void {
     const g = this.g;
     const r = findRecipe(g, recipe)!;
@@ -155,7 +136,6 @@ export class LadderScript {
     if (this.inv(r.item) < before + r.n * times) throw new Error(`crafting ${recipe} x${times} failed`);
   }
 
-  /** Place a block item on a free cell next to the player, through build mode and the pointer. */
   place(item: string, retry = 4): void {
     const g = this.g;
     this.doing = `placing ${item}`;
@@ -163,7 +143,6 @@ export class LadderScript {
     const p = g.player;
     const px = Math.floor(p.x);
     const py = Math.floor(p.y);
-    // Cells around the player, two tiles out first so its own way stays clear; the first the ghost allows.
     const ring: [number, number][] = [];
     for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (x || y) ring.push([x, y]);
     ring.sort((a, b) => Math.abs(b[0]) + Math.abs(b[1]) - (Math.abs(a[0]) + Math.abs(a[1])));
@@ -179,7 +158,6 @@ export class LadderScript {
       this.step({ ui: { type: "build", item: "" } });
       if (this.inv(item) < before) return;
     }
-    // Nothing free here (roads, water, trees): step aside and try again.
     if (retry > 0) {
       this.walkTo(p.x + 3, p.y + 3, 1);
       return this.place(item, retry - 1);
@@ -187,7 +165,6 @@ export class LadderScript {
     throw new Error(`nowhere to place ${item}: ${[...why].join(" ")}`);
   }
 
-  /** Walk back to the base: a spot off the road beside the home landmark. */
   home(): void {
     const g = this.g;
     const h = g.area.anchors.start!;

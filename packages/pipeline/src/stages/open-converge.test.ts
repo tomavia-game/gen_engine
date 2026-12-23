@@ -1,13 +1,3 @@
-/**
- * The open-world ladder converges, and every item a mission stage asks for has a source (sky-shepherd job,
- * 2026-12-14: a peaceful "shepherd on sky islands" world failed after six full runs with nothing played; the
- * clean-up removed the finale's gate, the finale rules put it back, five times; the real cause was a stage
- * gathering wool the sheep only give once tamed and a stage asking for more lost lambs than the game puts down).
- *
- * The fixture shape is the job's, on the reference city with new names: a herd animal whose produce a story
- * stage gathers, a stage asking for more strays than it puts down, and the finale's way shut behind something
- * the story never hands out in time.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
@@ -26,7 +16,6 @@ const err = (code: string, path: string, message: string): Issue => ({ code, sev
 const quest = (s: GameSpec, id: string) => s.quests.find((q) => q.id === id)!;
 const errorsOf = (s: GameSpec, code: string) => staticCheck(parseSpec(s)).issues.filter((i) => i.severity === "error" && i.code === code);
 
-/** The city with a herd animal whose produce (fleece) a story stage gathers; nothing mined gives it. */
 function fleeceCity(): GameSpec {
   const s = city();
   s.items.push({ id: "cloud_fleece", name: "Cloud Fleece", kind: "material", look: { tags: "soft white fleece" }, desc: "Soft fleece.", ref: "", n: 0 } as GameSpec["items"][number]);
@@ -36,7 +25,6 @@ function fleeceCity(): GameSpec {
   return parseSpec(s);
 }
 
-/** The city with a story stage that asks for 4 strays and puts down 2 (nothing gives a stray again and again). */
 function strayCity(): GameSpec {
   const s = city();
   s.items.push({ id: "stray_kid", name: "Stray Kid", kind: "collectible", look: { tags: "small lost goat kid" }, desc: "A lost kid.", ref: "", n: 0 } as GameSpec["items"][number]);
@@ -57,7 +45,6 @@ describe("sources at compile (compile/open/sources.ts)", () => {
     expect(st.text).toBe("Collect 3 Cloud Fleece");
     expect(lines.join(" ")).toMatch(/Cloud Ewe gives it once a day when tame/);
     expect(errorsOf(s, "open.stage_invalid").filter((i) => /cloud_fleece/.test(i.message))).toEqual([]);
-    // Idempotent.
     const again: string[] = [];
     settleSources(s, (m) => again.push(m));
     expect(again).toEqual([]);
@@ -107,7 +94,6 @@ describe("sources at compile (compile/open/sources.ts)", () => {
 });
 
 describe("the finale's seal holds (compile/open/seals.ts)", () => {
-  /** The tower's way in ungated, and a pass a story mission collects from a chest inside the tower. */
   function passCity(): GameSpec {
     const s = city();
     for (const r of s.regions) for (const c of r.connections) if (c.to === "nightjar_tower") delete c.gate;
@@ -153,10 +139,8 @@ describe("the stage a static error names is acted on before any gate (stages/ope
     const a = stageStep(s, rep, tried);
     expect(a.kind).toBe("simplify");
     expect(quest(a.spec, "m2_hot_cargo").stages[k - 1]!.begin).toContainEqual(expect.objectContaining({ ref: "stray_kid", n: 4 }));
-    // With the source in place, the next call halves the count (the stage's simpler form).
     const b = stageStep(a.spec, rep, tried);
     expect(quest(b.spec, "m2_hot_cargo").stages[k - 1]!.objective.n).toBe(2);
-    // A cited talk or reach is not the stage at fault: not named.
     const talk = report([err("win.unreachable", "win", "The win can never be met: stage 1 of m1_wheels (talk rook_tamsin) is never completed.")]);
     expect(namedStages(s, talk)).toEqual([]);
   });
@@ -179,7 +163,6 @@ describe("the sentence for the creator fits its line (#278)", () => {
     const story = s.quests.filter((q) => q.mission?.kind === "story").slice(0, 3);
     expect(story).toHaveLength(3);
     const issues = story.map((q) => {
-      // A step the sentence does not name by its item: its own line is quoted, at the longest a line can be.
       const k = q.stages.findIndex((st) => !["collect", "deliver", "gather", "craft", "build"].includes(st.objective.type));
       expect(k).toBeGreaterThanOrEqual(0);
       q.stages[k]!.text = `Drive the long way round the whole harbour and back to where the mission began ${q.id}`.slice(0, 80);
@@ -190,7 +173,6 @@ describe("the sentence for the creator fits its line (#278)", () => {
     expect(told.endsWith(", so we stopped instead of publishing a game that cannot be finished.")).toBe(true);
     expect(told).toMatch(/ and \d more missions? playable, so we stopped/);
     expect(told.startsWith(`We could not make "${story[0]!.title}" (`)).toBe(true);
-    // Short enough as it is: all three are named, as before.
     for (const q of story) for (const st of q.stages) if (st.text.startsWith("Drive the long way round")) st.text = "Go";
     const all = openFailureReason(s, report(issues), story.map((q) => q.id));
     for (const q of story) expect(all).toContain(`"${q.title}"`);
@@ -207,8 +189,6 @@ describe("settles the ladder and a stored game apply by code (M2-M5)", () => {
       const found = staticCheck(s).issues.filter((i) => i.severity === "error" && codes.includes(i.code));
       expect(found.length, name).toBeGreaterThan(0);
       const r = settleByCode(s, new Set(found.map((i) => i.code)));
-      // Everything is settled except, where two gangs have only one kind between them, that kind: a gang is never
-      // left with nobody, so it stays shared and stays reported (the first courier city's two crews).
       const left = staticCheck(r.spec).issues.filter((i) => i.severity === "error" && codes.includes(i.code));
       expect(left.filter((i) => i.code !== "open.faction_shared_member"), name).toEqual([]);
       for (const f of r.spec.factions ?? []) if (f.kind === "gang") expect(f.members.length, `${name} ${f.id}`).toBeGreaterThan(0);
@@ -219,7 +199,6 @@ describe("settles the ladder and a stored game apply by code (M2-M5)", () => {
 
   it("an ending no mission has room to ask about is dropped, and the line says so plainly", () => {
     const s = city();
-    // Every story mission full and the choice's holder met in none: settleEndingChoices has nowhere to put it.
     const story = s.quests.filter((q) => q.mission?.kind === "story");
     for (const q of story) while (q.stages.length < 8) q.stages.push({ text: "Go to the Velvet Room", objective: { type: "reach", ref: "velvet_room", to: "", n: 1 }, then: [] });
     for (const q of story) for (const st of q.stages) if (st.objective.type === "talk") st.objective = { type: "reach", ref: "velvet_room", to: "", n: 1 };

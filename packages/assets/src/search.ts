@@ -1,9 +1,3 @@
-/**
- * Local library search: token overlap over name, tags, roles, description and
- * biomes, weighted by field and by inverse document frequency so that rare
- * words ("lantern") count more than common ones ("green"). An index is built
- * once per manifest object and cached.
- */
 import type { Asset, AssetKind, AssetManifest } from "@gen/spec";
 
 export interface SearchQuery {
@@ -15,7 +9,6 @@ export interface SearchQuery {
 
 const STOP = new Set(["a", "an", "the", "of", "with", "and", "or", "in", "on", "to", "for", "its", "it", "is", "at", "by", "from", "as", "that", "this", "very", "small", "side", "view", "chibi"]);
 
-/** Lowercase words with a light plural stem. */
 export function tokenize(s: string): string[] {
   return s
     .toLowerCase()
@@ -86,7 +79,6 @@ export function searchLibrary(manifest: AssetManifest | { assets: Asset[] }, q: 
       for (const f of Object.keys(FIELDS) as Field[]) if (d.fields[f].has(t)) best = Math.max(best, FIELDS[f]) + (best ? 0.25 : 0);
       s += w * best;
     }
-    // Normalise so long queries do not swamp the filters below.
     s = terms.length ? s / Math.sqrt(terms.length) : 1;
     if (q.biome) {
       if (a.biomes.includes(q.biome)) s = s * 1.5 + 1;

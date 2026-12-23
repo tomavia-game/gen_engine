@@ -1,4 +1,3 @@
-/** #221: a game of runs offers its choice of upgrades after every cleared room, from SIM_ROOM_CLEARED on. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -9,7 +8,6 @@ import { compile } from "./compile";
 import { decompile } from "./decompile";
 import { ROOM_UPGRADE_RULE_ID } from "./rooms";
 
-/** Round C's Fox Fold: "after each room I choose one of three folds". Stored without meta.sim. */
 const foxFold = (): GameSpec => {
   const file = path.join(__dirname, "../../../../docs/study/2026-12-16/data/paper-fox/bundle.json");
   return parseSpec((JSON.parse(readFileSync(file, "utf8")) as { spec: unknown }).spec);
@@ -34,7 +32,6 @@ describe("a choice after every cleared room (#221)", () => {
     expect(roomRules(spec)).toEqual([{ id: ROOM_UPGRADE_RULE_ID, on: "room_cleared", ref: "", n: 0, if: [], once: false, do: [{ do: "offer_upgrade", ref: "", n: 0, at: "", text: "" }] }]);
     expect(spec.progression.xp).toBe(true);
     expect(repairs).toContain("runs: a choice of upgrades after every cleared room");
-    // A rebuild of that game writes the same rule once.
     expect(roomRules(recompile(spec, undefined).spec)).toHaveLength(1);
   });
 

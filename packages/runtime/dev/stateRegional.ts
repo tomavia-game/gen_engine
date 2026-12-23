@@ -1,20 +1,3 @@
-/**
- * Regional state harness (scripts/state-regional-flow.mjs): a regional game bundle (scripts/build-games.ts,
- * art resolved from the library) on the real sim and the real 2D renderer, with three entities of the
- * game's own drawn in a row above the player: an enemy, a chest and a door, copied from the real
- * entities of the area (their refs, sizes and variants) and put where the camera sees them.
- *
- * The states are set on the state's way to the renderer (never in the sim), as dev/wreck.ts does for a
- * vehicle: an enemy unhurt (`idle`, no hurt time) or just hit (`hurt`, hurt time 1 tick: the hurt flash),
- * a chest and a door shut (`idle`) or open (`open`: the art's open frame, else the drawn stand-in of
- * assets/stateLook.ts, a door narrowed ajar to its hinge, a chest lit inside). Every other entity but the
- * player is left out and the sim does not step (`freeze`), so the crops change with the target only.
- *
- *   game=<bundle name under dist/games/>  area=<area id>  quality=low|high
- * window.__state = { set(target, state), hide(target, on), run(n), screen(target), grab(box, n, gap), info(target), standIn(on) }
- * `standIn(true)` draws the door from its art without the open frame (patching this page's entity layer
- * only), so the drawn stand-in (ajar to its hinge) is what the open state shows.
- */
 import { NO_INPUT, type BuiltWorld, type EntityView, type GameSpec, type ResolvedAssets, type SimState } from "@gen/spec";
 import { Renderer2D } from "../src/render2d/Renderer2D";
 import { resolveCreateSim } from "../src/player/deps";
@@ -61,14 +44,12 @@ async function main(): Promise<void> {
   }
   const s0 = sim.state;
   const pe = s0.entities.find((e) => e.id === s0.player.entity)!;
-  // The game's own entities: the first enemy, chest and door of the area as the sim spawned them.
   const real: Record<Target, EntityView | undefined> = {
     enemy: s0.entities.find((e) => e.kind === "enemy"),
     chest: s0.entities.find((e) => e.kind === "object" && /chest/.test(`${e.ref} ${e.variant}`)),
     door: s0.entities.find((e) => e.kind === "object" && /door|gate/.test(`${e.ref} ${e.variant}`)),
   };
   for (const t of Object.keys(real) as Target[]) if (!real[t]) throw new Error(`no ${t} in ${name}/${areaId}`);
-  // In a row above the player on the room's floor, three tiles apart (top view: the camera centres on the player).
   const side = area.view === "side";
   const at: Record<Target, { x: number; y: number }> = {
     enemy: { x: pe.x - 3.2, y: pe.y - (side ? 0 : 2.4) },
@@ -90,7 +71,6 @@ async function main(): Promise<void> {
     for (const t of ["enemy", "chest", "door"] as Target[]) if (t !== hidden) ents.push(fake(t));
     return { ...s, tick: s.tick + extra, entities: ents };
   };
-  // Frozen: the sim does not step; the tick still moves so the renderer's clock runs on.
   const frame = () => {
     extra++;
     r.frame(state(), [], 1, 1 / 60);
@@ -119,7 +99,6 @@ async function main(): Promise<void> {
         const { open: _open, ...frames } = v.frames;
         return { ...v, frames };
       };
-      // The layer keeps the visual it took; drop the door's so the next frame asks again.
       const g = (layer.gfx as unknown as Map<number, { visual: unknown }>).get(IDS.door);
       if (g) g.visual = null;
     },
@@ -149,8 +128,6 @@ async function main(): Promise<void> {
       for (let i = 0; i < acc.length; i++) out[i] = Math.round(acc[i]! / n);
       return { w: box.w, h: box.h, data: b64(out) };
     },
-    // What the entity layer drew for the target: the frame (an "open" frame of the art or the base
-    // picture), the body's width scale (a door ajar narrows), the hurt flash.
     info(t) {
       const g = layer.gfx.get(IDS[t]);
       const e = real[t]!;

@@ -1,8 +1,3 @@
-/**
- * Everything the vector suite measures about one SVG, deterministic given its text: the checks of
- * svg.ts, renders with sharp at 128 px (the sample) and at game scale (32 px), and a render with a
- * margin around the box to see how much of the drawing falls outside it.
- */
 import sharp from "sharp";
 import { insideShare, rasterStats, type Rgba } from "../../metrics/raster-lite";
 import { BOX } from "./briefs";
@@ -10,14 +5,11 @@ import { paletteDistance, parseXml, serialise, svgCounts, svgProblems, viewBoxOf
 
 export const SAMPLE_PX = 128;
 export const GAME_PX = 32;
-/** Opaque share of the 128 px render that counts as a drawing (not empty, not a filled square). */
 export const NON_EMPTY: [number, number] = [0.03, 0.98];
 
 export interface VectorMeasure {
   metrics: Record<string, number>;
-  /** Why the SVG is not valid (empty when it is). */
   problems: string[];
-  /** The 128 px render as WebP, when it rendered. */
   sample?: Uint8Array;
 }
 
@@ -31,11 +23,6 @@ const r4 = (n: number) => Math.round(n * 1e4) / 1e4;
 const norm = (v: number, cap: number) => Math.min(1, v / cap);
 const logNorm = (v: number, cap: number) => Math.min(1, Math.log2(1 + v) / Math.log2(1 + cap));
 
-/**
- * One 0..1 number for how much is drawn: the mean of element count, path commands and colours
- * (log-scaled, capped at 60, 300 and 12) and edge density and entropy at game scale (capped at 0.8
- * and 6 bits). It rewards detail, not quality; the judged columns cover readability.
- */
 export function complexityScore(m: { elements: number; pathCommands: number; colours: number; edgeDensity: number; entropy: number }): number {
   return (logNorm(m.elements, 60) + logNorm(m.pathCommands, 300) + logNorm(m.colours, 12) + norm(m.edgeDensity, 0.8) + norm(m.entropy, 6)) / 5;
 }
@@ -57,13 +44,11 @@ export async function measureSvg(text: string, palette: string[]): Promise<Vecto
     parses: 1, valid: problems.length ? 0 : 1, bytes, elements: counts.elements, pathCommands: counts.pathCommands,
     colours: counts.colours.length, paletteDistance: r4(paletteDistance(counts.colours, palette)),
   };
-  // Only a drawing that keeps the rules is rendered: one with links or scripts is not opened at all.
   if (problems.length || !vb) return { metrics: { ...base, renders: 0, validRenders: 0 }, problems };
   try {
     const big = await render(root, SAMPLE_PX);
     const game = await render(root, GAME_PX);
     const [x, y, w, h] = vb;
-    // Twice the box in each direction, centred on it: the original box is the middle half.
     const margin = await render(root, SAMPLE_PX * 2, `${x - w / 2} ${y - h / 2} ${w * 2} ${h * 2}`);
     const s = rasterStats(big);
     const g = rasterStats(game);

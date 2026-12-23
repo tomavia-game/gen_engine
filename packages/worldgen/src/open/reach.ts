@@ -1,12 +1,6 @@
-/**
- * Reachability on the open area: a flood fill from the start with every gate
- * open (or closed), and the pass that links walkable pockets to the main land
- * by cutting the cheapest way through cliffs (a ramp) or natural blocks.
- */
 import { Tile } from "@gen/spec";
 import { S, type OpenGen } from "./gen";
 
-/** Tiles reachable on foot from (sx, sy). Gate cells count as open when `gatesOpen`. */
 export function reachFrom(g: OpenGen, sx: number, sy: number, gatesOpen: boolean): Uint8Array {
   const { N } = g;
   const seen = new Uint8Array(N * N);
@@ -28,11 +22,6 @@ export function reachFrom(g: OpenGen, sx: number, sy: number, gatesOpen: boolean
   return seen;
 }
 
-/**
- * Join every walkable pocket of at least `minSize` tiles to the land around the
- * start by cutting through the cheapest `cut` tiles (0-1 BFS); smaller natural
- * pockets are filled. Returns the number of tiles cut.
- */
 export function linkPockets(g: OpenGen, sx: number, sy: number, cut: (i: number) => boolean, onCut: (i: number) => void, minSize = 12): number {
   const { N } = g;
   const walk = (i: number) => g.tile[i] === Tile.Empty || g.gate[i] === 1;
@@ -63,7 +52,6 @@ export function linkPockets(g: OpenGen, sx: number, sy: number, cut: (i: number)
       }
     }
   }
-  // Pockets: walkable tiles not reached at cost 0.
   const comp = new Int32Array(N * N).fill(-1);
   let cuts = 0;
   const stack: number[] = [];
@@ -85,7 +73,6 @@ export function linkPockets(g: OpenGen, sx: number, sy: number, cut: (i: number)
     let best = -1;
     for (const t of tiles) if (best < 0 || d[t]! < d[best]!) best = t;
     if (tiles.length < minSize || d[best]! >= INF) {
-      // Tiny natural pockets (between cliffs) are filled; anything else is left alone.
       if (tiles.length < minSize && tiles.every((t) => g.surf[t] === S.Ground || g.surf[t] === S.Forest)) for (const t of tiles) g.setSolid(t, S.Cliff);
       continue;
     }

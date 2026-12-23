@@ -1,4 +1,3 @@
-/** Starter prompts on the create screen. Chosen to show range; no existing games or characters named. */
 export interface ExamplePrompt {
   genre: string;
   glyph: "book" | "sword" | "key" | "ring" | "spiral";

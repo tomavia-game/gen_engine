@@ -1,9 +1,3 @@
-/**
- * A detective mystery made by the stand-in models on 2026-12-14 (stream L, phase 3): six guests, clues shown
- * in conversation, an accusation in Ada's conversation where every wrong name loses and "Name Nell" leads to
- * a node that sets the final choice flag and ran `win`. Two compile faults made verify call it unwinnable and
- * the ladder cut it to two places and one person; both are tested here on the authored sections.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -28,7 +22,6 @@ describe("the detective case", () => {
     const r = compile(authored());
     const errors = runStatic(r.spec).issues.filter((i) => i.severity === "error" && !i.fixed).map((i) => i.code);
     expect(errors).not.toContain("win.unreachable");
-    // The wrong names still lose.
     const names = r.spec.dialogues.find((d) => d.id === "ada")!.nodes.find((n) => n.id === "name_guest")!;
     expect(names.choices.filter((c) => c.do.some((a) => a.do === "lose")).length).toBe(2);
   });

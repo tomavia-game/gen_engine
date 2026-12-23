@@ -1,18 +1,4 @@
 #!/usr/bin/env node
-/**
- * Merge duplicate entries of docs/study/ROOT-CAUSES.md.
- *
- * Stream J collected one entry per issue (with a "- **Rule:**" line) and the streams' own entries
- * were merged beside them, so some issue numbers appear twice. For each issue number that appears
- * more than once this keeps J's entry (the one with a Rule line; the first one when none or several
- * have it), carries over the Fix and Check text of the other entries that J's lacks (a missing
- * field is added before the "Round C" line; a field J has gets " Also: <text>" when the text is
- * not already in it), and drops the other entries. Entries without an issue number are not touched.
- *
- *   node scripts/study/dedupe-root-causes.mjs [--dry-run] [path]
- *
- * --dry-run prints what it would do and writes nothing.
- */
 import { readFileSync, writeFileSync } from "node:fs";
 
 const args = process.argv.slice(2);
@@ -20,7 +6,6 @@ const dry = args.includes("--dry-run");
 const path = args.find((a) => !a.startsWith("--")) ?? "docs/study/ROOT-CAUSES.md";
 const text = readFileSync(path, "utf8");
 
-// Split into blocks: each starts at a "## " or "### " heading (the preamble is the first block).
 const lines = text.split("\n");
 const blocks = [];
 let cur = { head: "", lines: [] };

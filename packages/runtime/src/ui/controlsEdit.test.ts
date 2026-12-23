@@ -1,8 +1,3 @@
-/**
- * Pause, Controls: the player's layer on top of the game's, the rows listed per kind and
- * device, and edits through an in-memory ControlsChoice (rebind with a swap, a refused
- * edit, removing a key, presets, touch options, reset).
- */
 import { describe, expect, it } from "vitest";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { Button, CONTROL_DEFAULTS, controlIssues, mergeControls, resolveControls, type ControlsSpec } from "@gen/spec";
@@ -35,7 +30,6 @@ describe("playerLayer", () => {
     const got = resolveControls("side", game, layer);
     expect(got).toEqual(want);
     expect(layer.touch).toEqual({ stick: "left", size: "large" });
-    // Only the actions that differ are in the layer.
     expect(Object.keys(layer.keyboard ?? {}).sort()).toEqual(["item", "jump"]);
   });
 });
@@ -80,7 +74,6 @@ describe("rows per kind and device", () => {
     expect(row(pad, "accelerate")!.labels).toEqual(["RT"]);
     expect(row(pad, "map")).toMatchObject({ editable: false, labels: ["Back"] });
     expect(row(pad, "craft")).toMatchObject({ editable: true, labels: ["D-Up"] });
-    // City has no blocks: no building rows.
     if (!(city.blocks?.length)) expect(kb.map((x) => x.id)).not.toContain("building");
   });
 
@@ -99,7 +92,6 @@ describe("rows per kind and device", () => {
     expect(row(kb, "horn")!.labels).toEqual(["G"]);
     expect(row(kb, "place")!.labels).toEqual(["J", "LMB"]);
     expect(row(kb, "mine")!.labels).toEqual(["K", "RMB"]);
-    // Moving Get out leaves Talk and use on E; the line says only what moved.
     const e = rebind("open", null, null, "keyboard", "exit", 0, "KeyO");
     expect(e.issues).toEqual([]);
     expect(e.player).toEqual({ keyboard: { exit: ["KeyO"] } });
@@ -147,7 +139,6 @@ describe("editing through a ControlsChoice", () => {
     const e = rebind(c.kind, c.game(), c.player(), "keyboard", "move_up", 0, "Mouse0");
     expect(e.issues.length).toBeGreaterThan(0);
     expect(e.message).toBe("Move up needs a key, not a mouse button.");
-    // The choice refuses the same layer.
     expect(c.set(e.player).length).toBeGreaterThan(0);
     expect(c.player()).toEqual({});
   });
@@ -177,7 +168,6 @@ describe("editing through a ControlsChoice", () => {
     expect(c.set(pad.player)).toEqual([]);
     expect(c.resolved().keyboard.move_up).toEqual(["ArrowUp"]);
     expect(c.resolved().gamepad.interact).toEqual(["B"]);
-    // Back to WASD: the keyboard part of the layer goes away.
     expect(c.set(presetEdit(c.kind, c.game(), c.player(), "wasd").player)).toEqual([]);
     expect(c.player().keyboard).toBeUndefined();
   });
@@ -200,7 +190,6 @@ describe("editing through a ControlsChoice", () => {
     expect(c.resolved().touch).toEqual({ stick: "right", size: "small" });
     expect(c.set(setTouch(c.kind, c.game(), c.player(), { size: "large" }).player)).toEqual([]);
     expect(c.resolved().touch).toEqual({ stick: "right", size: "large" });
-    // Reset goes back to the game's own controls.
     expect(c.set({})).toEqual([]);
     expect(c.resolved().touch).toEqual({ stick: "left", size: "small" });
   });
@@ -239,7 +228,6 @@ describe("caps and the inputs under them", () => {
       { label: "Shift", inputs: ["ShiftLeft", "ShiftRight"] }, { label: "Space", inputs: ["Space"] },
     ]);
     expect(capGroups("keyboard", ["ShiftRight", "KeyQ"])).toEqual([{ label: "Right Shift", inputs: ["ShiftRight"] }, { label: "Q", inputs: ["KeyQ"] }]);
-    // Every row's caps are its labels, and between them they hold every input once.
     for (const kind of ["side", "top", "open"] as const) {
       for (const device of ["keyboard", "gamepad"] as const) {
         for (const g of controlRows(kind, device, resolveControls(kind))) {

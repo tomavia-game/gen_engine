@@ -1,4 +1,3 @@
-/** F1 first-person hands: what the player holds is read from the state. */
 import { describe, expect, it } from "vitest";
 import { Flag, VEHICLE_KINDS, type OpenView, type SimState } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -21,12 +20,10 @@ describe("heldKind", () => {
     expect(heldKind(city, withOpen({ vehicle: { entity: 9 } as OpenView["vehicle"] }), null)).toBe("wheel");
   });
 
-  // #239: a horse is never ridden with a car's steering wheel.
   const inVehicle = (kind: string, ref = "v") => withOpen({ vehicle: { entity: 9, ref, kind, speed: 0 } as OpenView["vehicle"] });
 
   it("first person shows what each vehicle kind gives the rider, a wheel only in cars (#239)", () => {
     const want: Record<string, SeatView> = { car: "wheel", fast_car: "wheel", heavy: "wheel", bike: "bars", hover: "bars", mount: "reins", boat: "none", cart: "none" };
-    // Every kind in the vocabulary has a decided view: a new kind must be added here on purpose.
     expect(Object.keys(VEHICLE_KINDS).sort()).toEqual(Object.keys(want).sort());
     for (const k of Object.keys(VEHICLE_KINDS)) expect(seatView(k)).toBe(want[k]);
     expect(seatView("submarine")).toBe("none");
@@ -49,14 +46,11 @@ describe("heldKind", () => {
     expect(inner.wheel).toBeNull();
     expect(inner.neck).not.toBeNull();
     expect(inner.neck!.parent).toBe(inner.scene);
-    // The neck card samples the top of the frame (ears and mane), upright.
     const map = (inner.neck!.material as THREE.MeshLambertMaterial).map!;
     expect(map.repeat.y).toBeLessThan(0);
-    // It stands low in the view: its top under the middle of the screen.
     inner.neck!.updateMatrixWorld();
     const top = new THREE.Box3().setFromObject(inner.neck!).max.clone().project(vm.camera);
     expect(top.y).toBeLessThan(0);
-    // Riding: the head nods; parked: it holds still.
     (s.open!.vehicle as { speed: number }).speed = 6;
     const ys: number[] = [];
     for (let i = 0; i < 40; i++) {
@@ -64,7 +58,6 @@ describe("heldKind", () => {
       ys.push(inner.neck!.position.y);
     }
     expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(0.02);
-    // Getting into a car swaps the neck for the wheel and takes the neck out of the scene.
     const neck = inner.neck!;
     vm.update(1 / 60, inVehicle("car"), [], 0, 0);
     expect(inner.wheel).not.toBeNull();

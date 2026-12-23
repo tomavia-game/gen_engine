@@ -1,7 +1,3 @@
-/**
- * #28: in natural top-view areas every solid cell the hero can bump into is drawn as wall, except
- * a set piece's own ground, which the set piece covers. Real fixture worlds.
- */
 import { describe, expect, it } from "vitest";
 import { Tile, type Area } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -12,7 +8,6 @@ const spec = FIXTURES.top_lanternfox!;
 const areas = (seed: number) => Object.values(buildWorld(spec, seed).areas).filter((a) => a.view === "top");
 const isSetPiece = (key: string) => key.startsWith("landmark:") || key.startsWith("objtype:") || /:structure$/.test(key);
 
-/** Solid cells next to walkable floor, where the hero can walk into them. */
 function edgeSolids(a: Area): number[] {
   const out: number[] = [];
   for (let i = 0; i < a.w * a.h; i++) {
@@ -23,7 +18,6 @@ function edgeSolids(a: Area): number[] {
   return out;
 }
 
-/** The old rule: every solid cell inside a set piece's drawing box was drawn as plain ground. */
 function oldHidden(a: Area): Set<number> {
   const hidden = new Set<number>();
   for (const d of a.decor) {
@@ -45,7 +39,6 @@ describe("natural walls draw what blocks (#28)", () => {
           if (a.tiles[i] !== Tile.Solid) expect(m.mass[i], `${a.id} ${i}`).toBe(0);
           else expect(m.mass[i] + m.footprint[i], `${a.id} cell ${i}`).toBe(1);
         }
-        // Nothing is planted over a set piece; its footprint is always inside its bare box.
         for (let i = 0; i < a.w * a.h; i++) if (m.footprint[i]) expect(m.bare[i]).toBe(1);
       }
     }

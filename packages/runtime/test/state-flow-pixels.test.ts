@@ -10,7 +10,6 @@ const img = (w: number, h: number, f: (x: number, y: number) => [number, number,
     }
   return { w, h, data };
 };
-/** A filled bar of length 30 and width 6 through the centre of a 64 by 64 image at `deg`. */
 const bar = (deg: number) => {
   const a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
   return img(64, 64, (x, y) => {
@@ -55,7 +54,6 @@ describe("state flow pixel measures", () => {
     const body = diffMask(bar(0), black);
     const box = maskBox(body, 64)!;
     expect(box).toEqual({ x: 17, y: 29, w: 31, h: 7 });
-    // A tall plume above the bar turns the raw axis upright; clipped to the body's box it stays flat.
     const plume = img(64, 64, (x, y) => (Math.abs(x - 32) <= 3 && y < 29 ? [90, 90, 90] : bar(0).data[(y * 64 + x) * 4] === 200 ? [200, 40, 40] : [20, 20, 20]));
     const raw = principalAxis(diffMask(plume, black), 64);
     const clipped = principalAxis(clipMask(diffMask(plume, black), 64, box), 64);
@@ -71,7 +69,6 @@ describe("state flow pixel measures", () => {
   });
   it("measures a body inside its mask and the smoke above it apart", () => {
     const body = diffMask(bar(0), black);
-    // The body dulled (red 200 to 140), nothing else changed; then a plume above it, the body unchanged.
     const dulled = img(64, 64, (x, y) => (body[y * 64 + x] ? [140, 40, 40] : [20, 20, 20]));
     expect(meanAbsDiffIn(bar(0), dulled, body)).toBeCloseTo(20);
     const region = smokeRegion(body, 64);
@@ -79,7 +76,7 @@ describe("state flow pixel measures", () => {
     const smoky = img(64, 64, (x, y) => (body[y * 64 + x] ? [200, 40, 40] : y >= 22 && y < 29 && x >= 20 && x < 44 ? [120, 120, 120] : [20, 20, 20]));
     expect(meanAbsDiffIn(bar(0), smoky, body)).toBe(0);
     expect(changedPctIn(bar(0), smoky, region)).toBeGreaterThan(30);
-    expect(region[(32 * 64) + 32]).toBe(0); // the body itself is not in the region
+    expect(region[(32 * 64) + 32]).toBe(0);
     expect(region[(25 * 64) + 32]).toBe(1);
   });
 });

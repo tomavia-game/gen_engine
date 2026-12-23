@@ -1,7 +1,3 @@
-/**
- * AreaBuilder: a mutable grid plus the entity lists of one Area. Every layout
- * generator writes into one of these and calls `finish()`.
- */
 import { Tile, slot, type Area, type Decor, type DecorCategory, type Exit, type Material, type Room, type Spawn, type Vec2 } from "@gen/spec";
 
 export type SpawnProps = NonNullable<Spawn["props"]>;
@@ -45,8 +41,6 @@ export class AreaBuilder {
     return this.info.biome;
   }
 
-  /* ------------------------------------------------------------ materials */
-
   material(key: string, cap?: string): number {
     const id = cap ? `${key}|${cap}` : key;
     let i = this.matIdx.get(id);
@@ -58,7 +52,6 @@ export class AreaBuilder {
     return i;
   }
 
-  /** Standard material for a tile kind in this biome. */
   matFor(t: number): number {
     const b = this.biome;
     const side = this.info.view === "side";
@@ -76,8 +69,6 @@ export class AreaBuilder {
         return 0;
     }
   }
-
-  /* ----------------------------------------------------------------- grid */
 
   inside(x: number, y: number): boolean {
     return x >= 0 && y >= 0 && x < this.w && y < this.h;
@@ -103,7 +94,6 @@ export class AreaBuilder {
     this.floor[y * this.w + x] = mat;
   }
 
-  /** Resize keeping the top-left content (used by stages built left to right). */
   crop(w: number, h: number = this.h): void {
     const tiles = new Array(w * h).fill(Tile.Empty);
     const mat = new Array(w * h).fill(0);
@@ -121,8 +111,6 @@ export class AreaBuilder {
     this.h = h;
   }
 
-  /* ------------------------------------------------------------- entities */
-
   uid(prefix: string): string {
     const n = (this.counters.get(prefix) ?? 0) + 1;
     this.counters.set(prefix, n);
@@ -130,14 +118,12 @@ export class AreaBuilder {
   }
 
   spawn(kind: Spawn["kind"], ref: string, x: number, y: number, extra: Partial<Spawn> = {}): Spawn {
-    // "v": parked vehicles of an open world (W1 places them).
     const prefix = { enemy: "e", boss: "b", npc: "n", object: "o", pickup: "p", vehicle: "v" }[kind];
     const s: Spawn = { uid: this.uid(prefix), kind, ref, x: round2(x), y: round2(y), ...extra };
     this.spawns.push(s);
     return s;
   }
 
-  /** A generator-placed object with no spec entry. */
   object(type: string, x: number, y: number, props?: SpawnProps, extra: Partial<Spawn> = {}): Spawn {
     const uid = this.uid("o");
     const s: Spawn = { uid, kind: "object", ref: `${this.info.regionId}_${type}_${uid}`, objectType: type, x: round2(x), y: round2(y), ...extra };
@@ -183,8 +169,6 @@ export class AreaBuilder {
 
   finish(): Area {
     const i = this.info;
-    // Cells filled in bulk (constructor fill, crop) get their standard material; top-view
-    // walkable cells without a floor get the biome floor.
     const floorMat = i.view === "top" ? this.material(slot.terrain(i.biome, "floor")) : 0;
     for (let k = 0; k < this.tiles.length; k++) {
       const t = this.tiles[k]!;

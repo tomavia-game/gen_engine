@@ -1,16 +1,9 @@
-/**
- * The detective evidence record compiled, with its accusation reached three ways and the gate applied
- * again (for tests): "last" (the accusation's start, unconditioned but for the quest, is the conversation's
- * last start), "choice" (no start: a choice of the greeting leads to it), "next" (no start: the greeting
- * runs straight into it), "only-choice" (the greeting's single choice, "I know who did it", leads to it).
- */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { compile, type Authoring } from "./compile";
 import { gateAccusation } from "./questioning";
 
-/** The flag the stage before the accusation sets. */
 export function readyFlag(s: GameSpec): string {
   const q = s.quests.find((x) => x.id === s.win.ref)!;
   return `${q.id}_s${q.stages.length - 1}_done`;

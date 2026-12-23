@@ -1,30 +1,17 @@
-/**
- * X1 exploration checks (docs/FLESHOUT.md): `open.explore` names real items of the right
- * kinds, roofs are reachable by someone who can climb, `discover` stages can be met, and
- * the exploration triggers name things that exist.
- *
- * `discoverMet` is the progression solver's view of a `discover` stage (search.ts
- * openMet): met once the things it counts can exist in the regions reached. The world
- * builder places stashes in every district and the sim counts places as they are found,
- * so the solver only asks whether there is anything of that kind at all.
- */
 import { POI_KINDS, type GameSpec, type Objective } from "@gen/spec";
 import type { Ctx } from "../context";
 
-/** Does the game hide anything a `discover` of ref "secret" can count? */
 export function hidesSecrets(spec: GameSpec): boolean {
   const ex = spec.open?.explore;
   if (!ex) return false;
   return ex.secrets > 0 || ex.interiors > 0 || (!!ex.collectible && ex.secrets > 0) || spec.items.some((i) => i.kind === "note");
 }
 
-/** Does the world hide the game's collectible (a `discover` of ref "collectible")? */
 export function hidesCollectible(spec: GameSpec): boolean {
   const ex = spec.open?.explore;
   return !!ex?.collectible && ex.secrets > 0;
 }
 
-/** Landmark ids per point-of-interest kind, in the regions given (all when omitted). */
 function landmarksOfKind(spec: GameSpec, kind: string, regions?: Set<string>): string[] {
   const out: string[] = [];
   for (const r of spec.regions) {
@@ -34,7 +21,6 @@ function landmarksOfKind(spec: GameSpec, kind: string, regions?: Set<string>): s
   return out;
 }
 
-/** The solver: a discover stage is met once what it counts exists where the player has been. */
 export function discoverMet(spec: GameSpec, o: Objective, regions: Set<string>): boolean {
   if (o.ref === "secret") return hidesSecrets(spec);
   if (o.ref === "collectible") return hidesCollectible(spec);
@@ -81,7 +67,7 @@ export function checkExplore(ctx: Ctx): void {
     const o = st.objective;
     if (o.type !== "discover") return;
     const path = `quests[${qi}].stages[${si}].objective`;
-    if (!spec.open) return; // open.outside_open
+    if (!spec.open) return;
     if (o.ref === "collectible") {
       if (!hidesCollectible(spec)) ctx.add("open.explore_discover", `${path}.ref`, `Stage ${si + 1} of ${q.id} asks to find the collectible, but open.explore hides none.`,
         `Set open.explore.collectible to a collectible item and open.explore.secrets to 1 or more, or discover "secret" instead.`);

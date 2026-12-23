@@ -1,13 +1,3 @@
-/**
- * Slicing generated sheets into sprites.
- *
- * Sprites are found as connected components of the alpha channel. Fragments
- * that belong to one object (a spark beside a bomb, a detached plume) are
- * merged into their nearest large neighbour, specks are dropped, and the
- * result is put into reading order by clustering rows. When the count does
- * not match, a fallback assigns components to grid cells. Problems are
- * reported rather than thrown so the caller can decide to regenerate.
- */
 import { type Box, type Raster, crop } from "./raster";
 
 export type SliceProblem =
@@ -20,7 +10,6 @@ export type SliceProblem =
 export interface SlicedSprite {
   box: Box;
   img: Raster;
-  /** Opaque pixel count. */
   area: number;
 }
 
@@ -30,15 +19,11 @@ export interface SliceResult {
 }
 
 export interface SliceOptions {
-  /** Number of sprites expected. */
   count: number;
   cols: number;
   rows: number;
-  /** Alpha above this is part of a sprite. */
   alpha?: number;
-  /** Skip the cut-off check (strips and backdrops touch the edges on purpose). */
   allowEdges?: boolean;
-  /** Pixels of padding kept around each sprite. */
   pad?: number;
 }
 
@@ -53,7 +38,6 @@ interface Comp {
   sy: number;
 }
 
-/** Connected components (8-connectivity) of pixels with alpha > t. */
 export function components(img: Raster, t = 16): { labels: Int32Array; comps: Comp[] } {
   const { w, h, data } = img;
   const labels = new Int32Array(w * h);
@@ -111,7 +95,6 @@ export function components(img: Raster, t = 16): { labels: Int32Array; comps: Co
   return { labels, comps: [...map.values()] };
 }
 
-/** Labels of the alpha mask dilated by a square of radius r (separable max filter). */
 function dilate(img: Raster, t: number, r: number): Int32Array {
   const { w, h, data } = img;
   const m = new Uint8Array(w * h);
@@ -149,7 +132,6 @@ const join = (a: Group, b: Group): Group => ({ ids: [...a.ids, ...b.ids], area: 
 const cx = (g: Group) => (g.x0 + g.x1) / 2;
 const cy = (g: Group) => (g.y0 + g.y1) / 2;
 
-/** Split values into k clusters by the k-1 largest gaps; returns the cluster index per value. */
 function gapClusters(values: number[], k: number): number[] {
   const order = values.map((v, i) => [v, i] as const).sort((a, b) => a[0] - b[0]);
   const gaps = order.slice(1).map((o, j) => [o[0] - order[j][0], j + 1] as const).sort((a, b) => b[0] - a[0]);
@@ -163,7 +145,6 @@ function gapClusters(values: number[], k: number): number[] {
   return out;
 }
 
-/** Order groups in reading order given an expected row count. */
 function readingOrder(groups: Group[], rows: number): { ordered: Group[]; perRow: number[] } {
   const k = Math.min(rows, groups.length);
   const rowIdx = k > 1 ? gapClusters(groups.map(cy), k) : groups.map(() => 0);
@@ -180,7 +161,6 @@ export function sliceSheet(img: Raster, opts: SliceOptions): SliceResult {
   const { w, h } = img;
   const { labels, comps } = components(img, t);
 
-  // Background check: a real transparent sheet has a mostly clear border.
   let borderOpaque = 0, borderN = 0, totalOpaque = 0;
   for (let i = 0; i < w * h; i++) if (img.data[i * 4 + 3] > 128) totalOpaque++;
   for (let x = 0; x < w; x++) for (const y of [0, h - 1]) { borderN++; if (img.data[(y * w + x) * 4 + 3] > 128) borderOpaque++; }
@@ -189,8 +169,6 @@ export function sliceSheet(img: Raster, opts: SliceOptions): SliceResult {
   if (!opts.allowEdges && (ob > 0.4 || ot > 0.8)) problems.push({ kind: "background", opaqueBorder: ob, opaqueTotal: ot });
 
   const speck = Math.max(24, w * h * 0.00003);
-  // 1. Parts that nearly touch (a plume separated from a helmet by a few pixels) belong
-  //    together: group components by connectivity of the mask dilated by `near` pixels.
   const near = Math.max(3, Math.round(Math.min(w, h) * 0.006));
   const dil = dilate(img, t, near);
   const owner = new Map<number, number>();
@@ -205,7 +183,6 @@ export function sliceSheet(img: Raster, opts: SliceOptions): SliceResult {
   }
   let groups: Group[] = [...byOwner.values()];
 
-  // 2. Attach small fragments to their nearest big group, or drop them as noise.
   const cellW = w / opts.cols, cellH = h / opts.rows;
   groups.sort((a, b) => b.area - a.area);
   const ref = groups.slice(0, opts.count);
@@ -222,7 +199,6 @@ export function sliceSheet(img: Raster, opts: SliceOptions): SliceResult {
   }
   groups = big;
 
-  // 3. Too many groups: fall back to grid cells (a scene split in two halves, say).
   if (groups.length > opts.count) {
     const cells = new Map<number, Group>();
     for (const g of groups) {
@@ -262,7 +238,6 @@ export function sliceSheet(img: Raster, opts: SliceOptions): SliceResult {
     }
     const box: Box = { x: g.x0 - pad, y: g.y0 - pad, w: g.x1 - g.x0 + 1 + pad * 2, h: g.y1 - g.y0 + 1 + pad * 2 };
     const out = crop(img, box);
-    // Clear pixels that belong to other sprites whose bounding boxes overlap this one.
     const own = new Set(g.ids);
     for (let y = 0; y < box.h; y++) {
       const sy = box.y + y;
@@ -272,7 +247,6 @@ export function sliceSheet(img: Raster, opts: SliceOptions): SliceResult {
         if (sx < 0 || sx >= w) continue;
         const l = labels[sy * w + sx];
         if (l && !own.has(l)) out.data[(y * box.w + x) * 4 + 3] = 0;
-        // Faint halo pixels next to no sprite at all are kept; they are below the threshold anyway.
       }
     }
     return { box, img: out, area: g.area };

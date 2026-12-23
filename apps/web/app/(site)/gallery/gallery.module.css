@@ -42,7 +42,6 @@
   color: var(--sepia-700);
 }
 
-/* Older and newest: the gallery is read a page at a time. */
 .pages {
   display: flex;
   flex-wrap: wrap;

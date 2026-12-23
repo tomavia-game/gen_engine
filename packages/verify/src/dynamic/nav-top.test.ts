@@ -1,8 +1,3 @@
-/**
- * Top-view hazard routing (#99): on Pearls in the Snow's world seed 2 the Cold Cellar's spike room
- * has a free lane; the mid bot used to cut through the spikes beside it, die five times and
- * softlock. It now takes the free lane.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSpec } from "@gen/spec";

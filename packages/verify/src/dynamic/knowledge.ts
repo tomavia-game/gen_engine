@@ -1,8 +1,3 @@
-/**
- * What a bot may know about a built world before playing it: where things are
- * placed (spawns, anchors, exits) and how areas connect. This is the map a
- * player would learn by exploring; the live state comes from the Sim.
- */
 import type { Area, BuiltWorld, Exit, GameSpec, Spawn } from "@gen/spec";
 
 export interface Placement {
@@ -51,7 +46,6 @@ export class WorldKnowledge {
     return (this.byRef.get(ref) ?? []).filter((p) => !kind || p.spawn.kind === kind);
   }
 
-  /** Areas (and positions) where an anchor of this name exists. */
   anchor(name: string): { area: string; x: number; y: number }[] {
     const out: { area: string; x: number; y: number }[] = [];
     for (const [id, a] of Object.entries(this.world.areas)) {
@@ -61,7 +55,6 @@ export class WorldKnowledge {
     return out;
   }
 
-  /** The gate an object spawn carries (its own props, else its spec entry). */
   gateOf(s: Spawn): GateRef | undefined {
     const g = s.props?.gate ?? (s.kind === "object" && !s.objectType ? this.spec.objects.find((o) => o.id === s.ref)?.gate : undefined);
     return g ? { kind: g.kind, ref: g.ref ?? "", n: g.n ?? 1 } : undefined;
@@ -72,10 +65,6 @@ export class WorldKnowledge {
     return s.objectType ?? this.spec.objects.find((o) => o.id === s.ref)?.type ?? s.ref;
   }
 
-  /**
-   * Shortest chain of exits from one area to another (BFS by exit count).
-   * `pass` says whether an exit may be used; exits it rejects are skipped.
-   */
   route(from: string, to: string, pass: (e: Exit, area: string) => boolean = () => true): Exit[] | null {
     if (from === to) return [];
     const prev = new Map<string, { area: string; exit: Exit }>();

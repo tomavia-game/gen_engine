@@ -1,7 +1,6 @@
 import Link from "next/link";
 import styles from "./failure.module.css";
 
-/** A kind stop: either intake declined the idea, or the build broke. */
 export function Failure({
   refusal,
   message,

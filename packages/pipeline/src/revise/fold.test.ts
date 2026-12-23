@@ -1,15 +1,9 @@
-/**
- * Never-folded lines are few by construction (fold.ts, second review of round C items 3 and 4): the longest list the
- * pipeline can make fits REVISION_LIMITS.changeLinesMax, and "kept at its earlier strength" is said only of a thing
- * of which nothing changed, in one line.
- */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { capChangeLines, parseSpec, REVISION_LIMITS, REVISION_NEVER_CUT, type GameSpec } from "@gen/spec";
 import { foldNeverCut, keptLine } from "./fold";
 import { proofLines } from "./run";
 
-/** One list with `n` lines of every never-folded kind, worded as the pipeline words them. */
 export function neverCut(n: number): { lines: string[]; balance: string[] } {
   const r = (k: number, f: (i: number) => string) => Array.from({ length: k }, (_, i) => f(i));
   return {
@@ -43,7 +37,6 @@ describe("the longest list the pipeline can make", () => {
     expect(always).toContain("How hard The Thing 0, The Thing 1, The Thing 2 and ten more are also changed.");
     expect(out[out.length - 1]).toBe("And 30 more changes.");
     expect(out.length).toBeLessThanOrEqual(REVISION_LIMITS.changeLinesMax);
-    // At every kind's bound nothing is folded, and that is the longest list: it is the limit itself.
     const atBound = neverCut(3);
     const most = capChangeLines(ordinary, { always: foldNeverCut(atBound.lines, [...atBound.balance]) });
     expect(most.length).toBe(REVISION_LIMITS.changeLinesMax);
@@ -72,7 +65,6 @@ describe("kept at its earlier strength", () => {
   it("is not said of the owl whose tiers moved in the same edit, and is said of an untouched moth", () => {
     const v2 = load("bundle-v2.json");
     const v3 = load("bundle-v3.json");
-    // The owl's damage put back (as holdDirection does): its tiers and health still moved.
     const shipped = { ...v3.balance, "brass_owl.damage": v2.balance["brass_owl.damage"]!, "brass_moth.damage": v2.balance["brass_moth.damage"]! };
     const was = { before: v2.spec, balanceBefore: v2.balance, balanceAfter: shipped };
     expect(proofLines(v3.spec, undefined, undefined, ["brass_owl.damage"], was)).toEqual([]);

@@ -1,8 +1,3 @@
-/**
- * Decor: scenery sprites in four bands (far, back, mid, front), with gentle
- * sway on foliage, emissive lights, haze on far props, and fading of
- * foreground props that would hide the player.
- */
 import { Container, Sprite } from "pixi.js";
 import type { Decor } from "@gen/spec";
 import { hex, mix } from "../assets/color";
@@ -17,7 +12,6 @@ import { spriteBox, type CoverItem } from "./cover";
 export interface DecorItem {
   sprite: Sprite;
   d: Decor;
-  /** World-space bounds in tiles for culling. */
   x0: number;
   y0: number;
   x1: number;
@@ -32,14 +26,11 @@ export interface DecorBuild {
   far: Container;
   back: Container;
   mid: Container;
-  /** Top view: mid sprites to depth-sort with entities (zIndex is set). */
   sorted: Sprite[];
   front: Container;
   items: DecorItem[];
   lights: TerrainLight[];
-  /** Top view: the mid sprites sorted with entities, for the cover fade (render2d/cover.ts). */
   cover?: CoverItem[];
-  /** True while the cover fade drives the alpha of `cover`; this layer's own point test then leaves them alone. */
   coverManaged?: boolean;
   update(t: number, view: { x0: number; y0: number; x1: number; y1: number }, player: { x: number; y: number } | null): void;
   destroy(): void;
@@ -63,7 +54,6 @@ export function categoryOf(key: string): string {
   return "small";
 }
 
-/** What the last decor build kept and dropped (dev harness and reports). */
 export let lastPlanStats: DecorPlanStats | null = null;
 
 export function buildDecor(ctx: SceneCtx): DecorBuild {
@@ -77,7 +67,6 @@ export function buildDecor(ctx: SceneCtx): DecorBuild {
   lastPlanStats = plan.stats;
   for (const { d, asset } of plan.picks) {
     const cat = categoryOf(d.key);
-    // Generators may dress scenery with object looks (a door on a house front): use the object placeholder.
     const objType = d.key.startsWith("objtype:") ? d.key.split(":")[1]! : "";
     const v = objType
       ? ctx.lib.visual(d.key, `ph:obj:${objType}:${ctx.area.biome}`, () => objectArt(objType, ctx.look, hex(ctx.palette.accent)), d.x, d.y, asset)
@@ -92,7 +81,6 @@ export function buildDecor(ctx: SceneCtx): DecorBuild {
     s.position.set(d.x * T, d.y * T);
     let tint = v.tint;
     if (d.layer === "far") tint = mix(tint, haze, 0.45);
-    // Side view: scenery behind the play space recedes a little so the playfield and the player lead.
     if (d.layer === "back" && !top) tint = mix(tint, haze, 0.14);
     if (d.layer === "front" && !top) tint = mix(tint, hex(ctx.palette.shadow), 0.35);
     s.tint = tint;
@@ -106,7 +94,6 @@ export function buildDecor(ctx: SceneCtx): DecorBuild {
       y1: d.y + hTiles * (1 - f.ay),
       sway: d.sway || FOLIAGE.test(d.key) ? (cat === "tall" ? 0.025 : 0.05) : 0,
       phase: (d.x * 0.7 + d.y * 0.3) % 6.28,
-      // Front props always fade over the player; in top view, mid props sorted in front of the player do too.
       front: d.layer === "front" || (top && d.layer === "mid"),
       baseAlpha: d.layer === "front" && !top ? 0.92 : 1,
     };
@@ -141,7 +128,6 @@ export function buildDecor(ctx: SceneCtx): DecorBuild {
         if (!vis) continue;
         if (it.sway) it.sprite.skew.x = Math.sin(t * 1.4 + it.phase) * it.sway + Math.sin(t * 2.9 + it.phase * 2) * it.sway * 0.3;
         if (it.front && player && !(out.coverManaged && coverSet.has(it.sprite))) {
-          // Foreground props fade when they would cover the player.
           const over = player.x > it.x0 - 0.3 && player.x < it.x1 + 0.3 && player.y > it.y0 && player.y < it.y1 + (top ? -0.05 : 1.5) && player.y - 1.6 < it.y1;
           const want = over ? 0.4 : it.baseAlpha;
           it.sprite.alpha += (want - it.sprite.alpha) * 0.15;

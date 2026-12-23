@@ -17,7 +17,6 @@ const roots = (): Roots => {
   return { results, samples: path.join(results, "samples"), samplesUrl: "/eval-samples", raw: path.join(results, "raw") };
 };
 
-/** A verifier that passes a game unless it carries a library behaviour, and counts its calls. */
 function stubVerify(failWithPicks: boolean): VerifyFn & { calls: number } {
   const f = (async (spec: GameSpec) => {
     f.calls++;

@@ -1,21 +1,13 @@
-/**
- * The wording of the method page. Every figure that exists in a file (the index, a run file, the gold
- * set's agreement file) comes from `MethodFacts` (see `facts.ts`), so the text follows the data; a
- * sentence whose figure is missing is left out. Figures that are in no file here (the size of the
- * art library, the spend of runs made by accident on other branches) are dated instead. Edit here.
- */
 import { formatShare, formatUsd } from "./format";
 import type { MethodFacts, RankGroup } from "./facts";
 import { numberWords } from "./suite";
 
-/** The date the figures that are not in any file were true on. */
 export const DATED = "as of the ranked runs of 14 December 2026";
 
 const list = (xs: string[], sep = ", ") => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(sep)}${sep === ", " ? "" : ";"} and ${xs[xs.length - 1]}`);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const of = (a: number, b: number) => `${numberWords(a)} of ${numberWords(b)}`;
 
-/** A board in words, ties named as ties: "A, B and C share first place, then D, then E, F and G together". */
 export function boardSentence(groups: RankGroup[]): string {
   return groups
     .map((g, i) => {
@@ -40,7 +32,6 @@ export function methodIntro(f: MethodFacts): string[] {
   ];
 }
 
-/** How leaderboards rank, in the order a reader needs it. The rule itself is `rankMetric` in `@gen/evals/rank`. */
 export const RANKING_TEXT = [
   "A model is ranked only on a number that stands on at least three repetitions of the suite. Models vary from one run to the next, and with one or two runs a lucky or unlucky one decides the order. That is also why a suite runs fewer inputs three times rather than many inputs once.",
   "Every number shows its spread: the mean of each repetition on its own, from the lowest to the highest. On the leaderboards it is written out and drawn as a bracket over the bar.",
@@ -50,7 +41,6 @@ export const RANKING_TEXT = [
   "Everything else is still shown, below the ranked rows and marked “not ranked”, with the reason: fewer than three repetitions, run on older code, run on a different art library, run with uncommitted changes, measured on a different set of items, its price is an estimate (on dollar columns), its own family wrote the labels the column scores against, a single sample (the numbers stand on one item: repetitions of one item say how much it varies, not how a model does), or nothing to rank it against on the same items: a rank needs at least two runs, so a model that is the only one left on a column gets no rank and no “best”. Runs made before the code and library were recorded count as older code.",
 ];
 
-/** `RANKING_TEXT` with the sentence on whole games' shipped-only columns, naming the games they are ranked on. */
 export function rankingText(f: Partial<Pick<MethodFacts, "commonGames">>): string[] {
   const games = f.commonGames ?? [];
   const names = games.length ? ` (on these runs ${games.length === 1 ? "one game" : `${numberWords(games.length)} games`}: ${list(games.map((g) => `“${g}”`))})` : "";
@@ -70,7 +60,6 @@ export function judgingText(f: MethodFacts): string[] {
   ];
 }
 
-/** What the ranked runs found, in plain sentences; every figure is computed from the result files. */
 export function findingsText(f: MethodFacts): string[] {
   const out: string[] = [];
   if (f.picking) {
@@ -134,7 +123,6 @@ export function findingsText(f: MethodFacts): string[] {
   return out;
 }
 
-/** What the live site showed on the same day, for scale beside the whole-games suite. Not measured by the evals. */
 export const LIVE_CONTEXT_TEXT = [
   "The whole-games suite runs the pipeline as the site does, but not on the site. On the live site on 14 December 2026, two rounds of eight games made by the study had one and two jobs end without a game, and the three open worlds that finished told their creators of two, four and five things the build had changed to make them playable; regional games were told of none or one. Until 13:06 UTC that day the live stack could not read its library of earlier games, so every live game before then was made without references to them.",
 ];

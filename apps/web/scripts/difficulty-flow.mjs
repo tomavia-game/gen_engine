@@ -1,19 +1,3 @@
-// Browser flow for the difficulty chosen up front (docs/feedback/streams/g-difficulty.md; acceptance
-// rows 6.3 and 6.4 as a person sees them), in headless Chromium against a site that is already
-// running with the fixture pipeline:
-//   1. the design sheet has the difficulty question, with its default read from the prompt's words;
-//   2. the three levels are offered with plain help;
-//   3. the finished job says what the playtests found, in one plain sentence ("How it plays");
-//   4. the play page shows the chosen difficulty;
-//   5. the gallery card shows it too.
-//
-// Usage (from the repo root; Playwright resolves from the machine's global NODE_PATH):
-//   PIPELINE=fake FAKE_PIPELINE_STEP_MS=300 pnpm --filter @gen/web exec next dev -p 3100    # the site
-//   scripts/heavy.sh --browser node apps/web/scripts/difficulty-flow.mjs --base http://localhost:3100 --out /tmp/difficulty-flow
-// Flags:
-//   --base URL   the site (required; this script never starts a server)
-//   --out DIR    screenshots (default apps/web/scripts/out/difficulty-flow, git-ignored)
-// It makes no model call and touches nothing but that site. One PASS or FAIL line per step; exit 1 on any FAIL.
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -48,7 +32,6 @@ async function step(name, fn) {
     try {
       await page?.screenshot({ path: join(out, `fail-${name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.png`) });
     } catch {
-      /* the page may be gone */
     }
     return false;
   }
@@ -61,8 +44,6 @@ const browser = await chromium.launch({ args: ["--disable-gpu"] });
 page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
 page.setDefaultTimeout(120_000);
 const LABELS = { relaxed: "Relaxed", standard: "Balanced", tough: "Tough" };
-// The prompt says "really hard": the sheet must come up with Tough chosen. The creator then picks Relaxed,
-// so the later steps show the answer, not the default.
 const CHOSEN = "relaxed";
 
 const onSheet = await step("the design sheet asks the difficulty, defaulting to what the prompt says", async () => {
@@ -93,16 +74,11 @@ if (onSheet) {
     const review = page.locator('input[name="review"]');
     if ((await review.count()) && (await review.isChecked())) await review.uncheck();
     await page.getByRole("button", { name: /Generate/ }).click();
-    // The creator's notes on a finished job (lib/notes.ts): the "How it plays" section, on the progress
-    // screen and again on the play page the job opens.
     const note = page.getByTestId("build-playtest").first();
     await note.waitFor({ timeout: 240_000 });
     const text = ((await note.locator("li, p").last().textContent()) ?? "").trim();
     expect(/^Playtested for a (relaxed|balanced|tough) game/.test(text), `the line reads "${text}"`);
     expect(text.includes("relaxed"), `the line is not about the chosen difficulty: "${text}"`);
-    // The line carries the test player's note (TEST_PLAYER_NOTE in @gen/spec), the honest part of it, so it is
-    // longer than a bare result: up to 280 characters, one sentence, and the note must be in it (it may not
-    // quietly disappear). After round C, with stream F: the result as one short sentence, the note under it.
     expect(text.includes("a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries"), `the line lost the test player's note: "${text}"`);
     expect(text.length < 280 && text.endsWith("."), `not one plain sentence: "${text}"`);
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -124,7 +100,6 @@ if (onSheet) {
     if (played) {
       await step("the gallery card shows the chosen difficulty", async () => {
         const id = new URL(page.url()).pathname.split("/").filter(Boolean).pop();
-        // Every finished game is published; an older build needs the creator's click.
         const publish = page.getByRole("button", { name: /^Publish$/ });
         if (await publish.count()) {
           await publish.click();

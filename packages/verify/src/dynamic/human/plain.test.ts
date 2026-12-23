@@ -1,7 +1,3 @@
-/**
- * A player who cannot plan (human/plain.ts): off by default and then nothing moves; on, it steps out of warnings
- * the shortest way without trying inputs on a copy of the game, and the Bit Bounce boss is harder for it.
- */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -38,12 +34,6 @@ describe("a player who cannot plan", () => {
     (plain ? plainFight : humanFight)(s.spec, s.world, REF, s.at.at, balance, avg, s.seed * 31 + i, s.hints, { tries, minutesPlayed: 1.5 });
 
   it("is off by default, and then the fight is exactly as before the option existed", () => {
-    // Recorded on 007a97e8, the tree just before human/plain.ts was merged (it has the body-width floor for tall
-    // bosses, which changed this fight), and again on 1e3d46e2 after the merged change that keeps a boss harmless
-    // through its intro (human/plain.ts untouched in between): the average person on Bit Bounce, as written and shipped.
-    // And again after the stalk rule that applies only while the player is cornered (review 5, n3): a tall stalking
-    // boss now walks up to a player in the open, which changes these fights; plain.ts and combat.ts unchanged.
-    // A sim change that touches this fight moves these; re-record them only with plain.ts and combat.ts unchanged.
     const written = fight(false, {}, 0, 2);
     const shipped = fight(false, raw.balance, 0, 2);
     expect(written.human.plain).toBe(false);
@@ -94,10 +84,8 @@ describe("the plain way out of a warning", () => {
       expect(m.jump).toBe(false);
       if (m.move.x < 0) wrong++;
       else expect(m.move).toEqual({ x: 1, y: 0 });
-      // The same warning next tick: the same choice.
       expect(d.decide({ ...view(circle(9, 2), 0), tick: 1 })!.move).toEqual(m.move);
     }
-    // The newcomer's wrong-press rate for a new warning is about one in ten.
     expect(wrong).toBeGreaterThan(5);
     expect(wrong).toBeLessThan(45);
   });

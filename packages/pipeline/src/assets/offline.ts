@@ -1,14 +1,3 @@
-/**
- * Model-free asset resolution against the library manifest.
- *
- * Every slot is filled by local search alone: world slots by biome and role
- * (with every other asset of the same biome and role as alternates), entity
- * slots by look tags reranked by suitability roles (a flyer gets a flying
- * creature, a brute something heavy, a boss an asset whose roles name its
- * attack patterns). Enemies and NPCs avoid sharing an asset when a close
- * alternative exists. Used as the base of the asset stage, as its fallback
- * when the matching model fails or time is short, and by tools and tests.
- */
 import type { Asset, AssetManifest, GameSpec, ResolvedAssets } from "@gen/spec";
 import { searchLibrary, tokenize } from "@gen/assets/search";
 import { openNeeds, refineForOpenWorld, refineObjectFamily, refineThrown, refineWorldNeeds, strictPool, type OpenNeed } from "./open";
@@ -20,30 +9,19 @@ import { fitsKind, hasBody, headBonus, kindOf, mismatchReason, nameBonus, ofTrad
 
 export interface Candidate {
   asset: Asset;
-  /** Search relevance from look tags alone. */
   text: number;
-  /** Relevance plus role suitability; candidates are sorted by this. */
   score: number;
 }
 
-/** A match this weak (no tag overlap beyond filters) counts as poor: worth a custom sprite for priority slots. */
 export const POOR_TEXT_SCORE = 2;
 
-/** Candidates for one slot, best first. */
 export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8): Candidate[] {
   if ("steps" in need && need.steps) return rankPool(strictPool(manifest, need), need, k);
   let pool = manifest.assets.filter((a) => a.kind === need.kind && (need.kind !== "vehicle" || !a.roles.includes("wreck")));
-  // A named object (#60): a prop that is the thing its name says ("Lantern Pumpkin", "Apple Crate"), wherever the
-  // library keeps it, when the renderers can draw it in the object's place. Otherwise the role art below.
   if (need.thing?.length) {
-    // A landmark is scenery of its place: only the place's own art set, and when a theme swapped the set (a kitchen
-    // written as a dungeon, #231) only the swapped one: the kitchen's Proofing Stone is not the temple's offering stone.
-    // An object is a thing, wherever the library keeps it (the farm's lantern pumpkin is in the autumn woods).
     const sight = need.key.startsWith("landmark:");
     const things = pool.filter((a) => standsInFor(a, need) && (!sight || (need.artBiome ? a.biomes.includes(need.artBiome) : !!need.biome && a.biomes.includes(need.biome))));
     if (things.length) {
-      // The words of the name decide first ("Lantern Pumpkin": the pumpkin lantern, not a pumpkin vine with a
-      // stem the look mentions), then the look and the place.
       const words = nameWords(need.named ?? "");
       const hits = (a: Asset) => words.filter((w) => tokenize(a.name).includes(w)).length;
       return rankPool(things, need, things.length).sort((a, b) => hits(b.asset) - hits(a.asset)).slice(0, k);
@@ -53,50 +31,31 @@ export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8):
     const withRole = pool.filter((a) => a.roles.includes(need.role!));
     if (withRole.length) pool = withRole;
   }
-  // A thing thrown by hand (a bomb, a flask, a coin; role `thrown`) is not what a creature spits or shoots:
-  // it answers a shot only when the look speaks of throwing or of such a thing.
   if (need.key.startsWith("proj:") && !THROW_WORDS.test(need.text.toLowerCase())) {
     const shots = pool.filter((a) => !a.roles.includes("thrown"));
     if (shots.length) pool = shots;
   }
-  // Block art that carries biomes so tree blocks find it (driftwood, a cactus) is not a sight to name a place after.
-  // Nor is a mechanic's picture (a pressure plate, a checkpoint, a sign with the object's frames): as scenery it
-  // promises a mechanic that is not there (#59: a hotel's cake shelf was a pressure plate).
   const sight = need.key.startsWith("landmark:");
   if (sight || need.key.startsWith("prop:")) {
     const sights = pool.filter((a) => !(sight && a.roles.includes("block")) && !a.roles.includes("object"));
     if (sights.length) pool = sights;
   }
   if (need.world && need.biome) {
-    // The theme's art set first (a neon game's city is the modern downtown), then the biome's own.
     const inArt = need.artBiome ? pool.filter((a) => a.biomes.includes(need.artBiome!)) : [];
     const inBiome = inArt.length ? inArt : pool.filter((a) => a.biomes.includes(need.biome!));
     if (inBiome.length) pool = inBiome;
   }
-  // Generic furniture stands in every room of a biome (a noodle bar, a flat, a clinic): pieces made for one
-  // kind of place (a hospital bed, a shop counter, station lockers) stay out of it (issue #27).
   if (need.world && need.role === "furniture" && !need.place) {
     const neutral = pool.filter((a) => !a.roles.some((r) => PLACE_FURNITURE.has(r)));
     if (neutral.length) pool = neutral;
   }
-  // A room piece (#27): furniture of that kind of room (a clinic's bed, a station's lockers), never another
-  // room's; without one in the biome, the biome's plain furniture. Its alternates are drawn too, so only
-  // pieces that fit the room go in the pool.
   if (need.world && need.place) pool = placePool(pool, need.place);
   return rankPool(pool, need, k);
 }
 
-/** Props that are not a thing to stand in an object's place: buildings, set pieces, blocks, mechanics, wall and water art. */
 const NOT_A_THING = new Set(["object", "structure", "building", "poi", "block", "hanging", "wall", "water"]);
-/** Props that are not a named landmark: a mechanic's picture promises a mechanic; block art is for building. */
 const NOT_A_SIGHT = new Set(["object", "block", "hanging", "poi"]);
 
-/**
- * Whether a prop can draw a named object or landmark (#59, #60): it is the thing (its name or tags carry the noun of
- * the name), it stands on the ground (pivot at the base; hanging art would float above its spot), and, for an
- * object, it is object-sized and, when the object is stretched to its collider (a push block), about square, so
- * stretching does not distort it.
- */
 function standsInFor(a: Asset, need: SlotNeed): boolean {
   const sight = need.key.startsWith("landmark:");
   if (a.kind !== "prop" || a.roles.some((r) => (sight ? NOT_A_SIGHT : NOT_A_THING).has(r)) || !namesThing(a, need.thing!)) return false;
@@ -107,10 +66,8 @@ function standsInFor(a: Asset, need: SlotNeed): boolean {
 
 const THROW_WORDS = /\b(throw\w*|toss\w*|lob\w*|hurl\w*|bombs?|flasks?|pots?|kegs?|coins?|gears?|cogs?|seeds?|pods?|pucks?|darts?|envelopes?|letters?|pebbles?|stones?|grenades?|bottles?|fuse)\b/;
 
-/** Roles of furniture that belongs to one kind of place. */
 const PLACE_FURNITURE = new Set(["clinic", "station", "office", "shop", "counter", "kitchen", "bed", "lockers"]);
 
-/** Roles and tags that make a piece belong to a kind of room. */
 const PLACE_WORDS: Record<string, string[]> = {
   shop: ["shop", "counter", "market"],
   clinic: ["clinic", "hospital", "bed", "cot", "bunk", "bedroll"],
@@ -120,11 +77,9 @@ const PLACE_WORDS: Record<string, string[]> = {
   workshop: ["workbench", "anvil", "forge", "tool", "desk"],
 };
 
-/** The pieces of a biome's furniture that fit a kind of room, else its plain furniture. */
 export function placePool(pool: Asset[], place: string): Asset[] {
   const words = new Set(PLACE_WORDS[place] ?? [place]);
   const own = (a: Asset) => a.roles.some((r) => words.has(r)) || a.tags.some((t) => words.has(t));
-  // Never a piece made for another kind of room (a hospital bed in a home: its "clinic" is not a home word).
   const fits = pool.filter((a) => a.roles.every((r) => !PLACE_FURNITURE.has(r) || words.has(r)));
   const matching = fits.filter(own);
   if (matching.length) return matching;
@@ -134,13 +89,10 @@ export function placePool(pool: Asset[], place: string): Asset[] {
 
 const nameWords = (name: string) => tokenize(name).filter((w) => !["west", "east", "north", "south", "first", "second", "third"].includes(w));
 
-/** What plainly present-day art loses in a period game: more than a shared word or two, less than the kind it is. */
 const ERA_PENALTY = 3;
 
-/** Text relevance plus role and biome suitability over a prepared pool, best first. */
 function rankPool(pool: Asset[], need: SlotNeed, k: number): Candidate[] {
   if (!pool.length) return [];
-  // Art of the 1920s and 1930s (role `period`) belongs to period games: elsewhere it stands in only when nothing else can.
   if (need.era !== "period") {
     const now = pool.filter((a) => !a.roles.includes("period"));
     if (now.length) pool = now;
@@ -152,19 +104,14 @@ function rankPool(pool: Asset[], need: SlotNeed, k: number): Candidate[] {
     need.prefer.forEach((r, i) => {
       if (asset.roles.includes(r)) bonus += i === 0 ? 4 : 1.5;
     });
-    // The theme's art set counts as the biome (a clock's castle is drawn from the factory set).
     const home = (need as OpenNeed).steps ? need.biome : need.artBiome ?? need.biome;
     if (home && asset.biomes.includes(home)) bonus += 1;
-    // A period game (#89): plainly present-day art loses to anything that fits about as well, and period art wins.
     if (need.era === "period") bonus += presentDay(asset) ? -ERA_PENALTY : asset.roles.includes("period") ? 2 : 0;
-    // The hero of the game's own subject (#176): a word of the title or tagline and a word of the art's name or tags
-    // that share their first six letters ("library" and "librarian", "archivists" and "archive").
     if (need.theme?.length) {
       const own = [...asset.name.toLowerCase().split(/[^a-z]+/), ...asset.tags].filter((t) => t.length >= 6);
       const hits = need.theme.filter((w) => own.some((t) => t.slice(0, 6) === w.slice(0, 6))).length;
       bonus += Math.min(2, hits) * 2;
     }
-    // An entity of an open world with a setting: art made for another setting ranks down (open.ts refineForOpenWorld).
     const elsewhere = (need as OpenNeed).avoid;
     if (elsewhere?.length && !(need as OpenNeed).steps && asset.roles.some((r) => elsewhere.includes(r))) bonus -= 4;
     return { asset, text, score: text + bonus };
@@ -178,81 +125,47 @@ export interface OfflinePick {
   slot: Slot;
   candidates: Candidate[];
   poor: boolean;
-  /**
-   * Set when the chosen asset is not the kind of thing the slot's look names (kind.ts): a short reason such as
-   * "a person drawn by Kobold Miner (a lizard)" or "a law fast_car (sirens) drawn by Muscle Car (fast_car)".
-   * The asset is still returned (the game must draw something); `poor` is then true as well.
-   */
   kindMismatch?: string;
 }
 
-/** Hue turns that tell apart two named characters (or two enemies, two vehicles) the library can only draw with one asset. */
 const CAST_HUES = [0, 120, -120, 60, -60, 180];
 
-/** An unused asset may stand in for the best of its group only when it scores this share of it. */
 const FRESH_SHARE = 0.75;
 const CAST_FRESH_SHARE = 0.5;
 
-/** Whether `c` may replace `best` for variety: the same kind of thing, and still a good match (issue #87). */
 function sameKind(need: SlotNeed, c: Candidate, best: Candidate, kind: Kind | undefined): boolean {
   if (kind && fitsKind(best.asset, kind) && !fitsKind(c.asset, kind)) return false;
-  // The same body: another species never stands in for variety (a wolf for a cloud, a bird for a cloud puff),
-  // when the look names one; a look that names none keeps the old rule.
   if ((kind?.figure || kind?.groups.length) && assetFigure(c.asset).head.species !== assetFigure(best.asset).head.species) return false;
-  // The same archetype family: an asset that suits how the thing plays keeps a replacement that does too.
   const role = need.prefer[0];
   if (role && best.asset.roles.includes(role) && !c.asset.roles.includes(role)) return false;
-  // Still a good text match: not a poor one, and comparable look words (two hover-bikes are two hover-bikes, recoloured).
   if (c.text < Math.min(POOR_TEXT_SCORE, best.text) || c.text < best.text * (need.kind === "vehicle" ? 0.75 : 0.5)) return false;
   return true;
 }
 
-/** Whether a pick is poor, and whether it is the wrong kind, for one need (resolve.ts asks this of the model's choice too). */
 export function judgePick(need: SlotNeed, chosen: Candidate, kind = kindOf(need)): { poor: boolean; kindMismatch?: string } {
-  // Not the kind: another body (species, sex, vehicle role), or, except for vehicles, outside the look's group
-  // (a crate drawn by a loaf). A vehicle of the right kind role is not a wrong kind for its look's noun alone.
   const kindWrong = (kind && !fitsKind(chosen.asset, kind) && (!hasBody(chosen.asset, kind) || kind.groupFlags) ? mismatchReason(chosen.asset, kind) : undefined)
-    // A thing the kinds do not know (a stapler, a shredder) or a named sight (a whale), drawn by art that is not it.
     ?? (!kind || (!kind.figure?.species && !kind.groups.length) ? unnamedThing(need, chosen.asset) : undefined)
     ?? unnamedSight(need, chosen.asset)
-    // The hero's trade, when no art of it exists: a beekeeper drawn by a girl in a parka is a stand-in (#273).
     ?? tradeMissing(need, chosen.asset, kind);
   const fig = kind?.figure;
-  // A world slot whose place draws another set by its theme (a kitchen written as a dungeon, desert dunes as ruins)
-  // is matched by the set, not by the biome's word in its text.
   const themed = need.world && !!need.artBiome && chosen.asset.biomes.includes(need.artBiome);
-  // A person of the look's own trade is a match by that, as a themed set is by its set: the Detective draws an
-  // inspector whose other words ("notebook in hand, snow on shoulders") it does not share (#273).
   const poor = !!kindWrong || (chosen.text < POOR_TEXT_SCORE && !themed && !ofTrade(chosen.asset, kind)) || (!!need.prefer[0] && !chosen.asset.roles.includes(need.prefer[0]) && need.kind !== "item"
-    // A hero drawn for the look serves a named character as well as an NPC sheet does.
     && !(need.key.startsWith("npc:") && chosen.asset.roles.includes("hero"))
-    // A boss whose look says what it is (a man in a white suit) and whose art is that is a match, whichever attack roles the art carries.
     && !(need.key.startsWith("boss:") && !!fig && fitsFigure(chosen.asset, fig))
-    // An enemy that is the kind of thing its look names is a match even when the art does not carry the slot's first
-    // archetype (a heavy thug for a bruiser who charges): how it moves is the sim's, and a sprite is not spent on it.
     && !(need.key.startsWith("enemy:") && !!kind && fitsKind(chosen.asset, kind))
-    // A vehicle the library has by the game's own name for it (a Stagecoach) is a match under whatever kind role it is filed (#238).
     && !(need.key.startsWith("vehicle:") && !!kind?.named && fitsKind(chosen.asset, kind)));
   return { poor, ...(kindWrong ? { kindMismatch: kindWrong } : {}) };
 }
 
-/** Candidates of the right kind first, each named by the look's head noun a little ahead; undefined when the library has none. */
 function ofKind(manifest: AssetManifest, need: SlotNeed, kind: Kind): Candidate[] | undefined {
-  // Inside the kind the look's words lead (#55): for things with a body, archetype roles count half (a man in a white
-  // suit is the White Suit Boss, not the giant Jailer King the "giant" role favoured); for objects the preferred roles
-  // name the kind itself (a pistol, a fast car) and keep their weight. The look's own nouns in the asset's name count too.
-  // The game's setting among the preferred roles keeps its full weight: the era comes right after the kind.
   const archetypes = need.kind === "enemy" || need.kind === "boss" || need.kind === "character" || need.kind === "creature";
   const setting = need.prefer.find((p, i) => i > 0 && (SETTINGS as readonly string[]).includes(p));
   const era = (a: Asset) => (archetypes && setting && a.roles.includes(setting) ? 0.75 : 0);
-  // A weapon's first preferred role is its own kind (a pistol, not a machine pistol that shares "compact").
   const sub = (c: Candidate) => (need.kind === "weapon" && need.prefer[0] && c.asset.roles.includes(need.prefer[0]) ? 1 : 0);
   const lift = (cs: Candidate[]) => cs.map((c) => ({ ...c, score: +(c.text + (c.score - c.text) / (archetypes ? 2 : 1) + era(c.asset) + nameBonus(c.asset, need, kind)).toFixed(4) }))
-    // The look's own trade first (#273): the Detective for an inspector with a magnifying glass, whatever else shares a scarf or a cap.
     .sort((a, b) => +ofTrade(b.asset, kind) - +ofTrade(a.asset, kind) || sub(b) - sub(a) || b.score - a.score || a.asset.id.localeCompare(b.asset.id));
   const all = rank(manifest, need, Number.MAX_SAFE_INTEGER);
   let fit = all.filter((c) => fitsKind(c.asset, kind));
-  // The right kind before the setting (#87): a modern dock's skiff is a skiff, even if the only one was drawn for the tropics.
   const avoid = (need as OpenNeed).avoid;
   const named = (cs: Candidate[]) => cs.some((c) => headBonus(c.asset, kind) > 0);
   if (avoid?.length && (!fit.length || !named(fit))) {
@@ -260,7 +173,6 @@ function ofKind(manifest: AssetManifest, need: SlotNeed, kind: Kind): Candidate[
     if (wider.length && (!fit.length || named(wider))) fit = wider;
   }
   if (fit.length) return lift(fit);
-  // Nothing of the look's group: keep at least the body (the species, the vehicle kind), when that exists.
   if (kind.groups.length) {
     const body = all.filter((c) => hasBody(c.asset, kind));
     if (body.length && body.length < all.length) return lift(body);
@@ -268,12 +180,6 @@ function ofKind(manifest: AssetManifest, need: SlotNeed, kind: Kind): Candidate[
   return undefined;
 }
 
-/**
- * The proportions a cast is drawn in: the first library's people are chibi, the modern and feedback-round casts
- * adult (kind.ts `styleOf`, read from the `chibi` and `adult` tags and the setting roles). The hero, who is on
- * screen beside everyone, sets it when its art has one; otherwise the majority of the named characters' best
- * fitting candidates. Undefined when neither leads.
- */
 function castStyle(manifest: AssetManifest, needs: SlotNeed[]): "chibi" | "adult" | undefined {
   let chibi = 0, adult = 0;
   for (const n of needs) {
@@ -288,20 +194,6 @@ function castStyle(manifest: AssetManifest, needs: SlotNeed[]): "chibi" | "adult
   return chibi > adult ? "chibi" : adult > chibi ? "adult" : undefined;
 }
 
-/**
- * Resolve every need in order. The kind comes first, then the setting, and only then variety:
- *
- * - Every entity slot is held to what its look says it is (kind.ts): the figure (species and sex) of the cast,
- *   enemies, passers-by, animals and mounts; the head noun of the look and the name (a crate, a revolver, a
- *   cloud, a cop, a taxi); a vehicle's kind role, and police art for a law vehicle. A candidate of another kind
- *   never wins while one of the kind exists anywhere in the pool; when none does, the best is returned flagged
- *   `kindMismatch` (and poor), so a custom sprite can be made for priority slots.
- * - Grouped slots (enemies, NPCs, items, vehicles) prefer an asset not yet used in their group, but only one of
- *   the same kind and still a good match (`sameKind`); otherwise they share the asset, and a hue turn tells
- *   enemies, vehicles and named characters apart. The hero and the named characters never take an asset another
- *   has while a fitting one is free.
- * - A named character is drawn in the proportions most of the cast has (chibi or adult) where an alternative exists.
- */
 export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<string, OfflinePick> {
   const picks = new Map<string, OfflinePick>();
   const used = new Map<string, Set<string>>();
@@ -318,21 +210,16 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
     const kind = kindOf(need);
     let deep: Candidate[] = [];
     if (kind) {
-      // Look through the whole pool: the cat that fits may rank below a grey-haired druid on text alone.
       deep = ofKind(manifest, need, kind) ?? [];
       if (deep.length) cands = deep.slice(0, Math.max(cands.length, 4));
     }
     const cast = isCastSlot(need.key) && need.kind === "character";
-    // One cast, one proportion: an adult cast does not get a chibi queen while an adult woman fits as well.
     const other = style === "adult" ? "chibi" : style === "chibi" ? "adult" : undefined;
     if (cast && other && styleOf(cands[0]!.asset) === other) {
       const top = cands[0]!;
-      // The trade before the proportions: a chibi blacksmith is not given up for an adult arms dealer (#273).
       const alike = (deep.length ? deep : cands).filter((c) => styleOf(c.asset) === style && c.score >= top.score * CAST_FRESH_SHARE && c.text >= Math.max(POOR_TEXT_SCORE, top.text * 0.5) && (!ofTrade(top.asset, kind) || ofTrade(c.asset, kind)));
       if (alike.length) cands = [...alike, ...cands.filter((c) => !alike.includes(c))].slice(0, Math.max(cands.length, 4));
     }
-    // A named sight: the candidate that is the thing its name says comes first when one stands in the pool
-    // ("Old Wreck": the shipwreck before a sunken arch that only shares "sunken").
     if (need.key.startsWith("landmark:") && need.thing?.length && unnamedSight(need, cands[0]!.asset)) {
       const named = cands.find((c) => !unnamedSight(need, c.asset) && c.score >= cands[0]!.score * 0.5);
       if (named) cands = [named, ...cands.filter((c) => c !== named)];
@@ -348,7 +235,6 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
         ?? (group === "cast" ? (deep.length ? deep : rank(manifest, need, Number.MAX_SAFE_INTEGER)).find((c) => !u.has(c.asset.id) && c.text > 0) : undefined);
       if (fresh) chosen = fresh;
       else if (u.has(chosen.asset.id) && (group === "cast" || need.kind === "enemy" || need.kind === "vehicle")) {
-        // The library has one of this kind: share it, told apart by a hue turn (a vehicle's paint, below, wins).
         const k = `${group}:${chosen.asset.id}`;
         const n = (reused.get(k) ?? 0) + 1;
         reused.set(k, n);
@@ -357,7 +243,6 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
       if (group === "cast" && !cands.includes(chosen)) cands = [chosen, ...cands];
       u.add(chosen.asset.id);
     }
-    // World slots vary among every equally suitable asset; entities keep a few runners-up for rematches.
     const alts = (need.world ? cands.filter((c) => c !== chosen) : cands.filter((c) => c !== chosen).slice(0, 3)).map((c) => c.asset.id);
     const paint = (need as OpenNeed).paint;
     if (paint !== undefined) hue = paintShift(chosen.asset, paint);
@@ -376,7 +261,6 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
   return picks;
 }
 
-/** Hue and saturation of a #rrggbb colour. */
 function hueSat(hex: string): [number, number] {
   const n = parseInt(hex.slice(1), 16);
   const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
@@ -388,11 +272,6 @@ function hueSat(hex: string): [number, number] {
 
 const hueGap = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
 
-/**
- * Hue rotation that repaints an asset's dominant hue to `target`. 0 when the asset has no
- * strong hue, or already shows the target colour among its main colours (a mint scooter
- * whose largest hue band is its brown seat keeps its mint paint).
- */
 export function paintShift(a: Asset, target: number): number {
   if (a.hueShare < 0.25) return 0;
   if (a.colors.slice(0, 4).some((c) => { const [h, s] = hueSat(c); return s > 0.15 && hueGap(h, target) < 50; })) return 0;
@@ -400,12 +279,6 @@ export function paintShift(a: Asset, target: number): number {
   return Math.abs(d) < 20 ? 0 : Math.round(d);
 }
 
-/**
- * Every slot a game needs: entity slots from the spec, open-world slots from the spec's
- * open tables (vehicles, pedestrians, blocks, points of interest, street terrain), then
- * world slots from the generated world. The first need for a key wins, so the open-world
- * needs, which know the fallbacks of street terrain, take precedence over plain world ones.
- */
 export function allNeeds(spec: GameSpec): { needs: SlotNeed[]; worldError?: string } {
   const world = worldSlotNeeds(spec);
   const entity = refineForOpenWorld(spec, refineThrown(spec, entitySlots(spec)));
@@ -417,7 +290,6 @@ export function allNeeds(spec: GameSpec): { needs: SlotNeed[]; worldError?: stri
   return { needs: all, ...(world.error ? { worldError: world.error } : {}) };
 }
 
-/** The theme's object family, art set and era on a list of needs (the last step of every way to a need). */
 function themed(spec: GameSpec, needs: SlotNeed[]): SlotNeed[] {
   const era = eraOf(spec);
   return refineObjectFamily(needs, (b) => themeObjectFamily(spec, b)).map((n) => {
@@ -426,17 +298,10 @@ function themed(spec: GameSpec, needs: SlotNeed[]): SlotNeed[] {
   });
 }
 
-/**
- * The entity needs exactly as `allNeeds` resolves them: thrown weapons, the open world's preferences (guns as
- * guns, the setting's people, law vehicles), the theme's object family and the era. The asset job matches these,
- * not the bare `entitySlots`: round B's live games drew a revolver item as a ray gun and a 1930s landlady as a
- * scribe because the job resolved the unrefined list while every audit and test resolved this one.
- */
 export function entityNeeds(spec: GameSpec): SlotNeed[] {
   return themed(spec, refineForOpenWorld(spec, refineThrown(spec, entitySlots(spec))));
 }
 
-/** Collect the manifest entries a set of slots references. */
 export function referencedAssets(manifest: AssetManifest, slots: ResolvedAssets["slots"], extra: Asset[] = []): Record<string, Asset> {
   const byId = new Map(manifest.assets.map((a) => [a.id, a]));
   const out: Record<string, Asset> = {};
@@ -450,7 +315,6 @@ export function referencedAssets(manifest: AssetManifest, slots: ResolvedAssets[
   return out;
 }
 
-/** Every slot a game needs, filled from the library by local search alone. */
 export function resolveAssetsOffline(spec: GameSpec, manifest: AssetManifest, cdnBase: string): ResolvedAssets {
   const { needs } = allNeeds(spec);
   const picks = resolveNeeds(manifest, needs);

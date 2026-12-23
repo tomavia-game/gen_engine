@@ -1,12 +1,3 @@
-/**
- * Sound recipes: every effect described as plain data layers (tones, filtered
- * noise, FM bells). Pure, so tests check every sound is defined and finite;
- * `render.ts` turns layers into Web Audio nodes, applying the kit.
- *
- * Frequencies are in Hz before the per-play pitch variation. Musical cues
- * (jingles, chimes) are built from `key`, the tonic of the music playing, so
- * they sit in tune with the score.
- */
 import { arp, bells, env, fm, hz, noise, tone } from "./layers";
 import { OPEN_RECIPES, OPEN_SOUND_NAMES } from "./openSounds";
 import { FLESH_RECIPES, FLESH_SOUND_NAMES } from "./fleshSounds";
@@ -15,16 +6,12 @@ import { DESTRUCT_RECIPES, DESTRUCT_SOUND_NAMES } from "./destructSounds";
 export type Wave = "main" | "soft" | OscillatorType;
 
 export interface Env {
-  /** Attack seconds. */
   a: number;
-  /** Hold at peak, seconds. */
   h?: number;
-  /** Decay to silence, seconds. */
   d: number;
 }
 
 interface LayerBase {
-  /** Start offset in seconds. */
   at?: number;
   env: Env;
   vol: number;
@@ -33,12 +20,9 @@ export interface ToneLayer extends LayerBase {
   k: "tone";
   wave: Wave;
   f: number;
-  /** Glide target and time. */
   f2?: number;
   glide?: number;
-  /** Vibrato: rate Hz, depth cents. */
   vib?: [number, number];
-  /** Low-pass cutoff and optional sweep target. */
   lp?: number;
   lp2?: number;
   q?: number;
@@ -61,20 +45,15 @@ export type Layer = ToneLayer | NoiseLayer | FmLayer;
 
 export interface SoundParams {
   element?: string;
-  /** 0..1, how big the moment is (damage, radius). */
   strength?: number;
   combo?: number;
-  /** Currency streak count: climbs in pitch. */
   streak?: number;
-  /** Tonic MIDI note of the current music, for jingles. */
   key?: number;
-  /** Open world: what a block is made of ("wood", "stone", "metal", "soft"), for mining and placing. */
   material?: string;
 }
 
 export interface SoundDef {
   layers: Layer[];
-  /** Reverb send multiplier relative to the kit's. */
   room?: number;
 }
 
@@ -109,8 +88,6 @@ function elementLayers(element: string | undefined, s: number): Layer[] {
     default: return [];
   }
 }
-
-/* ------------------------------------------------------------------ recipes */
 
 type Recipe = (p: SoundParams) => SoundDef;
 
@@ -274,7 +251,6 @@ const RECIPES: Record<SoundName, Recipe> = {
       : p.element === "fire" ? [noise("highpass", 2500, 0.5, 0.1, { at: 0.05 })]
       : [];
     return { room: 1.3, layers: [
-      // A short crack ahead of the boom, so a blast has an edge and not only a rumble.
       noise("highpass", 2600, 0.03, 0.45, { env: env(0.0005, 0.03) }),
       tone("sine", 95, 0.6 * s + 0.1, 0.75, { f2: 30, glide: 0.5 }),
       noise("lowpass", 3200, 0.7 * s, 0.62, { f2: 180 }),
@@ -443,7 +419,6 @@ export function soundDef(name: SoundName, params: SoundParams = {}): SoundDef {
   return RECIPES[name](params);
 }
 
-/** Seconds until every layer of a sound has decayed (before kit scaling). */
 export function soundLength(def: SoundDef): number {
   let end = 0;
   for (const l of def.layers) end = Math.max(end, (l.at ?? 0) + l.env.a + (l.env.h ?? 0) + l.env.d);

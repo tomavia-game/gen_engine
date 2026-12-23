@@ -1,4 +1,3 @@
-/** Biome art direction, part four: sky, sea, sweets, books and fields. */
 import type { BiomeId } from "@gen/spec";
 import type { BiomeArt } from "./biomes";
 

@@ -1,22 +1,3 @@
-/**
- * X1 exploration (docs/FLESHOUT.md): runs only when `spec.open.explore` is set, after the
- * open area is assembled, on its own forked RNG, so a world without it is exactly the
- * world it was (golden hashes unchanged).
- *
- * 1. Buildings to go into (`explore.interiors`): ordinary buildings with a lot door whose
- *    front the player reaches get a walkable door cell with a one-tile exit into a room
- *    built by `buildRoom` (area `int_b<k>`, anchor `door:b<k>` in front of the door), and
- *    containers inside: searchable stashes holding `EXPLORE.lootRolls` rolls of
- *    `explore.loot` or money, by the district's danger.
- * 2. Rooftops (`explore.roofs`): `placeRoofs` (explore-roofs.ts).
- * 3. Secrets (`explore.secrets`, `.collectible`, item kind `note`): stashes off the roads
- *    and on roofs, collectibles spread over districts (on roofs, in rooms, off the roads),
- *    each note item once.
- *
- * Nothing the story needs goes inside: landmarks, NPCs, objects and spawns stay where
- * the core generator put them; doors never sit on a gate, a crossing corridor or a road
- * junction cell, and no secret stands on one.
- */
 import { EXPLORE, Tile, type Area, type Climb, type Secret } from "@gen/spec";
 import { hashSeed } from "../rng";
 import type { Rng } from "../rng";
@@ -35,7 +16,6 @@ export interface ExploreResult {
 
 interface RoomInfo { area: string; d: number; free: { x: number; y: number }[] }
 
-/** Danger tier 1..5 of a district from its region difficulty (1..10). */
 const danger = (difficulty: number) => Math.max(1, Math.min(5, Math.floor((difficulty + 1) / 2)));
 
 export function addExplore(g: OpenGen, area: Area, lots: Lot[], sx: number, sy: number): ExploreResult {
@@ -51,7 +31,6 @@ export function addExplore(g: OpenGen, area: Area, lots: Lot[], sx: number, sy: 
   const loot = ex.loot.filter((id) => items.has(id));
   const roll = (r: Rng): string => {
     if (!loot.length || r.next() < 0.35) return "";
-    // Most common first: weights n, n-1, ..., 1.
     let total = 0;
     for (let k = 0; k < loot.length; k++) total += loot.length - k;
     let v = r.next() * total;
@@ -59,11 +38,9 @@ export function addExplore(g: OpenGen, area: Area, lots: Lot[], sx: number, sy: 
     return loot[loot.length - 1]!;
   };
   const rooms: RoomInfo[] = [];
-  // Nothing is hidden inside a safe circle (home, towns): finding things is for the wider world.
   const safe = area.open?.safe ?? [];
   const inSafe = (x: number, y: number) => safe.some((c) => dist(c.x, c.y, x, y) <= c.r);
 
-  /* ---------------------------------------------------------- interiors */
   const share = EXPLORE.interiors[ex.interiors] ?? 0;
   if (share > 0) {
     const cand = lots.filter((l) => {
@@ -89,7 +66,6 @@ export function addExplore(g: OpenGen, area: Area, lots: Lot[], sx: number, sy: 
       res.interiors.push(room.area);
       room.containers.forEach((c, n) => res.secrets.push({ id: `${key}_${n}`, kind: "stash", area: id, x: c.x, y: c.y, level: 0, item: roll(r) }));
       rooms.push({ area: id, d: l.d, free: room.free });
-      // The door cell opens; stepping into it is the way in, like a point of interest's door.
       const di = l.door.y * N + l.door.x, fi = l.front.y * N + l.front.x;
       g.tile[di] = Tile.Empty;
       g.surf[di] = S.Sidewalk;
@@ -108,7 +84,6 @@ export function addExplore(g: OpenGen, area: Area, lots: Lot[], sx: number, sy: 
     }
   }
 
-  /* ------------------------------------------------------------- roofs */
   const bmap = buildingMap(g);
   const roofs = placeRoofs(g, rng.fork("roofs"), reach, avoid, bmap);
   res.climbs.push(...roofs.climbs);
@@ -117,7 +92,6 @@ export function addExplore(g: OpenGen, area: Area, lots: Lot[], sx: number, sy: 
     const b = g.buildings[k]!;
     const d = g.owner[(b.rect.y + (b.rect.h >> 1)) * N + b.rect.x + (b.rect.w >> 1)]!;
     const list = roofTiles.get(d) ?? [];
-    // Inside the parapet ring, off the climb's top.
     for (let y = b.rect.y + 1; y < b.rect.y + b.rect.h - 1; y++)
       for (let x = b.rect.x + 1; x < b.rect.x + b.rect.w - 1; x++) list.push({ x, y, b: k });
     roofTiles.set(d, list);
@@ -125,7 +99,6 @@ export function addExplore(g: OpenGen, area: Area, lots: Lot[], sx: number, sy: 
   const climbTops = new Set(res.climbs.map((c) => Math.floor(c.to.y) * N + Math.floor(c.to.x)));
   for (const c of res.climbs) if (c.kind === "zipline") climbTops.add(Math.floor(c.y) * N + Math.floor(c.x));
 
-  /* ----------------------------------------------------------- secrets */
   const srng = rng.fork("secrets");
   const usedRoof = new Set<number>();
   const usedRoom = new Set<string>();
@@ -145,7 +118,6 @@ export function addExplore(g: OpenGen, area: Area, lots: Lot[], sx: number, sy: 
     const list = (roofTiles.get(d) ?? []).filter((t) => !usedRoof.has(t.y * N + t.x) && !climbTops.has(t.y * N + t.x) && !inSafe(t.x + 0.5, t.y + 0.5));
     if (!list.length) return null;
     const t = list[Math.floor(srng.next() * list.length)]!;
-    // One secret per roof.
     for (const o of roofTiles.get(d)!) if (o.b === t.b) usedRoof.add(o.y * N + o.x);
     return { x: t.x + 0.5, y: t.y + 0.5 };
   };
@@ -198,11 +170,6 @@ export function addExplore(g: OpenGen, area: Area, lots: Lot[], sx: number, sy: 
   return res;
 }
 
-/**
- * Hiding places off the roads per district: reached open ground (grass, yards, parks,
- * plazas, woods) with no road, path or sidewalk within two tiles, kept clear tiles,
- * gates, crossings and doors excluded.
- */
 function groundSpots(g: OpenGen, reach: Uint8Array, avoid: Uint8Array): Map<number, { x: number; y: number }[]> {
   const { N } = g;
   const out = new Map<number, { x: number; y: number }[]>();

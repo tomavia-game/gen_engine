@@ -1,13 +1,8 @@
-/**
- * Screenshots for the server's visual check. The renderer hands back full
- * size blobs; the API wants small WebP or JPEG data URLs (about 300 KB at most).
- */
 import type { Shot } from "@gen/spec";
 
 export const MAX_SHOT_BYTES = 300_000;
 const MAX_WIDTH = 768;
 
-/** Bytes a data URL decodes to, without decoding it. */
 export function dataUrlBytes(dataUrl: string): number {
   const comma = dataUrl.indexOf(",");
   const b64 = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
@@ -17,7 +12,6 @@ export function dataUrlBytes(dataUrl: string): number {
 
 async function encode(canvas: HTMLCanvasElement, quality: number): Promise<string> {
   const webp = canvas.toDataURL("image/webp", quality);
-  // Browsers without WebP encoding silently return PNG.
   return webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", quality);
 }
 
@@ -45,7 +39,6 @@ export async function toShots(raw: { label: string; blob: Blob }[]): Promise<Sho
     try {
       out.push({ label: r.label, dataUrl: await blobToShotDataUrl(r.blob) });
     } catch {
-      // A shot that cannot be encoded is skipped; the visual check judges what it gets.
     }
   }
   return out;

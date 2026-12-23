@@ -1,7 +1,3 @@
-/**
- * The level-up draft says which input takes a card (a playthrough of a generated game found the
- * screen had no hint): the confirm key or button, or "Tap" on a touch screen.
- */
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";

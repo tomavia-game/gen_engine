@@ -1,4 +1,3 @@
-/** Needs (hunger, warmth), food, eating and cooking. */
 import { describe, expect, it } from "vitest";
 import { Button, NEEDS, type SimEvent } from "@gen/spec";
 import { run } from "../../testing";
@@ -13,7 +12,7 @@ describe("hunger", () => {
   it("drains over NEEDS.hungerSeconds by tier and shows in the view", () => {
     const { g } = wildArena();
     const before = g.state.open!.needs!.hunger!;
-    run(g, 600); // ten seconds
+    run(g, 600);
     const after = g.state.open!.needs!.hunger!;
     expect(before - after).toBeCloseTo(10 / NEEDS.hungerSeconds[2]!, 2);
     expect(g.state.open!.needs!.warmth).toBeDefined();
@@ -30,7 +29,6 @@ describe("hunger", () => {
     g.inject({ needs: { hunger: 0.0001 } });
     const ev2 = run(g, 60);
     expect(needEvents(ev2).map((e) => e.state)).toEqual(["empty"]);
-    // A long time starving: health stops at the floor and the player lives.
     run(g, 60 * 400);
     const p = g.player;
     expect(p.alive).toBe(true);
@@ -57,7 +55,6 @@ describe("food", () => {
     expect(wd(g).hunger).toBeCloseTo(0.2 + NEEDS.food[2]! - 1 / 60 / NEEDS.hungerSeconds[2]!, 3);
     expect(g.player.hp).toBeGreaterThanOrEqual(hp0 + (g.player.maxHp * NEEDS.foodHealPct[2]!) / 100 - 0.01);
     expect(g.state.player.inventory.roast_venison).toBe(1);
-    // Food goes to the quick slot; the item button eats it.
     expect(g.state.player.quickItem).not.toBe("");
     const q = g.state.player.quickItem;
     const had = g.state.player.inventory[q]!;

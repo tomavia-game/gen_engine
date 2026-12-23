@@ -1,23 +1,3 @@
-/**
- * The fleshed-out constraints that need the whole spec (docs/FLESHOUT.md, "Authoring notes"),
- * settled in code so what reaches verify is sound:
- *
- * - mission stages that use the new objectives get what they need or are replaced: `tame` names
- *   a tamable animal whose food can be had, `job` a side job, `buy` a place to buy the story can
- *   pay for, `tail` someone on the streets and a district landmark (and only with stealth), and a
- *   `discover` count is what the world holds;
- * - the bot cannot grow crops, so a story mission never needs only a crop; it needs a catch only
- *   when the bot holds or can make a rod (it fishes from a shore it can walk to; when it finds
- *   none, the open-world ladder puts the catch down for the stage);
- * - the player can sneak before any stage that fails when they are seen, and can climb when roofs
- *   can be climbed;
- * - street event kinds the engine would reject are dropped (events stay on only with kinds);
- * - companions, and the actions and conditions naming them, places to buy and street events,
- *   name things that exist;
- * - hunger only with a food the player can get; a rod only with fish and fish only with a rod;
- * - loot holds ordinary goods; notes and the collectible are placed by exploration;
- * - acts are numbered from 1 without gaps, each with a story mission.
- */
 import { CREATURES, ECONOMY, JOBS, PROPERTY, type Action, type Cond, type GameSpec, type Quest, type QuestStage } from "@gen/spec";
 import { fittingEvents } from "./fit";
 import { lootFor, isStreet } from "./build";
@@ -28,12 +8,6 @@ type Fix = (m: string) => void;
 const TAMABLE = new Set(["herd", "pet", "steed"]);
 const main = (q: Quest) => q.mission?.kind === "story" || q.mission?.kind === "finale";
 
-/* ----------------------------------------------------------------------- sources */
-
-/**
- * Items the player can come to hold. `bot`: only what the bot is sure to get, so crops and fish
- * do not count (the bot does not grow, and a shore it can walk to is not promised).
- */
 export function obtainable(spec: GameSpec, bot = false): Set<string> {
   const out = new Set<string>();
   const add = (x: string) => x && out.add(x);
@@ -60,15 +34,11 @@ export function obtainable(spec: GameSpec, bot = false): Set<string> {
   return out;
 }
 
-/* ------------------------------------------------------------------------ stages */
-
-/** The landmark a mission is offered at: its giver's, else its place. */
 function placeOf(spec: GameSpec, q: Quest): string {
   const giver = spec.npcs.find((n) => n.id === q.mission?.giver);
   return giver?.at || q.mission?.at || spec.open?.home || "";
 }
 
-/** Replace a stage the game cannot play: drop it when the mission has others, else a walk to the mission's place. */
 function replaceStage(spec: GameSpec, q: Quest, si: number, why: string, fix: Fix): number {
   const st = q.stages[si]!;
   if (q.stages.length > 1) {
@@ -87,7 +57,6 @@ function replaceStage(spec: GameSpec, q: Quest, si: number, why: string, fix: Fi
   return si;
 }
 
-/** District landmarks of a point-of-interest kind ("" = every kind), the home left out. */
 function landmarksOfKind(spec: GameSpec, kind: string): string[] {
   const home = spec.open?.home ?? "";
   return spec.regions.filter((r) => r.layout === "top_open").flatMap((r) => r.landmarks).filter((l) => l.id !== home && (!kind || (l.poi ?? "landmark") === kind)).map((l) => l.id);
@@ -103,13 +72,11 @@ function hidesSecrets(spec: GameSpec): boolean {
   return !!ex && (ex.secrets > 0 || ex.interiors > 0);
 }
 
-/** Money the story pays before a mission: rewards of the main-chain missions it requires, directly or not. */
 export function moneyBefore(spec: GameSpec, q: Quest, stage = 0): number {
   const byId = new Map(spec.quests.map((x) => [x.id, x]));
   const seen = new Set<string>();
   const stack = (q.mission?.requires ?? []).filter((g) => g.kind === "quest").map((g) => g.ref);
   const tier = (n: number) => Math.max(0, Math.min(5, n));
-  // What stages pay on the way: give_money when they finish, and the side-job runs a job stage asks for.
   const stagesPay = (stages: QuestStage[]) => {
     let m = 0;
     for (const st of stages) {
@@ -119,7 +86,6 @@ export function moneyBefore(spec: GameSpec, q: Quest, stage = 0): number {
     }
     return m;
   };
-  // The money the player starts with, then what the earlier stages of this mission pay.
   let money = spec.player.items.filter((x) => x.item === spec.progression.currency).reduce((s, x) => s + x.n, 0) + stagesPay(q.stages.slice(0, stage));
   while (stack.length) {
     const id = stack.pop()!;
@@ -161,7 +127,6 @@ export function settleStages(spec: GameSpec, oc: OpenCtx | null, fix: Fix): void
           o.n = Math.max(1, Math.min(2, o.n));
           const pick = fit.find((c) => !o.ref || c.id === o.ref);
           if (pick) break;
-          // Its food only comes from crops, fish or nowhere: the stage puts some down where the mission is offered.
           const c = any.find((x) => !o.ref || x.id === o.ref)!;
           const feeds = CREATURES.feeds[Math.max(0, Math.min(4, c.hp - 1))] ?? 3;
           const at = placeOf(spec, q);
@@ -232,19 +197,15 @@ export function settleStages(spec: GameSpec, oc: OpenCtx | null, fix: Fix): void
       }
     }
   }
-  // Main-chain items the bot could only grow or fish: a gather is dropped by a plant too, a collect or deliver is put down.
   const cropFish = new Set<string>();
   for (const b of spec.blocks ?? []) if (b.kind === "crop") for (const d of b.drops) cropFish.add(d.item);
   for (const c of creatures) if (c.kind === "fish") for (const d of c.drops) cropFish.add(d.item);
-  // A catch the bot can fish for (it holds or can make a rod) stays a catch: a fishing stage uses fishing. If the bot
-  // finds no shore, the open-world ladder puts the catch down then (stages/open-ladder.ts) and the creator is told.
   const rod = spec.items.find((i) => i.kind === "tool" && i.ref === "rod");
   const fished = new Set<string>();
   if (rod && botHas.has(rod.id)) for (const c of creatures) if (c.kind === "fish") for (const d of c.drops) fished.add(d.item);
   for (const q of spec.quests.filter(main)) {
     for (const st of q.stages) {
       const o = st.objective;
-      // Also an item counted on from an animal that was not built after all (settleMissionItems ran before the animals).
       if (!["gather", "collect", "deliver"].includes(o.type) || !o.ref || botHas.has(o.ref) || (!cropFish.has(o.ref) && has.has(o.ref))) continue;
       if (o.type !== "gather" && fished.has(o.ref)) continue;
       if (o.type === "gather") {
@@ -265,7 +226,6 @@ export function settleStages(spec: GameSpec, oc: OpenCtx | null, fix: Fix): void
   }
 }
 
-/** A buy stage of a story mission is affordable from what the story paid before it; earlier rewards rise, else the price falls. */
 export function settleBuys(spec: GameSpec, fix: Fix): void {
   for (const q of spec.quests) {
     if (!q.mission || !main(q)) continue;
@@ -276,7 +236,6 @@ export function settleBuys(spec: GameSpec, fix: Fix): void {
       const price = () => PROPERTY.price[Math.max(1, Math.min(5, pr.price)) - 1]!;
       if (moneyBefore(spec, q, si) >= price()) continue;
       if (pr.price > 1) (pr.price = 1), fix(`property ${pr.id}: a story mission buys it; price tier 1`);
-      // Raise the rewards of the story missions before it, nearest first, up to tier 4.
       const before = spec.quests.filter((x) => main(x) && x !== q && moneyBefore(spec, q, si) > 0 && x.mission!.kind === "story");
       const chain = requiredChain(spec, q);
       for (const id of chain) {
@@ -289,7 +248,6 @@ export function settleBuys(spec: GameSpec, fix: Fix): void {
       }
       void before;
       if (moneyBefore(spec, q, si) >= price()) continue;
-      // Still short: the mission hands the place over instead of asking the player to pay.
       st.objective = { type: "reach", ref: pr.at, to: "", n: 1 };
       st.text = "";
       st.then = [...st.then, { do: "give_property", ref: pr.id, n: 0, at: "", text: "" }];
@@ -298,7 +256,6 @@ export function settleBuys(spec: GameSpec, fix: Fix): void {
   }
 }
 
-/** The main-chain missions a quest requires, nearest first. */
 function requiredChain(spec: GameSpec, q: Quest): string[] {
   const out: string[] = [];
   let cur: Quest | undefined = q;
@@ -313,9 +270,6 @@ function requiredChain(spec: GameSpec, q: Quest): string[] {
   return out;
 }
 
-/* ----------------------------------------------------------------------- the rest */
-
-/** Every action list of the spec. */
 function actionLists(spec: GameSpec): Action[][] {
   const out: Action[][] = [];
   for (const q of spec.quests) {
@@ -338,7 +292,6 @@ function condLists(spec: GameSpec): Cond[][] {
   return out;
 }
 
-/** Remove an item everywhere it is referenced. */
 function removeItem(spec: GameSpec, id: string): void {
   spec.items = spec.items.filter((i) => i.id !== id);
   spec.player.items = spec.player.items.filter((x) => x.item !== id);
@@ -360,7 +313,6 @@ export function settleLife(spec: GameSpec, oc: OpenCtx | null, fix: Fix): void {
   const props = new Set((spec.properties ?? []).map((p) => p.id));
   const events = new Set(lf && lf.events > 0 ? fittingEvents(spec) : []);
   const npcs = new Set(spec.npcs.map((n) => n.id));
-  // recruit names a companion: an NPC of the game joins the list (up to four), else the action goes.
   for (const l of actionLists(spec)) {
     for (let i = l.length - 1; i >= 0; i--) {
       const a = l[i]!;
@@ -386,12 +338,10 @@ export function settleLife(spec: GameSpec, oc: OpenCtx | null, fix: Fix): void {
 
 export function settleWild(spec: GameSpec, fix: Fix): void {
   const open = spec.open!;
-  // A rod only with fish, fish only with a rod.
   const rods = spec.items.filter((i) => i.kind === "tool" && i.ref === "rod");
   const fish = (spec.creatures ?? []).filter((c) => c.kind === "fish");
   if (fish.length && !rods.length) (spec.creatures = (spec.creatures ?? []).filter((c) => c.kind !== "fish")), fix("fish: no rod to catch them with; removed");
   if (rods.length && !fish.length) for (const r of rods) removeItem(spec, r.id), fix(`item ${r.id}: a rod with no fish; removed`);
-  // Hunger needs a food the player can get.
   if (open.needs && open.needs.hunger > 0) {
     const has = obtainable(spec);
     if (!spec.items.some((i) => i.kind === "food" && has.has(i.id))) {
@@ -400,10 +350,8 @@ export function settleWild(spec: GameSpec, fix: Fix): void {
     }
   }
   if (open.needs && !open.needs.hunger && !open.needs.warmth) delete open.needs;
-  // Crops are walked through, whoever wrote them; food tiers stay in range.
   for (const b of spec.blocks ?? []) if (b.kind === "crop" && b.solid) b.solid = false;
   for (const it of spec.items) if (it.kind === "food") it.n = Math.max(1, Math.min(5, it.n || 1));
-  // A seed with no crop block is no seed (the optional-content cut does not reach items, so it never gets to verify).
   for (const it of spec.items) if (it.kind === "seed" && !(spec.blocks ?? []).some((b) => b.id === it.ref && b.kind === "crop")) (it.kind = "material"), (it.ref = ""), fix(`item ${it.id}: a seed of no crop; a material now`);
   if (spec.creatures && !spec.creatures.length) delete spec.creatures;
 }
@@ -419,18 +367,14 @@ export function settleExplore(spec: GameSpec, fix: Fix): void {
     if (ex.collectible && (!ex.secrets || spec.items.find((i) => i.id === ex.collectible)?.kind !== "collectible")) ex.collectible = "";
     if (!ex.interiors && !ex.roofs && !ex.secrets) delete spec.open!.explore;
   }
-  // Notes are placed by exploration; with nowhere to hide them they are plain collectibles.
   if (!hidesSecrets(spec)) for (const it of spec.items) if (it.kind === "note") (it.kind = "collectible"), (it.ref = ""), fix(`note ${it.id}: nothing hides it; a collectible now`);
-  // entered_building waits for a landmark with an inside.
   const landmarks = new Map(spec.regions.flatMap((r) => r.landmarks).map((l) => [l.id, l]));
   for (const r of spec.rules) if (r.on === "entered_building" && r.ref && !landmarks.get(r.ref)?.interior) (fix(`rule ${r.id}: ${r.ref} has no inside; any building will do`), (r.ref = ""));
 }
 
-/** The player can sneak before any stage that fails when they are seen. */
 export function settleSneak(spec: GameSpec, fix: Fix): void {
   const byId = new Map(spec.quests.map((q) => [q.id, q]));
   const grants = (acts: Action[]) => acts.some((a) => a.do === "grant_ability" && a.ref === "sneak");
-  // Sneak is granted on the way to a stage when a mission it requires (at any depth) or an earlier stage of its own grants it.
   const grantedBefore = (q: Quest, si: number): boolean => {
     if (q.stages.slice(0, si).some((st) => grants([...(st.begin ?? []), ...st.then]))) return true;
     const seen = new Set<string>();
@@ -451,7 +395,6 @@ export function settleSneak(spec: GameSpec, fix: Fix): void {
   }
 }
 
-/** Acts numbered from 1 without gaps: an act with no story mission goes, and the missions after it move up. */
 export function settleActs(spec: GameSpec, fix: Fix): void {
   const story = spec.open?.story;
   if (!story?.acts.length) return;
@@ -469,7 +412,6 @@ export function settleActs(spec: GameSpec, fix: Fix): void {
   fix(`story: ${dropped} act(s) had no story mission; acts renumbered`);
 }
 
-/** Everything settle does, in order, on the assembled spec (before it is parsed). */
 export function settleFlesh(spec: GameSpec, oc: OpenCtx | null, fix: Fix): void {
   if (!spec.open) return;
   settleWild(spec, fix);

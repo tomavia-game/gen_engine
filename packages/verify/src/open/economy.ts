@@ -1,12 +1,3 @@
-/**
- * Economy (docs/OPENWORLD.md, "Static checks"): anything the main chain must buy is
- * affordable from story rewards alone, before the mission that needs it.
- *
- * A purchase is on the critical path when a main mission's objective or requirement
- * needs an item (collect, deliver, a key or items gate, a vehicle-ownership item for a
- * vehicle gate) that only shops sell. Its cheapest price is compared with the story
- * money the plan holds at the start of the first main mission that needs it.
- */
 import type { Gate } from "@gen/spec";
 import type { Ctx } from "../context";
 import type { Model } from "../solver/model";
@@ -26,7 +17,6 @@ export function checkEconomy(ctx: Ctx, m: Model, plan: MissionPlan): void {
     if (!q.main) continue;
     for (const st of q.stages) if (st.objective.type === "collect" || st.objective.type === "deliver") need(st.objective.ref, st.objective.n, q.id);
     for (const g of q.mission?.requires ?? []) gateNeed(g, q.id);
-    // Gates into regions this mission's stages lead to.
     for (const st of q.stages) {
       if (st.objective.type !== "reach") continue;
       for (const c of m.conns) if (c.to === st.objective.ref && c.gateId) gateNeed(m.gates.get(c.gateId)!.gate, q.id);

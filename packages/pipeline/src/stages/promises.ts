@@ -1,15 +1,3 @@
-/**
- * Promises the creator's request made, kept through the repair ladders (docs/PIPELINE.md, "Promises").
- *
- * The brief's checklist is the list of what the request asked for, each with a machine check
- * (`evaluateChecklist` in @gen/verify). The ladders cut and simplify to make a game playable; this
- * module decides, per check kind, (1) which repairs address a miss, (2) which ladder fixes must not
- * break a kept entry when a gentler rung exists, and (3) whether an entry that still fails at the end
- * fails the job or ships with a plain note for the creator. `PROMISE_RULES` is that table; the code
- * below implements the repairs it names.
- *
- * Deterministic: every function is spec -> spec, built from the spec alone.
- */
 import { parseSpec, type ChecklistItem, type GameSpec, type QuestStage } from "@gen/spec";
 import { evaluateChecklist, fightsIn, FIGHT_BEATS, FIGHTING_ROLES, HARMLESS_WEAPONS, playerWeaponIds, promisesPeace } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
@@ -20,27 +8,14 @@ import { keepPromised } from "./tidy";
 type Spec = GameSpec;
 type Check = ChecklistItem["check"];
 
-/* ------------------------------------------------------------------ the table */
-
 export interface PromiseRule {
-  /** An entry of this kind that still fails when the game would ship fails the job instead. */
   core: (c: ChecklistItem) => boolean;
-  /** Repairs that address a miss, in the order they are tried (names of the functions below and in tidy.ts). */
   repairs: readonly string[];
-  /** Ladder fixes known to break a kept entry: the ladder logs it (`brokenPromises`) and the creator is told. */
   guards: readonly string[];
 }
 
 const NOTE_ONLY: PromiseRule = { core: () => false, repairs: [], guards: [] };
 
-/**
- * One row per checklist check kind. Only the "no fighting" promise is core: a game for someone who
- * said "no fighting" (often for a child, or a mystery with "no fighting at all") that ships with a
- * fight contradicts the request, and the peace repair can always remove the fights in code, so the
- * job fails only when the repaired game cannot be proved. Everything else ships with a plain note:
- * failing a game that kept most of what was asked is worse for the creator than telling them what
- * it lacks, and the ladder already fails the job when nothing playable is left.
- */
 export const PROMISE_RULES: Record<Check, PromiseRule> = {
   uses_weapon_kind: {
     core: (c) => c.ref === "none",
@@ -60,24 +35,18 @@ export const PROMISE_RULES: Record<Check, PromiseRule> = {
   has_shop: NOTE_ONLY,
   has_upgrades: NOTE_ONLY,
   uses_archetype: NOTE_ONLY,
-  // Keys and locks (#67): a key to nothing still passes `has_item_kind key`, so what keeps the promise is a
-  // key gate. `lockPromised` reads the promise; the regional ladder's core (stages/core.ts) refuses a step
-  // that leaves no key gate in a game that made it, and fails the job if nothing that keeps one passes.
   has_item_kind: { core: () => false, repairs: ["deadLocks (a key no lock asks for goes with its chests)"], guards: ["open_here", "open", "spine", "single"] },
   min_dialogue_nodes: NOTE_ONLY,
   has_waves: NOTE_ONLY,
   manual: NOTE_ONLY,
 };
 
-/** Engine-added goals (compile's engagement floor), not the creator's words: never a note, never core. */
 const engineGoal = (c: ChecklistItem) => c.id.startsWith("c_engaging_");
 
-/** Whether the request promised keys and locks: a `has_item_kind key` line, or a line whose text names keys or locks (#67). */
 export function lockPromised(spec: Spec): boolean {
   return spec.brief.checklist.some((c) => !engineGoal(c) && ((c.check === "has_item_kind" && c.ref === "key") || /\b(keys?|locks?|locked)\b/i.test(c.text)));
 }
 
-/** Entries the spec does not meet, with their checklist item. */
 export function unmet(spec: Spec): { item: ChecklistItem; note: string }[] {
   return evaluateChecklist(spec).flatMap((r) => {
     const item = spec.brief.checklist.find((c) => c.id === r.id);
@@ -85,18 +54,15 @@ export function unmet(spec: Spec): { item: ChecklistItem; note: string }[] {
   });
 }
 
-/** Core promises the spec breaks: a game that ships with one of these must fail instead. */
 export function coreFailures(spec: Spec): ChecklistItem[] {
   return unmet(spec).map((u) => u.item).filter((c) => !engineGoal(c) && PROMISE_RULES[c.check].core(c));
 }
 
-/** Entries `before` met that `after` does not. */
 export function brokenPromises(before: Spec, after: Spec): ChecklistItem[] {
   const was = new Map(evaluateChecklist(before).map((r) => [r.id, r.pass]));
   return unmet(after).map((u) => u.item).filter((c) => was.get(c.id));
 }
 
-/** The plain message of a job that fails on a core promise. */
 export function coreFailureMessage(items: ChecklistItem[]): string {
   if (items.some((c) => c.check === "uses_weapon_kind" && c.ref === "none")) {
     return "You asked for no fighting, and we could not make this game work without a fight. Please try again, or say how the game ends without one.";
@@ -104,22 +70,10 @@ export function coreFailureMessage(items: ChecklistItem[]): string {
   return "We could not make a game that keeps what you asked for. Please try again, or try a slightly different idea.";
 }
 
-/* ------------------------------------------------------------- no fighting */
-
-/**
- * Did this game promise no fighting? True when the brief's checklist has the "no fighting" line
- * (`uses_weapon_kind none`), which the first build adds for the sheet's `combat: none` answer
- * (`withSheetPromises`), so the spec alone answers it. The one call other stages use for the question.
- */
 export function promisedNoFighting(spec: Spec): boolean {
   return promisesPeace(spec);
 }
 
-/**
- * The design sheet's `combat: none` as a brief checklist entry, when the brief did not write one: the build
- * keeps what the checklist says. Only the first build reads the sheet; a revision keeps the stored checklist
- * (its axes are read back from the spec, and a game without an engagement goal is not a promise of peace).
- */
 export function withSheetPromises<T extends { brief: { checklist?: unknown[] } }>(sections: T, axes: { combat?: string }): T {
   if (axes.combat !== "none") return sections;
   const list = (sections.brief.checklist ?? []) as { check?: string; ref?: string }[];
@@ -134,12 +88,10 @@ const finish = (s: Spec): Spec => {
   return parseSpec(s);
 };
 
-/** The checklist entry a `combat: none` sheet answer stands for, when the brief did not write one. */
 export const NO_FIGHTING: ChecklistItem = { id: "c_no_fighting", text: "No fighting.", check: "uses_weapon_kind", ref: "none", n: 0 };
 
 const placeName = (s: Spec, id: string) => s.regions.find((r) => r.id === id)?.name ?? s.regions.flatMap((r) => r.landmarks).find((l) => l.id === id)?.name ?? id;
 
-/** Where a fight stage's foe is: a spawn's landmark, the boss's region (its last named set piece), an enemy's region. */
 function fightPlace(s: Spec, st: QuestStage, lairs: Map<string, string>): string {
   const o = st.objective;
   if (o.type === "clear") return s.regions.some((r) => r.id === o.ref) ? o.ref : "";
@@ -154,7 +106,6 @@ function fightPlace(s: Spec, st: QuestStage, lairs: Map<string, string>): string
   return s.regions.find((r) => r.enemies.some((m) => m.enemy === o.ref))?.id ?? "";
 }
 
-/** Where a stage takes the player, if it is a trip. */
 const destination = (st: QuestStage): string => {
   const o = st.objective;
   if (o.type === "reach") return o.ref;
@@ -162,19 +113,6 @@ const destination = (st: QuestStage): string => {
   return "";
 };
 
-/**
- * The peace repair. A game whose brief promises no fighting (the checklist's `uses_weapon_kind none`,
- * or, with `addPromise`, a `combat: none` sheet answer) has its fights taken out instead of the player
- * being armed: weapons the player holds stop hurting, every boss goes (its sure drops stay as chests
- * in its region) and a boss win becomes the main quest's or the finale's, each defeat or clear stage
- * becomes a trip to where the fight was (or goes, when the stage before already ends there), fight
- * beats and fight gates go, fighting companions become medics, and an open world's districts lose
- * their hostile spawns. Enemies a regional game asks the player to dodge stay: they are hazards.
- */
-/**
- * Items some quest stage or gate asks for whose only source is an ordinary enemy's drop, with the
- * enemy that drops them. Anything a place, a person, a shop, a quest or a rule also gives is left alone.
- */
 export function fightOnlyNeeds(s: Spec): Map<string, string> {
   const items = new Set(s.items.map((i) => i.id));
   const needed = new Set<string>();
@@ -182,23 +120,20 @@ export function fightOnlyNeeds(s: Spec): Map<string, string> {
   for (const q of s.quests) for (const st of q.stages) (need(st.objective.ref), need(st.objective.to));
   for (const r of s.regions) for (const c of r.connections) need(c.gate?.ref);
   for (const o of s.objects) need(o.gate?.ref);
-  // Every other way to get an item: the whole spec as text, without the enemies' and bosses' drop lists.
   const rest = JSON.stringify({ ...s, enemies: s.enemies.map((e) => ({ ...e, drops: [] })), bosses: s.bosses.map((b) => ({ ...b, drops: [] })), quests: s.quests.map((q) => ({ ...q, stages: q.stages.map((st) => ({ ...st, objective: null, text: "" })) })), brief: null, text: null });
   const out = new Map<string, string>();
   for (const e of s.enemies) {
     for (const d of e.drops) {
       if (!needed.has(d.item) || out.has(d.item)) continue;
-      // Named anywhere else (a treasure beat, a chest, a give_item, a shop row, a reward): it has another source or a gate; gates alone do not give it.
       const elsewhere = rest.split(`"${d.item}"`).length - 1;
       const asGate = s.regions.reduce((n, r) => n + r.connections.filter((c) => c.gate?.ref === d.item).length, 0) + s.objects.filter((o) => o.gate?.ref === d.item).length;
-      const own = 1; // its entry in spec.items
+      const own = 1;
       if (elsewhere - asGate - own <= 0) out.set(d.item, e.id);
     }
   }
   return out;
 }
 
-/** What stands where a boss fight stood in a game with no fighting: a challenge that is not a fight. */
 function challengeBeats(view: "side" | "top"): { beat: "hazards" | "platforming"; ref: string }[] {
   return view === "side"
     ? [{ beat: "hazards", ref: "" }, { beat: "platforming", ref: "" }, { beat: "hazards", ref: "" }]
@@ -216,8 +151,6 @@ export function peaceFix(addPromise: boolean): Fix {
         s.brief.checklist = [...s.brief.checklist.slice(0, 15), NO_FIGHTING];
         changes.push("the sheet's \"no fighting\" added to the brief's checklist");
       }
-      // No enemy in a regional game without fighting: every one can hurt the unarmed player (#127, stages/calm.ts).
-      // With fights, after D's fightOnlyNeeds below (it picks the chest's region from the enemy lists).
       if (!fightsIn(s).length) {
         calmPeace(s, (m) => changes.push(m));
         return changes.length ? { spec: finish(s), changes } : { spec, changes };
@@ -226,7 +159,6 @@ export function peaceFix(addPromise: boolean): Fix {
       const held = playerWeaponIds(s);
       for (const w of s.weapons) if (held.has(w.id) && !HARMLESS_WEAPONS.has(w.kind)) (changes.push(`weapon ${w.id}: ${w.kind} -> none`), (w.kind = "none"));
 
-      // Bosses: where each stood, what it surely dropped.
       const lairs = new Map<string, string>();
       for (const r of s.regions) if (r.boss) lairs.set(r.boss, r.id);
       for (const b of s.bosses) {
@@ -235,8 +167,6 @@ export function peaceFix(addPromise: boolean): Fix {
         for (const d of b.drops) if (d.chance >= 0.5 && s.items.some((i) => i.id === d.item)) lair.beats.push({ beat: "treasure", ref: d.item });
       }
 
-      // What a quest stage or a gate needs and only a fight gave goes into a chest where that foe
-      // stood (the same rule as for the boss): the player can no longer win it by fighting.
       for (const [item, from] of fightOnlyNeeds(s)) {
         const home = s.regions.find((r) => r.enemies.some((x) => x.enemy === from)) ?? s.regions[0]!;
         home.beats.push({ beat: "treasure", ref: item });
@@ -244,7 +174,6 @@ export function peaceFix(addPromise: boolean): Fix {
       }
       calmPeace(s, (m) => changes.push(m));
 
-      // Fight stages become trips to the fight's place.
       for (const q of s.quests) {
         const stages: QuestStage[] = [];
         for (const st of q.stages) {
@@ -269,7 +198,6 @@ export function peaceFix(addPromise: boolean): Fix {
         q.stages = stages;
       }
 
-      // The win: a boss win becomes the finale's (open worlds) or the main quest's.
       if (s.win.kind === "boss") {
         const lair = lairs.get(s.win.ref) ?? s.regions[s.regions.length - 1]!.id;
         let q = s.open ? s.quests.find((x) => x.mission?.kind === "finale") : s.quests.find((x) => x.main) ?? s.quests[0];
@@ -282,16 +210,11 @@ export function peaceFix(addPromise: boolean): Fix {
       }
 
       if (s.bosses.length) changes.push(`bosses removed: ${s.bosses.map((b) => b.id).join(", ")}`);
-      // A checklist entry about a boss stays, as "a boss fight", and fails honestly: the creator is told the game has none, and why.
       for (const c of s.brief.checklist) if (c.check === "has_boss" || c.check === "boss_min_phases") Object.assign(c, { check: "has_boss", ref: "", n: 0 });
       s.bosses = [];
       for (const r of s.regions) {
         r.boss = "";
         const n = r.beats.length;
-        // The boss's place must not become a stroll: where the fight stood, the genre's own
-        // challenge stands instead (things to time and dodge; jumps in side view). Regional games only:
-        // an open world's finale is a mission, not a room (stream K). A side-view
-        // arena is one room built for a fight, so it becomes a run that has room for them.
         const hadBoss = !s.open && r.beats.some((b) => b.beat === "boss");
         r.beats = r.beats.flatMap((b) => (b.beat === "boss" ? (hadBoss ? challengeBeats(s.meta.view) : []) : FIGHT_BEATS.has(b.beat) ? [] : [b]));
         if (hadBoss && r.layout === "side_arena") (r.layout = "side_linear", changes.push(`region ${r.id}: side_arena -> side_linear`));
@@ -314,15 +237,12 @@ export function peaceFix(addPromise: boolean): Fix {
   };
 }
 
-/** Abilities the checklist asks for that a static cut took away (a quest that gave them): their item goes in a chest in the start region. */
 export function keepAbilities(before: Spec, spec: Spec): { spec: Spec; changes: string[] } {
   if (spec.open) return { spec, changes: [] };
   const s = clone(spec);
   const changes = keepPromised(before, s);
   return changes.length ? { spec: finish(s), changes } : { spec, changes };
 }
-
-/* --------------------------------------------------------- what the creator reads */
 
 const NUMBER = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"];
 const count = (n: number, word: string) => `${NUMBER[n] ?? String(n)} ${word}${n === 1 ? "" : "s"}`;
@@ -339,7 +259,6 @@ const OBJECTIVE_WORDS: Record<string, string> = {
   activate: "use a switch", survive: "survive", choice: "make a choice", defend: "defend something", escort: "lead someone",
 };
 
-/** What the game has instead of an unmet entry, in plain words (the second half of the sentence). */
 function instead(spec: Spec, c: ChecklistItem, peace: boolean): string {
   const quests = spec.open ? "mission" : "quest";
   switch (c.check) {
@@ -372,10 +291,8 @@ function instead(spec: Spec, c: ChecklistItem, peace: boolean): string {
   }
 }
 
-/** Why, when the build took it away: the playtest could not finish the game with it. */
 const WHY_CUT = "because the playtest could not finish the game with it";
 
-/** "You asked for no fighting; the game has none: the boss Rumble and one fight in a mission were taken out, the Shepherd's Crook no longer hurts, and ..." */
 function peaceNote(authored: Spec, spec: Spec, fights: ReturnType<typeof fightsIn>): string {
   const parts: string[] = [];
   const bosses = [...new Set(fights.filter((f) => f.kind === "boss" || f.kind === "win").map((f) => f.id))].map((id) => authored.bosses.find((b) => b.id === id)?.name ?? id);
@@ -395,11 +312,6 @@ function peaceNote(authored: Spec, spec: Spec, fights: ReturnType<typeof fightsI
 
 const stepText = (t: string) => t.replace(/[.!\s]+$/, "");
 
-/**
- * The written game's steps of one kind (say "deliver") that the shipped game still has in another kind, at the
- * same thing or place: a delivery to the Lantern Altar that became "use the Lantern Altar". A step the ladder
- * removed is not one of these. At most three, in the story's order.
- */
 function convertedSteps(authored: Spec, spec: Spec, kind: string): { was: string; is: string }[] {
   const out: { was: string; is: string }[] = [];
   for (const q of authored.quests) {
@@ -415,11 +327,6 @@ function convertedSteps(authored: Spec, spec: Spec, kind: string): { was: string
   return out.slice(0, 3);
 }
 
-/**
- * One plain sentence per promise of the request the game does not keep, first: "You asked for X; the
- * game has Y, because Z." The peace repair is told too (what was taken out, and how the game now
- * ends). Engine goals and manual entries are not the creator's words and get no line.
- */
 export function promiseNotes(authored: Spec, spec: Spec): string[] {
   const out: string[] = [];
   const peace = promisesPeace(spec);
@@ -430,9 +337,6 @@ export function promiseNotes(authored: Spec, spec: Spec): string[] {
     if (engineGoal(item)) continue;
     const kept = was.get(item.id);
     const what = item.check === "uses_weapon_kind" && item.ref === "none" ? "no fighting" : quoteOf(item);
-    // A step that changed kind is still in the game: say what it is now, never that nothing asks for it
-    // (issue #48, round C: "no quest asks you to deliver something" while the game still had the player
-    // collect the three lanterns and use the altar they were to be brought to).
     const now = item.check === "has_objective" && kept ? convertedSteps(authored, spec, item.ref) : [];
     if (now.length) {
       const one = now.length === 1;
@@ -447,17 +351,10 @@ export function promiseNotes(authored: Spec, spec: Spec): string[] {
   return out;
 }
 
-/**
- * The game as written, minus what the no-fighting promise takes out. What the ladder may not
- * lose (stages/core.ts) and what the creator is told was "cut to make the game playable"
- * (stages/changes.ts) are measured from here, so a fight that peace removed is never counted
- * as part of the request's core or blamed on playability. A game that promised nothing: itself.
- */
 export function peaceBase(authored: Spec): Spec {
   return promisedNoFighting(authored) ? peaceFix(false).apply(authored).spec : authored;
 }
 
-/** The peace repair rebuilt the main quest: the opening and the ending are rewritten from the final game. */
 export function restructured(authored: Spec, spec: Spec): boolean {
   return authored.win.kind === "boss" && spec.win.kind !== "boss" && promisesPeace(spec);
 }

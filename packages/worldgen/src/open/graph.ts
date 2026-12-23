@@ -1,21 +1,11 @@
-/**
- * The road graph from the road segments: endpoints near another road snap onto
- * it, segments split where they cross or touch, points closer than a tile merge
- * into one node, and straight chains of one kind collapse so nodes sit at
- * junctions, bends and ends. `force` points (doors of points of interest) always
- * become nodes on the nearest road.
- */
 import type { RoadEdge, RoadGraph, RoadNode } from "@gen/spec";
 import { dist, type RoadKind, type Seg } from "./gen";
 
-/** Ends this close to another road join it (half an avenue plus a little). */
 const SNAP = 3.6;
 const RANK: Record<RoadKind, number> = { avenue: 3, street: 2, path: 1, water: 0 };
 
 export function buildGraph(segs: Seg[], force: { x: number; y: number }[]): RoadGraph {
   const S = segs.filter((s) => dist(s.ax, s.ay, s.bx, s.by) > 0.3).map((s) => ({ ...s }));
-  // Snap dangling ends onto the nearest other segment. Doors never move, and an end never
-  // snaps onto a piece of its own polyline (a segment sharing its other end).
   const isDoor = (x: number, y: number) => force.some((f) => dist(f.x, f.y, x, y) < 0.5);
   const same = (a: number, b: number, c: number, d: number) => Math.abs(a - c) < 0.01 && Math.abs(b - d) < 0.01;
   for (let k = 0; k < S.length; k++) {
@@ -30,7 +20,6 @@ export function buildGraph(segs: Seg[], force: { x: number; y: number }[]): Road
         const o = S[j]!;
         const p = closest(px, py, o);
         const d = dist(px, py, p.x, p.y);
-        // Only dangling ends snap: an end already on another road stays where it is.
         if (d < 0.5) { joined = true; continue; }
         if (same(o.ax, o.ay, s.ax, s.ay) || same(o.ax, o.ay, s.bx, s.by) || same(o.bx, o.by, s.ax, s.ay) || same(o.bx, o.by, s.bx, s.by)) continue;
         if (d < bd) { bd = d; best = p; }
@@ -39,14 +28,12 @@ export function buildGraph(segs: Seg[], force: { x: number; y: number }[]): Road
       if (best) { if (end === "a") { s.ax = best.x; s.ay = best.y; } else { s.bx = best.x; s.by = best.y; } }
     }
   }
-  // Each door gets a short walk to its road, so the door itself is a node.
   const base = S.length;
   for (const f of force) {
     let bd = Infinity, bp: { x: number; y: number } | undefined;
     for (let k = 0; k < base; k++) { const c = closest(f.x, f.y, S[k]!); const d = dist(f.x, f.y, c.x, c.y); if (d < bd) { bd = d; bp = c; } }
     if (bp && bd > 0.75 && bd < 12) S.push({ ax: f.x, ay: f.y, bx: bp.x, by: bp.y, kind: "path", w: 2 });
   }
-  // Split points per segment: ends, crossings, touches and forced points.
   const cuts: number[][] = S.map(() => [0, 1]);
   for (let i = 0; i < S.length; i++)
     for (let j = i + 1; j < S.length; j++) {
@@ -55,7 +42,6 @@ export function buildGraph(segs: Seg[], force: { x: number; y: number }[]): Road
       if (Math.max(a.ay, a.by) + 0.6 < Math.min(b.ay, b.by) || Math.max(b.ay, b.by) + 0.6 < Math.min(a.ay, a.by)) continue;
       const hit = intersect(a, b);
       if (hit) { cuts[i]!.push(hit.t); cuts[j]!.push(hit.u); continue; }
-      // Touches: an end of one lying on the other.
       for (const [p, q, list, other] of [[a.ax, a.ay, cuts[j]!, b], [a.bx, a.by, cuts[j]!, b], [b.ax, b.ay, cuts[i]!, a], [b.bx, b.by, cuts[i]!, a]] as const) {
         const c = closest(p, q, other);
         if (dist(p, q, c.x, c.y) < 0.6) list.push(c.t);
@@ -68,7 +54,6 @@ export function buildGraph(segs: Seg[], force: { x: number; y: number }[]): Road
     if (bi >= 0) { cuts[bi]!.push(bt); const s = S[bi]!; forced.push({ x: s.ax + (s.bx - s.ax) * bt, y: s.ay + (s.by - s.ay) * bt }); }
   }
 
-  // Nodes: merge points within a tile.
   const nodes: RoadNode[] = [];
   const grid = new Map<number, number[]>();
   const keyOf = (x: number, y: number) => Math.floor(x) * 4096 + Math.floor(y);
@@ -106,7 +91,6 @@ export function buildGraph(segs: Seg[], force: { x: number; y: number }[]): Road
   return compact(nodes, edges);
 }
 
-/** Remove degree-2 nodes where both edges have the same kind and continue in a straight line. */
 function collapse(nodes: RoadNode[], edges: RoadEdge[], keep: Set<number>): RoadEdge[] {
   let changed = true;
   let list = edges;
@@ -123,7 +107,6 @@ function collapse(nodes: RoadNode[], edges: RoadEdge[], keep: Set<number>): Road
       const o1 = e1.a === n ? e1.b : e1.a, o2 = e2.a === n ? e2.b : e2.a;
       if (o1 === o2) continue;
       const A = nodes[o1]!, B = nodes[n]!, C = nodes[o2]!;
-      // Straight within a small tolerance (cross product relative to the lengths).
       const cross = (B.x - A.x) * (C.y - B.y) - (B.y - A.y) * (C.x - B.x);
       const l = dist(A.x, A.y, B.x, B.y) * dist(B.x, B.y, C.x, C.y);
       if (Math.abs(cross) > l * 0.03) continue;
@@ -136,7 +119,6 @@ function collapse(nodes: RoadNode[], edges: RoadEdge[], keep: Set<number>): Road
   return list;
 }
 
-/** Drop unused nodes and renumber. */
 function compact(nodes: RoadNode[], edges: RoadEdge[]): RoadGraph {
   const used = new Set<number>();
   for (const e of edges) { used.add(e.a); used.add(e.b); }
@@ -173,7 +155,6 @@ function intersect(a: Seg, b: Seg): { t: number; u: number } | undefined {
   return { t: Math.max(0, Math.min(1, t)), u: Math.max(0, Math.min(1, u)) };
 }
 
-/** Connected components of a road graph, largest first. */
 export function components(gr: RoadGraph): number[][] {
   const adj: number[][] = gr.nodes.map(() => []);
   for (const e of gr.edges) { adj[e.a]!.push(e.b); adj[e.b]!.push(e.a); }
@@ -190,11 +171,6 @@ export function components(gr: RoadGraph): number[][] {
   return out.sort((a, z) => z.length - a.length);
 }
 
-/**
- * Keep only the largest connected component: pieces the repair could not join
- * (a street stub walled in by a seal) stay carved in the tiles but are not roads
- * that traffic, the GPS or bots follow.
- */
 export function mainComponent(gr: RoadGraph): RoadGraph {
   const comps = components(gr);
   if (comps.length <= 1) return gr;

@@ -7,7 +7,6 @@ import styles from "./ResumeBanner.module.css";
 
 const STALE_MS = 2 * 60 * 60 * 1000;
 
-/** If this browser left a game in the workshop, offer the way back. */
 export function ResumeBanner() {
   const [entry, setEntry] = useState<JobEntry | null>(null);
 

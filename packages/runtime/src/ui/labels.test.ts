@@ -1,8 +1,3 @@
-/**
- * The "!" bubble over what the player can use: over characters and the world's objects,
- * never over a bed (or any block object) the player placed themselves. Played on the
- * survival reference game's generated world, with a real placed bed.
- */
 import { describe, expect, it, vi } from "vitest";
 import { Flag, NO_INPUT, type EntityView, type GameSpec, type SimState } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -21,7 +16,6 @@ describe("interactBubble", () => {
     while (g.state.mode !== "playing") g.step({ ...NO_INPUT, ui: { type: "start" } });
     g.inject({ items: { bed_item: 1 } });
     const p = g.player;
-    // Two tiles off the player on the first free side.
     let placed = false;
     for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2]] as const) {
       if (placeBlock(g, "bed_item", Math.floor(p.x) + dx, Math.floor(p.y) + dy).ok) { placed = true; break; }
@@ -30,23 +24,19 @@ describe("interactBubble", () => {
     g.step(NO_INPUT);
     const bed = g.state.entities.find((e) => e.kind === "object" && e.ref === "bed") as EntityView;
     expect(bed).toBeTruthy();
-    // Walk onto the bed so it is the nearest usable thing: the prompt names it, the bubble stays off.
     g.inject({ pos: { x: bed.x + 0.6, y: bed.y } });
     for (let i = 0; i < 3; i++) g.step(NO_INPUT);
     expect(bed.flags & Flag.Interactable).toBeTruthy();
     expect(interactTarget(g.state, spec)?.phrase).toMatch(/bed/i);
     expect(interactBubble(bed, spec)).toBe(false);
-    // A character the player can talk to keeps the bubble.
     const giver = g.state.entities.find((e) => e.kind === "npc") as EntityView;
     expect(interactBubble({ ...giver, flags: giver.flags | Flag.Interactable }, spec)).toBe(true);
-    // Nothing usable: no bubble.
     expect(interactBubble({ ...giver, flags: giver.flags & ~Flag.Interactable }, spec)).toBe(false);
     warn.mockRestore();
   });
 });
 
 describe("interactTarget for vehicles (#90)", () => {
-  // The prompt uses the guide's verb: in a car, on an animal, a bike or a cart (VEHICLE_WORDS).
   const prompt = (kind: string) => {
     const spec = structuredClone(OPEN_FIXTURES.open_saltmarrow!);
     spec.vehicles = [{ ...spec.vehicles![0]!, id: "ride", name: "Bramble", kind: kind as "car" }];

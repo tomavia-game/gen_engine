@@ -1,8 +1,3 @@
-/**
- * Synthetic specs for tests and previews: every layout, sizes, difficulties,
- * ability sets and beat mixes valid for the view, built from a seed so test
- * coverage is broad but reproducible.
- */
 import { BEATS, BIOMES, ENEMY_ARCHETYPES, available, parseSpec, type GameSpec, type LayoutId } from "@gen/spec";
 import { Rng } from "./rng";
 
@@ -12,10 +7,8 @@ export interface SynOpts {
   size?: "S" | "M" | "L";
   difficulty?: number;
   abilities?: string[];
-  /** Override beats for the main region. */
   beats?: string[];
   biome?: string;
-  /** Gate kind on the connection from the main region to the next. */
   gate?: "key" | "ability" | "flag" | "boss" | "none";
   gateAbility?: string;
   jump?: number;
@@ -53,7 +46,6 @@ export function syntheticSpec(o: SynOpts): GameSpec {
     gate === "ability" ? { kind: "ability", ref: gateAbility } :
     gate === "flag" ? { kind: "flag", ref: "bridge_down" } :
     gate === "boss" ? { kind: "boss", ref: "big_boss" } : undefined;
-  // An ability gate needs the ability handed out earlier in the region.
   const beats = main.map((b) => ({ beat: b, ref: refFor(b, rng) }));
   if (gate === "ability" && !abilities.includes(gateAbility)) beats.splice(Math.max(1, beats.length - 2), 0, { beat: "treasure", ref: `gift_${gateAbility}` });
   if (gate === "key") beats.splice(Math.max(1, Math.floor(beats.length / 2)), 0, { beat: "treasure", ref: "gate_key" });
@@ -127,5 +119,4 @@ function randomBeats(rng: Rng, avail: string[], view: string): string[] {
   return out;
 }
 
-/** Every enabled layout. top_open builds a district only in open-world games (spec.open); elsewhere it falls back to top_overworld. */
 export const ALL_LAYOUTS = ["side_linear", "side_vertical", "side_hub", "side_arena", "top_dungeon", "top_overworld", "top_arena", "top_chambers", "top_town", "top_open", "top_interior"];

@@ -1,14 +1,3 @@
-/**
- * A `tame` stage written with no animal, and a mount the player holds before the mission that
- * gives it (issue #82, Woolwind: "Feed it to Barley to tame your first sky-goat" tamed a Cloud
- * Sheep, and its reward was the mount Bramble the player had from the start).
- *
- * - An empty tame ref names the animal the mission means: the steed whose mount the mission
- *   gives, else the tamable animal its words name ("goat" in "sky-goat"). Run before the flesh
- *   settle, which then checks that animal's food can be had.
- * - A start vehicle that a story mission gives (as a reward or by taming its steed) is not held
- *   from the start, unless a mission before that one needs a vehicle.
- */
 import type { GameSpec, Quest } from "@gen/spec";
 
 type Fix = (m: string) => void;
@@ -40,7 +29,6 @@ export function resolveTameRefs(spec: GameSpec, fix: Fix): void {
   settleStartMount(spec, fix);
 }
 
-/** Missions done before `q` is offered (what it requires, transitively). */
 function before(spec: GameSpec, q: Quest): Quest[] {
   const byId = new Map(spec.quests.map((x) => [x.id, x]));
   const out = new Map<string, Quest>();

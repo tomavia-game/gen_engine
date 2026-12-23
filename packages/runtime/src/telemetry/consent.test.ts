@@ -40,7 +40,6 @@ describe("telemetry consent", () => {
         const { storage } = memory(pref);
         const env: ConsentEnv = { ...sig.env, storage: () => storage };
         expect(browserSaysNo(env)).toBe(sig.says);
-        // The browser's signal wins over a stored "on"; only "off" switches it off otherwise.
         expect(telemetryAllowed(env)).toBe(!sig.says && pref !== "off");
       });
     }

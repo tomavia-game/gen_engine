@@ -1,9 +1,3 @@
-/**
- * leap: a landing circle (the boss's shadow) follows the player for half the
- * tell, then locks; the boss jumps (a kinematic arc, harmless while
- * airborne) and lands on the mark, striking everything inside it. The mark
- * stays and grows until touchdown. Power 4+ leaps twice.
- */
 import { setAnim } from "../../entity";
 import type { BossPatternModule } from "../registry";
 import { halt, strike, tellReady } from "../../ai/helpers";
@@ -17,7 +11,6 @@ import type { BossAttack } from "@gen/spec";
 const landR = (b: Entity) => b.w * 0.5 + 1.0;
 const FLIGHT = 0.6;
 
-/** Landing point (feet in side view) for the player's current position. */
 function target(b: Entity, g: Game): [number, number] {
   const a = arenaOf(b, g);
   const x = Math.max(a.x + b.w * 0.5 + 0.1, Math.min(a.x + a.w - b.w * 0.5 - 0.1, g.player.x));
@@ -28,7 +21,6 @@ function target(b: Entity, g: Game): [number, number] {
   return [x, Math.max(a.y + b.h * 0.5, Math.min(a.y + a.h - b.h * 0.5, g.player.y))];
 }
 
-/** Centre of the boss body when standing at the target. */
 const landCY = (g: Game, b: Entity, ty: number) => (g.side ? ty - b.h / 2 : ty);
 
 function tell(b: Entity, g: Game, atk: BossAttack, mul: number): void {

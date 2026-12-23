@@ -1,8 +1,3 @@
-/**
- * The ease rung (fixes.ts easeFix): a region where the bot gets stuck is built a tier gentler, then another,
- * before any beat is cut. With a fake verifier that lets Emberwake's summit pass only two tiers lower, the
- * ladder keeps every place and every beat, and the creator is told the place was made easier.
- */
 import { describe, expect, it, vi } from "vitest";
 import type { GameSpec, VerifyOptions, VerifyReport } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -57,8 +52,6 @@ describe("ease rung", () => {
     expect(out.ladder.steps.filter((s) => s === "ease")).toHaveLength(2);
     expect(out.spec.regions.map((r) => r.id)).toEqual(authored.regions.map((r) => r.id));
     expect(out.spec.regions.find((r) => r.id === HARD)!.difficulty).toBe(tier - 2);
-    // No rung that cuts a challenge beat ran: the ladder stopped at the ease steps (trim before them takes
-    // optional extras only).
     expect(out.ladder.steps).not.toContain("bare");
     expect(out.ladder.steps.some((x) => x.startsWith("spine") || x === "single")).toBe(false);
     expect(out.ladder.steps.slice(-2)).toEqual(["ease", "ease"]);

@@ -1,6 +1,3 @@
-// Node checks of the live player's decisions (live/act.mjs) on made-up states, no browser:
-//   node scripts/study/live/act-check.mjs
-// Deaths: only the sim's own death event counts; a respawn without one is a hazard touch.
 import { Player, escapeFrom } from "./act.mjs";
 import { routeTop } from "./nav.mjs";
 import { pickRide, steerPlan, needsFeet, dismountNow, Approach } from "./travel.mjs";
@@ -38,9 +35,6 @@ const base = { mode: "playing", area: "a", x: 5, y: 5, hp: 80, maxHp: 100, near:
   check(run.hazards?.length === 2, `the two touches are listed as hazards (got ${run.hazards?.length})`);
 }
 
-// Walking: a marker behind a wall is reached round through the gap, and when the gap is shut, the
-// route goes to the reachable cell nearest it by the way round (skipping approaches that failed).
-// Map (# wall, . floor, N a notch beside the marker with a wall between, G the marker):
 {
   const rows = [
     "##########",
@@ -57,7 +51,6 @@ const base = { mode: "playing", area: "a", x: 5, y: 5, hp: 80, maxHp: 100, near:
   globalThis.document = { querySelector: () => ({ __genPlayer: { state: { areaId: "a", player: { abilities: [], inventory: {} } }, sim, builtWorld: { areas: { a: area } }, spec: { objects: [] } } }) };
   const r = routeTop([{ x: 1.5, y: 3.5 }, { x: 7.5, y: 2.5 }, 20, 1000, {}]);
   check(!!r && !r[r.length - 1].partial && r.some((c) => Math.floor(c.y) === 4 && Math.floor(c.x) >= 7), `a reachable marker is routed round through the gap (${r?.length} cells)`);
-  // Shut the gap: now unreachable.
   tiles[4 * W + 7] = 1;
   tiles[4 * W + 8] = 1;
   const n = routeTop([{ x: 1.5, y: 3.5 }, { x: 7.5, y: 2.5 }, 20, 1000, { nearest: true }]);
@@ -70,7 +63,6 @@ const base = { mode: "playing", area: "a", x: 5, y: 5, hp: 80, maxHp: 100, near:
   check(!!av && !av.some((c) => Math.floor(c.x) === 3 && Math.floor(c.y) === 1), "a cell where the walker got blocked is routed round");
 }
 
-// Telegraphs: inside or outside each shape, and which way out.
 {
   const c = escapeFrom({ shape: "circle", x: 0, y: 0, r: 2, w: 0, dir: 0, t: 0.5 }, 1, 0);
   check(c && c.x > 0.9, "inside a circle: step away from its centre");
@@ -83,7 +75,6 @@ const base = { mode: "playing", area: "a", x: 5, y: 5, hp: 80, maxHp: 100, near:
   check(escapeFrom({ shape: "ring", x: 0, y: 0, r: 4, w: 1, dir: 0, t: 0.5 }, 1, 0) === null, "inside a ring's hole: safe");
 }
 
-// Reaction delay, kiting and hunting, with a recording stand-in for the keyboard.
 {
   const { h } = fakeH();
   const held = [];
@@ -106,7 +97,6 @@ const base = { mode: "playing", area: "a", x: 5, y: 5, hp: 80, maxHp: 100, near:
   check(P.huntTarget(st(1200, { near: [], seal: [], sealed: false })) === null, "nothing to hunt in an open room with the step moving");
 }
 
-// One spike touch puts the player back twice in a row: counted once.
 {
   const { run, h } = fakeH();
   const P = new Player(h);
@@ -118,7 +108,6 @@ const base = { mode: "playing", area: "a", x: 5, y: 5, hp: 80, maxHp: 100, near:
   check(run.hazards?.length === 2, `two touches with three put-backs in the first second count 2 (got ${run.hazards?.length})`);
 }
 
-// The end: the sim's end event ends the run with the card taken, no key pressed; back on the title is a finding.
 {
   const { run, h, shots } = fakeH();
   const pressed = [];
@@ -139,7 +128,6 @@ const base = { mode: "playing", area: "a", x: 5, y: 5, hp: 80, maxHp: 100, near:
   check(!!run.restartAfterEnd, "back on the title after the end card is recorded as a finding");
 }
 
-// Boss touch: walk into the boss after its intro; "hurt" when a hit landed or health fell while touching.
 for (const [hurt, want] of [[true, "touching it hurt"], [false, "touching it did NOT hurt"]]) {
   const { run, h } = fakeH();
   h.keys = { held: new Set(), hold: async () => {}, release: async () => {}, tap: async () => {} };
@@ -160,7 +148,6 @@ for (const [hurt, want] of [[true, "touching it hurt"], [false, "touching it did
   check(r?.result === want && r.hpBefore === 100 && r.hpAfter === (hurt ? 90 : 100), `${want}: health ${r?.hpBefore} -> ${r?.hpAfter}, ${r?.hits} hit(s), ${r?.sinceIntro} s after the intro`);
 }
 
-// Travel: which ride is taken, and steering that does not hold full lock.
 {
   const OWNED = 1 << 17, DRIVING = 1 << 13;
   const owned = { id: 1, kind: "vehicle", vk: "mount", d: 20, flags: OWNED, hp: 100 };
@@ -180,7 +167,6 @@ for (const [hurt, want] of [[true, "touching it hurt"], [false, "touching it did
   check(!corner.phases.some((p) => p.keys.includes("KeyW")), "a sharp turn ahead at speed: off the throttle before it");
 }
 
-// Getting off for an on-foot step (Woolwind: mounted 7 to 16 tiles from a sheep to tame for 80 s).
 {
   const tame = { text: "Tame a Cloud Sheep in the Blossom Terraces: feed it Clover Bundle.", how: "With its food in your bag, walk up slowly and press {interact} to feed it." };
   const sheep = { area: "open", x: 126.2, y: 250.3, label: "a Cloud Sheep", entity: 90 };
@@ -195,8 +181,6 @@ for (const [hurt, want] of [[true, "touching it hurt"], [false, "touching it did
   check(!a.stalled("s", 11.6, 100) && a.stalled("s", 11.5, 200) && dismountNow({ dist: 11.5, feet: true, stalled: true }), "12 tiles off and not getting closer for 3 s (the road ends short): get off");
 }
 
-// After getting off for a target, no ride is fetched for the same target again (Woolwind live3: a stall
-// dismount 14.6 tiles from Granny Wren, then 76 ride-fetch/ride-on/dismount rounds at Wren's Cottage).
 {
   const { h } = fakeH();
   const logs = [];
@@ -212,8 +196,6 @@ for (const [hurt, want] of [[true, "touching it hurt"], [false, "touching it did
   check(/kind: n\?\.o\?\.vehicle \? "dismount-failed" : "dismount"[\s\S]{0,600}this\.noRideFor = `\$\{Math\.round\(tgt\.x \/ 4\)\}:\$\{Math\.round\(tgt\.y \/ 4\)\}`/.test(src), "the dismount sets the same target key maybeRide checks");
 }
 
-// The report of a run over several saved states sums their sim time and lists each; a stop from outside
-// is not called a crash.
 {
   const dir = mkdtempSync(join(tmpdir(), "live-report-"));
   const run = {
@@ -233,7 +215,6 @@ for (const [hurt, want] of [[true, "touching it hurt"], [false, "touching it did
   check(/\| a\.json \| m1 \| 300 \| no \| 1 \|/.test(md) && /\| b\.json \| m2 \| 320 \| no \| 0 \|/.test(md), "each state is listed with its mission, sim seconds, pass and jumps");
 }
 
-// The survival verbs (survive.mjs) on the guide lines Last Light Ice shows (sim guide/open.ts, night.ts).
 {
   const items = [
     { id: "plank", name: "Plank", kind: "material" }, { id: "plank_wall_item", name: "Plank Wall", kind: "block" },
@@ -269,20 +250,16 @@ for (const [hurt, want] of [[true, "touching it hurt"], [false, "touching it did
   check(carriedLight(items, [{ id: "torch", kind: "light", item: "torch_item", name: "Torch" }], { torch_item: 2 })?.item === "torch_item", "a torch in the bag is a light to place");
 }
 
-// Walking to a placed Workbench (Last Light Ice's live run circled it for a minute and a half).
 {
-  // 3x3 around the Workbench at 107,63: only the bench itself solid.
   const open = [false, false, false, false, true, false, false, false, false];
   const ap = approachPoint(open, { x: 107.5, y: 63.5 }, { x: 106, y: 61.8 });
   check(ap && Math.hypot(ap.x - 107.5, ap.y - 63.5) <= 1.5 && !(ap.x === 107.5 && ap.y === 63.5), "a marker on a solid cell is walked to the free cell beside it");
   check(approachPoint([false, false, false, false, false, false, false, false, false], { x: 5.5, y: 5.5 }, { x: 1, y: 1 }) === null, "a marker on a free cell needs no stand-in");
   const keep = approachPoint(open, { x: 107.5, y: 63.5 }, { x: 110, y: 66 }, { x: 106.5, y: 63.5 });
   check(keep?.x === 106.5 && keep?.y === 63.5, "the side chosen before is kept while it is free (no swinging between sides)");
-  // Corner (106,62) is cut off when the cells above and left of the bench are solid.
   const cut = [false, true, false, true, true, false, false, false, false];
   const c2 = approachPoint(cut, { x: 107.5, y: 63.5 }, { x: 105.6, y: 61.6 });
   check(c2 && !(c2.x === 106.5 && c2.y === 62.5), "a corner cut off by the two cells beside it is not used");
-  // Facing north (yaw 0), the bench is behind and to the right: turn first, no forward key.
   const me = { x: 106, y: 61.8, yaw: 0 };
   const st = footSteer(me, { x: 107.5, y: 63.5 });
   check(!st.forward && st.turn > 0 && st.turnKey === "KeyX", "chase/first person: a way behind is a turn first, no forward");
@@ -292,7 +269,6 @@ for (const [hurt, want] of [[true, "touching it hurt"], [false, "touching it did
   check(Math.abs(turnMs(1.1) - 500) < 1, "a turn of 1.1 rad is a 0.5 s tap at 2.2 rad/s");
 }
 
-// The report says how far play got inside a quest (stages passed, step k of n), not only quests done.
 {
   const dir = mkdtempSync(join(tmpdir(), "act-check-"));
   writeReport({ url: "u", gameId: "g", beats: [{ beat: "quest_started" }, { beat: "quest_advanced" }], findings: [], errors: [], failedRequests: [], stuck: [], injected: [], deaths: [], dom: new Map(), renderers: [], counts: {}, mode: "guide", camera: "c", size: "1x1", startedAt: "t",

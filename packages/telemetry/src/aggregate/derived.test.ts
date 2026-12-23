@@ -28,7 +28,6 @@ const cities = [1, 2, 3, 4].map((n) => accOf(city(n), 40, 100 + n));
 const tops = [1, 2, 3].map((n) => accOf(top(n), 40, 200 + n));
 const all = [...cities, ...tops];
 
-/** The bot is three times faster on escorts and 1.5 times on everything else. */
 function botBaselines(): Baselines {
   const out: Baselines = {};
   for (const n of [1, 2, 3, 4]) {
@@ -74,7 +73,6 @@ describe("lessons", () => {
     expect(escort.text).toMatch(/^In city open worlds, \d+% of players who start a stage that asks them to escort someone never finish it/);
     expect(escort.text).toMatch(/times as long as the playtest bot\.$/);
     expect(escort.confidence).toBe("ok");
-    // It ranks first: it is the furthest from its group.
     expect(l.lessons[0]!.id).toBe("objective.escort.open_city");
     for (const x of l.lessons) {
       expect(x.text.length).toBeLessThanOrEqual(240);
@@ -82,19 +80,16 @@ describe("lessons", () => {
       expect(x.sessions).toBeGreaterThanOrEqual(LESSON_FLOOR.sessions);
       expect(x.games).toBeGreaterThanOrEqual(LESSON_FLOOR.games);
     }
-    // Deterministic, whatever the order of the games.
     expect(buildLessons([...all].reverse(), botBaselines(), NOW)).toEqual(l);
   });
 
   it("says nothing under the floors", () => {
     const small = buildLessons([accOf(city(9), 8, 1)], {}, NOW);
     expect(small.lessons).toEqual([]);
-    // Under the confidence floors (10 sessions, 5 people) a game is not used across games at all.
     expect(small.sessions).toBe(0);
     const one = buildLessons([accOf(city(8), 60, 2)], {}, NOW);
     expect(one.lessons).toEqual([]);
     expect(lessonsMarkdown(one)).toMatch(/No lessons yet/);
-    // The empty page says what it is waiting for, and how much scripted play was left out.
     const empty = lessonsMarkdown({ v: 1, generatedAt: "2026-12-14T00:00:00.000Z", sessions: 0, games: 0, lessons: [], automatedLeftOut: { sessions: 31, games: 6 } });
     expect(empty).toContain("No lessons yet. A game's own numbers appear once it has been played from 3 addresses or on 3 days (an address on a day stands in for a person), and a lesson needs at least");
     expect(empty).toContain("so far 0 people's sessions are counted.");

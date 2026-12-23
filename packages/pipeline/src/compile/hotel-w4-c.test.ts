@@ -1,8 +1,3 @@
-/**
- * A local build of the no-fighting hotel that was refused because the bot stood in a conversation that leads back
- * to its own list of questions (#170): "Ask Ada" > "Talk to Ada and Bo" > "Ask Ada" ..., with "Leave the Baker's
- * Table" never taken. A person leaves; the bot now does too.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

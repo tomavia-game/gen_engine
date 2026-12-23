@@ -1,8 +1,3 @@
-/**
- * #28: who answers E in a regional game. Talking needs no exact facing (any side within reach
- * works), and between two people in reach the nearer one answers unless the other is the one
- * the next step is about.
- */
 import { describe, expect, it } from "vitest";
 import { Button, type Spawn } from "@gen/spec";
 import type { Entity } from "../entity";
@@ -17,7 +12,6 @@ const ROOM_TOP = `
   #............................#
   #............................#
   ##############################`;
-/** Where `P` puts the player in ROOM_TOP. */
 const PX = 4.5, PY = 3.5;
 
 const npc = (uid: string, ref: string, x: number, y: number): Spawn => ({ uid, kind: "npc", ref, x, y });

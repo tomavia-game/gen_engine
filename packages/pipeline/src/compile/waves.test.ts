@@ -1,4 +1,3 @@
-/** Survive stages fitted to the waves (#12) and permadeath only by the creator's choice (#10). */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -100,7 +99,6 @@ describe("survive stages add up to the waves (#108)", () => {
     q.stages[0]!.text = "Survive 2 waves at the Seedling Bench";
     q.stages[1]!.text = "Survive 1 wave at the Seedling Bench";
     fitSurviveStages([bench, cellar], [q], () => {});
-    // 4 waves at the bench: 2 then 2, never 5 that the bench cannot run.
     expect(q.stages.map((s) => s.objective.n)).toEqual([2, 2]);
   });
   it("a stage played in the castle never asks for more than the castle's waves (village 9, castle 2)", () => {
@@ -110,7 +108,6 @@ describe("survive stages add up to the waves (#108)", () => {
     q.stages[0]!.text = "Survive 9 waves in the Castle";
     const fixes: string[] = [];
     fitSurviveStages([village, castle], [q], (m) => fixes.push(m));
-    // The castle runs 2 waves; the sim meets the stage once every reached wave has run, so 2 is what it asks.
     expect(q.stages[0]!.objective.n).toBe(2);
     expect(fixes.some((f) => /castle has 2 left/.test(f))).toBe(true);
   });

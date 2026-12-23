@@ -1,8 +1,3 @@
-/**
- * A mystery you cannot end by guessing (stream L, Milestone 2's evidence run): before the accusation the
- * winning quest asks for every suspect the accusation names to be questioned and every clue their lines
- * wait on to be found, as stages; the accusation is offered only once they are done.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -25,19 +20,16 @@ describe("the accusation comes after the questioning", () => {
     const q = winQuest(r.spec);
     const last = q.stages[q.stages.length - 1]!;
     expect(last.objective.type).toBe("choice");
-    // Every guest can be named (#36): six names over two pages of the accusation.
     const pages = r.spec.dialogues.flatMap((d) => d.nodes).filter((n) => /^accuse(_\d+)?$/.test(n.id));
     const suspects = r.spec.npcs.filter((n) => pages.some((p) => p.choices.some((c) => c.text.includes(n.name))));
     expect(suspects.length).toBe(6);
     expect(pages.every((p) => p.choices.length <= 4 && p.choices.some((c) => c.text === "Someone else"))).toBe(true);
-    // The quest has room for five of them (QUEST_STAGES_MAX); whoever is the right name is among those questioned.
     const talked = new Set(q.stages.filter((s) => s.objective.type === "talk").map((s) => s.objective.ref));
     expect(suspects.filter((n) => talked.has(n.id)).length).toBe(5);
     expect(talked.has("mr_penrose")).toBe(true);
     expect(q.stages.length).toBe(QUEST_STAGES_MAX);
     const found = new Set(q.stages.filter((s) => s.objective.type === "collect").map((s) => s.objective.ref));
     for (const id of ["old_photo", "card_marker", "wet_boots", "pearl_clasp"]) expect(found.has(id), id).toBe(true);
-    // Each suspect's talk comes after the clue their conversation waits for.
     const at = (t: string, ref: string) => q.stages.findIndex((s) => s.objective.type === t && s.objective.ref === ref);
     expect(at("talk", "mr_penrose")).toBeGreaterThan(at("collect", "pearl_clasp"));
     expect(at("talk", "miss_lark")).toBeGreaterThan(at("collect", "wet_boots"));

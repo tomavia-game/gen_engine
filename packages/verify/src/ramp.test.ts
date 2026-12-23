@@ -1,4 +1,3 @@
-/** The difficulty ramp of regional games (#19): steps between regions and empty combat regions. */
 import { describe, expect, it } from "vitest";
 import { RAMP } from "@gen/spec";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -10,7 +9,6 @@ import { smoothDifficulty, sparseAreas } from "./ramp";
 describe("difficulty steps between regions", () => {
   it("a 2 then 7 cliff (middle regions cut) is lowered to the allowed step, as a fixed warning", () => {
     const s = fixture("side_emberwake");
-    // Cut the middle region: the pinewood leads straight to the summit.
     s.regions = s.regions.filter((r) => r.id !== "frozen_stair");
     s.regions[0]!.connections = [{ to: "summit" }];
     s.regions[1]!.connections = [{ to: "pinewood" }];
@@ -25,16 +23,13 @@ describe("difficulty steps between regions", () => {
 
   it("measures each region against the hardest region crossed to reach it, and leaves gentle ramps alone", () => {
     const s = fixture("top_lanternfox");
-    // 1, 3, 6 is a fine ramp.
     expect(smoothDifficulty(structuredClone(s))).toEqual([]);
-    // 4 then 8 (a wave arena game) is a step of 4.
     const t = structuredClone(s);
     t.regions[0]!.difficulty = 4;
     t.regions[1]!.difficulty = 8;
     t.regions[2]!.difficulty = 9;
     const changes = smoothDifficulty(t);
     expect(changes.map((c) => [c.id, c.from, c.to])).toEqual([["marsh_road", 8, 7]]);
-    // The last region is measured against the re-tiered one before it (7), so 9 stays.
     expect(t.regions.map((r) => r.difficulty)).toEqual([4, 7, 9]);
   });
 
@@ -65,7 +60,6 @@ describe("empty combat regions", () => {
     const sparse = sparseAreas(spec, world);
     expect(sparse.map((s) => [s.id, s.enemies])).toEqual([["marsh_road", 2]]);
     expect(sparse[0]!.need).toBeGreaterThan(2);
-    // A town with no enemy mix is never "empty".
     expect(sparse.some((s) => s.id === "lowmarsh")).toBe(false);
   });
 });

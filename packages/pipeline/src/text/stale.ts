@@ -1,14 +1,3 @@
-/**
- * Text after structural repair. When the repair ladder removes or renames
- * regions, bosses, NPCs, items or landmarks, the text the models wrote for the
- * authored game still names them. A line that sends the player somewhere that
- * does not exist is worse than a vague one, so every such line is rewritten:
- * the sentences naming a removed thing are dropped, and a line left empty is
- * rebuilt from the templates with the final spec's own names. Then the
- * plain-text enforcement runs again on the final spec.
- *
- * Deterministic: the same specs always give the same rewrites.
- */
 import { inPlace, splitSentences, type GameSpec, type Issue } from "@gen/spec";
 import { finalBoss } from "../stages/fixes";
 import { abilityPhrase, goneNames, hasSource, namesPhrase, obtainableAbilities, staleNameIssues, stepsGivenBy, unkeptNames, unkeptOpenings } from "@gen/verify";
@@ -23,12 +12,10 @@ type Spec = GameSpec;
 const sentences = splitSentences;
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
-/** The text without the sentences that name any of `gone`. */
 export function dropStale(text: string, gone: readonly string[]): string {
   return sentences(text).filter((s) => !gone.some((n) => namesPhrase(s, n))).join(" ").trim();
 }
 
-/** The first step of the main quest as a line, or "". */
 function firstStep(spec: Spec): string {
   const q = spec.quests.find((x) => x.main) ?? spec.quests[0];
   const st = q?.stages[0];
@@ -37,12 +24,6 @@ function firstStep(spec: Spec): string {
 
 const sameLine = (a: string, b: string) => a.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() === b.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
-/**
- * Intro lines rebuilt from the final spec. The briefing shows the goal above
- * them, so they never repeat it or each other: the first step when it differs
- * from the goal, else where the game starts (#118: a one-stage main quest gave
- * the goal three times).
- */
 export function briefingIntro(spec: Spec): string[] {
   const goal = spec.text.goal || goalTemplate(spec);
   const start = spec.regions[0] ? `Start ${inPlace(spec.regions[0].name)}.` : "";
@@ -51,7 +32,6 @@ export function briefingIntro(spec: Spec): string[] {
   return out.slice(0, 1);
 }
 
-/** Intro lines that only repeat the goal or an earlier line are dropped; when none is left, `briefingIntro`. */
 function dedupeIntro(spec: Spec): boolean {
   const kept: string[] = [];
   for (const l of spec.text.intro) if (!sameLine(l, spec.text.goal) && !kept.some((k) => sameLine(k, l))) kept.push(l);
@@ -60,7 +40,6 @@ function dedupeIntro(spec: Spec): boolean {
   return true;
 }
 
-/** What a line at `path` becomes when nothing of it survives, built from the final spec. */
 export function fallback(spec: Spec, path: string): string {
   let m: RegExpMatchArray | null;
   if (path === "text.goal" || path === "meta.tagline") return goalTemplate(spec);
@@ -94,7 +73,6 @@ export function fallback(spec: Spec, path: string): string {
     return (npc?.shop.length ? shopLine(spec, npc.id) : "") || (npc ? directionLine(spec, npc.id) : "") || "Good luck out there.";
   }
   if (/\.choices\[\d+\]\.text$/.test(path)) return "Go on.";
-  // Story text (acts, endings) from the final game; small talk left empty is dropped by the plain-text pass.
   if (/^open\.story\./.test(path)) return storyTemplate(spec, path);
   if (SMALL_TALK.test(path)) return "";
   if ((m = path.match(/^objects\[(\d+)\]\.text$/))) {
@@ -105,12 +83,6 @@ export function fallback(spec: Spec, path: string): string {
   return "";
 }
 
-/**
- * Names the final game no longer backs although the authored one did: items something gave
- * before and nothing gives now (a cut region's chest), and abilities the player could gain
- * before and cannot now (the item that grants it is never placed). The entities still exist,
- * so `goneNames` misses them, but a line promising one sends the player after nothing.
- */
 export function lostNames(authored: Spec, spec: Spec): string[] {
   const out = new Set<string>();
   for (const it of spec.items) {
@@ -122,31 +94,20 @@ export function lostNames(authored: Spec, spec: Spec): string[] {
   return [...out];
 }
 
-/** Description paths of items named in `names` (read only while holding the item). */
 const own = (spec: Spec, names: readonly string[]) => new Set(spec.items.map((it, k) => (names.includes(it.name) ? `items[${k}].desc` : "")).filter(Boolean));
 
 export interface StaleResult {
-  /** Names of removed things that text mentioned before the rewrite. */
   gone: string[];
-  /** Names of things that still exist but that the player can no longer get (see `lostNames`, `unkeptNames`). */
   unkept: string[];
   rewrites: string[];
-  /** Lines that still name a removed thing (should be none). */
   left: Issue[];
 }
 
-/**
- * Make the final spec's text consistent with the final spec: rewrite every
- * line naming something `authored` had and `spec` no longer has, then enforce
- * the plain-text rules again. Mutates `spec`.
- */
 export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: boolean } = {}): StaleResult {
   const gone = goneNames(authored, spec);
   const unkept = [...new Set([...lostNames(authored, spec), ...unkeptNames(spec)])].filter((n) => !gone.includes(n));
   const stale = [...gone, ...unkept];
   const rewrites: string[] = [];
-  // The main quest was rebuilt (the ladder's spine): the opening and the ending describe the old one, even
-  // where every name in them still exists. They are rebuilt from the final game.
   if (opts.restructured) {
     spec.text.goal = goalTemplate(spec);
     spec.text.intro = briefingIntro(spec);
@@ -157,7 +118,6 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
   if (stale.length) {
     const max = limits(spec);
     const emptyIntro: number[] = [];
-    // An unsourced item's own description is read only by someone holding it: it may name what it grants.
     const skip = own(spec, unkept);
     for (const i of staleNameIssues(spec, stale)) {
       const cur = getText(spec, i.path) ?? "";
@@ -165,7 +125,6 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
       if (!names.some((n) => namesPhrase(cur, n))) continue;
       let next = dropStale(cur, names);
       if (!next) next = fallback(spec, i.path);
-      // A template that reuses authored text (an item's description) may still name a removed thing.
       if (names.some((n) => namesPhrase(next, n))) next = dropStale(next, names);
       const m = i.path.match(/^text\.intro\[(\d+)\]$/);
       if (!next && m) {
@@ -182,16 +141,11 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
     }
   }
   if (dedupeIntro(spec)) rewrites.push("text.intro: lines repeating the goal or each other dropped");
-  // Mission text, quoted counts and asks against the final stages (text/final.ts).
   rewrites.push(...finalText(spec, authored));
-  // #50: promises about mechanics (who gives what, who is fought, what can be lost, what an item does), made true or dropped.
   const world = shippedWorld(spec);
-  // Only certain hits, and only of the detectors switched on after their hits were judged (MECHANIC_REPAIR.kinds,
-  // empty by default: the review of c864fda6 showed a false hit deleting true instructions). The rest stay warnings.
   if (MECHANIC_REPAIR.kinds.size) rewrites.push(...keepMechanicPromises(spec, fallback, world));
   rewrites.push(...dropUnkeptPromises(spec));
   rewrites.push(...enforcePlainText(spec).rewrites);
-  // A line still naming something unkept is a warning: the game is sound, the line is only wrong.
   const left = [
     ...staleNameIssues(spec, gone),
     ...staleNameIssues(spec, unkept).filter((i) => !own(spec, unkept).has(i.path)).map((i): Issue => ({ ...i, code: "text.promise_unkept", severity: "warn" })),
@@ -200,11 +154,6 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
   return { gone, unkept, rewrites, left };
 }
 
-/**
- * Issue #22: a mission description or act intro saying a district opens when the shipped game seals nothing
- * there (the model never gated it, or a repair rung opened the way) loses that sentence; a line left empty is
- * rebuilt from the final game (the mission's first step, the act's template). Mutates `spec`; the rewrites made.
- */
 export function dropUnkeptPromises(spec: Spec): string[] {
   const out: string[] = [];
   const max = limits(spec);
@@ -221,11 +170,6 @@ export function dropUnkeptPromises(spec: Spec): string[] {
   return out;
 }
 
-/**
- * The leftovers a report does not hold yet, by code, path and message. Verification's static stage reports a
- * mechanic promise the text pass then leaves as a warning, and its world stage reports one with the seed's
- * label in front, so the same sentence would otherwise be listed two or three times.
- */
 export function notReported(left: readonly Issue[], reported: readonly Issue[]): Issue[] {
   const seen = new Set<string>();
   return left.filter((l) => {

@@ -1,32 +1,3 @@
-/**
- * Item counts in a built world, in progression order.
- *
- * A fixed point over the areas of a BuiltWorld: from the start anchor, flood
- * the reachable cells with the worldgen's own reachability (closed doors block
- * their cells), take every pickup and every chest, breakable or pickup object
- * in reach (one copy each), meet NPCs, objects, enemies and bosses, then open
- * doors and exits whose gate the held counts satisfy (a key gate consumes one
- * key), and enter the areas behind them. Spec-level sources fire as their
- * place is reached: start items; dialogue actions when an owning NPC is met
- * (every branch, once); rule actions when the trigger is met (once, or without
- * bound for `once: false`); quest `then` and rewards as stages complete, with
- * deliveries consuming what they take; boss drops at chance 1 (once); enemy
- * drops (without bound once a dropping enemy is in reach); shops (without
- * bound when the currency is). Repeat until nothing changes.
- *
- * What remains closed at the fixed point, with the count held at that moment,
- * is a shortfall: an `items` gate the player stands before with too few
- * copies, or a collect or deliver stage the quest is waiting on.
- *
- * By default the count asks whether any order of play gets there, so it is
- * generous twice over: deliveries wait until nothing else can change (a player
- * may hold copies back, pass a gate, and hand them over later), and every
- * branch of a dialogue choice fires. With `strict`, it plays the way a player
- * following the quests does: a delivery is handed over as soon as its stage
- * asks for it, and of a choice between several committing branches only what
- * every branch gives counts. A requirement short only under `strict` can be
- * met, but only by holding a delivery back or by one particular choice.
- */
 import { Tile, type Action, type Area, type BuiltWorld, type GameSpec, type Spawn } from "@gen/spec";
 import { jumper } from "@gen/worldgen/physics";
 import { sideReach, sideTouch } from "@gen/worldgen/check/side";
@@ -40,46 +11,32 @@ export interface Shortfall {
   kind: "gate" | "collect" | "deliver";
   item: string;
   need: number;
-  /** Copies held when the requirement is met in play order (the fixed point). */
   have: number;
-  /** Where the held copies came from at that point: region id or spec source, with counts. */
   heldFrom: Map<string, number>;
-  /** Spec path of the count (a gate's n or an objective's n). */
   path: string;
-  /** Human place: "door hollow_door in dewdrop_meadow", "quest lantern_post stage 6". */
   where: string;
   region: string;
 }
 
 export interface CountResult {
-  /** Copies placed in the world per item, per region (reachable or not). */
   placed: Map<string, Map<string, number>>;
-  /** Copies the spec adds in play (start items, actions, guaranteed boss drops), per item. */
   specFinite: Map<string, number>;
-  /** Highest count held at any point, per item; Infinity when renewable. */
   peak: Map<string, number>;
   renewable: Set<string>;
   shortfalls: Shortfall[];
-  /** Areas the fixed point entered. */
   entered: Set<string>;
-  /** NPCs met, and gates (door uid or exit id) still closed at the fixed point, with their gate. */
   npcs: Set<string>;
   closed: string[];
 }
 
-/** Abilities that change where the player can go (the reach models read only these). */
 const MOVEMENT = new Set(["swim", "dash", "ground_pound", "wall_jump", "double_jump", "glide", "sprint", "stomp"]);
 
-/** Work done by the last countWorld call (tests and timing). */
 export const stats = { reaches: 0 };
 
-/** Reach answers depend only on the area, arrivals, movement abilities and closed doors, so they can be shared between counts of one world. */
 export type ReachCache = Map<string, (x: number, y: number, far: boolean) => boolean>;
 
-/** A choice node commits the player when two or more of its branches do something ("Not yet." does nothing). */
 const exclusive = (n: GameSpec["dialogues"][number]["nodes"][number]) => n.choices.filter((c) => c.do.length > 0).length >= 2;
 
-/** Flags only a branch of an exclusive choice sets: a rule on one of them belongs to that branch. */
 function choiceFlags(spec: GameSpec, world: BuiltWorld): Set<string> {
   const only = new Map<string, boolean>();
   const set = (f: string, byChoice: boolean) => only.set(f, (only.get(f) ?? true) && byChoice);
@@ -106,7 +63,7 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
   const flags = new Set<string>();
   const bosses = new Set<string>();
   const npcs = new Set<string>();
-  const met = new Set<string>(); // spec object ids and enemy ids met
+  const met = new Set<string>();
   const taken = new Set<string>();
   const opened = new Set<string>();
   const fired = new Set<string>();
@@ -143,7 +100,6 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
   const spend = (item: string, n: number) => {
     if (renewable.has(item)) return;
     counts.set(item, Math.max(0, (counts.get(item) ?? 0) - n));
-    // Spent copies leave the "where from" record oldest-first, so it describes what is still held.
     let left = n;
     for (const [k, v] of held.get(item) ?? []) {
       if (left <= 0) break;
@@ -165,15 +121,12 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
       default: return true;
     }
   };
-  /** Try to open a gate held by `key`; consumes a key. */
   const tryOpen = (key: string, g: { kind: string; ref: string; n: number }, area: Area, label: string): boolean => {
     if (opened.has(key)) return true;
     if (!gateMet(g, area)) {
       blocked.set(key, { gate: g, area, label, have: have(g.ref), from: fromOf(g.ref) });
       return false;
     }
-    // Keys are not spent here: a door object and its connection share one key, and the
-    // static solver already checks key order and consumption.
     opened.add(key);
     blocked.delete(key);
     changed = true;
@@ -192,8 +145,6 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
   };
   const areaOfRegion = (region: string) => (world.areas[region] ? region : Object.values(world.areas).find((a) => a.regionId === region)?.id ?? "");
 
-  /* ---------------------------------------------------------- spec actions */
-  /** `noItems`: run a choice branch's effects but not its item grants (strict counts take those from `branchGives`). */
   const run = (actions: Action[], from: string, repeat: boolean, noItems = false) => {
     for (const a of actions) {
       switch (a.do) {
@@ -212,7 +163,6 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
     }
   };
   const once = (key: string, fn: () => void) => { if (!fired.has(key)) { fired.add(key); changed = true; fn(); } };
-  /** Items a choice branch gives, directly or through rules on the flags it sets. */
   const branchGives = (acts: Action[]): Map<string, number> => {
     const m = new Map<string, number>();
     const add = (list: Action[]) => { for (const a of list) if (a.do === "give_item" || a.do === "spawn_item") m.set(a.ref, (m.get(a.ref) ?? 0) + Math.max(1, a.n)); };
@@ -224,7 +174,6 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
     for (const node of d.nodes) {
       run(node.do, from, false);
       if (!strict || !exclusive(node)) { for (const c of node.choices) run(c.do, from, false); continue; }
-      // Only what every committing branch gives is certain.
       const branches = node.choices.filter((c) => c.do.length > 0);
       for (const c of branches) run(c.do, from, false, true);
       const gives = branches.map((c) => branchGives(c.do));
@@ -232,13 +181,10 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
     }
   };
 
-  /* --------------------------------------------------------------- start */
   for (const it of spec.player.items) gain(it.item, it.n, "start items");
   for (const q of spec.quests) if (q.auto) quests.set(q.id, 0);
   enter(world.startArea, world.startAnchor);
 
-  // The worldgen reach models treat breakable tiles as passable. A player with no
-  // attack cannot break them (top view), so for them those tiles are walls.
   const solidBreakables = new Map<string, Area>();
   const geometry = (a: Area): Area => {
     if (canDamage || a.view !== "top") return a;
@@ -258,7 +204,6 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
     if (t) return t;
     stats.reaches++;
     const st = { abilities: new Set(moves), closed };
-    // An arrival already inside an earlier arrival's reach adds nothing.
     if (a.view === "side") {
       const j = jumper(spec.player, moves);
       const rs: ReturnType<typeof sideReach>[] = [];
@@ -277,7 +222,6 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
       }
       t = (x, y, far) => seen.some((sn) => topTouch(sn, a, x, y, far ? 3 : 1));
     }
-    // Spawns and exit cells are asked about again on every pass; remember the answers.
     const raw = t;
     const memo = new Map<number, boolean>();
     t = (x, y, far) => {
@@ -293,7 +237,6 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
   const referenced = new Set<string>();
   for (const q of spec.quests) for (const st of q.stages) { referenced.add(st.objective.ref); referenced.add(st.objective.to); }
   for (const r of spec.rules) referenced.add(r.ref);
-  /** Spawns whose discovery can change a count, a flag, a quest or the map. */
   const relevant = (s: Spawn): boolean => {
     switch (s.kind) {
       case "pickup": case "npc": case "boss": return true;
@@ -329,7 +272,6 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
     changed = false;
     for (const id of [...entered.keys()]) {
       const a = world.areas[id]!;
-      // Skip areas with nothing left to find: every relevant spawn taken and every exit followed.
       const pending = a.spawns.some((s) => relevant(s) && !taken.has(`${a.id}:${s.uid}`))
         || a.exits.some((e) => !entered.get(e.toArea)?.has(world.areas[e.toArea]?.anchors[e.toAnchor] ? e.toAnchor : "start"));
       if (!pending) continue;
@@ -340,7 +282,6 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
       }
       const touch = reach(a, closed);
       for (const s of a.spawns) {
-        // Spawn uids are unique within an area only.
         const uid = `${a.id}:${s.uid}`;
         if (taken.has(uid)) continue;
         if (!touch(s.x, s.y, s.kind === "boss" || (s.kind === "enemy" && !!spec.enemies.find((e) => e.id === s.ref)?.flying))) continue;
@@ -392,13 +333,10 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
       }
     }
 
-    // Open worlds: what blocks drop and recipes make is renewable (mined and crafted without limit, as the
-    // progression solver treats it); without this a gate asking for a crafted tool or torch iron read as short.
     if (spec.open) {
       for (const b of spec.blocks ?? []) for (const d of b.drops) forever(d.item);
       for (const r of spec.recipes ?? []) forever(r.item);
     }
-    // Spec-level sources whose place is now reached.
     for (const n of spec.npcs) {
       if (!npcs.has(n.id)) continue;
       const d = spec.dialogues.find((x) => x.id === n.dialogue);
@@ -425,8 +363,6 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
       })();
       if (ok) once(`rule:${ri}`, () => run(r.do, `rule ${r.id}`, !r.once, r.on === "flag_set" && byChoice.has(r.ref)));
     });
-    // Deliveries spend copies, so (unless strict) they wait until everything else has settled:
-    // a player can open a door or finish a collect stage first and deliver afterwards.
     const settled = strict || !changed;
     let delivered = false;
     for (const q of spec.quests) {
@@ -452,7 +388,6 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
     }
   }
 
-  /* ---------------------------------------------------------- shortfalls */
   const shortfalls: Shortfall[] = [];
   for (const [key, b] of blocked) {
     if (b.gate.kind !== "items" || opened.has(key) || have(b.gate.ref) >= b.gate.n) continue;
@@ -467,7 +402,7 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
     const o = q.stages[k]!.objective;
     if ((o.type === "collect" || o.type === "deliver") && have(o.ref) < o.n) {
       const reached = o.type === "collect" || npcs.has(o.to) || met.has(o.to);
-      if (!reached) return; // the stall is not about counts
+      if (!reached) return;
       shortfalls.push({
         kind: o.type, item: o.ref, need: o.n, have: have(o.ref), heldFrom: fromOf(o.ref),
         path: `quests[${qi}].stages[${k}].objective.n`, where: `quest ${q.id} stage ${k + 1} ("${q.stages[k]!.text}")`,
@@ -496,7 +431,6 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
   };
 }
 
-/** Spec path of the `n` of the gate a world door or exit came from. */
 function gatePath(spec: GameSpec, area: Area, key: string, g: { kind: string; ref: string; n: number }): string {
   const ri = spec.regions.findIndex((r) => r.id === area.regionId);
   if (!key.startsWith("exit:")) {

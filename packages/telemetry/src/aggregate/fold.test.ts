@@ -10,7 +10,6 @@ CLOSED.stages.m_x = ["escort"];
 CLOSED.main = [...CLOSED.main, "m_x"].sort();
 const foldBatch = (acc: GameAcc, b: TelemetryBatch) => foldSanitized(acc, sanitizeBatch(b, CLOSED).batch);
 
-
 describe("fold", () => {
   const batches = synthSessions(GAME, 40, 11);
 
@@ -48,7 +47,6 @@ describe("fold", () => {
     const v = acc.versions["1"]!;
     expect(v.resumes).toBeGreaterThan(0);
     expect(v.resumesBare).toBe(0);
-    // Every synthetic session ends with a win or with exactly one quit not taken back.
     const terminal = Object.values(v.quitHist).reduce((s, n) => s + n, 0);
     expect(terminal + v.won).toBe(40);
     expect(v.quits - v.resumes + v.won).toBe(40);
@@ -67,7 +65,6 @@ describe("fold", () => {
     expect({ cs: g.cs, w: g.w, h: g.h }).toEqual({ cs: base[0]!.grid![0]!.cs, w: base[0]!.grid![0]!.w, h: base[0]!.grid![0]!.h });
     expect(g.n).toBe(2);
     expect(one.versions["1"]!.gridDrop).toBe(0);
-    // Cell indices outside the grid go too.
     const outside = { ...base[0]!, grid: [{ ...base[0]!.grid![0]!, c: [g.w * g.h, 7, 0, 3] }] };
     expect(sanitizeBatch(outside, CLOSED).batch.grid![0]!.c).toEqual([0, 3]);
   });
@@ -127,14 +124,12 @@ describe("people", () => {
     let s = 0;
     for (const b of batches) {
       if (b.seq === 0) s++;
-      // Every other session is a new sender; a later batch marked newSender adds nothing.
       const mark = b.seq === 0 ? s % 2 === 1 : true;
       fold(whole, b, mark);
       fold(halves[s % 2]!, b, mark);
     }
     expect(whole.versions["1"]!.people).toBe(6);
     expect(canonical(mergeAcc(structuredClone(halves[0]!), halves[1]!))).toEqual(canonical(whole));
-    // Automated sessions never add a person.
     const auto = newGameAcc(GAME.id);
     for (const b of batches) fold(auto, { ...b, auto: true }, b.seq === 0);
     expect(auto.auto!["1"]!.people).toBe(0);

@@ -1,26 +1,3 @@
-/**
- * The `tail` objective: follow NPC `ref` to landmark `to` without being noticed and
- * without losing them.
- *
- * - The target is the NPC's world spawn, brought live and pinned for the stage (as an
- *   escort is). When the stage's begin actions spawn a vehicle (`spawn_vehicle`), the
- *   target drives it: the NPC rides hidden inside and the vehicle follows the roads to
- *   the destination through the vehicle system's route driving (as a fleeing chase
- *   target does), at STORY.tailDrive of the player's vehicle's top speed (on foot, of
- *   the fastest common car). On foot the target walks the road route at STORY.tailWalk
- *   of the player's walking speed, steering round what is in the way.
- * - The target waits where it stands until the player comes within STORY.tailStart
- *   (tailStartDrive when it drives), so a tail starts in sight, wherever the stage was
- *   taken and on every retry.
- * - Closer than STORY.tail.near (nearDrive when it drives, and then only from behind
- *   its car, not when meeting it head on, and only from a car moving its way faster than
- *   STORY.tailFollow, not one it drove past at the kerb; sneaking shrinks the walking distance by
- *   STORY.sneakSight) fills the target's notice over STORY.noticeFill; full fails the
- *   stage as spotted. Further than `far` (farDrive) for STORY.tail.lostSeconds fails it
- *   as lost. The target arriving completes the stage.
- * - A retry puts the NPC back where the stage found it (the mission system already puts
- *   the player back and spawns the begin actions' vehicle again).
- */
 import { Flag, MISSION, STORY, TOP, type Objective, type QuestStage } from "@gen/spec";
 import { setFlag, type Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -41,7 +18,6 @@ import { isSneaking } from "./stealth";
 
 const PIN = "story";
 
-/** The NPC entity a tail follows, brought live when it is a world spawn of this area. */
 export function tailNpc(g: Game, ref: string, bring: boolean): Entity | undefined {
   for (const e of g.d.state.entities as Entity[]) if (e.kind === "npc" && e.ref === ref && !e.gone) return e;
   if (!bring) return undefined;
@@ -49,12 +25,10 @@ export function tailNpc(g: Game, ref: string, bring: boolean): Entity | undefine
   return sp ? ensureLive(g, sp.uid, PIN) ?? undefined : undefined;
 }
 
-/** The vehicle a stage's begin actions spawn for the target, "" for a tail on foot. */
 export function tailVehicleRef(st: QuestStage | undefined): string {
   return st?.begin?.find((a) => a.do === "spawn_vehicle" && a.ref)?.ref ?? "";
 }
 
-/** The current tail stage, if one is active: its quest, stage definition and record. */
 export function activeTail(g: Game): { quest: string; st: QuestStage; o: Objective; rec: TailData | null } | null {
   for (const q of g.d.quests) {
     if (q.state !== "active") continue;
@@ -66,7 +40,6 @@ export function activeTail(g: Game): { quest: string; st: QuestStage; o: Objecti
   return null;
 }
 
-/** The live entity the player follows: the target's vehicle while it drives, else the NPC. */
 export function tailTarget(g: Game, rec: TailData | null, o: Objective): Entity | undefined {
   if (rec?.veh) {
     const v = g.get(rec.veh);
@@ -76,14 +49,12 @@ export function tailTarget(g: Game, rec: TailData | null, o: Objective): Entity 
   return e && !(e.flags & Flag.Hidden) ? e : undefined;
 }
 
-/** Distances for this tail: near and far, and the start distance (driving or on foot). */
 export function tailBand(g: Game, rec: TailData | null): { near: number; far: number; start: number } {
   const drive = !!rec?.veh;
   const near = (drive ? STORY.tail.nearDrive : STORY.tail.near) * (!drive && isSneaking(g) ? STORY.sneakSight : 1);
   return { near, far: drive ? STORY.tail.farDrive : STORY.tail.far, start: drive ? STORY.tailStartDrive : STORY.tailStart };
 }
 
-/** Start (or restart, on a retry) the record of a tail stage. */
 function beginTail(g: Game, quest: string, stage: number, st: QuestStage, old: TailData | null): TailData | null {
   const o = st.objective;
   const npc = tailNpc(g, o.ref, true);
@@ -101,7 +72,6 @@ function beginTail(g: Game, quest: string, stage: number, st: QuestStage, old: T
   };
   const vref = tailVehicleRef(st);
   if (vref) {
-    // The begin actions spawned it (tagged with the quest): the target gets in and drives it.
     const v = tagged(g, quest).find((e) => e.kind === "vehicle" && e.ref === vref && e.ai.owStage === stage && e.alive);
     if (v) {
       rec.veh = v.id;
@@ -120,24 +90,18 @@ function beginTail(g: Game, quest: string, stage: number, st: QuestStage, old: T
   return rec;
 }
 
-/**
- * The car stood where the stage spawned it, facing any way: point it along the route it was just
- * ordered, as a driver pulls out. Set off backwards, it swings its nose into the first corner's wall.
- */
 function pullOut(v: Entity): void {
   const pts = (v.ai.c as { pts?: { x: number; y: number }[] } | undefined)?.pts ?? [];
   const lead = pts.find((p) => Math.hypot(p.x - v.x, p.y - v.y) > 2);
   if (lead && Math.hypot(v.vx, v.vy) < 0.1) v.dir = Math.atan2(lead.y - v.y, lead.x - v.x);
 }
 
-/** The car is on the last leg of its route order: past the road point nearest the place, on the way across. */
 function offRoad(v: Entity): boolean {
   const c = v.ai.c as { m?: string; pts?: unknown[]; pi?: number } | undefined;
   const n = c?.m === "route" ? (c.pts?.length ?? 0) : 0;
   return n >= 2 && (c!.pi ?? 0) >= n - 1;
 }
 
-/** Share of its top speed the target's vehicle drives at. */
 function driveShare(g: Game, ref: string): number {
   const own = vehicleSpeed(g.spec, ref);
   if (own <= 0) return 1;
@@ -150,14 +114,12 @@ function driveShare(g: Game, ref: string): number {
 
 const nameOf = (g: Game, ref: string) => npcName(knowledge(g), ref);
 
-/** The player's speed (their vehicle's, at the wheel) along the unit heading (hx, hy), tiles a second. */
 function followSpeed(g: Game, hx: number, hy: number): number {
   const pv = missionDeps().vehicle(g);
   const e = (pv ? g.get(pv.id) : undefined) ?? g.player;
   return e.vx * hx + e.vy * hy;
 }
 
-/** Per playing tick, after the mission system: move the target, measure the gap, fail or finish. */
 export function tickTail(g: Game): void {
   const t = activeTail(g);
   const d = story(g);
@@ -169,7 +131,6 @@ export function tickTail(g: Game): void {
   const s = stageOf(g, t.quest);
   if (!s || s.pending || g.d.state.mode !== "playing") return;
   let rec = t.rec;
-  // A retried stage restarts its clock: the tail starts over from where the stage found the target.
   if (!rec || s.t < rec.lastT) rec = beginTail(g, t.quest, q.stage, t.st, rec);
   if (!rec) return;
   rec.lastT = s.t;
@@ -199,8 +160,6 @@ export function tickTail(g: Game): void {
     }
   } else if (npc && rec.go) walk(g, npc, rec);
   else if (npc) npc.vx = npc.vy = 0;
-  // Arrived: the target is at the destination, or its car has left the road where the road comes nearest
-  // it (the place itself can lie off the road, beyond what a car reaches).
   const r = v ? MISSION.arriveRadius * 2 : MISSION.arriveRadius + 1;
   if (dest && dest.area === g.area.id && (Math.hypot(target.x - dest.x, target.y - dest.y) <= r || (v && rec.go && offRoad(v)))) {
     rec.done = 1;
@@ -213,15 +172,10 @@ export function tickTail(g: Game): void {
     g.d.guideDirty = true;
     return;
   }
-  // Too close fills their notice; too far for too long loses them. A driving target notices a car on its
-  // tail (in its mirrors), not one it meets coming the other way: its route can lead back past the player.
-  // "Ahead" is the way the car moves: backing out of a dead end, its mirrors face the way it reverses.
   const sp = v ? Math.hypot(v.vx, v.vy) : 0;
   const hx = v ? (sp > 0.5 ? v.vx / sp : Math.cos(v.dir)) : 0;
   const hy = v ? (sp > 0.5 ? v.vy / sp : Math.sin(v.dir)) : 0;
   const ahead = !!v && v.alive && hx * (p.x - v.x) + hy * (p.y - v.y) > 0;
-  // A car is on its tail only while it moves the target's way: one the target met head on and drove past
-  // (the player pulled in to let it by) is a car at the kerb, not a follower, until it turns and comes after it.
   const following = !v || followSpeed(g, hx, hy) > STORY.tailFollow;
   if (rec.go && dist < band.near && !ahead && following) rec.notice = Math.min(1, rec.notice + g.dt / STORY.noticeFill);
   else rec.notice = Math.max(0, rec.notice - g.dt / STORY.noticeDrain);
@@ -236,11 +190,6 @@ export function tickTail(g: Game): void {
   else if (rec.lostT >= STORY.tail.lostSeconds) failStage(g, t.quest, `You lost ${name}.`);
 }
 
-/**
- * The walking target, where the tail left it. Leaving the open area (an interior and back)
- * drops its live entities, and the NPC comes back from its world spawn at its home: put it
- * back where it was walking, pinned, so the tail goes on rather than lost at once.
- */
 function walker(g: Game, rec: TailData, ref: string): Entity | undefined {
   if (rec.veh) return tailNpc(g, ref, false);
   const npc = tailNpc(g, ref, !!g.area.open);
@@ -262,21 +211,13 @@ function walker(g: Game, rec: TailData, ref: string): Entity | undefined {
 
 const walkSpeed = (g: Game) => (g.moveSpeed || TOP.moveSpeed[2]!) * STORY.tailWalk;
 
-/** Seconds without headway before the target steps aside, and how long a sidestep lasts. */
 const STALL = 0.4;
 const DODGE = 0.8;
 
-/** Seconds a walking target may stay within BOX_R tiles of one spot before it slips past what boxes it in. */
 const BOXED = 4;
 const BOX_R = 1.5;
-/** How far along its route (tiles) a boxed-in walker may slip to a free spot. */
 const SLIP = 5;
 
-/**
- * Two parked cars either side of a walking target (the player's own left at the kerb, round A acceptance on
- * the city, seed 4) box it in: sidesteps only bounce it between them. After BOXED seconds in one spot it
- * slips through to the first free spot along its route within SLIP tiles, as a person squeezes between cars.
- */
 function unbox(g: Game, npc: Entity, rec: TailData): void {
   if (rec.bx === undefined || rec.by === undefined || Math.hypot(npc.x - rec.bx, npc.y - rec.by) > BOX_R) {
     rec.bx = npc.x;
@@ -287,7 +228,6 @@ function unbox(g: Game, npc: Entity, rec: TailData): void {
   rec.bt = (rec.bt ?? 0) + g.dt;
   if (rec.bt < BOXED) return;
   rec.bt = 0;
-  // Along the route from where it stands, half a tile at a time: the first free spot past BOX_R.
   let ax = npc.x;
   let ay = npc.y;
   let walked = 0;
@@ -312,14 +252,12 @@ function unbox(g: Game, npc: Entity, rec: TailData): void {
   }
 }
 
-/** Walk the road route toward the destination. */
 function walk(g: Game, npc: Entity, rec: TailData): void {
   unbox(g, npc, rec);
   while (rec.pi < rec.path.length) {
     const pt = rec.path[rec.pi]!;
     if (rec.pi === rec.path.length - 1) break;
     const d = Math.hypot(pt.x - npc.x, pt.y - npc.y);
-    // A car parked on the corner covers the point itself: beside the car is as near as anyone gets.
     const cover = d > 1.2 ? coveredBy(g, npc, pt) : 0;
     if (d > 1.2 && !(cover && d < cover + 1.5)) break;
     rec.pi++;
@@ -332,8 +270,6 @@ function walk(g: Game, npc: Entity, rec: TailData): void {
   const speed = walkSpeed(g);
   const round = roundVehicle(g, npc, pt.x, pt.y);
   steer(npc, g, round?.x ?? pt.x, round?.y ?? pt.y, speed);
-  // Something the grid does not hold (a parked car) blocks the way: step aside, to one side and then the
-  // other on the next stall, as a person walks round a car rather than into it.
   if (!rec.dodge && (rec.stall ?? 0) > STALL) {
     rec.dodge = DODGE;
     rec.side = rec.side === 1 ? -1 : 1;
@@ -356,15 +292,12 @@ function walk(g: Game, npc: Entity, rec: TailData): void {
   if (npc.vx || npc.vy) npc.dir = Math.atan2(npc.vy, npc.vx);
 }
 
-/** How far ahead (tiles) a walking target looks for a vehicle standing in its way. */
 const ROUND_LOOK = 3;
 
-/** Vehicles near (x, y) within `r` tiles. */
 function vehiclesNear(g: Game, x: number, y: number, r: number): Entity[] {
   return g.spatial.query(x - r, y - r, x + r, y + r, g.q3).filter((o) => o.kind === "vehicle" && o.alive && !o.gone);
 }
 
-/** The reach (tiles from the point) of a vehicle standing on route point `pt` that the walker cannot step onto, 0 if none. */
 function coveredBy(g: Game, npc: Entity, pt: { x: number; y: number }): number {
   const nr = Math.max(npc.w, npc.h) / 2;
   for (const o of vehiclesNear(g, pt.x, pt.y, 3)) {
@@ -374,12 +307,6 @@ function coveredBy(g: Game, npc: Entity, pt: { x: number; y: number }): number {
   return 0;
 }
 
-/**
- * A vehicle standing across the straight way to (tx, ty) within ROUND_LOOK tiles (a car parked on the
- * kerb or across the corner): the point beside it to walk to first, on the side of the line the car leaves
- * free, or the other side when that one is a wall. The grid path the target steers by does not hold cars,
- * so without this it walks into the car, is pushed back and sidesteps for ever.
- */
 function roundVehicle(g: Game, npc: Entity, tx: number, ty: number): { x: number; y: number } | null {
   const dx = tx - npc.x;
   const dy = ty - npc.y;
@@ -402,7 +329,6 @@ function roundVehicle(g: Game, npc: Entity, tx: number, ty: number): { x: number
   }
   if (!best) return null;
   const clear = best.r + nr + 0.45;
-  // `side` is the car's offset along the normal (-uy, ux): pass it on the other side of its centre first.
   const first = best.side >= 0 ? -1 : 1;
   for (const s of [first, -first]) {
     const x = best.o.x - uy * s * clear + ux * 0.2;
@@ -412,7 +338,6 @@ function roundVehicle(g: Game, npc: Entity, tx: number, ty: number): { x: number
   return null;
 }
 
-/** The stage is over (passed, abandoned): the NPC stays where it is, unpinned and visible. */
 export function endTail(g: Game): void {
   const d = story(g);
   const rec = d.tail;
@@ -432,14 +357,12 @@ export function endTail(g: Game): void {
   }
 }
 
-/** Progress of a tail objective: 1 once the target arrived. */
 export function tailProgress(g: Game, quest: string): number {
   const rec = story(g).tail;
   const q = g.d.quests.find((x) => x.id === quest);
   return rec && q && rec.quest === quest && rec.stage === q.stage && rec.done ? 1 : 0;
 }
 
-/** The tail's part of the stealth view. */
 export function tailView(g: Game): { tail: number; target?: number; dist: number; near: number; far: number; lost: number; notice: number } | null {
   const t = activeTail(g);
   if (!t) return null;
@@ -453,7 +376,6 @@ export function tailView(g: Game): { tail: number; target?: number; dist: number
   return e ? { ...out, target: e.id } : out;
 }
 
-/** The fail lines a tail stage adds to the mission panel. */
 export function tailFailTexts(g: Game, o: Objective): string[] {
   const name = nameOf(g, o.ref);
   return [`Do not let ${name} see you`, `Do not lose ${name}`];

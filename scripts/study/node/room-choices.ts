@@ -1,4 +1,3 @@
-// Count upgrade choices and level-ups in each run world of a roguelite (#220, #221): node_modules/.bin/tsx scripts/study/node/room-choices.ts <bundle.json> [sim version]
 import { readFileSync } from "node:fs";
 import { createSim } from "../../../packages/sim/src/index.ts";
 import { buildWorld } from "../../../packages/worldgen/src/index.ts";

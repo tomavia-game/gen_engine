@@ -1,53 +1,27 @@
-/**
- * Which visual states a game's mechanics can reach (feedback round, stream B; the visual plan).
- *
- * A pure, fast walk over the compiled spec: for every state in `VISUAL_STATES` (packages/spec/src/visuals.ts)
- * that something in this game can put on screen, one need naming the subject (a spec id, or "*" for
- * "anything of that family"), the mechanic that reaches it, a rough weight of how often a player sees it,
- * and the slot keys whose art would cover it, most specific first.
- *
- * It lives in @gen/verify, not in the pipeline, because the static check `visual.state_uncovered` needs it
- * and verify cannot import the pipeline; it needs only @gen/spec. The pipeline re-exports it
- * (packages/pipeline/src/visuals/reach.ts) and classes each need against the resolved assets.
- *
- * The vocabulary tables below are keyed by every vocab id, with an explicit "none" for ids that reach no
- * state, so a new archetype, pattern, weapon kind, object type, element or block kind fails to compile
- * here (and fails reach.test.ts) until someone decides what it shows.
- */
 import type {
   AnimName, BlockKind, BossPattern, ElementId, EnemyArchetype, FxName, GameSpec, ObjectType, WeaponKind,
 } from "@gen/spec";
 import { WRECK_CLASS_OF, isOpenWorld, openTables, slot } from "@gen/spec";
 
-/** One state a game can reach, for one subject. */
 export interface VisualNeed {
-  /** `VisualStateDef.id`, such as "vehicle.wreck". */
   state: string;
-  /** A spec id (vehicle, enemy, boss, object, block id), "player", or "*" for the family as a whole. */
   subject: string;
-  /** The mechanic, in a few words: "vehicles take damage from crashes and guns". */
   why: string;
-  /** Rough weight of how often a player sees it; only used for ordering. */
   seen: number;
-  /** Slot keys whose art covers it, most specific first (`slot.state`, `slot.wreck`, `slot.fx`, a base slot with `frame`). */
   slots: string[];
-  /** For a state drawn as a frame of the base asset: the frame. A base slot covers the state only when its asset has it. */
   frame?: AnimName;
 }
 
 type Reach<K extends string> = Record<K, readonly string[] | "none">;
 
-/** Explosions and broken walls a player weapon kind makes. Ranged kinds that arc in the top view lob and explode too (see `arcs`). */
 export const WEAPON_REACH: Reach<WeaponKind> = {
   melee_swing: "none", melee_thrust: "none", melee_spin: "none",
   ranged_shot: "none", ranged_charge: "none", ranged_auto: "none", ranged_spray: "none", auto_shot: "none",
   thrown_bomb: ["world.explosion", "object.broken"],
   boomerang: "none", orbit: "none", aura: "none", heal_pulse: "none", none: "none",
 };
-/** Weapon kinds that fire through the shared shot (sim combat/weapons.ts `shoot`): with `arc` in the top view the shot is lobbed and explodes where it lands. */
 const ARC_LOBS = new Set<WeaponKind>(["ranged_shot", "ranged_charge", "ranged_auto", "auto_shot"]);
 
-/** States an enemy archetype reaches besides hurt and dead (which every enemy has). */
 export const ARCHETYPE_REACH: Reach<EnemyArchetype> = {
   walker: "none", chaser: "none", swarm: "none", splitter: "none",
   charger: ["enemy.tell"], hopper: ["enemy.tell"], flyer: ["enemy.tell"], shooter: ["enemy.tell"], turret: ["enemy.tell"],
@@ -57,7 +31,6 @@ export const ARCHETYPE_REACH: Reach<EnemyArchetype> = {
   exploder: ["enemy.tell", "world.explosion"],
 };
 
-/** States a boss pattern reaches besides the boss's hurt, tell and dead. */
 export const PATTERN_REACH: Reach<BossPattern> = {
   charge: "none", slam: "none", fan: "none", ring: "none", spiral: "none", aimed_burst: "none", summon: "none",
   laser_sweep: "none", leap: "none", teleport_strike: "none", wall: "none", spikes: "none", shield_phase: "none",
@@ -67,12 +40,10 @@ export const PATTERN_REACH: Reach<BossPattern> = {
   enrage: ["boss.enraged"],
 };
 
-/** The status state an element puts its target in (`<family>.<status>`). */
 export const ELEMENT_REACH: Record<ElementId, "burning" | "chilled" | "poisoned" | "shocked" | "none"> = {
   none: "none", arcane: "none", fire: "burning", ice: "chilled", poison: "poisoned", electric: "shocked",
 };
 
-/** States an object type shows (sim objects/index.ts: which anims it sets, which break). */
 export const OBJECT_REACH: Reach<ObjectType> = {
   chest: ["object.open", "object.closed"],
   door: ["object.open", "object.closed"],
@@ -89,7 +60,6 @@ export const OBJECT_REACH: Reach<ObjectType> = {
   storage: "none", garage: "none", race_gate: "none",
 };
 
-/** What breaking a block of a kind shows, and the debris it throws. Plants and crops are picked in one go: no cracks. */
 export const BLOCK_REACH: Record<BlockKind, { states: readonly string[]; debris?: FxName }> = {
   tree: { states: ["block.cracked", "block.mined"], debris: "debris_wood" },
   built: { states: ["block.cracked", "block.mined"], debris: "debris_wood" },
@@ -103,12 +73,10 @@ export const BLOCK_REACH: Record<BlockKind, { states: readonly string[]; debris?
   crop: { states: ["block.mined"] },
 };
 
-/** Behaviour steps (spec.behaviors) that reach a state. */
 const STEP_REACH: Record<string, readonly string[]> = {
   shoot_at_player: ["enemy.tell"], shoot_ring: ["enemy.tell"], explode: ["enemy.tell", "world.explosion"], play_tell: ["enemy.tell"],
 };
 
-/** Rough weights for ordering: the player's own states most, a rare object state least. */
 const SEEN: Record<string, number> = {
   "player.hurt": 100, "enemy.hurt": 90, "enemy.dead": 80, "enemy.tell": 70, "boss.hurt": 60, "boss.tell": 60,
   "world.explosion": 55, "vehicle.dented": 50, "vehicle.smoking": 40, "block.cracked": 45, "block.mined": 45,
@@ -119,7 +87,6 @@ const seenOf = (state: string, k = 1) => Math.round((SEEN[state] ?? 20) * k);
 
 const listOf = (r: readonly string[] | "none" | undefined): readonly string[] => (r && r !== "none" ? r : []);
 
-/** Every state the game's mechanics can reach, most seen first. Pure; a few hundred microseconds on the reference games. */
 export function reachableStates(spec: GameSpec): VisualNeed[] {
   const out: VisualNeed[] = [];
   const add = (n: VisualNeed) => out.push(n);
@@ -127,7 +94,6 @@ export function reachableStates(spec: GameSpec): VisualNeed[] {
   const top = spec.meta.view === "top";
   const regionBiome = new Map(spec.regions.map((r) => [r.id, r.biome]));
 
-  /* ---------------------------------------------------------------- vehicles */
   const { vehicles, blocks } = isOpenWorld(spec) ? openTables(spec) : { vehicles: [], blocks: [] };
   const wrecking = vehicles.filter((v) => WRECK_CLASS_OF[v.kind]);
   for (const v of wrecking) {
@@ -145,7 +111,6 @@ export function reachableStates(spec: GameSpec): VisualNeed[] {
     });
   }
 
-  /* ----------------------------------------------------- elements and blasts */
   const weapons = new Map(spec.weapons.map((w) => [w.id, w]));
   const behaviors = new Map(spec.behaviors.map((b) => [b.id, b]));
   const stepStates = (behaviorId: string): string[] => {
@@ -153,7 +118,6 @@ export function reachableStates(spec: GameSpec): VisualNeed[] {
     if (!b) return [];
     return b.states.flatMap((s) => [...s.enter, ...s.tick]).flatMap((st) => [...(STEP_REACH[st.do] ?? [])]);
   };
-  /** Elements the player's side deals (to enemies and bosses), and the explosions they cause. */
   const playerElements = new Set<string>();
   const explosionWhy: string[] = [];
   let playerBreaks = false;
@@ -171,11 +135,9 @@ export function reachableStates(spec: GameSpec): VisualNeed[] {
     explosionWhy.push("vehicles explode");
     playerElements.add("fire");
   }
-  /** Elements that reach the player. */
   const hostileElements = new Set<string>();
   if (wrecking.length) hostileElements.add("fire");
 
-  /* ------------------------------------------------------------------ enemies */
   for (const e of spec.enemies) {
     const base = slot.enemy(e.id);
     const extra = new Set([...listOf(ARCHETYPE_REACH[e.archetype]), ...(e.behavior ? stepStates(e.behavior) : [])]);
@@ -186,7 +148,6 @@ export function reachableStates(spec: GameSpec): VisualNeed[] {
     if (extra.has("world.explosion")) explosionWhy.push(`enemy ${e.id} explodes`);
   }
 
-  /* -------------------------------------------------------------------- bosses */
   for (const b of spec.bosses) {
     const base = slot.boss(b.id);
     add({ state: "boss.hurt", subject: b.id, why: "bosses are hit", seen: seenOf("boss.hurt"), slots: [slot.state(base, "hurt"), base], frame: "hurt" });
@@ -202,9 +163,6 @@ export function reachableStates(spec: GameSpec): VisualNeed[] {
     }
   }
 
-  /* ------------------------------------------------------------------ statuses */
-  // An element's status shows on whatever it hits: the player's side hits enemies and bosses (bosses are never
-  // stunned), the hostile side hits the player.
   for (const el of [...playerElements].sort()) {
     const st = ELEMENT_REACH[el as ElementId] ?? "none";
     if (st === "none") continue;
@@ -216,19 +174,16 @@ export function reachableStates(spec: GameSpec): VisualNeed[] {
     if (st !== "none") add({ state: `player.${st}`, subject: "player", why: `${el} damage from enemies or hazards`, seen: seenOf(`player.${st}`), slots: [] });
   }
 
-  /* ------------------------------------------------------------------- the hero */
   const hazards = spec.objects.some((o) => ["spikes", "saw", "flame_jet", "crusher", "laser_gate"].includes(o.type));
   if (spec.enemies.length || spec.bosses.length || hazards || wrecking.length) {
     add({ state: "player.hurt", subject: "player", why: "the hero takes damage", seen: seenOf("player.hurt"), slots: [slot.state(slot.player(), "hurt"), slot.player()], frame: "hurt" });
     add({ state: "player.dead", subject: "player", why: "the hero can die", seen: seenOf("player.dead"), slots: [slot.state(slot.player(), "dead"), slot.player()], frame: "dead" });
   }
 
-  /* ---------------------------------------------------------------- explosions */
   if (explosionWhy.length) {
     add({ state: "world.explosion", subject: "*", why: [...new Set(explosionWhy)].slice(0, 4).join("; "), seen: seenOf("world.explosion", Math.min(2, 0.5 + explosionWhy.length / 4)), slots: fx("explosion", "smoke") });
   }
 
-  /* ------------------------------------------------------------------- objects */
   const FRAME: Record<string, AnimName> = { "object.open": "open", "object.closed": "closed", "object.on": "on", "object.off": "off" };
   for (const o of spec.objects) {
     const biome = regionBiome.get(o.region);
@@ -243,12 +198,10 @@ export function reachableStates(spec: GameSpec): VisualNeed[] {
       });
     }
   }
-  // Weak wall tiles (regional layouts) break to the player's blasts and ground pounds.
   if (playerBreaks && spec.regions.some((r) => r.layout !== "top_open" && r.layout !== "top_interior")) {
     add({ state: "object.broken", subject: "*", why: "blasts and ground pounds break weak walls", seen: seenOf("object.broken"), slots: fx("debris_stone") });
   }
 
-  /* -------------------------------------------------------------------- blocks */
   for (const b of blocks) {
     const r = BLOCK_REACH[b.kind];
     for (const st of r.states) {

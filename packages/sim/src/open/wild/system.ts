@@ -1,9 +1,3 @@
-/**
- * Survival depth as an OpenSystem (order 32, after survival's block layer): needs, food,
- * animals and taming, crops, fishing. Every hook is a no-op for games that use none of
- * it (no `open.needs`, no `creatures`, no food, seed or rod items), so they play exactly
- * as before.
- */
 import { Button, Flag, type NeedsView, type UiCommand } from "@gen/spec";
 import { hasFlag, type Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -35,7 +29,6 @@ export const wildSystem: OpenSystem = {
   },
 
   active(_g, e) {
-    // A pet keeps up with the player wherever they go.
     return e.kind === "creature" && !!e.ai.tame && hasFlag(e, Flag.Ally);
   },
 
@@ -49,7 +42,6 @@ export const wildSystem: OpenSystem = {
     tickHunting(g);
     tickCrops(g);
     tickFishing(g);
-    // Interact, when nothing before took it this tick (a door, a person, a station, a vehicle).
     const P = g.d.pl;
     if (g.pressed(Button.Interact) && P.interactBuf > 0) {
       const pr = promptHere(g);

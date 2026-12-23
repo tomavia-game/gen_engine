@@ -1,17 +1,3 @@
-/**
- * Open-world stages (docs/OPENWORLD.md, "Generation").
- *
- * Right after the brief, alongside the four skeleton parts and the brief
- * extras: the top model writes the open world's settings (brief_open), which
- * include the plan of vehicle, faction and material names. Then the open
- * parts run in parallel on the mid model, each optional: sandbox (vehicles,
- * factions, pedestrians, guns' ammo; city, core and both), crafting (blocks,
- * recipes, tools, materials; survival and both) and missions (every open
- * world). A part that fails is filled by compile()'s code defaults.
- *
- * Whether a game is an open world, and whether open worlds are switched on,
- * is decided here too (openFamilyOf).
- */
 import { LAYOUTS, available, type OpenFamily } from "@gen/spec";
 import { openFamilyFor } from "@gen/design";
 import type { Axes } from "../authoring/axes";
@@ -31,30 +17,21 @@ import { runFleshPlan, stageFlesh } from "./flesh";
 import { fleshMissionsText } from "../prompts/flesh";
 import { storedContext } from "../context/stored";
 
-/**
- * Open worlds are generated when the engine can play them (the top_open layout
- * is enabled, which it is), or when PIPELINE_OPEN_WORLD=1 forces them on.
- * PIPELINE_OPEN_WORLD=0 switches them off (an operational kill switch): an
- * open-world request then becomes a regional top-view adventure.
- */
 export function openWorldsEnabled(env: Record<string, string | undefined>): boolean {
   if (env.PIPELINE_OPEN_WORLD === "0") return false;
   return env.PIPELINE_OPEN_WORLD === "1" || (available(LAYOUTS, "top") as string[]).includes("top_open");
 }
 
-/** The open-world family the axes ask for ("" for a regional game). */
 export function openFamilyOf(axes: Axes): OpenFamily | "" {
   const f = openFamilyFor(axes.genre, axes.secondaryGenre);
   if (f) return f;
   return axes.structure === "open_world" ? "core" : "";
 }
 
-/** Axes for a regional game when an open world was asked for but open worlds are off. */
 export function regionalFallback(axes: Axes): Axes {
   return { ...axes, view: "top", genre: "top_down_adventure", secondaryGenre: "", structure: "connected" };
 }
 
-/** The open world's settings and the shared name plan. Failure leaves code defaults (compile copes). */
 export async function stageBriefOpen(run: Run, brief: BriefOut): Promise<BriefOpenOut | null> {
   try {
     return await timed(run, "brief_open", () =>
@@ -70,7 +47,6 @@ export async function stageBriefOpen(run: Run, brief: BriefOut): Promise<BriefOp
   }
 }
 
-/** Ids for the names the open world's settings planned (vehicles, factions, materials). */
 export function openIdPlan(bo: BriefOpenOut | null): string {
   if (!bo) return "";
   const lines: string[] = [];
@@ -88,7 +64,6 @@ export function openIdPlan(bo: BriefOpenOut | null): string {
 }
 
 async function openPart<T>(run: Run, part: "sandbox" | "crafting" | "missions", schema: ReturnType<typeof sandboxSchema | typeof craftingSchema | typeof missionsSchema>, user: string): Promise<T | null> {
-  // Stored context (context/stored.ts: proven open-world set-ups from close published games); no context part when there is none.
   const refs = storedContext(run, "open");
   try {
     return await timed(run, part, () =>
@@ -104,20 +79,10 @@ async function openPart<T>(run: Run, part: "sandbox" | "crafting" | "missions", 
   }
 }
 
-/**
- * The open parts, in parallel, after the open world's settings. Missions are
- * written for every family; sandbox and crafting only where the family has them.
- *
- * With a story bible (stages/story.ts) the missions are written one call per act from
- * its mission plan, once the bible is there; sandbox and crafting do not wait for it.
- * `brief` is the brief with the bible's cast already added. Without a bible (or when it
- * failed) one call writes every mission, as before.
- */
 export async function stageOpenParts(run: Run, brief: BriefOut, briefOpen: BriefOpenOut | null, story: Promise<StoryOut | null> | StoryOut | null = null): Promise<OpenSections> {
   const family = run.open!;
   const b = JSON.stringify(brief);
   const plans = [`Id plan:\n${idPlan(brief)}`, openPlanText(openIdPlan(briefOpen)), briefOpen ? `Open-world settings:\n${JSON.stringify({ ...briefOpen, places: undefined })}` : ""].filter(Boolean).join("\n\n");
-  // The missions learn which systems and new objectives this game has (docs/FLESHOUT.md).
   const flesh = runFleshPlan(run);
   const missionPlans = [plans, flesh ? fleshMissionsText(flesh) : ""].filter(Boolean).join("\n\n");
   const user = (p: "sandbox" | "crafting" | "missions") => openPartUser(run.prompt, run.axes, family, b, p === "missions" ? missionPlans : plans, p);

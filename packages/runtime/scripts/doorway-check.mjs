@@ -1,28 +1,3 @@
-// Issue #132: leaving (and entering) a building must not show a black 3D world while the sim runs on.
-// Serves dev/doorway.html (the real sim and renderer driven like the play page's controller: rAF, the
-// same FixedStep, `setArea` not awaited) with Fog and Rye's published bundle and the repo's library,
-// walks the player into an interior and out again, and measures from the `area` event to the first
-// frame that shows the new area drawn: the share of the view that is not black, against the same
-// view's share before the door (the street at that hour, the room).
-//
-//   scripts/heavy.sh --browser node packages/runtime/scripts/doorway-check.mjs [--out DIR] [--handin]
-//     --cameras overhead,chase   --interior int_blue_anchor_bar   --bundle <path from repo root>
-//     --frames N   the exit must be drawn within N frames (default 2, see below)
-//     --handin     also write the pictures (the room; the view 0.5 s of sim time after walking out) to
-//                  docs/feedback/streams/b-visuals/interior-exit/
-//     --tag NAME   the picture name's suffix (before / after)
-//     --r2d        the 2D renderer instead
-//
-// Pass (one line per camera and direction): the new area is drawn (lit share at least LIT_RATIO of
-// its own settled share) soon enough after the `area` event.
-//   exit:  within N frames (default 2: the frame of the event or the next). The open world is kept
-//          while the player is indoors, so it is back on screen at once; the frame of the event may
-//          still be the room's, nothing later. Counted in frames because that is independent of how
-//          fast the machine draws (software WebGL here runs at about 10 fps).
-//   enter: within ENTER_S of sim time. The room is built behind the renderer's transition fade, whose
-//          fade-out waits 0.4 s of wall time at most, and the sim runs no faster than the wall clock
-//          (FixedStep), so the bound is that wait plus the fade in. With --r2d the exit has the same
-//          bound: the 2D renderer rebuilds the street behind the fade (its art stays loaded indoors).
 import { createRequire } from "node:module";
 import { mkdir, writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
@@ -90,7 +65,6 @@ try {
     const err = await page.evaluate(() => window.__error);
     if (err) throw new Error(err);
     const E = (fn, a) => page.evaluate(fn, a);
-    // Wait (wall time, frames run on their own) until the condition holds for `hold` rows.
     const waitRows = async (pred, hold, maxMs) => {
       const t0 = Date.now();
       for (;;) {
@@ -100,7 +74,6 @@ try {
         await sleep(250);
       }
     };
-    // The street settles (streaming, art) before the door.
     await sleep(3000);
     await E(() => window.__door.clear());
     let rows = await waitRows((r) => r.shown === "open", 20, 60000);
@@ -119,20 +92,17 @@ try {
         return { frames: Infinity };
       }
       const frames = i1 - i0, simS = (rows[i1].tick - rows[i0].tick) * TICK, wallMs = rows[i1].wall - rows[i0].wall;
-      // The 2D renderer rebuilds the street (its art stays resident), behind the same bounded fade as an entry.
       const ok = r2d ? simS <= ENTER_S : frames <= N;
       if (!ok) failed++;
       console.log(`${ok ? "PASS" : "FAIL"} ${dir} ${cam}: drawn ${frames} frames after the event (limit ${r2d ? `${ENTER_S} s sim` : N}), ${simS.toFixed(2)} s sim, ${(wallMs / 1000).toFixed(2)} s wall; ${dark} near-black frames; lit ${rows[i1].lit.toFixed(2)} vs settled ${base.toFixed(2)}`);
       return { frames, simS, wallMs, dark };
     };
 
-    // In: the room's own settled share is the bar (measured after it settles, then the entry is judged on it).
     await E(() => window.__door.clear());
     await E((id) => window.__door.door(id), interior);
     rows = await waitRows((r) => r.shown === interior && r.lit > 0.05, 30, 120000);
     const room = median(rows.slice(-20).map((r) => r.lit));
     {
-      // The room as it settled (stream K: a dark surround outside its walls, not the floor to the screen edge).
       const buf = Buffer.from((await E((w) => window.__door.shot(w), Number(arg("shotw", "320")))).split(",")[1], "base64");
       await writeFile(join(out, `room-${cam}-${tag}${r2d ? "-2d" : ""}.webp`), buf);
       if (handin) await writeFile(join(handDir, `room-${cam}-${tag}${r2d ? "-2d" : ""}.webp`), buf);
@@ -148,9 +118,7 @@ try {
       if (!ok) failed++;
       console.log(`${ok ? "PASS" : "FAIL"} enter ${cam}: drawn ${frames} frames after the event, ${simS.toFixed(2)} s sim (limit ${ENTER_S}), ${(wallMs / 1000).toFixed(2)} s wall; room lit ${room.toFixed(2)}`);
     }
-    // Out.
     await E(() => window.__door.clear());
-    // What the player sees half a second (30 ticks) of sim time after walking out.
     const firstOut = E((w) => window.__door.shotAfter("open", 30, w), 320);
     await E(() => window.__door.leave());
     await measure("exit", "open", street);

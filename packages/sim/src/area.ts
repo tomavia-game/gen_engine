@@ -1,7 +1,3 @@
-/**
- * Area loading: builds the grid, spatial hash and room lookup, instantiates
- * spawns (skipping ones the area memory says are gone) and places the player.
- */
 import type { Spawn } from "@gen/spec";
 import type { Entity } from "./entity";
 import type { Game } from "./game";
@@ -39,7 +35,6 @@ export function loadArea(g: Game, areaId: string, anchor: string, pos: { x: numb
     openLoad(g, true);
     return;
   }
-  // Clear the previous area's entities (the player persists).
   let j = 0;
   for (const e of list) {
     if (e.kind === "player" || e.ai.persist) list[j++] = e;
@@ -66,10 +61,8 @@ export function loadArea(g: Game, areaId: string, anchor: string, pos: { x: numb
   g.d.pl.safeX = p.x;
   g.d.pl.safeY = p.y;
 
-  // An open area streams its spawns by distance (S1 core, through openLoad); others spawn everything now.
   if (!area.open) {
     for (const sp of area.spawns) {
-      // A boss held back until the waves are done (worldgen top/arena.ts, #68) is there on a later visit.
       if ((sp.dormant && !(sp.kind === "boss" && mem.objs.waves?.done)) || mem.gone.includes(sp.uid)) continue;
       spawnFrom(g, sp, false);
     }
@@ -78,7 +71,6 @@ export function loadArea(g: Game, areaId: string, anchor: string, pos: { x: numb
   openLoad(g, false);
 }
 
-/** Instantiate one world spawn. `woken` marks dormant spawns brought in by ambush, waves or rules. */
 export function spawnFrom(g: Game, sp: Spawn, woken: boolean): Entity | null {
   let e: Entity | null = null;
   switch (sp.kind) {

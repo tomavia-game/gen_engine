@@ -1,24 +1,3 @@
-// Issue #209: the hero hidden behind a boundary bush in the regional top view. The regional harness on
-// the published game The Drowned Archive (docs/study/2026-12-14-b/bundles/drowned-archive.json, seed
-// 361983706, the issue's seed), with the real sim, the real 2D renderer and the art from the repo's
-// library, at its first frame with no input, before (`off=cover`: no scenery fade, the old ghost) and
-// after (render2d/cover.ts). Writes small webp shots and check.json to docs/feedback/streams/b-visuals/cover/.
-//
-// Checks, by pixels and by the renderer's own numbers:
-//  1. hero visible: the mean colour difference (0..255 per channel) inside the hero's drawn box between the
-//     frame and the same instant drawn without the hero (its sprite, ring and ghost hidden; the bush as it
-//     is) is above HERO_MIN after; the before value is printed (the fault: about the bush alone).
-//  2. the pin: the HUD's objective pin (ui/play/Waypoint.tsx, anchored by ui/waypoint.ts pinAnchorY at the
-//     renderer's drawnTop of the guide's target; 1.9 x 2.4 em at 16 px, 0.4 em above the anchor, bobbing
-//     0.35 em up) does not intersect the marked person's head box (the top 35% of its drawn sprite). The
-//     harness has no HUD, so the pin box is computed with the HUD's own function and drawn into the crop by
-//     this script; before is the old anchor (half the collider above the feet). Scenery covering the marked
-//     person (the lamp post in front of Mara) is faded after: its alpha is printed.
-//  3. back to full: after walking north out from behind the planting (the sim stepped with input), two
-//     more frames later every sprite that covered the hero at the first frame is back to its base alpha.
-//
-// Usage: node scripts/cover-shots.mjs [--out DIR] [--port 5233]
-// Run it through scripts/heavy.sh --browser: only one headless browser may run on the machine.
 import { createRequire } from "node:module";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -37,14 +16,7 @@ const arg = (name, def) => {
 const out = arg("out", join(repo, "docs/feedback/streams/b-visuals/cover"));
 const port = Number(arg("port", "5233"));
 const W = 960, H = 540;
-/**
- * Mean channel difference the hero must make inside its own box for it to count as visible. The box is
- * the sprite frame, so it includes transparent margins; 14 is about one and a half times the before value
- * (the hat tip plus the old pale ghost). The first bound tried was 18, chosen before looking; the after frame
- * measured 17.7 with the hero plainly readable in the crop, so it was lowered: see the README.
- */
 const HERO_MIN = 14;
-/** A pixel counts as the hero's when the frame and the frame without the hero differ by this (sum of RGB). */
 const PIX_THR = 60;
 const SEED = 361983706;
 
@@ -75,7 +47,6 @@ try {
     await page.waitForFunction(() => window.__ready || window.__error, null, { timeout: 900000 });
     const err = await page.evaluate(() => window.__error);
     if (err) throw new Error(err);
-    // The first frame of play: the sim held still while the area fades in (40 frames; the fade is drawing only).
     const m = await page.evaluate(async (thr) => {
       const r = window.__renderer, s = window.__sim, none = window.__noInput;
       const step = (input, n) => {
@@ -101,7 +72,6 @@ try {
         return { data: g.getImageData(0, 0, c.width, c.height).data, w: c.width, url: c.toDataURL("image/webp", 0.8), canvas: c };
       };
       const withHero = await pixels();
-      // The same instant without the hero: its body, ring and shadow (the root) and its ghost hidden.
       const g = ents.get(pe.id);
       const ghostWas = g.ghost?.visible ?? false;
       g.root.visible = false;
@@ -121,7 +91,6 @@ try {
       const cover = r.cur.cover;
       const fader = cover.fader;
       const covering = fader.index.covering(box).map((i) => ({ i, alpha: +fader.items[i].sprite.alpha.toFixed(3), base: fader.items[i].base }));
-      // A 2x crop around the hero (and the people north of it), for the README.
       const cw = 240, ch = 160, cx = Math.round((rect.x0 + rect.x1) / 2 - cw / 2), cy = Math.round(rect.y1 - ch + 20);
       const crop = document.createElement("canvas");
       crop.width = cw * 2;
@@ -130,7 +99,6 @@ try {
       cg.imageSmoothingEnabled = false;
       cg.drawImage(withHero.canvas, cx, cy, cw, ch, 0, 0, cw * 2, ch * 2);
       const cropUrl = crop.toDataURL("image/webp", 0.82);
-      // The guide's target (Mara at the start): the pin box, her head box and what covers her.
       const PIN = window.__pin, EM = 16;
       const tgt = st.guide?.target ?? null;
       let pin = null;
@@ -151,7 +119,6 @@ try {
         pin = { label: tgt.label, entity: tgt.entity, feet: [me.x, me.y], collider: me.h, drawnTop: +(r.drawnTop(tgt.entity) ?? NaN).toFixed(3), marker: !!mg.marker?.visible, anchor: +anchor.toFixed(3), head, pinBox: pb, gapPx: +(head.y0 - pb.y1).toFixed(1), intersects: hit, coveringAlphas: covering };
         pinBoxes.push(pb);
       }
-      // A 2x crop around the marked person with the pin drawn where the HUD puts it.
       let markUrl = null;
       if (pin) {
         const mw = 160, mh = 170;
@@ -181,13 +148,11 @@ try {
         markUrl = mc.toDataURL("image/webp", 0.82);
       }
       const first = { cropUrl, markUrl, pin, feet: [pe.x, pe.y], box, rect, heroDiff: n ? sum / n : 0, heroPixels: n ? +(hit / (n / 3)).toFixed(3) : 0, playerCover: +fader.playerCover.toFixed(3), wallCover: +cover.wall(box).toFixed(3), ghostAlpha: g.ghost ? +g.ghost.alpha.toFixed(3) : null, ghostVisible: !!g.ghost?.visible, ghostTint: g.ghost ? "#" + g.ghost.tint.toString(16).padStart(6, "0") : null, covering, shot: withHero.url, faderSprites: fader.items.length };
-      // Walk north (up the screen) out from behind the planting, then two more frames.
       step({ ...none, moveY: -1 }, 50);
       step(none, 2);
       const st2 = s.state, pe2 = st2.entities.find((e) => e.id === st2.player.entity);
       const box2 = ents.coverSubjects(undefined, [])[0];
       const back = first.covering.map(({ i }) => ({ i, alpha: +fader.items[i].sprite.alpha.toFixed(3), base: fader.items[i].base, coversNow: fader.index.covering(box2).includes(i) }));
-      // And when it has eased all the way (the ease is about 70 ms half-life, so 30 frames is plenty).
       step(none, 30);
       const settled = first.covering.map(({ i }) => +fader.items[i].sprite.alpha.toFixed(3));
       return { ...first, walked: [pe2.x, pe2.y], back, settled, fadingAfter: fader.fading };

@@ -1,15 +1,3 @@
-/**
- * Blind pairs for judging the library by eye, not by word overlap:
- *   tsx scripts/art-pairs.ts <manifest before> <out dir> [--per 24] [--seed 7]
- *
- * Every stored game (smoke-results/ and the fixtures) is resolved twice, against the manifest
- * given (the library before a round of new art) and against the library as it is. For slots
- * whose picture changed it writes sheets of pairs: the look the game asked for, and the two
- * pictures as A and B in an order drawn from the seed. `key.json` holds which side is which
- * and is not shown to the judge; `score` reads the judges' answers:
- *   tsx scripts/art-pairs.ts score <out dir> <answers.json>...
- * An answers file is { "<pair id>": "A" | "B" | "tie" }.
- */
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,7 +8,6 @@ import { allNeeds, resolveNeeds } from "../src/assets/offline";
 import { settingOf } from "../src/assets/setting";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-// sharp is a dependency of @gen/assets, not of this package: load the copy that package installs.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const sharp = createRequire(path.resolve(here, "../../assets/package.json"))("sharp") as (...a: any[]) => any;
 const library = path.resolve(here, "../../../library");
@@ -37,7 +24,6 @@ if (args[0] === "score") {
   for (const p of key) {
     const vs = votes.get(p.id);
     if (!vs) continue;
-    // One verdict per pair: the majority of its judges, a tie when they split evenly.
     let s = 0;
     for (const v of vs) s += v === "tie" ? 0 : (v === "A") === (p.a === "after") ? 1 : -1;
     const t = (tally[p.head] ??= { after: 0, before: 0, tie: 0 });
@@ -57,7 +43,6 @@ const per = opt("per", 24);
 mkdirSync(out, { recursive: true });
 const byId = new Map(after.assets.map((a) => [a.id, a]));
 
-/** Seeded generator (mulberry32): the same seed gives the same sample and the same sides. */
 function rng(seed: number) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const rand = rng(opt("seed", 7));
 
@@ -66,7 +51,7 @@ function walk(dir: string, o: string[] = []): string[] {
   return o;
 }
 const specs: [string, GameSpec][] = Object.entries({ ...FIXTURES, ...OPEN_FIXTURES }).map(([n, s]) => [`fixture ${n}`, s as GameSpec]);
-for (const f of walk(path.resolve(here, "../smoke-results"))) { try { const j = JSON.parse(readFileSync(f, "utf8")); const raw = j.spec ?? j.bundle?.spec; if (raw) specs.push([path.basename(f, ".json"), parseSpec(raw)]); } catch { /* no valid spec */ } }
+for (const f of walk(path.resolve(here, "../smoke-results"))) { try { const j = JSON.parse(readFileSync(f, "utf8")); const raw = j.spec ?? j.bundle?.spec; if (raw) specs.push([path.basename(f, ".json"), parseSpec(raw)]); } catch { } }
 
 const HEADS = new Set(["boss", "enemy", "npc", "player", "ped", "vehicle", "weapon", "proj", "creature", "block", "poi", "item"]);
 const changed: Record<string, Omit<Pair, "id" | "a">[]> = {};
@@ -80,7 +65,6 @@ for (const [game, spec] of specs) {
     if (!HEADS.has(head) || n.sameAs) continue;
     const x = b.get(n.key)?.slot.asset, y = a.get(n.key)?.slot.asset;
     if (!x || !y || x === y) continue;
-    // What the judge is told: the look the game wrote, and for a place its kind and where it stands.
     const text = head === "poi" ? `${n.text} (a ${n.key.split(":")[1]} in a ${n.biome} district${setting ? ` of a ${setting} world` : ""})` : head === "proj" ? `${n.text} (a projectile)` : n.text;
     const dedupe = `${head}|${text}|${x}|${y}`;
     if (seen.has(dedupe)) continue;
@@ -91,7 +75,6 @@ for (const [game, spec] of specs) {
 
 const pairs: Pair[] = [];
 for (const [head, list] of Object.entries(changed).sort()) {
-  // Seeded shuffle, then the first `per`.
   for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [list[i], list[j]] = [list[j]!, list[i]!]; }
   list.slice(0, per).forEach((p, i) => pairs.push({ ...p, id: `${head}-${i + 1}`, a: rand() < 0.5 ? "before" : "after" }));
   console.log(`${head}: ${list.length} changed slots, ${Math.min(per, list.length)} sampled`);

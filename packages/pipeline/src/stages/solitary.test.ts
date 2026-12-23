@@ -1,4 +1,3 @@
-/** "I am alone" is carried from intake to the brief and the checklist (#102). */
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { CostMeter } from "../providers/cost";
@@ -9,7 +8,6 @@ import { intake } from "./intake";
 import { SOLITARY_CHECK, solitaryRequest } from "./solitary";
 
 const SPEC = FIXTURES.top_lanternfox!;
-/** Last Signal's prompt (study ice-shelf), cut to its first sentence. */
 const ALONE = "My research ship has sunk and I am alone on the ice shelf: gather driftwood and scrap by day and get the radio working before the long night.";
 
 describe("solitary requests (#102)", () => {

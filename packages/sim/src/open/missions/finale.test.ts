@@ -1,9 +1,3 @@
-/**
- * A finale written "clear the boss's building, then defeat the boss" (issue #73): the clear
- * stage counts the guards only, so the boss is fought under his own stage; a begin call is not
- * played after the fact: not after the mission it belongs to ended in the tick the call's stage
- * began, nor from a boss who is down.
- */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { districtAt, type GameSpec, type SimEvent } from "@gen/spec";
 import { memory } from "../../area";
@@ -26,7 +20,6 @@ afterEach(() => restore?.());
 const TOWER = "nightjar_tower";
 const TAUNT = "So you came all the way up. Good.";
 
-/** Saltmarrow with two guards placed in the tower (the test world puts Madame Orrin there), and these quests. */
 function towerGame(quests: Record<string, unknown>[], mut?: (s: GameSpec) => void): Game {
   const spec = openSpec("open_saltmarrow", true, (s) => {
     s.quests = quests.map((q) => quest(q));
@@ -53,17 +46,14 @@ const clearThenBoss = [
 const qstate = (g: Game) => g.d.quests.find((q) => q.id === "fin")!;
 const guards = (g: Game) => live(g).filter((e) => e.kind === "enemy" && e.ref === "tower_guard" && e.alive);
 
-/** Into the tower with the mission on its first stage. */
 function enter(g: Game): void {
   g.inject({ area: TOWER });
   run(g, 2);
   expect(g.area.id).toBe(TOWER);
-  // Accepted as a player accepts it (offers.ts), so its first stage begins like any other.
   startQuest(g, "fin");
   run(g, 1);
 }
 
-/** Defeated for good, as the area remembers a kill. */
 function kill(g: Game, e: Entity): void {
   memory(g, g.area.id).gone.push(e.uid);
   g.remove(e);
@@ -92,10 +82,8 @@ describe("a mission's clear stage before the defeat of the area's boss (#73)", (
     const g = towerGame([finale(clearThenBoss)]);
     enter(g);
     const boss = live(g).find((e) => e.kind === "boss")!;
-    // Down to one guard, with two of the boss's summons about: the count and the step are the guard's.
     kill(g, guards(g)[0]!);
     run(g, 2);
-    // Two of the boss's summons (boss/helpers spawnMinion marks them with ai.boss), next to the player.
     for (const x of [8, 12]) {
       const m = spawnEnemy(g, "nightjar_shooter", x, 10, true)!;
       m.ai.boss = boss.id;
@@ -107,7 +95,6 @@ describe("a mission's clear stage before the defeat of the area's boss (#73)", (
       expect(text).toMatch(/^Defeat every enemy in the Nightjar Tower \(1 left\)/);
       expect(text).not.toMatch(/Madame Orrin/);
     }
-    // The last guard down: the summons do not hold the clear, and the boss is the next stage.
     kill(g, guards(g)[0]!);
     run(g, 3);
     expect(qstate(g).stage).toBe(1);
@@ -123,7 +110,6 @@ describe("a mission's clear stage before the defeat of the area's boss (#73)", (
     const world = openTestWorld(spec, 1);
     const a = world.areas.open!;
     const d = a.open!.districts.find((x) => x.regionId === "glass_mile")!;
-    // Far from the player's start, so nothing streams in or fights during the test.
     a.spawns.push({ uid: "queen_street", kind: "boss", ref: "glass_queen", x: d.center.x, y: d.center.y });
     const g = openGame(spec, {}, 1, world);
     g.d.regionsSeen.push("glass_mile");
@@ -144,7 +130,6 @@ describe("a mission's clear stage before the defeat of the area's boss (#73)", (
 
 describe("begin calls and a stage that passes the tick it begins (#73)", () => {
   it("the calls of a mission that is over in the tick its last stages began are not played after it", () => {
-    // Already inside the tower when the mission starts: it is done at once, and its call would ring after the end.
     const g = towerGame([finale([
       { text: "Enter the Nightjar Tower", objective: { type: "reach", ref: TOWER }, begin: [{ do: "call", ref: "vesper_kade", text: TAUNT }] },
     ])]);
@@ -171,7 +156,6 @@ describe("begin calls and a stage that passes the tick it begins (#73)", () => {
   });
 
   it("a boss's own call does not ring once he is down", () => {
-    // The study game's boss was also an NPC with a pre-fight call; it rang after he died.
     const g = towerGame([finale(clearThenBoss.map((st, i) => (i === 1 ? { ...st, begin: [{ do: "call", ref: "glass_queen", text: TAUNT }] } : st)))], (s) => {
       s.npcs.push({ ...structuredClone(s.npcs.find((n) => n.id === "vesper_kade")!), id: "glass_queen", name: "Madame Orrin" });
     });

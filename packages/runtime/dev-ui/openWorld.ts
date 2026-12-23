@@ -1,10 +1,3 @@
-/**
- * Hand-built open worlds for the HUD dev page, standing in for the world generator
- * (W1) until it lands: a city of five districts on a street grid with a coast, a river
- * and one bridge, and a survival vale with a lake, hills, forest and paths. Only what
- * the minimap and the map read is filled in (tiles, districts, roads, buildings,
- * points of interest, blocks); the sim never sees these.
- */
 import { Tile, type Area, type Building, type BuiltWorld, type DistrictInfo, type GameSpec, type Poi, type RoadEdge, type RoadNode } from "@gen/spec";
 
 const N = 192;
@@ -70,8 +63,6 @@ function chunkIndexes(): number[][] {
 
 const regionName = (spec: GameSpec, id: string) => spec.regions.find((r) => r.id === id)?.name ?? id;
 
-/* -------------------------------------------------------------------- city */
-
 export function cityWorld(spec: GameSpec): BuiltWorld {
   const area = blankArea("open", "old_quarter", "city");
   const sites: Site[] = [
@@ -84,14 +75,12 @@ export function cityWorld(spec: GameSpec): BuiltWorld {
   const { infos, map } = districts(sites);
   const t = area.tiles;
   const set = (x: number, y: number, v: number) => { if (x >= 0 && y >= 0 && x < N && y < N) t[y * N + x] = v; };
-  // Coast to the east, a river across the south with one bridge, a border all round.
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const coast = 172 + Math.round(Math.sin(y / 9) * 3);
     if (x >= coast) set(x, y, Tile.Water);
     if (y >= 128 && y <= 132 + Math.round(Math.sin(x / 7) * 1.5) && x < coast) set(x, y, Tile.Water);
     if (x < 3 || y < 3 || y >= N - 3) set(x, y, Tile.Solid);
   }
-  // Street grid: avenues on 96, streets every 24 tiles.
   const lines = [12, 36, 60, 84, 108, 132, 156];
   const avenueAt = 96;
   const xs = [...lines.filter((v) => v < 168), avenueAt].sort((a, b) => a - b);
@@ -110,14 +99,11 @@ export function cityWorld(spec: GameSpec): BuiltWorld {
   }
   for (const x of xs) for (let i = 0; i + 1 < ys.length; i++) {
     const y0 = ys[i]!, y1 = ys[i + 1]!;
-    // Only the avenue bridges the river.
     if (y0 < 130 && y1 > 130 && x !== avenueAt) continue;
     edges.push({ a: id.get(`${x},${y0}`)!, b: id.get(`${x},${y1}`)!, kind: x === avenueAt ? "avenue" : "street", w: x === avenueAt ? 6 : 4 });
   }
-  // A pier road out to the water.
   nodes.push({ x: 176, y: 84 });
   edges.push({ a: id.get(`156,84`)!, b: nodes.length - 1, kind: "street", w: 4 });
-  // Buildings fill the blocks between streets, two or three per block, inset from the kerb.
   const buildings: Building[] = [];
   for (let j = 0; j + 1 < ys.length; j++) for (let i = 0; i + 1 < xs.length; i++) {
     const x0 = xs[i]! + 4, x1 = xs[i + 1]! - 4, y0 = ys[j]! + 4, y1 = ys[j + 1]! - 4;
@@ -130,12 +116,11 @@ export function cityWorld(spec: GameSpec): BuiltWorld {
       const bh = Math.max(4, Math.round((y1 - y0) * (0.55 + h0 * 0.45)));
       let wet = false;
       for (let y = y0; y < y0 + bh; y++) for (let x = bx; x < bx + bw; x++) if (water(x, y)) wet = true;
-      if (wet || (hash(i, j, 3) < 0.12 && j > 1)) continue; // a few blocks are parks
+      if (wet || (hash(i, j, 3) < 0.12 && j > 1)) continue;
       for (let y = y0; y < y0 + bh; y++) for (let x = bx; x < bx + bw; x++) set(x, y, Tile.Solid);
       buildings.push({ rect: { x: bx, y: y0, w: bw, h: bh }, floors: 2 + Math.floor(h0 * 6), facade: "terrain:city:facade", roof: "terrain:city:roof" });
     }
   }
-  // Points of interest at the fixture's landmarks.
   const at: Record<string, [number, number]> = {
     safehouse_loft: [86, 101], rooks_garage: [104, 89], dix_armory: [74, 89], courier_depot: [114, 105],
     pier_four: [168, 82], gull_hall: [150, 62], race_line: [140, 110], lighthouse_point: [178, 150],
@@ -157,8 +142,6 @@ export function cityWorld(spec: GameSpec): BuiltWorld {
   const interior: Area = { ...blankArea("int_safehouse_loft", "old_quarter", "city"), w: 20, h: 14, tiles: new Array(280).fill(0), mat: new Array(280).fill(0), parent: "open", layout: "top_interior" };
   return { seed: 1, areas: { open: area, [interior.id]: interior }, startArea: "open", startAnchor: "start", blocks: [""] };
 }
-
-/* ---------------------------------------------------------------- survival */
 
 export function valeWorld(spec: GameSpec): BuiltWorld {
   const area = blankArea("open", "greenhollow", "forest");
@@ -197,13 +180,11 @@ export function valeWorld(spec: GameSpec): BuiltWorld {
       if (r > 0.93) { block[i] = B.iron_rock; t[i] = Tile.Solid; }
     }
   }
-  // The Ironroot Seal: a wall between Stonebarrow and the Deepdelve.
   for (let y = 10; y < 70; y++) for (const x of [128, 129, 130]) {
     const i = y * N + x;
     block[i] = B.delve_seal;
     t[i] = Tile.Solid;
   }
-  // Walls and a workbench at the clearing (placed by the player).
   for (const [x, y, b] of [[95, 100, "plank_wall"], [96, 100, "plank_wall"], [97, 100, "plank_wall"], [97, 101, "plank_wall"], [89, 103, "workbench"], [90, 107, "torch"]] as const) {
     block[y * N + x] = B[b];
     if (b !== "torch") t[y * N + x] = Tile.Solid;

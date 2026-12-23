@@ -1,26 +1,11 @@
-/**
- * Waves as the difficulty's profile meets them (study issue #116: "bigger and bigger waves" of 3 to 7 enemies that
- * a player clears in a third of their time without a scratch). Nothing measured a waves game's density before: the
- * mid-bot balance judges a region by its total cost, and a region that also holds the boss is not judged at all.
- *
- * Judged on the profile's whole playthrough, per waves region, on its late waves (HUMAN_WAVES in tuning.ts):
- * - thin (`human.waves_thin`, warning): they take less than `clear[0]` of their time to clear and cost less than
- *   `hpLost[0]` health. Not steered: no balance key changes how many enemies a wave brings (the generator sizes
- *   waves, packages/worldgen/src/top/beats.ts), and raising the wave enemies' health would change fights the stage
- *   has already measured (a waves arena's enemies are often its boss's adds). The hint names what a repair can raise.
- * - too hard (`human.waves_hard`, warning): more falls in the waves than HUMAN_PASS.regionFalls, or late waves
- *   costing more than `hpLost[1]`. Steered like a hard region: each wave enemy's `<enemy>.damage` is eased once.
- */
 import { HUMAN_PASS, HUMAN_WAVES, type Difficulty, type GameSpec, type Issue } from "@gen/spec";
 import type { WaveStat } from "../bot";
 import { issue } from "../shared";
 
 export interface WaveRegionResult {
   region: string;
-  /** Waves the run met and closed (cleared or overrun), and their sizes in order. */
   met: number;
   sizes: number[];
-  /** Median over the late waves: share of the wave's time spent clearing it, and health lost (percent). */
   clear: number;
   hpLost: number;
   falls: number;
@@ -34,7 +19,6 @@ const median = (xs: number[]) => {
 };
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
-/** Each waves region the run met, judged for the difficulty (regions with fewer than two closed waves are left out). */
 export function judgeWaves(waves: readonly WaveStat[], difficulty: Difficulty): WaveRegionResult[] {
   const w = HUMAN_WAVES[difficulty];
   const out: WaveRegionResult[] = [];
@@ -51,7 +35,6 @@ export function judgeWaves(waves: readonly WaveStat[], difficulty: Difficulty): 
   return out;
 }
 
-/** Damage multipliers that ease a too-hard waves region's enemies (from the multipliers the run met, once, never below `floor`). */
 export function easeWaves(spec: GameSpec, r: WaveRegionResult, difficulty: Difficulty, entering: Record<string, number>, floor: number): Record<string, number> {
   const w = HUMAN_WAVES[difficulty];
   const regionFalls = HUMAN_PASS[difficulty].regionFalls;
@@ -60,7 +43,6 @@ export function easeWaves(spec: GameSpec, r: WaveRegionResult, difficulty: Diffi
   const mul = Math.max(0.4, Math.min(0.85, byFalls, byHealth));
   const out: Record<string, number> = {};
   const reg = spec.regions.find((x) => x.id === r.region);
-  // In a boss's arena, never what the boss summons (those go by `<boss>.minions`, its fight's own steering).
   const summons = new Set(reg?.boss ? (spec.bosses.find((b) => b.id === reg.boss)?.phases ?? []).flatMap((p) => p.attacks.map((a) => a.minion)).filter(Boolean) : []);
   for (const e of (reg?.enemies ?? []).filter((x) => !summons.has(x.enemy))) {
     const k = `${e.enemy}.damage`;
@@ -70,7 +52,6 @@ export function easeWaves(spec: GameSpec, r: WaveRegionResult, difficulty: Diffi
   return out;
 }
 
-/** The issues for judged waves regions; `eased` holds the multipliers applied to a hard region, by region. */
 export function waveIssues(spec: GameSpec, results: readonly WaveRegionResult[], difficulty: Difficulty, who: string, eased: Record<string, Record<string, number>>): Issue[] {
   const w = HUMAN_WAVES[difficulty];
   const out: Issue[] = [];

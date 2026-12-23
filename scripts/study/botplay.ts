@@ -1,60 +1,3 @@
-/**
- * Bot play of one study game in Node: the "Bot play" step of the game study
- * (docs/feedback/streams/j-study.md). Plays the shipped bundle with the verify bots and
- * writes what happened, where the bot struggled and states the browser step can load.
- *
- *   node_modules/.bin/tsx scripts/study/botplay.ts <run-dir> [--seeds 1,2] [--skills low,mid,high]
- *        [--wall 300] [--ladder-wall 900] [--boss-attempts 2] [--no-extras]
- *
- * Run from the repository root (any worktree). <run-dir> holds bundle.json (a GameBundle);
- * job.json, state.json and game.json from make.mjs add the ids. Wrap it in the machine gate
- * when other agents run tests: `scripts/heavy.sh node_modules/.bin/tsx scripts/study/botplay.ts …`.
- *
- * The bots play the world people play: the play page builds it from `spec.meta.seed` and
- * plays with the bundle's balance multipliers; so does every run here on that seed. `--seeds`
- * adds other seeds (other worlds from the same spec; default none for open worlds and 1,2
- * for regional games). Every run has a wall-clock cap (`--wall` seconds, default 300 for a
- * regional playthrough and 180 for a mission); a cap is reported as the outcome "cap".
- * A game the bot cannot finish is a finding: the script exits 0 whatever the bots did.
- *
- * Writes into <run-dir>:
- * - botplay.json, botplay.md: every run with its outcome, simulated seconds, deaths and
- *   where each happened (place, what hit last, the engine's death text, the guide's step),
- *   per region and boss (regional), per mission and stage (open worlds), the last
- *   decision-log lines of every run that did not finish.
- * - traces/<skill>-s<seed>.jsonl (regional): the bot's position every half second.
- * - states/*.json: Sim.save() snapshots on the play page's seed.
- *   Open worlds: `states/<quest>.json` at each mission's start (for a chained story mission:
- *   where the mission before ended, before walking to the giver; otherwise beside the giver
- *   with the plan's injection applied) and `states/<quest>-<n>.json` as stage n (1-based)
- *   begins. Regional games: `states/area-<area>.json` as the bot first entered each area and
- *   `states/boss-<boss>.json` as each boss appeared (mid skill). A second state for the same
- *   name (a replay from the planned start) is written as `<name>~plan.json`.
- *
- * A state file is { format: "gen-study-state/1", game: { id, version, seed, specHash, title },
- *   quest, stage, label, tick, from, saveKey, sim, injection?, placement? }, where `sim` is
- * the string Sim.save() returned. It restores everything the sim holds (positions, quests,
- * inventory, world edits, wanted level, clock), which is more faithful than the plan's
- * Injection (also included for mission starts, with the placement beside the giver).
- *
- * Loading one in the real player (the live play page, same game: the world is rebuilt from
- * spec.meta.seed and the bundle's balance, as here):
- *
- *   const p = document.querySelector('[data-gen-player]').__genPlayer;
- *   const st = <the state file's JSON>;
- *   p.sim.load(st.sim);   // Sim.load: replaces the live state in place
- *   p.loaded();           // the controller's own Continue hook: shows the area, publishes the HUD
- *
- * `sim` and `loaded` are private in TypeScript but plain properties at run time. The other
- * way, through the game's own save slot and the title screen's Continue (open worlds only):
- *
- *   localStorage.setItem(st.saveKey, JSON.stringify({ v: 1, game: st.game.id, version: st.game.version,
- *     seed: st.game.seed, specHash: st.game.specHash, savedAt: Date.now(), label: st.label, sim: st.sim }));
- *   // reload the page, then Continue
- *
- * specHash is the runtime's hash of the stored spec JSON (packages/runtime/src/player/saves.ts);
- * a save whose hash or seed differs is refused by the player, so this only works for the same bundle.
- */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { specHash, saveKey } from "../../packages/runtime/src/player/saves.ts";
@@ -137,8 +80,6 @@ writeFileSync(join(run.dir, "botplay.json"), JSON.stringify(out, null, 1));
 writeFileSync(join(run.dir, "botplay.md"), md.join("\n") + "\n");
 log(`wrote ${join(run.dir, "botplay.md")} and botplay.json in ${Math.round((performance.now() - t0) / 1000)}s`);
 
-/* ------------------------------------------------------------------ reports */
-
 function deathRows(ds: { t: number; area: string; region: string; x: number; y: number; by: string; text: string; doing: string; mission?: string; where?: string }[]) {
   return table(["t", "where", "nearest threat when last hurt", "doing", "death text"], ds.map((d) => [mmss(d.t), d.where ?? `${d.region} (${d.area} at ${d.x},${d.y})`, d.by, d.mission ? `${d.mission}: ${d.doing}` : d.doing, d.text]), 120);
 }
@@ -152,7 +93,6 @@ function regionalMd(runs: RegionalRun[]) {
   const notWon = runs.filter((r) => r.outcome !== "won");
   const live = runs.filter((r) => r.liveSeed);
   md.push(`**Headline:** on the play page's seed ${live.filter((r) => r.outcome === "won").length} of ${live.length} skills won (${live.map((r) => `${r.skill} ${r.outcome} in ${mmss(r.seconds)}, ${r.deaths} deaths`).join("; ")}). Over all seeds ${runs.length - notWon.length} of ${runs.length} runs won${notWon.length ? `; not won: ${notWon.map((r) => `${r.skill}/s${r.seed} ${r.outcome}`).join(", ")}` : ""}. Deaths over all runs: ${runs.reduce((a, r) => a + r.deaths, 0)}. Other seeds build other worlds from the same spec: a failure only there is a risk of the generator, not something a player of this game meets.`, "");
-  // Where deaths cluster, over every run.
   const by = new Map<string, number>();
   for (const r of runs) for (const d of r.deathsAt) by.set(d.where.split(" at ")[0]!, (by.get(d.where.split(" at ")[0]!) ?? 0) + 1);
   if (by.size) md.push("Deaths by place over all runs: " + [...by.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", ") + ".", "");
@@ -172,7 +112,6 @@ function regionalMd(runs: RegionalRun[]) {
   }
 }
 
-/** Stage numbers the run never saw active: passed the tick they began (or skipped), or not reached. */
 function unseen(r: MissionRun): number[] {
   const seen = new Set(r.stages.map((s) => s.stage));
   const last = r.outcome === "done" ? r.stageCount : Math.max(0, ...seen);

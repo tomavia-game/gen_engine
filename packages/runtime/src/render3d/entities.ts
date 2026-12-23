@@ -1,12 +1,3 @@
-/**
- * Entities as lit, camera-facing cards standing on the ground: frames by
- * `EntityView.anim`, the same procedural motion the 2D renderer adds where a
- * pose is missing (breathing, walk bob and lean, squash and stretch, tell
- * shiver, hurt flash, spawn pop, death pop), facing by movement, a soft blob
- * shadow under each that stays on the ground while `z` lifts the card,
- * health bars, interact markers, a ring at the player's feet, projectiles
- * with glow and trails, and lingering zones as glowing pools.
- */
 import * as THREE from "three";
 import { Flag, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
 import type { Palette } from "@gen/design";
@@ -30,22 +21,11 @@ import { flashMemo, flashStep, hitFlash, sizeK, tintedLuma } from "../assets/hit
 import { tellWave } from "../assets/tellPulse";
 import { uvLuma } from "../assets/spriteLuma";
 
-/**
- * #142: the view area (tiles) a body's card is measured against for the hurt flash's size rule:
- * the overhead diorama shows about 24 by 13.5 tiles. Chase and first person bring a body much
- * closer, so the same card fills more of the screen there.
- */
 const VIEW_TILES2 = 24 * 13.5;
 
-/**
- * F1: how the camera sees the entities this frame. Overhead (R1) is the default; chase
- * and first person face sprites by the angle to the camera, hide the player's own body in
- * first person (its shadow stays), and fade moving things in across the fade band.
- */
 export interface EntView {
   mode: "overhead" | "chase" | "first";
   yaw: number;
-  /** Fade centre and band (tiles), or null for none. */
   fade: { x: number; y: number; inner: number; outer: number } | null;
 }
 
@@ -74,31 +54,17 @@ export interface EntEnv {
   glowTex: THREE.Texture;
   ringTex: THREE.Texture;
   markerTex: THREE.Texture;
-  /** Scene darkness 0 (day) .. 1 (dark): drives self-light so creatures always read. */
   darkness: number;
-  /** Open worlds: ground height under a point (entities stand on it). Absent means flat at 0. */
   ground?: (x: number, y: number) => number;
-  /**
-   * D2: the deck of a walkable roof over a point, or null. An entity on a roof (`level` above
-   * 0) stands on it however the terrain under the building slopes, and its shadow and the
-   * player's ring lie on the roof, not on the street below.
-   */
   deck?: (x: number, y: number) => number | null;
 }
 
-/**
- * D2: where an entity's feet are drawn and the surface under them. `gz` is the ground,
- * `z` the sim's height above it, `deck` the walkable roof under the point (if any). On a
- * roof the feet never sink below the deck, and the surface (shadow, ring) is the deck.
- */
 export function standOn(gz: number, z: number, raised: boolean, deck: number | null): { foot: number; base: number } {
   if (!raised || deck === null) return { foot: gz + z, base: gz };
   return { foot: Math.max(gz + z, deck), base: deck };
 }
 
-/* ------------------------------------------------ overlay (bars, marker) */
-
-const OV_VERT = /* glsl */ `
+const OV_VERT = `
 uniform vec3 uPos;
 uniform vec2 uSize;
 uniform vec3 uCamRight;
@@ -110,7 +76,7 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
 }`;
 
-const BAR_FRAG = /* glsl */ `
+const BAR_FRAG = `
 uniform float uFrac, uLag, uAlpha;
 uniform vec3 uFill;
 varying vec2 vUv;
@@ -127,7 +93,7 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-const TEX_FRAG = /* glsl */ `
+const TEX_FRAG = `
 uniform sampler2D uTex;
 uniform float uAlpha;
 varying vec2 vUv;
@@ -149,8 +115,6 @@ function overlayMat(shared: SharedUniforms, frag: string, extra: Record<string, 
   });
 }
 
-/* ------------------------------------------------------------- entities */
-
 class Ent {
   mesh: THREE.Mesh;
   mat: THREE.Material;
@@ -161,7 +125,6 @@ class Ent {
   bar: { mesh: THREE.Mesh; mat: THREE.ShaderMaterial } | null = null;
   marker: { mesh: THREE.Mesh; mat: THREE.ShaderMaterial } | null = null;
   ring: THREE.Mesh | null = null;
-  /** The player drawn again over everything, faintly, so walls and canopies never hide it. */
   ghost: { mesh: THREE.Mesh; mat: THREE.Material; u: CardUniforms } | null = null;
   pool: THREE.Mesh | null = null;
   visual: Visual | null = null;
@@ -169,15 +132,12 @@ class Ent {
   visualKey = "";
   recheck = 0;
   px = 0; py = 0; pz = 0; cx = 0; cy = 0; cz = 0; tick = -1;
-  /** Seconds to the next stun star. */
   starT = 0;
   sq = 0; sqV = 0; walk = 0; spawnT = 0; dieT = -1; recoil = 0; lagHp = 1; barAlpha = 0; trailT = 0;
   seen = true;
   phase: number;
   e: EntityView | null = null;
-  /** Last drawn height in tiles (for bars, markers, hit sparks). */
   hT = 1.4;
-  /** Hurt flash memory and the art's mean luminance (assets/hitFlash.ts). */
   memo = flashMemo();
   luma = 0.5;
   lumaKey = "";
@@ -226,12 +186,10 @@ export class Entities3 {
   private flatGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   private time = 0;
   playerId = -1;
-  /** F1: set each frame by the renderer. */
   view: EntView = { mode: "overhead", yaw: 0, fade: null };
 
   constructor(private env: EntEnv) {}
 
-  /** 0..1: how far inside the fade band an entity is (1 well inside, 0 beyond it). */
   private fadeOf(x: number, y: number): number {
     const f = this.view.fade;
     return f ? fadeAlpha(Math.hypot(x - f.x, y - f.y), f.inner, f.outer) : 1;
@@ -241,7 +199,6 @@ export class Entities3 {
     this.env = env;
   }
 
-  /** Open worlds: the scene darkens with the clock, so the self-light that keeps creatures readable follows it. */
   setDarkness(d: number): void {
     this.env.darkness = d;
   }
@@ -252,13 +209,11 @@ export class Entities3 {
     return { x: g.px + (g.cx - g.px) * alpha, y: g.py + (g.cy - g.py) * alpha, z: g.pz + (g.cz - g.pz) * alpha };
   }
 
-  /** D2: the drawn height of an entity's feet this frame (world units), or null if it is not drawn. */
   footZ(id: number): number | null {
     const g = this.ents.get(id);
     return g ? g.z : null;
   }
 
-  /** Card height of an entity (tiles), for effects at chest height. */
   height(id: number): number {
     return this.ents.get(id)?.hT ?? 1.2;
   }
@@ -270,7 +225,6 @@ export class Entities3 {
       g.recoil = 0.12;
       return;
     }
-    // A crescent swept along the ground at the swing, in the weapon's element.
     const w = this.env.spec.weapons.find((q) => q.id === weapon);
     const c = w?.element && w.element !== "none" ? elementColor(w.element) : 0xffffff;
     const reach = (w?.range ?? 3) * 0.25 + 0.8;
@@ -319,7 +273,6 @@ export class Entities3 {
       g.seen = true;
       g.e = e;
       if (tick !== g.tick) {
-        // From the pose one tick back, even when this frame ran several steps (render3d/open/smooth.ts).
         const n = ticksSince(g.tick, tick);
         const jump = isJump(Math.hypot(e.x - g.cx, e.y - g.cy), n, 3);
         g.px = jump ? e.x : prevPose(g.cx, e.x, n);
@@ -361,14 +314,11 @@ export class Entities3 {
       case "ped":
         return { key: `ped:${e.ref}`, v: lib.visual(`ped:${e.ref}`, `ph:ped:${e.ref}`, () => creatureArt("npc", e.ref, { accent, tint })) };
       case "creature": {
-        // An animal: its `creature:<id>` art (walk frames when the asset has them, facing right), else
-        // the code-drawn animal the open world's wild layer uses (render3d/open/flesh/wild.ts).
         const def = spec.creatures?.find((c) => c.id === e.ref);
         const key = `creature:${e.ref}`;
         return { key, v: lib.visual(key, `ph:creature:${e.ref}`, () => (def ? animalArt(def, e.w, e.h) : creatureArt("enemy", e.ref, { accent, tint }))) };
       }
       case "pickup": {
-        // A block item shows its block's art and a gun its weapon, as the bag and hotbar do.
         const slots = itemIconRef(spec, e.ref).slots;
         const key = slots.find((k) => lib.has(k)) ?? slots[slots.length - 1]!;
         return { key, v: lib.visual(key, `ph:item:${e.ref}`, () => itemArt(e.ref, accent)) };
@@ -424,7 +374,6 @@ export class Entities3 {
     const z0 = Math.max(0, g.pz + (g.cz - g.pz) * alpha);
     const raised = ((e.level ?? 0) > 0 || (e.flags & Flag.Raised) !== 0) && !!env.deck;
     const st = standOn(ground, z0, raised, raised ? env.deck!(x, y) : null);
-    // From here `gz` is the surface the entity stands over and `z` its height above it.
     const gz = st.base;
     const z = st.foot - st.base;
     g.x = x;
@@ -449,7 +398,6 @@ export class Entities3 {
     const picked = this.frameFor(g, e);
     let f = picked.f;
     let procedural = picked.procedural;
-    // A sprite with a five-way directional set shows the side the camera sees (front, back, side).
     const dirs = g.frames.dir;
     const useDirs = !!vf && !!dirs && dirs.length >= 5 && (e.anim === "idle" || e.anim === "move");
     if (useDirs) {
@@ -473,11 +421,8 @@ export class Entities3 {
       hh = v.tiles * v.scale * (e.scale || 1);
       ww = (hh * f.w) / f.h;
     }
-    // Horizon cameras: a directional set mirrors its right-facing frames to the left; side-on art
-    // mirrors by the walk across the screen. Overhead keeps R1's east-west rule.
     const flip = vf ? (useDirs ? vf.flip && vf.index > 0 && vf.index < 4 : v.facing === "right" && vf.flip) : v.facing === "right" && e.facing < 0;
 
-    // Procedural motion (as in 2D).
     const speed = Math.hypot(e.vx, e.vy);
     const k = 220, dmp = 2 * Math.sqrt(k) * 0.55;
     for (let left = dt; left > 1e-6; left -= 1 / 120) {
@@ -489,7 +434,6 @@ export class Entities3 {
     let stretch = g.sq, lean = 0, bob = 0, offX = 0;
     const face = e.facing < 0 ? -1 : 1;
     const creature = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc" || e.kind === "ped" || e.kind === "creature";
-    // Sneaking: the body crouches lower and steps with a slower, smaller bob (and is dimmed below).
     const sneak = e.kind === "player" && (e.flags & Flag.Sneaking) !== 0;
     if (creature) {
       if (e.anim === "move" || e.anim === "climb") {
@@ -517,11 +461,9 @@ export class Entities3 {
         stretch += 0.05 + Math.sin(this.time * 18) * 0.03;
       } else if (e.anim === "hurt") lean = -0.15 * face;
     }
-    // Stunned (a foe's stun anim, or the player's Stunned flag): the body wobbles under circling stars.
     if (sneak) stretch -= 0.2;
     const stunned = creature && isStunned(e);
     if (stunned) lean = Math.sin(this.time * 9) * 0.14;
-    // An object state the art has no frame for gets a drawn stand-in (a chest lit inside, a door ajar).
     const so = objType ? objectStandIn(objType, e.anim, (n) => !!g.frames[n]?.length) : null;
     if (so) offX += so.shiftX * ww;
     if (g.recoil > 0) {
@@ -547,12 +489,10 @@ export class Entities3 {
     g.u.uShearU.value.set(lean, 0);
     g.hT = hh;
 
-    // Blob shadow stays on the ground; it shrinks and fades as the body rises.
     const lift = Math.min(1, z / 3);
     const bw = Math.max(0.35, ww * 0.42) * (1 - lift * 0.4);
     env.blobs.add(x, y, bw, bw * 0.55, (e.kind === "pickup" ? 0.45 : 0.75) * (1 - lift * 0.5), raised ? gz : undefined);
 
-    // Tints, flash, alpha.
     let tint = v.tint;
     if (e.flags & Flag.Burning) tint = mix(tint, 0xff8a4a, 0.35);
     if (e.flags & Flag.Chilled) tint = mix(tint, 0x9fdcff, 0.45);
@@ -563,8 +503,6 @@ export class Entities3 {
     if (so && so.dim < 1) tint = mix(tint, 0x000000, 1 - so.dim);
     const lm = g.mat as THREE.MeshLambertMaterial;
     lm.color.set(tint);
-    // Hurt flash (assets/hitFlash.ts, #142): the card mixes toward the flash colour, capped and
-    // shortened for a body that fills much of the view, warm instead of white on pale art.
     const share = ((hh * ww) / VIEW_TILES2) * (this.view.mode === "overhead" ? 1 : 3);
     g.share = share;
     const lk = `${f.tex.uuid}|${f.uv.x},${f.uv.y}|${tint}`;
@@ -573,8 +511,6 @@ export class Entities3 {
       if (m !== null) (g.luma = tintedLuma(m, tint)), (g.lumaKey = lk);
     }
     const hf = hitFlash({ share, luma: g.luma, ...flashStep(g.memo, e.hurtT, this.time, share) });
-    // The hurt flash is drawn at 0.95 of its strength (#142); the telegraph pulse and a lit
-    // object's glow keep the 0.85 they had before it, so the whole-body pulse got no stronger.
     let fl = hf.strength, scale = 0.95;
     g.u.uFlashColor.value.set(hf.color);
     if (e.anim === "tell") {
@@ -596,19 +532,15 @@ export class Entities3 {
     if (e.anim === "hidden" || (e.flags & Flag.Hidden && e.kind !== "player")) a = 0;
     else if (e.flags & Flag.Hidden) a = 0.45;
     if (e.anim === "dead") a *= Math.max(0, 1 - e.animT / 30);
-    // First person: the player's own body is the camera (its shadow stays on the ground).
     const self = e.kind === "player" && this.view.mode === "first";
     if (self) a = 0;
-    // Beyond the fade band nothing shows; inside it the card's own shader dithers it in.
     const fade = e.kind === "player" ? 1 : this.fadeOf(x, y);
     if (fade <= 0) a = 0;
     this.setAlpha(g, a);
 
-    // Self-light: in dark scenes the player keeps a warm glow and creatures a faint one, so they always read.
     const dark = env.darkness;
     g.u.uEmissive.value = e.kind === "player" ? 0.06 + dark * 0.16 : creature ? dark * 0.12 : e.kind === "pickup" ? 0.25 : 0;
 
-    // Aura: elites, shielded, pickups and the player in dark scenes.
     const standGlow = !!so && so.glow > 0;
     const wantAura = standGlow || e.flags & Flag.Elite || (e.kind === "player" && dark > 0.3) || e.kind === "pickup" || e.flags & Flag.Shielded;
     if (wantAura && a > 0) {
@@ -623,7 +555,6 @@ export class Entities3 {
       void u;
     } else if (g.aura) g.aura.visible = false;
 
-    // Status particles and flames.
     if (env.quality === "high" && creature && a > 0) {
       if (e.flags & Flag.Burning && Math.random() < 0.4) env.fx.flame(x, y, hh * 0.5, 0.25);
       if (e.flags & Flag.Poisoned && Math.random() < 0.15) env.fx.trail(x, y, hh * 0.6, 0x9dff4a, 0.18, 0.5, false);
@@ -638,12 +569,10 @@ export class Entities3 {
     const lit = objType && e.anim === "on" && /torch|campfire|checkpoint|flame_jet/.test(objType);
     if (lit && Math.random() < 0.6) env.fx.flame(x, y, hh * (objType === "campfire" ? 0.25 : 0.85), 0.3);
 
-    // Lights.
     if (e.light > 0 && e.kind !== "player") env.lights.add({ x, y, h: hh * 0.6 + z + gz, r: e.light, color: hex(env.palette.key), i: 1, prio: 3, flicker: objType ? 1 : 0 });
     else if (lit && /torch|campfire|checkpoint/.test(objType)) env.lights.add({ x, y, h: hh * 0.7 + gz, r: 5, color: 0xffb060, i: 1.2, prio: 3, flicker: 1 });
     else if (e.kind === "pickup") env.lights.add({ x, y, h: 0.6 + gz, r: 2, color: hex(env.palette.accent), i: 0.5, prio: 0 });
 
-    // Player's feet ring.
     if (e.kind === "player" && !self) {
       if (!g.ring) {
         g.ring = new THREE.Mesh(this.flatGeo, new THREE.MeshBasicMaterial({ map: env.ringTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
@@ -681,7 +610,6 @@ export class Entities3 {
     gh.u.aUvU.value.copy(g.u.aUvU.value);
     gh.u.aCardU.value.copy(g.u.aCardU.value);
     gh.u.uShearU.value.copy(g.u.uShearU.value);
-    // Over itself it barely changes anything; behind a wall or canopy it shows a soft figure.
     (gh.mat as THREE.MeshBasicMaterial).opacity = 0.28 * a;
     gh.mesh.visible = a > 0.01;
   }
@@ -817,12 +745,10 @@ export class Entities3 {
 
   private drawDeath(g: Ent): void {
     const t = Math.min(1, g.dieT / 0.4);
-    // Pop up, then shrink while fading (applied per frame on the last drawn size).
     const k = t < 0.25 ? 1.012 : 0.93;
     g.mesh.scale.set(g.mesh.scale.x * k, g.mesh.scale.y * k, 1);
     this.setAlpha(g, 1 - t);
     g.u.uFlashColor.value.set(0xffffff);
-    // A large body's death pop stays a partial flash too (#142).
     g.u.uFlash.value = (t < 0.3 ? 1 : 1 - t) * (1 - 0.55 * sizeK(g.share));
     if (g.aura) g.aura.visible = false;
     if (g.bar) g.bar.mesh.visible = false;

@@ -1,9 +1,3 @@
-/**
- * Modern characters for open worlds (docs/OPENWORLD-ASSETS.md, list 2): heroes,
- * NPCs and pedestrians, enemies and bosses. Same pose sheets and line formats as
- * characters.ts and enemies.ts. Every person is a grown adult in plain clothes
- * with no logos, brands or likeness of a real person; nothing gory.
- */
 import type { BossDef, EnemyDef } from "./enemies";
 import type { CharacterDef } from "./characters";
 
@@ -47,7 +41,6 @@ const enemies = (lines: string[]): EnemyDef[] =>
     return { id, name, subject, theme, archetypes: list(arch), roles: list(roles) };
   });
 
-/** Theme `modern` maps to the three city biomes and the old town (THEME_BIOMES in jobs_ow.ts). */
 export const MODERN_ENEMIES: EnemyDef[] = enemies([
   "enm_m_patrol_officer | Patrol Officer | an adult police patrol officer in a navy uniform and cap holding a baton | modern | chaser,guard | humanoid,modern,law,police",
   "enm_m_officer_pistol | Officer With Pistol | an adult police officer in a navy uniform and cap aiming a pistol | modern | shooter | humanoid,modern,law,police,gun",

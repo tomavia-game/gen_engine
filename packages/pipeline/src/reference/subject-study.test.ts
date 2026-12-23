@@ -4,12 +4,6 @@ import { parseSpec, type GameBundle } from "@gen/spec";
 import { buildReferenceCard } from "./card";
 import { keywordScore, REFERENCE_TUNING, similarity } from "./similarity";
 
-/**
- * Cards built from the study's stored bundles alone (as the back-fill and a republish build them), checked
- * against each other. Measured on the fifteen published games on 2026-12-16: a western and a harbour crime
- * game passed the subject gate against each other on "steal", "shoot", "take" and "lose", words every game's
- * synopsis uses; and a game that was asked for as another published game in other words must still be found.
- */
 const card = (round: string, slug: string) => {
   const j = JSON.parse(readFileSync(new URL(`../../../../docs/study/${round}/bundles/${slug}.json`, import.meta.url), "utf8"));
   const bundle = { ...(j.bundle ?? j), spec: parseSpec((j.bundle ?? j).spec ?? j) } as GameBundle;
@@ -31,7 +25,6 @@ describe("a subject taken from a game's own text (study bundles)", () => {
     const western = card(C, "dry-gulch");
     const harbour = card(B, "cannery-row");
     expect(keywordScore(western.what.keywords, harbour.what.keywords)).toBeLessThan(REFERENCE_TUNING.subject.keywords);
-    // Asked with the mature rule set aside, in both directions: neither lends the other anything.
     expect(similarity({ what: western.what, mature: true }, harbour)).toBeLessThan(REFERENCE_TUNING.useAt);
     expect(similarity({ what: harbour.what, mature: true }, western)).toBeLessThan(REFERENCE_TUNING.useAt);
   });
@@ -40,7 +33,6 @@ describe("a subject taken from a game's own text (study bundles)", () => {
     const all = [...["cannery-row", "clockwork-mouse", "drowned-archive", "ice-shelf", "pumpkin-watch", "ringside-couriers"].map((s) => card(B, s)), ...["dry-gulch", "kitchen-titans", "oasis-keepers", "paper-fox", "redline-canyon", "sunken-library", "tide-knight"].map((s) => card(C, s))];
     const over: string[] = [];
     for (const a of all) for (const b of all) if (a !== b && similarity({ what: a.what, mature: true }, b) >= REFERENCE_TUNING.useAt) over.push(`${a.gameId}>${b.gameId}`);
-    // Round C's sunken-library is round B's drowned-archive asked for again in other words: the one pair that should be found.
     expect(over.sort()).toEqual(["drowned-archive>sunken-library", "sunken-library>drowned-archive"]);
   });
 });

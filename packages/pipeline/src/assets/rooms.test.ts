@@ -1,8 +1,3 @@
-/**
- * #27: rooms match their signs. An interior's room pieces (`prop:<biome>:furniture:<place>`) resolve to
- * furniture of that kind of room from the real library, never another room's; the generic furniture slot
- * keeps leaving place pieces out.
- */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -16,10 +11,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 const manifest = JSON.parse(readFileSync(path.join(root, "library/manifest.json"), "utf8")) as AssetManifest;
 const byId = new Map(manifest.assets.map((a) => [a.id, a]));
 
-/** Every asset a room piece may draw (the primary and its alternates), as the renderer pools them. */
 function piece(biome: string, place: string): string[] {
   const key = slot.prop(biome, "furniture", place);
-  // The need the slot enumeration writes for this key.
   const need = { key, kind: "prop" as const, text: `${PLACE_TEXT[place]} ${biome} furniture`, biome, role: "furniture", prefer: ["furniture"], world: true, genPriority: 0, place };
   const pick = resolveNeeds(manifest, [need]).get(key)!;
   return [pick.slot.asset, ...(pick.slot.alts ?? [])].filter(Boolean);

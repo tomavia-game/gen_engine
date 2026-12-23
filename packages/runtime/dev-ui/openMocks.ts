@@ -1,11 +1,3 @@
-/**
- * Open-world scenarios for the HUD dev page: believable `state.open` for every
- * open-world screen, built on the two reference games and the hand-built worlds in
- * openWorld.ts, and a handler that answers the open-world UI commands so menus,
- * offers and retries can be driven end to end. The instructions, offers and fail
- * texts are what the sim (S1, S5) is specified to write; re-check them against live
- * state once it lands.
- */
 import {
   Button, Flag, type BuiltWorld, type GameSpec, type MapMarker, type OpenView, type QuestView, type RecipeView, type SimEvent, type SimState, type UiCommand,
 } from "@gen/spec";
@@ -17,8 +9,6 @@ import { encodeExplored } from "../src/ui/open/geo";
 export const OPEN_SCENARIOS = [
   "ow_city", "ow_offer", "ow_drive", "ow_race", "ow_failed", "ow_wheel", "ow_map", "ow_passed", "ow_interior",
   "ow_dusk", "ow_craft", "ow_items", "ow_build", "ow_sleep", "ow_title",
-  // #140: everything at once (a call, an "Objective complete" card and a region banner waiting,
-  // a toast, the collectible chip, a NEXT panel with a long Then line); inside a long-named building.
   "ow_busy", "ow_inside",
 ] as const;
 export type OpenScenario = (typeof OPEN_SCENARIOS)[number];
@@ -28,7 +18,6 @@ const SURVIVAL: ReadonlySet<OpenScenario> = new Set(["ow_dusk", "ow_craft", "ow_
 export interface OpenSetup extends ScenarioSetup {
   world: BuiltWorld;
   yaw: number;
-  /** A save for the title screen's Continue. */
   save: { label: string; savedAt: number } | null;
 }
 
@@ -116,7 +105,6 @@ function player(s: SimState, x: number, y: number, dir: number, flags = 0): void
 export function openScenario(name: OpenScenario, game: string | null): OpenSetup {
   const city = game === "city" || (game !== "survival" && !SURVIVAL.has(name));
   let spec = city ? OPEN_FIXTURES.open_saltmarrow! : OPEN_FIXTURES.open_sundered_vale!;
-  // #140, as in Fog and Rye: the collectible is a "Silver Flask", and (inside) the loft is the "Velvet Room".
   if (city && (name === "ow_busy" || name === "ow_inside")) {
     spec = {
       ...spec,
@@ -281,7 +269,6 @@ export function openScenario(name: OpenScenario, game: string | null): OpenSetup
       break;
     case "ow_busy":
     case "ow_inside": {
-      // No mission running: the NEXT panel, with how and a long "Then" line.
       o.markers = cityMarkers("later");
       s.quests = withQuests(s.quests, { ...s.quests.find((x) => x.id === "m1_wheels")!, state: "done" });
       s.guide = {
@@ -316,14 +303,12 @@ export function openScenario(name: OpenScenario, game: string | null): OpenSetup
   return { spec, state: s, events, paused: false, world, yaw, save };
 }
 
-/** Answers the open-world commands and Interact near a giver, the way S1 and S5 are specified to. */
 export function openUi(sim: MockSim, ui: UiCommand | undefined, pressed: number): boolean {
   const s = sim.state;
   const o = s.open;
   if (!o) return false;
   const set = (p: Partial<OpenView>, mode?: SimState["mode"]) => sim.patch({ open: { ...sim.state.open!, ...p }, ...(mode ? { mode } : {}) });
   if (!ui) {
-    // Interact next to the story marker opens its offer.
     if (s.mode === "playing" && pressed & Button.Interact && o.markers.some((m) => m.icon === "story")) {
       const q = sim.spec.quests.find((x) => x.mission?.kind === "story" && s.quests.find((v) => v.id === x.id)?.state === "inactive");
       if (!q) return false;

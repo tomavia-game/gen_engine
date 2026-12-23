@@ -1,8 +1,3 @@
-/**
- * Nothing appears in view (OPEN_FAIR.view): ambient enemies, traffic, pedestrians,
- * pursuers and streamed world spawns come in beyond what the player sees, on foot and
- * while driving, when the camera sees much further.
- */
 import { describe, expect, it } from "vitest";
 import { OPEN_FAIR } from "@gen/spec";
 import type { Entity } from "../../entity";
@@ -13,7 +8,6 @@ import { hostileClear, hostileSpawnOk, isDriving, viewRadius } from "./safety";
 
 const KINDS = new Set(["enemy", "npc", "vehicle", "ped", "object"]);
 
-/** Watch every entity that appears; returns a checker to call each tick. */
 function watch(g: Game) {
   const known = new Set((g.state.entities as Entity[]).map((e) => e.id));
   const appeared = { driving: 0, foot: 0, kinds: new Set<string>() };
@@ -23,7 +17,6 @@ function watch(g: Game) {
     for (const e of g.state.entities as Entity[]) {
       if (known.has(e.id)) continue;
       known.add(e.id);
-      // Crews leave their own vehicle in view; that is not an appearance.
       if (!KINDS.has(e.kind) || e.ai.fromVehicle !== undefined || e.ai.owCrew) continue;
       const d = Math.hypot(e.x - p.x, e.y - p.y);
       appeared[isDriving(g) ? "driving" : "foot"]++;
@@ -42,7 +35,6 @@ describe("nothing appears in view", () => {
     expect(viewRadius(g)).toBe(OPEN_FAIR.view.drive);
     g.inject({ wanted: 2 });
     const w = watch(g);
-    // East along the long street, then back west.
     hold(g, 9, 1, 0, 0, w.check);
     hold(g, 9, -1, 0, 0, w.check);
     expect(w.bad).toEqual([]);
@@ -68,7 +60,6 @@ describe("nothing appears in view", () => {
     g.player.x = 120;
     g.player.y = ROAD_Y;
     const check = () => {
-      // The overhead camera on a phone held sideways sees OPEN_FAIR.hostileEdge past the view radius.
       const clear = hostileClear(g);
       expect(clear).toBe(viewRadius(g) + (isDriving(g) ? OPEN_FAIR.hostileEdge.drive : OPEN_FAIR.hostileEdge.foot));
       const p = g.player;
@@ -76,7 +67,6 @@ describe("nothing appears in view", () => {
         expect(hostileSpawnOk(g, p.x + dx * (viewRadius(g) + 1), p.y + dy * (viewRadius(g) + 1))).toBe(false);
         expect(hostileSpawnOk(g, p.x + dx * (clear - 0.25), p.y + dy * (clear - 0.25))).toBe(false);
       }
-      // Beyond it a spawn is fair again (somewhere round the player: safe places and the map's edge aside).
       expect([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => hostileSpawnOk(g, p.x + dx! * (clear + 1), p.y + dy! * (clear + 1)))).toBe(true);
     };
     check();

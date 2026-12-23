@@ -11,7 +11,6 @@ const err = (code: string, path: string, message = ""): Issue => ({ code, severi
 const qi = (s: GameSpec, id: string) => s.quests.findIndex((q) => q.id === id);
 const story = (s: GameSpec) => s.quests.filter((q) => q.mission?.kind === "story" || q.mission?.kind === "finale").map((q) => q.id);
 
-/** The city reference game with a side job, a property, a companion, street events and acts, each used by a mission. */
 function busyCity(): GameSpec {
   const s = structuredClone(OPEN_FIXTURES.open_saltmarrow!) as GameSpec;
   const landmark = s.regions.find((r) => r.layout === "top_open")!.landmarks[0]!.id;
@@ -23,7 +22,6 @@ function busyCity(): GameSpec {
   s.open!.needs = { hunger: 2, warmth: 0 };
   s.open!.story = { acts: [{ title: "Act 1", intro: "" }], endings: [{ id: "free", title: "The End", text: "You did it.", if: [] }], rival: "" };
   for (const q of s.quests) if (q.mission && (q.mission.kind === "story" || q.mission.kind === "finale")) q.mission.act = 1;
-  // A side activity is the job; a story mission also asks for it in one of its stages, and recruits the companion.
   s.quests[qi(s, "a_turf")]!.stages = [{ text: "Drive two fares", objective: { type: "job", ref: "night_cabs", to: "", n: 2 }, then: [] } as never];
   const m4 = s.quests[qi(s, "m4_witness")]!;
   m4.stages.push({ text: "Buy the Pier Loft", objective: { type: "buy", ref: "pier_loft", to: "", n: 1 }, then: [{ do: "recruit", ref: "rook_tamsin" }, { do: "set_ending", ref: "free" }] } as never);
@@ -93,7 +91,6 @@ describe("quiet world and plain finale", () => {
     expect(r.spec.open!.life!.companions).toEqual([]);
     expect(r.spec.open!.needs!.hunger).toBe(0);
     expect(r.spec.quests.flatMap((q) => q.stages.flatMap((x) => x.then ?? [])).some((a) => a.do === "recruit")).toBe(false);
-    // The reference city has street events and two companions of its own: both go, and nothing names them after.
     const ref = quietWorld(parseSpec(OPEN_FIXTURES.open_saltmarrow!));
     expect(ref.changes).toEqual(["street events switched off", "companions switched off (benny_quill, ines_larkspur)"]);
     expect([ref.spec.open!.life!.events, ref.spec.open!.life!.eventKinds, ref.spec.open!.life!.companions]).toEqual([0, [], []]);
@@ -103,7 +100,6 @@ describe("quiet world and plain finale", () => {
       ...sp.rules.flatMap((x) => x.do),
     ];
     expect(acts(ref.spec).filter((a) => ["recruit", "dismiss", "world_event"].includes(a.do))).toEqual([]);
-    // A game without street events, companions or needs is left as it is.
     const calm = structuredClone(OPEN_FIXTURES.open_saltmarrow!) as GameSpec;
     Object.assign(calm.open!.life!, { events: 0, eventKinds: [], companions: [] });
     delete calm.open!.needs;
@@ -131,15 +127,12 @@ describe("quiet world and plain finale", () => {
   it("openStep cuts one failing story mission on its own, quiets the world before a second cut, and makes a failing finale plain instead of giving up", () => {
     const s = busyCity();
     const stuckAt = (sp: GameSpec, id: string): Issue => err("playtest.open_mission_timeout", `quests[${qi(sp, id)}].stages[0]`, `(${id}, story, seed 1)`);
-    // Past every rung of its own (a chase has one more: made fair first, open-ladder.ts fairChase).
     const tried = new Map<string, number>([["m3_runner", 4], ["m4_witness", 3]]);
-    // One hard mission does not cost the game its street events and companions.
     const a = openStep(s, report([stuckAt(s, "m3_runner")]), tried);
     expect(a.kind).toBe("cut_story");
     expect(a.spec.quests.some((q) => q.id === "m3_runner")).toBe(false);
     expect(a.spec.open!.life!.events).toBeGreaterThan(0);
     expect(tried.get(CUTS)).toBe(1);
-    // A second one failing points at the world: it is made quiet first, and only then is the mission cut.
     const b = openStep(a.spec, report([stuckAt(a.spec, "m4_witness")]), tried);
     expect(b.kind).toBe("quiet");
     expect(b.spec.quests.some((q) => q.id === "m4_witness")).toBe(true);
@@ -158,7 +151,6 @@ describe("quiet world and plain finale", () => {
     expect(c.kind).toBe("plain");
     expect(triedF.has(PLAIN)).toBe(true);
     expect(c.spec.quests.find((q) => q.id === "m6_finale")!.stages.map((x) => x.objective.type)).toEqual(["reach", "defeat"]);
-    // Tried once: nothing more for the finale, so the ladder moves on to the sure path.
     expect(openStep(c.spec, report([lost]), triedF).kind).toBe("none");
   });
 });
@@ -217,12 +209,10 @@ describe("failed side content after the story is proved", () => {
     const s = parseSpec(OPEN_FIXTURES.open_saltmarrow!);
     const r = cutFailedSide(s, ["a_courier_rounds", "m3_runner"], new Set());
     expect(r.spec.quests.some((q) => q.id === "a_courier_rounds")).toBe(false);
-    // Story missions are never cut here.
     expect(story(r.spec)).toEqual(story(s));
     const t = structuredClone(OPEN_FIXTURES.open_saltmarrow!) as GameSpec;
     t.quests[qi(t, "a_turf")]!.mission!.requires.push({ kind: "quest", ref: "a_courier_rounds" } as never);
     expect(cutFailedSide(parseSpec(t), ["a_courier_rounds"], new Set()).changes).toEqual([]);
-    // A side mission the bot also won is kept.
     expect(cutFailedSide(s, ["a_courier_rounds"], new Set(["a_courier_rounds"])).changes).toEqual([]);
   });
 

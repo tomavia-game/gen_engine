@@ -1,8 +1,3 @@
-/**
- * The stored peaceful garden (smoke result a_peaceful_game_about_tending_a_moonlit_garden_w, seed 9153) marks one
- * Moonseed pickup "hidden" and nothing reveals it. It must lie in the open as it did before hidden pickups learnt
- * to wait for a reveal (200c5e05), or the six Moonseeds the Moon Terrace asks for cannot all be had.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

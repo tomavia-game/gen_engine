@@ -1,7 +1,3 @@
-/**
- * Spawning and giving vehicles: the helpers S3 (pursuit cars), S5 (mission vehicles)
- * and the actions give_vehicle and spawn_vehicle use.
- */
 import { Flag, SIM_DOOR_CLEAR, Tile, VEHICLE, type Area } from "@gen/spec";
 import { Team, type Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -17,16 +13,10 @@ import { removeVehicle } from "./collide";
 import { kindBlocksAt } from "./kinds";
 
 export interface SpawnVehicleOptions extends VehicleOptions {
-  /** Keep it out of sight too (a dynamic record): mission vehicles, bought cars. Default false (like traffic). */
   keep?: boolean;
-  /** Pin owner: keep it live at any distance (implies keep). */
   pin?: string;
 }
 
-/**
- * Spawn a vehicle at (x, y) in the current area, moved to the nearest free spot for its
- * kind (a boat to water). With an "enemy:" crew it is hostile. Returns the entity.
- */
 export function spawnVehicle(g: Game, ref: string, x: number, y: number, o: SpawnVehicleOptions = {}): Entity | null {
   const st = vehicleStats(g.spec, ref);
   if (!st) {
@@ -40,7 +30,6 @@ export function spawnVehicle(g: Game, ref: string, x: number, y: number, o: Spaw
   return v;
 }
 
-/** Resolve a landmark, anchor or object id to a point in the open area (an interior's door outside). */
 export function placePoint(g: Game, key: string): { area: string; x: number; y: number } | null {
   const pt = markPoint(g, key);
   if (!pt) return null;
@@ -50,11 +39,6 @@ export function placePoint(g: Game, key: string): { area: string; x: number; y: 
   return w ? { area: open.id, x: w.x, y: w.y } : pt;
 }
 
-/**
- * Park vehicle `ref`, owned, at a kerb near `at` (a landmark id, or a point in the open
- * area; omitted: beside the player). A later give with the same key replaces it.
- * Returns the entity when it is live in the current area.
- */
 export function giveVehicle(g: Game, ref: string, at?: string | { x: number; y: number }, key = ""): Entity | null {
   const st = vehicleStats(g.spec, ref);
   const open = openArea(g);
@@ -98,10 +82,6 @@ export function giveVehicle(g: Game, ref: string, at?: string | { x: number; y: 
   return e;
 }
 
-/**
- * Spawn n vehicles at a landmark (a mission's begin actions): crewed by `enemy` when
- * given (hostile, pursuing the player with rams), kept and pinned. Returns the entities.
- */
 export function spawnAt(g: Game, ref: string, at: string, n: number, enemy: string, pinOwner = "spawn_vehicle"): Entity[] {
   const st = vehicleStats(g.spec, ref);
   const open = openArea(g);
@@ -131,7 +111,6 @@ export function spawnAt(g: Game, ref: string, at: string, n: number, enemy: stri
   return out;
 }
 
-/** Tile test in any area: the live grid for the current one, the pristine tiles otherwise. */
 function tileAt(g: Game, a: Area, x: number, y: number): number {
   if (a === g.area) return g.grid.at(x, y);
   if (x < 0 || y < 0 || x >= a.w || y >= a.h) return Tile.Solid;
@@ -157,7 +136,6 @@ function boxFree(g: Game, a: Area, st: VehStats, x: number, y: number, taken: { 
   return true;
 }
 
-/** A free spot for the vehicle's box nearest (x, y), searching rings out to `maxR` tiles. */
 export function freeBox(g: Game, a: Area, st: VehStats, x: number, y: number, maxR: number, taken: { x: number; y: number }[] = []): { x: number; y: number } | null {
   if (boxFree(g, a, st, x, y, taken)) return { x, y };
   for (let r = 0.5; r <= maxR; r += 0.5) {
@@ -165,7 +143,6 @@ export function freeBox(g: Game, a: Area, st: VehStats, x: number, y: number, ma
     let bd = Infinity;
     const n = Math.max(8, Math.ceil(r * 8));
     for (let k = 0; k < n; k++) {
-      // Points on the square ring of half-size r (no trigonometry: same everywhere).
       const u = (k / n) * 8 - 4;
       let dx: number;
       let dy: number;
@@ -184,12 +161,9 @@ export function freeBox(g: Game, a: Area, st: VehStats, x: number, y: number, ma
   return null;
 }
 
-/** Parked at the kerb of the road nearest (x, y), facing along it; falls back to any free spot. */
 export function kerbSpot(g: Game, a: Area, st: VehStats, x: number, y: number, taken: { x: number; y: number }[] = [], far = true): { x: number; y: number; dir: number } | null {
   const near = kerbNear(g, a, st, x, y, taken, 24, 16);
   if (near || !far) return near;
-  // Nothing it can stand on near the point (a boat given at an inland tavern): the nearest lane of its own kind
-  // anywhere, never the point itself, where a boat on dry land would block the door and never move.
   const ep = nearestEdge(netOf(a), x, y, Math.max(a.w, a.h), st.impl.roads);
   return ep ? kerbNear(g, a, st, ep.x, ep.y, taken, 24, 16) : kerbNear(g, a, st, x, y, taken, 0, 48);
 }
@@ -197,8 +171,6 @@ export function kerbSpot(g: Game, a: Area, st: VehStats, x: number, y: number, t
 function kerbNear(g: Game, a: Area, st: VehStats, x: number, y: number, taken: { x: number; y: number }[], laneR: number, boxR: number): { x: number; y: number; dir: number } | null {
   const net = netOf(a);
   let atDoor: { x: number; y: number; dir: number } | null = null;
-  // The nearest lanes first: the nearest one can be a stub too short to park on (a pier's spur), so a van given
-  // at the end of a pier waits on the street the pier leaves from, facing along it, not on the pier.
   for (const ep of laneR > 0 ? edgesNear(net, x, y, laneR, st.impl.roads) : []) {
     const e = ep.edge;
     const kerb = Math.max(0.5, e.w / 2 - st.size / 2 - 0.1);
@@ -212,9 +184,6 @@ function kerbNear(g: Game, a: Area, st: VehStats, x: number, y: number, taken: {
         if (!boxFree(g, a, st, p.x, p.y, taken)) continue;
         const d = edgeDir(e, from);
         const spot = { x: p.x, y: p.y, dir: Math.atan2(d.y, d.x) };
-        // Not at a doorway: walking up to a vehicle parked by a door takes the player into the building
-        // instead (a truck given at a tavern cost a round B player two trips inside). The first spot by a
-        // door is kept only when the lanes near offer nothing clear of one.
         if ((g.spec.meta.sim ?? 1) >= SIM_DOOR_CLEAR && byDoor(a, st, p.x, p.y)) {
           atDoor ??= spot;
           continue;
@@ -226,12 +195,10 @@ function kerbNear(g: Game, a: Area, st: VehStats, x: number, y: number, taken: {
   if (atDoor) return atDoor;
   const f = freeBox(g, a, st, x, y, boxR, taken);
   if (!f) return null;
-  // Off the lanes: face the nearest lane, so the way out is ahead and not a reverse along a pier.
   const to = nearestEdge(net, f.x, f.y, Math.max(laneR, boxR, 8), st.impl.roads);
   return { ...f, dir: to && to.d > 0.5 ? Math.atan2(to.y - f.y, to.x - f.x) : 0 };
 }
 
-/** Is a vehicle parked at (x, y) within VEHICLE.doorClear tiles (edge to edge) of a doorway of the area? */
 export function byDoor(a: Area, st: VehStats, x: number, y: number): boolean {
   const r = st.size / 2 + VEHICLE.doorClear;
   for (const ex of a.exits) {
@@ -243,7 +210,6 @@ export function byDoor(a: Area, st: VehStats, x: number, y: number): boolean {
   return false;
 }
 
-/** Lane points of the allowed kinds within `maxD`, one per edge, nearest first (at most `most`). */
 function edgesNear(net: RoadNet, x: number, y: number, maxD: number, kinds: readonly string[], most = 6): { edge: NetEdge; t: number; d: number }[] {
   const out: { edge: NetEdge; t: number; d: number }[] = [];
   for (const e of net.edges) {

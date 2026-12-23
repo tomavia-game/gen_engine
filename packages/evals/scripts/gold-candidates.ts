@@ -1,10 +1,3 @@
-/**
- * Prints, for each game of the match suite, every slot the asset job asks the model about and its
- * shortlist (the six the model sees are marked "*"), plus the next best library assets by `rank`
- * with a generous k, so a person or agent can label the gold set in src/suites/match/gold/.
- *
- *   pnpm --filter @gen/evals exec tsx scripts/gold-candidates.ts [game id ...] [--k 12]
- */
 import { rank } from "@gen/pipeline/assets/offline";
 import { askedSlots, libraryManifest, matchGames } from "../src/suites/match/games";
 
@@ -12,7 +5,6 @@ const args = process.argv.slice(2).filter((a) => a !== "--");
 const ki = args.indexOf("--k");
 const k = ki >= 0 ? Number(args[ki + 1]) : 12;
 const only = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--k");
-/** --brief: id, roles and description only, descriptions cut to 110 characters. */
 const brief = args.includes("--brief");
 const m = libraryManifest();
 

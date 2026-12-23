@@ -1,11 +1,6 @@
-/**
- * Quests, dialogue, choices, economy, atmosphere, endings, and the gentler
- * genres (cosy, collectathon, stealth and puzzle).
- */
 import { card, type PatternCard } from "./card";
 
 export const STORY_CARDS: readonly PatternCard[] = [
-  /* ---------------------------------------------------------------- quests */
   card({
     id: "show_the_clue",
     title: "Catch a lie by showing what you found",
@@ -63,7 +58,6 @@ export const STORY_CARDS: readonly PatternCard[] = [
       "Side quests rewarding only currency in games with nothing to buy.",
   }),
 
-  /* -------------------------------------------------------------- dialogue */
   card({
     id: "voice_in_few_words",
     title: "A useful character in three lines",
@@ -93,7 +87,6 @@ export const STORY_CARDS: readonly PatternCard[] = [
       "Vague advice ('be careful out there') that teaches nothing.",
   }),
 
-  /* --------------------------------------------------------------- choices */
   card({
     id: "choice_with_visible_consequence",
     title: "One choice that visibly changes the ending",
@@ -123,7 +116,6 @@ export const STORY_CARDS: readonly PatternCard[] = [
       "A mercy option with no requirement and no cost; it makes the rest of the game feel pointless.",
   }),
 
-  /* --------------------------------------------------------------- economy */
   card({
     id: "currency_with_purpose",
     title: "Money that always has somewhere to go",
@@ -153,7 +145,6 @@ export const STORY_CARDS: readonly PatternCard[] = [
       "Dozens of collectibles with no reward for finding them, or so few that the counter feels pointless.",
   }),
 
-  /* ------------------------------------------------------------ atmosphere */
   card({
     id: "palette_story_arc",
     title: "The colour script tells the story",
@@ -183,7 +174,6 @@ export const STORY_CARDS: readonly PatternCard[] = [
       "Epic music in exploration (it exhausts) or the same weather in every region.",
   }),
 
-  /* ---------------------------------------------------------------- endings */
   card({
     id: "ending_world_reacts",
     title: "The world visibly changes when you win",
@@ -213,7 +203,6 @@ export const STORY_CARDS: readonly PatternCard[] = [
       "An ending that never refers back to the opening premise.",
   }),
 
-  /* ------------------------------------------------------ cosy, collectathon */
   card({
     id: "summit_as_the_goal",
     title: "A visible goal and freedom in how to reach it",
@@ -243,7 +232,6 @@ export const STORY_CARDS: readonly PatternCard[] = [
       "Trails that lead into hazards without warning, or so many pickups the screen is cluttered.",
   }),
 
-  /* --------------------------------------------------------- stealth, puzzle */
   card({
     id: "shadows_and_patrols",
     title: "Sneaking past is its own victory",

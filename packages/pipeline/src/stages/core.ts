@@ -1,22 +1,3 @@
-/**
- * The core of the request (#38): what of the authored game must survive every rung of the
- * regional repair ladder, so that the ladder never answers "the bot could not finish it" by
- * shipping a different game (a climbing platformer as one flat boss arena).
- *
- * Derived from data only: the genre recipe of the run's axes (`@gen/design` genres) says which
- * kinds of challenge beat make the genre, the authored skeleton says which of them the game
- * had and where. Two rules:
- *   - beats: every genre beat kind the recipe asks for and the game was written with is a core
- *     beat. At least one core beat stays somewhere, and each kept region that was written with
- *     one keeps at least one (the simplest; see CHALLENGE).
- *   - structure: a game written with two or more places keeps at least two (the start and the
- *     final), unless its genre is a single-arena genre (recipe region count starting at 1) or
- *     the creator chose "One big arena".
- * A game without a recipe, an open world, or a caller that passes nothing gets NO_CORE, which
- * reproduces the ladder as it was.
- *
- * Pure and deterministic: built from the authored spec and the axes only.
- */
 import type { GameSpec } from "@gen/spec";
 import { recipeFor } from "@gen/design";
 import { lockPromised } from "./promises";
@@ -24,69 +5,38 @@ import { promisesPeace } from "@gen/verify";
 
 type Beat = GameSpec["regions"][number]["beats"][number];
 
-/**
- * Beat kinds that are the genre's challenge, simplest first: when a rung keeps one core beat
- * in a region, it keeps the first of these the region has. Puzzles and mazes are not listed:
- * they come and go with gates (openFix), which is a separate promise.
- */
 export const CHALLENGE = ["platforming", "hazards", "gauntlet", "combat_room", "waves", "moving_platforms", "vertical"] as const;
 
-/** Challenge beats that are fights: never core in a game that promised no fighting. */
 const FIGHT_KINDS = new Set(["combat_room", "waves", "gauntlet"]);
-/** Genres whose challenge is the story (people, clues, choices), not the beats a recipe sprinkles in. */
 const STORY_GENRES = new Set(["story_adventure", "cozy_exploration"]);
 
 export interface Core {
-  /** The genre recipe the core was read from ("" when none). */
   genre: string;
-  /** Core beat kinds: the recipe's challenge beats the authored game had. */
   beats: string[];
-  /** Per authored region: its core beat kinds (regions written with none are absent). */
   regions: Record<string, string[]>;
-  /** Authored region names, for plain sentences. */
   names: Record<string, string>;
-  /** Fewest regions the game may ship with (1: no structural promise). */
   minRegions: number;
-  /** The request names keys or locks and the game was written with key gates: at least one stays (#67). Absent: false. */
   locks?: boolean;
-  /** An abilities game written with ability gates: at least one way still needs an ability (#243). Absent: false. */
   abilities?: boolean;
-  /** Story games (gen-detective-1): the shape the writing promised. Absent: no story core. */
   story?: StoryCore;
 }
 
-/**
- * The story a game was written with, kept like its places (gen-detective-1: four places, seven
- * people and an accusation shipped as "talk -> reach" through two rooms with one person).
- */
 export interface StoryCore {
-  /** The winning quest ends in a `choice` stage (an accusation, a verdict): a choice stays in it. */
   choice: boolean;
-  /** People with conversations the game was written with, and the fewest that must stay (0: no rule). */
   people: number;
   minPeople: number;
-  /** Stages of the winning quest as written, and the fewest it may keep. */
   stages: number;
   minStages: number;
 }
 
-/** Code constants, not prompt numbers: a cast of this many talking people is a promise; a share kept below this is lost. */
 export const STORY_CORE = { castFrom: 4, keepShare: 0.5 } as const;
 
-/** The quest that wins the game (the win quest, else the main one). */
 export function winQuest(spec: GameSpec): GameSpec["quests"][number] | undefined {
   return (spec.win.kind === "quest" ? spec.quests.find((q) => q.id === spec.win.ref) : undefined) ?? spec.quests.find((q) => q.main);
 }
 
 const talking = (spec: GameSpec) => spec.npcs.filter((n) => n.dialogue && spec.dialogues.some((d) => d.id === n.dialogue)).length;
 
-/**
- * The story core: present when the winning quest ends in a choice or the game has a cast (four or
- * more talking people, or a checklist `min_npcs` line). The quest's shape (half its stages) is part
- * of it only when the quest ends in a choice: the spine always rebuilds the main quest to two
- * stages, so for a cast without a final choice the shape rule would refuse every spine, and a spine
- * that keeps the people is the accepted last resort there.
- */
 export function storyCoreOf(authored: GameSpec): StoryCore | undefined {
   const q = winQuest(authored);
   const choice = !!q && q.stages[q.stages.length - 1]?.objective.type === "choice";
@@ -104,12 +54,8 @@ export function coreOf(authored: GameSpec, axes?: { genre?: string; structure?: 
   const recipe = recipeFor(axes.genre);
   if (!recipe) return NO_CORE;
   const asked = new Set(recipe.regions.plan.flatMap((p) => p.beats as string[]));
-  // A story game's core is its people, its deciding choice and its shape, not the hazards or fights a
-  // recipe may add (round B's detective hotel failed on "no hazards are left", a beat the request never
-  // named); a game that promised no fighting has no fights in its core either (its jumps and hazards stay).
   const story = storyCoreOf(authored);
   const peace = promisesPeace(authored);
-  // A story game: one that ends in a deciding choice, or whose genre is a story genre.
   const storyGame = !!story?.choice || STORY_GENRES.has(recipe.id);
   const genreBeats = storyGame ? [] : (CHALLENGE.filter((b) => asked.has(b) && !(peace && FIGHT_KINDS.has(b))) as string[]);
   const regions: Record<string, string[]> = {};
@@ -120,11 +66,7 @@ export function coreOf(authored: GameSpec, axes?: { genre?: string; structure?: 
   const beats = genreBeats.filter((b) => Object.values(regions).some((xs) => xs.includes(b)));
   const singleArena = recipe.regions.count[0] <= 1 || axes.structure === "arena";
   const minRegions = authored.regions.length >= 2 && !singleArena ? 2 : 1;
-  // Locks are the core when the request promised them (stages/promises.ts, `lockPromised`) and the game has them.
   const locks = lockPromised(authored) && keyGates(authored) > 0;
-  // Ability gates are the core of an abilities game (a metroidvania, or the sheet's "new moves"), as locks are of
-  // a game that promised keys (#243, tide-knight). A checklist line about an ability is not enough: platformers
-  // list their starting moves that way, and their last rungs must stay as they were.
   const abilitiesGame = axes.progression === "abilities" || recipe.id === "metroidvania_lite";
   const abilities = abilitiesGame && abilityGates(authored) > 0;
   return { genre: recipe.id, beats, regions, names: Object.fromEntries(authored.regions.map((r) => [r.id, r.name])), minRegions, ...(locks ? { locks } : {}), ...(abilities ? { abilities } : {}), ...(story ? { story } : {}) };
@@ -132,22 +74,14 @@ export function coreOf(authored: GameSpec, axes?: { genre?: string; structure?: 
 
 export const hasCore = (core: Core): boolean => core.beats.length > 0 || core.minRegions > 1 || !!core.locks || !!core.abilities || !!core.story;
 
-/** Ability gates on connections and objects. */
 export const abilityGates = (spec: GameSpec): number =>
   spec.regions.reduce((n, r) => n + r.connections.filter((c) => c.gate?.kind === "ability").length, 0) + spec.objects.filter((o) => o.gate?.kind === "ability").length;
 
-/** The core line for an abilities game whose ability gates are all gone (#243). */
 export const ABILITIES_GONE = "no way needs an ability any more";
 
-/** Key gates on connections and objects. */
 export const keyGates = (spec: GameSpec): number =>
   spec.regions.reduce((n, r) => n + r.connections.filter((c) => c.gate?.kind === "key").length, 0) + spec.objects.filter((o) => o.gate?.kind === "key").length;
 
-/**
- * A region's beats after a rung filtered them: when the region was written with core beats and
- * the filter left none, the simplest one it still had before the filter goes back, in its place.
- * With NO_CORE (or a region without core beats) the filtered beats are returned unchanged.
- */
 export function keepCoreBeat(core: Core, regionId: string, before: Beat[], after: Beat[]): Beat[] {
   const own = core.regions[regionId];
   if (!own?.length || after.some((b) => core.beats.includes(b.beat))) return after;
@@ -160,7 +94,6 @@ export function keepCoreBeat(core: Core, regionId: string, before: Beat[], after
   return out;
 }
 
-/** Whether "single" (only the final region) may be offered: never for a game whose core needs more. */
 export function singleAllowed(core: Core, finalRegionId: string): boolean {
   if (core.minRegions > 1) return false;
   return !core.beats.length || !!core.regions[finalRegionId]?.length;
@@ -173,10 +106,8 @@ const NOUN: Record<string, string> = {
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 export const beatNouns = (kinds: string[]): string => list(kinds.map((k) => NOUN[k] ?? k.replace(/_/g, " ")));
 
-/** The core line for a game whose locks are all gone (locks.ts lets a leaking door's opening pass it). */
 export const LOCKS_GONE = "no locked door is left for its keys";
 
-/** What of the core a spec has lost, one plain line each (empty: the core is kept). */
 export function coreLost(core: Core, spec: GameSpec): string[] {
   const out: string[] = [];
   if (core.locks && keyGates(spec) === 0) out.push(LOCKS_GONE);
@@ -197,22 +128,11 @@ export function coreLost(core: Core, spec: GameSpec): string[] {
   return out;
 }
 
-/**
- * The plain reason a creator reads when no rung that keeps the core passed (#38). Names the
- * places that held the genre and says what we would not ship instead. When what still failed
- * was the final fight (`boss`: its name), that is what the creator reads first: the places
- * were cut for a fight they did not cause.
- */
-/** Which `coreLost` lines are the story's (for the failure reason). */
 export const STORY_LOSS = /^(the final choice is gone|only \d+ of the \d+ people|the main quest went from)/;
 
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const word = (n: number) => WORDS[n] ?? String(n);
 
-/**
- * The reason when the story could not be kept: what the people and the ending were, and what the
- * refused rung would have shipped (`places`: its place count). Null when the story was not what failed.
- */
 export function storyFailureReason(core: Core, places: number): string | null {
   const st = core.story;
   if (!st) return null;

@@ -56,16 +56,13 @@ describe("publishVersion", () => {
     const first = await publishVersion(deps, { gameId: id, bundle: bundleOf(1), reason: "created", create, thumbUrl: "t1", mature: { themes: ["violence"] }, reference: card() });
     expect(first.game).toMatchObject({ mature: true, themes: ["violence"] });
     expect(first.reference!.mature).toBe(true);
-    // A field another feature keeps on the record survives the publish.
     await deps.storage.putGame({ ...first.game, revisions: { used: 2 } } as never);
     const second = await publishVersion(deps, { gameId: id, bundle: bundleOf(2), reason: "revised", create: { jobId: "other", editTokenHash: "other" } });
     expect((second.game as unknown as { revisions: unknown }).revisions).toEqual({ used: 2 });
     expect(second.game).toMatchObject({ version: 2, title: "Version 2", thumbUrl: "t1", jobId: "job1", editTokenHash: "h", mature: true, themes: ["violence"], publishedAt: first.game.publishedAt, createdAt: first.game.createdAt });
     expect(second.game.history!.map((h) => [h.version, h.reason])).toEqual([[1, "created"], [2, "revised"]]);
-    // v1 is untouched; v2 is the new bundle.
     expect((await readJson(deps, `games/${id}/v1/bundle.json`)).spec.meta.title).toBe("Version 1");
     expect((await readJson(deps, `games/${id}/v2/bundle.json`)).spec.meta.title).toBe("Version 2");
-    // No new card was given: the stored one follows the version and the new balance, and stays mature.
     expect(second.reference).toMatchObject({ version: 2, mature: true, made: { balance: { "boss.hp": 1.2 } } });
     expect(second.reference!.at).toBe(first.reference!.at);
   });
@@ -92,16 +89,13 @@ describe("publishVersion", () => {
     const { deps } = makeTestServer();
     const id = "gamef00000000001";
     await publishVersion(deps, { gameId: id, bundle: bundleOf(1), reason: "created", create });
-    // A revision and a controls save both start from version 1.
     const revision = await publishVersion(deps, { gameId: id, bundle: bundleOf(2), reason: "revised", expectedVersion: 1 });
     expect(revision.version).toBe(2);
     const controls = publishVersion(deps, { gameId: id, bundle: bundleOf(3), reason: "controls", expectedVersion: 1 });
     await expect(controls).rejects.toMatchObject({ code: "stale" });
-    // Nothing of the stale writer was published: the game is still the revision.
     const game = (await deps.storage.getGame(id))!;
     expect(game).toMatchObject({ version: 2, title: "Version 2" });
     expect(await deps.storage.getFile(`games/${id}/v3/bundle.json`)).toBeNull();
-    // Reading again and saving on top of version 2 works, and both changes are in the history.
     const again = await publishVersion(deps, { gameId: id, bundle: bundleOf(4), reason: "controls", expectedVersion: 2 });
     expect(again.game.history!.map((h) => h.reason)).toEqual(["created", "revised", "controls"]);
   });
@@ -144,7 +138,6 @@ describe("publishVersion", () => {
     expect(await deps.storage.listPublishedGames(10)).toEqual([]);
     expect(await deps.storage.getFile(`games/${id}/v1/bundle.json`)).toBeNull();
     expect(await deps.storage.listReferences()).toEqual([]);
-    // Its creator publishing it (or the old-drafts request) is what puts it in the gallery.
     const pub = await publishVersion(deps, { gameId: id, bundle: bundleOf(6), reason: "manual" });
     expect(pub).toMatchObject({ version: 1, game: { published: true } });
     expect(pub.draft).toBeUndefined();
@@ -177,16 +170,13 @@ describe("one conditional write path for the game record", () => {
     const { deps } = makeTestServer();
     const id = "gamej00000000001";
     await publishVersion(deps, { gameId: id, bundle: bundleOf(1), reason: "created", create });
-    // Writer A reads the record. Writer B then records a revision: the version does not change.
     const oldCopy = (await deps.storage.getGame(id))!;
     const b = await updateGame(deps, id, (g) => ({ ...g, revisions: { used: 1, history: [] } }) as StoredGame);
     expect(b!.version).toBe(oldCopy.version);
-    // A writes back what it read, with one field changed. Conditioned on the version alone this would win and erase B's count.
     expect(await deps.storage.putGameIf({ ...oldCopy, revisingJobId: "job-a" } as StoredGame, oldCopy)).toBe(false);
     const after = (await deps.storage.getGame(id)) as StoredGame & { revisions?: { used: number }; revisingJobId?: string };
     expect(after.revisions).toEqual({ used: 1, history: [] });
     expect(after.revisingJobId).toBeUndefined();
-    // Through updateGame the same change is applied to the newest record, and both survive.
     const merged = (await updateGame(deps, id, (g) => ({ ...g, revisingJobId: "job-a" }) as StoredGame)) as typeof after;
     expect(merged).toMatchObject({ revisions: { used: 1 }, revisingJobId: "job-a" });
   });
@@ -195,7 +185,6 @@ describe("one conditional write path for the game record", () => {
     const { deps } = makeTestServer();
     const id = "gamek00000000001";
     await publishVersion(deps, { gameId: id, bundle: bundleOf(1), reason: "created", create });
-    // The storage hands the publish its first read, then another writer changes the count before the publish writes.
     let reads = 0;
     const racing = Object.assign(Object.create(deps.storage), {
       getGame: async (gid: string) => {
@@ -213,7 +202,6 @@ describe("one conditional write path for the game record", () => {
     const { deps } = makeTestServer();
     const id = "gamel00000000001";
     await publishVersion(deps, { gameId: id, bundle: bundleOf(1), reason: "created", create });
-    // Another writer marks a running revision right after the version is claimed, before the URLs are settled.
     let done = false;
     const racing = Object.assign(Object.create(deps.storage), {
       putFile: async (key: string, bytes: Uint8Array, opts: { contentType: string }) => {
@@ -234,7 +222,6 @@ describe("one conditional write path for the game record", () => {
     const { deps } = makeTestServer();
     const id = "gamem00000000001";
     const a = await publishVersion(deps, { gameId: id, bundle: bundleOf(1), reason: "created", create });
-    // A publish is two writes: the claim and the move to the versioned URLs.
     expect(a.game.rev).toBe(2);
     const b = await updateGame(deps, id, (g) => ({ ...g, thumbUrl: "t" }));
     expect(b!.rev).toBe(3);
@@ -256,7 +243,6 @@ describe("AwsStorage.putGameIf", () => {
     expect(seen[0]).toMatchObject({ ConditionExpression: "#r = :r", ExpressionAttributeValues: { ":r": 4 }, Item: { pk: "game#g1", ver: 2, rev: 5, gsi1pk: "published" } });
     expect(JSON.parse((seen[0]!.Item as { doc: string }).doc).rev).toBe(5);
     expect(next.rev).toBe(5);
-    // A record from before the counter existed: the write requires that it still has none.
     expect(await s.putGameIf({ ...game }, { ...game })).toBe(true);
     expect(seen[1]).toMatchObject({ ConditionExpression: "attribute_exists(pk) AND attribute_not_exists(#r)", Item: { rev: 1 } });
     expect(await s.putGameIf({ ...game }, null)).toBe(true);

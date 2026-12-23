@@ -1,10 +1,3 @@
-/**
- * #38 through a seam the round's base already had (`verifyAndRepair`): a precision platformer
- * written with five places, where the fake verifier lets only a one-region game pass, must not
- * ship as that one region with no jump, hazard or climb. This file imports only modules that
- * existed on the study round's base (f6758bc6), so on the base it fails by assertion (the ladder
- * ships the single arena) and passes once the ladder keeps the core of the request.
- */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
@@ -32,7 +25,6 @@ vi.mock("../adapters/verify", () => ({
 const { verifyAndRepair } = await import("./repair");
 
 const stored = JSON.parse(readFileSync(fileURLToPath(new URL("../../smoke-results/regional-check/a_hard_precision_platformer_about_a_paper_bird_e.json", import.meta.url)), "utf8"));
-// The brief's "no attack" promise is taken out, so the same game runs the same ladder on the base and now.
 const sections = (): Sections => {
   const s = JSON.parse(JSON.stringify(stored.sections)) as Sections;
   s.brief.checklist = s.brief.checklist.filter((c) => !(c.check === "uses_weapon_kind" && c.ref === "none"));

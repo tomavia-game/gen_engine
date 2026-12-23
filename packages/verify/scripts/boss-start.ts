@@ -1,10 +1,3 @@
-/**
- * The situation in which the mid bot's main run met a boss, as an Injection (JSON on stdout),
- * so a browser script can start the real player at the fight (packages/runtime/scripts/boss-fight.mjs).
- * Balance is left out: the way to the boss is the same for every version of a game's boss balance.
- *
- *   pnpm --filter @gen/verify exec tsx scripts/boss-start.ts <bundle.json> <boss ref>
- */
 import { readFileSync } from "node:fs";
 import { parseSpec } from "@gen/spec";
 import { buildWorld } from "@gen/worldgen";

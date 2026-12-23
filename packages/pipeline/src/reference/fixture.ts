@@ -1,8 +1,3 @@
-/**
- * A hand-built ReferencePack for tests: two source games, a regional and an open one. Its look
- * tags carry a made-up name ("Zorblat") on purpose: look tags are for asset matching and must
- * never be printed into a writing prompt.
- */
 import type { Asset, ReferencePack } from "@gen/spec";
 
 export function spriteAsset(id: string, kind: Asset["kind"], tags: string[], roles: string[] = [], url = ""): Asset {

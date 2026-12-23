@@ -1,13 +1,3 @@
-/**
- * Stable keys for player-facing strings, so text rewrites survive rebuilds.
- *
- * Verify reports paths like `dialogues[3].nodes[2].text`. Indices can shift
- * when the spec is rebuilt from its authoring sections, but compile is
- * deterministic and ids are canonical, so a rewrite is stored under a key
- * that names elements by id: `dialogues{mara_talk}.nodes{ask}.text`. Arrays
- * without ids (stages, intro lines, choices, actions) keep their index.
- * A key whose element no longer exists is skipped.
- */
 import type { GameSpec } from "@gen/spec";
 import { collectText } from "@gen/verify";
 import { clip } from "../util/text";
@@ -15,7 +5,6 @@ import { clip } from "../util/text";
 type Rec = Record<string, unknown>;
 const SEG = /^([A-Za-z_]+)(?:\[(\d+)\]|\{([a-z0-9_]+)\})?$/;
 
-/** Turn a spec path into a key, naming id-carrying elements by id. */
 export function keyForPath(spec: GameSpec, path: string): string {
   let cur: unknown = spec;
   const out: string[] = [];
@@ -35,7 +24,6 @@ export function keyForPath(spec: GameSpec, path: string): string {
   return out.join(".");
 }
 
-/** Resolve a key (or a plain path) back to the current spec path, or null when its element is gone. */
 export function pathForKey(spec: GameSpec, key: string): string | null {
   let cur: unknown = spec;
   const out: string[] = [];
@@ -69,7 +57,6 @@ export function getText(spec: GameSpec, path: string): string | undefined {
   return typeof cur === "string" ? cur : undefined;
 }
 
-/** Set a string at a spec path in place. False when the path does not lead to a string field. */
 export function setText(spec: GameSpec, path: string, text: string): boolean {
   const segs = path.split(".");
   let cur: unknown = spec;
@@ -94,12 +81,10 @@ export function setText(spec: GameSpec, path: string, text: string): boolean {
   return true;
 }
 
-/** The hard length limit of every player-facing string, by path (mirrors the schema). */
 export function limits(spec: GameSpec): Map<string, number> {
   return new Map(collectText(spec).map((s) => [s.path, s.max]));
 }
 
-/** Apply stored rewrites in place; returns how many landed. Text is clipped to the field's limit. */
 export function applyTextFixes(spec: GameSpec, fixes: Record<string, string> | undefined): number {
   if (!fixes) return 0;
   const max = limits(spec);

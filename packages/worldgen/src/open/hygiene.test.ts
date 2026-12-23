@@ -1,11 +1,3 @@
-/**
- * Cross-browser determinism of the open-world generator (docs/OPENWORLD.md,
- * "Determinism across browsers"): nothing in src/open may call a Math function
- * whose result engines are allowed to round differently, use `**` (which is
- * Math.pow), or read the clock or the platform RNG. Integer hashing, + - * /,
- * Math.sqrt, Math.floor, Math.round, Math.fround, Math.imul, Math.abs, Math.min
- * and Math.max are exact everywhere.
- */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -20,7 +12,6 @@ describe("src/open determinism lint", () => {
   });
   for (const f of sources) {
     it(`${f} uses only exact arithmetic`, () => {
-      // Comments may name what is banned; code may not. Block comments keep their line breaks.
       const code = readFileSync(join(__dirname, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));
       const bad = code.split("\n")
         .map((l, i) => ({ l: l.replace(/\/\/.*$/, ""), i }))

@@ -1,14 +1,3 @@
-/**
- * How much slower each human profile is than the mid-skill bot, per kind of step (stream G).
- *   pnpm --filter @gen/verify exec tsx scripts/pace-table.ts [seeds=3]
- *
- * Information only (the numbers are in docs/feedback/streams/g-difficulty.md): telemetry's calibration
- * compares people with the profile that proved a game, so no conversion is applied. This shows how far
- * the profiles are from the mid bot per kind of step: both regional fixtures, each verified at the difficulty a profile proves (so the
- * balance is the one the human stage reports and the profile can finish), then played through on the
- * game's world by the mid bot and by the profile on a few bot seeds. Seconds per quest stage come from
- * `bot.stageStarts` (start of the next stage, or the end of the run); only stages both finished count.
- */
 import { HUMAN, PACE_KINDS, PROFILE_FOR, paceKind, type Difficulty, type GameSpec, type HumanProfile, type PaceKind } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
@@ -28,7 +17,6 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 type Bot = ReturnType<typeof playthrough>["bot"];
 type Run = ReturnType<typeof playthrough>["run"];
 
-/** Seconds per "quest:stage" from a run. */
 function stageSeconds(bot: Bot, run: Run): Map<string, number> {
   const ss = [...bot.stageStarts].sort((a, b) => a.seconds - b.seconds);
   const out = new Map<string, number>();

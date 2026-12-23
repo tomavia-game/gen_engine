@@ -1,4 +1,3 @@
-/** Heat, stars, witnesses, the search circle and the escape; ranks per star; respawn. */
 import { describe, expect, it } from "vitest";
 import { Flag, OPEN_FAIR, WANTED, type SimEvent } from "@gen/spec";
 import { playerDie } from "../../modes";
@@ -41,9 +40,7 @@ describe("heat and stars", () => {
     reportCrime(g, "theft", g.player.x, g.player.y);
     expect(crime(g).heat).toBeCloseTo(WANTED.heat.theft * WANTED.heatMul[4]!, 5);
     for (let i = 0; i < 6; i++) reportCrime(g, "law", g.player.x, g.player.y);
-    // One star at a time: the second comes WANTED.riseGap later (the officer still sees the player).
     expect(crime(g).stars).toBe(1);
-    // (Play time stands still in the hit-stop of the officer's blows: allow a second more.)
     run(g, Math.round(WANTED.riseGap * 60) + 60);
     expect(crime(g).stars).toBe(2);
     run(g, Math.round(WANTED.riseGap * 60) * 2);
@@ -61,7 +58,6 @@ describe("heat and stars", () => {
     run(g, 2);
     g.inject({ wanted: 2 });
     run(g, Math.round(WANTED.riseGap * 60) + 10);
-    // Knock out an officer and take a car in view: far more heat than one star's worth.
     reportCrime(g, "law", g.player.x, g.player.y);
     run(g, 30);
     reportCrime(g, "theft", g.player.x, g.player.y);
@@ -69,7 +65,6 @@ describe("heat and stars", () => {
     run(g, 30);
     expect(crime(g).heat).toBeGreaterThan(4);
     expect(crime(g).stars).toBe(3);
-    // While the law still sees the player the rest comes a star at a time, each one shown.
     const levels: number[] = [];
     for (let t = 0; t < 60 * WANTED.riseGap * 3; t++) {
       for (const e of run(g, 1)) if (e.t === "wanted") levels.push(e.level);
@@ -99,7 +94,6 @@ describe("heat and stars", () => {
   it("nobody sees it: no heat (the law member is beyond WANTED.sight)", () => {
     const g = city();
     onRoad(g, 60.5);
-    // A law member around the corner of a building block: south of the road, inside a lot.
     const e = put(g, "watch_officer", 60.5, ROAD_Y + WANTED.sight + 4);
     run(g, 1);
     reportCrime(g, "murder", g.player.x, g.player.y);
@@ -119,7 +113,6 @@ describe("heat and stars", () => {
     expect(crime(g).heat).toBeCloseTo(0.5, 1);
     expect(ev.some((e) => e.t === "crime")).toBe(true);
 
-    // Second time: the witness is gone before the delay ends.
     const g2 = city();
     onRoad(g2, 60.5);
     const p2 = g2.newEntity("ped", "office_worker", 66.5, ROAD_Y, 0.6, 0.6);
@@ -128,7 +121,6 @@ describe("heat and stars", () => {
     run(g2, Math.round(WANTED.reportDelay * 60) + 5);
     expect(crime(g2).heat).toBe(0);
 
-    // Third time: the player gets out of sight in time.
     const g3 = city();
     onRoad(g3, 60.5);
     g3.newEntity("ped", "office_worker", 66.5, ROAD_Y, 0.6, 0.6);
@@ -162,14 +154,12 @@ describe("line of sight, the search circle and the escape", () => {
     run(g, 5);
     expect(c.seen).toBe(true);
     expect(g.state.open!.wanted!.searching).toBe(false);
-    // Hide the law member: the player is unseen but still inside the circle.
     g.remove(cop);
     run(g, 60);
     expect(c.seen).toBe(false);
     expect(g.state.open!.wanted!.searching).toBe(true);
     expect(c.escapeT).toBe(0);
     expect(g.state.open!.wanted!.search).toMatchObject({ r: WANTED.searchRadius[2] });
-    // Leave the circle along the road.
     onRoad(g, 60.5 + WANTED.searchRadius[2]! + 5);
     const t2 = Math.round(WANTED.escape[2]! * 60);
     run(g, t2 - 10);
@@ -178,7 +168,6 @@ describe("line of sight, the search circle and the escape", () => {
     const ev: SimEvent[] = run(g, 12);
     expect(c.stars).toBe(1);
     expect(ev.find((e) => e.t === "wanted")).toMatchObject({ level: 1, from: 2 });
-    // The 1-star circle is smaller and the player is already outside it.
     run(g, Math.round(WANTED.escape[1]! * 60) + 2);
     expect(c.stars).toBe(0);
     expect(g.state.open!.wanted).toMatchObject({ level: 0, searching: false, search: null });
@@ -232,11 +221,9 @@ describe("pursuers by rank", () => {
           expect(e.flags & Flag.Pursuing).toBeTruthy();
           expect(e.flags & Flag.Hostile).toBeTruthy();
         }
-        // Stay put far from home so spawns are allowed; keep the star level.
         crime(g).escapeT = 0;
       }
       expect(seen.length).toBeGreaterThan(0);
-      // Foot units plus the crews of the pursuit cars (two each).
       expect(max).toBeLessThanOrEqual(WANTED.foot[n]! + WANTED.cars[n]! * 2);
       for (const s of seen) {
         expect(Math.hypot(s.x - s.px, s.y - s.py)).toBeGreaterThanOrEqual(WANTED.spawnMin - 1);
@@ -251,7 +238,6 @@ describe("pursuers by rank", () => {
     g.inject({ wanted: 1 });
     const cop = put(g, "watch_officer", 150.5);
     cop.ai.owPur = true;
-    // Unseen: the player stands behind a building south of the road; the centre is on the road.
     crime(g).lastX = 120.5;
     crime(g).lastY = ROAD_Y;
     const d0 = Math.hypot(cop.x - 120.5, cop.y - ROAD_Y);
@@ -276,7 +262,6 @@ describe("pursuers by rank", () => {
       expect(e.flags & Flag.Neutral).toBeTruthy();
       expect(e.flags & Flag.Hostile).toBeFalsy();
     }
-    // A crime in front of one of them.
     const cop = beat[0]!;
     onRoad(g, 120.5);
     place(g, cop.x + 3, cop.y);

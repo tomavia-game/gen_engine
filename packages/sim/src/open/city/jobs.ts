@@ -1,19 +1,3 @@
-/**
- * Side jobs (docs/FLESHOUT.md, C1): repeatable paid work between missions.
- *
- * A job starts from its place (a POI of kind `job`, within JOBS.offerRange of its door)
- * or, when it names a vehicle, from sitting in that vehicle anywhere; the sim offers it
- * (`OpenView.job` with state "offer") and the `job` UI command starts or stops it. It then
- * runs as a loop of steps, each with an engine-written instruction and a target: the
- * kind's module (JOB_KIND_IMPLS, ./kinds.ts) chooses the next fare, door or target and
- * says when a step is done. Each one done pays JOBS.pay by the job's tier, plus
- * JOBS.streak for each one before it in the same run, and fires `job_done`.
- *
- * A run ends when the player stops it, fails a step (a timer runs out, a fare is hurt),
- * stays out of the job's vehicle for JOBS.outSeconds, falls or is arrested, or takes a
- * mission: missions and jobs never run together, except a mission whose current stage
- * is a `job` objective for this very job.
- */
 import { Flag, JOBS, TOP, missionTimer, type SideJob } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -35,12 +19,10 @@ const PIN = "city";
 
 export const kindOf = (job: SideJob): JobKindImpl | undefined => JOB_KINDS_IMPL[job.kind];
 
-/** What the next one done in this run pays. */
 export function payFor(job: SideJob, done: number): number {
   return Math.round(tierOf(JOBS.pay, job.pay) * (1 + JOBS.streak * done));
 }
 
-/** The job's place: its landmark's door in the open area. */
 export function jobPlace(g: Game, job: SideJob): { x: number; y: number; name: string } | null {
   if (!job.at) return null;
   const a = openArea(g);
@@ -54,18 +36,12 @@ export function vehicleName(g: Game, id: string): string {
   return g.spec.vehicles?.find((v) => v.id === id)?.name ?? "";
 }
 
-/** In a vehicle the job accepts: its own vehicle, or any when it names none. */
 export function inJobVehicle(g: Game, job: SideJob): Entity | null {
   const v = playerVehicle(g);
   if (!v) return null;
   return !job.vehicle || v.ref === job.vehicle ? v : null;
 }
 
-/**
- * Does a mission stand in the way of this job? A running mission blocks every job unless
- * its current stage asks for this job (objective `job` with this ref, or any) or asks the
- * player to buy a property (the money for it may have to be earned first).
- */
 export function missionBlocks(g: Game, jobId: string): boolean {
   const m = missions(g);
   if (!m.active) return false;
@@ -75,7 +51,6 @@ export function missionBlocks(g: Game, jobId: string): boolean {
   return !((o?.type === "job" && (!o.ref || o.ref === jobId)) || o?.type === "buy");
 }
 
-/** The job the player could start right here, or null. */
 export function jobOffer(g: Game): SideJob | null {
   const d = city(g);
   const a = openArea(g);
@@ -98,7 +73,6 @@ export function jobOffer(g: Game): SideJob | null {
   return null;
 }
 
-/** Start a job (the `job` command). Returns a reason it cannot start, or "". */
 export function startJob(g: Game, id: string): string {
   const d = city(g);
   const job = jobDef(g, id);
@@ -115,7 +89,6 @@ export function startJob(g: Game, id: string): string {
   const run: JobRun = { job: id, done: 0, earned: 0, step: emptyStep("board"), carried: 0, boarded: false, outT: 0, ents: [] };
   d.run = run;
   if (impl.drives(job) && !inJobVehicle(g, job)) {
-    // At the job's place: its vehicle waits at the kerb outside (the same one each time).
     const at = jobPlace(g, job);
     if (job.vehicle && at) {
       const v = giveVehicle(g, job.vehicle, { x: at.x, y: at.y }, `job:${id}`);
@@ -131,7 +104,6 @@ export function startJob(g: Game, id: string): string {
   return "";
 }
 
-/** End the running job: stopped by the player (or a mission), done (a rampage's time), or failed. */
 export function endJob(g: Game, how: "stopped" | "done" | "failed", why = ""): void {
   const d = city(g);
   const run = d.run;
@@ -147,7 +119,6 @@ export function endJob(g: Game, how: "stopped" | "done" | "failed", why = ""): v
   g.d.guideDirty = true;
 }
 
-/** One fare, delivery or target done: pay, count, signal; the kind then sets the next step. */
 export function completeStep(g: Game, job: SideJob, run: JobRun, text: string): void {
   const d = city(g);
   const pay = payFor(job, run.done);
@@ -160,7 +131,6 @@ export function completeStep(g: Game, job: SideJob, run: JobRun, text: string): 
   g.d.guideDirty = true;
 }
 
-/** Set the step to a place, with an optional clock measured on the road route from the player. */
 export function stepTo(g: Game, run: JobRun, phase: string, place: Place | { x: number; y: number; label: string; where: string }, timed: boolean, job: SideJob): void {
   const s = emptyStep(phase);
   s.x = place.x;
@@ -176,10 +146,6 @@ export function stepTo(g: Game, run: JobRun, phase: string, place: Place | { x: 
   run.step = s;
 }
 
-/**
- * Seconds for a timed step: missionTimer on the road route at the speed of the vehicle
- * the job is done in (OPEN_FAIR.minSecondsPer100 is its floor), plus JOBS.slackPer100.
- */
 export function stepTimer(g: Game, job: SideJob, len: number): number {
   const v = playerVehicle(g);
   const speed = vehicleSpeed(g.spec, job.vehicle || v?.ref || "") || vehicleSpeed(g.spec, v?.ref ?? "");
@@ -187,7 +153,6 @@ export function stepTimer(g: Game, job: SideJob, len: number): number {
   return missionTimer(Math.max(1, len), speed || walk, JOBS.timer) + Math.round((len / 100) * JOBS.slackPer100);
 }
 
-/** A waiting fare (a pedestrian look from the spec, standing still), or none when the game has no pedestrians. */
 export function spawnFare(g: Game, run: JobRun, x: number, y: number): void {
   const peds = g.spec.peds ?? [];
   run.step.entKind = "";
@@ -204,7 +169,6 @@ export function spawnFare(g: Game, run: JobRun, x: number, y: number): void {
   run.step.entKind = "ped";
 }
 
-/** A fare stands where it waits: no wandering, no ambient despawn. */
 export function holdFare(e: Entity, x: number, y: number): void {
   e.ai.amb = "";
   if (e.ai.st !== "flee" && e.ai.st !== "dodge") {
@@ -218,7 +182,6 @@ export function holdFare(e: Entity, x: number, y: number): void {
   }
 }
 
-/** A marked target: an enemy of `ref`, hostile (not a bystander, so stopping it is no crime), scaled to its district and pinned. */
 export function spawnTarget(g: Game, run: JobRun, ref: string, x: number, y: number, step: JobStep | null): Entity | null {
   const e = spawnEnemy(g, ref, x, y, false);
   if (!e) return null;
@@ -238,11 +201,9 @@ export function spawnTarget(g: Game, run: JobRun, ref: string, x: number, y: num
 export function liveEntity(g: Game, id: number): Entity | undefined {
   if (!id) return undefined;
   const e = g.get(id);
-  // A burning vehicle or a burnt wreck is not a live job vehicle.
   return e && !e.gone && !(e.kind === "vehicle" && e.flags & (Flag.Wrecking | Flag.Wrecked)) ? e : undefined;
 }
 
-/** Remove what a run spawned: out of sight at once, in sight once the player looks away. */
 function clearEntities(g: Game, run: JobRun): void {
   const d = city(g);
   const ids = [...run.ents];
@@ -257,7 +218,6 @@ function clearEntities(g: Game, run: JobRun): void {
   }
 }
 
-/** Entities left behind by an ended run go once out of sight. */
 export function tickLeftovers(g: Game): void {
   const d = city(g);
   if (!d.leave.length) return;
@@ -270,7 +230,6 @@ export function tickLeftovers(g: Game): void {
   });
 }
 
-/** After an area load: the step's fare or target comes back where it was (an area change drops live entities). */
 export function restoreStep(g: Game): void {
   const run = city(g).run;
   const a = openArea(g);
@@ -282,7 +241,6 @@ export function restoreStep(g: Game): void {
   run.ents = run.ents.filter((id) => liveEntity(g, id));
 }
 
-/** Per playing tick while a job runs. */
 export function tickJob(g: Game): void {
   const d = city(g);
   const run = d.run;
@@ -299,7 +257,6 @@ export function tickJob(g: Game): void {
   }
   const a = openArea(g);
   if (!a || g.area !== a) {
-    // Inside a building: a vehicle job's clock of being out of the vehicle still runs.
     if (impl.drives(job) && run.boarded) return outOfVehicle(g, job, run);
     return;
   }
@@ -327,7 +284,6 @@ function outOfVehicle(g: Game, job: SideJob, run: JobRun): void {
   if (run.outT > JOBS.outSeconds) endJob(g, "failed", `you left the ${vehicleName(g, job.vehicle) || rideWords(g, job.vehicle).noun}.`);
 }
 
-/** Instruction for the running job's current step (engine-written). */
 export function jobInstruction(g: Game): string {
   const run = city(g).run;
   const job = run && jobDef(g, run.job);
@@ -347,20 +303,17 @@ export function jobInstruction(g: Game): string {
   return impl.say(g, job, run);
 }
 
-/** "a Cab", "an Ice Truck". */
 export function article(name: string): string {
   if (!name) return "a vehicle";
   return `${/^[aeiou]/i.test(name) ? "an" : "a"} ${name}`;
 }
 
-/** "at Courier Depot in the Old Quarter" for a job's place. */
 export function jobPlacePhrase(g: Game, job: SideJob): string {
   const at = jobPlace(g, job);
   const a = openArea(g);
   return at && a ? atPlace(g, a, at.name, at.x, at.y) : "";
 }
 
-/** The step's target as the HUD and the guide show it (null when it has none). */
 export function jobTarget(g: Game): { area: string; x: number; y: number; entity?: number; label: string } | null {
   const run = city(g).run;
   const job = run && jobDef(g, run.job);
@@ -379,7 +332,6 @@ export function jobTarget(g: Game): { area: string; x: number; y: number; entity
   return s.has ? { area: a.id, x: s.x, y: s.y, label: s.label } : null;
 }
 
-/** The job's own vehicle nearest the player (after getting out of it). */
 function lastVehicle(g: Game, job: SideJob): Entity | undefined {
   let best: Entity | undefined;
   let bd = Infinity;

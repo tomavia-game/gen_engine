@@ -1,4 +1,3 @@
-// Types for motion-metrics.mjs (the motion check's numbers), for its test.
 export interface MotionFrame {
   f: number;
   phase?: string;

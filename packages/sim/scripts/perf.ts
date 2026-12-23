@@ -1,8 +1,3 @@
-/**
- * Headless throughput benchmark: 200 active entities (chasers and shooters
- * swarming the player, with projectiles), measured in plain Node.
- * Run: `pnpm --filter @gen/sim perf`. Prints JSON {tps, active}.
- */
 import { Button } from "@gen/spec";
 import type { Entity } from "../src/entity";
 import { spawnEnemy } from "../src/spawn";

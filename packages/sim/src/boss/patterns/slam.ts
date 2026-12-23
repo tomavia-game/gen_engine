@@ -1,11 +1,3 @@
-/**
- * slam: the boss rises (z, and a crouch-and-lift anim) while telegraphs show
- * the impact circle under it and where the shockwaves will run, then slams.
- * Side view: the impact plus a low shockwave along the floor each way to the
- * arena walls (jump it or dash through). Top view: the impact plus an
- * expanding ring of pellets (dash through it, or slip through once it thins).
- * Power 4+: a second, separately telegraphed slam.
- */
 import { setAnim } from "../../entity";
 import type { BossPatternModule } from "../registry";
 import { halt, strike, tellReady } from "../../ai/helpers";

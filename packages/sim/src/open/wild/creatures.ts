@@ -1,22 +1,3 @@
-/**
- * Animals (spec.creatures, entity kind "creature", ref = creature id).
- *
- * Wild animals are kept alive in a ring around the player by abundance where their
- * regions allow (every district without streets when none are named), at most
- * CREATURES.max at once, and always appear and leave out of sight. Night-only ones come
- * at night and leave at dawn. Prey notices the player within CREATURES.fleeRange and
- * runs (CREATURES.fleeSpeed of the player's speed) for a few seconds, then rests; herd
- * animals, pets and steeds graze and only run when hurt. Every animal can be brought
- * down with the player's weapons and gives its drops. They are not enemies: Team
- * Neutral, no contact damage, no aggro, never in a boss bar.
- *
- * Tame animals (tame.ts) use the same entity kind with the Tame flag: pets follow and
- * bite hostiles (flag Ally, never hit by the player), herd animals stay near where they
- * were tamed.
- *
- * e.ai: wild 1 (spawned by this file) or tame 1 (its record has the entity's uid); st graze | flee | rest | follow;
- * t, gx, gy: the grazing walk; fleeT, restT; fed: feeds toward taming; stuck.
- */
 import { CREATURES, ENEMY_HP, Flag, OPEN, districtAt, type Creature } from "@gen/spec";
 import { FEEL } from "../../feel";
 import { setAnim, setFlag, Team, type Entity } from "../../entity";
@@ -29,15 +10,12 @@ import { core, onScreen, reach, ringPoint, room, spawnOk, walkable } from "../co
 import { hasSurvival, sv } from "../survival/data";
 import { creatureDef, indexCreatures, wd, wildSpec } from "./data";
 
-/** District styles with streets: animals named for no region keep out of them. */
 const STREET_STYLES: ReadonlySet<string> = new Set(["downtown", "residential", "industrial", "harbor", "oldtown"]);
 
 const t5 = (arr: readonly number[], tier: number) => arr[Math.max(0, Math.min(arr.length - 1, Math.round(tier) - 1))]!;
 
-/** Body size in tiles by kind. */
 const SIZE: Record<string, number> = { prey: 0.7, herd: 0.95, pet: 0.6, steed: 1.1, fish: 0.5 };
 
-/** May this animal live in this region? */
 export function livesIn(g: Game, c: Creature, region: string): boolean {
   if (!region) return false;
   if (c.regions.length) return c.regions.includes(region);
@@ -49,7 +27,6 @@ export function creatureHp(c: Creature): number {
   return Math.max(1, Math.round(t5(ENEMY_HP, c.hp) * CREATURES.hpMul));
 }
 
-/** Make a creature entity (wild unless the caller marks it tame). */
 export function makeCreature(g: Game, c: Creature, x: number, y: number, uid: string): Entity {
   const s = SIZE[c.kind] ?? 0.8;
   const e = g.newEntity("creature", c.id, x, y, s, s * 0.8);
@@ -63,9 +40,6 @@ export function makeCreature(g: Game, c: Creature, x: number, y: number, uid: st
   return e;
 }
 
-/* ------------------------------------------------------------ spawning */
-
-/** World hook, every CREATURES.every ticks: despawn far and out-of-time animals, spawn up to abundance. */
 export function tickSpawner(g: Game): void {
   const a = g.area;
   if (!a.open) return;
@@ -99,7 +73,6 @@ export function tickSpawner(g: Game): void {
     if (c.night && !night) continue;
     if ((count[c.id] ?? 0) >= t5(CREATURES.around, c.abundance)) continue;
     if (total >= CREATURES.max || room(g) <= 0) return;
-    // A few tries per kind and pass: animals fill in gradually, never in sight.
     for (let i = 0; i < 4; i++) {
       const pt = ringPoint(g, reach(g, CREATURES.ringMin), reach(g, CREATURES.ringMax));
       if (!livesIn(g, c, districtAt(a, pt.x, pt.y))) continue;
@@ -114,9 +87,6 @@ export function tickSpawner(g: Game): void {
   }
 }
 
-/* --------------------------------------------------------------- moving */
-
-/** Move toward (tx, ty) direction at speed; knockback from a hit decays first. Returns true when it moved. */
 export function steer(g: Game, e: Entity, tx: number, ty: number, speed: number): boolean {
   const dt = g.dt;
   const len = Math.sqrt(tx * tx + ty * ty);
@@ -144,7 +114,6 @@ export function steer(g: Game, e: Entity, tx: number, ty: number, speed: number)
   return false;
 }
 
-/** Wander slowly around: walk a little, stop, pick another spot. Stays within `roam` of (hx, hy) when given. */
 export function graze(g: Game, e: Entity, home?: { x: number; y: number; r: number }): void {
   const ai = e.ai;
   ai.t -= g.dt;
@@ -168,7 +137,6 @@ export function graze(g: Game, e: Entity, home?: { x: number; y: number; r: numb
   steer(g, e, ai.gx, ai.gy, CREATURES.wander);
 }
 
-/** Entity hook for wild animals. */
 export function updateWild(g: Game, e: Entity): void {
   if (g.dt <= 0 || !e.alive) return;
   const c = creatureDef(g, e.ref);
@@ -188,12 +156,10 @@ export function updateWild(g: Game, e: Entity): void {
     }
     return;
   }
-  // Prey runs from a player who comes close (not while resting after a run).
   if (c.kind === "prey" && ai.restT <= 0 && p.alive && d2 < CREATURES.fleeRange ** 2) {
     flee(e);
     return;
   }
-  // An animal being fed (or about to be) waits for the player.
   if (ai.fed > 0 && d2 < 4 * 4) {
     e.dir = Math.atan2(-dy, -dx);
     steer(g, e, 0, 0, 0);
@@ -207,9 +173,6 @@ export function flee(e: Entity): void {
   e.ai.fleeT = CREATURES.fleeTime;
 }
 
-/* -------------------------------------------------------------- hunting */
-
-/** World hook: the player's melee swing and shots hit animals (not tame ones). */
 export function tickHunting(g: Game): void {
   const live = indexCreatures(g);
   if (!live.length) return;
@@ -258,7 +221,6 @@ function inSwing(shape: string, dir: number, reachT: number, half: number, dx: n
   return Math.abs(angDiff(Math.atan2(dy, dx), dir)) <= half + Math.atan2(tr, d);
 }
 
-/** Damage an animal; at 0 it falls and gives its drops. Tame animals are never hurt. */
 export function hurtCreature(g: Game, e: Entity, amount: number, dirX: number, dirY: number, kb = 3): void {
   if (!e.alive || e.gone || e.ai.tame) return;
   const dmg = Math.max(1, Math.round(amount));
@@ -273,7 +235,6 @@ export function hurtCreature(g: Game, e: Entity, amount: number, dirX: number, d
   else flee(e);
 }
 
-/** An animal brought down: drops into the inventory (flying from where it fell), counters, the death event. */
 export function bringDown(g: Game, e: Entity): void {
   const c = creatureDef(g, e.ref);
   e.alive = false;
@@ -287,7 +248,6 @@ export function bringDown(g: Game, e: Entity): void {
   giveDrops(g, c, { x: e.x, y: e.y });
 }
 
-/** Give a creature's drops (hunted or caught); they count as gathered for gather objectives. */
 export function giveDrops(g: Game, c: Creature, at: { x: number; y: number }): void {
   for (const dr of c.drops) {
     giveItem(g, dr.item, dr.n, at);
@@ -298,7 +258,6 @@ export function giveDrops(g: Game, c: Creature, at: { x: number; y: number }): v
   }
 }
 
-/** Animals in reach of the player, nearest first. */
 export function creaturesNear(g: Game, r: number, filter?: (e: Entity, c: Creature) => boolean): Entity[] {
   const p = g.player;
   const out: { e: Entity; d: number }[] = [];

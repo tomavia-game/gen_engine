@@ -1,24 +1,3 @@
-/**
- * Prints the visual plan of the reference games and of stored pipeline results, with no model calls.
- *
- *   tsx scripts/visual-plan.ts [result.json | results dir]... [--fixtures] [--manifest library.json] [--items]
- *
- * With no paths: the four fixtures and every stored result under smoke-results/ that holds a spec. Stored
- * results keep only slot counts, so each game's slots are resolved again offline (the asset stage's offline
- * pass plus its state-slot post-process); the effect and wreck slots are exactly what the stage resolves,
- * while a frame state may differ where the matching model picked another sprite. `--manifest` plans against
- * another library manifest (stream I's art branch, for example); `--items` lists every state.
- *
- * Every game also gets the base-art part: each entity slot classed matched, poor, wrong_kind, generated,
- * reused or none (packages/pipeline/src/visuals/base.ts and kind.ts), with the non-fits listed under the table
- * (`--base` lists them for every game, otherwise only for bundles).
- *
- *   tsx scripts/visual-plan.ts --bundle bundle.json [--bundle other.json ...]
- *
- * plans a shipped bundle as it is (its own resolved slots and embedded generated assets, no re-resolution):
- * how the study's games were checked. A stored bundle has no job, so poor fits are recomputed offline as the
- * offline picker scores them, and "why no image" cannot say what the job's allowance was.
- */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

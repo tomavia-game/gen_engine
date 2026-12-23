@@ -1,4 +1,3 @@
-/** Code defaults used when a section is missing or a value is unusable. */
 import type { BossAttack, Look } from "@gen/spec";
 import { PALETTE_IDS, recipeFor, type Implies } from "@gen/design";
 import { hash } from "../util/text";
@@ -22,11 +21,6 @@ export function paletteFor(biome: string, lighting: string): string {
   return PALETTE_IDS.includes(p) ? p : PALETTE_IDS[0]!;
 }
 
-/**
- * Look defaults when the tables stage gave none: the genre recipe's music and
- * health display, the mood answer's treatment, UI theme and sound kit
- * (design onboarding implications), and a keyword heuristic for the rest.
- */
 export function defaultLook(tone: string, genre: string, implies?: Implies): Look {
   const d = heuristicLook(tone, genre);
   const r = recipeFor(genre);
@@ -61,7 +55,6 @@ function heuristicLook(tone: string, genre: string): Look {
   };
 }
 
-/** Boss attack sets by toughness when no encounter design arrived. Always telegraphed patterns. */
 export function defaultPhases(bossId: string, toughness: number, minion: string): { untilHpPct: number; attacks: BossAttack[]; bark: string }[] {
   const pools: BossAttack["pattern"][][] = [
     ["charge", "fan", "sweep_melee"],

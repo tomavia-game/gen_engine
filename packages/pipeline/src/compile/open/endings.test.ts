@@ -21,7 +21,6 @@ describe("the choice an ending reads is put to the player before the end (issue 
     const { spec, repairs } = compile(a);
     expect(unreachableEndings(spec)).toEqual([]);
     const q = spec.quests.find((x) => x.id === "m5b_ledger")!;
-    // Its first talk with Marrow had nothing new to say any more, so compile dropped it; the mission's text decides.
     const st = q.stages.find((x) => x.objective.type === "choice")!;
     expect(st).toBeDefined();
     const d = spec.dialogues.find((x) => x.id === "marrow_talk")!;
@@ -33,7 +32,6 @@ describe("the choice an ending reads is put to the player before the end (issue 
   it("a choice only in an offer conversation becomes a choice stage of the mission that promised it, and the offer no longer leads into it", () => {
     const a = fromFixture(OPEN_FIXTURES.open_saltmarrow!);
     const d0 = marrow(a);
-    // Fog and Rye: the offer line leads into the choice; the mission's own stages have none.
     d0.starts[0] = { node: "offer", if: [{ test: "quest", ref: "m5_relays", op: "done", n: 0 }, { test: "quest", ref: "m5b_ledger", op: "inactive", n: 0 }] };
     d0.nodes.push({ id: "offer", who: "captain_marrow", text: "Meet me at Gull Hall.", emote: "neutral", next: "deal", choices: [], do: [] } as never);
     ledger(a).stages[0] = { ...ledger(a).stages[0]!, type: "reach", ref: "gull_hall", text: "Go to Gull Hall" };

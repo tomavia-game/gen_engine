@@ -1,4 +1,3 @@
-// report.md (and report.json) for play-live.mjs: the run in order, the findings, the totals.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { sizeLines } from "./size.mjs";
@@ -8,8 +7,6 @@ const cell = (t) => String(t ?? "").replace(/\|/g, "\\|").replace(/\s+/g, " ").t
 export function writeReport(run, out) {
   const s = run.lastSnap;
   const firstTick = run.firstTick ?? s?.tick ?? 0;
-  // A run over several saved states: each state has its own clock, so the time played is their sum (the
-  // last one up to where the run stopped).
   const segs = run.segments ?? [];
   for (const g of segs) if (g.endTick === undefined && s && g.startTick !== undefined) g.sim = +((s.tick - g.startTick) / 60).toFixed(1);
   const simSec = segs.length ? segs.reduce((a, g) => a + (g.sim ?? 0), 0) : s ? (s.tick - firstTick) / 60 : 0;
@@ -31,8 +28,6 @@ export function writeReport(run, out) {
   L.push(...sizeLines(run.sizes));
   const fps = run.beats.map((b) => b.fps).filter((x) => x > 0).sort((a, b) => a - b);
   if (fps.length) L.push(`- Frame rate at the beats (the page's 2 s window, mixed sizes when playing smaller): median ${fps[Math.floor(fps.length / 2)]} fps (min ${fps[0]}, max ${fps[fps.length - 1]}); software WebGL, so judge durations by sim time`);
-  // A quest counts as done only when its last stage is; the stages passed and where each open quest stands
-  // say how far play got inside one (Last Light Ice's live run: 0 done, at step 2 of 3 of the first).
   const stagesPassed = run.beats.filter((b) => b.beat === "quest_advanced" || b.beat === "quest_done").length;
   const open = (s?.quests ?? []).filter((q) => q.state === "active").map((q) => `${q.id} at step ${q.stage + 1}${q.steps ? ` of ${q.steps}` : ""} (${q.progress}/${q.goal}: ${cell(q.instruction).slice(0, 80)})`);
   L.push(`- Quest stages passed: ${stagesPassed}${open.length ? `; open: ${open.join("; ")}` : ""}`);
@@ -63,7 +58,6 @@ export function writeReport(run, out) {
   }
   L.push("");
   if (run.trips?.length) {
-    // The handling record (stream C): every marker travelled to, how, how long, and the knocks taken.
     L.push("## Travel");
     L.push("");
     L.push("| From | To | Tiles by route | How | Sim s | Ridden s | On foot s | Tiles/s | Crashes | Skids | Condition | Reached |");

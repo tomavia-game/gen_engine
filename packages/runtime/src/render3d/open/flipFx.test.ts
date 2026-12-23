@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { VEHICLE } from "@gen/spec";
 import { FIRE_ART, INSIDE_FX, SMOKE_DARK, SMOKE_LIGHT, farFlames, insideFlames, flameCount, flamePlan, flameWobble, loopFrame, seqFrame, smokeArtTint, smokeTint } from "./wreckPlan";
 
-/** Painted fire and smoke (`fx:fire`, `fx:smoke`): the pure parts both open-world renderers draw from. */
 describe("painted fire and smoke", () => {
   it("loops the flame through every frame in order, each flame on its own phase", () => {
     const seen = Array.from({ length: 12 }, (_, i) => loopFrame(6, i / FIRE_ART.fps, 0));
@@ -35,7 +34,6 @@ describe("painted fire and smoke", () => {
       expect(Math.abs(f.along)).toBeLessThan(0.5);
       expect(f.h).toBeGreaterThan(0.8);
     }
-    // Spread along the body, not stacked.
     expect(burning[0]!.along).toBeLessThan(burning[3]!.along);
     const smoking = flamePlan("smoking", 1, 0, 1.9, "high", 7);
     expect(smoking).toHaveLength(1);
@@ -67,10 +65,8 @@ describe("painted fire and smoke", () => {
             }
             expect(far.length).toBeGreaterThanOrEqual(1);
             expect(far.length).toBe(Math.ceil(full.length / 2));
-            // The same slots (place, size, phase), not scaled or faded copies; the tallest kept.
             for (const f of far) expect(full).toContainEqual(f);
             expect(Math.max(...far.map((f) => f.h))).toBe(Math.max(...full.map((f) => f.h)));
-            // In their order along the body.
             for (let i = 1; i < far.length; i++) expect(far[i]!.along).toBeGreaterThan(far[i - 1]!.along);
           }
   });
@@ -106,7 +102,6 @@ describe("painted fire and smoke", () => {
     const at = (tint: number, s: number) => Math.round((((tint >> s) & 255) * FIRE_ART.smokeValue));
     for (const c of [SMOKE_LIGHT, SMOKE_DARK, smokeTint(0.5)]) {
       const t = smokeArtTint(c);
-      // The sheet's grey times the tint gives back the stage's colour (within rounding, clamped at white).
       for (const s of [16, 8, 0]) expect(Math.abs(at(t, s) - Math.min((c >> s) & 255, Math.round(255 * FIRE_ART.smokeValue)))).toBeLessThanOrEqual(1);
     }
     const dark = smokeArtTint(SMOKE_DARK);

@@ -5,7 +5,6 @@ import { buildWorld } from "../build";
 import { syntheticSpec } from "../synthetic";
 import { objectType, settlePushBlocks, unsolvedPushBlocks } from "./push";
 
-/** A 12 x 8 room: walls round the edge, floor inside. */
 function room(spawns: Area["spawns"]): Area {
   const w = 12;
   const h = 8;
@@ -19,7 +18,6 @@ const spec = { objects: [] } as unknown as GameSpec;
 
 describe("push-block placement (#2)", () => {
   it("moves a block that sits against a wall, away from the plate's line, to a cell it can be pushed from", () => {
-    // Block hugging the east wall, plate in the west half: it can slide along the wall but never leave it.
     const a = room([
       { uid: "p", kind: "object", ref: "pressure_plate", objectType: "pressure_plate", x: 3.5, y: 2.5 },
       { uid: "b", kind: "object", ref: "push_block", objectType: "push_block", x: 10.5, y: 4.5 },

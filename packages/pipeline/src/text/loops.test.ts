@@ -1,4 +1,3 @@
-/** Loops the engine does not run (round C, Fox Fold, c-pf-01 and c-pf-02): new rooms per run; a draft after every room. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -57,7 +56,7 @@ describe("the creator's lines", () => {
   it("the prompt alone is enough for both lines", () => {
     const s = foxFold();
     expect(loopLines(PROMPT, s, s)).toEqual([RUN_LINE, "You pick a Fold when you level up, not after every room."]);
-    expect(loopLines("A cosy garden game.", s, s)).toEqual(["You pick a Fold when you level up, not after every room."]); // the game's own text asked
+    expect(loopLines("A cosy garden game.", s, s)).toEqual(["You pick a Fold when you level up, not after every room."]);
   });
 });
 

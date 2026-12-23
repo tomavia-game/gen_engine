@@ -1,15 +1,3 @@
-/**
- * Issue #42 through seams that predate its fix, so this file alone runs on the round's base commit
- * f6758bc6 and fails there (docs/study/ROOT-CAUSES.md, #42). It drives the open bot directly
- * (`OpenBot`, `missionDirector`, `startInjection`, `startPlacement`, `missionPlan`, `createSim`)
- * rather than through `playMission`: `playtest.ts` has "test" in its name, so a harness that copies
- * a test's test-only helpers onto the base takes the fixed branch's copy and stops on its imports.
- *
- * The chase is chase.test.ts's: Paper Trail reduced to wrecking the Street Racer from Glass Plaza,
- * the only rides are hover-bikes of speed tier 2 and the player carries no gun. On the base a
- * crewless target never moves (the stage cannot finish) and a crewed one is gone before the
- * player has a ride; the ladder then turned such chases into drives.
- */
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -36,7 +24,6 @@ function city(driver: string): GameSpec {
   return parseSpec(raw);
 }
 
-/** The chase played from the mission's injected start, as playMission does it; the outcome and where it stuck. */
 function play(spec: GameSpec, seed: number): string {
   const world = buildWorld(spec, seed);
   for (const a of Object.values(world.areas)) a.spawns = a.spawns.filter((s) => s.kind !== "vehicle" || s.ref === "scooter");

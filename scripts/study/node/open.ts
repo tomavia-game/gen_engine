@@ -1,19 +1,3 @@
-/**
- * Bot play of an open world: every story mission and the finale in story order as one
- * chain (each continues from the sim the mission before ended in, as `open-playtest.ts
- * --chain` and verify do), then every side mission and activity from its start. A chained
- * mission the bot does not finish is played again from the plan's start beside its giver,
- * so a fault of the chain (stuck on the way from where the last mission ended) and a fault
- * of the mission itself are told apart.
- *
- * `playOne` is `playMission` from packages/verify/src/dynamic/open/playtest.ts with the
- * sim built here, so the study's tap records deaths, the time each stage began and a
- * Sim.save() at the mission's start and at the start of each stage.
- *
- * Side missions and activities are not on the solver's winning path, so `missionPlan` has
- * no start for most of them. Their start is derived: the planned start of the first story
- * mission whose state already holds every quest the side mission requires (`derived`).
- */
 import { createSim } from "../../../packages/sim/src/index.ts";
 import { buildWorld } from "../../../packages/worldgen/src/index.ts";
 import type { BuiltWorld, GameSpec, Sim } from "../../../packages/spec/src/index.ts";
@@ -28,12 +12,9 @@ import type { OpenRunResult, OpenStuck } from "../../../packages/verify/src/dyna
 import { arm, disarm, isCap, lastLines, tapSim, type Death, type SavedState, type Tap } from "./tap.ts";
 
 export interface StageMark {
-  /** 1-based stage number. */
   stage: number;
-  /** Simulated seconds from the run's start when the stage began. */
   at: number;
   instruction: string;
-  /** Times the bot retried this stage after a failure. */
   retries?: number;
 }
 
@@ -42,17 +23,13 @@ export interface MissionRun {
   title: string;
   kind: MissionStart["kind"];
   seed: number;
-  /** "chain": continued from the end of the mission before; "plan": the solver's planned start; "derived": see the header. */
   from: "chain" | "plan" | "derived";
-  /** A replay from the planned start after the chained run failed. */
   replay?: boolean;
-  /** Why the start may not be one a player reaches (derived side starts). */
   note?: string;
   outcome: OpenRunResult["outcome"] | "cap";
   seconds: number;
   cpuMs: number;
   wallMs: number;
-  /** Simulated-second cap of the run. */
   cap: number;
   retries: number;
   deaths: number;
@@ -64,14 +41,12 @@ export interface MissionRun {
   deathsAt: Death[];
   log?: string[];
   traffic?: TrafficCount;
-  /** State files written for this run (relative to the run dir). */
   states: string[];
 }
 
 export interface OpenReport {
   plan: { won: boolean; paced: boolean; complete: boolean; steps: number; missions: string[] };
   runs: MissionRun[];
-  /** Mission quests with no start at all (no giver or place in the built world, no plan state). */
   unstarted: { quest: string; why: string }[];
   ladder?: (OpenRunResult & { tiers: string[]; reached: string[]; at: Record<string, number>; missions: string[]; seed: number; wallMs: number; capped: boolean }) | null;
   escapes: { stars: number; outrun: boolean; outcome: string; seconds: number; stuck?: OpenStuck; from: string }[];
@@ -83,24 +58,14 @@ export interface OpenOptions {
   liveSeed: number;
   balance: Record<string, number>;
   wallMs: number;
-  /** Wall cap of the survival ladder run (it plays the whole story from a fresh start). */
   ladderWallMs: number;
   extras: boolean;
-  /** Called with each state to write; returns the relative file name. */
   writeState: (s: SavedState & { quest: string; stage: number; seed: number; from: MissionRun["from"]; start?: MissionStart; placement?: ReturnType<typeof startPlacement> }) => string;
-  /** Progress line per run. */
   progress: (line: string) => void;
 }
 
 const taps = new WeakMap<Sim, Tap>();
 
-/**
- * Side missions and activities with the start they are played from. A giver offers its story
- * mission before any side mission (`offersAt` in packages/sim/src/open/missions/offers.ts), so
- * the derived start prefers a story state where the giver has no story mission to offer; when
- * every such state has one, the side mission is played from the first state that meets its
- * requirements anyway and `notes` says why it may never be offered.
- */
 export function sideStarts(spec: GameSpec, plan: MissionPlan): { starts: MissionStart[]; derived: Set<string>; none: { quest: string; why: string }[]; notes: Map<string, string> } {
   const onPlan = new Set(plan.missions.map((m) => m.quest));
   const story = plan.missions.filter((m) => m.kind === "story" || m.kind === "finale");
@@ -235,7 +200,6 @@ export function playOpen(spec: GameSpec, o: OpenOptions): OpenReport {
         line(r);
       }
     }
-    // Survival games: the ladder from a fresh start (the tool tiers in story order), first seed only.
     if (seed === o.seeds[0] && (spec.blocks?.length ?? 0) > 0 && (spec.recipes?.length ?? 0) > 0 && ladderTools(spec).length) {
       const w0 = performance.now();
       arm(o.ladderWallMs, "open");
@@ -245,7 +209,6 @@ export function playOpen(spec: GameSpec, o: OpenOptions): OpenReport {
       rep.ladder = l ? { ...l, log: l.outcome === "done" ? [] : lastLines(40), wallMs, capped: l.outcome === "error" && isCap(l.error) } : null;
       if (l) o.progress(`  ladder ${rep.ladder?.capped ? "cap" : l.outcome} ${l.seconds}s, reached ${l.reached.join(", ") || "nothing"} of ${l.tiers.join(", ")}`);
     }
-    // The law can be shaken off: three and five stars from the first story mission's start (cities only).
     if (seed === o.liveSeed && plan.won) {
       arm(o.wallMs, "open");
       try {

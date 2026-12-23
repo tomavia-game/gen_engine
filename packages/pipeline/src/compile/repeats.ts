@@ -1,14 +1,3 @@
-/**
- * A giver's repeat line that follows the quest (#138). A giver's conversation is written once:
- * its repeat line gives the step that came after the giver's own stage, and every later visit
- * plays that same, stale instruction ("find the Torn Glove" long after it was shown to Lady
- * Vane). With no engine condition on a quest's current stage, the quest itself marks its
- * progress: each later stage's `then` sets an internal flag `<quest>_s<n>_done` (n 1-based, like
- * the story doors' `<door>_opened`; nothing reads it for progress), and the giver gets one start
- * per such flag, latest first, whose line is that next stage's own step line. A start for the
- * finished quest comes first: the model's own line when one exists, else a plain closing line.
- * At most `REPEAT_CAP` stages per giver. Regional games only.
- */
 import type { GameSpec } from "@gen/spec";
 
 export const REPEAT_CAP = 6;
@@ -31,7 +20,6 @@ export function followingRepeats(spec: GameSpec, fix: (msg: string) => void): vo
     if (!d || !(d.starts ?? []).length) continue;
     const k = q.stages.findIndex((st) => st.objective.type === "talk" && st.objective.ref === npc.id);
     if (k < 0 || k + 2 >= q.stages.length) continue;
-    // Stages that pass after the giver's next one, each followed by a step the giver can name.
     const later: number[] = [];
     for (let j = k + 1; j < q.stages.length - 1 && later.length < REPEAT_CAP; j++) later.push(j);
     const added: Start[] = [];

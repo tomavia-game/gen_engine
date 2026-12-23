@@ -1,7 +1,3 @@
-/**
- * The Bit Bounce boss as it shipped, fought by today's bots and by the human profiles (stream G).
- *   pnpm --filter @gen/verify exec tsx scripts/bitbounce-repro.ts [n seeds] [balance json]
- */
 import { readFileSync } from "node:fs";
 import { HUMAN, parseSpec } from "@gen/spec";
 import { buildWorld } from "@gen/worldgen";

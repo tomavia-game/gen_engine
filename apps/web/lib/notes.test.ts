@@ -37,7 +37,6 @@ describe("jobNotes", () => {
   it("gives every group, in the fixed order, for a job with every field", () => {
     const groups = jobNotes(job(everything));
     expect(groups.map((g) => g.id)).toEqual(["changes", "revision", "reuse", "playtest", "visuals", "model"]);
-    // "library" stands in for "reuse" on a job whose library could not be read: never both.
     expect(groups.map((g) => g.id)).toEqual(NOTE_SOURCES.map((s) => s.id).filter((id) => id !== "library"));
     expect(groups[0]).toMatchObject({ heading: "What we changed to make it playable", tone: "changed", lines: everything.changes });
     expect(groups[2]).toMatchObject({ heading: "Built on games like it", tone: "info" });
@@ -66,7 +65,6 @@ describe("jobNotes", () => {
   it("caps a group, summing up the rest when the source can", () => {
     const many = Array.from({ length: NOTE_GROUP_CAP + 3 }, (_, i) => `Line ${i + 1}.`);
     const [changes, reuse] = jobNotes(job({ changes: many, reuse: { lines: many, games: 1, art: 0, sprites: 0, combinations: 0 } }));
-    // What the build changed is never capped or summed up: every cut is listed (issue #48).
     expect(changes!.lines).toEqual(many);
     expect(reuse!.lines).toEqual(many.slice(0, NOTE_GROUP_CAP));
   });
@@ -82,7 +80,6 @@ describe("jobNotes", () => {
       }),
     );
     const total = groups.reduce((n, g) => n + g.lines.length, 0);
-    // The build's changes are all shown (they are outside the caps); the later groups share what is left of the total.
     expect(total).toBe(NOTE_TOTAL_CAP);
     expect(groups.map((g) => g.id)).toEqual(["changes", "revision"]);
     expect(groups.map((g) => g.lines.length)).toEqual([10, NOTE_GROUP_CAP]);
@@ -101,13 +98,9 @@ describe("jobNotes", () => {
   });
 });
 
-/* ------------------------------------------------------------- "How it looks" */
-
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const readJson = <T>(p: string): T => JSON.parse(readFileSync(path.join(repo, p), "utf8")) as T;
-/** Records the plan made from two reference games (packages/pipeline/src/visuals/samples.test.ts keeps them in step). */
 const sample = (name: string) => readJson<VisualCoverage>(`packages/pipeline/src/visuals/samples/coverage.${name}.json`);
-/** Records of real jobs on the live site (round B study), made before names and outcomes were recorded. */
 const live = (game: string) => readJson<{ visuals: VisualCoverage }>(`docs/study/2026-12-14-b/data/${game}/job.json`).visuals;
 
 function coverage(extra: Partial<VisualCoverage> = {}): VisualCoverage {
@@ -132,16 +125,13 @@ describe("visualLines", () => {
     const ex = stateExamples(side.items);
     expect(ex.length).toBeGreaterThan(0);
     expect(ex.length).toBeLessThanOrEqual(3);
-    // The plan's rows come most seen first: the first enemy state is the first example, named.
     const first = side.items.find((i) => i.state.startsWith("enemy."))!;
     expect(first.name).toBeTruthy();
     expect(ex[0]).toBe(VISUAL_STATE_WORDS[first.state]!.named.replace("{name}", first.name!));
     expect(visualLines(side)[0]).toContain(`such as ${ex[0]}`);
-    // A city game's vehicles are in its record, and its examples may name them; a record with only enemy states gives only enemy words.
     expect(stateExamples(live("cannery-row").items)).toContain("a dented vehicle");
     const only = coverage({ items: [{ state: "enemy.hurt", subject: "imp", how: "derived" }, { state: "enemy.dead", subject: "imp", how: "derived" }] });
     expect(stateExamples(only.items)).toEqual(["a hurt enemy"]);
-    // A state with no plain words, or only the hero's and resting states: no example rather than a wrong one.
     expect(stateExamples([{ state: "enemy.levitating", subject: "x", how: "derived" }, { state: "player.hurt", subject: "player", how: "matched" }, { state: "object.closed", subject: "c", how: "derived" }])).toEqual([]);
   });
 
@@ -175,7 +165,6 @@ describe("visualLines", () => {
       if (re) expect(lines[2], outcome).toMatch(new RegExp(`^It keeps the library picture because .*${re.source}`));
       else expect(lines, outcome).toHaveLength(2);
     }
-    // A shared reason, and a majority.
     const rows = (o: VisualBaseOutcome[]) => o.map((outcome, i): VisualBaseItem => ({ slot: `item:i${i}`, how: "poor", look: "x", outcome, name: `Thing ${i}` }));
     expect(visualLines(coverage({ base: baseOf(rows(["allowance", "allowance"])) }))[2]).toMatch(/^They keep the library picture because/);
     expect(visualLines(coverage({ base: baseOf(rows(["allowance", "allowance", "failed"])) }))[2]).toMatch(/^Most keep it because this game's number/);
@@ -195,11 +184,9 @@ describe("visualLines", () => {
     ];
     const one = visualLines(coverage({ madeNewArt: 2, base: baseOf([], { generated: 2, made, judged: { passed: 1, notJudged: 1, rejected: 0 } }) }));
     expect(one[2]).toBe("1 new picture could not be checked and is used as drawn: Brass Key.");
-    // An older record with a count and no marks: the count alone.
     const unmarked = made.map(({ checked: _c, ...r }) => r);
     const two = visualLines(coverage({ madeNewArt: 2, base: baseOf([], { generated: 2, made: unmarked, judged: { passed: 0, notJudged: 2, rejected: 0 } }) }));
     expect(two[2]).toBe("2 new pictures could not be checked and are used as drawn.");
-    // All judged: no line.
     expect(visualLines(coverage({ madeNewArt: 2, base: baseOf([], { generated: 2, made, judged: { passed: 2, notJudged: 0, rejected: 0 } }) }))).toHaveLength(2);
   });
 
@@ -219,7 +206,6 @@ describe("visualLines", () => {
       "Made 2 new pictures for this game.",
       "2 things still use a library picture that does not fit them well: Ink Blot and Steel Quill.",
     ]);
-    // Six of everything still fits the cap.
     const many = (how: VisualBaseItem["how"], k: string) => Array.from({ length: 6 }, (_, i): VisualBaseItem => ({ slot: `${k}:t${i}`, how, look: "x", outcome: "failed" }));
     const full = coverage({ missing: 3, madeNewArt: 4, base: baseOf([...many("poor", "item"), ...many("none", "enemy")], { generated: 4 }) });
     expect(visualLines(full).length).toBeLessThanOrEqual(NOTE_GROUP_CAP);
@@ -257,7 +243,6 @@ describe("a final look that did not happen is said (issue #185)", () => {
     expect(visualCheckLine({ visualCheck: { ran: true } })).toEqual([]);
     expect(visualCheckLine({})).toEqual([]);
     expect(jobNotes(job({ visualCheck: { ran: true } }))).toEqual([]);
-    // Still shown when the groups before it used up the total.
     const many = Array.from({ length: 20 }, (_, i) => `Change ${i + 1}.`);
     const full = jobNotes(job({ changes: many, visualCheck: { ran: false, skipped: "late" } }));
     expect(full.find((g) => g.id === "visuals")!.lines[0]).toMatch(/^The final look at the finished game was skipped/);

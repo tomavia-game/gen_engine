@@ -1,9 +1,3 @@
-/**
- * What the guide knows before looking at the live state: where every spawn of
- * the built world is, what each spec entry is called, and every way the spec
- * can hand out an item, an ability or a flag. Built once per Game from
- * (spec, world) and never saved: it is a pure function of both.
- */
 import type {
   Action, Area, Boss, BuiltWorld, Dialogue, Enemy, GameSpec, Item, Landmark, Npc, Quest, Region, Spawn, Weapon, WorldObject,
 } from "@gen/spec";
@@ -12,14 +6,12 @@ import { doorCells } from "./places";
 export interface Placement {
   area: string;
   spawn: Spawn;
-  /** Object type for object spawns ("chest", "switch"...), else the spawn kind. */
   type: string;
 }
 
-/** Where an action list runs. */
 export type ActHome =
-  | { type: "dialogue"; dialogue: string; node: string; /** -1 for the node's own actions. */ choice: number }
-  | { type: "quest"; quest: string; /** -1 for the quest's rewards. */ stage: number }
+  | { type: "dialogue"; dialogue: string; node: string; choice: number }
+  | { type: "quest"; quest: string; stage: number }
   | { type: "rule"; rule: number };
 
 export interface Act {
@@ -45,14 +37,10 @@ export class Knowledge {
   readonly quests = new Map<string, Quest>();
   readonly dialogues = new Map<string, Dialogue>();
 
-  /** Spawns by ref (npc, enemy, boss and item ids, spec object ids, and object types for generated objects). */
   readonly byRef = new Map<string, Placement[]>();
-  /** Spawns that hand out an item: pickups, chests, breakables. */
   readonly itemSpots = new Map<string, Placement[]>();
-  /** Objects that set a flag: switches, plates, torches. */
   readonly flagSpots = new Map<string, Placement[]>();
   readonly regionAreas = new Map<string, string[]>();
-  /** Landmark anchors in the built world. */
   readonly landmarkAt = new Map<string, { area: string; x: number; y: number }>();
 
   readonly itemActs = new Map<string, Act[]>();
@@ -63,7 +51,6 @@ export class Knowledge {
   readonly shops = new Map<string, { npc: string; price: number }[]>();
   readonly drops = new Map<string, Drop[]>();
   readonly abilityItems = new Map<string, string[]>();
-  /** Quest id to the quests whose `next` starts it. */
   readonly startedBy = new Map<string, string[]>();
   readonly currency: string;
 
@@ -155,13 +142,11 @@ export class Knowledge {
     return this.regions.get(region)?.name || region.replace(/_/g, " ");
   }
 
-  /** Object display name: its spec name, else a readable form of its type. */
   objectName(p: { spawn: Spawn; type: string }): string {
     const def = p.spawn.kind === "object" ? this.objects.get(p.spawn.ref) : undefined;
     return def?.name || TYPE_NAMES[p.type] || p.type.replace(/_/g, " ");
   }
 
-  /** Door spawns of an area and the cells each covers (index + 1, 0 for none). Cached. */
   doorGrid(area: string, side: boolean): { cells: Int32Array; doors: Placement[] } {
     const hit = this.doorGrids.get(area);
     if (hit) return hit;
@@ -179,14 +164,12 @@ export class Knowledge {
   }
   private doorGrids = new Map<string, { cells: Int32Array; doors: Placement[] }>();
 
-  /** The gate an object spawn carries (its own props, else its spec entry). */
   gateOf(s: Spawn): { kind: string; ref: string; n: number } | undefined {
     const g = s.props?.gate ?? (s.kind === "object" ? this.objects.get(s.ref)?.gate : undefined);
     return g ? { kind: g.kind, ref: g.ref ?? "", n: g.n ?? 1 } : undefined;
   }
 }
 
-/** Readable names for object types that have no spec name. */
 export const TYPE_NAMES: Record<string, string> = {
   chest: "chest", door: "door", switch: "switch", pressure_plate: "pressure plate", push_block: "block", breakable: "cracked block",
   checkpoint: "checkpoint", sign: "sign", portal: "portal", pickup: "item", altar: "altar", torch: "torch", spikes: "spikes",

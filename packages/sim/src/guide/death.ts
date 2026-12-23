@@ -1,32 +1,15 @@
-/**
- * What the death screen says (issue #5): the engine writes it from what actually happened,
- * like every other instruction the player reads. One sentence says what knocked the player
- * down and where; a second says what to try next.
- *
- * The model's lose text names the final threat ("The Overseer Prime broke through to the
- * Core"), so it is used only where it is true: for a fall to the boss it names (or to the final
- * boss, when it names none), or in that boss's region while its fight is on.
- */
 import { districtAt, Tile, type GameSpec } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import type { HitOpts } from "../combat/damage";
 import { capitalize, indefinite, inPlace, proper } from "./words";
 
-/** The death line for a fall dealt by `o` (null when the cause is unknown). */
 export function deathLine(g: Game, o: HitOpts | null): string {
   return deathCard(g, o).line;
 }
 
-/**
- * The down card (#134): its heading and its line, from one cause. The heading is "You fell"
- * only for a real fall (a pit, off the bottom of a side view, a drop in an open world) and
- * "Knocked down" for everything else (spikes, a foe, a blast, burning), so a death to
- * spikes in a mystery or to a boss is never called a fall.
- */
 export function deathCard(g: Game, o: HitOpts | null): { title: string; line: string } {
   const src = o && o.source ? g.get(o.source) : undefined;
-  // Hits pass their attacker as the source; a projectile or zone that is its own source points back to its owner.
   const owner = src?.kind === "projectile" ? src.proj?.owner : src?.kind === "zone" ? (src.ai.source as number | undefined) : undefined;
   const killer = owner ? g.get(owner) ?? src : src;
   const { what, tip, fell } = cause(g, o, killer);
@@ -76,7 +59,6 @@ function cause(g: Game, o: HitOpts | null, k: Entity | undefined): { what: strin
   return { what: "You went down", tip: "Heal up before the next fight and try again." };
 }
 
-/** The lose text, when the fall is in the region of the boss it names (or to that boss). */
 function loseTextFits(g: Game, k: Entity | undefined): boolean {
   const text = g.spec.lose.text?.trim();
   if (!text) return false;
@@ -87,13 +69,9 @@ function loseTextFits(g: Game, k: Entity | undefined): boolean {
   if (k?.kind === "boss" && finals.includes(k.ref)) return true;
   const here = regionIdHere(g);
   if (!g.spec.regions.some((r) => r.id === here && !!r.boss && finals.includes(r.boss))) return false;
-  // In that boss's region the text is true while its fight is on: its minions and its arena are its doing.
-  // Before the boss is met (dormant, or not there yet) a fall is named as what it was: a one-life run that a
-  // Drowned Miner ended two rooms before the boss read "The Deep Warden crushed you" (#287, round D).
   return (g.d.state.entities as Entity[]).some((e) => e.kind === "boss" && finals.includes(e.ref) && !!e.boss && e.boss.st !== "dormant" && e.hp > 0);
 }
 
-/** The boss the game ends with: the win's boss, else the boss of the last region that has one. */
 function finalBoss(spec: GameSpec): string[] {
   if (spec.win.kind === "boss" && spec.win.ref) return [spec.win.ref];
   const last = [...spec.regions].reverse().find((r) => !!r.boss);
@@ -109,11 +87,6 @@ function regionHere(g: Game): string {
   return g.spec.regions.find((r) => r.id === id)?.name ?? "";
 }
 
-/**
- * What the end card says when the time limit runs out (#5). The model's lose text is about the final
- * threat as often as about time ("Chief Varg knocked you down"), so it is used only when it names no
- * boss or enemy; otherwise the engine says what happened and what to try.
- */
 export function timeUpLine(g: Game): string {
   const text = g.spec.lose.text?.trim() ?? "";
   const lower = text.toLowerCase();

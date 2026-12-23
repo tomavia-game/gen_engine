@@ -1,9 +1,3 @@
-/**
- * spiral: two to four rotating streams of pellets for a few seconds. The
- * tell shows a line along each arm's starting direction; the arms then turn
- * steadily (direction picked at random) while firing, so the safe lanes
- * between arms rotate at a readable rate.
- */
 import type { BossPatternModule } from "../registry";
 import { halt, tellReady } from "../../ai/helpers";
 import { mainTell } from "../../ai/kit";

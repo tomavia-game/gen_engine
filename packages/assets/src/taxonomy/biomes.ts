@@ -1,15 +1,6 @@
-/**
- * Per-biome art direction: props for every decor category, terrain textures,
- * the cap strip, the platform strip and three backdrop layers.
- *
- * Props are written "name: description". The name becomes the asset name and
- * id; the description goes into the prompt. A trailing "@#rrggbb" on a light
- * prop sets its light colour.
- */
 import type { BiomeId } from "@gen/spec";
 
 export interface BiomeArt {
-  /** Theme words added to every asset's tags. */
   theme: string[];
   mood: string;
   lightColor: string;

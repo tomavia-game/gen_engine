@@ -1,7 +1,3 @@
-// Build game bundles for the 3D harness: top-view specs set to render "3d",
-// worlds from @gen/worldgen and assets resolved offline from the real library.
-// Writes dev/dist/games3d/<name>.json (and copies per-game assets of pipeline samples).
-// Usage: npx tsx scripts/build-games3d.ts [name ...]
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,7 +25,6 @@ interface Synth {
   seed: number;
 }
 
-/** A spread of top-view layouts, biomes, palettes and lighting. */
 export const SYNTH3D: Record<string, Synth> = {
   town_day: { layout: "top_town", biome: "village", palette: "sunny_meadow", lighting: "day", weather: "petals", hero: "fox adventurer with a sword", foes: ["wolf", "boar", "bandit", "crow"], boss: "bandit chief", npc: "villager", seed: 29 },
   forest_night: { layout: "top_overworld", biome: "forest", palette: "moonlit_town", lighting: "night", weather: "fireflies", hero: "young knight with a sword", foes: ["mushroom creature", "forest spider", "wolf", "owl"], boss: "ancient treant", npc: "forest witch", seed: 37 },
@@ -58,7 +53,6 @@ const want = process.argv.slice(2);
 const games: Record<string, { spec: GameSpec; assets?: ResolvedAssets; dir?: string }> = {
   top_lanternfox: { spec: FIXTURES.top_lanternfox! },
 };
-// Pipeline sample bundles that are top view.
 const ex = join(root, "../pipeline/examples");
 for (const d of readdirSync(ex)) {
   const f = join(ex, d, "bundle.json");
@@ -75,7 +69,6 @@ for (const [name, g] of Object.entries(games)) {
   const world = buildWorld(spec, spec.meta.seed);
   let assets: ResolvedAssets;
   if (g.assets) {
-    // Per-game generated art lives next to the bundle; copy it so the harness can serve it.
     const slots: ResolvedAssets["slots"] = {};
     for (const [k, s] of Object.entries(g.assets.slots)) {
       if (s.url && !/^https?:/.test(s.url) && g.dir) {

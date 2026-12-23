@@ -3,15 +3,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { DRAWN_FX, FX_NAMES } from "@gen/spec";
 
-/**
- * The visual plan calls an effect "matched" only when a renderer draws its art, and it knows that
- * from DRAWN_FX in @gen/spec. This holds the open-world renderers to the same list: the painted
- * effects their code asks the library for are exactly DRAWN_FX.open, and their preloads read the
- * list itself (code review 5, f2).
- */
 const src = (rel: string) => readFileSync(fileURLToPath(new URL(`../${rel}`, import.meta.url)), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1");
 
-/** Effect names a file asks the library for: `fx:<name>` literals and the art sinks' `frames("<name>")` and `slot("<name>")`. */
 function asked(text: string): Set<string> {
   const out = new Set<string>();
   for (const m of text.matchAll(/fx:([a-z_]+)/g)) out.add(m[1]!);

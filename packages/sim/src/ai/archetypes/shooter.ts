@@ -1,8 +1,3 @@
-/**
- * shooter: keeps a comfortable distance and fires an aimed projectile after a
- * line telegraph. The aim tracks the player for the first 70% of the tell, then
- * locks, so a sidestep at the end of the warning always dodges.
- */
 import { setAnim } from "../../entity";
 import type { Archetype } from "../registry";
 import {

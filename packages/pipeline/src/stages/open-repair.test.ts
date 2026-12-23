@@ -20,7 +20,6 @@ describe("open-world repair mapping", () => {
     for (const c of codes) {
       const mapped = CODE_TARGETS.some(([re]) => re.test(c));
       expect(mapped || c in SETTLED_ELSEWHERE, c).toBe(true);
-      // Never both: a code settled elsewhere must not also be sent to a model.
       expect(mapped && c in SETTLED_ELSEWHERE, c).toBe(false);
     }
     for (const c of Object.keys(SETTLED_ELSEWHERE)) expect(CODES, c).toHaveProperty([c]);
@@ -66,7 +65,6 @@ describe("open-world repair mapping", () => {
     const next = { ...sections } as Sections;
     await r.run(next);
     expect(models.calls.filter((c) => c.startsWith("repair_"))).toEqual(["repair_missions_act2"]);
-    // Only act 2's missions went to the model.
     const sent = models.requests.find((q) => q.label === "repair_missions_act2")!.user;
     expect(sent).toContain(JSON.stringify({ missions: written.filter((m) => m.act === 2) }));
     const after = next.open!.missions!.missions;
@@ -92,7 +90,6 @@ describe("open-world repair mapping", () => {
     const r = openRepair(run, sections, spec, [issue("city.job_invalid", "jobs[0].vehicle"), issue("wild.ref", "creatures[0].vehicle")]);
     const next = { ...sections } as Sections;
     await r.run(next);
-    // A city with the default systems has side jobs but no animals: only the streets part is asked.
     expect(models.calls.filter((c) => c.startsWith("repair_"))).toEqual(["repair_streets"]);
     const req = models.requests.find((q) => q.label === "repair_streets")!;
     expect(Object.keys((req.schema as { properties: object }).properties)).toEqual(["jobs"]);

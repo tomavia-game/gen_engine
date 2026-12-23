@@ -148,7 +148,9 @@ The deploy workflow and the pipeline smoke workflow write their results as annot
 ## Style
 
 - TypeScript strict, ES modules, no default exports for library code.
-- Comments explain why and the contract, not what the next line does.
+- **Code carries no comments.** Names, types and small functions say what the code does. The why goes in the package README or `docs/`, once. Allowed: compiler and tool directives (`@ts-expect-error`, `eslint-disable`, `@vite-ignore`) and, rarely, one line where a reader would otherwise "fix" correct code. No file headers, no JSDoc prose, no section dividers, no notes about a past bug or who asked for a change. `node scripts/comments.mjs check` fails when a package's comment lines pass 0.5% of its lines (CI runs it); `node scripts/comments.mjs strip` removes them.
+- **Docs say how the system works now, briefly.** No diaries: no milestone pages, ledgers, review logs, stream notes or per-change write-ups unless the owner asks. Git history is the log. When you change behaviour, change the one place that describes it; do not append a dated paragraph.
+- **A change is something a player or the owner can see.** Report what is different in play, on the site or in the data, with a screenshot, a clip, a number or a command that shows it. Process, checklists and prose about the work are not the result.
 - Tests sit next to the code as `*.test.ts`. A feature is not done until a test or a headless playtest exercises it.
 - Keep files focused. Prefer several small modules to one large one.
 
@@ -204,6 +206,7 @@ scripts/replay-gate.sh compare docs/feedback/replay/main-before.tsv /path/outsid
 - [ ] No raw numbers in prompts or schemas, no `Math.random` or clock reads in sim or worldgen, no existing game names in text.
 - [ ] New player-facing text is plain and actionable; a new objective type, gate or item source has its instruction and target in `packages/sim/src/guide/`.
 - [ ] No secrets, account ids or personal details in code, docs or commit messages.
+- [ ] `node scripts/comments.mjs check` passes: you added no comments beyond the directives the Style section allows.
 - [ ] A change to the simulation, the generator, the checks, the bots or the balance pass has a replay gate run compared with `docs/feedback/replay/main-before.tsv`, and every changed line is explained in `docs/feedback/replay/README.md`.
 - [ ] A change that would move how a stored game builds or plays sits behind `spec.meta.gen`, or is proven on every stored game by name.
 - [ ] A change to `apps/web`, `packages/runtime` or `packages/server` passes `scripts/flows.sh`.

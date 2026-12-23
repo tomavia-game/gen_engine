@@ -1,12 +1,3 @@
-/**
- * shielded: carries a shield on its front (`ai.frontShield`, which the damage
- * pipeline honours: non-arcane hits from the front are blocked). It turns
- * slowly toward the player (top view: a limited turn rate, so circling behind
- * it works; side view: a short delay before it turns round, so jumping over
- * it works). Close up it shows a cone telegraph and bashes with the shield;
- * for a while after the bash the shield is lowered (`ai.shieldDown`) and it is
- * open from every side.
- */
 import { setAnim, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import type { Archetype } from "../registry";
@@ -23,7 +14,6 @@ function faceDir(e: Entity, g: Game): number {
   return g.side ? (e.facing >= 0 ? 0 : Math.PI) : e.dir;
 }
 
-/** Turn toward the player at the archetype's limited rate. */
 function turn(e: Entity, g: Game): void {
   if (g.side) {
     const want = e.ai.pdx >= 0 ? 1 : -1;
@@ -103,7 +93,6 @@ export const shielded: Archetype = {
       setAnim(e, "idle");
       return;
     }
-    // Advance shield-first: never strafe.
     if (g.side && e.gravity) {
       if (e.grounded) {
         const facing = e.facing;

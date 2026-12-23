@@ -1,20 +1,3 @@
-/**
- * Open-world playtests (docs/OPENWORLD.md, "Proving completable within the time
- * budget"):
- *
- * 1. Per-mission runs: for each mission on the static solver's winning path
- *    (`missionPlan`), story missions and the finale first, inject the state the plan
- *    predicts at its start (items, tools, flags, missions done, money, hour 10), put
- *    the bot beside the giver and play the mission to completion within a cap of
- *    simulated seconds. Activities and side missions follow while the budget allows;
- *    the rest are reported as checked statically only. Those the plan does not reach are
- *    played once, on the first seed, from a derived start (sides.ts, issue #85).
- * 2. The survival ladder (games with blocks): one run from a fresh start until the
- *    last tool tier is crafted (ladder.ts).
- *
- * Every run is independent (its own sim from an injection), so runs can be spread
- * over workers; here they run in order within a wall-clock budget.
- */
 import { Flag, WANTED, type BuiltWorld, type GameSpec, type Issue, type PlaytestResult, type Sim } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import type { MissionPlan, MissionStart } from "../../open/plan";
@@ -31,47 +14,30 @@ import { PaceLog, type HungerTrace, type StageTime } from "./pace";
 import { derivedSideStarts } from "./sides";
 import { RACE_MIN_SECONDS } from "./unplayed";
 
-/** Simulated-second caps per run (docs/OPENWORLD.md). */
-/** Story and side missions have three to five stages in generated games, so their caps allow a fifth stage's play. */
 export const OPEN_CAPS = { story: 300, side: 300, activity: 240, finale: 420, ladder: 1800 } as const;
 
 export interface MissionRun extends OpenRunResult {
-  /** Continued from the previous mission's end state instead of the plan's injection. */
   chained?: boolean;
-  /** Played again from its planned start at home (finaleFromHome) after this fault on the way from the chain's end. */
   restarted?: string;
-  /** Boss fights the run met (their saved starts, for auto-balance). */
   bossStarts?: BossStart[];
-  /** Finished with the auto-balance multipliers (re-played from its boss fight after a lost or unbalanced fight). */
   balanced?: boolean;
-  /** The finale's quest was finished and the game was not won (the win condition names something else). */
   noWin?: boolean;
   quest: string;
   kind: MissionStart["kind"];
   order: number;
   seed: number;
-  /** Ambient traffic seen in the open area (`trafficSample`): driven cars near the player, and how many of them moved. */
   traffic?: TrafficCount;
-  /** Where the run's time went, stage by stage (pace.ts; the human pass scales it to a person's pace). */
   stages?: StageTime[];
-  /** The hunger bar over the run (games with hunger). */
   hunger?: HungerTrace;
 }
 
-/** Driven cars counted near the player once a second, and how many of them were moving (issue #31). */
 export interface TrafficCount {
   cars: number;
   moving: number;
 }
 
-/** Cars within this many tiles of the player are counted: about what the player sees on foot, a little more. */
 const TRAFFIC_NEAR = 40;
 
-/**
- * Once a simulated second in the open area: count the cars someone drives (traffic, gangs; not the player's own, not
- * pursuers, not parked ones) near the player, and the ones moving. A street of cars that stand for minutes behind
- * one another is what issue #31 saw; the report's share makes it visible on every generated city.
- */
 export function trafficSampler(sim: Sim): { sample: () => void; count: TrafficCount } {
   const count: TrafficCount = { cars: 0, moving: 0 };
   let last = -Infinity;
@@ -92,12 +58,6 @@ export function trafficSampler(sim: Sim): { sample: () => void; count: TrafficCo
   return { sample, count };
 }
 
-/**
- * The simulated-second cap of a mission run: OPEN_CAPS by kind, plus 60 s for every survival work stage
- * (gather, craft, build) beyond the second, up to the finale's cap. A mission of four survival chores (mine
- * iron, smelt, make the anvil, make the coat) is more play than a mission of two, as for a person; the cap is
- * the playtest's budget, not a timer in the game.
- */
 export function missionCap(spec: GameSpec, start: MissionStart): number {
   const base: number = OPEN_CAPS[start.kind];
   const q = spec.quests.find((x) => x.id === start.quest);
@@ -105,14 +65,6 @@ export function missionCap(spec: GameSpec, start: MissionStart): number {
   return Math.min(Math.max(base, OPEN_CAPS.finale), base + 60 * Math.max(0, work - 2) + (work >= 2 ? 60 : 0)) + escapeTime(spec, q);
 }
 
-/**
- * Time a mission's escape stages may take by the game's own rules, on top of the cap: losing the wanted level
- * from the game's highest star takes the sum of WANTED.escape up to it once the player is out of sight and out
- * of the search circle (62 s from four stars, 90 s from five), and that is waiting, not play the cap was sized
- * for. Counted for every stage that asks to escape the law; the stage may begin with fewer stars, the cap is a
- * budget. (A published courier city's "Break the Valve Locks": hiding from four stars left the bot 14 s short
- * of a 300 s cap with the keycard in reach.)
- */
 export function escapeTime(spec: GameSpec, q: GameSpec["quests"][number] | undefined): number {
   const law = spec.open?.wanted?.faction;
   if (!q || !law) return 0;
@@ -127,17 +79,10 @@ export { besidePoint, startInjection, startPlacement } from "./start";
 import { startInjection, startPlacement } from "./start";
 
 export interface MissionRunOptions extends Partial<OpenBotOptions> {
-  /** Override the cap (simulated seconds). */
   cap?: number;
-  /** SimOptions.balance for the run's sim (auto-balance multipliers). */
   balance?: Record<string, number>;
 }
 
-/**
- * Play one mission from its injected start, or (with `from`) continuing the sim a
- * previous mission run ended in: the player then walks to the giver themselves and
- * keeps what that run left (mined seals, leftover materials, placed stations, money).
- */
 export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, start: MissionStart, o: MissionRunOptions = {}, from?: Sim): { bot: OpenBot; run: MissionRun; sim: Sim } {
   const sim = from ?? createSim({ spec, world, seed, autostart: true, ...(o.balance && Object.keys(o.balance).length ? { balance: o.balance } : {}) });
   const place = from ? { area: sim.state.areaId, pos: { x: 0, y: 0 } } : startPlacement(spec, world, start);
@@ -154,32 +99,22 @@ export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, sta
   bot.quest = start.quest;
   bot.director = missionDirector(start.quest);
   const pace = (bot.pace = new PaceLog(spec, start.quest));
-  // A quiet mission (a tail, a stage the law must not see) offered with the law on the bot's heels is turned down
-  // until the wanted level is gone, as the director's escape goal intends: the offer comes back.
   bot.accept = (q) => q === start.quest && !((sim.state.open?.wanted?.level ?? 0) > 0 && quiet(spec, q));
   const cap = o.cap ?? missionCap(spec, start);
   const traffic = trafficSampler(sim);
   const done = () => sim.state.quests.find((q) => q.id === start.quest)?.state === "done";
-  // Played on from where the last mission ended: the walk to this one's start is not its time.
   const notTaken = () => sim.state.quests.find((q) => q.id === start.quest)?.state === "inactive";
   const res = place ? bot.run(() => (traffic.sample(), done()), cap, from ? notTaken : undefined) : {
     outcome: "softlock" as const, seconds: 0, cpuMs: 0, deaths: 0, retries: 0, drove: 0, log: [],
     stuck: { area: "", x: 0, y: 0, district: "", objective: `${start.quest}: take the mission`, note: `neither the giver ${start.giver || "-"} nor the place ${start.at || "-"} is in the built world` },
   };
-  // Finishing the finale wins the game; that is the mission passing.
   const { outcome, noWin } = place ? judgeWin(spec, sim, bot, start.quest, start.kind, res.outcome, done()) : { outcome: res.outcome, noWin: undefined };
   pace.finish(spec, sim.state);
   return { bot, sim, run: { ...res, outcome, ...(noWin ? { stuck: noWin, noWin: true } : {}), quest: start.quest, kind: start.kind, order: start.order, seed, chained: !!from, ...(bot.bossStarts.length ? { bossStarts: bot.bossStarts } : {}), ...(traffic.count.cars ? { traffic: traffic.count } : {}) , ...(pace.stages.length ? { stages: pace.stages } : {}), ...(pace.hunger ? { hunger: pace.hunger } : {}) } };
 }
 
-/** Ticks a finished finale is given to end the game (the win is judged once a tick; rewards and an ending rule may take a few). */
 const WIN_TICKS = 30;
 
-/**
- * A finished mission is "done"; a finished finale only when the game is then won (study round A,
- * sky-shepherd-01: the win was a boss the finale never fought, and the game could not be won). Shared by a
- * mission's run and its replay from a boss fight (code review 4, finding 11b).
- */
 function judgeWin(spec: GameSpec, sim: Sim, bot: OpenBot, quest: string, kind: MissionStart["kind"], raw: OpenRunResult["outcome"], finished: boolean): { outcome: OpenRunResult["outcome"]; noWin?: OpenStuck } {
   const outcome = raw === "won" && finished ? "done" : raw;
   if (kind !== "finale" || outcome !== "done") return { outcome };
@@ -192,11 +127,6 @@ function judgeWin(spec: GameSpec, sim: Sim, bot: OpenBot, quest: string, kind: M
   };
 }
 
-/**
- * Finish a mission from one of its boss fights with balance multipliers: load the sim
- * saved as the boss appeared and play on until the mission passes (two lost fights
- * end it, as in every run). The confirmation run of auto-balance.
- */
 export function replayFromBoss(spec: GameSpec, world: BuiltWorld, seed: number, start: BossStart, kind: MissionStart["kind"], balance: Record<string, number>, cap: number): OpenRunResult & { noWin?: boolean } {
   const sim = createSim({ spec, world, seed, autostart: true, balance });
   sim.load(start.save);
@@ -211,7 +141,6 @@ export function replayFromBoss(spec: GameSpec, world: BuiltWorld, seed: number, 
   return { ...res, outcome, ...(noWin ? { stuck: noWin, noWin: true } : {}) };
 }
 
-/** Take these bosses' multipliers out of a report: they play with the spec's own numbers again. */
 export function dropBalance(out: Pick<OpenPlaytestReport, "balance" | "bosses">, refs: string[]): void {
   for (const ref of refs) {
     delete out.balance[`${ref}.hp`];
@@ -223,45 +152,24 @@ export function dropBalance(out: Pick<OpenPlaytestReport, "balance" | "bosses">,
 
 export interface OpenPlaytestOptions {
   seeds: number[];
-  /** Wall-clock budget for all runs (ms); missions not reached in time are reported as static-only. */
   budgetMs?: number;
-  /** Play side missions and activities too when the budget allows (default true). */
   extras?: boolean;
   plan?: MissionPlan;
   bot?: Partial<OpenBotOptions>;
-  /** Run the survival ladder from a fresh start (games with blocks; default true). */
   ladder?: boolean;
-  /**
-   * Auto-balance the bosses the runs meet (default true): after the first seed, every boss
-   * met is balanced from its saved start, the boss missions of that seed are finished again
-   * with the multipliers, and later seeds play with them.
-   */
   balance?: boolean;
-  /** Multipliers to play with from the start (a stored GameBundle.balance); no balancing then. */
   withBalance?: Record<string, number>;
-  /**
-   * Continue each story mission from the end of the one before when that one passed
-   * (default true): world edits, leftovers and stations carry over as they would for
-   * a player. A mission after a failed one starts from the plan's injection, so one
-   * failure never hides the rest.
-   */
   chain?: boolean;
-  /** VerifyOptions.finaleFromHome: a chained finale stuck on the way is played again from its planned start. */
   finaleFromHome?: boolean;
-  /** Run the escape probes on the first seed of a game with a wanted level (default true; escape.ts). */
   escape?: boolean;
 }
 
 export interface OpenPlaytestReport {
   runs: MissionRun[];
-  /** Missions on the plan not played for lack of time. */
   skipped: string[];
   ladder?: LadderRun;
-  /** Ambient traffic over every mission run (issue #31): driven cars counted near the player and the share moving. */
   traffic: TrafficCount & { share: number };
-  /** Escape probes (issue #14): three and five stars lost from the first story mission's start, first seed only. */
   escapes: EscapeRun[];
-  /** Auto-balance multipliers (empty when no boss was met or none needed changing). */
   balance: Record<string, number>;
   bosses: BossBalance[];
   cpuMs: number;
@@ -269,21 +177,18 @@ export interface OpenPlaytestReport {
   wallMs: number;
 }
 
-/** A run stuck getting somewhere (to its giver or on the way to its target), not in the mission itself. */
 function onTheWay(run: MissionRun): boolean {
   const st = run.stuck;
   if (!st) return false;
   return /: take the mission\b/.test(st.objective) || /no headway|no walkable path|cannot reach|no open way|exit toward|unreachable/.test(st.note ?? "");
 }
 
-/** The order runs are made in: story and finale missions by plan order, then the rest. */
 export function runOrder(plan: MissionPlan): MissionStart[] {
   const main = plan.missions.filter((m) => m.kind === "story" || m.kind === "finale");
   const rest = plan.missions.filter((m) => m.kind !== "story" && m.kind !== "finale");
   return [...main, ...rest];
 }
 
-/** Every open-world playtest of one verify run. */
 export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltWorld, o: OpenPlaytestOptions): OpenPlaytestReport {
   const t0 = performance.now();
   const plan = o.plan ?? missionPlan(spec);
@@ -292,14 +197,10 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
   let balanced = !!o.withBalance || o.balance === false;
   const order = runOrder(plan);
   const seeds = o.seeds.length ? o.seeds : [spec.meta.seed];
-  // Side missions and activities the plan does not reach are played once, on the first seed, from a derived
-  // start (issue #85): after everything on the plan, within the same budget, as warnings when they fail.
   const derived = o.extras === false || !plan.won ? [] : derivedSideStarts(spec, plan).starts;
   for (const seed of seeds) {
     const world = worldFor(seed);
     let prev: Sim | undefined;
-    // Survival games: the chain of story missions from the first is the ladder run, with real physics
-    // from the first mission's start; tiers are timed on the chain's own clock.
     const tiers = (spec.blocks?.length ?? 0) > 0 && (spec.recipes?.length ?? 0) > 0 && o.ladder !== false ? ladderTools(spec) : [];
     const ladder = tiers.length ? { at: {} as Record<string, number>, reached: [] as string[], unbroken: true, missions: [] as string[], cpuMs: 0, last: undefined as MissionRun | undefined } : null;
     for (const m of seed === seeds[0] ? [...order, ...derived] : order) {
@@ -311,8 +212,6 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
       }
       const from = main && o.chain !== false && prev && prev.state.mode !== "won" ? prev : undefined;
       let { run, sim } = playMission(spec, world, seed, m, { ...o.bot, balance: out.balance }, from);
-      // The last repair rung: a finale played on from where the mission before ended, stuck on the way (an island
-      // the bot cannot leave, a giver it cannot reach from there), is played from its planned start at home.
       if (o.finaleFromHome && from && m.kind === "finale" && run.outcome !== "done" && onTheWay(run)) {
         const again = playMission(spec, world, seed, m, { ...o.bot, balance: out.balance });
         again.run.restarted = run.stuck?.note ?? run.outcome;
@@ -338,22 +237,17 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
       const mine = out.runs.filter((r) => r.seed === seed);
       const starts = mine.flatMap((r) => r.bossStarts ?? []);
       if (starts.length) {
-        // Balance from this seed's fights, within what is left of the budget (half of it at most).
         const left = Math.max(5_000, (budget === Infinity ? 120_000 : budget - (performance.now() - t0)) * 0.5);
         const b = balanceOpenBosses(spec, world, starts, seed, left, out.balance, OPEN_TARGETS);
         out.balance = b.balance;
         out.bosses = b.bosses;
         out.cpuMs += b.cpuMs;
-        // Confirm: every boss mission of this seed finished again from its fight with the multipliers.
         for (const r of mine) {
           const st = r.bossStarts?.[0];
           if (!st || !Object.keys(out.balance).length) continue;
           let re = replayFromBoss(spec, world, seed, st, r.kind, out.balance, OPEN_CAPS[r.kind]);
           out.cpuMs += re.cpuMs;
           out.simSeconds += re.seconds;
-          // A mission the run did not finish, lost again from its fight at the confirmed numbers: the replay on this
-          // seed is the fight that decides, so its bosses are eased a step at a time (as the confirmation eases) and
-          // it is replayed, at most OPEN_CONFIRM.rounds times (stream C, #130: confirmed on three seeds, lost on this one).
           const refs = [...new Set((r.bossStarts ?? []).map((s) => s.ref))];
           for (let k = 0; r.outcome !== "done" && re.outcome !== "done" && k < OPEN_CONFIRM.rounds; k++) {
             if (!easeBosses(out, refs)) break;
@@ -362,9 +256,6 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
             out.simSeconds += again.seconds;
             re = again;
           }
-          // Balance never turns a mission the bot finished into one it loses. One fight is one sample, so a boss
-          // can be made harder on the strength of a lucky one; when the confirmation then fails, every boss of
-          // this mission goes back to the numbers the run was finished with, and that run stands.
           if (r.outcome === "done" && re.outcome !== "done") {
             dropBalance(out, (r.bossStarts ?? []).map((s) => s.ref));
             continue;
@@ -373,13 +264,8 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
         }
       }
     }
-    // The law can be shaken off (issue #14): cheap runs (a second or two), on the first seed only.
     if (o.escape !== false && seed === seeds[0] && plan.won) out.escapes = escapeProbes(spec, world, seed, plan, out.balance);
     for (const e of out.escapes) if (e.seed === seed) out.cpuMs += e.cpuMs;
-    // A ladder with no mission run (nothing on the plan) is not a ladder result: the missions say why. Nor is a
-    // chain that was cut short without failing: story missions skipped for lack of time (reported static-only)
-    // or a plan with no winning path (its static errors say why). Only a chain that played every story mission
-    // of a winning plan, or failed on the way, is a ladder verdict.
     const cutShort = !!ladder && ladder.unbroken && ladder.reached.length < tiers.length && (!plan.won || order.some((m) => (m.kind === "story" || m.kind === "finale") && out.skipped.includes(m.quest)));
     if (ladder && !out.ladder && ladder.last && !cutShort) {
       const last = ladder.last;
@@ -402,7 +288,6 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
   return out;
 }
 
-/** A mission run as a PlaytestResult row (questsDone carries the mission). */
 export function asPlaytest(run: MissionRun): PlaytestResult {
   const r: PlaytestResult = {
     seed: run.seed, skill: "mid", outcome: run.outcome === "done" || run.outcome === "won" ? "won" : run.outcome === "failed" ? "lost" : run.outcome,
@@ -414,7 +299,6 @@ export function asPlaytest(run: MissionRun): PlaytestResult {
   return r;
 }
 
-/** Spec path of a mission's current stage objective, from a stuck objective label ("m1 stage 2 (...)"). */
 function stagePath(spec: GameSpec, quest: string, objective: string): string {
   const qi = spec.quests.findIndex((q) => q.id === quest);
   if (qi < 0) return "";
@@ -422,7 +306,6 @@ function stagePath(spec: GameSpec, quest: string, objective: string): string {
   return m ? `quests[${qi}].stages[${Number(m[1]) - 1}]` : `quests[${qi}]`;
 }
 
-/** Issues for one mission run, written for repair: which mission, which stage, what the bot tried and where it got stuck. */
 export function missionIssues(spec: GameSpec, run: MissionRun): Issue[] {
   if (run.outcome === "done" || run.outcome === "won") return [];
   const q = spec.quests.find((x) => x.id === run.quest);
@@ -462,12 +345,9 @@ export function missionIssues(spec: GameSpec, run: MissionRun): Issue[] {
   }
 }
 
-/** Fewer driven cars than this in a report's samples say nothing about the traffic (a survival game, a short run). */
 export const TRAFFIC_MIN_SAMPLES = 200;
-/** Below this share of driven cars moving, the streets look parked (issue #31 saw almost none moving). */
 export const TRAFFIC_MIN_SHARE = 0.5;
 
-/** A city whose traffic stands still around the player: a warning with the share the runs saw. */
 export function trafficIssues(t: OpenPlaytestReport["traffic"] | undefined): Issue[] {
   if (!t || t.cars < TRAFFIC_MIN_SAMPLES || t.share >= TRAFFIC_MIN_SHARE) return [];
   return [issue("playtest.open_traffic_stalled", "open",
@@ -475,7 +355,6 @@ export function trafficIssues(t: OpenPlaytestReport["traffic"] | undefined): Iss
     "This is an engine fault (traffic that never gives up waiting), not a spec problem; report it. Fewer cars (a lower district traffic tier) makes it rarer.", "warn")];
 }
 
-/** Issues for the whole open playtest: failed runs, skipped missions, the ladder. */
 export function openIssues(spec: GameSpec, rep: OpenPlaytestReport): Issue[] {
   const out: Issue[] = [];
   for (const r of rep.runs) out.push(...missionIssues(spec, r));
@@ -496,12 +375,6 @@ export function openIssues(spec: GameSpec, rep: OpenPlaytestReport): Issue[] {
   return out;
 }
 
-/**
- * Stages of a story mission or the finale that began and passed within one step in some run
- * (bot.ts watches them, unplayed.ts): one error per stage, with the seeds it happened on. The
- * open repair ladder drops such a stage.
- */
-/** Craft lines of the guide that stood without their inputs during a run (guidewatch.ts): one warning per line. */
 export function guideIssues(spec: GameSpec, runs: MissionRun[]): Issue[] {
   const out: Issue[] = [];
   const seen = new Set<string>();
@@ -518,7 +391,6 @@ export function guideIssues(spec: GameSpec, runs: MissionRun[]): Issue[] {
   return out;
 }
 
-/** Race stages the bot finished within seconds of their start (unplayed.ts `brief`): one error per stage. */
 export function shortRaceIssues(spec: GameSpec, runs: MissionRun[]): Issue[] {
   const seen = new Map<string, { qi: number; k: number; seeds: number[] }>();
   for (const r of runs) {

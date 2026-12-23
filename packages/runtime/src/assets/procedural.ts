@@ -1,8 +1,3 @@
-/**
- * Procedural canvas textures: seamless surfaces for terrain without a library
- * texture, particle and light sprites, and backdrop silhouettes. Everything is
- * seeded so a game always looks the same.
- */
 import { hashStr, rng } from "./hash";
 import { css, darken, lighten, mix } from "./color";
 import type { Surface } from "./biomes";
@@ -14,7 +9,6 @@ export function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRend
   return [c, c.getContext("2d")!];
 }
 
-/** Draw with wrap-around so the texture tiles seamlessly. */
 function wrap(size: number, x: number, y: number, r: number, fn: (x: number, y: number) => void): void {
   for (let dx = -1; dx <= 1; dx++)
     for (let dy = -1; dy <= 1; dy++) {
@@ -30,13 +24,11 @@ function blob(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, r
   ctx.fill();
 }
 
-/** Seamless painted surface. `size` is the canvas size in pixels. */
 export function surfaceCanvas(style: Surface, base: number, seed: string, size = 256): HTMLCanvasElement {
   const [c, ctx] = makeCanvas(size, size);
   const r = rng(hashStr(seed + style));
   ctx.fillStyle = css(base);
   ctx.fillRect(0, 0, size, size);
-  // Large soft tonal variation first, so nothing reads as a flat fill.
   for (let i = 0; i < 22; i++) {
     const x = r() * size, y = r() * size, rad = size * (0.1 + r() * 0.2);
     const tone = r() < 0.5 ? darken(base, 0.08 + r() * 0.1) : lighten(base, 0.05 + r() * 0.08);
@@ -211,7 +203,6 @@ export function surfaceCanvas(style: Surface, base: number, seed: string, size =
       break;
     }
   }
-  // Fine grain so close-ups never look flat.
   for (let i = 0; i < 900 * S * S; i++) {
     ctx.fillStyle = r() < 0.5 ? "rgba(0,0,0,0.07)" : "rgba(255,255,255,0.05)";
     ctx.fillRect(r() * size, r() * size, 1.5 * S, 1.5 * S);
@@ -258,13 +249,9 @@ function crack(ctx: CanvasRenderingContext2D, r: () => number, x: number, y: num
   ctx.stroke();
 }
 
-/* --------------------------------------------------------------- sprites */
-
-/** White radial falloff, used for lights, glows and soft particles. */
 export function glowCanvas(size = 128, hardness = 0): HTMLCanvasElement {
   const [c, ctx] = makeCanvas(size, size);
   const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  // Quadratic-ish falloff reads as a real light rather than a disc.
   const stops = hardness > 0
     ? [[0, 1], [hardness, 1], [Math.min(1, hardness + 0.25), 0.4], [1, 0]]
     : [[0, 1], [0.25, 0.72], [0.5, 0.33], [0.75, 0.1], [1, 0]];
@@ -406,7 +393,6 @@ export function particleCanvas(shape: ParticleShape): HTMLCanvasElement {
       break;
     }
     case "slash": {
-      // Crescent: bright leading edge fading toward the inside.
       const g = ctx.createRadialGradient(0, 0, 10, 0, 0, 31);
       g.addColorStop(0, "rgba(255,255,255,0)");
       g.addColorStop(0.75, "rgba(255,255,255,0.55)");
@@ -436,14 +422,8 @@ export function particleCanvas(shape: ParticleShape): HTMLCanvasElement {
   return c;
 }
 
-/**
- * Backdrop silhouette layer, drawn light so a multiply tint by the palette
- * colour lands close to that colour. Tiles horizontally.
- */
 export function backdropCanvas(depth: "far" | "mid" | "near", indoor: boolean, seed: string, w = 1024, h = 512): HTMLCanvasElement {
   const c = backdropInner(depth, indoor, seed, w, h);
-  // Transparent edge rows: a tiling sprite wraps vertically too, and an opaque
-  // bottom row would bleed into the top edge as a thin line.
   const ctx = c.getContext("2d")!;
   ctx.clearRect(0, 0, w, 3);
   ctx.clearRect(0, h - 3, w, 3);
@@ -463,7 +443,6 @@ function backdropInner(depth: "far" | "mid" | "near", indoor: boolean, seed: str
     ctx.fillStyle = g;
   };
   if (indoor) {
-    // Arches and pillars: architecture rather than landscape.
     const n = depth === "far" ? 4 : depth === "mid" ? 3 : 5;
     fillGrad(h * 0.1);
     ctx.fillRect(0, depth === "near" ? h * 0.82 : h * 0.6, w, h);
@@ -497,7 +476,6 @@ function backdropInner(depth: "far" | "mid" | "near", indoor: boolean, seed: str
   for (let x = 0; x <= w; x += step) {
     let y: number;
     if (depth === "far") {
-      // Mountain ridge: sharp-ish peaks from absolute sines.
       y = ridge(x, h * 0.42, h * 0.16, [2, 5, 11]) - Math.abs(Math.sin((x / w) * Math.PI * 6 + ph[0]!)) * h * 0.14;
     } else if (depth === "mid") {
       y = ridge(x, h * 0.55, h * 0.1, [3, 7, 13]);
@@ -510,7 +488,6 @@ function backdropInner(depth: "far" | "mid" | "near", indoor: boolean, seed: str
   ctx.closePath();
   ctx.fill();
   if (depth !== "far") {
-    // Tree crowns on the ridge line: periodic positions so the layer tiles.
     const count = depth === "mid" ? 26 : 18;
     for (let i = 0; i < count; i++) {
       const x = (i / count) * w + r() * (w / count) * 0.6;
@@ -538,7 +515,6 @@ function backdropInner(depth: "far" | "mid" | "near", indoor: boolean, seed: str
       }
     }
   }
-  // Soft highlight along the top edge, like light catching the ridge.
   ctx.globalCompositeOperation = "source-atop";
   const hg = ctx.createLinearGradient(0, 0, 0, h);
   hg.addColorStop(0, "rgba(255,255,255,0)");
@@ -549,7 +525,6 @@ function backdropInner(depth: "far" | "mid" | "near", indoor: boolean, seed: str
   return c;
 }
 
-/** A painted cumulus: overlapping puffs lit from above, white, tinted at runtime. */
 export function cloudCanvas(seed: number): HTMLCanvasElement {
   const W = 320, H = 140;
   const [c, ctx] = makeCanvas(W, H);
@@ -561,7 +536,6 @@ export function cloudCanvas(seed: number): HTMLCanvasElement {
     const rad = 26 + Math.sin(t * Math.PI) * 30 + r() * 12;
     puffs.push([40 + t * (W - 80) + (r() - 0.5) * 20, H - 34 - Math.sin(t * Math.PI) * 30 - r() * 12, rad]);
   }
-  // Shadowed underside first, then lit tops, so the cloud has volume.
   for (const [x, y, rad] of puffs) {
     const g = ctx.createRadialGradient(x, y + rad * 0.2, rad * 0.2, x, y, rad);
     g.addColorStop(0, "rgba(214,220,236,1)");
@@ -582,7 +556,6 @@ export function cloudCanvas(seed: number): HTMLCanvasElement {
     ctx.arc(x, y - rad * 0.1, rad * 0.85, 0, Math.PI * 2);
     ctx.fill();
   }
-  // Flat soft base.
   ctx.globalCompositeOperation = "destination-out";
   const fade = ctx.createLinearGradient(0, H - 26, 0, H);
   fade.addColorStop(0, "rgba(0,0,0,0)");
@@ -592,7 +565,6 @@ export function cloudCanvas(seed: number): HTMLCanvasElement {
   return c;
 }
 
-/** Thin paper grain used by the painted treatment. Tiles. */
 export function grainCanvas(size = 256): HTMLCanvasElement {
   const [c, ctx] = makeCanvas(size, size);
   const img = ctx.createImageData(size, size);
@@ -608,7 +580,6 @@ export function grainCanvas(size = 256): HTMLCanvasElement {
   return c;
 }
 
-/** Soft irregular puddle, white, for tinted hazard pools. */
 export function poolCanvas(): HTMLCanvasElement {
   const S = 128;
   const [c, ctx] = makeCanvas(S, S);

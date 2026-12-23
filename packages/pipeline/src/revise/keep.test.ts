@@ -1,8 +1,3 @@
-/**
- * keep.ts: what a stored game has that a rebuild cannot give back is put back only where a build still
- * gives the value the unedited rebuild gave. The round lead's condition: at a kept path the edit really
- * changes, the keep must not win.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -26,7 +21,6 @@ describe("values of the stored game kept through a rebuild", () => {
   const keeps = keepsOf(courier, diffs);
 
   it("the stored open world differs from its unedited rebuild exactly where the ladder softened it after compile", () => {
-    // (Compile's own settles of conditions the stored game has add paths of their own; run.ts settles those first.)
     expect(keeps.map((k) => k.path)).toEqual(expect.arrayContaining([
       "dialogues{doc_juno_talk}.nodes{first_offer}.do",
       "quests{garden_shadows}.stages[0].fail",
@@ -44,7 +38,6 @@ describe("values of the stored game kept through a rebuild", () => {
     const gate = await rebuildGate(run, courier, sectionsOf(courier));
     expect(gate.ok).toBe(true);
     expect(gate.keep!.length).toBe(keeps.length);
-    // Closed when keeps are not allowed: the gate itself did not get looser.
     expect((await rebuildGate(run, courier, sectionsOf(courier), 0)).ok).toBe(false);
   }, 120_000);
 
@@ -56,7 +49,6 @@ describe("values of the stored game kept through a rebuild", () => {
     const n = applyKeep(edited, keeps);
     expect(n).toBe(keeps.length - 1);
     expect((edited.quests.find((x) => x.id === "garden_shadows")!.stages[0] as unknown as { fail: unknown }).fail).toEqual(mine);
-    // Every other softening of the stored game is back.
     const left = diffById(courier, edited).filter((d) => areasOfPath(d.path) !== "any").map((d) => d.path);
     expect(left.every((p) => p.startsWith("quests{garden_shadows}.stages[0].fail"))).toBe(true);
   });
@@ -73,9 +65,6 @@ describe("values of the stored game kept through a rebuild", () => {
   });
 
   it("a field the engine writes on a rebuild that the stored game does not have is kept absent (the generator version)", () => {
-    // Stream L's `meta.gen`: compile writes the current generator version for some games; a stored game proven with
-    // an older one has none. The stored value stands through a section edit, so the levels stay as they were proven,
-    // and the edit is not turned away for it.
     const stored = { meta: { title: "T" }, regions: [] } as unknown as GameSpec;
     const again = { meta: { title: "T", gen: 2 }, regions: [] } as unknown as GameSpec;
     const ks = keepsOf(stored, diffById(stored, again));
@@ -83,7 +72,6 @@ describe("values of the stored game kept through a rebuild", () => {
     const out = clone(again);
     expect(applyKeep(out, ks)).toBe(1);
     expect(out).toEqual(stored);
-    // An edit that itself moved the version (none does today) is left alone.
     const moved = { meta: { title: "T", gen: 3 }, regions: [] } as unknown as GameSpec;
     expect(applyKeep(moved, ks)).toBe(0);
   });
@@ -96,15 +84,13 @@ describe("values of the stored game kept through a rebuild", () => {
     applyKeep(a, ks);
     expect(a).toEqual(stored);
     const b = clone(again) as unknown as { recipes: { id: string; n: number }[] };
-    b.recipes[0]!.n = 5; // the edit changed the entry the rebuild made
+    b.recipes[0]!.n = 5;
     applyKeep(b as unknown as GameSpec, ks);
     expect(b.recipes.map((r) => r.id)).toEqual(["r_wall", "r_wall_2", "r_door"]);
   });
 });
 
 describe("the generator version of a stored game through a section edit (stream L's meta.gen)", () => {
-  // Straw Sentinel version 3: a regional game with a defend stage on an object, stored with no meta.gen. Compile
-  // gives such a game the current generator version; the stored game was proven with the first.
   const v3 = parseSpec((JSON.parse(readFileSync(path.join(__dirname, "../../../../docs/study/2026-12-14-b/data/pumpkin-watch/bundle-v3.json"), "utf8")) as { spec: unknown }).spec);
 
   it("the unedited rebuild would move it; the keep list holds it as stored, and the gate passes", async () => {
@@ -115,7 +101,6 @@ describe("the generator version of a stored game through a section edit (stream 
     const gate = await rebuildGate(run, v3, sectionsOf(v3));
     expect(gate.ok).toBe(true);
     expect(gate.keep!.some((k) => k.path === "meta.gen" && k.stored === undefined)).toBe(true);
-    // Every build of the run then gives the stored version back: the levels stay as they were proven.
     const again = build(run, { ...sectionsOf(v3), keep: gate.keep! }).spec;
     expect((again.meta as { gen?: number }).gen).toBeUndefined();
   }, 120_000);

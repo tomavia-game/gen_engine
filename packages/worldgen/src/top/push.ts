@@ -1,22 +1,6 @@
-/**
- * Top view push-block puzzles: every block must be able to reach a pressure
- * plate of its area from where the generator puts it.
- *
- * A push moves a block one cell when the cell ahead is free and the player
- * can stand in the cell behind (the sim's rule, see sim objects `push_block`).
- * A block placed where no sequence of pushes reaches a plate (beside a wall
- * with the plate across the room, in a nook) is a puzzle that can never be
- * solved, so `settlePushBlocks` moves it to the nearest free floor cell from
- * which one can. Deterministic: no randomness, cells are tried in a fixed order.
- *
- * The sim also returns a stuck block to its start cell (it can always be
- * shoved into a corner in play), so the start cell this pass chooses is the
- * one the player gets back.
- */
 import { Tile, type Area, type GameSpec, type Spawn } from "@gen/spec";
 
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
-/** How far (in cells) a block may be moved to make its puzzle solvable. */
 const MOVE_RADIUS = 10;
 
 export function objectType(spec: GameSpec, s: Spawn): string {
@@ -24,7 +8,6 @@ export function objectType(spec: GameSpec, s: Spawn): string {
   return s.objectType ?? spec.objects.find((o) => o.id === s.ref)?.type ?? s.ref;
 }
 
-/** Cells a block can occupy: open floor (or a hazard tile) with no object other than a plate on it. */
 function freeCells(area: Area, spec: GameSpec, skip: Spawn): Uint8Array {
   const free = new Uint8Array(area.w * area.h);
   for (let i = 0; i < free.length; i++) {
@@ -44,7 +27,6 @@ function freeCells(area: Area, spec: GameSpec, skip: Spawn): Uint8Array {
   return free;
 }
 
-/** Can a block at (bx, by) be pushed onto one of `plates` (cell indices)? */
 export function blockReachesPlate(area: Area, free: Uint8Array, bx: number, by: number, plates: Set<number>): boolean {
   const w = area.w;
   const start = by * w + bx;
@@ -67,18 +49,12 @@ export function blockReachesPlate(area: Area, free: Uint8Array, bx: number, by: 
   return false;
 }
 
-/** Plate cells of a top-view area. */
 export function plateCells(area: Area, spec: GameSpec): Set<number> {
   const out = new Set<number>();
   for (const s of area.spawns) if (objectType(spec, s) === "pressure_plate") out.add(Math.floor(s.y) * area.w + Math.floor(s.x));
   return out;
 }
 
-/**
- * Move every push block of a top-view area that cannot reach a plate to the
- * nearest cell (same room when it has one) from which it can. Returns the
- * uids of the blocks moved. Areas without plates are left alone.
- */
 export function settlePushBlocks(area: Area, spec: GameSpec): string[] {
   if (area.view !== "top") return [];
   const plates = plateCells(area, spec);
@@ -115,7 +91,6 @@ export function settlePushBlocks(area: Area, spec: GameSpec): string[] {
   return moved;
 }
 
-/** Uids of the push blocks of a top-view area that no sequence of pushes brings onto a plate. */
 export function unsolvedPushBlocks(area: Area, spec: GameSpec): string[] {
   if (area.view !== "top") return [];
   const plates = plateCells(area, spec);

@@ -1,8 +1,3 @@
-/**
- * Lists the stored games the choice checks fire on (issue #36):
- *   tsx scripts/choices-scan.ts <spec, bundle or smoke result .json | dir>...
- * With no arguments, the fixture games. Prints each `choice.decides_nothing` and `choice.label_spoils` hit.
- */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { parseSpec, type GameSpec } from "@gen/spec";

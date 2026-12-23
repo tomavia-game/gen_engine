@@ -1,7 +1,3 @@
-// Mount the real <GamePlayer> (React StrictMode: mount, unmount, mount) on a 3D game bundle,
-// start it, play a few seconds with keys held, and screenshot. Checks that the shell picks the
-// 3D renderer, survives the remount and keeps one live WebGL canvas.
-// Usage: node scripts/player3d-check.mjs [bundle=town_day] [--out DIR]
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -24,7 +20,6 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  // The player page fetches ./dist/games/<bundle>.json; the 3D bundles sit beside that folder.
   await page.goto(`http://localhost:5183/player.html?bundle=../games3d/${bundle}`);
   await page.waitForFunction(() => document.querySelector("[data-gen-player]")?.__genPlayer?.state, null, { timeout: 180000 });
   await page.waitForTimeout(4000);

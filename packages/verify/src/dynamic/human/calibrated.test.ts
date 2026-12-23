@@ -1,13 +1,8 @@
-/**
- * The human stage with a calibration from real play: it says what moved (`human.calibrated`), and with
- * the empty file it does exactly what it does without one.
- */
 import { describe, expect, it } from "vitest";
 import { EMPTY_CALIBRATION, type Calibration } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { verify } from "../../pipeline";
 
-// Stream H's simple blocks (cast: this branch's `Calibration` may not declare them yet).
 const people = { ...EMPTY_CALIBRATION, generatedAt: "2026-12-14T00:00:00.000Z", sessions: 120, games: 4, pace: { go: { ratio: 1.2, n: 80 } } } as Calibration;
 
 describe("human stage with a calibration", () => {

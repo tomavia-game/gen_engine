@@ -6,7 +6,6 @@ import { difficultyLabel, timeAgo, viewLabel } from "../lib/site";
 import styles from "./GameCard.module.css";
 
 export function GameCard({ game, now, priority = false }: { game: GameRecord; now?: number; priority?: boolean }) {
-  // Only a non-default writer is named, as on the progress screens.
   const writer = modelTag(game.model);
   const level = difficultyLabel(game.difficulty);
   return (

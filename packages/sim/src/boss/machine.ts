@@ -1,19 +1,3 @@
-/**
- * The boss phase machine.
- *
- * dormant -> intro -> (idle -> attack)* with transitions between phases -> dead.
- * - Phases end at their `untilHpPct`; a phase change is invulnerable, cancels
- *   the current attack and the boss's projectiles, and has its own hit-stop.
- *   During the intro and a phase change the boss's body does no contact damage.
- * - Under the body rule (helpers bodyRule: the game's spec.meta.sim >= SIM_BOSS_BODY) the body hurts only while
- *   a `body` pattern strikes (registry.ts); in every other state it is harmless and passable (updateBoss enforces
- *   it after each tick). A game without meta.sim plays the old rule.
- * - After every attack the boss recovers for at least FAIR.minRecovery.
- * - Every attack telegraphs through the pattern helpers (FAIR.minTell).
- * - Minions are capped at FAIR.maxMinions (boss/helpers spawnMinion).
- * - The arena (the boss's room, else a box around it) locks the camera and
- *   keeps the player inside while the fight runs.
- */
 import { ENEMY_SPEED, FAIR, Flag, SIM_BOSS_CALM, t5, type BossAttack } from "@gen/spec";
 import type { Entity } from "../entity";
 import { setAnim, setFlag, Team } from "../entity";
@@ -32,7 +16,6 @@ import { kill } from "../combat/damage";
 import { memory } from "../area";
 import { pct } from "../stats";
 
-/** A boss's collider (w, h) in tiles for its look.scale. */
 export const bossSize = (side: boolean, scale: number): [number, number] => [(side ? 2 : 1.8) * scale, (side ? 2.6 : 1.4) * scale];
 
 export function spawnBoss(g: Game, ref: string, x: number, y: number): Entity | null {
@@ -57,9 +40,6 @@ export function spawnBoss(g: Game, ref: string, x: number, y: number): Entity | 
   e.shotSpeed = fairShotSpeed(g.spec, FEEL.enemyProjectileSpeed * 1.1);
   e.ai.speed = t5(ENEMY_SPEED, 2);
   const contact = atkDamage(g, e, { pattern: "charge", power: 2, speed: 3, element: "none", minion: "" });
-  // Harmless until it fights: dormant and through its intro (at least FAIR.minTell), the body does no contact
-  // damage and no knockback. A boss that appears where the player stands (one held back until the last wave,
-  // #68) cannot hit on the frame it appears. The intro's end restores `contact`.
   e.dmg = 0;
   e.boss = {
     st: "dormant", t: 0, phase: 0, atk: -1, last: -1, rec: 0, pat: {}, minions: [], invuln: true, arena: null,
@@ -72,17 +52,11 @@ function attacks(g: Game, b: Entity): BossAttack[] {
   return bossDef(g, b).phases[b.boss!.phase]!.attacks;
 }
 
-/**
- * After a save is loaded into a game whose balance multipliers differ from the one that saved it
- * (auto-balance measures fights from a save made as the boss appeared): each boss's maximum
- * health follows this game's multipliers, keeping the fraction it had left. A no-op when they match.
- */
 export function rebalanceBosses(g: Game): void {
   for (const e of g.d.state.entities as Entity[]) {
     if (e.kind !== "boss" || !e.boss || e.maxHp <= 0) continue;
     const def = g.spec.bosses.find((b) => b.id === e.ref);
     if (!def) continue;
-    // Contact damage follows the damage multiplier as attacks do (they read it when they strike).
     const contact = atkDamage(g, e, { pattern: "charge", power: 2, speed: 3, element: "none", minion: "" });
     if (e.boss.contact !== contact) {
       if (e.dmg === e.boss.contact) e.dmg = contact;
@@ -115,7 +89,6 @@ export function startFight(g: Game, e: Entity): void {
     b.arena = { x: Math.max(0, Math.min(g.area.w - w, e.x - w / 2)), y: Math.max(0, Math.min(g.area.h - h, e.y - h / 2)), w, h };
   }
   const s = g.d.state;
-  // A boss that kept its damage across a fall (#125) wakes in the phase it was in.
   s.boss = { ref: e.ref, name: def.name, title: def.title, hp: e.hp, maxHp: e.maxHp, phase: b.phase + 1, phases: def.phases.length };
   s.music = g.spec.look.music.boss;
   g.emit({ t: "ambience", lighting: s.lighting, weather: s.weather, music: s.music });
@@ -179,8 +152,6 @@ export function updateBoss(g: Game, e: Entity): void {
   switch (b.st) {
     case "dormant": {
       b.invuln = true;
-      // Dormant and through its intro the body is harmless, without condition (FAIR.minTell, #68 and review B1):
-      // this is the one place the rule lives with the intro below; SIM_BOSS_CALM (simulation version 3) governs phase changes only.
       e.dmg = 0;
       setAnim(e, "idle");
       const p = g.player;
@@ -190,7 +161,6 @@ export function updateBoss(g: Game, e: Entity): void {
     }
     case "intro":
       b.invuln = true;
-      // The intro hurts nobody: the boss's body is harmless until it fights (research note 7.3 #5), at least FAIR.minTell.
       e.dmg = 0;
       e.vx = 0;
       e.facing = e.ai.pdx >= 0 ? 1 : -1;
@@ -231,8 +201,6 @@ export function updateBoss(g: Game, e: Entity): void {
       break;
     }
   }
-  // A boss's body is not an attack: outside a body pattern's strike it shows no tell, so it does not hurt,
-  // whatever a pattern or movement left in e.dmg this tick. contactDamage runs after every entity has moved.
   if (bodyRule(g) && !bodyAttacking(g, e)) e.dmg = 0;
   setFlag(e, Flag.Invulnerable, b.invuln);
   setFlag(e, Flag.Enraged, b.enraged);
@@ -245,7 +213,6 @@ export function updateBoss(g: Game, e: Entity): void {
   if (s.boss && g.d.bossId === e.id) s.boss.hp = Math.max(0, Math.ceil(e.hp));
 }
 
-/** Is the boss inside an attack whose body is the damage (registry `body`)? The pattern itself times the strike. */
 function bodyAttacking(g: Game, e: Entity): boolean {
   const b = e.boss!;
   if (b.st !== "attack" || b.atk < 0) return false;
@@ -253,7 +220,6 @@ function bodyAttacking(g: Game, e: Entity): boolean {
   return !!atk && !!patternFor(atk.pattern).body;
 }
 
-/** Called by the damage pipeline after hp changed. Returns true when the boss should die. */
 export function bossDamaged(g: Game, e: Entity): boolean {
   const b = e.boss!;
   const def = bossDef(g, e);
@@ -318,12 +284,6 @@ export function bossDefeated(g: Game, e: Entity): void {
   g.signal("boss_defeated", e.ref, 0);
 }
 
-/**
- * Player died mid-fight: put the boss back to sleep at full health, for a clean retry. #125: when the boss's
- * area is still running its waves (a survivor arena), the waves are not restarted by a fall, so the boss keeps
- * the damage done (and its phase) too; resetting the boss alone made it one fight per life against waves
- * that kept climbing.
- */
 export function resetBoss(g: Game): void {
   const e = g.d.bossId ? g.get(g.d.bossId) : undefined;
   if (!e || !e.boss || !e.alive) return;
@@ -339,9 +299,7 @@ export function resetBoss(g: Game): void {
   }
   b.minions = [];
   b.st = "dormant";
-  // endAttack above restored contact; a dormant boss (and its second intro) is harmless again.
   e.dmg = 0;
-  // A shield raised before the player died must not outlive the fight (its pylons crumble).
   shieldTick(e, g);
   b.phase = 0;
   b.t = 0;

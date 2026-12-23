@@ -45,7 +45,6 @@ describe("the burning-vehicle fuse", () => {
     expect(at(0.9).fuse).toBeCloseTo(0.9);
     expect(at(0.5).pan).toBeGreaterThan(0);
     expect(nearestFuse(testState({ entities: [car({ flags: Flag.Wrecking })] }))!.fuse).toBe(0.5);
-    // The husk after the blast is silent.
     expect(nearestFuse(testState({ entities: [car({ hp: 0, flags: Flag.Wrecked, anim: "dead" })] }))).toBeNull();
   });
 });

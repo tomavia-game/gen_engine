@@ -1,13 +1,3 @@
-/**
- * Issue #199 (with #69): "Let the beetles attack the pumpkins, and I lose if all the pumpkins are smashed." on the
- * stored Straw Sentinel version 2, the version the creator sent it to. The engine can make it: the main quest defends a
- * pumpkin pylon in the wave arena (generator version 2: the waves' attackers go for it, the arena stands it in the
- * fight) and a rule loses the game when it falls during that stage (compile/guard.ts). Every build of such a revision
- * has them (Sections.guard), so the bots prove the game with the rule, or the creator reads that our test player cannot
- * play it yet.
- *
- * GEN_REVISE_GUARD=1 also runs the section path with the real verification (a minute or two).
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -34,7 +24,6 @@ const REQUEST = "Let the beetles attack the pumpkins, and I lose if all the pump
 const clone = <T>(x: T): T => structuredClone(x);
 const unmeasured: CheckBossFight = (spec) => ({ measured: false, pass: false, difficulty: spec.meta.difficulty, profile: "average" });
 
-/** What the live edit wrote into the logic part (version 3's three pumpkins), and the sign it rewrote. */
 const pumpkins: Record<string, EditAnswer> = {
   revise_skeleton_logic: (cur) => ({
     ...cur,
@@ -45,7 +34,6 @@ const pumpkins: Record<string, EditAnswer> = {
   }),
 };
 
-/** Verification replaced: the game as built (with the guard), one won playtest, no repair. */
 const passes = async (run: Parameters<typeof build>[0], sections: Parameters<typeof build>[1]): Promise<RepairResult> => {
   const out = build(run, sections).spec;
   return {
@@ -66,7 +54,6 @@ describe("the request's words", () => {
     expect(asksGuardedLoss("Game over if the beetles destroy the barn.")).toBe(true);
     expect(asksGuardedLoss("I lose a heart when a beetle hits me.")).toBe(false);
     expect(asksGuardedLoss("Let the beetles attack the pumpkins.")).toBe(false);
-    // A mission that fails is not the game lost: an open world can have that, and it is not turned away here.
     expect(asksGuardedLoss("I lose the mission if the depot is destroyed.")).toBe(false);
     expect(guardUnsupported(FIXTURES.open_saltmarrow!, "I lose the mission if the depot is destroyed.")).toBeUndefined();
   });
@@ -89,7 +76,6 @@ describe("the cheap path: a game that cannot have the loss is told so before any
     expect(guardUnsupported(v2, REQUEST)).toBeUndefined();
     expect(normalise(triageOut({ areas: ["enemies", "missions"], adds: true }), v2, REQUEST).supported).toBe(true);
     expect(wantsGuard(v2, REQUEST)).toBe(true);
-    // Version 3's side quest defends a pumpkin, and its fall only restarts that step: the request still asks for the loss.
     expect(wantsGuard(v3, REQUEST)).toBe(true);
   });
 });
@@ -97,7 +83,6 @@ describe("the cheap path: a game that cannot have the loss is told so before any
 describe("the guard on version 3's structure (three pumpkins, a side quest defending one, text promising the loss)", () => {
   it("adds the main quest's defend stage and the lose rule, says the rule where the text promised a loss, and moves to generator version 2", () => {
     const s = clone(v3);
-    // Two lines since the defend work of wave 4 (#69): the stage that was added, and the loss on its fall.
     expect(applyGuard(s)).toHaveLength(2);
     const spec = parseSpec(s);
     const main = spec.quests.find((q) => q.main)!;
@@ -107,13 +92,10 @@ describe("the guard on version 3's structure (three pumpkins, a side quest defen
     expect(rule.ref).toBe("garden_pumpkin_1");
     expect(rule.do[0]).toMatchObject({ do: "lose", text: "The Garden Pumpkin 1 fell. Stay beside it and strike the enemies that reach it, then try again." });
     expect(spec.meta.gen).toBe(2);
-    // "If all the pumpkins are smashed, you lose." is not what the rule does: it is said as the rule is.
     expect(spec.text.intro[2]).toBe("You lose if the Garden Pumpkin 1 falls while you defend it. Each wave you survive lights a jack-o'-lantern.");
     expect(spec.objects.find((o) => o.id === "patch_sign")!.text).toBe("Survive 9 waves. Beetles smash the Garden Pumpkins. You lose if the Garden Pumpkin 1 falls while you defend it.");
-    // The promise detectors (the truth gate's and stream D's) find nothing certain on the text any more.
     expect(mechanicPromiseHits(spec).filter((h) => h.certain && (h.kind === "guard"))).toEqual([]);
     expect(runStatic(spec).issues.map((i) => i.code)).not.toContain("quest.unguarded");
-    // Idempotent: every build of the run applies it.
     const again = clone(spec);
     expect(applyGuard(again)).toEqual([]);
     expect(again).toEqual(spec);
@@ -131,14 +113,12 @@ describe("the section path on the stored version 2", () => {
     const main = after.quests.find((q) => q.main)!;
     expect(main.stages.map((s) => s.objective.type)).toEqual(["defend", "survive", "reach", "defeat"]);
     expect(after.rules.some((x) => x.on === "object_destroyed" && x.ref === "garden_pumpkin_1" && x.do.some((a) => a.do === "lose"))).toBe(true);
-    // The first defend stage on an object: the game takes generator version 2 (the pumpkin stands in the wave arena).
     expect(v2.meta.gen).toBeUndefined();
     expect(after.meta.gen).toBe(2);
     expect(r.output.changes).toContain("You now lose if the Garden Pumpkin 1 falls while you defend it in the Pumpkin Patch: the enemies of the waves go for it.");
   }, 240_000);
 
   it("a rewrite that wrote nothing still builds the rule: the request is never answered as nothing to change", async () => {
-    // Version 3 has the three pumpkins already (the live game the request was sent to in round B).
     const s = reviseSetup(v3, REQUEST, triageOut({ areas: ["missions"], concerns: ["garden_pumpkin_1"] }), {}, { balance: v2b.balance ?? {} });
     const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: unmeasured, storedFails: async () => false, verify: passes as never });
     expect(r.output.reason).toBeUndefined();
@@ -178,14 +158,6 @@ describe("the section path on the stored version 2", () => {
   }, 1_200_000);
 });
 
-
-/**
- * The record for stream G (the bot, packages/verify/src/dynamic/bot.ts): the guarded game as the section path builds it
- * on version 3's structure (side quest dropped). FAILS TODAY, which is why it runs only with GEN_GUARD_BOT=1: the mid
- * bot enters the sealed arena, the waves start, and it fights across the whole room (engageR 60, `within` the room)
- * while a field rat wears the Garden Pumpkin 1 (24.5,20.5, 40 hp) down from the wave spawn side; the game is lost at
- * about 13.5 s on every seed and skill tried. Started beside the pumpkin, today's bot wins two seeds of three.
- */
 describe.runIf(process.env.GEN_GUARD_BOT === "1")("the bot record for stream G", () => {
   it("the mid bot wins the guarded Straw Sentinel", () => {
     const s = clone(v3);

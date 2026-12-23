@@ -1,11 +1,3 @@
-/**
- * K1 clarity as an OpenSystem (order 60): the opening lessons (OpenView.tutorial), the
- * free-roam list (OpenView.todo), the `track` command and the plain-reason notes. It runs
- * after every other system, so it sees this tick's mission, wanted and clock state.
- *
- * Nothing here takes input or changes play: lessons and notes only describe, and the
- * tracked mission only changes what the guide points at.
- */
 import type { Injection, UiCommand } from "@gen/spec";
 import type { Game } from "../../game";
 import { missions, questDef } from "../missions/data";
@@ -16,7 +8,6 @@ import { LESSON_GAP, LESSON_MAX, LESSON_START, lessonsFor, type Lesson } from ".
 import { noteDeath, tickNotes } from "./notes";
 import { TODO_EVERY, buildTodo } from "./todo";
 
-/** Signals and states lessons wait for. */
 const WATCHED = new Set(["interact", "block_mined", "crafted", "block_placed"]);
 
 const lessonCache = new WeakMap<Game, Lesson[]>();
@@ -34,7 +25,6 @@ function finish(g: Game, t: TutorialData, about: string): void {
   g.emit({ t: "lesson", about, state: "done" });
 }
 
-/** Per playing tick: finish the lesson on screen when it is done, and show the next one when its moment comes. */
 function tickLessons(g: Game, t: TutorialData): void {
   if (t.skip) return;
   const list = lessons(g);
@@ -51,7 +41,6 @@ function tickLessons(g: Game, t: TutorialData): void {
     t.at = g.d.playTime;
     t.from = { x: g.player.x, y: g.player.y };
     t.saw = [];
-    // Already done before it could appear (the player drove off at once): count it and move on.
     if (l.done(g, t) && l.about !== "look") {
       finish(g, t, l.about);
       return;
@@ -87,7 +76,6 @@ export const tutorialSystem: OpenSystem = {
     const t = tutorial(g);
     const s = g.d.state;
     if (s.mode === "dead") noteDeath(g, t);
-    // The map is a menu over a frozen world: the lesson sees it from here.
     if (t.shown === "map" && s.open?.menu === "map" && !t.saw.includes("map")) t.saw.push("map");
     const look = g.input?.look;
     if (t.shown === "look" && look !== undefined && !t.saw.includes("look")) t.saw.push("look");
@@ -109,7 +97,6 @@ export const tutorialSystem: OpenSystem = {
   ui(g: Game, cmd: UiCommand) {
     if (cmd.type !== "track") return false;
     track(g, cmd.quest);
-    // The list shows which mission is tracked: rebuild it now rather than at the next turn.
     if (g.d.state.open) g.d.state.open.todo = undefined;
     return true;
   },

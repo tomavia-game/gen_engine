@@ -1,4 +1,3 @@
-/** The bot's V1 skills played for real: hunt for the food an animal is tamed with, then feed it until tame; fish with a rod. */
 import { describe, expect, it } from "vitest";
 import { Quest, parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -20,8 +19,6 @@ const tameSpec = (food: boolean): GameSpec => {
 };
 
 const play = (spec: GameSpec, quest = "q_fox") => {
-  // A side mission is off the winning path the plan holds (and offered only after the first story
-  // mission): start from the first story mission's start with the side mission already taken.
   const first = missionPlan(spec).missions[0]!;
   const injection = { ...first.injection, quests: { ...first.injection.quests, [quest]: 0 } };
   const m = { ...first, quest, kind: "side" as const, giver: "bramble", at: "", injection };
@@ -45,8 +42,6 @@ describe("the bot tames", () => {
     expect(run.outcome, JSON.stringify(run.stuck)).toBe("done");
   }, 180_000);
 
-  // A stored survival game (frozen island, seed 24991, "The Wild Husky"): holding one fish of the two a husky takes,
-  // the bot fed whichever husky was nearest, went for one more fish, and fed another husky: 300 s, none tame.
   it("holding fewer feeds than the taming takes, gets the rest first and then feeds one animal", () => {
     const spec = tameSpec(false);
     spec.player.items.push({ item: "raw_venison", n: 1 });

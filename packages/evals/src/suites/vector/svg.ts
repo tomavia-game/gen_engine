@@ -1,14 +1,7 @@
-/**
- * A small strict XML reader for the SVG a model writes, the allow-list check the briefs ask for,
- * and colour and size counts. Dependency-free on purpose: what is measured must not depend on a
- * lenient parser quietly repairing the model's output.
- */
-
 export interface SvgNode {
   name: string;
   attrs: Record<string, string>;
   children: SvgNode[];
-  /** Non-whitespace character data directly inside this element. */
   text: string;
 }
 
@@ -27,7 +20,6 @@ function decode(s: string, at: number): string {
   });
 }
 
-/** Parses one XML document whose root is a single element. Throws SvgParseError on anything malformed. */
 export function parseXml(src: string): SvgNode {
   let i = 0;
   const fail = (why: string): never => {
@@ -120,7 +112,6 @@ export function parseXml(src: string): SvgNode {
 
 export const ALLOWED_ELEMENTS = new Set(["svg", "g", "path", "rect", "circle", "ellipse", "polygon", "polyline", "line", "linearGradient", "radialGradient", "stop", "defs"]);
 
-/** Geometry and paint attributes; no style, no events, no links. */
 export const ALLOWED_ATTRIBUTES = new Set([
   "xmlns", "version", "viewBox", "width", "height", "preserveAspectRatio", "id",
   "d", "x", "y", "cx", "cy", "r", "rx", "ry", "x1", "y1", "x2", "y2", "points", "transform",
@@ -135,7 +126,6 @@ export function walk(node: SvgNode, visit: (n: SvgNode) => void): void {
   for (const c of node.children) walk(c, visit);
 }
 
-/** Why the drawing breaks the brief's rules; empty when it keeps them. */
 export function svgProblems(root: SvgNode): string[] {
   const out: string[] = [];
   if (root.name !== "svg") out.push(`root is <${root.name}>, not <svg>`);
@@ -147,7 +137,6 @@ export function svgProblems(root: SvgNode): string[] {
     if (n.text) out.push(`text inside <${n.name}>`);
     for (const [k, v] of Object.entries(n.attrs)) {
       if (!ALLOWED_ATTRIBUTES.has(k)) out.push(`attribute ${k} on <${n.name}> is not allowed`);
-      // Paint servers may only point inside the drawing.
       for (const ref of v.matchAll(/url\(\s*['"]?([^'")\s]*)/g)) {
         const target = ref[1]!;
         if (!target.startsWith("#") || !ids.has(target.slice(1))) out.push(`${k} on <${n.name}> refers to ${target || "nothing"}, not a gradient in the drawing`);
@@ -158,11 +147,8 @@ export function svgProblems(root: SvgNode): string[] {
 }
 
 export interface SvgCounts {
-  /** Every element, the root included. */
   elements: number;
-  /** Drawing commands in path data plus the points of polygons and polylines. */
   pathCommands: number;
-  /** Distinct colours named in fill, stroke and stop-color (ignoring none and references). */
   colours: string[];
 }
 
@@ -188,7 +174,6 @@ const NAMED: Record<string, string> = {
   navy: "#000080", teal: "#008080", lime: "#00ff00", maroon: "#800000", olive: "#808000", cyan: "#00ffff", magenta: "#ff00ff",
 };
 
-/** A paint value as #rrggbb, or undefined for none, transparent, currentColor, references and what cannot be read. */
 export function parseColour(v: string): string | undefined {
   const s = v.trim().toLowerCase();
   const hex = /^#([0-9a-f]{3,8})$/.exec(s);
@@ -206,7 +191,6 @@ export function parseColour(v: string): string | undefined {
   return NAMED[s];
 }
 
-/** CIE L*a*b* of a #rrggbb colour (D65): distances in it roughly follow what people see. */
 export function lab(hex: string): [number, number, number] {
   const n = parseInt(hex.slice(1), 16);
   const lin = (c: number) => {
@@ -221,7 +205,6 @@ export function lab(hex: string): [number, number, number] {
   return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
 }
 
-/** Mean distance (CIE76 delta E) from each colour used to its nearest palette colour; 0 when no colour was read. */
 export function paletteDistance(used: string[], palette: string[]): number {
   if (!used.length || !palette.length) return 0;
   const pal = palette.map(lab);
@@ -235,7 +218,6 @@ export function paletteDistance(used: string[], palette: string[]): number {
 
 const escAttr = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
-/** Writes a parsed tree back as SVG, with root attributes replaced by `root`. What is rendered is exactly what was checked. */
 export function serialise(node: SvgNode, root?: Record<string, string>): string {
   const attrs = root ? { ...node.attrs, ...root } : node.attrs;
   if (root && !attrs.xmlns) attrs.xmlns = "http://www.w3.org/2000/svg";
@@ -244,7 +226,6 @@ export function serialise(node: SvgNode, root?: Record<string, string>): string 
   return `<${node.name}${a}>${node.children.map((c) => serialise(c)).join("")}</${node.name}>`;
 }
 
-/** The root's viewBox as numbers, or undefined when it is missing or unreadable. */
 export function viewBoxOf(root: SvgNode): [number, number, number, number] | undefined {
   const v = (root.attrs.viewBox ?? "").trim().split(/[\s,]+/).map(Number);
   return v.length === 4 && v.every(Number.isFinite) && v[2]! > 0 && v[3]! > 0 ? (v as [number, number, number, number]) : undefined;

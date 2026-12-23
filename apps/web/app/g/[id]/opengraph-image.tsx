@@ -36,7 +36,7 @@ async function asDataUrl(url: string): Promise<string | null> {
   const asset = await fetchAsset(url);
   if (!asset) return null;
   const type = asset.type.split(";")[0];
-  if (!/^image\/(png|jpeg|svg\+xml|gif)$/.test(type)) return null; // satori cannot decode WebP/AVIF
+  if (!/^image\/(png|jpeg|svg\+xml|gif)$/.test(type)) return null;
   return `data:${type};base64,${Buffer.from(asset.bytes).toString("base64")}`;
 }
 
@@ -102,7 +102,6 @@ export default async function Image({ params }: { params: Promise<{ id: string }
     );
   }
 
-  // Designed fallback: a parchment playbill on the night-blue workshop wall.
   return new ImageResponse(
     (
       <div

@@ -1,8 +1,3 @@
-/**
- * #29: an open world's first minute shows one teaching or announcement overlay at a time,
- * most important first: the goal card, then the act banner, then the opening lesson; a hint
- * waits behind a card. Real sim and world, the real HUD components and notice queue.
- */
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -20,7 +15,6 @@ import { handleOpenEvents } from "./status";
 const spec = OPEN_FIXTURES.open_saltmarrow!;
 const world = buildWorld(spec, 1);
 
-/** Classes of the overlays that teach or announce (the persistent mission panel and the prompt stack are not counted). */
 const OVERLAYS = ["gx-brief", "gx-banner", "gx-objcard", "gx-ow-actbanner", "gx-cl-lesson", "gx-hint"];
 
 function setup() {
@@ -56,12 +50,10 @@ describe("the first minute of an open world (#29)", () => {
   it("shows the goal card alone first, then the act banner alone, then the lesson", () => {
     const t = setup();
     t.step(90);
-    // The story announced act 1 and the tutorial has a lesson ready behind the card.
     expect(t.sim.state.open?.act?.n).toBe(1);
     expect(t.sim.state.open?.tutorial).toBeTruthy();
     expect(t.shown()).toEqual(["gx-brief"]);
 
-    // A hint that arrives now waits behind the card.
     t.notices.handle([{ t: "hint", about: "map", text: "Press {map} for the map." }], spec);
     expect(t.shown()).toEqual(["gx-brief"]);
 
@@ -73,7 +65,6 @@ describe("the first minute of an open world (#29)", () => {
       if (s.length && seen.at(-1)?.[0] !== s[0]) seen.push(s);
     }
     const order = seen.map((s) => s[0]);
-    // The act banner comes after the goal card, never under it, and the lesson after both.
     expect(order.indexOf("gx-ow-actbanner")).toBeGreaterThan(order.indexOf("gx-brief"));
     expect(order).toContain("gx-hint");
     expect(order.indexOf("gx-cl-lesson")).toBeGreaterThan(order.indexOf("gx-ow-actbanner"));

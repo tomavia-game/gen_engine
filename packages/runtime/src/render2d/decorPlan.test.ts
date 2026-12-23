@@ -57,10 +57,8 @@ describe("planDecor", () => {
     const a = area(decor, { solidRow: 12 });
     const { picks, stats } = planDecor(a, cat, pool, { naturalWalls: false });
     expect(stats.droppedLoot).toBe(1);
-    // The one on the wall row and the one against the back wall stay.
     expect(picks.map((p) => [p.d.x, p.d.y])).toEqual(expect.arrayContaining([[9.5, 12.9], [14.5, 4.5]]));
     expect(picks.some((p) => p.d.x === 6.5)).toBe(false);
-    // Side view keeps its containers: they are background there.
     expect(readsAsLoot({ ...a, view: "side" }, decor[0]!, "container")).toBe(false);
     expect(readsAsLoot(a, D("prop:village:rock", 6.5, 6.5), "rock")).toBe(false);
   });

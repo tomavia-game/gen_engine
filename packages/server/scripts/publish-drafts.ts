@@ -1,16 +1,3 @@
-/**
- * Publish the drafts made before automatic publishing (src/backfill.ts).
- *
- *   pnpm --filter @gen/server exec tsx scripts/publish-drafts.ts            # dry run: lists what would be published
- *   pnpm --filter @gen/server exec tsx scripts/publish-drafts.ts --apply    # publishes them
- *   ... --only <id>,<id>                                                    # only these games
- *   ... --apply --expect <n>                                                # refuse unless exactly n drafts would be published
- *
- * Storage comes from the environment like the server's (src/config.ts): local by default
- * (DATA_DIR), or STORAGE=aws with AWS_REGION, TABLE_NAME, BUCKET_NAME and CDN_BASE. Against
- * the live stack it runs in the ops-request workflow (docs/OPERATIONS.md). Lines starting
- * with "::notice" are GitHub annotations.
- */
 import { loadConfig } from "../src/config";
 import { createStorage } from "../src/storage";
 import { publishDrafts } from "../src/backfill";

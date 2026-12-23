@@ -11,7 +11,6 @@ export const metadata: Metadata = {
   description: "Every game made in the workshop. Each one plays in your browser.",
 };
 
-/** Games on one page. Every finished game is published, so the gallery is read a page at a time. */
 const PAGE = 24;
 
 export default async function GalleryPage({ searchParams }: { searchParams: Promise<{ before?: string }> }) {

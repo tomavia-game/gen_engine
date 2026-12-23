@@ -1,13 +1,3 @@
-/**
- * Local navigation in a window of the live collision around the bot.
- *
- * A whole open area is 65,536 tiles or more; planning over all of it every second
- * would cost more than the game it tests. The window is at most `WIN` tiles square,
- * centred on the bot and clamped to the area, and is rebuilt from the static tiles
- * plus `Sim.solidAt` (doors, mined and placed blocks) when the bot drifts from its
- * centre or something changes. Interiors are smaller than a window, so there the
- * window is the whole area.
- */
 import { Tile, type Area, type Sim } from "@gen/spec";
 import { AStar } from "../grid";
 
@@ -18,7 +8,6 @@ export class Window {
   readonly oy: number;
   readonly w: number;
   readonly h: number;
-  /** Walk cost per cell; Infinity blocked. */
   readonly cost: Float32Array;
   readonly builtAt: number;
 
@@ -46,8 +35,6 @@ export class Window {
           }
         this.cost[y * this.w + x] = c;
       }
-    // Parked and wrecked vehicles are bodies the walker cannot pass (they are not in the tiles): a high cost on
-    // every cell they cover, so a path goes round when there is a way round (a cart parked across a lane).
     const me = sim.state?.open?.vehicle?.entity;
     for (const e of sim.state?.entities ?? []) {
       if (e.kind !== "vehicle" || e.id === me || Math.hypot(e.vx, e.vy) > 0.5) continue;
@@ -63,7 +50,6 @@ export class Window {
   inside(x: number, y: number, margin = 0): boolean {
     return x >= this.ox + margin && y >= this.oy + margin && x < this.ox + this.w - margin && y < this.oy + this.h - margin;
   }
-  /** Cell index of an area point, or -1 outside. */
   cell(x: number, y: number): number {
     const cx = Math.floor(x) - this.ox;
     const cy = Math.floor(y) - this.oy;
@@ -73,11 +59,9 @@ export class Window {
   at(i: number): number {
     return this.cost[i] ?? Infinity;
   }
-  /** Area point (cell centre) of a cell index. */
   point(i: number): { x: number; y: number } {
     return { x: (i % this.w) + this.ox + 0.5, y: Math.floor(i / this.w) + this.oy + 0.5 };
   }
-  /** The walkable cell nearest a point inside the window (BFS by rings), or -1. */
   nearestFree(x: number, y: number, maxR = 6): number {
     const c0 = this.cell(x, y);
     if (c0 >= 0 && this.at(c0) < Infinity) return c0;
@@ -103,25 +87,16 @@ function astarFor(n: number): AStar {
 }
 
 export interface WindowPath {
-  /** Cell centres from start to the end cell. */
   points: { x: number; y: number }[];
-  /** The path ends at the goal (false: at the reachable cell nearest it). */
   complete: boolean;
 }
 
-/**
- * Grid A* inside the window from (sx, sy) toward (gx, gy) within r. When the goal
- * cannot be reached (or lies outside the window) the path ends at the reachable cell
- * nearest the goal, if that is closer than the start; null when nothing helps.
- * `extra(i)` adds a cost per cell (cells the bot got stuck on).
- */
 export function windowPath(win: Window, sx: number, sy: number, gx: number, gy: number, r: number, extra?: (i: number) => number): WindowPath | null {
   const w = win.w;
   const h = win.h;
   let start = win.cell(sx, sy);
   if (start < 0) return null;
   if (win.at(start) === Infinity) {
-    // Standing on a cell the window calls blocked (a door frame, a vehicle's edge): start from the nearest free one.
     const f = win.nearestFree(sx, sy, 2);
     if (f < 0) return null;
     start = f;
@@ -165,7 +140,6 @@ export function windowPath(win: Window, sx: number, sy: number, gx: number, gy: 
       }
   }, (i) => Math.max(0, Math.hypot((i % w) - gcx, Math.floor(i / w) - gcy) - rr) * 0.99, w * h);
   if (path) return { points: path.map((i) => win.point(i)), complete: true };
-  // Unreachable (or outside the window): head for the reachable cell nearest the goal.
   if (bestI === start || bestD > startD - 1) return null;
   const partial = astar.search(start, (i) => i === bestI, (i, push) => {
     const x = i % w;

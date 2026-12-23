@@ -1,9 +1,3 @@
-/**
- * The controls list for open worlds, as data for the HUD's "What now?" panel and the
- * pause menu (docs/OPENWORLD.md, "Input"). Rows come from the same tables the input
- * layer acts on (`controlLabel`), grouped by situation so a player in a car reads how
- * to drive, and one on foot how to fight and build. Pure.
- */
 import { Button, type CameraMode, type GameSpec, type SimState, type View } from "@gen/spec";
 import type { InputKind } from "../contracts";
 import type { Action } from "./bindings";
@@ -12,26 +6,18 @@ import { heldBlockItems } from "./camera";
 
 export interface ControlRow {
   action: Action | "move" | "aim" | OpenAction;
-  /** What it does, in plain words. */
   name: string;
-  /** Keys or buttons, first is the main one. */
   labels: string[];
 }
 
 export interface ControlGroup {
   title: "On foot" | "Driving" | "Building" | "Menus";
   rows: ControlRow[];
-  /** The group that matches what the player is doing now; the HUD lists it first. */
   current: boolean;
 }
 
-/**
- * Controls of an open world for a device. `relevant` is the HUD's button mask (which
- * classic actions the game uses); `twinStick` whether the game aims with a second stick.
- */
 export function openControlGroups(
   spec: GameSpec, state: SimState, kind: InputKind, view: View, relevant: number, twinStick: boolean,
-  /** F1: the camera in use; "chase" and "first" look with the mouse, stick or a drag. */
   camera: CameraMode = "overhead",
 ): ControlGroup[] {
   const looking = camera !== "overhead" && spec.meta.render === "3d";
@@ -52,7 +38,6 @@ export function openControlGroups(
   if (has(Button.Special)) foot.push(row("special", "Special"));
   if (has(Button.Dash)) foot.push(row("dash", "Sprint or dodge"));
   foot.push(row("interact", vehicles ? "Talk, use, get in" : "Talk, use"));
-  // G2: the prompt stack's other choices, climbing and sneaking, only when the game has them.
   if ((spec.jobs?.length ?? 0) > 0 || (spec.properties?.length ?? 0) > 0 || !!spec.open?.life) {
     if (kind === "touch") foot.push(row("option", "Other choices: tap the line"));
     else {

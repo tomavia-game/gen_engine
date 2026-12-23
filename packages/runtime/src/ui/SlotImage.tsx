@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactElement } from "react";
 import { cropCss, portraitCrop, type SlotImg } from "./assets";
 
-/** A sprite (its idle frame) fitted inside the element, keeping its aspect ratio. */
 export function SpriteImg({ img, className, crop }: { img: SlotImg; className?: string; crop?: "frame" | "portrait" }): ReactElement {
   const rect = img.frame ? (crop === "portrait" ? portraitCrop(img.frame, img.facing) : img.frame) : null;
   const css = cropCss(img, rect);

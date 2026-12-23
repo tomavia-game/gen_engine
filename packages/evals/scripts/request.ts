@@ -1,12 +1,3 @@
-/**
- * Reads the evals workflow's request file and prints or runs its lines (see src/request.ts for the format).
- *
- *   tsx scripts/request.ts <request file>          # print each checked run line, and every rejected one
- *   tsx scripts/request.ts <request file> --run    # run them one at a time
- *
- * Runs go through `pnpm --filter @gen/evals eval <args>` with an argument list, never a shell. A line
- * that fails does not stop the others; the exit code is 1 when a line was rejected or a run failed.
- */
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -43,7 +34,6 @@ async function main() {
       say("error", `line ${r.line} (${r.suite} ${r.subject}) exited with ${res.status ?? res.signal}`);
     }
   }
-  // Fixed jobs after the run lines: each is a set sequence in scripts/job.ts, started with its name only.
   for (const j of jobs) {
     say("notice", `job ${j}`);
     const res = spawnSync("pnpm", ["--filter", "@gen/evals", "exec", "tsx", "scripts/job.ts", j], { cwd: REPO, stdio: "inherit", shell: false });

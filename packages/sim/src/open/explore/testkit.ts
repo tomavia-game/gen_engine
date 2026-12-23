@@ -1,17 +1,3 @@
-/**
- * A hand-made exploration block for the sim's tests (not part of the public API): the
- * core's test world with a cleared 40 x 26 patch holding
- *
- *   A  2 storeys, walkable roof, a ladder on its south side
- *   B  2 storeys, one street tile east of A (a jump across), a note on its roof,
- *      a zip line from its roof down to C
- *   C  1 storey, walkable roof, 10 tiles east of B
- *   E  4 storeys, walkable roof, a drainpipe on its south side (a drop from it hurts)
- *   F  an enterable building, its door on the south side, a stash inside
- *   a  low fence (vaulting), a stash and a collectible on the ground.
- *
- * Coordinates are returned so the tests do not depend on where the patch lands.
- */
 import { Tile, type Area, type BuiltWorld, type GameSpec, type Secret } from "@gen/spec";
 import { openSpec, openGame, plain } from "../core/test-helpers";
 import { openTestWorld } from "../core/testworld";
@@ -20,7 +6,6 @@ import type { Game } from "../../game";
 export interface Block {
   x0: number;
   y0: number;
-  /** Building indexes. */
   A: number; B: number; C: number; E: number; F: number;
   ladderA: { x: number; y: number };
   pipeE: { x: number; y: number };
@@ -31,7 +16,6 @@ export interface Block {
 
 export const ITEMS = { gull: "x1_gull", letter: "x1_letter" };
 
-/** The city fixture with exploration on, a collectible and a note, and no quests or rules. */
 export function exploreSpec(mut?: (s: GameSpec) => void): GameSpec {
   return openSpec("open_saltmarrow", true, (s) => {
     plain(s);
@@ -53,7 +37,6 @@ export function exploreWorld(spec: GameSpec, seed = 1): { world: BuiltWorld; blo
   const o = open.open!;
   const N = open.w;
   const st = open.anchors.start!;
-  // A patch clear of points of interest, anchors and exits, near the start.
   const inside = (x: number, y: number, x0: number, y0: number) => x >= x0 - 2 && y >= y0 - 2 && x < x0 + W + 2 && y < y0 + H + 2;
   let x0 = -1, y0 = -1;
   for (let r = 6; r < N && x0 < 0; r += 8) {
@@ -67,7 +50,6 @@ export function exploreWorld(spec: GameSpec, seed = 1): { world: BuiltWorld; blo
     }
   }
   if (x0 < 0) throw new Error("exploreWorld: no free patch");
-  // Clear it.
   for (let y = y0; y < y0 + H; y++) for (let x = x0; x < x0 + W; x++) open.tiles[y * N + x] = Tile.Empty;
   o.buildings = o.buildings.filter((b) => b.rect.x + b.rect.w <= x0 || b.rect.x >= x0 + W || b.rect.y + b.rect.h <= y0 || b.rect.y >= y0 + H);
   open.spawns = open.spawns.filter((s) => !inside(s.x, s.y, x0, y0));
@@ -93,10 +75,8 @@ export function exploreWorld(spec: GameSpec, seed = 1): { world: BuiltWorld; blo
     { kind: "pipe", x: pipeE.x, y: pipeE.y, to: { x: pipeE.x, y: pipeE.y - 1 }, building: E },
     { kind: "zipline", x: x0 + 12.5, y: y0 + 4.5, to: { x: x0 + 25.5, y: y0 + 4.5 }, building: C },
   ];
-  // A low fence across the street south of the roofs.
   const fence = { x: x0 + 18, y0: y0 + 12, y1: y0 + 22 };
   for (let y = fence.y0; y < fence.y1; y++) open.tiles[y * N + fence.x] = Tile.Low;
-  // F: a door on the south side into a room with a stash.
   const interior = "int_bF";
   const dx = x0 + 33, dy = y0 + 18;
   open.tiles[dy * N + dx] = Tile.Empty;
@@ -129,7 +109,6 @@ function room(id: string, region: string, back: string): Area {
   };
 }
 
-/** A game on the block, god mode off, with the given abilities. */
 export function exploreGame(abilities: string[] = ["climb", "vault"], mut?: (s: GameSpec) => void, seed = 1): { g: Game; b: Block; spec: GameSpec; world: BuiltWorld } {
   const spec = exploreSpec(mut);
   const { world, block } = exploreWorld(spec, seed);

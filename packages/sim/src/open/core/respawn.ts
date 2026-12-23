@@ -1,15 +1,3 @@
-/**
- * Death and respawn in an open world (docs/OPENWORLD.md, "Death and respawn").
- *
- * When the player falls the core picks the nearest respawn point (the home; discovered
- * safehouses and clinics; beds and safehouse objects the player used), takes
- * ECONOMY.deathCost[spec.open.deathCost] percent of the money, and lets the core respawn
- * there. Items and tools stay. On respawn the counter `respawns` goes up and
- * `respawnAt` records the time: other systems react to that (S3 clears the wanted level
- * and ignores crimes for WANTED.respawnGrace, S5 fails an active timed or escort stage).
- * Nothing hostile spawns for OPEN_FAIR.respawnGrace, and ambient enemies near the
- * respawn point leave.
- */
 import { ECONOMY, OPEN_FAIR } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -20,7 +8,6 @@ import { core, openArea, type RestPoint } from "./data";
 import { poiKind } from "./poi";
 import { ambientKind } from "./ambient";
 
-/** Where a point of any area is on the open map: itself in the open area, its building's door inside an interior. */
 export function worldPoint(g: Game, area: string, x: number, y: number): { x: number; y: number } | null {
   const a = openArea(g);
   if (!a) return null;
@@ -31,7 +18,6 @@ export function worldPoint(g: Game, area: string, x: number, y: number): { x: nu
   return door ?? null;
 }
 
-/** Respawn candidates in the order they were unlocked. */
 export function respawnPoints(g: Game): RestPoint[] {
   const a = openArea(g);
   const out: RestPoint[] = [];
@@ -48,7 +34,6 @@ export function respawnPoints(g: Game): RestPoint[] {
   return out;
 }
 
-/** Mode "dead" seen for the first time: choose where to wake and take the cost. */
 export function handleDeath(g: Game): void {
   const c = core(g);
   if (c.dying || g.spec.lose.death === "permadeath") return;
@@ -75,13 +60,11 @@ export function handleDeath(g: Game): void {
   if (lose > 0) {
     takeItem(g, currency, lose);
     g.emit({ t: "money", n: -lose, total: have - lose });
-    // #134: the down card says what the knockout cost, not only what caused it.
     const s = g.d.state;
     if (s.deathText) s.deathText = `${s.deathText} It cost you ${itemCount(knowledge(g), currency, lose)}.`;
   }
 }
 
-/** First playing tick after a respawn: grace starts, ambient enemies near the player leave. */
 export function afterRespawn(g: Game): void {
   const c = core(g);
   if (!c.dying || !g.player.alive) return;

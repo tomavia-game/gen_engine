@@ -1,16 +1,3 @@
-/**
- * A hand-built open world for the 3D renderer harness, standing in for the
- * open-world generator (W1) until its first usable world lands. It follows the
- * `OpenArea` contract in packages/spec/src/world.ts closely enough to exercise
- * everything the renderer draws: districts, a street grid with sidewalks and
- * avenues, buildings with floors, parks, coast, a lake and a river, gentle
- * city elevation and rolling wild hills with cliffs, a block layer of trees,
- * rocks, ore and plants, street lamps, parked vehicles and points of interest.
- *
- * Dev only: it uses Math.sin and friends freely and is not the generator the
- * game ships with. `buildOpenWorld` (scripts/build-open3d.ts) prefers the real
- * `buildWorld` as soon as it produces an area with `open`.
- */
 import { OPEN, Tile, type Area, type BuiltWorld, type Building, type Decor, type DistrictInfo, type GameSpec, type Poi, type RoadEdge, type RoadNode, type Spawn } from "@gen/spec";
 
 const URBAN = new Set(["downtown", "residential", "industrial", "harbor", "oldtown", "village"]);
@@ -42,7 +29,6 @@ interface DistrictPlan {
   seed: { x: number; y: number };
 }
 
-/** Elevation amplitude in tiles by district style. */
 const AMP: Record<string, number> = { downtown: 0.6, oldtown: 1.4, residential: 2.2, industrial: 0.8, harbor: 0.5, village: 1.5, wilds: 4.5, highlands: 11, wasteland: 3, park: 1.5, farmland: 1.2, shore: 1 };
 const SPACING: Record<string, number> = { downtown: 20, oldtown: 16, residential: 26, industrial: 30, harbor: 24, village: 22 };
 const FLOORS: Record<string, [number, number]> = { downtown: [5, 12], oldtown: [2, 4], residential: [1, 2], industrial: [1, 3], harbor: [1, 3], village: [1, 2] };
@@ -57,7 +43,6 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
   const ordered = [regions.find((r) => r.id === startId)!, ...regions.filter((r) => r.id !== startId)];
   const city = spec.open?.family === "city";
 
-  // District seeds: the start district in the middle, the others around it.
   const plans: DistrictPlan[] = ordered.map((r, i) => {
     const a = i === 0 ? 0 : ((i - 1) / Math.max(1, ordered.length - 1)) * Math.PI * 2 + 0.6;
     const rad = i === 0 ? 0 : N * 0.31;
@@ -77,7 +62,6 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
     };
   });
 
-  // District cells by nearest seed with a wobbly border.
   const districtMap: number[] = new Array(cols * cols).fill(0);
   for (let cy = 0; cy < cols; cy++)
     for (let cx = 0; cx < cols; cx++) {
@@ -118,10 +102,9 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
   const floor = new Array<number>(T).fill(0);
   const elev = new Array<number>(T).fill(0);
   const block = new Array<number>(T).fill(0);
-  const kind = new Uint8Array(T); // 0 open, 1 road, 2 sidewalk, 3 building, 4 water, 5 park, 6 path, 7 cliff, 8 border
+  const kind = new Uint8Array(T);
   const at = (x: number, y: number) => y * N + x;
 
-  // Elevation: amplitude blended between district seeds so borders stay smooth.
   for (let y = 0; y < N; y++)
     for (let x = 0; x < N; x++) {
       let wsum = 0, amp = 0;
@@ -132,14 +115,12 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
       }
       amp /= Math.max(1e-6, wsum);
       let e = fbm(x / 46, y / 46, seed) * amp * 1.6;
-      // High ground breaks into terraces whose edges become cliffs.
       if (amp > 6) e = Math.floor(e / 2.4) * 2.4 + (e % 2.4) * 0.12;
       elev[at(x, y)] = Math.round(e * 8) / 8;
     }
 
   const bdr = 4;
   const seaW = city ? 10 : 0;
-  // Border: sea around a city, cliffs and dense forest around the wilds.
   for (let y = 0; y < N; y++)
     for (let x = 0; x < N; x++) {
       const d = Math.min(x, y, N - 1 - x, N - 1 - y);
@@ -148,7 +129,6 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
       if (d < bdr + (city ? seaW + coast + Math.floor(vnoise(x / 9, y / 9, seed + 4) * 6) : 0)) kind[at(x, y)] = city ? 4 : 8;
     }
 
-  // Lakes and rivers.
   for (const [i, p] of plans.entries()) {
     if (p.water === "lake") {
       const lx = p.seed.x + 14, ly = p.seed.y - 10;
@@ -168,7 +148,6 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
     }
   }
 
-  // Street grid in urban districts.
   const nodes: RoadNode[] = [];
   const edges: RoadEdge[] = [];
   const lineW = (i: number) => (i % 3 === 0 ? OPEN.road.avenue : OPEN.road.street);
@@ -183,7 +162,6 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
     return -1;
   };
   const urbanAt = (x: number, y: number) => x >= 0 && y >= 0 && x < N && y < N && plans[dIdx(x, y)]!.urban && kind[at(x, y)] !== 4 && kind[at(x, y)] !== 8;
-  // Residential and industrial streets skip every other line (bigger blocks).
   const lineUsed = (i: number, x: number, y: number) => {
     const st = plans[dIdx(x, y)]!.style;
     const sp = SPACING[st] ?? 22;
@@ -196,7 +174,6 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
         const ix = lineAt(x), iy = lineAt(y);
         if ((ix >= 0 && lineUsed(ix, x, y)) || (iy >= 0 && lineUsed(iy, x, y))) kind[at(x, y)] = 1;
       }
-    // Road graph: intersections of used lines inside urban land.
     const nodeAt = new Map<string, number>();
     const nid = (x: number, y: number) => {
       const k = `${x},${y}`;
@@ -212,7 +189,6 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
       for (let i = 0; i < lines.length; i++) {
         const x = lines[i]!, y = lines[j]!;
         if (!urbanAt(x, y) || kind[at(x, y)] !== 1) continue;
-        // East neighbour along this row.
         for (let i2 = i + 1; i2 < lines.length; i2++) {
           const x2 = lines[i2]!;
           if (!urbanAt(x2, y) || kind[at(x2, y)] !== 1) break;
@@ -238,7 +214,6 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
           }
         }
       }
-    // Sidewalks around the roads.
     for (let y = 1; y < N - 1; y++)
       for (let x = 1; x < N - 1; x++) {
         if (kind[at(x, y)] !== 0 || !urbanAt(x, y)) continue;
@@ -246,18 +221,15 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
         for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (kind[at(x + dx, y + dy)] === 1) near = true;
         if (near) kind[at(x, y)] = 2;
       }
-    // Roads flatten the ground a little across their width.
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (kind[at(x, y)] === 1 || kind[at(x, y)] === 2) elev[at(x, y)] = Math.round(elev[at(x, y)]! * 4) / 4;
   }
 
-  // Buildings: lots along each block's frontage.
   const buildings: Building[] = [];
   if (city) {
     const seen = new Uint8Array(T);
     for (let sy = 0; sy < N; sy++)
       for (let sx = 0; sx < N; sx++) {
         if (seen[at(sx, sy)] || kind[at(sx, sy)] !== 0 || !urbanAt(sx, sy)) continue;
-        // A block is the rectangle of open urban ground starting at its north-west tile.
         const x0 = sx, y0 = sy;
         let x1 = sx, y1 = sy;
         while (x1 + 1 < N && kind[at(x1 + 1, sy)] === 0 && urbanAt(x1 + 1, sy)) x1++;
@@ -283,7 +255,6 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
             const w = Math.min(lw, x1 - x + 1);
             const rx = x + (yard ? 1 : 0), rw = w - (yard ? 2 : 0);
             const rh = Math.min(maxDeep, ry1 - ry0 + 1 - yard);
-            // Each row's buildings front their own street: the north row from the top, the south row from the bottom.
             const ryy = row === 0 ? ry0 + yard : ry1 - yard - rh + 1;
             if (rw >= 3 && rh >= 3) {
               const fl = fmin + Math.floor(hash(x, ry0, seed + 11) * (fmax - fmin + 1));
@@ -304,12 +275,10 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
             n++;
           }
         }
-        // Leftover block ground is a yard or plaza.
         for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (kind[at(x, y)] === 0) kind[at(x, y)] = p.style === "downtown" || p.style === "oldtown" ? 2 : 5;
       }
   }
 
-  // Survival paths between district centres, and cliffs on steep wild ground.
   if (!city) {
     const pathTo = (a: { x: number; y: number }, b: { x: number; y: number }) => {
       const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y));
@@ -340,14 +309,12 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
       }
   }
 
-  // Points of interest: one per landmark, near its district's seed.
   const pois: Poi[] = [];
   const anchors: Record<string, { x: number; y: number }> = {};
   for (const [i, p] of plans.entries()) {
     const r = ordered[i]!;
     r.landmarks.forEach((l, k) => {
       let x = Math.round(p.seed.x + Math.cos(k * 2.1 + 0.5) * (k === 0 ? 0 : 14)), y = Math.round(p.seed.y + Math.sin(k * 2.1 + 0.5) * (k === 0 ? 0 : 14));
-      // In a city, the POI is the building nearest that point; its door faces the street.
       let door: { x: number; y: number } | undefined;
       if (city) {
         let best: Building | null = null, bd = Infinity;
@@ -374,7 +341,6 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
   }
   const home = spec.open?.home ? pois.find((p) => p.id === spec.open!.home) : undefined;
   const start = home?.door ?? home ?? plans[0]!.seed;
-  // Start on the nearest open sidewalk, road or path tile to the home door.
   let sx = start.x, sy = start.y, sd = Infinity;
   for (let y = Math.max(0, start.y - 12); y < Math.min(N, start.y + 12); y++)
     for (let x = Math.max(0, start.x - 12); x < Math.min(N, start.x + 12); x++) {
@@ -385,7 +351,6 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
     }
   anchors.start = { x: sx + 0.5, y: sy + 0.5 };
 
-  // Block layer (survival): trees, plants, rocks and ore by district and noise.
   const blockIds = ["", ...(spec.blocks ?? []).map((b) => b.id)];
   if (spec.blocks?.length) {
     for (let y = bdr; y < N - bdr; y++)
@@ -396,7 +361,6 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
         const reg = ordered[di]!.id;
         const forest = fbm(x / 18, y / 18, seed + 31);
         if (k === 8) {
-          // Dense forest edge: trees of the edge district.
           const tree = spec.blocks.find((b) => b.kind === "tree" && b.regions.includes(reg)) ?? spec.blocks.find((b) => b.kind === "tree");
           if (tree && hash(x, y, seed + 2) < 0.55) block[at(x, y)] = blockIds.indexOf(tree.id);
           continue;
@@ -416,14 +380,12 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
       }
   }
 
-  // Tiles and materials.
   for (let y = 0; y < N; y++)
     for (let x = 0; x < N; x++) {
       const i = at(x, y);
       const p = plans[dIdx(x, y)]!;
       const b = p.info.biome;
       const k = kind[i]!;
-      // City parks and yards are lawn whatever the district's biome.
       floor[i] = k === 5 ? mat("terrain:meadow:floor") : mat(`terrain:${b}:${k === 1 ? "road" : k === 2 ? "sidewalk" : k === 6 || k === 9 ? "path" : "floor"}`);
       if (k === 4) {
         tiles[i] = Tile.Water;
@@ -442,10 +404,8 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
         tiles[i] = def.solid ? Tile.Solid : Tile.Empty;
       }
     }
-  // Water surfaces sit level within each body: settle to the lowest bank height around.
   for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) if (tiles[at(x, y)] === Tile.Water) elev[at(x, y)] = Math.min(elev[at(x, y)]!, -0.4);
 
-  // A few blocks placed by the player near home (stations, walls, a torch).
   if (spec.blocks?.length && home) {
     const put = (id: string, dx: number, dy: number) => {
       const bi = blockIds.indexOf(id);
@@ -459,7 +419,6 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
     put("workbench", -1, -3), put("furnace", 1, -3), put("torch", -2, -1), put("torch", 2, -1), put("bed", 0, -4), put("cobble_wall", 4, -5);
   }
 
-  // Decor: street lamps along roads, park trees and benches, natural scatter.
   const decor: Decor[] = [];
   const D = (key: string, x: number, y: number, extra: Partial<Decor> = {}): number => decor.push({ key, x, y, layer: "mid", scale: 1, flip: hash(x * 3, y * 7, 5) < 0.5, ...extra });
   for (let y = bdr; y < N - bdr; y++)
@@ -469,7 +428,6 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
       const p = plans[dIdx(x, y)]!;
       const bio = p.urban ? "city" : p.info.biome;
       if (k === 2 && (x % 8 === 0 || y % 8 === 0) && (x + y) % 8 === 0) {
-        // Lamp on a sidewalk tile next to the road.
         let road = false;
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (kind[at(x + dx, y + dy)] === 1) road = true;
         if (road) D("prop:city:light", x + 0.5, y + 0.5, { light: { r: 7, color: "#ffd9a0" } });
@@ -487,7 +445,6 @@ export function mockOpenWorld(spec: GameSpec, seed: number): BuiltWorld {
       }
     }
 
-  // Spawns: parked vehicles along streets, the start vehicle at home.
   const spawns: Spawn[] = [];
   const parkable = (spec.vehicles ?? []).filter((v) => (v.traffic ?? 0) > 0 && v.kind !== "boat");
   if (city && parkable.length) {

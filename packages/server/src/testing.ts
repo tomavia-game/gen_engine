@@ -7,7 +7,6 @@ import { createDeps, type ServerDeps } from "./deps";
 import { createApiHandler, type ApiHandler } from "./handler";
 import type { Storage, StoredGame } from "./storage/types";
 
-/** A handler on a fresh temp data dir with the fake pipeline. For tests and the dev server. */
 export function makeTestServer(
   env: Record<string, string> = {},
   overrides: Pick<Partial<ServerDeps>, "pipeline"> = {},
@@ -37,7 +36,6 @@ export function req(method: string, path: string, body?: unknown, headers: Recor
   });
 }
 
-/** Polls GET /api/jobs/:id until `until` holds or the timeout passes. */
 export async function pollJob(handler: ApiHandler, id: string, until: (job: Job) => boolean, timeoutMs = 5000): Promise<Job> {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
@@ -49,12 +47,6 @@ export async function pollJob(handler: ApiHandler, id: string, until: (job: Job)
   }
 }
 
-/**
- * A valid telemetry batch (it passes `parseTelemetryBatch`) for game `g`, with one of every
- * common event and every optional block, so a round trip exercises the whole shape. A later
- * batch (seq > 0) leaves out the `begin` event unless the events are given, as the route
- * refuses a `begin` outside a session's first batch.
- */
 export function sampleTelemetryBatch(overrides: Partial<TelemetryBatch> = {}): TelemetryBatch {
   const b = sampleBatch(overrides);
   return b.seq > 0 && !overrides.ev ? { ...b, ev: b.ev.filter((e) => e.e !== "begin") } : b;
@@ -92,7 +84,6 @@ function sampleBatch(overrides: Partial<TelemetryBatch>): TelemetryBatch {
   };
 }
 
-/** Stores a minimal game record (draft at version 0 unless given), for routes that need a game to exist. */
 export async function putTestGame(storage: Storage, id: string, version = 0): Promise<StoredGame> {
   const game: StoredGame = {
     id,

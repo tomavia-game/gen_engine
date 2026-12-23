@@ -1,13 +1,3 @@
-/**
- * The comprehension check: can a new player tell what the game wants?
- *
- * A small model sees only what a player sees in the first two minutes (title,
- * tagline, goal, intro lines, the first conversation, the first quest's title
- * and stage lines) and answers three questions: what is the goal, what do you
- * do first, and where. Code then compares the answers with the truth taken
- * from the spec: the names of what the win condition needs, and the first
- * step's target and place. One short call.
- */
 import type { GameSpec, Quest } from "@gen/spec";
 import { mentions, targetOf, winNames } from "@gen/verify";
 import { S, type Infer } from "../schema/builder";
@@ -26,29 +16,22 @@ export interface FirstLook {
   intro: string[];
   conversation: { who: string; lines: string[] } | null;
   quest: { title: string; stages: string[] } | null;
-  /** Open worlds: the first mission's map marker and the guide line; the quest log is empty until it is accepted. */
   marker?: string;
 }
 
 export interface Truth {
-  /** Any one of these names in the goal answer counts. */
   goalNames: string[];
   firstStep: string;
   firstTarget: string;
-  /** Where the first target is; "" when the target is a place. */
   firstPlace: string;
-  /** The region the player starts in (counts as a place when the target is there). */
   startRegion: string;
 }
 
-/** The quest the player is following at the start. */
 function firstQuest(spec: Spec) {
-  // Open worlds: the first mission offered on the map.
   if (spec.open) return firstMission(spec) ?? spec.quests[0];
   return spec.quests.find((q) => q.main && q.auto) ?? spec.quests.find((q) => q.auto) ?? spec.quests.find((q) => q.main) ?? spec.quests[0];
 }
 
-/** Who gives a quest that does not start by itself. */
 function giverOf(spec: Spec, questId: string) {
   const q = spec.quests.find((x) => x.id === questId);
   if (q?.mission) return missionGiver(spec, q);
@@ -81,7 +64,6 @@ export function truthOf(spec: Spec): Truth {
   return { goalNames: winNames(spec), firstStep, firstTarget, firstPlace, startRegion };
 }
 
-/** Conditions as they stand when play begins: auto quests active, nothing done, no flags, nothing held. */
 function holdsAtStart(spec: Spec, conds: Spec["dialogues"][number]["starts"][number]["if"]): boolean {
   return conds.every((c) => {
     if (c.test === "quest") {
@@ -93,7 +75,6 @@ function holdsAtStart(spec: Spec, conds: Spec["dialogues"][number]["starts"][num
   });
 }
 
-/** The first conversation a new player has: with the first step's person, else the first person in the start region. */
 export function firstConversation(spec: Spec): FirstLook["conversation"] {
   const q = firstQuest(spec);
   const o = q?.stages[0]?.objective;
@@ -108,7 +89,6 @@ export function firstConversation(spec: Spec): FirstLook["conversation"] {
   return { who: npc.name, lines: walkConversation(spec, npc, entry?.node ?? d.nodes[0]?.id).lines };
 }
 
-/** The lines of a conversation from one node, first choice taken, at most seven nodes. `paths` are the npc lines shown. */
 function walkConversation(spec: Spec, npc: Spec["npcs"][number], from: string | undefined): { lines: string[]; paths: string[] } {
   const di = spec.dialogues.findIndex((x) => x.id === npc.dialogue);
   const d = spec.dialogues[di];
@@ -134,9 +114,6 @@ function walkConversation(spec: Spec, npc: Spec["npcs"][number], from: string | 
 export function firstLook(spec: Spec): FirstLook {
   const q = firstQuest(spec);
   if (spec.open && q?.mission) {
-    // An open world starts with a marker on the map, not an active quest. The engine's guide
-    // line is left out on purpose: it is always right, so handing it over would test nothing
-    // the models wrote (K1). The tester has the marker's label, as the map shows it.
     const g = missionGiver(spec, q);
     return {
       title: spec.meta.title, tagline: spec.meta.tagline, goal: spec.text.goal, intro: spec.text.intro,
@@ -187,7 +164,6 @@ export interface Judgement {
 
 const unknown = (s: string) => !s.trim() || /^\s*(unknown|unclear|not sure|n\/a|none)\b/i.test(s);
 
-/** Compare a tester's answers with the spec's truth. */
 export function judge(answer: ComprehensionAnswer, truth: Truth): Judgement {
   const a = { goal: String(answer.goal ?? ""), firstStep: String(answer.firstStep ?? ""), where: String(answer.where ?? ""), confusing: String(answer.confusing ?? "") };
   const goal = !unknown(a.goal) && (truth.goalNames.length ? truth.goalNames.some((n) => mentions(a.goal, n)) : true);
@@ -197,7 +173,6 @@ export function judge(answer: ComprehensionAnswer, truth: Truth): Judgement {
   return { pass: goal && step && place, goal, step, place, answer: a, truth };
 }
 
-/** Issue lines for a repair prompt, saying what the tester got wrong and what is true. */
 export function comprehensionProblems(j: Judgement): string[] {
   const out: string[] = [];
   if (!j.goal) out.push(`A first-time tester could not tell the goal (they answered "${j.answer.goal}"). Winning requires ${j.truth.goalNames.map((n) => `"${n}"`).join(" or ") || "finishing the main quest"}: the goal and the first intro line must say so plainly.`);
@@ -207,41 +182,21 @@ export function comprehensionProblems(j: Judgement): string[] {
   return out;
 }
 
-/* ------------------------------------------------- per-mission comprehension */
-
-/*
- * Open worlds (K1): every story mission gets the same honest test as the opening. For each,
- * the tester sees what a player sees when the mission comes up: its map marker, the offer
- * card (title and description) and what the giver says at that point of the story. Never the
- * engine's guide line or step instruction, which are always right. They answer what the
- * mission asks first and where; code compares that with the first stage's target and place.
- *
- * The cost is bounded: one small call for every mission together, at most MISSION_LOOK_MAX
- * missions, and at most one more call after a repair (the text pass decides).
- */
-
-/** Story missions asked about in one call: the ten of the longest story the prompts ask for, and the finale. */
 export const MISSION_LOOK_MAX = 11;
 
 export interface MissionLook {
-  /** "M1", "M2"... in story order: the tester's handle. */
   key: string;
   quest: string;
   title: string;
   giver: string;
-  /** The offer card's description, as the model wrote it. */
   offer: string;
-  /** The giver's lines at that point of the story ("Name: text"). */
   lines: string[];
-  /** Spec paths of what the tester saw, for the repair: the description first, then the giver's lines. */
   paths: string[];
 }
 
 export interface MissionTruth {
   step: string;
-  /** The thing the first stage is about ("" when the step has no named target, like losing the police). */
   target: string;
-  /** Where it is: a landmark name ("" when none); its district also counts. */
   place: string;
   district: string;
 }
@@ -254,7 +209,6 @@ const lmOf = (spec: Spec, id: string): { name: string; district: string } | unde
   return undefined;
 };
 
-/** The first stage's target and place, for open objectives too (targetOf knows the regional ones). */
 export function missionTruth(spec: Spec, q: Quest): MissionTruth {
   const st = q.stages[0]!;
   const o = st.objective;
@@ -281,8 +235,6 @@ export function missionTruth(spec: Spec, q: Quest): MissionTruth {
     case "gather": case "craft": target = item ?? ""; break;
     case "build": target = block ?? ""; break;
     case "escape": break;
-    // The fleshed-out objectives (docs/FLESHOUT.md): a side job and a place to buy have their landmark,
-    // a tail ends at its destination, an animal lives in its district.
     case "job": { const j = (spec.jobs ?? []).find((x) => x.id === o.ref); target = j?.name ?? ""; at = j?.at ?? ""; break; }
     case "buy": { const p = (spec.properties ?? []).find((x) => x.id === o.ref); target = p?.name ?? ""; at = p?.at ?? ""; break; }
     case "tail": target = npc ?? ""; at = o.to; break;
@@ -301,7 +253,6 @@ export function missionTruth(spec: Spec, q: Quest): MissionTruth {
   return { step, target, place: lm?.name ?? "", district: lm?.district ?? "" };
 }
 
-/** Quest and flag conditions once `done` are finished (and their rewards' flags set), nothing else held. */
 function holdsAfter(spec: Spec, conds: Spec["dialogues"][number]["starts"][number]["if"], done: Set<string>, flags: Set<string>): boolean {
   return conds.every((c) => {
     if (c.test === "quest") return c.op === "active" ? false : c.op === "inactive" || c.op === "not" ? !done.has(c.ref) : done.has(c.ref);
@@ -310,7 +261,6 @@ function holdsAfter(spec: Spec, conds: Spec["dialogues"][number]["starts"][numbe
   });
 }
 
-/** Story missions in the order they come up (requirements first), with what the player sees for each. */
 export function missionLooks(spec: Spec, max = MISSION_LOOK_MAX): MissionLook[] {
   if (!spec.open) return [];
   const left = spec.quests.map((q, i) => ({ q, i })).filter((x) => x.q.mission && (x.q.mission.kind === "story" || x.q.mission.kind === "finale"));
@@ -380,7 +330,6 @@ export function judgeMissions(spec: Spec, looks: MissionLook[], answer: Missions
   });
 }
 
-/** What the tester got wrong for one mission, for the repair prompt. */
 export function missionProblem(j: MissionJudgement, title: string): string {
   const parts: string[] = [];
   if (!j.step) parts.push(`could not tell what "${title}" asks first (they answered "${j.answer.firstStep}"); the first step is "${j.truth.step}"`);
@@ -389,7 +338,6 @@ export function missionProblem(j: MissionJudgement, title: string): string {
   return j.answer.confusing ? `${s} They found this confusing: ${j.answer.confusing}` : s;
 }
 
-/** Repair candidates for failing missions, merged into the pass's own list (same path: problems joined). */
 export function withMissionCandidates<C extends { path: string; text: string; problems: string[] }>(spec: Spec, cands: C[], looks: MissionLook[], js: MissionJudgement[] | null): C[] {
   if (!js) return cands;
   const out = new Map<string, C>(cands.map((c) => [c.path, { ...c, problems: [...c.problems] }]));
@@ -409,10 +357,6 @@ export function withMissionCandidates<C extends { path: string; text: string; pr
   return [...out.values()];
 }
 
-/**
- * Last resort for missions still not understood after a repair: the offer card starts with
- * the first step in the engine's words. Returns text fixes keyed like the pass's own.
- */
 export function missionFallbackFixes(spec: Spec, js: MissionJudgement[] | null): Record<string, string> {
   const fixes: Record<string, string> = {};
   for (const j of js ?? []) {
@@ -429,14 +373,12 @@ export function missionFallbackFixes(spec: Spec, js: MissionJudgement[] | null):
 
 export const missionsFailed = (js: MissionJudgement[] | null): boolean => !!js?.some((j) => !j.pass);
 
-/** One line for the job notes. */
 export function missionNote(label: string, js: MissionJudgement[] | null): string {
   if (!js) return `mission comprehension ${label}: not run`;
   const bad = js.filter((j) => !j.pass);
   return `mission comprehension ${label}: ${js.length - bad.length}/${js.length} understood${bad.length ? ` (not: ${bad.map((j) => `${j.quest}${j.step ? "" : " step"}${j.place ? "" : " place"}`).join(", ")})` : ""}`;
 }
 
-/** The per-mission check: one small call. Null when the game has no story missions or the call fails. */
 export async function comprehendMissions(run: Run, spec: Spec): Promise<{ looks: MissionLook[]; judged: MissionJudgement[] } | null> {
   const looks = missionLooks(spec);
   if (!looks.length) return null;

@@ -1,15 +1,3 @@
-/**
- * What regional games asked for and the library lacked (stream I, package 6): the rows that
- * `fb_regional.ts` turns into jobs. The cluster table that chose them is at the top of that file.
- *
- * Every row is one line split on `|`. Theme fields take THEME_BIOMES keys or biome ids (both give
- * biomes through `biomesForThemes`); other words in them are search words only. Matching is done on
- * the name (weighted highest), the tags and the description, so each row's name and extra words are
- * the words games used in their look tags. Names start with the species or person word, because
- * `figure.ts` reads a named character's or boss's species and sex from the head of its name.
- */
-
-/** Bosses: id | name | subject | themes and search words | body roles | attack patterns. */
 export const FB_BOSSES = [
   "ghost_postmaster | Ghost Postmaster | a tall drowned ghost postman in a tattered grey postal coat and peaked cap, glowing pale eyes, a swirl of floating sealed letters around him | shadow,ruins,crypt,castle,beach,mountain,postman,mail,letters,envelope,courier | spirit,undead,humanoid,flying,giant | fan,summon,teleport_strike",
   "letter_swarm | Letter Swarm | a huge swirling storm of unopened envelopes and torn paper letters with a single glowing eye at its heart | library,shadow,ruins,envelope,mail,paper | spirit,swarm,flying,giant | spiral,summon,rain",
@@ -33,7 +21,6 @@ export const FB_BOSSES = [
   "goblin_auditor | Goblin Auditor | a towering goblin auditor in a red ledger robe and a tall black hat, holding a giant stamp mallet and a glowing quill pen | castle,library,city,village,ledger,clerk,stamp,quill | humanoid,caster,giant | slam,charge,summon",
   "lizard_treasurer | Lizard Treasurer | a tall green lizard treasurer in a black suit with a monocle, a heavy ledger book, a ring of keys and a long tail | castle,library,city,kobold,steward,ledger,monocle | humanoid,giant | sweep_melee,aimed_burst,summon",
   "season_spirit | Season Spirit | a giant floating masked spirit in a robe of petals, flames, leaves and snow, ringed by four season masks | sky,temple,meadow,season,masks,wheel | spirit,flying,giant | ring,charge,wall",
-  // Round B of the study (docs/feedback/streams/i-art.md): bosses its fifteen games name and the library could not draw.
   "harvest_stag | Harvest Moon Stag | a giant pale silver stag, a male deer with a long gentle deer muzzle and no fangs, slender legs with hooves and a short deer tail, with wide glowing golden antlers hung with sheaves of wheat, standing in side view | farm,autumn_woods,haunted,meadow,stag,deer,moon,harvest,antlers | animal,quadruped,beast,giant | charge,ring,summon",
   "brass_owl | Brass Clockwork Owl | a huge mechanical owl of riveted brass plates with round glass lens eyes, gear-edged wings and a wind-up key in its back | factory,castle,library,clockwork,brass,owl,mechanical,gear,bird | construct,robot,flying,giant | fan,dash_combo,rain",
   "ink_warden | Ink Warden | a tall hooded spirit made of flowing black ink with a pale blank paper mask and long dripping sleeves, holding a huge feather quill | library,ruins,underwater,shadow,ink,warden,archivist,spirit,quill | spirit,flying,giant | fan,wall,teleport_strike",
@@ -45,7 +32,6 @@ export const FB_BOSSES = [
   "iron_sheriff | Iron Sheriff | a tall adult man frontier sheriff with a grey handlebar moustache, a long black coat, a silver star badge and a long rifle | desert,village,sheriff,lawman,western,frontier,posse | humanoid,giant | aimed_burst,charge,summon",
 ];
 
-/** Enemies: id | name | subject | themes and search words | archetypes | body roles. */
 export const FB_ENEMIES = [
   "mud_toad | Mud Toad | a plump warty olive toad with yellow eyes, a pale belly and wet mud-caked skin | swamp,forest,cave,crystal_cave,farm,frog,toad,warty | hopper,lobber,chaser | animal",
   "lava_toad | Lava Toad | a grumpy orange magma toad with a black crusted back and a glowing red belly | fire,cave,magma,lava,frog | lobber,hopper,shooter | animal",
@@ -85,12 +71,10 @@ export const FB_ENEMIES = [
   "baby_dragon | Baby Dragon | a small red baby dragon with an orange belly, tiny wings and a glowing mouth | fire,cave,dragon,drake | lobber,exploder,flyer | flying",
   "flame_wisp | Flame Wisp | a small floating blue flame spirit with a glowing cyan core, a tiny face and a wispy trail | haunted,ice,shadow,flame,wisp,orb,light | flyer,healer,orbiter | spirit,flying",
   "ghost_mail_carrier | Ghost Mail Carrier | a hunched grey ghost mail carrier in a soggy blue cap holding a big mail sack in front, dripping ink | shadow,library,haunted,ruins,postman,letters,mailbag | shielded,guard,lobber,shooter | spirit,flying",
-  // Study round A (#55, #58): crows and owlets were purple stone gargoyles, a golem of bookcases a cave troll.
   "black_crow | Black Crow | a scruffy black crow with a sharp grey beak, ragged wing feathers and one glinting yellow eye | farm,autumn_woods,haunted,meadow,forest,crow,raven,bird,harvest | flyer,swarm,chaser | animal,bird,flying",
   "clockwork_owlet | Clockwork Owlet | a small brass clockwork owlet with round glass eyes, riveted wing plates and a wind-up key in its back | factory,castle,library,clockwork,brass,owl,owlet,gear | flyer,swarm,orbiter | construct,robot,bird,flying",
   "bookcase_golem | Bookcase Golem | a lumbering golem built of stacked wooden bookcases with spilling books for shoulders and two glowing blue eyes between the shelves | library,ruins,castle,bookcase,books,golem,wood | brute,guard,walker | construct,giant",
   "straw_crow_scarecrow | Wicked Scarecrow | a ragged hostile scarecrow with a torn sack face, glowing orange eyes, a black hat and long twig fingers | farm,autumn_woods,haunted,scarecrow,straw,harvest | walker,ambusher,guard | construct,humanoid",
-  // Round B of the study: the hostile kinds its games name.
   "field_rat | Field Rat | a scruffy brown field rat with a pink tail, sharp front teeth and a stolen ear of corn | farm,autumn_woods,meadow,village,rat,rodent,harvest,vermin | chaser,swarm,walker | animal",
   "paper_crane | Paper Crane | a folded white origami crane with sharp creased wings and a red ink dot for an eye | library,castle,temple,paper,origami,crane,bird,folded | flyer,swarm,chaser | construct,bird,flying",
   "snipping_scissors | Snipping Scissors | a pair of big steel tailor scissors with black loop handles that walks on its two blade points, snapping open and shut | library,castle,village,paper,scissors,blades,trap | chaser,ambusher,walker | construct",
@@ -104,7 +88,6 @@ export const FB_ENEMIES = [
   "riot_squad_officer | Riot Squad Officer | an adult man police officer of the 1930s in a long dark blue greatcoat and a domed steel helmet, holding a round wooden shield and a truncheon | city,harbor,downtown,police,riot,period,noir,officer | shielded,guard,brute | humanoid,police,law,officer,noir,period",
 ];
 
-/** Named characters: id | name | subject | themes and search words | roles. Heroes are marked by `hero` in the roles. */
 export const FB_FOLK = [
   "npc_badger_postmistress | Badger Postmistress | an old grey badger postmistress with round spectacles, a green postal apron, a brass bell at the belt and a stack of sealed letters | village,library,forest,crystal_cave,badger,mail,post,elder | animal,elder",
   "npc_badger_shopkeeper | Badger Shopkeeper | a round grey badger shopkeeper with a striped snout, a patched green apron and a lantern on a pole | village,meadow,cave,badger,baker,tea,peddler | animal,merchant",
@@ -134,13 +117,11 @@ export const FB_FOLK = [
   "npc_ghost_grandmother | Ghost Grandmother | a plump ghost grandmother with a soft lilac glow, a knitted shawl and giant knitting needles | haunted,village,ghost,granny | spirit,elder",
   "chr_goblin_bookkeeper | Goblin Bookkeeper | a small green goblin clerk with round spectacles, an ink-stained brown waistcoat, a quill pen behind the ear and a heavy ledger book | village,library,castle,goblin,ledger,clerk,quill | hero,humanoid,melee",
   "chr_origami_bird | Origami Bird | a small origami bird folded from cream map paper with faded ink lines, singed orange wing tips and a bright amber eye | library,sky,paper,origami,bird | hero,animal,flying",
-  // Study round A (#55, #57, #58): a scarecrow hero drawn as a farm girl, a librarian as a courier, an inspector as an aviator, a sky-goat as a king.
   "chr_scarecrow_guardian | Scarecrow Guardian | a friendly scarecrow with a stitched burlap sack face, a floppy brown hat, a patched blue coat stuffed with straw and a wooden pitchfork | farm,autumn_woods,haunted,meadow,scarecrow,straw,harvest,pumpkin | hero,construct,melee",
   "chr_archive_librarian | Archive Librarian | a young woman librarian with a dark bun, round glasses, a long moss-green cardigan, a satchel of books and a brass lantern staff | library,ruins,underwater,librarian,scholar,books,archive | hero,humanoid,caster",
   "npc_inspector | Police Inspector | a stern middle-aged man police inspector in a long grey overcoat and a bowler hat with a neat moustache and a small notebook | city,castle,village,inspector,detective,police,mystery,hotel | humanoid,guard",
   "npc_hotel_porter | Hotel Porter | a tall thin man hotel porter in a red uniform jacket with gold buttons and a round pillbox cap, carrying a ring of keys | city,castle,village,hotel,porter,bellhop,servant | humanoid",
   "npc_talking_goat | Talking Goat | a shaggy white goat with curled horns, a wise bearded face and a blue woven scarf, standing on four legs | mountain,sky_islands,meadow,farm,goat,herd,sky | animal,quadruped",
-  // Round B of the study: heroes and townsfolk its games name.
   "chr_hermit_crab_knight | Hermit Crab Knight | a small red-brown hermit crab knight, a real crab with two eye stalks, two big pincer claws and six thin jointed legs, carrying a blue spiral sea shell on its back and a tiny steel helmet, holding a thin sword in one pincer | beach,underwater,cave,sea,crab,hermit,knight,shell,tide | hero,animal,melee",
   "chr_line_cook | Tiny Line Cook | a short cheerful adult woman cook with a lined face in a white jacket and a tall white hat with a red neckerchief, holding a big steel ladle and a pot lid as a shield | village,castle,candyland,kitchen,cook,chef,ladle,food | hero,humanoid,melee",
   "chr_origami_fox | Origami Fox | a small fox folded from bright orange paper with white creased cheeks, a sharp folded tail and black ink-dot eyes | library,castle,temple,paper,origami,fox,folded | hero,animal,melee",
@@ -151,10 +132,6 @@ export const FB_FOLK = [
   "npc_scribe_woman | Scribe Woman | a tall middle-aged adult woman scribe with a long dark braid in a blue-grey robe and a brown apron, holding a rolled scroll and an ink pot | library,ruins,castle,village,scribe,scholar,archive | humanoid",
 ];
 
-/**
- * Held weapons: `name: description` and roles. Thrown things are drawn upright on their own
- * (vertical layout, pivot at the grip below them); fists point right (horizontal layout).
- */
 export type HeldRow = [entry: string, roles: string];
 
 export const FB_THROWN: HeldRow[] = [
@@ -190,7 +167,6 @@ export const FB_FISTS: HeldRow[] = [
   ["paw claws: a small furry paw with white-tipped claws out, swiping", "melee,claws,paw,swipe,unarmed"],
 ];
 
-/** Projectiles: `name: description` and element (the role the projectile slot prefers). */
 export const FB_PROJECTILES: HeldRow[] = [
   ["fuse bomb shot: a round black iron bomb with glowing orange cracks and a short sparking fuse", "fire,bomb"],
   ["fire pot shot: a round clay pot with a burning rag fuse trailing embers", "fire,bomb,pot"],
@@ -210,7 +186,6 @@ export const FB_PROJECTILES: HeldRow[] = [
   ["stun puck shot: a small black disc with a glowing magenta ring crackling with sparks", "electric,disc,puck,stun"],
 ];
 
-/** Item icons: thrown bombs as open-world weapon-wheel icons (role `thrown_bomb`), and the few other repeated item misses. */
 export const FB_ICONS: HeldRow[] = [
   ["fuse bomb icon: a round black iron bomb with a short lit fuse", "ammo,thrown_bomb,ranged,bomb,fire"],
   ["fire pot icon: a round clay pot with a rag fuse and glowing orange cracks", "ammo,thrown_bomb,ranged,bomb,fire,pot"],

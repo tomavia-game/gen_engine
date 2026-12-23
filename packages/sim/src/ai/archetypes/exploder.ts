@@ -1,10 +1,3 @@
-/**
- * exploder: runs at the player; once close it stops dead and flashes, with a
- * circle telegraph of the blast around itself, then explodes and dies. The
- * stop is the player's cue: stepping out of the circle during the flash
- * always avoids the blast. Killed before it blows, it just dies. It gives no
- * experience when it destroys itself.
- */
 import { setAnim, Team } from "../../entity";
 import type { Archetype } from "../registry";
 import { armed, canSee, centerY, endTell, halt, startTell, tellReady } from "../helpers";

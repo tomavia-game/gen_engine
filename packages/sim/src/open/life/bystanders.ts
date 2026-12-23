@@ -1,24 +1,3 @@
-/**
- * Bystanders who answer and react (docs/FLESHOUT.md, L1).
- *
- * The vehicle system walks pedestrians; this module takes one over (through the ped
- * brain seam in vehicles/peds.ts) while it is doing something of its own, kept in
- * `e.ai.lf`:
- *
- * - "talk": stops, faces the player and says a line for LIFE.saySeconds.
- * - "rob": held up; hands money over after LIFE.robSeconds (a theft), runs if the
- *   player steps more than LIFE.robLeave away.
- * - "cower": a gun drawn close by; stays down for LIFE.cowerSeconds, then runs.
- * - "fight": hits back with a telegraphed punch (FAIR.minTell) for LIFE.fightSeconds.
- * - "call": tells the law what they saw (WANTED.reportDelay seconds on the phone), then runs.
- * - "hold": stands for a street event (a victim, a trader, someone waiting for help).
- * - "follow": walks with the player (a stranded walker), or rides along.
- *
- * Who does what follows `Ped.nerve` (flee, fight or call); a bystander with none written
- * fights back with probability LIFE.fightBack, else flees. A drawn gun makes even fighters
- * cower. Callers report what they saw whether or not the player is still in sight; other
- * witnesses report the way the crime system always had them.
- */
 import { AMBIENT, ECONOMY, ENEMY_DAMAGE, Flag, LIFE, WANTED, districtAt, t5, type SimEvent } from "@gen/spec";
 import { setAnim, setFlag, Team, type Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -43,7 +22,6 @@ export type Nerve = "flee" | "fight" | "call";
 
 const who = (g: Game, e: Entity) => pedCalled(g, e.ref);
 
-/** The bystander's nerve: written on the look, else drawn once (LIFE.fightBack fight back). */
 export function nerveOf(g: Game, e: Entity): Nerve {
   if (e.ai.nv) return e.ai.nv as Nerve;
   const def = g.spec.peds?.find((p) => p.id === e.ref);
@@ -58,13 +36,11 @@ function setState(e: Entity, st: PedState, t: number): void {
   e.ai.lf = st;
   e.ai.lfT = t;
   e.vx = e.vy = 0;
-  // A caller on the phone keeps calling when the player runs off: kept live until done.
   if (st === "call" && !e.ai.owPin) pin(e, PIN);
 }
 
 const PIN = "lifeped";
 
-/** Back to ordinary walking (the vehicle system's own states). */
 export function release(g: Game, e: Entity, run: boolean): void {
   if (e.ai.lf === "fight") setFlag(e, Flag.Hostile, false);
   if (e.ai.riding) {
@@ -78,29 +54,23 @@ export function release(g: Game, e: Entity, run: boolean): void {
   if (run) panicPed(g, e, g.player.x, g.player.y);
 }
 
-/** Does the player hold a gun (a ranged weapon as the primary)? */
 export function holdsGun(g: Game): boolean {
   const id = g.d.state.player.weapons.primary;
   const k = g.spec.weapons.find((w) => w.id === id)?.kind ?? "";
   return k.startsWith("ranged") || k === "auto_shot";
 }
 
-/** The faction holding the district at a point, if any. */
 function turfAt(g: Game, x: number, y: number): string {
   if (!g.area.open) return "";
   const r = g.spec.regions.find((x2) => x2.id === districtAt(g.area, x, y));
   return r?.district?.turf ?? "";
 }
 
-/* ----------------------------------------------------------------- acts */
-
-/** "talk": stop, face the player and answer. */
 export function talkTo(g: Game, e: Entity): void {
   const st = pedState(e);
   if (st === "fight" || st === "call" || st === "rob" || st === "cower") return;
   const p = g.player;
   face(e, p.x, p.y);
-  // The law is after the player: callers point them out, everyone else backs off.
   if (hasWanted(g) && stars(g) >= 2) {
     say(g, e, who(g, e), SAY.recognise(g));
     if (nerveOf(g, e) === "call") startCall(g, e, "");
@@ -125,7 +95,6 @@ export function talkTo(g: Game, e: Entity): void {
   const def = g.spec.peds?.find((x) => x.id === e.ref);
   const night = core(g).phase === "night";
   const pool = def?.lines?.length ? def.lines : night ? NIGHT_TALK : SMALL_TALK;
-  // Never the same line twice in a row from the same person.
   let i = Math.floor(g.rand() * pool.length) % pool.length;
   if (pool.length > 1 && i === e.ai.lfLine) i = (i + 1) % pool.length;
   e.ai.lfLine = i;
@@ -133,17 +102,14 @@ export function talkTo(g: Game, e: Entity): void {
   if (st !== "hold" && st !== "follow") setState(e, "talk", LIFE.saySeconds);
 }
 
-/** Money a bystander carries. */
 export const robAmount = (): number => Math.max(1, Math.round(ECONOMY.reward[1]! * LIFE.robMoney));
 
-/** Can this bystander be held up right now? */
 export function canRob(g: Game, e: Entity): boolean {
   if (!g.spec.open?.life?.rob || !currency(g) || e.ai.robbed) return false;
   const st = pedState(e);
   return st === "" || st === "talk";
 }
 
-/** "rob": hold them up. Fighters without a gun in their face hit back; some just run. */
 export function rob(g: Game, e: Entity): void {
   if (!canRob(g, e)) return;
   const p = g.player;
@@ -165,7 +131,6 @@ export function rob(g: Game, e: Entity): void {
   setAnim(e, "stun");
   say(g, e, who(g, e), SAY.handOver);
   reportCrime(g, "theft", e.x, e.y);
-  // The victim reports only if a caller: the hold-up is the law's business through witnesses.
   if (nerve !== "call") dropWitness(g, e.id);
 }
 
@@ -181,7 +146,6 @@ function startFight(g: Game, e: Entity): void {
   say(g, e, who(g, e), SAY.fight);
 }
 
-/** A caller: on the phone for WANTED.reportDelay seconds, then the law knows (crime "" only points the player out). */
 function startCall(g: Game, e: Entity, crimeKind: string): void {
   if (pedState(e) === "call") return;
   setState(e, "call", WANTED.reportDelay);
@@ -191,9 +155,6 @@ function startCall(g: Game, e: Entity, crimeKind: string): void {
   dropWitness(g, e.id);
 }
 
-/* ----------------------------------------------------------------- brain */
-
-/** The ped brain (registered with the vehicle system): true when this module moved the bystander. */
 export function pedBrain(g: Game, e: Entity): boolean {
   if (!e.ai.lf) return false;
   const p = g.player;
@@ -258,7 +219,6 @@ function finishCall(g: Game, e: Entity): void {
   const kind = (e.ai.lfCrime as string) || "";
   if (kind) reportKnownCrime(g, kind as Parameters<typeof reportKnownCrime>[1], e.x, e.y);
   else if (stars(g) > 0) {
-    // Pointing a wanted player out: the search starts over where they are.
     const c = crime(g);
     c.lastX = g.player.x;
     c.lastY = g.player.y;
@@ -303,9 +263,6 @@ function fightTick(g: Game, e: Entity, d: number): void {
   }
 }
 
-/* ------------------------------------------------------------ reactions */
-
-/** The player's melee swing lands on bystanders inside it, like on anything else (an assault). */
 export function swingAtPeds(g: Game): void {
   const sw = g.d.pl.swing;
   const p = g.player;
@@ -348,7 +305,6 @@ const fromPlayer = (g: Game, source: number): boolean => {
   return !!s && (s.team === Team.Player || (s.kind === "vehicle" && s.ai.drv === "player"));
 };
 
-/** What bystanders do about this step's events: a hit, a shot, a wreck. */
 export function reactTo(g: Game, ev: SimEvent): void {
   switch (ev.t) {
     case "hit": {
@@ -359,7 +315,6 @@ export function reactTo(g: Game, ev: SimEvent): void {
       return;
     }
     case "shoot":
-      // `id` is the projectile; its owner says who fired.
       if ((g.get(ev.id)?.proj?.owner ?? ev.id) === g.player.id) gunDrawn(g, ev.x, ev.y, ev.dir);
       return;
     case "vehicle":
@@ -376,7 +331,6 @@ function near(g: Game, x: number, y: number, r: number): Entity[] {
   return out;
 }
 
-/** A bystander the player hurt: fighters hit back (not at a car), everyone else runs. */
 function onHurt(g: Game, e: Entity): void {
   const st = pedState(e);
   if (st === "fight" || st === "hold" || st === "follow") {
@@ -387,7 +341,6 @@ function onHurt(g: Game, e: Entity): void {
   else release(g, e, true);
 }
 
-/** Callers who saw the player hurt someone tell the law. */
 function callersAround(g: Game, x: number, y: number, kind: string, victim: number): void {
   if (!hasWanted(g)) return;
   for (const e of near(g, x, y, WANTED.witnessRadius)) {
@@ -399,7 +352,6 @@ function callersAround(g: Game, x: number, y: number, kind: string, victim: numb
   }
 }
 
-/** A shot fired: bystanders close in front of the gun cower, callers call, the rest run (the vehicle system already scares them). */
 function gunDrawn(g: Game, x: number, y: number, dir: number): void {
   const cx = Math.cos(dir);
   const cy = Math.sin(dir);
@@ -417,10 +369,6 @@ function gunDrawn(g: Game, x: number, y: number, dir: number): void {
   }
 }
 
-/**
- * Every half second: callers who see a wanted player point them out (once each);
- * with two stars or more everyone near gives them a wide berth.
- */
 export function watchWanted(g: Game): void {
   if (!hasWanted(g) || stars(g) <= 0 || (g.d.state.tick % 30) !== 0) return;
   const p = g.player;
@@ -436,7 +384,6 @@ export function watchWanted(g: Game): void {
   }
 }
 
-/** Callers on the phone are not also ordinary witnesses (no double report). */
 export function keepCallersOffWitnessList(g: Game): void {
   const w = crime(g).witnesses;
   if (!w.length) return;

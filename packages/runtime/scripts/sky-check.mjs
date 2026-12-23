@@ -1,21 +1,3 @@
-// Open sky between floating islands (src/assets/skyFloor.ts, src/render3d/open/skyVoid.ts): screenshots
-// from the real renderers and a pixel check, written to docs/feedback/streams/b-visuals/islands/.
-//
-// Needs a bundle of a sky-islands world: npx tsx scripts/build-open3d.ts --spec <spec.json> sky_probe
-// (a spec with open.layout "islands" and a sky_islands district; see the README in the output folder).
-// Usage: node scripts/sky-check.mjs [--game sky_probe] [--out DIR]
-// Run it through scripts/heavy.sh --browser: only one headless browser may run on the machine.
-//
-// The check, on the 3D overhead view framed on a bridge: the same world is drawn twice, as it is and
-// with `nosky=1` (every sky floor turned back into a plain floor, which is what the renderer drew before
-// open sky: water). Samples are taken at screen points over the channel well away from any land, and on
-// the bridge's deck. Passes when
-//  (a) the channel's mean colour differs from the water render's by more than NOISE_MARGIN times the
-//      noise floor (two captures of each render 30 frames apart, the sim held:
-//      water and clouds move), and is not
-//      water-coloured (its colour distance to the water mean exceeds the same bar);
-//  (b) the bridge is visible over the void: its deck samples differ from the channel's mean by more than
-//      the same bar.
 import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -37,8 +19,6 @@ const out = arg("out", join(repo, "docs/feedback/streams/b-visuals/islands"));
 const port = Number(arg("port", "5187"));
 const W = 960, H = 540;
 const NOISE_MARGIN = 3;
-// A floor under the noise bar: two identical frames give 0, and a mean colour moves by a unit or two
-// from compression-free rendering differences alone.
 const MIN_BAR = 6;
 
 if (!existsSync(join(root, `dev/dist/open3d/${game}.json`))) throw new Error(`no bundle dev/dist/open3d/${game}.json: build it first (see the header)`);
@@ -66,7 +46,6 @@ const open2d = async (q) => {
   const err = await page.evaluate(() => window.__error);
   if (err) throw new Error(err);
 };
-/** The page as RGBA (base64) and, when `file` is given, as a small webp. */
 const grab = async (file) => {
   const png = await page.screenshot({ timeout: 300000 });
   const r = await page.evaluate(async ([data, webp]) => {
@@ -111,7 +90,6 @@ const f1 = (v) => v.map((x) => Math.round(x)).join(",");
 
 const report = { game, rule: "", shots: [], check: {} };
 try {
-  // Find a bridge: the deck tile nearest the start whose deck runs across a channel.
   await open3d("camera=overhead");
   const bridge = await page.evaluate(() => {
     const o = window.__r3.open, V = o.skyVoid, a = o.o.area;
@@ -121,7 +99,6 @@ try {
       for (let x = 4; x < a.w - 4; x++) {
         const i = y * a.w + x;
         if (!V.deck[i]) continue;
-        // The middle of a deck: deck on both sides along the run, sky three tiles off to both sides across it.
         const ns = V.deck[i - a.w] && V.deck[i + a.w] && V.mask[i - 3] && V.mask[i + 3];
         const ew = V.deck[i - 1] && V.deck[i + 1] && V.mask[i - 3 * a.w] && V.mask[i + 3 * a.w];
         if (!ns && !ew) continue;
@@ -133,7 +110,6 @@ try {
   if (!bridge) throw new Error("no bridge over open sky in this world");
   console.log(`  bridge at ${bridge.x},${bridge.y} (${bridge.axis})`);
   const at = `at=${bridge.x},${bridge.y}`;
-  // Screen points: deck tiles of the bridge, and channel tiles at least three tiles from any land.
   const points = () => page.evaluate((b) => {
     const r = window.__r3, o = r.open, V = o.skyVoid, a = o.o.area;
     const deck = [], sky = [];
@@ -150,7 +126,6 @@ try {
     return { deck: deck.filter(on), sky: sky.filter(on) };
   }, bridge);
 
-  // 3D after: overhead (live twice for the noise floor), chase and first person.
   await open3d(`camera=overhead&${at}`);
   const pts = await points();
   const sky1 = await grab("3d_overhead.webp");
@@ -182,7 +157,6 @@ try {
     samples: { sky: pts.sky.length, deck: pts.deck.length },
     skyMean: f1(sA), waterMean: f1(wA), deckMean: f1(dA), deckMeanWater: f1(dW),
     noise: +noise.toFixed(2), bar: +bar.toFixed(2), channelVsWater: +channel.toFixed(2), deckVsChannel: +deck.toFixed(2),
-    // Blue over red: water is blue-dominant here; the void is the haze and the cloud deck.
     waterBlueExcess: +(wA[2] - (wA[0] + wA[1]) / 2).toFixed(1), skyBlueExcess: +(sA[2] - (sA[0] + sA[1]) / 2).toFixed(1),
   };
   const ok = pts.sky.length >= 10 && pts.deck.length >= 3 && channel > bar && deck > bar;

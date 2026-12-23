@@ -1,16 +1,9 @@
-/**
- * Fairness sweep over every archetype in both views: each attack ("attack"
- * event, a shot, a self-destruct) comes at least max(FAIR.minTell, its tell
- * time) after a tell from the same enemy, with the telegraph visible in
- * between; a recovery follows each attack; shots respect the FAIR speed cap.
- */
 import { describe, expect, it } from "vitest";
 import { ENEMY_ARCHETYPES, FAIR, SIDE, TOP, t5 } from "@gen/spec";
 import type { Entity } from "../entity";
 import { spawnEnemy } from "../spawn";
 import { arena, def, mortal, room, steps } from "./test-arena";
 
-/** Archetypes that attack a player standing still nearby (the rest are contact-only or support). */
 const ATTACKERS = new Set([
   "shooter", "charger", "hopper", "flyer", "turret", "lobber", "exploder", "shielded", "ambusher", "spawner",
   "brute", "sniper", "teleporter", "orbiter", "guard",
@@ -57,16 +50,13 @@ for (const view of ["side", "top"] as const) {
             if (mine) attacks.push({ at: i, visibleSince: visSinceTell });
           }
           visible += e.telegraphs.length ? 1 : 0;
-          // Keep the player alive and still; let the sweep run.
           return false;
         });
         const need = Math.floor(Math.max(FAIR.minTell, e.tellTime) * 60) - 1;
-        // Side-view hoppers hurt on contact only; their shockwave landing is a top-view attack.
         if (ATTACKERS.has(arch) && !(view === "side" && arch === "hopper")) expect(attacks.length, `${arch} never attacked`).toBeGreaterThan(0);
         for (const a of attacks) {
           const before = tellAt.filter((t) => t <= a.at);
           expect(before.length, `${arch} attacked at ${a.at} without a tell`).toBeGreaterThan(0);
-          // The tell that opened this attack: the first of the latest cluster of tells.
           let k = before.length - 1;
           while (k > 0 && before[k]! - before[k - 1]! <= 2) k--;
           expect(a.at - before[k]!, `${arch} attack at ${a.at} came too soon after its tell`).toBeGreaterThanOrEqual(need);

@@ -1,11 +1,3 @@
-/**
- * Second reading of the tip (docs/feedback/reviews/m2-revise-tip2.md), items owed a test:
- * 1. numbers put back UP on a "harder" request are played once more before they ship, or the edit stops;
- * M5. when the rewrite made no change the creator is not told the game "already works that way", and the edit is
- *     given back;
- * M7. a stored game is fed unparsed, as the server reads it: a default the spec gained since the game was made is
- *     not a change outside the request.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -21,9 +13,7 @@ const unmeasured: CheckBossFight = (spec) => ({ measured: false, pass: false, di
 describe("on a harder request, numbers the playtest lowered are never put back up", () => {
   const spec = settle(FIXTURES.side_emberwake!);
   const boss = spec.bosses.find((b) => b.id === spec.win.ref) ?? spec.bosses[spec.bosses.length - 1]!;
-  // Far above anything verification finds for this game: the playtest's numbers come out lower than the stored ones.
   const stored = Object.fromEntries(spec.bosses.map((b) => [`${b.id}.hp`, 3]));
-  /** A confirming playtest by the mid-skill bot that always wins: it must not be what publishes held numbers. */
   const botWins = (calls: { n: number }) => (async () => {
     calls.n++;
     return { won: true, note: "fake: the bot won" };
@@ -46,7 +36,6 @@ describe("on a harder request, numbers the playtest lowered are never put back u
     const other = spec.enemies[0]!;
     const tri = triageOut({ areas: ["enemies", "balance"], adds: true, balance: [{ target: "enemy", ref: other.id, direction: "easier", amount: "a_little" }, { target: "boss", ref: boss.id, direction: "harder", amount: "a_little" }] });
     const s = reviseSetup(spec, `Add a frost wolf, make ${other.name} easier and ${boss.name} harder`, tri, wolf as never, { balance: stored });
-    // Verification replaced: the rebuilt game passes with fresh numbers (none), far below the stored ones.
     const verify = async (run: Parameters<typeof build>[0], sections: Parameters<typeof build>[1]): Promise<RepairResult> => {
       const out = build(run, sections).spec;
       return {
@@ -80,7 +69,6 @@ describe("M5: when the rewrite made no change", () => {
 describe("M7: a stored game as the server reads it, unparsed", () => {
   it("a default the spec gained since the game was made is not a change outside the request", async () => {
     const raw = (JSON.parse(readFileSync(path.join(__dirname, "../../../../docs/study/2026-12-14-b/bundles/clockwork-mouse.json"), "utf8")) as { spec: Record<string, unknown>; balance: Record<string, number> });
-    // An older game: fields today's spec fills with a default are not in its stored JSON.
     const old = JSON.parse(JSON.stringify(raw.spec)) as { lose: Record<string, unknown>; meta: Record<string, unknown>; text: { goal: string } };
     delete old.lose.timeLimit;
     delete old.meta.camera;

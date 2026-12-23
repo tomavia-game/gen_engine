@@ -1,12 +1,3 @@
-/**
- * Both open-world reference games end to end on the real engine: static
- * verification passes with no fixes; the world generator builds them and the
- * world check passes on seeds 1 to 5; the sim plays 10,000 ticks of scripted
- * input on the generated world (walking, sprinting, fighting, talking, taking
- * missions, driving, weapon keys, day and night) with nothing in its log; and
- * every mission stage has an engine-written instruction and a target on the
- * generated world; a car can drive into every garage. Lives in verify because the sim does not depend on worldgen.
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Button, ECONOMY, Flag, NO_INPUT, Tile, type BuiltWorld, type GameSpec, type InputFrame } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -19,13 +10,10 @@ import { staticCheck } from "../static";
 import { describeIssues, errors } from "../testkit";
 
 const NAMES = ["open_saltmarrow", "open_sundered_vale"] as const;
-/** Objectives that may have no single place: escape always, craft when it needs no station. */
 const NO_TARGET_OK = new Set(["escape", "craft"]);
 
-/** The garage drive-in uses a garage within this many tiles of the car (sim crime/vehicles.ts). */
 const GARAGE_REACH = 3;
 
-/** Garages a car cannot drive within GARAGE_REACH of, from the road network (tile flood fill of a car's footprint). */
 function garagesOutOfReach(spec: GameSpec, world: BuiltWorld, seed: number): string[] {
   const g = new Game({ spec, world, seed, autostart: true });
   const a = world.areas.open!;
@@ -62,7 +50,6 @@ function garagesOutOfReach(spec: GameSpec, world: BuiltWorld, seed: number): str
   }).map((sp) => `${sp.ref} at ${sp.x},${sp.y}`);
 }
 
-/** A point a few tiles along the shortest walkable path to (tx, ty) (breadth-first over tiles). */
 function nextStep(g: Game, tx: number, ty: number): { x: number; y: number } {
   const a = g.area;
   const N = a.w;
@@ -89,11 +76,6 @@ function nextStep(g: Game, tx: number, ty: number): { x: number; y: number } {
   return { x: (i % N) + 0.5, y: Math.floor(i / N) + 0.5 };
 }
 
-/**
- * A restless player: answers every card, then cycles through walking to the
- * current target, fighting in circles, getting in and out of vehicles and
- * driving, weapon keys, and standing still. Deterministic in the tick.
- */
 function scripted(g: Game, tick: number): InputFrame {
   const s = g.state;
   const every = (n: number) => tick % n === 0;
@@ -130,7 +112,6 @@ function scripted(g: Game, tick: number): InputFrame {
   return NO_INPUT;
 }
 
-/** A place named twice in one line ("at Vance Garage in Vance Garage in Lamp Row"). */
 const TWICE = /\b(?:in|at|on) (?:the )?([A-Z][\w'’ ]{2,}?) (?:in|at|on) (?:the )?\1(?![\w'’])/;
 
 describe("open-world reference games end to end", () => {
@@ -164,7 +145,6 @@ describe("open-world reference games end to end", () => {
           expect(r.fails, r.stage).not.toMatch(ID);
           if (!NO_TARGET_OK.has(r.type)) expect(r.target, `${r.stage} (${r.type}): ${r.instruction}`).not.toBe("");
         }
-        // The opening guide line on the generated world: one place, named once.
         const g = new Game({ spec: s, world, seed, autostart: true });
         g.step({ ...NO_INPUT, ui: { type: "start" } });
         for (let t = 0; t < 5; t++) g.step(NO_INPUT);
@@ -194,7 +174,6 @@ describe("open-world reference games end to end", () => {
           for (let t = 0; t < 3; t++) g.step(NO_INPUT);
           const view = g.state.quests.find((q) => q.id === "m1_wheels")!;
           expect(view.instruction).toBe(first);
-          // Nobody about: no law member, no pedestrian. The law watches the van all the same.
           const van = g.state.entities.find((e) => e.id === view.target!.entity)!;
           const ent = (g as unknown as { d: { state: { entities: { kind: string; alive: boolean }[] } }; remove(e: unknown): void });
           for (const e of [...ent.d.state.entities]) if ((e.kind === "enemy" || e.kind === "ped") && e.alive) ent.remove(e);
@@ -205,7 +184,6 @@ describe("open-world reference games end to end", () => {
           expect(g.state.open!.vehicle?.ref).toBe("courier_van");
           expect(g.state.open!.wanted!.level).toBe(1);
           g.drainEvents();
-          // Bring it in damaged, from 12 tiles out, a little each tick.
           const v = (g as unknown as { get(id: number): { x: number; y: number; vx: number; vy: number; hp: number; maxHp: number } }).get(van.id)!;
           v.hp = Math.round(v.maxHp / 2);
           const garage = world.areas.open!.spawns.find((sp) => sp.kind === "object" && sp.ref === "rooks_bay")!;
@@ -218,7 +196,6 @@ describe("open-world reference games end to end", () => {
           }
           for (let t = 0; t < 30; t++) g.step(NO_INPUT);
           const ev = g.drainEvents();
-          // The Wheels pays reward tier 2.
           const pay = ECONOMY.reward[2]!;
           expect(ev.find((e) => e.t === "mission" && e.state === "passed")).toMatchObject({ reward: pay });
           expect(ev.filter((e) => e.t === "money").map((e) => (e as { n: number }).n)).toEqual([pay]);
@@ -240,9 +217,7 @@ describe("open-world reference games end to end", () => {
       }
       expect(warn.mock.calls.map((c: unknown[]) => String(c[0]))).toEqual([]);
       expect(g.state.open, "still an open world").toBeDefined();
-      // The script reached the world, not only the title.
       expect(modes.has("playing")).toBe(true);
-      // It took the first mission at its giver.
       expect(modes.has("offer")).toBe(true);
       expect(g.state.quests.some((q) => g.d.quests.find((x) => x.id === q.id)?.state === "active")).toBe(true);
     }, 60_000);

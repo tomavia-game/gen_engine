@@ -1,8 +1,3 @@
-/**
- * The open-world HUD against the real simulation core (S1) on its hand-built test
- * world: the state it fills is what the HUD reads, every marker it emits has a look,
- * menus and waypoints round-trip through UI commands, and a save continues.
- */
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -51,7 +46,6 @@ for (const [name, spec] of Object.entries(OPEN_FIXTURES)) {
       expect(spec.regions.some((r) => r.id === o.region)).toBe(true);
       const mv = mapView(world, sim.state)!;
       expect(mv.player).not.toBeNull();
-      // The explored bitset decodes and covers the chunk the player stands in.
       const { size, cols } = chunkGrid(mv.area);
       const here = Math.floor(mv.player!.y / size) * cols + Math.floor(mv.player!.x / size);
       const bits = decodeExplored(o.explored);

@@ -1,26 +1,16 @@
-/**
- * Where the locked crossings of an open area are and whether each is open, as
- * plain data: the 3D renderer draws them (gates.ts) and the HUD's map and
- * minimap mark the locked ones. No three.js.
- */
 import { Tile, type Area, type Block, type EntityView } from "@gen/spec";
 
 export interface GatePlan {
   kind: "bridge" | "door" | "seal";
-  /** Footprint in tiles (a seal's is its cluster's bounding box). */
   x: number;
   y: number;
   w: number;
   h: number;
-  /** Bridges: the leaves hinge across this axis ("x": the road runs along x). */
   axis: "x" | "y";
-  /** Seal walls: the tiles of the wall, to tell when it is broken. */
   cells: number[];
-  /** What opens a gate door (W1's `props.gate`). */
   gate?: { kind: string; ref: string; n: number };
 }
 
-/** The gates of an open area: gate doors (bridges over water, locked doors) and seal walls. */
 export function planGates(area: Area, blockDef: (b: number) => Block | undefined): GatePlan[] {
   const out: GatePlan[] = [];
   const W = area.w;
@@ -28,7 +18,6 @@ export function planGates(area: Area, blockDef: (b: number) => Block | undefined
     if (!s.props?.gate || (s.objectType ?? s.ref) !== "door") continue;
     const w = s.props.w ?? 1, h = s.props.h ?? 1;
     const x = s.x - w / 2, y = s.y - h / 2;
-    // A gate door three rows deep over a channel is a lifting bridge (W1): the road runs along its short side.
     let water = 0, n = 0;
     for (let ty = Math.floor(y) - 1; ty <= Math.floor(y + h); ty++)
       for (let tx = Math.floor(x) - 1; tx <= Math.floor(x + w); tx++) {
@@ -39,7 +28,6 @@ export function planGates(area: Area, blockDef: (b: number) => Block | undefined
     const bridge = w * h >= 6 && water > 0;
     out.push({ kind: bridge ? "bridge" : "door", x, y, w, h, axis: w <= h ? "x" : "y", cells: [], gate: s.props.gate });
   }
-  // Seal walls: connected tiles of seal blocks.
   const seen = new Uint8Array(W * area.h);
   for (let i = 0; i < W * area.h; i++) {
     if (seen[i] || blockDef(area.open!.block[i] ?? 0)?.kind !== "seal") continue;
@@ -72,10 +60,6 @@ export function planGates(area: Area, blockDef: (b: number) => Block | undefined
   return out;
 }
 
-/**
- * Whether a gate door is open, from the door entity standing in its footprint, or failing that
- * (streamed out) from the flag that opens it; null when neither says.
- */
 export function doorOpen(g: GatePlan, entities: readonly EntityView[], flags?: Record<string, boolean>): boolean | null {
   for (const e of entities) {
     if (e.kind !== "object" || e.variant !== "door") continue;
@@ -88,7 +72,6 @@ export function doorOpen(g: GatePlan, entities: readonly EntityView[], flags?: R
 
 const cache = new WeakMap<Area, GatePlan[]>();
 
-/** planGates, once per area. */
 export function gatesOf(area: Area, blockDef: (b: number) => Block | undefined): GatePlan[] {
   let g = cache.get(area);
   if (!g) cache.set(area, (g = planGates(area, blockDef)));

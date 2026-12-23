@@ -1,11 +1,3 @@
-// One table of boss attempts from live runs made with --from-state <boss state> (listed once per attempt)
-// and --fight-log: per attempt, won or not, deaths, time to win, the lowest boss health reached and hits by
-// cause (the same classification as fights.mjs: the nearest foe's anim at the moment of the hit).
-//
-//   node scripts/study/live/bosstable.mjs <label>=<live dir> [<label>=<live dir> ...] > table.md
-//
-// An attempt starts at a `state` line of log.jsonl (each load of the saved state) and ends at the next one
-// or the end of the log. Sim time is the tick after the load minus the loaded tick, / 60.
 import { readFileSync } from "node:fs";
 
 const BODY = new Set(["idle", "move", "tell", "stun", "hurt", "walk", "run"]);

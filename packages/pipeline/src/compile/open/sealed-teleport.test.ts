@@ -1,9 +1,3 @@
-/**
- * open.teleport_into_seal (#290): a district whose only way in waits on a late story mission, and an earlier mission
- * that teleports the player inside. The static search counts the district as entered; the built crossing stays shut,
- * so the player is locked in. The check names it; the mend opens the way with the mission that carries the player
- * across (a flag its stage sets just before the teleport, or a quest gate on it for a teleport in its rewards).
- */
 import { describe, expect, it } from "vitest";
 import { parseSpec, type Action, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -17,7 +11,6 @@ const EARLY = "m2_hot_cargo";
 const tp = (): Action => ({ do: "teleport", ref: "palm_heights", at: "palm_gazebo", n: 0, text: "" } as Action);
 const way = (s: GameSpec) => s.regions.find((r) => r.id === "old_quarter")!.connections.find((c) => c.to === "palm_heights")!;
 
-/** The city reference game with Palm Heights shut until a late mission, and an early mission teleporting into it. */
 function lockedIn(where: "begin" | "rewards" = "begin"): GameSpec {
   const s = structuredClone(OPEN_FIXTURES.open_saltmarrow!);
   way(s).gate = { kind: "quest", ref: LATE, n: 1 };
@@ -60,7 +53,6 @@ describe("a teleport into a district sealed until a later mission (#290)", () =>
     expect(begin.slice(-2).map((a) => [a.do, a.ref])).toEqual([["set_flag", "palm_heights_way_open"], ["teleport", "palm_heights"]]);
     expect(sealedTeleports(s)).toEqual([]);
     expect(errors(parseSpec(s))).toEqual(errors(OPEN_FIXTURES.open_saltmarrow!));
-    // The rest of the game is as written.
     expect({ ...s, quests: [], regions: [] }).toEqual({ ...before, quests: [], regions: [] });
   });
 

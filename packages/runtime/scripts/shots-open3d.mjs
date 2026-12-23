@@ -1,9 +1,3 @@
-// Screenshot the open-world 3D harness in headless Chromium (WebGL through SwiftShader), with the
-// renderer's own counters when a shot asks for perf. Builds the bundles first if missing.
-// Usage: node scripts/shots-open3d.mjs [--out DIR] [--only a,b] [--size 1280x720] [--q name:query ...]
-//        [--flesh] (every query on the dev variant with every fleshing-out system on)
-//        [--camera overhead|chase|first] (every query in that camera; names get the mode)
-// Run it through scripts/heavy.sh --browser: only one headless browser may run on the machine.
 import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -45,7 +39,6 @@ export const SHOTS_OPEN = [
   ["vale_noon_turned", `${V}&hour=10&build=1&yaw=140`],
   ["vale_noon_low", `${V}&hour=12&build=1&quality=low&perf=120`],
   ["vale_noon_perf", `${V}&hour=12&build=1&perf=120`],
-  // The real sim (S1 open core) on the same world: its clock, streaming and ambient spawns.
   ["city_sim", `${C}&sim=1&t=8`],
   ["vale_sim", `${V}&sim=1&t=8`],
 ];

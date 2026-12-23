@@ -1,4 +1,3 @@
-/** Test helpers for the open-world checks. */
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
 

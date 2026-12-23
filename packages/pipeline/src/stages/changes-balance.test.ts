@@ -3,11 +3,6 @@ import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { balanceLines } from "./changes-lost";
 
-/**
- * Issue #48, seen again in round C: auto-balance raised what four enemies deal by a quarter and
- * lowered a boss's, and the creator's list of changes said nothing; a real player lost a life to
- * four of those hits. The stored bundles of that round are read here as they shipped.
- */
 const stored = (slug: string): { spec: GameSpec; balance: Record<string, number> } => {
   const j = JSON.parse(readFileSync(new URL(`../../../../docs/study/2026-12-16/data/${slug}/bundle.json`, import.meta.url), "utf8"));
   return { spec: parseSpec(j.spec), balance: j.balance };

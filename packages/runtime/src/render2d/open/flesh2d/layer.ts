@@ -1,14 +1,3 @@
-/**
- * The 2D fallback's layer for the fleshed-out open-world systems (docs/FLESHOUT.md): it draws
- * the plan of plan.ts (bubbles, badges, sight cones, the street event beacon, the tail marker,
- * the fishing line, crops by stage) and a crack over a block being mined, and fires the
- * one-shot effects of events.ts. Thin Pixi code over those pure modules.
- *
- * Cheap on purpose (weak devices): every shape is built once and then only moved, tinted and
- * faded; a cone is rebuilt only when its range or width changes, a crop only when its stage
- * does, a bubble only when its line does. Things on the ground sit in the sorted world layer
- * under the entities; bubbles and icons go in the overlay above the lighting so they read at night.
- */
 import { Container, Graphics, Sprite, Text, Texture } from "pixi.js";
 import type { SimEvent, SimState } from "@gen/spec";
 import { T, type SceneCtx } from "../../context";
@@ -19,7 +8,6 @@ import { MAX_CONES, cropLook, emptyPlan, fanPoints, planFlesh, type BadgeKind } 
 
 const GROUND_Z = -1e7 + 2;
 const CALM = 0xffc94a, ALARM = 0xff3b30;
-/** Seconds a bubble takes to fade in and out; a crack lasts this long after the last hit. */
 const BUBBLE_FADE = 0.18, CRACK_HOLD = 1.4;
 
 function lerpColor(a: number, b: number, t: number): number {
@@ -51,7 +39,6 @@ function heart(): Graphics {
 }
 const RING_TINT: Record<BadgeKind, number> = { ally: COL.ally, down: COL.down, tame: COL.tame };
 
-/** Jagged cracks from an impact point near the middle of a tile (tile-local units). */
 function crackShape(): Graphics {
   const g = new Graphics();
   const c = [0.52, 0.46];
@@ -87,7 +74,6 @@ export class FleshLayer {
   private bobberAt: { x: number; y: number } | null = null;
   private readonly pts: number[] = [];
   private t = 0;
-  /** Open sky between islands: no fishing line or splash over it. */
   private readonly sky: ((x: number, y: number) => boolean) | null;
 
   constructor(private readonly ctx: SceneCtx, private readonly layer: Container, overlay: Container) {
@@ -109,7 +95,6 @@ export class FleshLayer {
     this.beaconRing.visible = this.beaconIcon.visible = this.tail.visible = this.line.visible = this.bobber.visible = false;
   }
 
-  /** Events first (effects through `fx`), then the plan of this frame's state. */
   frame(state: SimState, events: readonly SimEvent[], dt: number, fx: FleshFx | null): void {
     this.t += dt;
     if (fx) {
@@ -171,7 +156,6 @@ export class FleshLayer {
       const b = this.bubble(pb.id);
       b.seen = true;
       if (b.line !== pb.text) {
-        // The sim's own line, as written; wrapped to at most three short lines.
         b.line = pb.text;
         b.text.text = wrapBubble(pb.text).join("\n");
         const w = b.text.width + 22, h = b.text.height + 12;
@@ -286,10 +270,8 @@ export class FleshLayer {
         g.key = key;
         const look = cropLook(stage, stages);
         g.g.clear();
-        // Tilled soil over the cell (library crop art shows one stage only), then five stalks.
         g.g.rect(T * 0.04, -T * 0.86, T * 0.92, T * 0.92).fill(0x6a4a2c);
         for (let k = 0; k < 3; k++) g.g.rect(T * 0.08, -T * (0.74 - k * 0.3), T * 0.84, T * 0.06).fill({ color: 0x3e2a18, alpha: 0.6 });
-        // Five stalks from the bottom of the cell, gold heads when ripe.
         for (let k = 0; k < 5; k++) {
           const sx = (0.14 + k * 0.18) * T, lean = (k % 2 ? 0.04 : -0.04) * T;
           const top = -look.h * (0.85 + 0.15 * (((k * 7) % 3) / 2)) * T;
@@ -343,7 +325,6 @@ export class FleshLayer {
     }
   }
 
-  /** Counts for the renderer's stats and tests. */
   get count(): number {
     return this.bubbles.size + this.plan.nBadges + this.plan.nCones;
   }

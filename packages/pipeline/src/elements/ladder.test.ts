@@ -1,8 +1,3 @@
-/**
- * The repair ladder and gameplay elements: with elements on, the first cut keeps a proven
- * library behaviour and drops a hand-written one; the "plain" step drops what was kept.
- * Without the keep rule, trim cuts every behaviour, as it always did.
- */
 import { describe, expect, it } from "vitest";
 import { REGIONAL_FIXTURES as FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
@@ -12,7 +7,6 @@ import { decompile } from "../compile/decompile";
 import { isLibraryBehavior } from "../compile/elements";
 import { plainFix, trimFix, trimFixKeeping } from "../stages/fixes";
 
-/** The top fixture with a library element on its first enemy and a hand-written behaviour on its second. */
 function game(): GameSpec {
   const spec = FIXTURES.top_lanternfox!;
   const d = decompile(spec);

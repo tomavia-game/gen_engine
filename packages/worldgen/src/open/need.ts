@@ -1,9 +1,3 @@
-/**
- * What kind of site a landmark needs, from its point-of-interest kind, its words
- * and its district: a building on a street, an open square or park, a spot on
- * the road (race starts), a pier, the end of a pier (a lighthouse), a clearing
- * in the wilds, or the crossing of a sealed border (a cave mouth, a gate).
- */
 import type { Landmark } from "@gen/spec";
 import type { District, OpenGen } from "./gen";
 

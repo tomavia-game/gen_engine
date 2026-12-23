@@ -1,17 +1,3 @@
-/**
- * Side-view navigation with real physics.
- *
- * A platform graph is built from the live collision: a segment is a run of
- * cells a body can stand on at one height; moving platforms are extra nodes.
- * Edges between segments are optimistic estimates from the player's jump
- * envelope. A* picks a route of segments; each hop is then executed by
- * searching short macro-actions (run to a take-off point, jump with some hold,
- * steer, dash, double jump, wall-jump, drop through) with the simulation
- * itself as the forward model: a trial is kept when the player lands where the
- * route wants, and rolled back otherwise. A hop no candidate achieves removes
- * its edge, and the route is planned again; when no route remains the target
- * is reported unreachable with what was tried.
- */
 import { Button, Flag, NO_INPUT, SIDE, Tile, sideEnvelope, type EntityView, type InputFrame } from "@gen/spec";
 import type { Bot } from "./bot";
 import { AStar, LiveGrid } from "./grid";
@@ -23,28 +9,23 @@ interface Seg {
   y: number;
   x0: number;
   x1: number;
-  /** Support is a falling platform: do not linger. */
   transient: boolean;
   oneway: boolean;
 }
 
 interface Plat {
   id: number;
-  /** Live entity ref. */
   ref: string;
-  /** Top-centre path points. */
   path: { x: number; y: number }[];
   w: number;
 }
 
-/** A person who misses one jump this often has met a jump that is too tight for them (Bot.tightJumps). */
 export const HUMAN_MISSES = 5;
 
 interface Macro {
   takeoff: number;
   jump: boolean;
   hold: number;
-  /** Air steering: "toward" the landing point, or hold `dir`. */
   steer: "toward" | "hold";
   dir: number;
   delay: number;
@@ -54,11 +35,8 @@ interface Macro {
   drop: boolean;
   wait: number;
   ladder: number;
-  /** Ride a platform: hop toward the live platform. */
   plat: string;
-  /** Swim up this water column (stroke with jump) to the landing; -1 when not swimming. */
   swim: number;
-  /** Ground-pound through a weak floor at this column on the way down; -1 when not. */
   pound: number;
 }
 
@@ -72,10 +50,8 @@ export class SideNav {
   private segAt!: Int32Array;
   private byRow = new Map<number, Seg[]>();
   private edgeCache = new Map<number, { to: number; cost: number }[]>();
-  /** Hops no tested jump achieved, with the tick they failed; they are retried after a while. */
   private failedEdges = new Map<string, number>();
   private expireT = 0;
-  /** Set while a foe near the take-off point should be dealt with before testing jumps. */
   clearFirst = 0;
   private deferT = 0;
   private wallCol = new Map<string, number>();
@@ -100,7 +76,6 @@ export class SideNav {
 
   private envKey = "";
   private envCache!: ReturnType<typeof sideEnvelope>;
-  /** Abilities assumed held while asking what route an ability would open (see `blockers`). */
   private extra: string[] = [];
   private has(a: string): boolean {
     return this.bot.hasAbility(a) || this.extra.includes(a);
@@ -126,18 +101,14 @@ export class SideNav {
     this.routeT = -999;
   }
 
-  /* --------------------------------------------------------------- graph */
-
   private build(gatesOpen = false): void {
     const bot = this.bot;
     const a = bot.area;
     this.grid = new LiveGrid(a, bot.sim);
     const g = this.grid;
-    // Doors the player can open by walking up to them count as open.
     for (const [cell, d] of bot.doorCells()) {
       if (g.t[cell] !== Tile.Solid) continue;
       if (d.gate && (gatesOpen || bot.canPassGate(d.gate)) && d.gate.kind !== "clear") g.t[cell] = Tile.Empty;
-      // A plain door opens by hand (the navigator presses interact at it).
       if (!d.gate && !d.room) g.t[cell] = Tile.Empty;
     }
     const w = a.w;
@@ -168,9 +139,7 @@ export class SideNav {
         this.plats.push({ id: -1, ref: s.ref, path: path.map((p) => ({ x: p.x, y: p.y })), w: pw });
       }
     }
-    // A breakable wall is a way through for a player who can hit it (the navigator swings at it).
     const smash = bot.canFight();
-    // A breakable floor (open below) gives way only to a ground pound; a sideways swing does not reach it.
     const free = (x: number, y: number) => {
       if (y < 0) return true;
       const t = g.at(x, y);
@@ -203,7 +172,6 @@ export class SideNav {
       }
     }
     this.plats.forEach((p, i) => (p.id = this.segs.length + i));
-    // Narrow shafts (at most five cells between walls) can be climbed by wall jumps.
     this.shaft = new Uint8Array(w * h);
     for (let y = 0; y < h; y++) {
       let x = 0;
@@ -245,7 +213,6 @@ export class SideNav {
     return id >= this.segs.length;
   }
 
-  /** Rough reachability from the jump envelope; trials prove or refute it. */
   private canHop(rise: number, gap: number): boolean {
     const env = this.env;
     const maxRise = env.maxClimb + 0.4;
@@ -254,7 +221,6 @@ export class SideNav {
     return gap <= reach;
   }
 
-  /** Hops near the edge of the envelope cost much more, so easy chains are preferred over heroic jumps. */
   private hopCost(A: Seg, B: Seg, rise: number, gap: number): number {
     const env = this.env;
     const easyRise = env.jumpHeight * 0.8;
@@ -265,13 +231,7 @@ export class SideNav {
     return c;
   }
 
-  /**
-   * A column to wall-jump up from A to B: every row above plain jump height is
-   * free and either in a narrow shaft or beside a wall. -1 when none.
-   */
   private wallColumn(A: Seg, B: Seg): number {
-    // 70% of a plain jump first, as always; a shaft entered at floor level (its mouth open on both
-    // sides just above the floor, #97) gets the fuller first jump, which reaches above the mouth.
     const c = this.wallColumnAt(A, B, 0.7);
     return c >= 0 ? c : this.wallColumnAt(A, B, 0.9);
   }
@@ -292,11 +252,6 @@ export class SideNav {
     return -1;
   }
 
-  /**
-   * A column to swim up from A to the higher B: open from A's floor to above
-   * B, with water reaching B's height (strokes lift the swimmer to the surface,
-   * from where B is a step). -1 when none or the player cannot swim.
-   */
   private swimColumn(A: Seg, B: Seg): number {
     if (!this.has("swim")) return -1;
     const x0 = Math.max(0, A.x0, B.x0 - 3);
@@ -317,14 +272,12 @@ export class SideNav {
     return best;
   }
 
-  /** A breakable tile with open space under it: a weak floor to pound through. */
   private floorBreak(x: number, y: number): boolean {
     if (this.grid.at(x, y) !== Tile.Breakable) return false;
     const below = this.grid.at(x, y + 1);
     return below !== Tile.Solid && below !== Tile.Breakable && below !== Tile.OneWay;
   }
 
-  /** A weak-floor column between A and the lower B to pound through, or -1. */
   private poundCol(A: Seg, B: Seg): number {
     if (!this.has("ground_pound") || B.y <= A.y) return -1;
     const x0 = Math.max(0, Math.max(A.x0, B.x0) - 4);
@@ -338,11 +291,6 @@ export class SideNav {
     return t === Tile.Solid || (t === Tile.Breakable && !(this.has("ground_pound") && this.floorBreak(x, y)));
   }
 
-  /**
-   * A cheap proof that no jump connects A and B: a wall column across the gap
-   * with no two free rows in the band a jump could use, or (stacked segments)
-   * no column to rise or drop through.
-   */
   private corridorBlocked(A: Seg, B: Seg): boolean {
     const env = this.env;
     const top = Math.min(A.y, B.y) - Math.ceil(env.maxClimb) - 3;
@@ -359,7 +307,6 @@ export class SideNav {
     const hi = Math.max(A.x0, B.x0) - 1;
     if (lo <= hi) {
       for (let x = lo; x <= hi; x++) if (!bandFree(x, top, bottom)) return true;
-      // Between two heights the body passes some column of the gap (or the edge of the lower ledge) top to bottom.
       const hiY = Math.min(A.y, B.y);
       const loY = Math.max(A.y, B.y);
       if (loY - hiY >= 1) {
@@ -375,7 +322,6 @@ export class SideNav {
       }
       return false;
     }
-    // Stacked: some column in or beside the overlap must be open between the two heights.
     const x0 = Math.max(A.x0, B.x0) - 1;
     const x1 = Math.min(A.x1, B.x1) + 1;
     const ya = Math.min(A.y, B.y);
@@ -413,7 +359,6 @@ export class SideNav {
           const rise = A.y - B.y;
           if (gap > 16) continue;
           if (!this.canHop(rise, gap)) {
-            // Too high for a jump: a water column to swim up, a wall or a narrow shaft to wall-jump up.
             if (rise > 0 && gap <= 4) {
               const sc = this.swimColumn(A, B);
               if (sc >= 0) {
@@ -433,7 +378,6 @@ export class SideNav {
           add(B.id, this.hopCost(A, B, rise, gap));
         }
       }
-      // Ladders: every segment the ladder column touches, from the floor under it to its top.
       for (const L of this.ladders) {
         if (L.c < A.x0 - 1 || L.c > A.x1 + 1 || A.y < L.top || A.y > L.bottom + 1) continue;
         for (let y = L.top; y <= L.bottom + 1; y++) {
@@ -466,9 +410,6 @@ export class SideNav {
     return out;
   }
 
-  /* -------------------------------------------------------------- where */
-
-  /** The node the player stands on, or -1 in the air. */
   current(): number {
     const me = this.bot.me();
     if (!(me.flags & Flag.Grounded)) return -1;
@@ -499,7 +440,6 @@ export class SideNav {
       if (ex) {
         const cy = s.y - SIDE.bodyH / 2;
         if (cy >= ex.rect.y - 0.01 && cy <= ex.rect.y + ex.rect.h + 0.01 && s.x1 + 1 > ex.rect.x && s.x0 < ex.rect.x + ex.rect.w) return true;
-        // A roof exit at the top of a ladder: the segment at the ladder's foot will do.
         return this.exitLadder(s, ex.rect) >= 0;
       }
     }
@@ -521,13 +461,6 @@ export class SideNav {
     }, 20_000);
   }
 
-  /**
-   * What stands in the way when no route exists: gates of closed doors (found
-   * by planning as if every door were open), else an ability the player does
-   * not hold yet but the game can grant (found by planning with it), such as
-   * swimming under a wall or wall-jumping up a shaft. A player who sees the
-   * ability's chest nearby fetches it first; so does the bot.
-   */
   private blockers(from: number, tx: number, ty: number, r: number, exit: boolean): GateRef[] {
     const doors = this.doorBlockers(from, tx, ty, r, exit);
     return doors.length ? doors : this.abilityBlockers(from, tx, ty, r, exit);
@@ -535,9 +468,6 @@ export class SideNav {
 
   private abilityBlockers(from: number, tx: number, ty: number, r: number, exit: boolean): GateRef[] {
     const bot = this.bot;
-    // While a beaten boss's arena is still opening (its health is gone, its doors have not moved yet) the way on
-    // is shut for a moment. A move the player lacks is not what is missing then (#230: the bot decided the next
-    // boss needed a dash, walked back for its chest and was shut out by the next wave's door, on a flat floor).
     const boss = bot.sim.state.boss;
     if (boss && boss.hp <= 0) return [];
     const old = this.node(from);
@@ -572,7 +502,6 @@ export class SideNav {
     const saved = { grid: this.grid, segs: this.segs, plats: this.plats, segAt: this.segAt, byRow: new Map(this.byRow), astar: this.astar };
     const old = this.node(from);
     this.build(true);
-    // Segment ids change when doors open: find the start again by position.
     const start = "path" in old ? -1 : this.segAt[old.y * this.grid.w + old.x0] ?? -1;
     const path = start >= 0 ? this.plan(start, tx, ty, r, exit) : null;
     const out: GateRef[] = [];
@@ -591,7 +520,6 @@ export class SideNav {
           if (x >= xa && x <= xb && y >= ya && y <= yb && !out.some((g) => g.kind === d.gate!.kind && g.ref === d.gate!.ref)) out.push(d.gate!);
         }
       }
-      // A door the route walks through without hopping (inside one segment span) also blocks.
       for (const id of path) {
         const s = this.node(id);
         if ("path" in s) continue;
@@ -607,7 +535,6 @@ export class SideNav {
     return out;
   }
 
-  /** Is it safe to take a step in this direction (ground ahead, or a short drop)? */
   safeStep(dir: number): boolean {
     const me = this.bot.me();
     if (!(me.flags & Flag.Grounded)) return true;
@@ -621,8 +548,6 @@ export class SideNav {
     return false;
   }
 
-  /* -------------------------------------------------------------- drive */
-
   drive(tx: number, ty: number, r: number, exit = false): Drive {
     this.refresh();
     const bot = this.bot;
@@ -630,11 +555,9 @@ export class SideNav {
     if (!exit && Math.hypot(me.x - tx, me.y - ty) <= r && me.flags & Flag.Grounded) return { kind: "arrived" };
     const cur = this.current();
     if (cur < 0 && me.anim === "climb") {
-      // On a ladder: keep climbing toward the target's height (an exit above, or the next floor).
       return { kind: "move", input: { ...NO_INPUT, moveY: ty < me.y - 0.5 ? -1 : 1 } };
     }
     if (cur < 0) {
-      // Airborne or on something unmapped: let physics settle, steering gently toward the target.
       this.airT++;
       if (this.airT > 240) {
         this.airT = 0;
@@ -643,7 +566,6 @@ export class SideNav {
       return { kind: "move", input: { ...NO_INPUT, moveX: me.flags & Flag.Grounded ? Math.sign(tx - me.x) : 0 } };
     }
     this.airT = 0;
-    // Failed hops get another chance after a while (an enemy or a timed hazard may have spoiled them).
     if (bot.tick - this.expireT > 120) {
       this.expireT = bot.tick;
       let any = false;
@@ -654,7 +576,6 @@ export class SideNav {
       if (any) this.edgeCache.clear();
     }
     const goalKey = `${Math.round(tx * 2)},${Math.round(ty * 2)},${r},${exit}`;
-    // A route that just failed from here is not planned again every tick.
     if (this.fail && this.fail.goal === goalKey && this.fail.from === cur && bot.tick - this.fail.t < 45) return { kind: "unreachable", note: this.lastNote };
     if (goalKey !== this.routeGoal || bot.tick - this.routeT > 120 || this.route[0] !== cur) {
       this.routeGoal = goalKey;
@@ -680,7 +601,6 @@ export class SideNav {
     return this.openDoors(this.hop(cur, next, tx, ty));
   }
 
-  /** Moving into a closed plain door: press interact now and then. */
   private openDoors(d: Drive): Drive {
     if (d.kind !== "move" || !d.input.moveX) return d;
     const bot = this.bot;
@@ -691,7 +611,6 @@ export class SideNav {
     if (door && !door.gate && !door.room && bot.sim.solidAt(x + 0.5, y + 0.5) && (bot.tick & 15) === 0) {
       return { kind: "move", input: { ...d.input, buttons: d.input.buttons | Button.Interact } };
     }
-    // A breakable wall in the way: swing at it.
     for (const yy of [y, y - 1]) {
       if (bot.area.tiles[yy * this.grid.w + x] === Tile.Breakable && bot.sim.solidAt(x + 0.5, yy + 0.5)) {
         return { kind: "move", input: { ...d.input, buttons: (bot.tick & 7) === 0 ? d.input.buttons | Button.Attack : d.input.buttons } };
@@ -700,7 +619,6 @@ export class SideNav {
     return d;
   }
 
-  /** A ladder column inside the exit rect that rises from this segment's floor to the rect, or -1. */
   private exitLadder(s: Seg, r: { x: number; y: number; w: number; h: number }): number {
     for (const L of this.ladders) {
       if (L.c < r.x || L.c >= r.x + r.w || L.c < s.x0 - 1 || L.c > s.x1 + 1) continue;
@@ -709,7 +627,6 @@ export class SideNav {
     return -1;
   }
 
-  /** On the goal segment: walk to the target x (or into the exit). */
   private walkOn(cur: number, tx: number, exit: boolean): Drive {
     const me = this.bot.me();
     if (this.isPlat(cur)) return { kind: "move", input: NO_INPUT };
@@ -729,8 +646,6 @@ export class SideNav {
     return { kind: "move", input: { ...NO_INPUT, moveX: Math.abs(dx) < 0.6 ? Math.sign(dx) * 0.5 : Math.sign(dx) } };
   }
 
-  /** Execute one hop of the route: walk near the take-off, then test macros until one lands. */
-  /** With a person at the controls: misses per hop (after HUMAN_MISSES the jump is reported as tight and then made). */
   private readonly misses = new Map<string, number>();
 
   private hop(from: number, to: number, tx: number, ty: number): Drive {
@@ -742,13 +657,11 @@ export class SideNav {
     const goalX = this.isPlat(to) ? this.platPoint(this.node(to) as Plat, A).x : this.landX(this.segs[to]!, me.x, tx);
     const goalY = this.isPlat(to) ? this.platPoint(this.node(to) as Plat, A).y : this.segs[to]!.y;
     const take = this.takeoffs(A, to, goalX, goalY);
-    // Walk (no trials) until close to the first take-off point.
     const t0 = take[0]!;
     if (Math.abs(me.x - t0) > 3 && !A.transient) {
       const dir = Math.sign(t0 - me.x);
       return { kind: "move", input: { ...NO_INPUT, moveX: dir } };
     }
-    // A foe close to the take-off spoils every trial: deal with it first (for a while).
     const foe = bot.state.entities.some((e) => (e.kind === "enemy" || e.kind === "boss") && e.hp > 0 && (e.flags & Flag.Hostile) && !(e.flags & Flag.Hidden) && Math.abs(e.x - me.x) < 6 && Math.abs(e.y - me.y) < 4);
     if (foe && this.deferT < 300) {
       this.deferT++;
@@ -766,10 +679,6 @@ export class SideNav {
       if (bot.trialsLeft <= 0) break;
       const human = bot.human;
       if (human && m.jump && !m.plat && m.ladder < 0 && m.swim < 0 && (this.misses.get(key) ?? 0) < HUMAN_MISSES) {
-        // A person: the bot works out a jump that lands; their press comes a little early or late (the
-        // take-off shifts by that much running distance). A miss costs the time of the fall and of getting
-        // back, and they try again; the jump itself is then made as worked out, so the route the bot was
-        // proven on stays the route (what the fall would have cost in health is not counted).
         const saved = bot.sim.save();
         let lands = false;
         bot.trial(() => {
@@ -802,7 +711,6 @@ export class SideNav {
         return { kind: "acted" };
       }
     }
-    // Nothing worked: drop the edge and plan again.
     this.failedEdges.set(key, bot.tick);
     this.edgeCache.delete(from);
     this.routeT = -999;
@@ -826,7 +734,6 @@ export class SideNav {
     return best;
   }
 
-  /** Where to aim to land on B: the point of B nearest the player, a little inside. */
   private landX(B: Seg, fromX: number, tx: number): number {
     const inside = (x: number) => Math.max(B.x0 + 0.6, Math.min(B.x1 + 1 - 0.6, x));
     if (B.x1 - B.x0 < 1) return (B.x0 + B.x1 + 1) / 2;
@@ -847,7 +754,6 @@ export class SideNav {
     else if (gx < lo) add(lo + 0.1);
     else {
       add(gx);
-      // Jumping up through a ceiling needs a gap: try under each end of the target as well.
       const B = this.isPlat(to) ? null : this.segs[to]!;
       if (B && gy < A.y) {
         add(B.x0 - 0.4);
@@ -910,9 +816,7 @@ export class SideNav {
       return out;
     }
     if (rise <= 0.01) {
-      // Same height or lower: walking off or a small hop first.
       if (rise < -0.5) add({ jump: false });
-      // Drop through a one-way part of this floor above the target.
       const oc = this.onewayCol(A, B, gx);
       if (oc >= 0) add({ drop: true, takeoff: oc + 0.5 });
       add({});
@@ -941,10 +845,8 @@ export class SideNav {
       add({ wall: true, steer: "hold", dir: -dir });
       for (const t of take.slice(1)) add({ wall: true, takeoff: t });
     }
-    // A ladder column between the two.
     const lc = this.ladderBetween(A, B);
     if (lc >= 0) add({ ladder: lc, takeoff: lc + 0.5, jump: false });
-    // Timed obstacles (crushers, saws, moving gaps): wait a little and try the basics again.
     for (const wait of [20, 50, 90]) {
       add({ wait });
       if (has("dash")) add({ wait, dashAt: 18 });
@@ -953,12 +855,10 @@ export class SideNav {
     return out.slice(0, 40);
   }
 
-  /** A one-way cell of A's floor over B (nearest to x), or -1. */
   private onewayCol(A: Seg, B: Seg, x: number): number {
     let best = -1;
     for (let c = Math.max(A.x0, B.x0); c <= Math.min(A.x1, B.x1); c++) {
       if (this.grid.at(c, A.y) !== Tile.OneWay) continue;
-      // The whole body must fit over one-way cells.
       if (this.grid.at(c - 1, A.y) !== Tile.OneWay && this.grid.at(c + 1, A.y) !== Tile.OneWay) continue;
       if (best < 0 || Math.abs(c + 0.5 - x) < Math.abs(best + 0.5 - x)) best = c;
     }
@@ -977,10 +877,6 @@ export class SideNav {
     return -1;
   }
 
-  /**
-   * Play one macro on the live sim (inside a trial). True when the player
-   * lands on the target or on a node further along the route, unhurt by hazards.
-   */
   private runMacro(m: Macro, from: number, to: number, gx: number, later: Set<number>): boolean {
     const bot = this.bot;
     let phase: "wait" | "approach" | "air" | "ladder" = m.wait > 0 ? "wait" : m.ladder >= 0 ? "ladder" : "approach";
@@ -999,7 +895,6 @@ export class SideNav {
         if (bot.state.mode === "transition") return later.size > 0 && to === this.route[this.route.length - 1];
         return false;
       }
-      // Teleported back by a hazard.
       if (Math.abs(me.x - lastX) > 1.6 || Math.abs(me.y - lastY) > 1.6) return false;
       lastX = me.x;
       lastY = me.y;
@@ -1008,14 +903,12 @@ export class SideNav {
       if (phase === "wait") {
         if (++waited >= m.wait) phase = m.ladder >= 0 ? "ladder" : "approach";
         if (m.plat) {
-          // Stand at the take-off point while waiting.
           const dx = m.takeoff - me.x;
           if (Math.abs(dx) > 0.2) input.moveX = Math.sign(dx) * (Math.abs(dx) < 0.6 ? 0.5 : 1);
         }
       } else if (phase === "ladder") {
         const dx = m.ladder + 0.5 - me.x;
         const goingUp = this.nodeY(to) < this.segs[from]!.y;
-        // Hold up (or down) while stepping over: the climb catches as soon as the body is in the ladder's column.
         if (Math.abs(dx) > 0.15 && me.anim !== "climb") input.moveX = Math.sign(dx) * 0.6;
         input.moveY = goingUp ? -1 : 1;
         if (t > 30 && grounded && me.anim !== "climb" && Math.abs(me.y - startY) > 0.5) return this.landedOk(to, later);
@@ -1055,7 +948,6 @@ export class SideNav {
         }
       } else {
         airT++;
-        // Jump held for `hold` ticks.
         if (m.jump && held > 0 && held < m.hold) {
           input.buttons |= Button.Jump;
           held++;
@@ -1081,7 +973,6 @@ export class SideNav {
           input.moveX = Math.sign(steerX - me.x) || m.dir;
         }
         if (m.pound >= 0 && airT >= 8) {
-          // Over the weak floor (or once falling): hold down and strike to slam through it.
           const over = Math.abs(me.x - (m.pound + 0.5)) < 1.2;
           if (over || me.vy > 0) {
             input.moveY = 1;
@@ -1090,7 +981,6 @@ export class SideNav {
           if (!over) input.moveX = Math.sign(m.pound + 0.5 - me.x);
         }
         if (m.swim >= 0) {
-          // Stroke whenever the body is in water (release between strokes); steer up the column, then onto the landing.
           const inWater = this.grid.at(Math.floor(me.x), Math.floor(me.y - SIDE.bodyH / 2)) === Tile.Water;
           if (inWater && airT % 12 === 0) input.buttons |= Button.Jump;
           else if (inWater && airT % 12 > m.hold / 2) input.buttons &= ~Button.Jump;
@@ -1104,7 +994,6 @@ export class SideNav {
             wallLock--;
             input.moveX = wallLock > 4 ? -this.lastWall : this.lastWall * 0.0;
           } else if (side !== 0 && me.vy > -3) {
-            // Kick off: release then press jump.
             if (bot.held & Button.Jump) input.buttons &= ~Button.Jump;
             else {
               input.buttons |= Button.Jump;
@@ -1114,8 +1003,6 @@ export class SideNav {
               held = 1;
             }
           } else if (side === 0 && airT > 4) {
-            // Zig-zag up a shaft: head for the opposite wall when it is close, else back to the one we left.
-            // Near the target height, steer for the landing instead.
             const nearTop = me.y - this.nodeY(to) < 2.2;
             if (nearTop || this.lastWall === 0) input.moveX = Math.sign(gx - me.x);
             else input.moveX = this.wallWithin(me, -this.lastWall, 5) ? -this.lastWall : this.lastWall;
@@ -1125,7 +1012,6 @@ export class SideNav {
           const node = this.current();
           if (node === to || later.has(node)) return bot.state.stats.deaths === startDeaths;
           if (m.pound >= 0 && node < 0 && airT < 200) {
-            // Standing on the weak floor itself: hop and slam again.
             input.buttons |= Button.Jump;
             bot.step(input);
             t++;
@@ -1174,7 +1060,6 @@ export class SideNav {
     return 0;
   }
 
-  /** On a moving platform: stay on it, and test hops off toward the next node now and then. */
   private ride(from: number, to: number, key: string): Drive {
     const bot = this.bot;
     const P = this.node(from) as Plat;
@@ -1190,7 +1075,6 @@ export class SideNav {
       this.routeT = -999;
       return { kind: "move", input: NO_INPUT };
     }
-    // Close enough to try?
     const near = Math.max(0, B.x0 - me.x, me.x - (B.x1 + 1)) < this.env.maxGap + 1 && me.y - B.y > -this.env.maxClimb - 0.5 && me.y - B.y < 8;
     if (near && n % 8 === 0 && bot.trialsLeft > 0) {
       const later = new Set(this.route.slice(1));
@@ -1204,7 +1088,6 @@ export class SideNav {
         }
       }
     }
-    // Stay centred on the platform.
     const dx = pe ? pe.x - me.x : 0;
     return { kind: "move", input: { ...NO_INPUT, moveX: Math.abs(dx) > 0.5 ? Math.sign(dx) * 0.4 : 0 } };
   }

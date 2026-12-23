@@ -1,14 +1,9 @@
-/**
- * Items: pickups, inventory, the quick slot and ITEM_KINDS effects.
- */
 import type { Item } from "@gen/spec";
 import type { Game } from "../game";
 import { applyUpgrade } from "./progression";
 
 export interface ItemKindImpl {
-  /** Effect on pickup. Return true when the item also goes into the inventory. */
   gain(g: Game, item: Item, n: number): boolean;
-  /** Quick-slot use. Return true when used (and one is consumed). */
   use?(g: Game, item: Item): boolean;
 }
 
@@ -34,7 +29,6 @@ const WEAPON_FAMILY: Record<string, string> = {
   thrown_bomb: "ranged", boomerang: "ranged", auto_shot: "ranged", orbit: "passive", aura: "passive", heal_pulse: "special", none: "none",
 };
 
-/** Equip a weapon into the slot it best fits: same family first, then an empty slot, else secondary. */
 export function equipWeapon(g: Game, weaponId: string): void {
   const w = g.spec.weapons.find((x) => x.id === weaponId);
   if (!w) return;
@@ -92,7 +86,6 @@ export const ITEM_KIND_IMPLS: Record<string, ItemKindImpl> = {
   },
 };
 
-/** Give n of an item with its kind's effect. Emits "pickup" and the item_collected trigger. */
 export function giveItem(g: Game, id: string, n = 1, at?: { x: number; y: number }, quiet = false): void {
   const item = g.spec.items.find((i) => i.id === id);
   if (!item || n <= 0) {
@@ -106,8 +99,6 @@ export function giveItem(g: Game, id: string, n = 1, at?: { x: number; y: number
     const inv = g.d.state.player.inventory;
     inv[id] = (inv[id] ?? 0) + amount;
   } else if (!(id in g.d.state.player.inventory)) {
-    // Used up on the spot (worn, eaten, learned): remembered so a collect objective can count it. Ammo keeps
-    // its rounds in the inventory itself and is counted there.
     const got = (g.d.gained ??= {});
     got[id] = (got[id] ?? 0) + amount;
   }
@@ -141,7 +132,6 @@ export function refreshQuickItem(g: Game): void {
   }
 }
 
-/** Use the quick-slot consumable (Button.Item). */
 export function useQuickItem(g: Game): boolean {
   const pv = g.d.state.player;
   refreshQuickItem(g);

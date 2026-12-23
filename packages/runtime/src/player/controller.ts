@@ -1,13 +1,3 @@
-/**
- * The game loop behind <GamePlayer>, kept free of React so it can be driven
- * and tested on its own:
- *
- *   input.read() -> sim.step() (fixed 60 Hz) -> renderer.frame() + audio.handle() + hud store
- *
- * Wires `createInput`, `createAudio` and the HUD store exactly as
- * contracts.ts describes, pauses when asked or when the tab is hidden, swaps
- * areas on `area` events and cleans everything up on destroy.
- */
 import type { BuiltWorld, CameraMode, ControlsSummary, GameSpec, ResolvedAssets, ResolvedControls, Sim, SimEvent, SimState } from "@gen/spec";
 import type { AudioEngine, CameraChoice, ControlsChoice, GamePlayerProps, GraphicsChoice, InputSource, Renderer, TelemetryChoice } from "../contracts";
 import { createRenderer2D } from "../render2d";
@@ -33,13 +23,8 @@ export type PlayerStatus = "loading" | "ready" | "nowebgl" | "error" | "lost";
 
 export interface PlayerCallbacks {
   onStatus(status: PlayerStatus, message?: string): void;
-  /** The HUD kit is ready (or gone, with null). */
   onHud(kit: { store: HudStoreImpl; input: InputSource } | null): void;
   onPaused(paused: boolean): void;
-  /**
-   * The renderer changed: "slow" when the first frames of 3D were too slow and the shell
-   * fell back to 2D, "failed" when 3D could not start, "choice" when the player picked it.
-   */
   onRenderer?(kind: RendererKind, reason: "slow" | "failed" | "choice"): void;
 }
 
@@ -60,28 +45,18 @@ export class PlayerController {
   private frameEvents: SimEvent[] = [];
   private cleanups: (() => void)[] = [];
   private seed: number;
-  /** #220: the run being played (0 first); its world and sim seed is seedOfRun(spec, run, seed). */
   private run = 0;
-  /** Host size and the canvas offset inside it, in CSS pixels; refreshed on resize. */
   private box = { w: 0, h: 0, ox: 0, oy: 0 };
 
   private canvas: HTMLCanvasElement;
-  /** Open world: the browser save slot (null for games that do not save). */
   saves: GameSaves | null = null;
-  /** Which renderer draws now. */
   kind: RendererKind = "2d";
-  /** The first frames of an automatically chosen 3D open world, for the fallback to 2D. */
   private watch: SlowFrameWatch | null = null;
-  /** A renderer switch is loading: the sim waits and nothing draws. */
   private switching = false;
   private unwatchContext: (() => void) | null = null;
-  /** The first renderer is mounted. */
   private ready = false;
-  /** The area the renderer was last told to show. */
   private areaShown = "";
-  /** Play telemetry (telemetry/collector.ts): null when off, which is all the frame loop checks. */
   private tel: Collector | null = null;
-  /** The pause menu's telemetry row; null when the host sends no telemetry (or in verification). */
   telemetry: TelemetryChoice | null = null;
 
   constructor(private host: HTMLElement, private props: GamePlayerProps, private cb: PlayerCallbacks) {
@@ -90,10 +65,8 @@ export class PlayerController {
     this.canvas = this.newCanvas();
   }
 
-  /** F1: the camera mode of a 3D open world (player/camera.ts). */
   private cameraMode: CameraMode;
 
-  /** F1: the camera choice for the pause menu and the cycle key. */
   readonly camera: CameraChoice = {
     current: () => this.cameraMode,
     modes: () => cameraModes(),
@@ -105,12 +78,10 @@ export class PlayerController {
     },
   };
 
-  /** True when the renderer in use has a camera choice (a 3D open world). */
   get hasCamera(): boolean {
     return !!this.spec.open && typeof this.renderer?.setCamera === "function";
   }
 
-  /** Tell the renderer and the control labels which camera is in use. */
   private applyCamera(): void {
     const r = this.renderer;
     const on = !!this.spec.open && typeof r?.setCamera === "function";
@@ -122,11 +93,6 @@ export class PlayerController {
     if (this.hasCamera) this.camera.set(nextCamera(this.cameraMode));
   };
 
-  /**
-   * Every renderer gets its own canvas: destroying a Pixi or three renderer loses its WebGL
-   * context for good, so reusing one canvas (React StrictMode remounts, a switch between 3D
-   * and 2D) would draw nothing.
-   */
   private newCanvas(): HTMLCanvasElement {
     const c = document.createElement("canvas");
     c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
@@ -134,7 +100,6 @@ export class PlayerController {
     return c;
   }
 
-  /** Create and start a renderer of a kind on a fresh canvas, showing the area the sim is in. */
   private async mount(kind: RendererKind): Promise<Renderer> {
     const { spec, assets } = this.props;
     const world = this.world!;
@@ -151,13 +116,11 @@ export class PlayerController {
       if (canvas !== prev) canvas.remove();
       throw e;
     }
-    // The previous renderer (if any) is already gone; its canvas goes too.
     if (canvas !== prev) prev.remove();
     this.canvas = canvas;
     return renderer;
   }
 
-  /** The 3D or 2D choice for the pause menu (open worlds only). */
   readonly graphics: GraphicsChoice = {
     current: () => this.kind,
     set: (kind) => {
@@ -167,18 +130,11 @@ export class PlayerController {
     },
   };
 
-  /**
-   * Swap renderers mid-game. The sim, input, audio and HUD stay; only the canvas and the
-   * renderer change, so the game state is untouched. A 3D renderer that fails to start
-   * leaves the game in 2D.
-   */
   async switchTo(kind: RendererKind, reason: "slow" | "failed" | "choice"): Promise<void> {
-    // Only once the first renderer is up (start() owns the first mount), and never two at once.
     if (this.switching || this.destroyed || !this.ready || (kind === this.kind && this.renderer)) return;
     this.switching = true;
     const old = this.renderer;
     this.renderer = null;
-    // The old renderer's context is released on purpose: not a "graphics device was reset".
     this.unwatchContext?.();
     this.unwatchContext = null;
     old?.destroy();
@@ -243,8 +199,6 @@ export class PlayerController {
       this.cb.onStatus("error", `This game could not be built: ${(e as Error).message}`);
       return;
     }
-    // "3d" is only valid with the top view; open worlds are 3D on capable devices (player/deps.ts),
-    // unless the host forces one or the player chose 2D in the pause menu.
     const first = initialRenderer(spec, this.props.renderer, this.props.renderer && this.props.renderer !== "auto" ? null : loadRendererPref());
     let renderer: Renderer;
     try {
@@ -252,7 +206,6 @@ export class PlayerController {
       this.kind = first.kind;
     } catch (e) {
       if (this.destroyed) return;
-      // An open world that cannot start 3D plays in 2D instead.
       let fallback: Renderer | null = null;
       if (spec.open && first.kind === "3d") {
         try {
@@ -279,7 +232,6 @@ export class PlayerController {
     this.bindContext();
 
     if (onShots) {
-      // Verification mode: no audio, no input, no HUD; capture and hand back.
       this.cb.onStatus("ready");
       const shots = await runShots({ sim: this.sim, world, renderer });
       if (!this.destroyed) onShots(shots);
@@ -302,16 +254,9 @@ export class PlayerController {
     this.raf = requestAnimationFrame(this.frame);
   }
 
-  /** The game's and the player's controls (player/controls.ts); null before the input exists. */
   private playerControls: PlayerControls | null = null;
-  /** The bindings this player last put in force for the labels, to take them back on destroy. */
   private bindingsShown: ResolvedControls | null = null;
 
-  /**
-   * The controls of this game on this device, and the bindings in force applied to the
-   * input and the labels before the first frame. The input is created once per run;
-   * a renderer switch or a restart keeps it and its bindings.
-   */
   private setupControls(): void {
     const input = this.input;
     const save = this.props.onSaveControls;
@@ -327,24 +272,20 @@ export class PlayerController {
 
   private applyBindings(resolved: ResolvedControls): void {
     const input = this.input;
-    // The keyboard-only fallback input keeps its fixed keys, so its labels stay the defaults.
     if (!isGameInput(input)) return;
     input.setBindings(resolved);
     setBindingsInForce(resolved);
     this.bindingsShown = resolved;
   }
 
-  /** The controls choice for the HUD (`HudProps.controls`), once the input exists. */
   get controls(): ControlsChoice | undefined {
     return isGameInput(this.input) ? this.playerControls?.choice : undefined;
   }
 
-  /** Which actions the game and this player rebound, without key names (play tracking). Null before the input exists. */
   controlsSummary(): ControlsSummary | null {
     return this.playerControls?.summary() ?? null;
   }
 
-  /** Live sim state, for tests and debugging tools. */
   get state(): SimState | null {
     return this.sim?.state ?? null;
   }
@@ -352,16 +293,13 @@ export class PlayerController {
   private frame = (now: number): void => {
     if (this.destroyed) return;
     this.raf = requestAnimationFrame(this.frame);
-    // While a renderer switch loads, the game waits.
     if (this.switching || !this.renderer) return;
     const sim = this.sim!, renderer = this.renderer, input = this.input!;
     const gap = now - this.last;
     const dt = Math.min(0.25, Math.max(0, gap / 1000));
     this.last = now;
-    // The first frames of an automatic 3D choice decide whether this device plays in 2D instead.
     if (this.watch && !this.paused && !this.hidden && this.watch.add(gap)) {
       this.watch = null;
-      // The switch drops the renderer now; this frame is skipped and the sim waits for the 2D one.
       void this.switchTo("2d", "slow");
       return;
     }
@@ -394,7 +332,6 @@ export class PlayerController {
         this.props.onEnd?.(e.result, sim.state);
       }
     }
-    // An area change without its event (a save loaded, a test or verification injection) still shows.
     const shown = sim.state.areaId;
     if (shown && shown !== this.areaShown) {
       const area = this.world!.areas[shown];
@@ -407,10 +344,8 @@ export class PlayerController {
     renderer.frame(sim.state, events, alpha, this.paused || this.hidden ? 0 : dt);
   };
 
-  /** The player's last landed hit (performance.now ms), for the crosshair's hit marker. */
   private lastHit = { at: Number.NEGATIVE_INFINITY, kill: false };
 
-  /** F1: what the crosshair overlay draws now (polled by `ui/camera/Crosshair.tsx` each frame). */
   crosshair = (): CrosshairStatus => {
     const input = this.input;
     const mode = this.hasCamera ? this.renderer?.view?.().mode : undefined;
@@ -420,7 +355,6 @@ export class PlayerController {
     return { show, hint, hitAge: (performance.now() - this.lastHit.at) / 1000, kill: this.lastHit.kill };
   };
 
-  /** Player's screen position, for mouse aiming. */
   private aimFrom(state: SimState): { x: number; y: number } | undefined {
     const pe = state.entities.find((e) => e.id === state.player.entity);
     return pe ? this.renderer!.worldToScreen(pe.x, pe.y - (this.spec.meta.view === "side" ? 0.75 : 0.5)) : undefined;
@@ -441,9 +375,7 @@ export class PlayerController {
   restart = (): void => {
     const createSim = resolveCreateSim();
     if (!createSim || !this.world || !this.renderer) return;
-    // Before the new sim: the recorder closes the run it was watching.
     this.tel?.signal({ t: "restart" });
-    // #220: after a fall in a game with run worlds, the next run is played in the next proven world.
     const run = runAfterRestart(this.spec, this.run, this.sim?.state.mode ?? "");
     let fresh = false;
     if (run !== this.run) {
@@ -455,7 +387,6 @@ export class PlayerController {
           fresh = true;
         }
       } catch {
-        // A world that cannot be built: the run is played again in the world it had.
       }
     }
     const world = this.world;
@@ -471,7 +402,6 @@ export class PlayerController {
     this.setPaused(false);
   };
 
-  /** #220: the renderer of the kind in use built again on the new run's world (a renderer draws one world). */
   private async remount(): Promise<void> {
     if (this.switching || this.destroyed) return;
     this.switching = true;
@@ -504,7 +434,6 @@ export class PlayerController {
     this.last = performance.now();
   }
 
-  /** A save was loaded into the sim (Continue): show its area and state. */
   private loaded = (): void => {
     const sim = this.sim;
     if (!sim || !this.world || !this.renderer) return;
@@ -515,20 +444,14 @@ export class PlayerController {
     this.store?.publish(sim.state, [], true);
   };
 
-  /** The built world, for the HUD's minimap and map (open worlds). */
   get builtWorld(): BuiltWorld | null {
     return this.world;
   }
 
-  /** The camera heading, for the HUD's minimap (F1: and its tilt and mode, for the crosshair). */
   view = (): { yaw: number; pitch?: number; mode?: CameraMode } => this.renderer?.view?.() ?? { yaw: 0 };
 
   setVolume = (music: number, sfx: number): void => this.audio?.setVolume(music, sfx);
 
-  /**
-   * World point to HUD coordinates (`HudProps.project`) through whichever renderer is
-   * active, with visibility judged against the HUD's bounds.
-   */
   project = (wx: number, wy: number): { x: number; y: number; visible: boolean } => {
     const r = this.renderer;
     const { w, h, ox, oy } = this.box;
@@ -540,13 +463,11 @@ export class PlayerController {
     return { x: ok ? x : 0, y: ok ? y : 0, visible: ok && x >= 0 && x <= w && y >= 0 && y <= h };
   };
 
-  /** The drawn top of an entity through the active renderer (`HudProps.drawnTop`), null when it does not say. */
   drawnTop = (entity: number): number | null => this.renderer?.drawnTop?.(entity) ?? null;
 
   private applySize = (): void => {
     const r = this.host.getBoundingClientRect();
     const c = this.canvas.getBoundingClientRect();
-    // The HUD root fills the host; the renderer works in canvas pixels.
     this.box = { w: r.width, h: r.height, ox: c.left - r.left, oy: c.top - r.top };
     if (r.width > 0 && r.height > 0) this.renderer?.resize(r.width, r.height, window.devicePixelRatio || 1);
   };
@@ -564,7 +485,6 @@ export class PlayerController {
     }
   }
 
-  /** Pixi restores a lost context by itself; show a notice meanwhile instead of a frozen frame. */
   private bindContext(): void {
     this.unwatchContext?.();
     const canvas = this.canvas;
@@ -578,23 +498,13 @@ export class PlayerController {
     };
   }
 
-  /** UI sounds from the HUD. */
   sound = (name: string): void => this.audio?.ui(name);
 
-  /** The HUD opened "What now?" (`HudProps.onHelp`). */
   help = (): void => this.tel?.signal({ t: "help" });
 
-  /**
-   * Play telemetry: only on the normal path (never with `onShots`) and only when the host gave
-   * an endpoint. The pause menu's row gets a choice whenever the host asked for telemetry, so
-   * a player who switched it off can switch it back on; the collector exists only while it is on.
-   * Rebound actions come from the controls summary (action ids only, never key names): the
-   * whole list of actions this player bound away from the game's own, at start and on each change.
-   */
   private startTelemetry(): void {
     const t = this.props.telemetry;
     if (!t || this.props.onShots || !this.props.gameId) return;
-    /** A switch-off this page remembers even when storage is blocked. */
     let offHere = false;
     this.telemetry = {
       enabled: () => !offHere && telemetryAllowed(),
@@ -617,21 +527,18 @@ export class PlayerController {
     if (unsub) this.cleanups.push(unsub);
   }
 
-  /** Tell the collector which actions this player has rebound (nothing when none ever were). */
   private tellRebound(): void {
     const sum = this.controlsSummary();
     if (!sum || !this.tel) return;
     this.tel.signal({ t: "rebound", actions: [...new Set([...sum.player.keyboard, ...sum.player.gamepad])].sort() });
   }
 
-  /** A collector with a fresh session id, or null when telemetry is not allowed. */
   private newCollector(): Collector | null {
     if (!this.world || !this.input || this.destroyed) return null;
     const tel = createCollector({
       spec: this.spec, world: this.world, props: this.props, createRecorder: resolveCreateRecorder(),
       inp: this.input.kind, r: this.kind, cam: this.hasCamera ? this.cameraMode : undefined,
     });
-    // Bindings changed in an earlier visit are in force from the start.
     const sum = this.controlsSummary();
     const rebound = sum ? [...new Set([...sum.player.keyboard, ...sum.player.gamepad])].sort() : [];
     if (tel && rebound.length) tel.signal({ t: "rebound", actions: rebound });
@@ -644,7 +551,6 @@ export class PlayerController {
       this.clock.reset();
       this.audio?.setPaused(this.hidden || this.paused);
     };
-    // Audio can only start from a user gesture.
     const gesture = () => {
       void this.audio?.resume();
       window.removeEventListener("pointerdown", gesture);
@@ -684,7 +590,6 @@ export class PlayerController {
   }
 }
 
-/** Low quality on small or weak devices: fewer particles and no post-processing. */
 function guessQuality(): "low" | "high" {
   if (typeof navigator === "undefined") return "high";
   const cores = navigator.hardwareConcurrency || 4;

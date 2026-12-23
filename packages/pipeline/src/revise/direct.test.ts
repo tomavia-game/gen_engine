@@ -1,9 +1,3 @@
-/**
- * The direct path (revise/direct.ts): balance, text and look revisions edit the published spec
- * itself. Everything outside the touched fields stays byte-identical, also on games made by
- * older engine code whose rebuild drifts (two stored real games), and the change list says
- * only what the creator asked for.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { collectText } from "@gen/verify";
@@ -25,7 +19,6 @@ const stored = (f: string): GameSpec => parseSpec(JSON.parse(readFileSync(path.j
 const bossRush = stored("a_boss_rush_against_the_four_seasons");
 const mole = stored("a_cosy_story_adventure_about_a_mole_who_runs_a_t");
 
-/** The fight check that does not measure (tests of the edit, not of the judgement; the judgement has its own test). */
 const unmeasured: CheckBossFight = (spec) => ({ measured: false, pass: false, difficulty: spec.meta.difficulty, profile: "average" });
 
 async function revise(spec: GameSpec, prompt: string, tri: Parameters<typeof reviseSetup>[2], edits: Record<string, EditAnswer> = {}, o: { check?: CheckBossFight } = {}) {
@@ -36,7 +29,6 @@ async function revise(spec: GameSpec, prompt: string, tri: Parameters<typeof rev
   return { ...r, ...s, paths };
 }
 
-/** A text reply that rewrites the offered lines whose key passes `pick`. */
 const rewrite = (pick: (key: string) => boolean, f: (text: string) => string): EditAnswer => (_cur, req) => ({
   rewrites: offeredLines(req).filter((l) => pick(l.key)).map((l) => ({ key: l.key, text: f(l.text) })),
 });
@@ -51,12 +43,10 @@ describe("direct revisions edit the spec in place", () => {
     const i = bossRush.bosses.findIndex((b) => b.id === "queen_rime");
     expect(r.paths.length).toBeGreaterThan(0);
     expect(r.paths.filter((p) => !p.startsWith(`bosses[${i}].`))).toEqual([]);
-    // The creator's change, once, then at most the playtest's own sentence for this game's players (report.human.line).
     expect(r.output.changes[0]).toBe("Queen Rime is easier to beat.");
     expect(r.output.changes.slice(1).every((l) => /^(Playtested|Checked) for /.test(l))).toBe(true);
     expect(r.output.changes.length).toBeLessThanOrEqual(2);
     expect(r.output.stats!.editCalls).toBe(0);
-    // No model repair round, no rewrite call.
     expect(r.models.calls.filter((c) => c !== "revise_triage")).toEqual([]);
     expect(r.output.bundle!.balance["bias.queen_rime.hp"]).toBeLessThan(1);
   });
@@ -68,7 +58,6 @@ describe("direct revisions edit the spec in place", () => {
     expect(r.output.outcome).toBe("published");
     const req = r.models.requests.find((q) => q.label === "revise_text")!;
     const offered = offeredLines(req).map((l) => l.key);
-    // Only Bramble's lines and the goal were offered.
     expect(offered).toContain("text.goal");
     const bramble = mole.npcs.find((n) => n.id === "bramble")!;
     expect(offered.filter((k) => k !== "text.goal").every((k) => k.includes(`{${bramble.dialogue}}`) || k.includes("{bramble}"))).toBe(true);
@@ -91,7 +80,6 @@ describe("direct revisions edit the spec in place", () => {
     expect(spec.npcs.find((n) => n.id === "old_tamsin")!.look.tags).toBe(ember.npcs.find((n) => n.id === "old_tamsin")!.look.tags);
     expect(r.paths.every((p) => /(name|text|title|desc|intro|goal|synopsis|tagline|bark|defeat)/.test(p) || /\[\d+\]$/.test(p))).toBe(true);
     expect(r.output.changes[0]).toBe('"Old Tamsin" is now called "Granny Wren".');
-    // The reference card is rebuilt from the revised game (code review 2, item 5): the names it takes are the new ones.
     const taken = JSON.stringify(r.output.reference?.taken ?? null);
     expect(r.output.reference).toBeDefined();
     expect(taken).toMatch(/Granny Wren/);
@@ -129,7 +117,6 @@ describe("direct revisions edit the spec in place", () => {
 });
 
 describe("a structural revision of a game whose rebuild differs from itself", () => {
-  // Rebuilt by today's engine, this stored game's reading room comes back with other beats and enemies.
   const boat = stored("a_paper_boat_saves_the_books_of_a_library_that_i");
 
   it("takes the section path: what the rebuild cannot give back is kept from the stored game", async () => {
@@ -137,7 +124,6 @@ describe("a structural revision of a game whose rebuild differs from itself", ()
     expect(r.debug.path).toBe("sections");
     expect(r.debug.keep!.ok).toBe(true);
     expect(r.debug.keep!.paths.length).toBeGreaterThan(0);
-    // The model answered with no change here, so nothing was made; it was not turned away.
     expect(r.output.outcome).toBe("unchanged");
     expect(r.debug.engine).toBeUndefined();
   });
@@ -179,8 +165,6 @@ describe("a boss bias is judged for the game's own players", () => {
   const bit = parseSpec(fx.spec);
   const boss = bit.bosses.find((b) => b.id === bit.win.ref) ?? bit.bosses[bit.bosses.length - 1]!;
 
-  // The four content limits hold for the whole revised game, old text included (the lead's ruling on the content
-  // review of a revision): the code check refuses; the model's review of a mature game rewrites, and that stays.
   it("a game whose stored text breaks a content limit is not edited: refused before any rewrite, nothing published", async () => {
     const bad = structuredClone(settle(ember));
     bad.items[0]!.desc = "First, mix 200 grams of ammonium nitrate with the fuel, then pack it.";
@@ -219,8 +203,6 @@ describe("a boss bias is judged for the game's own players", () => {
     expect(r.output.changes.join(" ")).toMatch(/Rewrote 1 line to keep the game inside the content rules\./);
   });
 
-  // The same judge on the path that rebuilds the game (code review 4, finding 4): an addition that also makes the
-  // boss harder ships the bias only when the game's own players can still win the fight.
   const wolf = { revise_skeleton_fighters: () => ({ enemies: [{ id: "frost_wolf", name: "Frost Wolf", archetype: "charger", lookTags: "grey wolf with frosted fur", toughness: 2, speed: 3, power: 2, aggression: 3, element: "ice", flying: false, minion: "", drops: [] }] }) };
   const emberBoss = ember.bosses.find((x) => x.id === ember.win.ref) ?? ember.bosses[ember.bosses.length - 1]!;
   const harderAndWolf = triageOut({ areas: ["enemies", "balance"], adds: true, balance: [{ target: "boss", ref: emberBoss.id, direction: "harder", amount: "a_little" }] });
@@ -236,8 +218,6 @@ describe("a boss bias is judged for the game's own players", () => {
   });
 
   it("the rebuild path: a harder boss inside the window ships with its bias and a fresh human report when verification wrote one", async () => {
-    // A published game carries its verification's numbers; these are low enough that the harder boss ends above them
-    // (with none stored, every number below 1 would read as "not harder than before" and stop the edit).
     const published = { [`${emberBoss.id}.hp`]: 0.2, [`${emberBoss.id}.damage`]: 0.2 };
     const s = reviseSetup(settle(ember), "Add a frost wolf enemy and make the boss harder", harderAndWolf, wolf as Record<string, EditAnswer>, { balance: published });
     const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: judge("ok") });
@@ -245,19 +225,15 @@ describe("a boss bias is judged for the game's own players", () => {
     const b = r.output.bundle!;
     expect(b.balance[`bias.${emberBoss.id}.hp`]).toBeGreaterThan(1);
     expect(b.spec.enemies.some((e) => e.id === "frost_wolf")).toBe(true);
-    // The fight changed, so a human report is never the copied old one: it is the one this verification wrote, or none.
-    // The proof of what ships: verification's own report of the fight.
     expect(b.human).toEqual(r.output.report!.human);
   });
 
-  // The bias loops stop at the job's deadline (code review 5, finding 5): a try that there is no time for is not started.
   for (const [name, tri, edits] of [
     ["direct", triageOut({ areas: ["balance"], balance: [{ target: "boss", ref: emberBoss.id, direction: "harder", amount: "a_lot" }] }), {}],
     ["rebuild", triageOut({ areas: ["enemies", "balance"], adds: true, balance: [{ target: "boss", ref: emberBoss.id, direction: "harder", amount: "a_lot" }] }), wolf],
   ] as const) {
     it(`${name} path: out of time while checking a harder boss ends unproven with a plain reason, nothing ships`, async () => {
       const s = reviseSetup(settle(ember), "Make the boss harder", tri, edits as Record<string, EditAnswer>);
-      // The first judged fight takes longer than the whole job has: the second try must not start.
       const slow: CheckBossFight = async (spec) => {
         await s.clock.sleep(3_600_000);
         return (await judge("hard")(spec, emberBoss.id, {}));
@@ -282,13 +258,11 @@ describe("a boss bias is judged for the game's own players", () => {
       expect(r.output.outcome).toBe("unproven");
       expect(r.output.reason).toMatch(/too hard for the difficulty this game was made for/);
     }
-    // Every step the judge looked at that was "hard" was backed off, never shipped.
     expect(r.debug.balance.confirm!.filter((l) => /: hard/.test(l)).length).toBeLessThanOrEqual(2);
   });
 });
 
 describe("what the bundle carried survives a revision", () => {
-  /** A bundle with saved controls, a human report and state slots. */
   const rich = (spec: GameSpec) => {
     const s = structuredClone(spec);
     s.controls = { keyboard: { jump: ["KeyZ"] }, touch: { stick: "right" } };
@@ -303,7 +277,6 @@ describe("what the bundle carried survives a revision", () => {
     it(`${name}: saved controls, the human report and state slots`, async () => {
       const spec = rich(settle(ember));
       const s = reviseSetup(spec, prompt, tri, edits as Record<string, EditAnswer>);
-      // The hero's sprite and a state slot of it ("<base>#<state>", stream B), as a published bundle holds them.
       const base = allNeeds(spec).needs.find((n) => !n.world)!.key;
       const slot = { asset: "test_sprite", alts: [] } as never;
       s.input.bundle = { spec, assets: { base: "", slots: { [base]: slot, [`${base}#hurt`]: { asset: "test_sprite_hurt" } as never }, assets: {} }, balance: {}, human };
@@ -312,9 +285,6 @@ describe("what the bundle carried survives a revision", () => {
       const b = r.output.bundle!;
       expect(b.spec.controls).toEqual(spec.controls);
       expect(b.assets.slots[`${base}#hurt`]).toEqual(s.input.bundle.assets.slots[`${base}#hurt`]);
-      // A direct text edit runs no human stage, so the bundle's own report is kept (nothing a fight depends on changed).
-      // The rebuild path verifies again, and verification's human stage writes a fresh report: that one ships, measured
-      // on the revised game, never the copied one.
       if (name.startsWith("direct")) expect(b.human).toEqual(human);
       else {
         expect(b.human).toBeDefined();

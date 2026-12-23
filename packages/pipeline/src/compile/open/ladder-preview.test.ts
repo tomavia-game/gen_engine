@@ -5,17 +5,8 @@ import { staticCheck } from "@gen/verify";
 import { compile, type Authoring } from "../compile";
 import { decompile } from "../decompile";
 
-/**
- * Issue #45 through seams that predate its fix (`compile`, `decompile`, `staticCheck`), so this file alone runs on
- * the round's base commit f6758bc6 and fails there (docs/study/ROOT-CAUSES.md, #45). The pipeline compiles the
- * skeleton and crafting once before the fill (`preview` in run.ts, the same `compile` call). On the base that
- * compile left an unclimbable tool ladder as written, the solver found no win, and the job paid for the fill and
- * about ten minutes of playtest before the repair ladder acted. Now the preview compile lines the rungs up, so the
- * spec the fill is written on is winnable, with every tool tier kept.
- */
 type Crafting = { recipes: { item: string; inputs: { item: string; n: number }[] }[] };
 
-/** The vale's ladder written as the ice-shelf models wrote theirs: each pick made from what only that pick reaches. */
 function misaligned(): Authoring {
   const spec = parseSpec(OPEN_FIXTURES.open_sundered_vale!);
   const d = decompile(spec);

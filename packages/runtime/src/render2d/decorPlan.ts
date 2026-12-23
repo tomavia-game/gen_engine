@@ -1,27 +1,8 @@
-/**
- * Decor direction: decides which of the generator's decor entries are drawn
- * and with which asset, so a scene reads at a glance.
- *
- * - Priority: structures and landmarks, then lights, then tall scenery, then
- *   filler. Within a 6x6-tile cell only a few tall and filler props are drawn.
- * - Walkable paths stay clear: filler on or right beside a path is dropped.
- * - Top view natural walls are planted by the terrain, so generator scenery
- *   inside solid mass is dropped there rather than doubled.
- * - No repeats: the same distinctive asset (a maypole, a hay cart) is never
- *   drawn twice within several tiles; common foliage may repeat more closely.
- * - No false loot (#18): in top view a crate, barrel or pot drawn on walkable
- *   ground looks like the breakables that really break, but decor never does;
- *   those are not drawn, so a container in the play space is a real object.
- *
- * Pure function of the area and the slot pools, so it is testable without
- * rendering.
- */
 import { Tile, type Area, type Asset, type Decor } from "@gen/spec";
 import { hash01 } from "../assets/hash";
 
 export interface DecorPick {
   d: Decor;
-  /** Asset id to draw (a member of the slot's pool), or "" to let the library choose. */
   asset: string;
 }
 
@@ -39,13 +20,7 @@ const CELL = 6;
 const CAP_TALL = 2;
 const CAP_FILLER = 3;
 
-/**
- * Top view: decor that would read as something to smash open (a crate, barrel or pot standing on
- * walkable ground) while it is only scenery. Walls, hedges and water keep their containers: nobody
- * reaches those to try.
- */
 export function readsAsLoot(area: Pick<Area, "view" | "w" | "h" | "tiles" | "open">, d: Pick<Decor, "x" | "y" | "layer">, cat: string): boolean {
-  // The open world's streets are drawn by their own renderers and keep their dressing.
   if (area.view !== "top" || area.open || cat !== "container" || d.layer === "far" || d.layer === "back") return false;
   const x = Math.floor(d.x), y = Math.floor(d.y - 0.01);
   if (x < 0 || y < 0 || x >= area.w || y >= area.h) return false;
@@ -60,7 +35,6 @@ export function priorityOf(key: string, cat: string): number {
   return 3;
 }
 
-/** Foliage-like assets can repeat closely; anything else is distinctive and is spaced out. */
 export function isCommon(a: Asset | undefined): boolean {
   if (!a) return true;
   return a.roles.some((r) => r === "tree" || r === "foliage" || r === "grass" || r === "detail") || a.tiles <= 0.7;
@@ -75,7 +49,6 @@ export function planDecor(
   const top = area.view === "top";
   const w = area.w, h = area.h;
   const tileAt = (x: number, y: number) => (x < 0 || y < 0 || x >= w || y >= h ? Tile.Solid : area.tiles[y * w + x]!);
-  // Path cells: floor material that differs from the most common floor (the base ground).
   const isPath = (() => {
     if (!top || !area.floor) return () => false;
     const counts = new Map<number, number>();
@@ -127,7 +100,6 @@ export function planDecor(
       else c.filler++;
       cells.set(ck, c);
     }
-    // Asset: the first pool member (in position-hash order) not drawn nearby.
     const members = pool(d.key);
     let asset = "";
     if (members.length) {

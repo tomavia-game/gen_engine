@@ -1,15 +1,3 @@
-/**
- * Factions and reputation (docs/OPENWORLD.md, "Wanted level and factions").
- *
- * Reputation per faction runs -100..100 from the faction's starting attitude. Whether a
- * member is hostile is decided by its faction kind (FACTION_KIND_IMPLS): the law only
- * while the player is wanted, gangs and guilds by reputation, raiders always, the crew
- * never. A member the player hits is provoked and stays hostile, and so are the members
- * of its faction nearby. Members posted in a special region (a tower, a dungeon) fight unless
- * their faction is friendly (`stronghold`). Members that are not hostile are drawn Flag.Neutral, leave the
- * Hostile team (no contact damage, no aim assist) and wander near their post through the
- * kernel's gate instead of running their archetype.
- */
 import { FACTION, Flag, type Faction } from "@gen/spec";
 import { setAnim, setFlag, Team, type Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -19,11 +7,8 @@ import { sees } from "./wanted";
 
 export type Attitude = "hostile" | "neutral" | "friendly";
 
-/** What a faction kind means for its members (FACTION_KIND_IMPLS). */
 export interface FactionKindImpl {
-  /** Are the members hostile to the player, given reputation and the wanted level? */
   hostile(rep: number, stars: number): boolean;
-  /** Hitting a member is a crime the law cares about (bystander factions), not self-defence. */
   crime: "law" | "assault" | "";
 }
 
@@ -42,12 +27,10 @@ export function faction(g: Game, id: string): Faction | undefined {
   return id ? g.spec.factions?.find((f) => f.id === id) : undefined;
 }
 
-/** The law faction of the wanted system, if the game has one. */
 export function lawFaction(g: Game): Faction | undefined {
   return faction(g, g.spec.open?.wanted.faction ?? "");
 }
 
-/** Faction id of an enemy: set on the entity (spawn prop or a system), else its spec entry. */
 export function factionOf(g: Game, e: Entity): string {
   if (e.ai.owFac === undefined) e.ai.owFac = g.spec.enemies.find((x) => x.id === e.ref)?.faction ?? "";
   return e.ai.owFac as string;
@@ -63,7 +46,6 @@ export function repOf(g: Game, id: string): number {
   return c.rep[id]!;
 }
 
-/** Is faction `id` hostile to the player right now (ignoring individually provoked members)? */
 export function factionHostile(g: Game, id: string): boolean {
   const f = faction(g, id);
   if (!f) return true;
@@ -71,13 +53,6 @@ export function factionHostile(g: Game, id: string): boolean {
   return impl.hostile(repOf(g, id), crime(g).stars);
 }
 
-/**
- * A special region (the boss's tower, a dungeon, an arena: an area of its own, not a district and not a
- * building of one) is the stronghold of whoever is posted there: they fight, whatever their faction makes
- * of the player outside. A tower of the law's officers would otherwise stand idle until the player hurt
- * one, and go idle again each time the wanted level ran out, while a stage asks the player to clear them.
- * A faction friendly to the player keeps the peace, and the crew never fights.
- */
 export function stronghold(g: Game, id: string): boolean {
   const a = g.area;
   if (!a || a.open) return false;
@@ -87,7 +62,6 @@ export function stronghold(g: Game, id: string): boolean {
   return f.kind === "law" || attitudeOf(repOf(g, id)) !== "friendly";
 }
 
-/** Change reputation by points; emits `rep` and keeps -100..100. */
 export function changeRep(g: Game, id: string, points: number): void {
   const f = faction(g, id);
   if (!f || points === 0) return;
@@ -100,20 +74,17 @@ export function changeRep(g: Game, id: string, points: number): void {
   g.signal("rep_reached", id, after);
 }
 
-/** Change reputation by tiers -3..3 (FACTION.repTier): add_rep and mission rewards. */
 export function addRep(g: Game, id: string, tiers: number): void {
   const n = Math.max(-3, Math.min(3, Math.round(tiers)));
   if (!n) return;
   changeRep(g, id, Math.sign(n) * FACTION.repTier[Math.abs(n) - 1]!);
 }
 
-/** Set reputation directly (injection). */
 export function setRep(g: Game, id: string, value: number): void {
   if (!faction(g, id)) return;
   crime(g).rep[id] = Math.max(-100, Math.min(100, Math.round(value)));
 }
 
-/** Provoke a member and the members of its faction within FACTION.alertRadius of it. */
 export function provoke(g: Game, e: Entity): void {
   const fac = factionOf(g, e);
   e.ai.owProv = true;
@@ -128,19 +99,10 @@ export function provoke(g: Game, e: Entity): void {
   }
 }
 
-/**
- * Set team and flags of a faction member for this tick. Members without a faction are
- * left alone (they are hostile as in every other game).
- */
 export function classify(g: Game, e: Entity): void {
   const fac = factionOf(g, e);
   if (!fac) return;
-  // The law forgives with the wanted level; anyone else remembers being hit. Foes a mission stage spawned
-  // (spawn_enemy: the brawlers sent to the bar) come to fight whatever their faction thinks of the player:
-  // neutral, they would stand about with no outline while the stage asks the player to defeat them.
   const law = g.spec.open?.wanted.faction;
-  // The law's own members included: a defeat stage that sends corrupt officers asks the player to fight them.
-  // Others a stage spawns (guards a stealth stage posts, a chase car's crew) keep their faction's attitude.
   const hostile = !!e.ai.owFoe || (fac !== law && !!e.ai.owProv) || factionHostile(g, fac) || stronghold(g, fac);
   if (hostile === !e.ai.owNeu) return;
   e.ai.owNeu = !hostile;
@@ -154,7 +116,6 @@ export function classify(g: Game, e: Entity): void {
   }
 }
 
-/** Keep a member near where it was first seen. */
 function post(e: Entity): { x: number; y: number } {
   if (e.ai.owHx === undefined) {
     e.ai.owHx = e.x;
@@ -163,29 +124,17 @@ function post(e: Entity): { x: number; y: number } {
   return { x: e.ai.owHx as number, y: e.ai.owHy as number };
 }
 
-/**
- * Whether law pursuers who see the player walk up to arrest them instead of attacking (the city
- * system registers its rule: on foot, at the low stars that arrest, not fighting back). Without
- * an arrest to make, the law fights.
- */
 let arrestFirstRule: ((g: Game) => boolean) | null = null;
 export function registerArrestFirst(fn: ((g: Game) => boolean) | null): void {
   arrestFirstRule = fn;
 }
 
-/** An arresting officer stops this close to the player (inside PROPERTY.bustRange). */
 const ARREST_STOP = 1.4;
 
-/** Members stray at most this far from their post while neutral, and walk at this share of their speed. */
 const POST_RANGE = 6;
 const CALM_SPEED = 0.45;
-/** A searching pursuer stops this close to the search centre and looks around. */
 const SEARCH_ARRIVE = 3;
 
-/**
- * The kernel gate (ai/kernel.ts): neutral members wander near their post; pursuers that
- * cannot see the player walk to where they were last seen and look around there.
- */
 export function enemyGate(g: Game, e: Entity): boolean {
   if (!factionOf(g, e)) return false;
   if (e.ai.owNeu) {
@@ -200,7 +149,6 @@ export function enemyGate(g: Game, e: Entity): boolean {
     if (c.stars <= 0) return false;
     const p = g.player;
     if (sees(g, e, p.x, p.y)) {
-      // Low stars and a player who is not fighting: walk up and make the arrest, no shots.
       if (!arrestFirstRule?.(g) || factionOf(g, e) !== g.spec.open?.wanted.faction) return false;
       if ((e.x - p.x) ** 2 + (e.y - p.y) ** 2 > ARREST_STOP * ARREST_STOP) {
         steer(e, g, p.x, p.y, e.ai.speed);

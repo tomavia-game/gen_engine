@@ -7,7 +7,6 @@ import {
 
 type Px = [number, number, number, number];
 
-/** A raster from rows of RGBA pixels. */
 const raster = (rows: Px[][]): Raster => {
   const h = rows.length, w = rows[0]!.length;
   const data = new Uint8Array(w * h * 4);
@@ -24,7 +23,6 @@ describe("edge density", () => {
   });
 
   it("ignores the outline against transparent ground and transparent pixels", () => {
-    // A white square on transparency: no drawn detail inside, so no edge.
     expect(edgeDensity(fill(6, 6, (x, y) => (x > 1 && x < 4 && y > 1 && y < 4 ? W : T)))).toBe(0);
     expect(edgeDensity(fill(3, 3, () => T))).toBe(0);
   });
@@ -67,8 +65,8 @@ describe("histograms", () => {
   });
 
   it("bins hue, saturation and value, with greys apart", () => {
-    expect(hsvBin(255, 0, 0)).toBe(5); // hue 0, saturated, bright
-    expect(hsvBin(0, 0, 255)).toBe((8 * 2 + 1) * 3 + 2); // hue 240
+    expect(hsvBin(255, 0, 0)).toBe(5);
+    expect(hsvBin(0, 0, 255)).toBe((8 * 2 + 1) * 3 + 2);
     expect(hsvBin(20, 20, 20)).toBe(72);
     expect(hsvBin(255, 255, 255)).toBe(74);
     const h = hsvHistogram(fill(2, 1, (x) => (x ? [255, 0, 0, 255] : W)));
@@ -88,7 +86,6 @@ describe("histograms", () => {
 describe("background and spread helpers", () => {
   it("measures clear shares of the border and of a box", () => {
     const img = fill(10, 10, (x, y) => (x === 0 && y === 0 ? K : x > 3 && x < 6 && y > 3 && y < 6 ? W : T));
-    // Border ring of one pixel: 36 pixels, one opaque.
     expect(borderClearShare(img, 0.1)).toBeCloseTo(35 / 36, 10);
     expect(clearShare(img, { x: 4, y: 4, w: 2, h: 2 })).toBe(0);
     expect(clearShare(img, { x: 0, y: 0, w: 2, h: 2 })).toBe(0.75);

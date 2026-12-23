@@ -42,9 +42,7 @@ describe("getting in and out", () => {
     expect(g.player.flags & Flag.Driving).toBeFalsy();
     expect(g.player.w).toBe(TOP.bodyW);
     expect(standOk(g, g.player.x, g.player.y, TOP.bodyW, TOP.bodyH, g.player.mask)).toBe(true);
-    // Out beside it, not inside it.
     expect(Math.abs(g.player.x - v.x) > v.w / 2 || Math.abs(g.player.y - v.y) > v.h / 2).toBe(true);
-    // Control returns after the exit animation.
     const x0 = g.player.x;
     hold(g, 0.6, -1, 0);
     expect(g.player.x).toBeLessThan(x0 - 1);
@@ -55,11 +53,9 @@ describe("getting in and out", () => {
     const v = spawnVehicle(g, "sedan", 60, ROAD_Y + 1, { dir: 0, owned: true })!;
     const npc = spawnNpc(g, g.spec.npcs[0]!.id, 60, ROAD_Y - 2.2)!;
     const marked = (e: { flags: number }) => !!(e.flags & Flag.Interactable);
-    // Beside the person, the car's side a step further off: the person is offered, the car is not.
     standBeside(g, 60, ROAD_Y - 1.5);
     g.step(NO_INPUT);
     expect([marked(npc), marked(v)]).toEqual([true, false]);
-    // Against the car door, the person a step behind: the car is offered, the person is not, and the press gets in.
     standBeside(g, 60, ROAD_Y - 0.6);
     g.step(NO_INPUT);
     expect([marked(npc), marked(v)]).toEqual([false, true]);
@@ -75,13 +71,11 @@ describe("getting in and out", () => {
       const g = vehicleGame(cityVehicleSpec((s) => ((s.meta.sim = sim), (s.player.abilities = s.player.abilities.filter((a) => a !== "hotwire")))));
       const v = spawnVehicle(g, "sedan", 60, ROAD_Y + 1, { dir: 0, owned: true })!;
       const npc = spawnNpc(g, g.spec.npcs[0]!.id, 60, ROAD_Y - 2.2)!;
-      // Beside the person, the car a step further off, and the guide's step is the car.
       standBeside(g, 60, ROAD_Y - 1.5);
       g.step(NO_INPUT);
       (g.state as { guide: unknown }).guide = { instruction: "Get in the Sedan.", reason: "", how: "", target: { area: g.area.id, x: v.x, y: v.y, label: "the Sedan" } };
       expect(stepWantsVehicle(g, v)).toBe(true);
       expect(otherInteractCloser(g, v), `sim ${sim}`).toBe(sim < SIM_STEP_VEHICLE);
-      // A step that points elsewhere leaves the nearer person the press at every version.
       (g.state as { guide: unknown }).guide = { instruction: "Talk.", reason: "", how: "", target: { area: g.area.id, x: npc.x, y: npc.y, label: "them" } };
       expect(otherInteractCloser(g, v)).toBe(true);
     }
@@ -89,14 +83,12 @@ describe("getting in and out", () => {
 
   it("exits on the other side when one side is a wall, and never traps the player", () => {
     const g = vehicleGame(cityVehicleSpec());
-    // A wall along the north side of the van (the driver's door when heading east).
     for (let x = 60; x < 80; x++) g.grid.set(x, 95, 1);
     const v = rideAt(g, "courier_van", 70, ROAD_Y - 0.9, 0);
     hold(g, 0.2, 0, 0);
     expect(exitVehicle(g)).toBe(true);
     expect(standOk(g, g.player.x, g.player.y, TOP.bodyW, TOP.bodyH, g.player.mask)).toBe(true);
     expect(g.player.y).toBeGreaterThan(v.y);
-    // Boxed in on every side: still out, at the nearest open tile.
     const w = rideAt(g, "sedan", 120, ROAD_Y + 1, 0);
     for (let y = 96; y <= 101; y++) for (let x = 117; x <= 123; x++) if (Math.abs(x + 0.5 - w.x) > 1 || Math.abs(y + 0.5 - w.y) > 1) g.grid.set(x, y, 1);
     expect(exitVehicle(g)).toBe(true);

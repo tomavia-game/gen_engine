@@ -1,9 +1,3 @@
-// Screenshot the HUD dev page in headless Chromium.
-//   node packages/runtime/dev-ui/shoot.cjs <outDir> <shot>...
-// A shot is "<size>:<query>", size one of desktop | phone | tablet | portrait, e.g.
-//   desktop:state=playing&theme=neon   phone:state=dialogue&kind=touch
-// Add "&wait=3000" to wait longer (typewriter), "&keys=ArrowDown,Enter" to press keys first.
-// Build first: node packages/runtime/dev-ui/build.mjs
 const { chromium } = require("playwright");
 const { join, resolve } = require("node:path");
 const { mkdirSync } = require("node:fs");

@@ -1,10 +1,3 @@
-/**
- * M1 missions and story: acts, calls, endings, stealth and the tail objective (docs/FLESHOUT.md).
- *
- * Registers the story OpenSystem (order 42), the actions `call` and `set_ending`, the
- * condition `act`, the trigger `act_began`, the objective `tail` with its guide entry,
- * the ability `sneak`, and the notice meter behind the `spotted` fail condition.
- */
 import type { Action, Cond, Rule } from "@gen/spec";
 import type { Game } from "../../game";
 import type { QuestData } from "../../data";
@@ -37,14 +30,12 @@ Object.assign(TRIGGER_IMPLS, {
 });
 Object.assign(OBJECTIVE_IMPLS, {
   tail: {
-    // Open worlds only; should one reach a regional game it counts as met (as the mission objectives do).
     progress: (g: Game, _o: unknown, q: QuestData) => (g.spec.open ? tailProgress(g, q.id) : 1),
     goal: () => 1,
   },
 });
 Object.assign(ABILITY_IMPLS, { sneak: { where: "open/story/stealth.ts (Button.Sneak, Flag.Sneaking, notice distances)" } });
 
-// The spotted fail waits for a watcher's notice meter to fill instead of failing at first sight.
 const spotted = MISSION_FAILS_IMPL.spotted!;
 spotted.check = (g, f) => {
   if (!factionSpotted(g, f.ref)) return "";

@@ -1,4 +1,3 @@
-/** Defining behaviour of the ranged and flying archetypes, in both views. */
 import { describe, expect, it } from "vitest";
 import { FAIR, SIDE, TOP, t5 } from "@gen/spec";
 import type { Entity } from "../entity";
@@ -69,7 +68,6 @@ describe("turret", () => {
       expect(e.x).toBeCloseTo(x0, 5);
       expect(e.y).toBeCloseTo(y0, 5);
       expect(fired.length).toBeGreaterThanOrEqual(3);
-      // Fixed rhythm: equal gaps between volleys.
       const gaps = fired.slice(1).map((t, i) => t - fired[i]!);
       expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(25);
 
@@ -171,7 +169,6 @@ describe("sniper", () => {
       const ps = view === "side" ? t5(SIDE.runSpeed, g.spec.player.speed) : t5(TOP.moveSpeed, g.spec.player.speed);
       expect(Math.hypot(shot!.vx, shot!.vy)).toBeCloseTo(ps * FAIR.maxProjectileSpeedRatio, 5);
       expect(shot!.proj!.dmg).toBe(e.dmg * 2);
-      // Approach: it retreats.
       g.player.x = e.x - 3;
       const x0 = e.x;
       run(g, 90);
@@ -233,7 +230,6 @@ describe("orbiter", () => {
         let da = a - prevA;
         if (da > Math.PI) da -= 2 * Math.PI;
         if (da < -Math.PI) da += 2 * Math.PI;
-        // Side view: a grounded player leaves only the upper arc, which it sweeps back and forth.
         turned += view === "side" ? Math.abs(da) : da;
         prevA = a;
       });

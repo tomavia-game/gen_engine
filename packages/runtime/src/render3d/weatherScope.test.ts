@@ -1,8 +1,3 @@
-/**
- * MJ2 of the visuals review: #143's faint fog banks are for open worlds only (they draw the fog as
- * distance haze). The regional diorama has no haze and keeps the fog it had before #143: the same
- * rate, size, alpha and spawn volume. The 2D side is render2d/weather.test.ts.
- */
 import { describe, expect, it } from "vitest";
 import { PALETTES } from "@gen/design";
 import { biomeLook } from "../assets/biomes";
@@ -13,7 +8,6 @@ import type { Particles } from "./particles";
 const palette = PALETTES[0]!;
 const look = biomeLook("downtown");
 
-/** A stand-in for the particle pool that records what Weather3 emits. */
 function recorder() {
   const out: Record<string, number | boolean>[] = [];
   const ps = { clear() {}, update() {}, make: () => ({}), emit: (o: Record<string, number | boolean>) => out.push({ ...o }) };
@@ -33,7 +27,6 @@ describe("3D fog by game kind", () => {
     const out = emitFog(false, 10);
     expect(out.length).toBeGreaterThanOrEqual(89);
     expect(out.length).toBeLessThanOrEqual(90);
-    // The diorama shows about 24 by 13.5 tiles around the focus: a good share of the fog spawns inside it.
     let inView = 0;
     for (const p of out) {
       expect(p.flat).toBe(false);

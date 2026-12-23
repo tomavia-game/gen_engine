@@ -1,30 +1,10 @@
-/**
- * What the 2D fallback draws for the fleshed-out open-world systems (docs/FLESHOUT.md),
- * read from the sim state once per frame. Pure: the Pixi layer (layer.ts) draws the plan,
- * the presentation probes and unit tests read it.
- *
- * - Speech bubbles over entities with a `say` line (L1), nearest the player first.
- * - Badges: a green ring and chevron over companions and allies, a red cross over a downed
- *   companion (L1), a heart over a tamed animal (V1).
- * - Sight cones of watchers, warming from amber to red with their notice, and a "?" or "!"
- *   over a watcher that has noticed or spotted the player (M1); a marker over a tail target.
- * - The street event's beacon (L1).
- * - The fishing line from the player to the bobber, red on a bite (V1).
- * - Crops near the player by growth stage (V1), straight from `needs.crops`.
- *
- * The plan's arrays keep their objects between frames (`n` counts the live ones), so
- * planning allocates nothing in steady state.
- */
 import { Flag, type EntityView, type SimState } from "@gen/spec";
 import { liftOf } from "./look";
 
-/** At most this many bubbles, badges and cones are drawn. */
 export const MAX_BUBBLES = 6;
 export const MAX_BADGES = 12;
 export const MAX_CONES = 12;
-/** Bubbles further than this from the player (tiles) are not drawn. */
 export const BUBBLE_RANGE = 22;
-/** A watcher's notice from which it shows "?" and "!". */
 export const NOTICED = 0.5;
 export const SPOTTED = 0.98;
 
@@ -41,13 +21,9 @@ export interface FleshPlan {
   nBadges: number;
   cones: Cone[];
   nCones: number;
-  /** The street event in progress, or none. */
   beacon: { on: boolean; x: number; y: number };
-  /** The tail target's marker: `warn` when too close or falling behind. */
   tail: { on: boolean; x: number; y: number; warn: boolean };
-  /** The fishing line: rod tip to bobber. */
   line: { on: boolean; x0: number; y0: number; x1: number; y1: number; bite: boolean };
-  /** Flat [x, y, stage, stages] per crop (the sim's own array, not copied). */
   crops: readonly number[];
 }
 
@@ -59,7 +35,6 @@ export function emptyPlan(): FleshPlan {
   };
 }
 
-/** Height (tiles) of the top of an entity's head over its feet, as the entity layer draws it. */
 export function headOf(e: Pick<EntityView, "kind" | "scale" | "flags" | "z">): number {
   const body = e.kind === "creature" ? 1.0 : e.kind === "vehicle" ? 1.2 : 1.6;
   return body * (e.scale || 1) + liftOf(e.flags, e.z);
@@ -67,17 +42,14 @@ export function headOf(e: Pick<EntityView, "kind" | "scale" | "flags" | "z">): n
 
 const at = <T>(arr: T[], i: number, make: () => T): T => arr[i] ?? (arr[i] = make());
 
-/** Entities ordered by distance to the player, kept between frames. */
 const talkers: EntityView[] = [];
 
-/** `sky`: open sky between islands (assets/skyFloor.ts skyTest): the sim's water there is nothing to fish on, so no line. */
 export function planFlesh(state: SimState, plan: FleshPlan, sky: ((x: number, y: number) => boolean) | null = null): FleshPlan {
   const o = state.open;
   const ents = state.entities;
   const me = ents.find((e) => e.id === state.player.entity);
   const px = me?.x ?? state.camera.x, py = me?.y ?? state.camera.y;
 
-  // Bubbles.
   talkers.length = 0;
   for (const e of ents) {
     if (!e.say || e.flags & Flag.Hidden || e.anim === "hidden") continue;
@@ -92,12 +64,10 @@ export function planFlesh(state: SimState, plan: FleshPlan, sky: ((x: number, y:
     const b = at(plan.bubbles, i, () => ({ id: 0, x: 0, y: 0, text: "" }));
     b.id = e.id;
     b.x = e.x;
-    // Over the badge of a companion or a pet, under it for everyone else.
     b.y = e.y - headOf(e) - (e.flags & (Flag.Ally | Flag.Tame) ? 0.75 : 0.15);
     b.text = e.say!;
   }
 
-  // Badges: companions (down or not), other allies, tamed animals.
   let n = 0;
   const comps = o?.companions ?? [];
   for (const e of ents) {
@@ -118,7 +88,6 @@ export function planFlesh(state: SimState, plan: FleshPlan, sky: ((x: number, y:
   }
   plan.nBadges = n;
 
-  // Sight cones and the tail target.
   const s = o?.stealth ?? null;
   const ws = s?.watchers ?? [];
   plan.nCones = Math.min(MAX_CONES, ws.length);
@@ -143,7 +112,6 @@ export function planFlesh(state: SimState, plan: FleshPlan, sky: ((x: number, y:
     plan.tail.warn = !!s!.tail;
   }
 
-  // Street event.
   const ev = o?.event ?? null;
   plan.beacon.on = !!ev;
   if (ev) {
@@ -151,11 +119,9 @@ export function planFlesh(state: SimState, plan: FleshPlan, sky: ((x: number, y:
     plan.beacon.y = ev.y;
   }
 
-  // Fishing line.
   const f = o?.needs?.fishing ?? null;
   plan.line.on = !!f && !!me && !sky?.(f.x, f.y);
   if (f && me && plan.line.on) {
-    // The rod tip: a little up and toward the bobber from the player's hands.
     const dx = f.x - me.x, dy = f.y - me.y;
     const d = Math.hypot(dx, dy) || 1;
     plan.line.x0 = me.x + (dx / d) * 0.45;
@@ -169,7 +135,6 @@ export function planFlesh(state: SimState, plan: FleshPlan, sky: ((x: number, y:
   return plan;
 }
 
-/** Points of a flat fan (apex at 0,0, centred on +x), in tiles, as [x0, y0, x1, y1, ...]. */
 export function fanPoints(range: number, coneDeg: number, out: number[] = []): number[] {
   const a = (Math.min(359, Math.max(1, coneDeg)) * Math.PI) / 180;
   const steps = Math.max(4, Math.round(coneDeg / 10));
@@ -182,7 +147,6 @@ export function fanPoints(range: number, coneDeg: number, out: number[] = []): n
   return out;
 }
 
-/** Crop stalks for a growth stage: height in tiles, whether heads show, and whether it is ripe. */
 export function cropLook(stage: number, stages: number): { h: number; heads: boolean; ripe: boolean } {
   const f = Math.max(0, Math.min(1, stage / Math.max(1, stages)));
   return { h: 0.15 + 0.6 * f, heads: f > 0.5, ripe: stage >= stages };

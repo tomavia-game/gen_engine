@@ -1,13 +1,3 @@
-/**
- * The road graph as agents use it: traffic, AI drivers, pedestrians and bots.
- *
- * Built once per open area from `OpenArea.roads` (a cache, never saved). Edges whose
- * centreline crosses a tile their users could not drive on are dropped (a generator
- * edge through a wall, a test world's border), so everything that follows the graph
- * stays on drivable ground. Lanes: traffic keeps to the right of its direction of
- * travel, `laneOffset(edge)` tiles from the centreline (y grows down, so the right of
- * a direction (dx, dy) is (-dy, dx)). Sidewalks are just outside the carriageway.
- */
 import { Tile, type Area, type RoadEdge } from "@gen/spec";
 import type { Game } from "../../game";
 
@@ -20,7 +10,6 @@ export interface NetEdge {
   kind: EdgeKind;
   w: number;
   len: number;
-  /** Unit direction from a to b. */
   dx: number;
   dy: number;
 }
@@ -29,9 +18,7 @@ export interface RoadNet {
   area: Area;
   nodes: { x: number; y: number }[];
   edges: NetEdge[];
-  /** Edge indexes per node. */
   adj: number[][];
-  /** Edge indexes per bucket (BUCKET-tile cells), for nearest-edge queries. */
   buckets: number[][];
   bcols: number;
   brows: number;
@@ -40,9 +27,7 @@ export interface RoadNet {
 const BUCKET = 16;
 const nets = new WeakMap<Area, RoadNet>();
 
-/** Right-hand lane centre, tiles from the centreline: a quarter of the width (1 on a 4-wide street). */
 export const laneOffset = (e: NetEdge) => Math.max(0.5, e.w / 4);
-/** Sidewalk line, tiles from the centreline. */
 export const sidewalkOffset = (e: NetEdge) => e.w / 2 + 0.9;
 
 function drivable(kind: EdgeKind, t: number): boolean {
@@ -50,12 +35,10 @@ function drivable(kind: EdgeKind, t: number): boolean {
   return t !== Tile.Solid && t !== Tile.Breakable && t !== Tile.Water && t !== Tile.Pit && t !== Tile.Hazard;
 }
 
-/** The road net of the current area (built on first use), or null outside open areas. */
 export function roadNet(g: Game): RoadNet | null {
   return g.area.open ? netOf(g.area) : null;
 }
 
-/** The road net of an open area (built on first use; an area without roads has an empty net). */
 export function netOf(a: Area): RoadNet {
   let n = nets.get(a);
   if (!n) nets.set(a, (n = buildNet(a)));
@@ -70,7 +53,6 @@ function buildNet(a: Area): RoadNet {
     const tx = Math.floor(x);
     const ty = Math.floor(y);
     if (tx < 0 || ty < 0 || tx >= a.w || ty >= a.h) return Tile.Solid;
-    // The pristine area tiles: doors and edits do not change which roads exist.
     return a.tiles[ty * a.w + tx]!;
   };
   for (const e of src.edges) {
@@ -112,15 +94,12 @@ function buildNet(a: Area): RoadNet {
 
 export interface EdgePoint {
   edge: NetEdge;
-  /** Distance along the edge from node a. */
   t: number;
   x: number;
   y: number;
-  /** Distance from the query point. */
   d: number;
 }
 
-/** Nearest point on an edge of the allowed kinds within `maxD` tiles, or null. */
 export function nearestEdge(net: RoadNet, x: number, y: number, maxD: number, kinds?: readonly EdgeKind[]): EdgePoint | null {
   let best: EdgePoint | null = null;
   const r = Math.ceil(maxD / BUCKET);
@@ -146,7 +125,6 @@ export function nearestEdge(net: RoadNet, x: number, y: number, maxD: number, ki
   return best;
 }
 
-/** Nearest node that has an edge of the allowed kinds, or -1. */
 export function nearestNode(net: RoadNet, x: number, y: number, kinds?: readonly EdgeKind[]): number {
   let best = -1;
   let bd = Infinity;
@@ -161,22 +139,16 @@ export function nearestNode(net: RoadNet, x: number, y: number, kinds?: readonly
 
 export const otherEnd = (e: NetEdge, node: number) => (e.a === node ? e.b : e.a);
 
-/** Direction of travel along an edge leaving `from`. */
 export function edgeDir(e: NetEdge, from: number): { x: number; y: number } {
   return from === e.a ? { x: e.dx, y: e.dy } : { x: -e.dx, y: -e.dy };
 }
 
-/** A point `t` tiles along an edge from node `from`, offset `side` tiles to the right of the travel direction. */
 export function lanePoint(net: RoadNet, e: NetEdge, from: number, t: number, side: number): { x: number; y: number } {
   const p = net.nodes[from]!;
   const d = edgeDir(e, from);
   return { x: p.x + d.x * t - d.y * side, y: p.y + d.y * t + d.x * side };
 }
 
-/**
- * Shortest node path from node `s` to node `t` over edges of the allowed kinds (A*),
- * or null when they are not connected. The result starts with s and ends with t.
- */
 export function nodePath(net: RoadNet, s: number, t: number, kinds?: readonly EdgeKind[]): number[] | null {
   if (s < 0 || t < 0) return null;
   if (s === t) return [s];
@@ -186,7 +158,6 @@ export function nodePath(net: RoadNet, s: number, t: number, kinds?: readonly Ed
   const closed = new Uint8Array(n);
   const goal = net.nodes[t]!;
   const h = (i: number) => Math.sqrt((net.nodes[i]!.x - goal.x) ** 2 + (net.nodes[i]!.y - goal.y) ** 2);
-  // Binary heap of [f, node].
   const heap: number[] = [];
   const push = (f: number, i: number) => {
     heap.push(f, i);
@@ -248,7 +219,6 @@ export function nodePath(net: RoadNet, s: number, t: number, kinds?: readonly Ed
   return out.reverse();
 }
 
-/** The edge joining two nodes (of the allowed kinds), if any. */
 export function edgeBetween(net: RoadNet, a: number, b: number, kinds?: readonly EdgeKind[]): NetEdge | undefined {
   for (const ei of net.adj[a]!) {
     const e = net.edges[ei]!;
@@ -257,17 +227,11 @@ export function edgeBetween(net: RoadNet, a: number, b: number, kinds?: readonly
   return undefined;
 }
 
-/**
- * A drivable route from (x, y) to (tx, ty) as points: the nearest road point, the
- * road nodes between, then the road point nearest the target and the target itself.
- * Falls back to the straight line when no road is near either end.
- */
 export function routePoints(net: RoadNet, x: number, y: number, tx: number, ty: number, kinds?: readonly EdgeKind[]): { x: number; y: number }[] {
   const a = nearestEdge(net, x, y, 24, kinds);
   const b = nearestEdge(net, tx, ty, 24, kinds);
   if (!a || !b) return [{ x: tx, y: ty }];
   if (a.edge.i === b.edge.i) return [{ x: a.x, y: a.y }, { x: b.x, y: b.y }, { x: tx, y: ty }];
-  // Try the four end combinations and keep the shortest.
   let best: number[] | null = null;
   let bestLen = Infinity;
   for (const sa of [a.edge.a, a.edge.b]) {
@@ -288,7 +252,6 @@ export function routePoints(net: RoadNet, x: number, y: number, tx: number, ty: 
   return out;
 }
 
-/** Length of a polyline. */
 export function polyLength(pts: readonly { x: number; y: number }[], x0?: number, y0?: number): number {
   let len = 0;
   let px = x0 ?? pts[0]?.x ?? 0;

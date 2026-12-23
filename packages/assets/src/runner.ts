@@ -1,10 +1,3 @@
-/**
- * Runs generation jobs: request the image, slice and process it, check it,
- * regenerate on failure (up to twice), and write library files plus a
- * per-job record. A job with a record is finished, so reruns skip it. Raw
- * downloads are cached in a work directory, so reprocessing costs nothing;
- * attempts rejected by checks or by review are remembered and never reused.
- */
 import { freeFile, readLock } from "./lock";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -19,9 +12,7 @@ import { describeProblems, sliceSheet } from "./slice";
 import type { Entry, Job } from "./taxonomy/jobs";
 
 export interface RunPaths {
-  /** Library root (contains manifest.json). */
   library: string;
-  /** Scratch directory for raw downloads and contact sheets. */
   work: string;
 }
 
@@ -52,9 +43,7 @@ interface Output {
 
 export interface Processed {
   outputs: Output[];
-  /** Problems that justify regenerating. */
   hard: string[];
-  /** Problems worth noting but not worth paying for again. */
   soft: string[];
 }
 
@@ -83,31 +72,19 @@ async function processSheet(img: Raster, job: Job, attempt: number): Promise<Pro
   return { outputs, hard, soft };
 }
 
-/** The five angled views of a directional sheet may differ in height by at most this share of the tallest. */
 export const DIR_HEIGHT_SPREAD = 0.3;
-/** The side view (cell 3) may be this much lower than the tallest view. */
 export const DIR_SIDE_SPREAD = 0.45;
 
-/**
- * A directional sheet (`dirPrompt`): six views of one vehicle in a three by two
- * grid. Cells 1 to 5 become `frames.dir` (south, south-east, east, north-east,
- * north; pivot bottom centre), cell 6 `frames.top` (straight down, facing east;
- * pivot centre). All six keep one common scale, as drawn, so a renderer scales
- * every frame by the same factor.
- */
 export async function processDirs(img: Raster, job: Job, attempt: number): Promise<Processed> {
   const { sprites, problems } = sliceSheet(img, { count: 6, cols: 3, rows: 2 });
   const hard = problems.filter((p) => p.kind !== "rows").map((p) => describeProblems([p]));
   const soft = problems.filter((p) => p.kind === "rows").map((p) => describeProblems([p]));
   if (sprites.length !== 6) return { outputs: [], hard: hard.length ? hard : [`found ${sprites.length} views`], soft };
-  // Each view must sit in its own cell: two drawings in one cell mean another cell is empty or the order is off.
   sprites.forEach((s, i) => {
     const col = Math.min(2, Math.floor(((s.box.x + s.box.w / 2) / img.w) * 3));
     const row = Math.min(1, Math.floor(((s.box.y + s.box.h / 2) / img.h) * 2));
     if (row * 3 + col !== i) hard.push(`view ${i + 1} is not in its cell`);
   });
-  // Heights against the tallest view. The side view (cell 3) of a long, low vehicle seen from
-  // above is naturally lower than its front and back views, so it gets a wider allowance.
   const hs = sprites.slice(0, 5).map((s) => s.box.h);
   const tallest = Math.max(...hs);
   const off = hs.some((h, i) => h < tallest * (1 - (i === 2 ? DIR_SIDE_SPREAD : DIR_HEIGHT_SPREAD)));
@@ -120,20 +97,13 @@ export async function processDirs(img: Raster, job: Job, attempt: number): Promi
   const top = frames.top![0];
   frames.top = [{ ...top, px: Math.round(top.w / 2), py: Math.round(top.h / 2) }];
   frames.idle = [frames.dir![0]];
-  // A directional wreck is also `wreck` (its south-east view), which players older than the art draw.
   for (const a of e.alias ?? []) frames[a] = [frames.dir![1]];
   const asset = assetFrom(meta(e, job, attempt), atlas, frames, { dirs: 5 });
   return { outputs: [{ asset, file: await encodeWebp(atlas, 72) }], hard, soft };
 }
 
-/** Share of a cell's border pixels that may be painted before the drawing counts as crossing into its neighbour. */
 const FLIP_BORDER = 0.04;
 
-/**
- * A flipbook (`flipPrompt`): one drawing per grid cell, cut by the grid rather than by alpha
- * components (smoke and sparks come apart into many pieces), registered on each other as the
- * job's `flip.anchor` says and written as equal cells; `frames.idle` lists them in order.
- */
 export async function processFlipbook(img: Raster, job: Job, attempt: number): Promise<Processed> {
   const flip = job.flip!;
   const e = job.entries[0];
@@ -152,7 +122,6 @@ export async function processFlipbook(img: Raster, job: Job, attempt: number): P
     cells.push({ img: cell, box });
   }
   if (cells.length !== n) return { outputs: [], hard, soft };
-  // The anchor of each drawing inside its cell, then one window around the anchor that holds every drawing.
   const anchors = cells.map(({ img: c, box }) => {
     if (flip.anchor === "center") return { x: cw / 2, y: ch / 2 };
     if (flip.anchor === "each") return { x: box.x + box.w / 2, y: box.y + box.h / 2 };
@@ -167,7 +136,6 @@ export async function processFlipbook(img: Raster, job: Job, attempt: number): P
     up = Math.max(up, a.y - box.y);
     down = Math.max(down, box.y + box.h - a.y);
   });
-  // Symmetric about the anchor so the pivot is the same point in every frame.
   const halfW = Math.ceil(Math.max(left, right)) + 2;
   const top = Math.ceil(up) + 2, bottom = flip.anchor === "bottom" ? 0 : Math.ceil(Math.max(up, down)) + 2;
   const winW = halfW * 2, winH = flip.anchor === "bottom" ? top : bottom * 2;
@@ -185,7 +153,6 @@ export async function processFlipbook(img: Raster, job: Job, attempt: number): P
       scaled.data[k] = scaled.data[k + 1] = scaled.data[k + 2] = l;
     }
     const x = (i % flip.cols) * fw, y = Math.floor(i / flip.cols) * fh;
-    // Centred across the cell; on the cell's floor for a bottom anchor, else centred down it.
     const ox = x + Math.round((fw - scaled.w) / 2), oy = y + (flip.anchor === "bottom" ? fh - scaled.h : Math.round((fh - scaled.h) / 2));
     blit(atlas, scaled, ox, oy);
     frames.idle!.push({ x, y, w: fw, h: fh, px: Math.round(fw / 2), py: flip.anchor === "bottom" ? fh : Math.round(fh / 2) });
@@ -200,10 +167,8 @@ async function processPoses(img: Raster, job: Job, attempt: number): Promise<Pro
   const hard = problems.filter((p) => p.kind !== "rows").map((p) => describeProblems([p]));
   const soft = problems.filter((p) => p.kind === "rows").map((p) => describeProblems([p]));
   if (sprites.length !== anims.length) return { outputs: [], hard, soft };
-  // Walk frames at a very different size from idle mean the model drew inconsistent poses.
   const hs = sprites.map((s) => s.box.h);
   const walk = anims.map((a, i) => (a === "walk" ? hs[i] : 0)).filter(Boolean);
-  // Flyers legitimately change height as their wings move.
   if (!job.entries[0].roles.includes("flying") && walk.some((h) => h < hs[0] * 0.7 || h > hs[0] * 1.4)) hard.push(`walk heights ${walk.join("/")} vs idle ${hs[0]}`);
   const { img: atlas, frames } = await packAtlas(sprites.map((s, i) => ({ anim: anims[i], img: s.img })), { height: job.height ?? 320 });
   const asset = assetFrom(meta(job.entries[0], job, attempt), atlas, frames);
@@ -237,10 +202,8 @@ async function processTexture(img: Raster, job: Job, attempt: number): Promise<P
   for (let i = 3; i < img.data.length; i += 4) if (img.data[i] < 250) clear++;
   if (clear > img.w * img.h * 0.02) hard.push("texture has transparent areas");
   for (let i = 3; i < img.data.length; i += 4) img.data[i] = 255;
-  // Calm it down, then repair seams at full size before downscaling.
   const { img: calmed, std } = calm(img, 0.11);
   if (std > 0.2) soft.push(`busy texture (std ${std.toFixed(2)})`);
-  // Always repair: a texture can pass at full size and still show a seam after downscaling.
   const fixed = job.seam === "match" ? matchEdges(matchEdges(calmed, "x"), "y") : repairAxis(repairAxis(calmed, "x", 0.35), "y", 0.35);
   const small = await resize(fixed, 512, 512);
   const after = checkSeams(small, "xy", 1.6);
@@ -255,7 +218,6 @@ async function processStrip(img: Raster, job: Job, attempt: number): Promise<Pro
   if (!box) return { outputs: [], hard: ["empty"], soft };
   if (box.w < img.w * 0.7) hard.push(`strip spans only ${Math.round((box.w / img.w) * 100)}%`);
   if (box.h > img.h * 0.6) hard.push(`strip too tall (${Math.round((box.h / img.h) * 100)}%)`);
-  // Keep the uniform middle; the model tends to round off the ends.
   const inset = Math.round(box.w * 0.06);
   const strip = repairAxis(crop(img, { x: box.x + inset, y: box.y, w: box.w - inset * 2, h: box.h }), "x", 0.3);
   const { img: out } = await fit(strip, 1024, "max");
@@ -290,7 +252,6 @@ async function processBackdrop(img: Raster, job: Job, attempt: number): Promise<
   return { outputs: [{ asset, file: await encodeWebp(out, 72) }], hard, soft };
 }
 
-/** Alpha below this is backdrop residue, not paint. */
 export const FAINT_ALPHA = 20;
 
 function clearFaint(img: Raster): void {
@@ -299,8 +260,6 @@ function clearFaint(img: Raster): void {
 
 export async function processJobImage(png: Uint8Array, job: Job, attempt: number): Promise<Processed> {
   const img = await decode(png);
-  // The image model sometimes leaves a barely visible wash of its backdrop behind a drawing
-  // (alpha 1 to 40 over a third of the frame): it shows as a pale box on dark ground. Cut it.
   if (job.type !== "texture") clearFaint(img);
   switch (job.type) {
     case "sheet": return processSheet(img, job, attempt);
@@ -316,7 +275,6 @@ export async function processJobImage(png: Uint8Array, job: Job, attempt: number
 
 export interface RunOptions {
   maxAttempts?: number;
-  /** Extra prompt text, for regenerations requested by review. */
   note?: string;
   log?: (m: string) => void;
 }
@@ -344,7 +302,6 @@ function cachedAttempts(p: RunPaths, jobId: string): number[] {
     .map((f) => Number(f.slice(pre.length, -4)));
 }
 
-/** Lowest cached attempt not yet rejected, else a fresh attempt number. */
 function nextAttempt(p: RunPaths, jobId: string): number {
   const rejected = new Set(readRejectedAll(p)[jobId] ?? []);
   const done = cachedAttempts(p, jobId);
@@ -354,10 +311,8 @@ function nextAttempt(p: RunPaths, jobId: string): number {
   return all.length ? Math.max(...all) + 1 : 0;
 }
 
-/** The image provider declined the prompt (content policy), as opposed to a transient failure. */
 export const isRefusal = (e: unknown): boolean => /HTTP 400/.test(String((e as Error)?.message)) && /safety|policy|rejected/i.test(String((e as Error)?.message));
 
-/** Runs one job and writes its files and record. Returns null when every attempt failed. */
 export async function runJob(job: Job, client: ImageClient, paths: RunPaths, opts: RunOptions = {}): Promise<JobRecord | null> {
   const log = opts.log ?? (() => {});
   const max = opts.maxAttempts ?? 3;
@@ -375,7 +330,6 @@ export async function runJob(job: Job, client: ImageClient, paths: RunPaths, opt
         if (e instanceof BudgetExceeded) throw e;
         log(`${job.id}: generation failed: ${(e as Error).message}`);
         addRejected(paths, job.id, [attempt]);
-        // A refused prompt is refused again: stop, so a person can rewrite it plainly or drop it.
         if (isRefusal(e)) break;
         continue;
       }
@@ -394,15 +348,12 @@ export async function runJob(job: Job, client: ImageClient, paths: RunPaths, opt
     }
     log(`${job.id}#${attempt}: rejected: ${res.hard.join("; ")}`);
     addRejected(paths, job.id, [attempt]);
-    // Keep the least bad usable attempt in case every attempt has some problem.
     if (res.outputs.length && (!best || res.hard.length < best.res.hard.length)) best = { res, attempt };
   }
   if (!best) {
     log(`${job.id}: FAILED after ${max} attempts`);
     return null;
   }
-  // A locked file never changes its bytes (lock.ts): a redraw of art that has shipped goes to a new file name
-  // under the same asset id, and the manifest entry follows it.
   const lock = readLock(paths.library);
   for (const o of best.res.outputs) {
     const file = freeFile(paths.library, o.asset.file, o.file, lock);
@@ -426,12 +377,10 @@ export async function runJob(job: Job, client: ImageClient, paths: RunPaths, opt
   return rec;
 }
 
-/** Removes a finished job's record and files. With `reject`, its accepted image is never reused, so the next run regenerates it. */
 export function resetJob(p: RunPaths, jobId: string, reject: boolean): void {
   const rp = recordPath(p, jobId);
   if (existsSync(rp)) {
     const rec = JSON.parse(readFileSync(rp, "utf8")) as JobRecord;
-    // Locked files stay: stored games still name them (lock.ts).
     const lock = readLock(p.library);
     for (const a of rec.assets) if (!lock.has(a.file)) rmSync(join(p.library, a.file), { force: true });
     rmSync(rp);

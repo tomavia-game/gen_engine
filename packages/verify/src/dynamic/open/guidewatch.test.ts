@@ -3,7 +3,6 @@ import type { GameSpec, SimState } from "@gen/spec";
 import { GUIDE_UNDOABLE_SECONDS, GuideWatch, craftNamed, recipesNamed } from "./guidewatch";
 import { guideIssues, type MissionRun } from "./playtest";
 
-// Last Ferry Out's two recipes: a Plank costs Scrap, and the one recipe for Scrap costs Planks.
 const spec = {
   items: [{ id: "plank", name: "Plank" }, { id: "scrap", name: "Scrap" }, { id: "stone_pick", name: "Stone Pick" }],
   recipes: [
@@ -27,9 +26,7 @@ describe("the guide names only crafts the player can do", () => {
   it("a craft line that stands without its inputs is a fault; one the player can do, or that passes at once, is not", () => {
     const w = new GuideWatch(spec, "m");
     const end = (GUIDE_UNDOABLE_SECONDS + 5) * 60;
-    // "Make 2 Planks" with 4 Planks and no Scrap, as the player stood for hours.
     for (let t = 0; t <= end; t += 6) w.observe(at(t, "Make 2 Planks.", { plank: 4 }));
-    // Then a line that can be done, and one that lacks its input for a moment only.
     for (let t = end; t <= 2 * end; t += 6) w.observe(at(t, "Make a Stone Pick at your Workbench.", { plank: 4 }));
     for (let t = 2 * end; t <= 2 * end + 60; t += 6) w.observe(at(t, "Make 2 Planks.", {}));
     const faults = w.faults();

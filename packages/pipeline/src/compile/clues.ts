@@ -1,20 +1,9 @@
-/**
- * Showing a clue to a suspect (#64). An item whose text says "Show it to X" gets the moment it
- * promises: a start in X's conversation, played when the player holds the item and has not
- * shown it yet, in which X admits the lie and a flag `caught_<x>` is set (a choice objective, a
- * rule or a door's flag gate can read it). When X has no conversation (or is not in the game),
- * the sentence is dropped from the item text instead. Regional games only.
- *
- * The admission is X's own line when the model wrote one that names the item (a node no start
- * leads to, e.g. a confession nobody could reach); else a plain template.
- */
 import type { GameSpec } from "@gen/spec";
 import { unshownClues } from "@gen/verify/clues";
 
 type Dialogue = GameSpec["dialogues"][number];
 type Node = Dialogue["nodes"][number];
 
-/** How the creator's line about this repair opens (stages/repair.ts finds it by these words, like compile/deciding.ts). */
 export const CLUE_LINE = "Showing a clue now gets an answer";
 
 export function buildClueShowing(spec: GameSpec, fix: (msg: string) => void): void {

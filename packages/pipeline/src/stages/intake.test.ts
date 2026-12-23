@@ -11,7 +11,6 @@ import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 const OASIS = "A survival game in a desert. My caravan is gone and I have found a small oasis. Gather palm wood, clay and stone, craft tools, dig a well and plant date palms and melons, tame a camel to carry more, build mud-brick walls against sandstorms and night jackals, and finally cross the dunes to light the old signal tower.";
 const BOSSES = "Just boss fights, one after another. I am a tiny line cook with a ladle and a pot lid shield fighting giant kitchen monsters: the Dough Golem, the Kettle Hydra and at last the Grand Soufflé.";
 
-/** Intake whose model gives no answer (a timeout): the plain-words reading decides. */
 async function noAnswer(prompt: string, env: Record<string, string> = {}) {
   const clock = new VirtualClock();
   const meter = new CostMeter();
@@ -29,7 +28,6 @@ describe("intake with no answer from the model (#233)", () => {
     expect(genre.default).toBe("survival_sandbox");
     expect(ids).toEqual(expect.arrayContaining(["survival_sandbox", "city_sandbox", "open_adventure"]));
     expect(ids.some((g) => !isOpenGenre(g))).toBe(true);
-    // The kind of game is not hidden under "More options" on a sheet that is a guess.
     expect(genre.advanced).toBeFalsy();
   });
 

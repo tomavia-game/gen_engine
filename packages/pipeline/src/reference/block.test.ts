@@ -6,7 +6,6 @@ import { samplePack } from "./fixture";
 
 const STAGES: ReferenceStage[] = ["skeleton", "encounters", "open"];
 
-/** Every word the block may contain: its fixed sentences, its entry words, and every vocabulary id. */
 function allowed(): Set<string> {
   const words = new Set<string>();
   const add = (text: string) => (text.match(/[A-Za-z_]+/g) ?? []).forEach((w) => words.add(w));
@@ -57,7 +56,6 @@ describe("the Proven in similar games block", () => {
     expect(open).toContain("- car 3/3/3");
     expect(open).toContain("- tier 0 2 inputs anywhere; tier 1 3 inputs station");
     expect(open).toContain("- story: talk, reach, defeat");
-    // Only missions the bot proved as written.
     expect(open).not.toContain("drive, escape");
     for (const s of STAGES) {
       const b = referenceBlock(pack, s);

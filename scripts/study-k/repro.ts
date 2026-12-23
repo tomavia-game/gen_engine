@@ -1,9 +1,3 @@
-/**
- * Stream K's reproduction of round A's open-world findings on a stored bundle:
- * `tsx scripts/study-k/repro.ts <bundle.json>`. Chains the story missions and the finale as
- * verify does and reports (1) stages that passed without one playing tick, (2) the sim's mode
- * after the finale, (3) the world's tile census, (4) gates and unused keys.
- */
 import { readFileSync } from "node:fs";
 import { createSim } from "../../packages/sim/src/index.ts";
 import { buildWorld } from "../../packages/worldgen/src/index.ts";
@@ -23,7 +17,6 @@ console.log(`# ${spec.meta.title} seed ${seed} win ${JSON.stringify(spec.win).sl
 let prev: Sim | undefined;
 for (const m of runOrder(plan).filter((x) => x.kind === "story" || x.kind === "finale")) {
   const qd = spec.quests.find((q) => q.id === m.quest)!;
-  // Wrap step on a fresh or chained sim: count the playing ticks each stage was active for.
   const sim = prev ?? createSim({ spec, world, seed, autostart: true, balance });
   const ticks: number[] = qd.stages.map(() => 0);
   const step = sim.step.bind(sim);

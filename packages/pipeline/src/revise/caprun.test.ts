@@ -1,10 +1,3 @@
-/**
- * The change list is capped once, at the end, with the lines that say what was not done and the settles first and
- * never folded (review of round C, B2 and M1), proved in a real run through runRevisionDetailed on the section path
- * with verification replaced (as settle.test.ts does). Before the fix the not-done line sat after the diff lines and
- * fell into "And N more changes.", and the section path sliced the capped list again to make room for the settles,
- * losing lines and the fold line itself.
- */
 import { describe, expect, it } from "vitest";
 import { STORED_SETTLES, build, type RepairResult } from "../stages/repair";
 import { runRevisionDetailed } from "./run";
@@ -23,7 +16,6 @@ const passes = async (run: Parameters<typeof build>[0], sections: Parameters<typ
   } as unknown as RepairResult;
 };
 
-/** Every entry of a table under a new name, as the rewrite would return it. */
 const renamed = (xs: unknown, word: string) => ((xs ?? []) as { name: string }[]).map((x, i) => ({ ...x, name: `${word} ${String.fromCharCode(65 + i)}` }));
 
 describe("a long change list from a real run keeps what was not done and the settles, first", () => {
@@ -42,10 +34,8 @@ describe("a long change list from a real run keeps what was not done and the set
     const settle = c.indexOf(KEY_LINE);
     expect(missing).toBeGreaterThanOrEqual(0);
     expect(settle).toBeGreaterThanOrEqual(0);
-    // First: before every ordinary line.
     const firstOrdinary = c.findIndex((l) => / is now called /.test(l));
     expect(firstOrdinary).toBeGreaterThan(Math.max(missing, settle));
-    // More than eight ordinary lines were made: one fold line, counting them.
     expect(c.filter((l) => /^And \d+ more changes\.$/.test(l)).length).toBe(1);
     expect(c[c.length - 1]).toMatch(/^And \d+ more changes\.$/);
   }, 240_000);

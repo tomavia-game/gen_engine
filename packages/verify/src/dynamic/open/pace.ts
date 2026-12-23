@@ -1,54 +1,29 @@
-/**
- * Where a mission run's time went, stage by stage (stream G, docs/feedback/streams/g-difficulty.md).
- *
- * The human pass for open worlds (human.ts) does not replay every mission with a person at the
- * controls: it takes the seconds the bot needed per stage and scales each kind of time (travel on
- * foot, driving, fighting, reading) by how much slower a person of the difficulty's profile is. This
- * log is what it scales. It only reads the sim; a run with or without it plays the same.
- */
 import { Button, Flag, NEEDS, type GameSpec, type SimState } from "@gen/spec";
 
-/** One stage of one mission as the bot played it (the last attempt, when the stage was retried). */
 export interface StageTime {
-  /** Zero-based stage; -1 is the walk to the giver before the mission was taken. */
   stage: number;
-  /** Objective type of the stage ("" for the walk in). */
   type: string;
   seconds: number;
-  /** Seconds at the wheel, and seconds with a boss on or a hostile within a few tiles. */
   drive: number;
   fight: number;
-  /** Attack presses the bot made while fighting (its cadence, for the person's rate against it). */
   presses: number;
-  /**
-   * Seconds of work outside a fight and off the road: mining, chopping, building, smashing (the bot pressed an
-   * action within the last half second). Paced by the person's rate of pressing, like fighting.
-   */
   work: number;
-  /** Action presses the bot made while working (its cadence at work). */
   workPresses: number;
-  /** Times the bot set off on foot from standing (each costs a person their reaction to move). */
   starts: number;
-  /** Seconds the stage clock gave (its longest reading) and used, 0 when the stage has no clock. */
   timer: number;
   used: number;
-  /** Distinct guide texts shown during the stage (what a person reads), at most a few: instruction, reason and how line joined by newlines. */
   texts: string[];
 }
 
-/** Hunger over a run: the bar at the start and end, and what eating put back (shares of a full bar). */
 export interface HungerTrace {
   start: number;
   end: number;
   eaten: number;
-  /** Food held at the end, as shares of a full bar (NEEDS.food by the item's tier). */
   held: number;
 }
 
 const MAX_TEXTS = 6;
-/** An action pressed within this many ticks makes the moment work, not travel. */
 const WORK_TICKS = 30;
-/** Hostiles this close count as a fight (tiles), as for the regional bot's sense of danger. */
 const NEAR = 7;
 
 export class PaceLog {
@@ -63,7 +38,6 @@ export class PaceLog {
 
   constructor(readonly spec: GameSpec, readonly quest: string) {}
 
-  /** After every committed step: `pressed` is the buttons the bot sent this tick (edges already applied). */
   tick(st: SimState, driving: boolean, pressed: number, moving: boolean): void {
     if (!this.quest) return;
     const q = st.quests.find((x) => x.id === this.quest);
@@ -98,7 +72,6 @@ export class PaceLog {
     }
     const left = q.timeLeft ?? -1;
     if (left >= 0) {
-      // A retry restarts the clock: the last attempt is the one that counts.
       if (left > this.lastLeft + 0.5) {
         c.timer = Math.max(c.timer, left);
         c.used = 0;
@@ -119,7 +92,6 @@ export class PaceLog {
     }
   }
 
-  /** Finish the log at the end of a run. */
   finish(spec: GameSpec, st: SimState): void {
     this.close();
     if (this.hunger) this.hunger.held = foodHeld(spec, st.player.inventory);
@@ -139,7 +111,6 @@ export class PaceLog {
   }
 }
 
-/** Shares of a full hunger bar the food in an inventory puts back. */
 export function foodHeld(spec: GameSpec, inv: Record<string, number>): number {
   let bars = 0;
   for (const it of spec.items) {

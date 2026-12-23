@@ -1,13 +1,3 @@
-/**
- * Which beat hosts which landmark, NPC and spec object, for any layout.
- *
- * Rules, in order: a `landmark` beat hosts its landmark; an `npc`/`shop` beat
- * hosts its NPC (and that NPC's landmark when it has no beat of its own); a
- * `key_door` beat hosts the door object it names; spec objects go to their
- * `at` landmark's host. Whatever is left gets an extra spot: unplaced NPCs and
- * landmarks a calm spot of their own, gated door objects a gate before the
- * exit, other objects a spot near the middle of the region.
- */
 import { slot, type GameSpec, type Npc, type Spawn, type WorldObject } from "@gen/spec";
 import type { AreaBuilder, SpawnProps } from "./canvas";
 import type { Content } from "./content";
@@ -20,17 +10,14 @@ export interface HostSet {
 
 export interface Extra {
   kind: "landmark" | "npc" | "door" | "objects";
-  /** Insert before this beat index (beats.length = before the exit / at the end). */
   before: number;
   hosts: HostSet;
-  /** For "door": the spec object id. */
   ref?: string;
 }
 
 export interface HostPlan {
   byBeat: HostSet[];
   extras: Extra[];
-  /** Door objects placed by key_door beats (object id per beat index). */
   doorOfBeat: Map<number, WorldObject>;
 }
 
@@ -78,7 +65,6 @@ export function planHosts(spec: GameSpec, content: Content, view: "side" | "top"
     if (placedObj.has(o.id)) continue;
     const isGateDoor = o.type === "door" && !!o.gate;
     if (isGateDoor) {
-      // A gated door has to block the way: it gets its own gate, at its landmark if possible.
       const at = o.at && lmHost.has(o.at) ? lmHost.get(o.at)! + 1 : endIdx;
       const hosts = empty();
       if (o.at && landmarkIds.has(o.at) && !lmHost.has(o.at)) { hosts.landmarks.push(o.at); lmHost.set(o.at, -1); }
@@ -92,7 +78,6 @@ export function planHosts(spec: GameSpec, content: Content, view: "side" | "top"
     }
   }
 
-  // NPCs without a beat go to their landmark, or get a spot of their own.
   for (const n of content.npcsHere()) {
     if (placedNpc.has(n.id)) continue;
     placedNpc.add(n.id);
@@ -103,7 +88,6 @@ export function planHosts(spec: GameSpec, content: Content, view: "side" | "top"
     extras.push({ kind: "npc", before: Math.min(1, endIdx), hosts });
   }
 
-  // Landmarks nobody placed become set pieces of their own, spread through the region.
   const left = region.landmarks.filter((l) => !lmHost.has(l.id));
   left.forEach((l, k) => {
     const hosts = empty();
@@ -114,7 +98,6 @@ export function planHosts(spec: GameSpec, content: Content, view: "side" | "top"
     lmHost.set(l.id, -1);
   });
 
-  // Remaining objects: signs near the start, everything else mid-region.
   const rest = content.objectsHere().filter((o) => !placedObj.has(o.id));
   if (rest.length) {
     const signs = rest.filter((o) => o.type === "sign");
@@ -126,7 +109,6 @@ export function planHosts(spec: GameSpec, content: Content, view: "side" | "top"
   return { byBeat, extras, doorOfBeat };
 }
 
-/** Props for a spawn of a spec object. */
 export function objectProps(o: WorldObject): SpawnProps | undefined {
   const p: SpawnProps = {};
   if (o.gate) p.gate = { kind: o.gate.kind, ref: o.gate.ref, n: o.gate.n };
@@ -138,10 +120,6 @@ export function objectProps(o: WorldObject): SpawnProps | undefined {
   return Object.keys(p).length ? p : undefined;
 }
 
-/**
- * Drop the hosted things around (x, y). `spot(i)` returns the i-th free
- * position near the centre; layouts provide one that respects their grid.
- */
 export function placeHosts(
   b: AreaBuilder,
   spec: GameSpec,

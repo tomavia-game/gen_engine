@@ -1,13 +1,3 @@
-/**
- * The parts of the creator's change list (stages/changes.ts) that say what a repair ladder step
- * took away and the code renamed, beyond places, quests and missions (issue #48): locks that were
- * opened, a region's lost puzzle, maze or secret, a simpler level, people and bosses cut, a softer
- * boss, enemies that lost their own moves, a weapon added, quest steps lost, and names changed
- * because they belonged to an existing game.
- *
- * Deterministic: built from the game as written and the game that ships (and the rename record).
- * Each line is one plain sentence naming the thing in quotes, saying what went and why in play terms.
- */
 import type { GameSpec, Gate } from "@gen/spec";
 
 type Spec = GameSpec;
@@ -19,14 +9,11 @@ const q = (s: string) => `"${s}"`;
 const WHY = "to make the game playable";
 const words = (id: string) => id.replace(/_/g, " ");
 
-/** A name the protected-names pass changed: what it was written as and what it is now. */
 export interface NameChange {
   from: string;
   to: string;
   path: string;
 }
-
-/* ------------------------------------------------------------------ renames */
 
 const RENAMED_KIND: Record<string, string> = {
   bosses: "The boss", npcs: "The character", regions: "The place", items: "The item", enemies: "The enemy",
@@ -42,10 +29,6 @@ function at(root: unknown, path: string): unknown {
   return cur;
 }
 
-/**
- * The names (fields called name or title) the protected-names pass changed, from the spec before and
- * after it and its record of hits. Running text that merely mentions a protected name is not a name change.
- */
 export function namedRenames(before: unknown, after: unknown, hits: { path: string }[]): NameChange[] {
   const out: NameChange[] = [];
   const seen = new Set<string>();
@@ -59,10 +42,6 @@ export function namedRenames(before: unknown, after: unknown, hits: { path: stri
   return out;
 }
 
-/**
- * One line per renamed thing that still ships. The written name is not repeated: it holds the name of an
- * existing game, which game text and the creator's list never print (skills/plain-game-language, rule 11).
- */
 export function renameLines(renames: NameChange[], spec: Spec): string[] {
   const json = JSON.stringify(spec);
   const out: string[] = [];
@@ -79,9 +58,6 @@ export function renameLines(renames: NameChange[], spec: Spec): string[] {
   return out;
 }
 
-/* -------------------------------------------------------------------- locks */
-
-/** What a gate asked of the player, as the end of "it no longer ...". */
 function needs(g: Gate, spec: Spec): string {
   const item = (id: string) => spec.items.find((i) => i.id === id)?.name || words(id);
   switch (g.kind) {
@@ -112,17 +88,12 @@ function needs(g: Gate, spec: Spec): string {
   }
 }
 
-/** What opens a lock a last resort put in place of the written one, as the end of a sentence; "" for any other change. */
 function opensNow(g: Gate, spec: Spec): string {
   if (g.kind !== "quest") return "";
   const t = spec.quests.find((x) => x.id === g.ref)?.title;
   return t ? `it opens when you finish ${q(t)}` : "";
 }
 
-/**
- * Ways between places and objects that were locked as written and are open in the game that ships, or
- * open on finishing a mission instead (the last resorts of the open ladder), and the places whose locks these lines name (so placeLines does not report the same door again).
- */
 export function lockLines(authored: Spec, spec: Spec): { lines: string[]; regions: Set<string> } {
   const name = (id: string) => authored.regions.find((r) => r.id === id)?.name ?? words(id);
   const lines: string[] = [];
@@ -139,7 +110,6 @@ export function lockLines(authored: Spec, spec: Spec): { lines: string[]; region
       const still = now.connections.find((x) => x.to === c.to);
       if (still?.gate && still.gate.kind === c.gate.kind && still.gate.ref === c.gate.ref) continue;
       const k0 = [r.id, c.to].sort().join("|") + `|${c.gate.kind}|${c.gate.ref}`;
-      // A last resort (openWayStep, surePath) replaced the lock with the finishing of a mission: say what opens it now.
       const instead = still?.gate ? opensNow(still.gate, spec) : "";
       if (instead) {
         if (seen.has(k0)) continue;
@@ -149,7 +119,6 @@ export function lockLines(authored: Spec, spec: Spec): { lines: string[]; region
         replaced.push(`The way to ${q(name(c.to))} no longer ${needs(c.gate, authored)}: ${instead}.`);
         continue;
       }
-      // Both directions of one way are one lock to the creator.
       const k = [r.id, c.to].sort().join("|") + `|${c.gate.kind}|${c.gate.ref}`;
       if (seen.has(k)) continue;
       seen.add(k);
@@ -163,7 +132,6 @@ export function lockLines(authored: Spec, spec: Spec): { lines: string[]; region
     if (!o.gate || o.gate.kind === "boss") continue;
     const now = spec.objects.find((x) => x.id === o.id);
     if (!now || (now.gate && now.gate.kind === o.gate.kind && now.gate.ref === o.gate.ref)) continue;
-    // The door that held a way already named above is the same lock.
     if (seen.has(`${o.region}|${o.gate.kind}|${o.gate.ref}`)) continue;
     seen.add(`${o.region}|${o.gate.kind}|${o.gate.ref}`);
     regions.add(o.region);
@@ -176,14 +144,10 @@ export function lockLines(authored: Spec, spec: Spec): { lines: string[]; region
     places.push(o.name ? q(o.name) : `the ${words(o.type)} in ${q(name(o.region))}`);
     lines.push(`${what} in ${q(name(o.region))} no longer ${needs(o.gate, authored)}: it was opened ${WHY}.`);
   }
-  // Many locks read as one line, so the list keeps room for the rest. A lock that now opens another way is said on its own.
   if (lines.length > 3) return { lines: [...replaced, `${lines.length} locked ways were opened ${WHY}: ${list(places)} no longer need a key, a skill or a task first.`], regions };
   return { lines: [...replaced, ...lines], regions };
 }
 
-/* ------------------------------------------------------------------- places */
-
-/** What a beat is to a creator: singular and plural. Beats a cut region simply loses are not listed. */
 const BEAT_WORDS: Record<string, [string, string]> = {
   key_door: ["locked door", "locked doors"], puzzle: ["puzzle", "puzzles"], secret: ["secret", "secrets"], maze: ["maze", "mazes"],
   moving_platforms: ["set of moving platforms", "sets of moving platforms"], ambush: ["ambush", "ambushes"], choice: ["choice", "choices"],
@@ -196,7 +160,6 @@ const LAYOUT_WORDS: Record<string, string> = {
   top_dungeon: "a set of rooms", top_chambers: "linked chambers", top_overworld: "open country",
 };
 
-/** For each place that ships: the parts of it that went, a simpler layout, a smaller size. `unlocked`: places whose lock lockLines named. */
 export function placeLines(authored: Spec, spec: Spec, unlocked: Set<string> = new Set()): string[] {
   const out: string[] = [];
   for (const r of authored.regions) {
@@ -216,16 +179,12 @@ export function placeLines(authored: Spec, spec: Spec, unlocked: Set<string> = n
     if (lost.length) parts.push(`lost ${list(lost)}`);
     if (now.layout !== r.layout && LAYOUT_WORDS[now.layout] && LAYOUT_WORDS[r.layout]) parts.push(`is now ${LAYOUT_WORDS[now.layout]} instead of ${LAYOUT_WORDS[r.layout]}`);
     if (r.size === "L" && now.size !== "L") parts.push("is smaller");
-    // The ladder's ease rung (fixes.ts easeFix) builds a stuck place a tier or two gentler.
     if (now.difficulty < r.difficulty) parts.push("is easier to get through");
     if (parts.length) out.push(`${q(r.name)} was made simpler ${WHY}: it ${list(parts)}.`);
   }
   return out;
 }
 
-/* ------------------------------------------------------ cast, bosses, fights */
-
-/** Characters, bosses and kinds of enemy written into the game that do not ship. */
 export function castLines(authored: Spec, spec: Spec): string[] {
   const out: string[] = [];
   const gone = <T extends { id: string; name: string }>(a: T[], b: T[]) => a.filter((x) => !b.some((y) => y.id === x.id)).map((x) => q(x.name));
@@ -238,7 +197,6 @@ export function castLines(authored: Spec, spec: Spec): string[] {
   return out;
 }
 
-/** Bosses made easier, enemies that lost their own moves, a weapon added to a game written without fighting. */
 export function fightLines(authored: Spec, spec: Spec): string[] {
   const out: string[] = [];
   for (const b of authored.bosses) {
@@ -266,14 +224,8 @@ export function fightLines(authored: Spec, spec: Spec): string[] {
   return out;
 }
 
-/* ------------------------------------------------------------ quest steps */
-
 const stageKey = (st: QStage) => JSON.stringify([st.objective.type, st.objective.ref, st.objective.to, st.objective.n]);
 
-/**
- * Quests (not open-world missions, whose lines stages/changes.ts writes) that ship with steps the
- * written game had and this one lacks: the steps that went, or a count that was lowered.
- */
 export function questStepLines(authored: Spec, spec: Spec): string[] {
   const out: string[] = [];
   for (const qn of spec.quests) {
@@ -292,10 +244,6 @@ export function questStepLines(authored: Spec, spec: Spec): string[] {
   return out;
 }
 
-/**
- * An ability no way needs any more (#243): every gate that asked for it was opened. One line per ability,
- * beside the per-way lines, so the creator reads that the move itself lost its purpose.
- */
 export function abilityLines(authored: Spec, spec: Spec): string[] {
   const asked = (s: Spec) => new Set([...s.regions.flatMap((r) => r.connections.map((c) => c.gate)), ...s.objects.map((o) => o.gate)]
     .filter((g): g is Gate => !!g && g.kind === "ability" && !!g.ref).map((g) => g.ref));
@@ -303,17 +251,8 @@ export function abilityLines(authored: Spec, spec: Spec): string[] {
   return [...asked(authored)].filter((a) => !now.has(a)).map((a) => `The ${words(a)} no longer opens any way: every place it led to is open from the start.`);
 }
 
-/* ------------------------------------------------------------ balance after the playtests */
-
-/** A multiplier closer to 1 than this is not worth a line. */
 const BALANCE_TOLD = 0.08;
 
-/**
- * What auto-balance changed after the playtests (issue #48, round C: enemies hitting a quarter harder were
- * never told, and four of their hits ended a player's life). The spec does not show it: the multipliers
- * live beside it (`VerifyReport.balance`, `<enemy or boss id>.damage|hp|minions`) and the game applies
- * them when it runs. One line per direction and stat, naming who, by about how much and why.
- */
 export function balanceLines(spec: Spec, balance: Record<string, number> | undefined): string[] {
   type Group = { names: string[]; by: number };
   const groups = new Map<string, Group>();
@@ -330,7 +269,6 @@ export function balanceLines(spec: Spec, balance: Record<string, number> | undef
     g.by = Math.max(g.by, Math.abs(m - 1));
     groups.set(`${stat}:${m > 1 ? "up" : "down"}`, g);
   }
-  // "about a quarter", "about half": a creator reads a size, not a multiplier.
   const size = (by: number) => (by < 0.15 ? "a little" : by < 0.2 ? "about a sixth" : by < 0.3 ? "about a quarter" : by < 0.42 ? "about a third" : by < 0.65 ? "about half" : "much");
   const PHRASE: Record<string, (one: boolean, by: string) => string> = {
     "damage:up": (one, by) => `${one ? "hits" : "hit"} harder than written (${by} more damage each hit): the playtest found ${one ? "it" : "them"} too easy for the difficulty you chose`,

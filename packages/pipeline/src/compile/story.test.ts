@@ -12,19 +12,12 @@ import { runVerify } from "../adapters/verify";
 
 const CITY = OPEN_FIXTURES.open_saltmarrow!;
 
-/**
- * The fake story bible the fake model layer writes for a game that has none yet (three acts
- * "Act 1..3", two endings, one waiting on a flag nothing sets). The reference game carries its
- * own story now, which fakeStory would hand back as written, so the bible is made from a copy
- * without it.
- */
 function fakeBible(spec: GameSpec): StoryOut {
   const s = structuredClone(spec);
   delete s.open!.story;
   return fakeStory(s);
 }
 
-/** The fixture as authored with a story bible: missions carry their acts, a choice in the narrative sets a flag. */
 function authoring(spec: GameSpec, story: StoryOut = fakeBible(spec), edit?: (a: Authoring) => void): Authoring {
   const d = decompile(spec);
   const acts = fakeActs(spec);
@@ -36,14 +29,12 @@ function authoring(spec: GameSpec, story: StoryOut = fakeBible(spec), edit?: (a:
   return a;
 }
 
-/** Turn a disabled vocabulary id on for one test (the sim packages enable them as they land). */
 function enable(table: Record<string, { enabled?: boolean }>, id: string) {
   const e = table[id]!;
   const was = e.enabled;
   e.enabled = true;
   restore.push(() => (e.enabled = was));
 }
-/** The simulation plays these now; a test of the "not yet" path switches one off for its duration. */
 function disable(table: Record<string, { enabled?: boolean }>, id: string) {
   const e = table[id]!;
   const was = e.enabled;
@@ -60,7 +51,6 @@ describe("the story of an open world (P1)", () => {
     expect(schemaSize(storySchema().json)).toBeLessThanOrEqual(50);
     expect(schemaSize(missionsSchema({ act: 2, acts: 3 }).json)).toBeLessThanOrEqual(50);
     expect(schemaSize(narrativeSchema(true).json)).toBeLessThanOrEqual(55);
-    // Ordinary games' narrative schema is unchanged: no barks.
     expect(narrativeSchema().json.properties).not.toHaveProperty("barks");
   });
 
@@ -69,10 +59,8 @@ describe("the story of an open world (P1)", () => {
     const story = spec.open!.story!;
     expect(story.acts).toHaveLength(3);
     expect(story.acts[0]!.intro).toBe("You start out at home.");
-    // The fake bible's rival is the game's last character, named as the bible writes it.
     expect(fakeBible(CITY).rival.name).toBe("Vesper Kade");
     expect(story.rival).toBe("vesper_kade");
-    // The ending waiting on a flag nothing sets is dropped; the plain one stays and always applies.
     expect(story.endings.map((e) => e.title)).toEqual(["The End"]);
     expect(story.endings[0]!.if).toEqual([]);
     expect(repairs.some((r) => /chose_walk_away, which nothing sets/.test(r))).toBe(true);
@@ -95,7 +83,6 @@ describe("the story of an open world (P1)", () => {
     }));
     const endings = spec.open!.story!.endings;
     expect(endings.map((e) => e.title)).toEqual(["Mercy", "Free"]);
-    // The bible's id is kept (set_ending names it); without one, the id comes from the title.
     expect(endings.map((e) => e.id)).toEqual(["spared", "free"]);
     expect(endings[0]!.if).toEqual([{ test: "flag", ref: "chose_spare", op: "is", n: 0 }]);
     expect(endings[1]!.if).toEqual([]);
@@ -126,7 +113,6 @@ describe("the story of an open world (P1)", () => {
       { if: [], text: "Hey, kid. Garage is open." },
     ]);
     expect(spec.npcs.filter((n) => n.barks).map((n) => n.id)).toEqual(["rook_tamsin"]);
-    // Barks round-trip through decompile.
     expect(decompile(spec).narrative.barks).toHaveLength(2);
   });
 
@@ -139,7 +125,6 @@ describe("the story of an open world (P1)", () => {
     disable(ACTIONS, "call");
     disable(ACTIONS, "set_ending");
     const off = compile(authoring(CITY, fakeBible(CITY), withCall)).spec;
-    // Calls when a stage begins and when a mission is done (the reference game has both).
     const calls = (s: GameSpec) => s.quests.flatMap((q) => [...q.rewards, ...q.stages.flatMap((st) => st.begin ?? [])].filter((a) => a.do === "call"));
     expect(calls(off)).toEqual([]);
     enable(ACTIONS, "call");
@@ -147,20 +132,16 @@ describe("the story of an open world (P1)", () => {
     const on = compile(authoring(CITY, fakeBible(CITY), withCall)).spec;
     const m2 = on.quests.find((q) => q.id === "m2_hot_cargo")!;
     expect((m2.stages[0]!.begin ?? []).filter((a) => a.do === "call")).toEqual([{ do: "call", ref: "rook_tamsin", n: 0, at: "", text: "Cops are on the bridge. Take the back way." }]);
-    // Every other call the reference game makes comes back too, the mission-done calls among them.
     const fixtureCalls = CITY.quests.flatMap((q) => [...q.rewards, ...q.stages.flatMap((st) => st.begin ?? [])].filter((a) => a.do === "call"));
     const replaced = (CITY.quests.find((q) => q.id === "m2_hot_cargo")!.stages[0]!.begin ?? []).filter((a) => a.do === "call").length;
     expect(calls(on)).toHaveLength(fixtureCalls.length - replaced + 1);
     expect(on.quests.find((q) => q.id === "m1_wheels")!.rewards.some((a) => a.do === "call" && a.ref === "rook_tamsin")).toBe(true);
-    // The call rides along: the stage keeps its world actions (the stolen truck still spawns).
     const st = on.quests.find((q) => q.id === "m2_hot_cargo")!.stages[0]!;
     expect((st.begin ?? []).filter((a) => a.do !== "call").length).toBeGreaterThan(0);
     expect(on.dialogues[0]!.nodes[0]!.do).toContainEqual({ do: "set_ending", ref: "the_end", n: 0, at: "", text: "" });
     expect(() => parseSpec(on)).not.toThrow();
-    // The missions schema asks for calls only when the sim plays them.
     const stage = (missionsSchema().json.properties!.missions!.items!.properties!.stages!.items!.properties!);
     expect(stage).toHaveProperty("call");
-    // And a call when the mission is done.
     expect(missionsSchema().json.properties!.missions!.items!.properties!).toHaveProperty("call");
   });
 
@@ -177,7 +158,6 @@ describe("the story of an open world (P1)", () => {
     vale.items = vale.items.filter((i) => i.ref !== "axe");
     vale.recipes = vale.recipes!.filter((r) => !/axe/.test(r.item));
     for (const b of vale.blocks!) if (b.kind === "tree") b.tier = 1;
-    // The model also wrote a recipe for the log (from planks), as in the run that found this.
     vale.recipes!.push({ id: "r_log", item: "oak_log", n: 1, inputs: [{ item: "plank", n: 2 }], station: "workbench", known: true });
     const d = decompile(vale);
     const { spec, repairs } = compile({ seed: 1, axes: d.axes, brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, open: d.open });

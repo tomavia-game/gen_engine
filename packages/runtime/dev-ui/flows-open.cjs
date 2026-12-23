@@ -1,7 +1,3 @@
-// End-to-end checks of the open-world HUD on the dev page in headless Chromium.
-//   node packages/runtime/dev-ui/build.mjs && node packages/runtime/dev-ui/flows-open.cjs
-// Keyboard, a faked gamepad and touch taps drive each open-world screen; the checks
-// read the UI commands the mock sim received and what the page shows.
 const { chromium } = require("playwright");
 const { resolve } = require("node:path");
 
@@ -46,7 +42,6 @@ const done = async (p, label) => {
 (async () => {
   const browser = await chromium.launch();
 
-  // On foot in the city: the next step names a person and a place; E at the giver opens the offer; Enter accepts.
   {
     const p = await open(browser, "state=ow_city");
     check("city: next step names who and where", /Talk to Rook at Rook's Garage/.test(await text(p, ".gx-ow-panel")));
@@ -66,7 +61,6 @@ const done = async (p, label) => {
     await done(p, "city");
   }
 
-  // Declining by Escape.
   {
     const p = await open(browser, "state=ow_offer");
     await sleep(p, 300);
@@ -76,7 +70,6 @@ const done = async (p, label) => {
     await done(p, "decline");
   }
 
-  // Failed mission: says why; Retry by Enter, Abandon by arrow and Enter.
   {
     const p = await open(browser, "state=ow_failed");
     check("failed: says why", /Ines Larkspur was killed/.test(await text(p, ".gx-ow-failed")));
@@ -94,7 +87,6 @@ const done = async (p, label) => {
     await done(q, "abandon");
   }
 
-  // Map by keyboard: M opens it, a click sets a waypoint, the route follows it, M closes.
   {
     const p = await open(browser, "state=ow_city");
     await p.keyboard.press("KeyM");
@@ -114,7 +106,6 @@ const done = async (p, label) => {
     await done(p, "map");
   }
 
-  // Map list by keyboard: arrows move, Enter sets the waypoint at that place; left and right zoom.
   {
     const p = await open(browser, "state=ow_map");
     await sleep(p, 300);
@@ -132,7 +123,6 @@ const done = async (p, label) => {
     await done(p, "map list");
   }
 
-  // Weapon wheel: arrows go round, Enter picks and closes.
   {
     const p = await open(browser, "state=ow_wheel");
     await sleep(p, 300);
@@ -144,7 +134,6 @@ const done = async (p, label) => {
     await done(p, "wheel");
   }
 
-  // Crafting: the first ready recipe has focus; Enter makes one; blocked recipes say why.
   {
     const p = await open(browser, "state=ow_craft");
     await sleep(p, 300);
@@ -154,7 +143,6 @@ const done = async (p, label) => {
     await p.keyboard.press("Enter");
     await sleep(p, 250);
     check("craft: Enter makes one", (await log(p))[0] === '{"type":"craft","recipe":"r_planks","n":1}', (await log(p)).join());
-    // The counts on screen follow at once: 6 planks + 4 made.
     check("craft: held counts update on screen", /4 Plank\s*have 10/.test(await text(p, ".gx-ow-craft")), (await text(p, ".gx-ow-craft")).slice(0, 160));
     await p.click(".gx-ow-tab:has-text('Items')");
     await sleep(p, 250);
@@ -162,7 +150,6 @@ const done = async (p, label) => {
     await done(p, "craft");
   }
 
-  // Items: a block item can be placed straight from the bag.
   {
     const p = await open(browser, "state=ow_items");
     await p.click(".gx-ow-cell[aria-label^='Plank Wall']");
@@ -175,7 +162,6 @@ const done = async (p, label) => {
     await done(p, "items");
   }
 
-  // Build mode with a blocked ghost: the reason is shown; B leaves.
   {
     const p = await open(browser, "state=ow_build");
     check("build: red ghost says why", /Can't place here: Too far/.test(await text(p, ".gx-ow-build")));
@@ -185,7 +171,6 @@ const done = async (p, label) => {
     await done(p, "build");
   }
 
-  // Dusk warning and the mission passed card.
   {
     const p = await open(browser, "state=ow_dusk");
     check("dusk: the clock warns before night", (await has(p, ".gx-ow-clock.is-warn")) && /Night in/.test(await text(p, ".gx-ow-clock")));
@@ -196,7 +181,6 @@ const done = async (p, label) => {
     await done(q, "passed");
   }
 
-  // Title with a save: Continue by Enter; New game asks first.
   {
     const p = await open(browser, "state=ow_title");
     check("title: Continue says where it was saved", /Day 3, Harbor Row/.test(await text(p, ".gx-ow-titlemenu")));
@@ -217,7 +201,6 @@ const done = async (p, label) => {
     await done(q, "new game");
   }
 
-  // Gamepad: Back opens the map and closes it again (the input layer's binding).
   {
     const p = await open(browser, "state=ow_city", { pad: true });
     await p.evaluate(() => window.dispatchEvent(new Event("gamepadconnected")));
@@ -232,7 +215,6 @@ const done = async (p, label) => {
     check("pad: glyphs follow the pad", /Back/.test(await text(p, ".gx-ow-close")), await text(p, ".gx-ow-close"));
     await tap(8);
     check("pad: Back closes the map", (await mode(p)) === "playing", await mode(p));
-    // Holding RB opens the weapon wheel.
     await p.evaluate(() => window.__pad.press(5, true));
     await sleep(p, 600);
     await p.evaluate(() => window.__pad.press(5, false));
@@ -241,7 +223,6 @@ const done = async (p, label) => {
     await done(p, "pad");
   }
 
-  // Keyboard: hold V for the wheel; hint tokens and What now? show the open-world keys.
   {
     const p = await open(browser, "state=ow_city");
     check("tokens: {map} drawn as the M key", (await p.locator(".gx-hint .gx-key").allTextContents()).includes("M"));
@@ -259,7 +240,6 @@ const done = async (p, label) => {
     await done(p, "keys");
   }
 
-  // Touch layouts from the input layer: driving and building.
   {
     const p = await open(browser, "state=ow_drive&kind=touch", { touch: true });
     for (const b of ["Brake", "Drift", "Get out", "Horn"]) check(`touch drive: ${b} button`, await p.isVisible(`.gx-tbtn[aria-label='${b}']`));
@@ -273,7 +253,6 @@ const done = async (p, label) => {
     await done(q, "touch build");
   }
 
-  // Touch: the Map button opens the map, a tap sets a waypoint, Close closes.
   {
     const p = await open(browser, "state=ow_city&kind=touch", { touch: true });
     await p.tap(".gx-ow-mbtn[aria-label='Map']");

@@ -35,7 +35,6 @@ describe("skills bundle", () => {
       expect((s.body.match(/^\s*After/gm) ?? []).length, n).toBeGreaterThanOrEqual(3);
       expect(loaded.has(n), `${n} is loaded by no stage`).toBe(true);
     }
-    // Ordinary games' prompts are unchanged; open worlds add a design block.
     expect(stageSkills("brief", true).startsWith(stageSkills("brief"))).toBe(true);
     expect(stageSkills("brief", true)).toContain('<skill name="openworld-layout">');
     expect(stageSkills("brief")).not.toContain("openworld-layout");

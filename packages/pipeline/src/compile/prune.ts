@@ -1,8 +1,3 @@
-/**
- * Last line of defence in compile(): any reference that still dangles (an
- * entity was dropped after others had already resolved to it) is removed or
- * blanked, by the rule for its position, until nothing dangles.
- */
 import type { GameSpec } from "@gen/spec";
 import { collectRefs, refExists } from "./refs";
 import { mendEmptyChests } from "./chests";
@@ -19,7 +14,6 @@ function tokens(path: string): (string | number)[] {
   return path.split(/\.|\[|\]/).filter(Boolean).map((t) => (/^\d+$/.test(t) ? Number(t) : t));
 }
 
-/** Remove element `idx` from the array at `arrTokens`. */
 function removeAt(spec: unknown, arrTokens: (string | number)[], idx: number) {
   const a = get(spec, arrTokens);
   if (Array.isArray(a)) a.splice(idx, 1);
@@ -36,7 +30,6 @@ function deleteAt(spec: unknown, t: (string | number)[]) {
 }
 
 export function pruneDangling(spec: GameSpec, log: (m: string) => void): void {
-  // A chest whose item was cut holds nothing: refill or remove it, then prune what named it (#98 review).
   for (let round = 0; round < 3; round++) {
     pruneOnce(spec, log);
     if (!mendEmptyChests(spec, log)) break;
@@ -47,7 +40,6 @@ function pruneOnce(spec: GameSpec, log: (m: string) => void): void {
   for (let iter = 0; iter < 8; iter++) {
     const bad = collectRefs(spec).filter((u) => !refExists(spec, u.table, u.ref));
     if (!bad.length) break;
-    // Deepest and highest-index paths first, so earlier removals do not shift later paths.
     bad.sort((a, b) => b.path.localeCompare(a.path, undefined, { numeric: true }));
     for (const u of bad) {
       const p = u.path;
@@ -59,7 +51,6 @@ function pruneOnce(spec: GameSpec, log: (m: string) => void): void {
       } else if ((m = p.match(/^(.*\.if)\[(\d+)\]\.ref$/))) {
         removeAt(spec, tokens(m[1]!), Number(m[2]));
       } else if ((m = p.match(/^(.*\.(?:fail|requires|rep|ranks|inputs))\[(\d+)\]\.(?:ref|faction|enemy|item)$/)) || (m = p.match(/^(.*\.(?:members|vehicles|turf|rivals|regions))\[(\d+)\]$/))) {
-        // Open-world lists: a stage's fail conditions, a mission's requirements and reputation, law ranks, recipe inputs, id lists.
         removeAt(spec, tokens(m[1]!), Number(m[2]));
       } else if ((m = p.match(/^recipes\[(\d+)\]\.item$/))) {
         removeAt(spec, ["recipes"], Number(m[1]));
@@ -85,18 +76,15 @@ function pruneOnce(spec: GameSpec, log: (m: string) => void): void {
         setAt(spec, t, spec.regions[0]!.id);
       } else if ((m = p.match(/^items\[(\d+)\]\.ref$/))) {
         const it = spec.items[Number(m[1])]!;
-        // Ammo without its weapon loads every weapon that uses it; other kinds lose their meaning.
         if (it.kind !== "ammo") it.kind = "collectible";
         it.ref = "";
       } else if (p === "win.ref") {
         spec.win = { ...spec.win, kind: "survive", ref: "", n: 300 };
       } else {
-        // Optional single references: npc.dialogue, npc.at, enemy.minion, enemy.behavior, quest.next, region.boss, player weapons, currency.
         setAt(spec, t, "");
       }
       log(`removed dangling ${u.table} reference "${u.ref}" at ${p}`);
     }
-    // Containers emptied by removals.
     spec.rules = spec.rules.filter((r) => r.do.length > 0);
     spec.quests = spec.quests.filter((q) => q.stages.length > 0);
     if (spec.recipes) spec.recipes = spec.recipes.filter((r) => r.inputs.length > 0);
@@ -104,13 +92,6 @@ function pruneOnce(spec: GameSpec, log: (m: string) => void): void {
   }
 }
 
-/**
- * An `activate` stage pointed at a pylon. A written pylon is a thing to defend: the player cannot hit it, and
- * only a boss's own shield pylons break, so "light the four braziers" written with pylons could never be done
- * (a stored game: the stage softlocked once the finale had to be finished to win; before, the boss's death won
- * the game first). The object becomes a torch, which a press lights and which sets the object's flag. A pylon
- * some stage defends stays a pylon.
- */
 export function lightPylons(s: Pick<GameSpec, "quests" | "objects">, fix: (m: string) => void): void {
   const defended = new Set(s.quests.flatMap((q) => q.stages.filter((st) => st.objective.type === "defend").map((st) => st.objective.ref)));
   const names = (ref: string, id: string) => id === ref || id.startsWith(`${ref}_`);
@@ -119,8 +100,6 @@ export function lightPylons(s: Pick<GameSpec, "quests" | "objects">, fix: (m: st
     for (const o of s.objects) {
       if (o.type !== "pylon" || !names(st.objective.ref, o.id) || [...defended].some((d) => names(d, o.id))) continue;
       o.type = "torch";
-      // A torch with no flag starts lit and can never be used (sim objects: `lit = !flag`): it gets one, so it
-      // starts unlit, a press lights it and the use counts (code review 5, e6).
       if (!o.flag) o.flag = `${o.id}_lit`;
       fix(`object ${o.id}: quest ${q.id} asks to use it, and a pylon cannot be used; it is a torch now`);
     }

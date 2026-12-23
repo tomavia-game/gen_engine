@@ -1,33 +1,11 @@
-/**
- * Waiting out a patrol (stream C, wave 4, section 3): on a stage that fails when a watcher sees
- * the player (a `spotted` fail, also on an escort), a person who sees a patrol crossing or
- * standing on the next stretch of their way stops short of its sight cone until it has passed,
- * instead of walking into it. The bot did walk its straight line whatever a patrol was doing,
- * and lost "Nell's Way Out" of a stored city game when the chain reached it at a moment a
- * patrol was on that line.
- *
- * Reads only what a player sees: the stealth view's sight cones (where each watcher stands,
- * looks, how far it sees and in how wide a cone, already shortened while sneaking), whether
- * the player sneaks, and the walls between (`solidAt`). The direction looked along is the
- * one the body is about to step in. Deterministic: counts ticks, no clock.
- *
- * Bounded: at most `LOOKOUT.wait` seconds of standing per stage attempt; after that the bot
- * walks on as before, so a guard who never moves does not stall a mission. It never stands
- * still inside a cone (that only fills the meter), and never in a vehicle or a tail (a tail
- * that stops loses its target).
- */
 import { STORY, type GameSpec, type InputFrame, type SimState, type WatcherView } from "@gen/spec";
 
 export const LOOKOUT = {
-  /** Tiles of the next stretch looked along. */
   ahead: 5,
-  /** Spacing of the points checked along it, tiles. */
   stride: 0.5,
-  /** Most seconds stood still per stage attempt. */
   wait: 12,
 } as const;
 
-/** Is (x, y) inside this watcher's sight as the view draws it (range and cone, or within hearing of a walker)? */
 export function inSight(w: WatcherView, x: number, y: number, sneaking: boolean, clear: (ax: number, ay: number, bx: number, by: number) => boolean): boolean {
   const dx = x - w.x;
   const dy = y - w.y;
@@ -43,7 +21,6 @@ export function inSight(w: WatcherView, x: number, y: number, sneaking: boolean,
   return clear(w.x, w.y, x, y);
 }
 
-/** A line of sight through the walls the player sees (sampled at quarter tiles, as the sim's own test). */
 export function clearLine(solidAt: (x: number, y: number) => boolean) {
   return (ax: number, ay: number, bx: number, by: number): boolean => {
     const dx = bx - ax;
@@ -57,12 +34,10 @@ export function clearLine(solidAt: (x: number, y: number) => boolean) {
 export class Lookout {
   private key = "";
   private waited = 0;
-  /** Ticks stood still in all, for reports and tests. */
   total = 0;
 
   constructor(private readonly solidAt: (x: number, y: number) => boolean) {}
 
-  /** Should the step about to be taken with `input` stand still instead? Counts the wait when it says yes. */
   hold(spec: GameSpec, st: SimState, quest: string, input: InputFrame): boolean {
     const q = st.quests.find((x) => x.id === quest && x.state === "active");
     const key = q ? `${quest}:${q.stage}` : "";
@@ -83,7 +58,6 @@ export class Lookout {
     if (!me) return false;
     const sneaking = !!sv?.sneaking;
     const clear = clearLine(this.solidAt);
-    // Already in sight: standing still only fills the meter; walk on as before.
     if (ws.some((w) => inSight(w, me.x, me.y, sneaking, clear))) return false;
     const ux = input.moveX / mag;
     const uy = input.moveY / mag;

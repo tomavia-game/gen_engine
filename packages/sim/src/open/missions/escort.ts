@@ -1,9 +1,3 @@
-/**
- * Escorts: the NPC an escort objective names follows the player on foot (or rides along
- * in the player's vehicle), waits when the player is far ahead, and can be hurt by
- * hostile bodies and shots, so `npc_dies` can fail the stage. The NPC is the world spawn
- * of that NPC, pinned live for the stage (its start point is kept for a retry).
- */
 import { Flag, MISSION, TOP, type Objective } from "@gen/spec";
 import { setFlag, Team, type Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -16,10 +10,8 @@ import { missionDeps } from "./deps";
 import { destination } from "./places";
 
 const PIN = "missions";
-/** A rider climbs in when the vehicle is this close. */
 const BOARD = 6;
 
-/** The live escort entity, brought in and pinned when it is a world spawn of this area. */
 export function escortEntity(g: Game, ref: string, bring: boolean): Entity | undefined {
   for (const e of g.d.state.entities as Entity[]) if (e.kind === "npc" && e.ref === ref && !e.gone) return e;
   if (!bring) return undefined;
@@ -27,7 +19,6 @@ export function escortEntity(g: Game, ref: string, bring: boolean): Entity | und
   return sp ? ensureLive(g, sp.uid, PIN) ?? undefined : undefined;
 }
 
-/** At stage start (and on retry): bring the escort in, give it health, remember where it stood. */
 export function beginEscort(g: Game, s: StageData, o: Objective, retry: boolean): void {
   const e = escortEntity(g, o.ref, true);
   if (!e) return;
@@ -52,7 +43,6 @@ export function endEscort(g: Game, o: Objective): void {
   e.vx = e.vy = 0;
 }
 
-/** Per playing tick of an escort stage. */
 export function tickEscort(g: Game, s: StageData, o: Objective): void {
   const e = escortEntity(g, o.ref, false);
   if (!e || !e.alive) return;
@@ -61,19 +51,11 @@ export function tickEscort(g: Game, s: StageData, o: Objective): void {
   if (dest && dest.area === g.area.id && Math.hypot(e.x - dest.x, e.y - dest.y) <= MISSION.arriveRadius + 1) s.c.arrived = 1;
 }
 
-/**
- * Follow the player on foot, or ride along hidden in the vehicle they drive once it is
- * within BOARD tiles. Shared with L1 life (companions, the stranded street event):
- * `st.riding` is 1 while riding; on foot the follower walks toward the player while
- * farther than `near` and no farther than `far`, and stands otherwise. `board` false
- * keeps them on foot (no seat left). Returns true while riding.
- */
 export function followOrRide(g: Game, e: Entity, st: { riding?: number }, near: number, far: number, speed: number, board = true): boolean {
   const p = g.player;
   const v = missionDeps().vehicle(g);
   const d = Math.hypot(p.x - e.x, p.y - e.y);
   if (v && board && (st.riding || d <= BOARD)) {
-    // Riding along: the follower travels with the player.
     st.riding = 1;
     setFlag(e, Flag.Hidden, true);
     e.x = p.x;
@@ -94,7 +76,6 @@ export function followOrRide(g: Game, e: Entity, st: { riding?: number }, near: 
   return false;
 }
 
-/** Hostile bodies and shots that touch the escort hurt it; at 0 it dies (npc_dies fails the stage). */
 function hurtEscort(g: Game, npc: Entity): void {
   if (hostileTouch(g, npc) <= 0 || npc.hp > 0) return;
   npc.hp = 0;
@@ -103,11 +84,6 @@ function hurtEscort(g: Game, npc: Entity): void {
   g.emit({ t: "death", id: npc.id, kind: "npc", ref: npc.ref, x: npc.x, y: npc.y });
 }
 
-/**
- * Hostile bodies and shots that touch a friendly walker hurt it (the player's own rules:
- * contact damage, then invulnerability for a moment). Returns the damage dealt, 0 for
- * none. Shared with L1 companions, who go down instead of dying.
- */
 export function hostileTouch(g: Game, npc: Entity): number {
   if (npc.invulnT > 0) return 0;
   for (const e of g.d.state.entities as Entity[]) {

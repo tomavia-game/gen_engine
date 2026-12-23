@@ -1,4 +1,3 @@
-/** Run @gen/verify over bundles on disk and print its issues: tsx scripts/verify-examples.ts <bundle.json>... */
 import { readFileSync } from "node:fs";
 import { verify } from "@gen/verify";
 import type { GameBundle } from "@gen/spec";

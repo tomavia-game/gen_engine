@@ -5,11 +5,8 @@ import { selectPipeline, type PipelineImpl } from "./pipeline";
 import { createStorage } from "./storage";
 import type { Storage } from "./storage/types";
 
-/** Optional second argument to handleApi, supplied by the host runtime. */
 export interface ApiContext {
-  /** Keeps background work alive after the response (Vercel/Next `waitUntil`, Workers). */
   waitUntil?(p: Promise<unknown>): void;
-  /** Client IP when the runtime knows it better than the headers (e.g. Lambda sourceIp). */
   clientIp?: string;
 }
 
@@ -39,7 +36,6 @@ export function createDeps(overrides: Partial<ServerDeps> & { env?: Record<strin
 
 let defaults: ServerDeps | undefined;
 
-/** Process-wide dependencies built from the environment on first use. */
 export function defaultDeps(): ServerDeps {
   defaults ??= createDeps();
   return defaults;

@@ -1,15 +1,6 @@
-/**
- * Every issue code @gen/verify can emit, with its usual severity.
- *
- * Codes are a stable contract: the pipeline's repair prompts and dashboards key
- * on them. Add new codes freely; never rename or repurpose an existing one.
- * A code whose fix is applied by code is reported with `fixed: true`, usually
- * as a warning so the repair stage can see what changed.
- */
 import type { Severity } from "@gen/spec";
 
 export const CODES = {
-  /* ids and references */
   "id.duplicate": { severity: "warn", desc: "Two entries in one table share an id; the later one was renamed." },
   "id.ambiguous": { severity: "warn", desc: "An id is used in two tables that one reference field can point at." },
   "ref.missing": { severity: "error", desc: "A reference does not resolve (fixed when the reference was optional)." },
@@ -17,7 +8,6 @@ export const CODES = {
   "ref.npc_elsewhere": { severity: "warn", desc: "A beat names an NPC who is placed in another region." },
   "vocab.disabled": { severity: "error", desc: "A vocabulary id that the engine has disabled." },
 
-  /* view compatibility */
   "view.ability": { severity: "warn", desc: "An ability that does not exist in this view." },
   "view.layout": { severity: "error", desc: "A region layout that does not exist in this view." },
   "view.beat": { severity: "warn", desc: "A beat that does not exist in this view." },
@@ -25,7 +15,6 @@ export const CODES = {
   "view.aim": { severity: "warn", desc: "An aim mode that does not exist in this view." },
   "view.render": { severity: "warn", desc: "3D rendering is only available for the top view." },
 
-  /* structure */
   "region.disconnected": { severity: "error", desc: "No chain of connections leads from start to this region." },
   "region.no_beats": { severity: "error", desc: "A region has no beats left." },
   "region.layout_beats": { severity: "warn", desc: "A region has no beat that suits its layout, or a beat that clashes with it." },
@@ -39,7 +28,6 @@ export const CODES = {
   "cleanup.empty": { severity: "info", desc: "An empty optional structure was removed." },
   "tier.clamped": { severity: "warn", desc: "A tier or difficulty was out of range and was clamped." },
 
-  /* lock and key, win and lose */
   "progress.region_unreachable": { severity: "error", desc: "The region can never be entered." },
   "progress.circular": { severity: "error", desc: "A requirement chain loops back on itself." },
   "progress.gate_unsatisfiable": { severity: "error", desc: "A gate that can never be opened." },
@@ -60,7 +48,6 @@ export const CODES = {
   "lose.permadeath_long": { severity: "warn", desc: "Permadeath in a long game." },
   "fair.wave_outrange": { severity: "warn", desc: "Wave 1 fields a ranged enemy that attacks from beyond the starting weapon's reach." },
 
-  /* quests */
   "quest.never_started": { severity: "error", desc: "A non-auto quest that nothing starts." },
   "quest.main_chain": { severity: "error", desc: "Main quests do not form exactly one chain ending at the win quest." },
   "quest.next_cycle": { severity: "error", desc: "Quest next links form a loop." },
@@ -84,7 +71,6 @@ export const CODES = {
   "quest.action_spent": { severity: "warn", desc: "A greeting's advance_quest on a quest whose talk stage names that person, where every other stage passes by itself: talking already passes that stage and the engine ignores the action there. An advance that could be the way a stage passes is kept and not reported." },
   "quest.stage_unreachable": { severity: "error", desc: "A quest stage can never be completed." },
 
-  /* dialogue */
   "dialogue.unreachable_node": { severity: "warn", desc: "A node no start or link reaches." },
   "dialogue.last_start_conditional": { severity: "warn", desc: "The last start had conditions (removed by code)." },
   "dialogue.start_shadowed": { severity: "warn", desc: "A start after an unconditional start can never be used." },
@@ -97,7 +83,6 @@ export const CODES = {
   "choice.decides_nothing": { severity: "error", desc: "A choice stage of the winning quest whose options set different outcome flags that nothing reads and all lead to the same result: every option wins (issue #36)." },
   "choice.label_spoils": { severity: "warn", desc: "An option of a choice that matters states its consequence in brackets, giving the answer away." },
 
-  /* rules */
   "rule.trigger_impossible": { severity: "error", desc: "A rule's trigger can never fire." },
   "rule.never_fires": { severity: "warn", desc: "The state search never fired this rule." },
   "rule.win_at_start": { severity: "error", desc: "A rule ends the game at game start." },
@@ -105,7 +90,6 @@ export const CODES = {
   "rule.empty": { severity: "warn", desc: "A rule lost all its actions to fixes and was removed." },
   "rule.contradiction": { severity: "warn", desc: "A rule's conditions contradict each other." },
 
-  /* fairness and balance */
   "boss.phase_order": { severity: "warn", desc: "Boss phase thresholds were not strictly descending to 0 (normalised by code)." },
   "boss.phase_passive": { severity: "error", desc: "A boss phase with no real attack." },
   "boss.minion_missing": { severity: "error", desc: "summon or shield_phase without a valid minion." },
@@ -116,7 +100,6 @@ export const CODES = {
   "player.cannot_damage": { severity: "error", desc: "The player has no way to damage enemies they must defeat." },
   "fair.tell_floor": { severity: "error", desc: "A tell time below the fairness floor." },
 
-  /* text */
   "text.empty": { severity: "error", desc: "A required string is empty." },
   "text.too_long": { severity: "error", desc: "A string exceeds its length limit." },
   "text.duplicate_name": { severity: "warn", desc: "Two entries of one table share a display name." },
@@ -151,8 +134,6 @@ export const CODES = {
   "text.stray_item": { severity: "warn", desc: "A mission's description or stage line names a tool or other thing to get that none of its stages asks for." },
   "open.craft_repeated": { severity: "warn", desc: "Two story missions ask the player to make the same one-off tool, weapon, armour or station." },
 
-  /* playtests (dynamic) */
-  /* item counts: spec-level and in the built world */
   "item.count_short": { severity: "error", desc: "A gate or key needs more copies of an item than every source in the spec can ever provide." },
   "world.count_short": { severity: "error", desc: "A gate, collect or deliver needs more copies than the built world lets the player hold at that point." },
   "world.count_fragile": { severity: "warn", desc: "A count is met only if the player holds a delivery back or picks one particular dialogue choice." },
@@ -181,12 +162,6 @@ export const CODES = {
   "balance.applied": { severity: "info", desc: "Auto-balance chose multipliers (see report.balance)." },
   "balance.stepped_back": { severity: "info", desc: "A confirming run lost after auto-balance made a fight harder in a game the mid-skill bot won as played; what balance raised was set back toward the numbers it won with." },
 
-  /*
-   * Open world (V1, docs/OPENWORLD.md "Static checks"). Only games with `open` get these,
-   * except open.outside_open (open-world data in a game without `open`). Paths point at the
-   * field to change; the pipeline's repair maps them to the briefOpen, sandbox, crafting and
-   * missions sections.
-   */
   "open.settings_missing": { severity: "error", desc: "A game has top_open districts but no open settings, or open settings but no top_open district." },
   "open.outside_open": { severity: "error", desc: "Open-world vocabulary or tables in a game without open settings." },
   "open.start_not_district": { severity: "error", desc: "An open world's start region is not a top_open district." },
@@ -229,20 +204,17 @@ export const CODES = {
   "wild.tame_any": { severity: "warn", desc: "V1 survival depth: a tame stage names no animal (ref empty), so the player is not told which one or where." },
   "wild.unused": { severity: "warn", desc: "V1 survival depth: something that can never be used (an animal with no food to tame it, a crop without a seed, fish without a rod)." },
   "open.wanted_ranks": { severity: "error", desc: "The wanted system's law faction is missing, not a law faction, or its ranks do not cover 1 to max stars." },
-  /* X1 exploration (src/open/explore.ts) */
   "open.explore_ref": { severity: "error", desc: "open.explore, a note or an entered_building rule names an item or landmark that does not exist or is the wrong kind." },
   "open.explore_climb": { severity: "warn", desc: "Roofs can be climbed but the player never gets the climb ability." },
   "open.explore_discover": { severity: "error", desc: "A discover stage counts something the world never has enough of." },
   "life.ref": { severity: "error", desc: "A companion, or a recruit, dismiss, has_companion or world_event, names an NPC, weapon, quest or street event the game does not have (open/life.ts)." },
   "life.event_unfit": { severity: "error", desc: "A street event kind the game cannot run (no pedestrians, no hostiles, no currency...), or events switched on without kinds (warn) (open/life.ts)." },
-  /* K1 clarity (open/consistency.ts): what the player is told or given disagrees with what the game can do. */
   "open.dialogue_promise": { severity: "warn", desc: "A mission giver's dialogue names a step, place or item that none of their missions has." },
   "open.drop_tool": { severity: "error", desc: "A natural block drops a tool or weapon, which skips the crafting ladder and its tool gates." },
   "open.count_unmet": { severity: "error", desc: "A collect, deliver or gather count is more than the world can ever supply." },
   "open.choice_unset": { severity: "error", desc: "A choice objective's flag is set by no dialogue choice, so the player is never asked." },
   "open.gate_promise": { severity: "warn", desc: "A mission description or act intro says a district opens, but no gated connection seals it (open/openings.ts)." },
   "text.limit": { severity: "error", desc: "Text breaks one of the four content limits (CONTENT_LIMITS)." },
-  /* Story (M1, docs/FLESHOUT.md; open/story.ts) */
   "open.story_act": { severity: "error", desc: "A mission's act is outside open.story.acts, an act has no story mission, or the finale or a story mission sits outside the act order." },
   "open.story_act_order": { severity: "error", desc: "A mission requires a mission of a later act, so neither is ever offered." },
   "open.story_ending": { severity: "error", desc: "Endings with the same id, a last ending with conditions, or set_ending naming no ending." },
@@ -256,18 +228,11 @@ export const CODES = {
   "open.story_tail": { severity: "error", desc: "A tail objective follows no NPC on the streets, or leads to no landmark a road reaches." },
   "open.story_no_sneak": { severity: "warn", desc: "A stage fails when the player is seen, but the player can never sneak." },
 
-  /* C1 city depth (src/open/city.ts): side jobs and property. */
   "city.job_invalid": { severity: "error", desc: "A side job that cannot run: an unknown kind, vehicle, place, target or faction, a taxi without a vehicle, a vigilante not working for the law, a vehicle nobody can get." },
   "city.job_unnamed": { severity: "error", desc: "A mission's job stage names no job, so the sim runs any job, whatever its line says (issue #77)." },
   "city.property_invalid": { severity: "error", desc: "A property whose place is not a district landmark of poi kind property, or whose vehicle does not exist." },
   "city.buy_unaffordable": { severity: "error", desc: "A mission asks the player to buy a property the story money before it cannot pay for (a warning or note when side jobs can earn the rest)." },
 
-  /*
-   * Open-world playtests (V2, src/dynamic/open/). Per-mission runs from the solver's
-   * injected starts and the survival ladder; messages name the mission, the stage, what
-   * the bot was trying to reach or do and where it got stuck. Side missions and
-   * activities report as warnings, story missions and the finale as errors.
-   */
   "playtest.open_mission_stuck": { severity: "error", desc: "A mission run from its injected start made no progress: the stage, target and place are named." },
   "playtest.open_mission_timeout": { severity: "error", desc: "A mission run was not finished within its cap of simulated seconds." },
   "playtest.open_mission_failed": { severity: "error", desc: "A mission stage failed (timer, wrecked vehicle, escort killed...) and failed again on the retry." },
@@ -277,9 +242,6 @@ export const CODES = {
   "playtest.opening_hard": { severity: "warn", desc: "In the first minutes the low-skill bot fell outside a boss region: a difficulty step a first-time player meets before learning anything (dynamic/opening.ts)." },
   "playtest.open_traffic_stalled": { severity: "warn", desc: "Over the open-world mission runs fewer than half of the driven cars near the player were moving (issue #31): traffic stands still." },
   "playtest.open_escape_failed": { severity: "warn", desc: "The bot could not lose three or five wanted stars from the first story mission's start (issue #14): a chase the player may not get out of." },
-  // A warning for now: the sim asks for the act (the fix for stages passing on history); a stage left that is
-  // already true when it begins passes harmlessly. It becomes an error again when compile drops the common
-  // shapes itself, so that it does not cost most jobs a second full playtest.
   "playtest.open_guide_undoable": { severity: "warn", desc: "During a mission's playtest the guide named a craft whose inputs the player did not hold, for longer than a few seconds: a step that cannot be done." },
   "playtest.open_race_short": { severity: "error", desc: "A race stage passed within a few seconds of beginning in the playtest: the player never drives a race." },
   "playtest.open_stage_unplayed": { severity: "warn", desc: "A stage of a story mission or the finale began and passed within one step of the simulation, so the player never played it (a talk to someone already talked to, an escape with nothing in pursuit)." },
@@ -287,9 +249,7 @@ export const CODES = {
   "playtest.open_finale_no_win": { severity: "error", desc: "The bot finished the finale mission and the game was not won." },
   "playtest.open_static_only": { severity: "info", desc: "Missions not played for lack of time; they were checked statically only." },
 
-  /* visual states (the visual plan, docs/PIPELINE.md) */
   "visual.state_uncovered": { severity: "warn", desc: "A state the game's mechanics can reach (a wreck, an explosion, a status, a broken object) that has neither a runtime stand-in nor art." },
-  /* the human stage (dynamic/human/): the game as the chosen difficulty's player meets it */
   "human.boss_hard": { severity: "error", desc: "The difficulty's human profile does not beat a boss within a person's patience on enough seeds, even after balancing for it." },
   "human.boss_unmeasured": { severity: "warn", desc: "The human stage's wall-clock limit ran out before a boss could be fought by the human profile: the game is unproven for its difficulty (report.human.verdict), which no repair of the game can change." },
   "human.boss_floor_hard": { severity: "error", desc: "A boss is still short of the difficulty's first-try range with its multipliers (or its adds') at their floor, or easing them further changed nothing: the fight itself must change (the pipeline's ladder takes out summons, then lowers the boss's tiers)." },
@@ -314,7 +274,6 @@ export const CODES = {
   "human.unproven": { severity: "info", desc: "Part of the human stage did not run for lack of time; what ran is in report.human." },
   "human.calibrated": { severity: "info", desc: "The difficulty's human profile was adjusted to real play (telemetry/calibration.json); the message lists which parameters moved and by what factor." },
 
-  /* checklist and pipeline */
   "checklist.fail": { severity: "error", desc: "A brief checklist requirement is not met." },
   "peace.enemy_hurts": { severity: "warn", desc: "A regional game that promises no fighting places an enemy, and every regional enemy can hurt the unarmed player (a warning: a stored spec is not rebuilt; compile and the peace repair remove them)." },
   "verify.solver_disagrees": { severity: "info", desc: "A playtest won a game the progression solver calls unwinnable (win.unreachable). A warning when the sim outranks the solver (outrank.ts): every whole run won and, for progress.softlock, the solver's path played in the sim leaves the stage completable; the claim then no longer blocks." },

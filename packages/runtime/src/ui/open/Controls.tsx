@@ -1,8 +1,3 @@
-/**
- * The controls list of an open world for "What now?" and the pause menu: the input
- * layer's `openControlGroups` (on foot, driving, building, menus; what the player is
- * doing now first), drawn like the classic list.
- */
 import type { ReactElement } from "react";
 import { useHud } from "../context";
 import { Icon } from "../icons";

@@ -1,8 +1,3 @@
-/**
- * Registers survival (S4): its OpenSystem, its ids in the core logic, gate, item and object
- * tables, its block and tool kind tables, the spawn veto for light blocks and beds, and
- * those as shelters for the night (shelter.ts).
- */
 import { ACTION_IMPLS, COND_IMPLS, TRIGGER_IMPLS } from "../../logic";
 import { GATE_IMPLS } from "../../logic/gates";
 import { ITEM_KIND_IMPLS } from "../../logic/items";
@@ -32,5 +27,4 @@ Object.assign(TOOL_KIND_IMPLS, SURVIVAL_TOOL_KINDS);
 registerSpawnVeto(survivalVeto);
 registerShelters(survivalShelters);
 
-// A weapon that does not swing (a bow) leaves the hands free for blocks.
 setHandHook(handAtBlock);

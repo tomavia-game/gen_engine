@@ -1,42 +1,3 @@
-// Motion as a player sees it: drive an open-world city game in the real player shell (<GamePlayer>,
-// the real sim, world, renderer and keyboard input) in headless Chromium and measure, per render
-// frame, what was simulated and what was drawn: the vehicle's sim pose, its drawn pose (the
-// interpolated position, the drawn heading and, with directional art, which of the views was
-// used), and the camera. Prints a JSON report and a markdown table:
-//
-//   - heading jumps: frames where the vehicle's apparent heading on screen changes by more than
-//     10 degrees in one frame (a directional sprite stepping between its views, a snap), per second,
-//     and the largest single step, during a steady turn and a slalom;
-//   - position jitter: RMS of the second difference of the drawn position (and of the camera) per
-//     frame while cruising straight, absolute and relative to the travel per frame; frames that
-//     showed nearly the same position twice ("dup") or jumped ahead ("skip"), at a 60 Hz display
-//     and at simulated 144 Hz and 50 Hz displays;
-//   - camera: yaw error against the vehicle's heading in a steady turn (mean, max), overshoot after
-//     the turn, RMS of the camera yaw's second difference;
-//   - input delay: frames from a keydown to the first sim step that sees it and to the first frame
-//     where the drawn vehicle (or, in first person, the camera) responds.
-//
-// VIRTUAL TIME. Software WebGL draws a frame in hundreds of milliseconds, so real frame times
-// would measure the build machine. Once the car is placed the script stops the shell's
-// requestAnimationFrame loop and calls the shell's own frame function with exact virtual
-// timestamps (1000/60 ms apart, or 1000/144, 1000/50): the fixed-step clock, the interpolation
-// alpha and every smoothing in the renderer see a perfect display of that rate. GL drawing is
-// skipped on frames that are not captured (it does not change any pose). Key events are real
-// (Playwright's keyboard) and land between two frames, as they do in a browser.
-//
-// --flow runs the short pass/fail check of motion-flow.mjs instead (one PASS or FAIL line per step,
-// a non-zero exit when one fails; about five minutes): `node motion-check.mjs --flow --out DIR`.
-//
-// Usage (one browser at a time on the build machine):
-//   scripts/heavy.sh --browser node packages/runtime/scripts/motion-check.mjs --game open_saltmarrow
-//   scripts/heavy.sh --browser node packages/runtime/scripts/motion-check.mjs --bundle /path/heat-run.json
-// Options: --views chase,first,overhead,2d (default all four), --seed N (default the spec's),
-//   --vehicle <id> (default the game's first car), --out DIR (report files),
-//   --label before|after (file names), --strips DIR (a 12-frame strip of the slalom per view as WebP),
-//   --rates 60,144,50 (display rates for the cruise judder pass), --size 960x540, --port 5189,
-//   --raw (also write every frame record of each view).
-// A bundle is any JSON with `spec` and `assets` (a published game's bundle); its art is loaded
-// from the repo's library (assets.base is rewritten to /library/).
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -47,7 +8,6 @@ import { serve } from "./serve.mjs";
 import { summarise, table } from "./motion-metrics.mjs";
 import { installProbe } from "./motion-probe.mjs";
 
-// --flow: the short pass/fail check instead (motion-flow.mjs; it exits when done).
 if (process.argv.includes("--flow")) await import("./motion-flow.mjs");
 
 const require = createRequire(import.meta.url);
@@ -73,7 +33,6 @@ if (stripsDir) await mkdir(stripsDir, { recursive: true });
 const distDir = join(root, "dev/dist/open3d");
 await mkdir(distDir, { recursive: true });
 if (bundleArg) {
-  // A published bundle: the same spec and art slots, the art read from the repo's library.
   const b = JSON.parse(readFileSync(bundleArg, "utf8"));
   game = basename(bundleArg).replace(/\.json$/, "").replace(/[^a-z0-9]+/gi, "_");
   await writeFile(join(distDir, `${game}.json`), JSON.stringify({ spec: b.spec, assets: { ...b.assets, base: "/library/" } }));
@@ -82,7 +41,6 @@ if (bundleArg) {
 }
 const spec = JSON.parse(readFileSync(join(distDir, `${game}.json`), "utf8")).spec;
 const seed = Number(arg("seed", String(spec.meta.seed)));
-// A car by default (a bike throws its rider in a crash, which would end the drive).
 const vehicle = vehicleArg || spec.vehicles?.find((v) => v.kind === "car")?.id || spec.open?.startVehicle;
 if (!vehicle) throw new Error("this game has no vehicle to drive");
 
@@ -91,7 +49,6 @@ const server = await serve(port);
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const report = { game, seed, vehicle, label, size: `${W}x${H}`, virtualTime: true, views: {} };
 
-/** The drive, in frames at 60 Hz (scaled for other rates). Keys are pressed before the phase's first frame. */
 const PLAN = [
   { phase: "warm", frames: 30, keys: [] },
   { phase: "accel", frames: 180, keys: ["KeyW"] },
@@ -103,7 +60,6 @@ const PLAN = [
   { phase: "brake", frames: 150, keys: ["KeyS"], until: "stopped" },
   { phase: "rest", frames: 30, keys: [] },
 ];
-/** The strip: 12 frames across the third slalom switch (6 before it, 6 after). */
 const STRIP_AT = { phase: "slalom", segment: 2, from: 24, n: 12 };
 
 try {
@@ -128,7 +84,6 @@ try {
     const inject = (i) => ctl((x) => document.querySelector("[data-gen-player]").__genPlayer.sim.inject(x), i);
     await inject({ noTutorial: true, godMode: true, wanted: 0, hour: 12, clearEnemies: true });
 
-    // The road with the longest clear straight run (no solid tile on the line), started at that end.
     const roads = await ctl(() => {
       const c = document.querySelector("[data-gen-player]").__genPlayer;
       const a = c.builtWorld.areas.open;
@@ -152,7 +107,6 @@ try {
       return all.sort((u, v) => v.len - u.len).slice(0, 12);
     });
     const place = async (from, to, side) => {
-      // Two tiles in from the end of the clear run; `side` tiles across it (the lane decides the heading).
       const L = Math.hypot(to.x - from.x, to.y - from.y);
       const ux = (to.x - from.x) / L, uy = (to.y - from.y) / L;
       const p = { x: from.x + ux * 2 - uy * side, y: from.y + uy * 2 + ux * side };
@@ -166,7 +120,6 @@ try {
         return v ? { id, ahead: Math.cos(v.dir) * (tx - v.x) + Math.sin(v.dir) * (ty - v.y) } : null;
       }, [to.x, to.y]);
     };
-    // The longest clear run on which the car can be put facing along it (its lane decides the heading).
     let car = null, side = 0, road = null;
     found: for (road of roads) {
       for (side of [0, 1.5, -1.5, 2.5, -2.5]) {
@@ -176,7 +129,6 @@ try {
     }
     if (!car || car.ahead <= 0) throw new Error(`${view}: could not put the player in a ${vehicle} facing along the road`);
     console.log(view, "road: clear run of", road.len.toFixed(0), "tiles");
-    // Streaming and art catch up in real time before the clock is taken over.
     await page.waitForFunction(() => {
       const r = document.querySelector("[data-gen-player]")?.__genPlayer?.renderer;
       const o = r?.open;
@@ -185,7 +137,6 @@ try {
     await page.waitForTimeout(1500);
 
     await ctl(() => {
-      // Virtual time: the shell's frame loop stops; the script calls its frame function itself.
       window.requestAnimationFrame = () => 0;
     });
     await page.waitForTimeout(400);
@@ -202,7 +153,6 @@ try {
       M.seg = seg;
       let last = null;
       for (let i = 0; i < n; i++) {
-        // A capture started in one call carries on into the next (it spans the switch).
         if (cap && i === cap.from) M.capLeft = cap.n;
         const c = M.capLeft > 0;
         last = M.frame(ms, c);
@@ -237,7 +187,6 @@ try {
         console.log("strip:", file);
       }
     }
-    // Judder at other display rates: the same straight run again from the start of the road.
     const judder = {};
     for (const hz of rates) {
       const again = await ctl(async ([from, to, v, side]) => {

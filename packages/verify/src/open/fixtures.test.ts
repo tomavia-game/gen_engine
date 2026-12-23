@@ -9,7 +9,6 @@ import type { ProgressNotes } from "../progress";
 import { openFixture, type OpenFixtureName } from "./testkit";
 import { missionPlan, supplyEstimate, type OpenNotes } from "./index";
 
-/** Warnings the open fixtures produce (the city fixture's bat is sold at the armory since S3). */
 const KNOWN_WARNINGS: Record<OpenFixtureName, string[]> = {
   open_saltmarrow: [],
   open_sundered_vale: [],
@@ -41,12 +40,11 @@ describe("open fixtures as they ship (every open-world id they use is enabled)",
     });
 
     it(`${name}: the search is complete, winnable and fast`, () => {
-      search(buildModel(OPEN_FIXTURES[name]!)); // warm the JIT
+      search(buildModel(OPEN_FIXTURES[name]!));
       const runs = [0, 1, 2].map(() => search(buildModel(OPEN_FIXTURES[name]!)));
       const r = runs[0]!;
       expect(r.complete).toBe(true);
       expect(r.winning.some((i) => r.nodes[i]!.s.won === 1)).toBe(true);
-      // Tens of milliseconds warm; loose so a busy machine does not flake.
       expect(Math.min(...runs.map((x) => x.ms))).toBeLessThan(800);
     });
   }
@@ -61,7 +59,6 @@ describe("open fixtures as they ship (every open-world id they use is enabled)",
     expect(m1!.vehicles).toEqual(["scooter"]);
     expect(m1!.abilities).toContain("hotwire");
     expect(m1!.district).toBe("old_quarter");
-    // m1 rewards a pistol and pays tier 2 on top of the 40 chits held at the start.
     expect(m2!.items.pistol_item).toBe(1);
     expect(m2!.money).toBe(40 + ECONOMY.reward[2]!);
     expect(m5!.district).toBe("harbor_row");
@@ -70,8 +67,6 @@ describe("open fixtures as they ship (every open-world id they use is enabled)",
     expect(m6!.injection.quests).toMatchObject({ m5_relays: -1, m1_wheels: -1 });
     expect(m6!.injection.items).toMatchObject({ chits: m6!.money, pistol_item: 1 });
     expect(m6!.injection.hour).toBe(10);
-    // The rounds m1 paid are in the player's pocket (two ammo items of ARSENAL.pickup[2] rounds), and the
-    // two start firebombs count as rounds; the injected pistol joins the wheel in the sim.
     const m3 = plan.missions.find((m) => m.quest === "m3_runner")!;
     expect(m3.injection.items).toMatchObject({ pistol_item: 1, pistol_ammo: 2 * ARSENAL.pickup[1]!, firebombs: 2 });
   });
@@ -84,16 +79,13 @@ describe("open fixtures as they ship (every open-world id they use is enabled)",
       .toEqual(["q1_first_light", "q2_shelter", "q2b_hearth", "q3_stone", "q4_iron", "q5_sunkey", "q6_hollow_king"]);
     expect(at.q1_first_light!.tools).toEqual({});
     expect(at.q2_shelter!.tools).toEqual({ pick: 1 });
-    // q2's reward, carried. (Torches are also renewable now, found as loot in the ruins: injected as handed over.)
     expect(at.q3_stone!.items.torch_item ?? at.q3_stone!.injection.items!.torch_item).toBe(4);
     expect(at.q4_iron!.tools).toEqual({ pick: 2 });
     expect(at.q4_iron!.regions).not.toContain("ashfields");
     expect(at.q5_sunkey!.tools).toEqual({ pick: 3 });
     expect(at.q5_sunkey!.renewable).toContain("iron_ingot");
-    // Tools and stations made so far are injected once each; other renewables are listed.
     expect(at.q5_sunkey!.injection.items).toMatchObject({ iron_pick: 1, anvil_item: 1, furnace_item: 1, workbench_item: 1 });
     expect(at.q5_sunkey!.injection.items!.iron_ore).toBeUndefined();
-    // Keys crafted from mined materials are carried; seals into districts reached are broken.
     expect(at.q6_hollow_king!.injection.items!.sunkey).toBe(1);
     expect(at.q4_iron!.injection.seals).toEqual(["delve_seal"]);
     expect(at.q6_hollow_king!.injection.seals).toEqual(["ash_seal", "delve_seal"]);
@@ -107,8 +99,6 @@ describe("open fixtures as they ship (every open-world id they use is enabled)",
   });
 
   it("a truncated search in an open world is backed by the paced one before a stage is called unreachable", () => {
-    // At this budget the ordinary search goes wide and stops before the Hollow King falls (q6 at 2 of 3); the
-    // paced search goes deep along the missions and gets there, so the finale's last stage is no finding.
     const ctx = runStatic(OPEN_FIXTURES.open_sundered_vale!, { maxStates: 200 });
     expect(ctx.issues.map((i) => i.code)).toContain("progress.search_truncated");
     const notes = ctx.notes.get("progress") as ProgressNotes;
@@ -117,7 +107,6 @@ describe("open fixtures as they ship (every open-world id they use is enabled)",
     expect(notes.paced?.union.quests.get("q6_hollow_king")).toBe(3);
     expect(errors(ctx.issues), describeIssues(ctx.issues)).toEqual([]);
     expect(ctx.issues.filter((i) => ["quest.stage_unreachable", "open.mission_locked", "open.giver_unreachable"].includes(i.code))).toEqual([]);
-    // The mission plan reuses that paced result.
     expect((ctx.notes.get("open") as OpenNotes).plan).toMatchObject({ won: true, paced: true });
   });
 
@@ -128,7 +117,6 @@ describe("open fixtures as they ship (every open-world id they use is enabled)",
       expect(r.short, `${r.item}: ${r.supply} for ${r.demand}`).toBe(false);
       expect(r.demand).toBeGreaterThan(0);
     }
-    // Demand follows recipes down to raw materials: the anvil (4 ingots), iron pick (2), Sunkey (2) and 8 smelted ingots.
     expect(rows.find((r) => r.item === "iron_ore")!.demand).toBeGreaterThanOrEqual(16);
     expect(supplyEstimate(openFixture("open_saltmarrow"))).toEqual([]);
   });

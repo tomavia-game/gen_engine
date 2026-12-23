@@ -1,9 +1,3 @@
-/**
- * Issue #146 (playthrough study of 2026-12-14): Rain Courier, "a neon ring station", was drawn as a red-brick old
- * town: brick terraces, cobbles and gas lamps. A game set aboard a station draws its street districts from the
- * space station kit. The first describe goes through `resolveAssetsOffline` only, so it can be run on the round's
- * base commit, where it fails (the kit exists in the library; the picker did not use it).
- */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";

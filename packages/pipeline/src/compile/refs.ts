@@ -1,11 +1,9 @@
-/** Every cross-reference in a GameSpec, with the table it must resolve in. */
 import { ABILITIES, LIGHTING, MUSIC_MOODS, WEATHER, available, openTables, type Action, type Cond, type GameSpec, type Gate } from "@gen/spec";
 import { openAvailable } from "@gen/design";
 
 export type RefTable =
   | "region" | "landmark" | "weapon" | "enemy" | "boss" | "npc" | "item" | "upgrade" | "object" | "quest" | "dialogue"
   | "behavior" | "ability" | "mood" | "weather" | "lighting" | "enemy|boss" | "region|landmark" | "npc|object" | "landmark|object"
-  // Open-world tables (docs/OPENWORLD.md).
   | "vehicle" | "faction" | "block" | "recipe" | "vehicle|enemy";
 
 export interface RefUse {
@@ -27,15 +25,12 @@ const TRIGGER_TABLE: Record<string, RefTable> = {
   item_collected: "item", quest_started: "quest", quest_stage: "quest", quest_done: "quest", interact: "object", dialogue_ended: "dialogue",
   vehicle_entered: "vehicle", vehicle_wrecked: "vehicle", crafted: "item", block_mined: "block", block_placed: "block", mission_failed: "quest", rep_reached: "faction",
 };
-/** Triggers whose ref may be empty (any). */
 const TRIGGER_OPTIONAL = new Set(["enemy_defeated", "vehicle_entered", "vehicle_wrecked", "crafted", "block_mined", "block_placed", "mission_failed"]);
 const OBJ_TABLE: Record<string, RefTable> = {
   reach: "region|landmark", defeat: "enemy|boss", collect: "item", talk: "npc", deliver: "item", activate: "object", defend: "object", clear: "region",
   chase: "vehicle|enemy", race: "landmark", escort: "npc", steal: "vehicle", gather: "item", craft: "item",
 };
-/** Objectives whose ref may be empty. */
 const OBJ_OPTIONAL = new Set(["escape", "build", "drive", "destroy"]);
-/** Objectives whose `to` is a landmark. */
 const OBJ_TO_LANDMARK = new Set(["race", "escort", "steal", "drive", "chase", "build"]);
 const FAIL_TABLE: Record<string, RefTable> = { npc_dies: "npc", vehicle_wrecked: "vehicle", object_destroyed: "object", spotted: "faction", left_area: "region", target_escapes: "vehicle|enemy" };
 
@@ -155,7 +150,6 @@ export function collectRefs(spec: GameSpec): RefUse[] {
   return out;
 }
 
-/** References in the open-world tables and fields (docs/OPENWORLD.md). */
 function collectOpenRefs(spec: GameSpec, add: (path: string, table: RefTable, ref: string, optional?: boolean) => void): void {
   const o = openTables(spec);
   const open = spec.open!;

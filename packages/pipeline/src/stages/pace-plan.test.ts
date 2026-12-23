@@ -37,7 +37,6 @@ describe("what fits before the wall", () => {
   it("fails early when even a regional game cannot finish", () => {
     expect(decide("regional", at(30), 30_000, DEFAULT_WALL_MS).plan).toBe("fail");
     expect(decide("open", at(30), 30_000, DEFAULT_WALL_MS).plan).toBe("fail");
-    // Time already spent counts against the wall.
     expect(decide("regional", at(55), 400_000, DEFAULT_WALL_MS).plan).toBe("fail");
   });
   it("makes what was asked while nothing is measured", () => {
@@ -76,7 +75,6 @@ describe("a Savant run decides before the brief", () => {
     expect(run.open).toBe("city");
     expect(changes).toEqual([]);
     expect(s.lines.find((l) => l.startsWith("[models] subq pace="))).toMatch(/plan=open$/);
-    // The tuned pace stretches nothing: the profile's deadline for an open world.
     expect(deadline.totalMs).toBe(Math.round(360_000 * SUBQ_PROFILE.deadlineScale));
   });
   it("makes it regional at a slow pace, and tells the creator the way PIPELINE_OPEN_WORLD=0 does", async () => {
@@ -88,7 +86,6 @@ describe("a Savant run decides before the brief", () => {
     expect(run.notes.some((n) => /open world \(city\) requested but the text model ran at 55 output tokens a second/.test(n))).toBe(true);
     expect(s.progress.some((u) => /smaller game with regions/.test(u.note ?? ""))).toBe(true);
     expect(state.slowRegional).toBe(true);
-    // The regional deadline, stretched by the slow pace, inside the wall.
     expect(deadline.totalMs).toBeGreaterThan(Math.round(170_000 * SUBQ_PROFILE.deadlineScale));
     expect(deadline.totalMs).toBeLessThanOrEqual(900_000 - 60_000 - 30_000 - 30_000);
   });

@@ -1,22 +1,3 @@
-/**
- * M1 story: the call card, the act banner and chip, the notice meter and the tail gauge
- * (docs/FLESHOUT.md).
- *
- * Mounted by OpenHud for every open world. Reads its own optional part of `state.open`
- * (`act`, `call`, `stealth`) and renders nothing when that part is absent, so a game
- * without acts, calls or stealth shows nothing new.
- *
- * - Call card: who calls and what they say (model text, shown as written), with a
- *   control that puts it away (`call_dismiss`). The sim holds calls while a dialogue,
- *   menu or cutscene has the screen, so the card never covers one.
- * - Act banner: the act's number, title and intro, shown while its card (pushed from the
- *   sim's `act` event, ui/open/status.ts) has its turn in the notice queue, so it never
- *   shares the screen with the goal card (#29). While the map or the pause menu is open
- *   (`quiet` or paused), a small "Act 2 of 3".
- * - Notice meter: how close the most suspicious watcher is to spotting the player,
- *   and whether the player is sneaking.
- * - Tail gauge: the distance to the target against the band to keep, and the lost timer.
- */
 import { useEffect, type ReactElement } from "react";
 import type { OpenView, StealthView } from "@gen/spec";
 import { useHud } from "../../context";
@@ -42,7 +23,6 @@ export function StoryHud({ quiet }: { quiet: boolean }): ReactElement | null {
   const open = state.open;
   if (!open) return null;
   const covered = quiet || paused;
-  // #29: the banner is the act's card in the notice queue (ui/open/status.ts), so it takes its turn after the goal card.
   const card = notices.held ? undefined : notices.visible("major")[0];
   if (!covered && card?.kind === "act") {
     return (
@@ -53,12 +33,10 @@ export function StoryHud({ quiet }: { quiet: boolean }): ReactElement | null {
       </div>
     );
   }
-  // A playthrough found the chip drawn over an open dialogue: both sit at the bottom centre, and the talk is what matters there.
   if (state.mode === "dialogue" || state.dialogue) return null;
   return open.act ? <ActLayer act={open.act} covered={covered} /> : null;
 }
 
-/** The call card, in the flesh HUD's top-centre column (G2: index.tsx lays the columns out). */
 export function StoryCall({ quiet }: { quiet: boolean }): ReactElement | null {
   useStoryStyles();
   const { state, paused } = useHud();
@@ -66,7 +44,6 @@ export function StoryCall({ quiet }: { quiet: boolean }): ReactElement | null {
   return !quiet && !paused && call ? <CallCard call={call} /> : null;
 }
 
-/** The notice meter and the tail gauge, in the flesh HUD's bottom-centre column. */
 export function StoryStealth({ quiet }: { quiet: boolean }): ReactElement | null {
   useStoryStyles();
   const { state, paused } = useHud();
@@ -94,14 +71,12 @@ function CallCard({ call }: { call: NonNullable<OpenView["call"]> }): ReactEleme
   );
 }
 
-/** What the notice meter says, plainly. */
 export function noticeLabel(s: StealthView): string {
   if (s.notice >= 0.66) return "Almost spotted";
   if (s.notice > 0.02) return "Someone is noticing you";
   return s.sneaking ? "Sneaking, unseen" : "Unseen";
 }
 
-/** What the tail gauge says, plainly. */
 export function tailLabel(s: StealthView): string {
   if (s.tail === undefined) return "";
   if (s.tail < 0) return "Too close";

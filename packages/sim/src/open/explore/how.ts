@@ -1,15 +1,9 @@
-/**
- * G2: the `how` lines of exploration (guide/how.ts, GuideView.how): the `discover`
- * objective and the roof steps the route guide writes (guide.ts). The Jump control
- * climbs, jumps across, rides a zip line and drops down; Interact searches and reads.
- */
 import type { HowCtx } from "../../guide/registry";
 import { registerHow } from "../../guide/registry";
 import { rideWords } from "../../guide/ride";
 import { registerTodoSource } from "../tutorial/todo";
 import { exploreTodo } from "./todo";
 
-/** Does this game hide anything on roofs the player can climb to? */
 const roofs = (h: HowCtx) => (h.g.spec.open?.explore?.roofs ?? 0) > 0 && h.g.has("climb");
 
 function discover(h: HowCtx): string {
@@ -22,7 +16,6 @@ function discover(h: HowCtx): string {
   return `Walk or ${rideWords(h.g).go} to the marker. A place counts as found once you reach it.`;
 }
 
-/** The how lines and the free-roam source of exploration (one line in register.ts). */
 export function registerExploreHow(): void {
   registerTodoSource(exploreTodo);
   registerHow("discover", discover);

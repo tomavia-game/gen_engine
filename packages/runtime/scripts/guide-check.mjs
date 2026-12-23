@@ -1,8 +1,3 @@
-// Play a reference game with the real simulation and capture what the HUD
-// tells the player: title goal, briefing card, tracker, waypoint, What now panel.
-// Prints the quest and guide text the simulation produced so a wrong or empty
-// instruction is caught without opening the screenshots.
-// Usage: node scripts/guide-check.mjs [--out DIR] [--game side_emberwake|top_lanternfox] [--bundle FILE]
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -47,8 +42,6 @@ const shot = async (name) => {
 };
 
 await page.goto(`http://localhost:5182/player.html?game=${game}${bundle ? `&bundle=${bundle}` : ""}`);
-// Software rendering runs the game well below real time, so wait on what is on
-// screen rather than on the clock.
 await page.waitForSelector(".gx-prompt", { timeout: 120000 });
 await page.waitForTimeout(1500);
 await shot("1_title");
@@ -56,7 +49,6 @@ await page.keyboard.press("Enter");
 if (await page.waitForSelector(".gx-intro", { timeout: 15000 }).catch(() => null)) {
   await page.waitForTimeout(600);
   await shot("2_intro");
-  // The story intro can be several cards; skip it to reach the goal briefing.
   await page.keyboard.press("Escape");
 }
 await page.waitForSelector(".gx-brief", { timeout: 30000 }).catch(() => console.log("no goal briefing appeared"));

@@ -1,8 +1,3 @@
-/**
- * Crafting: the `craft` UI command takes a recipe's inputs and gives its output when every
- * input is held, the recipe is known and, for a station recipe, a station block of that id
- * is within BLOCKS.stationReach. Crafting is instant. Every refusal has a plain reason.
- */
 import { BLOCKS, type Recipe, type RecipeView } from "@gen/spec";
 import type { Game } from "../../game";
 import { giveItem, takeItem } from "../../logic/items";
@@ -18,12 +13,10 @@ export function findRecipe(g: Game, id: string): Recipe | undefined {
   return (g.spec.recipes ?? []).find((r) => r.id === id);
 }
 
-/** Known recipes that make an item, in spec order. */
 export function recipesFor(g: Game, item: string, knownOnly = true): Recipe[] {
   return (g.spec.recipes ?? []).filter((r) => r.item === item && (!knownOnly || recipeKnown(g, r)));
 }
 
-/** Teach a recipe (unlock_recipe, blueprints, injection). Returns true when it was new. */
 export function learnRecipe(g: Game, id: string, quiet = false): boolean {
   const r = findRecipe(g, id);
   const d = sv(g);
@@ -36,7 +29,6 @@ export function learnRecipe(g: Game, id: string, quiet = false): boolean {
 export const itemName = (g: Game, id: string) => g.spec.items.find((i) => i.id === id)?.name || id.replace(/_/g, " ");
 const blockName = (g: Game, id: string) => g.spec.blocks?.find((b) => b.id === id)?.name || id.replace(/_/g, " ");
 
-/** Station block ids within BLOCKS.stationReach of the player. */
 export function stationsNear(g: Game, out = new Set<string>()): Set<string> {
   out.clear();
   if (!g.area.open) return out;
@@ -54,7 +46,6 @@ export function stationsNear(g: Game, out = new Set<string>()): Set<string> {
   return out;
 }
 
-/** The nearest station block of this id in the open area (placed or built by the world), or null. */
 export function nearestStation(g: Game, station: string, maxR = 1e6): { x: number; y: number; cell: number } | null {
   const idx = blockTable(g).byId.get(station);
   if (!idx || !g.area.open) return null;
@@ -68,21 +59,13 @@ export interface RecipeStatus {
   item: string;
   n: number;
   known: boolean;
-  /** Every input held, known, and the station (if any) in reach: crafting now works. */
   can: boolean;
-  /** Inputs still short, with how many more are needed. */
   missing: { item: string; n: number }[];
   station: string;
   near: boolean;
-  /** Plain reason when `can` is false, else "". */
   why: string;
 }
 
-/**
- * What crafting a recipe needs right now, and what is missing. `explain` false skips the
- * plain reason (`why` stays ""): the per-tick recipe views do not show it, and composing
- * it (names, plurals, the nearest station) is most of the cost.
- */
 export function recipeStatus(g: Game, id: string, near?: Set<string>, explain = true): RecipeStatus | null {
   const r = findRecipe(g, id);
   if (!r) return null;
@@ -102,7 +85,6 @@ export function recipeStatus(g: Game, id: string, near?: Set<string>, explain = 
   return { id: r.id, item: r.item, n: r.n, known, can: known && !missing.length && isNear, missing, station: r.station, near: isNear, why };
 }
 
-/** "Stand by a Workbench." / "Place your Workbench and stand by it." / "You need a Workbench nearby: make one first." */
 function stationWhy(g: Game, station: string): string {
   const name = blockName(g, station);
   if (nearestStation(g, station)) return `Stand by ${definite(name)} to make this.`;
@@ -114,10 +96,6 @@ function stationWhy(g: Game, station: string): string {
   return `You need ${indefinite(name)} nearby: make one and place it first.`;
 }
 
-/**
- * Craft a recipe up to `times` times (the craft UI command). Returns how many outputs were
- * made and, when none or fewer than asked, why.
- */
 export function craft(g: Game, id: string, times = 1): { made: number; why: string } {
   const r = findRecipe(g, id);
   if (!r) return { made: 0, why: "There is no such recipe." };
@@ -143,7 +121,6 @@ export function craft(g: Game, id: string, times = 1): { made: number; why: stri
   return { made, why };
 }
 
-/** Fill the recipe views (known recipes in spec order), reusing the view objects. */
 export function recipeViews(g: Game, out: RecipeView[]): RecipeView[] {
   const near = stationsNear(g, scache(g).near);
   let n = 0;
@@ -162,7 +139,6 @@ export function recipeViews(g: Game, out: RecipeView[]): RecipeView[] {
   return out;
 }
 
-/** The first known recipe the player could craft right now, for the crafting hint. */
 export function anyCraftable(g: Game): Recipe | undefined {
   const near = stationsNear(g, scache(g).near);
   return (g.spec.recipes ?? []).find((r) => recipeKnown(g, r) && recipeStatus(g, r.id, near, false)!.can);

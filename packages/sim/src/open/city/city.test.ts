@@ -1,8 +1,3 @@
-/**
- * Property (buying, the safehouse it becomes, its vehicle, income and visits), selling to
- * shops, armour, and being busted; saves with property owned; and an open world without
- * any of it behaving exactly as before.
- */
 import { describe, expect, it } from "vitest";
 import { ECONOMY, NO_INPUT, PROPERTY, type SimEvent } from "@gen/spec";
 import type { Entity } from "../../entity";
@@ -52,10 +47,8 @@ describe("property", () => {
     expect(ev2.find((e) => e.t === "property")).toMatchObject({ property: "quay_loft", state: "bought", n: PROPERTY.price[0] });
     expect(money(g)).toBe(before - PROPERTY.price[0]!);
     expect(city(g).owned).toEqual(["quay_loft"]);
-    // A safehouse: a respawn point, and nothing hostile appears near it.
     expect(core(g).rests.some((r) => Math.abs(r.x - d.x) < 1 && Math.abs(r.y - d.y) < 1)).toBe(true);
     expect(hostileSpawnOk(g, d.x + 6, d.y)).toBe(false);
-    // Its vehicle waits outside, owned.
     const car = live(g).find((e) => e.kind === "vehicle" && e.ref === "sedan" && Math.hypot(e.x - d.x, e.y - d.y) < 12);
     expect(car).toBeTruthy();
     run(g, 1);
@@ -83,11 +76,9 @@ describe("property", () => {
     expect(ev.some((e) => e.t === "save")).toBe(true);
     expect(money(g)).toBe(before + inc * PROPERTY.holdDays);
     expect(g.player.hp).toBe(g.player.maxHp);
-    // Standing there does not pay again.
     expect(run(g, 30).some((e) => e.t === "property")).toBe(false);
   });
 
-  // Issue #76: "Earn 400 more dollars with Night Fares at Night Fares in Fishtown".
   it("the way to earn a price names a job named for its place once", () => {
     const g = cityGame((s) => {
       s.jobs = (s.jobs ?? []).map((j) => (j.at === "cab_rank" ? { ...j, name: "Gull Cabs" } : j));
@@ -251,7 +242,6 @@ describe("busted", () => {
     const b = ev.filter((e) => e.t === "busted") as Extract<SimEvent, { t: "busted" }>[];
     expect(b).toHaveLength(1);
     const lines = toasts(ev);
-    // One line: no knockout line for the same respawn, and no "you lost the law" for stars the arrest cleared.
     expect(lines.filter((t) => /arrest|Busted|went down|took you down|woke up|You lost/i.test(t))).toHaveLength(1);
     const cur = g.spec.items.find((i) => i.id === g.spec.progression.currency)!.name;
     expect(lines.find((t) => /arrested/.test(t))).toMatch(new RegExp(`^You were arrested\\. It cost you ${b[0]!.cost} ${cur}\\. You kept your weapons and were let go at .+\\.$`));
@@ -268,7 +258,6 @@ describe("busted", () => {
     expect(g.state.mode).toBe("playing");
   });
 
-  /** One star with a shooter on the beat (the fixture's lowest rank only uses a baton) at `dx` from the player, pursuing. */
   function shooterAt(dx: number): { g: Game; cop: Entity } {
     const g = cityGame();
     wanted(g, 1).gone = true;
@@ -296,7 +285,6 @@ describe("busted", () => {
     const { g, cop } = shooterAt(8);
     let tells = 0;
     for (let i = 0; i < 60 * 6; i++) {
-      // As if the player swung at someone every frame.
       city(g).foughtAt = g.d.playTime;
       run(g, 1);
       if (cop.telegraphs.length) tells++;

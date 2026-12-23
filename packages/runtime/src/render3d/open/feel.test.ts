@@ -1,4 +1,3 @@
-/** D2: input feel in the 3D cameras: no jump from pointer lock, frame-rate independent look, a smooth recentre behind a vehicle. */
 import { describe, expect, it } from "vitest";
 import { CameraRig, LOOK_SPIKE, RECENTRE_MAX, lookSpike, recentreStep } from "./rig";
 
@@ -66,7 +65,6 @@ describe("vehicle recentre", () => {
       return { yaw: r.yaw, maxStep };
     };
     const a = swing(30), b = swing(144);
-    // No whip: the turn rate stays under the cap.
     expect(a.maxStep).toBeLessThanOrEqual(RECENTRE_MAX + 1e-6);
     expect(b.maxStep).toBeLessThanOrEqual(RECENTRE_MAX + 1e-6);
     expect(a.yaw).toBeCloseTo(b.yaw, 1);
@@ -74,7 +72,6 @@ describe("vehicle recentre", () => {
 });
 
 describe("following a turning vehicle (motion-check.mjs)", () => {
-  // A car turning at 80 degrees a second for 3 s, then straight: the camera's yaw against yawFor(heading).
   const drive = (mode: "chase" | "first", fps: number, look = 0) => {
     const r = rigIn(mode);
     let h = 0;
@@ -102,12 +99,10 @@ describe("following a turning vehicle (motion-check.mjs)", () => {
     expect(c.lag).toBeGreaterThan(f.lag);
     expect(f.over).toBeLessThan(0.01);
     expect(c.over).toBeLessThan(0.01);
-    // No snap: never more than a couple of degrees in one frame at this turn rate.
     expect(c.maxStep).toBeLessThan(2);
   });
 
   it("is nearly the same at 30 and 144 frames a second", () => {
-    // Within a degree and a half: the closed form is exact for a fixed target, close for a moving one.
     expect(Math.abs(drive("chase", 30).lag - drive("chase", 144).lag)).toBeLessThan(1.5);
   });
 
@@ -122,7 +117,6 @@ describe("following a turning vehicle (motion-check.mjs)", () => {
       r.drive = { heading: h, speed: 12 };
       r.update(1 / 60, 50, 50, 0, 0, B, false);
     }
-    // A second in: still looking 0.6 rad off the nose (the recentre waits CAMERA.recentre seconds).
     expect(r.yaw - (h + Math.PI / 2)).toBeCloseTo(0.6, 1);
   });
 });

@@ -1,6 +1,5 @@
 import type { LambdaFunctionURLEvent, LambdaFunctionURLResult } from "aws-lambda";
 
-/** Function URL event (payload format 2.0) to a web Request. */
 export function eventToRequest(event: LambdaFunctionURLEvent): Request {
   const headers = new Headers();
   for (const [k, v] of Object.entries(event.headers ?? {})) if (v !== undefined) headers.set(k, v);
@@ -15,7 +14,6 @@ export function eventToRequest(event: LambdaFunctionURLEvent): Request {
 
 const TEXTUAL = /^(text\/|application\/(json|javascript|xml)|image\/svg)/;
 
-/** Web Response to a function URL result. Binary bodies are base64-encoded. */
 export async function responseToResult(res: Response): Promise<LambdaFunctionURLResult> {
   const headers: Record<string, string> = {};
   const cookies: string[] = [];

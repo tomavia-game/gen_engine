@@ -5,7 +5,6 @@ import { eatChoice, keptFoods, starvingFood } from "./eat";
 
 const vale = parseSpec(OPEN_FIXTURES.open_sundered_vale);
 
-/** Just the parts of the state eating reads. */
 function state(hunger: number | undefined, inventory: Record<string, number>, quest = "", stage = 0): SimState {
   return {
     mode: "playing",
@@ -24,7 +23,6 @@ describe("the bot's eating", () => {
   });
 
   it("keeps the food the rest of the mission needs until the bar is nearly empty", () => {
-    // Fire and Food: the venison is cooked and fed to the fox pup later in the mission.
     const kept = keptFoods(vale, state(0.3, {}, "q2b_hearth", 1), "q2b_hearth");
     expect(kept.has("raw_venison")).toBe(true);
     expect(kept.has("roast_venison")).toBe(true);

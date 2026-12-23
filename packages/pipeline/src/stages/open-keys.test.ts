@@ -1,10 +1,3 @@
-/**
- * #67 through a seam the round's base already had (`openFix` in fixes.ts and @gen/verify's static
- * checks): after the step that opens locked ways, no key is left that nothing asks for. On the
- * study round's base (f6758bc6) the step opened every lock and left the keys in their chests, which
- * verify reports as `item.key_unused`; this file imports only modules present there, so it fails by
- * assertion on the base and passes once the keys go with their locks.
- */
 import { describe, expect, it } from "vitest";
 import type { GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";

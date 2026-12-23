@@ -1,34 +1,21 @@
-/**
- * One abstract game state: what the player has reached, holds and has done.
- * Positions inside regions are derived (see positions()), not stored.
- */
 export class S {
   regions = new Set<string>();
   items = new Map<string, number>();
   abilities = new Set<string>();
   flags = new Set<string>();
   vars = new Map<string, number>();
-  /** Quest id to current stage index; stages.length means done; absent means not started. */
   quests = new Map<string, number>();
   bosses = new Set<string>();
   spawned = new Set<string>();
   opened = new Set<string>();
-  /** One-shot sources already taken and one-shot occasions already fired. */
   used = new Set<string>();
   fired = new Set<string>();
   revealed = new Set<string>();
-  /* Open world (V1). Always empty in other games. */
-  /** Unknown recipes the player has learned (unlock_recipe, blueprints). */
   recipes = new Set<string>();
-  /** Vehicles the player owns (start vehicle, give_vehicle); vehicle items held count too. */
   vehicles = new Set<string>();
-  /** Vehicles spawned by stage begin actions (steal and chase targets). */
   spawnedVehicles = new Set<string>();
-  /** Reputation points per tracked faction (only factions some gate, condition or trigger reads). */
   rep = new Map<string, number>();
-  /** Items handed in per deliver stage (`quest#stage`), early ones included, as the sim's `q.got`. */
   got = new Map<string, number>();
-  /** 0 playing, 1 won by the win condition, 2 won by a win action before the condition held. */
   won: 0 | 1 | 2 = 0;
   lost = false;
 

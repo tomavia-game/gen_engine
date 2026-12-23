@@ -1,12 +1,3 @@
-/**
- * Generation jobs for the fleshing-out art (docs/FLESHOUT.md, A2): item icons for food,
- * seeds, armour, notes and collectibles, crop blocks, and animals. Built after every
- * open-world job, so no older id changes.
- *
- * Animals are kind `creature`: one side view per file, facing right, pivot at the feet,
- * so the 3D renderer can show the whole image as an upright card (it mirrors the card
- * when the animal heads left) and the 2D renderer as a sprite.
- */
 import { sheetPrompt } from "../style";
 import { ANIMAL_SHEETS, ARMOUR, COLLECTIBLES_OW, CROPS, FOOD_A, FOOD_B, NOTES, SEEDS, type AnimalDef } from "./flesh";
 import type { Entry, Job } from "./jobs";
@@ -84,7 +75,6 @@ export function animalSheet(uid: Uid, s: (typeof ANIMAL_SHEETS)[number]): Job {
   };
 }
 
-/** Every A2 job, appended after the open-world jobs. */
 export function fleshJobs(uid: Uid): Job[] {
   return [
     iconSheet(uid, "flesh_icons_food_a", FOOD_A, 4),

@@ -1,17 +1,3 @@
-/**
- * The survival tool ladder, tier by tier (docs/OPENWORLD.md, "What compile fills in"; issue #34).
- *
- * A survival game is a ladder: the tier 1 tool mines what makes the tier 2 tool, which opens the seal in front
- * of the next district, and so on. Models writing a setting the reference game does not cover (an ice shelf, a
- * wreck) invent their own blocks, and the rungs do not always meet: the material of a tier's tool grows only
- * behind that tier's own seal, or needs that tier to mine. `alignToolLadder` plays the ladder forward from bare
- * hands, district by district, and mends the first rung that does not meet with the smallest change that keeps
- * the ladder: the block the missing material comes from also grows in front of the seal, or (when it is in
- * reach but too hard) is lowered by one tier; then it plays the ladder again. It never flattens tiers wholesale.
- *
- * `toolLadder` is the same play without changes: which tools stay out of reach and why, used by the repair
- * ladder to tell a tool dead end from any other unreachable win (stages/open-ladder.ts, stripStatic).
- */
 import type { Block, GameSpec, Item, Recipe } from "@gen/spec";
 import { givenAt } from "@gen/verify";
 
@@ -19,7 +5,6 @@ const NATURAL = new Set(["tree", "plant", "rock", "ore", "soil"]);
 
 type LadderSpec = Pick<GameSpec, "items" | "npcs" | "quests" | "player" | "start" | "regions"> & { blocks?: Block[]; recipes?: Recipe[]; rules?: GameSpec["rules"] };
 
-/** A tool out of reach and the natural materials its recipe chain still lacks. */
 export interface LadderGap {
   tool: Item;
   lacks: string[];
@@ -33,26 +18,10 @@ export interface LadderPlay {
 
 const tierOf = (t: Item) => Math.max(1, Math.round(t.n || 1));
 
-/**
- * What the player is handed outside mining and crafting: start items, shop stock, the hand-outs of rules, and the
- * give_item and spawn_item of the story itself (story missions, the finale and what they require; @gen/verify
- * `givenAt`). A side mission's reward is not counted (issue #216: an act-2 activity's 4 Scrap made the circle of a
- * first mission invisible, and the note said "whole").
- */
 function givenItems(s: LadderSpec): Set<string> {
   return givenAt(s, "story", { rules: true });
 }
 
-/**
- * Plays the tool ladder forward: districts open through ungated ways and tool gates the tools held meet (other
- * gates count as open: their own passes prove them), natural blocks of open districts are mined with the tools
- * held, recipes are made once their inputs and station are held. Returns what is held, the districts open and
- * the tools still out of reach with the natural materials each lacks.
- */
-/**
- * The tools the game needs: the lowest tool meeting each tool gate (on a way or an object), the lowest tool
- * mining each natural block whose drop a recipe or a mission needs, and every tool a mission stage names.
- */
 export function neededTools(s: LadderSpec & { objects?: GameSpec["objects"] }): Set<string> {
   const tools = s.items.filter((i) => i.kind === "tool").sort((a, b) => tierOf(a) - tierOf(b));
   const out = new Set<string>();
@@ -112,7 +81,6 @@ export function toolLadder(s: LadderSpec): LadderPlay {
   return { have, open, gaps };
 }
 
-/** The natural drops making `item` still lacks: its first recipe's inputs and station, recursively, not yet held. */
 function lacking(item: string, have: Set<string>, blocks: Block[], recipes: Recipe[], seen = new Set<string>()): Set<string> {
   const out = new Set<string>();
   if (have.has(item) || seen.has(item)) return out;
@@ -125,21 +93,12 @@ function lacking(item: string, have: Set<string>, blocks: Block[], recipes: Reci
   return out;
 }
 
-/**
- * The district in front of a block's districts: an open district with a way into one of them (the seal's near
- * side), else the start.
- */
 function frontOf(s: LadderSpec, b: Block, open: Set<string>): string {
   const behind = new Set(b.regions ?? []);
   const front = s.regions.find((r) => open.has(r.id) && r.connections.some((c) => behind.has(c.to)));
   return front?.id ?? s.start;
 }
 
-/**
- * Mends the tool ladder rung by rung (see the file comment). Each round fixes, for the lowest tool out of reach,
- * one block per material it lacks: a block growing only in closed districts also grows in front of them; a block
- * in reach that the tools held cannot mine is lowered one tier. Returns the changes; `s` is changed in place.
- */
 export function alignToolLadder(s: LadderSpec & { objects?: GameSpec["objects"] }, reason?: string): string[] {
   const blocks = s.blocks ?? [];
   if (!blocks.length || !s.items.some((i) => i.kind === "tool")) return [];
@@ -174,18 +133,10 @@ export function alignToolLadder(s: LadderSpec & { objects?: GameSpec["objects"] 
   return changes;
 }
 
-/**
- * The repair ladder's line for a block whose tier went down (stages/changes.ts reads it): "mined by hand" when it
- * reaches 0, as the line has always said; "mined one tier lower" otherwise.
- */
 export function minedLine(id: string, from: number, to: number): string {
   return `block ${id} is mined ${to <= 0 ? "by hand" : "one tier lower"} (tier ${from} -> ${to})`;
 }
 
-/**
- * The tool ladder's verdict on a compiled survival game, for the pipeline's notes: run on the skeleton and
- * crafting before dialogue, text and art are written (issue #45), it costs milliseconds and no model call.
- */
 export function ladderNote(s: LadderSpec & { objects?: GameSpec["objects"] }): string {
   const need = neededTools(s);
   const play = toolLadder(s);

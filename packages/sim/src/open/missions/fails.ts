@@ -1,9 +1,3 @@
-/**
- * What fails a mission stage (MISSION_FAILS), each with the plain sentence the mission
- * panel shows before it happens ("Keep Ines Larkspur alive") and the reason the failed
- * card gives after ("Ines Larkspur was killed."). Names come from the spec through the
- * guide's name helpers; ids never reach the text.
- */
 import { MISSION, placeInSentence, type MissionFailRef, type QuestStage } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -19,18 +13,11 @@ import { escortEntity } from "./escort";
 import { destination, isVehicleId, tagged, thingName } from "./places";
 
 export interface FailImpl {
-  /** The condition in plain words, before it happens. */
   text(g: Game, f: MissionFailRef, st: QuestStage, s?: StageData): string;
-  /** Why the stage failed, when it did just now; "" otherwise. */
   check(g: Game, f: MissionFailRef, st: QuestStage, s: StageData): string;
-  /**
-   * Whether a false check arms the condition now (default yes). A chase target out of
-   * sight (another area loaded) or out of reach has not been "near" yet.
-   */
   arms?(g: Game, f: MissionFailRef, st: QuestStage, s: StageData): boolean;
 }
 
-/** The vehicle a stage is about: the one named, the one it hands out or spawns, the one to steal, the one the player started in. */
 export function missionVehicle(g: Game, f: MissionFailRef | null, st: QuestStage, s?: StageData): string {
   if (f?.ref && isVehicleId(g.spec, f.ref)) return f.ref;
   const given = st.begin?.find((a) => (a.do === "give_vehicle" || a.do === "spawn_vehicle") && isVehicleId(g.spec, a.ref));
@@ -39,7 +26,6 @@ export function missionVehicle(g: Game, f: MissionFailRef | null, st: QuestStage
   return s?.start.vehicle ?? "";
 }
 
-/** "the Courier Van", or "your vehicle" ("your mount") when the stage names none. */
 const vehicleName = (g: Game, id: string) => (id ? definite(thingName(g.spec, id)) : `your ${rideWords(g).noun}`);
 
 function factionName(g: Game, id: string): string {
@@ -77,16 +63,12 @@ export const MISSION_FAILS_IMPL: Record<string, FailImpl> = {
     },
     arms: (g, f, st, s) => {
       const ref = f.ref || st.objective.ref;
-      // Armed once the chase has begun (objectives.ts: the target runs when the player comes near in a
-      // vehicle, or hurts it): a target spawned just inside chaseEscape, or one still waiting for
-      // the player to find a ride, must not "get away" the moment the player steps back from it.
       if (st.objective.type === "chase" && st.objective.ref === ref) return !!s.c.go;
       const p = g.player;
       return tagged(g, s.quest).some((e) => e.ref === ref && e.alive && Math.hypot(e.x - p.x, e.y - p.y) <= MISSION.chaseStart);
     },
   },
   vehicle_wrecked: {
-    // A machine is wrecked; an animal (a mount) is hurt, and the words say so.
     text: (g, f, st, s) => {
       const id = missionVehicle(g, f, st, s);
       return rideWords(g, id).wreck ? `Do not wreck ${vehicleName(g, id)}` : `Keep ${vehicleName(g, id)} safe`;
@@ -158,12 +140,10 @@ function inPlaceOf(g: Game, region: string): string {
   return /^(on|at|in) /.test(p) ? p : `in ${p}`;
 }
 
-/** Does dying (or an arrest) fail this stage? Timed stages and escorts do, and an escape under the escape rule (escape.ts). */
 export function deathFails(st: QuestStage, s: StageData, g?: Game): boolean {
   return s.limit > 0 || st.objective.type === "escort" || (!!g && escapeHeld(g, st));
 }
 
-/** The fail conditions of a stage in plain words, the implicit ones included. */
 export function failTexts(g: Game, st: QuestStage, s?: StageData): string[] {
   const out: string[] = [];
   const list = st.fail ?? [];
@@ -178,17 +158,6 @@ export function failTexts(g: Game, st: QuestStage, s?: StageData): string[] {
   return out;
 }
 
-/**
- * The first fail condition that holds now, as the reason; "" while the stage is fine.
- *
- * A condition fails the stage only once it has been false during the stage (it is
- * "armed" then): one that already holds when the stage begins (a chase target spawned
- * out of reach, stars the player already had, an area the stage starts outside of, an
- * ally who died before) would otherwise fail it on its first tick, and again on every
- * retry, which is a softlock. Arming state lives in the stage counters, so a retry
- * starts unarmed, and so does a stage whose begin actions run again (their spawns
- * came back after the player left their area).
- */
 export function checkFails(g: Game, st: QuestStage, s: StageData): string {
   const list = st.fail ?? [];
   for (let i = 0; i < list.length; i++) {

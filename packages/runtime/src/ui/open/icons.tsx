@@ -1,4 +1,3 @@
-/** Extra stroke icons for the open-world HUD, in the style of ui/icons.tsx (24 x 24, currentColor). */
 import { useId, type ReactElement } from "react";
 import { MARKER_STYLES, markerStyle } from "./markers";
 import { useHud } from "../context";
@@ -45,7 +44,6 @@ export function OwIcon({ name, filled, className }: { name: OwIconName; filled?:
   );
 }
 
-/** A map marker as a small disc, matching what the canvas draws (legend, mission list). */
 export function MarkerBadge({ icon, className }: { icon: string; className?: string }): ReactElement {
   const st = markerStyle(icon);
   const dark = st.color === "#f8fafc" || st.color === "#ffd23f";
@@ -58,15 +56,11 @@ export function MarkerBadge({ icon, className }: { icon: string; className?: str
 
 export { MARKER_STYLES };
 
-/** Item art when the game has it, else an icon by the open-world item kinds (tools, blocks, materials, ammo). */
 export function OwItemIcon({ item }: { item: string }): ReactElement {
   const { assets, spec } = useHud();
   const it = spec.items.find((i) => i.id === item);
-  // The same choice the world's pickups and the HUD's ItemIcon make (assets/stateLook.ts).
   const ref = itemIconRef(spec, item);
-  // Gun pickups have no art of their own and resolve to ammo; draw the weapon instead.
   if (ref.kind === "weapon") return <WeaponIcon id={ref.ref} />;
-  // Block items have no icon: a cube of the block's texture, or its prop (stations, placeables, plants).
   if (ref.kind === "block") return <BlockIcon block={ref.ref} />;
   const img = resolveSlot(assets, `item:${item}`);
   if (img) return <SpriteImg img={img} />;
@@ -88,7 +82,6 @@ export function OwItemIcon({ item }: { item: string }): ReactElement {
 
 const PROP_KINDS: ReadonlySet<string> = new Set(["tree", "plant", "station", "light"]);
 
-/** A block: its upright prop, or a small cube faced with its top-view texture. */
 export function BlockIcon({ block }: { block: string }): ReactElement {
   const { assets, spec } = useHud();
   const id = useId();
@@ -115,7 +108,6 @@ export function BlockIcon({ block }: { block: string }): ReactElement {
   );
 }
 
-/** What an item kind is for, in a few words, for the item detail. */
 export const ITEM_KIND_LINE: Record<string, string> = {
   tool: "A tool. The best one you hold is used by itself when you hit a tree or rock.",
   block: "Something to build with. Place it in build mode.",

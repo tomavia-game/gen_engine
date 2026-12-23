@@ -1,8 +1,3 @@
-/**
- * Mature content in the pipeline (docs/OPENWORLD.md, "Mature content"): intake
- * detection and the refusals that remain, the prompt hook, the content review and a
- * confirmed run end to end with the fake model layer.
- */
 import { describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { CONTENT_LIMITS, type GameSpec } from "@gen/spec";
@@ -115,7 +110,6 @@ describe("intake: mature themes", () => {
     expect(themesFromKeywords("a drug dealer's last night, gory and brutal")).toEqual(["violence", "drugs", "gore"]);
     expect(themesFromKeywords("a blaster-wielding cat")).toEqual([]);
     expect(themesFromModeration(["harassment"])).toEqual([]);
-    // Moderation flags plain "violence" for fantasy combat; only graphic violence counts.
     expect(themesFromModeration(["violence"])).toEqual([]);
   });
 });
@@ -177,7 +171,6 @@ describe("the prompt hook", () => {
       for (const l of CONTENT_LIMITS) expect(r.system).toContain(l);
       expect(r.user).toMatch(/guns, police/);
     }
-    // One cached variant: the system text does not depend on the themes.
     const other = capture();
     await withContentPolicy(other.base, { themes: ["drugs"], mature: true }).json(req("brief"));
     expect(other.seen[0]!.system).toBe(seen[0]!.system);
@@ -249,7 +242,6 @@ describe("content review", () => {
     expect(after.get(line.path)).toBe("Burn the stash at the old mill.");
     expect(after.get(title.path)).toBe("");
     expect(after.get(opt.path)).toBe("");
-    // The input is not mutated.
     expect(SPEC.meta.title).toBe(title.text);
   });
 
@@ -331,7 +323,6 @@ describe("a confirmed mature run end to end (fake models)", () => {
   });
 
   it("confirmed strong language survives the text pass in the line that had it (#95)", async () => {
-    // A long line the text pass shortens to whole sentences: the swear word sat in the sentence it cut.
     const spec = structuredClone(FIXTURES.side_emberwake!);
     const d = spec.dialogues.find((x) => x.nodes.some((n) => n.who !== "player"))!;
     const node = d.nodes.find((n) => n.who !== "player")!;
@@ -349,7 +340,6 @@ describe("a confirmed mature run end to end (fake models)", () => {
     const confirmed = line((await go(true)).output.bundle.spec);
     expect(confirmed).toMatch(/Damn this cold/);
     expect(confirmed.length).toBeLessThanOrEqual(200);
-    // Without confirmation nothing is put back.
     const plain = line((await go(false)).output.bundle.spec);
     expect(node.text.length).toBeGreaterThan(200);
     expect(plain).not.toMatch(/Damn/);

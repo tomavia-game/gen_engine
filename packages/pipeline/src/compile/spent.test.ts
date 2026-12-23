@@ -1,4 +1,3 @@
-/** Compile removes a conversation's advance_quest that talking to that person makes spent (#35). */
 import { describe, expect, it } from "vitest";
 import { REGIONAL_FIXTURES as FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
@@ -10,7 +9,6 @@ import { SPENT_LINE, dropSpentAdvances } from "./spent";
 const advance = { do: "advance_quest", ref: "the_route", n: 0, at: "", text: "" } as GameSpec["dialogues"][number]["nodes"][number]["do"][number];
 
 function lanternfox(): GameSpec {
-  // Stage 1 of the_route is "talk postmaster_ode"; Ode's greeting and Fen's greeting both carry advance_quest.
   const s = structuredClone(FIXTURES.top_lanternfox!);
   s.dialogues.find((d) => d.id === "ode_talk")!.nodes[0]!.do.push(advance);
   s.dialogues.find((d) => d.id === "fen_talk")!.nodes[0]!.do.push(advance);
@@ -28,12 +26,10 @@ describe("spent conversation actions (#35)", () => {
     expect(out.quests.find((q) => q.id === "the_route")!.stages[0]!.objective).toMatchObject({ type: "talk", ref: "postmaster_ode" });
     expect(adv(out, "ode_talk")).toEqual([]);
     expect(adv(out, "fen_talk").length).toBe(1);
-    // A plain build note, never a creator line (it is not in CREATOR_LINES).
     expect(repairs).toContain(`${SPENT_LINE}: postmaster_ode's greeting in ode_talk no longer advances the_route; talking to postmaster_ode already passes that stage, and the engine ignored the action.`);
     expect(staticCheck(out).issues.filter((i) => i.code === "quest.action_spent")).toEqual([]);
   });
 
-  /** the_route rewritten to `stages`, with a quest item no one gives (nothing in the world holds it). */
   function shaped(stages: GameSpec["quests"][number]["stages"]): GameSpec {
     const s = structuredClone(FIXTURES.top_lanternfox!);
     const letter = s.items.find((i) => i.id === "letter_fen")!;
@@ -47,7 +43,6 @@ describe("spent conversation actions (#35)", () => {
     return compile({ seed: spec.meta.seed, axes: d.axes, brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables }).spec;
   };
   const spent = (spec: GameSpec) => staticCheck(spec).issues.filter((i) => i.code === "quest.action_spent");
-  /** The compile step alone, on the spec as written (a full compile also places a needed quest item as treasure). */
   const dropped = (spec: GameSpec) => {
     const out = structuredClone(spec);
     dropSpentAdvances(out, () => {});

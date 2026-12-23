@@ -1,7 +1,3 @@
-/**
- * A game's summary file (`telemetry/games/<id>.json`) and its row in the index, derived from
- * the accumulator alone. Pure: the same accumulator and `now` give the same file.
- */
 import {
   FPS_BUCKETS, GameFared, GameSummary, TELEMETRY_KINDS, TELEMETRY_LIMITS,
   type Confidence, type TelemetryKind,
@@ -17,32 +13,19 @@ import { byKey, countQuartiles, getOwn, isoDay, ratio, share, sig3 } from "./uti
 
 export type Difficulty = "relaxed" | "standard" | "tough";
 
-/**
- * Confidence of one game's numbers: "ok" needs the session floor and the people floor
- * (TELEMETRY_LIMITS.minPeopleForConfidence address-days: an address counted once per UTC day), so
- * one address on one day never makes a game "ok". One person on enough days or networks does:
- * nothing links a person across days.
- */
 export function confidenceOf(sessions: number, people: number): Confidence {
   if (sessions <= 0) return "none";
   return sessions >= TELEMETRY_LIMITS.minSessionsForConfidence && people >= TELEMETRY_LIMITS.minPeopleForConfidence ? "ok" : "low";
 }
 
-/**
- * People's play of a game (merged over its latest epoch) is shown in the committed files only
- * from the session floor and TELEMETRY_LIMITS.minPeopleForGame people; under it the human
- * sections of the game's file are empty and its human accumulator stays in the private store.
- */
 export function humanAtFloor(v: VerAcc): boolean {
   return v.began >= TELEMETRY_LIMITS.minSessionsForPositions && peopleOf(v) >= TELEMETRY_LIMITS.minPeopleForGame;
 }
 
-/** People's play good enough for numbers across games (index "ok", lessons, calibration). */
 export function humanOk(v: VerAcc): boolean {
   return confidenceOf(v.began, peopleOf(v)) === "ok";
 }
 
-/** Confidence of a number pooled over games: "ok" needs the session floor and the distinct-games floor. */
 export function confidenceAcross(sessions: number, games: number): Confidence {
   if (sessions <= 0 || games <= 0) return "none";
   return passesFloors(sessions, games) ? "ok" : "low";
@@ -52,7 +35,6 @@ export function passesFloors(sessions: number, games: number): boolean {
   return sessions >= TELEMETRY_LIMITS.minSessionsForConfidence && games >= TELEMETRY_LIMITS.minGamesForConfidence;
 }
 
-/** The key with the largest count (ties: the smallest key), or the fallback. */
 export function majority<T extends string>(rec: Record<string, number>, fallback: T): T {
   let best: string | null = null;
   for (const [k, n] of byKey(rec)) if (n > 0 && (best === null || n > rec[best]!)) best = k;
@@ -69,7 +51,6 @@ export function difficultyOf(v: VerAcc): Difficulty {
   return d === "relaxed" || d === "tough" ? d : "standard";
 }
 
-/** People's latest version with sessions that began play (else with any batch), as [version, accumulator]. Per version, not per epoch. */
 export function latestVersion(acc: GameAcc): [number, VerAcc] | null {
   const vers = Object.keys(acc.versions).map(Number).sort((a, b) => b - a);
   const pick = vers.find((n) => acc.versions[String(n)]!.began > 0) ?? vers[0];
@@ -90,10 +71,6 @@ export function stageRefs(v: VerAcc): StageRef[] {
   });
 }
 
-/**
- * Stages in an estimate of play order: quests by how many sessions reached their earliest
- * stage (more first), then by stage number.
- */
 export function orderedStages(v: VerAcc): StageRef[] {
   const refs = stageRefs(v);
   const questReach = new Map<string, number>();
@@ -112,7 +89,6 @@ export function orderedStages(v: VerAcc): StageRef[] {
   );
 }
 
-/** The first main stage: the main stage most sessions reached (all stages when none is marked main). */
 export function firstStage(v: VerAcc): StageRef | null {
   const refs = stageRefs(v);
   const main = refs.filter((r) => r.s.main);
@@ -121,16 +97,10 @@ export function firstStage(v: VerAcc): StageRef | null {
   return pool[0] ?? null;
 }
 
-/** Sessions that finished a stage: finishes capped at the sessions that reached it. */
 export function finished(s: StageAcc): number {
   return Math.min(s.done, s.reach);
 }
 
-/**
- * Games won and lost of a version, capped so that won + lost is at most the sessions that
- * began: one end per batch and one begin per session can still disagree when batches are lost
- * or a client lies, and a summary never shows more endings than sessions.
- */
 export function endsOf(v: VerAcc): { won: number; lost: number } {
   const won = Math.max(0, Math.min(v.won, v.began));
   return { won, lost: Math.max(0, Math.min(v.lost, v.began - won)) };
@@ -141,11 +111,6 @@ export function median(h: Hist): number | null {
   return m === null ? null : sig3(m);
 }
 
-/**
- * Minutes per session: the median `played` at each session's last moment, which is its end
- * (won or lost; the recorder sends no quit after an end) or else its quit not taken back.
- * Without either, the mean over sessions.
- */
 export function minutesPerSession(v: VerAcc): number {
   const last = pooledHist([v.quitHist, v.endWon, v.endLost]);
   const m = histQuantile(last, 0.5);
@@ -157,17 +122,10 @@ export interface BossStats {
   fights: number;
   attempts: number;
   wins: number;
-  /** Fights won at attempt slot i, and fights given up at slot i (never won). */
   wonAt: number[];
   quitAt: number[];
 }
 
-/**
- * Fights per attempt, exact from per-attempt event counts: a fight has one event at each
- * attempt number up to its last, so the fights that reached attempt k are the events with
- * n = k; those that neither won at k nor reached k + 1 gave up at k. Attempts beyond eight
- * share one slot, so give-ups there are what is left over.
- */
 export function bossStats(b: BossAcc): BossStats {
   const fights = b.at[0] ?? 0;
   const wins = b.won.reduce((s, n) => s + n, 0);
@@ -181,7 +139,6 @@ export function bossStats(b: BossAcc): BossStats {
   return { fights, attempts: b.at.reduce((s, n) => s + n, 0), wins, wonAt: [...b.won], quitAt };
 }
 
-/** The index row of a game: people's play in its latest content epoch, or null without any. */
 export function faredOf(acc: GameAcc, epochs?: readonly number[]): GameFared | null {
   const view = humanView(acc, epochs);
   return view ? faredOfView(view) : null;
@@ -238,7 +195,6 @@ function shares(rec: Record<string, number>): Record<string, number> {
   return out;
 }
 
-/** At most this many cells on the longer side of a heat grid in a file. */
 export const HEAT_MAX = 32;
 
 function heatOf(area: string, g: VerAcc["grid"][string]) {
@@ -266,11 +222,9 @@ function heatOf(area: string, g: VerAcc["grid"][string]) {
 }
 
 const TOP_HOTSPOTS = 20;
-/** Per kind of replay (area, mission, boss): open worlds re-enter districts and interiors often. */
 const TOP_REPLAYED = 10;
 const TOP_QUITS = 10;
 
-/** What the missions section needs from a version's closed set: which quests are missions, of what kind, with which stages. */
 export type MissionSet = Pick<ClosedSet, "missions" | "stages">;
 
 type MissionKind = ClosedSet["missions"][string];
@@ -278,11 +232,6 @@ const MISSION_KINDS: readonly string[] = ["story", "side", "activity", "finale"]
 
 const stuckOf = (s: StageAcc) => Object.values(s.stuck).reduce((a, n) => a + n, 0);
 
-/**
- * The game's missions, in spec order, from the closed set of the version the file describes.
- * Without one (a caller that has no bundle), the quests the accumulator knows as missions
- * (`mk`, which only the closed set writes) with the stages it has seen.
- */
 function missionList(v: VerAcc, closed: MissionSet | null | undefined): { quest: string; kind: MissionKind; stages: string[] }[] {
   if (closed) {
     return Object.keys(closed.missions).map((quest) => ({ quest, kind: closed.missions[quest]!, stages: getOwn(closed.stages, quest) ?? [] }));
@@ -297,11 +246,6 @@ function missionList(v: VerAcc, closed: MissionSet | null | undefined): { quest:
   return out;
 }
 
-/**
- * One row per mission: its events by state (counts of events), and per stage the sessions that
- * reached and finished it, the fails, abandons and stuck reports there and the median time of a
- * finish. Undefined for a game without missions, so files of other games do not change.
- */
 export function missionRows(v: VerAcc, closed: MissionSet | null | undefined) {
   const list = missionList(v, closed);
   if (!list.length) return undefined;
@@ -324,7 +268,6 @@ export function missionRows(v: VerAcc, closed: MissionSet | null | undefined) {
   });
 }
 
-/** Plain notes on the missions section: what its numbers count, and abandons that named no stage. */
 function missionNotes(rows: ReturnType<typeof missionRows>): string[] {
   if (!rows) return [];
   const notes = [
@@ -364,7 +307,6 @@ function stageRow(r: StageRef) {
     finished: finished(s),
     medianS: median(s.dt),
     falls: s.falls,
-    // A mission retry starts the stage again with n + 1, so starts beyond the first already count it.
     retries: Math.max(0, s.starts - s.reach),
     abandons: s.abandon,
     fails: s.fail,
@@ -406,28 +348,12 @@ export interface ExportCursor {
   key: string;
 }
 
-/**
- * A game's file. Every section is people's play in the game's latest content epoch, except
- * `automated` (sessions whose header carries the client's `auto` label, apart) and `all` (people's play over every
- * version). A game with automated play only gets `fared` with 0 sessions and confidence "none".
- *
- * `withholdHuman` (the export sets it when people's play is under `humanAtFloor`): the file is
- * written as for a game with no people's sessions, and its accumulator carries no people's
- * versions (the export keeps those in the private pending store).
- */
 export function summarizeGame(
   acc: GameAcc, now: number, cursor?: ExportCursor | null, epochs?: readonly number[],
   opts: {
     withholdHuman?: boolean;
-    /**
-     * The closed set of the version the file describes (`fared.version`): its missions, in spec
-     * order, are the rows of `missions`, every mission listed even with no play. Without it the
-     * rows are the missions the accumulator has seen.
-     */
     closed?: MissionSet | null;
-    /** The closed set of the version the automated sessions played, for the automated missions (default: `closed`). */
     autoClosed?: MissionSet | null;
-    /** The file's release count (export.ts). */
     releases?: number;
   } = {},
 ): GameSummary {
@@ -525,7 +451,6 @@ function quitRows(v: VerAcc, ordered: StageRef[]) {
     .map((r) => ({ quest: r.quest, stage: r.stage, count: r.s.quits, share: share(r.s.quits, v.began) }));
 }
 
-/** The automated section of a file: the same per-stage, boss and quit rows, no positions. */
 function automatedOf(view: GameView | null, closed: MissionSet | null | undefined) {
   const v = view?.v ?? newVerAcc();
   const ordered = orderedStages(v);
@@ -541,7 +466,6 @@ function automatedOf(view: GameView | null, closed: MissionSet | null | undefine
   };
 }
 
-/** Every stage of a version's histograms merged, for pooling (used by lessons and calibration). */
 export function pooledHist(hists: Hist[]): Hist {
   const out: Hist = {};
   for (const h of hists) histMerge(out, h);

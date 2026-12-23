@@ -1,11 +1,3 @@
-/**
- * Upright things of the 2D open world, streamed per chunk: trees, plants,
- * stations and lamps from the block layer, and the generator's decor (street
- * lights, benches, scatter). They are sprites sorted with entities by their foot
- * line, created when their chunk comes near the view and destroyed when it leaves,
- * so a big world never holds thousands of sprites. Lights of the props near the
- * view are collected for the light map.
- */
 import { Sprite, type Container } from "pixi.js";
 import type { Area, Decor } from "@gen/spec";
 import { hex, mix } from "../../assets/color";
@@ -34,14 +26,12 @@ interface ChunkProps {
   windows: TerrainLight[];
 }
 
-/** Drawn height in tiles of upright block kinds. */
 const BLOCK_HEIGHT: Record<string, number> = { tree: 2.7, plant: 0.8, station: 1.1, light: 1.2 };
 const BLOCK_CATEGORY: Record<string, string> = { tree: "tall", plant: "bush", station: "container", light: "light" };
 
 export class PropLayer {
   private chunks = new Map<number, ChunkProps>();
   readonly lights: TerrainLight[] = [];
-  /** Lit windows on building fronts, shown only after dark. */
   readonly windows: TerrainLight[] = [];
 
   constructor(private ctx: SceneCtx, private area: Area, private grid: OpenGrid, private blockIds: string[], private layer: Container) {}
@@ -62,7 +52,6 @@ export class PropLayer {
         if (!vis) continue;
         if (p.sway) p.sprite.skew.x = Math.sin(t * 1.3 + p.phase) * p.sway;
         if (player) {
-          // A canopy over the player turns see-through so they are never lost under a tree.
           const over = player.x > p.x0 && player.x < p.x1 && player.y > p.y0 && player.y < p.y1 - 0.3;
           const want = over ? 0.45 : 1;
           p.sprite.alpha += (want - p.sprite.alpha) * 0.2;
@@ -71,7 +60,6 @@ export class PropLayer {
     }
   }
 
-  /** Rebuild the props of edited chunks (a tree felled, a torch placed). */
   invalidate(chunks: Iterable<number>): void {
     for (const ci of chunks) {
       const c = this.chunks.get(ci);
@@ -98,7 +86,6 @@ export class PropLayer {
     const out: ChunkProps = { props: [], lights: [], windows: [] };
     const C = grid.chunk;
     const cx = (ci % grid.cols) * C, cy = Math.floor(ci / grid.cols) * C;
-    // Some windows of each building front are lit at night (a hash picks which).
     for (const bi of grid.chunkBuildings[ci] ?? []) {
       const b = area.open!.buildings[bi]!;
       const fx = b.rect.x + b.rect.w / 2, fy = b.rect.y + b.rect.h;
@@ -139,7 +126,6 @@ export class PropLayer {
     const biome = this.biomeAt(Math.floor(d.x), Math.floor(d.y));
     const look = openBiomeLook(biome);
     const cat = categoryOf(d.key);
-    // Street lights in towns: a lamp post from the pool, never a hanging sign; else a plain lamp.
     let force: string | undefined;
     let fallbackKey = `ph:open:${biome}:${cat}:${hashStr(d.key + d.x + d.y) % 4}`;
     if (cat === "light" && isUrban(biome)) {
@@ -180,7 +166,6 @@ export class PropLayer {
   }
 }
 
-/** The object placeholder that best fits a station's look words. */
 function stationType(tags: string): string {
   const t = tags.toLowerCase();
   if (/furnace|forge|oven|kiln/.test(t)) return "campfire";
@@ -190,7 +175,6 @@ function stationType(tags: string): string {
 
 let lampCanvas: HTMLCanvasElement | null = null;
 
-/** A plain modern street lamp: a dark post with a lit head, for city light decor without art. */
 function streetLampArt() {
   if (!lampCanvas) {
     const c = document.createElement("canvas");

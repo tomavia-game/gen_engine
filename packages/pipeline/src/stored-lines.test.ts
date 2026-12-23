@@ -1,4 +1,3 @@
-/** The republish check's list names what a repair changed, in the game's names (the lead's finding on the published open worlds). */
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";

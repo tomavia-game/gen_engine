@@ -1,9 +1,3 @@
-/**
- * aimed_burst: a line telegraph from the boss to the player that tracks for
- * 70% of the tell, then locks; a quick volley (3 to 5 shots by power) goes
- * down the locked line, so a sidestep late in the tell dodges all of it.
- * Power 4+ re-aims for a second, separately telegraphed volley.
- */
 import type { BossPatternModule } from "../registry";
 import { aimAtPlayer, halt, sense, tellReady } from "../../ai/helpers";
 import { mainTell } from "../../ai/kit";

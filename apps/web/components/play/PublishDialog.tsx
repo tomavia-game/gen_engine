@@ -6,7 +6,6 @@ import { api, ApiError } from "../../lib/api";
 import { Glyph } from "../Glyph";
 import styles from "./play.module.css";
 
-/** Confirm before making the link public. Native <dialog> gives focus trapping and Escape for free. */
 export function PublishDialog({
   open,
   game,

@@ -1,37 +1,3 @@
-/**
- * Islands layout (`spec.open.layout: "islands"`): every district is its own
- * island. Replaces the seal step on such worlds.
- *
- * A channel is cut along every border between two districts and inside the
- * world's edge: a tile is channel when it lies closer than a noisy half-width
- * (3 to 5 tiles, so channels run 6 to 10 wide) to another district or to the
- * edge, and 4 near a crossing so bridges are straight and of one length. Land
- * cut off from its district's main island by the channel goes under too, so
- * each district is exactly one island. The channel is water with the barrier
- * surface (like a sealed district's moat): roads, paths, piers and repairs
- * never bridge it on their own, only crossings do.
- *
- * Every connection of the spec, gated or not, gets a crossing: a corridor
- * perpendicular to the shared border whose channel part is a bridge. What a gate
- * means on a bridge:
- * - key, flag, quest, boss, rep: a lifting bridge, a gate door over the gated
- *   island's half of the span (the renderers draw a door over water as one);
- * - tool: a wall of the seal block across the gated island's half of the span;
- * - vehicle: no bridge at all, the corridor's channel stays open water with a
- *   water road across it (a boat, or a hover vehicle, crosses);
- * - none: a plain bridge.
- * The pair, its gated side and its gate follow the seal step's rules exactly, so
- * the same districts are locked on land and on islands.
- *
- * The shore of every locked island is walled (cliffs or walls) except at its
- * crossings, so neither a swimmer nor a boat or hover vehicle in the channel
- * gets round a gate by landing elsewhere.
- *
- * The channel is open sky rather than sea when any district's biome is airy
- * (`sky_islands`): its tiles stay Water for the simulation, and their floor
- * material is `terrain:<biome>:sky` (finish.ts), which tells a renderer to draw
- * the void and the islands' undersides instead of a water bed and surface.
- */
 import { Tile, type Region, type RoadGraph } from "@gen/spec";
 import { valueNoise } from "./noise";
 import { BORDER, N4, S, dist, type Crossing, type District, type Gate, type OpenGen } from "./gen";
@@ -41,18 +7,11 @@ import { districtConns } from "./districts";
 import { buildGraph, components } from "./graph";
 import { connect, roadOf } from "./roads";
 
-/** Biomes whose channels are open sky. */
 export const AIRY = new Set(["sky_islands"]);
 
-/** Half-width of the channel on each side of a border near a crossing (the bridge spans twice this). */
 export const BRIDGE_HALF = 4;
-/** How far a crossing's corridor runs into each island, from the border line. */
 const REACH = BRIDGE_HALF + 4;
 
-/**
- * Does this spec build open-sky channels (islands with a district of an airy biome)? The one reading of the
- * rule, shared by the generator, compile (a crossing by boat over sky asks for a hover vehicle) and verify.
- */
 export function skyChannels(spec: { open?: { layout?: string }; regions: readonly Pick<Region, "layout" | "biome">[] }): boolean {
   return spec.open?.layout === "islands" && spec.regions.some((r) => r.layout === "top_open" && AIRY.has(r.biome));
 }
@@ -63,7 +22,6 @@ export function isIslands(g: Pick<OpenGen, "spec">): boolean {
 
 interface Pair { d: District; q: District; gate?: Gate }
 
-/** Every connected pair, with the seal step's gated side and gate (none between two unlocked districts). */
 function crossingPairs(g: OpenGen): Pair[] {
   const out: Pair[] = [];
   for (const c of districtConns(g)) {
@@ -92,14 +50,12 @@ export function cutIslands(g: OpenGen, bdist: Int16Array): void {
   const planned = pairs.map((p) => ({ p, e: chooseEdge(g, p.d, p.q, rng.fork("edge", p.d.id, p.q.id), bdist) }));
   const near = planned.filter((x) => x.e).map((x) => ({ x: x.e!.mx, y: x.e!.my, r: crossingWidth(g, x.p.d, x.p.q) + 6 }));
 
-  // The channel.
   const seed = rng.int(1, 1 << 30);
   const sink = (i: number) => { g.tile[i] = Tile.Water; g.surf[i] = S.Barrier; g.elev[i] = 0; g.keep[i] = 0; g.block[i] = 0; island[i] = 1; };
   for (let y = 0; y < N; y++)
     for (let x = 0; x < N; x++) {
       const i = y * N + x;
       if (!g.inner(x, y)) {
-        // The world's edge is open water (or sky) too, beyond which nothing is walkable.
         g.tile[i] = Tile.Water; g.surf[i] = S.Water; g.elev[i] = 0; island[i] = 1;
         continue;
       }
@@ -110,7 +66,6 @@ export function cutIslands(g: OpenGen, bdist: Int16Array): void {
     }
   dropFragments(g, sink);
 
-  // Crossings.
   for (const { p, e } of planned) {
     if (!e) continue;
     const w = crossingWidth(g, p.d, p.q);
@@ -118,7 +73,6 @@ export function cutIslands(g: OpenGen, bdist: Int16Array): void {
     const c: Crossing = { d: p.d.idx, q: p.q.idx, gate: p.gate, kind, outer: { x: 0, y: 0 }, inner: { x: 0, y: 0 }, nx: e.nx, ny: e.ny, mx: e.mx, my: e.my, width: w, cells: [] };
     const at = (v: number, u: number) => corridorTile(c, v, u);
     const u0 = -Math.floor(w / 2), u1 = u0 + w;
-    // The span: the run of channel rows the corridor's middle crosses at the border line.
     const wet = (v: number) => { const [x, y] = at(v, 0); return g.inner(x, y) && island[y * N + x] === 1; };
     let s0 = wet(0) ? 0 : -1, s1 = s0;
     while (s0 > -REACH && wet(s0 - 1)) s0--;
@@ -141,12 +95,6 @@ export function cutIslands(g: OpenGen, bdist: Int16Array): void {
     const mid = (v: number) => { const [x0, y0] = at(v, u0), [x1, y1] = at(v, u1 - 1); return { x: (x0 + x1) / 2 + 0.5, y: (y0 + y1) / 2 + 0.5 }; };
     c.outer = mid(-REACH + 1);
     c.inner = mid(REACH - 1);
-    // The gate covers the gated island's half of the span, from the border line to its shore (a
-    // channel: the whole span): a boat or hover vehicle in the channel beside the bridge could otherwise
-    // climb onto the deck between the gate and the gated shore and go round it. On the gated side, as on
-    // land: what owns a gate is the district its tiles belong to.
-    // The gated half runs from the border line while any tile across the corridor's width is channel (the
-    // shore is noisy: beside the middle's shore the deck can run on over a bay of the channel).
     const own: number[] = [];
     for (let v = 0; v <= REACH; v++) {
       let any = false;
@@ -187,12 +135,10 @@ export function cutIslands(g: OpenGen, bdist: Int16Array): void {
     g.crossings.push(c);
   }
 
-  // Walled whether or not the player can swim: a boat or hover vehicle in the channel would land there too.
   wallLockedShores(g);
   shoreSlope(g);
 }
 
-/** Land of a district apart from its largest piece (cut off by the channel) goes under: one island each. */
 function dropFragments(g: OpenGen, sink: (i: number) => void): void {
   const { N } = g;
   const island = g.island!;
@@ -225,12 +171,6 @@ function dropFragments(g: OpenGen, sink: (i: number) => void): void {
   pieces.forEach((p, k) => { if (biggest.get(p.d) !== k) for (const i of p.tiles) sink(i); });
 }
 
-/**
- * A locked island's shore becomes a wall two tiles deep beside every stretch of channel but its crossings: a
- * swimmer, a boat or a hover vehicle in the channel (one body of water round every island) would otherwise
- * land and get round the gate. A river or lake of the island that meets the channel is walled across its
- * mouth the same way, so no boat sails up it.
- */
 function wallLockedShores(g: OpenGen): void {
   const { N } = g;
   const island = g.island!;
@@ -242,8 +182,6 @@ function wallLockedShores(g: OpenGen): void {
       for (let dy = -2; dy <= 2 && !shore; dy++) for (let dx = -2; dx <= 2; dx++) if (island[(y + dy) * N + x + dx] && !g.corridor[(y + dy) * N + x + dx]) { shore = true; break; }
       if (shore) { g.setSolid(i, S.Barrier); g.keep[i] = 0; }
     }
-  // A crossing's own road on a locked island meets the channel beside the bridge (or the seal) too: the
-  // channel tiles touching it become rock, so nothing comes ashore past the gate onto the road.
   for (let y = BORDER; y < N - BORDER; y++)
     for (let x = BORDER; x < N - BORDER; x++) {
       const i = y * N + x;
@@ -256,13 +194,6 @@ function wallLockedShores(g: OpenGen): void {
     }
 }
 
-/**
- * Cars cross by bridge or not at all, so on islands the network cars follow (streets and
- * avenues) must reach across: a piece of it holding a bridge's road, or a sizeable piece
- * (a district's grid the arterial joined through lanes only), is joined to the largest
- * piece by a fresh street, routed through the corridors (the channel blocks every other
- * way). Runs after the arterials, before lots and buildings, so a new street displaces nothing.
- */
 export function joinCarNetwork(g: OpenGen): void {
   if (!g.hasVehicles) return;
   const { N } = g;
@@ -291,17 +222,8 @@ export function joinCarNetwork(g: OpenGen): void {
   }
 }
 
-/** Most channel tiles a road's centreline may cross and still be mended: a bite of the shore, not a crossing. */
 const BITE = 3;
 
-/**
- * A road laid along a shore can run its centreline over a tile or two of the channel (a bite of the noisy
- * shore beside a bridgehead): `carveSeg` never paves the channel, so the tile stays water under the road.
- * The simulation drops every road edge with water on its line (vehicles/roads.ts), which split the car
- * network there: a car sent across town found no route and drove straight into the channel (islands probe,
- * city m5b_ledger seed 2). Such a bite is paved as land. A road over more of the channel is no bite and is
- * left alone; the channel between two districts stays wider than a bite, so no district reaches another.
- */
 export function mendRoadBites(g: OpenGen, roads: RoadGraph): void {
   const island = g.island;
   if (!island) return;

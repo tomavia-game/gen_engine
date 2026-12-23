@@ -6,7 +6,6 @@ import { rankMetric, UNRANKED } from "./rank";
 import { REPO } from "./store";
 import { itemsKeyOf } from "./summary";
 
-/** The committed results are append-only history: every file must keep parsing with today's schemas. */
 describe("committed result files", () => {
   const root = path.join(REPO, "evals");
   const files = existsSync(path.join(root, "runs"))

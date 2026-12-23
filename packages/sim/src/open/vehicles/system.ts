@@ -1,14 +1,3 @@
-/**
- * The vehicle system as an OpenSystem (id "vehicles", order 10): vehicles, the
- * player driving, AI drivers, ambient traffic and pedestrians.
- *
- * Per tick: `modes` notes where this step's events start and gets a dead player out;
- * `prePlayer` runs getting in and out and the player's driving (true skips the
- * on-foot controller); `entity` moves AI vehicles and pedestrians; `world` resolves
- * contacts, shots and wrecks, scares pedestrians near violence, shows the get-in
- * prompt, streams dynamic vehicles and runs the ambient spawner; `sync` fills
- * state.open.vehicle and owned-vehicle markers.
- */
 import { AMBIENT, Flag, OPEN, VEHICLE, type Injection, type SimEvent } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -25,7 +14,6 @@ import { panicAround, updatePed } from "./peds";
 import { canTake, enterable, enterVehicle, exitVehicle, otherInteractCloser, playerVehicle, playerVehicleTick, ride } from "./player";
 
 interface Scratch {
-  /** Index into g.events where this step began. */
   evStart: number;
   vehicles: Entity[];
   streamT: number;
@@ -37,7 +25,6 @@ function sc(g: Game): Scratch {
   return s;
 }
 
-/** Events that make pedestrians run. */
 const VIOLENT: Partial<Record<SimEvent["t"], true>> = { shoot: true, hit: true, death: true, explosion: true, crash: true };
 
 export const vehicleSystem: OpenSystem = {
@@ -48,7 +35,6 @@ export const vehicleSystem: OpenSystem = {
     const d = vdata(g);
     migrateVehicles(d);
     const p = g.player;
-    // An area change (a door taken while driving) leaves the vehicle behind: the player is on foot.
     if (!fromSave || !playerVehicle(g)) {
       if (d.drive || p.flags & Flag.Driving) exitVehicle(g, true);
       d.lock = 0;
@@ -73,11 +59,9 @@ export const vehicleSystem: OpenSystem = {
     return playerVehicleTick(g);
   },
 
-  /** Vehicles and pedestrians stay live out to the ambient despawn ring (pinned and driven ones anywhere). */
   active(g, e) {
     if (e.kind !== "vehicle" && e.kind !== "ped") return false;
     if (e.ai.owPin || e.ai.drv === "player" || (e.ai.wreckT ?? -1) >= 0) return true;
-    // AI drivers with somewhere to go (pursuers, routes, flight) drive whatever the distance.
     const m = e.ai.c?.m;
     if (e.ai.drv === "ai" && m && m !== "park" && m !== "traffic") return true;
     const p = g.player;
@@ -118,7 +102,6 @@ export const vehicleSystem: OpenSystem = {
       streamDyn(g, d.drive);
     }
     tickAmbientLife(g);
-    // A respawn while driving was handled in modes; keep the count so a later check can compare.
     d.respawns = core(g).respawns;
   },
 
@@ -167,7 +150,6 @@ export const vehicleSystem: OpenSystem = {
 
 const statsName = (g: Game, ref: string) => g.spec.vehicles?.find((x) => x.id === ref)?.name ?? ref;
 
-/** The start vehicle, when the world generator did not park it at home already. */
 function placeStartVehicle(g: Game): void {
   const d = vdata(g);
   const ref = g.spec.open?.startVehicle;
@@ -178,7 +160,6 @@ function placeStartVehicle(g: Game): void {
   giveVehicle(g, ref, home || undefined, "start");
 }
 
-/** Pedestrians near this step's violence run (shots, hits, deaths, explosions, crashes). */
 function panicFromEvents(g: Game, from: number): void {
   const ev = g.events;
   for (let i = Math.max(0, from); i < ev.length; i++) {
@@ -191,11 +172,6 @@ function panicFromEvents(g: Game, from: number): void {
   }
 }
 
-/**
- * The get-in prompt: Flag.Interactable on the vehicle Interact would enter. The prompt always shows on what
- * the press will do: a person or object offered already keeps it while it is at least as near as the
- * vehicle's edge (player.ts gives it the press then), and hands it to the vehicle when the vehicle is nearer.
- */
 function prompt(g: Game, list: Entity[]): void {
   for (const v of list) v.flags &= ~Flag.Interactable;
   const d = vdata(g);
@@ -212,7 +188,6 @@ function prompt(g: Game, list: Entity[]): void {
   if (canTake(g, v)) g.hint("vehicle", "Press {interact} to get in.");
 }
 
-/** For bots and tests: the player's vehicle's forward speed (0 on foot). */
 export function playerSpeed(g: Game): number {
   const v = playerVehicle(g);
   return v ? forwardSpeed(v) : 0;

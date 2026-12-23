@@ -1,4 +1,3 @@
-/** Companions: follow, ride, fight without crimes, go down and get up, regroup, orders, recruiting (L1). */
 import { describe, expect, it } from "vitest";
 import { Button, Flag, LIFE, type Cond, type GameSpec, type SimEvent } from "@gen/spec";
 import { Game } from "../../game";
@@ -105,7 +104,6 @@ describe("companions", () => {
     expect(e.alive).toBe(true);
     expect(e.hp).toBeGreaterThan(0);
 
-    // Down again: the player helps them up at once (the nearby prompt's first act).
     e.hp = 0;
     step(g, 1);
     stand(g, e.x - 1.2, e.y, 0);
@@ -155,7 +153,6 @@ describe("companions", () => {
   it("the act command: wait, follow and dismiss, in front of them or for everyone", () => {
     const { g, comp } = joined(withComps([{ npc: "rook_tamsin" }]));
     const e = comp()!;
-    // Nobody in front: the order goes to every companion.
     stand(g, X, ROAD_Y, Math.PI);
     e.x = X + 3;
     e.y = ROAD_Y;
@@ -165,7 +162,6 @@ describe("companions", () => {
     step(g, secs(3));
     expect(Math.hypot(e.x - (X + 3), e.y - ROAD_Y)).toBeLessThan(1.5);
     expect(g.state.open!.companions![0]!.state).toBe("wait");
-    // In front of them: the prompt offers follow and part ways.
     stand(g, e.x - 1.2, e.y, 0);
     step(g, 1);
     expect(g.state.open!.nearby!.acts.map((a) => a.id)).toEqual(["talk", "follow", "dismiss"]);

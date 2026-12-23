@@ -12,7 +12,6 @@ import type { StoredJob } from "./storage/types";
 const spec = Object.values(FIXTURES)[0]!;
 const bundle = (): GameBundle => ({ spec, assets: { base: "", slots: {}, assets: [] } as unknown as GameBundle["assets"], balance: { "boss.hp": 1 } });
 const create = { jobId: "j", editTokenHash: "h" };
-/** A bundle the real card builder can read (the short one above has no asset slots). */
 const fullBundle = (): GameBundle => ({ spec, assets: { version: 1, base: "", slots: {}, assets: [] } as unknown as GameBundle["assets"], balance: { "boss.hp": 1 } });
 const quiet = async <T>(fn: () => Promise<T>): Promise<T> => {
   const orig = console.error;
@@ -29,7 +28,6 @@ describe("a card never outlives its game (code review 2, item 11)", () => {
     const { deps } = makeTestServer();
     const a = await publishVersion(deps, { gameId: "keep000000000001", bundle: bundle(), reason: "created", create });
     await deps.storage.putReference({ ...(await deps.pipeline.buildReference!(bundle(), {})), gameId: a.game.id, version: 1, at: 1 });
-    // A card left behind by a removed game, and one whose game is an unpublished draft.
     await deps.storage.putReference({ ...(await deps.pipeline.buildReference!(bundle(), {})), gameId: "gone000000000001", version: 1, at: 1 });
     await deps.storage.putGame({ ...a.game, id: "draft00000000001", published: false, version: 0 });
     await deps.storage.putReference({ ...(await deps.pipeline.buildReference!(bundle(), {})), gameId: "draft00000000001", version: 1, at: 1 });
@@ -45,7 +43,6 @@ describe("a card never outlives its game (code review 2, item 11)", () => {
         ...deps.pipeline,
         buildReference: async (b: GameBundle, env: Record<string, string | undefined>) => {
           const card = await deps.pipeline.buildReference!(b, env);
-          // The operator removes the game while its card is built.
           const g = (await deps.storage.getGame("old0000000000001"))!;
           await deps.storage.putGameIf({ ...g, published: false }, g);
           return card;
@@ -69,7 +66,6 @@ describe("a card that cannot be built (code review 2, item 6)", () => {
         ...deps.pipeline,
         buildReference: async (b: GameBundle, env: Record<string, string | undefined>) => {
           tries++;
-          // The first game asked for cannot be built; the listing is newest first, so that is the "good" id here.
           if (tries === 1) throw new Error("old bundle");
           return deps.pipeline.buildReference!(b, env);
         },
@@ -80,7 +76,6 @@ describe("a card that cannot be built (code review 2, item 6)", () => {
     expect(tries).toBe(2);
     const again = await loadReferenceCards(failing, {});
     expect(again).toHaveLength(1);
-    // The marked game was not tried again, and the other one already has its card.
     expect(tries).toBe(2);
   });
 });
@@ -91,7 +86,6 @@ describe("what marks a game's card as unbuildable (review of Milestone 2, G4)", 
     await publishVersion(deps, { gameId: "slow000000000001", bundle: bundle(), reason: "created", create });
     let reads = 0;
     const storage = Object.assign(Object.create(deps.storage), {
-      // The card is lost, and the first read of the bundle is throttled.
       listReferences: async () => [] as ReferenceCard[],
       getFile: async (key: string) => {
         if (++reads === 1) throw Object.assign(new Error("slow down"), { name: "ThrottlingException" });
@@ -114,9 +108,7 @@ describe("what marks a game's card as unbuildable (review of Milestone 2, G4)", 
     const lost = { ...deps, pipeline, storage: Object.assign(Object.create(deps.storage), { listReferences: async () => [] as ReferenceCard[] }) };
     expect(await quiet(() => loadReferenceCards(lost, {}))).toHaveLength(0);
     broken = false;
-    // Marked: not tried again, though it could now be built.
     expect(await loadReferenceCards(lost, {})).toHaveLength(0);
-    // A republish (no card handed in, none stored to carry over) publishes version 2 and clears the mark.
     await publishVersion(lost, { gameId: a.game.id, bundle: bundle(), reason: "rebalanced", expectedVersion: 1 });
     const cards = await loadReferenceCards(lost, {});
     expect(cards.map((c) => [c.gameId, c.version])).toEqual([["mend000000000001", 2]]);
@@ -124,7 +116,6 @@ describe("what marks a game's card as unbuildable (review of Milestone 2, G4)", 
 });
 
 describe("cards written before a card said where its subject came from (review of the tip: R2, R3, R4)", () => {
-  /** Published games whose stored cards have no label and look-tag keywords, as a card rebuilt before the change. */
   async function oldCards(deps: ReturnType<typeof makeTestServer>["deps"], ids: string[]) {
     for (const id of ids) {
       const { reference } = await publishVersion(deps, { gameId: id, bundle: bundle(), reason: "created", create, reference: await deps.pipeline.buildReference!(bundle(), {}) });
@@ -132,7 +123,6 @@ describe("cards written before a card said where its subject came from (review o
       await deps.storage.putReference({ ...reference!, what: { ...what, keywords: ["hair", "scarf"] } });
     }
   }
-  /** As the real builder for a look-derived card: the subject is rebuilt from the game's text. */
   const rebuilds = (deps: ReturnType<typeof makeTestServer>["deps"], each?: () => Promise<void> | void) => {
     const state = { calls: 0 };
     const withBuilder = { ...deps, pipeline: { ...deps.pipeline, buildReference: async (b: GameBundle, env: Record<string, string | undefined>, previous?: ReferenceCard) => {
@@ -142,7 +132,6 @@ describe("cards written before a card said where its subject came from (review o
     } } };
     return { deps: withBuilder, state };
   };
-  /** One load as a job makes it: the cards as handed over, and the upkeep to wait for. */
   async function load(deps: Parameters<typeof loadReferenceCards>[0]) {
     const stats: LibraryLoad[] = [];
     let upkeep: Promise<void> | undefined;
@@ -154,7 +143,6 @@ describe("cards written before a card said where its subject came from (review o
     const { deps } = makeTestServer();
     const ids = ["old0000000000001", "old0000000000002", "old0000000000003", "old0000000000004", "old0000000000005"];
     await oldCards(deps, ids);
-    // A builder slower than anything the run would wait for: the cards must not wait for it.
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
     const slow = rebuilds(deps, () => gate);
@@ -164,7 +152,6 @@ describe("cards written before a card said where its subject came from (review o
     expect(first.stats).toEqual([{ published: 5, stored: 5, cards: 5, written: 0, missing: 0 }]);
     release();
     await first.upkeep();
-    // Told again when the upkeep ended, now with what it did: the job's record counts it.
     expect(first.stats.at(-1)).toEqual({ published: 5, stored: 5, cards: 5, written: 0, missing: 0, upgraded: 4 });
     const second = await load(slow.deps);
     expect(second.cards.filter((c) => c.what.subject === "text" && c.what.keywords.join(" ") === "lantern marsh")).toHaveLength(4);
@@ -174,7 +161,6 @@ describe("cards written before a card said where its subject came from (review o
     await third.upkeep();
     expect(slow.state.calls).toBe(5);
     expect(third.stats).toEqual([{ published: 5, stored: 5, cards: 5, written: 0, missing: 0 }]);
-    // Everything else on the card is as it was stored.
     expect((await deps.storage.getReference(ids[0]!))!.version).toBe(1);
   });
 
@@ -197,12 +183,10 @@ describe("cards written before a card said where its subject came from (review o
     } } };
     const first = await load(throwing);
     await quiet(first.upkeep);
-    // Four attempts (the budget), though none succeeded.
     expect(calls).toBe(4);
     const second = await load(throwing);
     await quiet(second.upkeep);
     expect(calls).toBe(5);
-    // All five are marked now: no job tries them again.
     const third = await load(throwing);
     await quiet(third.upkeep);
     const fourth = await load(throwing);
@@ -227,7 +211,6 @@ describe("cards written before a card said where its subject came from (review o
     expect(r.state.calls).toBe(1);
     const second = await load(r.deps);
     await second.upkeep();
-    // The game with no bundle was not read again.
     expect(r.state.calls).toBe(1);
   });
 
@@ -235,7 +218,6 @@ describe("cards written before a card said where its subject came from (review o
     const { deps } = makeTestServer();
     await oldCards(deps, ["race000000000001"]);
     const r = rebuilds(deps, async () => {
-      // While the card is being rebuilt, the creator's revision publishes version 2 with its own card.
       const fresh = await deps.pipeline.buildReference!(bundle(), {});
       await publishVersion(deps, { gameId: "race000000000001", bundle: bundle(), reason: "revised", expectedVersion: 1, reference: { ...fresh, what: { ...fresh.what, keywords: ["revised"] } } });
     });
@@ -251,7 +233,6 @@ describe("cards written before a card said where its subject came from (review o
     const { deps } = makeTestServer();
     const real = { ...deps, pipeline: { ...deps.pipeline, buildReference: async (b: GameBundle, _env: Record<string, string | undefined>, previous?: ReferenceCard) => buildReferenceCard({ bundle: b, ...(previous ? { previous } : {}) }) } };
     const stored = fullBundle();
-    // One card as the job that made the game wrote it before the label existed, one as an old republish rebuilt it.
     const fromRequest = buildReferenceCard({ bundle: stored, prompt: "a lantern keeper crossing a frozen marsh to relight a beacon" });
     const { subject: _a, ...requestWhat } = fromRequest.what;
     const bare = { ...stored, spec: { ...stored.spec, meta: { ...stored.spec.meta, tagline: "Go.", synopsis: "" }, brief: undefined } } as unknown as GameBundle;
@@ -297,7 +278,6 @@ describe("every write of a publish, failing in turn (code review 2, item 9)", ()
     const writes = ["putFile", "putGameIf", "putReference"] as const;
     let n = 0;
     for (const method of writes) {
-      // Count how many times a clean publish calls this method, then fail each call in turn.
       const id0 = `count${String(n++).padStart(11, "0")}`;
       let calls = 0;
       const counting = Object.assign(Object.create(deps.storage), { [method]: (...a: unknown[]) => (calls++, (deps.storage[method] as (...x: unknown[]) => unknown)(...a)) });
@@ -314,11 +294,9 @@ describe("every write of a publish, failing in turn (code review 2, item 9)", ()
         const game = await deps.storage.getGame(id);
         const label = `${method} call ${failAt} of ${calls}`;
         if (!result.ok) {
-          // The publish reported a failure: then nothing may be public.
           expect(game, label).toBeNull();
           expect((await deps.storage.listPublishedGames(500)).some((g) => g.id === id), label).toBe(false);
         } else {
-          // The publish succeeded: the game is listed and its bundle can be read from where the record points.
           expect(game, label).toMatchObject({ published: true, version: 1 });
           const key = new URL(game!.specUrl).pathname.replace("/api/files/", "");
           expect(await deps.storage.getFile(key), label).not.toBeNull();
@@ -353,7 +331,6 @@ describe("a publish that fails partway (code review 2, item 9)", () => {
     expect(out.version).toBe(1);
     const game = (await deps.storage.getGame("part000000000001"))!;
     expect(game).toMatchObject({ published: true, version: 1 });
-    // The record points at the content-addressed copy, which exists and is the same bundle.
     expect(game.specUrl).toMatch(/\/draft\/[0-9a-f]+\/bundle\.json$/);
     expect(await deps.storage.getFile(game.draftKey)).not.toBeNull();
   });

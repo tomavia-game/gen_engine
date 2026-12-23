@@ -1,14 +1,4 @@
 #!/usr/bin/env node
-/**
- * Offline audio check. Bundles harness.ts, renders in headless Chromium with
- * OfflineAudioContext through the real engine, writes WAVs and spectrograms,
- * and measures: NaN, silence, peak, integrated loudness (BS.1770 K-weighted,
- * gated), and energy per frequency band. Exits non-zero when a check fails.
- *
- *   node packages/runtime/dev-audio/render.mjs [outDir] [--seconds 20] [--only moods,kits,crowd,scenario] [--no-png] [--bundle-only]
- *
- * esbuild is resolved through tsx (a root devDependency) so no package.json changes are needed.
- */
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -27,8 +17,6 @@ const only = opt("--only", "moods,kits,crowd,scenario").split(",");
 const want = (k) => only.includes(k);
 fs.mkdirSync(outDir, { recursive: true });
 
-/* ------------------------------------------------------------------ bundle */
-
 const req = createRequire(createRequire(path.join(repo, "package.json")).resolve("tsx/package.json"));
 const esbuild = req("esbuild");
 await esbuild.build({
@@ -43,8 +31,6 @@ await esbuild.build({
 fs.copyFileSync(path.join(here, "index.html"), path.join(outDir, "index.html"));
 console.log(`bundle: ${path.join(outDir, "index.html")}`);
 if (flag("--bundle-only")) process.exit(0);
-
-/* ------------------------------------------------------------------ render */
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const browser = await chromium.launch();
@@ -70,8 +56,6 @@ function writeWav(file, chans, sr) {
   fs.writeFileSync(file, data);
 }
 
-/* ---------------------------------------------------------------- measures */
-
 function biquad(x, [b0, b1, b2, a0, a1, a2]) {
   const y = new Float32Array(x.length);
   let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
@@ -82,7 +66,6 @@ function biquad(x, [b0, b1, b2, a0, a1, a2]) {
   return y;
 }
 function kWeight(x, sr) {
-  // BS.1770 pre-filter (high shelf) and RLB high-pass, derived for any rate.
   let w = 2 * Math.PI * 1681.9744509555319 / sr, A = 10 ** (3.99984385397 / 40), al = Math.sin(w) / (2 * 0.7071752369554193), c = Math.cos(w), s = 2 * Math.sqrt(A) * al;
   const shelf = [A * ((A + 1) + (A - 1) * c + s), -2 * A * ((A - 1) + (A + 1) * c), A * ((A + 1) + (A - 1) * c - s), (A + 1) - (A - 1) * c + s, 2 * ((A - 1) - (A + 1) * c), (A + 1) - (A - 1) * c - s];
   w = 2 * Math.PI * 38.13547087613982 / sr; al = Math.sin(w) / (2 * 0.5003270373253953); c = Math.cos(w);
@@ -137,7 +120,6 @@ function bands(chans, sr) {
       if (k >= 0) e[k] += p;
     }
   }
-  // dB relative to the total, so quiet but audible bands (hats, air) still show.
   const tot = e.reduce((a, b) => a + b, 0) || 1;
   return Object.fromEntries(BANDS.map(([n], i) => [n, Math.max(-99, Math.round(10 * Math.log10(e[i] / tot + 1e-12)))]));
 }
@@ -163,7 +145,6 @@ function spectrogram(wav) {
 const fmt = (m) => `peak ${m.peakDb.toFixed(1).padStart(5)} dBFS  ${m.lufs.toFixed(1).padStart(5)} LUFS  silence ${m.longestSilence.toFixed(2)}s  bands ${JSON.stringify(m.bands)}`;
 const results = { moods: {}, kits: {}, sounds: {}, crowd: {}, scenario: null };
 
-/* moods */
 const moods = await page.evaluate(() => window.audioHarness.moods);
 const kits = await page.evaluate(() => window.audioHarness.kits);
 if (want("moods")) {
@@ -187,7 +168,6 @@ check(Math.max(...ml) - Math.min(...ml) <= 4, `mood loudness spread ${(Math.max(
 check(mean > -26 && mean < -14, `mood loudness mean ${mean.toFixed(1)} LUFS out of -26..-14`);
 }
 
-/* kits: a tour of every sound, plus per-sound stats */
 if (want("kits")) {
 for (const kit of kits) {
   const r = await page.evaluate((k) => window.audioHarness.renderTour(k), kit);
@@ -216,7 +196,6 @@ console.log(`kit loudness spread ${(Math.max(...kl) - Math.min(...kl)).toFixed(1
 check(Math.max(...kl) - Math.min(...kl) <= 4, `kit loudness spread exceeds 4 dB`);
 }
 
-/* crowd stress */
 if (want("crowd")) for (const kit of kits) {
   const r = await page.evaluate((k) => window.audioHarness.renderCrowd(k), kit);
   const chans = decode(r);
@@ -228,7 +207,6 @@ if (want("crowd")) for (const kit of kits) {
   check(m.nan === 0 && m.peak < 0.99, `crowd ${kit}: peak ${m.peakDb.toFixed(2)} dBFS`);
 }
 
-/* full scenario through handle() */
 if (want("scenario")) {
   const r = await page.evaluate(() => window.audioHarness.renderScenario());
   const chans = decode(r);
@@ -240,7 +218,6 @@ if (want("scenario")) {
   console.log(`scenario         ${fmt(m)}`);
   for (const [t, what] of r.timeline) console.log(`  ${t.toFixed(1).padStart(5)}s ${what}`);
   check(m.nan === 0 && m.peak < 0.99, `scenario clips or NaN`);
-  // Music must be present every second apart from the stinger hold.
   const sr = r.sampleRate;
   const perSec = [];
   for (let s = 0; s + 1 <= chans[0].length / sr; s++) {

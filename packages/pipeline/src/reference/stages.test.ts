@@ -1,10 +1,3 @@
-/**
- * The writing stages with and without a reference pack. Without one (null or absent) every
- * request is byte for byte what it was before references existed (identity.test.ts holds the
- * whole run to recorded hashes); with one, the skeleton, encounters and open-world parts carry
- * the "Proven in similar games" block in their context, after what was there, and the brief
- * keeps the creator's choices with their usual wording and no block.
- */
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -81,7 +74,6 @@ describe("writing stages and the reference pack", () => {
       withPack.forEach((q, i) => {
         const before = absent[i]!;
         const stage = stageOf(q.label);
-        // System prompt, user message and schema never change: the block lives in the context part.
         expect({ system: q.system, user: q.user, schema: q.schema }, q.label).toEqual({ system: before.system, user: before.user, schema: before.schema });
         if (!stage) {
           expect(q.context, q.label).toEqual(before.context);

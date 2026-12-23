@@ -1,34 +1,18 @@
-/**
- * World-level planning done before any geometry: the order regions are first
- * reached in, which abilities the player holds on entry to each region, and
- * which exits and arrivals each area needs.
- *
- * Abilities accumulate along the critical path: the player's start abilities,
- * plus ability items handed out by `treasure` beats (and authored chest or
- * pickup objects) in earlier regions, plus quest rewards whose quests can be
- * finished entirely in earlier regions. Geometry inside a region also gains
- * abilities beat by beat (see `abilitiesAt`).
- */
 import type { Action, GameSpec, Gate, Region } from "@gen/spec";
 
 export interface ExitPlan {
   to: string;
   gate?: Gate;
-  /** Leads back toward the start (to the region we arrived from). */
   back: boolean;
 }
 
 export interface RegionPlan {
   region: Region;
   order: number;
-  /** Region first reached from, or "" for the start region. */
   from: string;
-  /** Regions with a connection into this one. */
   incoming: string[];
   exits: ExitPlan[];
-  /** Abilities on entry. */
   abilities: string[];
-  /** Item ids the player can hold on entry (given by earlier regions, dialogue or the start kit). */
   itemsOnEntry: Set<string>;
 }
 
@@ -54,7 +38,6 @@ export function planWorld(spec: GameSpec): WorldPlan {
       queue.push(c.to);
     }
   }
-  // Regions unreachable through connections still get built, after the rest.
   for (const r of spec.regions) if (!from.has(r.id)) { from.set(r.id, ""); order.push(r.id); }
 
   const incoming = new Map<string, string[]>();
@@ -72,7 +55,6 @@ export function planWorld(spec: GameSpec): WorldPlan {
   };
   const orderIdx = new Map(order.map((id, i) => [id, i]));
 
-  // Where each quest can be finished (max order index of everything it touches).
   const questDoneAt = new Map<string, number>();
   for (const q of spec.quests) {
     let at = -1;
@@ -95,7 +77,6 @@ export function planWorld(spec: GameSpec): WorldPlan {
     return { abil, items };
   };
 
-  // Items handed out anywhere by dialogue or rules count as obtainable from outside worldgen.
   const externalItems = new Set<string>();
   for (const d of spec.dialogues) for (const n of d.nodes) {
     for (const it of grantsOf(n.do).items) externalItems.add(it);
@@ -131,7 +112,6 @@ export function planWorld(spec: GameSpec): WorldPlan {
       abilities: [...abilities].sort(),
       itemsOnEntry: new Set(items),
     });
-    // What this region hands out becomes available to later regions.
     for (const b of region.beats) {
       if (b.beat === "treasure" && b.ref) { items.add(b.ref); const ab = abilityOfItem(b.ref); if (ab) abilities.add(ab); }
     }
@@ -141,7 +121,6 @@ export function planWorld(spec: GameSpec): WorldPlan {
   return { spec, regions: plans, ordered: order.map((id) => plans.get(id)!) };
 }
 
-/** Region id an id belongs to (region, landmark, npc, boss, enemy, object, item placed by a beat). */
 export function locateRef(spec: GameSpec, ref: string): string | undefined {
   if (!ref) return undefined;
   for (const r of spec.regions) if (r.id === ref) return r.id;
@@ -156,10 +135,6 @@ export function locateRef(spec: GameSpec, ref: string): string | undefined {
   return undefined;
 }
 
-/**
- * Abilities the player holds when reaching beat `beatIndex` of a region:
- * entry abilities plus ability items from earlier `treasure` beats in it.
- */
 export function abilitiesAt(spec: GameSpec, plan: RegionPlan, beatIndex: number): string[] {
   const set = new Set(plan.abilities);
   plan.region.beats.forEach((b, i) => {

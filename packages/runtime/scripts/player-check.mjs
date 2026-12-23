@@ -1,6 +1,3 @@
-// Exercise <GamePlayer> in headless Chromium: verification mode (onShots) and
-// a few seconds of live play with keyboard input.
-// Usage: node scripts/player-check.mjs [--out DIR] [--engine scripted|real] [--game side_emberwake|top_lanternfox]
 import { createRequire } from "node:module";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -19,7 +16,6 @@ const game = arg("game", "side_emberwake");
 await mkdir(out, { recursive: true });
 await import("./build-dev.mjs");
 const server = await serve(5181);
-// --nowebgl: check the readable fallback when WebGL is unavailable.
 const noGl = process.argv.includes("--nowebgl");
 const browser = await chromium.launch({
   args: noGl ? ["--disable-3d-apis", "--disable-webgl", "--disable-webgpu"] : ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
@@ -42,7 +38,6 @@ const bundleArg = arg("bundle", "");
 const q = `game=${game}${engine === "scripted" ? "&engine=scripted" : ""}${bundleArg ? `&bundle=${bundleArg}` : ""}`;
 let t0 = Date.now();
 
-// 1. Verification mode (skipped with --live).
 if (!process.argv.includes("--live")) {
 await page.goto(`http://localhost:5181/player.html?${q}&shots=1`);
 await page.waitForFunction(() => window.__shots, null, { timeout: 300000 });
@@ -63,7 +58,6 @@ for (const s of shots) {
 console.log(`onShots: ${shots.length} shots in ${Date.now() - t0}ms`);
 }
 
-// 2. Live play with the keyboard.
 t0 = Date.now();
 await page.goto(`http://localhost:5181/player.html?${q}`);
 await page.waitForTimeout(2500);

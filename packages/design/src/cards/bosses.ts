@@ -1,6 +1,3 @@
-/**
- * Boss design: phases, telegraph and recovery rhythm, arenas, character.
- */
 import { card, type PatternCard } from "./card";
 
 export const BOSS_CARDS: readonly PatternCard[] = [

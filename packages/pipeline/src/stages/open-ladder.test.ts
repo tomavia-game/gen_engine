@@ -26,7 +26,6 @@ describe("open-world verdict", () => {
     expect(openVerdict(s, report([])).pass).toBe(false);
     expect(openVerdict(s, report(story(s).slice(0, -1).map((q) => row(q)))).unproven).toEqual(["m6_finale"]);
     expect(openVerdict(s, report(story(s).map((q) => row(q)))).pass).toBe(true);
-    // A blocking error fails it even when everything was won.
     expect(openVerdict(s, report(story(s).map((q) => row(q)), [{ code: "ref.missing", severity: "error", path: "x", message: "" }])).pass).toBe(false);
   });
 });
@@ -36,7 +35,6 @@ describe("open-world ladder steps", () => {
     let s = city();
     const tried = new Map<string, number>();
     const rep = () => report([], [stuck(s, "m3_runner", 0)]);
-    // A chase is first played as written with a ride that can keep up: the courier's own is slower than the runner.
     const f = openStep(s, rep(), tried);
     expect(f.kind).toBe("soften");
     expect(f.changes.join(" ")).toMatch(/chase made fair: the stage gives street_racer at rooks_garage/);
@@ -53,7 +51,6 @@ describe("open-world ladder steps", () => {
     expect(b.kind).toBe("simplify");
     s = b.spec;
     expect(s.quests.find((q) => q.id === "m3_runner")!.stages[0]!.objective).toMatchObject({ type: "drive", to: "lighthouse_point" });
-    // Still failing after two more tries: the mission is cut and the one after it requires what it required.
     const reqs = (sp: GameSpec, id: string) => sp.quests.find((q) => q.id === id)!.mission!.requires.map((r) => r.ref);
     const before = reqs(s, "m3_runner");
     const next = s.quests.find((q) => q.mission?.kind === "story" && reqs(s, q.id).includes("m3_runner"))!.id;
@@ -64,7 +61,6 @@ describe("open-world ladder steps", () => {
     s = c.spec;
     expect(s.quests.some((q) => q.id === "m3_runner")).toBe(false);
     expect(reqs(s, next)).toEqual(before);
-    // Districts are never cut.
     expect(s.regions.length).toBe(city().regions.length);
   });
 
@@ -76,18 +72,14 @@ describe("open-world ladder steps", () => {
     q0.stages[1]!.then = [{ do: "set_flag", ref: "marker_one", n: 0, at: "", text: "" }];
     q0.stages[1]!.begin = [{ do: "call", ref: "rook_tamsin", n: 0, at: "", text: "Go." }];
     const unplayed = (k: number): Issue => ({ code: "playtest.open_stage_unplayed", severity: "error", path: `quests[${qi}].stages[${k}]`, message: "passed in the moment it began" });
-    // A second issue for another mission's stage in the same step; a fault in the same mission waits for the next run.
     const a = openStep(s, report([], [unplayed(1), unplayed(1), stuck(s, "m2_hot_cargo", 2)]), new Map());
     expect(a.kind).toBe("simplify");
     const q = a.spec.quests.find((x) => x.id === "m2_hot_cargo")!;
     expect(q.stages).toHaveLength(n - 1);
-    // Its completion actions run when the stage before it is done; its begin actions (here a call) begin with the
-    // stage after it, which is when they ran before (code review 5, e10).
     expect(q.stages[0]!.then.map((x) => x.do)).toEqual([...q0.stages[0]!.then.map((x) => x.do), "set_flag"]);
     expect(q.stages[1]!.begin?.some((x) => x.do === "call" && x.ref === "rook_tamsin")).toBe(true);
     expect(a.changes).toHaveLength(1);
     expect(a.changes[0]).toMatch(/mission m2_hot_cargo stage 2: .* passed in the moment it began; dropped/);
-    // A first stage: its actions go to the new first stage.
     const b = openStep(s, report([], [unplayed(0)]), new Map());
     const qb = b.spec.quests.find((x) => x.id === "m2_hot_cargo")!;
     expect(qb.stages[0]!.objective).toEqual(q0.stages[1]!.objective);
@@ -98,7 +90,6 @@ describe("open-world ladder steps", () => {
     const s0 = city();
     const q0 = s0.quests.find((q) => q.id === "m3_runner")!;
     const sp = q0.stages[0]!.begin!.find((a) => a.do === "spawn_vehicle")!;
-    // Beside the finish line: Lighthouse Point's own district.
     const finish = s0.regions.find((r) => r.landmarks.some((l) => l.id === "lighthouse_point"))!;
     sp.at = finish.landmarks.find((l) => l.id !== "lighthouse_point")!.id;
     const s = parseSpec(s0);
@@ -167,8 +158,6 @@ describe("open-world ladder steps", () => {
     const i: Issue = { code: "playtest.open_mission_stuck", severity: "error", path: `quests[${qi}].stages[0]`, message: `Mission "x" (m6_finale, finale, seed 1) is stuck at Old Quarter on m6_finale stage 1: no progress for 60s; last route problem: no headway for 20s` };
     const r = openWayStep(s, report([], [i]));
     expect(r.kind).toBe("open");
-    // The Glass Mile's crossing into the tower had the tower_open flag gate. The flag gate goes; the tower keeps the
-    // finale's seal in its plain form, open once the mission the finale requires is done (code review 4, finding 1).
     expect(r.spec.regions.find((x) => x.id === "glass_mile")!.connections.find((c) => c.to === "nightjar_tower")!.gate).toEqual({ kind: "quest", ref: "m5b_ledger", n: 1 });
     expect(r.spec.quests.map((q) => q.id)).toEqual(s.quests.map((q) => q.id));
     expect(r.spec.regions.length).toBe(s.regions.length);
@@ -194,7 +183,6 @@ describe("open-world ladder steps", () => {
       { code: "open.fail_invalid", severity: "error", path: `quests[${m3}].stages[0].fail[0].ref`, message: "" },
       { code: "quest.choice_flag_unset", severity: "error", path: `quests[${m4}].stages[0].objective.ref`, message: "" },
     ];
-    // Every story mission won: nothing is cut, the lines that cannot happen go.
     const r = surePath(s, report(story(s).map((q) => row(q)), errs));
     expect(r.spec.quests.find((q) => q.id === "m3_runner")!.stages[0]!.fail?.length ?? 0).toBe(failN - 1);
     expect(r.spec.quests.find((q) => q.id === "m4_witness")!.stages.length).toBe(stagesN - 1);
@@ -214,25 +202,20 @@ describe("open-world ladder steps", () => {
     expect(fin.mission!.giver).toBe(first.mission!.giver);
     const tower = r.spec.regions.find((x) => x.boss === "glass_queen")!;
     expect(tower.connections.map((c) => c.to)).toEqual([r.spec.start]);
-    // The way in from home keeps the finale's seal in its plain form: it opens with the mission the finale requires.
     expect(r.spec.regions.find((x) => x.id === r.spec.start)!.connections.some((c) => c.to === tower.id && (!c.gate || c.gate.kind === "quest"))).toBe(true);
     expect(r.spec.regions.filter((x) => x.id !== r.spec.start && x.id !== tower.id).some((x) => x.connections.some((c) => c.to === tower.id))).toBe(false);
-    // Nothing is cut: every district and mission stays.
     expect(r.spec.regions.length).toBe(s.regions.length);
     expect(story(r.spec)).toEqual(story(s));
     expect(r.changes.some((c) => /final fight's entrance is now in/.test(c))).toBe(true);
-    // The generator puts the tower's door in the start district, and the world still checks.
     const w = buildWorld(r.spec, 1);
     expect(checkOpenWorld(r.spec, w).issues).toEqual([]);
     expect(w.areas.open!.exits.some((e) => e.toArea === tower.id && districtAt(w.areas.open!, e.rect.x, e.rect.y) === r.spec.start)).toBe(true);
-    // A finale that was won, or lost in the fight, is not moved.
     expect(finaleStuckOnWay(s, report(story(s).map((q) => row(q))))).toBe(false);
   });
 
   it("the finale coming home never leaves a race from a place to itself (#269)", () => {
     const s = city();
     const fin = s.quests.find((q) => q.id === "m6_finale")!;
-    // Two races in far districts before the fight, copied from the city's harbor sprint (as in lagoon-cup's finale).
     const sprint = s.quests.find((q) => q.id === "a_harbor_sprint")!.stages[0]!;
     fin.desc = `Race from the Harbor Sprint Start to Lighthouse Point and back. ${fin.desc}`;
     fin.stages.splice(1, 0, JSON.parse(JSON.stringify(sprint)), { ...JSON.parse(JSON.stringify(sprint)), objective: { type: "race", ref: "lighthouse_point", to: "race_line", n: 6 } });
@@ -243,16 +226,13 @@ describe("open-world ladder steps", () => {
     const r = finaleHome(before, report(story(before).slice(0, -1).map((q) => row(q)), [stuckFin]));
     expect(r.kind).toBe("home");
     const after = r.spec.quests.find((q) => q.id === "m6_finale")!;
-    // No stage starts and ends at one place; the first race is a drive home, the second (already there) is gone.
     expect(after.stages.some((st) => st.objective.type === "race" && st.objective.ref === st.objective.to)).toBe(false);
     expect(staticCheck(r.spec).issues.filter((i) => i.code === "open.stage_invalid")).toEqual([]);
     expect(after.stages.map((st) => st.objective.type)).toEqual(["reach", "drive", "defeat"]);
     expect(after.stages[1]!.timer).toBeUndefined();
     expect(r.changes.some((c) => /race started and ended at .*; it is a drive/.test(c))).toBe(true);
     expect(r.changes.some((c) => /where the player already is; dropped/.test(c))).toBe(true);
-    // The finale no longer says "race" anywhere: the rung may be the ladder's last.
     expect(staticCheck(r.spec).issues.filter((i) => i.code === "open.race_not_raced")).toEqual([]);
-    // The guard leaves a game with no such stage untouched.
     const plain = city();
     expect(settleSamePlace(plain)).toEqual([]);
     expect(plain).toEqual(city());
@@ -269,7 +249,6 @@ describe("open-world ladder steps", () => {
 
   it("never loses what opens a district: a cut mission's flag moves to the one before it", () => {
     let s = city();
-    // m5 sets tower_open, which the Glass Mile's crossing into the tower needs.
     const tried = new Map<string, number>([["m5_relays", 3]]);
     const qi = s.quests.findIndex((q) => q.id === "m5_relays");
     const i: Issue = { code: "playtest.open_mission_timeout", severity: "error", path: `quests[${qi}].stages[0]`, message: "(m5_relays, story, seed 1)" };
@@ -302,7 +281,6 @@ describe("open-world ladder steps", () => {
       expect(r.spec.bosses[bi]!.toughness).toBe(s.bosses[bi]!.toughness - 1);
       expect(surePath(s, report(won, [issue])).spec.bosses[bi]!.toughness).toBe(s.bosses[bi]!.toughness - 1);
     }
-    // A boss the wall clock cut is a warning: the game is unproven for its difficulty, and nothing is repaired for it.
     const cut: Issue = { code: "human.boss_unmeasured", severity: "warn", path: `bosses[${bi}]`, message: "The clock ran out before The Glass Queen could be fought." };
     expect(openVerdict(s, report(won, [cut])).pass).toBe(true);
     expect(missionFaults(s, report(won, [cut]))).toEqual([]);
@@ -366,7 +344,6 @@ describe("the win follows the finale", () => {
 });
 
 describe("gates that gate", () => {
-  // Study round A, ringside-couriers-03: the Spire open from the first minute, its keycard opening nothing.
   const ungated = () => {
     const s = city();
     for (const r of s.regions) for (const c of r.connections) if (c.to === "nightjar_tower") delete c.gate;
@@ -408,8 +385,6 @@ describe("gates that gate", () => {
 });
 
 describe("what any rung leaves has the finale rules settled (code review 5, e3)", () => {
-  // The plain finale, a cut of optional content and the static clean-ups do not go through open-ladder's finish;
-  // repair.ts settles the finale rules on every spec the open ladder verifies with this same function.
   it("settleFinale seals an ungated finale region, makes the win the finale, says what it did, and is idempotent", () => {
     const s = city();
     for (const r of s.regions) for (const c of r.connections) if (c.to === "nightjar_tower") delete c.gate;
@@ -420,7 +395,6 @@ describe("what any rung leaves has the finale rules settled (code review 5, e3)"
     const errors = staticCheck(parseSpec(s)).issues.filter((i) => i.severity === "error" && /^open\.(finale_open|key_opens_nothing|win_not_finale)$/.test(i.code));
     expect(errors).toEqual([]);
     expect(settleFinale(s)).toEqual([]);
-    // A game without an open world is not touched.
     expect(settleFinale(parseSpec(JSON.parse(JSON.stringify(REGIONAL)))) ).toEqual([]);
   });
 });
@@ -434,9 +408,6 @@ describe("an unplayed stage, dropped by the ladder", () => {
     const i: Issue = { code: "playtest.open_stage_unplayed", severity: "error", path: `quests[${qi}].stages[${k}]`, message: "passed in the moment it began" };
     const s = structuredClone(before);
     const changes = dropUnplayed(s, report([], [i]));
-    // A first stage that passed as the mission was taken: its actions move to the new first stage's begin.
-    // What is safe to run twice (a flag) goes to its begin, which runs again on every retry; what must happen once
-    // (money) stays in its completion actions (code review 5, e1 and B2).
     const first = city();
     const fq = first.quests[qi]!;
     fq.stages[0]!.then = [...fq.stages[0]!.then, { do: "set_flag", ref: "witness_first", n: 0, at: "", text: "" }, { do: "give_money", ref: "", n: 2, at: "", text: "" }];
@@ -451,14 +422,12 @@ describe("an unplayed stage, dropped by the ladder", () => {
     const lines = diffSpecs(before, parseSpec(s));
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.join(" ")).toContain(before.quests[qi]!.title);
-    // Reported as a warning (as it is now): nothing is dropped.
     const warned = city();
     expect(dropUnplayed(warned, report([], [{ ...i, severity: "warn" }]))).toEqual([]);
     expect(warned).toEqual(city());
   });
 });
 
-// Code review 5, e2, e9, e10: what dropping an unplayed stage must keep.
 describe("dropUnplayed", () => {
   const unplayed = (qi: number, k: number): Issue => ({ code: "playtest.open_stage_unplayed", severity: "error", path: `quests[${qi}].stages[${k}]`, message: "passed in the moment it began" });
 
@@ -466,7 +435,6 @@ describe("dropUnplayed", () => {
     const s = city();
     const qi = s.quests.findIndex((q) => q.id === "m3c_file");
     const q = s.quests[qi]!;
-    // The collect of the bribe file (stage 2) puts the file down and makes a call as it begins.
     const begin: string[] = q.stages[1]!.begin!.map((a) => a.do);
     dropUnplayed(s, report([], [unplayed(qi, 1)]));
     expect(q.stages.map((x) => x.objective.type)).toEqual(["reach", "deliver"]);
@@ -503,14 +471,10 @@ describe("dropUnplayed", () => {
 });
 
 describe("a stage that asks the player to use a pylon", () => {
-  // A stored generated game ("light the four braziers" after the boss, the braziers written as pylons): a written
-  // pylon cannot be hit or used, so the stage could never be done. It went unseen while the boss's death won the
-  // game; once the finale has to be finished, the bot softlocked there and the ladder failed the game.
   it("is reported, and the pylon becomes a torch; a pylon a stage defends is left alone", () => {
     const s = city();
     const fin = s.quests.find((q) => q.mission?.kind === "finale")!;
     const at = s.regions.find((r) => r.id === "nightjar_tower")!.landmarks[0]?.id ?? "";
-    // No flag on purpose: a torch with no flag starts lit and could never be used (code review 5, e6).
     const obj = (id: string) => ({ ...s.objects[0]!, id, type: "pylon" as const, name: id, region: "nightjar_tower", at, flag: "", item: "", gate: undefined });
     s.objects.push(obj("brazier_a"), obj("ward_stone"));
     fin.stages.push({ text: "Light the brazier", objective: { type: "activate", ref: "brazier_a", to: "", n: 1 }, then: [] } as never);
@@ -518,8 +482,6 @@ describe("a stage that asks the player to use a pylon", () => {
     expect(staticCheck(spec).issues.some((i) => i.code === "quest.activate_invalid" && i.severity === "error")).toBe(true);
     const r = pylonFix.apply(spec);
     expect(r.spec.objects.find((o) => o.id === "brazier_a")!.type).toBe("torch");
-    // It starts unlit, so a press lights it and counts: the sim lights a torch with a flag on use (objects.test.ts,
-    // "torch with a flag starts unlit and lights on interact or fire").
     expect(r.spec.objects.find((o) => o.id === "brazier_a")!.flag).toBe("brazier_a_lit");
     expect(r.spec.objects.find((o) => o.id === "ward_stone")!.type).toBe("pylon");
     expect(staticCheck(r.spec).issues.filter((i) => i.code === "quest.activate_invalid")).toEqual([]);
@@ -528,9 +490,6 @@ describe("a stage that asks the player to use a pylon", () => {
 });
 
 describe("the last resorts agree with the finale rules (code review 4, finding 1)", () => {
-  // Opening the way and the sure path removed the finale's own gate; open.finale_open then blocked a game that
-  // shipped by those steps before. Each step now leaves the finale sealed by the mission before it, which is done
-  // by the time the finale is offered, so the fault that opened the way cannot come back with the seal.
   const stuckFinale = (s: GameSpec) => {
     const fin = s.quests.find((q) => q.mission?.kind === "finale")!;
     const i: Issue = { code: "playtest.open_mission_stuck", severity: "error", path: `quests[${s.quests.indexOf(fin)}].stages[0]`, message: `Mission "${fin.title}" (${fin.id}, finale, seed 1) is stuck at the gate on ${fin.id} stage 1: no walkable path to the way in` };
@@ -543,19 +502,13 @@ describe("the last resorts agree with the finale rules (code review 4, finding 1
       const s = parseSpec(JSON.parse(JSON.stringify(OPEN_FIXTURES[name]!)));
       const { fin, rep } = stuckFinale(s);
       const r = step(s, rep);
-      // Nothing to open on the way (the survival game's spire hangs off an open district): no step, nothing to check.
       if (!r.changes.length) continue;
       const errors = staticCheck(r.spec).issues.filter((i) => i.severity === "error");
       expect(errors.filter((i) => FINALE_CODES.test(i.code)).map((i) => `${i.code} ${i.path}`), step.name).toEqual([]);
-      // The seal that is left opens with the mission the finale requires: nothing the bot can be stuck on.
       const region = r.spec.regions.find((x) => x.layout !== "top_open" && x.id !== r.spec.start && fin.stages.some((st) => st.objective.ref === x.id || x.boss === st.objective.ref || x.landmarks.some((l) => l.id === st.objective.ref)));
       const ways = r.spec.regions.flatMap((x) => x.connections.filter((c) => c.to === region?.id && x.id !== region?.id));
       for (const c of ways) expect(c.gate?.kind, `${step.name}: ${JSON.stringify(c)}`).toBe("quest");
-      // Taken again on its own result, the step finds nothing to open: the plain seal bars nothing, so the ladder
-      // moves on instead of opening the same way over and over (a stored game spent its whole budget that way).
       if (step === openWayStep) expect(step(r.spec, rep).kind, "second openWayStep").toBe("none");
-      // And nothing else blocking is left: an act emptied by the cuts is gone, no companion waits for a cut mission
-      // (a checklist miss is a design goal the ladder reports, never a blocker).
       expect(errors.filter((i) => i.code !== "checklist.fail").map((i) => `${i.code} ${i.path}`), `${step.name} leaves`).toEqual([]);
     }
   });
@@ -581,8 +534,6 @@ describe("static stripping keeps the tool ladder (issue #34)", () => {
   const rockTiers = (s: GameSpec) => Object.fromEntries((s.blocks ?? []).filter((b) => b.kind === "rock" || b.kind === "ore").map((b) => [b.id, b.tier]));
 
   it("an unreachable win the tool ladder does not cause leaves every tier alone (the ice-shelf case)", () => {
-    // The ice-shelf finale carried a win action before its boss stage: unreachable, and nothing to do with tools.
-    // The old rung hand-mined every natural block of the game (and the win stayed unreachable).
     const s = parseSpec(OPEN_FIXTURES.open_sundered_vale!);
     const before = rockTiers(s);
     const changes = stripStatic(s, report([], [unwinnable("stage 5 of q6_finale (defeat hollow_king) is never completed ← its target is reachable, but not while this stage is active")]));
@@ -591,7 +542,6 @@ describe("static stripping keeps the tool ladder (issue #34)", () => {
   });
 
   it("a ladder that does not meet is mended one tier at a time before anything is mined by hand", () => {
-    // The tier 2 pick made from iron, which grows only past the tier 2 seal and needs tier 2 to mine.
     const s = parseSpec(OPEN_FIXTURES.open_sundered_vale!);
     s.recipes!.find((r) => r.item === "stone_pick")!.inputs = [{ item: "iron_ingot", n: 2 }, { item: "plank", n: 2 }];
     const changes = stripStatic(s, report([], [unwinnable("stage 3 of q3_stone (craft stone_pick) is never completed")]));
@@ -599,7 +549,6 @@ describe("static stripping keeps the tool ladder (issue #34)", () => {
       "block iron_rock also grows in stonebarrow: the Stone Pick needs its iron_ore, which grew only past the seal it opens (win.unreachable)",
       "block iron_rock is mined one tier lower (tier 2 -> 1): win.unreachable",
     ]);
-    // Every other tier stays: stone and coal at 1, sunstone at 3; the old rung set all four to 0.
     expect(rockTiers(s)).toEqual({ stone_rock: 1, coal_rock: 1, iron_rock: 1, sunstone_rock: 3 });
   });
 

@@ -1,19 +1,3 @@
-// A side-view boss room's floor against the bottom edge (src/render2d/camera.ts, FLOOR_MARGIN): the
-// regional harness on two side-view boss rooms with the real sim and the real 2D renderer: "clockwork",
-// the Brass Owl's room in the study game Tick Tock Climb (scripts/fixtures/study/clockwork-mouse.bundle.json,
-// the game of feedback #126: its room's bounds end at the floor the fight is on), and "emberwake", the
-// Rime Warden's room of the side_emberwake fixture (its floor is two tiles above its bounds' bottom), before (`floorfix=0`, the clamp as it was) and after,
-// on a desktop (1280 x 720) and a phone held sideways (844 x 390). Writes small webp shots and
-// check.json to docs/feedback/streams/b-visuals/bossroom/.
-//
-// The check: the fight is started (the player stands in the room until the sim locks the camera to the
-// boss's arena), the player stands still on the floor for two seconds of frames so the camera settles,
-// then the floor line under the player (the top of the first solid tile below its feet) is projected with
-// the renderer's own worldToScreen. After: the floor line is at least FLOOR_MARGIN of the view height
-// above the bottom edge. Before: the distance is printed (the fault).
-//
-// Usage: node scripts/bossroom-shots.mjs [--out DIR] [--port 5193]
-// Run it through scripts/heavy.sh --browser: only one headless browser may run on the machine.
 import { createRequire } from "node:module";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -31,17 +15,13 @@ const arg = (name, def) => {
 };
 const out = arg("out", join(repo, "docs/feedback/streams/b-visuals/bossroom"));
 const port = Number(arg("port", "5193"));
-/** As camera.ts FLOOR_MARGIN: the fraction of the view height the floor must clear. */
 const FLOOR_MARGIN = 0.12;
 const SIZES = [["desktop", 1280, 720], ["phone", 844, 390]];
 const COMMON = "anchor=boss&god=1&t=0&pre=0&freeze=1&quality=low";
 const ROOMS = [
-  // Tick Tock Climb's clock_face: the Brass Owl's room x 80..122, y 10..24, its floor on row 24.
   ["clockwork", `bundle=clockwork_mouse&area=clock_face&${COMMON}`],
-  // side_emberwake (seed 1), summit: the Rime Warden's room x 19..53, y 10..24, its floor on row 22.
   ["emberwake", `game=side_emberwake&world=real&sim=real&area=summit&${COMMON}`],
 ];
-// The study bundle (spec, assets, balance; the harness builds its world), with its art from the repo's library.
 const study = JSON.parse(await readFile(join(root, "scripts/fixtures/study/clockwork-mouse.bundle.json"), "utf8"));
 study.assets.base = "/library/";
 await mkdir(join(root, "dev/dist/games"), { recursive: true });
@@ -74,10 +54,8 @@ try {
             if (draw) r.frame(s.state, s.drainEvents(), 1, 1 / 60);
           }
         };
-        // Start the fight: stand in the room until the camera is locked to the arena (the boss wakes).
         let t = 0;
         for (; t < 1200 && !(s.state.boss && s.state.camera.bounds && s.state.camera.bounds.h < 30); t++) step(1, t % 10 === 0);
-        // Two seconds standing still: the camera settles. The boss is held still too (god mode keeps the player up).
         step(120, true);
         const st = s.state, pe = st.entities.find((e) => e.id === st.player.entity);
         const area = window.__world.areas[st.areaId];

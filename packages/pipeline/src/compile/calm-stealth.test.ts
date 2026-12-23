@@ -1,4 +1,3 @@
-/** A stealth puzzle without fighting keeps its guards (the lead's ruling on #127); everything else that hurts goes. */
 import { describe, expect, it } from "vitest";
 import { REGIONAL_FIXTURES as FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";

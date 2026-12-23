@@ -1,55 +1,14 @@
-/**
- * Mission stages that are already met when they begin (stream K, Milestone 2). In an open world a mission stage
- * asks for its act after it begins (docs/OPENWORLD.md, "What counts in a mission stage"), but some kinds count
- * state, and models write stages whose state the mission itself has just made true. Such a stage passes in the
- * step it begins and the player never plays it (`playtest.open_stage_unplayed`). Compile settles the shapes the
- * stored open worlds showed, each only where it is certain from the spec on every path through the story:
- *
- * - a reach of the place the stage before ends at (a talk with someone standing at X, a defeat of foes the stage
- *   sent to X, a drive to X, a reach of a landmark in district X, then "reach X"), or, for a first stage, of the
- *   place the mission is taken at;
- * - a talk with the person the stage before handed something to: handing it over was that conversation (the sim
- *   hands items over when the player talks to them);
- * - a collect of an item the player surely holds and cannot lose: a quest item, key or weapon handed over by
- *   this mission's earlier stages, by the missions it requires or at the start, that nothing takes, spends,
- *   crafts, feeds or opens a lock with before the stage;
- * - a defeat of a boss that an earlier stage of the mission, or a mission it requires, already defeats (the finale's
- *   last fight stays: it is the finale);
- * - a clear of a district that an earlier stage, or a mission it requires, already clears.
- *
- * Three shapes are made real instead of dropped:
- * - a clear of a district where the world places no foes (no boss, no gang or raider camp) passed as soon as the
- *   player had been there: it becomes a defeat of the foes the stage (or an earlier stage of the mission) sends
- *   there, else a reach of the district (dropped then if the player is already there);
- * - an escort or tail of a person to the place they stand at passed at once: it becomes a walk there;
- * - a collect of an item a chest at the same place also holds passed when the player had opened the chest
- *   before: the stage puts the item down there, so the chest holds nothing (when nothing else needs the item).
- *
- * One shape of #281 (study round D, `last-ferry`): a talk with someone directly followed by a delivery to the same
- * person (who offers no choice) of items collected before the talk: talking hands over what a later stage of the
- * quest asks for (the sim's early hand-ins), so the delivery passed the moment it began. The talk is dropped: the
- * delivery is that walk and that conversation, and its timer counts the walk. (The other shape, an escape from a
- * crew its own stage sends out of sight, is left as written: made a played fight or a run home, a later mission's
- * playtest of that game got stuck; see docs/study/ROOT-CAUSES.md, #281.)
- *
- * Every change is a fix line; the drops use `dropStage` (begin actions to the stage after, completion actions
- * to the stage before, rules renumbered). A mission's only stage is never dropped. Games whose stages are all
- * acts are left exactly as they are.
- */
 import type { Action, GameSpec, Quest, QuestStage } from "@gen/spec";
 import { clip } from "../../util/text";
 import { dropStage } from "./stagedrop";
 
 type Fix = (m: string) => void;
 
-/** Item kinds the player keeps until something takes them: no shop buys them, nothing eats, places or spends them. */
 const KEPT = new Set(["quest", "key", "weapon"]);
 
 interface Facts {
   spec: GameSpec;
-  /** Region of each landmark. */
   lmRegion: Map<string, string>;
-  /** Missions each mission requires, transitively (all done before it is offered). */
   before: Map<string, Set<string>>;
 }
 
@@ -78,7 +37,6 @@ function facts(spec: GameSpec): Facts {
 
 const actionsOf = (st: QuestStage): Action[] => [...(st.begin ?? []), ...st.then];
 
-/** A landmark with its district, or a district alone. */
 function placeIds(f: Facts, id: string): string[] {
   if (!id) return [];
   const r = f.lmRegion.get(id);
@@ -86,11 +44,6 @@ function placeIds(f: Facts, id: string): string[] {
   return f.spec.regions.some((x) => x.id === id) ? [id] : [];
 }
 
-/**
- * Where a person stands when stage `upTo` of `q` is done, if certain: their landmark and district, unless they may
- * have been moved by then (escorted or tailed, recruited, or a companion who can be asked along), in this mission
- * up to that stage or in a mission it requires. Later missions do not move them before this one.
- */
 function personPlace(f: Facts, q: Quest, upTo: number, npc: string): string[] {
   const s = f.spec;
   const moves = (st: QuestStage) => ((st.objective.type === "escort" || st.objective.type === "tail") && st.objective.ref === npc) || actionsOf(st).some((a) => a.do === "recruit" && a.ref === npc);
@@ -102,15 +55,8 @@ function personPlace(f: Facts, q: Quest, upTo: number, npc: string): string[] {
   return n ? [...(n.at ? [n.at] : []), n.region].filter(Boolean) : [];
 }
 
-/** The landmark a begin action of the stage puts `ref` down at. */
 const spawnAt = (st: QuestStage, kind: string, ref: string) => (st.begin ?? []).find((a) => a.do === kind && a.ref === ref && a.at)?.at ?? "";
 
-/**
- * Places the player is surely at when stage `si` of `q` is done (`si` -1: where the mission is taken). Only
- * stages that end where something stands: a reach, a talk or hand-over with someone who stays at their place,
- * a drive, steal or race to a place, an escort (its district), foes or an item the stage put down at a place,
- * a boss in its district, targets or a switch standing at one place, a cleared district.
- */
 function endsAt(f: Facts, q: Quest, si: number): Set<string> {
   const s = f.spec;
   if (si < 0) {
@@ -139,7 +85,6 @@ function endsAt(f: Facts, q: Quest, si: number): Set<string> {
       out.push(...placeIds(f, o.to));
       break;
     case "escort": {
-      // The person arrives at the place with the player a few steps ahead: the district is certain.
       const r = f.lmRegion.get(o.to) ?? (s.regions.some((x) => x.id === o.to) ? o.to : "");
       if (r) out.push(r);
       break;
@@ -170,18 +115,12 @@ function endsAt(f: Facts, q: Quest, si: number): Set<string> {
   return new Set(out);
 }
 
-/* ------------------------------------------------------------------ items */
-
-/** n of `item` handed over by give_item among these actions. */
 const given = (acts: readonly Action[], item: string) => acts.reduce((n, a) => n + (a.do === "give_item" && a.ref === item ? Math.max(1, a.n) : 0), 0);
 
-/** What the stages of `q` in [from, to) hand over (their begin and completion actions). */
 const givenIn = (q: Quest, item: string, from: number, to: number) => q.stages.slice(Math.max(0, from), Math.max(0, to)).reduce((n, st) => n + given(actionsOf(st), item), 0);
 
-/** Does an action list take the item away or hand it over? */
 const takes = (acts: readonly Action[], item: string) => acts.some((a) => a.do === "take_item" && a.ref === item);
 
-/** Is the item used up by something the player can do at any time (a recipe, an animal's food, a lock), or taken by a conversation or a rule? */
 function usedAnywhere(s: GameSpec, item: string): boolean {
   if ((s.recipes ?? []).some((r) => r.inputs.some((x) => x.item === item))) return true;
   if ((s.creatures ?? []).some((c) => c.food === item)) return true;
@@ -191,7 +130,6 @@ function usedAnywhere(s: GameSpec, item: string): boolean {
   return s.rules.some((r) => takes(r.do, item));
 }
 
-/** Does a stage use the item up: hand it over, take it, make something of it, place or feed it? */
 function stageUses(s: GameSpec, st: QuestStage, item: string): boolean {
   const o = st.objective;
   if (o.type === "deliver" && o.ref === item) return true;
@@ -199,12 +137,6 @@ function stageUses(s: GameSpec, st: QuestStage, item: string): boolean {
   return takes(actionsOf(st), item);
 }
 
-/**
- * The fewest of `item` the player can hold when stage `si` of `q` begins, or 0 when it is not certain: what the
- * mission's earlier stages handed over (and the stage's own begin), plus what the missions it requires and the
- * start gave when nothing else in the game takes the item; an earlier collect of the item counts what was held
- * then, plus what was handed over after it.
- */
 function surelyHeld(f: Facts, q: Quest, si: number, item: string): number {
   const s = f.spec;
   const it = s.items.find((x) => x.id === item);
@@ -216,7 +148,6 @@ function surelyHeld(f: Facts, q: Quest, si: number, item: string): number {
     const o = q.stages[j]!.objective;
     if (o.type === "collect" && o.ref === item) best = Math.max(best, o.n + given(q.stages[j]!.then, item) + here(j + 1));
   }
-  // What came before the mission counts only when no other mission can take it away in between.
   const others = s.quests.filter((x) => x !== q);
   if (others.some((x) => takes(x.rewards, item) || x.stages.some((st) => stageUses(s, st, item)))) return best;
   const before = [...(f.before.get(q.id) ?? [])].map((id) => s.quests.find((x) => x.id === id)).filter((x): x is Quest => !!x);
@@ -226,7 +157,6 @@ function surelyHeld(f: Facts, q: Quest, si: number, item: string): number {
   for (const a of before) {
     a.stages.forEach((st, j) => {
       if (st.objective.type !== "collect" || st.objective.ref !== item) return;
-      // Held when that stage passed, plus what that mission and the missions after it (that this one requires) gave since.
       const later = before.filter((d) => f.before.get(d.id)?.has(a.id)).reduce((n, d) => n + all(d), 0);
       best = Math.max(best, st.objective.n + given(st.then, item) + givenIn(a, item, j + 1, a.stages.length) + given(a.rewards, item) + later + here(0));
     });
@@ -234,9 +164,6 @@ function surelyHeld(f: Facts, q: Quest, si: number, item: string): number {
   return best;
 }
 
-/* ------------------------------------------------------------- conversions */
-
-/** Can the world place foes in this district (a boss, a gang's or raiders' camp)? Unknown counts as yes. */
 function placesFoes(s: GameSpec, region: string): boolean {
   const r = s.regions.find((x) => x.id === region);
   if (!r || r.layout !== "top_open" || r.boss) return true;
@@ -248,7 +175,6 @@ function placesFoes(s: GameSpec, region: string): boolean {
   return false;
 }
 
-/** May `npc` be following the player when stage `si` of `q` begins: recruited before it, or a companion who can be asked along by then? */
 function followsBy(f: Facts, q: Quest, si: number, npc: string): boolean {
   const s = f.spec;
   const before = f.before.get(q.id) ?? new Set<string>();
@@ -260,13 +186,11 @@ function followsBy(f: Facts, q: Quest, si: number, npc: string): boolean {
 
 const lmName = (s: GameSpec, id: string) => s.regions.flatMap((r) => r.landmarks).find((l) => l.id === id)?.name || s.regions.find((r) => r.id === id)?.name || id;
 
-/** Stages that pass at once as written but can be made acts: clears of empty districts, escorts and tails to where the person stands. */
 function convert(f: Facts, q: Quest, fix: Fix): void {
   const s = f.spec;
   q.stages.forEach((st, si) => {
     const o = st.objective;
     if (o.type === "clear" && !placesFoes(s, o.ref)) {
-      // Foes this stage sends, else foes an earlier stage of the mission sent into the district (the sim's claimFoes).
       const own = (st.begin ?? []).find((a) => a.do === "spawn_enemy" && a.ref);
       const sent = own ?? q.stages.slice(0, si).reverse().flatMap((x) => (x.begin ?? []).filter((a) => a.do === "spawn_enemy" && a.ref && f.lmRegion.get(a.at) === o.ref))[0];
       if (sent) {
@@ -283,10 +207,7 @@ function convert(f: Facts, q: Quest, fix: Fix): void {
       const n = s.npcs.find((x) => x.id === o.ref);
       if (!n || !n.at || n.at !== o.to) return;
       if (o.type === "tail" && (st.begin ?? []).some((a) => a.do === "spawn_vehicle")) return;
-      // Taken somewhere else by another stage, the person may still be there: then the stage is a real walk back.
       if (s.quests.some((x) => x.stages.some((y) => (y.objective.type === "escort" || y.objective.type === "tail") && y.objective.ref === o.ref && y.objective.to !== o.to))) return;
-      // Following the player (recruited by now, or a companion who may have been asked along), the person comes
-      // from wherever the player is: the escort is real.
       if (followsBy(f, q, si, o.ref)) return;
       const was = o.type;
       st.objective = { type: "reach", ref: o.to, to: "", n: 1 };
@@ -299,18 +220,12 @@ function convert(f: Facts, q: Quest, fix: Fix): void {
   });
 }
 
-/** Did a collect of at least `n` of `item` come before stage `si` of `q` (earlier in it, or in a mission it requires)? */
 function collectedBefore(f: Facts, q: Quest, si: number, item: string, n: number): boolean {
   const got = (st: QuestStage) => st.objective.type === "collect" && st.objective.ref === item && st.objective.n >= n;
   if (q.stages.slice(0, si).some(got)) return true;
   return [...(f.before.get(q.id) ?? [])].some((id) => f.spec.quests.find((x) => x.id === id)?.stages.some(got));
 }
 
-/**
- * A talk with someone followed at once by a delivery to the same person: the talk hands the items over (the sim
- * takes them for a later deliver stage of the quest), so the delivery passed the moment it began. The talk is
- * dropped, unless the person's dialogue offers a choice (that talk is where the player chooses).
- */
 function talkThenDeliver(f: Facts, q: Quest, fix: Fix): void {
   const s = f.spec;
   for (let si = q.stages.length - 2; si >= 0; si--) {
@@ -318,19 +233,12 @@ function talkThenDeliver(f: Facts, q: Quest, fix: Fix): void {
     const o = q.stages[si]!.objective;
     const next = q.stages[si + 1]!.objective;
     if (o.type !== "talk" || next.type !== "deliver" || next.to !== o.ref || !s.npcs.some((n) => n.id === o.ref) || offersChoice(s, o.ref)) continue;
-    // Only when the items were gathered before the talk (a collect of them earlier in the mission or in a mission it
-    // requires): "talk to the smith, then bring him 5 ore" asks for a search after the talk and keeps both.
     if (!collectedBefore(f, q, si, next.ref, Math.max(1, next.n))) continue;
     dropStage(q, si, { rules: s.rules, fix });
     fix(`mission ${q.id} stage ${si + 1}: talk ${o.ref} handed over the ${next.ref} the next stage asks ${o.ref} for, so that delivery passed the moment it began; the talk is dropped (the delivery is the walk and the conversation)`);
   }
 }
 
-/**
- * A collect stage whose item a chest at the stage's own place also holds: opened before, the chest made the stage
- * pass the moment it began. When nothing but this mission's stages from this one on needs the item, the chest
- * holds nothing and the stage's own put-down is the item's one source.
- */
 function emptyChests(f: Facts, q: Quest, fix: Fix): void {
   const s = f.spec;
   q.stages.forEach((st, si) => {
@@ -363,15 +271,11 @@ function emptyChests(f: Facts, q: Quest, fix: Fix): void {
   });
 }
 
-/* ------------------------------------------------------------------ drops */
-
-/** Does this person's dialogue have a node with choices? */
 function offersChoice(s: GameSpec, npc: string): boolean {
   const id = s.npcs.find((n) => n.id === npc)?.dialogue;
   return !!s.dialogues.find((d) => d.id === id)?.nodes.some((n) => n.choices.length > 0);
 }
 
-/** Why stage `si` of `q` is already met when it begins, or "". */
 function metBecause(f: Facts, q: Quest, si: number): string {
   const s = f.spec;
   const st = q.stages[si]!;
@@ -382,8 +286,6 @@ function metBecause(f: Facts, q: Quest, si: number): string {
       if (endsAt(f, q, si - 1).has(o.ref)) return si === 0 ? `the mission is taken at ${o.ref}` : `the stage before ends at ${o.ref}`;
       return "";
     case "talk":
-      // Not when the person's dialogue offers a choice: that talk is where the player chooses (an ending's choice
-      // is met by it, verify's open.ending_unreachable), and the hand-over does not ask it (Milestone 2 review, M1).
       if (prev?.objective.type === "deliver" && prev.objective.to === o.ref && s.npcs.some((n) => n.id === o.ref) && !offersChoice(s, o.ref)) return `handing ${prev.objective.ref} to ${o.ref} in the stage before was that conversation`;
       return "";
     case "collect": {
@@ -392,7 +294,6 @@ function metBecause(f: Facts, q: Quest, si: number): string {
     }
     case "defeat": {
       if (!s.bosses.some((b) => b.id === o.ref)) return "";
-      // The finale's last fight is the finale: it stays even when the boss fell earlier.
       if (q.mission?.kind === "finale" && si === q.stages.length - 1) return "";
       if (q.stages.slice(0, si).some((x) => x.objective.type === "defeat" && x.objective.ref === o.ref)) return `an earlier stage already defeats ${o.ref}`;
       const lair = s.regions.find((r) => r.boss === o.ref)?.id ?? "";
@@ -400,7 +301,6 @@ function metBecause(f: Facts, q: Quest, si: number): string {
         const a = s.quests.find((x) => x.id === id);
         if (!a) continue;
         if (a.stages.some((x) => x.objective.type === "defeat" && x.objective.ref === o.ref)) return `mission ${a.id}, which comes before, defeats ${o.ref}`;
-        // A clear of the boss's district needs the boss down unless a later stage of that mission fights him (clearSpares).
         const k = a.stages.findIndex((x) => x.objective.type === "clear" && x.objective.ref === lair);
         if (lair && k >= 0) return `mission ${a.id}, which comes before, clears ${lair} with ${o.ref} in it`;
       }
@@ -419,7 +319,6 @@ function metBecause(f: Facts, q: Quest, si: number): string {
   }
 }
 
-/** Drop the first stage of `q` met when it begins; true when one was dropped. */
 function dropOne(f: Facts, q: Quest, fix: Fix): boolean {
   if (q.stages.length < 2) return false;
   for (let si = 0; si < q.stages.length; si++) {
@@ -427,7 +326,6 @@ function dropOne(f: Facts, q: Quest, fix: Fix): boolean {
     if (!why) continue;
     const st = q.stages[si]!;
     const o = st.objective;
-    // A held item is not put down a second time.
     const spare = (a: Action) => o.type === "collect" && a.do === "spawn_item" && a.ref === o.ref;
     if ((st.begin ?? []).some(spare)) fix(`mission ${q.id} stage ${si + 1}: its spare ${o.ref} is not put down`);
     dropStage(q, si, { rules: f.spec.rules, fix, keepBegin: (a) => !spare(a) });
@@ -437,7 +335,6 @@ function dropOne(f: Facts, q: Quest, fix: Fix): boolean {
   return false;
 }
 
-/** Settle every mission's stages that are met when they begin (see the file comment). */
 export function settleMetStages(spec: GameSpec, fix: Fix): void {
   if (!spec.open) return;
   const f = facts(spec);

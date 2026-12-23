@@ -1,4 +1,3 @@
-/** VerifyOptions.known: a condition the stored game already had is a warning, and nothing else is. */
 import { describe, expect, it } from "vitest";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { parseSpec } from "@gen/spec";

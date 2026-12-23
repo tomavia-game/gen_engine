@@ -1,8 +1,3 @@
-/**
- * Spec-facing helpers shared by every layout: which enemy to place, which item
- * a chest or secret holds, which NPCs and objects belong where, and how much
- * opposition a beat gets at a given difficulty and size.
- */
 import type { BeatRef, Enemy, GameSpec, Item, Npc, Region, WorldObject } from "@gen/spec";
 import type { Rng } from "./rng";
 
@@ -23,10 +18,6 @@ export class Content {
     return this.region.difficulty;
   }
 
-  /**
-   * Weighted pick from the region mix. Higher difficulty shifts weight toward
-   * tougher enemies, lower toward the weaker ones, so composition scales too.
-   */
   pickEnemy(filter?: (e: Enemy) => boolean): Enemy | undefined {
     const pool = this.region.enemies
       .map((m) => ({ m, e: this.spec.enemies.find((x) => x.id === m.enemy) }))
@@ -40,12 +31,10 @@ export class Content {
     }).e;
   }
 
-  /** Toughest enemy in the mix, for minibosses. */
   toughest(): Enemy | undefined {
     return [...this.enemies].sort((a, b) => b.toughness + b.power - (a.toughness + a.power))[0];
   }
 
-  /** How many enemies a beat should get. `base` is the count at difficulty 5, size M. */
   count(base: number): number {
     if (!this.enemies.length || base <= 0) return 0;
     const d = this.difficulty;
@@ -59,7 +48,6 @@ export class Content {
     return this.spec.items.find((i) => i.id === id);
   }
 
-  /** The item a treasure chest holds: the beat's ref, else a useful item of the game. */
   treasureItem(beat: BeatRef): string | undefined {
     if (beat.ref && this.item(beat.ref)) return beat.ref;
     const prefs: Item["kind"][] = ["upgrade", "heal", "consumable", "collectible", "currency"];
@@ -70,7 +58,6 @@ export class Content {
     return undefined;
   }
 
-  /** A bonus pickup for secrets: collectibles first, then currency, healing. */
   secretItem(): string | undefined {
     for (const k of ["collectible", "currency", "heal", "upgrade", "consumable"] as Item["kind"][]) {
       const c = this.spec.items.filter((i) => i.kind === k);
@@ -91,7 +78,6 @@ export class Content {
     return this.spec.npcs.find((n) => n.id === id);
   }
 
-  /** NPC for an `npc` or `shop` beat: its ref, else an unplaced NPC of this region (shopkeepers first for shops). */
   npcForBeat(beat: BeatRef, used: Set<string>): Npc | undefined {
     const ref = beat.ref ? this.npc(beat.ref) : undefined;
     if (ref) return ref;
@@ -104,7 +90,6 @@ export class Content {
     return this.spec.text.hints.find((h) => h.about === about)?.text;
   }
 
-  /** A key item for a `key_door` beat with no explicit key. */
   keyFor(beatIndex: number, used: Set<string>): { item: string; placedEarlier: boolean } | undefined {
     const beats = this.region.beats;
     for (let i = beatIndex - 1; i >= 0; i--) {
@@ -121,7 +106,6 @@ export function isFlying(e: Enemy): boolean {
   return e.flying || e.archetype === "flyer" || e.archetype === "swarm" || e.archetype === "orbiter";
 }
 
-/** A key some gate, beat or treasure already accounts for. */
 function isKeyUsedElsewhere(spec: GameSpec, id: string): boolean {
   for (const r of spec.regions) {
     if (r.beats.some((b) => b.ref === id)) return true;
@@ -130,7 +114,6 @@ function isKeyUsedElsewhere(spec: GameSpec, id: string): boolean {
   return spec.objects.some((o) => o.gate?.ref === id || o.item === id);
 }
 
-/** Biomes that read as enclosed spaces: side stages get a ceiling, top maps get walls. */
 export const INDOOR = new Set([
   "cave", "crystal_cave", "dungeon", "crypt", "castle", "temple", "sewer", "factory", "lab", "space_station", "library",
 ]);

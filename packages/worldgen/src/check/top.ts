@@ -1,8 +1,3 @@
-/**
- * Top-view reachability: a flood fill over walkable cells. Closed doors block
- * their cells; a dodge roll crosses pit runs of up to two tiles; swimming
- * opens water.
- */
 import { Tile, type Area, type Spawn } from "@gen/spec";
 
 export interface TopState {
@@ -42,7 +37,6 @@ export function topReach(area: Area, st: TopState, from: { x: number; y: number 
       if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
       const n = ny * w + nx;
       if (walk[n] && !seen[n]) { seen[n] = 1; q.push(n); continue; }
-      // Roll across a short pit.
       if (dash && area.tiles[n] === Tile.Pit) {
         for (let k = 2; k <= DASH_PIT + 1; k++) {
           const fx = x + dx * k, fy = y + dy * k;
@@ -58,7 +52,6 @@ export function topReach(area: Area, st: TopState, from: { x: number; y: number 
   return seen;
 }
 
-/** Cells a door occupies: centred on its position, `w` by `h` tiles. */
 export function doorCells(s: Spawn): [number, number][] {
   const pw = s.props?.w ?? 1, ph = s.props?.h ?? 1;
   const out: [number, number][] = [];

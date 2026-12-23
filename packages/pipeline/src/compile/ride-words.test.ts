@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rideWords } from "./compile";
 
-/** #90: a drive stage the model left without a line said "Drive to" on a ridden goat. */
 describe("the default drive line takes the game's own word", () => {
   const quests = () => [{ stages: [{ text: "Drive to the Long Rope Bridge", objective: { type: "drive" } }, { text: "Drive the point home", objective: { type: "talk" } }] }];
   const veh = (kind: string) => ({ id: "v", kind });

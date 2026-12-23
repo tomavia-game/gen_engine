@@ -8,7 +8,6 @@ type S = BehaviorElement["behavior"]["states"][number];
 const step = (d: string, n = 0, ref = "", text = "") => ({ do: d, n, ref, text }) as S["enter"][number];
 const tr = (to: string, when: string, n = 0) => ({ to, when, n, ref: "" }) as S["transitions"][number];
 
-/** A sound element for the validator tests (not part of the library). */
 const sample = (over: Partial<BehaviorElement> = {}): BehaviorElement => ({
   id: "test_skirmisher",
   kind: "behavior",

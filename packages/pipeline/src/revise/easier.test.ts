@@ -1,10 +1,3 @@
-/**
- * "Make the Hornet Queen a little easier." on Sting Operation (round D, 17 Dec 2026, GitHub #271): a tough game
- * published eight minutes earlier ended "The new version could not be finished by our playtest: it could not reach
- * the end". The edit weakened the boss's attacks; verification then replayed her stage from where it begins, against
- * her at full health (the build had eased her to x0.4) with a flat 150 s cap, and the replay ran a few seconds over.
- * The stored bundle, the real verification, a fake reader.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

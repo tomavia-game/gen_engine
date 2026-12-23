@@ -1,36 +1,15 @@
-/**
- * Every surface of an open world in one texture array: ground materials,
- * roads, sidewalks, lane paint, facades, roofs, trim, rock and block faces.
- * One array means one material and so one draw call per chunk, whatever mix of
- * districts the chunk holds. Layers start as procedural fallbacks and switch to
- * library art when its slot resolves and loads (`refresh`), re-uploading only
- * the layers that changed.
- *
- * Art is accepted only when it is what the slot asks for: a texture whose
- * roles name the part ("road", "facade", "block"...). A slot that resolved to
- * something else keeps the fallback, so a road never shows a brick wall.
- */
 import * as THREE from "three";
 import type { AssetLibrary } from "../../assets/library";
 import { glassFacade, writeGlassAlpha } from "./glass";
 
 export interface LayerSpec {
   id: string;
-  /** Library slot whose art replaces the fallback, if any. */
   slot?: string;
-  /** Roles of which the art must carry one. */
   roles?: string[];
-  /**
-   * Facade layers: the fallback spans FACADE_W tiles; library art is written once across the
-   * whole layer and the shader samples it this many times as often, so it keeps full
-   * resolution. Art layers with it carry their glass in alpha (glass.ts) so the shader
-   * knows where their windows are.
-   */
   repeatX?: number;
   make(size: number): HTMLCanvasElement;
 }
 
-/** Pixel source behind a Pixi texture (ImageBitmap, image or canvas) and its frame. */
 function imageOf(t: { source: unknown; frame: { x: number; y: number; width: number; height: number } }): { img: CanvasImageSource; x: number; y: number; w: number; h: number } | null {
   const src = t.source as { resource?: unknown; destroyed?: boolean } | null;
   if (!src) return null;
@@ -46,7 +25,6 @@ export class LayerSet {
   private data: Uint8Array;
   private canvas: HTMLCanvasElement;
   private g: CanvasRenderingContext2D;
-  /** Seconds until the next look for newly loaded art. */
   private wait = 0;
   private uploaded = false;
 
@@ -70,13 +48,10 @@ export class LayerSet {
     t.generateMipmaps = true;
     t.anisotropy = anisotropy;
     t.needsUpdate = true;
-    // Partial layer uploads are only valid once the whole array is on the GPU: before that,
-    // three would allocate the storage and upload just the listed layers, leaving the rest black.
     t.onUpdate = () => (this.uploaded = true);
     this.tex = t;
   }
 
-  /** Layer of an id; unknown ids get layer 0 (always a neutral ground). */
   layer(id: string): number {
     return this.index.get(id) ?? 0;
   }
@@ -85,12 +60,10 @@ export class LayerSet {
     return this.index.has(id);
   }
 
-  /** GPU bytes of the array with its mip chain. */
   get bytes(): number {
     return Math.round(this.data.length * 4 / 3);
   }
 
-  /** How many layers show library art (the rest are fallbacks). */
   get artCount(): number {
     return this.art.size;
   }
@@ -105,7 +78,6 @@ export class LayerSet {
       else this.g.drawImage(src, k * w, 0, w, s);
     }
     const px = this.g.getImageData(0, 0, s, s).data;
-    // Library facades carry their window mask in alpha for the world shader (glass.ts).
     if (mark) {
       const g = glassFacade(px, s);
       writeGlassAlpha(px, s, g?.mask ?? null, g?.curtain);
@@ -113,12 +85,10 @@ export class LayerSet {
     this.data.set(px, i * s * s * 4);
   }
 
-  /** Slot keys this set may draw from, for preloading. */
   slots(): string[] {
     return [...new Set(this.specs.map((s) => s.slot).filter((k): k is string => !!k && this.lib.has(k)))];
   }
 
-  /** Swap in art that has loaded since the last call. Returns true when layers changed. */
   refresh(dt: number): boolean {
     this.wait -= dt;
     if (this.wait > 0) return false;
@@ -133,7 +103,6 @@ export class LayerSet {
       if (!t) return;
       const im = imageOf(t.tex as never);
       if (!im) return;
-      // Art is written once across the layer; the shader repeats it (worldMaterial.ts) at full resolution.
       this.write(i, im.img, im.x, im.y, im.w, im.h, 1, !!s.repeatX);
       this.art.add(i);
       if (this.uploaded) this.tex.addLayerUpdate(i);
@@ -143,7 +112,6 @@ export class LayerSet {
     return changed;
   }
 
-  /** Mean colour of each layer as "id r,g,b,a art" lines, for checking uploads. */
   report(): string[] {
     const s = this.size * this.size * 4;
     return this.specs.map((sp, i) => {

@@ -1,8 +1,3 @@
-/**
- * Open-world generation (W1): both reference games build into one seamless area
- * with districts, roads, points of interest, buildings, spawns and interiors,
- * deterministically, and pass the world check.
- */
 import { describe, expect, it } from "vitest";
 import { Tile, districtAt, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -13,17 +8,12 @@ import { checkWorld } from "../check";
 const fixtures = Object.entries(OPEN_FIXTURES) as [string, GameSpec][];
 const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);
 
-/** FNV-1a of a world's JSON: any change to what the generator builds changes it. */
 function worldHash(json: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < json.length; i++) h = Math.imul(h ^ json.charCodeAt(i), 0x01000193) >>> 0;
   return h.toString(16).padStart(8, "0");
 }
 
-/**
- * Golden hashes: a deliberate change to the generator updates these (the failure
- * prints the new value); an accidental one, or a platform difference, fails here.
- */
 const GOLDEN: Record<string, Record<number, string>> = {
   open_saltmarrow: { 1: "99b343a7", 7307: "df3560e2" },
   open_sundered_vale: { 1: "d58ad117", 4242: "6226739e" },
@@ -75,18 +65,14 @@ describe.each(fixtures)("%s", (name, spec) => {
       const at = (x: number, y: number) => a.tiles[Math.floor(y) * a.w + Math.floor(x)];
       const d2 = (p: { x: number; y: number }) => (p.x - st.x) ** 2 + (p.y - st.y) ** 2;
       const where = `seed ${seed} start ${st.x},${st.y} door ${h.door!.x},${h.door!.y}`;
-      // Off the door, within the home's safe circle.
       expect(d2(h.door!), where).toBeGreaterThanOrEqual(4);
       expect(d2(h.door!), where).toBeLessThanOrEqual(36);
       expect(a.open!.safe.some((s) => (s.x - st.x) ** 2 + (s.y - st.y) ** 2 <= s.r * s.r), where).toBe(true);
-      // Walkable, with room to move, and not in a door's trigger.
       expect(at(st.x, st.y), where).toBe(Tile.Empty);
       expect([[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => at(st.x + dx!, st.y + dy!) === Tile.Empty).length, where).toBeGreaterThanOrEqual(3);
       for (const e of a.exits) expect(Math.max(Math.abs(e.rect.x + 0.5 - st.x), Math.abs(e.rect.y + 0.5 - st.y)), `${where} exit ${e.toArea}`).toBeGreaterThanOrEqual(2);
-      // Not on top of anyone or anything that stands.
       for (const sp of a.spawns) expect(d2(sp), `${where} ${sp.kind} ${sp.ref}`).toBeGreaterThanOrEqual(2.25);
       for (const dc of a.decor) if (!dc.sway) expect(d2(dc), `${where} ${dc.key}`).toBeGreaterThanOrEqual(2.25);
-      // On the first giver's side of the door, when the giver is further out than the start.
       const giver = a.spawns.find((sp) => sp.kind === "npc" && sp.ref === first.mission!.giver);
       if (giver && (giver.x - h.door!.x) ** 2 + (giver.y - h.door!.y) ** 2 > 64) expect(d2(giver), where).toBeLessThan((giver.x - h.door!.x) ** 2 + (giver.y - h.door!.y) ** 2 + 1e-9);
     }
@@ -111,8 +97,6 @@ describe.each(fixtures)("%s", (name, spec) => {
   });
 
   it("builds in under 300 ms in Node", () => {
-    // CPU time of this process (best of five warm builds), so a busy build machine
-    // running other suites does not make the figure lie.
     buildWorld(spec, 3);
     let best = Infinity;
     for (let k = 0; k < 5; k++) {
@@ -189,7 +173,6 @@ describe("city fixture", () => {
       expect(inner.exits[0]!.toAnchor).toBe(`door:${id}`);
       expect(open.anchors[`door:${id}`]).toBeDefined();
     }
-    // Dix stands behind his counter; the safehouse object is inside the loft.
     expect(world.areas.int_dix_armory!.spawns.some((s) => s.kind === "npc" && s.ref === "dix_halloran")).toBe(true);
     expect(world.areas.int_safehouse_loft!.spawns.some((s) => s.ref === "loft_safehouse")).toBe(true);
   });
@@ -211,7 +194,6 @@ describe("city fixture", () => {
 
 describe("doors", () => {
   it("never lead to two places: a landmark with its own interior does not host a special region's door", () => {
-    // A Glass Mile landmark named for the tower, with an interior: the tower's door must go elsewhere.
     const spec = JSON.parse(JSON.stringify(OPEN_FIXTURES.open_saltmarrow!)) as GameSpec;
     spec.regions.find((r) => r.id === "glass_mile")!.landmarks.push({ id: "nightjar_lobby", name: "Nightjar Tower Lobby", tags: "lobby of the nightjar tower", poi: "hangout", interior: true } as GameSpec["regions"][number]["landmarks"][number]);
     for (const seed of [1, 2, 3]) {

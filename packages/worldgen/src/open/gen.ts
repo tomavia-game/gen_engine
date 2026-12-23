@@ -1,16 +1,8 @@
-/**
- * Shared state of one open-world generation: the tile layers every step reads
- * and writes, the districts, and the lists the later steps fill (roads,
- * crossings, sites, buildings). Steps live in their own modules and take an
- * `OpenGen`; each draws from its own forked RNG so adding draws in one step
- * never reshuffles another.
- */
 import { OPEN, Tile, slot, type Building, type GameSpec, type Region } from "@gen/spec";
 import { AreaBuilder } from "../canvas";
 import type { WorldPlan } from "../plan";
 import type { Rng } from "../rng";
 
-/** Surface class of a tile: decides its material, what may be placed on it and its decor. */
 export const S = {
   Ground: 0,
   Path: 1,
@@ -38,20 +30,15 @@ export interface District {
   id: string;
   style: string;
   urban: boolean;
-  /** Size weight (S 1, M 1.6, L 2.4). */
   weight: number;
-  /** Centre in tiles (the most inland cell of the district). */
   cx: number;
   cy: number;
   cells: number;
-  /** Bounding box in tiles. */
   x0: number;
   y0: number;
   x1: number;
   y1: number;
-  /** Behind a gate: sealed along its whole border with one crossing per connection. */
   locked: boolean;
-  /** The district touches these map edges (0 north, 1 east, 2 south, 3 west). */
   edges: number[];
 }
 
@@ -73,30 +60,22 @@ export interface Gate {
 }
 
 export interface Crossing {
-  /** District behind the barrier and the neighbour outside it. */
   d: number;
   q: number;
   gate?: Gate;
-  /** "door" (key, flag, quest...), "bridge" (a door over water), "seal" (tool), "channel" (vehicle), "open". */
   kind: "door" | "bridge" | "seal" | "channel" | "open";
-  /** Points on the road just outside and just inside the barrier. */
   outer: { x: number; y: number };
   inner: { x: number; y: number };
-  /** Normal from q into d (axis aligned), and the corridor's centre on the border line. */
   nx: number;
   ny: number;
   mx: number;
   my: number;
   width: number;
-  /** Tiles of the gate itself (door cells, seal blocks or channel water). */
   cells: number[];
-  /** Door spawn uid, when the gate is a door. */
   door?: string;
-  /** Landmark standing at this crossing (a cave mouth, a gate). */
   host?: string;
 }
 
-/** A point of interest site before it becomes a Poi. */
 export interface Site {
   id: string;
   kind: string;
@@ -104,13 +83,10 @@ export interface Site {
   d: number;
   x: number;
   y: number;
-  /** Where the player stands to use it (tile centre). */
   door: { x: number; y: number };
-  /** Door cell inside a building footprint, when it is a building with an entrance. */
   entrance?: { x: number; y: number };
   building?: number;
   interior?: string;
-  /** Landmark from the spec, or a generated site. */
   landmark: boolean;
 }
 
@@ -131,26 +107,16 @@ export class OpenGen {
   readonly cols: number;
   readonly districts: District[];
   readonly byId = new Map<string, District>();
-  /** District index per district cell. */
   cellOwner: Int16Array;
-  /** District index per tile (copy of the cell map at tile resolution). */
   owner: Uint8Array;
   tile: Uint8Array;
   surf: Uint8Array;
-  /** 1: keep clear of blocks, decor obstacles and parked things. */
   keep: Uint8Array;
   elev: Float32Array;
   block: Uint16Array;
-  /** Tiles that belong to a crossing corridor (barriers may not cover them). */
   corridor: Uint8Array;
-  /** Tiles of a crossing's gate (door cells, seal blocks, channel water): roads never carve them. */
   gate: Uint8Array;
-  /** Tiles carved by a recorded road segment: routes treat these as the network to join. */
   net: Uint8Array;
-  /**
-   * Islands layout (`spec.open.layout`): 1 on tiles of the channel between islands and
-   * round the edge; undefined on land worlds. `skyGap`: the channel is open sky, not sea.
-   */
   island?: Uint8Array;
   skyGap = false;
   readonly b: AreaBuilder;
@@ -158,20 +124,14 @@ export class OpenGen {
   readonly crossings: Crossing[] = [];
   readonly sites: Site[] = [];
   readonly buildings: Building[] = [];
-  /** Urban block rectangles per district (BSP leaves), for lots. */
   readonly leaves: { d: number; x: number; y: number; w: number; h: number }[] = [];
   readonly safe: { x: number; y: number; r: number }[] = [];
-  /** Urban blocks kept open (plazas and parks), some reserved for a point of interest. */
   readonly openLeaves: { d: number; x: number; y: number; w: number; h: number; kind: "plaza" | "park"; for?: string }[] = [];
-  /** Piers: root on the shore, end over the water, unit direction out to sea. */
   readonly piers: { d: number; rx: number; ry: number; ex: number; ey: number; dx: number; dy: number; used?: boolean }[] = [];
-  /** Draw priority per decor entry (aligned with b.decor); the per-chunk budget keeps the highest. */
   readonly decoPri: number[] = [];
-  /** Block ids by index, index 0 is "". */
   blockIds: string[] = [""];
   readonly hasVehicles: boolean;
 
-  /** Add decor with a priority for the per-chunk budget (higher survives thinning). */
   deco(key: string, x: number, y: number, pri: number, opts: { scale?: number; flip?: boolean; light?: { r: number; color: string }; sway?: boolean; layer?: "far" | "back" | "mid" | "front" } = {}): void {
     this.b.decoKey(key, x, y, opts.layer ?? "mid", opts);
     this.decoPri.push(pri);
@@ -220,7 +180,6 @@ export class OpenGen {
     return x >= 0 && y >= 0 && x < this.N && y < this.N;
   }
 
-  /** Inside the world and off the outer impassable ring. */
   inner(x: number, y: number): boolean {
     const m = BORDER;
     return x >= m && y >= m && x < this.N - m && y < this.N - m;
@@ -238,12 +197,10 @@ export class OpenGen {
     return this.districts[this.owner[i]!]!.urban;
   }
 
-  /** Walkable for the reachability passes (Empty floor of any kind). */
   walk(i: number): boolean {
     return this.tile[i] === Tile.Empty;
   }
 
-  /** Free natural ground: walkable, not road, path, building, yard or kept clear. */
   freeGround(i: number): boolean {
     const s = this.surf[i]!;
     return this.tile[i] === Tile.Empty && !this.keep[i] && !this.block[i] && (s === S.Ground || s === S.Park || s === S.Forest);
@@ -259,22 +216,16 @@ export class OpenGen {
     this.surf[i] = surf;
   }
 
-  /** Slot keys of a district's terrain parts. */
   key(d: District, part: Parameters<typeof slot.terrain>[1]): string {
     return slot.terrain(d.region.biome, part);
   }
 }
 
-/** Width of the impassable ring around the world. */
 export const BORDER = 4;
 
 export const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 export const N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
 
-/**
- * Visit the square ring at Chebyshev distance r around (x, y), row by row; stop
- * when the visitor returns true. Spiral searches call it for r = 0, 1, 2...
- */
 export function ring(x: number, y: number, r: number, visit: (x: number, y: number) => boolean): boolean {
   if (r === 0) return visit(x, y);
   for (let dx = -r; dx <= r; dx++) if (visit(x + dx, y - r)) return true;

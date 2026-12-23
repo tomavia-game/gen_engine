@@ -1,8 +1,3 @@
-/**
- * Round C, #50, the two kinds a rule can read from the final game alone: a person or place named in an instruction
- * that is in the game under no name (`absent`), and a choice whose promised result no rule can pay because the choice
- * and the rule use two names for one flag (`dead`). Stored games only.
- */
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,7 +19,6 @@ describe("a name the game does not hold", () => {
   it("flags the camel that was cut and the shops and places of rooms that were cut", () => {
     expect(of(study("2026-12-16", "oasis-keepers"), "absent").map((h) => [h.claim, h.sentence, h.certain])).toEqual([["Tub", "Tub the camel will follow one anywhere.", true]]);
     const boat = of(smoke("reliability-a", "a_paper_boat_saves"), "absent");
-    // Every sentence naming the cut tower, stacks and shopkeeper, not only the ones shaped as an instruction.
     expect([...new Set(boat.map((h) => h.claim))].sort()).toEqual(["Drowned Stacks", "Map Tower", "Old Quill"]);
     expect(boat.map((h) => h.sentence)).toEqual(expect.arrayContaining(["Opens the way to Map Tower.", "Use it to reach the high ledges in Map Tower.", "Use it in Drowned Stacks."]));
     expect(boat.every((h) => h.certain)).toBe(true);

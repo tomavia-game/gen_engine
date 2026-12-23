@@ -1,19 +1,3 @@
-/**
- * Dials a revision can turn (docs/feedback/streams/e-revise.md, "Dials a revision can turn"): a
- * request that only turns a setting the spec holds as a tier is a direct edit, like "make the boss
- * easier" (the round's lead's ruling). Two kinds:
- *
- * - World dials: one tier of `spec.open` each (the length of a day, night danger, hunger and cold
- *   drain, how quickly crimes raise the wanted level, what falling costs). A dial set to 0 is a
- *   system the game does not have (no hunger at all), and turning it on is not a dial: the request
- *   is told the game has no setting for it.
- * - A faction's fighters: the tiers of the enemies that belong to it ("the gang's gunmen hit harder"
- *   is the power tier of the gang's members).
- *
- * What people ask for that no tier holds (how quickly guards notice you, how long the police search)
- * is named back in plain words (`missing`), never faked with another tier and never a reason to
- * rebuild the game. Tiers and directions only: no number is read from or written for a model.
- */
 import type { GameSpec } from "@gen/spec";
 import type { BalanceOp } from "./balance";
 
@@ -21,20 +5,14 @@ export const WORLD_DIALS = ["day_length", "night_danger", "hunger", "cold", "pol
 export type WorldDial = (typeof WORLD_DIALS)[number];
 
 interface DialDef {
-  /** The spec path, for the docs and the guard (confine.ts BALANCE_LEAF). */
   path: string;
-  /** The tier now, or undefined when this game has no such setting (not an open world, or the system is off). */
   get(s: GameSpec): number | undefined;
   set(s: GameSpec, v: number): void;
   min: number;
-  /** What it sets, in a few plain words ("This game has no setting for <plain>."). */
   plain: string;
-  /** The change-list line when the tier went up, and down. */
   up: string;
   down: string;
-  /** The words of a request that turn it, within one clause. */
   words: RegExp;
-  /** Words of the same clause that turn it down; otherwise it goes up. */
   downWords: RegExp;
 }
 
@@ -97,7 +75,6 @@ export const DIALS: Record<WorldDial, DialDef> = {
   },
 };
 
-/** What people ask for that no tier of the spec holds: never turned, always named back. */
 const NO_DIAL: { plain: string; words: RegExp }[] = [
   {
     plain: "how quickly enemies notice you",
@@ -109,7 +86,6 @@ const NO_DIAL: { plain: string; words: RegExp }[] = [
   },
 ];
 
-/** The words for a law faction's people, and a gang's. */
 const KIND_WORDS: Record<string, RegExp> = {
   law: /\b(police|cops?|guards?|security|patrols?|officers?|the law)\b/i,
   gang: /\b(gangs?|gangsters?|gunmen|thugs|mobsters?|hoods)\b/i,
@@ -121,22 +97,16 @@ const STRENGTH_WORDS = /\b(easier|harder|weaker|stronger|tougher|less damage|mor
 const EASIER = /\b(easier|weaker|softer|less damage|less hard|hurt less|forgiving|too hard|slower|slow(s|ed)? down)\b/i;
 const MUCH = /\b(much|far|a lot|way|lots|really|very)\b/i;
 
-/** Clauses of a request: a dial's direction is read within its own clause. */
 const clauses = (r: string) => r.split(/[,;.!?]|\band\b|\bbut\b|\bso\b/i).map((c) => c.trim()).filter(Boolean);
 
 export interface DialReading {
-  /** World and faction operations (BalanceOp target "world" or "faction"). */
   ops: BalanceOp[];
-  /** Plain names of settings the request asks for that this game does not have. */
   missing: string[];
-  /** The request without the phrases of settings it does not have (so "quicker to notice" is not read as speed). */
   rest: string;
 }
 
-/** Whether this game has the world dial (an open world with the system on). */
 export const hasDial = (spec: GameSpec, dial: WorldDial) => DIALS[dial].get(spec) !== undefined;
 
-/** The factions whose fighters a request names, by name or by the word for their kind ("the gang", "the police"). */
 export function factionsIn(spec: GameSpec, request: string): string[] {
   const enemyIds = new Set(spec.enemies.map((e) => e.id));
   const out: string[] = [];
@@ -149,7 +119,6 @@ export function factionsIn(spec: GameSpec, request: string): string[] {
   return out;
 }
 
-/** The dials a request turns, the faction fighters it makes harder or easier, and what it asks for that the game has no setting for. */
 export function readDials(spec: GameSpec, request: string): DialReading {
   const missing: string[] = [];
   let rest = request;
@@ -167,10 +136,8 @@ export function readDials(spec: GameSpec, request: string): DialReading {
     if (!hasDial(spec, dial)) {
       if (!missing.includes(def.plain)) missing.push(def.plain);
     } else ops.push({ target: "world", ref: dial, direction: def.downWords.test(clause) ? "easier" : "harder", steps });
-    // The dial's own words are not read again as a difficulty request ("nights harder" is not the whole game).
     rest = rest.replace(clause, " ");
   }
-  // A faction's fighters made harder or easier: only with difficulty words, not a mere mention of the gang.
   if (POWER_WORDS.test(rest) || STRENGTH_WORDS.test(rest) || SPEED_WORDS.test(rest)) {
     const power = POWER_WORDS.test(rest);
     const speed = !power && SPEED_WORDS.test(rest) && !STRENGTH_WORDS.test(rest);
@@ -181,7 +148,6 @@ export function readDials(spec: GameSpec, request: string): DialReading {
   return { ops, missing, rest: rest.replace(/\s+/g, " ").trim() };
 }
 
-/** Plain names of what a model said the game has no setting for, in the same words as the keyword reader where it can. */
 export function canonicalMissing(xs: readonly string[]): string[] {
   const out: string[] = [];
   for (const raw of xs) {
@@ -199,10 +165,8 @@ export function canonicalMissing(xs: readonly string[]): string[] {
   return out;
 }
 
-/** The line a creator reads for a setting the game does not have. */
 export const missingLine = (plain: string) => `This game has no setting for ${plain}.`;
 
-/** Turn one world dial; returns a note when the tier moved. */
 export function turnDial(s: GameSpec, dial: WorldDial, d: number): string | undefined {
   const def = DIALS[dial];
   const was = def.get(s);
@@ -213,7 +177,6 @@ export function turnDial(s: GameSpec, dial: WorldDial, d: number): string | unde
   return `${def.path}: ${was} -> ${next}`;
 }
 
-/** One plain line per world dial that moved between two versions of a game. */
 export function dialLines(before: GameSpec, after: GameSpec): string[] {
   const out: string[] = [];
   for (const dial of WORLD_DIALS) {
@@ -226,7 +189,6 @@ export function dialLines(before: GameSpec, after: GameSpec): string[] {
   return out;
 }
 
-/** The plain line of every dial in a game, for the reader's prompt: which settings this game has. */
 export function dialSummary(spec: GameSpec): string {
   const have = WORLD_DIALS.filter((d) => hasDial(spec, d));
   return have.length ? `World settings this game has (dials): ${have.join(", ")}.` : "World settings this game has (dials): none.";

@@ -154,7 +154,6 @@ describe("api client", () => {
     expect(await run(offers, "default")).toEqual({ body: { prompt: "a lighthouse" }, healthReads: 0 });
     expect((await run(offers, "savant")).body).toEqual({ prompt: "a lighthouse", model: "savant" });
     expect((await run(offers, "savant", "friends")).body).toEqual({ prompt: "a lighthouse", accessCode: "friends", model: "savant" });
-    // Not offered (absent, empty, unknown entries, or health down): the choice is dropped and the job runs on the default.
     expect((await run({ ok: true }, "savant")).body).toEqual({ prompt: "a lighthouse" });
     expect((await run({ ok: true, models: [] }, "savant")).body).toEqual({ prompt: "a lighthouse" });
     expect((await run({ ok: true, models: ["other"] }, "savant")).body).toEqual({ prompt: "a lighthouse" });
@@ -225,7 +224,6 @@ describe("api client: revisions", () => {
     expect(got.game.id).toBe("g");
     expect(f.mock.calls[0][0]).toBe("/api/games/g%201/revise");
     expect(JSON.parse(String(f.mock.calls[0][1].body))).toEqual({ editToken: "tok", prompt: "Make the boss easier" });
-    // The header too, so the server can move to header-only tokens without breaking open pages.
     expect((f.mock.calls[0][1].headers as Record<string, string>)["x-edit-token"]).toBe("tok");
     expect((f.mock.calls[0][1].headers as Record<string, string>)["content-type"]).toMatch(/json/);
   });

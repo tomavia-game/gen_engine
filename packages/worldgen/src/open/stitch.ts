@@ -1,14 +1,3 @@
-/**
- * Stitching the road network into one graph.
- *
- * `extendDangling`: a street that stops at a district border continues straight
- * until it meets the neighbouring district's street (up to 14 tiles), so city
- * grids join across borders instead of ending back to back.
- *
- * `repairGraph`: any road piece still apart from the main network is joined to
- * it by a fresh route between their nearest points. Routes never cross a seal
- * except through its crossing.
- */
 import { Tile } from "@gen/spec";
 import { S, dist, type OpenGen, type Seg } from "./gen";
 import { buildGraph, components } from "./graph";
@@ -61,7 +50,6 @@ export function repairGraph(g: OpenGen, force: { x: number; y: number }[]): void
     const main = comps[0]!;
     let fixed = false;
     for (const comp of comps.slice(1)) {
-      // The nearest pair in one district if there is one (a route need not leave it), else any.
       let best: [number, number] | undefined, bd = Infinity, same = false;
       const own = (n: { x: number; y: number }) => g.owner[Math.floor(n.y) * g.N + Math.floor(n.x)]!;
       for (const a of comp) for (const b of main) {
@@ -73,8 +61,6 @@ export function repairGraph(g: OpenGen, force: { x: number; y: number }[]): void
       if (!best) continue;
       const A = gr.nodes[best[0]]!, B = gr.nodes[best[1]]!;
       const r = g.hasVehicles ? roadOf(g, "street") : roadOf(g, "path");
-      // Close pieces in one district get a straight link; others a route (seals still hold:
-      // barriers block routes, only crossings let them through).
       if (bd <= 6 && same) { carveSeg(g, { ax: A.x, ay: A.y, bx: B.x, by: B.y, kind: r.kind, w: r.w }); fixed = true; }
       else if (connect(g, A.x, A.y, B.x, B.y, { allowed: new Set(g.districts.map((d) => d.idx)), ground: 3 }, r.kind, r.w, false, true)) fixed = true;
     }

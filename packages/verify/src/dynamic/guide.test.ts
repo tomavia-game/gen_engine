@@ -1,10 +1,3 @@
-/**
- * The guide tells the truth: a follower that only ever goes where `state.guide`
- * points, and does the obvious thing on arrival (talk to the person, use the
- * object, fight the foe, push the block onto the plate, buy what the sentence
- * says, walk through the exit), wins both reference games on generated worlds.
- * If the guide ever points somewhere useless, the follower stalls and this fails.
- */
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec, type SimState } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -13,7 +6,6 @@ import { buildWorld } from "@gen/worldgen";
 import { Bot } from "./bot";
 import type { Task } from "./types";
 
-/** The obvious task for where the guide points. */
 function taskFor(spec: GameSpec, st: SimState): Task {
   const g = st.guide!;
   const me = st.entities.find((e) => e.id === st.player.entity)!;
@@ -60,7 +52,6 @@ function follow(fixture: string, seed: number): { won: boolean; steps: string[];
   const sim = createSim({ spec, world, seed });
   sim.inject({ godMode: true });
   const bot = new Bot(sim, spec, { seed, fearless: true, maxDodges: 0, maxSeconds: 1200 });
-  // Dialogue choices: the one the guide quotes, else the first available.
   bot.brain.choose = (_id, choices) => {
     const quoted = /choose "([^"]+)"/.exec(sim.state.guide?.instruction ?? "")?.[1];
     const i = quoted ? choices.findIndex((c) => c.enabled && c.text === quoted) : -1;
@@ -87,7 +78,6 @@ function follow(fixture: string, seed: number): { won: boolean; steps: string[];
       last = k;
       steps.push(`${(st.tick / 60).toFixed(0)}s ${st.guide.instruction}${st.guide.reason ? ` [${st.guide.reason}]` : ""}`);
     }
-    // One guide step that never changes for this long is a guide that points somewhere useless.
     if (same > 40) return { won: false, steps, note: `stuck on: ${k}` };
     const task = taskFor(spec, st);
     if (task.kind === "buy") bot.brain.wantBuy = task.item;

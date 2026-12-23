@@ -1,12 +1,3 @@
-/**
- * The open-world ladder never plays the same game twice (sky-shepherd job, 2026-12-14: "clean: gate on gale_peaks
- * -> storm_crown removed", then "finale: ... the way in is shut behind the flag storm_crown_open", five times, six
- * full runs, nothing else tried). The loop is reproduced here with its two halves held in place by stand-ins, so
- * that only the ladder's record of the games it played can break it: a check that keeps finding the finale's flag
- * gate unsatisfiable (the verify stand-in), a clean-up that removes that gate (the codeConsistency stand-in) and
- * finale rules that put it back (the settleFinale stand-in, as before the seal was proved). A step that leads back
- * to a game already played is answered with the next rung, and the job fails honestly with open.unproven.
- */
 import { describe, expect, it, vi } from "vitest";
 import { parseSpec, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -30,7 +21,6 @@ vi.mock("../compile/open/seals", async (orig) => {
   const real = await orig<typeof import("../compile/open/seals")>();
   return {
     ...real,
-    // The finale rules as they behaved in the job: the flag gate goes back on the way in, every time.
     settleFinale: (s: GameSpec, o: { plain?: boolean } = {}) => {
       const changes = real.settleFinale(s, o);
       const { c } = wayOf(s);
@@ -47,7 +37,6 @@ vi.mock("./consistency", async (orig) => {
   const real = await orig<typeof import("./consistency")>();
   return {
     ...real,
-    // The clean-up as it behaved in the job: the gate the check calls unsatisfiable is removed.
     codeConsistency: (spec: GameSpec) => {
       const r = real.codeConsistency(spec);
       const s: GameSpec = JSON.parse(JSON.stringify(r.spec));
@@ -69,7 +58,6 @@ vi.mock("../adapters/verify", async (orig) => {
       if (opts.staticOnly) return r;
       played.push(specHash(spec));
       const { ri, ci, c } = wayOf(r.spec);
-      // The check that kept finding the flag gate unsatisfiable (in the job: the mission setting it never finished).
       const stuck: Issue[] = c?.gate?.kind === "flag"
         ? [{ code: "progress.gate_unsatisfiable", severity: "error", path: `regions[${ri}].connections[${ci}].gate`, message: "The flag gate (tower_open) can never be opened." }]
         : [];
@@ -101,7 +89,6 @@ describe("the open ladder's record of the games it played", () => {
     const err = await verifyAndRepair(run, { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}) })
       .then(() => null, (e: unknown) => e as Error & { detail?: { code?: string; reason?: string; ladder?: { fixes: string[] } } });
     expect(err).not.toBeNull();
-    // No game was played twice.
     expect(played.length).toBeGreaterThan(1);
     expect(new Set(played).size).toBe(played.length);
     expect(err!.detail?.code).toBe("open.unproven");

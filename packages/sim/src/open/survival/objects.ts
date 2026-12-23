@@ -1,10 +1,3 @@
-/**
- * Placed blocks that are also objects (a block with `object`: bed, storage, torch...).
- * Each gets an object entity on its tile, with uid "blk:<cell>", streamed in and out by
- * distance like world spawns (in within OPEN.activeRadius, out beyond OPEN.despawnRadius)
- * and removed when its block is mined. Beds use the open core's bed implementation.
- * Storage boxes keep their contents in SurvivalData.boxes by cell.
- */
 import { OPEN } from "@gen/spec";
 import { setAnim, type Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -16,7 +9,6 @@ import { blockAtCell, cellX, cellY } from "./layer";
 
 const UID = "blk:";
 
-/** Create the object of the placed block at a cell now (if the entity cap allows). */
 export function spawnPlacedObject(g: Game, cell: number): Entity | null {
   const k = scache(g);
   const cur = k.objects.get(cell);
@@ -29,7 +21,6 @@ export function spawnPlacedObject(g: Game, cell: number): Entity | null {
   return e;
 }
 
-/** After a load: find the live entities of placed objects (they were saved with the state). */
 export function indexObjects(g: Game, k: SurvivalCache): void {
   for (const e of g.d.state.entities as Entity[]) {
     if (e.gone || !e.uid?.startsWith(UID)) continue;
@@ -39,7 +30,6 @@ export function indexObjects(g: Game, k: SurvivalCache): void {
   }
 }
 
-/** Every OPEN.streamEvery ticks: placed objects near the player in, far ones out. */
 export function streamObjects(g: Game): void {
   const d = sv(g);
   if (--d.objT > 0) return;
@@ -49,7 +39,6 @@ export function streamObjects(g: Game): void {
   const p = g.player;
   const IN = reach(g, OPEN.activeRadius) ** 2;
   const OUT = reach(g, OPEN.despawnRadius) ** 2;
-  // In edit order (saved), not map order, so a loaded game streams exactly as the original.
   const edits = d.edits;
   for (let i = 0; i < edits.length; i += 3) {
     const cell = edits[i]!;
@@ -65,12 +54,9 @@ export function streamObjects(g: Game): void {
   }
 }
 
-/** The cell of a placed object's entity, or -1. */
 export function objectCell(e: Entity): number {
   return e.uid?.startsWith(UID) ? +e.uid.slice(UID.length) : -1;
 }
-
-/* ---------------------------------------------------------------- storage */
 
 export const STORAGE_OBJECT: ObjectImpl = {
   init(_g, e) {
@@ -90,7 +76,6 @@ export const STORAGE_OBJECT: ObjectImpl = {
   },
 };
 
-/** The storage UI command: move n of an item into the open box (n > 0) or out of it (n < 0). */
 export function storageMove(g: Game, item: string, n: number): boolean {
   const d = sv(g);
   if (d.box < 0 || g.d.state.mode !== "menu") return false;
@@ -108,10 +93,6 @@ export function storageMove(g: Game, item: string, n: number): boolean {
   return true;
 }
 
-/**
- * Put items back into the inventory as they were taken out (no pickup effects, no currency
- * multiplier): storage contents coming out of a box.
- */
 export function addRaw(g: Game, item: string, n: number, at?: { x: number; y: number }): void {
   if (n <= 0) return;
   const inv = g.d.state.player.inventory;

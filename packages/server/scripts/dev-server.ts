@@ -1,10 +1,3 @@
-/**
- * Standalone dev server for manual testing: `pnpm --filter @gen/server dev`.
- * Serves handleApi on node:http with local storage (.data/ at the repo root).
- * Env: PORT (default 8787), PIPELINE (auto|fake|real), plus everything in src/config.ts.
- *
- *   curl -s localhost:8787/api/jobs -d '{"prompt":"a fox who delivers letters"}'
- */
 import { createServer } from "node:http";
 import { Readable } from "node:stream";
 
@@ -28,7 +21,6 @@ const server = createServer(async (req, res) => {
       method,
       headers,
       body: hasBody ? (Readable.toWeb(req) as ReadableStream<Uint8Array>) : undefined,
-      // Node's fetch needs this for a streamed request body.
       ...(hasBody ? { duplex: "half" } : {}),
     } as RequestInit);
     const response = await handleApi(request, { clientIp: req.socket.remoteAddress });

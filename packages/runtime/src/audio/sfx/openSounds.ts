@@ -1,9 +1,3 @@
-/**
- * Open-world sound recipes (docs/OPENWORLD.md, R2): vehicles, guns, the wanted
- * level, money, missions, races, the clock, mining, building and crafting. Same
- * plain-data layers as sounds.ts, rendered through the game's kit, so a city in
- * the chiptune kit still sounds like one game. Musical cues use `key`.
- */
 import { arp, bells, env, fm, hz, noise, tone } from "./layers";
 import type { Layer, SoundDef, SoundParams } from "./sounds";
 
@@ -20,7 +14,6 @@ export const OPEN_SOUND_NAMES = [
 ] as const;
 export type OpenSoundName = (typeof OPEN_SOUND_NAMES)[number];
 
-/** Body of a block hit, by what the block is made of. */
 function material(p: SoundParams, s: number): Layer[] {
   switch (p.material) {
     case "wood": return [
@@ -45,7 +38,6 @@ function material(p: SoundParams, s: number): Layer[] {
   }
 }
 
-/** A gunshot: crack, body and tail. `s` scales the calibre. */
 function bang(s: number, tail = 0.35): Layer[] {
   return [
     noise("highpass", 2800, 0.03, 0.55, { env: env(0.0005, 0.03) }),
@@ -55,10 +47,8 @@ function bang(s: number, tail = 0.35): Layer[] {
   ];
 }
 
-/** Crash loudness (0.5..1, from speed) from which glass breaks and metal scrapes: a hard crash, not a nudge. */
 export const CRASH_GLASS_AT = 0.8;
 
-/** A hard crash: glass shards scattering, a sprinkle of fragments and a scrape of metal. */
 function crashGlass(s: number): Layer[] {
   return [
     fm(3200, 2.76, 1.5, 0.25, 0.09 * s, { at: 0.05 }),
@@ -72,11 +62,9 @@ function crashGlass(s: number): Layer[] {
 type Recipe = (p: SoundParams) => SoundDef;
 
 export const OPEN_RECIPES: Record<OpenSoundName, Recipe> = {
-  /* vehicles */
   veh_enter: () => ({ layers: [
     tone("sine", 150, 0.1, 0.45, { f2: 70, glide: 0.08 }),
     noise("lowpass", 900, 0.08, 0.3),
-    // The engine catching: a short rising growl.
     tone("sawtooth", 45, 0.5, 0.16, { at: 0.18, f2: 95, glide: 0.3, lp: 600, env: env(0.05, 0.45) }),
     noise("lowpass", 400, 0.4, 0.12, { at: 0.18, f2: 900, env: env(0.05, 0.35) }),
   ] }),
@@ -91,7 +79,6 @@ export const OPEN_RECIPES: Record<OpenSoundName, Recipe> = {
     tone("sine", 70, 0.6, 0.35, { f2: 45, glide: 0.5, env: env(0.1, 0.5) }),
   ] }),
   horn: () => ({ layers: [
-    // Two detuned reeds a minor third apart.
     tone("sawtooth", 392, 0.45, 0.22, { lp: 1800, env: env(0.01, 0.12, 0.3) }),
     tone("sawtooth", 466, 0.45, 0.2, { lp: 1800, env: env(0.01, 0.12, 0.3) }),
     tone("square", 196, 0.45, 0.08, { lp: 900, env: env(0.01, 0.12, 0.3) }),
@@ -119,7 +106,6 @@ export const OPEN_RECIPES: Record<OpenSoundName, Recipe> = {
     ] };
   },
 
-  /* crime */
   wanted_up: (p) => ({ room: 1.2, layers: [
     ...arp(p, [-12, -6, 0], 0.07, "main", 0.25, 0.12, { lp: 2400 }),
     tone("square", 880, 0.5, 0.08, { at: 0.22, f2: 1320, glide: 0.25, lp: 3000, env: env(0.02, 0.45) }),
@@ -132,7 +118,6 @@ export const OPEN_RECIPES: Record<OpenSoundName, Recipe> = {
     noise("lowpass", 500, 0.2, 0.12),
   ] }),
 
-  /* guns */
   gunshot: (p) => ({ room: 1.3, layers: bang(0.4 + 0.6 * (p.strength ?? 0.5)) }),
   gun_auto: () => ({ layers: bang(0.3, 0.12) }),
   gun_spray: () => ({ layers: [
@@ -157,7 +142,6 @@ export const OPEN_RECIPES: Record<OpenSoundName, Recipe> = {
   ] }),
   gun_empty: () => ({ layers: [noise("highpass", 3000, 0.02, 0.35), tone("square", 2100, 0.015, 0.06, { lp: 6000 })] }),
 
-  /* economy and factions */
   cash_in: (p) => ({ layers: [
     noise("highpass", 5000, 0.06, 0.2),
     fm(hz(p, 24), 3.01, 2, 0.35, 0.1, { at: 0.04 }),
@@ -172,7 +156,6 @@ export const OPEN_RECIPES: Record<OpenSoundName, Recipe> = {
   rep_up: (p) => ({ layers: bells(p, [0, 4, 7], 0.07, 0.35, 0.07) }),
   rep_down: (p) => ({ layers: [...arp(p, [0, -5], 0.1, "main", 0.3, 0.09, { lp: 1600 }), tone("sine", 110, 0.3, 0.2, { f2: 80, glide: 0.25 })] }),
 
-  /* missions */
   mission_offer: (p) => ({ room: 1.3, layers: [...bells(p, [7, 12], 0.12, 0.5, 0.08), noise("bandpass", 1500, 0.3, 0.04, { f2: 4000, env: env(0.1, 0.25) })] }),
   mission_start: (p) => ({ room: 1.2, layers: [
     ...arp(p, [-12, -5, 0], 0.09, "main", 0.3, 0.12, { lp: 2200 }),
@@ -195,7 +178,6 @@ export const OPEN_RECIPES: Record<OpenSoundName, Recipe> = {
     tone("sine", 900, 0.3, 0.08, { f2: 300, glide: 0.28 }),
   ] }),
   race_gate: (p) => {
-    // Climbs with progress through the race (strength = i / of).
     const step = Math.round(7 * (p.strength ?? 0));
     return { layers: [fm(hz(p, 12 + step), 2, 1.4, 0.3, 0.1), tone("main", hz(p, 19 + step), 0.12, 0.08, { at: 0.05, lp: 4000 })] };
   },
@@ -205,7 +187,6 @@ export const OPEN_RECIPES: Record<OpenSoundName, Recipe> = {
     noise("highpass", 4000, 0.5, 0.06, { at: 0.24, env: env(0.05, 0.45) }),
   ] }),
 
-  /* the clock and the map */
   clock_dawn: (p) => ({ room: 1.4, layers: [
     fm(hz(p, 24), 1.5, 1.5, 0.12, 0.05, { f2: hz(p, 31) }),
     fm(hz(p, 28), 1.5, 1.5, 0.12, 0.04, { at: 0.15, f2: hz(p, 26) }),
@@ -229,7 +210,6 @@ export const OPEN_RECIPES: Record<OpenSoundName, Recipe> = {
   ] }),
   save: (p) => ({ layers: [fm(hz(p, 19), 2, 1, 0.3, 0.06), tone("sine", hz(p, 12), 0.25, 0.05, { at: 0.08 })] }),
 
-  /* blocks and crafting */
   block_hit: (p) => ({ layers: material(p, 0.7 + 0.3 * (p.strength ?? 0.5)) }),
   block_break: (p) => ({ room: 1.2, layers: [
     ...material(p, 1),
@@ -247,7 +227,6 @@ export const OPEN_RECIPES: Record<OpenSoundName, Recipe> = {
     ...bells(p, [12, 19], 0.06, 0.4, 0.07, 0.34),
   ] }),
 
-  /* pickups of the open-world item kinds */
   pickup_tool: () => ({ layers: [fm(700, 3.5, 3, 0.3, 0.12), noise("highpass", 4000, 0.08, 0.12), tone("sine", 350, 0.1, 0.1, { f2: 520, glide: 0.08 })] }),
   pickup_block: () => ({ layers: [tone("sine", 180, 0.08, 0.3, { f2: 260, glide: 0.06 }), noise("lowpass", 900, 0.06, 0.15)] }),
   pickup_material: () => ({ layers: [tone("sine", 420, 0.07, 0.16, { f2: 620, glide: 0.05 }), noise("bandpass", 1200, 0.05, 0.12, { q: 2 })] }),

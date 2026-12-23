@@ -1,41 +1,19 @@
-/**
- * Choices that decide nothing (issue #36).
- *
- * A `choice <flag>` stage of the quest the win depends on is finished by whichever
- * dialogue option sets the flag. When those options also set different flags of
- * their own (an "outcome": `chose_finch`, `chose_wrong_guest`) the model meant the
- * choice to matter, but if nothing reads those flags and every option leads to the
- * same result, every option wins: the choice decides nothing. Regional games have no
- * ending system, so the only way a choice can decide is a `lose` (with its own text)
- * on the wrong options, or a later read of the outcome flag.
- *
- * Open worlds are skipped: their endings (`set_ending`, `open.story.endings`) are
- * checked by the open-world passes.
- */
 import type { Action, DialogueChoice, GameSpec } from "@gen/spec";
 import type { Ctx } from "./context";
 import { flagUses } from "./dialogue";
 
-/** Actions that only show or sound: two options differing only in these end the same way. */
 const COSMETIC = new Set<string>(["toast", "banner", "hint", "shake", "set_music", "set_weather", "set_lighting", "slow_time", "mark", "unmark", "call"]);
 
-/** A bracketed consequence in an option label: "Accuse Mr. Finch (the pearls go back to Mrs. Hale)". */
 export const LABEL_SPOILER = /\s*\([^()]{3,}\)\s*/g;
 
 export interface ChoiceOptionInfo {
-  /** Index of the option in the node's choices. */
   index: number;
   path: string;
   text: string;
-  /** Flags this option sets besides the stage's flag. */
   outcomeFlags: string[];
-  /** The node it leads to ("end" or "" for none). */
   next: string;
-  /** It sets the stage's flag, so picking it finishes the stage. */
   finishes: boolean;
-  /** Consequential actions of the option and the nodes it leads to, as a comparable key. */
   result: string;
-  /** The option (or a node it leads to) ends the game in defeat or victory. */
   loses: boolean;
   wins: boolean;
 }
@@ -49,19 +27,13 @@ export interface StageChoice {
   dialogueIndex: number;
   node: string;
   nodeIndex: number;
-  /** Every option of the node (at least one of them sets the stage's flag). */
   options: ChoiceOptionInfo[];
-  /** The options set different outcome flags: the model meant the choice to matter. */
   meant: boolean;
-  /** Among the options that finish the stage: more than one, setting different outcome flags. */
   meantFinishing: boolean;
-  /** Some outcome flag is read by something (a rule, a condition, a gate, the win, an objective). */
   read: boolean;
-  /** The finishing options lead to more than one result (a lose on some, a different quest path...). */
   differs: boolean;
 }
 
-/** Quests the win depends on: the win quest and any quest whose completion a rule turns into a win. */
 export function winningQuests(spec: GameSpec): Set<string> {
   const ids = new Set<string>();
   if (spec.win.kind === "quest" && spec.win.ref) ids.add(spec.win.ref);
@@ -71,7 +43,6 @@ export function winningQuests(spec: GameSpec): Set<string> {
 
 const setsFlag = (acts: Action[], flag: string) => acts.some((a) => a.do === "set_flag" && a.ref === flag);
 
-/** Every `choice` stage of a winning quest, with the options that finish it and what they lead to. */
 export function stageChoices(spec: GameSpec): StageChoice[] {
   if (spec.open) return [];
   const read = new Set(flagUses(spec).reads.map((r) => r.flag));
@@ -89,7 +60,6 @@ export function stageChoices(spec: GameSpec): StageChoice[] {
         const outcome = (o: ChoiceOptionInfo) => [...o.outcomeFlags].sort().join(",");
         const meant = new Set(options.map(outcome)).size > 1;
         const meantFinishing = finishing.length > 1 && new Set(finishing.map(outcome)).size > 1;
-        // An outcome flag read anywhere (a rule, a condition, a gate...) is what makes the options differ later.
         const isRead = finishing.flatMap((o) => o.outcomeFlags).some((f) => read.has(f));
         const differs = new Set(finishing.map((o) => o.result)).size > 1;
         out.push({ quest: q.id, questIndex: qi, stageIndex: si, flag, dialogue: d.id, dialogueIndex: di, node: n.id, nodeIndex: ni, options, meant, meantFinishing, read: isRead, differs });
@@ -102,7 +72,6 @@ export function stageChoices(spec: GameSpec): StageChoice[] {
 function optionInfo(spec: GameSpec, di: number, ni: number, c: DialogueChoice, ci: number, flag: string, read: Set<string>): ChoiceOptionInfo {
   const d = spec.dialogues[di]!;
   const acts: Action[] = [...c.do];
-  // The nodes this option leads to within the conversation (every branch after it).
   const seen = new Set<string>();
   const queue = [c.next];
   while (queue.length) {
@@ -133,12 +102,10 @@ function optionInfo(spec: GameSpec, di: number, ni: number, c: DialogueChoice, c
   };
 }
 
-/** Choice stages whose options were meant to matter and all end the same way. */
 export function idleChoices(spec: GameSpec): StageChoice[] {
   return stageChoices(spec).filter((c) => c.meantFinishing && !c.read && !c.differs);
 }
 
-/** Labels of a meant choice that state the consequence in brackets. */
 export function spoilingLabels(spec: GameSpec): { choice: StageChoice; option: ChoiceOptionInfo }[] {
   const hits: { choice: StageChoice; option: ChoiceOptionInfo }[] = [];
   for (const c of stageChoices(spec)) {

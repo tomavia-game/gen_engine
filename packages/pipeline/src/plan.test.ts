@@ -10,10 +10,8 @@ import type { JsonRequest } from "./providers/types";
 import { decompile } from "./compile/decompile";
 
 const OPEN = { env: { PIPELINE_OPEN_WORLD: "1", PIPELINE_NO_IMAGES: "1" } };
-/** The reference city's own act titles: the fake bible hands back the story the game was written with. */
 const CITY_ACTS = OPEN_FIXTURES.open_saltmarrow!.open!.story!.acts.map((a) => a.title);
 
-/** A fake intake that refuses any text mentioning "forbidden" (a stand-in for a content-limit refusal). */
 const refusingIntake = (spec: GameSpec) => (req: JsonRequest) =>
   /forbidden/.test(req.user) ? { ...base(spec), safety: "refuse", refusal: "That change can't be made here." } : base(spec);
 const base = (spec: GameSpec) => fakeIntake(spec.meta.view as "side" | "top", {}, decompile(spec).axes.genre);
@@ -42,7 +40,6 @@ describe("the plan phase", () => {
     expect(out.plan.view).toBe("side");
     expect(out.plan.places.length).toBeGreaterThan(0);
     expect(out.plan.cast[0]!.role).toBe("You");
-    // Creator notes reach the brief, and travel with the plan.
     expect(models.requests.find((r) => r.label === "brief")!.user).toMatch(/giant moth/);
     expect((out.state as { notes?: string }).notes).toMatch(/giant moth/);
   });
@@ -57,11 +54,9 @@ describe("the plan phase", () => {
     expect(CITY_ACTS).toHaveLength(3);
     expect(out.plan.story.map((s) => s.title)).toEqual([...CITY_ACTS, expect.any(String)]);
     expect(out.plan.systems.some((s) => /3 acts/.test(s))).toBe(true);
-    // The systems the sheet decided, in the player's words (a city's defaults: buildings, rooftops, side jobs...).
     expect(out.plan.systems).toEqual(expect.arrayContaining(["Buildings you can go into and search", "Side jobs for cash: fares, deliveries and bounties"]));
     expect(out.plan.cast[0]!.role).toBe("You");
     expect(out.plan.cast.length).toBeGreaterThan(2);
-    // The loop has its own line, not a second one among the systems (#104); the camera is shown.
     expect(out.plan.loop).toBeTruthy();
     expect(out.plan.systems.filter((x) => x === out.plan.loop || out.plan.loop.startsWith(x))).toEqual([]);
     expect(out.plan.camera).toMatch(/^(overhead|chase|first)$/);
@@ -119,7 +114,6 @@ describe("the plan phase", () => {
     expect(() => parseSpec(spec)).not.toThrow();
     expect(spec.open?.story?.acts.map((a) => a.title)).toEqual(CITY_ACTS);
     expect(spec.meta.title).toBe((planned.state as { brief: { title: string } }).brief.title);
-    // The plan states the play time and camera the spec ships (#117, #104).
     expect(planned.plan.minutes).toBe(spec.meta.minutes);
     expect(planned.plan.camera).toBe(spec.meta.camera ?? "overhead");
   });

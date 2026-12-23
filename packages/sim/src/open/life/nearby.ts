@@ -1,14 +1,3 @@
-/**
- * The nearby prompt (OpenView.nearby) and the `act` command (docs/FLESHOUT.md, L1).
- *
- * The bystander, companion or character the player faces within LIFE.talkReach, and what
- * can be done with them, in the order the prompt lists it; the first act is what a plain
- * press of Interact does. Labels are engine-written from spec names. Named characters keep
- * their ordinary Interact (dialogue, shop, mission offers) as the first act; the life
- * system only adds acts after it (come along, wait, follow, part ways). A bystander gets
- * the prompt only when nothing else (an object, a character, a vehicle closer than them)
- * has Interact.
- */
 import { Button, Flag, LIFE, type NearbyView } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -27,7 +16,6 @@ export interface Act {
   label: string;
 }
 
-/** Is this a character the player may ask to come along now (Companion.after done)? */
 function recruitable(g: Game, npc: string): boolean {
   const c = companionDef(g, npc);
   if (!c || !c.after || isCompanion(g, npc) || life(g).comps.length >= 4) return false;
@@ -39,7 +27,6 @@ const hasTalk = (g: Game, npc: string): boolean => {
   return !!def && (!!def.dialogue || def.shop.length > 0);
 };
 
-/** What can be done with this entity, first act first; empty when nothing. */
 export function actsFor(g: Game, e: Entity): Act[] {
   const out: Act[] = [];
   if (e.kind === "ped") {
@@ -69,7 +56,6 @@ export function actsFor(g: Game, e: Entity): Act[] {
   return out;
 }
 
-/** The entity the nearby prompt is about, or null. */
 export function findNearby(g: Game): Entity | null {
   if (!hasLife(g) || g.d.state.mode !== "playing" || !g.area.open) return null;
   const p = g.player;
@@ -84,7 +70,6 @@ export function findNearby(g: Game): Entity | null {
   for (const e of around(g, p.x, p.y, R + 2, [], true)) {
     if (e.gone || e === p) continue;
     const d = Math.hypot(e.x - p.x, e.y - p.y);
-    // Something else has Interact (an object, a character, or a vehicle the player would get into).
     if (e.flags & Flag.Interactable) {
       if (e.kind === "npc") npcTalk = true;
       else blocker = Math.min(blocker, e.kind === "vehicle" ? d - Math.max(e.w, e.h) / 2 : 0);
@@ -92,7 +77,6 @@ export function findNearby(g: Game): Entity | null {
     if (d > R) continue;
     if (e.kind === "ped") {
       if (!e.alive) continue;
-      // In front, or close enough to bump into.
       if (d > 1 && ((e.x - p.x) * fx + (e.y - p.y) * fy) / d < 0.2) continue;
     } else if (e.kind === "npc") {
       if (!e.ai.lfComp && !recruitable(g, e.ref)) continue;
@@ -103,7 +87,6 @@ export function findNearby(g: Game): Entity | null {
     }
   }
   if (!best || blocker <= bd) return null;
-  // A character the core offers Interact for wins over a bystander.
   if (best.kind === "ped" && npcTalk) return null;
   return best;
 }
@@ -117,7 +100,6 @@ export function nearbyView(g: Game): NearbyView | null {
   return { entity: e.id, name: name.charAt(0).toUpperCase() + name.slice(1), acts };
 }
 
-/** Do act `id` with the entity in front of the player (the `act` command, or Interact on a bystander). */
 export function doAct(g: Game, id: string): boolean {
   const e = findNearby(g);
   if (!e || !actsFor(g, e).some((a) => a.id === id)) return orderAll(g, id);
@@ -150,7 +132,6 @@ export function doAct(g: Game, id: string): boolean {
   return true;
 }
 
-/** "follow", "wait" and "dismiss" with nobody in front: every companion (the HUD's companion strip). */
 function orderAll(g: Game, id: string): boolean {
   if (id !== "follow" && id !== "wait" && id !== "dismiss") return false;
   if (!g.d.ow?.life) return false;
@@ -161,13 +142,8 @@ function orderAll(g: Game, id: string): boolean {
   return true;
 }
 
-/**
- * A plain press of Interact that nothing else took (the core interact pass, vehicles and
- * crafting stations go first): the first act of a bystander, or helping a downed companion up.
- */
 export function interactPress(g: Game): void {
   const P = g.d.pl;
-  // This tick's press only (the buffer is sticky until something uses it).
   if (!g.pressed(Button.Interact) || P.interactBuf <= 0) return;
   const e = findNearby(g);
   if (!e || (e.kind === "npc" && e.alive)) return;

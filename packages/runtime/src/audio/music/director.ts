@@ -1,27 +1,8 @@
-/**
- * Decides which mood should be playing from the sim's state and events.
- * Pure and clock-free (time is passed in), so the rules are unit-tested.
- *
- * Priority, highest first:
- *   1. title and intro modes: look.music.title
- *   2. won: triumphant; lost: look.music.title (after the stinger)
- *   3. a boss is active: look.music.boss
- *   4. hostiles fighting near the player: look.music.combat
- *   5. otherwise explore: state.music when a rule set it to a valid mood, else look.music.explore
- *
- * Combat has hysteresis so music does not flap as enemies step in and out of
- * range: it starts when an engaged hostile is near, and ends only after
- * COMBAT_HOLD seconds with no fighting.
- */
 import { MUSIC_MOODS, type GameSpec, type MusicMood, type SimEvent, type SimState, Flag } from "@gen/spec";
 
-/** Tiles from the player within which a hostile counts as "near". */
 export const COMBAT_RADIUS = 10;
-/** Seconds combat music persists after the last sign of fighting. */
 export const COMBAT_HOLD = 5;
-/** Seconds after a hit or hurt that a nearby hostile counts as engaged. */
 export const ENGAGE_WINDOW = 3;
-/** This many hostiles close by is a fight even before anyone lands a hit. */
 export const CROWD = 3;
 
 const ENGAGED_ANIMS = new Set(["attack", "tell", "cast"]);
@@ -35,7 +16,6 @@ export class MoodDirector {
 
   constructor(private spec: GameSpec) {}
 
-  /** Returns the mood to play, or null for silence. `now` is in seconds. */
   update(state: SimState, events: readonly SimEvent[], now: number): MusicMood | null {
     const music = this.spec.look.music;
     const playerId = state.player.entity;

@@ -1,8 +1,3 @@
-/**
- * What missions (S5), bots (V2) and tests use from survival. Counters are monotonic and
- * saved: an objective stores the value when its stage starts and compares later. See
- * packages/sim/ARCHITECTURE.md, "Survival".
- */
 import { BLOCKS } from "@gen/spec";
 import type { Game } from "../../game";
 import { blockTable, sv } from "./data";
@@ -16,17 +11,14 @@ export { bestTool, mineCheck, toolFor, needText, type HeldTool, type MineCheck }
 export { blockAtCell, blockIdxAt, cellOf, isPlaced } from "./layer";
 export { blockIds, blockTable, sv as survivalData, type SurvivalData } from "./data";
 
-/** Items of `item` gathered by mining or harvesting world blocks, ever (gather objectives). */
 export function gathered(g: Game, item: string): number {
   return sv(g).got[item] ?? 0;
 }
 
-/** Items of `item` made by crafting, ever (craft objectives). */
 export function crafted(g: Game, item: string): number {
   return sv(g).made[item] ?? 0;
 }
 
-/** Blocks of `block` the player placed / mined, ever. */
 export function placedCount(g: Game, block: string): number {
   return sv(g).placed[block] ?? 0;
 }
@@ -34,16 +26,10 @@ export function minedCount(g: Game, block: string): number {
   return sv(g).mined[block] ?? 0;
 }
 
-/** Sequence number of the last placement: store it when a build stage starts. */
 export function placeSeq(g: Game): number {
   return sv(g).seq;
 }
 
-/**
- * Placements after sequence `since` of block `block` ("" = any block the player can place),
- * optionally only within radius `r` of (x, y) in the open area: what a build objective counts.
- * Only the last 1,024 placements are remembered.
- */
 export function placedSince(g: Game, since: number, block: string, at?: { x: number; y: number; r?: number }): number {
   const d = sv(g);
   const t = blockTable(g);
@@ -70,7 +56,6 @@ function openWidth(g: Game): number {
   return 0;
 }
 
-/** The home point of interest of the open world (build objectives count around it), or null. */
 export function homePoint(g: Game): { x: number; y: number } | null {
   const home = g.spec.open?.home;
   if (!home) return null;
@@ -85,18 +70,11 @@ export interface Source {
   cell: number;
   x: number;
   y: number;
-  /** Block id. */
   block: string;
-  /** The player can mine it with what they hold now. */
   minable: boolean;
-  /** Why not, when not minable ("You need a Stone Pick to mine an Iron Seam."). */
   why: string;
 }
 
-/**
- * The nearest block in the current area (after edits) that drops `item`, within maxR of
- * the player. With `minableOnly`, only blocks the player can mine now. Null when none.
- */
 export function nearestSource(g: Game, item: string, maxR = 1e6, minableOnly = false): Source | null {
   const t = blockTable(g);
   let idxs = t.dropsOf.get(item) ?? [];

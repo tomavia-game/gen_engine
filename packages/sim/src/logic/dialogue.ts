@@ -1,9 +1,3 @@
-/**
- * Dialogue graphs: ordered conditional entry points, nodes with actions,
- * choices with conditions and actions. Runs in the "dialogue" mode; the UI
- * sends dialogue_advance / dialogue_choice (Jump, Attack or Interact also
- * advance a node without choices).
- */
 import type { Action, DialogueNode, Objective } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
@@ -16,7 +10,6 @@ export function interactNpc(g: Game, npc: Entity): void {
   const def = g.spec.npcs.find((n) => n.id === npc.ref);
   if (!def) return;
   npc.facing = g.player.x >= npc.x ? 1 : -1;
-  // Taken before talking to them or handing anything over can pass a stage.
   const at = questStages(g);
   if (!g.d.talked.includes(npc.ref)) g.d.talked.push(npc.ref);
   tryDeliver(g, npc.ref);
@@ -28,7 +21,6 @@ export function interactNpc(g: Game, npc: Entity): void {
   updateQuests(g);
 }
 
-/** Stage index of every active quest (the snapshot a conversation keeps). */
 function questStages(g: Game): Record<string, number> {
   const at: Record<string, number> = {};
   for (const q of g.d.quests) if (q.state === "active") at[q.id] = q.stage;
@@ -46,7 +38,6 @@ export function startDialogue(g: Game, id: string, npc: string, at?: Record<stri
   const start = dlg.starts.find((st) => conditionsHold(g, st.if)) ?? dlg.starts[dlg.starts.length - 1]!;
   const wasOpen = s.mode === "dialogue";
   s.mode = "dialogue";
-  // A conversation that leads into another (start_dialogue) is still one conversation.
   const snap = (wasOpen ? g.d.dialogue?.at : undefined) ?? at ?? questStages(g);
   g.d.dialogue = { id, node: "", npc: npc || g.d.dialogue?.npc || "", at: snap };
   if (!wasOpen) g.emit({ t: "dialogue", state: "open", id });
@@ -91,7 +82,7 @@ export function advanceDialogue(g: Game): void {
   if (cur.id === "sign") return endDialogue(g);
   const node = nodeOf(g, cur.id, cur.node);
   if (!node) return endDialogue(g);
-  if (node.choices.length) return; // a choice is required
+  if (node.choices.length) return;
   goTo(g, node.next);
 }
 
@@ -105,17 +96,8 @@ export function chooseDialogue(g: Game, index: number): void {
   if (g.d.dialogue === cur) goTo(g, c.next);
 }
 
-/** Stages a player must play; a conversation never completes one. */
 const PLAYED: ReadonlySet<Objective["type"]> = new Set(["defeat", "survive", "defend", "clear"]);
 
-/**
- * Run a node's or a choice's actions. An advance_quest here belongs to the stage that was
- * current when the conversation opened (`at`; a quest started during the conversation began
- * at stage 0): once that stage has passed, by its own objective (talking to the person a talk
- * stage names) or by an earlier action, the action is spent, so one conversation passes a stage
- * once. It never completes a stage that must be played. Actions fired by rules, stage `then`
- * lists and rewards go through runActions unchanged.
- */
 function runConversationActions(g: Game, at: Record<string, number> | undefined, actions: readonly Action[]): void {
   for (const a of actions) {
     if (a.do !== "advance_quest") {
@@ -140,7 +122,6 @@ function endDialogue(g: Game): void {
   if (!cur) return;
   g.emit({ t: "dialogue", state: "close", id: cur.id });
   if (cur.id !== "sign") g.signal("dialogue_ended", cur.id, 0);
-  // An ending held while this conversation was open (#155) happens now, before any shop opens.
   releaseEnd(g);
   const npc = cur.npc ? g.spec.npcs.find((n) => n.id === cur.npc) : undefined;
   if (npc?.shop.length && s.mode === "playing") openShop(g, npc.id);

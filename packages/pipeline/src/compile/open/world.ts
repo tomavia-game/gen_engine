@@ -1,17 +1,10 @@
-/**
- * The open world's map: which regions are districts, their district settings,
- * points of interest on landmarks, the home landmark, and the `open` block
- * (docs/OPENWORLD.md, "What compile fills in").
- */
 import { DISTRICT_STYLES, POI_KINDS, ids, type District, type GameSpec, type Landmark, type OpenWorld, type Region } from "@gen/spec";
 import type { Ctx } from "../logic";
 import { bool, clamp, int, num, slug, str } from "../../util/text";
 import { list, type OpenCtx, type Rec } from "./context";
 
-/** Layouts that stay separate small areas in an open world; every other top layout is a district. */
 const SPECIAL = new Set(["top_dungeon", "top_arena", "top_interior", "top_chambers"]);
 
-/** The layout a region gets in an open world. The start region is always a district. */
 export function openLayout(layout: string, isStart: boolean): string {
   if (isStart) return "top_open";
   return SPECIAL.has(layout) ? layout : "top_open";
@@ -25,7 +18,6 @@ const STYLE_BY_BIOME: Record<string, District["style"]> = {
 };
 const URBAN = new Set(["downtown", "residential", "industrial", "harbor", "oldtown", "park", "village"]);
 
-/** District settings for a region: the brief-open record for it, else defaults by biome and family. */
 export function districtFor(oc: OpenCtx, ctx: Ctx, region: { id: string; name: string; biome: string; difficulty: number }, isStart: boolean): District {
   const rec = list(oc.briefOpen.districts).find((d) => ctx.t.region.resolve(d.region) === region.id) ?? ({} as Rec);
   const styles: string[] = ids(DISTRICT_STYLES);
@@ -55,12 +47,10 @@ const POI_WORDS: [RegExp, string][] = [
   [/lair|throne|gate\b/i, "lair"], [/clearing|home|homestead|cabin|hut/i, "home"],
 ];
 
-/** Point-of-interest kind and interior flag for a landmark of a district. */
 export function placeFor(oc: OpenCtx, ctx: Ctx, l: { id: string; name: string; tags: string }): { poi: Landmark["poi"]; interior: boolean } {
   const rec = list(oc.briefOpen.places).find((p) => ctx.t.landmark.resolve(p.landmark) === l.id);
   const kinds: string[] = ids(POI_KINDS);
   const p = str(rec?.poi).trim() ? slug(rec?.poi, "") : "";
-  // A place written with no kind is a set piece without a map icon.
   if (rec && !p) return { poi: undefined, interior: bool(rec.interior) };
   let poi = kinds.includes(p) ? p : "";
   if (!poi) poi = POI_WORDS.find(([re]) => re.test(`${l.name} ${l.tags}`))?.[1] ?? "landmark";
@@ -69,10 +59,6 @@ export function placeFor(oc: OpenCtx, ctx: Ctx, l: { id: string; name: string; t
   return { poi: poi as Landmark["poi"], interior: rec ? bool(rec.interior) : false };
 }
 
-/**
- * The home landmark: the one brief-open names, else a safehouse or home point
- * of interest in the start district, else one created there.
- */
 export function ensureHome(oc: OpenCtx, ctx: Ctx, regions: Region[], start: string, fix: (m: string) => void): string {
   const want = oc.family === "survival" ? "home" : "safehouse";
   const startRegion = regions.find((r) => r.id === start)!;
@@ -90,10 +76,8 @@ export function ensureHome(oc: OpenCtx, ctx: Ctx, regions: Region[], start: stri
   return id;
 }
 
-/** Kinds a modest starting ride may be, most fitting first (a scooter in a city, a horse in a kingdom). */
 const START_KINDS: string[] = ["bike", "mount", "car", "boat", "hover"];
 
-/** The `open` block. */
 export function openBlock(oc: OpenCtx, ctx: Ctx, spec: Pick<GameSpec, "vehicles" | "factions">, home: string): OpenWorld {
   const bo = oc.briefOpen;
   const city = oc.family === "city" || oc.family === "both";
@@ -102,7 +86,6 @@ export function openBlock(oc: OpenCtx, ctx: Ctx, spec: Pick<GameSpec, "vehicles"
   const factions = spec.factions ?? [];
   const law = ctx.t.faction.resolve(bo.law, factions.filter((f) => f.kind === "law").map((f) => f.id)) || factions.find((f) => f.kind === "law")?.id || "";
   const vehicles = spec.vehicles ?? [];
-  // An explicit "" means no starting vehicle; a missing or unresolvable name gets the most modest ride.
   const modest = () =>
     city || oc.family === "core"
       ? [...vehicles].filter((v) => !v.siren && START_KINDS.includes(v.kind)).sort((a, b) => START_KINDS.indexOf(a.kind) - START_KINDS.indexOf(b.kind) || a.speed - b.speed || a.price - b.price)[0]?.id ?? ""
@@ -123,7 +106,6 @@ export function openBlock(oc: OpenCtx, ctx: Ctx, spec: Pick<GameSpec, "vehicles"
     startVehicle,
     deathCost: int(bo.deathCost, survival ? 0 : 1, 0, 5),
     map: str(bo.map) === "full" ? "full" : "explore",
-    // Set only for islands: a land world keeps the field absent, as every game made before it.
     ...(str(bo.layout) === "islands" ? { layout: "islands" as const } : {}),
   };
 }

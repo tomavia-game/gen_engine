@@ -1,22 +1,13 @@
-/**
- * A* over a 2 x 2 macro grid of the open area (128 x 128 cells on an M world),
- * used to route arterials and paths. Cell costs come from the tiles: existing
- * roads are cheapest, so new routes join and follow the network; water costs a
- * bridge, cliffs a ramp; barriers, the world's edge and buildings are blocked.
- */
 import { Tile } from "@gen/spec";
 import { S, type OpenGen } from "./gen";
 
 export const MACRO = 2;
 
 export interface RouteOpts {
-  /** Districts the route may cross (corridors through barriers are always allowed). */
   allowed: Set<number>;
-  /** Cost of open ground; urban routes pay more so they keep to the street grid. */
   ground: number;
 }
 
-/** Macro cell cost, Infinity when blocked. 1 means the cell already carries a road or path. */
 export function cellCost(g: OpenGen, mx: number, my: number, o: RouteOpts): number {
   const { N } = g;
   let roads = 0, worst = 0, emin = Infinity, emax = -Infinity;
@@ -44,7 +35,6 @@ export function cellCost(g: OpenGen, mx: number, my: number, o: RouteOpts): numb
   return worst + (emax > emin ? (emax - emin) * 3 : 0);
 }
 
-/** Cheapest macro-cell route between two tile points, or undefined. */
 export function route(g: OpenGen, ax: number, ay: number, bx: number, by: number, o: RouteOpts): { x: number; y: number; road: boolean }[] | undefined {
   const M = Math.floor(g.N / MACRO);
   const sx = Math.min(M - 1, Math.max(0, Math.floor(ax / MACRO))), sy = Math.min(M - 1, Math.max(0, Math.floor(ay / MACRO)));
@@ -77,7 +67,6 @@ export function route(g: OpenGen, ax: number, ay: number, bx: number, by: number
         if (nx < 0 || ny < 0 || nx >= M || ny >= M) continue;
         const j = ny * M + nx;
         if (closed[j]) continue;
-        // The goal and start cells are always enterable (centres may sit on blocked edges of a cell).
         let c = j === goal ? Math.min(getCost(nx, ny), 4) : getCost(nx, ny);
         if (c === Infinity) continue;
         if (dx && dy) {
@@ -98,7 +87,6 @@ export function route(g: OpenGen, ax: number, ay: number, bx: number, by: number
   return out.reverse();
 }
 
-/** Binary min-heap of (id, priority). */
 export class Heap {
   private ids: number[] = [];
   private pr: number[] = [];

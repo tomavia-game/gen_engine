@@ -1,9 +1,3 @@
-/**
- * The escape rule (#211, escape.ts): under spec.meta.sim >= SIM_ESCAPE_ALIVE an escape stage passes only when the
- * player loses the law alive and free. A knockout or an arrest fails it with Retry, the retry puts back the stars
- * the stage began with, and a real escape afterwards passes it. A game without the field plays as it was verified:
- * the knockout cleared the stars and the stage passed.
- */
 import { describe, expect, it } from "vitest";
 import { NO_INPUT, PROPERTY, SIM_ESCAPE_ALIVE, WANTED, type GameSpec } from "@gen/spec";
 import type { Game } from "../../game";
@@ -42,7 +36,6 @@ function start(g: Game): void {
   run(g, 2);
 }
 
-/** Knock the player out, take the respawn, and run until the respawn has been counted. */
 function knockOut(g: Game): void {
   const before = core(g).respawns;
   playerDie(g);
@@ -53,7 +46,6 @@ function knockOut(g: Game): void {
   expect(core(g).respawns).toBe(before + 1);
 }
 
-/** Get out of the search circle and wait the stars out. */
 function getAway(g: Game): void {
   onRoad(g, 120.5 + WANTED.searchRadius[4]! + 10);
   for (let i = 0; i < 60 * 240 && q(g).state === "active"; i++) run(g, 1);

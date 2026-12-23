@@ -1,8 +1,3 @@
-/**
- * Open-world sky: a gradient dome driven by the clock (day blue, sunset
- * glow, night navy), a sun disc with a halo, a moon, and stars that fade in at
- * night. Follows the camera so it is always at infinity.
- */
 import * as THREE from "three";
 import { rng } from "../../assets/hash";
 import type { DayLight } from "./daynight";
@@ -27,10 +22,10 @@ export class OpenSky {
         uMoon: { value: new THREE.Vector3(0, 1, 0) },
         uMoonVis: { value: 0 },
       },
-      vertexShader: /* glsl */ `
+      vertexShader: `
         varying vec3 vDir;
         void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: /* glsl */ `
+      fragmentShader: `
         uniform vec3 uTop, uHor, uFog, uSun, uMoon;
         uniform float uSunVis, uMoonVis;
         varying vec3 vDir;
@@ -78,7 +73,6 @@ export class OpenSky {
     this.stars.visible = l.stars > 0.02;
   }
 
-  /** D2: the dome's radius (tiles); it follows the camera, so only the far plane cares. */
   setRadius(r: number): void {
     const k = r / 800;
     if (this.group.scale.x !== k) this.group.scale.setScalar(k);

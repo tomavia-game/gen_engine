@@ -4,7 +4,6 @@ import { REVISION_LIMITS, type GameSpec } from "@gen/spec";
 import { readFileSync } from "node:fs";
 import { diffSpecs } from "./diff";
 
-/** The repository root, for the study's stored bundles. */
 const ROOT = new URL("../../../../", import.meta.url);
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -20,7 +19,6 @@ const edit = (spec: GameSpec, f: (s: GameSpec) => void): GameSpec => {
 describe("diffSpecs: what a revision changed, in plain words", () => {
   it("says nothing when nothing a player could notice differs", () => {
     for (const spec of Object.values(FIXTURES)) expect(diffSpecs(spec, clone(spec))).toEqual([]);
-    // Art picks and bookkeeping are not changes the creator asked for.
     const art = edit(top, (s) => {
       s.player.look.asset = "hero_fox_01";
       s.player.look.hue = 30;
@@ -60,9 +58,7 @@ describe("diffSpecs: what a revision changed, in plain words", () => {
     const lines = diffSpecs({ ...top, meta: { ...top.meta, difficulty: "standard" } }, softer);
     expect(lines.some((l) => /is easier to beat\.$/.test(l))).toBe(true);
     expect(lines).toContain("The whole game is easier now.");
-    // Only their power moved: said as how hard they hit (dials.ts, "hit harder").
     expect(lines.some((l) => /enemies are harder to fight|is harder to fight|hits? harder now/.test(l))).toBe(true);
-    // Counts of things may appear ("7 enemies are harder to fight"); amounts of change never do.
     for (const l of lines.filter((x) => /easier|harder/.test(x))) {
       expect(l, l).not.toMatch(/\b(tiers?|toughness|power|percent)\b|%|[+-]\d/);
       if (/ is (easier|harder)/.test(l)) expect(l, l).not.toMatch(/\d/);
@@ -78,7 +74,6 @@ describe("diffSpecs: what a revision changed, in plain words", () => {
       d.nodes[0]!.text = "Something new to say.";
     });
     const lines = diffSpecs(city, after);
-    // Steps were only dropped: the one left is not called new (issue #200).
     expect(lines).toContain(`The mission "${m.title}" now has 1 step: ${m.stages[0]!.text.replace(/[.!]+$/, "")}.`);
     expect(lines.join(" ")).not.toMatch(/new steps/);
     expect(lines.some((l) => /^Rewrote what .+ says?/.test(l))).toBe(true);
@@ -91,7 +86,6 @@ describe("diffSpecs: what a revision changed, in plain words", () => {
     const lines = diffSpecs(v1, v2);
     expect(lines).toContain(`The quest "Guard the Pumpkin Patch" has a changed step: Survive 9 waves in the Pumpkin Patch.`);
     expect(lines.join(" ")).not.toMatch(/new steps|Reach Stag Hill through/);
-    // A step added keeps the old ones out of the "new" list.
     const add = edit(v1, (s) => { s.quests[0]!.stages.push({ ...clone(s.quests[0]!.stages[0]!), text: "Light every lantern", objective: { ...s.quests[0]!.stages[0]!.objective, n: 2 } }); });
     expect(diffSpecs(v1, add)).toContain(`The quest "Guard the Pumpkin Patch" now has 4 steps, one of them new: Light every lantern.`);
   });
@@ -127,13 +121,11 @@ describe("diffSpecs: what a revision changed, in plain words", () => {
 
   it("says one line per biased boss, in the bias's direction, and never puts an article before a person's name", () => {
     const boss = side.bosses[0]!;
-    // Tiers say harder (a rebuild drift), the bias says easier: the bias is what the player feels.
     const after = edit(side, (s) => { s.bosses[0]!.toughness = Math.min(5, boss.toughness + 1); });
     const lines = diffSpecs(side, after, { bossFeel: { [boss.id]: "easier" } });
     expect(lines.filter((l) => l.includes("to beat"))).toHaveLength(1);
     expect(lines.join(" ")).toMatch(/easier to beat/);
     expect(lines.join(" ")).not.toMatch(/harder/);
-    // A boss who is also a character of the game is a person: "Silas Crane", not "the Silas Crane".
     const person = edit(side, (s) => { s.bosses[0]!.name = "Silas Crane"; s.npcs[0]!.name = "Silas Crane"; });
     const harder = edit(person, (s) => { s.bosses[0]!.toughness = Math.min(5, boss.toughness + 1); });
     expect(diffSpecs(person, harder, { bossFeel: { [boss.id]: "harder" } })).toContain("Silas Crane is harder to beat.");

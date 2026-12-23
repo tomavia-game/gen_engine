@@ -1,8 +1,3 @@
-/**
- * trader: a wandering trader stops for a while and sells one thing no shop in the game
- * sells, at ECONOMY.price[LIFE.traderPrice]. Facing them offers "Buy ..." with the price.
- * Done when the player bought something before the trader moves on, missed otherwise.
- */
 import { ECONOMY, LIFE, type GameSpec } from "@gen/spec";
 import { giveItem } from "../../../logic/items";
 import type { EventImpl } from "./kit";
@@ -14,7 +9,6 @@ import { indefinite } from "../../../guide/words";
 
 const KINDS = ["consumable", "ammo", "weapon", "material", "tool"];
 
-/** What a trader sells: the first useful item no NPC shop sells, else the first consumable. */
 export function traderItem(spec: GameSpec): string {
   const sold = new Set(spec.npcs.flatMap((n) => n.shop.map((s) => s.item)));
   for (const kind of KINDS) {

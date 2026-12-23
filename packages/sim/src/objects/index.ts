@@ -1,14 +1,3 @@
-/**
- * World objects, keyed by OBJECT_TYPES id. An object is an entity of kind
- * "object" whose `variant` is its type and whose `obj` bag holds its resolved
- * parameters and state. Persistent state (opened, broken, lit, toggled) is
- * mirrored into the area memory under the spawn uid so it survives leaving the
- * area and save/load.
- *
- * Doors, breakables, push blocks and ladders write into the collision grid.
- * Moving and falling platforms are one-way-from-above solids handled by the
- * collision code through `g.platforms`.
- */
 import { DEFEND_TARGET_HP, FAIR, Flag, SIM_DEFEND, t5, Tile, type Spawn, type WorldObject } from "@gen/spec";
 import type { Entity } from "../entity";
 import { setAnim, setFlag, Team } from "../entity";
@@ -35,17 +24,12 @@ const definiteName = (name: string) => capitalize(definite(name));
 export interface ObjectImpl {
   init(g: Game, e: Entity): void;
   update?(g: Game, e: Entity): void;
-  /** Can the player use it right now (shows Flag.Interactable)? */
   canUse?(g: Game, e: Entity): boolean;
   use?(g: Game, e: Entity): void;
-  /** Hit by a player attack. Return true if it reacted. */
   hit?(g: Game, e: Entity, dmg: number, element: string): boolean;
-  /** Re-apply grid writes after a save is loaded. */
   restore?(g: Game, e: Entity): void;
   onBreak?(g: Game, e: Entity): void;
 }
-
-/* ------------------------------------------------------------- utilities */
 
 function persist(g: Game, e: Entity, key: string, value: unknown): void {
   e.obj![key] = value;
@@ -58,7 +42,6 @@ function evt(g: Game, e: Entity, state: "open" | "close" | "on" | "off" | "break
   g.emit({ t: "object", id: e.id, ref: e.ref, type: e.variant, state, x: e.x, y: g.side ? e.y - e.h / 2 : e.y });
 }
 
-/** Tile cells covered by an object's box. */
 function cells(g: Game, e: Entity): number[] {
   const out: number[] = [];
   const x0 = Math.floor(e.x - e.w / 2 + 0.01);
@@ -94,7 +77,6 @@ function hurtByHazard(g: Game, e: Entity): void {
   hurtPlayer(g, e.obj!.dmg ?? hazardDmg(g), { source: e.id, element: e.element, kb: 6, dirX: Math.sign(dx) || 1, dirY: g.side ? 0 : Math.sign(p.y - e.y), kind: "contact" });
 }
 
-/** Position along a polyline path, ping-ponging, u in 0..1 over one period. */
 function pathPos(path: { x: number; y: number }[], u: number): { x: number; y: number } {
   if (path.length === 1) return path[0]!;
   const s = u < 0.5 ? u * 2 : 2 - u * 2;
@@ -114,25 +96,20 @@ function pathPos(path: { x: number; y: number }[], u: number): { x: number; y: n
   return path[path.length - 1]!;
 }
 
-/** Rhythm helper: phase 0..1 through the object's period, offset by its id so rows desync. */
 function rhythm(g: Game, e: Entity): number {
   const period = e.obj!.period || 3;
   return ((g.d.playTime + (e.obj!.offset ?? 0)) % period) / period;
 }
 
-/* ---------------------------------------------------------------- doors */
-
 function doorShouldOpen(g: Game, e: Entity): boolean {
   const o = e.obj!;
   if (o.sealed) {
-    // Never shut a sealed room's door with the player on its outer side (knocked back into the doorway).
     const room = o.sealRoom ? g.area.rooms.find((r) => r.id === o.sealRoom) : undefined;
     return !!room && outsideDoor(g, e, room) && !!o.open;
   }
   if (o.forced === "open") return true;
   if (o.forced === "close") return false;
   if (o.unlocked) return true;
-  // A gateless door that belongs to a room only closes while that room is sealed.
   if (!o.gate) return !!o.opened || !!o.sealRoom;
   return gateOpen(g, o.gate, e);
 }
@@ -140,7 +117,7 @@ function doorShouldOpen(g: Game, e: Entity): boolean {
 function setDoor(g: Game, e: Entity, open: boolean): void {
   const o = e.obj!;
   if (o.open === open) return;
-  if (!open && playerTouches(g, e, 0)) return; // never close on the player
+  if (!open && playerTouches(g, e, 0)) return;
   o.open = open;
   writeCells(g, e, open ? null : Tile.Solid);
   setAnim(e, open ? "open" : "closed");
@@ -151,8 +128,6 @@ export function setDoorSealed(g: Game, e: Entity, sealed: boolean): void {
   e.obj!.sealed = sealed;
   setDoor(g, e, doorShouldOpen(g, e));
 }
-
-/* ------------------------------------------------------------ the table */
 
 const solidBlock = (g: Game, e: Entity) => writeCells(g, e, Tile.Solid);
 
@@ -180,12 +155,11 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
   door: {
     init(g, e) {
       const o = e.obj!;
-      o.open = !doorShouldOpen(g, e); // force the first setDoor to write
+      o.open = !doorShouldOpen(g, e);
       setDoor(g, e, doorShouldOpen(g, e));
     },
     update(g, e) {
       const o = e.obj!;
-      // Keys open by walking up to the door with the key.
       if (!o.open && o.gate?.kind === "key" && !o.unlocked && !o.sealed && gateOpen(g, o.gate, e) && playerNear(g, e, 0.6)) {
         gateConsume(g, o.gate);
         persist(g, e, "unlocked", true);
@@ -193,9 +167,6 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
         g.signal("interact", e.ref, 0);
       }
       setDoor(g, e, doorShouldOpen(g, e));
-      // A gated door opens as soon as its gate is met, wherever the player stands (a key made two districts
-      // away, a game loaded with the key held). Walking up to it is still the player opening it: the use
-      // counts once, or "Open the Lair Door" would never end for a door that already stands open.
       if (o.open && o.gate && !o.unlocked && !o.sealed && !g.d.used[e.ref] && playerNear(g, e, 0.6)) {
         countUse(g, e);
         g.signal("interact", e.ref, 0);
@@ -264,9 +235,6 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       o.cx = o.sx;
       o.cy = o.sy;
       if (o.px !== undefined) {
-        // Top view: a block left anywhere but on a plate is back at its start
-        // when the player returns, so a block shoved into a corner never
-        // blocks the puzzle for good (regional games have no saves to fall back on).
         if (g.side || plateAt(g, o.px, o.py)) {
           o.cx = o.px;
           o.cy = o.py;
@@ -343,8 +311,6 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       if (!playerTouches(g, e, -0.6)) return;
       const cp = g.d.checkpoint;
       if (cp.area === g.area.id && cp.x === e.x && cp.y === e.y) {
-        // The one the player already rests at (the start, or a save from before touches counted): touching
-        // it counts once, so a stage that names it does not wait for a trip to another and back.
         if (!g.d.used[e.ref]) countUse(g, e);
         return;
       }
@@ -352,7 +318,6 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       for (const x of g.d.state.entities as Entity[]) if (x.variant === "checkpoint" && x !== e) setAnim(x, "off");
       setAnim(e, "on");
       evt(g, e, "on");
-      // A checkpoint is used by touching it: that is its count toward an `activate` stage.
       countUse(g, e);
       g.signal("interact", e.ref, 0);
     },
@@ -380,11 +345,6 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       requestTransition(g, to, o.toAnchor || `from:${g.area.regionId}`);
     },
   },
-  /**
-   * A pickup object becomes a pickup entity (see spawnObject). A hidden one stays an object until it is
-   * revealed; then this turns it into the item where it stood (the detective case: a clue a conversation
-   * reveals was lying in plain sight from the start, so the clue order broke).
-   */
   pickup: {
     init(g, e) {
       const item = e.obj?.item ?? "";
@@ -397,8 +357,6 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
     init(_g, e) {
       setAnim(e, e.obj!.used ? "on" : "off");
     },
-    // An altar takes its own item once; it also receives whatever an active
-    // quest asks to be delivered to it, as often as the delivery needs.
     canUse: (g, e) => (!e.obj!.used && altarReady(g, e) && !deliveryWanted(g, e.ref, false)) || (gateOpen(g, e.obj!.gate, e) && deliveryWanted(g, e.ref)),
     use(g, e) {
       const o = e.obj!;
@@ -406,7 +364,6 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
         tryDeliver(g, e.ref);
         evt(g, e, "use");
         g.signal("interact", e.ref, 0);
-        // The altar's own use (its item, its flag) follows once nothing more is owed to it.
         if (o.used || deliveryWanted(g, e.ref, false) || !altarReady(g, e)) return;
       }
       gateConsume(g, o.gate);
@@ -418,7 +375,6 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       setAnim(e, "on");
       evt(g, e, "use");
       e.light = 4;
-      // Its flag is set on use, as the static solver and compile assume.
       if (o.flag) setFlagValue(g, o.flag, true);
       countUse(g, e);
       g.signal("interact", e.ref, 0);
@@ -478,7 +434,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
     update(g, e) {
       const o = e.obj!;
       const u = rhythm(g, e);
-      const tellAt = 0.5 - Math.max(FAIR.minTell, 0.5) / o.period; // warn at least 0.5 s before firing
+      const tellAt = 0.5 - Math.max(FAIR.minTell, 0.5) / o.period;
       const dir = o.dir ?? (g.side ? -Math.PI / 2 : 0);
       const ox = e.x;
       const oy = g.side ? e.y - e.h / 2 : e.y;
@@ -491,7 +447,6 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
           evt(g, e, "on");
         }
         e.light = 2.5;
-        // Damage along the jet.
         const p = g.player;
         const py = g.side ? p.y - p.h / 2 : p.y;
         const dx = p.x - ox;
@@ -512,7 +467,6 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       e.team = Team.Hostile;
       o.period ||= 3;
       if (o.travel > 0 && g.side) {
-        // World convention: a crusher is placed where it lands, and props.h is how far it travels.
         e.h = 1;
         o.drop = o.travel;
         o.topY = e.y - o.travel;
@@ -525,7 +479,6 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
     update(g, e) {
       const o = e.obj!;
       const u = rhythm(g, e);
-      // 0..0.55 rest at top, tell from 0.55, slam at 0.75, hold, rise from 0.85
       const tellStart = 0.75 - Math.max(FAIR.minTell, 0.45) / o.period;
       let off = 0;
       if (u >= tellStart && u < 0.75) {
@@ -579,7 +532,6 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       o.always = true;
       o.t = o.t ?? 0;
       o.period ||= 4;
-      // World convention: side-view platform positions and path points are the top-centre of the platform.
       if (g.side) topToFeet(e);
       if (!o.path?.length) o.path = [{ x: e.x, y: e.y }, { x: e.x + 4, y: e.y }];
       else if (g.side) o.path = o.path.map((p: { x: number; y: number }) => ({ x: p.x, y: p.y + e.h }));
@@ -636,7 +588,6 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       const o = e.obj!;
       o.hittable = !!o.hostile;
       o.always = true;
-      // A guarded pylon is as sturdy as its region's tier (SIM_DEFEND; a stored game keeps the 40 it was verified with).
       const sturdy = !o.hostile && (g.spec.meta.sim ?? 1) >= SIM_DEFEND;
       e.hp = e.maxHp = o.hp ?? (sturdy ? t5(DEFEND_TARGET_HP, regionDifficulty(g)) : 40);
       e.light = 2;
@@ -647,13 +598,11 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
     update(g, e) {
       const o = e.obj!;
       if (o.hostile) return;
-      // A defend target: hostile bodies touching it wear it down.
       if ((o.hurtT ?? 0) > g.d.playTime) return;
       for (const x of g.d.state.entities as Entity[]) {
         if (!x.alive || x.team !== Team.Hostile || x.dmg <= 0 || x.kind === "object") continue;
         if (overlap(g, x, e, 0)) {
           o.hurtT = g.d.playTime + 0.6;
-          // The target of an active defend stage does not break: the stage starts again (logic/defend.ts).
           if (e.hp <= x.dmg && defendFalls(g, e)) break;
           damage(g, e, x.dmg, { source: x.id, element: "none", kb: 0, dirX: 0, dirY: 0 });
           break;
@@ -681,9 +630,6 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
   },
 };
 
-/* --------------------------------------------------------- object helpers */
-
-/** Side view: move an object placed by its top-centre so its y is the bottom of its box like every other entity. */
 function topToFeet(e: Entity): void {
   if (e.obj!.placed) return;
   e.obj!.placed = true;
@@ -714,21 +660,13 @@ function igniteTorch(g: Game, e: Entity): void {
   countUse(g, e);
 }
 
-/** The altar's own use is possible: its gate is open and the player holds the item it takes. */
 function altarReady(g: Game, e: Entity): boolean {
   const o = e.obj!;
   return gateOpen(g, o.gate, e) && (!o.item || (g.d.state.player.inventory[o.item] ?? 0) > 0);
 }
 
-/**
- * Object types whose use handler does not count itself (a switch, a plate, an altar and a torch count when
- * they turn on; a checkpoint when it is touched; a breakable and a pylon when they break). Every object a
- * stage may name counts toward an `activate` objective: "Use the Den Door Portal" or "Open the Shore Chest"
- * would otherwise never end.
- */
 const COUNTS_ON_USE = new Set(["chest", "door", "sign", "portal", "campfire"]);
 
-/** Count a use toward `activate` objectives, by object id and by type. */
 function countUse(g: Game, e: Entity): void {
   g.d.used[e.ref] = (g.d.used[e.ref] ?? 0) + 1;
   if (e.ref !== e.variant) g.d.used[e.variant] = (g.d.used[e.variant] ?? 0) + 1;
@@ -753,7 +691,6 @@ function moveBlock(g: Game, e: Entity, dx: number, dy: number): void {
   evt(g, e, "use");
 }
 
-/** Top view: a pressure plate covers cell (cx, cy). */
 function plateAt(g: Game, cx: number, cy: number): boolean {
   for (const sp of g.area.spawns) {
     if (sp.kind !== "object" || Math.floor(sp.x) !== cx || Math.floor(sp.y) !== cy) continue;
@@ -763,12 +700,6 @@ function plateAt(g: Game, cx: number, cy: number): boolean {
   return false;
 }
 
-/**
- * Top view: the block rests off every plate, the area has a plate, and no
- * sequence of pushes brings the block onto one (a push needs the cell ahead
- * free and the cell behind standable, as for the player). Such a block can
- * never help again where it stands, so it goes back to its start cell.
- */
 function blockStuck(g: Game, e: Entity): boolean {
   const o = e.obj!;
   const plates = new Set<number>();
@@ -797,7 +728,6 @@ function blockStuck(g: Game, e: Entity): boolean {
 
 const PUSH_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 
-/** Slide a stuck block back to its start cell once the player has stepped away and the cell is clear. */
 function resetBlock(g: Game, e: Entity): boolean {
   const o = e.obj!;
   const p = g.player;
@@ -840,7 +770,6 @@ function pushingInto(g: Game, p: Entity, cx: number, cy: number, dx: number, dy:
   return Math.abs(edge - face) < 0.08 && p.x + p.w / 2 > cx + 0.05 && p.x - p.w / 2 < cx + 1 - 0.05;
 }
 
-/** Spawn region id -> first area of that region. */
 export function areaForRegion(g: Game, region: string): string {
   if (!region) return "";
   if (g.world.areas[region]) return region;
@@ -848,18 +777,12 @@ export function areaForRegion(g: Game, region: string): string {
   return "";
 }
 
-/* -------------------------------------------------------------- lifecycle */
-
 export function spawnObject(g: Game, sp: Spawn): Entity | null {
   const def: WorldObject | undefined = sp.objectType ? undefined : g.spec.objects.find((o) => o.id === sp.ref);
   const type = def?.type ?? sp.objectType ?? sp.ref;
   const props = sp.props ?? {};
   if (type === "pickup") {
     const item = props.item ?? def?.item ?? "";
-    // A hidden pickup waits, as a hidden object, for its reveal (the pickup impl's init turns it into the item).
-    // One that nothing in the game reveals lies in the open as it always did: "hidden" was the model's word for
-    // tucked away, and waiting for a reveal that never comes would take the item out of the game (a stored
-    // peaceful garden needed its Hidden Moonseed to open the Moon Terrace).
     const waits = (props.hidden ?? def?.hidden ?? false) && revealed(g).has(def?.id ?? sp.ref) && !(sp.uid && memory(g, g.area.id).objs[sp.uid]?.revealed);
     if (!waits) return item ? spawnPickup(g, item, sp.x, sp.y, 1) : null;
   }
@@ -903,7 +826,6 @@ export function spawnObject(g: Game, sp: Spawn): Entity | null {
   return e;
 }
 
-/** Make a hidden object appear (the "reveal" action). */
 export function revealObject(g: Game, e: Entity): void {
   if (!e.obj?.hidden) return;
   e.obj.hidden = false;
@@ -923,7 +845,6 @@ export function hitObject(g: Game, e: Entity, dmg: number, element: string, _sou
   return OBJECT_IMPLS[e.variant]?.hit?.(g, e, dmg, element) ?? false;
 }
 
-/** Called by kill() for objects with health (breakables, pylons). */
 export function objectBroken(g: Game, e: Entity, _killer: number): void {
   const o = e.obj;
   if (!o) {
@@ -937,13 +858,9 @@ export function objectBroken(g: Game, e: Entity, _killer: number): void {
   evt(g, e, "break");
   if (o.item) spawnPickup(g, o.item, e.x, e.y - (g.side ? 0.3 : 0), 1);
   g.remove(e);
-  // Regional games only: in an open world the extra signal (a quest pass in the tick an object breaks) shifted
-  // how published worlds play (round B's ringside couriers, mission valve_locks); missions there read a
-  // broken object by polling (open/missions/fails.ts).
   if (!g.spec.open) g.signal("object_destroyed", e.ref, 0);
 }
 
-/** Force a door or object open or closed (rule actions). */
 export function forceObject(g: Game, e: Entity, open: boolean): void {
   if (e.variant === "door") {
     persist(g, e, "forced", open ? "open" : "close");
@@ -956,8 +873,6 @@ export function forceObject(g: Game, e: Entity, open: boolean): void {
     if (open && !e.obj!.lit) igniteTorch(g, e);
   } else setAnim(e, open ? "open" : "closed");
 }
-
-/* ---------------------------------------------------------------- update */
 
 export function updatePlatform(g: Game, e: Entity): void {
   const o = e.obj!;
@@ -1008,7 +923,6 @@ export function updatePlatform(g: Game, e: Entity): void {
   for (const r of g.d.state.entities as Entity[]) if (r.kind === "enemy" && r.groundRef === e.id) carry(g, e, r, dx, dy);
 }
 
-/** Move a rider with its platform, keeping it glued to the top surface. */
 function carry(g: Game, plat: Entity, r: Entity, dx: number, dy: number): void {
   if (r.groundRef !== plat.id) return;
   const hits = moveBody(g.grid, null, r, dx, dy < 0 ? dy : 0, 0);
@@ -1016,7 +930,6 @@ function carry(g: Game, plat: Entity, r: Entity, dx: number, dy: number): void {
   r.groundRef = plat.id;
 }
 
-/** Falling platforms come back a few seconds after they fall. */
 function respawnPlatform(g: Game, e: Entity): void {
   const o = e.obj!;
   if (o.st !== "gone") return;
@@ -1065,7 +978,6 @@ function updatePickup(g: Game, e: Entity): void {
     e.x += (dx / d) * sp * g.dt;
     e.y += (dy / d) * sp * g.dt;
   } else if (g.side && o.fall) {
-    // Dropped loot falls to the ground.
     e.vy = Math.min(14, e.vy + 30 * g.dt);
     e.mask = 16;
     const hits = moveBody(g.grid, g.platforms, e, 0, e.vy * g.dt, 0);
@@ -1073,23 +985,12 @@ function updatePickup(g: Game, e: Entity): void {
   }
 }
 
-/* --------------------------------------------------------------- interact */
-
-/** Choose what the player could use now (Flag.Interactable) and use it on a buffered Interact. */
-/**
- * Open worlds (#16): what the player is sent to wins the E press whenever it is in reach (the guide's
- * line says "walk up to her and press E", so E must be hers even with someone else standing nearer: in
- * a round B game another person a step closer took E for two minutes). Then people, then objects, with
- * signs last, as weights on the squared distance, so among those something much nearer still wins.
- * Regional games keep the plain nearest-first choice.
- */
 function openPull(e: Entity, goal: number): number {
   if (e.id === goal) return 0;
   if (e.kind === "npc") return 0.5;
   return e.variant === "sign" ? 3 : 1;
 }
 
-/** The entity the guide or an active quest's target points at in this area, -1 for none. */
 function goalEntity(g: Game): number {
   const s = g.d.state;
   const t = s.guide?.target;
@@ -1104,8 +1005,6 @@ export function interactPass(g: Game): void {
   let best: Entity | null = null;
   let bd = Infinity;
   const look = g.input.look !== undefined && Number.isFinite(g.input.look) && !g.side ? g.input.look : undefined;
-  // #28: between people in reach, the one the next step is about answers (regional games; the
-  // open world's prompt stack orders its own choices).
   const wanted = g.spec.open ? -1 : g.d.state.guide?.target?.entity ?? -1;
   const list = g.d.state.entities as Entity[];
   const goal = g.spec.open ? goalEntity(g) : -1;
@@ -1124,7 +1023,6 @@ export function interactPass(g: Game): void {
     }
     if (!ok) continue;
     let d = (e.x - p.x) ** 2 + (e.y - p.y) ** 2;
-    // F1: with a chase or first-person camera, what is in front wins over what is nearer beside or behind.
     if (look !== undefined) d *= 1 + 2 * (1 - (d > 1e-6 ? ((e.x - p.x) * Math.cos(look) + (e.y - p.y) * Math.sin(look)) / Math.sqrt(d) : 1));
     if (e.kind === "npc" && e.id === wanted) d = -1;
     if (g.spec.open) d *= openPull(e, goal);
@@ -1143,7 +1041,6 @@ export function interactPass(g: Game): void {
     P.interactBuf = 0;
     if (best.kind === "npc") interactNpc(g, best);
     else {
-      // Counted first, so the handler's own "interact" signal already sees it.
       if (COUNTS_ON_USE.has(best.variant)) countUse(g, best);
       OBJECT_IMPLS[best.variant]!.use!(g, best);
     }
@@ -1153,7 +1050,6 @@ export function interactPass(g: Game): void {
 export { kill };
 
 const REVEALED = new WeakMap<object, Set<string>>();
-/** Object ids some `reveal` action of the spec names (rules, quest stages and rewards, conversations). */
 function revealed(g: Game): Set<string> {
   let set = REVEALED.get(g.spec);
   if (set) return set;

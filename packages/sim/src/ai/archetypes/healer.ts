@@ -1,10 +1,3 @@
-/**
- * healer: never fights. It keeps at least KEEP_AWAY tiles from the player
- * (fleeing when closer) while drifting toward wounded allies. When one is
- * within its heal radius it shows a circle telegraph of that radius around
- * itself, then every wounded ally inside (not itself, not bosses) regains a
- * share of its health. Emits an "attack" event of kind "heal" at each ally.
- */
 import { setAnim, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import type { Archetype } from "../registry";
@@ -67,7 +60,6 @@ export const healer: Archetype = {
     else {
       const w = wounded(e, g, 8);
       if (w && Math.hypot(w.x - e.x, centerY(g, w) - centerY(g, e)) > HEAL_R * 0.6) {
-        // Go to the ally, but never step toward the player inside KEEP_AWAY.
         const tx = w.x;
         const ty = centerY(g, w);
         const toward = (tx - e.x) * e.ai.pdx + (ty - centerY(g, e)) * e.ai.pdy > 0;

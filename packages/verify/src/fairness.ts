@@ -1,8 +1,3 @@
-/**
- * Fairness floors and balance sanity, computed from the tier tables in
- * tuning.ts. These are static estimates; auto-balance (a later stage) tunes
- * the real numbers from playtests.
- */
 import {
   BOSS_HP, BOSS_TELL_TIME, DIFFICULTY_SETTING, ENEMY_HP, ENEMY_TELL_TIME, FAIR, WEAPON_DAMAGE,
   difficultyHpMul, t5, type GameSpec,
@@ -10,14 +5,11 @@ import {
 import type { Ctx } from "./context";
 import { outranges, startReach, standoff, waveRoster } from "@gen/sim/logic/roster";
 
-/** Patterns that never threaten the player on their own. */
 export const PASSIVE_PATTERNS = new Set(["enrage", "shield_phase"]);
 const NON_DAMAGING = new Set(["none", "heal_pulse"]);
 
-/** Hits to defeat beyond which a fight is a slog. */
 export const MAX_ENEMY_HITS = 20;
 export const MAX_BOSS_HITS = 120;
-/** Playthrough length (minutes) beyond which permadeath is harsh. */
 export const PERMADEATH_MINUTES = 20;
 
 export function fixBossPhases(ctx: Ctx): void {
@@ -38,7 +30,6 @@ export function fixBossPhases(ctx: Ctx): void {
   });
 }
 
-/** Best damage per hit the player can ever deal, or 0. */
 export function playerHitDamage(spec: GameSpec): number {
   const weaponIds = new Set([spec.player.primary, spec.player.secondary, spec.player.special].filter(Boolean));
   for (const it of spec.items) if (it.kind === "weapon" && it.ref) weaponIds.add(it.ref);
@@ -84,7 +75,6 @@ export function checkFairness(ctx: Ctx): void {
         `Set minion to another enemy id, e.g. ${spec.enemies.filter((x) => x.id !== e.id).map((x) => x.id).slice(0, 4).join(", ") || "(define one)"}.`);
       return;
     }
-    // Follow minion links; a loop back to a spawner or splitter multiplies forever.
     const chain = [e.id];
     let cur = ix.enemies.get(e.minion);
     while (cur && (cur.archetype === "spawner" || cur.archetype === "splitter")) {
@@ -98,7 +88,6 @@ export function checkFairness(ctx: Ctx): void {
     }
   });
 
-  // Can the player hurt what they must defeat?
   const dmg = playerHitDamage(spec);
   const mustFight = mustDefeat(spec);
   if (dmg === 0 && mustFight.length) {
@@ -129,7 +118,6 @@ export function checkFairness(ctx: Ctx): void {
     });
   }
 
-  // Tell floors: every tier must leave at least FAIR.minTell of warning.
   BOSS_TELL_TIME.forEach((t, i) => { if (t < FAIR.minTell) ctx.add("fair.tell_floor", "tuning.BOSS_TELL_TIME", `Boss tell for speed tier ${i + 1} is ${t}s, under the ${FAIR.minTell}s floor.`, "Raise the tuning table."); });
   ENEMY_TELL_TIME.forEach((t, i) => { if (t < FAIR.minTell) ctx.add("fair.tell_floor", "tuning.ENEMY_TELL_TIME", `Enemy tell for aggression tier ${i + 1} is ${t}s, under the ${FAIR.minTell}s floor.`, "Raise the tuning table."); });
 
@@ -141,7 +129,6 @@ export function checkFairness(ctx: Ctx): void {
   }
 }
 
-/** Fights the player cannot avoid, described for messages. */
 export function mustDefeat(spec: GameSpec): string[] {
   const out: string[] = [];
   for (const r of spec.regions) {
@@ -155,11 +142,6 @@ export function mustDefeat(spec: GameSpec): string[] {
   return out;
 }
 
-/**
- * Wave 1 must be answerable with the starting weapon: the sim's roster (sim logic/roster.ts)
- * keeps ranged enemies that stand off farther than the primary weapon reaches out of wave 1
- * of a multi-wave region whenever the mix has anything else. Reported when it has nothing else.
- */
 export function checkWaveOne(ctx: Ctx): void {
   const spec = ctx.spec;
   if (spec.open) return;

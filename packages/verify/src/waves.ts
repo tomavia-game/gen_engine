@@ -1,13 +1,3 @@
-/**
- * Wave games and defend stages (issues #9, #12).
- *
- * - Survive stages in a game with waves count waves cleared in the stage (the sim, logic/
- *   quests.ts): their targets must fit the waves the regions run.
- * - Every wave number in the game's text agrees with the spec's wave counts. With one wave
- *   count in the game a wrong number is corrected in code; otherwise it is reported.
- * - A defend stage needs something that can attack its target, and a target that can be
- *   attacked (a pylon), or the stage cannot be lost.
- */
 import type { GameSpec } from "@gen/spec";
 import type { Ctx } from "./context";
 import { collectText } from "./text";
@@ -17,18 +7,15 @@ const WORDS: Record<string, number> = {
   thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20,
 };
 const NUM = `(\\d+|${Object.keys(WORDS).join("|")})`;
-/** "9 waves", "all ten waves" (a count) and "wave 10" (a wave's number). */
 const COUNT_RE = new RegExp(`\\b${NUM}\\s+waves\\b`, "gi");
 const NUMBER_RE = new RegExp(`\\bwave\\s+${NUM}\\b`, "gi");
 
 const value = (s: string): number => WORDS[s.toLowerCase()] ?? Number(s);
 
-/** Regions that run waves, as the sim counts them (a waves setting and enemies to fill them). */
 export function waveRegionsOf(spec: GameSpec) {
   return spec.regions.filter((r) => !!r.waves && r.enemies.length > 0);
 }
 
-/** Wave counts the text may state: each region's count, their total, and every survive target and running total. */
 function validCounts(spec: GameSpec): Set<number> {
   const regions = waveRegionsOf(spec);
   const ok = new Set<number>(regions.map((r) => r.waves!.count));
@@ -62,12 +49,10 @@ function mentions(spec: GameSpec): WaveMention[] {
   return out;
 }
 
-/** Is this mention wrong for the spec? A count must be one the spec has; a wave's number must exist. */
 function wrong(m: WaveMention, counts: Set<number>, most: number): boolean {
   return m.kind === "count" ? !counts.has(m.said) : m.said < 1 || m.said > most;
 }
 
-/** A survive stage's line in a wave game must name its own n (issue #108): "Survive 9 waves" on a stage of 4 is wrong. */
 function stageCountMentions(spec: GameSpec): { path: string; n: number; list: WaveMention[] }[] {
   if (!waveRegionsOf(spec).length || spec.open) return [];
   const out: { path: string; n: number; list: WaveMention[] }[] = [];
@@ -84,7 +69,6 @@ function stageCountMentions(spec: GameSpec): { path: string; n: number; list: Wa
   return out;
 }
 
-/** Fix pass: wrong wave counts in survive stage lines become the stage's n; with a single wave count in the game, other wrong wave numbers in text are set to it. */
 export function fixWaveText(ctx: Ctx): void {
   const spec = ctx.spec;
   const regions = waveRegionsOf(spec);
@@ -119,7 +103,6 @@ function wordFor(n: number, like: string): string {
   return like[0] === like[0]!.toUpperCase() ? w[0]!.toUpperCase() + w.slice(1) : w;
 }
 
-/** Set a string at a spec path such as `quests[0].stages[1].text`. */
 function setAt(root: unknown, path: string, text: string): boolean {
   const keys = path.match(/[^.[\]]+/g) ?? [];
   let cur = root as Record<string, unknown>;
@@ -134,7 +117,6 @@ function setAt(root: unknown, path: string, text: string): boolean {
   return true;
 }
 
-/** Check pass: survive targets fit the waves, wave numbers in text agree, defend stages can be attacked. */
 export function checkWaves(ctx: Ctx): void {
   const spec = ctx.spec;
   const regions = waveRegionsOf(spec);
@@ -181,11 +163,6 @@ export function checkWaves(ctx: Ctx): void {
   }));
 }
 
-/**
- * A boss the quest names after survive stages in its region must not be fightable while the waves run
- * (issue #68). The top arena holds such a boss back until the last wave is cleared when its beat follows
- * the waves beat (worldgen top/arena.ts); any other order or layout puts it in the fight from the start.
- */
 export function bossHeldForWaves(spec: GameSpec, regionId: string): boolean {
   const r = spec.regions.find((x) => x.id === regionId);
   if (!r?.boss || !r.waves || !r.enemies.length || r.layout !== "top_arena") return false;
@@ -208,7 +185,6 @@ function checkBossAfterWaves(ctx: Ctx): void {
   }));
 }
 
-/** A wave's reward (an item a wave_cleared rule gives) that also lies in a chest can be had before the wave (issue #109). */
 function checkWaveRewards(ctx: Ctx): void {
   const spec = ctx.spec;
   const gifts = new Map<string, number>();
@@ -227,14 +203,8 @@ function checkWaveRewards(ctx: Ctx): void {
   });
 }
 
-/** Goal words that promise a defence. */
 const GUARD_RE = /\b(guard|guards|guarding|defend|defends|defending|protect|protects|protecting|keep\b[^.]{0,40}\bsafe)\b/i;
 
-/**
- * A defend game with nothing to defend (issue #69): the goal (goal sentence, tagline, twist or loop) says to guard
- * something, the game has pylons (the objects enemies can wear down), and no defend stage names one, so nothing
- * attacks them and nothing can be lost.
- */
 export function unguarded(spec: GameSpec): { said: string; pylons: GameSpec["objects"] } | null {
   const pylons = spec.objects.filter((o) => o.type === "pylon");
   if (!pylons.length) return null;

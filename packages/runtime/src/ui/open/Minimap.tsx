@@ -1,10 +1,3 @@
-/**
- * The circular minimap. Turns with the camera (north-up when the renderer reports no
- * yaw), zooms out with speed, and shows the streets, the route to the next step or
- * the player's waypoint, markers (pinned ones clamp to the rim) and the wanted search
- * circle. It follows the game every animation frame from the store, like the
- * waypoint, and draws onto one canvas without re-rendering React.
- */
 import { useEffect, useRef, type ReactElement } from "react";
 import { Tile, type Area, type SimState } from "@gen/spec";
 import { useHud } from "../context";
@@ -15,7 +8,6 @@ import { lockMarkers } from "./locks";
 import { fleshMarkers, restyleMarkers } from "./fleshMarkers";
 import { formatDistance } from "../waypoint";
 
-/** Tiles from the centre to the rim on foot and at full speed. */
 const REACH_FOOT = 30;
 const REACH_DRIVE = 62;
 export const ROUTE_COLOR = "#ffd23f";
@@ -27,7 +19,6 @@ export interface RouteInfo {
   own: boolean;
 }
 
-/** Memoised route: recomputed when the goal moves or the player has travelled a few tiles. */
 export function useRouteMemo() {
   return useRef<{ from: Pt; to: Pt; pts: Pt[]; at: number } | null>(null);
 }
@@ -59,7 +50,6 @@ export function Minimap({ onRoute }: { onRoute?(r: RouteInfo | null): void }): R
       if (!o || !mv || !mv.player || w <= 0) return;
       const room = mv.inside ? world.areas[s.areaId] : undefined;
       if (room) {
-        // Inside a building the city outside says nothing about where to go: show the room and its way out.
         const r = drawRoom(ctx, room, s, w, h, camera?.().yaw ?? 0, pal.dark);
         const key = r ? `${r.label}|${formatDistance(r.dist)}|false` : "";
         if (key !== lastRoute) {
@@ -72,7 +62,6 @@ export function Minimap({ onRoute }: { onRoute?(r: RouteInfo | null): void }): R
       if (mv.area.id === s.areaId) cc.sync(o.edits);
       if (explored.b64 !== o.explored) explored = { b64: o.explored, bits: decodeExplored(o.explored) };
       const fog = spec.open?.map === "full" || !o.explored ? null : explored.bits;
-      // Zoom out smoothly with speed so a car sees far enough ahead to turn in time.
       const speedK = o.vehicle && o.vehicle.maxSpeed > 0 ? Math.min(1, Math.abs(o.vehicle.speed) / o.vehicle.maxSpeed) : 0;
       const want = o.vehicle ? REACH_FOOT + (REACH_DRIVE - REACH_FOOT) * (0.45 + 0.55 * speedK) : REACH_FOOT;
       reach += (want - reach) * 0.06;
@@ -90,7 +79,6 @@ export function Minimap({ onRoute }: { onRoute?(r: RouteInfo | null): void }): R
       const ws = o.wanted?.search;
       if (ws && o.wanted && o.wanted.level > 0) drawSearch(ctx, cam, ws, o.wanted.searching && Math.floor(performance.now() / 450) % 2 === 0);
 
-      // Route: recompute when the goal or the nearest stretch of road changes.
       const goal = routeGoal(s, mv.area);
       let info: RouteInfo | null = null;
       if (goal) {
@@ -102,7 +90,6 @@ export function Minimap({ onRoute }: { onRoute?(r: RouteInfo | null): void }): R
         }
         const pts = [mv.player, ...memo.current!.pts.slice(1)];
         drawRoute(ctx, cam, pts, goal.own ? WAYPOINT_COLOR : ROUTE_COLOR, 3.5);
-        // Straight-line, like the on-screen marker, so the two never disagree.
         info = { label: goal.label, dist: Math.hypot(goal.at.x - mv.player.x, goal.at.y - mv.player.y), own: goal.own };
       }
       const key = info ? `${info.label}|${formatDistance(info.dist)}|${info.own}` : "";
@@ -111,7 +98,6 @@ export function Minimap({ onRoute }: { onRoute?(r: RouteInfo | null): void }): R
         routeCb.current?.(info);
       }
 
-      // Markers, least important first; pinned ones (target, waypoint) clamp to the rim.
       const rim = w / 2 - 10;
       const list = [...restyleMarkers(o.markers, s), ...lockMarkers(world, spec, s, mv.area), ...fleshMarkers(s, mv.area, fog)]
         .map((m) => ({ m, st: markerStyle(m.icon), p: markerPoint(mv.area, m, s.entities) }))
@@ -129,7 +115,6 @@ export function Minimap({ onRoute }: { onRoute?(r: RouteInfo | null): void }): R
       }
       drawPlayer(ctx, w / 2, h / 2, mv.dir + cam.rot, 7);
 
-      // North on the rim.
       const n = toScreen(cam, cam.cx, cam.cy - 1000);
       const nd = Math.hypot(n.x - w / 2, n.y - h / 2) || 1;
       const nx = w / 2 + ((n.x - w / 2) / nd) * (w / 2 - 8), ny = h / 2 + ((n.y - h / 2) / nd) * (h / 2 - 8);
@@ -153,14 +138,8 @@ export function Minimap({ onRoute }: { onRoute?(r: RouteInfo | null): void }): R
   return <canvas ref={canvasRef} className="gx-ow-minimap-canvas" aria-hidden />;
 }
 
-/**
- * The minimap inside an interior: the room's floor and walls fitted to the circle, the door out
- * in gold with an arrow and "Way out", markers in the room, and the player. Returns the route
- * readout: the door when the next target is outside, else the target in the room.
- */
 function drawRoom(ctx: CanvasRenderingContext2D, room: Area, s: SimState, w: number, h: number, yaw: number, dark: boolean): { label: string; dist: number } | null {
   const me = s.entities.find((e) => e.id === s.player.entity);
-  // Bounds of the walkable part, so a big solid margin does not shrink the room.
   let x0 = room.w, y0 = room.h, x1 = 0, y1 = 0;
   for (let y = 0; y < room.h; y++)
     for (let x = 0; x < room.w; x++)
@@ -191,7 +170,6 @@ function drawRoom(ctx: CanvasRenderingContext2D, room: Area, s: SimState, w: num
       ctx.fillRect(x - 0.02, y - 0.02, 1.04, 1.04);
     }
   ctx.restore();
-  // The way out: every exit to another area, in gold, with an arrow pointing out of the room.
   const exits = room.exits.filter((e) => e.toArea !== room.id);
   const target = s.guide?.target;
   const out = !target || target.area !== room.id;
@@ -208,7 +186,6 @@ function drawRoom(ctx: CanvasRenderingContext2D, room: Area, s: SimState, w: num
     ctx.fillRect(rx, ry, rw, rh);
     ctx.strokeRect(rx, ry, rw, rh);
     ctx.restore();
-    // Arrow from the room's middle through the door.
     const p = toScreen(cam, ex, ey), c = toScreen(cam, cx, cy);
     const ang = Math.atan2(p.y - c.y, p.x - c.x);
     ctx.save();
@@ -235,7 +212,6 @@ function drawRoom(ctx: CanvasRenderingContext2D, room: Area, s: SimState, w: num
     const p = toScreen(cam, e.rect.x + e.rect.w / 2, e.rect.y + e.rect.h / 2);
     drawLabel(ctx, "Way out", Math.max(34, Math.min(w - 34, p.x)), Math.max(12, Math.min(h - 12, p.y + (p.y > h / 2 ? -16 : 16))), "800 11px system-ui, sans-serif", "#ffd23f");
   }
-  // Markers and the target in the room.
   for (const m of s.open?.markers ?? []) {
     if (m.area !== room.id) continue;
     const p = toScreen(cam, m.x, m.y);

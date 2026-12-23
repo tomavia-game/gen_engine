@@ -1,30 +1,3 @@
-// Prove that each root cause in docs/study/ROOT-CAUSES.md is caught by its check: take the test files
-// an entry's "Check:" line names, as they are on the ref that holds the fix, copy only those tests
-// (and the test-only helpers, fixtures and study data they need) onto a clean checkout of the round's
-// base commit, run them there and record whether they fail.
-//
-//   node scripts/study/prove-causes.mjs [--only '#39,#58'] [--base f6758bc6]
-//        [--ref origin/claude/dazzling-turing-xmvez6] [--timeout 300] [--scratch <dir>]
-//        [--fix-check] [--cleanup] [--plan] [--report]
-//
-// Classes per entry:
-//   fails on the base      a named test fails there by assertion (or by an error that is not a
-//                          missing symbol); the check catches the cause
-//   passes on the base     every named test passes there: the test does not prove the cause
-//   cannot run there       the file cannot be collected or its tests stop on code the base lacks
-//                          (an import that does not resolve, a missing export)
-//   timed out on the base  the per-file cap (default 300 s) ran out first
-//   no test named          the Check line names no test file
-//   named test not found on any ref
-//
-// Nothing is cached between runs except the scratch worktree(s) under --scratch, which the script
-// creates when missing (`git worktree add`) and removes with --cleanup. Every test command goes through
-// scripts/heavy.sh, one at a time. Files gated behind GEN_OPEN_ACCEPTANCE are never run.
-// --only updates those entries' rows in docs/study/proof.json and PROOF.md and keeps the others.
-// --plan prints which files, refs and names each entry resolves to and runs nothing; --report
-// rewrites PROOF.md from proof.json.
-// --fix-check also runs, on a worktree of --ref, the files taken from --ref whose base run was short,
-// to record that they pass where the fix is.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { dirname, join, posix, resolve } from "node:path";
@@ -61,9 +34,6 @@ const gitOk = (args) => {
 };
 const log = (...a) => console.log(...a);
 
-// ---------------------------------------------------------------------------------------------
-// Parsing ROOT-CAUSES.md
-
 function parseEntries(text) {
   const entries = [];
   let fenced = false;
@@ -89,8 +59,6 @@ function parseEntries(text) {
       else if (n) [id, title] = [`(${n[1]})`, n[2]];
       else [id, title] = [h, h];
       const issues = [...id.matchAll(/#(\d+)/g)].map((x) => Number(x[1]));
-      // The file can hold two entries for one issue (a stream's own copy beside the collected one):
-      // each is proven on its own, the second keyed by its line.
       if (entries.some((e) => e.id === id)) id = `${id} (line ${lineNo})`;
       cur = { id, title, area, issues, line: lineNo, fields: {}, text: line + "\n" };
       entries.push(cur);
@@ -106,7 +74,6 @@ function parseEntries(text) {
 
 function branchHints(entry, first = "") {
   const found = [];
-  // Only the dash form (`-regional`) or the full branch name count, never the bare word.
   const re2 = new RegExp(`(?:claude/dazzling-turing-xmvez6-|(?<=[\\s\`(,;])-)(${STREAMS.join("|")})\\b`, "g");
   for (const src of [first, entry.fields.Fix || "", entry.fields.Check || "", entry.text]) {
     for (const m of src.matchAll(re2)) if (!found.includes(m[1])) found.push(m[1]);
@@ -114,7 +81,6 @@ function branchHints(entry, first = "") {
   return found;
 }
 
-// Tokens of a Check line in order: test files, double-quoted names, backticked strings.
 function tokenize(check) {
   const toks = [];
   const re = /`([^`]+)`|"([^"]+)"|“([^”]+)”|mutation case/g;
@@ -130,19 +96,14 @@ function tokenize(check) {
       else toks.push({ kind: "tick", value: s, at, end });
     } else toks.push({ kind: "quote", value: (m[2] ?? m[3]).trim(), at, end });
   }
-  // Bare (unquoted) test file paths.
   const bare = /(?<![`\w./-])([\w./-]*[\w-]+\.test\.ts)/g;
   while ((m = bare.exec(check))) {
     const inside = toks.some((t) => t.at <= m.index && m.index < t.end);
     if (!inside) toks.push({ kind: "file", value: m[1], at: m.index, end: bare.lastIndex });
   }
   toks.sort((a, b) => a.at - b.at);
-  // A double quote inside a quoted name (`the model's "ok" keeps`) splits it: keep long pieces only.
   return toks.filter((t) => t.kind !== "quote" || t.value.length >= 3);
 }
-
-// ---------------------------------------------------------------------------------------------
-// Refs and file lookup
 
 const treeCache = new Map();
 function testTree(ref) {
@@ -166,7 +127,6 @@ function refsFor(entry, first = "") {
   return { hinted, ordered: [REF, ...hinted, ...others].filter((r) => gitOk(["rev-parse", "--verify", "-q", r])) };
 }
 
-// Resolve a file mention (full path or a suffix such as `study-a.test.ts`, `human/split.test.ts`).
 function resolveFile(mention, entry, docPaths, refs, contextBefore) {
   const all = new Set();
   for (const r of refs) for (const p of testTree(r)) all.add(p);
@@ -188,14 +148,6 @@ function resolveFile(mention, entry, docPaths, refs, contextBefore) {
   return { paths: pool.slice(0, 3), note: `\`${mention}\` is ambiguous: ${pool.join(", ")}` };
 }
 
-// ---------------------------------------------------------------------------------------------
-// Copying a test onto the base
-
-// A file the harness may copy onto the base: a test file, a file under a testing/, fixtures/ or
-// __fixtures__/ folder, one named testkit or fixture(s), or a data file. A name that merely contains
-// "test" (playtest.ts) is source. Only a test-only file the base lacks is copied; a file the base has
-// keeps the base's copy, and a source file the base lacks is never copied (that is the "needs new
-// code" class: it is recorded as missing).
 const TEST_ONLY = (p) =>
   /\.test\.ts$/.test(p) ||
   /(^|\/)(testing|fixtures|__fixtures__)\//.test(p) ||
@@ -220,9 +172,6 @@ function resolveImport(ref, fromFile, spec) {
   return null;
 }
 
-// Copy `file` from `ref` into the scratch tree (over the base's copy when it has one), then,
-// recursively, the test-only files it imports that the base lacks. Returns what was copied and the
-// source files the test needs that are missing on the base.
 function stage(scratch, ref, file) {
   const copied = [];
   const missingSource = [];
@@ -238,15 +187,13 @@ function stage(scratch, ref, file) {
     if (!/\.(ts|tsx|mts|js|mjs)$/.test(path)) return;
     for (const spec of importsOf(buf.toString("utf8"))) {
       const onRef = resolveImport(ref, path, spec);
-      if (resolveImport(BASE, path, spec)) continue; // the base has it: the base's copy is used
+      if (resolveImport(BASE, path, spec)) continue;
       if (!onRef) continue;
       if (TEST_ONLY(onRef)) visit(onRef);
       else missingSource.push(onRef);
     }
   };
   visit(file);
-  // Fixtures read from disk rather than imported: what the ref added under a fixtures/ folder of
-  // the test's package.
   const pkg = /^(packages\/[^/]+|apps\/[^/]+)\//.exec(file);
   if (pkg) {
     let added = [];
@@ -254,7 +201,6 @@ function stage(scratch, ref, file) {
       added = git(["diff", "--name-only", "--diff-filter=A", BASE, ref, "--", pkg[1]])
         .split("\n")
         .filter((p) => {
-          // Only a fixtures folder beside the test or above it (dynamic/fixtures/ for dynamic/x.test.ts).
           const m = /^(.*)\/(?:fixtures|__fixtures__)\//.exec(p);
           return m && !seen.has(p) && (posix.dirname(file) + "/").startsWith(m[1] + "/");
         });
@@ -264,8 +210,6 @@ function stage(scratch, ref, file) {
   return { copied, missingSource: [...new Set(missingSource)] };
 }
 
-// Study data (bundles, reconstructions) the tests read from disk: every JSON under docs/study on the
-// ref that the base lacks.
 function stageStudyData(scratch, ref) {
   let added = [];
   try {
@@ -280,9 +224,6 @@ function stageStudyData(scratch, ref) {
   }
   return added.length;
 }
-
-// ---------------------------------------------------------------------------------------------
-// Scratch worktrees
 
 function ensureWorktree(dir, commit) {
   if (existsSync(join(dir, ".git"))) {
@@ -300,11 +241,7 @@ function resetWorktree(dir, commit) {
   execFileSync("git", ["clean", "-fdq"], { cwd: dir });
 }
 
-// ---------------------------------------------------------------------------------------------
-// Running
-
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-// A quoted name may elide words with "..." or "…"; apostrophes may be straight or curly.
 const namePattern = (s) =>
   s
     .split(/\s*(?:\.\.\.|…)\s*/)
@@ -363,7 +300,6 @@ function missingSymbol(msg) {
   return null;
 }
 
-// Is a symbol absent from the base's copy of the modules the test imports?
 function absentOnBase(scratch, file, symbol) {
   const src = readFileSync(join(scratch, file), "utf8");
   const importLine = [...src.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+["']([^"']+)["']/g)].find((m) =>
@@ -373,10 +309,8 @@ function absentOnBase(scratch, file, symbol) {
   return { module: importLine[2] };
 }
 
-// A verify code reads `area.snake_case`; file names and method calls do not count.
 const isCode = (m) => !/^(expected|object\.is|this\.|vi\.|node\.)/.test(m) && !/\.(test|js|ts|mjs|json)$/.test(m);
 
-// Verify codes (`object.chest_empty`) that a failing assertion names and that the base does not know.
 function newCodes(scratch, msg) {
   const out = [];
   for (const m of new Set((msg.match(/\b[a-z][a-z_]*\.[a-z][a-z_]+\b/g) || []).slice(0, 8))) {
@@ -390,8 +324,6 @@ function newCodes(scratch, msg) {
   return out;
 }
 
-// Mutation tables name cases by `name:`; a backticked verify code in a Check line means the case
-// whose literal carries it (a case's own `name:` starts its line; a made object's is inline).
 function caseNamesForCode(src, code) {
   const names = [];
   let i = -1;
@@ -418,7 +350,6 @@ async function proveFile(scratch, item) {
   out.missingSource = st.missingSource;
   out.onBase = existsAt(BASE, path) ? "modified" : "new";
 
-  // Optional (backticked) names count only when the file's source holds them as a string.
   const src = readFileSync(join(scratch, path), "utf8");
   const pats = [];
   for (const n of names) {
@@ -449,7 +380,6 @@ async function proveFile(scratch, item) {
     const re = new RegExp(namePattern(p.text));
     out.matched[p.from ? `${p.from} → ${p.text}` : p.text] = sel.filter((t) => re.test(t.title) || re.test(t.fullName)).length;
   }
-  // Names can be looked for only in a file that was collected.
   const collected = r.json && !collectError(r.json) && sel.length > 0;
   out.notFound = collected ? pats.filter((p) => p.kind === "quote" && out.matched[p.text] === 0).map((p) => p.text) : [];
   if (!collected) out.matched = {};
@@ -526,11 +456,6 @@ function collectError(json) {
 const selected = (json) =>
   json ? (json.testResults || []).flatMap((f) => f.assertionResults || []).filter((a) => a.status === "passed" || a.status === "failed") : [];
 
-// ---------------------------------------------------------------------------------------------
-// Entry plan and verdict
-
-// A Check line holds the original check and, where a stream added one, a "Base-seam check": a test
-// written to run on the base through code that existed there. The two are proven separately.
 const SEAM = /Base-seam check/;
 const checkPart = (entry, part) => {
   const c = entry.fields.Check || "";
@@ -541,8 +466,6 @@ const checkPart = (entry, part) => {
 
 function planEntry(entry, docPaths, part = "check") {
   const seam = part === "seam";
-  // In a base-seam sentence, parentheses carry what the test showed (error text, counts), not names,
-  // and only full paths name its files (a bare name there points back at the original check).
   const check = seam ? checkPart(entry, part).replace(/\([^()]*(?:\([^()]*\)[^()]*)*\)/g, "") : checkPart(entry, part);
   const raw = checkPart(entry, part);
   const { hinted, ordered } = refsFor(entry, seam ? raw : "");
@@ -553,15 +476,14 @@ function planEntry(entry, docPaths, part = "check") {
   );
   entry.fullPaths = toks.filter((t) => t.kind === "file" && t.value.startsWith("packages/")).map((t) => t.value);
   const problems = [];
-  const files = []; // { path, ref, names: [] }
-  const fileAt = []; // token index -> files entry
+  const files = [];
+  const fileAt = [];
   const explicitMutations = toks.some((t) => t.kind === "file" && /mutations\.test\.ts$/.test(t.value));
   for (const [i, t] of toks.entries()) {
     if (t.kind === "mutation" && !explicitMutations) t.kind = "file", (t.value = "packages/verify/src/mutations.test.ts"), (t.implicit = true);
     if (t.kind !== "file") continue;
     const before = check.slice(Math.max(0, t.at - 12), t.at).replace(/`/g, "");
     const res = resolveFile(t.value, entry, docPaths, ordered, before);
-    // A full path on no ref is still a file of the check (reported as missing or not pushed yet).
     if (!res.paths.length && t.value.startsWith("packages/")) res.paths = [t.value];
     else if (res.note) problems.push(res.note);
     fileAt[i] = [];
@@ -572,11 +494,8 @@ function planEntry(entry, docPaths, part = "check") {
       fileAt[i].push(f);
     }
   }
-  // Names go to the file mentioned just before them, or the next one when they lead into it ("... in `x.test.ts`").
   for (const [i, t] of toks.entries()) {
     if (t.kind !== "quote" && t.kind !== "tick") continue;
-    // A backticked string counts as a test name only when it reads like one (several words), or as a
-    // verify code a mutation table names; identifiers and single words do not.
     if (t.kind === "tick" && !(/\s/.test(t.value) && t.value.length >= 12 && !t.value.includes("/") && !/^\S+\.ts\b/.test(t.value)) && !/^[a-z_]+\.[a-z_]+$/.test(t.value)) continue;
     let target = null;
     const next = toks.findIndex((x, j) => j > i && x.kind === "file");
@@ -586,9 +505,6 @@ function planEntry(entry, docPaths, part = "check") {
     if (!target) for (let j = i + 1; j < toks.length; j++) if (fileAt[j]) { target = fileAt[j]; break; }
     for (const f of target || []) f.names.push({ kind: t.kind, text: t.value.replace(/[’]/g, "'") });
   }
-  // The ref for each file: the one (integration first, then the branches the entry names, then the
-  // others) whose copy holds most of the names the Check line gives for it, so a test added on a stream
-  // branch after its file reached integration is taken from where it is.
   for (const f of files) {
     const quoted = f.names.filter((n) => n.kind === "quote");
     let best = f.ref;
@@ -604,7 +520,6 @@ function planEntry(entry, docPaths, part = "check") {
     f.hinted = hinted.includes(best) || best === REF;
     if (best && !f.hinted) problems.push(`\`${f.path}\` taken from ${best.replace(/^origin\//, "")}, which the entry does not name`);
   }
-  // A base-seam test that the sentence names no test of: its tests that carry the entry's issue numbers.
   if (seam) for (const f of files) if (!f.names.some((n) => n.kind === "quote")) for (const n of entry.issues) f.names.push({ kind: "issue", text: `#${n}` });
   for (const f of files) if (!f.ref) f.pushed = /to be pushed|when (?:they are )?pushed/.test(raw) ? "not pushed yet" : "on no ref";
   return { files, problems, hinted };
@@ -624,9 +539,6 @@ function verdict(files, problems, part = "check") {
   if (!runnable.length) return "not run (acceptance only)";
   return "passes on the base";
 }
-
-// ---------------------------------------------------------------------------------------------
-// Report
 
 function writeReport(all) {
   const meta = { base: BASE, ref: REF, capSec: CAP, writtenBy: "scripts/study/prove-causes.mjs" };
@@ -732,8 +644,6 @@ function writeReport(all) {
   writeFileSync(OUT_MD, L.join("\n"));
 }
 
-// ---------------------------------------------------------------------------------------------
-
 async function main() {
   const text = readFileSync(DOC, "utf8");
   const entries = parseEntries(text);
@@ -743,7 +653,6 @@ async function main() {
   const todo = entries.filter(want);
   log(`${entries.length} entries in ROOT-CAUSES.md; proving ${todo.length} on ${BASE}`);
   if (flag("--report")) {
-    // Rewrite PROOF.md from proof.json without running anything.
     writeReport(JSON.parse(readFileSync(OUT_JSON, "utf8")).entries);
     log(`wrote ${OUT_MD}`);
     return;

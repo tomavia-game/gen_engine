@@ -1,4 +1,3 @@
-/** Region banners that repeat the region's name (#145), on the shipped round A bundles. */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";

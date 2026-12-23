@@ -1,20 +1,11 @@
-/**
- * Plain data behind the K1 clarity layer (clarity.ts): which point the beacon stands on,
- * where the chevrons of the route go, and which givers and places get an icon. Pure and
- * tested in Node; clarity.ts only draws it.
- */
 import type { MapMarker, SimState } from "@gen/spec";
 import { routeGoal, type Pt } from "../../../ui/open/geo";
 import type { Area } from "@gen/spec";
 
-/** Closer than this (tiles) to the goal, the route on the ground is not drawn: the beacon is enough. */
 export const RIBBON_MIN = 12;
-/** Chevrons are drawn along the first RIBBON_LEN tiles of the route, one every CHEVRON_STEP tiles. */
 export const RIBBON_LEN = 64;
 export const CHEVRON_STEP = 3;
-/** Skip the first tiles of the route, under the player's feet. */
 export const RIBBON_SKIP = 2.5;
-/** Icons over givers and places within this many tiles; at most ICON_MAX of them, nearest first. */
 export const ICON_RADIUS = 90;
 export const ICON_MAX = 12;
 
@@ -26,11 +17,9 @@ export interface BeaconGoal {
   x: number;
   y: number;
   label: string;
-  /** The entity it stands on, followed live. */
   entity?: number;
 }
 
-/** The guide's target when it is in this area (the beacon is the next step, never the player's own waypoint). */
 export function beaconGoal(state: SimState, area: Pick<Area, "id">): BeaconGoal | null {
   if (state.areaId !== area.id || state.mode === "won" || state.mode === "lost") return null;
   const t = state.guide?.target ?? null;
@@ -42,7 +31,6 @@ export function beaconGoal(state: SimState, area: Pick<Area, "id">): BeaconGoal 
   return { x: t.x, y: t.y, label: t.label };
 }
 
-/** Where the ground route leads: the same goal as the minimap's route (a waypoint the player set, else the guide). */
 export function ribbonGoal(state: SimState, area: Area): Pt | null {
   if (state.areaId !== area.id) return null;
   return routeGoal(state, area)?.at ?? null;
@@ -51,17 +39,10 @@ export function ribbonGoal(state: SimState, area: Area): Pt | null {
 export interface Chevron {
   x: number;
   y: number;
-  /** Heading along the route, radians (0 = +x, toward +y). */
   dir: number;
-  /** 0..1: how far along the drawn stretch, for fading the far end. */
   t: number;
 }
 
-/**
- * Chevrons along a polyline: one every `step` tiles from `skip`, up to `len` tiles along,
- * shifted by `phase` (0..1 of a step) so they crawl toward the goal. Nothing when the
- * whole route is shorter than `min`.
- */
 export function chevronsAlong(pts: readonly Pt[], phase = 0, step = CHEVRON_STEP, skip = RIBBON_SKIP, len = RIBBON_LEN, min = RIBBON_MIN): Chevron[] {
   const out: Chevron[] = [];
   let total = 0;
@@ -93,13 +74,11 @@ export interface IconSpot {
   x: number;
   y: number;
   entity?: number;
-  /** Squared distance to the player. */
   d2: number;
 }
 
 const ICON_KINDS = new Set(["story", "finale", "side", "activity"]);
 
-/** Mission givers and places on offer near the player, nearest first: the icons that float over them. */
 export function iconSpots(state: SimState, area: Pick<Area, "id">, px: number, py: number, max = ICON_MAX, radius = ICON_RADIUS): IconSpot[] {
   const out: IconSpot[] = [];
   if (state.areaId !== area.id) return out;

@@ -1,15 +1,7 @@
-/**
- * Play length against the length asked (#94). Nothing compared the bots' measured time with
- * `meta.minutes`; a game the ladder cut down to a third of its length shipped silently. This
- * reads the mid bot's won playtests (any won one when no mid run won), scales them for a person
- * with `PACE` (@gen/spec tuning) and reports a game under `PACE.shortShare` of the length asked:
- * a warning in the report and one plain line for the creator. Never blocking. Regional games only.
- */
 import { PACE, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
 
 export interface PaceShort {
   issue: Issue;
-  /** The line for the creator (Job.changes). */
   line: string;
   personMinutes: number;
 }

@@ -56,7 +56,6 @@ describe("an open world only when it is asked for", () => {
   });
 
   it("a request that names a well-known sandbox is that kind of open world, whatever the model guessed", () => {
-    // What the small model returned for these two prompts in a real run: a side-view platformer.
     const side = out({ known: {}, guess: { genre: "collectathon", structure: "stages", view: "side" }, questions: [] });
     const blocks = openOnlyWhenAsked("make minecraft", side, choiceFromIntake(side));
     expect(blocks.choice).toMatchObject({ genre: "survival_sandbox", structure: "open_world", view: "top" });
@@ -64,7 +63,6 @@ describe("an open world only when it is asked for", () => {
     const city = openOnlyWhenAsked("Make GTA", side, choiceFromIntake(side));
     expect(city.choice).toMatchObject({ genre: "city_sandbox", structure: "open_world", view: "top" });
     expect(choiceFromPrompt("something like skyrim but tiny", choiceFromIntake({})).choice.genre).toBe("open_adventure");
-    // The sheet then starts in the camera that kind of game is played in.
     const cam = (prompt: string) => sheetState(side, prompt).questions.find((q) => q.id === "camera")?.default;
     expect(cam("make minecraft")).toBe("first");
     expect(cam("make GTA")).toBe("chase");
@@ -92,7 +90,6 @@ describe("with no model answer, the view and kind of game in plain words", () =>
     for (const p of ["a top down game about bees", "a game seen from above about a lost dog", "a farm in bird's-eye view", "a heist with an overhead camera"]) {
       expect(axes(p).view, p).toBe("top");
     }
-    // "Overhead" alone is an everyday word, not a view.
     expect(axes("a game about overhead power lines").view).toBe("side");
   });
   it("reads side-scrolling and platformers as the side view", () => {
@@ -119,7 +116,6 @@ describe("with no model answer, the view and kind of game in plain words", () =>
     const models = new FakeModels(spec, clock, meter);
     const answered = await intake("a side-scrolling platformer", fakeHost(), { models, meter, clock });
     const st = answered.state as IntakeState;
-    // The model's reading stands (the fake reads the fixture's view), with no notice and no words flag.
     expect(st.axes.view).toBe(spec.meta.view);
     expect(st.fromWords).toBeUndefined();
     expect(answered.notice).toBeUndefined();
@@ -133,17 +129,13 @@ describe("with no model answer, the view and kind of game in plain words", () =>
     expect(st.fromWords).toBe(true);
     expect(st.axes).toMatchObject({ view: "top", genre: "top_down_adventure" });
     expect(r.notice).toMatch(/could not read your idea in detail in time/);
-    // The kind of game is the first thing the creator checks (the sheet puts the notice's question up front).
     expect(r.questions.some((q) => q.id === "genre")).toBe(true);
   });
 });
 
-/* ------------------------------------------------------------ design sheet */
-
 const CAMS = Object.keys(CAMERA_MODES);
 const FEATS = Object.keys(OPEN_FEATURES);
 
-/** A v:3 state as intake builds it, with every camera and system injected (they are disabled in @gen/spec today). */
 function sheetState(o: Partial<IntakeOut>, prompt = "a city crime sandbox") {
   const read = openOnlyWhenAsked(prompt, o, choiceFromIntake(o));
   const axes = axesFromChoice(read.choice, o);
@@ -169,7 +161,6 @@ describe("the design sheet from intake", () => {
       expect(q.kind, q.id).toBeTruthy();
       expect(s.questionAxis[q.id]).toBe(q.id);
     }
-    // The model's tailored wording survives for the up-front question it wrote.
     expect(by.get("tone")!.text).toBe("How should the streets feel?");
     expect(by.get("tone")!.advanced).toBeUndefined();
     expect(by.get("camera")).toMatchObject({ kind: "one", default: "chase" });
@@ -189,7 +180,6 @@ describe("the design sheet from intake", () => {
     expect(c.size).toBe("M");
     expect(c.features).toEqual(FEATURE_DEFAULTS.city);
     expect(c.notes).toBe("");
-    // Answering with the defaults explicitly changes nothing.
     const same = designChoices(s, Object.fromEntries(s.questions.map((q) => [q.id, q.default])));
     expect(same).toEqual(c);
   });
@@ -245,7 +235,6 @@ describe("the design sheet from intake", () => {
     const ticked = designChoices(s, { ...pick, features: "secrets,companions", camera: "overhead" });
     expect(ticked.axes.features).toEqual(["secrets", "companions"]);
     expect(ticked.camera).toBe("overhead");
-    // Staying regional drops them all.
     expect(designChoices(s, { features: "secrets" }).axes.features).toBeUndefined();
   });
 
@@ -316,7 +305,6 @@ describe("preferences for the prompts", () => {
     expect(preferences.filter((l) => l.startsWith(NOTE_PREFIX))).toHaveLength(1);
     expect(preferencesBlock([])).toBe("");
     expect(briefUser("a city", s.axes, preferences)).toContain(block);
-    // No raw balance numbers reach the prompt from the sheet.
     expect(block.replace(/\(L\)|\(M\)|\(S\)/g, "")).not.toMatch(/\d/);
   });
 });

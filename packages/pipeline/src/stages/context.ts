@@ -7,42 +7,18 @@ import type { CostMeter } from "../providers/cost";
 import type { Models } from "../providers/types";
 import type { Clock, Deadline } from "../util/clock";
 
-/** The authoring sections of one game, as the models wrote them (then canonicalised). */
 export interface Sections {
   brief: BriefOut;
   skeleton: SkeletonOut;
   narrative: NarrativeOut | null;
   encounters: EncountersOut | null;
   tables: TablesOut | null;
-  /** Rewrites of player-facing strings by stable key (text/keys.ts), applied after compile. */
   textFixes?: Record<string, string>;
-  /**
-   * Revisions only (revise/keep.ts): values of the stored game that a rebuild from these sections cannot give
-   * back (the repair ladder's earlier softenings, for one), put back by build wherever it still gives the value
-   * the unedited rebuild gave. Absent for a new game.
-   */
   keep?: { path: string; stored?: unknown; rebuilt?: unknown; at?: number }[];
-  /**
-   * Revisions only (revise/guard.ts): the request asked to lose the game when a guarded thing falls, so every build
-   * gives the main quest a defend stage on a pylon and the rule that loses on its fall (compile/guard.ts), and the
-   * bots prove the game with them. Absent for a new game.
-   */
   guard?: boolean;
-  /**
-   * Set while a revision of a published game is proved (revise/run.ts). A design goal the brief's checklist misses
-   * is then no reason for a model repair round: the creator asked for one change, and a model given the whole game
-   * to mend a goal nobody mentioned changed a quest step on Shellbound (GitHub #264). With the published game's
-   * weapon ids, every build also leaves out a weapon the edit added that nothing in the game uses (GitHub #289).
-   */
   revision?: boolean | { weapons: string[] };
-  /** Open-world sections (docs/OPENWORLD.md); absent for every other game. */
   open?: OpenSections;
-  /**
-   * Revisions only (revise/run.ts sectionsOf): the stored game's simulation version (1 when it has no meta.sim),
-   * which every build of the run keeps (compile/sim.ts). Absent for a new game, built with SIM_VERSION.
-   */
   sim?: number;
-  /** Revisions only: the stored game's run worlds (0 for none), which every build keeps (#220). Absent for a new game. */
   runs?: number;
 }
 
@@ -57,50 +33,22 @@ export interface Run {
   seed: number;
   axes: Axes;
   preferences: string[];
-  /**
-   * "fix" (default): plain-text checks, comprehension check, one text repair and
-   * template rewrites. "measure": run the checks and the comprehension check and
-   * record them, but change no text (for before-and-after measurement).
-   */
   textMode?: "fix" | "measure";
-  /** The open-world family when this game is an open world (docs/OPENWORLD.md); unset for every other game. */
   open?: OpenFamily;
-  /** The creator's free-text note (PipelineInput.notes): binding wishes for the brief and the story bible. */
   creatorNotes?: string;
-  /**
-   * Lessons from real play for this run, read once from PipelineHost.playData and already
-   * checked (lessons.ts loadRunLessons). Absent when there are none: the requests are then
-   * byte-identical to a run without play data.
-   */
   lessons?: Lesson[];
-  /** The story bible of an open world (stages/story.ts), once written; later stages write from it. */
   story?: StoryOut | null;
-  /**
-   * What published games close to this one offer (docs/feedback/streams/f-gallery.md): proven art for
-   * the asset stage and proven set-ups for the writing stages. Null or absent when nothing is close
-   * enough; then no prompt byte, asset pick or output field changes.
-   */
   references?: ReferencePack | null;
-  /** What the reference check did (unset for a host that keeps no library): goes to the notes and the build record. */
   referenceCheck?: ReferenceCheckSummary;
-  /**
-   * Names published games close to this one already took (reference/names.ts, ruling 21), loaded
-   * by prepareRun before the brief. Empty or absent: no stage request changes by a byte.
-   */
   takenNames?: string[];
-  /** Mature themes the creator (18 or older) confirmed; absent otherwise. The text pass keeps confirmed strong language (#95). */
   themes?: MatureTheme[];
   log: (line: string) => void;
-  /** Wall-clock ms per stage, for the dev script and reports. */
   timings: Record<string, number>;
-  /** Notes worth surfacing in the report (skips, degradations). */
   notes: string[];
   progress(stage: StageId, status: StageStatus["status"], pct: number, extra?: { note?: string; reveal?: Partial<Reveal> }): Promise<void>;
-  /** The last status this run reported for each stage (set by progress), so a phase can close what it left running. */
   stageStatus?: Map<StageId, StageStatus["status"]>;
 }
 
-/** Time a stage into run.timings. */
 export async function timed<T>(run: Run, label: string, fn: () => Promise<T>): Promise<T> {
   const t0 = run.clock.now();
   try {
@@ -110,10 +58,6 @@ export async function timed<T>(run: Run, label: string, fn: () => Promise<T>): P
   }
 }
 
-/**
- * Compact listing of a compiled spec's ids and essentials, given to the fill
- * stages so they reference only ids that exist.
- */
 export function digest(spec: GameSpec): string {
   const d = {
     view: spec.meta.view,
@@ -134,7 +78,6 @@ export function digest(spec: GameSpec): string {
     rules: spec.rules.map((r) => `${r.id}: on ${r.on} ${r.ref} -> ${r.do.map((a) => `${a.do} ${a.ref}`.trim()).join(", ")}`),
     upgrades: spec.upgrades.map((u) => u.id),
     win: spec.win,
-    // Open worlds: the tables later stages may reference, and each mission's giver and order.
     ...(spec.open
       ? {
           open: { family: spec.open.family, home: spec.open.home, startVehicle: spec.open.startVehicle || undefined, law: spec.open.wanted.faction || undefined, layout: spec.open.layout === "islands" ? "islands" : undefined },

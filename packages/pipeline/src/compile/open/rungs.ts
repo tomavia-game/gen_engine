@@ -1,22 +1,3 @@
-/**
- * Every tier of the survival tool ladder is a step (issue #196, verify `open.tool_tier_skipped`).
- *
- * The ice-shelf game's Salvage Pick (tier 2, the key of the act-2 seal) was made from driftwood alone, and no tier 1
- * pick existed: the model's "wood pick" recipe had been resolved to the Salvage Pick by the fuzzy item table, so the
- * seal was open from the first minute and the tier 1 blocks (Blue Ice, Wreck Scrap) fed nothing on the way. Older
- * stored games show the same shape when a rock's drop resolved to the pick named after it ("stone" -> Stone Pick)
- * and the input that should have been stone fell away.
- *
- * `settleToolTiers` mends each tool verify finds skipping the rung below it, with the smallest change that makes
- * the rung a step again:
- * - a recipe that turns lower materials into the rung's own mined material (sticks into stone) goes;
- * - when no tool of that kind sits on the rung below, one is added: the skipping recipe that was written for a
- *   different tool (`r_wood_pick` made the Salvage Pick) makes it instead, else a copy of the skipping recipe does;
- * - a skipping recipe of the tool goes when another recipe of it needs the rung's material, otherwise it takes two
- *   of that material (a Stone Pick made of planks is made of planks and stone).
- * A recipe something names by id (a blueprint, an unlock action) is never removed. Then the ladder is lined up
- * again (`alignToolLadder`), so the material grows where the tools held by then reach it.
- */
 import type { GameSpec, Item, Recipe } from "@gen/spec";
 import { buildModel, skippedTiers, unmineableStages, type HeldSpec, type SkippedTier } from "@gen/verify";
 import { alignToolLadder, minedLine } from "./tiers";
@@ -60,8 +41,6 @@ function mendRung(s: GameSpec, f: SkippedTier, fix: (m: string) => void): boolea
   const blockNames = f.blocks.map((b) => blocks.find((x) => x.id === b)?.name ?? b);
   let changed = false;
 
-  // First a recipe that turns lower materials into the rung's own mined material (sticks into stone): the tool's
-  // own recipes are judged again once it is gone.
   const mined = new Set(blocks.filter((b) => NATURAL.has(b.kind) && b.abundance > 0 && b.tool === f.kind && (b.tier ?? 0) >= f.below).flatMap((b) => b.drops.map((d) => d.item)));
   let leaked = false;
   for (const r of [...recipes]) {
@@ -72,7 +51,6 @@ function mendRung(s: GameSpec, f: SkippedTier, fix: (m: string) => void): boolea
   }
   if (leaked) return true;
 
-  // A tool for the rung below, when none of that kind sits on it.
   if (!rung && bad.length) {
     const named = bad.find((r) => r.id !== `r_${tool.id}` && /^r_[a-z0-9_]+$/.test(r.id) && !s.items.some((i) => i.id === r.id.slice(2)));
     const id = uniqueId(s, named ? named.id.slice(2) : `${f.kind}_tier_${f.below}`);
@@ -94,7 +72,6 @@ function mendRung(s: GameSpec, f: SkippedTier, fix: (m: string) => void): boolea
     changed = true;
   }
 
-  // The tool's own recipes that skip the rung: dropped when another recipe climbs through it, else they take its material.
   const used = new Set(recipes.flatMap((r) => r.inputs.map((x) => x.item)));
   const mat = mats.find((m) => used.has(m)) ?? mats[0]!;
   for (const r of bad) {
@@ -114,16 +91,6 @@ function mendRung(s: GameSpec, f: SkippedTier, fix: (m: string) => void): boolea
   return changed;
 }
 
-/**
- * A story stage gathers from blocks no tool the player can make there mines (issue #279, verify
- * `open.stage_unmineable`): Last Ferry Out's first stage asked for Scrap from Scrap Heaps (a pick of tier 1), and the
- * only pick was made of Scrap. `skippedTiers` covers a tier the ladder skips; this covers a class or tier the ladder
- * never reaches at that point of the story. By then the recipes make what their words name (tables.ts recipeOutput)
- * and the first rung of each class is bootstrapped from bare hands (closure.ts breakToolCycles), so what is left is a
- * stage whose block outranks every tool the player can have there. The smallest mend, per stage: the lowest of its
- * blocks is mined with the best tool of its class the player can make there, or by hand when there is none (the
- * circle is broken at the stage's own block, the cheapest point). Returns nothing; each change is a fix line.
- */
 export function settleStageTools(s: HeldSpec, fix: (m: string) => void): void {
   const blocks = s.blocks ?? [];
   for (let round = 0; round < 8; round++) {
@@ -138,7 +105,6 @@ export function settleStageTools(s: HeldSpec, fix: (m: string) => void): void {
   }
 }
 
-/** A recipe some other part of the game names by id (a blueprint item, an unlock action, a stage). */
 function referenced(s: GameSpec, id: string): boolean {
   const { recipes: _r, ...rest } = s;
   return JSON.stringify(rest).includes(`"${id}"`);

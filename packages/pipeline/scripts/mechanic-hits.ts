@@ -1,22 +1,3 @@
-/**
- * Precision of the mechanic-promise detectors (#50), measured rather than assumed: runs
- * `mechanicPromiseHits` (@gen/verify, mechanics.ts) over every stored spec and writes every hit, with
- * what the repair would do with every detector switched on, to a table a separate reader judges.
- *
- *   pnpm --filter @gen/pipeline exec tsx scripts/mechanic-hits.ts [--out FILE] [--totals]
- *
- * Specs read: every generated game under smoke-results/** (the `spec` of each result file), the shipped
- * specs of the playthrough study's round A (src/testing/study/<slug>.spec.json, the `spec` of
- * docs/study/2026-12-14/data/<slug>/bundle.json on the study branch; the clockwork-mouse reconstruction
- * is left out, it was never shipped), and the bundles of round B when the study branch has them
- * (docs/study/2026-12-14-b/bundles/ on refs/remotes/origin/study-ref; fetch it with
- * `git fetch origin +claude/dazzling-turing-xmvez6-study:refs/remotes/origin/study-ref`). A spec stored
- * twice is counted once.
- *
- * Default output: docs/feedback/streams/d-controls-mechanic-hits.md. `--totals` prints the totals per
- * detector only. Tolerates an older @gen/verify without `certain` (columns read n/a), so the same script
- * measures the detectors before a change.
- */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -36,8 +17,6 @@ const totalsOnly = args.includes("--totals");
 
 type Hit = { kind: string; path: string; sentence: string; why: string; certain?: boolean; replace?: string; clause?: string };
 const KINDS = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy", "set", "dead", "absent"];
-
-/* ------------------------------------------------------------ the specs */
 
 const games: { name: string; spec: GameSpec }[] = [];
 const skipped: string[] = [];
@@ -82,10 +61,8 @@ try {
     roundB = `${ls.length} bundles read`;
   }
 } catch {
-  // No study ref fetched: round B is reported as missing.
 }
 
-// The bundles the study committed: round B and its edits, round C and its edits (docs/study/<date>/data/<slug>/bundle*.json).
 const committed: string[] = [];
 for (const [tag, date] of [["study-b", "2026-12-14-b"], ["study-c", "2026-12-16"]] as const) {
   const dir = path.join(root, "docs", "study", date, "data");
@@ -102,12 +79,9 @@ for (const [tag, date] of [["study-b", "2026-12-14-b"], ["study-c", "2026-12-16"
       }
     }
   } catch {
-    // The folder is not in this checkout.
   }
   committed.push(`${date}: ${n} bundles`);
 }
-
-/* ------------------------------------------------------------- the hits */
 
 const hasRepair = typeof (repair as { repairMechanicPromises?: unknown }).repairMechanicPromises === "function";
 const ALL = new Set(KINDS) as ReadonlySet<verify.MechanicKind>;
@@ -143,8 +117,6 @@ if (totalsOnly) {
   process.exit(0);
 }
 
-/* ----------------------------------------- the study, every detector on */
-
 const ROUND_A = ["ringside-couriers", "cannery-row", "sky-shepherd", "hotel-heron", "drowned-archive", "pumpkin-watch"];
 const studyRows: string[] = [];
 if (hasRepair) {
@@ -165,8 +137,6 @@ if (hasRepair) {
     studyRows.push(`| ${slug} | ${before.length} | ${before.filter((h) => h.certain).length} | ${after.length} | ${after.filter((h) => h.certain).length} | ${changed} |`);
   }
 }
-
-/* ------------------------------------------------------------ the file */
 
 const md: string[] = [];
 md.push("# Mechanic promises (#50): every hit, for judging");

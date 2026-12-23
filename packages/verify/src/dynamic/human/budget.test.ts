@@ -1,8 +1,3 @@
-/**
- * What the human stage may and may not conclude when its budget runs out, and what the creator is told
- * (code review 4, findings 2 and 3): a chain of attempts cut by the budget is not a lost fight, and a
- * playthrough that was not won is never reported as finished.
- */
 import { describe, expect, it } from "vitest";
 import { HUMAN, HUMAN_PASS, type HumanBossResult } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -20,7 +15,6 @@ const chain = (attempts: HumanAttempt[], cut?: HumanFight["cut"]): HumanFight =>
 
 describe("a chain of attempts the budget cut is not judged", () => {
   it("two seeds that won and one cut after a single lost attempt: only partly tested, never fine (code review 5, e4)", () => {
-    // A chain is cut only after a lost attempt, so the cut seed had not won; the two that remain are the winners.
     const b = judgeBoss("b", [chain([loss(), win()]), chain([win()]), chain([loss()], "purse")], pass, 4);
     expect(b.judged).toBe(2);
     expect(b.verdict).toBe("unproven");
@@ -38,15 +32,11 @@ describe("a chain of attempts the budget cut is not judged", () => {
   });
 
   it("too hard on the seeds played but not if the cut seed had won: unproven, not hard (code review 5, M1)", () => {
-    // One seed won at once, one lost every try, the third was cut before its first attempt. On the two played the
-    // share is 1 of 2, under the window; had the third won, 2 of 3 is inside it. Not proven too hard.
     const none: HumanFight = { ref: "b", won: false, tries: 0, attempts: [], human: new Human(HUMAN.average, 1), cut: "purse" };
     const b = judgeBoss("b", [chain([win()]), chain([loss(), loss(), loss(), loss()]), none], pass, 4);
     expect(b.judged).toBe(2);
     expect(b.verdict).toBe("unproven");
-    // The same two complete chains and a third complete loss: hard.
     expect(judgeBoss("b", [chain([win()]), chain([loss(), loss(), loss(), loss()]), chain([loss(), loss(), loss(), loss()])], pass, 4).verdict).toBe("hard");
-    // A cut seed counted as a win at its next try still leaves the usual try past the window: hard.
     const late = judgeBoss("b", [chain([loss(), loss(), loss(), loss()]), chain([loss(), loss(), loss(), loss()]), chain([loss(), loss(), loss()], "purse")], pass, 4);
     expect(late.verdict).toBe("hard");
   });
@@ -101,7 +91,6 @@ describe("what the creator is told", () => {
   it("says what happened when the person gave up or got stuck, and never the word finished", () => {
     const gaveUp = humanLine(spec, "standard", HUMAN.average, [ok], 0, "unproven", `gave up on ${name} after 6 tries when playing the whole game`);
     expect(gaveUp).toBe(`Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat ${name} on the second try in a test fight, but gave up on ${name} after 6 tries when playing the whole game.`);
-    // Played and lost, with a boss partly tested: says what happened, never "not played through" (A6).
     const both = humanLine(spec, "standard", HUMAN.average, [{ ...ok, verdict: "unproven", judged: 1 }], 0, "unproven", `gave up on ${name} after 6 tries when playing the whole game`);
     expect(both).toMatch(/gave up on .* when playing the whole game/);
     expect(both).not.toMatch(/not played through/);

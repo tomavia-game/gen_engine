@@ -1,8 +1,3 @@
-/**
- * Hand-built states for the recorder's unit tests: the smallest SimState-shaped objects
- * the recorder reads, and a driver that steps "ticks" and feeds frames. Test-only; not
- * exported from the package.
- */
 import { TICK_HZ, type BuiltWorld, type EntityView, type GameSpec, type InputFrame, type QuestView, type SimEvent, type SimState } from "@gen/spec";
 import { createRecorder } from "./recorder";
 import type { Recorder, SessionHeader } from "./types";
@@ -36,7 +31,6 @@ export function makeState(p: Partial<SimState> = {}): SimState {
   };
 }
 
-/** A spec with just what the recorder reads: quests (with their objective types) and whether it is an open world. */
 export function makeSpec(quests: { id: string; types: string[]; main?: boolean }[] = [], open = false): GameSpec {
   return {
     quests: quests.map((q) => ({ id: q.id, main: q.main ?? true, stages: q.types.map((type) => ({ text: "x", objective: { type, ref: "", to: "", n: 1 }, then: [] })) })),
@@ -52,7 +46,6 @@ export function makeWorld(areas: Record<string, { w: number; h: number; view?: "
   return { seed: 1, areas: out, startArea: Object.keys(areas)[0]!, startAnchor: "start" };
 }
 
-/** Steps a hand-built state tick by tick and feeds the recorder one frame per tick. */
 export class Driver {
   readonly rec: Recorder;
   constructor(readonly state: SimState, spec: GameSpec = makeSpec(), world: BuiltWorld = makeWorld()) {
@@ -63,17 +56,12 @@ export class Driver {
     return this.state.entities.find((e) => e.id === this.state.player.entity)!;
   }
 
-  /**
-   * One tick with these events; when the mode is not "playing" the tick still advances (the sim
-   * runs dialogue etc.). With `input`, the step's input is fed first, as a host does.
-   */
   tick(events: SimEvent[] = [], input?: InputFrame): void {
     if (input) this.rec.input(input);
     this.state.tick++;
     this.rec.frame(this.state, events, 1000 / TICK_HZ);
   }
 
-  /** `seconds` of ticks; `each` runs before every tick (move the player, ...). */
   run(seconds: number, each?: (tick: number) => void, input?: InputFrame): void {
     const n = Math.round(seconds * TICK_HZ);
     for (let i = 0; i < n; i++) {

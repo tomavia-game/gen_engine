@@ -1,8 +1,3 @@
-/**
- * Nothing the request did not touch is regenerated (acceptance matrix row 3.2): after a
- * published revision that changes one thing, the spec paths that differ from the game
- * before are confined to that thing, and untouched things keep their art.
- */
 import { describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameBundle, GameSpec } from "@gen/spec";
@@ -13,7 +8,6 @@ import { build, type RepairResult } from "../stages/repair";
 
 vi.setConfig({ testTimeout: 240_000 });
 
-/** Every leaf path where two JSON values differ. */
 export function diffPaths(a: unknown, b: unknown, p = ""): string[] {
   if (JSON.stringify(a) === JSON.stringify(b)) return [];
   if (a && b && typeof a === "object" && typeof b === "object" && Array.isArray(a) === Array.isArray(b)) {
@@ -32,10 +26,7 @@ const staticVerify = async (run: Parameters<typeof build>[0], sections: Paramete
   };
 };
 
-
-/** The game as published (its art resolved), and the revision that retunes one enemy. */
 async function retune(spec: GameSpec, enemy: string, verify?: typeof staticVerify) {
-  // The hand-written fixtures settle what compile owns in one build (revise/roundtrip.test.ts): start from that.
   spec = settle(spec);
   const s = reviseSetup(spec, `Make the ${enemy} tougher`, triageOut({ areas: ["balance"], balance: [{ target: "enemy", ref: enemy, direction: "harder", amount: "a_little" }] }));
   const art = await reviseAssets(runFor(s), s.input.bundle, spec);

@@ -1,8 +1,3 @@
-/**
- * Throughput of fifty active enemies of every archetype (mixed, aware of the
- * player, attacking), measured in plain Node like scripts/perf.ts.
- * Run: `node --import tsx src/ai/perf-ai.bench.ts`. Prints JSON {msPerTick, active}.
- */
 import { ENEMY_ARCHETYPES } from "@gen/spec";
 import type { Entity } from "../entity";
 import { spawnEnemy } from "../spawn";

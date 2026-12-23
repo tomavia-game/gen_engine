@@ -24,7 +24,6 @@ function topWith(spawns: Spawn[], mut?: Parameters<typeof bareSpec>[1]): Game {
 }
 const obj = (uid: string, type: string, x: number, y: number, props: Spawn["props"] = {}): Spawn => ({ uid, kind: "object", ref: type, objectType: type, x, y, props });
 const find = (g: Game, type: string) => (g.state.entities as Entity[]).find((e) => e.variant === type)!;
-/** Walk to just left of x on row y (top view) and press interact. */
 function useAt(g: Game, x: number) {
   until(g, () => g.player.x > x - 1.3, 200, { moveX: 1 });
   run(g, 12);
@@ -98,7 +97,6 @@ describe("object types", () => {
 
   it("a push block shoved where it can never reach a plate slides back to its start once the player steps away (#2)", () => {
     const g = topWith([obj("pl", "pressure_plate", 12.5, 1.5, { flag: "plate" }), obj("b", "push_block", 25.5, 3.5)]);
-    // Push it against the east wall: nothing can stand east of it, so it can never come back west.
     until(g, () => find(g, "push_block").obj!.cx === 28, 1200, { moveX: 1 });
     run(g, 20);
     const b = find(g, "push_block");
@@ -130,7 +128,6 @@ describe("object types", () => {
     expect(find(g, "push_block").obj!.cx).toBe(7);
     expect(g.grid.at(7, 3)).toBe(Tile.Solid);
     expect(g.grid.at(8, 3)).toBe(Tile.Empty);
-    // Now push it onto the plate and come back: it stays there, holding the plate down.
     until(g, () => g.player.y > 3.4, 200, { moveY: 1 });
     until(g, () => find(g, "push_block").obj!.cx === 10, 1200, { moveX: 1 });
     run(g, 20);
@@ -206,8 +203,6 @@ describe("object types", () => {
     expect(g.d.used.altar).toBe(1);
   });
 
-  // A stage may name any usable object ("Open the Shore Chest"), so every use counts toward `activate`,
-  // not only the types whose handler counts itself.
   const activateQuest = (ref: string) => (s: GameSpec) => {
     s.quests = [{
       id: "use_it", title: "Use it", desc: "", main: true, auto: true, rewards: [], next: "",
@@ -240,14 +235,12 @@ describe("object types", () => {
     expect(g.d.checkpoint.x).toBe(9.5);
     expect(g.d.used.forge_rest).toBe(1);
     expect(g.state.quests.find((q) => q.id === "use_it")!.state).toBe("done");
-    // Standing on it longer does not count again.
     run(g, 30);
     expect(g.d.used.forge_rest).toBe(1);
   });
 
   it("walking up to a key door that already stands open for the key completes an activate stage that names it", () => {
     const g = topWith([{ ...obj("d", "door", 9.5, 3.5, { gate: { kind: "key", ref: "cellar_key", n: 1 } }), ref: "cellar_door" }], activateQuest("cellar_door"));
-    // The key comes to hand far from the door: the door opens at once, and nobody has opened it yet.
     giveItem(g, "cellar_key", 1);
     run(g, 2);
     expect(find(g, "door").obj!.open).toBe(true);
@@ -255,7 +248,6 @@ describe("object types", () => {
     run(g, 120, { moveX: 1 });
     expect(g.d.used.cellar_door).toBe(1);
     expect(g.state.quests.find((q) => q.id === "use_it")!.state).toBe("done");
-    // The key was not taken (the door opened for it, as before), and standing there does not count again.
     expect(g.state.player.inventory.cellar_key).toBe(1);
     run(g, 30);
     expect(g.d.used.cellar_door).toBe(1);
@@ -282,7 +274,6 @@ describe("object types", () => {
     useAt(g, 9.5);
     expect(g.state.player.inventory.last_letter).toBeUndefined();
     expect(g.d.delivered["last_letter>shelf"]).toBe(1);
-    // Half delivered: the altar's own use (and its flag) waits for the rest, even when pressed empty-handed.
     expect(g.state.flags.shelf_full).toBeFalsy();
     run(g, 1, { buttons: Button.Interact });
     run(g, 4);
@@ -336,7 +327,6 @@ describe("object types", () => {
       if (f.anim === "on" && tellTick >= 0) onTick = i;
     }
     expect(onTick - tellTick).toBeGreaterThanOrEqual(24);
-    // Player stands in the jet: hurt.
     g.player.x = 5.5;
     g.player.y = 3.5;
     let hurt = false;
@@ -540,7 +530,6 @@ describe("gates", () => {
   it("each gate kind opens on its condition", () => {
     const x = topWith([]);
     const open = (kind: string, ref: string, n = 1) => gateOpen(x, { kind, ref, n });
-    // The seven core gates plus the open-world tool (S4), vehicle (S2) and rep (S3) gates.
     expect(Object.keys(GATE_IMPLS).length).toBe(10);
     expect(open("key", "cellar_key")).toBe(false);
     giveItem(x, "cellar_key", 1);

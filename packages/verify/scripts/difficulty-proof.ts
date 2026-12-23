@@ -1,10 +1,3 @@
-/**
- * Does the difficulty chosen before generation change the game? (#51, stream G wave 4.) For each stored game: the game
- * as it shipped, then the same spec verified again at relaxed, standard and tough on this build. Each version is played
- * through once by the SAME test player (the average profile, one seed), so the numbers compare like with like; the
- * difficulty's own player (newcomer, average, practised) is reported from the human stage too.
- *   pnpm --filter @gen/verify exec tsx scripts/difficulty-proof.ts <bundle.json> [...]
- */
 import { readFileSync } from "node:fs";
 import { basename, dirname } from "node:path";
 import { HUMAN, parseSpec, type Difficulty, type GameSpec } from "@gen/spec";

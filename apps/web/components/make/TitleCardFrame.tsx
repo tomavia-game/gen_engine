@@ -3,10 +3,6 @@
 import { useState } from "react";
 import styles from "./progress.module.css";
 
-/**
- * A gilt frame. Before the title card exists it shows a pencil sketch being
- * drawn; when the card arrives it "develops" in, from sepia haze to colour.
- */
 export function TitleCardFrame({ url, title, painting }: { url?: string; title?: string; painting: boolean }) {
   const [loaded, setLoaded] = useState(false);
   return (

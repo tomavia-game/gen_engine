@@ -1,8 +1,3 @@
-/**
- * Quests and objectives. Every OBJECTIVES id has an entry in OBJECTIVE_IMPLS
- * that reports progress toward the stage goal from game counters; quests are
- * re-evaluated on every signal and once per tick.
- */
 import type { Objective, QuestView } from "@gen/spec";
 import type { QuestData } from "../data";
 import type { Entity } from "../entity";
@@ -17,15 +12,11 @@ import { reachedWavesRemain, waveRegions } from "./waves";
 import { tickDefend } from "./defend";
 
 export interface ObjectiveImpl {
-  /** Counter value captured when the stage begins (progress counts from it). */
   base?(g: Game, o: Objective): number;
-  /** Progress toward the goal (clamped by the caller). */
   progress(g: Game, o: Objective, q: QuestData): number;
-  /** Goal; defaults to o.n. */
   goal?(g: Game, o: Objective): number;
 }
 
-/** Was the same object already an activate target in an earlier stage of this quest? */
 function repeatedActivate(g: Game, q: QuestData, ref: string): boolean {
   const qd = def(g, q.id);
   for (let i = 0; i < q.stage; i++) {
@@ -35,7 +26,6 @@ function repeatedActivate(g: Game, q: QuestData, ref: string): boolean {
   return false;
 }
 
-/** Items of `item` already handed in for deliver stages of this quest after the current one. */
 export function handedInLater(g: Game, q: QuestData, item: string): number {
   if (!q.got) return 0;
   const stages = def(g, q.id)?.stages ?? [];
@@ -47,12 +37,6 @@ export function handedInLater(g: Game, q: QuestData, item: string): number {
   return n;
 }
 
-/**
- * Bosses a `clear` stage leaves out (issue #73). In an open-world mission, a boss that a later stage
- * of the same mission asks to defeat is that stage's fight: the clear before it is the guards, so the
- * boss is fought under his own stage (and his pre-fight call plays before the fight, not after his
- * death). Quests that are not missions keep the old rule: a region is clear once its boss is down too.
- */
 export function clearSpares(g: Game, q: QuestData | null | undefined): readonly string[] {
   const qd = q ? def(g, q.id) : undefined;
   if (!q || !qd?.mission) return [];
@@ -64,7 +48,6 @@ export function clearSpares(g: Game, q: QuestData | null | undefined): readonly 
   return out;
 }
 
-/** A spared boss (clearSpares) or one of the minions it summoned (boss/helpers spawnMinion marks them `ai.boss`). */
 export function sparedFoe(g: Game, spare: readonly string[], e: Entity): boolean {
   if (!spare.length) return false;
   if (e.kind === "boss") return spare.includes(e.ref);
@@ -89,9 +72,6 @@ function regionCleared(g: Game, region: string, spare: readonly string[] = []): 
   if (!any) return false;
   if (g.area.regionId === region) {
     for (const e of g.d.state.entities as Entity[]) if (e.alive && e.team === Team.Hostile && (e.kind === "enemy" || e.kind === "boss") && !sparedFoe(g, spare, e)) return false;
-    // Only this region's own waves hold it: a wave of another region that the player walked away from (an open
-    // world's district waves start inside its buildings and stay "running" once the player leaves) must not
-    // keep a clear stage elsewhere from ever passing (a published western city's finale, issue #237).
     if (g.d.wave && g.d.wave.region === region) return false;
   }
   return true;
@@ -109,20 +89,13 @@ export const OBJECTIVE_IMPLS: Record<string, ObjectiveImpl> = {
       return (g.d.killsBy[o.ref] ?? 0) - q.base;
     },
   },
-  // What is held, plus what was gained and used up on the spot (armour, a heart, a blueprint: GameData.gained),
-  // plus what was already handed in for a later deliver stage of this quest (tryDeliver takes early hand-ins).
   collect: { progress: (g, o, q) => (g.d.state.player.inventory[o.ref] ?? 0) + (g.d.gained?.[o.ref] ?? 0) + handedInLater(g, q, o.ref) },
   talk: { progress: (g, o) => (g.d.talked.includes(o.ref) ? 1 : 0), goal: () => 1 },
-  // Each deliver stage counts its own hand-ins (tryDeliver), so a second "bring one more" needs a second item.
   deliver: { progress: (_g, _o, q) => q.got?.[q.stage] ?? 0 },
-  // Uses so far; a stage that repeats an earlier stage's object ("pull the lever again") counts from its start.
   activate: {
     base: (g, o) => g.d.used[o.ref] ?? 0,
     progress: (g, o, q) => (g.d.used[o.ref] ?? 0) - (repeatedActivate(g, q, o.ref) ? q.base : 0),
   },
-  // In a game with waves, n is the number of waves to clear in this stage, never seconds: time
-  // spent before the waves start counts for nothing. Once no wave is left anywhere there is
-  // nothing more to survive, so the stage cannot hold the quest forever.
   survive: {
     base: (g) => g.d.wavesCleared,
     progress: (g, o, q) => {
@@ -132,7 +105,6 @@ export const OBJECTIVE_IMPLS: Record<string, ObjectiveImpl> = {
     },
   },
   choice: { progress: (g, o) => (g.d.state.flags[o.ref] ? 1 : 0), goal: () => 1 },
-  // Seconds the target held while under attack (logic/defend.ts); standing by it with nothing attacking counts for nothing.
   defend: {
     progress: (_g, _o, q) => Math.floor(q.timer),
   },
@@ -167,7 +139,6 @@ function beginStage(g: Game, q: QuestData): void {
   q.progress = 0;
   q.base = o ? OBJECTIVE_IMPLS[o.type]?.base?.(g, o) ?? 0 : 0;
   openStage(g, q);
-  // Progress already made counts from the start, so the stage's first instruction says "(6 of 12)", not "(0 of 12)".
   if (o) q.progress = Math.max(0, Math.min(goalOf(g, o), OBJECTIVE_IMPLS[o.type]?.progress(g, o, q) ?? 0));
 }
 
@@ -178,7 +149,6 @@ export function startQuest(g: Game, id: string): void {
   if (!q || !qd || q.state !== "inactive") return;
   q.state = "active";
   q.stage = 0;
-  // A fresh run of the quest (a repeatable mission comes back here) owes every hand-in again.
   delete q.got;
   beginStage(g, q);
   g.emit({ t: "quest", quest: id, state: "started", text: stageInstruction(g, q).text || qd.title });
@@ -186,7 +156,6 @@ export function startQuest(g: Game, id: string): void {
   updateQuests(g);
 }
 
-/** Complete the current stage of a quest (objective met, or the advance_quest action). */
 export function completeStage(g: Game, id: string): void {
   const q = g.d.quests.find((x) => x.id === id);
   const qd = def(g, id);
@@ -211,7 +180,6 @@ export function completeStage(g: Game, id: string): void {
 
 let evaluating = false;
 
-/** Re-evaluate active objectives; completes stages whose goal is met. */
 export function updateQuests(g: Game): void {
   if (evaluating) return;
   evaluating = true;
@@ -239,7 +207,6 @@ export function updateQuests(g: Game): void {
   }
 }
 
-/** Per-tick timers for survive and defend. */
 export function tickQuestTimers(g: Game): void {
   for (const q of g.d.quests) {
     if (q.state !== "active") continue;
@@ -255,11 +222,6 @@ export function questSignal(g: Game, type: string, ref: string, n: number): void
   updateQuests(g);
 }
 
-/**
- * Does an active quest want an item delivered to `to` (that the player holds now, unless
- * `held` is false)? The current stage and later deliver stages of the quest count, each for
- * its own n, so a player may hand over now what a later stage will ask for.
- */
 export function deliveryWanted(g: Game, to: string, held = true): boolean {
   for (const q of g.d.quests) {
     if (q.state !== "active") continue;
@@ -273,7 +235,6 @@ export function deliveryWanted(g: Game, to: string, held = true): boolean {
   return false;
 }
 
-/** Hand quest items to an NPC or altar when an active quest wants them delivered there, stage by stage. */
 export function tryDeliver(g: Game, to: string): void {
   for (const q of g.d.quests) {
     if (q.state !== "active") continue;
@@ -314,7 +275,6 @@ export function syncQuestViews(g: Game): void {
     v.state = q.state;
     v.stage = q.stage;
     v.text = st?.text ?? "";
-    // `instruction` and `target` are written by the guide (guide/index.ts) when it recomputes.
     v.progress = q.progress;
     v.goal = goal;
   }

@@ -1,4 +1,3 @@
-/** Building, validating and loading the library manifest. */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AnimName, Asset, AssetKind, AssetManifest } from "@gen/spec";
@@ -19,11 +18,6 @@ export interface ValidationIssue {
   problem: string;
 }
 
-/**
- * Structural validation against the `Asset` contract plus library rules:
- * unique ids, 8 to 15 lowercase tags, frames inside the image, an idle frame,
- * and (when `root` is given) the file exists.
- */
 export function validateManifest(m: AssetManifest, root?: string): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const seen = new Set<string>();

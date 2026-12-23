@@ -1,11 +1,3 @@
-/**
- * Painted effects in the 3D open world (docs/feedback/streams/b-visuals.md, Design 4): when a
- * bundle resolves `fx:explosion` (eight frames in `frames.idle`) or `fx:debris_metal` (pieces in
- * `frames.idle`), fx.ts plays them through this sink instead of its procedural stand-ins. Cards
- * are upright billboards in one instanced draw per sheet (crowd.ts DynCards), so they read in all
- * three cameras. `fx:fire` (a six-frame loop) stands as flames on a burning vehicle and `fx:smoke`
- * (a six-frame puff) plays once per smoke puff, each in one more instanced draw (flipSprites.ts).
- */
 import * as THREE from "three";
 import type { AssetLibrary } from "../../assets/library";
 import { creatureArt } from "../../assets/placeholders";
@@ -16,7 +8,6 @@ import { DynCards } from "./crowd";
 import { FlipLayer } from "./flipSprites";
 import { flameWobble, loopFrame, seqFrame, smokeArtTint } from "./wreckPlan";
 
-/** A flipbook frame index after `ms` milliseconds with per-frame hold times, or -1 once it has played. */
 export function flipFrame(holdMs: readonly number[], ms: number): number {
   let t = 0;
   for (let i = 0; i < holdMs.length; i++) {
@@ -51,7 +42,6 @@ interface Chunk {
   flip: boolean;
 }
 
-/** A painted smoke puff: rises, drifts, grows, and plays its six frames once over its life. */
 interface Puff {
   x: number;
   y: number;
@@ -67,18 +57,14 @@ interface Puff {
   flip: boolean;
 }
 
-/** Painted puffs alive at once: past it the oldest gives way (the procedural pool does the same). */
 export const SMOKE_ART_CAP = { low: 96, high: 220 } as const;
 
-/** The painted puff is denser than the procedural one: it draws at this share of the stage's alpha. */
 const SMOKE_ART_ALPHA = 0.6;
 
-/** Fewest frames a slot needs to count as a flipbook (a single painted burst is not one). */
 const MIN_FLIP = 4;
 
 export class FxArt3 implements FxArtSink {
   readonly cards: DynCards;
-  /** Everything this sink draws: the cards and the two flipbook layers. */
   readonly group: THREE.Group;
   readonly fire: FlipLayer;
   readonly smoke: FlipLayer;
@@ -88,14 +74,8 @@ export class FxArt3 implements FxArtSink {
   private books: Book[] = [];
   private chunks: Chunk[] = [];
   private cache = new Map<string, Frame3[] | null>();
-  /**
-   * `TexBridge.epoch` when `cache` was filled. The bridge disposes its textures on an area change's sweep and
-   * on destroy; frames read before must not be drawn after (vehicles.ts drops its frames the same way).
-   * Today an area change also rebuilds this sink, so this guards a sink that outlives a sweep.
-   */
   private epoch = -1;
   private n = 0;
-  /** Mirror every other flame and puff (the art reads less repeated). The browser proof (dev/wreck.ts) turns it off to compare. */
   mirror = true;
 
   constructor(private lib: AssetLibrary, private tex: TexBridge, shared: SharedUniforms, private ground: (x: number, y: number) => number, private quality: "low" | "high" = "high") {
@@ -106,11 +86,9 @@ export class FxArt3 implements FxArtSink {
     this.group.add(this.cards.group, this.smoke.mesh, this.fire.mesh);
   }
 
-  /** The loaded frames of an `fx:<name>` slot when it has at least MIN_FLIP of them. */
   private frames(name: string): Frame3[] | null {
     const key = `fx:${name}`;
     if (this.epoch !== this.tex.epoch) {
-      // Read again after a dispose; what is in flight (explosion books, debris) held old frames too.
       this.cache.clear();
       this.books.length = 0;
       this.chunks.length = 0;
@@ -132,19 +110,16 @@ export class FxArt3 implements FxArtSink {
     return !!this.frames(name === "debris" ? "debris_metal" : name);
   }
 
-  /** One painted flame standing this frame with its foot at world height `z`, `h` tiles tall (vehicles.ts asks each frame). */
   flame(x: number, y: number, z: number, h: number, phase: number, alpha = 1): void {
     this.flames.push({ x, y, z, h, phase, alpha });
   }
 
-  /** One painted smoke puff (fx.ts `stagePuff`): like the procedural one, tinted by multiply with `color`. */
   puff(x: number, y: number, z: number, size: number, rise: number, life: number, color: number, alpha: number, vx = 0, vy = 0): void {
     if (this.puffs.length >= SMOKE_ART_CAP[this.quality]) this.puffs.shift();
     const j = (this.n++ * 0.618) % 1;
     this.puffs.push({ x, y, z: this.ground(x, y) + z, vx: vx + (j - 0.5) * 0.5, vy, vz: rise * (0.75 + j * 0.5), size, life: life * (0.9 + j * 0.2), t: 0, tint: smokeArtTint(color), alpha, flip: j > 0.5 });
   }
 
-  /** Frames of any `fx:` slot (scorch marks, for the decal layer). */
   slot(name: string): Frame3[] | null {
     const key = `fx:${name}`;
     if (!this.lib.has(key)) return null;
@@ -165,7 +140,6 @@ export class FxArt3 implements FxArtSink {
     this.chunks.push({ f: frames[i % frames.length]!, x, y, z, vx, vy, vz, size, life, t: 0, bounced: false, flip: (i & 1) === 1 });
   }
 
-  /** Advance and draw; once per frame. */
   update(dt: number): void {
     this.time += dt;
     this.drawFlipbooks(dt);
@@ -194,7 +168,6 @@ export class FxArt3 implements FxArtSink {
       c.y += c.vy * dt;
       c.z += c.vz * dt;
       if (c.z <= 0) {
-        // One bounce, then it lies where it lands.
         c.z = 0;
         if (c.bounced) c.vx = c.vy = c.vz = 0;
         else (c.vz = -c.vz * 0.3), (c.vx *= 0.5), (c.vy *= 0.5), (c.bounced = true);
@@ -206,7 +179,6 @@ export class FxArt3 implements FxArtSink {
     this.cards.end();
   }
 
-  /** The painted flames asked for this frame and the live smoke puffs, one draw each. */
   private drawFlipbooks(dt: number): void {
     const fire = this.flames.length ? this.frames("fire") : null;
     this.fire.begin(fire?.[0]?.tex ?? null);
@@ -238,16 +210,13 @@ export class FxArt3 implements FxArtSink {
       p.z += p.vz * dt;
       const u = p.t / p.life;
       const fr = smoke[seqFrame(smoke.length, p.t, p.life)]!;
-      // Grows to about 2.2 times its birth size; fades in fast and out over the second half.
       const s = p.size * (1 + 1.2 * u) * 1.25;
       const a = p.alpha * Math.min(1, u * 8) * (u < 0.5 ? 1 : 1 - (u - 0.5) * 2);
-      // Lifted by a third of its size so a fresh puff rises off the body instead of hiding it.
       this.smoke.add({ x: p.x, y: p.y, z: p.z + s * 0.35, w: this.mirror && p.flip ? -s : s, h: s, ay: fr.ay, uv: fr.uv, color: p.tint, alpha: a * SMOKE_ART_ALPHA });
     }
     this.smoke.end();
   }
 
-  /** Draws the two flipbook layers issued last frame (for the perf readout). */
   get flipDraws(): number {
     return (this.fire.mesh.visible ? 1 : 0) + (this.smoke.mesh.visible ? 1 : 0);
   }

@@ -1,17 +1,3 @@
-/**
- * Hooks the study puts around the verify bots without changing any package:
- *
- * - `tapSim(sim)` wraps one sim instance's `drainEvents` and `load` so every event the bot
- *   drains is seen here too: player deaths with where they happened and what hit last, and
- *   sim saves taken at moments the browser step wants to start from. The regional bot tests
- *   jumps by save, step and load (forward-model trials); everything recorded after the tick
- *   a `load` returns to is dropped, so only what really happened stays.
- * - A wall-clock cap: `Bot.prototype.step` (the one step both bots go through) throws
- *   `WallCap` once the deadline passes. The bots' run loops catch it and end the run as an
- *   error, which the study reports as a cap, not a crash.
- * - Rolling logs: the bots keep only their first 400 or 600 decision lines; `say` is also
- *   copied into a ring of the last lines, which is what a stuck run needs.
- */
 import { districtAt, Flag, type BuiltWorld, type GameSpec, type Sim, type SimEvent } from "../../../packages/spec/src/index.ts";
 import { Bot } from "../../../packages/verify/src/dynamic/bot.ts";
 import { OpenBot } from "../../../packages/verify/src/dynamic/open/bot.ts";
@@ -23,7 +9,6 @@ export class WallCap extends Error {
 }
 export const isCap = (error: string | undefined) => !!error && error.startsWith("study wall-clock cap");
 
-/** Entity kinds that can hurt the player. */
 const THREATS = new Set(["enemy", "boss", "projectile", "zone", "vehicle", "creature"]);
 
 let deadline = Infinity;
@@ -31,10 +16,8 @@ let capMs = 0;
 let steps = 0;
 const RING = 60;
 let ring: string[] = [];
-/** Whose decision lines the ring keeps: the regional bot's, or the open-world bot's (its body's are repeats). */
 let source: "bot" | "open" = "bot";
 
-/** Arm the cap for the next run (wall-clock milliseconds from now) and clear the rolling log. */
 export function arm(ms: number, from: "bot" | "open" = "bot"): void {
   source = from;
   capMs = ms;
@@ -44,7 +27,6 @@ export function arm(ms: number, from: "bot" | "open" = "bot"): void {
 export function disarm(): void {
   deadline = Infinity;
 }
-/** The last decision-log lines of the run since `arm`. */
 export const lastLines = (n = 40) => ring.slice(-n);
 
 let patched = false;
@@ -73,21 +55,15 @@ export function patchBots(): void {
 }
 
 export interface Death {
-  /** Simulated seconds since the sim started, and the tick. */
   t: number;
   tick: number;
   area: string;
-  /** Region (regional games) or district (open worlds) under the player. */
   region: string;
   x: number;
   y: number;
-  /** The nearest threat when the player was last hurt, within three seconds: "enemy:moss_crab", "boss:gorvald", "projectile:…". */
   by: string;
-  /** The engine's own death text (state.deathText), when it wrote one. */
   text: string;
-  /** What the player was meant to be doing: the guide's instruction. */
   doing: string;
-  /** Open worlds: the mission and stage running. */
   mission?: string;
 }
 
@@ -100,13 +76,9 @@ export interface SavedState {
 
 export interface Tap {
   deaths: Death[];
-  /** Saves by key, the first time each key was reached (and not rolled back). */
   saves(): SavedState[];
-  /** Ask for a save under `key` (kept only the first time per key). */
   snap(key: string, label: string): void;
-  /** Forget deaths and saves (a chained sim starts its next mission run). */
   reset(): void;
-  /** Called after every drain (state is the tick just stepped). */
   onDrain?: (events: SimEvent[]) => void;
 }
 
@@ -143,7 +115,6 @@ export function tapSim(sim: Sim, spec: GameSpec, world: BuiltWorld): Tap {
     const me = st.entities.find((e) => e.kind === "player");
     for (const e of ev) {
       if (e.t === "player_hurt" && me) {
-        // The event carries no source: the nearest threat when it landed (what the bots' debug log does too).
         let best = "", bd = 6;
         for (const x of st.entities) {
           if (x.id === me.id || !THREATS.has(x.kind) || (x.kind === "vehicle" && Math.hypot(x.vx, x.vy) < 1)) continue;
@@ -165,7 +136,6 @@ export function tapSim(sim: Sim, spec: GameSpec, world: BuiltWorld): Tap {
         });
       }
     }
-    // deathText is written once the player is down: fill it in on the first tick it shows.
     const dead = st.mode === "dead";
     if (dead && !wasDead && deaths.length && !deaths[deaths.length - 1]!.text) deaths[deaths.length - 1]!.text = st.deathText ?? "";
     wasDead = dead;
@@ -174,7 +144,6 @@ export function tapSim(sim: Sim, spec: GameSpec, world: BuiltWorld): Tap {
   };
   (sim as { load: (s: string) => void }).load = (s: string) => {
     realLoad(s);
-    // A trial was rolled back: forget what it did.
     const t = sim.state.tick;
     while (deaths.length && deaths[deaths.length - 1]!.tick > t) deaths.pop();
     saved = saved.filter((x) => x.tick <= t);

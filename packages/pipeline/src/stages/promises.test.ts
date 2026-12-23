@@ -1,19 +1,3 @@
-/**
- * Promises of the request kept through repair (stages/promises.ts), reproduced from the playthrough
- * study's round A (docs/study/2026-12-14 on the study branch):
- *
- * - sky-shepherd (sky-shepherd-02, -03): a `combat: none` open world shipped with a sword, a defeat
- *   stage, fighting companions and a boss win, because the repair armed the player (`weaponFix`);
- * - clockwork-mouse (clockwork-mouse-01, -05): a four-room climb answered a lost boss fight with the
- *   ladder's spine and shipped with fewer places than the checklist promised;
- * - hotel-heron: the Storm Lantern (light for the dark cellar) lost its only source in a cut;
- * - and the wording of what the creator is told ("Cut to make the game playable: No fighting: ...").
- *
- * Fixtures in ../testing/study/ are the shipped specs from the study's data folders (`bundle.json`'s
- * spec) and, for the climb, the study's reconstruction of the four-region game (`repro/recon-full.json`).
- * Verification is the real static verify; the playtest is a stand-in (mocked below) that decides who
- * wins from the spec, so the ladder's choices are exercised without minutes of bot play.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { parseSpec, type GameSpec, type VerifyReport } from "@gen/spec";
@@ -30,9 +14,6 @@ import { Deadline, realClock } from "../util/clock";
 import type { Run } from "./context";
 import type { Models } from "../providers/types";
 
-/* ---------------------------------------------------------- the stand-in playtest */
-
-/** Who wins a full run: open worlds always (every story mission proved); regional games once the boss is soft enough. */
 const play = { regional: (s: GameSpec) => s.bosses.every((b) => b.toughness <= 1 && b.phases.every((p) => p.attacks.every((a) => a.power <= 1))) };
 
 vi.mock("../adapters/verify", async (orig) => {
@@ -77,22 +58,18 @@ const study = (name: string): GameSpec => parseSpec(JSON.parse(readFileSync(new 
 const clone = (s: GameSpec): GameSpec => JSON.parse(JSON.stringify(s));
 const passes = (s: GameSpec, id: string) => evaluateChecklist(s).find((r) => r.id === id)?.pass;
 
-/** The Woolwind game as the study's trace has it before the repair: the crook a weapon of kind none (sky-shepherd-02). */
 function woolwindAuthored(): GameSpec {
   const s = study("sky-shepherd");
   s.weapons.find((w) => w.id === "shepherds_crook")!.kind = "none";
   return s;
 }
 
-/** A small regional "no fighting" game with a boss and a defeat stage, the shape of the stored paper-boat and paper-bird results. */
 function peacefulTop(): GameSpec {
   const s = clone(FIXTURES.top_lanternfox!);
   s.brief.checklist.push({ id: "c_uses_weapon_kind_none", text: "No fighting: the fox carries only a lantern.", check: "uses_weapon_kind", ref: "none", n: 0 });
   for (const w of s.weapons) w.kind = "none";
   return parseSpec(s);
 }
-
-/* ------------------------------------------------------------------- no fighting */
 
 describe("no fighting (sky-shepherd-02, -03)", () => {
   it("weaponFix never arms a game that promised no fighting", () => {
@@ -118,7 +95,6 @@ describe("no fighting (sky-shepherd-02, -03)", () => {
     const r = peaceFix(true).apply(s);
     expect(r.spec.brief.checklist.some((c) => c.id === NO_FIGHTING.id)).toBe(true);
     expect(fightsIn(r.spec)).toEqual([]);
-    // Without the sheet's answer or a checklist entry, a game with fighting is left alone.
     expect(peaceFix(false).apply(s).changes).toEqual([]);
   });
 
@@ -156,8 +132,6 @@ describe("no fighting (sky-shepherd-02, -03)", () => {
     expect(r.spec.win.kind).toBe("quest");
     expect(passes(r.spec, "c_uses_weapon_kind_none")).toBe(true);
     expect(r.report.issues.some((i) => i.code === "checklist.fail" && /No fighting/.test(i.message))).toBe(false);
-    // Compile already makes an open world's win its finale (stream K), so the line names the
-    // win only when the repair itself had to move it.
     expect(r.changes[0]).toMatch(/^You asked for no fighting; the game has none: the boss Rumble and one fight in a mission or place were taken out,? (and )?Barley and Dot no longer fight beside you/);
     expect(r.changes.join("\n")).not.toMatch(/Cut to make the game playable/);
   }, 240_000);
@@ -169,13 +143,6 @@ describe("no fighting (sky-shepherd-02, -03)", () => {
   });
 });
 
-/* ------------------------------------------------------------ structure promises */
-
-/**
- * The four-room climb as the study reconstructed it, with its boss as written: the shipped boss was softened
- * four times on the way (clockwork-mouse-02), so it starts four attack tiers up, and the stand-in bot wins only
- * once all four softenings are in (two in rung 1, the softer step, and the one the spine or the chain brings).
- */
 function climbAuthored(): GameSpec {
   const s = study("clockwork-mouse-recon");
   const b = s.bosses[0]!;
@@ -194,8 +161,6 @@ describe("structure promises (clockwork-mouse-01, -05)", () => {
     expect(r.changes.join("\n")).not.toMatch(/Cut to make the game playable/);
   }, 240_000);
 });
-
-/* ------------------------------------------------------------------ what is said */
 
 describe("what the creator is told", () => {
   it("names what the game has instead, never a double negative", () => {
@@ -223,12 +188,6 @@ describe("what the creator is told", () => {
   });
 });
 
-/**
- * Code review 4, row L1: a stored game whose sheet said no fighting and whose brief also wrote a
- * two-phase boss ("a hard precision platformer about a paper bird escaping a burning library").
- * The sheet wins: the boss goes. The creator is told so by name, and the boss's room keeps a
- * challenge that is not a fight.
- */
 describe("no fighting against a boss the brief added (the paper bird)", () => {
   const stored = (): GameSpec =>
     parseSpec(JSON.parse(readFileSync(new URL("../../smoke-results/regional-check/a_hard_precision_platformer_about_a_paper_bird_e.json", import.meta.url), "utf8")).spec);
@@ -242,9 +201,7 @@ describe("no fighting against a boss the brief added (the paper bird)", () => {
     expect(fightsIn(s)).toEqual([]);
     const beats = tower.beats.map((b) => b.beat);
     expect(beats).not.toContain("boss");
-    // Where the fight stood: things to time and dodge, and jumps (a treasure the boss dropped may follow).
     expect(beats.slice(0, 6)).toEqual(["intro", "rest", "landmark", "hazards", "platforming", "hazards"]);
-    // An arena is one room built for a fight; the run that replaces it has room for the hazards.
     expect(tower.layout).toBe("side_linear");
   });
 
@@ -256,7 +213,6 @@ describe("no fighting against a boss the brief added (the paper bird)", () => {
   });
 });
 
-/** Code review 5, finding 8: a key only an enemy dropped cannot be won by a player who does not fight. */
 describe("no fighting and an item only a fight gave", () => {
   function keyFromAnEnemy(): GameSpec {
     const s = structuredClone(FIXTURES.top_lanternfox!) as GameSpec;
@@ -288,13 +244,7 @@ describe("no fighting and an item only a fight gave", () => {
   });
 });
 
-/**
- * Code review of the merged tree (11:16 UTC): where the no-fighting promise meets the request's
- * core (stages/core.ts, #38) and the change list. A fight that peace removed is not part of the
- * core, and is never said to have been cut "to make the game playable".
- */
 describe("no fighting, the request's core and the change list", () => {
-  /** The top-view fixture (a dungeon with combat rooms, a miniboss and a boss), told not to fight. */
   function peaceful(): GameSpec {
     const s = structuredClone(FIXTURES.top_lanternfox!) as GameSpec;
     s.brief.checklist.push({ id: "c_uses_weapon_kind_none", text: "No fighting.", check: "uses_weapon_kind", ref: "none", n: 1 } as GameSpec["brief"]["checklist"][number]);
@@ -310,14 +260,10 @@ describe("no fighting, the request's core and the change list", () => {
   it("the core of a game that promised no fighting holds nothing peace removes, so no rung is refused for lost fights", () => {
     const authored = peaceful();
     const repaired = peaceFix(false).apply(authored).spec;
-    // Read from the game as written, the core of a game that promised no fighting holds no fight beats either
-    // (core.ts, round B's hotel), so it does not refuse the peace-repaired game.
     expect(coreOf(authored, axes).beats.filter((b) => FIGHT_BEATS.has(b))).toEqual([]);
-    // The fix: the core is read from the peace-repaired written game.
     const core = coreOf(peaceBase(authored), axes);
     expect(core.beats.filter((b) => FIGHT_BEATS.has(b))).toEqual([]);
     expect(coreLost(core, repaired)).toEqual([]);
-    // A game that promised nothing is measured from itself.
     expect(peaceBase(FIXTURES.top_lanternfox!)).toBe(FIXTURES.top_lanternfox!);
   });
 
@@ -328,27 +274,17 @@ describe("no fighting, the request's core and the change list", () => {
     const lines = creatorChanges(authored, shipped);
     expect(lines[0]).toMatch(/^You asked for no fighting; the game has none: /);
     expect(lines[0]).toContain(authored.bosses[0]!.name);
-    // Nothing peace removed is said to have been cut to make the game playable.
     expect(lines.filter((l) => /playable/.test(l))).toEqual([]);
-    // What the ladder cuts on top of that still is.
     const cut = { ...shipped, regions: shipped.regions.slice(0, -1) } as GameSpec;
     expect(creatorChanges(authored, cut).some((l) => /cut to make the game playable/.test(l) && l.includes(shipped.regions[shipped.regions.length - 1]!.name))).toBe(true);
   });
 });
 
-/**
- * The same, through the whole regional ladder (the round's lead, after code review 5): a dungeon crawler
- * (its recipe plans combat_room) that promised no fighting, with a region whose only core beat is a fight.
- * The stand-in bot loses until the third rung that is played, so the ladder has to climb; the rungs are
- * played rather than refused for the fights peace took out, and nothing the creator reads says fights
- * were cut or could not be made playable.
- */
 describe("no fighting through the regional ladder (dungeon_crawler)", () => {
   const axes = { genre: "dungeon_crawler" as const };
   function crawler(): GameSpec {
     const s = structuredClone(FIXTURES.top_lanternfox!) as GameSpec;
     s.brief.checklist.push({ id: "c_uses_weapon_kind_none", text: "No fighting.", check: "uses_weapon_kind", ref: "none", n: 1 } as GameSpec["brief"]["checklist"][number]);
-    // The Marsh Road's only challenge is a fight room (no ambush, no miniboss): its core is a fight.
     const road = s.regions.find((r) => r.id === "marsh_road")!;
     road.beats = road.beats.map((b) => (b.beat === "ambush" ? { beat: "combat_room" } : b)).filter((b) => b.beat !== "miniboss") as typeof road.beats;
     return parseSpec(s);
@@ -356,22 +292,15 @@ describe("no fighting through the regional ladder (dungeon_crawler)", () => {
   const blamesFights = /fights?\b[^.]*(cut|playable)|lost its fights|no fights are left|fights?[^.]*unplayable/i;
 
   it("the written game's core has the road's fight, and only the peace promise takes it out", () => {
-    // Without the promise the road's fight is the genre's core there.
     const fighting = crawler();
     fighting.brief.checklist = fighting.brief.checklist.filter((c) => c.check !== "uses_weapon_kind");
     expect(coreOf(fighting, axes).regions["marsh_road"]).toEqual(["combat_room"]);
-    // With it, the core has no fight: `coreOf` leaves fights out of a peaceful game's core itself (stream L's
-    // story-core work, merged here), and the ladder's base is the game after peace (`peaceBase`), which agrees.
     expect(coreOf(crawler(), axes).regions["marsh_road"]).toBeUndefined();
     expect(coreOf(peaceBase(crawler()), axes).regions["marsh_road"]).toBeUndefined();
   });
 
   it("a rung is played and lost, the rung that settles the situation is won, and no line blames the fights", async () => {
     const was = play.regional;
-    // The situation, not a count of bot runs: the bot loses while the Marsh Road is still the large open
-    // overworld, which only the layouts rung (fixes.ts, layoutFix) turns into a medium dungeon. The rung before
-    // it (leaving out extras) is played on its two seeds and lost; the layouts rung is won. Peace took the
-    // road's fight out, and no rung is refused for it (core_lost).
     const wide = (s: GameSpec) => s.regions.some((r) => r.layout === "top_overworld" || r.size === "L");
     play.regional = (s) => !wide(s);
     try {
@@ -405,8 +334,6 @@ describe("no fighting through the regional ladder (dungeon_crawler)", () => {
 });
 
 describe("a promised step that changed kind is told as kept in another form (issue #48, round C)", () => {
-  // Round C, tide-knight: the request's "collect 3 Pearl Lanterns and bring them to the Lantern Altar" was told as
-  // "no quest asks you to deliver something", while the game still had the player find the lanterns and use the altar.
   const fox = () => structuredClone(FIXTURES.top_lanternfox!);
   const deliveries = (s: ReturnType<typeof fox>) => s.quests.flatMap((q) => q.stages).filter((st) => st.objective.type === "deliver");
 

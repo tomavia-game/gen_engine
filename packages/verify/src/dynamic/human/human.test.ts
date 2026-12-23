@@ -1,9 +1,3 @@
-/**
- * The human model's behaviours one by one (stream G, deliverable 9), on `Human` alone with scripted
- * inputs: no simulation. Each test isolates one behaviour by switching the others off in a copy of a
- * researched profile (`quiet`), and uses a settled person (an hour of play) unless it is about the
- * first minutes.
- */
 import { describe, expect, it } from "vitest";
 import { Button, HUMAN, NO_INPUT, type HumanProfile, type InputFrame } from "@gen/spec";
 import { Human, OWED, type Moment, START_SHARE } from "./human";
@@ -11,16 +5,13 @@ import { Human, OWED, type Moment, START_SHARE } from "./human";
 const CALM: Moment = { hpFrac: 1, danger: false, steady: true };
 const SETTLED = { minutesPlayed: 60 };
 const frame = (o: Partial<InputFrame> = {}): InputFrame => ({ ...NO_INPUT, ...o });
-/** A profile with every imperfection off except the ones a test puts back. */
 const quiet = (p: HumanProfile, o: Partial<HumanProfile> = {}): HumanProfile => ({
   ...p, timingSd: 0, wrongPress: [0, 0], lapsePerMinute: 0, wrongWay: 0, detour: 1, attackUptime: 1, ...o,
 });
 const run = (h: Human, wants: InputFrame[], now: Moment | ((i: number) => Moment) = CALM): InputFrame[] =>
   wants.map((w, i) => h.filter(w, typeof now === "function" ? now(i) : now));
 const repeat = (n: number, f: (i: number) => InputFrame): InputFrame[] => Array.from({ length: n }, (_, i) => f(i));
-/** Ticks at which a button goes down. */
 const edges = (out: InputFrame[], b: number): number[] => out.flatMap((f, i) => ((f.buttons & b) && !(i > 0 && out[i - 1]!.buttons & b) ? [i] : []));
-/** One-tick presses of a button every `every` ticks. */
 const taps = (n: number, b: number, every: number): InputFrame[] => repeat(n * every, (i) => frame({ buttons: i % every === 0 ? b : 0 }));
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
 const sd = (xs: number[]) => {
@@ -64,7 +55,6 @@ describe("getting used to the controls", () => {
       late += h.tally.wrong - before;
     }
     const [first, learned] = p.wrongPress;
-    // First 20 presses in the first 10 s: well above the learned rate. Presses 181-200: close to it.
     expect(early / (20 * SEEDS)).toBeGreaterThan(first * 0.6);
     expect(late / (20 * SEEDS)).toBeLessThan(learned * 1.6);
     expect(early).toBeGreaterThan(2.5 * late);
@@ -100,7 +90,6 @@ describe("getting used to the controls", () => {
     };
     const fresh = lateness({});
     const settled = lateness(SETTLED);
-    // A settled person: the half-normal mean of the timing spread, |N(0, sd)| = sd * sqrt(2 / pi).
     expect(settled).toBeGreaterThan(ticks(q.timingSd) * 0.8 * 0.85);
     expect(settled).toBeLessThan(ticks(q.timingSd) * 0.8 * 1.15);
     expect(fresh).toBeGreaterThan(settled * 1.3);
@@ -110,7 +99,6 @@ describe("getting used to the controls", () => {
 describe("delay at each step", () => {
   const p = quiet(HUMAN.average);
   const wait = ticks(p.moveLatency);
-  // A start from rest is one movement, a reversal two: a start takes START_SHARE of the latency.
   const start = Math.round(wait * START_SHARE);
 
   it("starts moving late, by the start's share of moveLatency", () => {
@@ -176,7 +164,6 @@ describe("press rate", () => {
       const e = edges(out, Button.Attack);
       const gaps = e.slice(1).map((t, i) => t - e[i]!);
       expect(Math.min(...gaps), base.id).toBeGreaterThanOrEqual(Math.round(base.pressGap * 0.8 * 60));
-      // With every offer taken once the gap has passed, the mean gap is pressGap (plus rounding up to the offer cadence).
       expect(mean(gaps), base.id).toBeGreaterThan(ticks(base.pressGap) - 1);
       expect(mean(gaps), base.id).toBeLessThan(ticks(base.pressGap) + 2);
     }
@@ -202,12 +189,10 @@ describe("press rate", () => {
       const e = edges(out, Button.Attack);
       expect(e.length).toBeLessThanOrEqual(1);
       if (e.length) {
-        // Held from the press to the end, like the bot's.
         expect(out.slice(e[0]!).every((f) => f.buttons & Button.Attack)).toBe(true);
         pressed++;
       }
     }
-    // A held button is one chance to attack: taken at about the uptime.
     expect(pressed / 200).toBeGreaterThan(p.attackUptime - 0.1);
     expect(pressed / 200).toBeLessThan(p.attackUptime + 0.1);
   });
@@ -221,7 +206,6 @@ describe("not playing perfectly", () => {
     const minutes = 10;
     for (let s = 0; s < 8; s++) {
       const h = new Human(p, s, SETTLED);
-      // The aim changes every tick, so a frozen output is visible.
       const wants = repeat(minutes * 3600, (i) => frame({ moveX: 1, aimX: 1 + (i % 5) }));
       const out = run(h, wants);
       lapses += h.tally.lapses;
@@ -235,8 +219,6 @@ describe("not playing perfectly", () => {
     const expected = 8 * minutes * p.lapsePerMinute;
     expect(lapses).toBeGreaterThan(expected * 0.8);
     expect(lapses).toBeLessThan(expected * 1.2);
-    // A lapse lasts lapseSeconds on average (0.6 to 1.4 times it). The frozen tick that happens to
-    // equal the new aim is not counted, so allow a little under.
     expect(frozen / lapses).toBeGreaterThan(ticks(p.lapseSeconds) * 0.7);
     expect(frozen / lapses).toBeLessThan(ticks(p.lapseSeconds) * 1.15);
   });
@@ -249,12 +231,11 @@ describe("not playing perfectly", () => {
       const late: number[] = [];
       for (let s = 0; s < 120; s++) {
         const h = new Human(p, s, SETTLED);
-        run(h, taps(60, Button.Jump, 30)); // past the first uses
+        run(h, taps(60, Button.Jump, 30));
         const w0 = h.tally.wrong;
         const out = run(h, taps(200, Button.Jump, 30), { ...CALM, hpFrac });
         wrong += h.tally.wrong - w0;
         lapses += h.tally.lapses;
-        // Lateness of presses that came through in their own slot.
         for (const t of edges(out, Button.Jump)) if (t % 30 < 20) late.push(t % 30);
       }
       return { wrong, lapses, late: mean(late) };
@@ -298,7 +279,6 @@ describe("reading", () => {
     const a = h.readFor("Talk to Fen");
     const b = h.readFor("Talk to Fen at the bakery in Lowmarsh, then bring her the flour");
     expect(b - a).toBeCloseTo(10 / p.readWordsPerSecond, 9);
-    // Slower readers take longer over the same words.
     expect(new Human(HUMAN.newcomer, 1).readFor("Talk to Fen")).toBeGreaterThan(new Human(HUMAN.practised, 1).readFor("Talk to Fen"));
   });
 
@@ -309,7 +289,6 @@ describe("reading", () => {
     const out = run(h, repeat(300, () => frame({ moveX: 1 })));
     const still = out.findIndex((f) => f.moveX !== 0);
     expect(out.slice(0, ticks(2)).every((f) => f.moveX === 0 && f.buttons === 0)).toBe(true);
-    // Going on again is a start: it takes the hands' latency.
     expect(still).toBe(ticks(2) + Math.round(ticks(p.moveLatency) * START_SHARE));
     expect(h.tally.readSeconds).toBe(2);
   });
@@ -320,7 +299,6 @@ describe("reading", () => {
       h.pause(1);
       const out = run(h, repeat(200, () => frame({ moveX: 1 })), (i) => (i < 100 ? { ...CALM, ...unsafe } : CALM));
       expect(out.slice(ticks(p.moveLatency), 100).every((f) => f.moveX === 1)).toBe(true);
-      // In danger part of it was read on the move (OWED.overlap); in the air none was.
       const left = unsafe.danger ? Math.round(60 - 100 * OWED.overlap) : 60;
       expect(out.slice(100, 100 + left - 1).every((f) => f.moveX === 0)).toBe(true);
       expect(out[100 + left + ticks(p.moveLatency) + 1]!.moveX).toBe(1);
@@ -333,7 +311,6 @@ describe("reading", () => {
     h.pause(3);
     const out = run(h, repeat(400, () => frame({ moveX: 1 })), (i) => (i >= 60 && i < 90 ? { ...CALM, danger: true } : CALM));
     expect(out.slice(0, 60).every((f) => f.moveX === 0)).toBe(true);
-    // Danger ends the pause at once; moving again takes at most the hands' start latency.
     const back = out.findIndex((f, i) => i >= 60 && f.moveX === 1);
     expect(back).toBeGreaterThanOrEqual(60);
     expect(back).toBeLessThanOrEqual(60 + ticks(p.moveLatency));
@@ -355,7 +332,6 @@ describe("wayfinding", () => {
         const back = out.filter((f) => f.moveX < 0).length;
         if (h.tally.wrongWays) {
           wrong++;
-          // Reversed until wrongWaySeconds after arriving, less the time to start.
           expect(back).toBeGreaterThanOrEqual(ticks(p.wrongWaySeconds) - wait - 2);
           expect(back).toBeLessThanOrEqual(ticks(p.wrongWaySeconds));
         } else expect(back).toBe(0);
@@ -385,15 +361,12 @@ describe("wayfinding", () => {
         if (h.filter(frame({ moveX: 1 }), CALM).moveX) moved++;
         t++;
       }
-      // The restarts after each pause are part of the cost. Up to 1.2 s of looking may still be owed at the end.
       expect(t / moved, base.id).toBeGreaterThan(base.detour - 0.03);
       expect(t / moved, base.id).toBeLessThan(base.detour + 0.015);
       expect(h.tally.lookSeconds, base.id).toBeGreaterThan((base.detour - 1) * 60 * 0.6);
-      // (The restarts are part of that cost but are not counted as looking.)
       h.knownPlace();
       const look = h.tally.lookSeconds;
       run(h, repeat(3600, () => frame({ moveX: 1 })));
-      // At most the debt carried over from the new place (under 1.2 s) is still paid.
       expect(h.tally.lookSeconds - look).toBeLessThan(1.3);
     }
   });
@@ -414,14 +387,11 @@ describe("learning a pattern", () => {
       expect(h.familiarity("slam")).toBe(0);
       const before: number[] = [];
       for (let i = 0; i < p.learnExposures; i++) before.push(h.see("slam"));
-      // see() returns what was known when the warning appeared.
       expect(before[0]).toBe(0);
       for (let i = 1; i < before.length; i++) expect(before[i]!).toBeGreaterThan(before[i - 1]!);
       expect(h.familiarity("slam")).toBeCloseTo(1 - Math.exp(-1), 9);
-      // Kinds are learned separately.
       expect(h.familiarity("sweep")).toBe(0);
     }
-    // Practised players learn in fewer sightings.
     const after3 = (p: HumanProfile) => {
       const h = new Human(p, 1);
       for (let i = 0; i < 3; i++) h.see("x");
@@ -443,11 +413,9 @@ describe("learning a pattern", () => {
       const r0 = mean(Array.from({ length: 3000 }, () => h.reactionFor(0)));
       const r1 = mean(Array.from({ length: 3000 }, () => h.reactionFor(1)));
       expect(r1).toBeLessThan(r0);
-      // The spread is skewed slow: mean factor 1 + 0.1 * 0.4 = 1.04.
       expect(r1).toBeGreaterThan(p.reaction * 0.98);
       expect(r1).toBeLessThan(p.reaction * 1.1);
       expect(r0 / r1).toBeCloseTo((p.reaction + p.unfamiliarExtra) / p.reaction, 1);
-      // Reactions are never faster than 0.85 of the profile's.
       expect(Math.min(...Array.from({ length: 500 }, () => h.reactionFor(1)))).toBeGreaterThanOrEqual(p.reaction * 0.85 - 1e-9);
     }
   });
@@ -482,7 +450,6 @@ describe("reading under pressure (owed reading is capped and read on the move)",
   it("does not spend reading owed during a fight in one block afterwards", () => {
     const h = new Human(quiet(HUMAN.average), 1, SETTLED);
     const fight: Moment = { ...CALM, danger: true };
-    // Two long lines arrive mid-fight: 20 seconds' worth of reading at a standstill.
     h.pause(10);
     h.pause(10);
     run(h, repeat(ticks(2), () => frame({ moveX: 1 })), fight);
@@ -510,7 +477,6 @@ describe("work is not a fight", () => {
     const press = (work: boolean) => edges(run(new Human(p, 3, SETTLED), taps(60, Button.Attack, 6), { ...CALM, work }), Button.Attack).length;
     expect(press(true)).toBe(60);
     expect(press(false)).toBeLessThan(30);
-    // Wrong presses still apply at work.
     const slip = quiet(HUMAN.newcomer, { wrongPress: [0.3, 0.3] });
     expect(edges(run(new Human(slip, 3, SETTLED), taps(100, Button.Attack, 6), { ...CALM, work: true }), Button.Attack).length).toBeLessThan(90);
   });
@@ -522,9 +488,7 @@ describe("reading a guide line", () => {
     const how = "Stand next to it and hit it with {attack}. What it drops goes into your bag.";
     const first = h.readGuide("Mine 14 Stone in Greenhollow.", "", how);
     expect(first).toBeCloseTo(h.readFor(`Mine 14 Stone in Greenhollow. ${how}`), 5);
-    // The same line again reads nothing.
     expect(h.readGuide("Mine 14 Stone in Greenhollow.", "", how)).toBe(0);
-    // A count the guide keeps in the line ("(2 left)", sim/src/guide/plan.ts) is read once; when only the count moves, nothing.
     expect(h.readGuide("Defeat every enemy in Lowmarsh Village (2 left).", "", how)).toBeGreaterThan(0);
     expect(h.readGuide("Defeat every enemy in Lowmarsh Village (1 left).", "", how)).toBe(0);
     expect(h.readGuide("Mine 13 Stone in Greenhollow.", "", how)).toBe(0);

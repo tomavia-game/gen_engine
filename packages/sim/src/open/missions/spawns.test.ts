@@ -1,9 +1,3 @@
-/**
- * Mission foes obey the open-world fairness floor (issue #75): a stage's `spawn_enemy` never puts a
- * hostile within OPEN_FAIR.minSpawnDistance of the player or inside what they see, even when the stage
- * names the place the player stands at (a giver's door). They appear at a reachable spot as near that
- * place as the floor allows, the same spot on every run; a place far from the player keeps them by it.
- */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { OPEN_FAIR, Tile } from "@gen/spec";
 import type { Entity } from "../../entity";
@@ -36,7 +30,6 @@ function game(at: string): Game {
 const foes = (g: Game) => live(g).filter((e) => e.kind === "enemy" && e.ai.owMission === "bounty" && e.alive && !e.gone);
 const dist = (e: { x: number; y: number }, p: { x: number; y: number }) => Math.hypot(e.x - p.x, e.y - p.y);
 
-/** Accept the mission standing at the place its foes are sent to. */
 function acceptAt(at: string): { g: Game; spawned: Entity[] } {
   const g = game(at);
   const pt = landmarkPoint(g, at)!;
@@ -56,10 +49,8 @@ describe("mission foes and the open-world fairness floor (#75)", () => {
       expect(d).toBeGreaterThan(hostileClear(g));
       expect(g.grid.atf(e.x, e.y)).toBe(Tile.Empty);
     }
-    // Near the place all the same: just past what the player sees.
     const pt = landmarkPoint(g, "pier_four")!;
     for (const e of spawned) expect(dist(e, pt)).toBeLessThan(hostileClear(g) + OPEN_FAIR.missionSpawnReach);
-    // Not stacked on one tile.
     expect(new Set(spawned.map((e) => `${Math.floor(e.x)},${Math.floor(e.y)}`)).size).toBe(3);
   });
 

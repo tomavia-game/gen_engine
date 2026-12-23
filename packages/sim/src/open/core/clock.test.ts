@@ -102,7 +102,6 @@ describe("sleep", () => {
     expect(ev.some((e) => e.t === "save")).toBe(true);
 
     const h = openGame(openSpec("open_sundered_vale", true));
-    // A quiet spot away from everything, with a bed beside the player.
     const o = h.area.open!;
     const d = o.districts[o.districts.length - 1]!;
     place(h, Math.floor(d.center.x) + 0.5, Math.floor(d.center.y) + 0.5);

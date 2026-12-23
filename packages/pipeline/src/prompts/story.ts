@@ -1,9 +1,3 @@
-/**
- * Prompts of the story stages of an open world (docs/FLESHOUT.md, P1): the story
- * bible, the missions of one act, the plan revision, and the creator's notes block.
- * Systems are byte-stable per family (cached prefixes); everything specific to one
- * game goes in the user message.
- */
 import { OBJECTIVES } from "@gen/spec";
 import { openAvailable } from "@gen/design";
 import type { Axes } from "../authoring/axes";
@@ -13,7 +7,6 @@ import { HOUSE, axesText } from "./stages";
 import { stageSkills } from "./skills";
 import { vocabText } from "./vocab";
 
-/** The creator's free-text note (PipelineInput.notes, already checked), as binding wishes. */
 export function notesBlock(notes: string | undefined): string {
   const n = (notes ?? "").trim();
   return n ? `The creator's own notes (binding wishes: follow them unless they break the studio rules or the content limits):\n"""${n.slice(0, 800)}"""` : "";
@@ -49,7 +42,6 @@ export function storyUser(prompt: string, axes: Axes, family: string, briefJson:
   ].filter(Boolean).join("\n\n");
 }
 
-/** Ids of the bible's story missions and finale, shared by the per-act mission calls. */
 export interface MissionPlan {
   acts: { act: number; title: string; missions: { id: string; title: string; giver: string; beat: string }[]; side: string[] }[];
   finale: { id: string; title: string; beat: string };
@@ -78,7 +70,6 @@ export function missionPlanText(plan: MissionPlan): string {
   return lines.join("\n");
 }
 
-/** What one act's call writes, with the ids it must use and the mission before it. */
 export function actTask(plan: MissionPlan, act: number, story: StoryOut): string {
   const a = plan.acts.find((x) => x.act === act);
   const last = act === plan.acts.length;
@@ -97,7 +88,6 @@ export function actTask(plan: MissionPlan, act: number, story: StoryOut): string
   ].filter(Boolean).join("\n");
 }
 
-/** The user message of one act's missions call. */
 export function actUser(prompt: string, axes: Axes, family: string, briefJson: string, plans: string, story: StoryOut, plan: MissionPlan, act: number): string {
   return [
     `Player's request:\n"""${prompt.slice(0, 800)}"""`,
@@ -110,7 +100,6 @@ export function actUser(prompt: string, axes: Axes, family: string, briefJson: s
   ].filter(Boolean).join("\n\n");
 }
 
-/** The parts of the bible a missions designer needs (the cast's voices are the dialogue designer's). */
 function storyForMissions(story: StoryOut): unknown {
   return {
     premise: story.premise, rival: story.rival,
@@ -120,7 +109,6 @@ function storyForMissions(story: StoryOut): unknown {
   };
 }
 
-/** For the narrative stage: the story every conversation and bark must agree with. */
 export function storyForDialogue(story: StoryOut | null | undefined): string {
   if (!story) return "";
   return `Story bible (characters' wants, relations and voices; the acts; the choices to offer):\n${JSON.stringify({
@@ -128,8 +116,6 @@ export function storyForDialogue(story: StoryOut | null | undefined): string {
     acts: (story.acts ?? []).map((a) => ({ title: a.title, intro: a.intro, turn: a.turn })), choices: story.choices,
   })}`;
 }
-
-/* ------------------------------------------------------------------ plan revision */
 
 export function reviseUser(briefJson: string, storyJson: string, changes: string[]): string {
   return [

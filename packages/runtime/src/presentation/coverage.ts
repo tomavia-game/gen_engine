@@ -1,28 +1,6 @@
-/**
- * Presentation coverage (feedback round, stream B, design item 5; docs/feedback/streams/b-visuals.md).
- *
- * One row per thing the simulation can do that a player should see or hear: every `SimEvent`
- * kind (one row per value of its `state`, `fx`, `phase`, `result` or `stage`), every `Flag`
- * bit, every `Anim` value (per entity kind where it matters) and every row of `VISUAL_STATES`.
- * Each row has one cell per presenter:
- *
- * - `r2d`    render2d/ (PixiJS, regional side and top view)
- * - `r3d`    render3d/ (three.js diorama of regional games)
- * - `open3d` render3d/ with render3d/open/ (the 3D open world, its flesh/ layers)
- * - `open2d` render2d/ with render2d/open/ (the 2D open-world fallback)
- * - `audio`  audio/ (sound effects, loops, music)
- * - `hud`    ui/ (React HUD)
- *
- * A cell is a probe (the test feeds the row's sample into the real handler with a recording
- * sink; probes.ts), a source check (the handler's file has a handling site; weaker), an
- * explicit waiver with its reason, or a known gap. `coverage.test.ts` holds the table to the
- * contract read from packages/spec/src/sim.ts, so a new kind, state, flag or anim fails until
- * it gets a row. Gaps print as a report; with `PRESENTATION_STRICT` they fail.
- */
 import { Flag, VISUAL_STATES, type EntityView, type SimEvent } from "@gen/spec";
 import type { EntityProbeName, EventProbeName } from "./probes";
 
-/** Gaps fail the test when true. Strict since every gap of the first audit was closed (2026-12-14); env PRESENTATION_STRICT=0 gives the report without failing. */
 export const PRESENTATION_STRICT = true;
 
 export const PRESENTERS = ["r2d", "r3d", "open3d", "open2d", "audio", "hud"] as const;
@@ -31,32 +9,24 @@ export const RENDERERS: readonly Presenter[] = ["r2d", "r3d", "open3d", "open2d"
 
 export type Cell =
   | { how: "probe"; probe: EventProbeName | EntityProbeName; note?: string }
-  /** `file` is relative to packages/runtime/src; `match` runs on the file with comments stripped. */
   | { how: "source"; file: string; match: RegExp; note?: string }
   | { how: "waived"; why: string }
   | { how: "gap"; note: string };
 
 export interface Row {
-  /** `event:<kind>`, `event:<kind>:<value>`, `flag:<Key>`, `anim:<value>[@<entity kind>]`, `visual:<VisualStateDef.id>`. */
   id: string;
   family: "event" | "flag" | "anim" | "visual";
-  /** For probes of event rows. */
   sample?: SimEvent;
-  /** For probes of entity rows. */
   entity?: EntityView;
-  /** Set on rows written ahead of a contract change that has not landed: who adds it. Such rows are skipped until it lands. */
   planned?: string;
   cells: Record<Presenter, Cell>;
 }
-
-/* ------------------------------------------------------------- cell helpers */
 
 const P = (probe: EventProbeName | EntityProbeName, note?: string): Cell => ({ how: "probe", probe, ...(note ? { note } : {}) });
 const S = (file: string, match: RegExp, note?: string): Cell => ({ how: "source", file, match, ...(note ? { note } : {}) });
 const W = (why: string): Cell => ({ how: "waived", why });
 const G = (note: string): Cell => ({ how: "gap", note });
 
-/** The reason a renderer may skip an event that is not at a place. The test rejects it on world events. */
 export const NOT_IN_WORLD = "not a place in the world: the HUD and audio carry it";
 const NW = W(NOT_IN_WORLD);
 const REG = W("open-world only: a regional game never emits it");
@@ -64,10 +34,8 @@ const LOOK = W("a look, not a sound");
 const IN_WORLD = W("shown in the world, not HUD news");
 
 const F2 = P("fx2"), F3 = P("fx3"), A = P("audio"), H = P("hud");
-/** The 2D open-world fallback's flesh layer (render2d/open/flesh2d/): event effects and what its plan draws. */
 const FL2 = (note: string) => P("flesh2d", note);
 
-// Files, relative to packages/runtime/src.
 const R2D = "render2d/Renderer2D.ts", R3D = "render3d/Renderer3D.ts";
 const E2 = "render2d/entities.ts", E3 = "render3d/entities.ts";
 const OW3 = "render3d/open/OpenWorld3D.ts", VM = "render3d/viewmodel.ts";
@@ -75,18 +43,12 @@ const VEH3 = "render3d/open/vehicles.ts", VEH2 = "render2d/open/vehicles.ts", OP
 const LIFE3 = "render3d/open/flesh/life.ts", STORY3 = "render3d/open/flesh/story.ts", WILD3 = "render3d/open/flesh/wild.ts";
 const EXPL3 = "render3d/open/flesh/explore.ts", CITY3 = "render3d/open/flesh/city.ts", ITEMS3 = "render3d/open/flesh/items.ts";
 const OHUD = "ui/open/OpenHud.tsx", STORYH = "ui/open/flesh/StoryHud.tsx", LIFEH = "ui/open/flesh/LifeHud.tsx", WILDH = "ui/open/flesh/WildHud.tsx";
-/** The sim writes the tame toast itself (path relative to packages/runtime/src). */
 const TAME_SIM = "../../sim/src/open/wild/tame.ts";
 const CITYH = "ui/open/flesh/CityHud.tsx", EXPLH = "ui/open/flesh/ExploreHud.tsx", CLARH = "ui/open/flesh/ClarityHud.tsx";
 
-/** All four renderers by the shared effect handlers (both open renderers run them too; see probes.ts). */
 const FX4 = { r2d: F2, r3d: F3, open3d: F3, open2d: F2 } as const;
-/** No renderer: the event is not at a place. */
 const NW4 = { r2d: NW, r3d: NW, open3d: NW, open2d: NW } as const;
 
-/* ------------------------------------------------------------------ samples */
-
-/** One sample of every SimEvent kind for the probes. Typed over the union, so a new kind needs one here too. */
 export const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
   hit: { t: "hit", target: 2, source: 1, dmg: 10, x: 12, y: 5, crit: false, element: "none", killed: false },
   player_hurt: { t: "player_hurt", dmg: 10, x: 10, y: 5 },
@@ -154,7 +116,6 @@ export const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
   lesson: { t: "lesson", about: "move", state: "show" },
 };
 
-/** Placeholder entity for entity probes; rows override the fields they test. */
 export const SAMPLE_ENTITY: EntityView = {
   id: 20, kind: "enemy", ref: "x", x: 12, y: 5, z: 0, vx: 0, vy: 0, w: 1, h: 1, facing: 1, dir: 0,
   anim: "idle", animT: 0, hp: 10, maxHp: 10, flags: 0, hurtT: -1, scale: 1, telegraphs: [], variant: "", light: 0,
@@ -162,13 +123,10 @@ export const SAMPLE_ENTITY: EntityView = {
 
 type Cells = Record<Presenter, Cell>;
 
-/** An event row; `value` is the discriminator value, set on the sample's `field`. */
 function ev<K extends SimEvent["t"]>(kind: K, value: string | null, cells: Cells, field = "state"): Row {
   const sample = (value === null ? SAMPLES[kind] : { ...SAMPLES[kind], [field]: value }) as SimEvent;
   return { id: value === null ? `event:${kind}` : `event:${kind}:${value}`, family: "event", sample, cells };
 }
-
-/* -------------------------------------------------------------- event rows */
 
 const MOVE_FX = ["jump", "double_jump", "land", "dash", "wall_jump", "step", "ground_pound", "splash", "bounce"] as const;
 
@@ -235,7 +193,6 @@ const EVENT_ROWS: Row[] = [
   ev("respawn", null, { ...FX4, audio: A, hud: IN_WORLD }),
   ...(["won", "lost"] as const).map((r) => ev("end", r, { ...NW4, audio: A, hud: H }, "result")),
 
-  // Open-world events.
   ev("vehicle", "enter", { r2d: REG, r3d: REG, open3d: S(VEH3, /Flag\.Driving/, "the walker is hidden and the car carries the driver; no door or step effect"), open2d: S(VEH2, /Flag\.Driving/, "as open3d"), audio: A, hud: S(OHUD, /state\.open\?\.vehicle/, "the vehicle gauge appears") }),
   ev("vehicle", "exit", { r2d: REG, r3d: REG, open3d: S(VEH3, /Flag\.Driving/, "the walker reappears beside the car"), open2d: S(VEH2, /Flag\.Driving/, "as open3d"), audio: A, hud: S(OHUD, /state\.open\?\.vehicle/, "the vehicle gauge goes") }),
   ev("vehicle", "wreck", {
@@ -334,7 +291,6 @@ const EVENT_ROWS: Row[] = [
   ...(["show", "done"] as const).map((s) => ev("lesson", s, { ...NW4, audio: A, hud: S(CLARH, /state\.open\?\.tutorial/, "the lesson card") })),
 ];
 
-/** How the 3D open world shows each destruct stage (P3). */
 const WPLAN3 = "render3d/open/wreckPlan.ts", FX3F = "render3d/fx.ts";
 const DESTRUCT3: Record<(typeof DESTRUCT_STAGES)[number], Cell> = {
   intact: S(VEH3, /vehicleStage\(e\)/, "the stage is read from state every frame: a repaired vehicle stops smoking"),
@@ -345,7 +301,6 @@ const DESTRUCT3: Record<(typeof DESTRUCT_STAGES)[number], Cell> = {
   gone: S(VEH3, /GHOST_S/, "the husk sinks away over about a second instead of popping"),
 };
 
-/** What the 2D fallback adds at each change of stage (render2d/open/vehfx.ts); the lasting look is vehicles.ts's. */
 const DESTRUCT2: Record<"dented" | "smoking" | "burning" | "wreck" | "gone", string> = {
   dented: "a light grey puff and a few sparks; light wisps from the engine end after",
   smoking: "a dark puff and a spark burst; dark smoke, sparks and a small flicker after",
@@ -354,9 +309,7 @@ const DESTRUCT2: Record<"dented" | "smoking" | "burning" | "wreck" | "gone", str
   gone: "dust as the husk fades out over a second",
 };
 
-/** Stream C's destruction stages (destruction.ts; in sim.ts since C's commit 12f3ef1). */
 const DESTRUCT_STAGES = ["intact", "dented", "smoking", "burning", "wreck", "gone"] as const;
-/** Only open worlds spawn vehicles (packages/sim/src/open/vehicles/), so a regional renderer never draws one. */
 const VEH_ONLY = W("vehicles exist only in open worlds: a regional game has none to damage or wreck");
 const DESTRUCT_ROWS: Row[] = [
   ...DESTRUCT_STAGES.map((stage): Row => ({
@@ -370,9 +323,6 @@ const DESTRUCT_ROWS: Row[] = [
   })),
 ];
 
-/* --------------------------------------------------------------- flag rows */
-
-/** A vehicle on its fuse: 0 hp, `Flag.Wrecking`, the blast circle half way. */
 const FUSE_CAR: EntityView = {
   ...SAMPLE_ENTITY, id: 31, kind: "vehicle", ref: "courier_van", hp: 0, maxHp: 40, flags: Flag.Wrecking,
   telegraphs: [{ shape: "circle", x: 12, y: 5, r: 2.5, w: 0, dir: 0, t: 0.5 }],
@@ -381,7 +331,6 @@ const FUSE_CAR: EntityView = {
 function flag(key: string, cells: Cells, entity?: EntityView): Row {
   return { id: `flag:${key}`, family: "flag", cells, ...(entity ? { entity } : {}) };
 }
-/** The same handling site in both entity layers (regional and open worlds draw non-vehicle entities with them). */
 const ENT = (re: RegExp, note: string) => ({ r2d: S(E2, re, note), r3d: S(E3, re, note), open3d: S(E3, re, note), open2d: S(E2, re, note) });
 const NOHUD = W("a look on the entity");
 
@@ -420,8 +369,6 @@ const FLAG_ROWS: Row[] = [
   flag("Raised", { r2d: REG, r3d: REG, open3d: S(E3, /Flag\.Raised/, "drawn at roof height"), open2d: P("look2d", "on the flat-painted roof: a small lift, larger, a drop shadow to the south-east, sorted over street props (entities.ts applies topLook)"), audio: LOOK, hud: NOHUD }, { ...SAMPLE_ENTITY, id: 34, kind: "player", ref: "player", z: 5.8, flags: Flag.Raised }),
 ];
 
-/* --------------------------------------------------------------- anim rows */
-
 const ANIMS = ["idle", "move", "jump", "fall", "dash", "wall", "climb", "attack", "cast", "tell", "hurt", "stun", "dead", "hidden", "open", "closed", "on", "off", "spawn"] as const;
 const ANIM_NOTES: Partial<Record<(typeof ANIMS)[number], string>> = {
   tell: "frame plus an accent flash and tint", hurt: "frame plus a hit flash (white, or warm on pale art; partial with an outline on a large body) and a lean", stun: "frame plus a wobble", dead: "frame, then fade",
@@ -448,16 +395,11 @@ const ANIM_ROWS: Row[] = [
   { id: "anim:on@object", family: "anim", cells: { ...ENT(/e\.anim === "on"/, "torches and fires light up"), audio: W("the object event sounds"), hud: NOHUD } },
 ];
 
-/* ------------------------------------------------------------- visual rows */
-
-/* Cells of the visual states added by the visual plan (P5); classed 2026-12-14 against the code. */
 const NOBLOCK = W("blocks exist only in open worlds: a regional game has none to mine");
 const BODY = W("a look on the body, drawn in the world");
 const TINT = W("a tint needs no sound");
 const WIDGETS = "ui/play/Widgets.tsx";
-/** First person hides the hero's own body (render3d/entities.ts `self`), so a status look on it shows only in the overhead and chase cameras. */
 const FIRST_PERSON_EDGE = (what: string) => S(VM, /statusEdge\(pe\.flags, isStunned\(pe\)/, `${what} on the body in the overhead and chase cameras; in first person, where the body is hidden, a soft tint at the screen edge (viewmodel.ts statusEdge)`);
-/** A status look on a body: the same site in both entity layers. */
 const STATUS = (flag: "Burning" | "Chilled" | "Poisoned" | "Enraged", note: string) => ENT(new RegExp(`if \\(e\\.flags & Flag\\.${flag}\\) tint = mix\\(`), note);
 const HURT_FLASH = ENT(/hitFlash\(\{ share, luma[^)]*flashStep\(g\.memo, e\.hurtT/, "a flash after a hit (assets/hitFlash.ts: full and white on a small body, a brief partial tint and an outline on a large one, warm on pale art, not re-armed to full by rapid hits, at most three rises a second on a body above the small share) and a squash (onHit); sparks come from the hit event");
 const TELL_LOOK = ENT(/if \(e\.anim === "tell"\) tint = mix\(/, "the accent tint pulses with a flash and a shiver; the telegraph shape is drawn from e.telegraphs");
@@ -506,7 +448,6 @@ const STATE_CELLS: Record<string, Cells> = {
   "player.shocked": { ...STUN_LOOK, open3d: FIRST_PERSON_EDGE("the stun wobble and stars (a yellow buzz at the edge)"), audio: W("the electric hit that stuns the hero sounds"), hud: BODY },
 };
 
-/** Events that put a body into a visual state, for the event probes of its row. */
 const VISUAL_SAMPLES: Record<string, SimEvent> = {
   "world.explosion": SAMPLES.explosion,
   "object.broken": { ...SAMPLES.object, state: "break", type: "breakable" },
@@ -527,7 +468,6 @@ const VISUAL_SAMPLES: Record<string, SimEvent> = {
   "player.dead": { ...SAMPLES.death, id: 1, kind: "player", ref: "player" },
 };
 
-/** Cells for a `VISUAL_STATES` row by its id. A row without an entry here is a gap everywhere until one is written. */
 const VISUAL_CELLS: Record<string, Cells> = (() => {
   const veh = (o3: string | Cell, o2: string | Cell, audio: Cell): Cells => ({ r2d: REG, r3d: REG, open3d: typeof o3 === "string" ? G(o3) : o3, open2d: typeof o2 === "string" ? G(o2) : o2, audio, hud: S(OHUD, /v\.hp \/ v\.maxHp/, "the vehicle's condition bar (own vehicle only)") });
   const W3 = "render3d/open/wreckPlan.ts";
@@ -565,7 +505,6 @@ const VISUAL_CELLS: Record<string, Cells> = (() => {
   };
 })();
 
-/** Entities for the entity probes of visual rows. */
 const VISUAL_ENTITIES: Record<string, EntityView> = {
   "vehicle.smoking": { ...SAMPLE_ENTITY, id: 32, kind: "vehicle", ref: "courier_van", hp: 10, maxHp: 40 },
   "vehicle.burning": FUSE_CAR,
@@ -588,8 +527,6 @@ function visualRows(): Row[] {
   }));
 }
 
-/* ------------------------------------------------------------------- table */
-
 export function coverageTable(): Row[] {
   return [...EVENT_ROWS, ...DESTRUCT_ROWS, ...FLAG_ROWS, ...ANIM_ROWS, ...visualRows()];
 }
@@ -601,14 +538,12 @@ export function isStrict(env: Record<string, string | undefined> = typeof proces
   return PRESENTATION_STRICT;
 }
 
-/** Counts of cells by kind over the rows a contract has (planned rows that have not landed are left out by the caller). */
 export function tally(rows: readonly Row[]): Record<Cell["how"], number> & { rows: number } {
   const t = { rows: rows.length, probe: 0, source: 0, waived: 0, gap: 0 };
   for (const r of rows) for (const p of PRESENTERS) t[r.cells[p].how]++;
   return t;
 }
 
-/** Markdown table of every row, and a list of the gaps by presenter. */
 export function markdownReport(rows: readonly Row[], results?: Map<string, string>): string {
   const cell = (r: Row, p: Presenter): string => {
     const c = r.cells[p];

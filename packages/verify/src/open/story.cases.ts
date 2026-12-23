@@ -1,8 +1,3 @@
-/**
- * Mutation cases for the story checks (story.ts), run by mutations.test.ts beside the
- * other open-world cases: each breaks the city fixture in one way and names the code
- * and path the repair stage edits.
- */
 import type { Action, GameSpec, Issue, Objective } from "@gen/spec";
 import type { Want } from "../testkit";
 
@@ -19,7 +14,6 @@ const quest = (s: GameSpec, id: string) => s.quests.find((q) => q.id === id)!;
 const act = (title: string) => ({ title, intro: "" });
 const call = (ref: string, text: string) => ({ do: "call", ref, n: 0, at: "", text }) as unknown as Action;
 
-/** Two acts: m1 to m3 in act 1, m3b to the finale in act 2. */
 function acts(s: GameSpec): void {
   s.open!.story = { acts: [act("Small Jobs"), act("The Tower")], endings: [], rival: "" };
   ["m1_wheels", "m2_hot_cargo", "m2b_loft", "m3_runner"].forEach((id) => (quest(s, id).mission!.act = 1));
@@ -113,7 +107,6 @@ export const storyCases: StoryCase[] = [
     want: [{ code: "open.story_no_sneak", path: "quests[6].stages[0].fail[0]", severity: "warn" }],
   },
   {
-    // Issue #40 (Woolwind): the choice that picks the ending opens only once the finale is won.
     name: "story: an ending's choice offered only after the finale", fixture: S,
     mutate: (s) => {
       const d = s.dialogues.find((x) => x.id === "marrow_talk")!;
@@ -125,7 +118,6 @@ export const storyCases: StoryCase[] = [
     ],
   },
   {
-    // Issue #40 (Fog and Rye): the choice sits only in a mission's offer conversation.
     name: "story: an ending's choice only in an offer conversation", fixture: S,
     mutate: (s) => {
       const d = s.dialogues.find((x) => x.id === "marrow_talk")!;

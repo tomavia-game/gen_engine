@@ -1,20 +1,3 @@
-/**
- * K1 clarity: the beacon over the current target, the route on the ground, icons over
- * mission givers (docs/FLESHOUT.md).
- *
- * - The beacon is a tall column of light on the guide's target (state.guide.target) with
- *   a pulsing ring at its foot and a marker on top drawn at a fixed screen size, so it
- *   reads at any distance and from any camera (overhead, chase or first person).
- * - The route is a line of chevrons on the ground from the player along the road path
- *   (the routing the minimap uses, ui/open/geo.ts) toward the same goal as the minimap,
- *   drawn only when the goal is more than a short walk away. The chevrons crawl forward.
- * - Mission givers and places on offer (state.open.markers) carry a badge in their kind's
- *   colour above their heads, above the "!" the renderer draws over anything usable.
- *
- * Nothing is drawn when there is no target. Cheap: one column, one ring, one sprite, one
- * instanced mesh of chevrons and a small pool of icon sprites; the route is recomputed
- * at most a few times a second.
- */
 import * as THREE from "three";
 import type { SimState } from "@gen/spec";
 import type { OpenExtra, OpenExtraCtx } from "../extras";
@@ -22,14 +5,10 @@ import { routeTo, type Pt } from "../../../ui/open/geo";
 import { CHEVRON_STEP, ICON_MAX, KIND_COLOR, beaconGoal, chevronsAlong, iconSpots, ribbonGoal, type Chevron } from "./clarityPlan";
 import { screenSize, withinFar } from "./view3";
 
-/** Column height (tiles): above every roof, so it shows over the skyline from far away. */
 const BEAM_H = 48;
 const BEAM_R = 0.55;
-/** Seconds between route recomputations; the route is also redone when the goal moves. */
 const ROUTE_EVERY = 0.4;
-/** Chevrons crawl this many steps per second. */
 const CRAWL = 0.6;
-/** Height of the giver badge above the ground (above a person and the "!" bubble); lower from the street (D2). */
 const ICON_H = { overhead: 3.5, horizon: 2.6 };
 
 function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
@@ -39,7 +18,6 @@ function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContex
   return [c, c.getContext("2d")!];
 }
 
-/** Vertical fade for the column: bright at the foot, gone at the top. */
 function beamTexture(): THREE.Texture {
   const [c, g] = canvas(4, 128);
   const grad = g.createLinearGradient(0, 0, 0, 128);
@@ -54,7 +32,6 @@ function beamTexture(): THREE.Texture {
   return t;
 }
 
-/** A map pin: a dark disc with a gold ring and a downward point, readable on sky and street. */
 function pinTexture(color: string): THREE.Texture {
   const [c, g] = canvas(128, 160);
   g.beginPath();
@@ -76,7 +53,6 @@ function pinTexture(color: string): THREE.Texture {
   return t;
 }
 
-/** A mission badge: a disc in the kind's colour with a mark (! for a job, a star for the finale). */
 function badgeTexture(kind: string): THREE.Texture {
   const [c, g] = canvas(128, 128);
   const col = `#${(KIND_COLOR[kind] ?? KIND_COLOR.story!).toString(16).padStart(6, "0")}`;
@@ -108,7 +84,6 @@ function badgeTexture(kind: string): THREE.Texture {
   return t;
 }
 
-/** A flat chevron lying on the ground, pointing along +x. */
 function chevronGeometry(): THREE.BufferGeometry {
   const s = new THREE.Shape();
   s.moveTo(0.55, 0);
@@ -117,7 +92,6 @@ function chevronGeometry(): THREE.BufferGeometry {
   s.lineTo(-0.35, -0.55);
   s.closePath();
   const geo = new THREE.ShapeGeometry(s);
-  // Shape is in XY; lay it on the ground (XZ) so +x stays the pointing direction and y maps to z.
   geo.rotateX(Math.PI / 2);
   return geo;
 }
@@ -131,7 +105,6 @@ export function clarityExtra(ctx: OpenExtraCtx): OpenExtra | null {
   const disposables: { dispose(): void }[] = [];
   const keep = <T extends { dispose(): void }>(x: T): T => (disposables.push(x), x);
 
-  /* beacon */
   const beamMat = keep(new THREE.MeshBasicMaterial({ map: keep(beamTexture()), color: KIND_COLOR.step, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
   const beam = new THREE.Mesh(keep(new THREE.CylinderGeometry(BEAM_R, BEAM_R * 1.6, BEAM_H, 20, 1, true)), beamMat);
   beam.renderOrder = 5;
@@ -146,7 +119,6 @@ export function clarityExtra(ctx: OpenExtraCtx): OpenExtra | null {
   beacon.visible = false;
   root.add(beacon);
 
-  /* route */
   const MAX_CHEV = Math.ceil(80 / CHEVRON_STEP) + 2;
   const chevMat = keep(new THREE.MeshBasicMaterial({ color: KIND_COLOR.step, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide, fog: false }));
   const chevs = new THREE.InstancedMesh(keep(chevronGeometry()), chevMat, MAX_CHEV);
@@ -160,7 +132,6 @@ export function clarityExtra(ctx: OpenExtraCtx): OpenExtra | null {
   const pos = new THREE.Vector3();
   const scl = new THREE.Vector3();
 
-  /* giver icons */
   const badgeTex = new Map<string, THREE.SpriteMaterial>();
   const badge = (kind: string) => {
     let m = badgeTex.get(kind);
@@ -196,7 +167,6 @@ export function clarityExtra(ctx: OpenExtraCtx): OpenExtra | null {
     if (stale || Math.hypot(route!.to.x - goal.x, route!.to.y - goal.y) > 6) {
       route = { from: { x: px, y: py }, to: { x: goal.x, y: goal.y }, pts: routeTo(area.open!.roads, { x: px, y: py }, goal), at: time };
     }
-    // The first leg starts where the player stands now.
     const pts = route!.pts.slice();
     pts[0] = { x: px, y: py };
     return chevronsAlong(pts, crawl);
@@ -216,13 +186,10 @@ export function clarityExtra(ctx: OpenExtraCtx): OpenExtra | null {
       const cam = view.camera as THREE.PerspectiveCamera;
       const cp = cam.position;
 
-      // Beacon.
       const goal = playing ? beaconGoal(s, area) : null;
       beacon.visible = !!goal;
       if (goal) {
         const h = ctx.stand(goal.x, goal.y);
-        // D2: the chase and first-person cameras end at the fog; a beacon beyond it comes in along
-        // the line of sight (same bearing) so the column still shows over the skyline.
         const at = horizon ? withinFar([cp.x, cp.y, cp.z], [goal.x, h, goal.y], cam.far) : [goal.x, h, goal.y];
         beacon.position.set(at[0]!, at[1]!, at[2]!);
         beam.position.y = BEAM_H / 2;
@@ -231,18 +198,13 @@ export function clarityExtra(ctx: OpenExtraCtx): OpenExtra | null {
         ringMat.opacity = 0.85 * (1 - pulse);
         pin.position.y = 4.2 + Math.sin(time * 2.4) * 0.25;
         pin.scale.set(0.045, 0.056, 1);
-        // Closer than a few tiles, the column would fill the view in first person: fade it out.
         const d = Math.hypot(goal.x - px, goal.y - py);
-        // From the street the camera can stand right by the target too (the chase boom): fade by
-        // whichever is nearer, and further, so a giver standing in the column still reads.
         const dc = horizon ? Math.min(d, Math.hypot(goal.x - cp.x, goal.y - cp.z)) : d;
         beamMat.opacity = Math.max(horizon ? 0.06 : 0.15, Math.min(1, (dc - 2) / 10));
       }
 
-      // Route chevrons (not while the player is up on a roof: the guide says how to get down first).
       const onRoof = (view.lift ?? 0) > 1;
       const list = playing && s.areaId === area.id && !onRoof ? updateRoute(s, px, py) : [];
-      // From eye height a flat chevron is a sliver: larger from the street.
       const big = horizon ? 1.45 : 1;
       const n = Math.min(list.length, MAX_CHEV);
       for (let i = 0; i < n; i++) {
@@ -257,7 +219,6 @@ export function clarityExtra(ctx: OpenExtraCtx): OpenExtra | null {
       chevs.count = n;
       chevs.instanceMatrix.needsUpdate = true;
 
-      // Giver badges (the target giver keeps its badge under the beacon's pin).
       const spots = playing ? iconSpots(s, area, px, py) : [];
       for (let i = 0; i < icons.length; i++) {
         const sp = spots[i];

@@ -1,34 +1,13 @@
-/**
- * K1 clarity: open-world consistency checks (docs/FLESHOUT.md, K1). Each looks for a place
- * where what the player is told or given disagrees with what the game can do:
- *
- * - `open.dialogue_promise`: a mission giver's dialogue names a step, place or item that none
- *   of their missions has, so the player goes looking for something that never comes.
- * - `open.drop_tool`: a natural block drops a tool or weapon, which skips the crafting ladder
- *   the missions teach (and makes the tool gates meaningless).
- * - `open.count_unmet`: a collect, deliver or gather count the world cannot supply.
- * - `open.choice_unset`: a choice objective whose flag no dialogue choice sets.
- *
- * Every check is split into a pure finder (spec in, findings out) and a pure fix helper
- * (finding in, `SpecFix` out) so the pipeline can repair without a model call:
- * `consistencyFindings(spec)` lists everything, `fixFor(spec, finding)` says what to change,
- * `applyFix(spec, fix)` returns a changed copy. `checkConsistency(ctx)` reports the findings.
- */
 import { splitSentences, type Action, type GameSpec, type Objective, type Quest, type Severity } from "@gen/spec";
 import type { Ctx } from "../context";
 import { buildModel, type Source } from "../solver/model";
 import { forEachActionList } from "../view";
 import { naturalSupply } from "./supply";
 
-/* ------------------------------------------------------------------ types */
-
-/** One edit to the spec. `path` uses the issue path syntax (`quests[2].stages[0].objective.n`). */
 export interface SpecFix {
   path: string;
-  /** set: replace the value; remove: drop the array element at path; push: append value to the array at path; rewrite: replace a text. */
   op: "set" | "remove" | "push" | "rewrite";
   value?: unknown;
-  /** One plain imperative sentence: what to change (also the issue's hint). */
   why: string;
 }
 
@@ -38,19 +17,11 @@ export type ConsistencyFinding =
   | { code: "open.count_unmet"; path: string; quest: string; stage: number; item: string; need: number; have: number; estimate: boolean }
   | { code: "open.choice_unset"; path: string; quest: string; stage: number; flag: string; setBy: string[] };
 
-/* ----------------------------------------------------------------- shared */
-
 const lower = (s: string) => s.toLowerCase();
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-/** Whole-word, case-insensitive. */
 const mentions = (text: string, phrase: string) => !!phrase.trim() && new RegExp(`(^|[^a-z0-9])${escapeRe(lower(phrase))}($|[^a-z0-9])`).test(lower(text));
 const storyish = (q: Quest) => q.main || q.mission?.kind === "story" || q.mission?.kind === "finale";
 
-/**
- * Everything a set of missions points at: objective refs and targets, action refs and
- * places, the mission place and its requirement gates, and one step back through what the
- * stages need (a crafted item's inputs and station, a built block's item and drops).
- */
 function missionRefs(spec: GameSpec, qs: readonly Quest[]): Set<string> {
   const out = new Set<string>();
   const acts = (list: readonly Action[] | undefined) => { for (const a of list ?? []) { if (a.ref) out.add(a.ref); if (a.at) out.add(a.at); } };
@@ -68,7 +39,6 @@ function missionRefs(spec: GameSpec, qs: readonly Quest[]): Set<string> {
     }
     acts(q.rewards);
   }
-  // A block named by a step is also named by its item, and the other way round.
   for (const b of spec.blocks ?? []) {
     if (!b.item) continue;
     if (out.has(b.id)) out.add(b.item);
@@ -77,13 +47,6 @@ function missionRefs(spec: GameSpec, qs: readonly Quest[]): Set<string> {
   return out;
 }
 
-/* ------------------------------------------------------- dialogue promise */
-
-/**
- * Words that promise a mission step, and the objective types that keep the promise. A verb
- * counts only as an instruction: at the start of a sentence or clause, or after "then",
- * "first" or "you" ("I forge the shield" is the giver's job, not a step for the player).
- */
 const LEAD = String.raw`(?:^|[.!?:;,]\s*|\b(?:then|and|first|now|go|you|you'll|you will|you must|you need to|you have to|need you to)\s+)`;
 const PROMISE_VERBS: { re: RegExp; word: string; types: Objective["type"][] }[] = [
   { v: "steal", word: "steal", types: ["steal"] as Objective["type"][] },
@@ -97,15 +60,11 @@ const PROMISE_VERBS: { re: RegExp; word: string; types: Objective["type"][] }[] 
   { v: "tail", word: "tail", types: ["tail"] as Objective["type"][] },
 ].map((x) => ({ re: new RegExp(`${LEAD}${x.v}\\b`, "i"), word: x.word, types: x.types }));
 
-/** Words that send the player somewhere: a place in the same sentence is a destination. */
 const MOVE = /\b(?:go|head|meet|drive|ride|run|walk|reach|bring|take|deliver|carry|come|return|sail|fly|find|visit)\b/i;
-/** Shared with the text pass so "Mr. Finch" stays one sentence. */
 const sentencesOf = (text: string): string[] => splitSentences(text);
 
-/** Items a line can promise: things the player is sent to get, not tools, goods or materials. */
 const PROMISABLE_ITEMS = new Set(["quest", "key", "collectible"]);
 
-/** A giver's dialogue nodes: the npc's own graph, lines spoken by the npc. */
 function giverNodes(spec: GameSpec, npc: string): { path: string; text: string }[] {
   const n = spec.npcs.find((x) => x.id === npc);
   if (!n?.dialogue) return [];
@@ -155,10 +114,6 @@ export function findDialoguePromises(spec: GameSpec): ConsistencyFinding[] {
   return out;
 }
 
-/**
- * Fix: drop the sentences that carry the broken promise. When nothing is left, the giver
- * says what their first mission really asks, from its first stage line.
- */
 export function fixDialoguePromise(spec: GameSpec, f: Extract<ConsistencyFinding, { code: "open.dialogue_promise" }>): SpecFix {
   const sentences = sentencesOf(f.text);
   const verb = PROMISE_VERBS.find((v) => v.word === f.word);
@@ -172,8 +127,6 @@ export function fixDialoguePromise(spec: GameSpec, f: Extract<ConsistencyFinding
   const what = f.kind === "step" ? `the step "${f.word}"` : f.kind === "place" ? `the place ${f.word}` : `the item ${f.word}`;
   return { path: f.path, op: "rewrite", value: kept, why: `Drop ${what} from the line, which none of ${f.quests.join(", ")} has: "${kept}"` };
 }
-
-/* ------------------------------------------------------------- drop tool */
 
 const TOOLISH = new Set(["tool", "weapon"]);
 
@@ -189,12 +142,6 @@ export function findDropTools(spec: GameSpec): ConsistencyFinding[] {
 
 const words = (s: string) => new Set(lower(s).split(/[^a-z0-9]+/).filter((w) => w.length > 2));
 
-/**
- * Fix: the block gives what it should instead of the tool. A placeable block gives its own
- * item back; a natural block gives the tool's recipe input that matches its name (a stone
- * rock gives stone, not a stone pick), else the input the recipe needs most. When there is
- * nothing sensible to give, or the block already gives it, the drop is removed.
- */
 export function fixDropTool(spec: GameSpec, f: Extract<ConsistencyFinding, { code: "open.drop_tool" }>): SpecFix {
   const b = (spec.blocks ?? []).find((x) => x.id === f.block);
   const has = (item: string) => !!b?.drops.some((d) => d.item === item);
@@ -212,22 +159,8 @@ export function fixDropTool(spec: GameSpec, f: Extract<ConsistencyFinding, { cod
   return { path: f.path, op: "remove", why: `Remove ${f.item} from the drops of ${f.block}; give tools and weapons through recipes, shops or mission rewards.` };
 }
 
-/** Block kinds found in the world (a tool they drop stands for what they are made of). */
 const NATURAL = new Set(["tree", "plant", "soil", "rock", "ore", "seal"]);
 
-/**
- * A natural block that drops a tool which recipes also take as an ingredient: the tool's id is standing in
- * for the raw material (a rock that "drops the Stone Pick", a furnace made of eight Stone Picks). Swapping
- * the drop for some other ingredient would leave those recipes asking for tools, so the block gets a
- * material of its own, named after it:
- * - every block that dropped the tool drops the material;
- * - every other recipe that took the tool as an ingredient takes the material, and so does a stage that
- *   meant it: a gather stage that asked for the tool, and a collect or deliver stage that asked for more
- *   than one of it;
- * - the tool's own recipe takes two of it as well, when a lower tool can mine the block (a stone pick is
- *   then made of stone, and the ladder climbs through it).
- * Pure; returns the same spec when nothing matches.
- */
 export function splitToolMaterial(spec: GameSpec): { spec: GameSpec; changes: string[] } {
   if (!spec.open || !spec.blocks?.length) return { spec, changes: [] };
   const kind = new Map(spec.items.map((i) => [i.id, i.kind] as const));
@@ -239,7 +172,6 @@ export function splitToolMaterial(spec: GameSpec): { spec: GameSpec; changes: st
   const changes: string[] = [];
   for (const tool of tools) {
     const from = out.blocks!.filter((b) => NATURAL.has(b.kind) && !b.item && b.drops.some((d) => d.item === tool));
-    // Named after the block a player mines for it: the rock before the seal made of it.
     const primary = from.find((b) => b.kind !== "seal" && b.abundance > 0) ?? from[0]!;
     let id = `${primary.id}_chunk`;
     for (let n = 2; out.items.some((i) => i.id === id); n++) id = `${primary.id}_chunk_${n}`;
@@ -253,13 +185,10 @@ export function splitToolMaterial(spec: GameSpec): { spec: GameSpec; changes: st
       if (r.item === tool) continue;
       for (const i of r.inputs) if (i.item === tool) i.item = id;
     }
-    // Stages that meant the material: anything mined for, and a count no one holds of a tool (eight Stone Picks
-    // "for a furnace" are the furnace's eight stones). One of the tool is the tool: "get a Stone Pick" stays.
     for (const q of out.quests) for (const st of q.stages) {
       const o = st.objective;
       if (o.ref === tool && (o.type === "gather" || ((o.type === "collect" || o.type === "deliver") && o.n > 1))) o.ref = id;
     }
-    // The tool itself is made of the material when a lower tool of the block's kind can mine it.
     const lower = primary.tier === 0 || out.items.some((i) => i.kind === "tool" && i.id !== tool && i.ref === primary.tool && i.n >= primary.tier && i.n < (def.n || 1));
     const own = (out.recipes ?? []).filter((r) => r.item === tool);
     if (lower) for (const r of own) if (!r.inputs.some((i) => i.item === id) && r.inputs.length < 4) r.inputs.push({ item: id, n: 2 });
@@ -268,16 +197,6 @@ export function splitToolMaterial(spec: GameSpec): { spec: GameSpec; changes: st
   return { spec: out, changes };
 }
 
-/* ------------------------------------------------------- money hand-overs */
-
-/**
- * A mission stage that has the player hand money to a person ("Bring 1 Creds to Sal"), when nothing in the
- * mission gave that money first: a first mission asks it of a player who holds none, and later the player may
- * have spent it, so the story would wait on a purse nobody promised. (Models write it when they mean a parcel
- * and have no item for one.) The stage becomes a talk with that person, which is what the hand-over was for.
- * A mission that gives the money in an earlier stage (carry the ransom) keeps its hand-over.
- * Pure; returns the same spec when nothing matches.
- */
 export function moneyHandOvers(spec: GameSpec): { spec: GameSpec; changes: string[] } {
   const cur = spec.progression.currency;
   if (!spec.open || !cur) return { spec, changes: [] };
@@ -306,19 +225,8 @@ export function moneyHandOvers(spec: GameSpec): { spec: GameSpec; changes: strin
   return { spec: out, changes };
 }
 
-/* ------------------------------------------------ one object, several uses */
-
-/** Object types whose use counts again each time (a switch thrown again, a plate stepped on again). */
 const REUSABLE = new Set(["switch", "pressure_plate"]);
 
-/**
- * A stage that asks to use one object several times ("Light the 4 Moon Torches": activate moon_torch_a, 4) when
- * that object can be used once. The sim counts uses of the named object, so the stage would stop at 1 of 4 for
- * ever. What was meant is the object and its twins (same type and name in the same region and place): the stage
- * becomes one stage per twin, as many as were asked for, exist and fit in the quest; with no twin it asks for
- * one use. The stage's begin actions, timer and fail conditions stay on the first of them, its `then` actions go
- * to the last. Pure; returns the same spec when nothing matches.
- */
 export function activateTwins(spec: GameSpec): { spec: GameSpec; changes: string[] } {
   if (!spec.open) return { spec, changes: [] };
   const byId = new Map(spec.objects.map((o) => [o.id, o] as const));
@@ -334,7 +242,6 @@ export function activateTwins(spec: GameSpec): { spec: GameSpec; changes: string
       const first = o.type === "activate" && o.n > 1 ? byId.get(o.ref) : undefined;
       if (!first || REUSABLE.has(first.type)) return void stages.push(st);
       const twins = spec.objects.filter((x) => x.id !== first.id && x.type === first.type && x.name === first.name && x.region === first.region && x.at === first.at);
-      // Room in the quest: the stages before and after this one stay.
       const room = Math.max(1, 8 - (q.stages.length - 1) - (stages.length - si));
       const ids = [first.id, ...twins.map((x) => x.id)].slice(0, Math.min(o.n, room));
       ids.forEach((id, k) => {
@@ -353,25 +260,20 @@ export function activateTwins(spec: GameSpec): { spec: GameSpec; changes: string
   return { spec: out, changes };
 }
 
-/* ----------------------------------------------------------- count unmet */
-
-/** Sources that can give an item again and again, so any count is reachable. */
 const ENDLESS = new Set<Source["type"]>(["enemy_drop", "shop", "recipe", "block", "scatter", "behavior", "reward", "item"]);
 
-/** Copies the world can ever hand out, or Infinity when a source repeats. */
 function finiteSupply(spec: GameSpec, sources: readonly Source[]): number {
   let n = 0;
   for (const s of sources) {
     if (ENDLESS.has(s.type)) return Infinity;
-    if (s.type === "start") continue; // counted by the caller from player.items
+    if (s.type === "start") continue;
     if (s.type === "action") {
-      // A rule, a dialogue or a repeatable mission can run more than once.
       if (s.home.type !== "quest") return Infinity;
       const home = s.home;
       const q = spec.quests.find((x) => x.id === home.quest);
       if (q?.mission?.repeat) return Infinity;
       n += s.n;
-    } else n += 1; // treasure, object, boss drop: one each
+    } else n += 1;
   }
   return n;
 }
@@ -389,13 +291,12 @@ export function findCountsUnmet(spec: GameSpec): ConsistencyFinding[] {
     const path = `quests[${qi}].stages[${si}].objective.n`;
     if (o.type === "gather") {
       const row = natural.get(o.ref);
-      // No natural source at all is open.stage_invalid's report.
       if (row && row.n < o.n) out.push({ code: "open.count_unmet", path, quest: q.id, stage: si, item: o.ref, need: o.n, have: row.n, estimate: true });
       return;
     }
     if (o.type !== "collect" && o.type !== "deliver") return;
     const sources = model.itemSources.get(o.ref) ?? [];
-    if (!sources.length) return; // ref.* and the solver report items with no source
+    if (!sources.length) return;
     let have = finiteSupply(spec, sources);
     if (have !== Infinity) have += start.get(o.ref) ?? 0;
     if (have < o.n) out.push({ code: "open.count_unmet", path, quest: q.id, stage: si, item: o.ref, need: o.n, have, estimate: false });
@@ -403,13 +304,10 @@ export function findCountsUnmet(spec: GameSpec): ConsistencyFinding[] {
   return out;
 }
 
-/** Fix: ask for what exists (at least one). Gather counts keep a third of the estimate, the margin supply_short asks for. */
 export function fixCountUnmet(_spec: GameSpec, f: Extract<ConsistencyFinding, { code: "open.count_unmet" }>): SpecFix {
   const n = Math.max(1, f.estimate ? Math.floor(f.have / 3) : f.have);
   return { path: f.path, op: "set", value: n, why: `Lower the count to ${n}, or add a source of ${f.item} (${f.estimate ? "raise the abundance of the blocks that drop it" : "a shop, an enemy drop, a recipe or a give_item action"}).` };
 }
-
-/* ---------------------------------------------------------- choice unset */
 
 export function findChoicesUnset(spec: GameSpec): ConsistencyFinding[] {
   const setters = new Map<string, string[]>();
@@ -426,7 +324,6 @@ export function findChoicesUnset(spec: GameSpec): ConsistencyFinding[] {
   return out;
 }
 
-/** Who the choice is made with: the stage's own talk partner before it, else the mission giver. */
 function choiceNpc(spec: GameSpec, f: Extract<ConsistencyFinding, { code: "open.choice_unset" }>): string {
   const q = spec.quests.find((x) => x.id === f.quest);
   if (!q) return "";
@@ -434,10 +331,6 @@ function choiceNpc(spec: GameSpec, f: Extract<ConsistencyFinding, { code: "open.
   return q.mission?.giver ?? "";
 }
 
-/**
- * Fix: the first choice in the talking NPC's dialogue sets the flag. When that NPC has no
- * choice to give, the stage becomes "talk to them", which the player can always do.
- */
 export function fixChoiceUnset(spec: GameSpec, f: Extract<ConsistencyFinding, { code: "open.choice_unset" }>): SpecFix {
   const npc = choiceNpc(spec, f);
   const dlg = spec.npcs.find((n) => n.id === npc)?.dialogue;
@@ -457,14 +350,11 @@ export function fixChoiceUnset(spec: GameSpec, f: Extract<ConsistencyFinding, { 
     : { path, op: "set", value: { type: "talk", ref: "", to: "", n: 1 }, why: `Give a dialogue choice that sets ${f.flag}, or make the stage a talk with the NPC it is about.` };
 }
 
-/* --------------------------------------------------------------- the pass */
-
 export function consistencyFindings(spec: GameSpec): ConsistencyFinding[] {
   if (!spec.open) return [];
   return [...findDialoguePromises(spec), ...findDropTools(spec), ...findCountsUnmet(spec), ...findChoicesUnset(spec)];
 }
 
-/** The fix for any finding. */
 export function fixFor(spec: GameSpec, f: ConsistencyFinding): SpecFix {
   switch (f.code) {
     case "open.dialogue_promise": return fixDialoguePromise(spec, f);
@@ -474,7 +364,6 @@ export function fixFor(spec: GameSpec, f: ConsistencyFinding): SpecFix {
   }
 }
 
-/** A copy of the spec with the fix applied. Paths that do not resolve leave the copy unchanged. */
 export function applyFix(spec: GameSpec, fix: SpecFix): GameSpec {
   const out = structuredClone(spec);
   const keys = fix.path.match(/[^.[\]]+/g) ?? [];
@@ -530,7 +419,6 @@ function message(spec: GameSpec, f: ConsistencyFinding): string {
   }
 }
 
-/** Reports every finding with its fix as the hint. Open worlds only. */
 export function checkConsistency(ctx: Ctx): void {
   const spec = ctx.spec;
   for (const f of consistencyFindings(spec)) ctx.add(f.code, f.path, message(spec, f), fixFor(spec, f).why, SEVERITY[f.code](spec, f));

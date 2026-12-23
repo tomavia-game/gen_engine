@@ -1,8 +1,3 @@
-/**
- * The three city biomes of open worlds (docs/OPENWORLD-ASSETS.md, list 4), in the
- * same shape as every other biome set. Signs, billboards and shopfronts carry no
- * lettering, logos or brand shapes.
- */
 import type { BiomeId } from "@gen/spec";
 import type { BiomeArt } from "./biomes";
 

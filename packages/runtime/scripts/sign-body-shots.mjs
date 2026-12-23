@@ -1,21 +1,3 @@
-// Signs and bodies (#193, third round; src/render3d/open/flesh/labelFit.ts BODY_GROUP_ORDER, signWritesDepth):
-// a sign drawn over the world must still be behind a body nearer the camera. Renders the round C city
-// (redline-canyon, "Canyon Heat", chase camera) with the player standing between the chase camera and a
-// sale or job sign, the camera tilted up so the sign hangs right behind the player's body, before
-// (`signbody=0`: the sign drawn over everything) and after; and looks in every stored open world with
-// signs (redline_canyon, dry_gulch, open_saltmarrow) for a sign a building hides, to picture the dimmed
-// state. Writes small webp shots and sign-body.json to docs/feedback/streams/b-visuals/labels/.
-//
-// The body check: the mean colour difference, in a box round the player's projected middle, between the
-// frame and the same frame with the city's signs hidden. Before: large (the sign is drawn over the body).
-// After: under BODY_SAME (the body is drawn over the sign), and the sign's box does overlap that point.
-//
-// Needs the bundles (no model call, no request to the live site; library art from the repo's library/):
-//   pnpm exec tsx scripts/study-bundle.ts <repo>/docs/study/2026-12-16/data/redline-canyon/bundle.json redline_canyon
-//   cp dev/dist/games/redline_canyon.json dev/dist/open3d/   (and dry-gulch as dry_gulch)
-//   npx tsx scripts/build-open3d.ts open_saltmarrow
-// Usage: node scripts/sign-body-shots.mjs [--out DIR] [--port 5199]
-// Run it through scripts/heavy.sh --browser: only one headless browser may run on the machine.
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -37,7 +19,6 @@ const port = Number(arg("port", "5199"));
 const W = 960, H = 540;
 const BODY_SAME = 10;
 const GAMES = ["redline_canyon", "dry_gulch", "open_saltmarrow"];
-/** `--only body` or `--only dimmed` runs one part. */
 const only = arg("only", "");
 const bundles = {};
 for (const g of GAMES) {
@@ -74,24 +55,18 @@ const load = async (game, q) => {
   if (err) throw new Error(err);
 };
 
-/** The doors that carry a sign: every property's and every job's place. */
 const signDoors = (g) => {
   const b = bundles[g], pois = b.world.areas.open.open.pois;
   const ids = [...new Set([...(b.spec.properties ?? []).map((p) => p.at), ...(b.spec.jobs ?? []).map((j) => j.at).filter(Boolean)])];
   return ids.map((id) => pois.find((p) => p.id === id)).filter(Boolean).map((p) => ({ id: p.id, x: (p.door ?? p).x, y: (p.door ?? p).y, cx: p.x, cy: p.y }));
 };
 
-/**
- * Stand at (x, y), face the point (fx, fy), tilt by `pitch` radians from rest, render; returns the target
- * sign's state and box, the player's projected middle, and whether the sign's box covers it.
- */
 const pose = (x, y, fx, fy, pitch, frames = 40, turn = 0) =>
   page.evaluate(({ x, y, fx, fy, pitch, frames, turn }) => {
     const r = window.__r3, o = r.open, sim = window.__sim;
     sim.inject({ pos: { x, y } });
     for (let i = 0; i < 2; i++) sim.step({ moveX: 0, moveY: 0, aimX: 0, aimY: 0, buttons: 0 });
     sim.drainEvents();
-    // Start the camera at the player (as after a teleport), so a few frames are enough to settle it.
     r.needSnap = true;
     r.frame(sim.state, [], 1, 1 / 60);
     const yaw = Math.atan2(fx - x, -(fy - y)) + turn;
@@ -118,14 +93,12 @@ const pose = (x, y, fx, fy, pitch, frames = 40, turn = 0) =>
     const box = { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
     const pe = sim.state.entities.find((e) => e.id === sim.state.player.entity);
     const g = o.stand(pe.x, pe.y);
-    // The highest point of the body (shoulders to the middle) the sign's box covers: the one compared.
     const inBox = (q) => q.x > box.left + 4 && q.x < box.right - 4 && q.y > box.top + 4 && q.y < box.bottom - 4;
     const pts = [1.0, 0.9, 0.8, 0.7, 0.6].map((k) => ({ k, q: toCss(cam.position.clone().set(pe.x, g + k, pe.y).project(cam)) }));
     const hit = pts.find((p) => inBox(p.q));
     const mid = (hit ?? pts[2]).q;
     const signDepth = -mv.z, bodyDepth = -cam.position.clone().set(pe.x, g + (hit?.k ?? 0.8), pe.y).applyMatrix4(cam.matrixWorldInverse).z;
     const covers = !!hit;
-    // Share of the sign's sightlines (foot, middle, top) through a building, from the world's own solid test.
     const up = cam.up.clone().applyQuaternion(cam.quaternion).normalize();
     let blocked = 0;
     for (const k of [0.15, 0.5, 0.85]) {
@@ -142,7 +115,6 @@ const pose = (x, y, fx, fy, pitch, frames = 40, turn = 0) =>
     return { player: [+pe.x.toFixed(2), +pe.y.toFixed(2)], mid, at: hit?.k ?? null, box, covers, signDepth: +signDepth.toFixed(2), bodyDepth: +bodyDepth.toFixed(2), visible: target.visible, occluded: +(blocked / 3).toFixed(2), depthTest: target.material.depthTest, depthWrite: target.material.depthWrite, transparent: target.material.transparent, opacity: +target.material.opacity.toFixed(2) };
   }, { x, y, fx, fy, pitch, frames, turn });
 
-/** The page as RGBA, and a small webp when `file` is given (with `mark`, a box drawn round a point). */
 const grab = async (file, mark) => {
   const png = await page.screenshot({ timeout: 300000 });
   const r = await page.evaluate(async ([data, webp, mark]) => {
@@ -194,17 +166,12 @@ const hideSigns = (on) => page.evaluate((on) => {
 const report = { rule: `player between the chase camera and a sign, the sign's box over the player's middle: after, the mean colour difference there against the same frame without signs is under ${BODY_SAME} (the body is drawn over the sign); before, it is larger`, body: null, dimmed: null };
 let ok = true;
 try {
-  // (1) The player in front of a sign, chase camera tilted up (lookPitch about +0.2 to +0.3 rad) at it.
   const g = "redline_canyon";
   let found = null;
   if (only !== "dimmed") await load(g, "camera=chase");
   for (const d of only === "dimmed" ? [] : signDoors(g)) {
-    // Out from the building through the door, then back along the street until the sign hangs behind the body.
-    // The chase camera sits over the right shoulder: the player stands a little to the right of the line
-    // out of the door so the camera, the body and the sign line up (shoulder x k / back tiles across).
     const ox = d.x - d.cx, oy = d.y - d.cy, ol = Math.hypot(ox, oy) || 1, ux = ox / ol, uy = oy / ol;
     const rx = uy, ry = -ux;
-    // The body shows left of the middle (the camera is over the right shoulder): turn right a little so the sign is behind it.
     for (const k of [15, 13])
       for (const pitch of [0.7])
         for (const turn of [0.09, 0.12, 0.06]) {
@@ -241,8 +208,6 @@ try {
     report.body = { game: g, sign: found.d.id, at: found.at.map((v) => +v.toFixed(2)), pitch: found.pitch, turn: found.turn, before: rows.before, after: rows.after, pass };
   }
 
-  // (2) The dimmed state: a sign within reading distance whose sightline a building blocks, overhead,
-  // in every stored open world with signs; the player 4 or 8 tiles off the door in each direction.
   let best = null;
   for (const gg of only === "body" ? [] : GAMES) {
     await load(gg, "camera=overhead");
@@ -256,7 +221,6 @@ try {
   }
   if (best) {
     await load(best.game, "camera=overhead");
-    // Converged: the opacity eases at SIGN_DRAW.rate (8 per second); 60 frames is a second.
     const m = await pose(best.at[0], best.at[1], best.d.x, best.d.y, 0, 60);
     await grab(`after_overhead_dimmed_${best.game}.webp`);
     report.dimmed = { game: best.game, sign: best.d.id, at: best.at, occluded: m.occluded, opacity: m.opacity, drawnOver: !m.depthTest, box: m.box };

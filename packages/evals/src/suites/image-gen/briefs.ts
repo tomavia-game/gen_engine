@@ -1,11 +1,3 @@
-/**
- * The nine fixed briefs of the image-gen suite, one per library category, each written as a `Job` of
- * the library's own shape (`@gen/assets` taxonomy): the same prompt builders, grid, size and quality
- * the library uses for that kind of job, so `processJobImage` treats the result exactly as it would a
- * library sheet. The subjects are new (none is in the library) and original.
- *
- * Changing a brief changes `inputs.hash`, so results before and after the change are not compared.
- */
 import type { AnimName, AssetKind } from "@gen/spec";
 import {
   BOSS_POSES, ENEMY_POSES, HERO_POSES, backdropPrompt, dirPrompt, posePrompt, sheetPrompt, texturePrompt,
@@ -15,14 +7,11 @@ import {
 export interface Brief {
   id: string;
   label: string;
-  /** The library kind the result is compared with (palette reference, game-scale size). */
   kind: AssetKind;
-  /** Sprites or frames a usable result has. */
   expected: number;
   job: (model: string) => Job;
 }
 
-// The library's animation orders for pose sheets (`taxonomy/jobs.ts`; not exported there).
 const ANIM_HERO: AnimName[] = ["idle", "walk", "walk", "jump", "attack", "hurt"];
 const ANIM_ENEMY: AnimName[] = ["idle", "walk", "walk", "tell", "attack", "hurt"];
 const ANIM_BOSS: AnimName[] = ["idle", "tell", "attack", "hurt"];
@@ -147,7 +136,6 @@ export const BRIEFS: Brief[] = [
   },
 ];
 
-/** What a run hashes for a brief: everything the request carries apart from the model. */
 export const briefInput = (b: Brief): string => {
   const j = b.job("<model>");
   return `type ${j.type}; size ${j.size}; quality ${j.quality}; grid ${j.cols}x${j.rows}; transparent ${j.type !== "texture"}\n${j.prompt}`;

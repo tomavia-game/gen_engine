@@ -1,7 +1,3 @@
-/**
- * Wave attackers go for a defended pylon only from generator version 2 (#69 c): a stored game with a defend
- * stage plays as the bots verified it. Played on the stored reliability-b twin-stick shooter at its defend stage.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -16,7 +12,6 @@ function stored(): GameSpec {
   return parseSpec((JSON.parse(readFileSync(file, "utf8")) as { spec: unknown }).spec);
 }
 
-/** The game at its defend stage, with an attacker beside the pylon and the player far away: does it go for the pylon? */
 function attackerGoesForPylon(spec: GameSpec): boolean {
   const qi = spec.quests.findIndex((q) => q.stages.some((st) => st.objective.type === "defend"));
   const si = spec.quests[qi]!.stages.findIndex((st) => st.objective.type === "defend");

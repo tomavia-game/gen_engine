@@ -1,18 +1,3 @@
-// First person in a vehicle (#239, src/render3d/viewmodel.ts `seatView`): on a horse the rider sees the
-// mount's neck and ears and the reins, never a car's steering wheel; a car keeps its wheel. Renders the
-// round C game the issue names (dry-gulch, "Dust and Iron", first person) on the Dusty Mare before
-// (`seatview=0`: the wheel in every vehicle, the old path) and after, and redline-canyon's Rust Runner
-// (a car) after, as small webp shots with check.json in docs/feedback/streams/b-visuals/wave4/mount-first-person/.
-//
-// The check reads what the first-person overlay holds (`Renderer3D.vm`): the held kind, whether a wheel
-// is built, whether the mount's neck card is drawn and where it stands on screen.
-//
-// Needs the study bundles as harness bundles (no model call, no request to the live site; library art is
-// served from the repo's library/, a game's own generated art is not fetched):
-//   pnpm exec tsx scripts/study-bundle.ts <repo>/docs/study/2026-12-16/data/dry-gulch/bundle.json dry_gulch
-//   cp dev/dist/games/dry_gulch.json dev/dist/open3d/   (and the same for redline-canyon as redline_canyon)
-// Usage: node scripts/seat-shots.mjs [--out DIR] [--port 5197]
-// Run it through scripts/heavy.sh --browser: only one headless browser may run on the machine.
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -45,7 +30,6 @@ const server = await serve(port);
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const context = await browser.newContext({ viewport: { width: W, height: H } });
 const libDir = join(repo, "library");
-// Library art from the repo; anything else on the CDN (a game's own generated art) is not fetched.
 await context.route(/^https:\/\//, async (route) => {
   const url = new URL(route.request().url());
   if (url.hostname.endsWith(".cloudfront.net") && url.pathname.startsWith("/lib/")) {
@@ -71,7 +55,6 @@ const shot = async (file) => {
   await writeFile(join(out, file), Buffer.from(webp, "base64"));
 };
 
-/** Load a game in first person in one of its vehicles, let the art land, and read the overlay. */
 const ride = async (game, veh, q) => {
   await page.goto(`http://localhost:${port}/harnessOpen.html?game=${game}&sim=1&camera=first&veh=${veh}&hour=11&t=0&pre=40&freeze=1&${q}`);
   await page.waitForFunction(() => window.__ready || window.__error, null, { timeout: 900000 });
@@ -79,7 +62,6 @@ const ride = async (game, veh, q) => {
   if (err) throw new Error(err);
   return page.evaluate(() => {
     const r = window.__r3;
-    // A mount's art can land after the first frames: a few more frames let the neck be built.
     for (let i = 0; i < 30; i++) window.__frames(1);
     const vm = r.vm;
     const st = window.__sim.state;

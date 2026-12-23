@@ -1,8 +1,3 @@
-/**
- * Showing a clue to a suspect (#64), on the shipped Pearls in the Snow (hotel-heron): the Wet
- * Ticket ("Show it to Captain Holt") and the Ledger Page ("Show it to Mr. Finch") could be
- * shown to no one.
- */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";

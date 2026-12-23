@@ -1,10 +1,3 @@
-/**
- * The raw record of one whole game, in the shape of a smoke result (packages/pipeline/scripts/smoke.ts)
- * so `scripts/replay.ts` can replay a stored game, failed ones included: `spec`, `sections`, `axes`,
- * `repair`, `failure`, `notes`, `text`, `calls`, `meterNotes`. A few fields smoke does not write are
- * added (`issues`, `bundleSlots`, `authoredRegions` inside the ladder already exists). Everything the
- * suite measures is read back from this record, so a stored raw file can be measured again later.
- */
 import type { GameSpec, IntakeOutput, PipelineOutput } from "@gen/spec";
 import type { CallRecord } from "@gen/pipeline/providers/cost";
 import type { PipelineDebug } from "@gen/pipeline";
@@ -40,46 +33,27 @@ export interface GameRaw {
   answers?: Record<string, string>;
   seed: number;
   ok: boolean;
-  /** First line of the failure, when the game did not ship. */
   error?: string;
-  /** Intake plus pipeline, as the evals clock measured it. */
   seconds: number;
-  /** The pipeline's own deadline clock (debug.totalMs), when it finished. */
   pipelineSeconds?: number;
   usd: number;
   intake?: { ok: boolean; refusal?: string; summary?: string; mature?: string[] };
   axes?: { genre?: unknown; view?: unknown; combat?: unknown; choice?: unknown };
   repair?: { rounds: number; degraded: string[]; compileRepairs: string[]; ladder: RawLadder };
-  /** On a failed ladder: the ladder as it stood and the blocking issues it ended on (PipelineError.detail). */
   failure?: { ladder?: RawLadder; issues?: string[] };
-  /** The shipped report: ok, unfixed blocking errors as lines, warnings, checklist. */
   verify?: { ok: boolean; playtests: number; errors: string[]; warns: string[]; checklist: { id: string; pass: boolean }[] };
-  /** Every non-info issue of the shipped report (not in smoke results). */
   issues?: { code: string; severity: string; fixed?: boolean }[];
   notes?: string[];
-  /**
-   * What the build told the creator it changed (output.changes, shown as Job.changes), in full; [] when it
-   * returned none. Shipped games only. Absent from smoke results and records written before it was kept.
-   */
   changes?: string[];
   text?: { issuesBefore?: string[]; issuesAfter?: string[]; comprehension?: { label: string; pass: boolean }[] };
-  /** The shipped spec, or on failure the last spec tried. */
   spec?: GameSpec;
-  /** The authoring sections after the text pass (and after any static model repair round), before the ladder. */
   sections?: unknown;
-  /** The shipped bundle's resolved art slots (not in smoke results; smoke keeps only counts in `slots`). */
   bundleSlots?: PipelineOutput["bundle"]["assets"]["slots"];
   slots?: { resolved: number; generated: number };
   calls: RawCall[];
   meterNotes: string[];
-  /** What the chosen difficulty's human profile found at verification (bundle.human; stream G). Absent before it existed. */
   human?: { verdict: string; difficulty: string; minutes: number };
-  /**
-   * References (refs.ts; every real run since references existed, absent from dry runs and older records): the switch as used, the cards in the
-   * library folder, the cards handed to the pipeline, and what the pipeline says it reused (output.reuse).
-   */
   references?: { mode: string; library: number; offered: number; reuse?: { games: number; art: number; sprites: number; combinations: number; lines: string[] } };
-  /** Where the game's own reference card was saved, when it left one. */
   referenceCard?: string;
 }
 
@@ -116,7 +90,6 @@ function base(b: RawBase): Omit<GameRaw, "ok"> {
   };
 }
 
-/** A game the pipeline returned. */
 export function rawFromOutput(b: RawBase, output: PipelineOutput, debug: PipelineDebug): GameRaw {
   const r = output.report;
   const slots = output.bundle.assets.slots;
@@ -144,7 +117,6 @@ export function rawFromOutput(b: RawBase, output: PipelineOutput, debug: Pipelin
   };
 }
 
-/** The diagnostics a PipelineError carries (errors.ts). */
 export interface FailureDetail {
   spec?: unknown;
   notes?: string[];
@@ -154,7 +126,6 @@ export interface FailureDetail {
   sections?: unknown;
 }
 
-/** A game that did not ship: a refusal, a PipelineError, a deadline, a provider failure. */
 export function rawFromFailure(b: RawBase, error: string, detail?: FailureDetail): GameRaw {
   const text = detail?.text as GameRaw["text"] | undefined;
   return {
@@ -169,11 +140,6 @@ export function rawFromFailure(b: RawBase, error: string, detail?: FailureDetail
   };
 }
 
-/**
- * A stored smoke result (packages/pipeline/smoke-results/) read as a record, so games the smoke
- * workflow made can be measured the same way. Smoke keeps no bundle slots and no issue severities:
- * the art-slot details and the shipped warning count come out coarser for these.
- */
 export function rawFromSmoke(j: Record<string, unknown>, seed = 1234): GameRaw {
   const pick = <T>(k: string) => j[k] as T | undefined;
   const spec = pick<GameSpec>("spec");

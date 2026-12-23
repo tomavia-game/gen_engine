@@ -1,13 +1,3 @@
-/**
- * 3D renderer harness: runs a real game (spec, world from @gen/worldgen,
- * library assets) through the real simulation with scripted input and draws
- * it with Renderer3D.
- *
- *   game=<bundle in dist/games3d>  area=<area id>  t=<seconds of play first>
- *   palette= lighting= weather=   override the area's ambience
- *   boss=1     jump to the boss, god mode, wait for a telegraph
- *   quality=low|high   perf=<frames> (measure frame cost)   freeze=1 (stop after pre-roll)
- */
 import type { Area, BuiltWorld, GameSpec, ResolvedAssets, Sim, SimEvent } from "@gen/spec";
 import { Renderer3D } from "../src/render3d";
 import { replaceRetiredFiles } from "../src/assets/retired";
@@ -46,7 +36,6 @@ async function main(): Promise<void> {
   if (!createSim) throw new Error("createSim is not available");
   const sim: Sim = createSim({ spec, world, seed: Number(q.get("seed") ?? "1"), autostart: true });
   if (sim.state.areaId !== areaId) {
-    // A landmark anchor, not an arrival point beside an exit the scripted walk would step straight back through.
     const keys = Object.keys(area.anchors);
     const anchor = keys.find((k) => !/^(from|to|secret):/.test(k)) ?? keys.find((k) => k.startsWith("from:")) ?? keys[0];
     sim.inject({ area: areaId, anchor });
@@ -56,7 +45,6 @@ async function main(): Promise<void> {
     sim.inject({ pos: { x: bs.x, y: bs.y + 5 }, godMode: true });
   }
   let tick = 0;
-  // Boss mode: walk toward the boss and fight it, so its attacks (and their telegraphs) come.
   const bossInput = () => {
     const s = sim.state;
     const p = s.entities.find((e) => e.id === s.player.entity);
@@ -77,8 +65,6 @@ async function main(): Promise<void> {
   const t = Number(q.get("t") ?? "3");
   for (let i = Math.round(Math.max(0, t - 1) * 60); i > 0; i--) step();
   if (boss) {
-    // Wait (up to 20 s of play) for a telegraph to be on screen.
-    // Prefer one of the boss's own telegraphs; fall back to any.
     let any = -1;
     for (let i = 0; i < 1500; i++) {
       step();
@@ -90,10 +76,8 @@ async function main(): Promise<void> {
   }
   sim.drainEvents();
   const pre = Number(q.get("pre") ?? "50");
-  // If play carried the sim into another area, follow it.
   if (sim.state.areaId !== areaId && world.areas[sim.state.areaId]) await r.setArea(world.areas[sim.state.areaId]!);
   for (let i = 0; i < pre; i++) {
-    // Boss shots freeze the sim right at the telegraph and let the camera and effects settle.
     if (!boss || i < 2) step();
     r.frame(sim.state, sim.drainEvents(), 1, 1 / 60);
   }
@@ -107,7 +91,6 @@ async function main(): Promise<void> {
       r.frame(sim.state, ev, 1, 1 / 60);
       times.push(performance.now() - t0);
     }
-    // One synchronous readback makes the GPU finish, giving a rough whole-frame cost.
     const gl = (canvas.getContext("webgl2") as WebGL2RenderingContext | null);
     const g0 = performance.now();
     for (let i = 0; i < 20; i++) {

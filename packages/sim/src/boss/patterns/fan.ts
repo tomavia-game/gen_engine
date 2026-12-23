@@ -1,14 +1,3 @@
-/**
- * fan: a cone telegraph that tracks the player for 60% of the tell, then a fan
- * of projectiles across the cone. Power 4+ fires a second, separately
- * telegraphed volley.
- *
- * Side view, against a player with neither a dash nor a double jump: the fan
- * leaves one gap (FAIR.sideFanGap) where its shots cross the spot the player
- * stood on when the aim locked, centred on where a full jump from there puts
- * the body, so a jump timed to the volley goes through it. Standing still is
- * still hit. With a dash or a double jump the fan is exactly as before.
- */
 import { FAIR, type BossAttack } from "@gen/spec";
 import { deg } from "../../math";
 import type { Entity } from "../../entity";
@@ -22,10 +11,8 @@ import { playerH } from "../kit";
 const SPREAD = deg(60);
 const SHOT_R = 0.24;
 
-/** Does this fan leave a jump gap (side view, no dash, no double jump)? */
 export const fanGap = (g: Game) => g.side && !g.has("dash") && !g.has("double_jump");
 
-/** Remember where the player stands while the aim follows them: the gap is placed there. */
 function lockSpot(b: Entity, g: Game): void {
   if (!fanGap(g)) return;
   const p = g.player;
@@ -34,10 +21,8 @@ function lockSpot(b: Entity, g: Game): void {
   b.boss!.pat.gy = Number.isNaN(f) ? p.y : f;
 }
 
-/** Would a shot at angle `a` from the boss cross the gap? Its centre height where it passes the locked spot. */
 function inGap(b: Entity, g: Game, a: number): boolean {
   const pat = b.boss!.pat;
-  // Where enemyShot starts a shot.
   const sx = b.x + Math.cos(a) * b.w * 0.4;
   const sy = centerY(g, b) + Math.sin(a) * b.h * 0.3;
   const dx = pat.gx - sx;

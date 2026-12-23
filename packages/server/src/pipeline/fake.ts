@@ -33,36 +33,10 @@ import {
   type VerifyReport,
 } from "@gen/spec";
 
-/**
- * Stand-in for @gen/pipeline used in tests, local development without model
- * keys and infrastructure smoke deploys (PIPELINE=fake). Same signatures,
- * fixture output, simulated progress.
- *
- * Test hooks (in the prompt): "refuse" makes intake refuse, "explode" makes
- * the pipeline (and the plan) throw, "unplayable" makes the build fail as the ladder's verdict
- * with a detail (the record the server keeps, jobs/record.ts), and a few obvious words (gun, police, crime,
- * drugs, gore, swearing) are reported as mature themes. In a design-sheet note or a
- * plan change request, "refuse" makes checkNotes refuse it; a change request with
- * "veto" passes the check and is refused by runPlan, which keeps the earlier plan. A started job with a confirmed
- * `mature` marks the fixture spec mature; the sheet's `controls` are fitted to the fixture's
- * kind and written to its spec. Step delay comes from
- * host.env.FAKE_PIPELINE_STEP_MS.
- *
- * A revision request (fakeRunRevision) with "impossible" is unsupported, "unproven" cannot
- * be proved, "nothing" changes nothing and "explode" throws; "latelimit" is refused by the
- * whole-game limits check after the rewrite and the playtest (`worked`), "oldfault" ends unsupported
- * after that work because of a fault the game already had (`preexisting`) and "untrue" ends unsupported
- * after that work because the edited game would promise something it does not do. As the real pipeline,
- * every ending but "published" carries `uncounted: true`; none of them uses an edit (only a published
- * revision does, revise/end.ts `refundable`). Any other request publishes the game with
- * " (edit <n>)" on its tagline. Refusal of the request itself is checkNotes' job ("refuse"), before the job.
- */
-
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const cost = (usd: number): JobCost => ({ usd, tokensIn: Math.round(usd * 1e5), tokensOut: Math.round(usd * 2e4), images: 0 });
 
-// 1x1 transparent PNG, enough to exercise putAsset.
 const PNG_1PX = Uint8Array.from(
   atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="),
   (c) => c.charCodeAt(0),
@@ -78,10 +52,8 @@ const FAKE_THEMES: [MatureTheme, RegExp][] = [
   ["language", /\bswearing\b/i],
 ];
 
-/** Prompts that get the city reference game from the "open" answer. */
 const FAKE_CITY = /\b(city|cars?|driv\w*|crime|gangs?|police|cops?|heist|streets?)\b/i;
 
-/** A prompt that asks for an open world gets that as the default of the fake sheet's first question. */
 const FAKE_OPEN = /\b(open[- ]?world|sandbox|free[- ]?roam\w*)\b/i;
 
 const FAKE_HARD = /\b(hard|brutal|punishing|challenging)\b/i;
@@ -89,13 +61,8 @@ const FAKE_EASY = /\b(easy|relaxing|cosy|cozy|for (a |my )?(kid|child))\b/i;
 
 const DIFFICULTIES: readonly Difficulty[] = ["relaxed", "standard", "tough"];
 const LEVEL_WORD: Record<Difficulty, string> = { relaxed: "relaxed", standard: "balanced", tough: "tough" };
-/** Who played, in the engine's own words (TEST_PLAYER in @gen/spec, one source for the engine's line and this stand-in), with what a test player is said once. */
 const playerWord = (d: Difficulty) => `our ${TEST_PLAYER[PROFILE_FOR[d]]}, ${TEST_PLAYER_NOTE},`;
 
-/**
- * A stand-in for what the human stage of verification reports (VerifyReport.human), so the bundle, the
- * job's playtest line and the progress screen can be exercised without the real stage.
- */
 export function fakeHumanReport(spec: GameSpec): HumanReport {
   const difficulty = spec.meta.difficulty;
   const boss = spec.bosses[spec.bosses.length - 1];
@@ -110,11 +77,6 @@ export function fakeHumanReport(spec: GameSpec): HumanReport {
   };
 }
 
-/**
- * The fake design sheet: one question of each kind and every group, so the web app's sheet
- * can be exercised without model calls. The camera question lists every mode, enabled or
- * not, as the stand-in for what the real sheet offers once the camera package lands.
- */
 function fakeSheet(prompt: string): OnboardingQuestion[] {
   const open = FAKE_OPEN.test(prompt);
   return [
@@ -139,7 +101,6 @@ function fakeSheet(prompt: string): OnboardingQuestion[] {
       default: "chase",
     },
     {
-      // Always asked, up front, like the real sheet (@gen/design DIFFICULTY_SHEET); "hard" or "for my kid" in the prompt sets the default.
       id: "difficulty", kind: "one", group: "Play", help: "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it.",
       text: "How challenging should it be?",
       options: [
@@ -189,10 +150,6 @@ export const fakeRunIntake: RunIntake = async (prompt, host) => {
   return out;
 };
 
-/**
- * The model preset the host handed this phase (PipelineHost.env.MODEL_PRESET), or undefined.
- * The fake shows it in its stage notes so the choice can be seen without model calls.
- */
 export const fakePresetOf = (env: Record<string, string | undefined>): string | undefined => env.MODEL_PRESET?.trim() || undefined;
 const presetNote = (env: Record<string, string | undefined>) => {
   const p = fakePresetOf(env);
@@ -201,21 +158,18 @@ const presetNote = (env: Record<string, string | undefined>) => {
 
 const themesIn = (text: string): MatureTheme[] => FAKE_THEMES.filter(([, re]) => re.test(text)).map(([t]) => t);
 
-/** "open" gives one of the two open-world reference games, so the open-world player, saves and the mature flow can be tried without model calls. */
 function fixtureFor(input: Pick<PipelineInput, "answers" | "prompt">): GameSpec {
   return input.answers.view === "open"
     ? (FAKE_CITY.test(input.prompt) ? FIXTURES.open_saltmarrow! : FIXTURES.open_sundered_vale!)
     : input.answers.view === "top" ? FIXTURES.top_lanternfox! : FIXTURES.side_emberwake!;
 }
 
-/** Test hook: a note or change request with the word "refuse" is refused; obvious words add mature themes. */
 export const fakeCheckNotes: CheckNotes = async (text) => {
   if (/\brefuse\b/i.test(text)) return { ok: false, refusal: "We can't add that to a game. Try asking for something else.", cost: cost(0.0002) };
   const mature = themesIn(text);
   return { ok: true, ...(mature.length ? { mature } : {}), cost: cost(0.0002) };
 };
 
-/** A plan made from the fixture the build will use. Change requests are echoed so the review screen visibly changes. */
 export function fakePlan(input: Pick<PipelineInput, "answers" | "prompt" | "planChanges" | "notes">): GamePlan {
   const spec = fixtureFor(input);
   const open = !!spec.open;
@@ -261,7 +215,6 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
   const chosen = (DIFFICULTIES as readonly string[]).includes(input.answers.difficulty ?? "") ? (input.answers.difficulty as Difficulty) : fixture.meta.difficulty;
   const meta = { ...fixture.meta, difficulty: chosen, ...(input.mature && themes.length ? { mature: true, themes } : {}) };
   const themed: GameSpec = chosen !== fixture.meta.difficulty || (input.mature && themes.length) ? { ...fixture, meta } : fixture;
-  // As the real pipeline's applyControls: the sheet's controls, fitted to the kind of game built, only when something is left.
   const fitted = input.controls ? fitControls(controlKind(themed), input.controls) : {};
   const spec: GameSpec = controlsEmpty(fitted) ? themed : { ...themed, controls: fitted };
   if (/\bexplode\b/i.test(input.prompt)) {
@@ -269,9 +222,7 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
     throw new Error("fake pipeline exploded on purpose");
   }
   if (/\bunplayable\b/i.test(input.prompt)) {
-    // As the real ladder's verdict (stages/repair.ts): a PipelineError whose detail carries the run's record.
     await host.progress({ stage: "verify", status: "running", pct: 80, note: "Playing the game" });
-    // The real run checks the library long before it verifies, so a failed run carries what the check did.
     const read = host.loadReferences ? await host.loadReferences().then((c) => c.length, () => -1) : undefined;
     const references: ReferenceCheckSummary | undefined = read === undefined ? undefined : read < 0
       ? { mode: "art", state: "unread", why: "error", cards: 0, compared: 0, bar: 0 }
@@ -321,34 +272,26 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
   const shots = await host.requestShots(bundle);
   await host.progress({ stage: "verify", status: "done", pct: 95, note: shots ? `${shots.length} screenshots judged` : "Visual check skipped" });
 
-  // The real pipeline's note for a check without screenshots (run.ts), which jobs/run.ts logs.
   const issues: VerifyReport["issues"] = shots ? [] : [{ code: "pipeline.note", severity: "info", path: "", message: "visual check skipped: no screenshots" }];
   const report: VerifyReport = { ok: true, issues, playtests: [], balance: {}, checklist: [], ms: 1, human };
   const reference = fakeCard(spec, !!spec.meta.mature);
-  // As the real pipeline: a library that cannot be read does not stop the game, and the job says so.
   let unread: string | undefined;
   const library = await Promise.resolve(host.loadReferences?.() ?? []).catch((err) => {
     unread = /^[A-Za-z][A-Za-z0-9]{0,59}$/.test(String((err as Error)?.name)) ? (err as Error).name : "error";
     return [] as ReferenceCard[];
   });
   const reuse = unread ? libraryUnreadReuse() : fakeReuse(reference, library);
-  // What the check did, in the real pipeline's shape (ReferenceCheckSummary); none for a host without a library.
   const check: ReferenceCheckSummary | undefined = !host.loadReferences
     ? undefined
     : unread
     ? { mode: "art", state: "unread", why: unread, cards: 0, compared: 0, bar: 0 }
     : { mode: "art", state: !library.length ? "empty" : reuse ? "used" : "none_close", cards: library.length, compared: reuse?.games ?? 0, bar: 0 };
   if (check) issues.push({ code: "pipeline.note", severity: "info", path: "", message: referenceCheckNote(check) });
-  // A small build record, as the real pipeline's (run.ts buildRecordOf): what the server keeps for operators.
   const record = { notes: ["fake pipeline: fixture game", ...(check ? [referenceCheckNote(check)] : [])], ...(check ? { references: check } : {}), report, repair: { rounds: 0 }, sections: { brief: { title: spec.meta.title } } };
   const out: PipelineOutput = { bundle, report, cost: cost(usd), thumbUrl, reference, ...(reuse ? { reuse } : {}), record };
   return out;
 };
 
-/**
- * The fixture revision: simulated progress on the revision stages and a visible change
- * (the tagline gets " (edit <n>)"), so the revise flow can be exercised without model calls.
- */
 export const fakeRunRevision: RunRevision = async (input, host) => {
   const step = Number(host.env.FAKE_PIPELINE_STEP_MS ?? 400);
   const p = input.prompt;
@@ -389,14 +332,12 @@ export const fakeRunRevision: RunRevision = async (input, host) => {
   if (/\boldfault\b/i.test(p)) {
     return {
       outcome: "unsupported", areas: ["places"], changes: [], cost: cost(usd), worked: true, preexisting: true, uncounted: true, stats: { ms: 1, editCalls: 1, ladder: "repair" },
-      // As the real pipeline's record of a revision (revise/run.ts revisionRecord), which the server keeps for operators.
       record: { notes: ["fake pipeline: oldfault"], revision: { outcome: "unsupported", path: "sections", outside: [{ path: "quests{q}.stages" }] } },
       reason: "The engine's checks would also change parts of this game you did not ask about, because of a fault it already had, so we did not make the change. Your game is unchanged.",
       suggestions: ["Change a name or a line of dialogue."],
     };
   }
   if (/\bunproven\b/i.test(p)) {
-    // No reason on purpose: the server's default for "unproven" is what the creator sees.
     return { outcome: "unproven", areas: ["text"], changes: [], cost: cost(usd), uncounted: true, suggestions: ["Ask for a smaller change."] };
   }
   const marker = ` (edit ${input.n})`;
@@ -404,9 +345,7 @@ export const fakeRunRevision: RunRevision = async (input, host) => {
   const spec = parseSpec(JSON.parse(JSON.stringify({ ...old, meta: { ...old.meta, tagline: old.meta.tagline.slice(0, 120 - marker.length) + marker } })));
   const bundle: GameBundle = { ...input.bundle, spec };
   const report: VerifyReport = { ok: true, issues: [], playtests: [], balance: {}, checklist: [], ms: 1 };
-  // The revised game's card, marked so a test can tell it from the card of the version before.
   const card = fakeCard(spec, !!spec.meta.mature);
-  // The marker sits in what the game is made of (the revision's to describe) and in the keywords (which the host keeps from the original card).
   const reference: ReferenceCard = { ...card, made: { ...card.made, systems: [`edit-${input.n}`] }, what: { ...card.what, keywords: [`edit-${input.n}`] } };
   return {
     outcome: "published", areas: ["text"], bundle, report, reference, cost: cost(usd),
@@ -414,11 +353,6 @@ export const fakeRunRevision: RunRevision = async (input, host) => {
   };
 };
 
-/**
- * A small reference card for the fixture game: enough for the host to store one per
- * published game and for a later fake job of the same kind to report a reuse. The real
- * card is built by @gen/pipeline (src/reference/card.ts). Holds no name or text of the game.
- */
 function fakeCard(spec: GameSpec, mature: boolean): ReferenceCard {
   const kind = spec.open ? "open" : "regional";
   const family = spec.open?.family ?? "";
@@ -437,21 +371,15 @@ function fakeCard(spec: GameSpec, mature: boolean): ReferenceCard {
 
 export const fakeBuildReference = async (bundle: GameBundle, _env?: Record<string, string | undefined>, previous?: ReferenceCard): Promise<ReferenceCard> => {
   const card = fakeCard(bundle.spec, !!bundle.spec.meta.mature);
-  // As the real builder: a replaced card's subject is kept.
   return previous ? { ...card, what: { ...previous.what, subject: previous.what.subject ?? "request" } } : card;
 };
 
-/**
- * The fake re-verification: a game whose title holds "unprovable" is not proved; any other
- * comes back with one balance number moved, as a re-balance on a newer build would.
- */
 export const fakeReverify = async (bundle: GameBundle): Promise<{ ok: boolean; bundle?: GameBundle; notes: string[] }> => {
   if (/unprovable/i.test(bundle.spec.meta.title)) return { ok: false, notes: ["fake verification: not proved"] };
   if (bundle.balance["fake.rebalanced"] === 1) return { ok: true, bundle, notes: ["fake verification: nothing to change"] };
   return { ok: true, bundle: { ...bundle, balance: { ...bundle.balance, "fake.rebalanced": 1 } }, notes: ["fake verification: balance changed"] };
 };
 
-/** The fake reference check: published fixture games of the same kind and view count as close; mature ones only for a mature game. */
 function fakeReuse(card: ReferenceCard, library: ReferenceCard[]): ReuseNote | undefined {
   const close = library.filter((c) => c.what.kind === card.what.kind && c.what.view === card.what.view && c.what.family === card.what.family && (card.mature || !c.mature));
   if (!close.length) return undefined;

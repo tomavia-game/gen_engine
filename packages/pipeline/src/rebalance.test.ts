@@ -5,7 +5,6 @@ import { atCurrentSim, rebalanceBundle, reverify, sameHuman, SIM_CHANGES, simCha
 import { SIM_VERSION } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 
-// The Bit Bounce bundle as it shipped (game z3kzksdssb3vbgi4 v1), without its assets.
 const raw = JSON.parse(readFileSync(new URL("../../verify/src/dynamic/human/fixtures/bitbounce.v1.json", import.meta.url), "utf8")) as { spec: GameSpec; balance: Record<string, number> };
 const ASSETS = { base: "https://cdn.example/lib", slots: { "player.idle": "x" }, assets: [] } as unknown as GameBundle["assets"];
 const shipped = (): GameBundle => ({ spec: raw.spec, assets: ASSETS, balance: raw.balance });
@@ -19,15 +18,12 @@ describe("rebalanceBundle", () => {
     expect(JSON.stringify(out.bundle.spec)).toBe(specBytes);
     expect(out.bundle.assets).toBe(ASSETS);
     expect(out.bundle.balance["metastable.hp"]).toBeUndefined();
-    // R1: the published damage x0.5 is easier than the fresh x1, so it is kept (never ship harder than published).
     expect(out.bundle.balance["metastable.damage"]).toBe(0.5);
     expect(out.kept).toContain("metastable.damage");
     expect(out.bundle.human?.difficulty).toBe("standard");
     expect(out.bundle.human?.bosses.every((b) => b.verdict !== "hard")).toBe(true);
-    // The input is not touched.
     expect(before.balance["metastable.hp"]).toBe(3.76);
 
-    // Verified again, nothing changes: the second call reports no change.
     const again = await rebalanceBundle(out.bundle);
     expect(again.changed).toBe(false);
     expect(sameHuman(again.bundle.human, out.bundle.human)).toBe(true);
@@ -44,10 +40,8 @@ describe("rebalanceBundle", () => {
   it("reverify: ok with the new bundle, the profile's line and the boss's multipliers before and after; creator bias kept", async () => {
     const out = await reverify({ ...shipped(), balance: { ...raw.balance, "bias.metastable.hp": 0.9 } }, {});
     expect(out.ok).toBe(true);
-    // A stored game without a simulation version keeps none: reverify never raises it (compile/sim.ts).
     expect(raw.spec.meta.sim).toBeUndefined();
     expect(out.bundle!.spec.meta.sim).toBeUndefined();
-    // The fresh numbers carry no health multiplier; the creator's x0.9 goes back on them (rebalance.ts withCreatorBias).
     expect(out.bundle!.balance["metastable.hp"]).toBe(0.9);
     expect(out.bundle!.balance["bias.metastable.hp"]).toBe(0.9);
     expect(out.bundle!.assets).toBe(ASSETS);
@@ -66,14 +60,11 @@ describe("reverify at the current simulation version (named games only)", () => 
     expect(out.bundle!.spec.meta.sim).toBe(SIM_VERSION);
     expect(out.simChanged).toEqual(simChangesOf(2));
     expect(out.notes[0]).toContain(`Now plays by simulation version ${SIM_VERSION} (was 1)`);
-    // neverHarder: per key, no number above the published one (an absent key is x1).
     for (const [k, v] of Object.entries(out.bundle!.balance)) if (!k.startsWith("bias.")) expect(v, k).toBeLessThanOrEqual(before.balance[k] ?? 1);
-    // The stored bundle is not touched.
     expect(before.spec.meta.sim).toBeUndefined();
   }, 300_000);
 
   it("tells a game only the changes it can notice: the vehicle rules of version 3 go to games with vehicles", () => {
-    // Bit Bounce has a boss and no vehicles: the boss line only.
     expect(simChangesOf(2)).toHaveLength(1);
     expect(atCurrentSim(shipped().spec).lines).toEqual(simChangesOf(2));
     const city = FIXTURES.open_saltmarrow!;
@@ -83,7 +74,6 @@ describe("reverify at the current simulation version (named games only)", () => 
     expect(cityLines.some((l) => l.includes("faster than running"))).toBe(true);
     expect(cityLines.some((l) => l.includes("losing the law"))).toBe(true);
     expect(cityLines.some((l) => l.includes("defend step"))).toBe(false);
-    // From version 2 only what version 3 added.
     expect(atCurrentSim({ ...city, meta: { ...city.meta, sim: 2 } }).lines).toEqual(cityLines.slice(1));
   });
 
@@ -93,7 +83,6 @@ describe("reverify at the current simulation version (named games only)", () => 
   });
 
   it("moves a game that is behind even when no line is true for it", () => {
-    // A regional game at version 2 without a defend step: version 3 tells its players nothing, and it is still moved.
     const spec = { ...shipped().spec, meta: { ...shipped().spec.meta, sim: 2 } };
     const moved = atCurrentSim(spec);
     expect(moved.lines).toEqual([]);

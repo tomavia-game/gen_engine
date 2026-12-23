@@ -1,18 +1,3 @@
-/**
- * The sim proof of a custom behaviour (docs/ELEMENTS.md): layer it on an enemy
- * of a given archetype in a walled arena built on a fixture game, then
- *
- * 1. watch it for a while with the player standing still, and
- * 2. let the playtest bot hunt it on several seeds,
- *
- * and require that it never throws or gets disabled, leaves its first state,
- * does something the player can see, lands no hit without a telegraph, and is
- * killed by the bot on most seeds without the bot dying.
- *
- * Deterministic: fixed fixtures, fixed arena, seeded sims and bots. The proof
- * watches the sim from outside (events, live entities, and a hit observer that
- * never vetoes); it changes nothing in the sim.
- */
 import { FAIR, Flag, NO_INPUT, type Behavior, type EnemyArchetype, type GameSpec, type InputFrame, type Sim, type SimEvent, type View } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { createSim } from "@gen/sim";
@@ -21,40 +6,28 @@ import { HIT_VETOES, type HitOpts } from "@gen/sim/combat/damage";
 import type { Entity } from "@gen/sim/entity";
 import { Bot } from "../dynamic/bot";
 
-/** Enemy id of the host the behaviour is layered on. */
 export const PROOF_HOST = "proof_host";
-/** Enemy id a behaviour's minion reference must be filled with before the proof. */
 export const PROOF_MINION = "proof_minion";
-/** Health multiplier of the host over a normal enemy of its toughness. */
 const HOST_HP = 5;
 
 export interface ProofInput {
   behavior: Behavior;
   archetype: EnemyArchetype;
   view: View;
-  /** Run the arena in the dark (behaviours that read light and dark). */
   dark?: boolean;
-  /** Bot seeds; the bot must kill the host on more than half of them. Default 1, 2, 3. */
   seeds?: number[];
-  /** Simulated seconds per bot hunt. Default 45. */
   huntSeconds?: number;
-  /** Simulated seconds of the standing-still watch (half far from the host, half next to it). Default 16. */
   watchSeconds?: number;
 }
 
 export interface ProofReport {
   pass: boolean;
-  /** Why it failed (empty when it passed). */
   reasons: string[];
-  /** States the behaviour was seen in, in first-seen order. */
   states: string[];
-  /** What the player could see it do: "tell", "say", "minion", "shield", "hide", "light", "sparks", "heal", "moves". */
   signals: string[];
   kills: number;
   hunts: number;
-  /** Simulated seconds each hunt lasted. */
   seconds: number[];
-  /** Hits on the player by the host, by kind, and those with no telegraph before them. */
   hits: Record<string, number>;
   unfair: number;
 }
@@ -87,7 +60,6 @@ const TOP_ARENA = `
   #..............................#
   ################################`;
 
-/** The fixture game with its logic stripped and the host and its minion added. */
 export function proofSpec(input: Pick<ProofInput, "behavior" | "archetype" | "view" | "dark">): { spec: GameSpec; region: string } {
   const side = input.view === "side";
   const s = structuredClone(side ? FIXTURES.side_emberwake! : FIXTURES.top_lanternfox!);
@@ -117,16 +89,11 @@ type Log =
   | { k: "kill"; t: number; byPlayer: boolean }
   | { k: "died"; t: number };
 
-/**
- * A Sim that records what the host does. The bot tries jumps and dodges on
- * saved copies and rolls them back; the record is rolled back with them.
- */
 class Observed implements Sim {
   readonly log: Log[] = [];
   private marks = new Map<string, number>();
   private prev = { st: "", move: "", light: 0, hidden: false, shield: false, hp: 0, alive: false };
   readonly hostIds = new Set<number>();
-  /** Hits on the player tried this tick, in order (most are absorbed by the player's hurt grace). */
   private attempts: { source: number; kind: string }[] = [];
 
   constructor(readonly inner: Sim) {}
@@ -171,7 +138,6 @@ class Observed implements Sim {
     this.watch(true);
   }
 
-  /** Record changes in the host since the last tick (`log` false only re-reads after a rollback). */
   private watch(log: boolean): void {
     const e = this.host();
     const t = this.tick;
@@ -214,7 +180,6 @@ class Observed implements Sim {
       else if (x.t === "death" && x.ref === PROOF_HOST && !this.log.some((l) => l.k === "kill")) this.log.push({ k: "kill", t, byPlayer: false });
       else if (x.t === "respawn") this.log.push({ k: "died", t });
       else if (x.t === "player_hurt") {
-        // The hit that landed: the first one tried this tick (the player is untouchable right after).
         const a = this.attempts.shift();
         if (a) this.log.push({ k: "hit", t, source: a.source, kind: a.kind });
       }
@@ -222,7 +187,6 @@ class Observed implements Sim {
     return ev;
   }
 
-  /** The hit observer: notes every hit tried on the player and never vetoes it. */
   readonly onHit = (g: unknown, target: Entity, o: HitOpts): boolean => {
     void g;
     if (target.kind === "player") this.attempts.push({ source: o.source, kind: o.kind ?? "melee" });
@@ -232,8 +196,6 @@ class Observed implements Sim {
 
 function arena(spec: GameSpec, region: string, view: View, seed: number): Observed {
   const world = asciiWorld({ id: "arena", region, view, map: view === "side" ? SIDE_ARENA : TOP_ARENA, legend: { e: { spawn: { kind: "enemy", ref: PROOF_HOST } } } });
-  // The host has several times its usual health, so the fight lasts long enough for the
-  // behaviour to play out (health thresholds, retreats, heals) instead of ending in two hits.
   return new Observed(createSim({ spec, world, seed, autostart: true, balance: { [`${PROOF_HOST}.hp`]: HOST_HP } }));
 }
 
@@ -247,7 +209,6 @@ function observe<T>(sim: Observed, fn: () => T): T {
   }
 }
 
-/** Run the proof. Never throws: a sim error is a failed proof. */
 export function proveBehavior(input: ProofInput): ProofReport {
   const seeds = input.seeds ?? [1, 2, 3];
   const hunt = input.huntSeconds ?? 45;
@@ -257,14 +218,12 @@ export function proveBehavior(input: ProofInput): ProofReport {
   let kills = 0;
   const seconds: number[] = [];
 
-  // 1. Standing still: what it does on its own.
   try {
     const sim = arena(spec, region, input.view, seeds[0] ?? 1);
     observe(sim, () => {
       const half = Math.round(((input.watchSeconds ?? 16) * 60) / 2);
       for (let i = 0; i < 2 * half && sim.state.mode === "playing"; i++) {
         const h = sim.host();
-        // Halfway, stand a few tiles from the host: what it does up close.
         if (i === half && h) sim.inject({ pos: { x: h.x + (input.view === "side" ? -3 : 0), y: input.view === "side" ? sim.state.entities.find((e) => e.kind === "player")!.y : h.y + 3 } });
         sim.step(NO_INPUT);
         sim.drainEvents();
@@ -275,7 +234,6 @@ export function proveBehavior(input: ProofInput): ProofReport {
     reasons.push(`the sim threw while watching: ${String((err as Error).message).slice(0, 160)}`);
   }
 
-  // 2. The bot hunts it.
   for (const seed of seeds) {
     try {
       const sim = arena(spec, region, input.view, seed);
@@ -308,7 +266,6 @@ export function proveBehavior(input: ProofInput): ProofReport {
       if (h.k !== "hit" || !hosts.has(h.source)) continue;
       hits[h.kind] = (hits[h.kind] ?? 0) + 1;
       if (h.kind === "contact" || h.kind === "status") continue;
-      // An attack must come after a telegraph of at least the fairness floor, started within the last few seconds.
       const told = log.some((l) => l.k === "tell" && l.t <= h.t - Math.floor(FAIR.minTell * 60) && l.t >= h.t - 8 * 60);
       if (!told) unfair++;
     }

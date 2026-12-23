@@ -1,8 +1,3 @@
-/**
- * Debug renderings of an Area: a PPM image (convert to PNG with ImageMagick)
- * and an ASCII map. Tiles by kind, rooms, decor, the route, spawns, anchors
- * and exits.
- */
 import { Tile, type Area } from "@gen/spec";
 
 type RGB = [number, number, number];
@@ -68,7 +63,6 @@ export function renderPpm(area: Area, scale = 6): Buffer {
         c = key.endsWith(":path") ? [92, 80, 62] : f ? [52, 58, 48] : c;
       }
       rect(x * scale, y * scale, scale, scale, c);
-      // Edge shading on exposed top edges reads as terrain.
       if (t === Tile.Solid && y > 0 && area.tiles[(y - 1) * area.w + x] !== Tile.Solid) rect(x * scale, y * scale, scale, Math.max(1, scale / 4), [150, 200, 110]);
     }
   for (const r of area.rooms) outline(r.rect.x * scale, r.rect.y * scale, r.rect.w * scale, r.rect.h * scale, r.seal ? [255, 90, 90] : [120, 120, 200]);

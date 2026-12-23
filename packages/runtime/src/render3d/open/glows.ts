@@ -1,13 +1,7 @@
-/**
- * Additive light sprites refilled every frame in one instanced draw: lamp
- * halos, headlight and tail-light glints, siren flashes, and flat light pools
- * on the ground in front of headlights. Cheap stand-ins for real lights, so
- * only the nearest few sources need a slot in the point-light pool.
- */
 import * as THREE from "three";
 import type { SharedUniforms } from "../billboard";
 
-const VERT = /* glsl */ `
+const VERT = `
 attribute vec4 aPos;   // x, height, y, size
 attribute vec4 aCol;   // rgb, alpha
 attribute vec3 aMisc;  // rotation, flat (0/1), stretch along the rotation
@@ -29,7 +23,7 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
 }`;
 
-const FRAG = /* glsl */ `
+const FRAG = `
 uniform sampler2D uTex;
 varying vec2 vUv;
 varying vec4 vCol;
@@ -77,12 +71,10 @@ export class GlowBatch {
     this.n = 0;
   }
 
-  /** A camera-facing halo. */
   add(x: number, h: number, y: number, size: number, color: number, a: number): void {
     this.put(x, h, y, size, color, a, 0, 0, 1);
   }
 
-  /** A flat pool of light on the ground starting at (x, y), pointing along `dir`, `len` tiles long. */
   pool(x: number, h: number, y: number, width: number, len: number, dir: number, color: number, a: number): void {
     this.put(x, h, y, width, color, a, dir, 1, len / width);
   }

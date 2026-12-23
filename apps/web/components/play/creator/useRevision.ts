@@ -1,13 +1,5 @@
 "use client";
 
-/**
- * The creator's revisions of the game on the play page: the count and history (GET the game
- * with the edit token), asking for a revision, polling the running one (resumed after a
- * reload from `revisions.activeJobId` or what this browser remembers), and announcing the end
- * three ways: the banner, the tab title and, when asked for, a browser notification.
- *
- * With no edit token it does nothing and asks the server for nothing.
- */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GameCheck, GameRecord, Job, RevisionInfo } from "@gen/spec";
 import { api, ApiError } from "../../../lib/api";
@@ -38,32 +30,19 @@ interface Active {
 }
 
 export interface RevisionState {
-  /** What the last check of this version on a newer engine found, when the server has one (creator only). */
   check?: GameCheck;
-  /** Count and history; an empty count until the first answer. */
   info: RevisionInfo;
-  /** The server sent `revisions` for this game: editing is offered. Until then, and when it never does, the creator area is hidden. */
   available: boolean;
-  /** The server said editing this game cannot go on (revision_broken, revisions_off): the form is disabled. */
   broken: boolean;
-  /** The game is an open world (it keeps saves, which a new version starts over). */
   open: boolean;
-  /** The first answer with the token has arrived (or failed). */
   loaded: boolean;
-  /** The revision that is running now: its last polled job (absent until the first poll) and the request. */
   running?: { job?: Job; prompt: string };
-  /** The last revision that ended while this page was open, and what to tell the creator. */
   ended?: { job: Job; notice: RevisionNotice };
-  /** A published version newer than the one being played is ready. */
   newVersionReady: boolean;
-  /** Show the page banner for `ended`. */
   banner: boolean;
   submitting: boolean;
-  /** Why the last request was not accepted (409, 422, 429, 503...), next to the box. */
   postError?: string;
-  /** Polling trouble, shown quietly while it retries. */
   pollError?: string;
-  /** Problem loading the new version. */
   loadError?: string;
   submit(prompt: string, notify: boolean): Promise<boolean>;
   playNewVersion(): Promise<void>;
@@ -93,7 +72,6 @@ export function useRevision(opts: {
   const [pollError, setPollError] = useState<string>();
   const [loadError, setLoadError] = useState<string>();
 
-  // Read inside async callbacks without re-running effects.
   const live = useRef(opts);
   live.current = opts;
 
@@ -101,7 +79,6 @@ export function useRevision(opts: {
     if (!editToken) return undefined;
     try {
       const g = await api.getGame(gameId, { editToken });
-      // Absent `revisions` means this server offers no editing (REVISIONS=0, or an older server): the area stays hidden.
       setInfo(g.revisions);
       setCheck(g.check);
       return g;
@@ -110,7 +87,6 @@ export function useRevision(opts: {
     }
   }, [gameId, editToken]);
 
-  /** Pick up a running revision: the server's word first, then this browser's memory. */
   const resume = useCallback(
     (g: GameRecord | undefined) => {
       const memo = getRunningRevision(gameId);
@@ -144,7 +120,6 @@ export function useRevision(opts: {
       setActive(undefined);
       setJob(undefined);
       setEnded({ job: j, notice });
-      // A revision that ended while the page was closed may already be the version on screen.
       const playing = live.current.game.version;
       const already = notice.published && (notice.version ?? 0) <= playing;
       if (notice.published && g && g.version > playing) setNextGame(g);
@@ -164,14 +139,12 @@ export function useRevision(opts: {
             n.close();
           };
         } catch {
-          // Some browsers only allow notifications from a service worker: the banner and title still say it.
         }
       }
     },
     [gameId, refresh],
   );
 
-  // Poll the running revision about once a second until it ends.
   useEffect(() => {
     if (!active) return;
     let alive = true;
@@ -213,7 +186,6 @@ export function useRevision(opts: {
     };
   }, [active, finish, gameId]);
 
-  // "Edit done · <title>" until the creator looks at the tab again or loads the version.
   useEffect(() => {
     if (!titlePending) return;
     document.title = doneTitle(document.title, true);
@@ -247,7 +219,6 @@ export function useRevision(opts: {
       } catch (err) {
         setPostError(postErrorMessage(err));
         if (err instanceof ApiError && err.code !== undefined && FORM_CLOSED_CODES.includes(err.code)) setBroken(true);
-        // The count or the running job on the server differs from ours: catch up.
         if (err instanceof ApiError && err.status === 409) void refresh().then(resume);
         return false;
       } finally {

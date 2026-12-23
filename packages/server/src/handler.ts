@@ -22,20 +22,16 @@ import { createTelemetryRoute } from "./telemetry";
 import { parseAnswers, parseBefore, parseFlag, parseLimit, parseMature, parseModel, parsePrompt, parseRevisionPrompt, parseShots, parseText, parseControls, parseStartControls } from "./validate";
 import { saveGameControls } from "./controls/save";
 
-
-/** The route's answer once a game has had REVISION_LIMITS.jobsPerGame edit attempts (code `revision_broken`, kept). */
 export const ATTEMPTS_USED =
   `This game has had the most edit attempts it allows. Edits that were not published did not use your ${REVISION_LIMITS.perGame} edits, but every attempt counts toward this limit.`;
 
 export type ApiHandler = (request: Request, ctx?: ApiContext) => Promise<Response>;
 
-/** Public view of a stored job. The edit token is included only when the caller proved they hold it. */
 function publicJob(job: StoredJob, editToken?: string): Job {
   const { editTokenHash: _h, ip: _ip, intake: _i, seed: _s, phase: _p, planState: _ps, planChanges: _pc, revisionLock: _rl, revisionRefunded: _rr, revisionSlot: _sl, revisionReserved: _rv, controls: _c, ...rest } = job;
   return editToken ? { ...rest, editToken } : rest;
 }
 
-/** Public view of a stored game. `revisions` is passed only when the caller presented the game's edit token. */
 function publicGame(g: StoredGame, revisions?: RevisionInfo, mine = false): GameRecord {
   return {
     id: g.id,
@@ -55,17 +51,11 @@ function publicGame(g: StoredGame, revisions?: RevisionInfo, mine = false): Game
     ...(g.difficulty ? { difficulty: g.difficulty } : {}),
     ...(g.model && g.model !== "default" ? { model: g.model } : {}),
     ...(g.contentVersion !== undefined ? { contentVersion: g.contentVersion } : {}),
-    // Only the creator is told that their game no longer verifies on the current engine.
     ...(mine && g.check && g.check.version === g.version ? { check: g.check } : {}),
     ...(revisions ? { revisions } : {}),
   };
 }
 
-
-/**
- * The edit token a request presents: in the JSON body or the `x-edit-token` header. Never from the query
- * string: a token in a URL ends up in access logs and Referer headers (code review 5, finding 9).
- */
 function presentedToken(request: Request, _url: URL, body?: Record<string, unknown>): string | undefined {
   const t = body?.editToken ?? request.headers.get("x-edit-token");
   return typeof t === "string" && t ? t : undefined;
@@ -90,7 +80,6 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     const body = await readJson(request, LIMITS.json);
     assertAccessCode(config, body.accessCode ?? request.headers.get("x-access-code"));
     const prompt = parsePrompt(body.prompt, config.maxPromptChars);
-    // A known choice the server does not offer is ignored: the job runs on the default.
     const model = effectiveModel(config, parseModel(body.model));
     await assertBudget(storage, config);
     const ip = clientIp(config, request, ctx?.clientIp);
@@ -123,7 +112,6 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     return json(201, { job: publicJob(job) });
   }
 
-  /** Starts the worker for a job just written as running; a launch failure fails the job. */
   async function launchOrFail(next: StoredJob, ctx: ApiContext | undefined, editToken?: string): Promise<Response> {
     try {
       await launcher.launch(next.id, ctx);
@@ -136,10 +124,6 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     return json(200, { job: publicJob(next, editToken) });
   }
 
-  /**
-   * Checks a creator's free text with the pipeline (content limits, mature themes). A refusal
-   * is a 422 with the reason and changes nothing; the check's cost is charged either way.
-   */
   async function checkText(text: string, model: ModelChoice | undefined): Promise<{ themes: MatureTheme[]; usd: number }> {
     const r = await pipeline.checkNotes(text, intakeHost(model));
     await recordSpend(storage, r.cost.usd);
@@ -155,9 +139,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     const answers = parseAnswers(body.answers, questions);
     const wantsMature = parseMature(body.mature);
     const review = parseFlag(body.review, "review");
-    // Before the note's check, so a refused set of controls costs nothing.
     const controls = parseStartControls(body.controls, answers);
-    // The note arrives as `notes` or as the answer to the sheet's text question; it is stored once, as job.notes.
     const textQ = questions.filter((q) => q.kind === "text").map((q) => q.id);
     const notes = parseText(body.notes, PLAN_LIMITS.notesChars, "your note") || textQ.map((q) => answers[q]).find(Boolean) || "";
     for (const q of textQ) answers[q] = "";
@@ -166,7 +148,6 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
 
     const editToken = newEditToken();
     const now = Date.now();
-    // Themes the note brings join intake's; the 18+ confirmation counts only when there are themes.
     const themes = matureFromIntake([...(job.mature?.themes ?? []), ...checked.themes]).mature;
     const next: StoredJob = {
       ...job,
@@ -184,16 +165,10 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       pct: Math.max(job.pct, 5),
       updatedAt: now,
     };
-    // Conditional write: only one caller can move the job out of "questions" and receive the token.
     if (!(await storage.putJob(next, { ifStatus: "questions" }))) throw conflict("This job has already started.");
     return launchOrFail(next, ctx, editToken);
   }
 
-  /**
-   * POST /api/jobs/:id/approve (docs/FLESHOUT.md, O1). Only the creator (edit token) may
-   * answer a plan. Without `changes` the plan is built; with them (checked like the note)
-   * the plan is revised and the job comes back to review, at most PLAN_LIMITS.rounds times.
-   */
   async function approveJob(id: string, request: Request, url: URL, ctx: ApiContext | undefined): Promise<Response> {
     const body = await readJson(request, LIMITS.json);
     const job = await loadJob(id);
@@ -214,7 +189,6 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       status: "running",
       phase: changes ? "plan" : "build",
       ...(changes ? { planChanges: [...(job.planChanges ?? []), changes] } : {}),
-      // New themes from a change stay unconfirmed unless the creator had already confirmed 18+.
       ...(themes ? { mature: confirmMature(themes, !!job.mature?.confirmed, job.mature?.confirmedAt ?? now) } : {}),
       ...(checked.usd ? { cost: addCost(job.cost, { usd: checked.usd, tokensIn: 0, tokensOut: 0, images: 0 }) } : {}),
       updatedAt: now,
@@ -224,7 +198,6 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     return launchOrFail(next, ctx);
   }
 
-  /** The host for calls made inside an API request (intake, note checks): no assets, no progress. */
   function intakeHost(model: ModelChoice | undefined) {
     return {
       env: jobEnv(config, model),
@@ -252,7 +225,6 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     return json(200, { job: publicJob(job) });
   }
 
-  /** The client has loaded the draft and is rendering: requestShots waits longer. Any body is ignored. */
   async function postShotsStarted(id: string): Promise<Response> {
     const job = await loadJob(id);
     if (job.status !== "needs_shots") throw conflict("This job is not waiting for screenshots.");
@@ -260,14 +232,8 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     return json(200, { job: publicJob(job) });
   }
 
-  /**
-   * The creator's view of a game's revisions: the count from the counter (revise/end.ts), the
-   * history from the record; a `revisingJobId` whose job has ended (or died) is cleared.
-   */
   async function revisionInfo(game: StoredGame): Promise<RevisionInfo> {
-    // The job id on a stored entry is server-only (revise/active.ts `publishedBy`).
     const history = (game.revisions?.history ?? []).map(({ jobId: _j, ...entry }) => entry);
-    // Attempts beside edits (code review 6, item 6): the page must never offer an attempt the route refuses.
     const attempts = Math.min(await revisionJobsStarted(storage, game.id), REVISION_LIMITS.jobsPerGame);
     const info: RevisionInfo = {
       used: await editsUsed(storage, game), limit: REVISION_LIMITS.perGame, history,
@@ -282,18 +248,9 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     if (!game) throw notFound("That game does not exist.");
     const token = presentedToken(request, url);
     const mine = !!token && tokenMatches(token, game.editTokenHash);
-    // With revisions switched off nobody gets `revisions`, so the page shows no edit button.
     return json(200, { game: publicGame(game, mine && config.revisions ? await revisionInfo(game) : undefined, mine) });
   }
 
-  /**
-   * POST /api/games/:id/revise (docs/feedback/streams/e-revise.md, "The route"). Checks run
-   * cheapest first. The edit is counted here, when the job is created, on an atomic counter
-   * (revise/end.ts, code-review-1 Major 3 and 5): a request turned away before that never uses
-   * one, and the job gives it back once unless it publishes (only a published edit uses one of
-   * the three: the one rule since 2026-12-14, revise/end.ts). The lock keeps two paid runs of one game from starting at
-   * once. Every request that reaches the content check counts against the day's attempts.
-   */
   async function reviseGame(id: string, request: Request, url: URL, ctx: ApiContext | undefined): Promise<Response> {
     if (!config.revisions) throw new HttpError(503, "revisions_off", "Editing games is switched off for now.");
     const body = await readJson(request, LIMITS.json);
@@ -308,41 +265,30 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     if (overEdits(await editsUsed(storage, game0))) throw limitError();
     if (overJobs(await revisionJobsStarted(storage, game0.id))) throw brokenError();
     const running = () => new HttpError(409, "revision_running", "This game is being changed already. Wait for that change to finish.");
-    // A live revision answers at once; a stale `revisingJobId` is cleared (and its job ended) here so it cannot block anything.
     if (await activeRevision(deps, game0)) throw running();
     const tries = `revtry#${game0.id}#${dayKey()}`;
     const triesError = () =>
       new HttpError(429, "rate_limited", `You have asked for ${REVISION_LIMITS.attemptsPerDay} changes to this game today. Please come back tomorrow.`);
     if ((await storage.getCounter(tries)) >= REVISION_LIMITS.attemptsPerDay) throw triesError();
     await assertBudget(storage, config);
-    // Counted before the content check, whatever comes of the request: this game's attempts today, and this
-    // address's attempts today across every game it holds a token for (so one person with many games cannot use
-    // up the day's budget for everyone).
     if ((await storage.addToCounter(tries, 1, COUNTER_TTL_SECONDS)) > REVISION_LIMITS.attemptsPerDay) throw triesError();
     const ip = clientIp(config, request, ctx?.clientIp);
     if ((await storage.addToCounter(`revip#${ip}#${dayKey()}`, 1, COUNTER_TTL_SECONDS)) > config.maxRevisionsPerIpPerDay) {
       throw new HttpError(429, "rate_limited", `You have asked for ${config.maxRevisionsPerIpPerDay} changes to games today. Please come back tomorrow.`);
     }
-    // The content check (moderation and a model call) runs BEFORE the lock is taken: if this request dies during
-    // it, no lock is left behind to refuse the creator's next request with nothing running.
     const model = game0.jobId ? (await storage.getJob(game0.jobId))?.model : undefined;
     const checked = await checkText(prompt, model);
 
     const lock = await takeRevisionLock(storage, game0.id);
     if (lock === null) throw running();
-    // Code review 5, finding 3: the job is written first, reserved (the worker never runs it), then the edit is
-    // taken on the job's own slot, then the job is made runnable (revise/end.ts, "Why slots"). Once the job
-    // exists, every failure ends it through endRevisionJob: one ending path, the lock given back once.
     let job: StoredJob;
     let fresh: StoredGame;
     try {
       const g = await storage.getGame(game0.id);
       if (!g) throw notFound("That game does not exist.");
       fresh = g;
-      // Under the lock: bring a count kept on an old record into the counter before taking one.
       await seedEditsUsed(storage, fresh);
       if (overEdits(await editsUsed(storage, fresh))) throw limitError();
-      // The job's slot. Never given back, even when this request fails: another request may hold the next one.
       const slot = await storage.addToCounter(jobsCounter(fresh.id), 1, REVISION_COUNT_TTL_SECONDS);
       if (slot > REVISION_LIMITS.jobsPerGame) throw brokenError();
       const now = Date.now();
@@ -351,7 +297,6 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
         status: "running",
         prompt,
         ...(model ? { model } : {}),
-        // `n` is known once the edit is taken; a reserved job is never shown to anyone.
         revision: { gameId: fresh.id, n: 0 },
         gameId: fresh.id,
         editTokenHash: fresh.editTokenHash,
@@ -371,7 +316,6 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       await releaseRevision(deps, game0.id, lock);
       throw err;
     }
-    /** Ends the reserved job (the lock and anything taken given back, once) and answers with `err`. */
     const abandon = async (err: unknown): Promise<never> => {
       if (!(err instanceof HttpError)) console.error(`[gen/server] revision job ${job.id}: could not be started`, err);
       try {
@@ -386,16 +330,13 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     };
     let game: StoredGame;
     try {
-      // Any concurrent write would make a single conditional put lose: retry on the newest record (updateGame).
       const jobId = job.id;
       game = (await updateGame(deps, fresh.id, (g) => ({ ...g, revisingJobId: jobId }))) ?? fresh;
-      // Take the edit on the job's slot, then read the sum: of two requests at once, the later adder sees both.
       await storage.addToCounter(slotCounter(fresh.id, job.revisionSlot!), 1, REVISION_COUNT_TTL_SECONDS);
       const n = await editsUsed(storage, fresh);
       if (n > REVISION_LIMITS.perGame) throw limitError();
       const runnable: StoredJob = { ...job, revision: { gameId: fresh.id, n }, updatedAt: Date.now() };
       delete runnable.revisionReserved;
-      // Conditional: a job someone ended meanwhile stays ended.
       if (!(await storage.putJob(runnable, { ifStatus: "running" }))) throw new Error("the reserved revision job was ended before it could run");
       job = runnable;
     } catch (err) {
@@ -405,7 +346,6 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       await launcher.launch(job.id, ctx);
     } catch (err) {
       console.error(`[gen/server] could not launch revision job ${job.id}`, err);
-      // Ended once, through the same path as the worker: if the launch did go through after all, the worker finds the job ended and does nothing.
       await endRevisionJob(deps, job, {
         status: "failed", outcome: "failed", error: REVISION_FAILED, refund: true,
         failure: { stage: "intake", kind: "internal", error: "Error", seconds: 0 },
@@ -416,11 +356,9 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     return json(200, { job: publicJob(job), game: publicGame(game, await revisionInfo(game)) });
   }
 
-
   async function listGames(url: URL): Promise<Response> {
     const limit = parseLimit(url.searchParams.get("limit"));
     const before = parseBefore(url.searchParams.get("before"));
-    // One more than asked for tells whether an older page exists, without a second query.
     const found = await storage.listPublishedGames(limit + 1, before);
     const games = found.slice(0, limit);
     const last = games[games.length - 1];
@@ -435,8 +373,6 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     if (!token) throw new HttpError(401, "unauthorized", "Publishing needs the edit token.");
     if (!tokenMatches(token, game.editTokenHash)) throw new HttpError(403, "forbidden", "That edit token does not match this game.");
 
-    // Games finished since automatic publishing are already out; this route remains for drafts made before it.
-    // Asked again for a published game it changes nothing: new versions come from a revision or a controls save.
     if (game.published) return json(200, { game: publicGame(game) });
     const bytes = await storage.getFile(game.draftKey);
     if (!bytes) throw notFound("That game's files are missing.");
@@ -445,19 +381,12 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     return json(200, { game: publicGame(published) });
   }
 
-  /**
-   * POST /api/games/:id/controls: the creator saves bindings as the game's own (controls/save.ts).
-   * The token comes from the `x-edit-token` header only (code review 5): a token in the body or
-   * the query is ignored, so it never lands in a logged URL or body. No model call and no spend.
-   */
   async function saveControls(id: string, request: Request): Promise<Response> {
     const body = await readJson(request, LIMITS.json);
     const game = await storage.getGame(checkId(id));
     if (!game) throw notFound("That game does not exist.");
     const header = request.headers.get("x-edit-token");
     const token = header ? header : undefined;
-    // A page loaded before this route took the token from the header only still sends it in the
-    // body: it gets a line the creator can act on, never a silent failure.
     if (!token && typeof body.editToken === "string" && body.editToken) {
       throw new HttpError(401, "unauthorized", "This page is out of date. Reload it, then save the controls again.");
     }
@@ -466,7 +395,6 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     return json(200, { game: publicGame(await saveGameControls(deps, game, body.controls)) });
   }
 
-  /** POST /api/games/:id/feedback: a player's feedback on a game. Nothing about the sender is stored. */
   async function sendFeedback(id: string, request: Request, ctx: ApiContext | undefined): Promise<Response> {
     const body = await readJson(request, LIMITS.json);
     const parsed = parseFeedback(body);
@@ -482,7 +410,6 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     return json(200, { ok: true });
   }
 
-  /** GET /api/feedback: every piece of feedback, newest first, with its game. Operator-only (config.feedbackKey). */
   async function listFeedback(request: Request, url: URL): Promise<Response> {
     if (config.feedbackKey) {
       const given = (request.headers.get("x-feedback-key") ?? url.searchParams.get("key") ?? "").trim().toLowerCase();
@@ -521,7 +448,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
   async function route(request: Request, url: URL, ctx: ApiContext | undefined): Promise<Response> {
     const path = url.pathname.replace(/\/+$/, "") || "/";
     const m = request.method.toUpperCase();
-    const parts = path.split("/").filter(Boolean); // ["api", ...]
+    const parts = path.split("/").filter(Boolean);
     if (parts[0] !== "api") throw notFound();
     const [, resource, id, action] = parts;
 
@@ -531,9 +458,6 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
 
     if (resource === "health" && parts.length === 2) {
       allow("GET");
-      // `accessCode: true` tells the web app to ask for the code before a game is made;
-      // `models` lists the choices beside the default that this server can run;
-      // `telemetry: true` tells the player to record play and show the notice.
       const health: ApiHealth = {
         ok: true,
         storage: storage.kind,
@@ -548,7 +472,6 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       allow("GET", "HEAD");
       return serveFile(parts.slice(2).join("/"), request);
     }
-    // [method, handler] per route shape; "answers" is the plan's older name for "start".
     const routes: Record<string, [string, () => Promise<Response>] | undefined> = {
       "jobs/": ["POST", () => createJob(request, ctx)],
       "jobs/:id": ["GET", () => getJob(id, request, url)],

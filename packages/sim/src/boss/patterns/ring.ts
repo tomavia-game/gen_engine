@@ -1,10 +1,3 @@
-/**
- * ring: radial bursts of pellets from the boss, each preceded by a ring
- * telegraph around it. Every burst has two opposite gaps at least
- * FAIR.minGapBodies player-widths wide (measured close to the boss, so they
- * only widen further out); each successive ring is rotated and its gaps move.
- * Two rings, three at power 4+.
- */
 import type { BossPatternModule } from "../registry";
 import { halt, tellReady } from "../../ai/helpers";
 import { ringWave } from "../../ai/waves";
@@ -18,10 +11,8 @@ import { FAIR, type BossAttack } from "@gen/spec";
 
 export const RING_PELLET_R = 0.25;
 
-/** Radius at which the gap width is guaranteed. */
 export const gapRadius = (b: Entity) => b.w * 0.5 + 2.5;
 
-/** Angular width of each gap. */
 export function gapAngle(g: Game, b: Entity): number {
   return (FAIR.minGapBodies * playerW(g) + 2 * RING_PELLET_R) / gapRadius(b);
 }

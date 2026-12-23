@@ -1,27 +1,3 @@
-// Save a small controls change as a finished game's own defaults, the way its creator would
-// (docs/feedback/streams/d-controls.md: POST /api/games/:id/controls { controls } with the token in the x-edit-token header (the route takes it from the header only)), and
-// check that a new version came out with that change in its bundle's spec.controls.
-//
-//   NODE_USE_ENV_PROXY=1 scripts/heavy.sh --browser node scripts/study/controls-save.mjs <run-dir>
-//        [--via web|api] [--action interact] [--key KeyN] [--site URL] [--api URL]
-//
-// <run-dir> is a study run folder: state.json (gameId, site), secret.json (the edit token and,
-// from make-web, the creator's localStorage entries). The change is one keyboard action on one
-// key (config `controlsSave: { action, key }`, else --action/--key, default interact on KeyN; pick
-// a key the game leaves free, docs/study/README.md has the table).
-//
-//   --via web  (default) the play page as the creator: start the game, pause, Controls, "Change"
-//              on the action, press the key, "Save as this game's controls", and read the line the
-//              game shows after saving.
-//   --via api  POST the game's current controls with that one action changed.
-//
-// Records into <run-dir>/controls-save.json: the version and spec.controls before and after (read
-// from the API's own address and the CDN bundle), what was sent, the response status and body
-// verbatim (via api) or the game's line (via web), and whether the new bundle has the change.
-// The POST is never retried: it writes a new version. A run that already sent it (sentAt) does not
-// send again; it only reads the result again. --again sends a new one on purpose.
-// Exit codes: 0 the change is in a new version, 1 it is not (see the file), 2 usage, 6 the site's
-// security checkpoint answered a page load.
 import { createRequire } from "node:module";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -69,7 +45,6 @@ async function bundleControls(game) {
 }
 const has = (controls) => JSON.stringify(controls?.keyboard?.[action] ?? null) === JSON.stringify([key]) || (controls?.keyboard?.[action] ?? [])[0] === key;
 
-// Result of a save, read back: the version moved and the bundle holds the change.
 async function readAfter(r) {
   const g = await getGame();
   r.after = { status: g.status, version: g.game?.version ?? null, published: g.game?.published ?? null };
@@ -97,12 +72,10 @@ const r = {
   gameId, via, action, key,
   before: { version: g0.game.version, published: g0.game.published ?? null, controls: b0.controls ?? null, kind: b0.kind },
 };
-// --again keeps the earlier attempts in the record.
 if (rec?.sentAt) r.earlier = [...(rec.earlier ?? []), { ...rec, earlier: undefined }];
 log(`before: version ${r.before.version}, ${r.before.kind} game, controls ${JSON.stringify(r.before.controls)}`);
 
 if (via === "api") {
-  // The game's current controls with the one action changed: a creator's small edit.
   const controls = { ...(r.before.controls ?? {}), keyboard: { ...(r.before.controls?.keyboard ?? {}), [action]: [key] } };
   r.sent = controls;
   r.sentAt = Date.now();
@@ -138,20 +111,19 @@ if (via === "api") {
     try {
       for (const [k, v] of Object.entries(entries)) {
         let cur = {};
-        try { cur = JSON.parse(localStorage.getItem(k) || "{}"); } catch { /* replace */ }
+        try { cur = JSON.parse(localStorage.getItem(k) || "{}"); } catch { }
         localStorage.setItem(k, JSON.stringify({ ...cur, ...v }));
       }
-    } catch { /* storage blocked */ }
+    } catch { }
   }, secret.localStorage ?? { "gen.games.v1": { [gameId]: token } });
   const page = await ctx.newPage();
-  // The save request the game makes, verbatim.
   page.on("response", async (res) => {
     if (res.request().method() !== "POST" || !/\/api\/games\/[^/]+\/controls$/.test(res.url())) return;
     const text = await res.text().catch(() => "");
     let body; try { body = JSON.parse(text); } catch { body = { raw: text.slice(0, 2000) }; }
     if (body.game) body = { game: { id: body.game.id, version: body.game.version, published: body.game.published } };
     r.response = { status: res.status(), body };
-    try { r.sent = JSON.parse(res.request().postData() ?? "{}").controls; } catch { /* not JSON */ }
+    try { r.sent = JSON.parse(res.request().postData() ?? "{}").controls; } catch { }
   });
   await mkdir(join(dir, "web"), { recursive: true });
   const shot = (n) => page.screenshot({ path: join(dir, "web", `controls-save-${n}.png`) }).catch(() => {});
@@ -160,7 +132,6 @@ if (via === "api") {
     await checkpoint(page, await page.goto(`${site}/g/${gameId}`, { waitUntil: "domcontentloaded", timeout: 60_000 }));
     await page.locator(".gx-title").first().waitFor({ timeout: 180_000 });
     await pace();
-    // Start: the title's own button, then through any story cards, as a person reads them.
     await page.locator(".gx-title [data-gx-autofocus]").first().click();
     for (let i = 0; i < 12 && (await page.locator(".gx-intro, .gx-title").count()); i++) {
       await sleep(1200);
@@ -168,7 +139,6 @@ if (via === "api") {
     }
     await sleep(2000);
     await page.keyboard.press("Escape");
-    // The pause menu's entry (the play bar has a "Controls" button of its own that only explains).
     const ctlBtn = page.locator("button", { hasText: "change keys and buttons" });
     await ctlBtn.first().waitFor({ timeout: 20_000 });
     await shot("1-pause");
@@ -198,7 +168,6 @@ if (via === "api") {
     await shot("error");
     code = err.exit ?? 0;
   }
-  // Leave as a closing tab does, so telemetry batches are sent.
   await page.goto("about:blank").catch(() => {});
   await sleep(1000);
   await browser.close();

@@ -1,10 +1,3 @@
-/**
- * Normalising the flat logic records (actions, conditions, triggers,
- * objectives, gates): each kind knows which table its ref points into, refs
- * are resolved to the nearest valid id, numbers are clamped to sensible
- * ranges, and records whose required reference cannot be resolved are
- * dropped rather than shipped dangling.
- */
 import {
   ABILITIES, ACTIONS, CONDITIONS, CRIMES, GATE_KINDS, LIGHTING, MUSIC_MOODS, OBJECTIVES, POI_KINDS, TOOL_KINDS, TRIGGERS, VEHICLE_KINDS, WEATHER, WORLD_EVENTS, available,
   ids, type Action, type Cond, type Gate, type Objective, type View,
@@ -26,15 +19,12 @@ export interface Tables {
   quest: IdTable;
   dialogue: IdTable;
   behavior: IdTable;
-  /** Open-world tables (docs/OPENWORLD.md); empty for every other game. */
   vehicle: IdTable;
   faction: IdTable;
   block: IdTable;
   recipe: IdTable;
   ped: IdTable;
-  /** Story endings (spec.open.story.endings), so set_ending can name them. */
   ending: IdTable;
-  /** Fleshed-out open worlds (docs/FLESHOUT.md, P2): animals, side jobs and places to buy. */
   creature: IdTable;
   job: IdTable;
   property: IdTable;
@@ -44,11 +34,8 @@ export interface Ctx {
   view: View;
   t: Tables;
   repairs: string[];
-  /** Flags some action, choice or object sets. Used to check that tested flags can become true. */
   flagsSet: Set<string>;
-  /** Open worlds: each block's kind, the item it drops and the first region it is in (for objectives naming a block). */
   blocks?: Map<string, { kind: string; drop: string; region: string }>;
-  /** Regional games with waves: a survive objective's n is waves to clear, not seconds (compile/waves.ts). */
   waves?: boolean;
 }
 
@@ -79,7 +66,6 @@ export const newTables = (): Tables => ({
 type RefKind = keyof Tables | "flag" | "var" | "ability" | "mood" | "weather" | "lighting" | "none" | "any_enemy" | "enemy_or_boss" | "region_or_landmark" | "npc_or_object"
   | "tool_kind" | "vehicle_kind" | "vehicle_or_kind" | "vehicle_or_enemy" | "crime" | "landmark_or_object" | "object_or_vehicle" | "world_event" | "discover" | "landmark_or_discover";
 
-/** Resolve a ref of a given kind; "" when it cannot be resolved. Free names (flags, vars) are slugged. */
 export function resolveRef(kind: RefKind, ref: unknown, ctx: Ctx): string {
   const r = str(ref).trim();
   switch (kind) {
@@ -104,7 +90,6 @@ export function resolveRef(kind: RefKind, ref: unknown, ctx: Ctx): string {
       return ctx.t.region.resolve(r, undefined, 0.6) || ctx.t.landmark.resolve(r) || ctx.t.region.resolve(r);
     case "npc_or_object":
       return ctx.t.npc.resolve(r, undefined, 0.6) || ctx.t.object.resolve(r) || ctx.t.npc.resolve(r);
-    // Open-world references.
     case "tool_kind":
       return pickKey(ids(TOOL_KINDS), r);
     case "vehicle_kind":
@@ -118,24 +103,20 @@ export function resolveRef(kind: RefKind, ref: unknown, ctx: Ctx): string {
     case "world_event":
       return pickKey(available(WORLD_EVENTS), r);
     case "discover": {
-      // discover: a point-of-interest kind, "secret" for hidden things, or "" for any new place.
       const s = slug(r, "");
       if (!s) return "";
       if (/secret|stash|hidden|collectible|note/.test(s)) return "secret";
       return pickKey(ids(POI_KINDS), s);
     }
     case "landmark_or_discover":
-      // The discovered trigger: a landmark by id, else a point-of-interest kind or "secret".
       return ctx.t.landmark.has(r) ? r : resolveRef("discover", r, ctx);
     case "landmark_or_object":
       return ctx.t.landmark.resolve(r, undefined, 0.6) || ctx.t.object.resolve(r) || ctx.t.landmark.resolve(r);
     case "object_or_vehicle": {
-      // destroy: an object id, a vehicle id, or a prefix shared by several object ids.
       if (!r) return "";
       const s = slug(r, "");
       if (ctx.t.object.has(s) || ctx.t.vehicle.has(s)) return s;
       if (s && ctx.t.object.ids.some((id) => id.startsWith(`${s}_`))) return s;
-      // Unknown targets keep their name as a prefix: compile creates the objects (open/missions.ts).
       return ctx.t.object.resolve(r, undefined, 0.6) || ctx.t.vehicle.resolve(r) || s;
     }
     default:
@@ -143,7 +124,6 @@ export function resolveRef(kind: RefKind, ref: unknown, ctx: Ctx): string {
   }
 }
 
-/** A vocabulary key named exactly or loosely ("pickaxe" -> pick); "" when none fits. */
 function pickKey(keys: string[], r: string): string {
   if (!r.trim()) return "";
   const s = slug(r, "");
@@ -151,14 +131,11 @@ function pickKey(keys: string[], r: string): string {
   return keys.find((k) => s.includes(k)) ?? keys.find((k) => k.includes(s)) ?? "";
 }
 
-/** Ability named loosely ("double jump boots" -> double_jump). */
 function closestKey(keys: string[], r: string): string {
   const s = slug(r, "");
   if (!s) return "";
   return keys.find((k) => s.includes(k) || k.includes(s)) ?? "";
 }
-
-/* ----------------------------------------------------------------- actions */
 
 const ACTION_REF: Record<string, RefKind> = {
   set_flag: "flag", clear_flag: "flag", set_var: "var", add_var: "var",
@@ -167,24 +144,17 @@ const ACTION_REF: Record<string, RefKind> = {
   start_quest: "quest", advance_quest: "quest", start_dialogue: "dialogue",
   set_music: "mood", set_weather: "weather", set_lighting: "lighting", teleport: "region",
   grant_ability: "ability", grant_upgrade: "upgrade",
-  // Open world.
   add_rep: "faction", give_vehicle: "vehicle", spawn_vehicle: "vehicle", unlock_recipe: "recipe", fail_quest: "quest",
-  // Story (M1): a call comes from a named character; set_ending names an ending of the bible. Both compile only once enabled.
   call: "npc", set_ending: "ending",
-  // Fleshed-out open worlds (P2): companions, street events and places to buy. Compile settles them against the tables.
   recruit: "npc", world_event: "world_event", give_property: "property",
 };
-/** Actions whose ref may be empty, and how it resolves when given (dismiss: everyone when empty). */
 const ACTION_OPTIONAL_REF: Record<string, RefKind> = { dismiss: "npc" };
 const ACTION_NEEDS_TEXT = new Set(["toast", "banner", "hint", "win", "lose", "call"]);
 const ACTION_N: Record<string, [number, number, number]> = {
-  // [default, min, max]
   give_item: [1, 1, 99], take_item: [1, 1, 99], spawn_enemy: [1, 1, 8], heal: [50, 1, 100], hurt: [20, 1, 100],
   shake: [2, 1, 5], slow_time: [1, 0.2, 5], buff_enemies: [25, 1, 200], add_var: [1, -999, 999], set_var: [0, -9999, 9999],
-  // Open world: stars, reputation and reward tiers, vehicles.
   add_wanted: [1, -5, 5], add_rep: [1, -3, 3], give_money: [1, -5, 5], spawn_vehicle: [1, 1, 4],
 };
-/** Open-world actions whose n is a whole number of stars, tiers, vehicles or an hour. */
 const WHOLE_N = new Set(["add_wanted", "add_rep", "give_money", "spawn_vehicle", "set_time"]);
 
 export function normAction(a: unknown, ctx: Ctx, defaults: { winText?: string } = {}): Action | null {
@@ -210,7 +180,6 @@ export function normAction(a: unknown, ctx: Ctx, defaults: { winText?: string } 
   if (kind === "spawn_enemy" || kind === "spawn_item" || kind === "teleport" || kind === "give_vehicle" || kind === "spawn_vehicle" || kind === "mark" || kind === "unmark") {
     at = ctx.t.landmark.resolve(x.at) || ctx.t.object.resolve(x.at);
   }
-  // spawn_vehicle names its driver (an enemy id) in text.
   if (kind === "spawn_vehicle") text = ctx.t.enemy.resolve(x.text);
   if (kind === "set_flag") ctx.flagsSet.add(ref);
   return { do: kind as Action["do"], ref, n, at, text };
@@ -226,17 +195,12 @@ export function normActions(xs: unknown, ctx: Ctx, max = 8, defaults?: { winText
   return out;
 }
 
-/* -------------------------------------------------------------- conditions */
-
 const COND_REF: Record<string, RefKind> = {
   flag: "flag", var: "var", has_item: "item", quest: "quest", in_region: "region", has_ability: "ability",
   hp_pct: "none", chance: "none",
-  // Open world.
   rep: "faction", knows_recipe: "recipe", wanted: "none", hour: "none", night: "none",
-  // Fleshed-out open worlds (P2).
   owns: "property", act: "none",
 };
-/** Conditions whose ref may be empty (has_companion: anyone is following). */
 const COND_OPTIONAL_REF: Record<string, RefKind> = { has_companion: "npc" };
 const COMPARE_OPS = ["eq", "ne", "lt", "le", "gt", "ge"];
 
@@ -245,7 +209,6 @@ export function normCond(c: unknown, ctx: Ctx): Cond | null {
   const test = slug(x.test, "");
   if (!isIn(CONDITIONS, test)) return null;
   const refKind = COND_REF[test] ?? "none";
-  // in_vehicle: any vehicle when empty, else a vehicle id or kind.
   const ref = test === "in_vehicle" ? resolveRef("vehicle_or_kind", x.ref, ctx) : test in COND_OPTIONAL_REF ? resolveRef(COND_OPTIONAL_REF[test]!, x.ref, ctx) : resolveRef(refKind, x.ref, ctx);
   if (refKind !== "none" && !ref) return null;
   let op = slug(x.op, "");
@@ -303,8 +266,6 @@ export function normConds(xs: unknown, ctx: Ctx, max = 4): Cond[] {
   return out;
 }
 
-/* ---------------------------------------------------------------- triggers */
-
 const TRIGGER_REF: Record<string, { kind: RefKind; required: boolean }> = {
   enter_region: { kind: "region", required: true },
   enter_landmark: { kind: "landmark", required: true },
@@ -319,7 +280,6 @@ const TRIGGER_REF: Record<string, { kind: RefKind; required: boolean }> = {
   interact: { kind: "object", required: true },
   var_reached: { kind: "var", required: true },
   dialogue_ended: { kind: "dialogue", required: true },
-  // Open world.
   vehicle_entered: { kind: "vehicle", required: false },
   vehicle_wrecked: { kind: "vehicle", required: false },
   crime: { kind: "crime", required: false },
@@ -328,7 +288,6 @@ const TRIGGER_REF: Record<string, { kind: RefKind; required: boolean }> = {
   block_placed: { kind: "block", required: false },
   mission_failed: { kind: "quest", required: false },
   rep_reached: { kind: "faction", required: true },
-  // Fleshed-out open worlds (docs/FLESHOUT.md); an empty ref means any.
   tamed: { kind: "creature", required: false },
   job_done: { kind: "job", required: false },
   property_bought: { kind: "property", required: false },
@@ -355,24 +314,14 @@ export function normTrigger(on: unknown, ref: unknown, n: unknown, ctx: Ctx): { 
   return { on: kind, ref: r, n: nn };
 }
 
-/* -------------------------------------------------------------- objectives */
-
 const OBJ_REF: Record<string, RefKind> = {
   reach: "region_or_landmark", defeat: "enemy_or_boss", collect: "item", talk: "npc", deliver: "item",
   activate: "object", survive: "none", choice: "flag", defend: "object", clear: "region",
-  // Open world (docs/OPENWORLD.md, Missions).
   chase: "vehicle_or_enemy", race: "landmark", escort: "npc", steal: "vehicle", destroy: "object_or_vehicle",
   gather: "item", craft: "item",
-  // Fleshed-out open worlds (P2): follow someone to a landmark.
   tail: "npc",
 };
-/**
- * Open-world objectives whose ref may be empty, and how their ref resolves when it is given. The
- * fleshed-out ones (tame, job, buy, discover) are settled against the built tables in
- * compile/open/flesh/settle.ts: an empty or unknown ref is filled there, or the stage is replaced.
- */
 const OBJ_OPTIONAL_REF: Record<string, RefKind> = { escape: "faction", build: "block", drive: "vehicle_kind", tame: "creature", job: "job", buy: "property", discover: "discover" };
-/** Open-world objectives with a destination landmark in `to` (required for all but chase). */
 const OBJ_TO: Record<string, boolean> = { race: true, escort: true, steal: true, drive: true, chase: false, tail: true };
 
 export function normObjective(o: unknown, ctx: Ctx): Objective | null {
@@ -404,23 +353,15 @@ export function normObjective(o: unknown, ctx: Ctx): Objective | null {
   return { type: type as Objective["type"], ref, to, n };
 }
 
-/**
- * Open worlds: objectives that name a block mean what the player does to it.
- * Destroying (chopping, mining) a natural block is gathering what it drops;
- * breaking a seal is entering the district behind it; gathering a block is
- * gathering its drop. Null when the ref is not a block.
- */
 function fromBlock(type: string, x: Record<string, unknown>, ctx: Ctx): Objective | null {
   if (type !== "destroy" && type !== "gather") return null;
   const r = str(x.ref).trim();
   if (!r) return null;
-  // An exact item wins over a block for gather ("stone" may be both); fuzzy matching must not turn "iron" into the Iron Pick.
   if (type === "gather" && ctx.t.item.resolve(r, undefined, 1.01)) return null;
   const n = clamp(Math.round(num(x.n, 1)) || 1, 1, 99);
   const id = ctx.t.block.resolve(r, undefined, 0.75);
   const b = id ? ctx.blocks!.get(id) : undefined;
   if (!b) {
-    // Gathering is of what blocks drop: prefer a drop that matches the name.
     const drops = [...new Set([...ctx.blocks!.values()].map((x) => x.drop).filter(Boolean))];
     const drop = type === "gather" ? ctx.t.item.resolve(r, drops) : "";
     return drop ? { type: "gather", ref: drop, to: "", n } : null;
@@ -428,8 +369,6 @@ function fromBlock(type: string, x: Record<string, unknown>, ctx: Ctx): Objectiv
   if (b.kind === "seal") return b.region ? { type: "reach", ref: b.region, to: "", n: 1 } : null;
   return b.drop ? { type: "gather", ref: b.drop, to: "", n } : null;
 }
-
-/* ------------------------------------------------------------------- gates */
 
 export function normGate(g: unknown, ctx: Ctx): Gate | undefined {
   const x = (g ?? {}) as Record<string, unknown>;

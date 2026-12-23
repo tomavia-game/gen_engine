@@ -1,11 +1,3 @@
-/**
- * guard: holds a post (its spawn point). When the player enters its zone
- * (a radius around the post, from its aggro range) it engages: closes in and
- * swings, each swing a cone telegraph then a strike, then a short recovery.
- * It never strays more than a little beyond its zone; when the player has
- * been outside the zone for half a second it walks back to the post and
- * faces its original direction.
- */
 import { setAnim, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import type { Archetype } from "../registry";
@@ -75,7 +67,6 @@ export const guard: Archetype = {
       }
       return;
     }
-    // At or returning to the post.
     const dx = e.ai.postX - e.x;
     const dy = e.ai.postY - e.y;
     if (Math.hypot(dx, g.side && e.gravity ? 0 : dy) > 0.3) {

@@ -1,13 +1,3 @@
-/**
- * Stream L's evidence run (run 49380691616): the scarecrow arena failed after 15 full runs on
- * human.boss_hard ("the average profile won 0% ... even at health x0.4 and damage x0.7") although
- * every playtest won. Since #68 the Harvest Moon Stag is held back until the arena's last wave. The
- * fight's starting situation (Bot.bossStarts, a snapshot) carries no wave memory, so every fight
- * recreated from it (the human stage, auto-balance, the boss re-check) ran all twelve waves again
- * and never met the boss: the profile "lost" a fight that never began, and lowering the boss changed
- * nothing. The fixture is the game as compiled from the record's sections (its one protected name
- * written as the text pass left it).
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { HUMAN, parseSpec } from "@gen/spec";
@@ -29,7 +19,6 @@ describe("a boss held back until the last wave is fought where it appears (scare
     const start = bot.bossStarts.find((b) => b.ref === REF)!;
     expect(start.at.bossPhase).toEqual({ ref: REF, phase: 0 });
     const a = humanAttempt(spec, world, REF, start.at, {}, new Human(HUMAN.average, seed), seed, { flags: new Set(), steps: [] }, { cap: 120 });
-    // Before: no boss within the cap (the waves ran again), so the attempt lasted the whole cap with the boss untouched.
     expect(a.seconds).toBeLessThan(120);
     expect(a.won || a.bossLeftPct < 100).toBe(true);
   }, 120_000);

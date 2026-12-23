@@ -1,17 +1,3 @@
-/**
- * Top-view terrain in three dimensions:
- * - ground: one grid mesh over the area with holes where pits and liquids
- *   are, the floor texture blended into path materials through a soft mask,
- *   and vertex colours for tonal variation and contact shadow;
- * - walls and low barriers: merged extruded geometry, faces only where they
- *   are exposed, texture on the faces and a distinct top (two draws each);
- * - pits: real holes with shaded shafts down into darkness;
- * - water and liquid hazards: an animated surface below ground level, foam
- *   along the shore, glowing for lava and acid;
- * - spikes and thorns: small merged 3D cones;
- * - natural biomes: solid masses become planted tree lines, bushes and rocks
- *   (billboards) over a low earthen mound, rather than bare walls.
- */
 import * as THREE from "three";
 import { Tile } from "@gen/spec";
 import { darken, hex, lighten, mix } from "../assets/color";
@@ -24,16 +10,13 @@ import { LOW_H, PIT_D, WALL_H, WATER_Y, col, isNatural, tileAt, type Ctx3, type 
 export interface TerrainBuild {
   group: THREE.Group;
   lights: StaticLight[];
-  /** Static scenery cards (natural walls) for the shared decor batches. */
   update(t: number): void;
   breakAt(x: number, y: number): void;
-  /** Height of the walkable surface or obstacle top at a cell (for the camera). */
   heightAt(x: number, y: number): number;
   dispose(): void;
 }
 
 const isWall = (v: number) => v === Tile.Solid || v === Tile.Breakable;
-/** Tiles of world built around the area (wall mass or planted scenery) so its edge never shows the void. */
 const SKIRT = 12;
 
 interface SurfTex {
@@ -53,11 +36,6 @@ function surface(ctx: Ctx3, keys: (string | undefined)[], style: Surface, color:
   return { tex, span, real: false };
 }
 
-/**
- * Lambert material that samples its texture by world position (attribute
- * aWorld), optionally blended with a second texture through a mask, and that
- * opens the see-through hole around the player.
- */
 function worldMaterial(shared: SharedUniforms, o: {
   map: SurfTex;
   tint?: THREE.Color;
@@ -103,7 +81,6 @@ function worldMaterial(shared: SharedUniforms, o: {
   return m;
 }
 
-/** Geometry accumulator: positions, world-uv, colours, indices, with draw groups. */
 class Geo {
   pos: number[] = [];
   uv: number[] = [];
@@ -112,7 +89,6 @@ class Geo {
   groups: { start: number; count: number; mat: number }[] = [];
   private gStart = 0;
 
-  /** Quad from four corners (counter-clockwise seen from the front), with world uvs and per-vertex shade. */
   quad(p: number[][], w: number[][], shade: number[], c: THREE.Color): void {
     const b = this.pos.length / 3;
     for (let i = 0; i < 4; i++) {
@@ -143,10 +119,6 @@ class Geo {
   }
 }
 
-/**
- * Extruded boxes for a set of cells: top at height h, side faces where the
- * neighbour is not in the set. Top in group 0, sides in group 1.
- */
 function extrude(geo: Geo, rect: [number, number, number, number], inSet: (x: number, y: number) => boolean, h: number | ((x: number, y: number) => number), topCol: THREE.Color, sideCol: THREE.Color, base = 0): void {
   const H = (x: number, y: number) => (typeof h === "number" ? h : h(x, y));
   const [x0, y0, x1, y1] = rect;
@@ -154,7 +126,6 @@ function extrude(geo: Geo, rect: [number, number, number, number], inSet: (x: nu
     for (let x = x0; x < x1; x++) {
       if (!inSet(x, y)) continue;
       const t = H(x, y);
-      // Small per-cell shade variation keeps big wall tops from reading as one flat sheet.
       const v = 0.92 + hash01(x, y, 3) * 0.12;
       geo.quad([[x, t, y + 1], [x + 1, t, y + 1], [x + 1, t, y], [x, t, y]], [[x, y + 1], [x + 1, y + 1], [x + 1, y], [x, y]], [v, v, v, v], topCol);
     }
@@ -163,30 +134,19 @@ function extrude(geo: Geo, rect: [number, number, number, number], inSet: (x: nu
     for (let x = x0; x < x1; x++) {
       if (!inSet(x, y)) continue;
       const t = H(x, y);
-      // Base darker (contact occlusion), top edge a touch lighter.
       const sh = [0.55, 0.55, 1.08, 1.08];
-      // South face (+z), toward the camera.
       if (!inSet(x, y + 1)) geo.quad([[x, base, y + 1], [x + 1, base, y + 1], [x + 1, t, y + 1], [x, t, y + 1]], [[x, -base], [x + 1, -base], [x + 1, -t], [x, -t]], sh, sideCol);
-      // North face (-z).
       if (!inSet(x, y - 1)) geo.quad([[x + 1, base, y], [x, base, y], [x, t, y], [x + 1, t, y]], [[x + 1, -base], [x, -base], [x, -t], [x + 1, -t]], sh.map((s) => s * 0.8), sideCol);
-      // East face (+x).
       if (!inSet(x + 1, y)) geo.quad([[x + 1, base, y + 1], [x + 1, base, y], [x + 1, t, y], [x + 1, t, y + 1]], [[y + 1, -base], [y, -base], [y, -t], [y + 1, -t]], sh.map((s) => s * 0.9), sideCol);
-      // West face (-x).
       if (!inSet(x - 1, y)) geo.quad([[x, base, y], [x, base, y + 1], [x, t, y + 1], [x, t, y]], [[y, -base], [y + 1, -base], [y + 1, -t], [y, -t]], sh.map((s) => s * 0.95), sideCol);
     }
   geo.group(1);
 }
 
-/**
- * F1: an open world's interior seen from a chase or first-person camera. Walls stand at
- * room height (`ROOM_H`) and a ceiling closes the room, so walking in does not drop the
- * player into a doll's house. The overhead camera keeps the low diorama walls.
- */
 export interface TerrainOptions {
   room?: boolean;
 }
 
-/** Wall height of a room seen from eye height, tiles (the eye is CAMERA.eye.foot). */
 export const ROOM_H = 2.6;
 
 export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptions = {}): TerrainBuild {
@@ -209,7 +169,6 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
     disposables.push(...d);
   };
 
-  /* ---------------------------------------------------------- ground */
   const counts = new Map<number, number>();
   if (area.floor) for (const f of area.floor) if (f) counts.set(f, (counts.get(f) ?? 0) + 1);
   const baseMat = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
@@ -219,7 +178,6 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
   const baseKeys = !look.indoor && indoorFloor ? [`terrain:${area.biome}:ground`] : [floorKey, `terrain:${area.biome}:floor`];
   const floorCol = mix(look.floor, hex(palette.near), 0.1);
   const floorS = surface(ctx, baseKeys, look.floorStyle, floorCol, 3, "floor");
-  // Path mask: one texel per cell, bilinear sampled so edges come out soft and rounded.
   const others = [...counts.keys()].filter((m) => m !== baseMat);
   let pathS: SurfTex | undefined;
   let mask: THREE.DataTexture | undefined;
@@ -238,9 +196,6 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
     mask.needsUpdate = true;
     disposables.push(mask);
   }
-  // Ground covers the area plus a skirt beyond it, so the edges of the map never show the void.
-  // A room of an open world (it names a parent) stops at its walls: outside them is the dark
-  // surround the renderer clears to, not floor running to the edge of the screen (stream K).
   const M = area.parent ? 0 : 14;
   const gx0 = -M, gy0 = -M, GW = W + 2 * M, GH = H + 2 * M;
   const vw = GW + 1;
@@ -257,10 +212,8 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
       const k = j * vw + i;
       pos.set([x, 0, y], k * 3);
       wuv.set([x, y], k * 2);
-      // Low-frequency tonal variation (value noise at a quarter of the tile rate).
       const n = smoothNoise(x / 4.5, y / 4.5, 11) * 0.6 + smoothNoise(x / 1.7, y / 1.7, 5) * 0.4;
       let s = 0.86 + n * 0.22;
-      // Contact shadow: vertices touching walls, low barriers or holes darken.
       let occ = 0;
       for (const [dx, dy] of [[-1, -1], [0, -1], [-1, 0], [0, 0]] as const) {
         const v = at(x + dx, y + dy);
@@ -270,7 +223,6 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
         else if (v === Tile.Low) occ += 0.5;
       }
       s *= 1 - Math.min(0.45, occ * 0.16);
-      // Outside the area: fade toward the palette shadow so the skirt recedes.
       const out = Math.max(0, -x, x - W, -y, y - H);
       const c = tint.clone().lerp(dark, Math.min(0.7, out / 10));
       vcol.set([c.r * s, c.g * s, c.b * s], k * 3);
@@ -295,8 +247,6 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
   groundMesh.receiveShadow = true;
   add(groundMesh, gGeo, gMat);
 
-  /* ---------------------------------------------------- pits and banks */
-  // Shafts: faces down from ground level along every hole edge, shaded toward black.
   const shaft = new Geo();
   const deep = col(mix(shadowCol, 0x000000, 0.6));
   for (let y = 0; y < H; y++)
@@ -306,12 +256,10 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
       const d = v === Tile.Pit ? PIT_D : 0.9;
       const sh = v === Tile.Pit ? [0.05, 0.05, 0.9, 0.9] : [0.4, 0.4, 0.9, 0.9];
       const solidN = (nx: number, ny: number) => !isHole(at(nx, ny));
-      // Faces belong to the neighbouring ground and face into the hole.
       if (solidN(x, y - 1)) shaft.quad([[x, -d, y], [x + 1, -d, y], [x + 1, 0, y], [x, 0, y]], [[x, d], [x + 1, d], [x + 1, 0], [x, 0]], sh, deep.clone().lerp(new THREE.Color(1, 1, 1), 0.6));
       if (solidN(x, y + 1)) shaft.quad([[x + 1, -d, y + 1], [x, -d, y + 1], [x, 0, y + 1], [x + 1, 0, y + 1]], [[x + 1, d], [x, d], [x, 0], [x + 1, 0]], sh, deep.clone().lerp(new THREE.Color(1, 1, 1), 0.4));
       if (solidN(x - 1, y)) shaft.quad([[x, -d, y + 1], [x, -d, y], [x, 0, y], [x, 0, y + 1]], [[y + 1, d], [y, d], [y, 0], [y + 1, 0]], sh, deep.clone().lerp(new THREE.Color(1, 1, 1), 0.5));
       if (solidN(x + 1, y)) shaft.quad([[x + 1, -d, y], [x + 1, -d, y + 1], [x + 1, 0, y + 1], [x + 1, 0, y]], [[y, d], [y + 1, d], [y + 1, 0], [y, 0]], sh, deep.clone().lerp(new THREE.Color(1, 1, 1), 0.5));
-      // Floor of the hole.
       const fc = v === Tile.Pit ? new THREE.Color(0, 0, 0) : col(darken(look.water, 0.55));
       shaft.quad([[x, -d, y + 1], [x + 1, -d, y + 1], [x + 1, -d, y], [x, -d, y]], [[x, y + 1], [x + 1, y + 1], [x + 1, y], [x, y]], [1, 1, 1, 1], fc);
     }
@@ -324,7 +272,6 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
     add(mesh, sg, sm);
   }
 
-  /* -------------------------------------------------- liquid surfaces */
   const liquids: [number, number, boolean][] = [[Tile.Water, look.water, false]];
   if (liquidHaz) liquids.push([Tile.Hazard, look.hazard === "lava" ? 0xff6a1f : 0x8aff4a, true]);
   for (const [tile, c, glow] of liquids) {
@@ -351,7 +298,6 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
     if (glow) for (let i = 0; i < cells.length; i += 9) lights.push({ x: cells[i]![0] + 0.5, y: cells[i]![1] + 0.5, h: 0.6, r: 4, color: c });
   }
 
-  /* ------------------------------------------------- spikes and thorns */
   if (!liquidHaz) {
     const spikes: THREE.BufferGeometry[] = [];
     const cone = new THREE.ConeGeometry(0.11, 0.34, 5);
@@ -379,7 +325,6 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
     cone.dispose();
   }
 
-  /* ------------------------------------------------ walls and barriers */
   const wallMats = new Map<number, number>();
   for (let i = 0; i < area.tiles.length; i++) if (isWall(area.tiles[i]!) && area.mat[i]) wallMats.set(area.mat[i]!, (wallMats.get(area.mat[i]!) ?? 0) + 1);
   const wallMat = [...wallMats.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
@@ -391,16 +336,12 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
       ? surface(ctx, [], "grass", mix(darken(look.foliage, 0.2), shadowCol, 0.2), 2.5, "walltop-leafy")
       : surface(ctx, [`terrain:${area.biome}:ground`], look.wallStyle, look.wallTop, 2.5, "walltop");
   const breakables = new Map<number, THREE.Mesh>();
-  // Indoors the wall tops are dark masonry so rooms read; outdoors they keep their colour.
   const topTint = look.indoor ? col(mix(0xc4c0c8, shadowCol, 0.2)) : new THREE.Color(1, 1, 1);
   const topMat = worldMaterial(shared, { map: wallTop, seeThru: true, tint: topTint });
   const sideMat = worldMaterial(shared, { map: wallFace, seeThru: true });
   disposables.push(topMat, sideMat);
   if (!natural) {
     const geo = new Geo();
-    // Beyond the area edge the masonry continues, so the map never ends in a cliff of void; a room
-    // of an open world stops at its own walls instead (seen from above, that plateau read as floor
-    // running on to the screen's edge): outside them is the dark surround (stream K).
     const S = area.parent ? 0 : SKIRT;
     extrude(geo, [-S, -S, W + S, H + S], (x, y) => at(x, y) === Tile.Solid, wallH, new THREE.Color(1, 1, 1), new THREE.Color(1, 1, 1));
     const g = geo.build();
@@ -409,16 +350,12 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
     add(mesh, g);
   }
   if (opts.room && !natural) {
-    // The ceiling: one plane over the room facing down, darker than the walls, lit by the room's lights.
     const cg = new THREE.PlaneGeometry(W + 2, H + 2).rotateX(Math.PI / 2).translate(W / 2, wallH, H / 2);
-    // Lit from below only by the hemisphere ground colour, so it glows a little on its own: a ceiling, not a void.
     const cc = col(mix(look.wall, shadowCol, 0.3));
     const cm = new THREE.MeshLambertMaterial({ color: cc, emissive: cc.clone().multiplyScalar(0.55), side: THREE.FrontSide });
     const ceil = new THREE.Mesh(cg, cm);
     ceil.receiveShadow = true;
     add(ceil, cg, cm);
-    // D2: beams across the short side and a lit fitting in the middle, so looking up reads as a
-    // ceiling with a light in it, not a flat dark lid.
     const beams: THREE.BufferGeometry[] = [];
     const across = W <= H;
     const span = across ? W : H, run = across ? H : W;
@@ -436,7 +373,6 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
     const fm = new THREE.MeshBasicMaterial({ color: 0xffe6b0 });
     add(new THREE.Mesh(fg, fm), fg, fm);
   }
-  // Low barriers: hedges outdoors in green biomes, short walls elsewhere.
   {
     const geo = new Geo();
     extrude(geo, [0, 0, W, H], (x, y) => at(x, y) === Tile.Low, LOW_H, new THREE.Color(1, 1, 1), new THREE.Color(1, 1, 1));
@@ -452,7 +388,6 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
       add(mesh, g, m1, m2);
     }
   }
-  // Breakable walls are separate pieces so they can disappear.
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       if (at(x, y) !== Tile.Breakable) continue;
@@ -465,7 +400,6 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
       breakables.set(y * W + x, mesh);
     }
 
-  /* --------------------------------------------------- natural masses */
   let moundH: ((x: number, y: number) => number) | null = null;
   if (natural) moundH = buildNatural(ctx, add, cards, shared, wallFace, floorS);
 
@@ -504,15 +438,9 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
   };
 }
 
-/**
- * Natural solid masses: a low earthen mound with rounded shading, planted
- * with the biome's trees, bushes and rocks (densest at the edge the player
- * sees, sparser and taller inside). Returns mound height per cell.
- */
 function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): void }[]) => void, cards: CardCollector, shared: SharedUniforms, wallFace: SurfTex, floorS: SurfTex): (x: number, y: number) => number {
   const { area, look, palette } = ctx;
   const w = area.w, h = area.h;
-  // Work on the area plus a skirt around it, so the world beyond the map edge is forest too.
   const S = SKIRT, EW = w + 2 * S, EH = h + 2 * S;
   const inArea = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h;
   const inExt = (x: number, y: number) => x >= -S && y >= -S && x < w + S && y < h + S;
@@ -543,7 +471,6 @@ function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): voi
       }
     }
   }
-  // Mound: rises from the edge inward, so the mass has a soft shoulder. Deep interior stays at full height.
   const mh = new Float32Array(EW * EH);
   for (let y = -S; y < h + S; y++)
     for (let x = -S; x < w + S; x++) {
@@ -558,7 +485,6 @@ function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): voi
   const sideC = col(mix(0xd0d0d0, shadowCol, 0.35));
   extrude(geo, [-S, -S, w + S, h + S], (x, y) => inExt(x, y) && solid(x, y) && H(x, y) > 0, H, topC, sideC);
   const g = geo.build();
-  // The mound is the same earth as the open ground (the biome's "ground" texture is often a side-view fill), its banks the wall or ground face.
   const base = surface(ctx, [`terrain:${area.biome}:ground`, `terrain:${area.biome}:floor`], look.groundStyle, mix(look.ground, look.foliage, 0.4), 3, "natural-base");
   const m1 = worldMaterial(shared, { map: floorS, seeThru: true });
   const m2 = worldMaterial(shared, { map: wallFace.real ? wallFace : base, seeThru: true });
@@ -566,7 +492,6 @@ function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): voi
   mesh.receiveShadow = true;
   add(mesh, g, m1, m2);
 
-  // Planting on a jittered grid, denser near the edge.
   const r = rng(w * 977 + h * 31 + area.id.length);
   const shade = new THREE.Color(shadowCol);
   const plant = (cat: string, x: number, y: number, z: number, scale: number, d: number) => {
@@ -591,8 +516,6 @@ function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): voi
       const jx = x + 0.5 + (r() - 0.5) * 0.7, jy = y + 0.5 + (r() - 0.5) * 0.6;
       const roll = r();
       let cat = d >= 2 ? (roll < 0.85 ? "tall" : "rock") : roll < 0.5 ? "tall" : roll < 0.78 ? "bush" : "rock";
-      // A mass south of open ground stands between the camera and the play space: keep its first rows low
-      // so canopies never cover where the player walks. North of open ground, trees stand tall behind it.
       const openNorth = !solid(x, y - 1) || !solid(x, y - 2) ? 1 : !solid(x, y - 3) || !solid(x, y - 4) ? 0.5 : 0;
       if (cat === "tall" && r() < openNorth) cat = roll < 0.55 ? "bush" : "rock";
       const z = H(x, y);
@@ -619,7 +542,7 @@ function liquidMaterial(c: number, glow: boolean, mask: THREE.DataTexture, size:
         uLevel: { value: 1 },
       },
     ]),
-    vertexShader: /* glsl */ `
+    vertexShader: `
       attribute vec2 aWorld;
       varying vec2 vW;
       #include <fog_pars_vertex>
@@ -629,7 +552,7 @@ function liquidMaterial(c: number, glow: boolean, mask: THREE.DataTexture, size:
         gl_Position = projectionMatrix * mvPosition;
         #include <fog_vertex>
       }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float uTime;
       uniform vec3 uCol, uDeep, uFoam;
       uniform sampler2D uMask;
@@ -684,7 +607,6 @@ function mergeGeos(list: THREE.BufferGeometry[]): THREE.BufferGeometry {
   return out;
 }
 
-/** Smooth value noise in [-1, 1]. */
 function smoothNoise(x: number, y: number, seed: number): number {
   const ix = Math.floor(x), iy = Math.floor(y);
   const fx = x - ix, fy = y - iy;

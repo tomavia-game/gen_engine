@@ -1,13 +1,3 @@
-/**
- * Sample files for the readers' tests (stream G's human model, stream F's reference cards,
- * the pipeline's lessons block): the aggregator's real output on synthetic people's sessions
- * over every floor. Nine games in three kinds and two difficulties, with baselines, where
- * people are clearly slower than the bot (pace ratios about 1.5 to 3) and bosses take several
- * attempts. The city games' quests are missions (an escort stage failed and given up often), and
- * every finish carries a reading time; `game.sample.json` is the file of one city game, with
- * its missions section. `samples.test.ts` regenerates them from the same seeds and fails when the
- * committed files in `fixtures/` differ, so they can never drift from the aggregator.
- */
 import type { Calibration, GameSummary, Lessons, TelemetryIndex } from "@gen/spec";
 import type { GameAcc } from "./acc";
 import { baselineKey, type Baselines } from "./baseline";
@@ -19,7 +9,6 @@ import { accOf, closedFor, type SynthGame } from "./testing";
 
 export const SAMPLE_NOW = Date.UTC(2026, 11, 14, 12);
 
-/** Objective type to stream G's nine step kinds (a local copy: G's own mapping is not in this package). */
 export function sampleStepKind(objective: string): string | null {
   const map: Record<string, string> = {
     reach: "go", escort: "go", discover: "go", tail: "go", chase: "go", escape: "go",
@@ -34,7 +23,6 @@ export function sampleStepKind(objective: string): string | null {
 
 interface SampleGame {
   game: SynthGame;
-  /** People's median over the bot's, per objective type (default `slow`). */
   slow: number;
   per?: Record<string, number>;
 }
@@ -108,7 +96,6 @@ export function sampleAccs(): GameAcc[] {
   return GAMES.map(({ game }, i) => accOf(game, 40, 500 + i));
 }
 
-/** The three sample files, exactly as the export would write them for these games. */
 export function sampleFiles(): { calibration: Calibration; index: TelemetryIndex; lessons: Lessons; game: GameSummary } {
   const accs = sampleAccs();
   const base = baselines();

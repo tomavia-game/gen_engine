@@ -1,4 +1,3 @@
-/** Shared player helpers: movement fx, safe ground, hazards and pits, ground pound impact. */
 import { Tile, WEAPON_DAMAGE, t5 } from "@gen/spec";
 import type { Game } from "../game";
 import { FEEL } from "../feel";
@@ -26,7 +25,6 @@ function nearDanger(g: Game, x: number, y: number): boolean {
   return false;
 }
 
-/** Remember the last spot the player stood safely, for hazard and pit returns. */
 export function trackSafeSpot(g: Game): void {
   const e = g.player;
   const P = g.d.pl;
@@ -44,20 +42,16 @@ export function trackSafeSpot(g: Game): void {
   }
 }
 
-/** How far inside the player's body a hazard tile must reach before it hurts (also read by player/space.ts). */
 export const HAZARD_MARGIN = 0.15;
 
-/** Hazard tiles, pits and open sky (top) and falling out of the world (side) cost health and return the player to safe ground. */
 export function hazardCheck(g: Game): void {
   const e = g.player;
   const P = g.d.pl;
   if (P.dashT > 0 || !e.alive) return;
-  // Top view: a pit, or open sky over an islands channel (Water for collision, so a swimmer gets in; world/sky.ts).
   const fell = g.side ? e.y > g.grid.h + 3 : g.grid.atf(e.x, e.y) === Tile.Pit || (g.grid.atf(e.x, e.y) === Tile.Water && skyAt(g.area, Math.floor(e.x), Math.floor(e.y)));
   const hazard = overlapsTile(g.grid, e, Tile.Hazard, HAZARD_MARGIN);
   if (!fell && !hazard) return;
   const dmg = Math.max(1, Math.round(g.d.state.player.maxHp * FEEL.hazardDamagePct));
-  // Even when invulnerable (no damage), the player is put back so they never stand in a hazard.
   hurtPlayer(g, dmg, { source: 0, element: "none", kb: 0, dirX: 0, dirY: 0, kind: "hazard" });
   if (!e.alive) return;
   e.x = P.safeX;
@@ -69,10 +63,6 @@ export function hazardCheck(g: Game): void {
   g.emit({ t: "respawn", x: e.x, y: e.y });
 }
 
-/**
- * Ground pound landing. Breaks breakable tiles under the feet (returning true
- * so the slam continues through them), otherwise sends out a damaging shock.
- */
 export function groundPoundImpact(g: Game): boolean {
   const e = g.player;
   const r = Math.floor(e.y + 0.02);

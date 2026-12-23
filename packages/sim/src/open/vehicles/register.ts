@@ -1,8 +1,3 @@
-/**
- * Registers the vehicle system (S2): its OpenSystem, the world spawn kind "vehicle",
- * VEHICLE_KINDS, and its ids in the core trigger, condition, action, gate, item kind
- * and ability tables.
- */
 import { ACTION_IMPLS, COND_IMPLS, TRIGGER_IMPLS } from "../../logic";
 import { GATE_IMPLS } from "../../logic/gates";
 import { ITEM_KIND_IMPLS } from "../../logic/items";
@@ -23,7 +18,6 @@ import { vehicleSystem } from "./system";
 registerOpenSystem(vehicleSystem);
 registerDriverShield((g, shot, p) => (g.spec.open ? shotAtDriver(g, shot, p) : false));
 registerSpawnKind("vehicle", (g, sp) => {
-  // A collider that touches something it cannot sit on (a boat moored by a pier) moves to the nearest free spot.
   const st = vehicleStats(g.spec, sp.ref);
   const at = st && boxBlocked(g, st, sp.x, sp.y) ? freeBox(g, g.area, st, sp.x, sp.y, 4) : null;
   return makeVehicle(g, sp.ref, at?.x ?? sp.x, at?.y ?? sp.y, { dir: sp.props?.dir ?? 0, owned: !!sp.props?.owned });

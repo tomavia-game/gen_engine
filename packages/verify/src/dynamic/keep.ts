@@ -1,35 +1,20 @@
-/**
- * A revision keeps what it did not touch (VerifyOptions.keep; stream G, docs/feedback/streams/g-difficulty.md).
- *
- * The stages read the stored balance from here and write, per key they change, one plain sentence on why;
- * `finishKeep` compares the final balance with the stored one and fills VerifyReport.kept and .retuned. Without
- * the option nothing here is created and no stage behaves differently.
- *
- * Pure: no simulator, so pipeline.ts can call `finishKeep` without importing the dynamic stages.
- */
 import type { GameSpec, VerifyReport } from "@gen/spec";
 import type { StageContext } from "../pipeline";
 
 export interface KeepState {
-  /** The stored balance as given. */
   stored: Record<string, number>;
-  /** Refs whose keys start from 1: the touched ids, plus the enemies and boss of a touched region. */
   touched: Set<string>;
-  /** The balance the game is first played with: the stored one without the touched refs' keys. */
   start: Record<string, number>;
-  /** Why each changed key changed (first reason recorded wins). */
   why: Map<string, string>;
 }
 
 const STATES = new WeakMap<StageContext, KeepState | null>();
 
-/** The ref a balance key belongs to: `<ref>.<stat>`. */
 export const refOf = (key: string) => {
   const i = key.lastIndexOf(".");
   return i < 0 ? key : key.slice(0, i);
 };
 
-/** The keep state of a verification, or undefined when VerifyOptions.keep was not given. */
 export function keepOf(ctx: StageContext): KeepState | undefined {
   const had = STATES.get(ctx);
   if (had !== undefined) return had ?? undefined;
@@ -50,20 +35,17 @@ export function keepOf(ctx: StageContext): KeepState | undefined {
   return s;
 }
 
-/** Record why a key changed (the first reason stands: it is the one that started the change). */
 export function because(s: KeepState | undefined, keys: Iterable<string>, why: string): void {
   if (!s) return;
   for (const k of keys) if (!s.why.has(k)) s.why.set(k, why);
 }
 
-/** The name the creator gave a boss, enemy or region, else its id. */
 export function nameOf(spec: GameSpec, ref: string): string {
   return spec.bosses.find((b) => b.id === ref)?.name ?? spec.enemies.find((e) => e.id === ref)?.name ?? spec.regions.find((r) => r.id === ref)?.name ?? ref;
 }
 
 const sentence = (s: string) => (s ? `${s[0]!.toUpperCase()}${s.slice(1)}${/[.!?]$/.test(s) ? "" : "."}` : s);
 
-/** Fill report.kept and report.retuned from the stored and the final balance (only with VerifyOptions.keep). */
 export function finishKeep(ctx: StageContext, report: VerifyReport): void {
   const s = keepOf(ctx);
   if (!s) return;

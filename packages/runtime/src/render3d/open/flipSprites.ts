@@ -1,21 +1,9 @@
-/**
- * Painted flame and smoke sprites in the 3D open world (fxArt.ts): one instanced draw per layer,
- * each sprite a rectangle cut from one flipbook sheet. Sprites turn only about the vertical axis
- * (a camera-facing flame seen from overhead reads as a disc, an upright one as a flame). The fire
- * layer is bright-blended (mostly additive, a little cover so a flame keeps its body by day); the
- * smoke layer is alpha-blended, tinted by multiply, and fades at the lens like the particles'
- * smoke (particles.ts NEAR_FADE), so a first-person camera beside a fire does not look through grey.
- * The fire layer fades at the lens too, over a shorter band (FIRE_NEAR_FADE): a first-person camera
- * inside a burning vehicle is not filled with flame, while a flame a step away still shows whole.
- */
 import * as THREE from "three";
 import type { SharedUniforms } from "../billboard";
 import { NEAR_FADE } from "../particles";
 
-/** View depth (tiles) where a painted flame starts to show and where it is fully drawn. */
 export const FIRE_NEAR_FADE = { from: 0.25, to: 1 } as const;
 
-/** The near-camera alpha factor of a sprite of a layer at view depth `depth` (the shader's `vNear`, mirrored here so the rule is tested). */
 export function flipNearFade(kind: "fire" | "smoke", depth: number): number {
   const f = kind === "fire" ? FIRE_NEAR_FADE : NEAR_FADE;
   const t = Math.min(1, Math.max(0, (depth - f.from) / (f.to - f.from)));
@@ -24,24 +12,14 @@ export function flipNearFade(kind: "fire" | "smoke", depth: number): number {
 
 const glf = (n: number) => (Number.isInteger(n) ? `${n}.0` : `${n}`);
 
-/**
- * The quad maths of one sprite corner, as GLSL expressions over the unit plane's `position` and
- * `uv` and the instance's `aPos` (w: width, negative mirrors) and `aSize` (height, pivot from the
- * top). The vertex shader is built from these strings and flipSprites.test.ts evaluates the same
- * strings, so the test checks what the GPU runs: q along the camera's flattened right and world
- * up, and the u, v (0..1 within the frame's rect) the corner samples.
- */
 export const QUAD_GLSL = {
-  // Always the positive width: a negative one would reverse the quad's winding and the material
-  // (front faces only) would cull it. The mirror is in u alone, as the billboard cards do (billboard.ts).
   qx: "position.x * abs(aPos.w)",
   qy: "(position.y + 0.5 - (1.0 - aSize.y)) * aSize.x",
   ux: "(aPos.w < 0.0 ? 1.0 - uv.x : uv.x)",
   vy: "(1.0 - uv.y)",
 } as const;
 
-/** The vertex shader (exported for flipSprites.test.ts). */
-export const FLIP_VERT = /* glsl */ `
+export const FLIP_VERT = `
 attribute vec4 aPos;   // x, height, y, width (negative: mirrored, by u only)
 attribute vec2 aSize;  // height, pivot from the top (0..1)
 attribute vec4 aUv;    // u0, v0 (top), du, dv
@@ -66,7 +44,7 @@ void main() {
   #include <fog_vertex>
 }`;
 
-const FRAG = /* glsl */ `
+const FRAG = `
 uniform sampler2D uMap;
 uniform float uFire;
 varying vec2 vUv;
@@ -84,15 +62,12 @@ void main() {
   if (uFire > 0.5) gl_FragColor = vec4(gl_FragColor.rgb * a * 1.15, a * 0.45);
 }`;
 
-/** One sprite to draw this frame. `w` negative mirrors its picture (the quad keeps its size, pivot and winding). */
 export interface FlipSprite {
   x: number;
   y: number;
-  /** World height of the pivot. */
   z: number;
   w: number;
   h: number;
-  /** Pivot from the top, 0..1 (1: bottom). */
   ay: number;
   uv: THREE.Vector4;
   color: number;
@@ -134,7 +109,6 @@ export class FlipLayer {
     this.mat.uniforms.uCamRight = shared.uCamRight;
     this.mesh = new THREE.Mesh(this.geo, this.mat);
     this.mesh.frustumCulled = false;
-    // Smoke over the particles' smoke, flames over the smoke and under the additive sparks.
     this.mesh.renderOrder = fire ? 5.6 : 5.4;
     this.mesh.visible = false;
   }
@@ -171,7 +145,6 @@ export class FlipLayer {
     this.col.set([this.c.r, this.c.g, this.c.b, s.alpha], i * 4);
   }
 
-  /** Sprites drawn this frame (0: the layer issues no draw). */
   get count(): number {
     return this.n;
   }

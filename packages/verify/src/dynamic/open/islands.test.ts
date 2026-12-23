@@ -1,9 +1,3 @@
-/**
- * The islands layout (`spec.open.layout: "islands"`, worldgen open/islands.ts) for
- * the bot and traffic: every district is its own island and bridges are the only
- * land between them, so road routes, the bot's driving and ambient traffic must
- * all use the bridges. Built from the city reference game with the layout set.
- */
 import { describe, expect, it } from "vitest";
 import { AMBIENT, NO_INPUT, Tile, districtAt, parseSpec, type Area, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -17,7 +11,6 @@ import { RoadMap } from "./roads";
 
 const spec: GameSpec = parseSpec({ ...OPEN_FIXTURES.open_saltmarrow!, open: { ...OPEN_FIXTURES.open_saltmarrow!.open!, layout: "islands" } });
 
-/** The road node of a district furthest along the road from a point, among those a car can reach. */
 function farNode(a: Area, roads: RoadMap, district: string, from: { x: number; y: number }) {
   let best: { x: number; y: number; len: number } | undefined;
   for (const n of roads.nodes) {
@@ -53,7 +46,6 @@ describe("islands city: roads, the bot and traffic over the bridges", () => {
     const roads = new RoadMap(a);
     const st = a.anchors.start!;
     const home = districtAt(a, st.x, st.y);
-    // The unlocked district whose far node is longest by road: the drive crosses at least one bridge.
     const far = [...unlockedDistricts(spec)].filter((d) => d !== home).map((d) => ({ d, n: farNode(a, roads, d, st)! })).sort((p, q) => q.n.len - p.n.len)[0]!;
     const sim = createSim({ spec, world, seed, autostart: true });
     sim.inject({ godMode: true });
@@ -104,9 +96,6 @@ describe("islands city: roads, the bot and traffic over the bridges", () => {
 });
 
 describe("islands city: no vessel lands past a gate", () => {
-  // Review M1: the channel is one body of water round every island, so a boat or hover vehicle in it reached
-  // the shore of every sealed island. With the sim's own rules for each kind (and its live grid, where shut
-  // gate doors are solid), nothing that floats or hovers gets from the channel onto a sealed island's land.
   for (const seed of [1, 2, 3, 4, 5]) {
     it(`seed ${seed}: from the channel by home, a boat and a hover vehicle reach only the districts the start opens`, () => {
       const world = buildWorld(spec, seed);
@@ -114,7 +103,6 @@ describe("islands city: no vessel lands past a gate", () => {
       const a = g.area;
       const open = new Set(unlockedDistricts(spec));
       const st = a.anchors.start!;
-      // The channel tile nearest home.
       let from = -1, bd = Infinity;
       for (let i = 0; i < a.w * a.h; i++) {
         if (g.grid.tiles[i] !== Tile.Water) continue;
@@ -122,8 +110,6 @@ describe("islands city: no vessel lands past a gate", () => {
         if (d < bd) (bd = d), (from = i);
       }
       expect(from).toBeGreaterThanOrEqual(0);
-      // Gate doors stream in with their chunk and write Solid when they do; far ones are not live yet, so they
-      // are taken as shut here, as the sim holds them once the vessel comes near.
       const shut = new Uint8Array(a.w * a.h);
       for (const o of a.spawns) {
         if (o.kind !== "object" || !o.props?.gate) continue;

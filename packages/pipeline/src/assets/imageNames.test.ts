@@ -1,9 +1,3 @@
-/**
- * Protected names never reach the image model (stream B, m2 item 1). The asset job paints from the PREVIEW spec
- * (run.ts `startEarly`), before `renameProtected` runs on the compiled spec (stages/repair.ts), and a sprite's
- * slot text carries an item's or weapon's name. So every image prompt is scrubbed where it is sent
- * (assets/imagePrompt.ts `sendImage`), and carries the standing line that the picture shows nothing that exists.
- */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -30,7 +24,6 @@ const spec: GameSpec = {
   ...base,
   meta: { ...base.meta, title: "Chocobo Rider", tagline: "Find the Triforce before Hyrule freezes." },
   player: { ...base.player, look: { ...base.player.look, tags: "small yellow mouse like Pikachu with red cheeks" } },
-  // A full-name match (the item is named Estus Flask) and a name inside a phrase (the weapon).
   items: base.items.map((i, k) => (k === 0 ? { ...i, name: "Estus Flask", look: { tags: "green glass bottle with a cork" } } : i)),
   weapons: base.weapons.map((w, k) => (k === 0 ? { ...w, name: "Master Sword of dawn", look: { tags: "short steel sword with a blue hilt" } } : w)),
   npcs: base.npcs.map((n) => ({ ...n, name: "Geralt", role: "monster hunter like Geralt", look: { tags: "tall man with a grey cloak" } })),
@@ -107,8 +100,6 @@ describe("image prompts carry no protected name", () => {
         if (statSync(p).isDirectory()) walk(p);
         else if (/\.ts$/.test(f) && !/\.test\.ts$/.test(f)) {
           const src = readFileSync(p, "utf8");
-          // Sending is allowed in the helper, in the providers that implement models.image, in the content-policy
-          // wrapper (it composes Models, below the helper), and in the test fakes.
           if (/assets[/\\]imagePrompt\.ts$|[/\\]providers[/\\]|prompts[/\\]mature\.ts$|[/\\]testing[/\\]/.test(p)) continue;
           if (/models\.image\s*\(/.test(src)) hits.push(p);
         }

@@ -1,4 +1,3 @@
-/** Shared helpers for the city system's tests (not part of the public API). */
 import type { GameSpec } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -6,12 +5,6 @@ import { openGame, openSpec, place, plain } from "../core/test-helpers";
 import { noSpawns } from "../crime/test-helpers";
 import { enterVehicle, playerVehicle } from "../vehicles";
 
-/**
- * Salt Marrow with C1 content: a cab rank and a loft for sale in the Old Quarter, five
- * jobs (taxi from the rank, courier from the depot, vigilante from a watch post in the
- * Glass Mile, bounty and rampage from Harbor Row), the loft as property, and a vest of
- * armour sold at Rook's.
- */
 export function cityAdditions(s: GameSpec): void {
   const oq = s.regions.find((r) => r.id === "old_quarter")!;
   const mine = new Set(["cab_rank", "quay_loft", "watch_post", "bounty_board", "gull_yard"]);
@@ -38,7 +31,6 @@ export function cityAdditions(s: GameSpec): void {
 
 export function citySpec(mut?: (s: GameSpec) => void): GameSpec {
   return openSpec("open_saltmarrow", true, (s) => {
-    // The fixture's own jobs, properties and armour give way to this copy.
     plain(s);
     cityAdditions(s);
     mut?.(s);
@@ -51,13 +43,11 @@ export function cityGame(mut?: (s: GameSpec) => void, seed = 1): Game {
   return g;
 }
 
-/** The door of a landmark in the open area. */
 export function door(g: Game, id: string): { x: number; y: number } {
   const poi = g.area.open!.pois.find((p) => p.id === id)!;
   return poi.door ?? poi;
 }
 
-/** Teleport the player (and the vehicle they drive) to a point. */
 export function teleport(g: Game, x: number, y: number): void {
   const v = playerVehicle(g);
   if (v) {
@@ -68,7 +58,6 @@ export function teleport(g: Game, x: number, y: number): void {
   place(g, x, y);
 }
 
-/** Get into a vehicle at once. */
 export function board(g: Game, v: Entity): void {
   place(g, v.x + 1.5, v.y);
   if (!enterVehicle(g, v, true)) throw new Error("could not board");

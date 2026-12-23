@@ -1,21 +1,3 @@
-/**
- * Streaming of an open area's spawns by distance (docs/OPENWORLD.md, "Streaming in
- * the simulation").
- *
- * The open area spawns nothing on load. Every OPEN.streamEvery ticks the spawns of the
- * chunks around the player that are within OPEN.activeRadius, not gone and not live
- * are instantiated; streamed entities further than OPEN.despawnRadius are removed (the
- * band between the two radii stops flicker). What survives removal is already in the
- * area memory: killed and collected spawns in `gone`, object state in `objs`.
- *
- * Contract for other systems:
- * - Entities a system creates itself (traffic, pursuers, mission spawns) are its own:
- *   the core never removes them. The core removes only streamed world spawns and its
- *   own ambient enemies, and never a pinned one (`pin`).
- * - Spawn kinds the core cannot instantiate ("vehicle") are created by the factory a
- *   system registers with `registerSpawnKind`.
- * - Everyone respects OPEN.maxEntities through `room` / `liveCount`.
- */
 import { OPEN, districtAt, type Spawn } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -28,17 +10,10 @@ export type SpawnFactory = (g: Game, sp: Spawn) => Entity | null;
 
 const FACTORIES: Record<string, SpawnFactory> = {};
 
-/** Let a system instantiate world spawns of a kind the core does not know (S2: "vehicle"). */
 export function registerSpawnKind(kind: string, make: SpawnFactory): void {
   FACTORIES[kind] = make;
 }
 
-/* ------------------------------------------------------------------ pins */
-
-/**
- * Keep an entity live whatever the distance until `unpin` (mission targets, escorts).
- * Stored in the entity's ai bag, so it survives a save. `owner` names who pinned it.
- */
 export function pin(e: Entity, owner: string): void {
   e.ai.owPin = owner || "pin";
 }
@@ -51,24 +26,16 @@ export function isPinned(e: Entity): boolean {
   return !!e.ai.owPin;
 }
 
-/* ------------------------------------------------------------ the budget */
-
-/** Live entities in the current area (the list is compacted at the end of every tick). */
 export function liveCount(g: Game): number {
   return g.d.state.entities.length;
 }
 
-/** Live entities streaming and spawners fill up to: OPEN.maxEntities less a reserve for shots, drops and effects. */
 export const SPAWN_CAP = OPEN.maxEntities - OPEN.streamReserve;
 
-/** How many more entities ambient spawners may add (see SPAWN_CAP). */
 export function room(g: Game): number {
   return Math.max(0, SPAWN_CAP - liveCount(g));
 }
 
-/* ------------------------------------------------------------- streaming */
-
-/** Mirror the area memory's gone list into the cache's set (it only grows during a visit). */
 export function syncGone(g: Game, c: CoreCache): void {
   const gone = memory(g, g.area.id).gone;
   if (gone.length === c.goneLen) return;
@@ -77,18 +44,12 @@ export function syncGone(g: Game, c: CoreCache): void {
   c.goneLen = gone.length;
 }
 
-/**
- * Rebuild the live map from the entity list (after a load or a save load). Only world
- * spawns of this area: entities other systems keep under their own uids (wild animals,
- * tame animals, placed objects) are theirs to remove, as they were before the save.
- */
 export function indexLive(g: Game, c: CoreCache): void {
   c.live.clear();
   const spawns = new Set(g.area.spawns.map((s) => s.uid));
   for (const e of g.d.state.entities as Entity[]) if (e.uid && spawns.has(e.uid) && !e.gone && e.kind !== "player") c.live.set(e.uid, e);
 }
 
-/** Instantiate one world spawn of the open area now (district-scaled enemies, registered kinds). */
 export function instantiate(g: Game, sp: Spawn): Entity | null {
   const make = FACTORIES[sp.kind];
   let e: Entity | null;
@@ -100,11 +61,6 @@ export function instantiate(g: Game, sp: Spawn): Entity | null {
   return e;
 }
 
-/**
- * Make a world spawn of the current area live now, whatever the distance, and pin it
- * (a mission's NPC across the map). Returns the live entity, or null when the spawn is
- * gone or unknown.
- */
 export function ensureLive(g: Game, uid: string, owner: string): Entity | null {
   const c = cache(g);
   const have = c.live.get(uid);
@@ -123,17 +79,11 @@ export function ensureLive(g: Game, uid: string, owner: string): Entity | null {
   return e;
 }
 
-/** The live entity of a world spawn, if it is live. */
 export function liveSpawn(g: Game, uid: string): Entity | undefined {
   const e = cache(g).live.get(uid);
   return e && !e.gone ? e : undefined;
 }
 
-/**
- * One streaming pass: spawns within OPEN.activeRadius come in, streamed entities beyond
- * OPEN.despawnRadius go out. `hostileOk` says whether hostile spawns may appear at a point
- * (respawn grace); `full` lets enemies in past the entity cap (initial load).
- */
 export function stream(g: Game, hostileOk: (x: number, y: number) => boolean): void {
   const a = g.area;
   const o = a.open;
@@ -143,12 +93,10 @@ export function stream(g: Game, hostileOk: (x: number, y: number) => boolean): v
   const p = g.player;
   const px = p.x;
   const py = p.y;
-  // Radii grow while driving, so spawns come in beyond what the player sees (safety.ts).
   const R = reach(g, OPEN.activeRadius);
   const R2 = R * R;
   const D2 = reach(g, OPEN.despawnRadius) ** 2;
 
-  // Out first, so the room it frees is available to what comes in.
   for (const [uid, e] of c.live) {
     if (e.gone) {
       c.live.delete(uid);
@@ -170,12 +118,10 @@ export function stream(g: Game, hostileOk: (x: number, y: number) => boolean): v
   const cx1 = Math.min(cols - 1, Math.floor((px + R) / ch));
   const cy0 = Math.max(0, Math.floor((py - R) / ch));
   const cy1 = Math.min(rows - 1, Math.floor((py + R) / ch));
-  // Candidates: spawn index and squared distance, nearest first.
   const cand = c.cand;
   cand.length = 0;
   for (let cy = cy0; cy <= cy1; cy++) {
     for (let cx = cx0; cx <= cx1; cx++) {
-      // Distance from the player to the chunk's rectangle.
       const nx = Math.max(cx * ch, Math.min(px, cx * ch + ch));
       const ny = Math.max(cy * ch, Math.min(py, cy * ch + ch));
       if ((nx - px) ** 2 + (ny - py) ** 2 > R2) continue;
@@ -200,7 +146,6 @@ export function stream(g: Game, hostileOk: (x: number, y: number) => boolean): v
   for (let i = 0; i < cand.length; i += 2) order.push(i);
   if (order.length > 1) order.sort((i, j) => cand[i + 1]! - cand[j + 1]! || cand[i]! - cand[j]!);
 
-  // At the cap, a nearer spawn takes the place of the furthest evictable entity.
   let count = liveCount(g);
   let evict: { e: Entity; d2: number }[] | null = null;
   for (const i of order) {
@@ -224,10 +169,8 @@ export function stream(g: Game, hostileOk: (x: number, y: number) => boolean): v
   }
 }
 
-/** A candidate must be this much nearer (squared tiles) than what it replaces, so two never swap back and forth. */
 const EVICT_MARGIN = 64;
 
-/** Streamed spawns and core ambient enemies that may make room, nearest first. */
 function evictable(g: Game, c: CoreCache, px: number, py: number): { e: Entity; d2: number }[] {
   const out: { e: Entity; d2: number }[] = [];
   for (const e of g.d.state.entities as Entity[]) {
@@ -244,18 +187,11 @@ function removeStreamed(g: Game, c: CoreCache, e: Entity): void {
   g.remove(e);
 }
 
-/* ------------------------------------------------------ district scaling */
-
-/** Difficulty of the district under a point (the area's region outside open areas). */
 export function difficultyAt(g: Game, x: number, y: number): number {
   const r = districtAt(g.area, x, y);
   return g.spec.regions.find((x2) => x2.id === r)?.difficulty ?? 3;
 }
 
-/**
- * Enemies spawn with the stats of the area's own region; in an open area each district
- * has its own difficulty. Re-derive the tier-based numbers for the district under it.
- */
 export function scaleToDistrict(g: Game, e: Entity): void {
   if (!g.area.open) return;
   const region = districtAt(g.area, e.x, e.y);

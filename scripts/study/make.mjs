@@ -1,22 +1,3 @@
-// Make one game on a gen_engine site through its HTTP API, the way the web app does, and keep
-// everything the study needs: the job record at every change, the stage times, the cost, what the
-// build changed, the plan (when reviewed) and the bundle.
-//
-//   NODE_USE_ENV_PROXY=1 node scripts/study/make.mjs <config.json> [--out DIR] [--site URL] [--api URL] [--resume] [--strict]
-//
-// Every call goes to the API's own address (--api, else STUDY_API, else infra/outputs.json's
-// apiUrl for the live site, else the site; scripts/study/site.mjs), not through the site's pages,
-// whose security checkpoint blocks plain polling. --site stays for the play link.
-//
-// The config: { slug, prompt, answers?: {questionId: optionId}, mature?: bool, notes?: string,
-//               review?: bool, changes?: string[] (plan change requests, in order), model?: "savant" }
-// Answers not given keep intake's defaults ("Surprise me"). An answer naming a question or option
-// the sheet does not offer keeps the default and is recorded (state.answersNotOffered); with
-// --strict it stops the run BEFORE the build starts: fix the config and rerun with --resume.
-//
-// Each POST /api/jobs spends one of the site's eight games per IP per day, whatever happens next,
-// so the state file (DIR/state.json) is written at once and --resume never creates a second job.
-// The edit token is written to DIR/secret.json only; never commit that file.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -37,7 +18,6 @@ const site = (opt("site", process.env.STUDY_SITE ?? "https://gen-engine-ten.verc
 const api0 = apiBase(site, opt("api"));
 const out = opt("out", join("study-runs", cfg.slug));
 const resume = args.includes("--resume");
-// The access code is the site's shared word-of-mouth code (default in .github/workflows/deploy-aws.yml).
 const accessCode = process.env.STUDY_ACCESS_CODE ?? "TOMAVIAFRIENDS";
 await mkdir(out, { recursive: true });
 
@@ -65,7 +45,6 @@ async function api(method, path, body, token) {
       const text = await res.text();
       let data;
       try { data = JSON.parse(text); } catch { data = { raw: text.slice(0, 500) }; }
-      // Only reads are retried: a retried POST could spend a slot or start a job twice.
       if (res.status >= 500 && method === "GET" && attempt < 5) { await sleep(3000 * (attempt + 1)); continue; }
       return { status: res.status, data };
     } catch (err) {
@@ -77,12 +56,10 @@ async function api(method, path, body, token) {
 const record = async (job, note) => {
   const line = { t: Date.now(), status: job.status, pct: job.pct, stages: job.stages?.map((s) => `${s.id}:${s.status}${s.ms ? `:${s.ms}` : ""}${s.note ? `:${s.note}` : ""}`), usd: job.cost?.usd, note };
   await writeFile(timelineFile, JSON.stringify(line) + "\n", { flag: "a" });
-  // The token never goes into job.json.
   const { editToken, ...pub } = job;
   await writeFile(join(out, "job.json"), JSON.stringify(pub, null, 2));
 };
 
-// 1. Intake (spends the slot).
 if (!state.jobId) {
   const t0 = Date.now();
   const r = await api("POST", "/api/jobs", { prompt: cfg.prompt, accessCode, ...(cfg.model ? { model: cfg.model } : {}) });
@@ -102,7 +79,6 @@ if (!state.jobId) {
   if (r.data.job.status === "failed") { log(`intake failed: ${r.data.job.error}`); process.exit(1); }
 }
 
-// 2. Answers and start.
 let job = (await api("GET", `/api/jobs/${state.jobId}`, undefined, secret.editToken)).data.job;
 if (job.status === "questions") {
   const answers = {};
@@ -116,7 +92,6 @@ if (job.status === "questions") {
       const wrong = String(v).split(",").filter((x) => x && !ids.has(x));
       if (wrong.length) {
         bad.push(`question "${id}" has no option ${wrong.join(",")} (have: ${[...ids].join(", ")})`);
-        // A "many" answer keeps the options that are offered; a single choice keeps the default.
         if (q.kind !== "many") continue;
         answers[id] = String(v).split(",").filter((x) => ids.has(x)).slice(0, q.max ?? 99).join(",");
         continue;
@@ -125,8 +100,6 @@ if (job.status === "questions") {
     answers[id] = String(v);
   }
   if (cfg.mature && !(job.mature?.themes?.length)) log("note: config asks for mature but intake found no mature themes; the flag will be ignored by the server");
-  // A person cannot pick what the sheet does not offer: with --strict stop here (nothing started,
-  // rerun with --resume after fixing the config); otherwise keep the sheet's default and record it.
   if (bad.length) {
     log(`answers the sheet does not offer:\n  ${bad.join("\n  ")}`);
     if (args.includes("--strict")) process.exit(3);
@@ -134,8 +107,6 @@ if (job.status === "questions") {
   }
   state.answers = answers;
   state.sheetDefaults = Object.fromEntries((job.questions ?? []).map((q) => [q.id, q.default]));
-  // The page asks for plan review by default; a config that lists plan changes needs the review even when it
-  // does not say so (round C's redline-canyon, resumed through this script, lost its review change).
   const wantReview = cfg.review ?? (cfg.changes?.length > 0);
   if (cfg.controls) log("note: this API script does not send `controls` (the sheet's key layout); they apply only through make-web.mjs");
   const r = await api("POST", `/api/jobs/${state.jobId}/start`, { answers, ...(cfg.mature ? { mature: true } : {}), ...(cfg.notes ? { notes: cfg.notes } : {}), ...(wantReview ? { review: true } : {}) });
@@ -150,7 +121,6 @@ if (job.status === "questions") {
   log(`started${wantReview ? " with plan review" : ""}; game id ${job.gameId}`);
 }
 
-// 3. Poll to the end, answering the plan review on the way.
 let last = "";
 while (job.status !== "done" && job.status !== "failed") {
   await sleep(5000);
@@ -173,8 +143,6 @@ while (job.status !== "done" && job.status !== "failed") {
     await save();
     if (r.status === 200) job = r.data.job;
   }
-  // needs_shots: the creator's browser would render the draft and upload three pictures within
-  // about 25 s. This script uploads none, so the visual check is skipped (never failed).
 }
 state.finishedAt = Date.now();
 state.status = job.status;
@@ -189,7 +157,6 @@ await record(job, "end");
 log(`${job.status} in ${Math.round(state.buildMs / 1000)} s, $${job.cost?.usd?.toFixed(3)}${job.error ? `: ${job.error}` : ""}`);
 if (job.changes?.length) log(`the build changed:\n  - ${job.changes.join("\n  - ")}`);
 
-// 4. The game record and its bundle.
 if (job.status === "done" && job.gameId) {
   const g = await api("GET", `/api/games/${job.gameId}`);
   await writeFile(join(out, "game.json"), JSON.stringify(g.data.game ?? g.data, null, 2));

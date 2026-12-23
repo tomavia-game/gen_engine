@@ -1,7 +1,3 @@
-/**
- * Kinds of game the engine cannot make are said so before the build (issue #8): the cheap
- * check, the design sheet it changes, and the note the run leaves in the job's report.
- */
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { CostMeter } from "../providers/cost";
@@ -111,7 +107,6 @@ describe("intake: an unsupported genre is told to the creator before the build",
 });
 
 describe("the notice reads as a sentence for every kind that cannot be made (issue #270)", () => {
-  // One plain request per kind in the list; "there is no a race track" was the notice for the fifth.
   const ASKS = ["a tower defense game", "a match-3 game", "a card game", "a rhythm game", "a racing game", "a strategy game", "a fighting game", "a football game"];
   it("says what the kind takes, with no article after \"no\"", () => {
     const seen = new Set<string>();

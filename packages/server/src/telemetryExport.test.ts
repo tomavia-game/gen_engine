@@ -17,7 +17,6 @@ describe("content epochs from a game's publish history", () => {
   it("counts everything before the oldest known entry as one epoch from version 1", () => {
     expect(epochStarts(undefined)).toEqual([1]);
     expect(epochStarts([])).toEqual([1]);
-    // History keeps the newest entries only: version 1 dropped out.
     expect(epochStarts([h(21, "controls"), h(22, "revised"), h(23, "controls")])).toEqual([1, 22]);
   });
 
@@ -76,7 +75,6 @@ describe("what a game version's bundle allows", () => {
     await expect(closedFromStorage(failing, () => ({}))("gameabcd0001", 1)).rejects.toThrow("throttled");
     await expect(epochsFromStorage(failing)("gameabcd0001")).rejects.toThrow("throttled");
     await expect(baselinesFromStorage(failing)("gameabcd0001", 1)).rejects.toThrow("throttled");
-    // A missing bundle or record is still the default.
     const empty = { getFile: async () => null, getGame: async () => null };
     expect(await closedFromStorage(empty, () => ({}))("gameabcd0001", 1)).toBeNull();
     expect(await epochsFromStorage(empty)("gameabcd0001")).toEqual([1]);
@@ -101,7 +99,6 @@ describe("what an export run may write (code review 3, m2)", () => {
   it("writes production's state only when told it is the authoritative run", () => {
     expect(exportMode({ storage: "aws", write: true, dir: repo, repoTelemetryDir: repo })).toEqual({ dryRun: false, files: true, pending: "storage", live: true });
     expect(exportMode({ storage: "aws", write: false, dir: "/tmp/look", repoTelemetryDir: repo })).toEqual({ dryRun: true, files: true, pending: "folder", live: false });
-    // A dry run on the repository's own folder writes no file at all.
     expect(exportMode({ storage: "aws", write: false, dir: repo, repoTelemetryDir: repo })).toEqual({ dryRun: true, files: false, pending: "memory", live: false });
     expect(exportMode({ storage: "aws", write: false, dir: `${repo}/`, repoTelemetryDir: repo }).files).toBe(false);
   });
@@ -125,7 +122,6 @@ describe("what an export run may write (code review 3, m2)", () => {
     expect(await p.load("none0001")).toBeNull();
     await p.save("prod0001", { game: "prod0001", from: "dry" });
     expect(await p.load("prod0001")).toEqual({ game: "prod0001", from: "dry" });
-    // A removal is remembered, so production's entry is not read back.
     await p.remove("prod0001");
     expect(await p.load("prod0001")).toBeNull();
     expect(writes).toEqual([]);

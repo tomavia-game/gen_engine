@@ -1,15 +1,5 @@
-/**
- * Weapons and shopping, as a person would before a hard fight:
- *
- * - `bestWeapon`: on the weapon wheel (`state.open.arsenal`), the strongest weapon
- *   that can fire now (rounds in the magazine or the reserve, or no ammo needed).
- * - `shoppingList`: before a boss stage, what the money buys at shops the bot can
- *   reach: the strongest affordable gun it does not hold, rounds for its guns, and
- *   heals, in that order, keeping within the money held.
- */
 import { type GameSpec, type SimState, type Weapon } from "@gen/spec";
 
-/** Rough damage per second of a weapon by its tiers (only for ranking). */
 export function weaponScore(w: Weapon | undefined): number {
   if (!w || w.kind === "none" || w.kind === "heal_pulse") return 0;
   const dmg = w.damage * Math.max(1, w.count ?? 1) ** 0.6;
@@ -18,11 +8,6 @@ export function weaponScore(w: Weapon | undefined): number {
   return dmg * rate * reach;
 }
 
-/**
- * The wheel weapon to hold now, or "" when the current one is best. With `saveRounds`
- * (a boss fight lies ahead and has not started), guns are left for it as a person
- * would: the strongest weapon that needs no rounds is held for the fights on the way.
- */
 export function bestWeapon(spec: GameSpec, st: SimState, saveRounds = false): string {
   const a = st.open?.arsenal;
   if (!a || a.weapons.length < 2) return "";
@@ -52,7 +37,6 @@ export interface Purchase {
   price: number;
 }
 
-/** What to buy before a hard fight, cheapest plan within the money held. */
 export function shoppingList(spec: GameSpec, st: SimState, reachable: (npc: string) => boolean): Purchase[] {
   const cur = spec.progression.currency;
   if (!cur) return [];
@@ -66,7 +50,6 @@ export function shoppingList(spec: GameSpec, st: SimState, reachable: (npc: stri
   const item = (id: string) => spec.items.find((i) => i.id === id);
   const held = new Set(Object.keys(st.player.inventory).filter((k) => (st.player.inventory[k] ?? 0) > 0));
   for (const w of st.open?.arsenal?.weapons ?? []) held.add(spec.items.find((i) => i.kind === "weapon" && i.ref === w)?.id ?? "");
-  // 1. The strongest gun affordable together with one load of its rounds.
   const guns = offers
     .filter((o) => item(o.item)?.kind === "weapon" && !held.has(o.item))
     .map((o) => {
@@ -81,7 +64,6 @@ export function shoppingList(spec: GameSpec, st: SimState, reachable: (npc: stri
     out.push(gun.o);
     money -= gun.o.price;
   }
-  // 1b. A better melee weapon when it is cheap (a tenth of the money or less): it saves rounds for the boss.
   const meleeNow = Math.max(0, ...(st.open?.arsenal?.weapons ?? [st.player.weapons.primary]).map((id) => spec.weapons.find((w) => w.id === id)).filter((w) => !!w && !w.ammo && w.kind.startsWith("melee")).map((w) => weaponScore(w)));
   const melee = offers
     .filter((o) => item(o.item)?.kind === "weapon" && !held.has(o.item))
@@ -92,7 +74,6 @@ export function shoppingList(spec: GameSpec, st: SimState, reachable: (npc: stri
     out.push(melee.o);
     money -= melee.o.price;
   }
-  // 2. Rounds for every gun held or bought, best gun first, up to three loads each.
   const gunsHeld = [...(st.open?.arsenal?.weapons ?? []), ...(gun ? [gun.w!.id] : [])]
     .map((id) => spec.weapons.find((w) => w.id === id))
     .filter((w): w is Weapon => !!w?.ammo)
@@ -105,8 +86,6 @@ export function shoppingList(spec: GameSpec, st: SimState, reachable: (npc: stri
       money -= ammo.price;
     }
   }
-  // 3. Heals to carry with what is left (two at most): consumables go to the quick slot; an item of kind
-  //    "heal" is used up the moment it is bought, so it is no help in a fight that has not started.
   const heal = offers.filter((o) => item(o.item)?.kind === "consumable").sort((a, b) => a.price - b.price)[0];
   for (let k = 0; heal && k < 2 && heal.price <= money; k++) {
     out.push(heal);
@@ -121,7 +100,6 @@ function currentBest(spec: GameSpec, st: SimState): number {
   return b;
 }
 
-/** Does the active stage of this quest, or one after it, ask for a boss's defeat? */
 export function bossAhead(spec: GameSpec, st: SimState, quest: string): boolean {
   const q = st.quests.find((x) => x.id === quest);
   const def = spec.quests.find((x) => x.id === quest);

@@ -1,18 +1,3 @@
-/**
- * The no-op revision, measured on stored real games: for each smoke result that holds a final
- * spec, decompile it and build it again (what a revision does to the parts it did not touch),
- * then report which fields differ and what the creator would be told (diffSpecs).
- *
- *   tsx scripts/revise-roundtrip.ts [results dir or file...] [--pin] [--paths]
- *
- * Default: every result under smoke-results/. --pin applies revise/pin.ts (the text and the
- * fields compile does not own carried over from the game before), as runRevision does.
- * --paths prints every differing path, not only the kinds.
- * --rate prints, per game and in total, which revisions it can take (design review 1, ruling 16): a
- * game whose unedited rebuild is itself (revise/run.ts rebuildGate: same spec but art and
- * bookkeeping, no new blocking problem) takes every revision; any other takes direct edits only
- * (text, balance, look, renames).
- */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,10 +22,8 @@ const walk = (p: string) => {
 };
 for (const r of roots.length ? roots : [path.join(here, "../smoke-results")]) walk(r);
 
-/** Paths where two values differ, by walking both. */
 function diffPaths(a: unknown, b: unknown, p: string, out: string[]): void {
   if (JSON.stringify(a) === JSON.stringify(b)) return;
-  // An empty optional list and an absent one are the same game (compile leaves empty optional lists out).
   if ((a === undefined && Array.isArray(b) && !b.length) || (b === undefined && Array.isArray(a) && !a.length)) return;
   if (a && b && typeof a === "object" && typeof b === "object" && Array.isArray(a) === Array.isArray(b)) {
     for (const k of new Set([...Object.keys(a as object), ...Object.keys(b as object)])) diffPaths((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], p ? `${p}.${k}` : k, out);
@@ -48,7 +31,6 @@ function diffPaths(a: unknown, b: unknown, p: string, out: string[]): void {
   }
   out.push(`${p}: ${JSON.stringify(a)?.slice(0, 90)} -> ${JSON.stringify(b)?.slice(0, 90)}`);
 }
-/** The art the asset stage writes into look refs (revise/assets.ts puts it back): left out of the comparison. */
 function withoutArt(spec: GameSpec): GameSpec {
   const s: GameSpec = JSON.parse(JSON.stringify(spec));
   const strip = (l?: { asset?: string; hue?: number }) => { if (l) { delete l.asset; delete l.hue; } };
@@ -56,10 +38,8 @@ function withoutArt(spec: GameSpec): GameSpec {
   delete s.look.titleCard;
   return s;
 }
-/** A kind of difference: the path with indices dropped ("quests.stages.text"). */
 const kindOf = (line: string) => line.split(":")[0]!.replace(/\.\d+/g, "");
 
-/** What a revision that changed nothing would ship: decompile, build, then (with --pin) the carry-over. */
 function noop(spec: GameSpec, withPin: boolean): GameSpec {
   const d = decompile(spec);
   let s: Sections = { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}) };
@@ -76,7 +56,7 @@ if (args.includes("--rate")) {
   for (const f of files) {
     let j: { spec?: unknown; ok?: boolean; assets?: unknown };
     try { j = JSON.parse(readFileSync(f, "utf8")); } catch { continue; }
-    if (!j.spec || !(j.ok || j.assets)) continue; // a smoke result that passed, or a stored bundle
+    if (!j.spec || !(j.ok || j.assets)) continue;
     let spec: GameSpec;
     try { spec = parseSpec(j.spec); } catch { continue; }
     const d = decompile(spec);
@@ -103,7 +83,7 @@ for (const f of files) {
   } catch {
     continue;
   }
-  if (!j.spec || !(j.ok || j.assets)) continue; // a smoke result that passed, or a stored bundle
+  if (!j.spec || !(j.ok || j.assets)) continue;
   const name = path.relative(path.join(here, ".."), f);
   let spec: GameSpec, out: GameSpec;
   try {
@@ -117,7 +97,6 @@ for (const f of files) {
   measured++;
   const lines: string[] = [];
   diffPaths(withoutArt(spec), withoutArt(out), "", lines);
-  // Player-facing strings by stable key (text/keys.ts), so an item moving in its list is not a changed line.
   const texts = (s: GameSpec) => new Map(collectText(s).filter((t) => !t.path.startsWith("brief.")).map((t) => [keyForPath(s, t.path), t.text]));
   const was = texts(spec), now = texts(out);
   const textLines = [...new Set([...was.keys(), ...now.keys()])].filter((k) => was.get(k) !== now.get(k)).map((k) => `text ${k}: ${JSON.stringify(was.get(k))?.slice(0, 70)} -> ${JSON.stringify(now.get(k))?.slice(0, 70)}`);

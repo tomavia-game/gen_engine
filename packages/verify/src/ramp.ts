@@ -1,17 +1,3 @@
-/**
- * The difficulty ramp of a regional game (#19).
- *
- * `smoothDifficulty` (a code-first fix pass): walking the regions from the
- * start in connection order, a region whose difficulty climbs more than
- * `RAMP.maxStep` above the hardest region the player must cross to reach it is
- * lowered to that limit. A cliff of 2 then 7 becomes 2 then 5. It is also how
- * the pipeline re-tiers the regions that survive a cut.
- *
- * `sparseAreas`: a region with an enemy mix whose built area holds fewer
- * enemies than the floor for its size (RAMP, worldgen `enemyFloor`). The
- * generator tops up the open-field stages itself (top_overworld,
- * side_linear), so the world stage reports this as a warning for the rest.
- */
 import { RAMP, type BuiltWorld, type GameSpec } from "@gen/spec";
 import { enemyFloor } from "@gen/worldgen";
 import type { Ctx } from "./context";
@@ -21,18 +7,15 @@ export interface DifficultyChange {
   id: string;
   from: number;
   to: number;
-  /** The hardest region crossed on the way in, and its difficulty. */
   after: string;
   limit: number;
 }
 
-/** Lower regions that climb too steeply, in place. Open worlds (districts and acts) are left alone. */
 export function smoothDifficulty(spec: GameSpec): DifficultyChange[] {
   const out: DifficultyChange[] = [];
   if (spec.open || !spec.regions.length) return out;
   const index = new Map(spec.regions.map((r, i) => [r.id, i]));
   const start = index.has(spec.start) ? spec.start : spec.regions[0]!.id;
-  // The hardest region crossed before each region (breadth first, as the world planner orders them).
   const before = new Map<string, { d: number; id: string }>([[start, { d: 0, id: "" }]]);
   const queue = [start];
   for (let q = 0; q < queue.length; q++) {
@@ -67,7 +50,6 @@ export interface SparseArea {
   id: string;
   enemies: number;
   need: number;
-  /** Walkable tiles (top view) or stage length in tiles (side view). */
   size: number;
   view: "top" | "side";
 }

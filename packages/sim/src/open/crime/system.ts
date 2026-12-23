@@ -1,12 +1,3 @@
-/**
- * The crime system as an OpenSystem (order 20): wanted level, factions, arsenal, money.
- *
- * It learns what the player did from the step's events (hits, kills, broken objects,
- * money), so the combat code needs no crime hooks: `hit` events whose source is on the
- * player's team are assaults on the victim's faction, killing blows are murders. Each
- * event is read once, in the `world` hook (while killed entities are still indexed) or,
- * for events emitted later in the step, in `sync`.
- */
 import { FACTION, type MapMarker, type SimEvent } from "@gen/spec";
 import { Team, type Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -21,7 +12,6 @@ import { clearWanted, hasWanted, reportCrime, setStars, tickWanted, wantedView }
 import { adoptCrew, tickGarageDriveIn } from "./vehicles";
 import { isDriving, playerVehicle } from "../vehicles";
 
-/** Where reading the event list stopped (per Game, never saved: a save is taken between steps). */
 const cursors = new WeakMap<Game, { list: SimEvent[]; i: number }>();
 
 function scanEvents(g: Game): void {
@@ -52,7 +42,6 @@ function onEvent(g: Game, ev: SimEvent): void {
       if (!t) return;
       if (t.kind === "enemy") onAssault(g, t, ev.killed, ev.x, ev.y);
       else if (t.kind === "ped") onBystander(g, t, ev.killed, ev.x, ev.y);
-      // Law cars: only shots count (crashes in a chase are the chase, not a new crime).
       else if (t.kind === "vehicle" && ev.source === g.player.id && isLawVehicle(g, t) && !t.ai.owHit) {
         t.ai.owHit = true;
         reportCrime(g, "law", ev.x, ev.y);
@@ -65,14 +54,12 @@ function onEvent(g: Game, ev: SimEvent): void {
   }
 }
 
-/** The player hit (or felled) a faction member. */
 function onAssault(g: Game, e: Entity, killed: boolean, x: number, y: number): void {
   const fac = factionOf(g, e);
   const f = faction(g, fac);
   if (!f) return;
   const kind = FACTION_KINDS_IMPL[f.kind] ?? FACTION_KINDS_IMPL.gang!;
   const bystander = !!e.ai.owNeu;
-  // A law member who is already after the player and runs into their car is part of the chase, not a new crime.
   const charged = !(kind.crime === "law" && !bystander && isDriving(g));
   if (!e.ai.owHit) {
     e.ai.owHit = true;
@@ -88,7 +75,6 @@ function onAssault(g: Game, e: Entity, killed: boolean, x: number, y: number): v
   }
 }
 
-/** The player hurt (or killed) a pedestrian: assault, or with a vehicle a vehicle crime; a kill is murder. */
 function onBystander(g: Game, e: Entity, killed: boolean, x: number, y: number): void {
   if (!e.ai.owHit) {
     e.ai.owHit = true;
@@ -102,7 +88,6 @@ function isLawVehicle(g: Game, v: Entity): boolean {
   return !!lawFaction(g)?.vehicles.includes(v.ref) && !playerVehicle(g);
 }
 
-/** Respawn: the slate is wiped (core.respawns moved). */
 function checkRespawn(g: Game): void {
   const c = crime(g);
   const n = core(g).respawns;
@@ -123,7 +108,6 @@ export const crimeSystem: OpenSystem = {
     wheel(g);
   },
 
-  /** Pursuers stay awake beyond the room range: they close in from the spawn ring. */
   active(_g, e) {
     return !!e.ai.owPur;
   },
@@ -173,10 +157,7 @@ export const crimeSystem: OpenSystem = {
       c.lastY = g.player.y;
     }
     if (inj.items) {
-      // Injected inventories are the new truth: no money event for them.
       crime(g).money = money(g);
-      // Weapon items held join the wheel as if picked up (a playtest's injected start holds
-      // the guns a playthrough would have bought or been given).
       if (hasArsenal(g)) {
         const inv = g.d.state.player.inventory;
         for (const it of g.spec.items) if (it.kind === "weapon" && it.ref && (inv[it.id] ?? 0) > 0 && !wheel(g).includes(it.ref)) addToWheel(g, it.ref);
@@ -189,7 +170,6 @@ export const crimeSystem: OpenSystem = {
 function pursuerMarkers(g: Game, out: MapMarker[]): void {
   const law = lawFaction(g);
   for (const e of g.d.state.entities as Entity[]) {
-    // Pursuit cars too: the map shows a chase coming before it arrives.
     if ((e.kind !== "enemy" && e.kind !== "vehicle") || !e.alive || e.gone || !e.ai.owPur) continue;
     out.push({ id: `pursuer:${e.id}`, icon: "enforcer", area: g.area.id, x: Math.round(e.x * 10) / 10, y: Math.round(e.y * 10) / 10, label: law?.name ?? "", entity: e.id, pin: false });
   }

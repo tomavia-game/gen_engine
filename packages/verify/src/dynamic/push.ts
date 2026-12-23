@@ -1,8 +1,3 @@
-/**
- * Top-view push-block puzzles: breadth-first search over block positions
- * (a push needs the cell behind the block to be standable and the cell ahead
- * to be free), then walk behind the block and push, one push per call.
- */
 import { NO_INPUT, Tile } from "@gen/spec";
 import type { Bot } from "./bot";
 import { LiveGrid } from "./grid";
@@ -10,11 +5,6 @@ import type { Task } from "./types";
 
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 
-/**
- * Breadth-first search over block cells: a push moves the block one cell when
- * the cell ahead is free and the cell behind (where the player stands) is
- * free. Returns the first target cell reached and the search tree, or -1.
- */
 export function pushSearch(w: number, bx: number, by: number, free: (x: number, y: number) => boolean, targets: Set<number>): { found: number; prev: Map<number, { from: number; dir: number }> } {
   const start = by * w + bx;
   const prev = new Map<number, { from: number; dir: number }>([[start, { from: -1, dir: -1 }]]);
@@ -61,7 +51,6 @@ export function pushStep(bot: Bot, task: Extract<Task, { kind: "push" }>): boole
   let first = found;
   while (prev.get(first)!.from !== start) first = prev.get(first)!.from;
   const [dx, dy] = DIRS[prev.get(first)!.dir]!;
-  // Walk to the cell behind the block, lined up with it.
   const sx = bx - dx + 0.5;
   const sy = by - dy + 0.5;
   const nav = bot.nav!;
@@ -73,18 +62,15 @@ export function pushStep(bot: Bot, task: Extract<Task, { kind: "push" }>): boole
       const ddx = sx - me.x;
       const ddy = sy - me.y;
       const d = Math.hypot(ddx, ddy);
-      // Fine approach: slow down near the spot.
       const input = d < 0.6 ? { ...NO_INPUT, moveX: (ddx / d) * Math.min(1, d * 2.5), moveY: (ddy / d) * Math.min(1, d * 2.5) } : dr.input;
       bot.step(input);
     } else if (dr.kind === "arrived") break;
     else if (dr.kind === "unreachable") return false;
   }
-  // Push until the block moves (it slides after a short hold).
   for (let i = 0; i < 60; i++) {
     const b = bot.sim.state.entities.find((e) => e.id === blockE.id);
     if (!b || Math.floor(b.x) !== bx || Math.floor(b.y) !== by) break;
     const me = bot.me();
-    // Hold the push direction and keep centred on the block's row or column.
     const fix = dx !== 0 ? { moveX: dx, moveY: Math.max(-0.3, Math.min(0.3, (by + 0.5 - me.y) * 2)) } : { moveX: Math.max(-0.3, Math.min(0.3, (bx + 0.5 - me.x) * 2)), moveY: dy };
     bot.step({ ...NO_INPUT, ...fix });
   }

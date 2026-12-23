@@ -1,7 +1,3 @@
-/**
- * Small stroke icons, drawn in currentColor so every theme tints them. Used
- * where the game has no art: actions, stats, item-kind fallbacks, menus.
- */
 import type { ReactElement } from "react";
 
 const PATHS = {
@@ -74,7 +70,6 @@ export function Icon({ name, className, title }: { name: IconName; className?: s
   );
 }
 
-/** Fallback icon for an item kind when the game has no item art. */
 export function itemKindIcon(kind: string | undefined): IconName {
   switch (kind) {
     case "currency": return "coin";

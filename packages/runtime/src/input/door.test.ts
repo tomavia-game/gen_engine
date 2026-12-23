@@ -1,7 +1,3 @@
-/**
- * #17: leaving a building with a direction held never walks the player straight back in,
- * whatever way the street camera is turned. Real sim and world, real keyboard input.
- */
 import { describe, expect, it } from "vitest";
 import { createSim } from "@gen/sim";
 import { buildWorld } from "@gen/worldgen";
@@ -15,13 +11,11 @@ const world = buildWorld(spec, 1);
 const open = Object.values(world.areas).find((a) => a.open)!;
 const door = open.exits.find((e) => e.toArea.startsWith("int_") && !e.gate && world.areas[e.toArea]?.anchors["from:open"])!;
 
-/** The yaw that makes the down key walk from the door's front back into the door. */
 function backInYaw(): number {
   const back = world.areas[door.toArea]!.exits.find((e) => e.toArea === open.id)!;
   const front = open.anchors[back.toAnchor]!;
   const dx = door.rect.x + door.rect.w / 2 - front.x;
   const dy = door.rect.y + door.rect.h / 2 - front.y;
-  // rotateByYaw(0, 1, yaw) = (-sin yaw, cos yaw).
   return Math.atan2(-dx, dy);
 }
 
@@ -32,7 +26,6 @@ function walkOut(fix: boolean): { left: boolean; inside: boolean } {
   const input = c as unknown as InputSource;
   const yaw = backInYaw();
   const ctx = (): FrameContext => ({
-    // Interiors are drawn north-up; the street camera is turned so down points at the door.
     renderer: { view: () => ({ yaw: sim.state.areaId === open.id ? yaw : 0 }), screenToWorld: (x, y) => ({ x, y }) },
     state: sim.state,
     spec,
@@ -42,7 +35,6 @@ function walkOut(fix: boolean): { left: boolean; inside: boolean } {
   for (let t = 0; t < 60 * 8; t++) {
     const f = readFrame(input, ctx());
     if (!fix && sim.state.areaId === open.id) {
-      // Without the guard: the held key keeps walking by the street camera.
       f.moveX = -Math.sin(yaw);
       f.moveY = Math.cos(yaw);
     }

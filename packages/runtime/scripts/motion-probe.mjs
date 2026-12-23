@@ -1,7 +1,3 @@
-// The in-page probe of scripts/motion-check.mjs (and its --flow mode), passed to page.evaluate:
-// it must not use anything outside its own body. Once installed, `window.__motion.frame(ms, capture)`
-// runs the player shell's frame function once at a virtual time step and records what was simulated
-// and what was drawn (see motion-check.mjs for the fields).
 export function installProbe([vid, kind]) {
   const c = document.querySelector("[data-gen-player]").__genPlayer;
   const r = c.renderer;
@@ -23,9 +19,6 @@ export function installProbe([vid, kind]) {
     }
     return ev;
   };
-  // GL drawing is skipped unless a frame is captured; nothing it does changes a pose.
-  // 3D: the renderer's own render(). 2D: Pixi's render of the stage only (chunk textures are
-  // baked with the same call to other targets and must still be drawn).
   if (kind !== "3d") {
     const pixi = r.r;
     const render0 = pixi.render.bind(pixi);
@@ -53,7 +46,6 @@ export function installProbe([vid, kind]) {
     M.adds.length = 0;
     const t0 = sim.state.tick;
     const o = r.open;
-    // The yaw the vehicles are drawn against this frame (they sync before the camera moves).
     const syncYaw = o ? o.cam.yaw : 0;
     if (capture) M.draw(true);
     c.frame(M.T);
@@ -62,11 +54,9 @@ export function installProbe([vid, kind]) {
     const v = s.entities.find((e) => e.id === M.veh);
     const rec = { f: M.f, phase: M.phase, seg: M.seg, ms, tick: s.tick, steps: s.tick - t0, speed: s.open?.vehicle?.speed ?? 0, maxSpeed: s.open?.vehicle?.maxSpeed ?? 0, driving: !!s.open?.vehicle };
     if (v) Object.assign(rec, { sx: v.x, sy: v.y, sd: v.dir });
-    // Another entity followed by id (the parked car a crash should push).
     const tr = M.track !== undefined ? s.entities.find((e) => e.id === M.track) : null;
     if (tr) Object.assign(rec, { tx: tr.x, ty: tr.y });
     if (kind === "top") {
-      // A regional top-view game: the player as simulated and as drawn (the renderer's interpolation).
       const pe = s.entities.find((e) => e.id === s.player.entity);
       const alpha = Math.max(0, Math.min(1, c.clock.acc / c.clock.dt));
       const p = r.entities?.pos?.(s.player.entity, alpha);
@@ -82,8 +72,6 @@ export function installProbe([vid, kind]) {
         Object.assign(rec, { dx: car.x, dy: car.y, dd: car.dir });
         const add = M.adds.find((a) => a.x === car.x && a.y === car.y);
         const i = add && car.frames ? car.frames.findIndex((fr) => fr.uv === add.uv) : -1;
-        // Apparent heading on screen, camera-relative (0 toward the viewer, positive to screen right):
-        // the drawn view's sector for directional art, else the drawn heading against the camera.
         const fx = Math.sin(syncYaw), fy = -Math.cos(syncYaw), rx = Math.cos(syncYaw), ry = Math.sin(syncYaw);
         const hx = Math.cos(car.dir), hy = Math.sin(car.dir);
         const cont = Math.atan2(hx * rx + hy * ry, -(hx * fx + hy * fy));
@@ -99,7 +87,6 @@ export function installProbe([vid, kind]) {
     return rec;
   };
   M.wrap = wrap;
-  // The strip: thumbnails of captured frames on one canvas.
   M.strip = null;
   M.snap = (n) => {
     const tw = 320, th = Math.round((320 * c.canvas.height) / c.canvas.width);

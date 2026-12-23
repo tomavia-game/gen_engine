@@ -1,4 +1,3 @@
-/** Pattern-specific guarantees: shapes, FAIR floors, shield, enrage, movement and coverage. */
 import { describe, expect, it } from "vitest";
 import { BOSS_MOVEMENT, BOSS_PATTERNS, ENEMY_ARCHETYPES, FAIR, Flag, SIDE, TOP, t5 } from "@gen/spec";
 import type { Entity } from "../entity";
@@ -21,7 +20,6 @@ const views = ["side", "top"] as const;
 const shots = (g: ReturnType<typeof bossFight>["g"]) => (g.state.entities as Entity[]).filter((e) => e.kind === "projectile" && e.alive);
 const hit = (g: ReturnType<typeof bossFight>["g"], b: Entity) => damage(g, b, 10, { source: g.player.id, element: "none", kb: 0, dirX: 1, dirY: 0 });
 
-/** Run until the boss emits its first attack's telegraphs; returns their shapes. */
 function firstTellShapes(id: string, view: "side" | "top", extra = {}): string[] {
   const { g, boss } = bossFight(view, one(id, extra));
   for (let i = 0; i < 400; i++) {
@@ -138,7 +136,6 @@ describe("FAIR floors", () => {
       const xs = wall.map(along).sort((a, b) => a - b);
       let widest = 0;
       for (let i = 1; i < xs.length; i++) widest = Math.max(widest, xs[i]! - xs[i - 1]! - 2 * WALL_R);
-      // In side view a gap may also be the open band above the floor below the lowest pellet.
       if (view === "side") widest = Math.max(widest, g.player.y - (xs[xs.length - 1]! + WALL_R));
       const pw = view === "side" ? SIDE.bodyW : TOP.bodyW;
       expect(widest).toBeGreaterThanOrEqual(FAIR.minGapBodies * pw - 1e-6);
@@ -173,7 +170,6 @@ describe("FAIR floors", () => {
     const boss = (b.g.state.entities as Entity[]).find((e) => e.kind === "boss")!;
     expect(boss.maxHp).toBe(Math.round(full * 0.5));
     expect(boss.hp).toBe(Math.round(full * 0.8 * 0.5));
-    // The same multipliers change nothing.
     const c = bossFight("top", one("summon", { power: 2, minion: "minion" }));
     c.g.load(saved);
     expect((c.g.state.entities as Entity[]).find((e) => e.kind === "boss")!.maxHp).toBe(full);
@@ -207,7 +203,6 @@ describe("shield_phase", () => {
       expect(hit(g, boss)).toBe(false);
       const pylons = (g.state.entities as Entity[]).filter((e) => e.kind === "object" && e.variant === "pylon" && e.alive);
       expect(pylons.length).toBeGreaterThanOrEqual(2);
-      // Pylons are hittable by the player.
       for (const p of pylons) while (p.alive) damage(g, p, 50, { source: g.player.id, element: "none", kb: 0, dirX: 0, dirY: 0 });
       run(g, 20);
       expect(boss.boss!.shield).toBeFalsy();
@@ -217,7 +212,6 @@ describe("shield_phase", () => {
     it(`${view}: pylons never stand inside a wall, and the player can shoot every one`, () => {
       const { g, boss } = bossFight(view, one("shield_phase"));
       const a = boss.boss!.arena ?? { x: 0, y: 0, w: g.area.w, h: g.area.h };
-      // Pillars (2 x 2) over every spot of the pylon ring, so the plain ring would bury them.
       for (let k = 0; k < 3; k++) {
         let x: number;
         let y: number;
@@ -272,7 +266,6 @@ describe("shield_phase", () => {
       for (let i = 0; i < 400 && !boss.boss!.shield; i++) run(g, 1);
       expect(boss.boss!.shield).toBeTruthy();
       run(g, Math.ceil(SHIELD_MAX * 60) + 30);
-      // It may have raised a new shield since; the first one must be gone and the boss hittable between shields.
       let open = false;
       for (let i = 0; i < 600 && !open; i++) {
         run(g, 1);
@@ -286,7 +279,7 @@ describe("shield_phase", () => {
       for (let i = 0; i < 400 && !boss.boss!.shield; i++) run(g, 1);
       expect(boss.boss!.shield.ids.every((id: number) => g.get(id)?.kind === "enemy")).toBe(true);
       clearAdds(g, boss);
-      run(g, 20); // kills cause a short hit-stop
+      run(g, 20);
       expect(boss.boss!.invuln).toBe(false);
     });
   }
@@ -326,7 +319,6 @@ describe("enrage", () => {
 describe("movement", () => {
   const trace = (view: "side" | "top", movement: string, flying = false) => {
     const { g, boss } = bossFight(view, one("fan", { speed: 1 }), { movement, flying });
-    // Long recovery between attacks: watch the movement only.
     const pts: [number, number][] = [];
     for (let i = 0; i < 600; i++) {
       run(g, 1);

@@ -1,8 +1,3 @@
-/**
- * Study issue #86: shop prices against what the difficulty's profile earned. The old check (`shopIssues`, the
- * playtest stage's) looks at each shop's cheapest good only, so a 60-penny sword beside a 3-penny flask in a game
- * that pays about 11, or a key the way needs priced above the purse, passed silently.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSpec, type Difficulty, type GameSpec } from "@gen/spec";
@@ -14,7 +9,6 @@ import { namedGoods, shopPriceIssues } from "./shops";
 
 const ALL: Difficulty[] = ["relaxed", "standard", "tough"];
 
-/** Lanternfox with the cellar key sold by the baker instead of given by the hermit: the way needs a shop good. */
 function keyInShop(price: number): GameSpec {
   const s = parseSpec(structuredClone(FIXTURES.top_lanternfox));
   for (const d of s.dialogues) for (const n of d.nodes) n.do = n.do.filter((a) => !(a.do === "give_item" && a.ref === "cellar_key"));
@@ -23,7 +17,6 @@ function keyInShop(price: number): GameSpec {
 }
 const fen = (s: GameSpec) => s.npcs.find((n) => n.id === "baker_fen")!;
 
-/** The wallet of a run that reached the baker with 10 glim, needed the key there, and took in 12 by the boss. */
 const keyWallet = (held = 10): Wallet => ({
   currency: "glim", peak: 12, earned: 12, marks: [
     { kind: "region", id: "lowmarsh", peak: 0, earned: 0 },
@@ -35,7 +28,6 @@ const keyWallet = (held = 10): Wallet => ({
 });
 
 const drowned = () => parseSpec(JSON.parse(readFileSync(new URL("../../../../../docs/study/2026-12-14/bundles/drowned-archive.json", import.meta.url), "utf8")).spec);
-/** The newcomer's wallet on The Drowned Archive as its whole playthrough held it (relaxed, the bundle's seed). */
 const drownedWallet: Wallet = {
   currency: "copper_pennies", peak: 9, earned: 9, marks: [
     { kind: "region", id: "quillby_town", peak: 1, earned: 1 }, { kind: "region", id: "upper_stacks", peak: 1, earned: 1 },

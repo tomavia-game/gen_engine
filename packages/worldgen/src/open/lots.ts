@@ -1,10 +1,3 @@
-/**
- * Lots and buildings: every urban block (a BSP leaf) is either built up along
- * its street frontage, or kept open as a plaza or a park. Buildings are Solid
- * footprints recorded as `Building`s with floors by style and density; each
- * gets a door on its street side. Low density turns more blocks into parks.
- * Harbours get piers out into the water and container yards by the quay.
- */
 import { OPEN, Tile, slot, type Landmark } from "@gen/spec";
 import { S, dist, type District, type OpenGen } from "./gen";
 import { siteNeed } from "./need";
@@ -27,7 +20,6 @@ export function buildLots(g: OpenGen): Lot[] {
     if (!st) continue;
     const rng = g.rng.fork("lots", d.id);
     const leaves = g.leaves.filter((l) => l.d === d.idx && l.w >= 6 && l.h >= 6);
-    // Open blocks reserved for points of interest that are squares or parks, nearest the centre first.
     const lms = d.region.landmarks.filter((l: Landmark) => { const n = siteNeed(g, d, l); return n === "plaza" || n === "park"; });
     const taken = new Set<number>();
     for (const l of lms) {
@@ -60,7 +52,6 @@ export function buildLots(g: OpenGen): Lot[] {
   return lots;
 }
 
-/** Share of a leaf that is buildable land of its district. */
 function landShare(g: OpenGen, d: District, r: { x: number; y: number; w: number; h: number }): number {
   let n = 0;
   for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (g.inner(x, y) && g.owner[y * g.N + x] === d.idx && g.tile[y * g.N + x] === Tile.Empty) n++;
@@ -90,7 +81,6 @@ function placeBuilding(g: OpenGen, d: District, x: number, y: number, w: number,
   for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) g.setSolid(yy * N + xx, S.Building);
   g.buildings.push({ rect: { x, y, w, h }, floors, facade: slot.terrain(d.region.biome, "facade"), roof: slot.terrain(d.region.biome, "roof") });
   lots.push({ b: g.buildings.length - 1, d: d.idx, door, front, used: false });
-  // A short walk from the door to the sidewalk across any front yard.
   let fx = front.x, fy = front.y;
   const sx = Math.sign(front.x - door.x), sy = Math.sign(front.y - door.y);
   for (let k = 0; k < 4; k++) {
@@ -104,7 +94,6 @@ function placeBuilding(g: OpenGen, d: District, x: number, y: number, w: number,
   if (g.inner(front.x, front.y)) g.keep[front.y * N + front.x] = 1;
 }
 
-/** Buildings along each street side of a block, the rest of the block as yards or courtyards. */
 function buildLeaf(g: OpenGen, d: District, lf: { x: number; y: number; w: number; h: number }, st: UrbanStyle, density: number, rng: ReturnType<OpenGen["rng"]["fork"]>, lots: Lot[]): void {
   const { N } = g;
   const floorsFor = () => {
@@ -114,7 +103,6 @@ function buildLeaf(g: OpenGen, d: District, lf: { x: number; y: number; w: numbe
   };
   const x0 = lf.x + 1, y0 = lf.y + 1, x1 = lf.x + lf.w - 1, y1 = lf.y + lf.h - 1;
   const iw = x1 - x0, ih = y1 - y0;
-  // Downtown: a whole small block can be one tower.
   if (d.style === "downtown" && iw <= 16 && ih <= 16 && rng.chance(0.35) && free(g, d, x0, y0, iw, ih, 0)) {
     const side = streetSide(g, lf);
     if (side) {
@@ -147,14 +135,12 @@ function buildLeaf(g: OpenGen, d: District, lf: { x: number; y: number; w: numbe
         const mid = Math.floor(w / 2);
         const door = side === "n" ? { x: x + mid, y } : side === "s" ? { x: x + mid, y: y + bh - 1 } : side === "w" ? { x, y: y + mid } : { x: x + bw - 1, y: y + mid };
         const front = { x: door.x + (side === "w" ? -1 : side === "e" ? 1 : 0), y: door.y + (side === "n" ? -1 : side === "s" ? 1 : 0) };
-        // A door must face a street through the yard; skip lots whose front is not open.
         const fi = front.y * N + front.x;
         if (g.inner(front.x, front.y) && g.tile[fi] === Tile.Empty) placeBuilding(g, d, x, y, bw, bh, floorsFor(), door, front, lots);
       }
       p += w + st.gap;
     }
   }
-  // What is left: yards (green in suburbs and villages, paved lots elsewhere), fenced in industrial blocks.
   const yardSurf = d.style === "residential" || d.style === "village" ? S.Yard : S.Plaza;
   for (let y = y0; y < y1; y++)
     for (let x = x0; x < x1; x++) {
@@ -162,18 +148,15 @@ function buildLeaf(g: OpenGen, d: District, lf: { x: number; y: number; w: numbe
       if (!g.inner(x, y) || g.owner[i] !== d.idx || g.tile[i] !== Tile.Empty || g.surf[i] !== S.Ground) continue;
       g.surf[i] = yardSurf;
     }
-  // Working yards fill with stacks: containers by the water, crates and pallets inland.
   if (d.style === "harbor" || d.style === "industrial") stacks(g, d, lf, rng, d.style === "harbor" ? 0.7 : 0.45);
   if (st.fence) fenceYard(g, d, lf, rng);
 }
 
-/** Which side of a leaf faces a street at its midpoint, preferring north and south. */
 function streetSide(g: OpenGen, lf: { x: number; y: number; w: number; h: number }): "n" | "s" | "w" | "e" | undefined {
   for (const s of ["s", "n", "w", "e"] as const) if (hasStreet(g, lf, s)) return s;
   return undefined;
 }
 
-/** A leaf side borders a street when most of the row just outside it is road or sidewalk. */
 function hasStreet(g: OpenGen, lf: { x: number; y: number; w: number; h: number }, side: "n" | "s" | "w" | "e"): boolean {
   let n = 0, tot = 0;
   const horiz = side === "n" || side === "s";
@@ -193,7 +176,6 @@ function hasStreet(g: OpenGen, lf: { x: number; y: number; w: number; h: number 
 
 function fenceYard(g: OpenGen, d: District, lf: { x: number; y: number; w: number; h: number }, rng: ReturnType<OpenGen["rng"]["fork"]>): void {
   const { N } = g;
-  // A low fence on the yard cells that touch a building's back, with gaps every few tiles.
   for (let y = lf.y + 2; y < lf.y + lf.h - 2; y++)
     for (let x = lf.x + 2; x < lf.x + lf.w - 2; x++) {
       const i = y * N + x;
@@ -203,7 +185,6 @@ function fenceYard(g: OpenGen, d: District, lf: { x: number; y: number; w: numbe
     }
 }
 
-/** A paved quay yard with stacks of shipping containers. */
 function containerYard(g: OpenGen, d: District, lf: { x: number; y: number; w: number; h: number }, rng: ReturnType<OpenGen["rng"]["fork"]>): void {
   const { N } = g;
   for (let y = lf.y + 1; y < lf.y + lf.h - 1; y++)
@@ -214,10 +195,6 @@ function containerYard(g: OpenGen, d: District, lf: { x: number; y: number; w: n
   stacks(g, d, lf, rng, 0.8);
 }
 
-/**
- * Rows of container stacks (or crates and pallets inland) on the paved yard of a
- * block, with a walkway of at least two tiles between rows and around the edge.
- */
 function stacks(g: OpenGen, d: District, lf: { x: number; y: number; w: number; h: number }, rng: ReturnType<OpenGen["rng"]["fork"]>, chance: number): void {
   const { N } = g;
   const ok = (x: number, y: number, w: number, h: number) => {
@@ -250,7 +227,6 @@ function plaza(g: OpenGen, d: District, o: { x: number; y: number; w: number; h:
       if (g.inner(x, y) && g.owner[i] === d.idx && g.tile[i] === Tile.Empty && g.surf[i] === S.Ground) { g.surf[i] = S.Plaza; }
     }
   const cx = Math.floor(o.x + o.w / 2), cy = Math.floor(o.y + o.h / 2);
-  // A fountain in the middle, benches and lamps around it.
   for (let y = cy - 1; y <= cy; y++) for (let x = cx - 1; x <= cx; x++) {
     const i = y * N + x;
     if (g.inner(x, y) && g.owner[i] === d.idx && g.tile[i] === Tile.Empty) { g.tile[i] = Tile.Water; g.surf[i] = S.Plaza; }
@@ -272,7 +248,6 @@ function park(g: OpenGen, d: District, o: { x: number; y: number; w: number; h: 
       g.surf[i] = x === cx || y === cy ? S.Path : S.Park;
       if (x === cx || y === cy) g.keep[i] = 1;
     }
-  // A pond in big parks.
   const big = o.w >= 16 && o.h >= 16;
   const pr = big && rng.chance(0.5) ? rng.int(3, 4) : 0;
   const px = cx + (pr ? rng.pick([-1, 1]) * Math.floor(o.w / 4) : 0), py = cy + (pr ? rng.pick([-1, 1]) * Math.floor(o.h / 4) : 0);
@@ -282,7 +257,6 @@ function park(g: OpenGen, d: District, o: { x: number; y: number; w: number; h: 
         const i = y * N + x;
         if (g.inner(x, y) && g.surf[i] === S.Park && dist(x, y, px, py) <= pr) { g.tile[i] = Tile.Water; g.surf[i] = S.Water; g.elev[i] = Math.max(0, g.elev[i]! - 0.5); }
       }
-  // Trees on a loose grid, never on the paths.
   for (let y = o.y + 2; y < o.y + o.h - 2; y += 3)
     for (let x = o.x + 2 + ((y >> 1) & 1); x < o.x + o.w - 2; x += 3) {
       const i = y * N + x;
@@ -295,7 +269,6 @@ function park(g: OpenGen, d: District, o: { x: number; y: number; w: number; h: 
   g.deco(slot.prop(d.region.biome, "light"), cx - 1.5, cy - 1.5, 4, { light: { r: 5, color: "#ffd27a" } });
 }
 
-/** Piers out into the water from a harbour or coastal town's shore. */
 export function buildPiers(g: OpenGen): void {
   const { N } = g;
   for (const d of g.districts) {
@@ -306,7 +279,6 @@ export function buildPiers(g: OpenGen): void {
       const horiz = dy !== 0;
       const a0 = horiz ? d.x0 : d.y0, a1 = horiz ? d.x1 : d.y1;
       for (let a = a0 + 10 + rng.int(0, 6); a < a1 - 10; a += rng.int(16, 24)) {
-        // Walk out from the district's centre line toward the edge until the water starts.
         let x = horiz ? a : Math.round(d.cx), y = horiz ? Math.round(d.cy) : a;
         let guard = 0;
         while (g.inner(x, y) && g.tile[y * N + x] !== Tile.Water && guard++ < N) { x += dx; y += dy; }
@@ -319,7 +291,6 @@ export function buildPiers(g: OpenGen): void {
         for (let s = 0; s < len && ok; s++)
           for (let w = -1; w <= 1; w++) {
             const px = x + dx * s + (horiz ? w : 0), py = y + dy * s + (horiz ? 0 : w);
-            // A pier never reaches into an islands channel (it would bridge it).
             if (!g.inner(px, py) || g.surf[py * N + px] === S.Border || g.island?.[py * N + px]) { ok = false; break; }
             cells.push(py * N + px);
           }

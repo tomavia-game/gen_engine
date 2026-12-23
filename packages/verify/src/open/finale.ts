@@ -1,17 +1,3 @@
-/**
- * The last place of an open world's story is shut until the story opens it, and a key opens something
- * (study round A, ringside-couriers-03: the Governor's Spire stood open from the first minute, the Spire
- * Keycard opened nothing, and the game was won in 130 s without a mission).
- *
- * `finaleSeal` finds the special region the finale ends in when a way the world builds into it is ungated and
- * no other mission needs it, and says which gate belongs on it: the idle key a story mission hands out (one the
- * finale does not need again inside), else a gate already written on a way the world does not build, else the
- * idle flag a story mission sets for it, else the mission the finale requires. The ways are read as the world
- * generator reads them (`specialDoorWays` in @gen/worldgen): one door, in the first district joined either way,
- * gated by that district's own connection; portals; exits from other special regions. The check reports it
- * (`open.finale_open`); the pipeline applies the same answer (compile/open/seals.ts `sealFinale`, and the
- * static repair before any model round), so the rule is written once.
- */
 import type { Action, GameSpec, Gate, Quest } from "@gen/spec";
 import { portalWays, specialDoorWays } from "@gen/worldgen";
 import type { Ctx } from "../context";
@@ -19,18 +5,10 @@ import type { Ctx } from "../context";
 type Shape = Pick<GameSpec, "regions" | "quests" | "items" | "npcs" | "objects" | "start"> & { open?: { home?: string } | undefined; dialogues?: GameSpec["dialogues"] | undefined };
 
 export interface FinaleSeal {
-  /** The special region the finale ends in. */
   region: string;
-  /**
-   * Open ways in to shut: connections (region index and connection index) the world builds a way from. The
-   * district its door is built in may have no connection written (only the region names it): `conn` is -1,
-   * and the seal is a new connection `{ to: region }` on that district, the side the generator reads.
-   */
   ways: { from: number; conn: number }[];
-  /** Portal objects into it with no gate (indexes in spec.objects). */
   portals: number[];
   gate: Gate;
-  /** Which rule chose the gate, for the fix line ("written": a gate already written on a way the world does not build). */
   by: "key" | "flag" | "quest" | "written";
 }
 
@@ -50,7 +28,6 @@ function regionOf(s: Shape, id: string): string {
 
 const stageActions = (q: Quest): Action[] => q.stages.flatMap((st) => [...(st.begin ?? []), ...st.then]);
 
-/** Regions a mission's giver, place, objectives and begin actions are in. */
 function placesOf(s: Shape, q: Quest): Set<string> {
   const out = new Set<string>();
   const add = (id: string | undefined) => { const r = regionOf(s, id ?? ""); if (r) out.add(r); };
@@ -60,19 +37,15 @@ function placesOf(s: Shape, q: Quest): Set<string> {
     add(st.objective.ref);
     add(st.objective.to);
     for (const a of st.begin ?? []) add(a.at);
-    // A choice is made with whoever's dialogue sets its flag (#290: "Tell Thrum your choice" in the mission before
-    // the finale, Thrum standing in the finale's hall, and the hall sealed behind that same mission).
     if (st.objective.type === "choice" && st.objective.ref) {
       const speakers = (s.dialogues ?? []).filter((d) => d.nodes.some((n) => n.choices.some((c) => c.do.some((a) => a.do === "set_flag" && a.ref === st.objective.ref)))).map((d) => d.id);
       const where = s.npcs.filter((n) => speakers.includes(n.dialogue ?? "")).map((n) => n.region);
-      // Only when every speaker stands in one place: a choice two people offer can be made with either.
       if (where.length && where.every((r) => r === where[0])) out.add(where[0]!);
     }
   }
   return out;
 }
 
-/** Key items no connection, object or key door names. */
 export function idleKeys(s: Pick<GameSpec, "regions" | "objects" | "items">): string[] {
   const named = new Set<string>();
   for (const r of s.regions) {
@@ -83,7 +56,6 @@ export function idleKeys(s: Pick<GameSpec, "regions" | "objects" | "items">): st
   return s.items.filter((i) => i.kind === "key" && !named.has(i.id)).map((i) => i.id);
 }
 
-/** The special region the finale ends in: the last of its stages' places that is not an open district. */
 export function finaleRegion(s: Shape): string {
   const finale = s.quests.find((q) => q.mission?.kind === "finale");
   if (!finale) return "";
@@ -97,18 +69,10 @@ export function finaleRegion(s: Shape): string {
   return out;
 }
 
-/**
- * `plain`: only the gate that is open by the time the finale is offered (the mission the finale requires),
- * never a key or a flag. The ladder's last resorts use it: they opened the way because the bot was stuck on
- * it, and the seal they put back must not be the thing it was stuck on.
- */
 export function finaleSeal(s: Shape, o: { plain?: boolean } = {}): FinaleSeal | null {
   const finale = s.quests.find((q) => q.mission?.kind === "finale");
   const region = finaleRegion(s);
   if (!finale || !region || region === s.start || regionOf(s, s.open?.home ?? "") === region) return null;
-  // The ways the world builds (code review 4, finding 5): the one door from a district, read as the generator
-  // reads it (worldgen open/ways.ts), portals, and exits from other special regions. A gate written on a
-  // district's connection the generator builds no door for shuts nothing.
   const ways: FinaleSeal["ways"] = [];
   const written: Gate[] = [];
   const door = specialDoorWays(s).find((w) => w.region === region);
@@ -119,19 +83,14 @@ export function finaleSeal(s: Shape, o: { plain?: boolean } = {}): FinaleSeal | 
     if (!c.gate) ways.push({ from: ri, conn: ci });
   }));
   const portals = portalWays(s, region).filter((p) => !p.gate).map((p) => p.object);
-  // Every way in is shut already, or there is none.
   if (!ways.length && !portals.length) return null;
-  // A place the story uses before its end is open on purpose.
   const missions = s.quests.filter((q) => q.mission);
   if (missions.some((q) => q !== finale && placesOf(s, q).has(region))) return null;
   const story = missions.filter((q) => q.mission!.kind === "story");
   const idle = new Set(idleKeys(s));
-  // A key the story hands out, or has the player collect or craft, before the finale reaches the place.
   const inRegion = (st: Quest["stages"][number]) => [st.objective.ref, st.objective.to].some((id) => regionOf(s, id) === region);
   const firstThere = finale.stages.findIndex(inRegion);
   const lead: Quest = { ...finale, rewards: [], stages: finale.stages.slice(0, Math.max(0, firstThere)) };
-  // A key is used up at the gate it opens (sim logic/gates.ts): never one the finale still needs once inside,
-  // a stage from the region's first on delivering, collecting or making it, taking it, or another gate asking for it.
   const later = finale.stages.slice(Math.max(0, firstThere));
   const neededLater = (id: string) =>
     later.some((st) => st.objective.ref === id || st.objective.to === id || [...(st.begin ?? []), ...st.then].some((a) => a.do === "take_item" && a.ref === id))
@@ -144,12 +103,10 @@ export function finaleSeal(s: Shape, o: { plain?: boolean } = {}): FinaleSeal | 
   }
   const shut = (gate: Gate, by: FinaleSeal["by"]): FinaleSeal => ({ region, ways, portals, gate, by });
   if (keys.length && !o.plain) {
-    // Of several idle keys the one named for the place (the Tower Keycard for the Customs Tower), else the first handed out.
     const words = new Set(region.split("_").filter((w) => w.length >= 4));
     const key = keys.find((id) => id.split("_").some((w) => words.has(w))) ?? keys[0]!;
     return shut({ kind: "key", ref: key, n: 1 }, "key");
   }
-  // A gate already written on a way the world does not build (a second district's connection): the author's own.
   const own = o.plain ? undefined : written.find((g) => (g.kind !== "key" && g.kind !== "items") || !neededLater(g.ref));
   if (own) return shut({ ...own }, "written");
   const read = new Set<string>();

@@ -1,7 +1,3 @@
-/**
- * Easier means easier (direction.ts, study 2026-12-14-b issue #206) and a rename to the name a thing already has
- * is said, not reported as done (already.ts, issue #207).
- */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { parseSpec, type GameSpec } from "@gen/spec";
@@ -19,7 +15,6 @@ const load = (game: string, file: string): { spec: GameSpec; balance: Record<str
 };
 const OWL_EASIER: BalanceOp[] = [{ target: "boss", ref: "brass_owl", direction: "easier", steps: 1 }];
 
-/** Every number of the owl: its tiers and its effective multipliers. */
 function owlNumbers(spec: GameSpec, balance: Record<string, number>): Record<string, number> {
   const b = spec.bosses.find((x) => x.id === "brass_owl")!;
   const out: Record<string, number> = { toughness: b.toughness, phases: b.phases.length, hp: balance["brass_owl.hp"] ?? 1, damage: balance["brass_owl.damage"] ?? 1 };
@@ -34,7 +29,6 @@ describe("easier never moves a number of the named thing the other way", () => {
   it("catches the stored version 3: the owl's damage multiplier went up", () => {
     const miss = wrongWay(v2.spec, v3.spec, OWL_EASIER, v2.balance, v3.balance);
     expect(miss).toEqual([{ thing: "bosses:brass_owl", name: "Brass Owl", direction: "easier", paths: ["balance.brass_owl.damage"] }]);
-    // A multiplier is put back to the stored one, and then nothing is left the wrong way.
     const held = holdDirection(v2.spec, v3.spec, OWL_EASIER, v2.balance, v3.balance);
     expect(held.reason).toBeUndefined();
     expect(held.restored).toEqual(["brass_owl.damage"]);
@@ -52,7 +46,6 @@ describe("easier never moves a number of the named thing the other way", () => {
   it("harder holds the other way, and an op on the whole game holds every boss and enemy", () => {
     const harder: BalanceOp[] = [{ target: "boss", ref: "brass_owl", direction: "harder", steps: 1 }];
     expect(wrongWay(v2.spec, v3.spec, harder, v2.balance, v3.balance).map((m) => m.paths.length)).toEqual([10]);
-    // "Make the game easier" (the commonest request): the owl's damage multiplier went up between these versions, and that is caught.
     const all = wrongWay(v2.spec, v3.spec, [{ target: "game", ref: "", direction: "easier", steps: 1 }], v2.balance, v3.balance);
     expect(all.flatMap((m) => m.paths)).toContain("balance.brass_owl.damage");
     const held = holdDirection(v2.spec, v3.spec, [{ target: "game", ref: "", direction: "easier", steps: 1 }], v2.balance, v3.balance);

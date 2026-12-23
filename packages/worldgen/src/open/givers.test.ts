@@ -1,9 +1,3 @@
-/**
- * #16: quest givers can be reached and talked to. In every interior and at every place
- * in the open area, the people stand where the player can walk up to them, authored
- * objects (signs, garages, chests) stand more than GIVER_GAP tiles from them so E talks
- * to the person, and building doors are wider than one cell.
- */
 import { describe, expect, it } from "vitest";
 import { Tile, type Area, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -15,7 +9,6 @@ const fixtures = Object.entries(OPEN_FIXTURES) as [string, GameSpec][];
 const cell = (v: number) => Math.floor(v);
 const gap = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.max(Math.abs(cell(a.x) - cell(b.x)), Math.abs(cell(a.y) - cell(b.y)));
 
-/** Steps on foot from a point to every cell reachable through empty tiles. */
 function steps(a: Area, from: { x: number; y: number }): Map<number, number> {
   const seen = new Map<number, number>();
   const q = [cell(from.y) * a.w + cell(from.x)];
@@ -51,14 +44,12 @@ describe.each(fixtures)("%s givers", (name, spec) => {
         const reach = steps(a, from);
         for (const n of npcs) {
           people++;
-          // Walking in from the door reaches a cell beside them with no detour around a counter.
           const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => reach.get((cell(n.y) + dy!) * a.w + cell(n.x) + dx!) ?? Infinity);
           const straight = Math.abs(cell(n.x) - cell(from.x)) + Math.abs(cell(n.y) - cell(from.y));
           expect(Math.min(...near), `${a.id}: ${n.ref} is out of the player's way in`).toBeLessThanOrEqual(straight + 2);
           for (const o of a.spawns.filter((s) => s.kind === "object")) expect(gap(n, o), `${a.id}: ${o.ref} stands beside ${n.ref}`).toBeGreaterThan(GIVER_GAP);
         }
       }
-      // The city has givers indoors (shops, an armory); the survival world's stand outside.
       if (name === "open_saltmarrow") expect(people).toBeGreaterThan(0);
     });
 

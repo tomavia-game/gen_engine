@@ -1,4 +1,3 @@
-/** Wave games and defend stages: static checks and code fixes (#9, #11, #12), and the permadeath warning (#10). */
 import { describe, expect, it } from "vitest";
 import type { GameSpec } from "@gen/spec";
 import { runStatic } from "./static";

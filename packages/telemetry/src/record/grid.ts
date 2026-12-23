@@ -1,21 +1,13 @@
-/**
- * Where the player stood: one sample a second, counted on a coarse grid per area. A batch
- * carries the cells touched since the last batch. Bounded per batch: at most
- * TELEMETRY_LIMITS.gridAreas areas and gridCells cells per area; samples that would go
- * past either are dropped (positions are the least valuable data a batch carries).
- */
 import { TELEMETRY_LIMITS, type BuiltWorld, type TelemetryGrid } from "@gen/spec";
 import { RECORD } from "./constants";
 import { clampInt, safeId } from "./ids";
 
 export interface GridShape {
-  /** Tiles per cell side, and the grid's size in cells. */
   cs: number;
   w: number;
   h: number;
 }
 
-/** Cell size so the longer side has at most RECORD.gridSide cells, never under RECORD.gridMinCell tiles. */
 export function gridShape(areaW: number, areaH: number): GridShape {
   const side = Math.max(1, areaW, areaH);
   const cs = clampInt(Math.max(RECORD.gridMinCell, Math.ceil(side / RECORD.gridSide)), 1, 64);
@@ -25,7 +17,6 @@ export function gridShape(areaW: number, areaH: number): GridShape {
 export class PositionGrid {
   private readonly shapes = new Map<string, GridShape | null>();
   private cells = new Map<string, Map<number, number>>();
-  /** Samples dropped for room since the recorder began. */
   dropped = 0;
 
   constructor(private readonly world: BuiltWorld) {}
@@ -65,10 +56,6 @@ export class PositionGrid {
     return this.cells.size === 0;
   }
 
-  /**
-   * The grids touched since the last call, the most-sampled cells first in each, and clears
-   * them. `budget` is how many characters of JSON they may take; cells past it are dropped.
-   */
   drain(budget: number): TelemetryGrid[] {
     const out: TelemetryGrid[] = [];
     let left = budget;

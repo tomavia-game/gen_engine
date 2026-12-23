@@ -5,16 +5,7 @@ import { buildModel } from "./solver/model";
 import { search, trace } from "./solver/search";
 import { describeIssues, errors, fixture } from "./testkit";
 
-/**
- * Warnings the reference fixtures are known to produce. The fixtures were
- * corrected after the first run of the structural checks; the plain-text
- * warnings below are real findings on their hand-written text (no goal
- * sentence, ellipses, a quest-giver who never names the place), kept so the
- * fixtures stay byte-identical for published games' sake. Anything else that
- * appears here later is a change in what we report.
- */
 const KNOWN_WARNINGS: Record<string, string[]> = {
-  // The open-world reference games pass with no warnings at all.
   open_saltmarrow: [],
   open_sundered_vale: [],
   side_emberwake: [
@@ -45,13 +36,12 @@ describe("fixtures", () => {
 
     it(`${name}: the search is complete, winnable and fast`, () => {
       const model = buildModel(FIXTURES[name]!);
-      search(model); // warm the JIT, as a long-lived worker would be
+      search(model);
       const runs = [0, 1, 2].map(() => search(buildModel(FIXTURES[name]!)));
       const best = Math.min(...runs.map((r) => r.ms));
       const r = runs[0]!;
       expect(r.complete).toBe(true);
       expect(r.winning.some((i) => r.nodes[i]!.s.won === 1)).toBe(true);
-      // About 10 ms warm on an idle machine. The bound is loose so a busy CI runner does not flake.
       expect(best).toBeLessThan(400);
     });
   }

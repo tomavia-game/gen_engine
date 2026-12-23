@@ -1,9 +1,3 @@
-/**
- * #69 under the defend rules (SIM_DEFEND), on the stored field game with the defence compile now gives it
- * (pipeline compile/guard.ts, written out here by hand): the wave goes for the pumpkin, the pumpkin is as sturdy
- * as its region's tier, its fall loses the game with its own plain line, the guide says what to protect and
- * where, and the mid bot that stands by it wins.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -28,7 +22,6 @@ function field(sim: number): GameSpec {
   return parseSpec(s);
 }
 
-/** The game at the start of the defend stage, the player put down far across the field from the pumpkin. */
 function atDefence(sim: number, pos?: { x: number; y: number }) {
   const spec = field(sim);
   const world = buildWorld(spec, spec.meta.seed);
@@ -55,14 +48,12 @@ describe("a defend game under the defend rules (#69, SIM_DEFEND)", () => {
   });
 
   it("left alone, the wave goes for the pumpkin and fells it, and the game is lost with the plain line", () => {
-    // The far corner of the arena, well beyond guarding distance.
     const { g, pumpkin } = atDefence(SIM_DEFEND, { x: 50, y: 45 });
     const p = pumpkin();
     expect(Math.hypot(p.x - 50, p.y - 45)).toBeGreaterThan(20);
     const hp0 = p.hp;
     let hurt = false;
     for (let t = 0; t < 60 * 240 && g.state.mode !== "lost"; t++) {
-      // The player stands still across the field (and gets up again if the wave finds it).
       g.step((g.state.mode === "dead" ? { ui: { type: "respawn" } } : {}) as never);
       g.drainEvents();
       if (pumpkin().hp < hp0) hurt = true;

@@ -1,6 +1,5 @@
 import type { MetricDef } from "../../record";
 
-/** The columns of the "match" suite. Pure data: the site's index is built from it without loading the suite's code. */
 export const METRICS: MetricDef[] = [
   { id: "validIds", label: "Valid ids", about: "Share of the slots sent to the model that its reply answers with an asset id from that slot's shortlist and of the slot's kind.", unit: "share", better: "higher", kind: "measured", category: "validity" },
   { id: "goldAgreement", label: "Gold agreement (first labeller)", about: "Share of gold-labelled slots whose final asset is one of the ids the first labeller accepts. The arithmetic is code; the labels were written by a model: the first labeller is an agent of the Claude family reading the library's descriptions and tags, so the Claude models here are scored against labels one of their family wrote and are not ranked on this column. Read the both-labellers column for the comparison across families.", unit: "share", better: "higher", kind: "labelled", notRankedFor: ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"], notRankedWhy: "its own family wrote these labels", judgedBy: "labels written by an agent of the Claude family (the first labeller)" },

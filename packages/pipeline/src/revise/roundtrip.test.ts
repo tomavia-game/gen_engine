@@ -1,14 +1,3 @@
-/**
- * A no-op revision is a no-op (docs/feedback/streams/e-revise.md): decompiling a game and building
- * it again, with the untouched text pinned and the mature notice carried over (revise/pin.ts), gives
- * the same game, and diffSpecs has nothing to tell the creator.
- *
- * The fixtures are written by hand, not compiled, so their first build settles what compile owns
- * (checklist ids, beat order, engine-written stage lines); from there a game is a fixed point. That
- * is the property a revision needs: every published game is a build's output. For the open fixtures
- * the first build is also held field for field to the fixture, with compile/open.test.ts's
- * normalisation. scripts/revise-roundtrip.ts measures the same on stored real games.
- */
 import { describe, expect, it } from "vitest";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { ECONOMY, type GameSpec } from "@gen/spec";
@@ -21,7 +10,6 @@ import { carryOver, pinText } from "./pin";
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 
-/** What a revision that changed nothing would ship. */
 function rebuild(spec: GameSpec): GameSpec {
   const d = decompile(spec);
   const s: Sections = { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}) };
@@ -29,7 +17,6 @@ function rebuild(spec: GameSpec): GameSpec {
   return carryOver(spec, build(run, pinText(spec, s, build(run, s).spec)).spec);
 }
 
-/** compile/open.test.ts asAuthored: what a round trip may change because code owns it (shop prices as tiers, a crop's seed, acts of side missions). */
 const asAuthored = (spec: GameSpec): GameSpec => {
   const s = clone(spec);
   if (s.open?.story?.acts.length) {
@@ -68,7 +55,6 @@ describe("a revision that changes nothing changes nothing", () => {
       expect(got.quests.map((q) => [q.id, q.title, q.mission])).toEqual(want.quests.map((q) => [q.id, q.title, q.mission]));
       expect(got.items.map((i) => [i.id, i.name, i.kind, i.desc])).toEqual(want.items.map((i) => [i.id, i.name, i.kind, i.desc]));
       expect(got.win).toEqual(want.win);
-      // What the run adds after compile and the creator chose on the sheet come back too.
       expect([got.meta.mature, got.meta.themes]).toEqual([want.meta.mature, want.meta.themes]);
     });
   }
@@ -106,9 +92,7 @@ describe("pinText", () => {
     const pinned = pinText(top, sections(top), built);
     expect(pinned.textFixes?.[`bosses{${boss.id}}.intro`]).toBe(boss.intro);
     expect(pinned.textFixes?.[`dialogues{${top.dialogues[0]!.id}}.nodes{${node.id}}.text`]).toBe(top.dialogues[0]!.nodes[0]!.text);
-    // Nothing is pinned where the rebuild says the same.
     expect(Object.keys(pinned.textFixes ?? {})).toHaveLength(2);
-    // Stored rewrites already in the sections win.
     const own = pinText(top, { ...sections(top), textFixes: { [`bosses{${boss.id}}.intro`]: "Written by the revision." } }, built);
     expect(own.textFixes?.[`bosses{${boss.id}}.intro`]).toBe("Written by the revision.");
   });
@@ -137,7 +121,6 @@ describe("pinText", () => {
     const q = top.quests.find((x) => x.stages.length > 2)!;
     const built = clone(top);
     const bq = built.quests.find((x) => x.id === q.id)!;
-    // The first stage is gone: index 0 now holds what was the second stage, worded as it was.
     bq.stages = bq.stages.slice(1);
     const pinned = pinText(top, sections(top), built);
     expect(pinned.textFixes?.[`quests{${q.id}}.stages[0].text`]).toBeUndefined();
@@ -150,7 +133,6 @@ describe("pinText looks at a line's own place", () => {
     const d = decompile(city);
     const s: Sections = { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}) };
     const missions = s.open!.missions!.missions;
-    // A mission whose title is quoted elsewhere in the sections (the settings' story copy, dialogue).
     const quoted = missions.find((m) => {
       const rest = JSON.stringify({ ...s, open: { ...s.open, missions: { missions: missions.filter((x) => x.id !== m.id) } } });
       return m.title.length >= 4 && rest.includes(m.title);
@@ -158,12 +140,10 @@ describe("pinText looks at a line's own place", () => {
     expect(quoted, "a mission title quoted elsewhere").toBeDefined();
     const old = quoted!.title;
     quoted!.title = "Keys to the City";
-    // The rebuild words the title its own way, as an older game's rebuild can.
     const built = clone(city);
     built.quests.find((q) => q.id === quoted!.id)!.title = "Keys to the City";
     const pinned = pinText(city, s, built);
     expect(pinned.textFixes?.[`quests{${quoted!.id}}.title`]).toBeUndefined();
-    // An untouched line is still pinned at its own place.
     const other = missions.find((m) => m.id !== quoted!.id)!;
     built.quests.find((q) => q.id === other.id)!.title = "Reworded By Today";
     expect(pinText(city, s, built).textFixes?.[`quests{${other.id}}.title`]).toBe(city.quests.find((q) => q.id === other.id)!.title);
@@ -181,7 +161,6 @@ describe("carryOver", () => {
     const plain = { ...clone(city), meta: { ...city.meta, mature: undefined, themes: undefined } };
     const back = carryOver(city, plain);
     expect([back.meta.mature, back.meta.themes]).toEqual([true, city.meta.themes]);
-    // A game that was not mature is left as built.
     expect(carryOver(FIXTURES.top_lanternfox!, FIXTURES.top_lanternfox!)).toBe(FIXTURES.top_lanternfox!);
   });
 });

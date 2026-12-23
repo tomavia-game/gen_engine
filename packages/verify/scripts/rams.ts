@@ -1,13 +1,3 @@
-/**
- * What repeated rams do, measured headless on a game's own vehicles and world.
- *
- *   pnpm --filter @gen/verify exec tsx scripts/rams.ts <bundle.json>
- *
- * A car is driven at top speed into a parked car half a width off centre and into a parked heavy
- * vehicle, again and again; each ram prints both vehicles' speed after the hit, how far each was
- * turned, the damage of that ram and the damage state reached. The tables are in
- * docs/feedback/streams/c-mechanics/rams.md.
- */
 import { readFileSync } from "node:fs";
 import { NO_INPUT, damageStage, parseSpec, type BuiltWorld } from "@gen/spec";
 import { buildWorld } from "@gen/worldgen";
@@ -38,7 +28,6 @@ function rams(mineRef: string, targetRef: string, side: number) {
   const top = statsOf(g, mine).top;
   const out: string[] = [];
   for (let n = 1; n <= 8 && !wrecked(target) && target.alive && !target.gone; n++) {
-    // Back off 8 tiles behind the target along the road, then drive at it at top speed.
     const b = { x: target.x - road.dx * 9, y: target.y - road.dy * 9 };
     mine.x = b.x - road.dy * side; mine.y = b.y + road.dx * side; mine.dir = DIR; mine.ai.spin = 0;
     mine.vx = Math.cos(mine.dir) * top; mine.vy = Math.sin(mine.dir) * top; target.vx = target.vy = 0; target.ai.spin = 0;
@@ -56,7 +45,6 @@ function rams(mineRef: string, targetRef: string, side: number) {
   console.log(`\n${mineRef} (mass ${statsOf(g, mine).mass}) at top speed into a parked ${targetRef} (mass ${statsOf(g, target).mass}), ${side ? "half a car's width off centre" : "centred from behind"}:`);
   console.log("| Ram | Rammer speed, tiles/s | Rammer turned, degrees | Rammer damage this ram (state) | Target speed | Target turned, degrees | Target damage this ram (state) |\n|---|---|---|---|---|---|---|");
   console.log(out.join("\n"));
-  // After the last ram: let it burn out and see what is left.
   for (let i = 0; i < 60 * 6; i++) g.step(NO_INPUT);
   console.log(`after six more seconds the ${targetRef} is: ${target.gone ? "gone" : wrecked(target) ? "a burnt wreck" : damageStage(target)}`);
   return { g, mine, target };

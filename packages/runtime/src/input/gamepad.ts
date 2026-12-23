@@ -1,8 +1,3 @@
-/**
- * Gamepad snapshot reading. Pure: takes plain objects shaped like the Gamepad
- * API so tests can feed fakes. All connected pads are merged, so a player who
- * picks up a second controller is never locked out.
- */
 import type { View } from "@gen/spec";
 import { PAD_TUNING, Pad, padButtons } from "./bindings";
 import { OPEN_PAD_BUTTONS, TRIGGERS, type BindingProfile } from "./openBindings";
@@ -23,21 +18,14 @@ export interface PadLike {
 export interface PadState {
   move: Vec;
   aim: Vec;
-  /** Raw right-stick deflection after the dead zone (0 when centred). */
   aimMag: number;
-  /** Button bits held. */
   buttons: number;
-  /** Raw pad button indices held (for edges: pause, menu confirm). */
   raw: ReadonlySet<number>;
-  /** Left stick or d-pad direction for menus, after a larger threshold than movement. */
   navX: number;
   navY: number;
-  /** True when the player is clearly using the pad right now (for device switching). */
   active: boolean;
-  /** Analog trigger values 0..1 (open world: accelerator and brake in a vehicle). */
   lt: number;
   rt: number;
-  /** Button bits from everything except the triggers, used while driving. */
   driveButtons: number;
 }
 
@@ -48,15 +36,10 @@ export const EMPTY_PAD: PadState = {
 
 function held(b: PadButtonLike | undefined, index: number): boolean {
   if (!b) return false;
-  // Triggers report analog values; some browsers set `pressed` at a hair-trigger threshold.
   if (index === Pad.LT || index === Pad.RT) return b.value >= PAD_TUNING.trigger;
   return b.pressed || b.value > 0.5;
 }
 
-/**
- * Merge every connected pad into one snapshot. `bindings` is the compiled bindings in force
- * (input/compiled.ts), or a profile for the default tables of that profile and view.
- */
 export function readPads(pads: ReadonlyArray<PadLike | null | undefined>, view: View, bindings: BindingProfile | CompiledBindings = "classic"): PadState {
   let mx = 0, my = 0, ax = 0, ay = 0, aimMag = 0, buttons = 0, navX = 0, navY = 0, lt = 0, rt = 0, driveButtons = 0;
   let active = false;
@@ -85,8 +68,6 @@ export function readPads(pads: ReadonlyArray<PadLike | null | undefined>, view: 
     buttons |= bit;
     if (!TRIGGERS.has(index)) driveButtons |= bit;
   }
-  // The d-pad overrides the stick: digital input is deliberate. In the open profile the
-  // d-pad carries reload, item, crafting and build mode, so there it only navigates menus.
   const dx = (raw.has(Pad.Right) ? 1 : 0) - (raw.has(Pad.Left) ? 1 : 0);
   const dy = (raw.has(Pad.Down) ? 1 : 0) - (raw.has(Pad.Up) ? 1 : 0);
   if (dx !== 0 || dy !== 0) {

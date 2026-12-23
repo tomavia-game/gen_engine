@@ -1,13 +1,3 @@
-/**
- * Turns a mood's material and a seed into a song: a list of note events in
- * beats. Pure and deterministic, so the same game always plays the same tune
- * and the output can be unit-tested without Web Audio.
- *
- * Form: A A' B A'' (32 bars). Each eight-bar section is two four-bar phrases:
- * an antecedent ending on an open chord tone and a consequent that resolves.
- * Melodies are built from motifs (a one-bar rhythm plus a contour of scale
- * steps) that repeat, are sequenced over the next chord, and vary on reprise.
- */
 import type { MusicMood } from "@gen/spec";
 import { Rng, hashString, mixSeed } from "../rng";
 import { SCALES, chordPcs, localScale, nearestWithPc, notesInRange, parseChord, pc, voiceChord } from "../theory";
@@ -18,19 +8,14 @@ export type Voice = Part | DrumVoice;
 
 export interface NoteEvent {
   voice: Voice;
-  /** Start in beats from the start of the song. */
   beat: number;
-  /** Length in beats. */
   dur: number;
-  /** MIDI note. Drums use it as a pitch hint (toms). */
   midi: number;
-  /** 0..1. */
   vel: number;
 }
 
 export interface ChordSlot {
   bar: number;
-  /** Start in beats from the start of the song. */
   beat: number;
   beats: number;
   symbol: string;
@@ -67,28 +52,20 @@ const SECTION_BARS = 8;
 const LEGATO = 0.92;
 
 interface Motif {
-  /** Steps of each element; negative are rests. */
   rhythm: number[];
-  /** Movement in local-scale steps between consecutive sounding notes. */
   moves: number[];
 }
 
-/** Seed for a mood in a game: per-game and per-mood, stable across plays. */
 export function songSeed(gameSeed: number, mood: MusicMood): number {
   return mixSeed(gameSeed, hashString(mood));
 }
 
-/**
- * Compose one pass through the song. `pass` (0, 1, 2...) varies fills and
- * ornaments on repeats while keeping the themes, so a long loop does not tire.
- */
 export function composeSong(mood: MusicMood, seed: number, pass = 0): Song {
   const def = MOODS[mood];
   const stepsPerBar = def.beatsPerBar * 4;
   const scale = SCALES[def.scale].map((s) => pc(def.tonic + s));
   const tonicPc = pc(def.tonic);
 
-  // Chord timeline and voicings.
   const chords: ChordSlot[] = [];
   const sections: Section[] = [];
   let prevVoicing: number[] | null = null;
@@ -128,7 +105,6 @@ export function composeSong(mood: MusicMood, seed: number, pass = 0): Song {
   writeDrums(def, sections, stepsPerBar, seed, pass, events, vel);
   writeLead(def, sections, stepsPerBar, scale, tonicPc, chordAt, seed, pass, events);
 
-  // Swing: delay off-beat eighths. Applied last so everything swings together.
   if (def.swing > 0) {
     for (const e of events) {
       if (Math.abs((e.beat % 1) - 0.5) < 1e-9) {
@@ -141,8 +117,6 @@ export function composeSong(mood: MusicMood, seed: number, pass = 0): Song {
   events.sort((a, b) => a.beat - b.beat || a.voice.localeCompare(b.voice) || a.midi - b.midi);
   return { mood, bpm: def.bpm, beatsPerBar: def.beatsPerBar, bars, lengthBeats, tonic: def.tonic, sections, chords, events };
 }
-
-/* ------------------------------------------------------------------- parts */
 
 function writePad(def: MoodDef, chords: ChordSlot[], stepsPerBar: number, out: NoteEvent[], vel: (v: number) => number) {
   if (def.pad.style === "sustain") {
@@ -271,10 +245,8 @@ function writeDrums(
         const base = bar * def.beatsPerBar + fillFrom / 4;
         const kind = rng.int(0, 2);
         if (kind === 0) {
-          // Snare roll swelling into the downbeat.
           [0, 1, 2, 3].forEach((i) => out.push({ voice: "snare", beat: base + i / 4, dur: 0.25, midi: 45, vel: vel(0.45 + i * 0.15) }));
         } else if (kind === 1) {
-          // Tom run downward.
           [50, 47, 45, 43].forEach((m, i) => out.push({ voice: "tom", beat: base + i / 4, dur: 0.25, midi: m, vel: vel(0.6 + i * 0.1) }));
         } else {
           out.push({ voice: "snare", beat: base, dur: 0.25, midi: 45, vel: vel(0.7) });
@@ -285,8 +257,6 @@ function writeDrums(
     }
   });
 }
-
-/* ------------------------------------------------------------------ melody */
 
 function writeLead(
   def: MoodDef, sections: Section[], stepsPerBar: number, scale: number[], tonicPc: number,
@@ -304,7 +274,6 @@ function writeLead(
     const n = rhythm.filter((r) => r > 0).length;
     return { rhythm, moves: genMoves(n, rng, def.lead.leap, climb) };
   };
-  // Themes come from the seed alone: the same in every section and pass.
   const themes = {
     A: { m1: makeMotif(themeRng), m2: makeMotif(themeRng), m3: makeMotif(themeRng, true), c1: themeRng.pick(cadenceCells), c2: themeRng.pick(cadenceCells) },
     B: { m1: makeMotif(themeRng), m2: makeMotif(themeRng), m3: makeMotif(themeRng, true), c1: themeRng.pick(cadenceCells), c2: themeRng.pick(cadenceCells) },
@@ -336,7 +305,6 @@ function writeLead(
     for (const [b, fn] of plan) {
       if (playBar(b)) fn();
     }
-    // Phrase dynamics: swell toward the third bar of each phrase.
     for (const e of out) {
       if (e.voice !== "lead" || e.beat < barBeat(0) || e.beat >= barBeat(8)) continue;
       const inPhrase = ((e.beat - barBeat(0)) / def.beatsPerBar) % 4;
@@ -367,14 +335,12 @@ function genMoves(n: number, rng: Rng, leap: number, climb: boolean): number[] {
     else {
       const size = rng.int(3, Math.max(3, leap));
       moves.push(dir * size);
-      // Fill the gap after a leap by stepping back the other way.
       pendingRecover = -dir;
     }
   }
   return moves;
 }
 
-/** A light variation: split a long note, or nudge one interval. */
 function varyMotif(m: Motif, rng: Rng): Motif {
   const rhythm = [...m.rhythm];
   const moves = [...m.moves];
@@ -417,7 +383,6 @@ function isStrong(step: number, ctx: LeadCtx): boolean {
   return ctx.def.beatsPerBar === 3 ? step === 0 : step % 8 === 0;
 }
 
-/** Write a motif into the bar starting at `barStart`; returns the last pitch. */
 function realize(ctx: LeadCtx, m: Motif, barStart: number, from: number, out: NoteEvent[]): number {
   let step = 0;
   let prev = from;
@@ -432,7 +397,6 @@ function realize(ctx: LeadCtx, m: Motif, barStart: number, from: number, out: No
       if (k === 0) midi = nearestChordTone(ctx, c, prev);
       else {
         let idx = nearestIndex(allowed, prev) + m.moves[k]!;
-        // Reflect off the range edges rather than clamping into a drone.
         if (idx < 0) idx = Math.min(allowed.length - 1, -idx);
         if (idx >= allowed.length) idx = Math.max(0, 2 * (allowed.length - 1) - idx);
         midi = allowed[idx]!;
@@ -447,10 +411,6 @@ function realize(ctx: LeadCtx, m: Motif, barStart: number, from: number, out: No
   return prev;
 }
 
-/**
- * A cadence bar: approach the goal by step and hold it. "full" lands on the
- * tonic, "half" on a non-root chord tone (a question), "open" on the chord root.
- */
 function cadence(
   ctx: LeadCtx, rhythm: number[], barStart: number, from: number,
   kind: "full" | "half" | "open", tonicPc: number, out: NoteEvent[],
@@ -466,7 +426,6 @@ function cadence(
   const goal = goalCands[nearestIndex(goalCands, from)]!;
   const allowedEnd = allowedNotes(ctx, endChord);
   const gi = nearestIndex(allowedEnd, goal);
-  // Approach from the side we are coming from, unless that runs out of range.
   let approachDir = from >= goal ? 1 : -1;
   const fits = (dir: number) => gi + dir * (sounding - 1) >= 0 && gi + dir * (sounding - 1) < allowedEnd.length;
   if (!fits(approachDir) && fits(-approachDir)) approachDir = -approachDir;

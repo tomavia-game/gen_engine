@@ -23,7 +23,6 @@ describe("streaming", () => {
         const d = Math.hypot(sp.x - p.x, sp.y - p.y);
         if (d > R) expect(liveUids.has(sp.uid), `${sp.uid} at ${d.toFixed(0)}`).toBe(false);
       }
-      // Every near spawn of a kind the core instantiates is live.
       const near = g.area.spawns.filter((sp) => !sp.dormant && Math.hypot(sp.x - p.x, sp.y - p.y) <= R && sp.kind !== "vehicle" && !cache(g).failed.has(sp.uid));
       for (const sp of near) expect(liveUids.has(sp.uid), sp.uid).toBe(true);
     });
@@ -35,7 +34,6 @@ describe("streaming", () => {
       const speed = 25 / 60;
       const samples: number[] = [];
       let max = 0;
-      // A diagonal there and a straight line back.
       const path = [{ x: 8, y: 8 }, { x: N - 8, y: N - 8 }, { x: 8, y: N / 2 }];
       place(g, path[0]!.x, path[0]!.y);
       for (let leg = 1; leg < path.length; leg++) {
@@ -48,9 +46,7 @@ describe("streaming", () => {
           const n = g.state.entities.length;
           max = Math.max(max, n);
           if (g.state.tick % 60 === 0) samples.push(n);
-          // (The first pass after the jump to the start of the path has not run yet on tick 1.)
           if (g.area.open && g.state.mode === "playing" && g.state.tick > OPEN.streamEvery) {
-            // Between passes the player moves up to one pass of travel (wild animals have their own, slower pass).
             const p = g.player;
             for (const e of live(g)) {
               if (!e.uid || isPinned(e)) continue;
@@ -80,7 +76,6 @@ describe("streaming", () => {
     const gone = memory(g, g.area.id).gone;
     if (enemy) expect(gone).toContain(enemy.uid);
     expect(gone).toContain(crate!.uid);
-    // Far away, then back.
     place(g, g.area.w - 20, g.area.h - 20);
     run(g, OPEN.streamEvery + 2);
     expect(liveSpawn(g, crate!.uid)).toBeUndefined();
@@ -112,7 +107,6 @@ describe("streaming", () => {
     const spec = openSpec("open_saltmarrow", true);
     const g = openGame(spec, { camps: 8 });
     const o = g.area.open!;
-    // Walk the player through each district and compare enemies of the same kind across districts.
     const hp: Record<string, Set<number>> = {};
     for (const d of o.districts) {
       place(g, d.center.x, d.center.y);
@@ -123,7 +117,6 @@ describe("streaming", () => {
         (hp[`${e.ref}@${r.difficulty}`] ??= new Set()).add(e.maxHp);
       }
     }
-    // The same enemy in districts of different difficulty has different health.
     const byRef: Record<string, Set<number>> = {};
     for (const k in hp) {
       const ref = k.split("@")[0]!;

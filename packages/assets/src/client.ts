@@ -1,10 +1,3 @@
-/**
- * OpenAI image generation client with a concurrency limit, retry with
- * backoff, cost accounting from the API's own `usage`, and a hard spend cap.
- *
- * Node's fetch only uses the workspace proxy with NODE_USE_ENV_PROXY=1; the
- * proxy injects the real key, so the bearer token is a placeholder.
- */
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 
@@ -34,7 +27,6 @@ export interface ImageResult {
   seconds: number;
 }
 
-/** Prices in dollars per token. Image output $30 per million, text input $5 per million. */
 export const PRICES = { imageOut: 30e-6, textIn: 5e-6, imageIn: 10e-6, textOut: 10e-6 };
 
 export function usageCost(u: ImageUsage): number {
@@ -45,7 +37,6 @@ export function usageCost(u: ImageUsage): number {
   return outImg * PRICES.imageOut + outText * PRICES.textOut + inText * PRICES.textIn + inImg * PRICES.imageIn;
 }
 
-/** Append-only spend ledger (JSON lines). The running total survives restarts. */
 export class SpendLedger {
   total = 0;
   constructor(readonly path: string) {
@@ -55,7 +46,6 @@ export class SpendLedger {
         try {
           this.total += (JSON.parse(line) as { cost: number }).cost ?? 0;
         } catch {
-          /* torn last line after a crash: ignore */
         }
       }
     } else mkdirSync(dirname(path), { recursive: true });
@@ -68,7 +58,6 @@ export class SpendLedger {
 
 export class BudgetExceeded extends Error {}
 
-/** Simple counting semaphore. */
 export class Limiter {
   private active = 0;
   private queue: (() => void)[] = [];
@@ -89,9 +78,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export interface ImageClientOptions {
   ledger: SpendLedger;
-  /** Hard cap in dollars, checked before every request against ledger total plus in-flight estimates. */
   cap: number;
-  /** Requests per minute per model (default 19). */
   perMinute?: number;
   concurrency?: number;
   retries?: number;
@@ -100,13 +87,11 @@ export interface ImageClientOptions {
   log?: (msg: string) => void;
 }
 
-/** Rough cost of one request, used to reserve budget for in-flight calls. */
 export function estimateCost(size: ImageSize, quality: ImageQuality): number {
   const base = { low: 0.025, medium: 0.045, high: 0.18 }[quality];
   return size === "1024x1024" ? base : base * 1.5;
 }
 
-/** Sliding-window request rate limit (the image API limits images per minute per model). */
 export class RateWindow {
   private starts: number[] = [];
   constructor(public perMinute: number) {}
@@ -177,7 +162,6 @@ export class ImageClient {
           try {
             json = JSON.parse(text);
           } catch {
-            /* non-JSON error page */
           }
           const usage = json.usage ?? {};
           const cost = usageCost(usage);
@@ -186,7 +170,6 @@ export class ImageClient {
             return { png: new Uint8Array(Buffer.from(json.data[0].b64_json, "base64")), usage, cost, seconds };
           }
           lastErr = new Error(`HTTP ${res.status}: ${json.error?.message ?? text.slice(0, 200)}`);
-          // Content-policy and bad-request errors will not fix themselves.
           if (res.status === 400) throw lastErr;
           const wait = res.status === 429 ? 15_000 * (attempt + 1) : 4_000 * 2 ** attempt;
           this.opts.log(`${jobId}: ${String(lastErr)}; retry in ${wait / 1000}s`);

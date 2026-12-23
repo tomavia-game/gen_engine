@@ -1,11 +1,3 @@
-/**
- * Turn a tile mask into boundary loops so terrain can be drawn as merged,
- * rounded shapes instead of a grid of squares.
- *
- * Loops are in tile units. Outer boundaries wind clockwise on screen (y down)
- * and have positive signed area; holes wind the other way.
- */
-
 export interface Pt {
   x: number;
   y: number;
@@ -18,11 +10,9 @@ export interface Shape {
 
 const key = (x: number, y: number, w: number) => y * (w + 1) + x;
 
-/** Trace the boundary of every connected region where `inside(x, y)` holds. */
 export function traceLoops(w: number, h: number, inside: (x: number, y: number) => boolean): Pt[][] {
-  // Directed edges, clockwise around each inside cell, only where the neighbour is outside.
-  const out = new Map<number, number[]>(); // start vertex -> list of [ex, ey] packed as edge index
-  const edges: number[] = []; // x0, y0, x1, y1 per edge
+  const out = new Map<number, number[]>();
+  const edges: number[] = [];
   const at = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && inside(x, y);
   const add = (x0: number, y0: number, x1: number, y1: number) => {
     const i = edges.length / 4;
@@ -54,7 +44,6 @@ export function traceLoops(w: number, h: number, inside: (x: number, y: number) 
       const cands = out.get(key(x1, y1, w));
       let next = -1;
       if (cands) {
-        // Prefer the clockwise turn so diagonal neighbours stay separate loops.
         let best = -1;
         for (const c of cands) {
           if (used[c] && c !== start) continue;
@@ -74,7 +63,6 @@ export function traceLoops(w: number, h: number, inside: (x: number, y: number) 
   return loops;
 }
 
-/** Drop vertices that sit on a straight line between their neighbours. */
 export function simplify(loop: Pt[]): Pt[] {
   const n = loop.length;
   if (n < 4) return loop;
@@ -105,12 +93,10 @@ export function pointInLoop(pt: Pt, loop: Pt[]): boolean {
   return inside;
 }
 
-/** Group loops into outer shapes with their holes. */
 export function toShapes(loops: Pt[][]): Shape[] {
   const outers = loops.filter((l) => signedArea(l) > 0).map((outer) => ({ outer, holes: [] as Pt[][], area: signedArea(outer) }));
   outers.sort((a, b) => a.area - b.area);
   for (const hole of loops.filter((l) => signedArea(l) < 0)) {
-    // A point just inside the hole edge: the midpoint of its first edge, nudged.
     const p = hole[0]!, q = hole[1]!;
     const probe = { x: (p.x + q.x) / 2 + (q.y - p.y) * -0.01, y: (p.y + q.y) / 2 + (q.x - p.x) * 0.01 };
     const owner = outers.find((o) => pointInLoop(probe, o.outer)) ?? outers.find((o) => pointInLoop(p, o.outer));
@@ -119,12 +105,6 @@ export function toShapes(loops: Pt[][]): Shape[] {
   return outers.map(({ outer, holes }) => ({ outer, holes }));
 }
 
-/**
- * Round every corner with a quadratic curve. `r` is the corner radius in
- * tiles; it is clamped to half of each adjacent edge so thin parts survive.
- * Convex corners shrink and concave corners fill in, which reads as eroded,
- * hand-painted ground rather than tile steps.
- */
 export function roundLoop(loop: Pt[], r: number, steps = 4, keepTop = false): Pt[] {
   const n = loop.length;
   const res: Pt[] = [];
@@ -147,7 +127,6 @@ export function roundLoop(loop: Pt[], r: number, steps = 4, keepTop = false): Pt
   return res;
 }
 
-/** Flatten points to [x0, y0, x1, y1, ...] scaled by `k`. */
 export const flat = (loop: Pt[], k: number, ox = 0, oy = 0): number[] => {
   const a = new Array<number>(loop.length * 2);
   for (let i = 0; i < loop.length; i++) {
@@ -157,7 +136,6 @@ export const flat = (loop: Pt[], k: number, ox = 0, oy = 0): number[] => {
   return a;
 };
 
-/** Horizontal runs of cells where `pred` holds, per row: [x0, x1) pairs. */
 export function rowRuns(w: number, h: number, pred: (x: number, y: number) => boolean): { y: number; x0: number; x1: number }[] {
   const runs: { y: number; x0: number; x1: number }[] = [];
   for (let y = 0; y < h; y++) {
@@ -175,7 +153,6 @@ export function rowRuns(w: number, h: number, pred: (x: number, y: number) => bo
   return runs;
 }
 
-/** Vertical runs per column: [y0, y1). */
 export function colRuns(w: number, h: number, pred: (x: number, y: number) => boolean): { x: number; y0: number; y1: number }[] {
   const runs: { x: number; y0: number; y1: number }[] = [];
   for (let x = 0; x < w; x++) {
@@ -193,7 +170,6 @@ export function colRuns(w: number, h: number, pred: (x: number, y: number) => bo
   return runs;
 }
 
-/** Merge row runs into rectangles (greedy vertical merge of identical runs). */
 export function mergeRects(w: number, h: number, pred: (x: number, y: number) => boolean): { x: number; y: number; w: number; h: number }[] {
   const rects: { x: number; y: number; w: number; h: number }[] = [];
   const open = new Map<string, { x: number; y: number; w: number; h: number }>();

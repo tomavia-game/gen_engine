@@ -1,4 +1,3 @@
-/** Survey the real library and the slot keys worldgen emits for the fixtures: tsx scripts/library-survey.ts */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

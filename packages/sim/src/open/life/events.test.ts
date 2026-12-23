@@ -1,4 +1,3 @@
-/** Street events (L1): the five kinds, fairness, the scheduler, and that they stay optional. */
 import { describe, expect, it } from "vitest";
 import { Button, LIFE, NO_INPUT, type InputFrame, type SimEvent, type WorldEvent } from "@gen/spec";
 
@@ -127,11 +126,9 @@ describe("street events", () => {
     stand(g, e.x - 1.2, e.y, 0);
     step(g, 1);
     expect(g.state.open!.nearby!.acts[0]!.id).toBe("help");
-    // A plain press of Interact takes the first act.
     step(g, 1, { buttons: Button.Interact });
     expect(e.ai.lf).toBe("follow");
     expect(g.state.open!.event!.text).toContain("Take them to");
-    // Walk them there (placed beside the player at the door).
     const before = money(g);
     stand(g, rec.n.dx!, rec.n.dy!);
     e.x = rec.n.dx! + 1;
@@ -159,7 +156,6 @@ describe("the event scheduler", () => {
     expect(worldEvents(ev)).toHaveLength(0);
     ev = step(g, secs(4));
     expect(worldEvents(ev).map((x) => x.state)).toEqual(["start"]);
-    // One at a time: starts and ends alternate, with at least LIFE.eventQuiet between an end and the next start.
     let t = 0;
     let lastEnd = -1;
     let running = true;
@@ -214,7 +210,6 @@ describe("the event scheduler", () => {
 });
 
 describe("fairness and determinism over a long run", () => {
-  /** Several minutes of random walking with every event kind at the busiest tier. */
   function longRun(g: Game, frames: InputFrame[], record: boolean, check?: (g: Game) => void): SimEvent[] {
     const next = inputs(7);
     const out: SimEvent[] = [];

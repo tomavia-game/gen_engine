@@ -1,6 +1,3 @@
-/**
- * A route driver (a tail target, a fleeing chase target) gives way to the player instead of shoving them.
- */
 import { describe, expect, it } from "vitest";
 import { AMBIENT, NO_INPUT } from "@gen/spec";
 import { arrived, driveTo, spawnVehicle } from "./index";
@@ -13,7 +10,6 @@ describe("route drivers give way to the player", () => {
     const v = spawnVehicle(g, "sedan", 66, ROAD_Y + 1, { dir: 0, crew: ["enemy:syndicate_driver"] })!;
     driveTo(g, v, 140, ROAD_Y + 1);
     for (let i = 0; i < 60; i++) g.step(NO_INPUT);
-    // Stand square in its lane a little way ahead and stay there.
     const p = g.player;
     p.x = v.x + 9;
     p.y = v.y;
@@ -26,7 +22,6 @@ describe("route drivers give way to the player", () => {
       closest = Math.min(closest, Math.max(Math.abs(v.x - p.x), Math.abs(v.y - p.y)));
       if (v.x > p.x + 2) passed = i / 60;
     }
-    // Not pushed down the street, never driven into, and round them once they had stood there a while.
     expect(Math.hypot(p.x - sx, p.y - sy)).toBeLessThan(0.3);
     expect(closest).toBeGreaterThan(0.8);
     expect(passed).toBeGreaterThan(AMBIENT.passAfter - 1);

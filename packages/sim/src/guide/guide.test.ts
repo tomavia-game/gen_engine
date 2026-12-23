@@ -1,8 +1,3 @@
-/**
- * Wayfinding: instruction sentences for every objective type, quest targets in
- * and out of the current area, the guide working back through every gate kind
- * and item source, engine-written hints, and determinism.
- */
 import { describe, expect, it } from "vitest";
 import { Button, OBJECTIVES, Quest, available, type GameSpec, type Objective, type Room, type SimEvent, type Spawn } from "@gen/spec";
 import { openSpec } from "../open/core/test-helpers";
@@ -20,8 +15,6 @@ import { mineCell } from "../open/survival/mining";
 import { worldCellsOf } from "../open/survival/layer";
 import { indefinite, inPlace, plural } from "./words";
 
-/* ------------------------------------------------------------- helpers */
-
 const ROOM = `
   ######################
   #....................#
@@ -37,15 +30,12 @@ const ob = (uid: string, type: string, x: number, y: number, props: Spawn["props
 
 interface Setup {
   objective?: Partial<Objective> & { type: Objective["type"] };
-  /** Spawns in Lowmarsh Village (where the player starts) and on the Marsh Road (east of it). */
   here?: Spawn[];
   there?: Spawn[];
-  /** Gate on the exit from the village to the road. */
   gate?: Gate;
   anchorsHere?: Record<string, { x: number; y: number }>;
   anchorsThere?: Record<string, { x: number; y: number }>;
   mut?: (s: GameSpec) => void;
-  /** Lowmarsh's map and rooms (default ROOM, no rooms). */
   map?: string;
   rooms?: Room[];
 }
@@ -85,8 +75,6 @@ const guide = (g: Game) => g.state.guide!;
 const FEN = sp("fen", "npc", "baker_fen", 8, 3);
 const SEDGE = sp("sedge", "npc", "hermit_sedge", 10, 3);
 
-/* ----------------------------------------------------------- the words */
-
 describe("words", () => {
   it("plurals, articles and places read as English", () => {
     expect(plural("Lost Page")).toBe("Lost Pages");
@@ -105,8 +93,6 @@ describe("words", () => {
   });
 });
 
-/* -------------------------------------------- one sentence per objective */
-
 describe("instructions", () => {
   const cases: Record<string, () => { g: Game; text: string | RegExp; label?: string }> = {
     talk: () => ({ g: setup({ objective: { type: "talk", ref: "baker_fen" }, here: [FEN], anchorsHere: { bakery: { x: 9, y: 3.5 } } }), text: "Talk to Fen at Fen's Bakery in Lowmarsh Village.", label: "Fen" }),
@@ -119,7 +105,6 @@ describe("instructions", () => {
       text: "Collect 3 Lost Pages in Lowmarsh Village (0 of 3).", label: "the Lost Page",
     }),
     defeat: () => ({ g: setup({ objective: { type: "defeat", ref: "the_unread" }, there: [sp("b", "boss", "the_unread", 12, 3)] }), text: "Defeat the Unread on the Marsh Road. Take the east exit from Lowmarsh Village.", label: "the way to the Marsh Road" }),
-    // A boss who is also a character is a person: no "the" (#92, "Defeat the Victor Krall").
     "defeat a person": () => ({
       g: setup({
         objective: { type: "defeat", ref: "the_unread" }, there: [sp("b", "boss", "the_unread", 12, 3)],
@@ -153,7 +138,6 @@ describe("instructions", () => {
     }),
   };
 
-  // Open-world objectives, on the hand-built open world of a reference game.
   const open = (fixture: string, objective: Partial<Objective> & { type: Objective["type"] }, extra: Record<string, unknown> = {}, at?: string, dy = 1) => {
     const spec = openSpec(fixture, true, (s) => {
       s.quests = [Quest.parse({ id: "main", title: "The Job", main: true, auto: true, stages: [{ text: "Model text", objective, ...extra }] })];
@@ -164,7 +148,6 @@ describe("instructions", () => {
       const p = a.anchors[at]!;
       a.anchors.start = { x: p.x + 2, y: p.y + dy };
     }
-    // Stand-ins for S3: a wanted level to lose.
     const restore = setMissionDeps({ wanted: () => 2 });
     const g = new Game({ spec, world, seed: 1, autostart: true });
     run(g, 1);
@@ -191,7 +174,6 @@ describe("instructions", () => {
     tail: () => ({ g: open("open_saltmarrow", { type: "tail", ref: "ines_larkspur", to: "palm_gazebo" }, {}, "larkspur_house", 10), text: "Follow Ines Larkspur to Palm Gazebo in Palm Heights without being seen.", label: "Ines Larkspur" }),
   });
 
-  // C1 city depth (packages/sim/src/open/city): a side job and a property on the city fixture.
   const city = (objective: Partial<Objective> & { type: Objective["type"] }) => {
     const spec = openSpec("open_saltmarrow", true, (s) => {
       cityAdditions(s);
@@ -207,10 +189,6 @@ describe("instructions", () => {
   });
 
   it("covers every objective type in the vocabulary", () => {
-    // Every enabled objective. The docs/FLESHOUT.md objectives are disabled until their work
-    // package implements them and adds a case here (or a test of its own instruction).
-    // Open-world-only objectives tested with their own instruction: tame (open/wild/animals.test.ts),
-    // discover (open/explore/explore.test.ts).
     const own = new Set(["tame", "discover"]);
     for (const id of available(OBJECTIVES)) if (!own.has(id)) expect(cases[id], id).toBeDefined();
   });
@@ -237,10 +215,6 @@ describe("instructions", () => {
     expect(quest(g).target!.x).toBeCloseTo(rat.x);
   });
 
-  /**
-   * Three rooms in one area, side by side: the player's (x 1 to 6), a middle one (x 7 to 13) and an east one (x 14 to 20).
-   * The doorways at (7, 3) and (14, 3) are gaps in the walls; a door object put there shuts them.
-   */
   const ROOMS3 = `
   ######################
   #......#......#......#
@@ -259,26 +233,19 @@ describe("instructions", () => {
   const walled = (here: Spawn[]) => setup({ objective: { type: "defeat", ref: "mill_rat" }, here, mut: other, map: ROOMS3, rooms: rooms3 });
 
   it("a door held shut by enemies that are not the ones asked for: the step is to clear them, and the reason says the door opens then", () => {
-    // From a stored generated game: the last two guards stood behind a door that opens when the room is clear,
-    // one gunner who was no objective target kept it shut, and the guide pointed through the wall at a guard.
-    // Here the Mill Rat asked for is in the east room, past the middle room's door, which a Bog Rat holds shut.
     const g = walled([clearDoor("d1", 7), sp("h", "enemy", "bog_rat", 10, 3), sp("w", "enemy", "mill_rat", 18, 3)]);
     expect(guide(g).instruction).toBe("Defeat the enemies here.");
     expect(guide(g).reason).toBe("The door opens when the enemies nearby are defeated.");
-    // With one of the wanted enemies among those holding the door, hunting them is clearing it: no detour.
     const own = walled([clearDoor("d1", 7), sp("h", "enemy", "bog_rat", 10, 3), sp("w", "enemy", "mill_rat", 11, 3)]);
     expect(guide(own).instruction).toMatch(/Mill Rat/);
     expect(guide(own).reason).toBe("");
   });
 
   it("an asked-for foe the player can walk to now keeps the step, whatever other door is held shut", () => {
-    // (1) The Mill Rat is in the player's own room; the middle room's door is held by a Bog Rat.
     const g1 = walled([clearDoor("d1", 7), sp("h", "enemy", "bog_rat", 10, 3), sp("w", "enemy", "mill_rat", 5, 3)]);
     expect(guide(g1).instruction).toBe("Defeat a Mill Rat in Lowmarsh Village.");
     const t1 = quest(g1).target!;
     expect((g1.state.entities as Entity[]).find((e) => e.id === t1.entity)?.ref).toBe("mill_rat");
-    // (2) The Mill Rat is in the middle room, through an open doorway; the east room's door is held by a Bog Rat.
-    // Before the walking reach, "at hand" meant the player's own room, so this step became that other door.
     const g2 = walled([clearDoor("d2", 14), sp("h", "enemy", "bog_rat", 17, 3), sp("w", "enemy", "mill_rat", 10, 3)]);
     expect(guide(g2).instruction).toBe("Defeat a Mill Rat in Lowmarsh Village.");
     expect(guide(g2).reason).toBe("");
@@ -287,8 +254,6 @@ describe("instructions", () => {
   });
 
   it("clearing a region names its boss once the boss is all that is left", () => {
-    // A clear is done only when the region's boss is down too. A generated finale wrote "clear the tower"
-    // and then "defeat the boss"; with the guards gone the first stage showed no target at all.
     const boss = (s: GameSpec) => {
       s.regions[0]!.enemies = [{ enemy: "mill_rat", weight: 1 }];
       s.regions[0]!.boss = "the_unread";
@@ -319,7 +284,6 @@ describe("instructions", () => {
       objective: { type: "choice", ref: "decided" },
       here: [SEDGE],
       mut: (s) => {
-        // Both answers at Sedge's question now complete the stage.
         const node = s.dialogues.flatMap((d) => d.nodes).find((n) => n.choices.some((c) => c.do.some((a) => a.do === "set_flag" && a.ref === "chose_doubt")))!;
         expect(node.choices.length).toBeGreaterThan(1);
         for (const c of node.choices) c.do.push({ do: "set_flag", ref: "decided", n: 0, at: "", text: "" });
@@ -337,7 +301,6 @@ describe("instructions", () => {
         const node = d.nodes.find((n) => n.choices.some((c) => c.do.some((a) => a.do === "set_flag" && a.ref === "chose_doubt")))!;
         const wrong = { text: "It was the miller.", next: "end", if: [], do: [{ do: "lose" as const, ref: "", n: 0, at: "", text: "The miller is not the one. Try again." }] };
         if (!paged) { node.choices = [node.choices.find((c) => c.do.some((a) => a.ref === "chose_doubt"))!, wrong]; return; }
-        // The wrong answer on the question's second page, as compile lays out more than four answers.
         node.choices = [node.choices.find((c) => c.do.some((a) => a.ref === "chose_doubt"))!, { text: "Someone else", next: `${node.id}_2`, if: [], do: [] }];
         d.nodes.push({ ...node, id: `${node.id}_2`, do: [], choices: [wrong, { text: "Someone else", next: node.id, if: [], do: [] }] });
       },
@@ -359,8 +322,6 @@ describe("instructions", () => {
     expect(quest(g).target).toMatchObject({ area: "marsh_road", label: "Sedge" });
   });
 });
-
-/* ------------------------------------------------ the guide works back */
 
 describe("guide", () => {
   const talkThere = { type: "talk" as const, ref: "hermit_sedge" };
@@ -389,7 +350,6 @@ describe("guide", () => {
       expect(guide(g).reason).toBe(reason);
       expect(guide(g).target?.label).toBe(label);
       expect(guide(g).target?.area).toBe("lowmarsh");
-      // The stage itself still says what the quest wants.
       expect(quest(g).instruction).toBe("Talk to Sedge on the Marsh Road. Take the east exit from Lowmarsh Village.");
     });
   }
@@ -411,7 +371,6 @@ describe("guide", () => {
     const bare = make({});
     expect(guide(bare).instruction).not.toBe("");
     expect(guide(bare).instruction).not.toMatch(/_/);
-    // Once the district has been reached the crossing counts as open.
     has.d.regionsSeen.push("deepdelve");
     has.inject({});
     expect(guide(has).instruction).toBe("Reach the Deepdelve.");
@@ -425,13 +384,11 @@ describe("guide", () => {
     g.inject({ items: { stone: 3, plank: 2, workbench_item: 1 } });
     const home = g.world.areas.open!.anchors[spec.open!.home]!;
     expect(g.state.areaId).toBe("open");
-    // Near home: unchanged, with home as the target.
     g.player.x = home.x + 2;
     g.player.y = home.y;
     g.inject({});
     expect(guide(g)).toMatchObject({ instruction: "Place the Workbench at Fennick's Clearing." });
     expect(guide(g).target).toMatchObject({ area: "open", label: "Fennick's Clearing" });
-    // Farther than BLOCKS.stationWalk (40): no walk back, and no spot to walk to.
     g.player.x = home.x + 45;
     g.player.y = home.y;
     g.inject({});
@@ -444,7 +401,6 @@ describe("guide", () => {
       s.quests = [Quest.parse({ id: "main", title: "Down", main: true, auto: true, stages: [{ text: "Model text", objective: { type: "reach", ref: "deepdelve" } }] })];
     });
     const world = openTestWorld(spec, 1);
-    // A wall across open ground near the start: solid barrier on both ends, six seal tiles three thick in the middle.
     world.blocks = ["", "delve_seal"];
     const a = Object.values(world.areas).find((x) => x.open)!;
     a.open!.block = new Array(a.w * a.h).fill(0);
@@ -461,17 +417,14 @@ describe("guide", () => {
     g.inject({ items: { stone_pick: 1 } });
     run(g, 1);
     expect(guide(g).instruction).toMatch(/^Break the Ironroot Seal .*with a Stone Pick\.$/);
-    // One layer of one column: still sealed.
     mineCell(g, y0 * a.w + x0 + 2);
     g.d.guideDirty = true;
     run(g, 1);
     expect(guide(g).instruction).toMatch(/^Break the Ironroot Seal/);
-    // Two layers: still sealed.
     mineCell(g, (y0 + 1) * a.w + x0 + 2);
     g.d.guideDirty = true;
     run(g, 1);
     expect(guide(g).instruction).toMatch(/^Break the Ironroot Seal/);
-    // Through: the way is open.
     mineCell(g, (y0 + 2) * a.w + x0 + 2);
     g.d.guideDirty = true;
     run(g, 1);
@@ -564,7 +517,6 @@ describe("guide", () => {
   });
 
   it("falls back to the stage when nothing can be worked out, and never loops on a cycle", () => {
-    // The chest with the key sits behind the gate the key opens: no way in, no endless recursion.
     const g = setup({ objective: { type: "talk", ref: "hermit_sedge" }, there: [SEDGE, ob("c", "chest", 9, 3, { item: "cellar_key" })], gate: { kind: "key", ref: "cellar_key", n: 1 } });
     expect(guide(g).instruction).toBe("Talk to Sedge on the Marsh Road. Take the east exit from Lowmarsh Village.");
   });
@@ -581,8 +533,6 @@ describe("guide", () => {
     expect(g2.state.guide).toBeNull();
   });
 });
-
-/* ------------------------------------------------------------- hints */
 
 describe("hints", () => {
   const hints = (ev: SimEvent[]) => ev.filter((e): e is Extract<SimEvent, { t: "hint" }> => e.t === "hint");
@@ -633,8 +583,6 @@ describe("hints", () => {
     expect(hints(run(g, 2)).find((h) => h.about === "low_hp")?.text).toBe("Your health is low. Press {item} to use a Tea.");
   });
 });
-
-/* ------------------------------------------------------- determinism */
 
 describe("determinism", () => {
   it("identical inputs give identical states, and a loaded save continues identically", () => {

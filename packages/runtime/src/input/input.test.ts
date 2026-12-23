@@ -150,7 +150,7 @@ describe("menu mode", () => {
   it("swallows a button held across leaving a menu until it is released", () => {
     const c = side();
     c.setMode("menu");
-    c.keyDown("Space"); // confirms the last dialogue line
+    c.keyDown("Space");
     c.setMode("game");
     expect(c.read().buttons & Button.Jump).toBe(0);
     c.keyUp("Space");
@@ -201,7 +201,6 @@ describe("gamepad", () => {
     const c = side();
     c.padUpdate(readPads([pad({ pressed: [Pad.Start] })], "side"), 0);
     expect(c.consumePause()).toBe(true);
-    // Still held: no second request.
     c.padUpdate(readPads([pad({ pressed: [Pad.Start] })], "side"), 16);
     expect(c.consumePause()).toBe(false);
     const nav: string[] = [];

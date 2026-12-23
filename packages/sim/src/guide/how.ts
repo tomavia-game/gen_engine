@@ -1,27 +1,12 @@
-/**
- * The `how` lines (GuideView.how): for each step the guide can show, the control and
- * the method in one plain sentence with the same control tokens hints use ({interact},
- * {attack}, {move}, {craft}, {build}, {map}...). The instruction says what and where;
- * this line says which button and what to do with it, so a first-time player never has
- * to guess. Open worlds only: the guide fills `how` only when `spec.open` is set.
- *
- * Keys follow guide/registry.ts: objective types, `gate:<kind>`, and `step:<what>` for
- * the steps the planner works back through. Every objective type and gate kind that an
- * open world can use has an entry here; the fleshing-out objectives (tail, discover,
- * tame, job, buy) get a plain default that their own systems may replace.
- */
 import type { Game } from "../game";
 import { HOW_GUIDES, type HowCtx, type HowGuide } from "./registry";
 import { rideWords } from "./ride";
 import { capitalize, indefinite } from "./words";
 
-/** Does the player fight with guns (the arsenal) rather than a swing? */
 const guns = (g: Game) => !!g.spec.open?.arsenal;
 
-/** "press {attack} to fire" or "hit it with {attack}" for the game's fighting. */
 const attackWords = (g: Game) => (guns(g) ? "Aim at it and press {attack} to fire" : "Hit it with {attack}");
 
-/** The vehicle an objective or gate is about (an id or a kind), for its words. */
 const rideRef = (h: HowCtx) => (h.o && ["drive", "steal", "race", "chase"].includes(h.o.type) ? h.o.ref : h.gate?.kind === "vehicle" ? h.gate.ref : "");
 
 const enterVehicle: HowGuide = (h) =>
@@ -51,8 +36,6 @@ const STEPS: Record<string, HowGuide> = {
   "step:place": () => "Press {build}, pick the block, aim at a free spot and press {attack} to place it.",
   "step:enter_vehicle": enterVehicle,
   "step:reach": reach,
-  // G2: a step inside a building from the street, or out of one.
-  // Doors take walkers only (logic/index.ts checkExits): a rider gets off first.
   "step:enter": ({ g, driving }) =>
     `${driving ? `${capitalize(rideWords(g).getOut)}, then walk` : "Walk"} through its door to go in. The marker shows the door.`,
   "step:leave": () => "Walk out through the door to go back outside.",
@@ -64,13 +47,11 @@ const OBJECTIVES: Record<string, HowGuide> = {
   defeat: fight,
   collect: () => "Walk over them to pick them up. Open containers with {interact}.",
   deliver: ({ name }) => `Carry it to ${name || "them"}, walk up and press {interact} to hand it over.`,
-  // By what the object is: some are used by walking onto them or by breaking them, not with a press.
   activate: ({ g, o }) => {
     const ref = o?.ref ?? "";
     const obj = g.spec.objects.find((x) => x.id === ref);
     switch (obj?.type ?? ref) {
       case "door": {
-        // A gated door opens by itself for whoever meets its gate; only a plain door takes a press.
         if (!obj?.gate) return "Stand next to it and press {interact}.";
         const key = obj.gate.kind === "key" ? g.spec.items.find((i) => i.id === obj.gate!.ref)?.name : "";
         return key ? `Walk up to it with the ${key}. It opens by itself.` : "Walk up to it. It opens by itself once you have what it needs.";
@@ -99,7 +80,6 @@ const OBJECTIVES: Record<string, HowGuide> = {
       ? `${w.Go} through each checkpoint in order. The next one is marked on the minimap.`
       : `Press {interact} beside ${indefinite(w.noun)} to ${w.getIn}, then ${w.go} through each checkpoint in order.`;
   },
-  // The person escorted, from the objective: the step's own name is where they are going.
   escort: ({ g, o, name }) => {
     const who = o ? g.spec.npcs.find((n) => n.id === o.ref)?.name ?? "" : name;
     const w = rideWords(g);
@@ -114,7 +94,6 @@ const OBJECTIVES: Record<string, HowGuide> = {
   craft: ({ name }) => `Press {craft} to open crafting, pick ${name || "it"} and make it.`,
   build: () => "Press {build}, pick the block, aim at a free spot and press {attack} to place it.",
   drive: enterVehicle,
-  // Fleshing-out objectives: plain defaults; the systems that implement them may replace these.
   tail: () => "Stay behind them, not too close and not too far. Keep out of their sight.",
   discover: ({ g }) => `Explore: walk or ${rideWords(g).go} somewhere new. Places you find appear on the map.`,
   tame: () => "Walk up slowly with the food it likes and press {interact} to feed it.",
@@ -137,20 +116,12 @@ const GATES: Record<string, HowGuide> = {
 
 let registered = false;
 
-/** Fill HOW_GUIDES with the engine's own lines (once). Entries a system registered already are kept. */
 export function registerHows(): void {
   if (registered) return;
   registered = true;
   for (const table of [STEPS, OBJECTIVES, GATES]) for (const k in table) HOW_GUIDES[k] ??= table[k]!;
 }
 
-/**
- * G2: steps other systems' describers write (route guides, item sources) carry no `how`
- * of their own. Their first words are engine-written and fixed, so the guide finds the
- * line by them: "Climb the ladder up to the roof" is `step:climb_up`, "Harvest the Wheat"
- * `step:harvest`. The keys are registered by the systems that own the steps (their
- * how.ts); a key nobody registered gives no line.
- */
 export const HOW_BY_VERB: readonly (readonly [RegExp, string])[] = [
   [/^Climb down /, "step:climb_down"],
   [/^Climb .* up to /, "step:climb_up"],
@@ -169,23 +140,15 @@ export const HOW_BY_VERB: readonly (readonly [RegExp, string])[] = [
   [/^(Drop back from|Catch up with) /, "step:tail"],
 ];
 
-/** The `how` key a step's instruction starts with, or "". */
 export function verbKey(text: string): string {
   for (const [re, key] of HOW_BY_VERB) if (re.test(text)) return key;
   return "";
 }
 
-/** For tests and callers outside the planner. */
 export function howLine(key: string, h: HowCtx): string {
   return HOW_GUIDES[key]?.(h) ?? "";
 }
 
-/**
- * What a step asks the player to do, so a `how` line is never shown with a step it does not
- * fit (a mining line under "Defeat 2 Tusk Boars"). Keys and the engine's own step words
- * (their first words are fixed: the planner and the describers write them) map to one
- * action each; a key or a line that maps to none fits anything.
- */
 export type StepAction = "fight" | "mine" | "craft" | "place" | "talk" | "reach" | "pickup" | "open" | "break" | "buy" | "vehicle" | "deliver";
 
 const KEY_ACTION: Record<string, StepAction> = {
@@ -219,18 +182,15 @@ const TEXT_ACTION: readonly (readonly [RegExp, StepAction])[] = [
   [/^Bring\b/, "deliver"],
 ];
 
-/** The action a `how` key is about, or "" for one that is not tied to a single action. */
 export function actionOfKey(key: string): StepAction | "" {
   return KEY_ACTION[key] ?? "";
 }
 
-/** The action a step's line asks for, read from its first words, or "" when they say none of these. */
 export function actionOfText(text: string): StepAction | "" {
   for (const [re, a] of TEXT_ACTION) if (re.test(text)) return a;
   return "";
 }
 
-/** Does a `how` key fit a step's line? Only a clash of two known actions is a misfit. */
 export function howFits(key: string, text: string): boolean {
   const a = actionOfKey(key);
   const b = actionOfText(text);
@@ -242,7 +202,6 @@ const ACTION_KEY: Record<StepAction, string> = {
   pickup: "step:pickup", open: "step:open", break: "step:break", buy: "step:buy", vehicle: "step:enter_vehicle", deliver: "deliver",
 };
 
-/** The `how` key for a step known only by its words: a system's own step (verbKey), else the action its first words name. */
 export function keyForText(text: string): string {
   const v = verbKey(text);
   if (v) return v;

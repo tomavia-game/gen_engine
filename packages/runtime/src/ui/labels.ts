@@ -1,4 +1,3 @@
-/** Player-facing words derived from the spec and state. Pure helpers. */
 import { Flag, vehicleWords, type EntityView, type GameSpec, type PlayerView, type SimState } from "@gen/spec";
 import type { Action } from "../input/bindings";
 import { humanize } from "./notices";
@@ -16,31 +15,25 @@ const OBJECT_VERBS: Record<string, string> = {
   checkpoint: "Rest", campfire: "Rest", pickup: "Take", push_block: "Push", pylon: "Use",
 };
 
-/** Joins the verb to the thing: "Rest at the campfire", not "Rest campfire". */
 const OBJECT_PREP: Record<string, string> = { checkpoint: "at", campfire: "at" };
 
 export interface InteractLabel {
-  /** Short verb for a touch button: "Talk", "Open". */
   verb: string;
   name: string;
-  /** What pressing the button does, to what: "Talk to Oriel", "Open chest", "Light brazier". */
   phrase: string;
 }
 
-/** The nearest thing the player can use right now. */
 export function interactTarget(state: SimState, spec: GameSpec): InteractLabel | null {
   const e = state.entities.find((x: EntityView) => (x.flags & Flag.Interactable) !== 0 && x.kind !== "player");
   if (!e) return null;
   if (e.kind === "npc") {
     const npc = spec.npcs.find((n) => n.id === e.ref);
-    // A shopkeeper with a job on offer opens the job first (the guide says "Talk to"), so the prompt says so too.
     const job = !!state.open?.markers.some((m) => m.entity === e.id && m.id.startsWith("mission:"));
     const shop = !!npc && !npc.dialogue && npc.shop.length > 0 && !job;
     const name = npc?.name ?? humanize(e.ref);
     return shop ? { verb: "Shop", name, phrase: `Shop with ${name}` } : { verb: "Talk", name, phrase: `Talk to ${name}` };
   }
   if (e.kind === "vehicle") {
-    // Open worlds: the guide says "Get in the Courier Van"; the prompt uses the same verb.
     const v = spec.vehicles?.find((x) => x.id === e.ref);
     const name = v?.name ?? humanize(e.ref);
     const getIn = vehicleWords(v?.kind).getIn;
@@ -53,12 +46,9 @@ export function interactTarget(state: SimState, spec: GameSpec): InteractLabel |
     return { verb: "Take", name, phrase: `Take ${name}` };
   }
   const obj = spec.objects.find((o) => o.id === e.ref);
-  // An object the world generator made for a beat (a treasure chest, a door) has no spec entry: its
-  // ref is an internal id ("pumpkin_field_chest_o5", #133); its variant is its type.
   const generated = !obj && /_o\d+$/.test(e.ref) && !!e.variant;
   const type = obj?.type ?? (generated ? e.variant : e.ref);
   const verb = OBJECT_VERBS[type] ?? "Use";
-  // A named object keeps its name ("Open Summit Gate"); a generic one reads as a plain noun ("Open chest").
   const name = obj?.name || humanize(type);
   const noun = obj?.name || name.toLowerCase();
   if (type === "portal" && obj?.text) {
@@ -69,19 +59,12 @@ export function interactTarget(state: SimState, spec: GameSpec): InteractLabel |
   return { verb, name, phrase: prep ? `${verb} ${prep} ${obj?.name ? noun : `the ${noun}`}` : `${verb} ${noun}` };
 }
 
-/**
- * Does the "!" bubble float over this entity? Over whatever the player can use now
- * (Flag.Interactable), except things the player built themselves (a placed bed, storage
- * box, torch or station: objects whose ref is a block id). Over those a "!" reads as a
- * new job or a warning; the HUD's interact prompt ("Use bed") already says what the key does.
- */
 export function interactBubble(e: Pick<EntityView, "flags" | "kind" | "ref">, spec: Pick<GameSpec, "blocks">): boolean {
   if ((e.flags & Flag.Interactable) === 0 || e.kind === "player") return false;
   if (e.kind === "object" && !!spec.blocks?.some((b) => b.id === e.ref)) return false;
   return true;
 }
 
-/** What an action does in this game, named after the weapon or ability behind it. */
 export function actionName(action: Action | "move" | "aim", spec: GameSpec, player: PlayerView): string {
   const weapon = (id: string) => spec.weapons.find((w) => w.id === id)?.name ?? (id ? humanize(id) : "");
   switch (action) {
@@ -104,7 +87,6 @@ export function actionName(action: Action | "move" | "aim", spec: GameSpec, play
   }
 }
 
-/** The action a hint or ability teaches, for showing its button. */
 export function actionForTopic(about: string | undefined): Action | "move" | null {
   switch (about) {
     case "move": return "move";
@@ -126,7 +108,6 @@ export function actionForTopic(about: string | undefined): Action | "move" | nul
   }
 }
 
-/** Collectible items with a goal, taken from a collect objective that names them. */
 export function collectibleGoal(spec: GameSpec, itemId: string): number {
   let goal = 0;
   for (const q of spec.quests) for (const s of q.stages) {

@@ -1,11 +1,3 @@
-/**
- * Registers the city system (C1 city depth: side jobs, property, selling, armour, being
- * busted; docs/FLESHOUT.md): its OpenSystem, its ids in the core tables (objectives job
- * and buy, triggers job_done and property_bought, condition owns, action give_property,
- * item kind armor), the property and job place kinds, the job kinds, the guide's
- * instructions for its objectives, the player damage hook (armour, arrests) and the
- * spawn veto around owned safehouses.
- */
 import { ACTION_IMPLS, COND_IMPLS, TRIGGER_IMPLS } from "../../logic";
 import { ITEM_KIND_IMPLS } from "../../logic/items";
 import { OBJECTIVE_IMPLS } from "../../logic/quests";

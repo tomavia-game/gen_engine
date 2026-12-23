@@ -29,7 +29,6 @@ describe("compile round trip", () => {
       expect(out.win).toEqual(spec.win);
       const errors = staticCheck(out).issues.filter((i) => i.severity === "error" && !i.fixed);
       expect(errors, JSON.stringify(errors, null, 1)).toEqual([]);
-      // Well-formed input needs no structural repairs beyond cosmetic ones.
       expect(repairs.filter((r) => /dropped|unreachable|could never/.test(r))).toEqual([]);
     });
   }
@@ -164,7 +163,6 @@ describe("compile repairs", () => {
     const a = base();
     const d = a.narrative!.dialogues![0]!;
     const ids = d.nodes.map((n) => n.id);
-    // A "thank you" entry with no condition written first, the quest entries after it.
     d.starts = [
       { node: ids[1]!, if: [] },
       { node: ids[0]!, if: [{ test: "flag", ref: "boss_down", op: "not", n: 0 }] },
@@ -235,11 +233,9 @@ describe("compile property: any in-schema authoring output yields a valid spec",
         expect(() => parseSpec(spec)).not.toThrow();
         const dangling = collectRefs(spec).filter((u) => !refExists(spec, u.table, u.ref));
         expect(dangling, `seed ${seed} (${view})`).toEqual([]);
-        // Structural soundness compile guarantees, as judged by @gen/verify (design-level issues are the repair loop's job).
         const checked = staticCheck(spec);
         const hard = checked.issues.filter((i) => !i.fixed && ["ref.missing", "ref.wrong_kind", "view.layout", "region.disconnected", "region.no_beats", "region.boss_beat_orphan", "region.multiple_boss_beats", "region.waves_missing", "boss.phase_order"].includes(i.code));
         expect(hard, `seed ${seed} (${view})`).toEqual([]);
-        // Deeper progression dead ends are the repair loop's job; degrade() must always clear unopenable gates.
         if (checked.issues.some((i) => i.code === "progress.gate_unsatisfiable")) {
           const report = { ok: false, issues: checked.issues, playtests: [], balance: {}, checklist: [], ms: 0 };
           const d = degrade(checked.spec, report).spec;

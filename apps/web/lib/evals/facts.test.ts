@@ -55,7 +55,6 @@ describe("method facts", () => {
   });
 
   it("names the games every compared line-up shipped in the ranking text, and changes no other sentence", () => {
-    // Line-up A shipped side and top, line-up B top only; B's earlier run is not compared.
     expect(f.commonGames).toEqual(["Top"]);
     const text = rankingText(f);
     expect(text[4]).toMatch(/^A rank compares runs over the same items and nothing else\./);

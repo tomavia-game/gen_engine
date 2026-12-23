@@ -1,10 +1,3 @@
-/**
- * Runs one suite for one subject and writes its result file.
- *
- * The file is rewritten after every item, so a run that is cut short keeps what it paid for
- * and `resume` continues it. A dry run uses fake models and a frozen clock: two dry runs of
- * the same inputs are identical except for `date`.
- */
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -22,17 +15,13 @@ import type { DryReplies, Suite, SuiteContext, SuiteItem } from "./suite";
 
 export interface RunOptions {
   reps?: number;
-  /** Only these item ids (a partial run; the result says which). */
   items?: string[];
   dry?: boolean;
-  /** Keep the finished items of an existing run file with the same id and run only the rest. */
   resume?: boolean;
   env?: Record<string, string | undefined>;
   roots?: Roots;
-  /** ISO start time and commit; given by tests, read from the clock and git otherwise. */
   date?: string;
   commit?: string;
-  /** Code and library the run depends on; read from git and the manifest otherwise (fixed strings in a dry run). */
   provenance?: Provenance;
   log?: (line: string) => void;
 }
@@ -47,7 +36,6 @@ function commitOf(): string {
   }
 }
 
-/** The fake router of a dry run: replies come from the suite, nothing is spent or recorded. */
 function dryModels(replies: DryReplies): Models {
   const need = <T>(v: T | undefined, what: string): T => {
     if (!v) throw new Error(`dry run: the suite gave no fake ${what} reply`);
@@ -62,7 +50,6 @@ function dryModels(replies: DryReplies): Models {
   };
 }
 
-/** Credentials a real run needs. Anthropic is refused outright without a key: the router would quietly use a stand-in. */
 export function missingCredentials(subject: SubjectDef, env: Record<string, string | undefined>): string | undefined {
   const need = providersOf(subject);
   if (need.has("anthropic") && !(env.ANTHROPIC_API_KEY || env.ANTHROPIC_AUTH_TOKEN)) return "this subject needs Claude, which runs only in the evals workflow (push evals/request)";
@@ -112,7 +99,6 @@ export async function runSuite(suite: Suite, subject: SubjectDef, opts: RunOptio
   const kept = new Map<string, EvalItem>();
   if (opts.resume && existsSync(file)) {
     const old = readRun(file);
-    // Items made on other code or another library would mix two versions under one recorded one: run them again.
     const same = old.inputs.hash === run.inputs.hash && old.inputs.code === run.inputs.code && old.inputs.library === run.inputs.library;
     if (same) {
       for (const it of old.items) if (it.ok) kept.set(`${it.item}#${it.rep}`, it);
@@ -172,7 +158,6 @@ export async function runSuite(suite: Suite, subject: SubjectDef, opts: RunOptio
         const out = await suite.run(ctx, job.item, job.rep);
         it = { item: job.item.id, rep: job.rep, ...out, seconds: round(out.seconds ?? (ctx.now() - s0) / 1000, 2), usd: round(out.usd, 5) };
       } catch (err) {
-        // A suite reports a model's failure as ok: false itself; reaching here is a crash in the harness or the product code.
         it = { item: job.item.id, rep: job.rep, ok: false, seconds: round((ctx.now() - s0) / 1000, 2), usd: 0, metrics: {}, error: `crashed: ${String((err as Error)?.stack ?? err).slice(0, 1500)}` };
       }
       done.push(it);

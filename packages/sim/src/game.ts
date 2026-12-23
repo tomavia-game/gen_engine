@@ -1,8 +1,3 @@
-/**
- * Game: the Sim implementation. Owns GameData (all saved state) plus derived
- * caches (grid, spatial hash, id map). Systems live in their own modules and
- * receive the Game as context; see ARCHITECTURE.md for the per-tick order.
- */
 import {
   Button, DT, Flag, NO_INPUT, SIDE, TOP, XP, sideEnvelope, type Area, type BuiltWorld, type GameSpec, type InputFrame,
   type Injection, type Sim, type SimEvent, type SimOptions, type SimState,
@@ -34,7 +29,6 @@ import { advanceTells } from "./ai/helpers";
 import { refreshGuide } from "./guide";
 import { hintText, openingLessons, pumpHints, queueHint } from "./guide/hints";
 import { openBlockAt, openEntity, openInject, openModes, openPrePlayer, openSync, openUi, openWorld } from "./open/systems";
-// Open-world systems register themselves on import (no-ops for games without spec.open).
 import "./open/register";
 
 const SAVE_VERSION = 1;
@@ -47,20 +41,17 @@ export class Game implements Sim {
   area!: Area;
   grid!: Grid;
   spatial!: Spatial;
-  /** Room index per tile (-1 none), rebuilt on area load. */
   roomGrid!: Int16Array;
   byId = new Map<number, Entity>();
   platforms: Entity[] = [];
   player!: Entity;
   events: SimEvent[] = [];
   input: InputFrame = NO_INPUT;
-  /** Scaled seconds this tick (0 during hit-stop). */
   dt = DT;
   mods: Mods = {};
   moveSpeed = 6;
   env = sideEnvelope({ speed: 3, jump: 3 }, []);
   wstats: (WeaponStats | null)[] = [null, null, null];
-  /** Reusable query buffers. */
   q: Entity[] = [];
   q2: Entity[] = [];
   q3: Entity[] = [];
@@ -85,8 +76,6 @@ export class Game implements Sim {
   get state(): SimState {
     return this.d.state;
   }
-
-  /* ------------------------------------------------------------- setup */
 
   private freshData(seed: number): GameData {
     const spec = this.spec;
@@ -141,7 +130,6 @@ export class Game implements Sim {
     };
   }
 
-  /** Recompute derived player numbers after upgrades, abilities or weapons change. */
   recalcPlayer(heal = false): void {
     const s = this.d.state.player;
     if (this.player) s.hp = this.player.hp;
@@ -181,8 +169,6 @@ export class Game implements Sim {
     for (const about of openingLessons(this)) queueHint(this, about);
     pumpHints(this);
   }
-
-  /* ----------------------------------------------------------- helpers */
 
   get side(): boolean {
     return this.spec.meta.view === "side";
@@ -234,7 +220,6 @@ export class Game implements Sim {
     console.warn(`[sim] ${msg}`);
   }
 
-  /** Show a one-time tutorial hint. The text is the engine's own (guide/hints.ts) unless given. */
   hint(about: string, text?: string): void {
     if (this.d.hints.includes(about)) return;
     const t = text ?? hintText(this, about);
@@ -249,7 +234,6 @@ export class Game implements Sim {
     logicSignal(this, type, ref, n);
   }
 
-  /** Centre of an entity's body (side: middle of the box above the feet). */
   cx(e: Entity): number {
     return e.x;
   }
@@ -260,8 +244,6 @@ export class Game implements Sim {
   roomOf(x: number, y: number): string {
     return roomAt(this, x, y);
   }
-
-  /* ---------------------------------------------------------- entities */
 
   add(e: Entity): Entity {
     (this.d.state.entities as Entity[]).push(e);
@@ -285,7 +267,6 @@ export class Game implements Sim {
     e.alive = false;
   }
 
-  /** Drop removed entities from the live list. */
   compact(): void {
     const list = this.d.state.entities as Entity[];
     let j = 0;
@@ -300,8 +281,6 @@ export class Game implements Sim {
     list.length = j;
   }
 
-  /* ------------------------------------------------------------- step */
-
   step(input: InputFrame): void {
     if (input.ui && this.spec.open && openUi(this, input.ui)) input = { ...input, ui: undefined };
     this.input = input;
@@ -310,7 +289,6 @@ export class Game implements Sim {
     s.tick++;
     openModes(this);
     handleModes(this);
-    // A held ending (#155) never waits longer than END_HOLD_TICKS.
     if (d.pendingEnd && s.tick - d.pendingEnd.tick >= END_HOLD_TICKS) releaseEnd(this, true);
     if (s.mode === "playing") this.worldTick();
     else s.timeScale = s.mode === "transition" ? 1 : 0;
@@ -318,7 +296,6 @@ export class Game implements Sim {
     this.syncViews();
   }
 
-  /** Remember presses even during hit-stop, so buffered inputs survive it. */
   private capturePresses(): void {
     const P = this.d.pl;
     if (this.pressed(Button.Jump)) P.jumpBuf = SIDE.jumpBufferTime;
@@ -353,14 +330,11 @@ export class Game implements Sim {
     updateRooms(this);
     this.spatial.rebuild(list);
 
-    // 1. platforms and moving solids carry their riders first
     for (let i = 0; i < this.platforms.length; i++) updatePlatform(this, this.platforms[i]!);
-    // 2. player (open-world systems may take over, e.g. while driving)
     const driven = openPrePlayer(this);
     if (!driven) updatePlayer(this);
     updateWeapons(this);
     if (!driven) interactPass(this);
-    // 3. everything else
     const n = list.length;
     for (let i = 0; i < n; i++) {
       const e = list[i]!;
@@ -393,16 +367,12 @@ export class Game implements Sim {
       if (e.alive && (e.burnT > 0 || e.chillT > 0 || e.poisonT > 0 || e.stunT > 0 || e.invulnT > 0)) tickStatus(this, e);
     }
     tickStatus(this, this.player);
-    // 4. contact damage after everyone moved
     contactDamage(this);
-    // 5. open-world systems, then rules, quests, waves, win and lose
     openWorld(this);
     logicTick(this);
     updateCamera(this);
     this.compact();
   }
-
-  /* ------------------------------------------------------------- views */
 
   syncViews(): void {
     const s = this.d.state;
@@ -421,8 +391,6 @@ export class Game implements Sim {
     refreshGuide(this);
     openSync(this);
   }
-
-  /* --------------------------------------------------------------- api */
 
   drainEvents(): SimEvent[] {
     const out = this.events;
@@ -445,7 +413,6 @@ export class Game implements Sim {
   load(saved: string): void {
     const data = JSON.parse(saved) as GameData;
     if (data.v !== SAVE_VERSION) throw new Error(`sim: save version ${data.v} not supported`);
-    // Keep the live state and entity array identities stable for consumers holding them.
     const liveState = this.d.state;
     const liveList = liveState.entities as Entity[];
     const loadedList = data.state.entities as Entity[];
@@ -469,18 +436,15 @@ export class Game implements Sim {
     return t === 1 || t === 7;
   }
 
-  /** Open world: block id at a tile of the current area after edits, "" for none (S4 survival answers). */
   blockAt(x: number, y: number): string {
     return openBlockAt(this, x, y);
   }
 
-  /** Player team helper for systems. */
   isHostileTo(a: Entity, b: Entity): boolean {
     return a.team !== b.team && a.team !== Team.Neutral && b.team !== Team.Neutral;
   }
 }
 
-/** Events that change nothing the guide reads; every other event marks it for a recompute. */
 const COSMETIC: Partial<Record<SimEvent["t"], true>> = {
   hit: true, player_hurt: true, blocked: true, move_fx: true, attack: true, shoot: true, tell: true, explosion: true,
   shake: true, hitstop: true, flash: true, hint: true, toast: true, ambience: true,

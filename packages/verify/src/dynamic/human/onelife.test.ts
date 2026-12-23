@@ -1,11 +1,3 @@
-/**
- * One life (#222, study 2026-12-16, paper-fox): in a permadeath game the human verdict is about the whole run. The
- * stored game shipped although its average profile lost the run in the Ink Study (one fall, which the "balanced"
- * region limit of one fall let pass) and the ladder softened a boss nobody struggled with. Now a single fall outside
- * a boss fight is too many: that place's enemies are eased, the whole run is played again, and a run that still does
- * not finish is not shipped as proven (human.run_lost, an error). Also #235 (oasis-keepers): the waves of a boss's
- * arena that are too hard for the relaxed newcomer are eased, not only the boss.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSpec, type VerifyReport } from "@gen/spec";
@@ -21,15 +13,12 @@ describe("one life: the run, not the boss (#222)", () => {
     expect(spec.lose.death).toBe("permadeath");
     const { report } = await verify(spec);
     const ink = report.human!.regions.find((r) => r.id === "ink_study")!;
-    // One fall in one life is too many.
     expect(ink.falls).toBe(1);
     expect(ink.verdict).toBe("hard");
-    // Played again with the Ink Study eased once, the run finishes (the lost case is onelife.lost.test.ts).
     expect(codes(report)).toContain("human.run_eased");
     expect(codes(report)).not.toContain("human.run_lost");
     expect(codes(report)).not.toContain("human.stuck");
     for (const e of spec.regions.find((r) => r.id === "ink_study")!.enemies) expect(report.balance[`${e.enemy}.damage`] ?? 1, e.enemy).toBeLessThan(1);
-    // The Shredder, beaten on the first try, keeps its numbers.
     expect(Object.keys(report.balance).filter((k) => k.startsWith("the_shredder."))).toEqual([]);
     expect(report.human!.verdict).toBe("ok");
     expect(report.human!.line).not.toMatch(/lost the game/);
@@ -45,11 +34,9 @@ describe("waves in a boss's arena (#235)", () => {
     expect(waves.message).toContain("Its enemies' damage is now");
     const region = spec.regions.find((r) => r.id === "signal_tower_dunes")!;
     expect(region.boss).toBeTruthy();
-    // The arena's own enemies are eased; what Simoom summons is its fight's (never eased here, #260).
     const summons = new Set(spec.bosses.find((b) => b.id === region.boss)!.phases.flatMap((p) => p.attacks.map((a) => a.minion)).filter(Boolean));
     for (const e of region.enemies.filter((x) => !summons.has(x.enemy))) expect(report.balance[`${e.enemy}.damage`] ?? 1, e.enemy).toBeLessThan(1);
     for (const m of summons) expect(report.balance[`${m}.damage`] ?? 1, m).toBe(1);
-    // Never harder: no key above what the stored game shipped, the boss's own included.
     for (const [k, v] of Object.entries(report.balance)) if (k in raw.balance) expect(v, k).toBeLessThanOrEqual(raw.balance[k]!);
   }, 600_000);
 });

@@ -1,33 +1,18 @@
-/**
- * Scene lighting per LIGHTING id and palette: hemisphere and ambient fill
- * from the palette, a key light (the sun or moon) with a shadow map that
- * follows the player, and a fixed pool of point lights handed each frame to
- * the strongest nearby sources (player lantern, emissive props, projectiles,
- * explosions). A fixed pool keeps the shader count stable: three recompiles
- * materials whenever the number of lights changes.
- */
 import * as THREE from "three";
 import type { Palette } from "@gen/design";
 import { hex, mix, mul, scale } from "../assets/color";
 import { noise1 } from "../assets/hash";
 
 export interface Preset3 {
-  /** Overall ambient (hemisphere) strength. */
   ambient: number;
-  /** Key light strength and its elevation in degrees. */
   key: number;
   elev: number;
-  /** Key azimuth: degrees from north, clockwise (light coming from that side). */
   azim: number;
-  /** Player lantern radius in tiles (0 for none) and strength. */
   lantern: number;
   lanternI: number;
-  /** Fog: start and end distance beyond the focus point (camera distance is added), in tiles. */
   fogNear: number;
   fogFar: number;
-  /** How far toward black the fog and sky go. */
   dim: number;
-  /** Point light strength for props. */
   props: number;
   night: boolean;
 }
@@ -57,7 +42,6 @@ export interface LightReq {
   r: number;
   color: number;
   i: number;
-  /** Higher wins a pool slot. */
   prio: number;
   flicker?: number;
 }
@@ -71,7 +55,6 @@ export class Lighting {
   preset: Preset3;
   fogColor = new THREE.Color();
   private time = 0;
-  /** Unit vector toward the key light; open worlds set it from the clock. */
   readonly keyDir = new THREE.Vector3();
 
   constructor(private palette: Palette, id: string, readonly quality: "low" | "high") {
@@ -108,7 +91,6 @@ export class Lighting {
     const amb = hex(palette.ambient);
     const sky = mix(hex(palette.sky[1]), amb, 0.5);
     const ground = mix(hex(palette.shadow), hex(palette.mid), 0.35);
-    // Night and dark keep a readable floor tinted by the palette's shadow.
     const nightCast = p.night ? mix(hex(palette.sky[0]), 0x5a6fb0, 0.4) : 0xffffff;
     this.hemi.color.set(mul(sky, mix(0xffffff, nightCast, p.night ? 0.6 : 0)));
     this.hemi.groundColor.set(ground);
@@ -117,9 +99,7 @@ export class Lighting {
     this.key.color.set(keyCol);
     this.key.intensity = p.key;
     const el = (p.elev * Math.PI) / 180, az = (p.azim * Math.PI) / 180;
-    // Direction toward the light: azimuth measured from north (-Z) clockwise (+X).
     this.keyDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
-    // Fog: the palette haze, pulled toward the sky's shadow at night.
     this.fogColor.set(mix(hex(palette.haze), mix(hex(palette.sky[0]), 0x000000, 0.5), p.dim));
   }
 
@@ -132,7 +112,6 @@ export class Lighting {
     this.reqs.push(r);
   }
 
-  /** Assign pool lights to the best requests near the focus point; place the key light's shadow over it. */
   end(fx: number, fy: number): void {
     const R = 24;
     const near = this.reqs.filter((q) => Math.abs(q.x - fx) < R + q.r && Math.abs(q.y - fy) < R + q.r);
@@ -150,8 +129,6 @@ export class Lighting {
       p.position.set(q.x, q.h, q.y);
       p.color.set(q.color);
       p.distance = q.r * 1.25;
-      // Linear falloff with a smooth cutoff at `distance`: intensity scales with the radius so a light of
-      // r tiles brings ground at about a third of r up to its painted brightness (i = 1).
       p.intensity = q.i * f * Math.PI * Math.max(1.2, q.r * 0.32);
     }
     this.key.target.position.set(fx, 0, fy);
@@ -159,7 +136,6 @@ export class Lighting {
     this.key.target.updateMatrixWorld();
   }
 
-  /** Softer colour for a light, so complementary ground does not band. */
   static soft(c: number): number {
     return mix(c, 0xffffff, 0.3);
   }

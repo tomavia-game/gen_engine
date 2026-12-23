@@ -4,7 +4,6 @@ import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { earlyKeys } from "@gen/verify";
 import { settleKeySources } from "./keysource";
 
-/** The survival reference game with Fog and Rye's shape: the mission hands out the key, and a chest holds one too. */
 function strongbox(): GameSpec {
   const raw = structuredClone(OPEN_FIXTURES.open_sundered_vale!) as GameSpec;
   raw.quests.find((q) => q.id === "q5_sunkey")!.rewards.push({ do: "give_item", ref: "sunkey", n: 1, at: "", text: "" });

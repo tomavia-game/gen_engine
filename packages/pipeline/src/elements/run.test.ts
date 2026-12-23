@@ -1,8 +1,3 @@
-/**
- * The whole pipeline with fake models and elements on: the encounters stage is
- * shown the shortlist, its answer gives an enemy a library behaviour by id,
- * compile inlines it, and the game verifies with the behaviour still in it.
- */
 import { describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { BEHAVIOR_ELEMENTS } from "@gen/design";
@@ -21,7 +16,6 @@ describe("a game made with a library behaviour", () => {
   for (const name of ["side_emberwake", "top_lanternfox"] as const) {
     it(`${name}: the encounters stage sees the shortlist, and the game verifies with the element in it`, async () => {
       const spec: GameSpec = FIXTURES[name]!;
-      // The first offered element that fits one of the fixture's enemies (not the spawner nest).
       let chosen: { id: string; enemy: string } | null = null;
       let encountersReq: JsonRequest | null = null;
       const pick = (req: JsonRequest) => {

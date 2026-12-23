@@ -1,10 +1,3 @@
-/**
- * Plain instructions for the open-world objectives (docs/OPENWORLD.md,
- * Missions), in the same voice as the engine's instruction composer: a verb,
- * the target's exact name and its place. Used by the text pass (briefings,
- * the first step, templates) so open-world games are described as precisely
- * as regional ones. The live in-game instruction is the sim's (S5).
- */
 import { gameVehicleWords, inPlace, personInSentence, placeInSentence, plural, vehicleKindOf, vehicleWords, type GameSpec, type Objective, type Quest } from "@gen/spec";
 
 type Spec = GameSpec;
@@ -16,27 +9,20 @@ const landmark = (spec: Spec, id: string) => {
   }
   return undefined;
 };
-/** A landmark with its district ("Pier Four in Harbor Row", "Lighthouse Point on the Breakwater"), or a region. */
 const placeName = (spec: Spec, id: string) => {
   const l = landmark(spec, id);
   if (l) return `${placeInSentence(l.name)} ${inPlace(l.region)}`;
   const r = spec.regions.find((x) => x.id === id);
   return r ? placeInSentence(r.name) : "";
 };
-/**
- * " at Pier Four in Harbor Row", or only " in Harbor Row" when the landmark carries the thing's own name
- * ("Buy the Quay Loft in the Old Quarter", not "at Quay Loft"); "" for an unknown landmark.
- */
 const namedPlace = (spec: Spec, id: string, name: string) => {
   const l = landmark(spec, id);
   if (!l) return "";
   return l.name.toLowerCase().replace(/^the /, "") === name.toLowerCase().replace(/^the /, "") ? ` ${inPlace(l.region)}` : ` at ${placeName(spec, id)}`;
 };
 const the = (name: string) => (/^(the|a|an)\s/i.test(name) ? name : `the ${name}`);
-/** "3 Oak Logs", "1 Stone"; a name already ending in s is kept. */
 const many = (n: number, name: string, siblings: readonly string[] = []) => (n === 1 ? `${n} ${name}` : `${n} ${plural(name, siblings)}`);
 
-/** The instruction for an open-world objective, or "" for any other objective type. */
 export function openStepPhrase(spec: Spec, o: Objective): string {
   const n = Math.max(1, o.n || 1);
   const to = o.to ? placeName(spec, o.to) : "";
@@ -45,7 +31,6 @@ export function openStepPhrase(spec: Spec, o: Objective): string {
   switch (o.type) {
     case "escape": {
       const f = (spec.factions ?? []).find((x) => x.id === (o.ref || spec.open?.wanted.faction));
-      // Short: quest titles are rebuilt from this line when a model's title fails the checks.
       return f ? `Escape ${the(f.name)}` : "Escape the pursuit";
     }
     case "chase": {
@@ -82,11 +67,9 @@ export function openStepPhrase(spec: Spec, o: Objective): string {
       return `Build ${n > 1 ? many(n, block?.name ?? "block") : the(block?.name ?? "block")} at ${where}`;
     }
     case "drive": {
-      // The verb follows the ride (VEHICLE_WORDS): "Ride to" on a mount, "Sail to" in a boat.
       const kind = vehicleKindOf(spec, o.ref);
       return `${(kind ? vehicleWords(kind) : gameVehicleWords(spec)).Go} to ${to || "the destination"}`;
     }
-    // The fleshed-out objectives (docs/FLESHOUT.md), in the words of the sim's guide (open/*/guide.ts).
     case "tail": {
       const npc = spec.npcs.find((x) => x.id === o.ref);
       return `Follow ${npc ? personInSentence(npc.name) : "them"}${to ? ` to ${to}` : ""} without being seen`;
@@ -125,19 +108,16 @@ export function openStepPhrase(spec: Spec, o: Objective): string {
   }
 }
 
-/** What one unit of a side job is called, by kind (one and many). */
 const JOB_UNIT: Record<string, [string, string]> = {
   taxi: ["fare", "fares"], courier: ["delivery", "deliveries"], supply: ["delivery", "deliveries"],
   vigilante: ["target", "targets"], bounty: ["target", "targets"], rampage: ["target", "targets"], hunt: ["hunt", "hunts"],
 };
 const indefinite = (name: string) => (/^(the|a|an)\s/i.test(name) ? name : `${/^[aeiou]/i.test(name) ? "an" : "a"} ${name}`);
 
-/** The npc who offers a mission on the map, if any. */
 export function missionGiver(spec: Spec, q: Quest): Spec["npcs"][number] | undefined {
   return q.mission?.giver ? spec.npcs.find((n) => n.id === q.mission!.giver) : undefined;
 }
 
-/** The first mission a new player is offered: a main mission with no requirements. */
 export function firstMission(spec: Spec): Quest | undefined {
   const ms = spec.quests.filter((q) => q.mission);
   return ms.find((q) => q.main && !q.mission!.requires.length) ?? ms.find((q) => !q.mission!.requires.length) ?? ms[0];

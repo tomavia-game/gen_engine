@@ -1,11 +1,6 @@
-/**
- * Run-based structures: roguelite chambers, survivor arenas, twin-stick
- * shooting and run-and-gun.
- */
 import { card, type PatternCard } from "./card";
 
 export const RUN_CARDS: readonly PatternCard[] = [
-  /* ------------------------------------------------------------ roguelite */
   card({
     id: "chamber_run_rhythm",
     title: "Fight, choose, fight, rest, boss",
@@ -63,7 +58,6 @@ export const RUN_CARDS: readonly PatternCard[] = [
       "Full heals after every room; damage stops mattering and the run loses tension.",
   }),
 
-  /* ------------------------------------------------------- survivor arena */
   card({
     id: "survivor_power_curve",
     title: "From fragile to unstoppable in fifteen minutes",
@@ -121,7 +115,6 @@ export const RUN_CARDS: readonly PatternCard[] = [
       "Elites with precise ranged patterns amid a crowd; the player cannot read them.",
   }),
 
-  /* ----------------------------------------------------------- twin-stick */
   card({
     id: "twin_stick_spacing",
     title: "Shoot one way, move another",
@@ -151,7 +144,6 @@ export const RUN_CARDS: readonly PatternCard[] = [
       "Weapons that differ only in damage or colour.",
   }),
 
-  /* ---------------------------------------------------------- run and gun */
   card({
     id: "run_and_gun_forward_pressure",
     title: "Always moving forward, always shooting",

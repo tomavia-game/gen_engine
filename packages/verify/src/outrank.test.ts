@@ -68,19 +68,15 @@ describe("the sim outranks the solver when every whole run won", () => {
     const two = structuredClone(spec);
     two.quests.push({ ...structuredClone(two.quests[0]!), id: "lamp_errand", main: true, auto: false });
     const never = (): Issue => ({ code: "quest.stage_unreachable", severity: "error", path: "quests[1]", message: "Quest lamp_errand never starts: nothing starts it." });
-    // The bots won and completed the win quest, not lamp_errand: the claim stands.
     const kept = report([never()], [run()]);
     outrankSolver(two, kept, world);
     expect(codes(kept)).toEqual(["quest.stage_unreachable:error"]);
-    // A run that completed lamp_errand disproves it.
     const done = report([never()], [run({ questsDone: [win, "lamp_errand"] })]);
     outrankSolver(two, done, world);
     expect(codes(done)).toEqual(["verify.solver_disagrees:warn"]);
-    // "quest x never progresses" with no path to a quest: no target, the claim stands.
     const lost = report([{ code: "quest.stage_unreachable", severity: "error", path: "", message: `quest ${win} never progresses` }], [run()]);
     outrankSolver(two, lost, world);
     expect(codes(lost)).toEqual(["quest.stage_unreachable:error"]);
-    // A win claim that names no quest it can identify stands too.
     const vague = report([claim("win.unreachable", "The win condition (flag lamps_lit) can never be met: no order of play reaches it.")], [run()]);
     outrankSolver(two, vague, world);
     expect(codes(vague)).toEqual(["win.unreachable:error"]);

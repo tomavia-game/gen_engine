@@ -52,7 +52,6 @@ describe("svg reader and rules", () => {
 
 describe("raster measures", () => {
   it("counts edges, colours, entropy and what lies inside a box", () => {
-    // 4x4: left half opaque black, right half transparent.
     const data = new Uint8Array(4 * 4 * 4);
     for (let y = 0; y < 4; y++) for (let x = 0; x < 2; x++) data.set([0, 0, 0, 255], (y * 4 + x) * 4);
     const img = { width: 4, height: 4, data };
@@ -61,7 +60,6 @@ describe("raster measures", () => {
     expect(s.colours).toBe(1);
     expect(s.entropy).toBe(0);
     expect(insideShare(img, 0, 0, 1, 4)).toBe(0.5);
-    // A white square on transparency has a bright rim: its edge pixels count.
     const white = new Uint8Array(4 * 4 * 4).fill(255);
     expect(rasterStats({ width: 4, height: 4, data: white }).edgeDensity).toBeGreaterThan(0);
   });
@@ -83,7 +81,6 @@ describe("measureSvg", () => {
   });
 
   it("measures how much of a drawing falls outside its box", async () => {
-    // A rectangle from x = 64 to 192: half of it lies outside the box.
     const m = await measureSvg(`${head}<rect x="64" y="32" width="128" height="64" fill="#2f6b4f"/></svg>`, PAL);
     expect(m.metrics.insideShare).toBeCloseTo(0.5, 1);
     expect(m.metrics.validRenders).toBe(1);

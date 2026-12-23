@@ -1,9 +1,3 @@
-/**
- * Resolved sample bundles for the hand-written fixtures in @gen/spec, built
- * with the offline resolver against the real library (no API calls):
- *   tsx scripts/build-samples.ts [library base URL]
- * Writes examples/fixture_<name>/bundle.json and report.json.
- */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

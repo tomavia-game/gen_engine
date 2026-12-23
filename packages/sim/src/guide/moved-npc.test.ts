@@ -1,9 +1,3 @@
-/**
- * A talk step names where the NPC stands now (issue #74). After an escort the NPC stays where the
- * player took them; the guide once worded the place from the NPC's home (its spawn point) and sent
- * the player back across the map: "Talk to Nell at the Glass Plaza in Neon Mile" while Nell stood
- * at the Drip Loft in Lantern Ring.
- */
 import { Quest } from "@gen/spec";
 import { describe, expect, it } from "vitest";
 import type { Entity } from "../entity";
@@ -22,8 +16,6 @@ function game(inside = false): Game {
   const home = a.anchors.larkspur_house!;
   a.anchors.start = { x: home.x + 2, y: home.y + 1 };
   if (inside) {
-    // Gull Hall as an enterable building: its landmark also has an anchor inside, in an area listed before the
-    // open map (as a generated world can), so the guide's first-found point for it is not on the open map.
     const room = { ...structuredClone(world.areas.nightjar_tower!), id: "int_gull_hall", anchors: { gull_hall: { x: 7, y: 5 } } };
     world.areas = { int_gull_hall: room, ...world.areas };
   }
@@ -38,7 +30,6 @@ describe("talking to an NPC who has moved (#74)", () => {
   it.each([false, true])("names the landmark the NPC stands at now, and the target is the NPC there (landmark with an inside: %s)", (inside) => {
     const g = game(inside);
     expect(instruction(g)).toBe("Talk to Ines Larkspur at Larkspur House in Palm Heights.");
-    // Taken to Gull Hall (as an escort leaves her), with the player beside her.
     const hall = g.area.anchors.gull_hall!;
     const ines = (g.state.entities as Entity[]).find((e) => e.kind === "npc" && e.ref === "ines_larkspur")!;
     ines.x = hall.x + 1;
@@ -57,7 +48,6 @@ describe("talking to an NPC who has moved (#74)", () => {
     const g = game();
     const ines = (g.state.entities as Entity[]).find((e) => e.kind === "npc" && e.ref === "ines_larkspur")!;
     const hall = g.area.anchors.gull_hall!;
-    // Between landmarks in Harbor Row: no place name close enough, so the district alone.
     const a = g.area;
     const far = (x: number, y: number) => Object.keys(a.anchors).every((k) => !g.spec.regions.some((r) => r.landmarks.some((l) => l.id === k)) || Math.abs(a.anchors[k]!.x - x) >= 8 || Math.abs(a.anchors[k]!.y - y) >= 8);
     let spot = { x: hall.x, y: hall.y };

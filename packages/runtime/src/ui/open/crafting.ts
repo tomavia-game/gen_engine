@@ -1,8 +1,3 @@
-/**
- * The crafting screen's model: recipes grouped by the station they need, craftable
- * ones first, each with what is missing in plain words. Pure, from the spec, the
- * inventory and `OpenView.recipes` (which says whether a station is in reach).
- */
 import type { GameSpec, RecipeView } from "@gen/spec";
 import { humanize } from "../notices";
 
@@ -17,11 +12,8 @@ export interface RecipeRow {
   recipe: RecipeView;
   name: string;
   inputs: InputLine[];
-  /** How many times it can be made from what is held (ignores the station). */
   max: number;
-  /** Can be made right now: inputs held and the station (if any) in reach. */
   ready: boolean;
-  /** One plain sentence on why not, or what it is for when ready. */
   status: string;
 }
 
@@ -35,7 +27,6 @@ export interface RecipeGroup {
 const itemName = (spec: GameSpec, id: string) => spec.items.find((i) => i.id === id)?.name ?? humanize(id);
 export const blockName = (spec: GameSpec, id: string) => spec.blocks?.find((b) => b.id === id)?.name ?? humanize(id);
 
-/** "a Furnace", "an Anvil". */
 export function withArticle(name: string): string {
   return /^[aeiou]/i.test(name) ? `an ${name}` : `a ${name}`;
 }
@@ -58,7 +49,6 @@ export function recipeRow(spec: GameSpec, inv: Record<string, number>, r: Recipe
   return { recipe: r, name: itemName(spec, r.item), inputs, max, ready: can && (!r.station || r.near), status };
 }
 
-/** Recipes grouped by station: by hand first, then stations in reach, then the rest; ready rows first. */
 export function recipeGroups(spec: GameSpec, inv: Record<string, number>, recipes: readonly RecipeView[]): RecipeGroup[] {
   const by = new Map<string, RecipeGroup>();
   for (const r of recipes) {
@@ -83,11 +73,9 @@ export interface ItemCell {
   n: number;
   kind: string;
   desc: string;
-  /** Block items can be placed in build mode. */
   placeable: boolean;
 }
 
-/** Inventory as a grid: tools and placeable blocks first, then materials, then the rest; currency excluded. */
 export function inventoryCells(spec: GameSpec, inv: Record<string, number>): ItemCell[] {
   const order: Record<string, number> = { tool: 0, weapon: 1, block: 2, material: 3, heal: 4, consumable: 4, ammo: 5, key: 6, quest: 7 };
   const cells: ItemCell[] = [];

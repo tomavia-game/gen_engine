@@ -1,26 +1,18 @@
-/**
- * Side-view reachability: a search over standable surfaces using the same
- * conservative jump model the generators use (80% of the envelope), with arc
- * collision against the grid. Ladders, swimmable water, wall-jump shafts and
- * lifts are "climb" cells the player can move through freely.
- */
 import { Tile, type Area, type Spawn } from "@gen/spec";
 import { arcsOf, landingIndex, type Jumper } from "../physics";
 
 export interface SideState {
   abilities: Set<string>;
-  /** Doors (by uid) that are closed. */
   closed: Set<string>;
 }
 
 export interface Reach {
-  /** Reachable stand cells: key y*w+x, meaning feet on row y in column x. */
   stand: Set<number>;
   climb: Set<number>;
   w: number;
 }
 
-const BODY_H = 2; // cells a standing body needs above its feet
+const BODY_H = 2;
 
 export function sideReach(area: Area, j: Jumper, st: SideState, from: { x: number; y: number }): Reach {
   const { w, h } = area;
@@ -28,9 +20,8 @@ export function sideReach(area: Area, j: Jumper, st: SideState, from: { x: numbe
   const pound = st.abilities.has("ground_pound");
   const walljump = st.abilities.has("wall_jump");
 
-  // Cell classes.
   const blocked = new Uint8Array(w * h);
-  const support = new Uint8Array(w * h); // 1 solid-ish, 2 one-way, 3 breakable
+  const support = new Uint8Array(w * h);
   const climbable = new Uint8Array(w * h);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
@@ -38,7 +29,7 @@ export function sideReach(area: Area, j: Jumper, st: SideState, from: { x: numbe
       const t = area.tiles[i]!;
       if (t === Tile.Solid) { blocked[i] = 1; support[i] = 1; }
       else if (t === Tile.OneWay) support[i] = 2;
-      else if (t === Tile.Breakable) support[i] = 3; // body may pass: attacks break it sideways
+      else if (t === Tile.Breakable) support[i] = 3;
       else if (t === Tile.Hazard) blocked[i] = 1;
       else if (t === Tile.Water) { if (swim) climbable[i] = 1; else blocked[i] = 1; }
       else if (t === Tile.Ladder) climbable[i] = 1;
@@ -74,7 +65,6 @@ export function sideReach(area: Area, j: Jumper, st: SideState, from: { x: numbe
   }
   const standable = (x: number, y: number) => sup(x, y) && free(x, y - 1) && free(x, y - 2) && !(y - 1 >= 0 && area.tiles[(y - 1) * w + x] === Tile.Water && !swim);
 
-  // Segments of stand cells per row.
   type Seg = { y: number; x0: number; x1: number; id: number };
   const segs: Seg[] = [];
   const segAt = new Int32Array(w * h).fill(-1);
@@ -91,11 +81,10 @@ export function sideReach(area: Area, j: Jumper, st: SideState, from: { x: numbe
   const stand = new Set<number>();
   const climb = new Set<number>();
   const segDone = new Uint8Array(segs.length);
-  const queue: number[] = []; // positive: segment id; negative: -(climb cell index + 1)
+  const queue: number[] = [];
   const pushSeg = (id: number) => { if (id >= 0 && !segDone[id]) { segDone[id] = 1; queue.push(id); } };
   const pushClimb = (i: number) => { if (!climb.has(i)) { climb.add(i); queue.push(-(i + 1)); } };
 
-  /** Fall straight down from (x, y) (y = body row) to the first support. */
   const fallFrom = (x: number, y: number, through = false) => {
     if (x < 0 || x >= w) return;
     let yy = through ? y + 1 : y;
@@ -109,7 +98,6 @@ export function sideReach(area: Area, j: Jumper, st: SideState, from: { x: numbe
     }
   };
 
-  // Start: the stand cell under the arrival point (search a little around it).
   const sx = Math.floor(from.x), sy = Math.round(from.y);
   let started = false;
   for (let r = 0; r < 4 && !started; r++)
@@ -123,7 +111,6 @@ export function sideReach(area: Area, j: Jumper, st: SideState, from: { x: numbe
   if (!started) fallFrom(sx, Math.max(0, sy - 1));
 
   const arcs = arcsOf(j);
-  // Widest horizontal reach for each rise, ignoring obstacles: a cheap first filter.
   const reachFor = new Map<number, number>();
   const maxDx = (rise: number) => {
     let v = reachFor.get(rise);
@@ -137,11 +124,9 @@ export function sideReach(area: Area, j: Jumper, st: SideState, from: { x: numbe
   const maxUp = Math.ceil(j.H * (1 + (st.abilities.has("double_jump") ? 0.85 : 0))) + 1;
   const reachX = 18;
 
-  /** Body box clear at feet (fx, fy) in world units. */
   const bodyClear = (fx: number, fy: number) => {
     const xa = Math.floor(fx - 0.35), xb = Math.floor(fx + 0.35);
     const ya = Math.floor(fy - 1.5), yb = Math.floor(fy - 0.01);
-    // Breakables stop a jump: a floor only gives way to a ground pound, a wall to a hit first.
     for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) if (!free(x, y) || (y >= 0 && y < h && support[y * w + x] === 3)) return false;
     return true;
   };
@@ -160,7 +145,6 @@ export function sideReach(area: Area, j: Jumper, st: SideState, from: { x: numbe
         if (!bodyClear(fx, ay - p.h)) ok = false;
       }
       if (!ok) continue;
-      // Settle straight down onto the landing cell.
       const top = ay - a.pts[li]!.h;
       for (let fy = top; fy < by && ok; fy += 0.5) if (!bodyClear(bx + 0.5, fy)) ok = false;
       if (ok) return true;
@@ -173,21 +157,17 @@ export function sideReach(area: Area, j: Jumper, st: SideState, from: { x: numbe
     if (q >= 0) {
       const s = segs[q]!;
       for (let x = s.x0; x <= s.x1; x++) stand.add(s.y * w + x);
-      // Walk off either end, drop through one-ways, pound through breakables.
       for (const x of [s.x0 - 1, s.x1 + 1]) if (free(x, s.y - 1) && free(x, s.y - 2) && !sup(x, s.y)) fallFrom(x, s.y - 1);
       for (let x = s.x0; x <= s.x1; x++) {
         const t = support[s.y * w + x];
         if (t === 2 || (t === 3 && pound)) { fallFrom(x, s.y, true); }
-        // Grab ladders, water, shafts and lifts within a hop.
         for (let dy = 1; dy <= Math.min(maxUp + 1, 6); dy++)
           for (const dx of [-1, 0, 1]) {
             const cx = x + dx, cy = s.y - dy;
             if (cx >= 0 && cx < w && cy >= 0 && climbable[cy * w + cx] && free(cx, cy)) pushClimb(cy * w + cx);
           }
-        // Water or ladder under the feet.
         if (s.y < h && climbable[s.y * w + x]) pushClimb(s.y * w + x);
       }
-      // Jumps to other segments.
       for (const t of segs) {
         if (segDone[t.id] || t.id === s.id) continue;
         if (s.y - t.y > maxUp + 1 || t.y - s.y > 30) continue;
@@ -213,7 +193,6 @@ export function sideReach(area: Area, j: Jumper, st: SideState, from: { x: numbe
         if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
         if (climbable[ny * w + nx] && free(nx, ny)) pushClimb(ny * w + nx);
       }
-      // Step off onto nearby ground.
       for (let dy = -1; dy <= 3; dy++)
         for (let dx = -2; dx <= 2; dx++) {
           const nx = x + dx, ny = y + dy;
@@ -227,7 +206,6 @@ export function sideReach(area: Area, j: Jumper, st: SideState, from: { x: numbe
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-/** Can the player touch a point (feet-space x, y) from somewhere reachable? */
 export function sideTouch(r: Reach, x: number, y: number, jumpH: number, far = false): boolean {
   const radius = far ? 7 : 1.6;
   for (const set of [r.stand, r.climb]) {
@@ -235,7 +213,7 @@ export function sideTouch(r: Reach, x: number, y: number, jumpH: number, far = f
       const cx = (k % r.w) + 0.5, cy = Math.floor(k / r.w);
       const dx = Math.abs(cx - x);
       if (dx > radius) continue;
-      const above = cy - y; // how far the point is above the feet
+      const above = cy - y;
       if (far ? Math.hypot(dx, above) <= radius : above >= -1.2 && above <= jumpH + 1.6) return true;
     }
   }

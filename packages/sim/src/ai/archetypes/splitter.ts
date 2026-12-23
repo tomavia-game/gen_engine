@@ -1,10 +1,3 @@
-/**
- * splitter: fights like a chaser. When killed it bursts into two (three at
- * toughness 4+) copies of its minion enemy, thrown outward. With no valid
- * minion it splits into smaller, weaker copies of itself that do not split
- * again. Splitting is capped: a chain is at most two generations deep and no
- * more than SPLIT_CAP split-born enemies are alive at once.
- */
 import { Flag } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -53,7 +46,6 @@ export const splitter: Archetype = {
       c.facing = c.vx > 0 ? 1 : -1;
       c.room = e.room;
       if (!valid) {
-        // Smaller, weaker copies of itself.
         c.w *= 0.7;
         c.h *= 0.7;
         c.scale *= 0.7;

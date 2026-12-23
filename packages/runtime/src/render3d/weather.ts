@@ -1,9 +1,3 @@
-/**
- * WEATHER ids as particle systems in 3D space, spawned in a volume around
- * what the camera sees: rain and storm streaks with splashes and lightning,
- * snow, embers, fireflies, leaves, petals, dust, rolling ground fog, spores
- * and bubbles.
- */
 import { hex, lighten, mix } from "../assets/color";
 import { rng } from "../assets/hash";
 import type { Palette } from "@gen/design";
@@ -11,7 +5,6 @@ import type { BiomeLook } from "../assets/biomes";
 import { PCELL } from "./textures";
 import type { Particles } from "./particles";
 
-/** #143: fog banks lie this far from the camera's focus, tiles (nearest, furthest): the player's surroundings stay clear. */
 export const FOG_BANK_RING: readonly [number, number] = [8, 18];
 
 export class Weather3 {
@@ -20,14 +13,8 @@ export class Weather3 {
   private r = rng(7);
   private lightningT = 4;
   onLightning: (() => void) | null = null;
-  /** The haze colour the fog banks take (the open world's scene fog); null: a grey from the palette. */
   tint: number | null = null;
 
-  /**
-   * `open`: the game is an open world (`spec.open`). Only fog differs: an open world draws its fog as
-   * distance haze (open/fogHaze.ts) and gets #143's faint ground banks in a ring; the regional diorama
-   * has no haze, so it keeps the rolling fog through the view.
-   */
   constructor(private ps: Particles, private palette: Palette, private look: BiomeLook, private quality: "low" | "high", private open: boolean) {}
 
   set(id: string, palette?: Palette, look?: BiomeLook): void {
@@ -37,7 +24,6 @@ export class Weather3 {
     this.ps.clear();
   }
 
-  /** Per second, at high quality. */
   private rate(): number {
     switch (this.id) {
       case "rain": return 260;
@@ -63,7 +49,6 @@ export class Weather3 {
     const o = this.ps.make();
     while (this.acc >= 1) {
       this.acc -= 1;
-      // Spawn volume: wider than the view, reaching further north (away from the camera).
       const x = fx + (r() - 0.5) * 34, y = fy - 16 + r() * 26;
       switch (this.id) {
         case "rain":
@@ -106,8 +91,6 @@ export class Weather3 {
             this.ps.emit(o);
             break;
           }
-          // #143: the haze itself is the scene fog (open/fogHaze.ts). These are thin banks lying on the
-          // ground, faint and slow, in a ring away from the player: never a sprite over the lens.
           const ang = r() * Math.PI * 2, rad = FOG_BANK_RING[0] + r() * (FOG_BANK_RING[1] - FOG_BANK_RING[0]);
           Object.assign(o, { cell: PCELL.smoke, x: fx + Math.cos(ang) * rad, y: fy + Math.sin(ang) * rad, z: 0.04, vx: 0.25 + r() * 0.15, vy: (r() - 0.5) * 0.1, vz: 0, max: 10, size: 4 + r() * 3, size1: 7, color: this.tint ?? mix(lighten(hex(this.palette.haze), 0.3), 0xd0d4da, 0.7), alpha: 0.07, alpha1: 0, rot: r() * 6, vr: (r() - 0.5) * 0.05, add: false, flat: true, drag: 0, gravity: 0, smoke: true });
           this.ps.emit(o);

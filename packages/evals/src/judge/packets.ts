@@ -1,11 +1,3 @@
-/**
- * Anonymised packets for blind judges, and the merge of their scores back into run files.
- *
- * A packet folder holds one item (and repetition): the brief, and each subject's sample under a
- * letter. Letters are shuffled per folder with a seeded generator, so the same runs always give
- * the same packet and a judge cannot learn "A is always the same model". The key that maps
- * letters back to runs is written outside the packet folder.
- */
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -16,7 +8,6 @@ import { RUBRIC, rubricText } from "./rubric";
 
 export interface PacketKey {
   suite: SuiteId;
-  /** folder -> letter -> which run item it is. */
   folders: Record<string, Record<string, { run: string; item: string; rep: number }>>;
 }
 
@@ -25,7 +16,6 @@ export interface JudgeAnswer {
   notes?: Record<string, string>;
 }
 
-/** mulberry32: small, seeded, the same everywhere. */
 function rng(seed: number) {
   let a = seed >>> 0;
   return () => {
@@ -42,17 +32,13 @@ const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 export interface PackOptions {
   suite: SuiteId;
   runs: EvalRun[];
-  /** item id -> the brief a judge reads (never a model name). */
   briefs: Record<string, string>;
-  /** Maps a sample's site path ("/eval-samples/...") to the file on disk. */
   sampleFile: (sitePath: string) => string;
-  /** Reference pictures copied into every folder as ref-1, ref-2, ... (library art for the style criterion). */
   references?: (item: string) => string[];
   outDir: string;
   seed?: number;
 }
 
-/** Writes packets/<suite>/<item>-r<rep>/{brief.md, A.webp, ...}, rubric.md, and returns the key. */
 export async function pack(o: PackOptions): Promise<PacketKey> {
   const key: PacketKey = { suite: o.suite, folders: {} };
   const root = path.join(o.outDir, o.suite);
@@ -91,11 +77,6 @@ export async function pack(o: PackOptions): Promise<PacketKey> {
   return key;
 }
 
-/**
- * Folds judges' answers into the runs. Every valid score (a whole number 1 to 5 for a criterion of
- * the rubric) is kept; an item nobody scored keeps no judged entry. Returns the changed runs and
- * what was ignored, so a bad answer file is visible and never silently counted.
- */
 export function merge(runs: EvalRun[], key: PacketKey, answers: JudgeAnswer[]): { runs: EvalRun[]; ignored: string[] } {
   const criteria = new Set((RUBRIC[key.suite] ?? []).map((c) => c.id));
   const ignored: string[] = [];

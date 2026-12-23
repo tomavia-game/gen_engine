@@ -1,15 +1,3 @@
-/**
- * Renderer dev harness. Drives the 2D renderer with a hand-built world and the
- * scripted sim (or, once available, the real sim) so the look can be studied
- * in a browser and in headless screenshots.
- *
- * Query parameters:
- *   scene=pinewood|summit|town|crypt   palette=<id>  lighting=<id>  weather=<id>
- *   treatment=<id>  t=<seconds to fast-forward>  assets=spike|none  quality=high|low
- *   freeze=1 (stop after the pre-roll, for screenshots)
- *   floorfix=0 (the side-view camera without its floor margin in short rooms, as before, for before shots)
- * With the real sim, window.__sim and window.__noInput let a script step it (scripts/bossroom-shots.mjs).
- */
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { Area, BuiltWorld, GameSpec, ResolvedAssets } from "@gen/spec";
 import { Renderer2D } from "../src/render2d/Renderer2D";
@@ -22,7 +10,6 @@ import { NO_INPUT, type SimEvent, type SimState } from "@gen/spec";
 import { FLOOR_FIX } from "../src/render2d/camera";
 import { PIN_CLEAR, pinAnchorY } from "../src/ui/waypoint";
 
-/** What the harness steps: the scripted stand-in or the real sim with scripted input. */
 interface Driver {
   readonly state: SimState;
   step(): void;
@@ -50,8 +37,6 @@ async function main(): Promise<void> {
     const v = q.get(k);
     if (v) over[k] = v;
   }
-  // bundle=<name>: a game built by scripts/build-games.ts (spec, world, library assets), run on the real sim.
-  // world=real: generate the fixture's world with @gen/worldgen; area=<region id> picks the area.
   const bundleName = q.get("bundle");
   const bundle = bundleName ? ((await (await fetch(`./dist/games/${bundleName}.json`)).json()) as { spec: GameSpec; world: BuiltWorld; assets: ResolvedAssets }) : null;
   const realSim = q.get("sim") === "real" || !!bundle;
@@ -59,7 +44,6 @@ async function main(): Promise<void> {
   const game = q.get("game") ?? "side_emberwake";
   let world = worldFor(scene, over);
   if (bundle) {
-    // A stored game bundle without its world (a published game's spec, assets and balance): build it.
     if (!bundle.world) {
       const build = resolveBuildWorld();
       if (!build) throw new Error("buildWorld is not available");
@@ -86,7 +70,6 @@ async function main(): Promise<void> {
   if (q.get("floorfix") === "0") FLOOR_FIX.on = false;
   const r = new Renderer2D();
   window.__renderer = r;
-  // Debug helper: list sprites drawn in solid black (NaN tints, failed bakes).
   (window as unknown as { __black: () => unknown[] }).__black = () => {
     const out: unknown[] = [];
     const walk = (o: { children?: unknown[]; tint?: number; texture?: { label?: string; source?: { label?: string; resource?: { src?: string } } }; x?: number; y?: number; visible?: boolean }) => {
@@ -109,7 +92,6 @@ async function main(): Promise<void> {
     if (q.get("god")) s.inject({ godMode: true });
     const pos = q.get("pos")?.split(",").map(Number);
     if (pos) s.inject({ pos: { x: pos[0]!, y: pos[1]! } });
-    // The HUD's pin anchor, for scripts that check where the objective pin goes (scripts/cover-shots.mjs).
     Object.assign(window, { __sim: s, __noInput: NO_INPUT, __pin: { pinAnchorY, PIN_CLEAR } });
     let tick = 0;
     const side = area.view === "side";
@@ -117,13 +99,11 @@ async function main(): Promise<void> {
   } else sim = new ScriptedSim(area);
   const t = Number(q.get("t") ?? "3");
   for (let i = Math.round(Math.max(0, t - 1.5) * 60); i > 0; i--) sim.step();
-  // until=fight: keep playing (up to 60 s more) until a fight is on screen.
   if (q.get("until") === "fight") for (let i = 0; i < 3600 && !inFight(sim.state); i++) sim.step();
   sim.drainEvents();
   const resize = () => r.resize(canvas.clientWidth, canvas.clientHeight, window.devicePixelRatio || 1);
   resize();
   window.addEventListener("resize", resize);
-  // Pre-roll with rendering so camera smoothing, particles and fades settle.
   const pre = Number(q.get("pre") ?? "40");
   for (let i = 0; i < pre; i++) {
     sim.step();
@@ -131,7 +111,6 @@ async function main(): Promise<void> {
   }
   window.__frames = pre;
   if (q.get("perf")) {
-    // CPU time of the renderer per frame (JS side; GPU work is asynchronous).
     const n = Number(q.get("perf")) || 240;
     const times: number[] = [];
     for (let i = 0; i < n; i++) {
@@ -142,7 +121,6 @@ async function main(): Promise<void> {
       times.push(performance.now() - t0);
     }
     times.sort((a, b) => a - b);
-    // Draw calls of one frame, counted at the GL boundary; library texture memory as RGBA.
     const gl = (canvas.getContext("webgl2") ?? canvas.getContext("webgl")) as WebGLRenderingContext | null;
     let draws = 0;
     if (gl) {

@@ -1,8 +1,3 @@
-/**
- * API Lambda behind a function URL. Converts the event to a Request, runs the
- * shared handler, converts back. Background work goes to the worker Lambda
- * (STORAGE=aws uses the Lambda launcher), so nothing outlives the response here.
- */
 import type { LambdaFunctionURLEvent, LambdaFunctionURLResult } from "aws-lambda";
 import { handleApi } from "../index";
 import { eventToRequest, responseToResult } from "./convert";

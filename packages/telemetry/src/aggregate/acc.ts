@@ -1,101 +1,49 @@
-/**
- * The accumulator: everything the export remembers about a game's play, as a pure additive
- * fold over raw batches. Raw batches expire after TELEMETRY_LIMITS.retentionDays, so the
- * accumulator stored in each game's file is the only memory of it, and the export can run
- * incrementally forever.
- *
- * Rules that keep it sound:
- *   - Every field is a count, an integer sum (durations in tenths of a second, so float
- *     rounding cannot make the result depend on order), a fixed-bucket histogram or a sparse
- *     grid. Folding batches in any order, or folding two halves and merging, gives the same
- *     accumulator (fold.test.ts checks it).
- *   - Nothing needs per-session state across batches. What would need a join is carried by
- *     the events: `n` on stage, stage_done, again and boss; `seq` 0 marks a new session;
- *     `begin` a session that played; a `resume` takes the latest `quit` back out, repeating
- *     its `played` and stage so the quit histogram and the per-stage quit counts stay exact.
- *   - No session id is stored, and no build id.
- *   - Only sanitised batches are folded (`sanitizeBatch` in closed.ts), so every key and
- *     string in an accumulator is from the game's closed set or a fixed list in @gen/spec.
- */
 import type { TelemetryEvent, TelemetryGrid } from "@gen/spec";
 import type { SanitizedBatch } from "./closed";
 import { histAdd, histMerge, type Hist } from "./hist";
 import { dict, rehome } from "./util";
 
 export const ACC_VERSION = 1;
-/** Boss attempt slots: attempts 1 to 8 each, then one slot for 9 and over. */
 export const ATTEMPT_SLOTS = 9;
-/** Stuck hotspots are counted on cells of this many tiles a side (fixed, so the fold needs no grid shape). */
 export const HOT_CELL = 8;
-/** "What now?" opens before this many seconds of a session count as onboarding help. */
 export const EARLY_HELP_S = 180;
-/**
- * Caps on keys an accumulator can gain from positions: distinct stuck hot cells per area, and
- * guide-target cells per hot cell. Once a cap is reached new keys are not added (existing ones
- * still count), so no stream of batches can grow a game file without bound. Fall areas and
- * causes need no cap: they are closed sets.
- */
 export const MAX_HOT_CELLS = 400;
 export const MAX_GUIDE_CELLS = 8;
 
 export interface StageAcc {
-  /** Objective type (vocabulary id); "" until an event names it. */
   k: string;
-  /** A main (story) stage, as any stage event said. */
   main: boolean;
-  /**
-   * Sessions that started it (stage n = 1); finishes; all starts; all finishes. `n` on a
-   * stage_done is the start it finishes (a stage finished after a retry has n = 2), so
-   * "sessions that finished it" is taken as finishes capped at `reach`: exact unless a
-   * session plays a stage again after finishing it. `done` and `dones` count the same since
-   * the recorder fixed that meaning; both are kept so stored accumulators stay readable.
-   */
   reach: number;
   done: number;
   starts: number;
   dones: number;
-  /**
-   * Simulated seconds of each first finish (stage_done n <= 1, at most one per session after the
-   * export's SessionGuard): medians are over sessions, not over finishes. Session seconds at each finish.
-   */
   dt: Hist;
   tDone: Hist;
   falls: number;
   stuck: Record<string, number>;
   help: number;
-  /** Quits on this stage not taken back by a resume. */
   quits: number;
   restarts: number;
-  /** Mission events naming this stage. */
   fail: number;
   abandon: number;
   retry: number;
-  /** Finishes of a replay (stage_done n > 1), kept out of `dt`. Absent (read as 0) in accumulators stored before it existed. */
   replays?: number;
-  /**
-   * Reading time of each finish that carried one (stage_done `read`): seconds from the stage
-   * starting to the first movement or button press. Absent until the first such finish, and in
-   * accumulators stored before it existed.
-   */
   read?: Hist;
 }
 
 export interface QuestAcc {
   done: number;
   dt: Hist;
-  /** Mission state changes by state, and the mission kind if any event named one. */
   ms: Record<string, number>;
   mk: string;
 }
 
 export interface BossAcc {
-  /** Boss events per attempt number (slot i = attempt i + 1, last slot 9 and over), and wins among them. */
   at: number[];
   won: number[];
   lost: number;
   left: number;
   winDt: Hist;
-  /** The boss's health left at a loss, in tenths (slot 10 = 100%). */
   hp: number[];
   falls: number;
 }
@@ -103,9 +51,7 @@ export interface BossAcc {
 export interface HotCellAcc {
   n: number;
   how: Record<string, number>;
-  /** Sum of stuck seconds, in tenths. */
   dt10: number;
-  /** Where the guide pointed, as "<cx>,<cy>" cells of HOT_CELL tiles. */
   g: Record<string, number>;
 }
 
@@ -113,36 +59,24 @@ export interface GridAcc {
   cs: number;
   w: number;
   h: number;
-  /** Batch grids folded into this shape. */
   n: number;
-  /** Cell index to samples. */
   c: Record<number, number>;
 }
 
 export interface VerAcc {
   batches: number;
-  /**
-   * People: sessions the route marked `newSender` (a sender's first session of this game on a
-   * UTC day): address-days, not people (one person on three days or on three networks counts
-   * three times). People's section only; automated
-   * sessions never add. Absent (read as 0) in accumulators stored before it existed.
-   */
   people?: number;
-  /** Sessions (seq 0 seen), sessions that began play, games won and lost (end events), restarts. */
   ses: number;
   began: number;
   won: number;
   lost: number;
   restarts: number;
-  /** Simulated and wall seconds of all batches, in tenths. */
   played10: number;
   wall10: number;
-  /** Quits, resumes, resumes without the cancelled quit's played value, and the histogram of `played` at quits not taken back. */
   quits: number;
   resumes: number;
   resumesBare: number;
   quitHist: Hist;
-  /** `played` at the end of a won and a lost game. */
   endWon: Hist;
   endLost: Hist;
   help: number;
@@ -153,69 +87,42 @@ export interface VerAcc {
   fallsBoss: number;
   fallBy: Record<string, number>;
   fallArea: Record<string, number>;
-  /** Sessions by header value, counted on each session's first batch. */
   kind: Record<string, number>;
   diff: Record<string, number>;
   dev: Record<string, number>;
   inp: Record<string, number>;
   r: Record<string, number>;
   cam: Record<string, number>;
-  /** "<quest>#<stage>" */
   stages: Record<string, StageAcc>;
   quests: Record<string, QuestAcc>;
   bosses: Record<string, BossAcc>;
-  /** Area to "<cx>,<cy>" to stuck counts. */
   hot: Record<string, Record<string, HotCellAcc>>;
   grid: Record<string, GridAcc>;
-  /** Batch grids dropped because their area already had another shape; position samples held back for privacy. */
   gridDrop: number;
   posHeld: number;
-  /** "<what>:<id>": entries again (n >= 2) and sessions that came back at least once (n = 2). */
   again: Record<string, { n: number; s: number }>;
   fps: number[];
   acts: Record<string, number>;
-  /** Times the action was listed as rebound (the recorder sends the list once after each change). */
   rebound: Record<string, number>;
 }
 
 export interface GameAcc {
   v: typeof ACC_VERSION;
   game: string;
-  /** People's play, per published version. */
   versions: Record<string, VerAcc>;
-  /**
-   * Sessions whose header carries `auto`, per version, kept apart. `auto` is a label the client
-   * sets, so it proves nothing about how a session was played; it is trusted only to lower what a
-   * session counts for: these never count toward people, the index, lessons, calibration or
-   * confidence (they show that the export works).
-   * Absent until the first such batch (and in accumulators stored before it existed).
-   */
   auto?: Record<string, VerAcc>;
-  /**
-   * Only on an accumulator held in the export's private pending store: the export cursor it
-   * was saved at, so a repeated run does not fold a batch into it twice. Never in a file.
-   */
   seen?: { day: string; key: string } | null;
-  /**
-   * Only on an accumulator held in the export's private pending store: the `releases` count of
-   * the game's file this play waits on top of (0 with no file). When the file has moved on, the
-   * held play was already released by a run whose private writes were lost, and it is dropped
-   * instead of being counted twice. Never in a file.
-   */
   base?: number;
 }
 
-/** People's sessions that began play, over every version. */
 export function beganSessions(acc: GameAcc): number {
   return Object.values(acc.versions).reduce((s, v) => s + v.began, 0);
 }
 
-/** A version's `people`: address-days (an address once per UTC day), not proven people; 0 for accumulators stored before the count existed. */
 export function peopleOf(v: VerAcc): number {
   return v.people ?? 0;
 }
 
-/** Automated sessions that began play, over every version. */
 export function autoSessions(acc: GameAcc): number {
   return Object.values(acc.auto ?? {}).reduce((s, v) => s + v.began, 0);
 }
@@ -257,7 +164,6 @@ export function stageKey(q: string, i: number): string {
   return `${q}#${i}`;
 }
 
-/** A string both sides may set: the smallest non-empty one wins, so the merge is order-free. */
 function pickStr(a: string, b: string | undefined): string {
   if (!b) return a;
   if (!a) return b;
@@ -296,7 +202,6 @@ export function attemptSlot(n: number): number {
 
 const newHotCell = (): HotCellAcc => ({ n: 0, how: dict(), dt10: 0, g: dict() });
 
-/** The hot cell `key` of an area, or null when it is new and the area is at MAX_HOT_CELLS. */
 function hotCell(acc: VerAcc, area: string, key: string): HotCellAcc | null {
   const cells = (acc.hot[area] ??= dict());
   const have = cells[key];
@@ -305,7 +210,6 @@ function hotCell(acc: VerAcc, area: string, key: string): HotCellAcc | null {
   return (cells[key] = newHotCell());
 }
 
-/** Adds to a guide-target cell unless it is new and the hot cell is at MAX_GUIDE_CELLS. */
 function incGuide(g: Record<string, number>, key: string, by = 1): void {
   if (g[key] === undefined && Object.keys(g).length >= MAX_GUIDE_CELLS) return;
   inc(g, key, by);
@@ -314,7 +218,6 @@ function incGuide(g: Record<string, number>, key: string, by = 1): void {
 function foldEvent(acc: VerAcc, ev: TelemetryEvent, seq: number): void {
   switch (ev.e) {
     case "begin":
-      // A session begins once, in its first batch (sanitizeBatch keeps one begin, only at seq 0).
       if (seq === 0) acc.began++;
       return;
     case "stage": {
@@ -328,11 +231,9 @@ function foldEvent(acc: VerAcc, ev: TelemetryEvent, seq: number): void {
       const s = stageOf(acc, ev.q, ev.i, ev.k);
       s.dones++;
       s.done++;
-      // Only a first finish feeds the stage-time histogram; replays are counted apart.
       if (ev.n <= 1) histAdd(s.dt, ev.dt);
       else s.replays = (s.replays ?? 0) + 1;
       histAdd(s.tDone, ev.t);
-      // Like `dt`: reading time of a first finish only.
       if (ev.read !== undefined && ev.n <= 1) histAdd((s.read ??= {}), ev.read);
       return;
     }
@@ -412,7 +313,6 @@ function foldEvent(acc: VerAcc, ev: TelemetryEvent, seq: number): void {
     case "quit": {
       acc.quits++;
       histAdd(acc.quitHist, ev.played);
-      // The page closed mid-fight: the attempt never ends, so it counts as walking away until a resume takes it back.
       if (ev.boss) bossOf(acc, ev.boss).left++;
       const s = stageAt(acc, ev);
       if (s) s.quits++;
@@ -445,13 +345,6 @@ function foldEvent(acc: VerAcc, ev: TelemetryEvent, seq: number): void {
   }
 }
 
-/**
- * Adds one grid (of `n` batch grids) to an area. Only grids of the area's one allowed shape
- * (the recorder's rule, checked by sanitizeBatch) reach the fold, so within a version the shape
- * never differs. It can differ between versions of one content epoch merged in ascending order
- * (the world was rebuilt), or against a file written before shapes were checked: the incoming
- * grid then replaces what was there, which is counted as dropped.
- */
 function addGrid(acc: VerAcc, area: string, g: GridAcc): void {
   const have = acc.grid[area];
   if (have && have.cs === g.cs && have.w === g.w && have.h === g.h) {
@@ -482,17 +375,10 @@ export function verOf(acc: GameAcc, version: number | string): VerAcc {
   return (acc.versions[String(version)] ??= newVerAcc());
 }
 
-/** What the raw store keeps beside a batch (the route's one anonymous bit). */
 export interface FoldMeta {
-  /** The first session of its sender for this game that day. */
   newSender?: boolean;
 }
 
-/**
- * Folds one sanitised batch into the game's accumulator (people's section, or the automated
- * one when the header says so). The batch must be of this game. `meta.newSender` on a first
- * batch adds one person (people's section only).
- */
 export function foldBatch(acc: GameAcc, batch: SanitizedBatch, meta?: FoldMeta): void {
   if (batch.g !== acc.game) throw new Error(`batch of game ${batch.g} folded into ${acc.game}`);
   const v = batch.auto ? ((acc.auto ??= dict())[String(batch.gv)] ??= newVerAcc()) : verOf(acc, batch.gv);
@@ -515,8 +401,6 @@ export function foldBatch(acc: GameAcc, batch: SanitizedBatch, meta?: FoldMeta):
   for (const [a, n] of Object.entries(batch.acts ?? {})) inc(v.acts, a, n);
   for (const a of new Set(batch.rebound ?? [])) inc(v.rebound, a);
 }
-
-/* ------------------------------------------------------------------ merge */
 
 function addRec(into: Record<string, number>, from: Record<string, number>): void {
   for (const [k, n] of Object.entries(from)) inc(into, k, n);
@@ -599,7 +483,6 @@ export function mergeVer(a: VerAcc, b: VerAcc): void {
   }
 }
 
-/** Adds `b` into `a` (same game) and returns `a`. `b` is not changed. */
 export function mergeAcc(a: GameAcc, b: GameAcc): GameAcc {
   if (a.game !== b.game) throw new Error(`cannot merge ${b.game} into ${a.game}`);
   for (const [ver, v] of Object.entries(b.versions)) mergeVer(verOf(a, ver), v);
@@ -607,7 +490,6 @@ export function mergeAcc(a: GameAcc, b: GameAcc): GameAcc {
   return a;
 }
 
-/** A deep copy with every object's keys sorted, for stable files and comparisons. */
 export function canonical<T>(value: T): T {
   if (Array.isArray(value)) return value.map((x) => canonical(x)) as T;
   if (value && typeof value === "object") {
@@ -618,11 +500,6 @@ export function canonical<T>(value: T): T {
   return value;
 }
 
-/**
- * Removes position data (heat grid and stuck hotspots) from versions with fewer sessions
- * than `minSessions`, counting the samples held back. Used before an accumulator is written
- * to a file in the repository: positions of one or two players never leave the private store.
- */
 export function withoutEarlyPositions(acc: GameAcc, minSessions: number): GameAcc {
   const out = structuredClone(acc);
   for (const v of [...Object.values(out.versions), ...Object.values(out.auto ?? {})]) {
@@ -635,16 +512,10 @@ export function withoutEarlyPositions(acc: GameAcc, minSessions: number): GameAc
   return out;
 }
 
-/**
- * An accumulator read back from JSON (a game file, the pending store), with every map
- * re-homed into a null-prototype map so ids such as `constructor` index only their own entry.
- * The one function every load path uses.
- */
 export function loadAcc(value: GameAcc): GameAcc {
   return rehome(value);
 }
 
-/** Light shape check of an accumulator read back from a file. */
 export function isGameAcc(value: unknown, game: string): value is GameAcc {
   if (!value || typeof value !== "object") return false;
   const a = value as Partial<GameAcc>;

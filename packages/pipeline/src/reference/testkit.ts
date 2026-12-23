@@ -1,14 +1,8 @@
-/**
- * Test helpers for the reference module: bundles, reports and cards for the four fixtures,
- * with the axes and requests a creator could have given for them. Used by the tests here and
- * by other workers' tests; never by pipeline code.
- */
 import type { GameBundle, GameSpec, HumanReport, HumanVerdict, PipelineHost, ReferenceCard, ResolvedAssets, VerifyReport } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { openTables, fleshTables } from "@gen/spec";
 import { buildReferenceCard } from "./card";
 
-/** What a creator could have asked for each fixture (names included on purpose: they must not reach a card). */
 export const FIXTURE_REQUESTS: Record<string, { axes: Record<string, string>; prompt: string; open?: string; mature: boolean }> = {
   side_emberwake: {
     axes: { view: "side", genre: "action_platformer", combat: "close", structure: "stages", progression: "abilities", narrative: "some", tone: "heroic", length: "standard", difficulty: "standard" },
@@ -34,7 +28,6 @@ export const FIXTURE_REQUESTS: Record<string, { axes: Record<string, string>; pr
   },
 };
 
-/** Entity slot keys of a spec (the families @gen/pipeline assets/slots.ts writes). */
 function entityKeys(spec: GameSpec): string[] {
   const { vehicles, peds, blocks } = openTables(spec);
   const { creatures } = fleshTables(spec);
@@ -48,11 +41,6 @@ function entityKeys(spec: GameSpec): string[] {
   ];
 }
 
-/**
- * Resolved assets as the asset stage would write them: a library asset per entity slot (ids
- * shaped like the library's), world slots per biome (and a landmark slot, which a card must
- * skip), and generated sprites for the hero and the first boss with their manifest entries.
- */
 export function fakeAssets(spec: GameSpec, gameId = "g_test"): ResolvedAssets {
   const slots: ResolvedAssets["slots"] = {};
   const assets: ResolvedAssets["assets"] = {};
@@ -73,7 +61,6 @@ export function fakeAssets(spec: GameSpec, gameId = "g_test"): ResolvedAssets {
       hue: 30, hueShare: 0.4, colors: ["#aa3311", "#223344"], roles: ["hero", "giant", "humanoid"], source: { model: "gpt-image", sheet: key, batch: name },
     };
   };
-  // Like resolve.ts generateOne: the sprite's name and tags come from the slot text (which for items holds the item's name).
   gen("player", spec.player.look.tags, `${spec.player.name} ${spec.player.look.tags}`.slice(0, 60));
   const boss = spec.bosses[0];
   if (boss) gen(`boss:${boss.id}`, boss.look.tags, `${boss.name} ${boss.look.tags}`.slice(0, 60));
@@ -81,7 +68,6 @@ export function fakeAssets(spec: GameSpec, gameId = "g_test"): ResolvedAssets {
   return { base: "https://cdn.example.com/library", slots, assets };
 }
 
-/** A verification report that mentions every boss by id (fights, balance) and carries warnings with prose. */
 export function fakeReport(spec: GameSpec): VerifyReport {
   const bossFights = Object.fromEntries(spec.bosses.map((b, i) => [b.id, { won: true, seconds: 40 + i * 10.4, hpLostPct: 35.6, attempts: 1 }]));
   const balance: Record<string, number> = { "enemy.hp": 0.9 };
@@ -104,7 +90,6 @@ export function fakeReport(spec: GameSpec): VerifyReport {
   };
 }
 
-/** A human report with the given verdict, as verification would store it on the bundle (names in it on purpose: they must not reach a card). */
 export function fakeHuman(spec: GameSpec, verdict: HumanVerdict): HumanReport {
   return {
     version: 1, difficulty: "standard", profile: "average", seeds: 3,
@@ -114,11 +99,6 @@ export function fakeHuman(spec: GameSpec, verdict: HumanVerdict): HumanReport {
   };
 }
 
-/**
- * The bundle and card of a fixture as a published game would have them. `human` is the verdict of
- * the bundle's human report ("ok" by default, so the card lends its set-ups), or "none" for a game
- * verified before the human check existed.
- */
 export function fixtureCard(id: string, opts: { withRequest?: boolean; human?: HumanVerdict | "none" } = {}): ReferenceCard {
   const spec = FIXTURES[id]!;
   const req = FIXTURE_REQUESTS[id]!;
@@ -132,7 +112,6 @@ export function fixtureCard(id: string, opts: { withRequest?: boolean; human?: H
   return { ...card, gameId: id, version: 1, at: 1 };
 }
 
-/** A host whose only working part is loadReferences. */
 export function referenceHost(load?: () => Promise<ReferenceCard[]>): PipelineHost {
   return {
     env: { OPENAI_API_KEY: undefined },

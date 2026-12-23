@@ -14,8 +14,6 @@ function clock() {
   return { now: () => t, advance: (ms: number) => { t += ms; } };
 }
 
-/* ------------------------------------------------------------------ tokens */
-
 describe("control tokens", () => {
   it("splits known tokens from text", () => {
     expect(parseTokens("Press {jump} to leap.")).toEqual([{ text: "Press " }, { token: "jump" }, { text: " to leap." }]);
@@ -54,8 +52,6 @@ describe("control tokens", () => {
   });
 });
 
-/* ---------------------------------------------------------------- waypoint */
-
 describe("waypoint geometry", () => {
   const box = { width: 800, height: 600, insets: { top: 40, right: 40, bottom: 40, left: 40 } };
 
@@ -73,7 +69,6 @@ describe("waypoint geometry", () => {
   });
 
   it("follows the line from the player to the target and exits through the nearer edge", () => {
-    // Up and to the left at 45 degrees from (400,300): reaches y=40 (260 up) before x=40 (360 left).
     const p = placeWaypoint({ ...box, target: { x: -600, y: -700, visible: false }, origin: { x: 400, y: 300 } });
     expect(p.mode).toBe("edge");
     expect(p.y).toBeCloseTo(40);
@@ -120,8 +115,6 @@ describe("waypoint geometry", () => {
     expect(nearFade(2.5)).toBeLessThan(1);
   });
 });
-
-/* -------------------------------------------------------------- card queue */
 
 describe("objective cards", () => {
   const quest = (id: string, state: "started" | "advanced" | "done", text: string): SimEvent => ({ t: "quest", quest: id, state, text });
@@ -207,7 +200,6 @@ describe("objective cards", () => {
     n.handle([quest("wake_the_flame", "started", "Climb the Frozen Stair.")], side);
     expect(n.visible("major")[0]!.kind).toBe("briefing");
     expect(n.queuedCount("major")).toBe(0);
-    // A banner arriving meanwhile waits behind the briefing for a readable while.
     n.push("major", { title: "Wave 1" });
     c.advance(LANES.major.min + 10);
     n.tick();
@@ -225,8 +217,6 @@ describe("objective cards", () => {
     expect(n.visible("major")).toHaveLength(0);
   });
 });
-
-/* -------------------------------------------------------------- objectives */
 
 function qv(p: Partial<QuestView>): QuestView {
   return { id: "q", title: "Q", state: "active", stage: 0, text: "Stage", progress: 0, goal: 1, main: false, instruction: "", target: null, ...p };

@@ -1,18 +1,10 @@
-/**
- * Light post-processing for the diorama look: the scene renders into a
- * multisampled target, then one full-screen pass applies a tilt-shift blur
- * (sharp band through the player, soft toward the top and bottom of the
- * frame), the palette grade (saturation, contrast, shadow tint), a vignette,
- * and the flash and fade overlays. The low quality path renders straight to
- * the canvas and only draws flash and fade when they are visible.
- */
 import * as THREE from "three";
 
-const VERT = /* glsl */ `
+const VERT = `
 varying vec2 vUv;
 void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-const FRAG = /* glsl */ `
+const FRAG = `
 uniform sampler2D uScene;
 uniform vec2 uTexel;
 uniform float uFocusY, uBand, uBlur;
@@ -103,14 +95,9 @@ export class Post3 {
       this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4, depthBuffer: true });
       this.rt.texture.colorSpace = THREE.LinearSRGBColorSpace;
     } else this.rt.setSize(w, h);
-    // Blur radius in pixels scales with the screen.
     (this.mat.uniforms.uTexel!.value as THREE.Vector2).set(1 / w, 1 / h).multiplyScalar(Math.max(1, h / 540));
   }
 
-  /**
-   * Draw the scene, then (F1) an optional overlay scene over it with the depth buffer
-   * cleared (first-person hands), then the post pass.
-   */
   render(scene: THREE.Scene, cam: THREE.Camera, overlay?: { scene: THREE.Scene; camera: THREE.Camera } | null): void {
     const u = this.mat.uniforms;
     const over = () => {
@@ -130,7 +117,6 @@ export class Post3 {
       this.r.render(this.scene, this.cam);
       return;
     }
-    // Low quality: straight to the canvas (three converts to sRGB), overlays only when needed.
     this.r.render(scene, cam);
     over();
     if (u.uFade!.value > 0.003 || u.uFlashAmt!.value > 0.003) {

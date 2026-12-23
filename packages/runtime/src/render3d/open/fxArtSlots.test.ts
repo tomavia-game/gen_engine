@@ -8,12 +8,6 @@ import { makeShared } from "../billboard";
 import type { Frame3, TexBridge } from "../textures";
 import { FxArt3 } from "./fxArt";
 
-/**
- * Which games draw the painted fire: the renderer reads the bundle's own resolved `fx:fire` and
- * `fx:smoke` slots, nothing else (no library lookup at play time). A published bundle without them
- * (Heat Run's, republished on the Milestone 1 build) keeps the procedural fire and asks for no
- * texture; a bundle that carries them draws the flipbooks, whenever it was published.
- */
 const heatRun = JSON.parse(readFileSync(join(__dirname, "../../../scripts/fixtures/heat-run.bundle.json"), "utf8")) as { assets: ResolvedAssets };
 
 function sink(assets: ResolvedAssets): { art: FxArt3; visual: ReturnType<typeof vi.fn> } {
@@ -58,7 +52,6 @@ describe("painted fire after the texture bridge disposes its textures", () => {
     const assets: ResolvedAssets = { ...heatRun.assets, slots: { ...heatRun.assets.slots, "fx:fire": { asset: "fx_fire_loop" }, "fx:smoke": { asset: "fx_smoke_seq" } } };
     const lib = new AssetLibrary(assets);
     (lib as unknown as { visual: () => unknown }).visual = () => ({ placeholder: false });
-    // A bridge in the shape of TexBridge: each read hands out the live texture; a sweep disposes it and moves the epoch.
     let live = new THREE.Texture();
     const disposed = new Set<THREE.Texture>();
     const reads = vi.fn(() => ({ idle: Array.from({ length: 6 }, (_, i) => ({ tex: live, uv: new THREE.Vector4(i / 6, 0, 1 / 6, 1), ax: 0.5, ay: 1, w: 64, h: 96 })) }));
@@ -72,8 +65,7 @@ describe("painted fire after the texture bridge disposes its textures", () => {
     art.flame(0, 0, 0, 1.5, 0.3);
     art.update(0.05);
     const n = reads.mock.calls.length;
-    expect(drawn()).toBe(first); // cached while nothing was disposed
-    // The sweep: the old texture is disposed, the bridge's epoch moves, a new texture is live.
+    expect(drawn()).toBe(first);
     disposed.add(live);
     live.dispose();
     live = new THREE.Texture();

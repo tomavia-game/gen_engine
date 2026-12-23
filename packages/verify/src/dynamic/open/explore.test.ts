@@ -1,8 +1,3 @@
-/**
- * The bot's exploration skill (explore.ts) on a real generated city: a discover stage
- * of hidden things, played from the mission's planned start by following the guide,
- * climbing, crossing roofs, searching and picking things up.
- */
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -35,7 +30,6 @@ describe("exploration bot skill", () => {
   it("climbs to a find on a roof when only roof finds are left", () => {
     const spec = exploringCity(1);
     const world = buildWorld(spec, 1);
-    // Keep only what is hidden on roofs.
     const o = world.areas.open!.open!;
     o.secrets = (o.secrets ?? []).filter((s) => s.level > 0);
     expect(o.secrets.length).toBeGreaterThan(0);

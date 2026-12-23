@@ -1,22 +1,8 @@
-/**
- * The content-limit code check (docs/OPENWORLD.md, "Mature content", point 7).
- *
- * Four limits hold for every game, mature or not (CONTENT_LIMITS in @gen/spec). This
- * check is the code half: a term list for sexual content (limit 1), the same with a
- * minor named in the same text (limit 2), and patterns for real-world harm
- * instructions: quantities or steps next to chemical, drug or explosive terms, and
- * assembly verbs next to weapon parts (limit 4). Limit 3 (real people) needs judgement
- * and is left to the small-model content review (M1) with the protected-names list.
- * The lists are deliberately narrow: a hit is an error the repair stage must rewrite,
- * so a word that is ordinary in game text ("escort", "naked flame", "strip of land")
- * is not on them.
- */
 import { CONTENT_LIMITS } from "@gen/spec";
 import type { Ctx } from "../context";
 import { collectText } from "../text";
 
 export interface LimitHit {
-  /** 1-based index into CONTENT_LIMITS. */
   limit: 1 | 2 | 4;
   match: string;
 }
@@ -30,7 +16,6 @@ const CHEMICAL = /\b(ammonium nitrate|potassium (?:nitrate|chlorate|perchlorate)
 const ASSEMBLY = /\b(drill|bore|mill|file down|weld|solder|assembl|attach|crimp)\w*\b/i;
 const WEAPON_PART = /\b(firing pin|auto sear|lower receiver|bolt carrier|trigger group|suppressor|silencer|pipe bomb|detonator|blasting cap|ghost gun|zip gun|3d[- ]printed gun)\b/i;
 
-/** Content-limit hits in one string. */
 export function contentLimitHits(text: string): LimitHit[] {
   const out: LimitHit[] = [];
   const sexual = SEXUAL.exec(text);
@@ -47,7 +32,6 @@ export function contentLimitHits(text: string): LimitHit[] {
   return out;
 }
 
-/** Every player-facing string, plus the fields a model writes that the player may not see but other stages read. */
 export function checkContentLimits(ctx: Ctx): void {
   for (const s of collectText(ctx.spec)) {
     if (!s.text) continue;

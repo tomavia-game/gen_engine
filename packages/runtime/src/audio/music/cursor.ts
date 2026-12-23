@@ -1,21 +1,12 @@
-/**
- * Walks a looping song in audio-clock time. Pure: the Web Audio scheduler asks
- * for "every note starting before time T" in small chunks, and this returns
- * them with absolute start times, rolling into the next pass at the loop
- * point without drift (times are computed from the anchor, never accumulated).
- */
 import type { MusicMood } from "@gen/spec";
 import { composeSong, type NoteEvent, type Song } from "./compose";
 
 export interface TimedNote extends NoteEvent {
-  /** Absolute start in seconds on the audio clock. */
   time: number;
-  /** Length in seconds. */
   seconds: number;
   pass: number;
 }
 
-/** Passes cycle through this many variations before repeating exactly. */
 const PASS_VARIATIONS = 3;
 
 export class SongCursor {
@@ -24,9 +15,7 @@ export class SongCursor {
   readonly beatsPerBar: number;
   readonly lengthBeats: number;
   private songs = new Map<number, Song>();
-  /** Audio time of beat 0 of pass 0. */
   private anchor: number;
-  /** Absolute beat (across passes) of the next unscheduled note. */
   private pass = 0;
   private index = 0;
 
@@ -36,7 +25,6 @@ export class SongCursor {
     this.secPerBeat = 60 / first.bpm;
     this.beatsPerBar = first.beatsPerBar;
     this.lengthBeats = first.lengthBeats;
-    // Starting part-way in (resuming a section) shifts the anchor back.
     this.anchor = startTime - startBeat * this.secPerBeat;
     this.seekBeat(startBeat);
   }
@@ -59,7 +47,6 @@ export class SongCursor {
     if (this.index < 0) { this.pass++; this.index = 0; }
   }
 
-  /** Absolute beat position (across passes) at an audio time. */
   beatAt(time: number): number {
     return (time - this.anchor) / this.secPerBeat;
   }
@@ -68,7 +55,6 @@ export class SongCursor {
     return this.anchor + absBeat * this.secPerBeat;
   }
 
-  /** Audio time of the first bar line at or after `time`. */
   nextBarTime(time: number): number {
     const bar = Math.ceil(this.beatAt(time) / this.beatsPerBar - 1e-9);
     return this.timeOfBeat(bar * this.beatsPerBar);
@@ -78,14 +64,12 @@ export class SongCursor {
     return this.timeOfBeat(Math.ceil(this.beatAt(time) - 1e-9));
   }
 
-  /** Section start (in absolute beats) containing an audio time, for resuming a mood where it left off. */
   sectionStartBeat(time: number): number {
     const beat = Math.max(0, this.beatAt(time));
     const sectionBeats = 8 * this.beatsPerBar;
     return Math.floor(beat / sectionBeats) * sectionBeats;
   }
 
-  /** Every note starting before `until`, in order. Advances the cursor. */
   take(until: number): TimedNote[] {
     const out: TimedNote[] = [];
     for (;;) {
@@ -101,12 +85,10 @@ export class SongCursor {
     return out;
   }
 
-  /** Drop notes that should already have started (after a stall), without playing them. */
   skipUntil(time: number) {
     this.take(time);
   }
 
-  /** Move the cursor so `time` maps to absolute beat `beat`, continuing from there. */
   reanchor(time: number, beat: number) {
     this.anchor = time - beat * this.secPerBeat;
     this.seekBeat(beat);

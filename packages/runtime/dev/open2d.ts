@@ -1,18 +1,3 @@
-/**
- * Open-world 2D harness: the 2D renderer on an open-world fixture, with the
- * hand-built world and state from render2d/open/mock.ts (or the real world
- * generator with world=real once it builds open worlds). For looking at the
- * renderer in a browser and for headless screenshots (scripts/open2d-shots.mjs).
- *
- * Query: game=open_saltmarrow|open_sundered_vale  bundle=<open3d bundle name>  hour=0..24  drive=1  at=x,y
- *        assets=none  quality=low  world=real  edits=1  frames=<n>
- *        flesh=1 (companions, bubbles, cones, pets, crops, fishing, and one of each event near the end)
- *        sneak=1  roof=1
- *        stage=intact|dented|smoking|burning|wreck|all (three vehicles in a damage stage beside the start, or one of each)
- *        blast=<n> (the middle burning vehicle blows up n frames before the shot)  crash=1 (a crash and a skid near the end)
- *        wreckart=derived (drop the class wreck slots: the husk is the vehicle's own top frame charred)
- *        fireart=none (drop the painted fire and smoke slots: the procedural stand-ins draw them)
- */
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { Tile, type BuiltWorld, type GameSpec, type ResolvedAssets } from "@gen/spec";
 import { Renderer2D } from "../src/render2d/Renderer2D";
@@ -34,8 +19,6 @@ const q = new URLSearchParams(location.search);
 
 async function main(): Promise<void> {
   const game = q.get("game") ?? "open_saltmarrow";
-  // bundle=<name>: a 3D harness bundle (scripts/build-open3d.ts, dev/dist/open3d/<name>.json) with its
-  // own spec, real world and resolved art, e.g. a probe spec built with --spec.
   const bundled = q.get("bundle")
     ? ((await (await fetch(`./dist/open3d/${q.get("bundle")}.json`)).json()) as { spec: GameSpec; world: BuiltWorld; assets: ResolvedAssets })
     : null;
@@ -47,7 +30,6 @@ async function main(): Promise<void> {
     if (!build) throw new Error("buildWorld is not available");
     world = build(spec, Number(q.get("seed") ?? "1"));
   }
-  // nosky=1: open sky drawn as before it existed, as water (the negative control, see dev/harnessOpen.ts).
   if (q.get("nosky") === "1") for (const a of Object.values(world.areas)) for (const m of a.materials) if (m?.key.endsWith(":sky")) m.key = m.key.replace(/:sky$/, ":floor");
   const area = world.areas[world.startArea]!;
   if (!area.open) throw new Error(`start area ${area.id} is not an open area`);
@@ -64,7 +46,6 @@ async function main(): Promise<void> {
   const hour = Number(q.get("hour") ?? "12");
   const state = mockOpenState(spec, world, hour, { drive: q.get("drive") === "1" });
   if (q.get("edits") === "1") {
-    // Fell every tree within six tiles of the start, as the survival sim's edits would.
     const cells: number[] = [];
     const s = area.anchors.start!;
     for (let y = Math.floor(s.y) - 6; y <= s.y + 6; y++) for (let x = Math.floor(s.x) - 6; x <= s.x + 6; x++) {
@@ -92,7 +73,6 @@ async function main(): Promise<void> {
       e.x += e.vx / 60;
       e.y += e.vy / 60;
     }
-    // The driver rides with the car.
     const ve = state.open?.vehicle ? state.entities.find((e) => e.id === state.open!.vehicle!.entity) : undefined;
     if (ve) Object.assign(state.entities[0]!, { x: ve.x, y: ve.y });
     const t0 = performance.now();

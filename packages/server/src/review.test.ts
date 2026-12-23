@@ -1,9 +1,3 @@
-/**
- * The design sheet's answers and the plan review (docs/FLESHOUT.md, O1) on the fake
- * pipeline: answers validated by kind, the note checked before it is stored, the job
- * stopping in review with a plan, revisions up to the round limit, refusals, approval and
- * the skip.
- */
 import { describe, expect, it } from "vitest";
 import { PLAN_LIMITS, type GameRecord, type Job } from "@gen/spec";
 import { makeTestServer, pollJob, req } from "./testing";
@@ -85,7 +79,6 @@ describe("the design sheet on start", () => {
     expect(await body(res)).toEqual({ error: expect.stringMatching(/can't add that/), code: "refused" });
     const after = (await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${j.id}`)))).job;
     expect(after.status).toBe("questions");
-    // The creator can fix the note and start.
     expect((await handler(req("POST", `/api/jobs/${j.id}/start`, { answers: {}, notes: "a calm sea" }))).status).toBe(200);
   });
 
@@ -119,14 +112,12 @@ describe("plan review", () => {
     expect(r0.gameId).toBeTruthy();
     expect(JSON.stringify(r0)).not.toMatch(/planState|planChanges|"phase"/);
 
-    // The token is required and checked.
     expect((await handler(req("POST", `/api/jobs/${id}/approve`, {}))).status).toBe(401);
     expect((await approve(handler, id, "wrong-token")).status).toBe(403);
 
     const revising = await approve(handler, id, token, { changes: "Make it rain all the time." });
     expect(revising.status).toBe(200);
     expect((await body<{ job: Job }>(revising)).job.status).toBe("running");
-    // Answering twice while it revises is a conflict.
     expect((await approve(handler, id, token)).status).toBe(409);
     const r1 = await pollJob(handler, id, (j) => inReview(j) && (j.planRound ?? 0) >= 1);
     expect(r1.planRound).toBe(1);
@@ -144,7 +135,6 @@ describe("plan review", () => {
   });
 
   it("while the plan is written or revised the design stage runs with a note, even when the pipeline reports nothing (issue #113)", async () => {
-    // A plan writer that reports no progress and waits to be released, as the real one did before #113.
     const opens: (() => void)[] = [];
     const gates = [0, 1].map(() => new Promise<void>((r) => opens.push(r)));
     let calls = 0;
@@ -202,7 +192,6 @@ describe("plan review", () => {
     expect(back.planNote).toMatch(/can't change the game that way/);
     expect(back.planRound).toBe(0);
     expect(back.plan).toEqual(r0.plan);
-    // The next good change clears the note.
     await approve(handler, id, token, { changes: "More boats" });
     const r1 = await pollJob(handler, id, (j) => inReview(j) && j.planRound === 1);
     expect(r1.planNote).toBeUndefined();
@@ -280,7 +269,6 @@ describe("plan review", () => {
       expect(ended.status).toBe("failed");
       expect(ended.error).toBe(reason);
       expect(ended.failure).toMatchObject({ kind: "timeout", told: true });
-      // The build phase would have measured the pace again before stopping the same way.
       expect(builds).toBe(0);
     } finally {
       console.error = orig;

@@ -1,8 +1,3 @@
-/**
- * Pooled particle system. Sprites are created once up to a cap and recycled
- * (oldest first when full), so bursts never allocate. Units are tiles and
- * seconds; the containers live in world space.
- */
 import { Container, Sprite, type Texture } from "pixi.js";
 import { T } from "./context";
 
@@ -22,7 +17,6 @@ interface P {
   a0: number;
   a1: number;
   vr: number;
-  /** Stretch along velocity (sparks, rain). 0 for none. */
   stretch: number;
   add: boolean;
 }
@@ -61,7 +55,6 @@ export class Particles {
     return n;
   }
 
-  /** Reused options object so hot paths can emit without allocating. */
   readonly o: EmitOpts = { tex: null as unknown as Texture, x: 0, y: 0, life: 1, size: 0.2 };
 
   reset(o: EmitOpts = this.o): EmitOpts {
@@ -78,7 +71,6 @@ export class Particles {
       p = { s, on: false, x: 0, y: 0, vx: 0, vy: 0, g: 0, drag: 0, life: 0, max: 1, s0: 1, s1: 1, a0: 1, a1: 0, vr: 0, stretch: 0, add: false };
       this.ps.push(p);
     } else {
-      // Recycle: prefer a dead slot near the cursor, else the oldest live one.
       for (let i = 0; i < this.ps.length; i++) {
         const q = this.ps[(this.next + i) % this.ps.length]!;
         if (!q.on) {

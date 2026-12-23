@@ -1,23 +1,8 @@
-/**
- * M1 story: sight cones of watchers, the tail target's marker (docs/FLESHOUT.md).
- *
- * The 3D open-world renderer builds this layer once per world and calls it every frame.
- * The work package owns this file and any others it adds beside it; it does not edit
- * OpenWorld3D.ts. Returns null when the game cannot use stealth or tails, and draws
- * nothing while `state.open.stealth` is absent.
- *
- * - Sight cones lie on the ground (a fan from the watcher, as far as it sees, as wide
- *   as its cone), so they read the same from the orbit, chase and first-person
- *   cameras. They warm from amber to red as that watcher's notice fills.
- * - The tail target gets a floating marker that is green while the distance is good
- *   and amber when too close or falling behind.
- */
 import * as THREE from "three";
 import type { SimState, StealthView, WatcherView } from "@gen/spec";
 import type { OpenExtra, OpenExtraCtx } from "../extras";
 import { fadeAt, screenSize } from "./view3";
 
-/** At most this many cones (the sim sends at most 12 watchers). */
 const MAX_CONES = 12;
 const LIFT = 0.07;
 const CALM = new THREE.Color(0xffc94a);
@@ -25,7 +10,6 @@ const ALARM = new THREE.Color(0xff3b30);
 const GOOD = new THREE.Color(0x5fe08f);
 const WARN = new THREE.Color(0xffb347);
 
-/** True when anything in the game can lead to stealth: a sneak ability, a spotted fail or a tail. */
 function usesStealth(ctx: OpenExtraCtx): boolean {
   const spec = ctx.init.spec;
   if (!spec.open) return false;
@@ -35,7 +19,6 @@ function usesStealth(ctx: OpenExtraCtx): boolean {
     || JSON.stringify(spec.quests).includes("\"sneak\"");
 }
 
-/** A flat fan on the ground, apex at the origin, centred on +x (sim heading 0). */
 function fan(range: number, coneDeg: number): THREE.BufferGeometry {
   const a = (Math.min(359, Math.max(1, coneDeg)) * Math.PI) / 180;
   const g = new THREE.CircleGeometry(range, Math.max(6, Math.round(coneDeg / 8)), -a / 2, a);
@@ -63,7 +46,7 @@ export function storyExtra(ctx: OpenExtraCtx): OpenExtra | null {
 
   const markerMat = new THREE.MeshBasicMaterial({ color: GOOD.clone(), depthTest: false, transparent: true, opacity: 0.95 });
   const marker = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.6, 4), markerMat);
-  marker.rotation.x = Math.PI; // point down at the target
+  marker.rotation.x = Math.PI;
   marker.renderOrder = 10;
   marker.visible = false;
   root.add(marker);
@@ -80,7 +63,6 @@ export function storyExtra(ctx: OpenExtraCtx): OpenExtra | null {
     c.mesh.position.set(w.x, ctx.ground(w.x, w.y) + LIFT, w.y);
     c.mesh.rotation.y = -w.dir;
     c.mat.color.copy(CALM).lerp(ALARM, Math.max(0, Math.min(1, w.notice)));
-    // D2: a watcher beyond the chase or first-person fade band is not drawn, and neither is its cone.
     const fade = fadeAt(ctx.view(), w.x, w.y);
     c.mat.opacity = (0.16 + 0.3 * Math.max(0, Math.min(1, w.notice))) * fade;
     c.mesh.visible = fade > 0;
@@ -93,7 +75,6 @@ export function storyExtra(ctx: OpenExtraCtx): OpenExtra | null {
     const view = ctx.view();
     const h = ctx.stand(e.x, e.y) + Math.max(0, e.z ?? 0) + (e.kind === "vehicle" ? 2.6 : 2.2) + bob;
     marker.position.set(e.x, h, e.y);
-    // D2: from the street the marker keeps a readable size however far the target walks ahead.
     const cam = view.camera as THREE.PerspectiveCamera;
     const d = Math.hypot(e.x - cam.position.x, h - cam.position.y, e.y - cam.position.z);
     marker.scale.setScalar(view.mode === "chase" || view.mode === "first" ? screenSize(d, cam.fov, 30, 0.6, 3) / 0.6 : 1);

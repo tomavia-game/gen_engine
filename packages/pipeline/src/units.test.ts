@@ -21,7 +21,6 @@ describe("cost", () => {
     expect(textCost("openai:gpt-6.2-astra", u)).toBeCloseTo(48);
     const cached = { ...u, tokensOut: 0, cachedIn: 900_000, cacheWrite: 0 };
     expect(textCost("anthropic:claude-sonnet-5-5", cached)).toBeCloseTo(0.1 * 2 + 0.9 * 0.1);
-    // Unknown models are priced at their tier's dearest known rate.
     expect(textCost("openai:mystery", u, "small")).toBeCloseTo(0.6);
   });
   it("prices images by tokens, falling back to the measured per-image cost", () => {
@@ -120,21 +119,18 @@ describe("protected names", () => {
     expect(out.meta.title).toBe("Long Shout Primal");
     expect(out.npcs[0]!.name).toBe("Tale of Seasons Pioneers");
     expect(out.text.intro[1]).toBe("Sail the Sea of Lights Odyssey.");
-    // A distinctive name still gets invented syllables; the verify finder agrees nothing protected is left.
     expect(scrubText("Mario Moon")).toBe(`${inventName("Mario")} Moon`);
     const left = [out.meta.title, out.bosses[0]!.name, out.text.intro[0], out.text.intro[1], out.npcs[0]!.name].flatMap((t) => findProtectedNames(t));
     expect(left).toEqual([]);
   });
 
   it("two listed names that overlap or touch leave no word of either (found order used to keep a fragment)", () => {
-    // "Alder Brock" and "Brock Shell" both listed; the text runs them together.
     const find = () => ["Alder Brock", "Brock Shell"];
     for (const order of [find, () => find().reverse()]) {
       const out = scrubText("a green Alder Brock shell on a stick, and an alder brock", order);
       expect(out.toLowerCase()).not.toMatch(/alder|brock|shell/);
       expect(out).toMatch(/^a green .+ on a stick, and an? .+$/);
     }
-    // A longer listed name that contains a shorter one is replaced whole.
     expect(scrubText("the Master Sword of Dawn glows", () => ["Master Sword", "Master Sword of Dawn"])).not.toMatch(/Master|Sword|Dawn/);
   });
   it("invents stable, pronounceable names", () => {
@@ -217,7 +213,6 @@ describe("schema builder and helpers", () => {
     expect(t.resolve("lava golem")).toBe("");
   });
 });
-
 
 describe("engaging defaults", () => {
   it("turns guessed peace into play unless the prompt asks for peace", async () => {

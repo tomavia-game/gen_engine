@@ -1,8 +1,3 @@
-/**
- * Every gun the player can hold can be loaded (arsenal.ts, issue #4): the reference games are
- * clean, the shipped split (the pistol loads Darts, the armory sells Dart Packs) fails, and ammo
- * that only a later mission hands out fails.
- */
 import { describe, expect, it } from "vitest";
 import type { GameSpec, Issue } from "@gen/spec";
 import { staticCheck } from "../static";
@@ -11,7 +6,6 @@ import { openFixture } from "./testkit";
 const CODES = ["open.ammo_split", "open.ammo_unsourced"];
 const arsenal = (s: GameSpec): Issue[] => staticCheck(s).issues.filter((i) => CODES.includes(i.code));
 
-/** Saltmarrow with the pistol's rounds coming only from mission hand-outs. */
 function roundsOnlyFromMissions(): GameSpec {
   const s = openFixture("open_saltmarrow");
   for (const n of s.npcs) n.shop = n.shop.filter((x) => x.item !== "pistol_item" && x.item !== "pistol_ammo");
@@ -21,12 +15,6 @@ function roundsOnlyFromMissions(): GameSpec {
   return s;
 }
 
-/**
- * The city reference game carrying Neon Heat's shipped arsenal exactly (issue #4): the Dart Pistol loads
- * Darts (no text, nothing gives them) while the armory sells the Dart Pack for it, and the Foam Blaster loads
- * Foam Canisters beside a Foam Tank for the same gun. The first story mission hands out the pistol and pays
- * with a give_money, as Hot Van did.
- */
 function neonHeatArsenal(): GameSpec {
   const s = openFixture("open_saltmarrow");
   s.weapons.push(
@@ -43,7 +31,6 @@ function neonHeatArsenal(): GameSpec {
     item("foam_canisters", "Foam Canisters", "ammo", "foam_blaster", "", 2),
     item("foam_tank", "Foam Tank", "ammo", "foam_blaster", "Refills your Foam Blaster.", 3),
   );
-  // "hex.shop": [{ item: "dart_ammo", price: 20 }]
   s.npcs.find((n) => n.id === "dix_halloran")!.shop = [{ item: "dart_ammo", price: 20 }];
   const hot = s.quests.find((q) => q.id === "m1_wheels")!;
   hot.rewards = [{ do: "give_item", ref: "dart_pistol_item", n: 1, at: "", text: "" }, { do: "give_money", ref: "", n: 1, at: "", text: "" }];
@@ -57,9 +44,7 @@ describe("arsenal: every gun the player can hold can be loaded", () => {
     const issues = arsenal(s);
     const at = (id: string) => `items[${s.items.findIndex((i) => i.id === id)}]`;
     const wi = (id: string) => `weapons[${s.weapons.findIndex((w) => w.id === id)}].ammo`;
-    // The Dart Pack the armory sells never loads the pistol; the Foam Tank never loads the blaster.
     expect(issues.filter((i) => i.code === "open.ammo_split").map((i) => i.path).sort()).toEqual([at("dart_ammo"), at("foam_tank")].sort());
-    // The pistol (Hot Van's reward) and the blaster load ammo that nothing gives.
     expect(issues.filter((i) => i.code === "open.ammo_unsourced").map((i) => i.path).sort()).toEqual([wi("dart_pistol"), wi("foam_blaster")].sort());
     expect(issues.every((i) => i.severity === "error")).toBe(true);
   });
@@ -71,7 +56,6 @@ describe("arsenal: every gun the player can hold can be loaded", () => {
 
   it("fails on the shipped split: the gun loads one ammo item, the shop sells another", () => {
     const s = openFixture("open_saltmarrow");
-    // The shipped shape: weapons[].ammo = "darts" (nothing gives it), the armory sells pistol_ammo for the same gun.
     s.items.push({ id: "darts", name: "Darts", kind: "ammo", look: { tags: "darts" }, desc: "", ref: "pistol", n: 2 });
     s.weapons.find((w) => w.id === "pistol")!.ammo = "darts";
     const issues = arsenal(s);

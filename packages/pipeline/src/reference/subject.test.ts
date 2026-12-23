@@ -10,13 +10,11 @@ const ROBOT = "a side-scrolling platformer where a small robot climbs a clock to
 const ROBOT_AGAIN = "a tiny wind-up robot climbs a giant clock tower in a side-scrolling platformer, fighting clockwork enemies and a huge boss at the top";
 const KNIGHT = "a tiny knight climbs a pine forest mountain to relight a beacon and defeat an ice golem";
 
-/** A card as a game made from `prompt` with these axes would leave (the made parts come from a fixture). */
 function cardFor(prompt: string, gameId: string, over: Partial<ReferenceCard> = {}): ReferenceCard {
   const base = fixtureCard("side_emberwake", { withRequest: true });
   const q = queryOf({ axes, prompt, mature: false });
   return { ...base, gameId, what: { ...base.what, axes: q.what.axes, keywords: q.what.keywords, concept: q.what.concept }, ...over };
 }
-/** Unit vectors with a chosen cosine between them. */
 const vec = (cos: number) => ({ model: "m", vector: [cos, Math.sqrt(1 - cos * cos)] });
 const unit = { model: "m", vector: [1, 0] };
 
@@ -24,7 +22,6 @@ describe("the subject gate: the same sheet answers are not the same game", () =>
   it("same genre, different subject: nothing is used, offline", () => {
     const q = queryOf({ axes, prompt: ROBOT, mature: false });
     const knight = cardFor(KNIGHT, "knight");
-    // Every axis agrees, and that alone used to be 0.65, over the bar.
     expect(similarity(q, knight)).toBeLessThan(REFERENCE_TUNING.useAt);
     expect(closest(q, [knight])).toEqual([]);
     expect(buildPack(q, [knight])).toBeNull();
@@ -44,7 +41,6 @@ describe("the subject gate: the same sheet answers are not the same game", () =>
     const look = { ...robot, what: { ...robot.what, subject: "look" as const } };
     expect(similarity(q, look)).toBeLessThan(REFERENCE_TUNING.useAt);
     expect(buildPack(q, [look])).toBeNull();
-    // The other two labels do not change a score.
     for (const subject of ["request", "text"] as const) expect(similarity(q, { ...robot, what: { ...robot.what, subject } })).toBe(similarity(q, robot));
   });
 
@@ -54,7 +50,6 @@ describe("the subject gate: the same sheet answers are not the same game", () =>
     const knight = cardFor(KNIGHT, "knight");
     knight.what = { ...knight.what, embedding: vec(0.915) };
     expect(similarity(q, knight)).toBeLessThan(REFERENCE_TUNING.useAt);
-    // A card with no words in common but an embedding as close as the same subject measured is used.
     const same = cardFor(KNIGHT, "same");
     same.what = { ...same.what, embedding: vec(0.975) };
     expect(similarity(q, same)).toBeGreaterThanOrEqual(REFERENCE_TUNING.useAt);

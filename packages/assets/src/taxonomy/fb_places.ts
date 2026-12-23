@@ -1,11 +1,3 @@
-/**
- * Feedback round, stream I (docs/feedback/streams/i-art.md): points of interest and street sets for open worlds outside the modern city.
- * Jobs are appended after every older job (see jobs_fb.ts), so no existing id changes.
- *
- * Groups: `fb_poi_<theme>` (two set pieces per image, roles `poi,structure,building`, the POI kinds
- * and the theme) and `fb_street` (road, marking, sidewalk, facade and roof textures per biome).
- * Every asset id goes through `uid` and carries a `poi`/`fb` part, so none equals an older id.
- */
 import { sheetPrompt, stripPrompt } from "../style";
 import type { Entry, Job } from "./jobs";
 import type { Uid } from "./jobs_ow";
@@ -18,7 +10,6 @@ const POI_VIEW = "Each is a large set piece drawn complete, filling most of its 
 
 const csv = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
 
-/** Light of lit set pieces: cool for the far-future colony, pale green for haunted glows, warm otherwise. */
 function lightOf(theme: string, entry: string): Entry["light"] | undefined {
   if (!/glow|lantern|neon|lamp|lit |torch|brazier|forge|fire/.test(entry)) return undefined;
   const color = theme === "scifi" ? "#9fd8ff" : /green glow|glowing faint green/.test(entry) ? "#b0ffb0" : /violet|purple/.test(entry) ? "#d0a0ff" : /blue/.test(entry) ? "#a0d0ff" : "#ffd27a";

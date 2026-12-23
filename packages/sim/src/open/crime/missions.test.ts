@@ -1,4 +1,3 @@
-/** Missions with the real crime system: escape, the wanted and spotted fail conditions, reputation rewards. */
 import { describe, expect, it } from "vitest";
 import { FACTION, Flag, STORY, WANTED } from "@gen/spec";
 import type { Entity } from "../../entity";
@@ -57,7 +56,6 @@ describe("missions and the wanted level", () => {
     run(g, 5);
     expect(g.state.mode).toBe("playing");
     thug.ai.owProv = true;
-    // Not at first sight (M1 stealth): the thug's notice fills over STORY.noticeFill seconds first.
     run(g, 3);
     expect(g.state.mode).toBe("playing");
     run(g, Math.ceil(STORY.noticeFill * 60) + 30);
@@ -85,7 +83,6 @@ describe("missions and the wanted level", () => {
       expect(e.flags & Flag.Hostile).toBeTruthy();
       expect(e.flags & Flag.Neutral).toBeFalsy();
     }
-    // A member of the same faction the stage did not spawn stays neutral.
     const other = put(g, "gull_deckhand", 126.5, ROAD_Y);
     run(g, 1);
     expect(other.flags & Flag.Neutral).toBeTruthy();

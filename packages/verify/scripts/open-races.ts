@@ -1,14 +1,3 @@
-/**
- * Plays the race missions of stored open worlds from each race's own start, with the bot, on this checkout's
- * code. Races are side activities in most games; the replay gate and the republish check report a side activity
- * as a warning only, so this names them one by one.
- *
- *   pnpm --filter @gen/verify exec tsx scripts/open-races.ts <spec, bundle or smoke result .json>... [--seed N]
- *
- * The seed is --seed when given, else the file's own (`seed`, `result.seed`, or `spec.meta.seed`). Prints one line
- * per race: file, seed, quest, outcome, simulated seconds; for a race not won, the bot's last log lines. Exit code 1
- * when any race is not won.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { parseSpec } from "@gen/spec";

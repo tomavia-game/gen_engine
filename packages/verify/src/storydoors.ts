@@ -1,32 +1,14 @@
-/**
- * Story doors (#66). A door that a rule, a quest stage or a conversation `open`s is a door the
- * story opens; with no gate it is the player's to open by hand from the first minute
- * (`OBJECT_IMPLS.door` in packages/sim/src/objects). Compile gives such a door a flag gate set by
- * the same actions (packages/pipeline/src/compile/storydoors.ts); a stored spec that still has one
- * gets a warning.
- */
 import type { GameSpec } from "@gen/spec";
 import type { Ctx } from "./context";
 
 export interface StoryDoor {
   door: string;
-  /** Path of the action list holding the `open`, e.g. rules[2].do. */
   list: string;
   index: number;
 }
 
 type Action = GameSpec["rules"][number]["do"][number];
 
-/**
- * `open` actions on gateless doors, with the action list that holds each (first one per door).
- *
- * A door that is opened by its own use is not a story door: a rule triggered by `interact` on that
- * door; a quest stage that uses the door (`activate` of it) or can only pass beyond it (`reach` of
- * the landmark it stands at), with the actions that follow that stage: its own `then`, a rule on
- * `quest_stage` for it, and, for a quest's last stage, the quest's rewards and a rule on `quest_done`.
- * Gating such a door would make it unusable (`OBJECT_IMPLS.door.canUse` is false for a gated door),
- * so the opener could never fire. A door with any such self-opener is left out, whatever else opens it.
- */
 export function storyDoors(spec: GameSpec): StoryDoor[] {
   const doors = new Set(spec.objects.filter((o) => o.type === "door" && !o.gate).map((o) => o.id));
   const found: (StoryDoor & { self: boolean })[] = [];
@@ -36,7 +18,6 @@ export function storyDoors(spec: GameSpec): StoryDoor[] {
       found.push({ door: a.ref, list: path, index, self: self(a.ref) });
     });
   type Objective = GameSpec["quests"][number]["stages"][number]["objective"];
-  // A stage that needs the door used, or the place behind it reached, before it passes.
   const through = (o: Objective | undefined) => (door: string) => {
     if (!o) return false;
     if (o.type === "activate") return o.ref === door;

@@ -1,8 +1,3 @@
-/**
- * mugging: a bystander is held up by a thief. Defeat the thief and the victim pays the
- * reward. The thief is an ordinary hostile of the district (no faction, so stopping them
- * is no crime); the victim stands and pleads. Missed when the victim is hurt or time runs out.
- */
 import type { EventImpl } from "./kit";
 import { eventHostile, eventPed, hostilePool, part, pointNear, reward, specHasHostiles, weakest } from "./kit";
 import { hostileSpawnOk } from "../../core";
@@ -38,7 +33,6 @@ export const MUGGING: EventImpl = {
       ev.n.paid = reward(g);
       return "done";
     }
-    // Pleading again every few seconds while the player is on the way.
     if (!victim.say && g.d.state.tick % 240 === 0) say(g, victim, pedCalled(g, victim.ref), SAY.plea);
     return "run";
   },

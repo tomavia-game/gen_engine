@@ -1,7 +1,3 @@
-/**
- * The hero on the title card is the hero in the game (issue #7), end to end through the asset stage:
- * the title card prompt names a library character, and the final hero slot and portrait use that character.
- */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -20,7 +16,6 @@ const manifest = JSON.parse(readFileSync(path.join(root, "library/manifest.json"
 const byId = new Map(manifest.assets.map((a) => [a.id, a]));
 const side = FIXTURES.side_emberwake!;
 
-/** The asset stage of one game, with the title card prompt it sent. */
 function job(spec: GameSpec) {
   const clock = new VirtualClock();
   const meter = new CostMeter();
@@ -60,7 +55,6 @@ describe("the title card and the game show one hero (#7)", () => {
   it("when the hero's tags changed after the brief and a named character got the title card's hero, they swap", async () => {
     const drawn = "brave young knight in silver armour";
     const { assets, prompts } = job(withLooks(drawn, []));
-    // The spec's hero now reads as another knight, and a named character reads as the one the title card drew.
     const spec = withLooks("knight in dark shadow armour", [drawn]);
     assets.startTitleCard(brief(drawn));
     assets.startEarly(spec);

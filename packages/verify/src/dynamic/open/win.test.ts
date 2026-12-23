@@ -1,8 +1,3 @@
-/**
- * Finishing the finale must win (study round A, sky-shepherd-01): the open playtest used to count
- * "finale quest done" as passed and never looked at the game's mode, so a game whose win named
- * something the finale does not do shipped unwinnable.
- */
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -16,7 +11,6 @@ describe("the finale wins the game", () => {
   const sound = clone(OPEN_FIXTURES.open_saltmarrow!);
   const seed = 1;
   const finale = missionPlan(sound).missions.find((m) => m.kind === "finale")!;
-  // The boss fight is not what is tested here: it is made short, as auto-balance multipliers would.
   const easy = { balance: { "glass_queen.hp": 0.15, "glass_queen.damage": 0.15 } };
 
   it("a sound game: the finale's run ends with the game won", () => {
@@ -51,7 +45,6 @@ describe("the finale wins the game", () => {
     expect(re.outcome).toBe("softlock");
     expect(re.noWin).toBe(true);
     expect(missionIssues(broken, { ...run, ...re }).map((i) => i.code)).toEqual(["playtest.open_finale_no_win"]);
-    // The same replay of a sound game wins.
     const ok = replayFromBoss(sound, buildWorld(sound, seed), seed, st!, "finale", easy.balance, OPEN_CAPS.finale);
     expect(ok.outcome).toBe("done");
   }, 240_000);

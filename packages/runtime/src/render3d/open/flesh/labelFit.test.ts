@@ -3,10 +3,8 @@ import * as THREE from "three";
 import { BODY_GROUP_ORDER, HUD_VIEW, SIGN_DEPTH_ALPHA, SIGN_DRAW, applyFit, approach, fitLabels, fitWorldLabels, hudEm, hudReserved, hudReservedNow, hudReservedPx, occlusion, orderBodies, projectLabel, setHudView, signDraw, signWritesDepth, SCREEN_H, type Fit, type LabelBox, type NormRect } from "./labelFit";
 
 const VIEW = { width: 1280, height: 720, margin: 16 };
-/** A sign card 200 x 60 hung by its bottom centre, as city.ts hangs them. */
 const sign = (ax: number, ay: number, extra: Partial<LabelBox> = {}): LabelBox => ({ ax, ay, behind: false, width: 200, height: 60, cx: 0.5, cy: 0, ...extra });
 
-/** The card's box on screen after a fit. */
 function boxOf(l: LabelBox, f: Fit) {
   const w = l.width * f.k, h = l.height * f.k;
   const left = l.ax - l.cx * w + f.dx, bottom = l.ay + l.cy * h + f.dy;
@@ -41,7 +39,6 @@ describe("fitLabels", () => {
       expect(f!.visible, where).toBe(true);
       expectInside(l, f!);
     }
-    // The left one only slides right, the right one only left: no needless vertical move.
     const [left] = fitLabels([sign(0, 400)], VIEW);
     expect(left!.dx).toBeCloseTo(116);
     expect(left!.dy).toBe(0);
@@ -67,7 +64,6 @@ describe("fitLabels", () => {
     expectInside(a, fits[0]!);
     expectInside(b, fits[1]!);
     expect(overlap(boxOf(a, fits[0]!), boxOf(b, fits[1]!))).toBe(false);
-    // The first (nearest) keeps the clamped spot; the second steps clear.
     expect(fits[0]!.dy).toBe(0);
     expect(fits[1]!.dy).not.toBe(0);
   });
@@ -84,7 +80,7 @@ describe("fitLabels", () => {
   });
 
   it("a clamped label steps clear of an unclamped one, which keeps its place", () => {
-    const still = sign(130, 400); // whole at 30..230
+    const still = sign(130, 400);
     const edge = sign(0, 402);
     const fits = fitLabels([edge, still], VIEW);
     expect(fits[1]).toEqual({ visible: true, dx: 0, dy: 0, k: 1 });
@@ -105,7 +101,6 @@ describe("projectLabel and fitWorldLabels with a real camera", () => {
     expect(b.behind).toBe(false);
     expect(b.ax).toBeCloseTo((v.x * 0.5 + 0.5) * SCREEN_H * 16 / 9, 4);
     expect(b.ay).toBeCloseTo((0.5 - v.y * 0.5) * SCREEN_H, 4);
-    // A card 1 unit tall at distance 13 fills 1 / (2 * 13 * tan 25deg) of the screen height.
     expect(b.height).toBeCloseTo(SCREEN_H / (2 * 13 * Math.tan((25 * Math.PI) / 180)), 3);
   });
 
@@ -114,7 +109,6 @@ describe("projectLabel and fitWorldLabels with a real camera", () => {
   });
 
   it("moves a sprite at the left edge inward by its centre and keeps it whole", () => {
-    // Anchor just inside the left edge at distance 10.
     const halfW = 10 * Math.tan((25 * Math.PI) / 180) * 16 / 9;
     const sprite = new THREE.Sprite();
     const pos: [number, number, number] = [-halfW * 0.98, 2, 0];
@@ -123,7 +117,6 @@ describe("projectLabel and fitWorldLabels with a real camera", () => {
     expect(f!.dx).toBeGreaterThan(0);
     expect(sprite.center.x).toBeLessThan(0.5);
     expect(sprite.scale.x).toBeCloseTo(4);
-    // The quad's left corner, placed as three's sprite shader does, lands inside the margin.
     const b = projectLabel(cam, pos, 4, 1, 0.5, 0, 16 / 9);
     const left = b.ax - sprite.center.x * b.width;
     expect(left).toBeGreaterThanOrEqual(16 - 1e-6);
@@ -137,7 +130,6 @@ describe("projectLabel and fitWorldLabels with a real camera", () => {
 });
 
 describe("reserved screen rectangles (#193: the HUD's panels)", () => {
-  /** The wanted panel and minimap's corner, bottom left, and the mission panel, top right, on VIEW. */
   const RES: NormRect[] = [{ x0: 0, y0: 0.45, x1: 0.25, y1: 1 }, { x0: 0.7, y0: 0, x1: 1, y1: 0.3 }];
   const px = (r: NormRect) => ({ left: r.x0 * VIEW.width, right: r.x1 * VIEW.width, top: r.y0 * VIEW.height, bottom: r.y1 * VIEW.height });
 
@@ -154,7 +146,6 @@ describe("reserved screen rectangles (#193: the HUD's panels)", () => {
       const b = boxOf(l, f!);
       for (const r of RES) expect(overlap(b, px(r))).toBe(false);
     }
-    // Just inside the corner's right edge: it steps right, not all the way above it.
     const l = sign(300, 600);
     const b = boxOf(l, fitLabels([l], { ...VIEW, reserved: RES })[0]!);
     expect(b.left).toBeGreaterThanOrEqual(0.25 * 1280);
@@ -184,7 +175,6 @@ describe("reserved screen rectangles (#193: the HUD's panels)", () => {
     expect(mini!.x1).toBeLessThan(0.3);
     expect(panel!.x1).toBe(1);
     expect(panel!.y0).toBe(0);
-    // A narrower screen gives the same panels a larger share of its width.
     expect(hudReserved(4 / 3)[0]!.x1).toBeGreaterThan(mini!.x1);
   });
 
@@ -194,7 +184,6 @@ describe("reserved screen rectangles (#193: the HUD's panels)", () => {
     cam.lookAt(0, 2, 0);
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
-    // An anchor low on the left, under the minimap cluster.
     const halfW = 10 * Math.tan((25 * Math.PI) / 180) * 16 / 9, halfH = 10 * Math.tan((25 * Math.PI) / 180);
     const pos: [number, number, number] = [-halfW * 0.6, 2 - halfH * 0.7, 0];
     const sprite = new THREE.Sprite();
@@ -227,12 +216,10 @@ describe("signs against the world (#193: half hidden behind the next building)",
   });
 
   it("occlusion: the share of sightlines a solid box blocks, ignoring the sign's own wall", () => {
-    // A wall 2 tiles thick at x 4..6, 5 tiles high; the eye at x 0, the sign at x 10.
     const wall = (x: number, h: number) => x >= 4 && x < 6 && h < 5;
     const eye = [0, 3, 0] as const;
     expect(occlusion(eye, [[10, 3, 0], [10, 4, 0], [10, 8, 0]], wall)).toBeCloseTo(2 / 3);
     expect(occlusion(eye, [[10, 9, 0]], wall)).toBe(0);
-    // The sign hangs against its own building: the last tile before it is not sampled.
     const own = (x: number) => x >= 9.3;
     expect(occlusion(eye, [[10, 3, 0]], own)).toBe(0);
     expect(occlusion(eye, [], wall)).toBe(0);
@@ -252,7 +239,6 @@ describe("signs against the world (#193: half hidden behind the next building)",
 });
 
 describe("#193 third round: HUD corners from the HUD's own sizes, signs behind bodies", () => {
-  /** A reserved rectangle in CSS px on a w x h play area. */
   const inPx = (r: NormRect, w: number, h: number) => ({ left: r.x0 * w, right: r.x1 * w, top: r.y0 * h, bottom: r.y1 * h, width: (r.x1 - r.x0) * w, height: (r.y1 - r.y0) * h });
 
   it("the HUD em follows clamp(12px, 2.25cqmin, 21px)", () => {
@@ -264,16 +250,13 @@ describe("#193 third round: HUD corners from the HUD's own sizes, signs behind b
 
   it("844x390 (a phone held sideways): the short layout's cluster and panel, in CSS px", () => {
     const [mini, panel] = hudReservedPx(844, 390).map((r) => inPx(r, 844, 390));
-    // Cluster: 1em in, 15em wide; 0.9em up, 8.4em minimap + 12em of chips: at em = 12px.
     expect(mini!.left).toBe(0);
     expect(mini!.right).toBeCloseTo(16 * 12, 6);
     expect(mini!.bottom).toBeCloseTo(390, 6);
     expect(mini!.height).toBeCloseTo((0.9 + 8.4 + 12) * 12, 6);
-    // Mission panel: 4.2em from the right, min(18em, 40% of the width) wide, 12.9em tall.
     expect(panel!.right).toBeCloseTo(844, 6);
     expect(panel!.width).toBeCloseTo(4.2 * 12 + 18 * 12, 6);
     expect(panel!.height).toBeCloseTo(12.9 * 12, 6);
-    // The old fractions were smaller here: the corner the wanted panel fills was under-reserved.
     const old = hudReserved(844 / 390).map((r) => inPx(r, 844, 390));
     expect(old[0]!.height).toBeLessThan(mini!.height);
   });
@@ -331,8 +314,6 @@ describe("#193 third round: HUD corners from the HUD's own sizes, signs behind b
   });
 
   it("in three's draw order a near sign comes after the buildings and before the bodies (opaque list, group order first)", () => {
-    // WebGLRenderer.projectObject: an object's group order is the render order of the nearest group
-    // above it (or itself); the opaque list sorts by group order, then render order.
     const groupOrder = (o: THREE.Object3D): number => {
       for (let p: THREE.Object3D | null = o.parent; p; p = p.parent) if ((p as THREE.Group).isGroup) return p.renderOrder;
       return 0;

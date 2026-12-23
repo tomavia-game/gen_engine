@@ -1,9 +1,3 @@
-/**
- * Map-style preview of an open area as a PPM image (convert to PNG with
- * ImageMagick): ground tinted by district, water, cliffs, roads by kind,
- * buildings shaded by height, blocks by kind, crossings, points of interest
- * with their doors, spawns and the road graph.
- */
 import { Tile, type Area, type BuiltWorld } from "@gen/spec";
 
 type RGB = [number, number, number];
@@ -60,7 +54,6 @@ export function renderOpenPpm(world: BuiltWorld, area: Area, scale = 3, blockKin
       if (bk) c = BLOCK_RGB[blockKinds[bk] ?? (bk.startsWith("seal_") ? "seal" : "rock")] ?? [255, 0, 255];
       rect(x * scale, y * scale, scale, scale, c);
     }
-  // Buildings: shade by floors, outline.
   for (const b of o.buildings) {
     const f = Math.min(12, b.floors);
     const c: RGB = [200 - f * 9, 170 - f * 8, 150 - f * 6];
@@ -70,7 +63,6 @@ export function renderOpenPpm(world: BuiltWorld, area: Area, scale = 3, blockKin
     line(b.rect.x * scale, b.rect.y * scale, b.rect.x * scale, (b.rect.y + b.rect.h) * scale - 1, [40, 30, 30]);
     line((b.rect.x + b.rect.w) * scale - 1, b.rect.y * scale, (b.rect.x + b.rect.w) * scale - 1, (b.rect.y + b.rect.h) * scale - 1, [40, 30, 30]);
   }
-  // District borders.
   for (let y = 0; y < area.h; y++)
     for (let x = 1; x < area.w; x++) {
       const a = o.districtMap[Math.floor(y / o.districtCell) * cols + Math.floor(x / o.districtCell)];
@@ -83,21 +75,18 @@ export function renderOpenPpm(world: BuiltWorld, area: Area, scale = 3, blockKin
       const b = o.districtMap[Math.floor((y - 1) / o.districtCell) * cols + Math.floor(x / o.districtCell)];
       if (a !== b) rect(x * scale, y * scale - 1, scale, 1, [255, 255, 255], 0.35);
     }
-  // Road graph.
   for (const e of o.roads.edges) {
     const a = o.roads.nodes[e.a]!, b = o.roads.nodes[e.b]!;
     const c: RGB = e.kind === "avenue" ? [255, 220, 90] : e.kind === "street" ? [230, 230, 230] : e.kind === "water" ? [120, 200, 255] : [200, 160, 110];
     line(a.x * scale, a.y * scale, b.x * scale, b.y * scale, c, 0.55);
   }
   for (const n of o.roads.nodes) rect(n.x * scale - 1, n.y * scale - 1, 2, 2, [255, 255, 255], 0.5);
-  // Spawns.
   for (const s of area.spawns) {
     const c: RGB = s.kind === "npc" ? [0, 230, 255] : s.kind === "vehicle" ? (s.props?.owned ? [0, 255, 120] : [255, 120, 200]) : s.kind === "enemy" ? [255, 50, 50] : s.kind === "boss" ? [255, 0, 255] : s.objectType === "door" || s.props?.gate ? [255, 140, 0] : [255, 230, 0];
     const r = s.props?.w ? Math.max(s.props.w, s.props.h ?? 1) * scale / 2 : scale * 0.8;
     if (s.props?.w) rect((s.x - s.props.w / 2) * scale, (s.y - (s.props.h ?? 1) / 2) * scale, s.props.w * scale, (s.props.h ?? 1) * scale, c, 0.9);
     else rect(s.x * scale - r, s.y * scale - r, r * 2, r * 2, c);
   }
-  // Points of interest: a ring at the site, a dot at the door.
   for (const p of o.pois) {
     const r = 2.5 * scale;
     line(p.x * scale - r, p.y * scale - r, p.x * scale + r, p.y * scale - r, [255, 255, 255]);

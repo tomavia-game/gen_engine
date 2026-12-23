@@ -1,11 +1,3 @@
-/**
- * The mend of `open.source_runs_dry` (@gen/verify open/rundry.ts; Last Ferry Out, round D): a material a story
- * stage of the survival loop needs that only sources that run out give, while every lasting source needs it
- * first. The smallest true mend gives the material one lasting source that needs nothing: the natural block
- * that drops it where the story starts is mined by hand. The block the stage's own line names is taken first
- * ("Gather 6 Scrap from Scrap Heaps"), else the easiest. The tools the game wrote keep their use on every other
- * block. When no such block grows where the story starts, nothing is changed and the check stays an error.
- */
 import type { GameSpec } from "@gen/spec";
 import { lastingBlocks, runsDry } from "@gen/verify";
 

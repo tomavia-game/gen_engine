@@ -1,8 +1,3 @@
-/**
- * The plain-words reading of a prompt (used when the intake model gives no answer) against the
- * study rounds' real prompts (scripts/study/rounds): every prompt written as an open world is read
- * as one, of the right family where the family is plain, and no regional prompt is.
- */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -24,7 +19,6 @@ const words = (prompt: string) => {
   return { ...read, choice: engagingDefaults(read.choice, read.known, prompt) };
 };
 
-/** What each round prompt was written as (its `kind` line in the round files). */
 const OPEN: Record<string, string> = {
   "ringside-couriers": "city_sandbox",
   "cannery-row": "city_sandbox",
@@ -35,7 +29,6 @@ const OPEN: Record<string, string> = {
   "last-ferry": "survival_sandbox",
   "moon-rover": "city_sandbox",
 };
-/** Racing games (cars, boats): a kind the engine does not make, handled by its own notice (stages/unsupported.ts), not read here. */
 const OTHER = ["redline-canyon", "lagoon-cup"];
 const REGIONAL = ["clockwork-mouse", "drowned-archive", "pumpkin-watch", "hotel-heron", "tide-knight", "kitchen-titans", "paper-fox", "sunken-library", "hive-wardens", "flooded-mine"];
 
@@ -96,11 +89,9 @@ describe("a from-words sheet always offers the other family of games", () => {
     expect(isOpenGenre(s.choice.genre)).toBe(false);
     expect(s.ids).toEqual(expect.arrayContaining(["city_sandbox", "survival_sandbox", "open_adventure"]));
     expect(s.ids[0]).toBe(s.choice.genre);
-    // Without the option (the model answered) the sheet is as before: no open-world kind beside a side-view guess.
     expect(genreIds(prompts.get("clockwork-mouse")!, false).ids.some(isOpenGenre)).toBe(false);
     const state = { v: 3 as const, axes: {} as never, choice: s.choice, known: s.known, summary: "", questions: s.questions, questionAxis: s.questionAxis };
     const picked = applyAnswers(state, { genre: "survival_sandbox" });
-    // The genre decides the family: an open-world genre is an open world whatever the layout axis says (stages/open.ts).
     expect(picked.axes.genre).toBe("survival_sandbox");
     expect(openFamilyFor(picked.axes.genre, picked.axes.secondaryGenre)).toBe("survival");
   });

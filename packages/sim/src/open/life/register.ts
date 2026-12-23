@@ -1,12 +1,3 @@
-/**
- * L1 life: bystanders who answer, barks, companions, street events (docs/FLESHOUT.md).
- *
- * Registers the life OpenSystem (order 50), the ped brain that lets it take a pedestrian
- * over while they talk, are held up, cower, fight back or call the law, and its
- * vocabulary: the street event kinds it ships (WORLD_EVENT_IMPLS), the companion roles
- * (COMPANION_ROLE_IMPLS), the actions `recruit`, `dismiss` and `world_event`, and the
- * condition `has_companion`.
- */
 import type { Action, Cond } from "@gen/spec";
 import type { Game } from "../../game";
 import { ACTION_IMPLS, COND_IMPLS } from "../../logic";
@@ -23,11 +14,8 @@ registerOpenSystem(lifeSystem);
 registerPedBrain(pedBrain);
 Object.assign(WORLD_EVENT_IMPLS, EVENTS);
 Object.assign(COMPANION_ROLE_IMPLS, {
-  /** Fights beside the player with their weapon (companions.ts). */
   fighter: { fights: true, rides: true, heals: false },
-  /** Stays back and heals the player out of combat. */
   medic: { fights: false, rides: true, heals: true },
-  /** Fights on foot and shoots from the passenger seat. */
   gunner: { fights: true, rides: true, heals: false, shootsRiding: true },
 });
 Object.assign(ACTION_IMPLS, {

@@ -1,9 +1,3 @@
-/**
- * Authoring schemas: the flat sections models fill. compile() turns them into
- * the canonical GameSpec. Vocabulary enums are filtered per view so a model
- * cannot pick a side-only beat in a top-down game. Sentinels: "" for "none",
- * 0 for "default", [] for "no entries".
- */
 import {
   ABILITIES, ACTIONS, AIM_MODES, BEATS, BIOMES, BOSS_MOVEMENT, BOSS_PATTERNS, CONDITIONS, ELEMENTS, EMOTES,
   ENEMY_ARCHETYPES, GATE_KINDS, ITEM_KINDS, LAYOUTS, LIGHTING, MUSIC_MOODS, OBJECTIVES, OBJECT_TYPES, SFX_KITS,
@@ -17,12 +11,6 @@ export const OPS = ["is", "not", "eq", "ne", "lt", "le", "gt", "ge", "inactive",
 const BEHAVIOR_DOS = BehaviorStep.shape.do.options;
 const BEHAVIOR_WHENS = BehaviorTransition.shape.when.options;
 
-/* ------------------------------------------------------------------- brief */
-
-/**
- * `open`: an open-world game (docs/OPENWORLD.md). Its enums add the open-world
- * vocabulary; the shape is the same. Ordinary games get exactly the schema they had.
- */
 export const briefSchema = (view: View, open = false) =>
   S.obj({
     title: S.str("Evocative, original, 1-4 words. No subtitle colon."),
@@ -93,10 +81,7 @@ export const briefSchema = (view: View, open = false) =>
   });
 export type BriefOut = Infer<ReturnType<typeof briefSchema>>;
 
-/** Written by a second top-model call alongside the skeleton, so the critical path carries a shorter brief. */
 export const BRIEF_EXTRA_KEYS = ["checklist", "designNotes", "titleCard"] as const;
-
-/* ---------------------------------------------------------------- shared */
 
 const action = (open = false) =>
   S.obj({
@@ -120,9 +105,6 @@ const gate = (open = false) =>
     n: S.int(open ? "count for items gates, tool tier for tool gates, else 0" : "count for items gates, else 0"),
   });
 
-/* ---------------------------------------------------------------- skeleton */
-
-/** `open`: an open-world game (see briefSchema). Shop prices are then tiers. */
 export const skeletonSchema = (view: View, open = false) =>
   S.obj({
     player: S.obj({
@@ -212,12 +194,6 @@ export const skeletonSchema = (view: View, open = false) =>
   });
 export type SkeletonOut = Infer<ReturnType<typeof skeletonSchema>>;
 
-/**
- * The skeleton is written by parallel calls, each schema small enough for
- * Claude's strict decoding (measured: about 60 schema nodes compile, 70 do
- * not; see scripts/schema-probe.ts). Rules are written after the skeleton,
- * alongside the narrative, when every id they may reference exists.
- */
 export const SKELETON_PARTS = {
   fighters: ["player", "weapons", "enemies", "bosses"],
   people: ["npcs", "items", "upgrades", "progression"],
@@ -225,7 +201,6 @@ export const SKELETON_PARTS = {
   logic: ["objects", "quests", "win", "lose"],
 } as const;
 
-/** Open worlds: missions (authoring/open.ts) replace the logic part's quests. */
 export const OPEN_SKELETON_PARTS = {
   ...SKELETON_PARTS,
   logic: ["objects", "win", "lose"],
@@ -234,9 +209,6 @@ export type ActionOut = Infer<ReturnType<typeof action>>;
 export type CondOut = Infer<ReturnType<typeof cond>>;
 export type GateOut = Infer<ReturnType<typeof gate>>;
 
-/* --------------------------------------------------------------- narrative */
-
-/** When a bark is said (compile turns it into the bark's conditions). */
 export const BARK_WHEN = ["always", "flag", "not_flag", "quest_done", "quest_active", "quest_waiting", "act", "night", "day"] as const;
 
 const barksSchema = () =>
@@ -247,10 +219,6 @@ const barksSchema = () =>
     ref: S.str("the flag or mission id for when, the act number for act, or \"\""),
   }), "Open worlds: 2-4 lines per named character, one with when always.");
 
-/**
- * `open`: an open world, whose characters also call out barks as the player passes
- * (Npc.barks). Ordinary games get exactly the schema they had.
- */
 export const narrativeSchema = (open = false) =>
   S.obj({
     ...(open ? { barks: barksSchema() } : {}),
@@ -272,9 +240,6 @@ export const narrativeSchema = (open = false) =>
 export type BarkOut = Infer<ReturnType<typeof barksSchema>>[number];
 export type NarrativeOut = Omit<Infer<ReturnType<typeof narrativeSchema>>, "barks"> & { barks?: BarkOut[] };
 
-/* -------------------------------------------------------------- encounters */
-
-/** `open`: an open world, whose enemy mixes say when they spawn (day, night or any). */
 export const encountersSchema = (open = false) =>
   S.obj({
     bosses: S.arr(S.obj({
@@ -313,8 +278,6 @@ export const encountersSchema = (open = false) =>
   });
 export type EncountersOut = Infer<ReturnType<typeof encountersSchema>>;
 
-/* ------------------------------------------------------------------ tables */
-
 export const tablesSchema = () =>
   S.obj({
     goal: S.str("The player's goal in one plain sentence naming what winning requires, under 150 chars: \"Defeat Gorvald on Frost Peak and relight the Great Beacon.\""),
@@ -338,8 +301,6 @@ export const tablesSchema = () =>
   });
 export type TablesOut = Infer<ReturnType<typeof tablesSchema>>;
 
-/* ------------------------------------------------------------- asset match */
-
 export const assetMatchSchema = () =>
   S.obj({
     picks: S.arr(S.obj({
@@ -350,8 +311,6 @@ export const assetMatchSchema = () =>
     })),
   });
 export type AssetMatchOut = Infer<ReturnType<typeof assetMatchSchema>>;
-
-/* ------------------------------------------------------------ visual check */
 
 export const visualSchema = () =>
   S.obj({

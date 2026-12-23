@@ -110,7 +110,6 @@ describe("privacy", () => {
     expect(h.rows.length).toBe(h.h);
     for (const row of h.rows) expect(row).toMatch(/^[.1-9]+$/);
     expect(h.rows.join("")).toContain("9");
-    // The recorder's shape for 600 by 200 tiles is 13-tile cells, 47 by 16; two cells a side make one.
     expect(h.size).toBe(26);
   });
 });

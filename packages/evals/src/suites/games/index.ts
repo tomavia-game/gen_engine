@@ -1,9 +1,3 @@
-/**
- * The "games" suite: whole games per model line-up. Each item is one fixed prompt run the way the
- * server runs a job (intake, then `runPipelineDetailed`), images off so the text line-up is what is
- * measured. Everything measured comes from what the pipeline reports plus engine code run again on
- * the result (collect.ts, measure.ts). A game that fails is an item with ok false, never a crash.
- */
 import { mkdtempSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -21,10 +15,6 @@ import { collect } from "./collect";
 import { dryRaw } from "./dry";
 import { itemInput, libraryIds, referencesFlag, refsDir, refsSaveDir, saveCard } from "./refs";
 
-/**
- * Runs one prompt for real. Never throws for a game that fails: the failure is the record. The game's own
- * reference card, when it left one, is returned beside the record (the caller saves it: saveCard in refs.ts).
- */
 export async function runGame(ctx: SuiteContext, item: SuiteItem): Promise<{ raw: GameRaw; reference?: ReferenceCard }> {
   const p = promptOf(item.id);
   const env = { ...ctx.env, PIPELINE_NO_IMAGES: "1" };
@@ -76,12 +66,10 @@ export const suite: Suite = {
     "SubQ Savant runs under a longer deadline and call caps (about 1.8 times the deadline, docs/PIPELINE.md), so its seconds are not held to the same limit as the other line-ups.",
     "Dollars are the pipeline's metered list prices for intake and generation; models without a list price use their tier's fallback price and are marked estimated.",
   ],
-  // One game at a time: open worlds hold the process in playtests for minutes and use a lot of memory.
   concurrency: () => 1,
-  // The reference switch and library are part of what decides a game (refs.ts); unset, the hash is as before.
   inputOf: (item, env) => itemInput(item, env),
   async run(ctx, item, rep) {
-    refsSaveDir(ctx.env); // refuses a run that would write into its own library
+    refsSaveDir(ctx.env);
     const { raw, reference } = ctx.dry ? { raw: await dryRaw(promptOf(item.id), ctx.repo), reference: undefined } : await runGame(ctx, item);
     if (reference) raw.referenceCard = (await saveCard(ctx, item, rep, reference)).gameId;
     await ctx.saveRaw(`${item.id}--rep${rep}.json`, JSON.stringify(raw, null, 1) + "\n");

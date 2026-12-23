@@ -1,20 +1,3 @@
-/**
- * HUD, dialogue, menus and touch controls drawn over the canvas.
- *
- * Mount it inside the element passed to `createInput` as `target`, so the
- * input layer treats focus on HUD buttons as focus on the game. It covers the
- * game container (position: absolute; inset: 0) and only takes pointer events
- * where it draws something interactive.
- *
- * Data flow
- * - State: read from `props.store` on each notification (never assumes 60 Hz).
- * - Events: drained on each notification into the notice lanes.
- * - Commands: sent with `input.pushUi`, delivered to the sim with the next read.
- * - Input mode: while any menu is open the HUD puts a `GameInput` in "menu"
- *   mode, so keys and pad buttons navigate instead of acting in the game.
- *   While paused, the pause menu handles Escape/Start (resume) itself; the
- *   shell's `consumePause` only fires during play.
- */
 import {
   useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement,
 } from "react";
@@ -44,9 +27,7 @@ export { Notices } from "./notices";
 export { HUD_CSS, injectStyles } from "./styles";
 export { THEME_VARS } from "./themes";
 
-/** Re-render on every store notification; drain events into the notices as they arrive. */
 function useStore(store: HudStore, onEvents: (e: SimEvent[]) => void): number {
-  // Called on every notification, with or without events.
   const version = useRef(0);
   const cb = useRef(onEvents);
   cb.current = onEvents;
@@ -57,7 +38,6 @@ function useStore(store: HudStore, onEvents: (e: SimEvent[]) => void): number {
         version.current++;
         notify();
       };
-      // Events published before we subscribed.
       pump();
       return store.subscribe(pump);
     },
@@ -66,7 +46,6 @@ function useStore(store: HudStore, onEvents: (e: SimEvent[]) => void): number {
   return useSyncExternalStore(subscribe, () => version.current, () => 0);
 }
 
-/** Re-render when the bindings in force change (the choice notifies after every change). */
 function useControlsVersion(controls: HudProps["controls"]): number {
   const [v, setV] = useState(0);
   useEffect(() => controls?.subscribe(() => setV((n) => n + 1)), [controls]);
@@ -82,7 +61,6 @@ function useInputKind(input: InputSource): InputKind {
   return kind;
 }
 
-/** Re-render when notices change, and expire them on time. */
 function useNotices(notices: Notices): void {
   useSyncExternalStore(
     useCallback((fn: () => void) => notices.subscribe(fn), [notices]),
@@ -119,13 +97,6 @@ interface HelpLive {
 const isTextEntry = (el: Element | null) =>
   !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || (el as HTMLElement).isContentEditable);
 
-/**
- * H or Tab and the left stick click open and close "What now?"; Enter closes the
- * briefing card. Listens on its own (the input layer leaves these keys and that
- * button unbound) and only while focus is on the game, not in a host page form.
- * G2: in an open world the left stick click toggles sneaking, so there Back held for
- * BACK_HOLD_MS opens it instead (a tap of Back is the map, input/core.ts).
- */
 function useHelpControls(
   rootRef: { current: HTMLElement | null },
   notices: Notices,
@@ -148,7 +119,6 @@ function useHelpControls(
       if (e.ctrlKey || e.metaKey || e.altKey || !ours()) return;
       const { live, open, close } = ref.current;
       const l = live.current;
-      // The help action's keys in force, and Tab (input/inForce.ts).
       if (isHelpKey(e.code, specRef.current)) {
         if (l.help) close();
         else if (l.paused || l.mode !== "playing") return;
@@ -205,7 +175,6 @@ export function Hud(props: HudProps): ReactElement {
   const rootRef = useRef<HTMLDivElement>(null);
   const registry = useMemo(() => new NavRegistry(), []);
   useStore(store, (ev) => {
-    // Mode first: the briefing must queue ahead of the opening quest event it covers.
     notices.observe(store.getState());
     if (ev.length) notices.handle(ev, spec);
     if (ev.length) handleOpenEvents(notices, ev, spec, performance.now(), store.getState());
@@ -226,7 +195,6 @@ export function Hud(props: HudProps): ReactElement {
   const menuOpen = paused || !playing;
   useEffect(() => game?.setMode(menuOpen ? "menu" : "game"), [game, menuOpen]);
   useEffect(() => notices.setPaused(paused), [notices, paused]);
-  // A new run (restart) starts on the title screen with a clean slate.
   useEffect(() => {
     if (state.mode === "title") {
       notices.clear();
@@ -235,7 +203,6 @@ export function Hud(props: HudProps): ReactElement {
     }
   }, [state.mode, notices]);
 
-  // Apply saved volume once, so the shell's audio matches the sliders.
   const volumeRef = useRef(onVolume);
   volumeRef.current = onVolume;
   useEffect(() => {
@@ -245,7 +212,6 @@ export function Hud(props: HudProps): ReactElement {
 
   const send = useCallback((cmd: UiCommand) => input.pushUi(cmd), [input]);
 
-  // "What now?" is the pause state with the help panel in place of the pause menu.
   const [help, setHelp] = useState(false);
   useEffect(() => {
     if (!paused) setHelp(false);
@@ -255,7 +221,6 @@ export function Hud(props: HudProps): ReactElement {
   const openHelp = useCallback(() => {
     const l = live.current;
     if (l.help || (l.mode !== "playing" && l.mode !== "transition")) return;
-    // Only a briefing on screen is put away: one hidden behind a call or a panel stays for when it shows.
     notices.dismissSeenBriefing();
     sound("ui_select");
     setHelp(true);
@@ -267,7 +232,6 @@ export function Hud(props: HudProps): ReactElement {
     if (live.current.paused) live.current.onPauseToggle();
   }, []);
   useHelpControls(rootRef, notices, { open: openHelp, close: closeHelp, live }, spec);
-  // Glyphs and hints follow a change of bindings at once (Pause, Controls).
   useControlsVersion(props.controls);
 
   const ctx: HudCtx = {
@@ -308,7 +272,6 @@ export function Hud(props: HudProps): ReactElement {
       screen = <><PlayHud quiet onPause={onPauseToggle} /><LevelUpScreen active={active} onPause={openPause} /></>;
       break;
     case "dead":
-      // #30: one modal at a time; the pause menu replaces a full-screen card (screens/modal.ts).
       screen = modalStack(state.mode, paused, help).includes("dead") ? <DeadScreen active={active} /> : null;
       break;
     case "menu":

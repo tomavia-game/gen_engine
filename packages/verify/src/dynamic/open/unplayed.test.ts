@@ -13,11 +13,9 @@ describe("StageWatch", () => {
   it("stages that began and passed within one step are unplayed; stages seen active are played", () => {
     const w = new StageWatch(spec(5), "m", at("inactive", 0));
     w.observe(at("inactive", 0));
-    // Accepting the offer ran stages 1 and 2 through in the same step.
     w.observe(at("active", 2));
     w.observe(at("active", 2));
     w.observe(at("active", 3));
-    // Stage 4 began and the mission passed in one step: stage 5 never showed either.
     w.observe(at("done", 4));
     expect(w.unplayed()).toEqual([0, 1, 4]);
   });
@@ -40,11 +38,11 @@ describe("StageWatch.brief and shortRaceIssues (#248)", () => {
   it("stages that passed within the given ticks of beginning are brief; a stage under way at the start is not timed", () => {
     const w = new StageWatch(spec(4), "m", tk("active", 0, 0));
     w.observe(tk("active", 0, 10));
-    w.observe(tk("active", 1, 20)); // stage 1 passed after 20 ticks, but it was under way when the watch began
+    w.observe(tk("active", 1, 20));
     w.observe(tk("active", 1, 130));
-    w.observe(tk("active", 2, 140)); // stage 2 was active for 120 ticks
+    w.observe(tk("active", 2, 140));
     w.observe(tk("active", 2, 2000));
-    w.observe(tk("done", 3, 2010)); // stage 3 held for long; stage 4 never showed
+    w.observe(tk("done", 3, 2010));
     expect(w.brief(300)).toEqual([1, 3]);
     expect(w.brief(60)).toEqual([3]);
   });

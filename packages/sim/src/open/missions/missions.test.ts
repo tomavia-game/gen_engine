@@ -1,9 +1,3 @@
-/**
- * Missions end to end on the hand-built open world: offers and givers, every new
- * objective completing and failing, retry restoring the stage, abandon, rewards, timers,
- * dying in a timed stage, saves mid-stage, and markers. Vehicles (S2) and the wanted
- * level (S3) are faked through `setMissionDeps` and two stand-in actions.
- */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Button, ECONOMY, Flag, MISSION, STORY, TOP, type Action, type GameSpec, type SimEvent } from "@gen/spec";
 import type { Entity } from "../../entity";
@@ -28,8 +22,6 @@ import { spawnVehicle, vdata } from "../vehicles";
 import { ramChased } from "./ram";
 import { setStealthProbe } from "../story/stealth";
 
-/* ------------------------------------------------------------- fakes */
-
 let driving: { id: number; ref: string; kind: string } | null = null;
 let wanted = 0;
 let seen = false;
@@ -42,11 +34,8 @@ beforeEach(() => {
   wanted = 0;
   seen = false;
   restore = setMissionDeps({ vehicle: () => driving, wanted: () => wanted, seenBy: () => seen });
-  // The spotted fail waits for the story system's notice meter (M1); it reads the same fake.
   restoreProbe = setStealthProbe(() => seen);
   for (const k of ["add_wanted"]) saved[k] = ACTION_IMPLS[k];
-  // Stand-in for S3: a wanted level. Vehicles are the vehicle system's own; which one the
-  // player is in is faked so tests need not drive.
   ACTION_IMPLS.add_wanted = (_g, a) => void (wanted += a.n);
 });
 
@@ -58,8 +47,6 @@ afterEach(() => {
     else delete ACTION_IMPLS[k];
   }
 });
-
-/* ----------------------------------------------------------- helpers */
 
 const CITY = "open_saltmarrow";
 const VALE = "open_sundered_vale";
@@ -76,7 +63,6 @@ const mission = (id: string, stages: Record<string, unknown>[], extra: Record<st
   id, title: "Test Job", desc: "A job for the test.", main: true, stages, mission: { kind: "story", giver: "rook_tamsin", reward: 1, ...extra },
 });
 
-/** Start a mission at its first stage, standing at a point. */
 function start(g: Game, id: string, at?: { x: number; y: number }): void {
   if (at) place(g, at.x, at.y);
   g.inject({ quests: { [id]: 0 } });
@@ -88,8 +74,6 @@ const qstate = (g: Game, id: string) => g.d.quests.find((q) => q.id === id)!;
 const lm = (g: Game, id: string) => landmarkPoint(g, id)!;
 const mev = (ev: SimEvent[]) => ev.filter((e): e is Extract<SimEvent, { t: "mission" }> => e.t === "mission");
 const vehicles = (g: Game, ref: string) => live(g).filter((e) => e.kind === "vehicle" && e.ref === ref && !e.gone);
-
-/* -------------------------------------------------------------- offers */
 
 describe("offers", () => {
   it("a giver shows a marker; talking opens the card with what, where and the reward; accept starts it", () => {
@@ -108,7 +92,6 @@ describe("offers", () => {
     expect(g.state.mode).toBe("playing");
     expect(qstate(g, "job").state).toBe("active");
     expect(mev(ev2)[0]).toMatchObject({ state: "started", text: card.first });
-    // One mission at a time: no markers while it runs.
     expect(g.state.open!.markers.some((m) => m.id.startsWith("mission:"))).toBe(false);
   });
 
@@ -120,7 +103,6 @@ describe("offers", () => {
     run(g, 1, { buttons: Button.Interact });
     run(g, 1, { ui: { type: "decline" } });
     expect(g.state.mode).toBe("playing");
-    // Declined: the giver behaves as usual (Rook runs a shop) until the player walks away.
     run(g, 1);
     run(g, 1, { buttons: Button.Interact });
     expect(g.state.mode).toBe("shop");
@@ -151,7 +133,6 @@ describe("offers", () => {
       mission("b", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" } }], { giver: "", at: "race_line", requires: [{ kind: "quest", ref: "a" }] }),
     ]);
     const at = lm(g, "race_line");
-    // Standing at B's place while B is held back must not use up B's card for this visit.
     place(g, at.x, at.y);
     run(g, 5);
     expect(g.state.mode).toBe("playing");
@@ -172,7 +153,6 @@ describe("offers", () => {
     run(g, 1, { ui: { type: "decline" } });
     run(g, 60);
     expect(g.state.mode).toBe("playing");
-    // Far enough to clear both the decline (12 tiles from the place) and the latch (twice the arrive radius).
     place(g, at.x + 20, at.y);
     run(g, 2);
     place(g, at.x, at.y);
@@ -188,12 +168,9 @@ describe("offers", () => {
   it("requirements hold back a mission until they are met", () => {
     const g = game(CITY, [mission("a", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" } }]), mission("b", [{ text: "x", objective: { type: "drive", to: "glass_plaza" } }], { requires: [{ kind: "quest", ref: "a" }] })]);
     expect(g.state.open!.markers.map((m) => m.id).filter((x) => x.startsWith("mission:"))).toEqual(["mission:a"]);
-    // The guide works back to the giver of the first mission.
     expect(g.state.guide).toMatchObject({ instruction: "Talk to Rook at Rook's Garage in the Old Quarter.", reason: "Rook offers Test Job." });
   });
 });
-
-/* ------------------------------------------------- objectives: complete and fail */
 
 describe("steal", () => {
   const steal = () => mission("m", [{ text: "x", objective: { type: "steal", ref: "courier_van", to: "rooks_garage" }, begin: [{ do: "spawn_vehicle", ref: "courier_van", n: 1, at: "pier_four" }], fail: [{ kind: "vehicle_wrecked", ref: "courier_van" }] }]);
@@ -221,7 +198,6 @@ describe("steal", () => {
   });
 
   it("a timed theft counts the walk to the vehicle and the ride to the drop-off, not the line from the player to the drop-off (#240)", () => {
-    // The drop-off is where the player stands when the stage begins; the vehicle is across the map.
     const home = "rooks_garage";
     const timed = () => mission("m", [{ text: "x", objective: { type: "steal", ref: "courier_van", to: home }, begin: [{ do: "spawn_vehicle", ref: "courier_van", n: 1, at: "pier_four" }], timer: 3, fail: [{ kind: "time_out", ref: "" }] }]);
     const g = game(CITY, [timed()]);
@@ -230,9 +206,6 @@ describe("steal", () => {
     start(g, "m");
     run(g, 2);
     const van = vehicles(g, "courier_van")[0]!;
-    // Measured from a point far from the vehicle (as when the stage begins across the map), the drop-off near it:
-    // the clock must cover the walk to the vehicle at the player's own speed. Measured to the drop-off at the
-    // vehicle's speed, as before, it did not.
     const from = { x: van.x + 600, y: van.y };
     const walk = tierOf(TOP.moveSpeed, g.spec.player.speed);
     const clock = stageTimer(g, stageOf(g, "m")!, stageDef(g, "m", 0)!, from);
@@ -241,7 +214,6 @@ describe("steal", () => {
 
   it("the offer's first step names where the stage puts the vehicle, not a parked one of the same kind nearer the player", () => {
     const g = game(CITY, [steal()]);
-    // A courier van parked by the player, far from Pier Four (a generated city parks some in its streets).
     const parked = spawnVehicle(g, "courier_van", g.player.x + 3, g.player.y)!;
     expect(parked).toBeTruthy();
     const first = offerFirst(g, g.spec.quests[0]!);
@@ -308,7 +280,6 @@ describe("escape", () => {
     expect(qstate(g, "m").stage).toBe(1);
     expect(view(g, "m").fails).toEqual(["Do not let the Nightjar Syndicate see you"]);
     seen = true;
-    // Not at first sight: the notice meter fills over STORY.noticeFill seconds.
     run(g, 1);
     expect(g.state.mode).toBe("playing");
     run(g, Math.ceil(STORY.noticeFill * 60) + 5);
@@ -350,7 +321,6 @@ describe("chase", () => {
     run(g, 5);
     expect(qstate(g, "m").stage).toBe(0);
     expect(missions(g).stages.m!.c.caught ?? 0).toBe(0);
-    // Back outside far from the plaza: the target is there again, and its escape condition is not armed.
     g.inject({ area: "open", pos: { x: plaza.x - MISSION.chaseEscape - 20, y: plaza.y } });
     run(g, 5);
     expect(g.state.open!.failed).toBeFalsy();
@@ -366,7 +336,6 @@ describe("chase", () => {
     run(g, 30);
     expect(g.state.mode).toBe("playing");
     expect(g.state.open!.failed).toBeFalsy();
-    // Once near, running off again fails it; a retry puts the player back far away, unarmed again.
     place(g, plaza.x + 6, plaza.y);
     run(g, 1);
     place(g, far.x, far.y);
@@ -398,7 +367,6 @@ describe("chase", () => {
     run(g, 120);
     expect(Math.hypot(car.x - x0, car.y - y0)).toBeLessThan(1);
     expect(g.state.open!.failed).toBeFalsy();
-    // On foot beside it, it still waits (the player is looking for a ride), and walking off does not lose it.
     place(g, car.x - 6, car.y);
     run(g, 120);
     expect(missions(g).stages.m!.c.go ?? 0).toBe(0);
@@ -411,7 +379,6 @@ describe("chase", () => {
     run(g, 120);
     expect(missions(g).stages.m!.c.go).toBe(1);
     expect(Math.hypot(car.x - x0, car.y - y0)).toBeGreaterThan(3);
-    // It runs slower than the fastest car in traffic, so it can be caught.
     const share = (car.ai.c as { share: number }).share;
     expect(share).toBeCloseTo(chaseShare(g, "runner_car"));
     expect(share * vehicleSpeed(g.spec, "runner_car")).toBeLessThan(vehicleSpeed(g.spec, "sedan"));
@@ -454,7 +421,6 @@ describe("chase targets that run (round A, ringside-couriers-04)", () => {
     const plaza = lm(g, "glass_plaza");
     start(g, "m", { x: plaza.x - MISSION.chaseEscape - 20, y: plaza.y });
     const car = vehicles(g, "runner_car")[0]!;
-    // The slowest thing in town against the runner: rams count all the same.
     const mine = spawnVehicle(g, "scooter", car.x - 30, car.y)!;
     vdata(g).drive = mine.id;
     const s = missions(g).stages.m!;
@@ -462,7 +428,6 @@ describe("chase targets that run (round A, ringside-couriers-04)", () => {
     const hp0 = car.hp;
     const reach = (Math.max(mine.w, mine.h) + Math.max(car.w, car.h)) / 2;
     const ram = (closing: number) => {
-      // The tick before contact: closing in; the tick of contact: bounced apart (missions tick after collisions).
       Object.assign(mine, { x: car.x - reach - 1, y: car.y, vx: closing + 1, vy: 0 });
       Object.assign(car, { vx: 1, vy: 0 });
       ramChased(g, s, [car]);
@@ -508,7 +473,6 @@ describe("a mission is no source for what its own stage needs", () => {
     run(g, 2);
     const guide = g.state.guide!;
     expect(`${guide.instruction} ${guide.reason}`).not.toMatch(/Test Job pays|Test Job opens|finish Test Job/);
-    // A real way to the money: the gangs of the harbour carry it.
     expect(guide.instruction).toMatch(/some of them drop Chits/);
     expect(guide.reason).toBe("Rook is waiting for 1 Chits.");
   });
@@ -527,7 +491,6 @@ describe("foes an earlier stage posted", () => {
     const at = lm(g, "glass_plaza");
     start(g, "m", { x: at.x + 30, y: at.y });
     run(g, 10);
-    // The law's officers with no wanted level: posted, they keep the peace.
     expect(foes(g).length).toBe(2);
     expect(foes(g).some((e) => e.flags & Flag.Hostile)).toBe(false);
     place(g, at.x, at.y);
@@ -569,7 +532,6 @@ describe("fail conditions already true when a stage begins", () => {
     const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" }, fail: [{ kind: "spotted", ref: "nightjar" }] }])]);
     seen = true;
     start(g, "m");
-    // The chance is the notice meter's fill time (M1): out of sight before it fills, nothing happens.
     run(g, Math.floor(STORY.noticeFill * 60) - 10);
     expect(g.state.open!.failed).toBeFalsy();
     seen = false;
@@ -586,7 +548,6 @@ describe("race", () => {
 
   it("checkpoints in order along the roads, the last at the finish", () => {
     const g = game(CITY, [race()]);
-    // Taken from a little way off, so the first checkpoint is not under the player.
     const startAt = lm(g, "race_line");
     start(g, "m", { x: startAt.x, y: startAt.y + 12 });
     const s = missions(g).stages.m!;
@@ -607,7 +568,6 @@ describe("race", () => {
     expect(qstate(g, "m").state).toBe("done");
   });
 
-  // Issue #110: the shortest road between two places of one district made races of six seconds.
   it("the route is at least the tier's minimum along the roads, through other places or by laps, the same every time", () => {
     const g = game(CITY, [race()]);
     const a = g.world.areas.open!;
@@ -622,7 +582,6 @@ describe("race", () => {
       const fin = route[route.length - 1]!;
       expect(Math.hypot(fin.x - lm(g, "lighthouse_point").x, fin.y - lm(g, "lighthouse_point").y)).toBeLessThan(1);
     }
-    // The clock follows the roads from gate to gate: at the race's fastest it takes a while.
     const startAt = lm(g, "race_line");
     start(g, "m", { x: startAt.x, y: startAt.y + 12 });
     expect(missions(g).stages.m!.limit).toBeGreaterThan(raceMinRoute(2) / 25);
@@ -670,7 +629,6 @@ describe("escort", () => {
     run(g, 31);
     expect(view(g, "m").instruction).toBe("Go back for Ines Larkspur.");
     expect(view(g, "m").target?.entity).toBe(e.id);
-    // Riding along in the player's vehicle, then arriving.
     place(g, e.x + 2, e.y);
     driving = { id: 999, ref: "scooter", kind: "bike" };
     run(g, 1);
@@ -686,9 +644,7 @@ describe("escort", () => {
     start(g, "m", { x: house.x + 2, y: house.y + 1 });
     const e = ines(g);
     const at = { x: e.x, y: e.y };
-    // A hostile body touching her hurts her until she falls.
     const foe = spawnEnemy(g, "nightjar_thug", e.x, e.y, true)!;
-    // Gang members are neutral until provoked (S3); this one already is.
     foe.ai.owProv = true;
     for (let i = 0; i < 1200 && g.state.mode === "playing"; i++) {
       foe.x = e.x;
@@ -750,7 +706,6 @@ describe("destroy vehicles: a burnt wreck is not the next target", () => {
     expect(view(g, "m").target?.entity).toBe(near.id);
     damageVehicle(g, near, 99999, g.player.id, "shot");
     run(g, 2);
-    // Burning counts already: the target moves on at once, and stays on the live car once the wreck is there.
     expect(view(g, "m").target?.entity).toBe(far.id);
     run(g, 60 * 5);
     expect(near.gone).toBe(false);
@@ -769,7 +724,6 @@ describe("gather, craft, build", () => {
     start(g, "m");
     expect(view(g, "m").instruction).toBe("Mine 4 Stone in Greenhollow.");
     expect(view(g, "m").fails).toEqual(["Stay in Greenhollow"]);
-    // Two mined; spending stone does not undo it.
     got.stone = 7;
     g.inject({ items: { stone: 1 } });
     run(g, 1);
@@ -836,7 +790,6 @@ describe("drive", () => {
     expect(target?.kind).toBe("vehicle");
     expect(g.state.guide?.instruction ?? "").toMatch(/^Get (in|on) the /);
     expect(g.state.guide?.reason).toBe("The drive to Palm Gazebo in Palm Heights needs a vehicle.");
-    // The stage's own line stays the stage.
     expect(view(g, "m").instruction).toBe("Drive to Palm Gazebo in Palm Heights. Get in a vehicle first.");
   });
   it("needs a vehicle; getting out for too long fails it", () => {
@@ -850,7 +803,6 @@ describe("drive", () => {
     expect(view(g, "m").instruction).toBe("Drive to Palm Gazebo in Palm Heights. Get in a vehicle first.");
     run(g, Math.ceil(MISSION.leaveGrace * 60) - 29);
     expect(g.state.open!.failed?.why).toBe("You left the Scooter.");
-    // Back in the scooter (as retry would put the player), then to the destination.
     driving = { id: 999, ref: "scooter", kind: "bike" };
     run(g, 1, { ui: { type: "retry" } });
     const gz = lm(g, "palm_gazebo");
@@ -922,7 +874,6 @@ describe("returning from an interior", () => {
     const door = g.area.anchors["door:nightjar_tower"]!;
     g.inject({ area: "nightjar_tower" });
     run(g, 2);
-    // Walk out through the tower's exit.
     const ex = g.area.exits[0]!;
     place(g, ex.rect.x + ex.rect.w / 2, ex.rect.y + ex.rect.h / 2);
     run(g, 60);

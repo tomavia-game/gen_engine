@@ -1,12 +1,5 @@
 "use client";
 
-/**
- * The creator's controls on the play page (docs/feedback/streams/d-controls.md). The real
- * work happens in the game: Pause, Controls, then "Save as this game's controls", which the
- * runtime offers when the player gets `onSaveControls` (`useSaveControls` below). The
- * header button only explains where that is. Stream E moves the button into its creator
- * panel; `reload` is the page's one refresh function, which E's `reloadGame()` replaces.
- */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ControlsSpec, GameRecord } from "@gen/spec";
 import { api } from "../../lib/api";
@@ -14,13 +7,6 @@ import { saveControlsLine } from "../../lib/controls";
 import { Glyph } from "../Glyph";
 import styles from "./play.module.css";
 
-/**
- * The player's `onSaveControls` for the creator (undefined for everyone else): saves and
- * tells the page in a toast. The game on screen is not reloaded: it already plays with
- * these controls (they are the creator's own in this browser), and loading the new version
- * would restart the game in the middle of play. The next visit loads the new version.
- * `reload` is kept for the caller that wants it (a failed save never calls it).
- */
 export function useSaveControls(
   gameId: string,
   editToken: string | undefined,
@@ -38,7 +24,6 @@ export function useSaveControls(
   return editToken ? save : undefined;
 }
 
-/** "Controls" in the play bar for the creator, and the short dialog that says where to change them. */
 export function ControlsSave({ game }: { game: Pick<GameRecord, "title"> }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);

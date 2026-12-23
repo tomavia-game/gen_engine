@@ -1,7 +1,3 @@
-/**
- * The cast is drawn as what its look tags say it is (issue #7), and named characters are
- * told apart (issue #27), against the real library.
- */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -19,7 +15,6 @@ const byId = new Map(manifest.assets.map((a) => [a.id, a]));
 const side = FIXTURES.side_emberwake!;
 const top = FIXTURES.top_lanternfox!;
 
-/** The hero of a copy of the side fixture with these look tags, resolved offline. */
 function hero(tags: string) {
   const spec: GameSpec = { ...side, player: { ...side.player, look: { tags } } };
   return resolveNeeds(manifest, entitySlots(spec)).get("player")!;
@@ -50,7 +45,6 @@ describe("the hero matches the prompt", () => {
     const p = hero("small grey tabby cat, yellow raincoat, tiny glowing brass lantern on collar, bright green eyes");
     expect(p.slot.asset).not.toBe("chr_druid");
     expect(byId.get(p.slot.asset)!.tags).toContain("cat");
-    // Rematches never swap in a person either.
     for (const id of p.slot.alts ?? []) expect(fitsFigure(byId.get(id)!, figureOf("cat")), id).toBe(true);
   });
 
@@ -59,7 +53,6 @@ describe("the hero matches the prompt", () => {
       const tags = `small brave ${species} hero with a red scarf`;
       const p = hero(tags);
       const a = byId.get(p.slot.asset)!;
-      // Either the library has one of that species, or the pick is poor and a sprite is made from the tags.
       if (!p.poor) expect(fitsFigure(a, figureOf(tags)), `${species} -> ${a.id}`).toBe(true);
       expect(figureOf(`${a.name}. ${a.desc}`).species === "human" && !p.poor, `${species} -> ${a.id}`).toBe(false);
     }
@@ -91,7 +84,6 @@ describe("named characters are told apart", () => {
     const picks = resolveNeeds(manifest, entitySlots(twins));
     const slots = [0, 1, 2].map((i) => picks.get(`npc:twin_${i}`)!.slot);
     expect(new Set(slots.map((s) => `${s.asset}|${s.hue ?? 0}`)).size).toBe(3);
-    // Portraits follow their character, hue included.
     expect(picks.get("portrait:twin_1")!.slot).toEqual({ asset: slots[1]!.asset, ...(slots[1]!.hue ? { hue: slots[1]!.hue } : {}) });
   });
 });

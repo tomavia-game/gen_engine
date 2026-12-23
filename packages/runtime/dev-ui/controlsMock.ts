@@ -1,18 +1,9 @@
-/**
- * An in-memory `ControlsChoice` for the HUD dev page and the HUD tests: the same three
- * layers and checks as the player's (`player/controls.ts`), without the browser save or the
- * input layer. `capture` listens to the window in the capture phase so a press reaches
- * neither the game nor the menu; tests drive it with `press(input)` instead.
- */
 import { controlIssues, mergeControls, resolveControls, sparseControls, type ControlDevice, type ControlKind, type ControlsSpec } from "@gen/spec";
 import type { ControlsChoice } from "../src/contracts";
 
 export interface MemoryControls extends ControlsChoice {
-  /** Finish a running capture as if `input` was pressed (null cancels). False when none runs. */
   press(input: string | null): boolean;
-  /** The device of the running capture, if any. */
   capturing(): ControlDevice | null;
-  /** Every layer `set` accepted, oldest first. */
   readonly sets: ControlsSpec[];
 }
 
@@ -51,7 +42,6 @@ export function memoryControls(
     };
     const onMouse = (e: MouseEvent) => {
       if (device !== "keyboard" || e.button > 2) return;
-      // A click on the screen's own buttons (Back, the tabs) is not a binding.
       if ((e.target as Element | null)?.closest?.("button")) return;
       swallow(e);
       finish(`Mouse${e.button}`);
@@ -72,7 +62,6 @@ export function memoryControls(
       }
       if (pending) raf = requestAnimationFrame(pads);
     };
-    // Buttons already down when the capture starts (the confirm that opened it) do not count.
     const first = Array.from(navigator.getGamepads?.() ?? []).find((p) => p);
     first?.buttons.forEach((b, i) => b.pressed && was.add(i));
     raf = requestAnimationFrame(pads);

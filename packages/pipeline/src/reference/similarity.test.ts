@@ -37,7 +37,6 @@ const SURVIVAL = queryOf({
   open: "survival", prompt: "An open world survival game: chop trees, mine ore, craft tools and build a home in a wild valley and survive dangerous nights", mature: true,
 });
 
-/** The card of a request, as the query sees it, to score fixture pairs. */
 const asQuery = (c: ReferenceCard) => ({ what: c.what, mature: true });
 
 describe("similarity", () => {
@@ -69,7 +68,6 @@ describe("similarity", () => {
     const far = { ...SIDE_SHOOTER, what: { ...SIDE_SHOOTER.what, embedding: e(vec(4)) } };
     expect(similarity(same, card)).toBeGreaterThan(similarity(SIDE_PLATFORMER, card));
     expect(similarity(far, card)).toBeLessThan(REFERENCE_TUNING.useAt);
-    // A different embedding model is not comparable: the offline score is used.
     const other = { ...same, what: { ...same.what, embedding: { model: "other", vector: vec(1) } } };
     expect(similarity(other, card)).toBe(similarity(SIDE_PLATFORMER, card));
   });
@@ -151,7 +149,6 @@ describe("packs", () => {
 
   it("region indexes point into the pack's own enemies and bosses, with the archetypes they had on their card", () => {
     const a = CARDS.side_emberwake!;
-    // Copies with different enemy and boss tiers, so nothing dedupes and the caps bite.
     const copy = (id: string, bump: number): ReferenceCard => ({
       ...a, gameId: id,
       made: {
@@ -169,7 +166,6 @@ describe("packs", () => {
       const card = cards.find((c) => c.gameId === r.from)!;
       const i = pack.regions.filter((x) => x.from === r.from).indexOf(r);
       const orig = card.made.regions[i]!;
-      // Every remaining mix entry names the same archetype (and tiers) as on its card; entries capped away are dropped.
       const want = orig.mix.map((m) => card.made.enemies[m.enemy]!);
       for (const m of r.mix) {
         const { from, ...e } = pack.enemies[m.enemy]!;
@@ -238,7 +234,6 @@ describe("packs", () => {
     const req = FIXTURE_REQUESTS.open_saltmarrow!;
     const q = queryOf(req);
     expect(q.what).toMatchObject({ kind: "open", view: "top", render: "3d", family: "city" });
-    // The card's keywords are the request's minus the game's own names (which a query cannot know yet).
     expect(q.what.keywords).toEqual(expect.arrayContaining(CARDS.open_saltmarrow!.what.keywords));
     expect(q.what.embedding).toBeUndefined();
     expect(queryOf({ axes: { view: "side" }, prompt: "", mature: false }).what).toMatchObject({ kind: "regional", view: "side", keywords: [] });

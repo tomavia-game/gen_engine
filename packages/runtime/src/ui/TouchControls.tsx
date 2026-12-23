@@ -1,18 +1,3 @@
-/**
- * On-screen controls for touch devices, drawn by the HUD and fed into the
- * same InputSource as every other device (through `GameInput.touch`).
- *
- * - Left half: a floating stick that appears under the thumb and follows it
- *   if the thumb drifts too far.
- * - Right side: action buttons sized for thumbs, only those the game uses,
- *   in fixed slots so a button never moves under a thumb when another one
- *   appears. Interact shows only when there is something to interact with.
- * - Top view with twin-stick aiming: a second floating stick on the right
- *   aims and attacks while held; the remaining buttons sit above it.
- * - The player's touch options (Pause, Controls; `useTouchOptions`): with the stick on
- *   the right everything above is mirrored, and the size scales the buttons
- *   (`touchPlace.ts`).
- */
 import { Button } from "@gen/spec";
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactElement, type ReactNode } from "react";
 import { useHud } from "./context";
@@ -24,9 +9,7 @@ import { ItemIcon } from "./play/Status";
 import type { Action } from "../input/bindings";
 import { stickSides, touchButtonStyle, touchFitSize, touchOptions, type TouchLayoutOptions } from "./touchPlace";
 
-/** Stick radius in em; must match .gx-stick in styles.ts. */
 const STICK_R_EM = 4.2;
-/** The base follows the thumb once it is this many radii away. */
 const FOLLOW = 1.35;
 
 export function Stick({ side, aim, onChange }: { side: "left" | "right"; aim?: boolean; onChange(x: number, y: number, active: boolean): void }): ReactElement {
@@ -81,7 +64,6 @@ export function Stick({ side, aim, onChange }: { side: "left" | "right"; aim?: b
         game?.touch.activity();
         const R = radius();
         const p = local(e);
-        // Keep the whole base on screen when the thumb lands near an edge.
         origin.current = { x: Math.max(R, Math.min(p.w - R, p.x)), y: Math.max(R, Math.min(p.h - R, p.y)) };
         update(e);
       }}
@@ -116,7 +98,6 @@ interface BtnSpec {
   context?: boolean;
 }
 
-/** The player's touch options in force (stick side, button size); the defaults without a ControlsChoice. */
 export function useTouchOptions(): TouchLayoutOptions {
   const { controls } = useHud();
   const [, bump] = useState(0);
@@ -167,13 +148,11 @@ function TouchButton({ b, at, big, primary, touch }: { b: BtnSpec; at: [number, 
   );
 }
 
-/** A button's style with the font size that keeps large buttons on screen (`touchFitSize`); unchanged otherwise. */
 export function fitStyle(style: Record<string, string>, touch: TouchLayoutOptions, twin: boolean): Record<string, string> {
   const fontSize = touchFitSize(touch, twin);
   return fontSize ? { ...style, fontSize } : style;
 }
 
-/** Slot centres in em from the bottom-right safe corner. Spaced so no two buttons overlap. */
 export const BIG_SLOTS: [number, number][] = [[4.4, 4.4], [10.0, 2.9]];
 export const SMALL_SLOTS: [number, number][] = [[3.0, 10.2], [7.9, 8.6], [12.6, 7.0], [15.3, 2.9], [17.2, 8.2]];
 export const TWIN_SLOTS: [number, number][] = [[2.8, 12.6], [7.4, 11.6], [11.9, 10.4], [15.9, 8.4], [17.0, 3.6]];
@@ -211,8 +190,6 @@ export function TouchControls(): ReactElement | null {
     smalls = ["secondary", "dash", "special", "interact", "item"];
   } else {
     bigs = [all.attack, all.dash].filter((b) => has(b.bit));
-    // Open worlds with climbing (G2): Jump takes the first small slot, right above Attack,
-    // so the thumb finds it without looking; top-view games without Jump keep the old order.
     smalls = ["jump", "secondary", "special", "interact", "item"];
   }
   const bigActions = new Set(bigs.map((b) => b.action));

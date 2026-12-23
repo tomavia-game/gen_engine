@@ -1,8 +1,3 @@
-/**
- * The change list is complete (cover.ts): for each stored live edit of the study of 2026-12-14-b (v1 to v2 and v2
- * to v3 of Tick Tock Climb, Fog and Rye and Straw Sentinel), the list built fresh from the two bundles leaves no
- * differing path silent, and the changes the old build never said (#204, #205, #206) now have a line.
- */
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { capChangeLines, parseSpec, REVISION_LIMITS, type GameSpec } from "@gen/spec";
@@ -35,7 +30,6 @@ describe("every stored edit's change list covers every differing path", () => {
       const { own, extra, o } = listFor(a, b);
       expect(changesOf(a.spec, b.spec, o).length).toBeGreaterThan(0);
       expect(silentPaths(a.spec, b.spec, [...own, ...extra], o)).toEqual([]);
-      // Directions, counts and names, never figures.
       for (const l of extra) expect(l).not.toMatch(/\d+\.\d|x\d|%/);
     });
   }
@@ -107,14 +101,12 @@ describe("the cap keeps every line that says what was not done, first, and folds
     const ordinary = Array.from({ length: 12 }, (_, i) => `Ordinary change ${String.fromCharCode(65 + i)}.`);
     const out = capChangeLines(ordinary, { always });
     expect(out.slice(0, always.length)).toEqual(always);
-    // Eight always lines fill the limit: one slot is still kept, for the fold, which counts ordinary lines only.
     expect(out.slice(always.length)).toEqual(["And 12 more changes."]);
     const few = capChangeLines(ordinary, { always: always.slice(0, 3) });
     expect(few.length).toBe(REVISION_LIMITS.changeLines);
     expect(few.slice(0, 3)).toEqual(always.slice(0, 3));
     expect(few.slice(3, -1)).toEqual(ordinary.slice(0, REVISION_LIMITS.changeLines - 4));
     expect(few[few.length - 1]).toBe(`And ${12 - (REVISION_LIMITS.changeLines - 4)} more changes.`);
-    // More always lines than the limit: all kept, and the server's bound is above them.
     const many = Array.from({ length: 10 }, (_, i) => `Not done ${i}.`);
     expect(capChangeLines([], { always: many })).toEqual(many);
     expect(REVISION_LIMITS.changeLinesMax).toBeGreaterThan(REVISION_LIMITS.changeLines);
@@ -167,7 +159,6 @@ describe("rules, behaviours, win and lose, timers and waves are covered only by 
   it("a changed lose condition", () => {
     const after = structuredClone(base) as GameSpec;
     after.lose.death = base.lose.death === "permadeath" ? "respawn" : "permadeath";
-    // diff.ts says this one itself ("Dying now ..."); without that line the generic one is written.
     const lines = ["Added a quest: \"Something Else\".", "The game changed."];
     expect(silentPaths(base, after, lines)).toEqual(["lose.death"]);
     expect(coverLines(base, after, lines)).toEqual(["The game: how you lose changed."]);
@@ -198,12 +189,7 @@ describe("rules, behaviours, win and lose, timers and waves are covered only by 
   });
 });
 
-/**
- * A creator's words in the generic line (cover.ts FIELD_WORDS): "Juniper Heights: beats changed." was published.
- * No generic line says one of the engine's own field names; a field with no words is "something about it".
- */
 const ENGINE_WORDS = /\b(beats?|objectives?|ref|stages?|until ?hp ?pct|untilHpPct|phases?|archetype|behaviou?r id|behavior|minions?|max ?stacks|maxStacks|death ?cost|start ?vehicle|ui ?theme|sfx ?kit|bible|nerve|abundance|tier|mag|auto|xp|draft|hp|lookTags|connections|landmarks)\b/i;
-/** What a generic line says after the thing's name. */
 const said = (l: string) => l.slice(l.indexOf(": ") + 2);
 
 describe("the generic line says what moved in a creator's words", () => {

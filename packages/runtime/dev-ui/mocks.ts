@@ -1,8 +1,3 @@
-/**
- * Dev-page mocks: a believable SimState per scenario, a tiny fake sim that
- * answers UI commands (so menus can be driven end to end), and resolved
- * assets that point at the spike art in /library/_spike.
- */
 import {
   Button, Flag, type EntityView, type GameSpec, type InputFrame, type QuestView, type ResolvedAssets, type SimEvent, type SimState, type UiCommand,
 } from "@gen/spec";
@@ -10,13 +5,9 @@ import type { HudStore } from "../src/contracts";
 
 export const SCENARIOS = [
   "title", "intro", "playing", "boss", "busy", "dialogue", "choices", "shop", "levelup", "dead", "won", "lost", "pause", "transition",
-  // Guidance: a blocked step with an edge arrow, an on-screen marker, the opening briefing, the help panel,
-  // objective cards, an objective that changes during a conversation, and hints with control tokens.
   "guide", "marker", "briefing", "help", "objective", "dlgquest", "hints",
 ] as const;
 export type Scenario = (typeof SCENARIOS)[number];
-
-/* ------------------------------------------------------------------ assets */
 
 const SPIKE = "../../../library/_spike";
 
@@ -59,8 +50,6 @@ export function mockAssets(spec: GameSpec, withCard: boolean): ResolvedAssets {
   return { base: SPIKE, slots, assets };
 }
 
-/* ------------------------------------------------------------------- state */
-
 export function entity(partial: Partial<EntityView>): EntityView {
   return {
     id: 1, kind: "npc", ref: "", x: 0, y: 0, z: 0, vx: 0, vy: 0, w: 1, h: 1, facing: 1, dir: 0, anim: "idle", animT: 0,
@@ -68,7 +57,6 @@ export function entity(partial: Partial<EntityView>): EntityView {
   };
 }
 
-/** What the engine would write for each fixture quest stage (the sim fills these for real games). */
 const INSTRUCTIONS: Record<string, string[]> = {
   wake_the_flame: [
     "Climb the Frozen Stair from the east end of the Pinewood.",
@@ -87,10 +75,8 @@ const INSTRUCTIONS: Record<string, string[]> = {
   ],
 };
 
-/** Where the player stands in the mock world; main.tsx projects around this point. */
 export const PLAYER_AT = { x: 20, y: 10 };
 
-/** Mock world points that land on props drawn by Scene.tsx (see main.tsx's projection). */
 export const SPOTS = {
   side: { chest: { x: 24, y: 10 }, far: { x: 47, y: 4 } },
   top: { fen: { x: 12.1, y: 6.7 }, far: { x: 31, y: 24 } },
@@ -117,7 +103,6 @@ const GOALS: Record<string, string> = {
   top: "Deliver every letter on the Lantern Route, then find out what waits beneath the old mill.",
 };
 
-/** Extra upgrades so the side fixture has a real draft to show. */
 export function withDevUpgrades(spec: GameSpec): GameSpec {
   return {
     ...spec,
@@ -201,7 +186,6 @@ export function scenario(specIn: GameSpec, name: Scenario): ScenarioSetup {
     id: 7, kind: "npc", ref: side ? "old_tamsin" : "baker_fen", flags: Flag.Interactable,
     x: side ? PLAYER_AT.x + 1.2 : SPOTS.top.fen.x, y: side ? PLAYER_AT.y : SPOTS.top.fen.y,
   });
-  /** The blocked step: the main stage needs a place behind a gate, so the guide sends the player for the key. */
   const detour = () => {
     const far = side ? SPOTS.side.far : SPOTS.top.far;
     s.guide = side
@@ -330,7 +314,6 @@ export function scenario(specIn: GameSpec, name: Scenario): ScenarioSetup {
       break;
     }
     case "briefing":
-      // No intro lines: the intro screen starts play at once, as a fresh game does.
       s.mode = "intro";
       spec = { ...spec, text: { ...spec.text, intro: [] } };
       break;
@@ -364,8 +347,6 @@ export function scenario(specIn: GameSpec, name: Scenario): ScenarioSetup {
   return { spec, state: s, events, paused };
 }
 
-/* ---------------------------------------------------------------- dialogue */
-
 export function dialogueView(spec: GameSpec, dialogueId: string, nodeId: string, flags: Record<string, boolean>): SimState["dialogue"] {
   const d = spec.dialogues.find((x) => x.id === dialogueId);
   const n = d?.nodes.find((x) => x.id === nodeId);
@@ -384,9 +365,6 @@ export function dialogueView(spec: GameSpec, dialogueId: string, nodeId: string,
   };
 }
 
-/* ---------------------------------------------------------------- fake sim */
-
-/** Just enough game to click through every screen. Not a simulation. */
 export class MockSim {
   state: SimState;
   private pending: SimEvent[];
@@ -394,16 +372,10 @@ export class MockSim {
   private node = "";
   private prevButtons = 0;
   private dirty = true;
-  /** Every UI command received, for tests. */
   readonly log: unknown[] = [];
-  /** Last frame read, for tests. */
   lastFrame: InputFrame | null = null;
   readonly store: HudStore;
 
-  /**
-   * `extra` answers commands and presses this mock does not know (the open-world mocks):
-   * return true when it handled the frame's command or button press.
-   */
   constructor(readonly spec: GameSpec, setup: ScenarioSetup, private extra?: (sim: MockSim, ui: UiCommand | undefined, pressed: number) => boolean) {
     this.state = setup.state;
     this.pending = [...setup.events];
@@ -425,7 +397,6 @@ export class MockSim {
     };
   }
 
-  /** Replace parts of the state (open-world mocks). */
   patch(patch: Partial<SimState>): void {
     this.set(patch);
   }
@@ -477,7 +448,6 @@ export class MockSim {
         case "start": {
           const mode = s.mode === "title" && this.spec.text.intro.length ? "intro" : "playing";
           this.set({ mode });
-          // A fresh game opens its main quest as play begins.
           const main = s.quests.find((q) => q.main);
           if (mode === "playing" && main) this.emit({ t: "quest", quest: main.id, state: "started", text: main.instruction });
           break;
@@ -526,7 +496,6 @@ export class MockSim {
           break;
       }
     }
-    // Interact with the flagged entity: open its dialogue.
     const pressed = f.buttons & ~this.prevButtons;
     this.prevButtons = f.buttons;
     if (pressed && this.extra?.(this, undefined, pressed)) {

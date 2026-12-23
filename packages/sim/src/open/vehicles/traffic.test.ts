@@ -6,7 +6,6 @@ import { onScreen } from "../core";
 import { joinTraffic, nearestEdge, roadNet, spawnVehicle, forwardSpeed } from "./index";
 import { ROAD_Y, cityVehicleSpec, hold, peds, vehicleGame, vehicles } from "./testkit";
 
-/** Player standing at a crossing in the middle of the map, ambient life on. */
 function busy(tier = 3) {
   const g = vehicleGame(cityVehicleSpec(), { ambient: tier });
   g.player.x = 130;
@@ -34,7 +33,6 @@ describe("ambient traffic", () => {
         expect(ep, "near a road").toBeTruthy();
         expect(ep.d).toBeLessThan(ep.edge.w / 2 + 1.2);
         if (Math.abs(forwardSpeed(v)) > 2 && ep.t > 4 && ep.t < ep.edge.len - 4) {
-          // Right of the direction of travel: cross(heading, offset) > 0 with y down.
           const hx = Math.cos(v.dir);
           const hy = Math.sin(v.dir);
           const cross = hx * (v.y - ep.y) - hy * (v.x - ep.x);
@@ -53,7 +51,6 @@ describe("ambient traffic", () => {
     const g = vehicleGame(cityVehicleSpec());
     const v = spawnVehicle(g, "sedan", 66, ROAD_Y + 1, { dir: 0, crew: ["ped:office_worker"] })!;
     joinTraffic(g, v);
-    // Ride along so it stays live and near.
     let moved = 0;
     let lx = v.x;
     let ly = v.y;
@@ -96,7 +93,6 @@ describe("ambient traffic", () => {
     const g = busy(3);
     hold(g, 10, 0, 0);
     expect(vehicles(g).some((v) => v.ai.amb === "traffic")).toBe(true);
-    // Jump far away: everything ambient left behind goes.
     g.player.x = 30;
     g.player.y = 30;
     hold(g, 1, 0, 0);
@@ -137,7 +133,6 @@ describe("pedestrians", () => {
     hold(g, 20, 0, 0);
     const p = peds(g)[0]!;
     expect(p).toBeDefined();
-    // A shot hits a car parked next to them.
     const car = spawnVehicle(g, "sedan", p.x + 3, p.y, { dir: 0 })!;
     spawnShot(g, { owner: g.player.id, team: Team.Player, x: car.x, y: car.y - 2, dir: Math.PI / 2, speed: 14, range: 4, dmg: 5, element: "none", kb: 0, variant: "t" });
     let fled = false;

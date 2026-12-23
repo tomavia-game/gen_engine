@@ -1,19 +1,3 @@
-/**
- * The text pass, between fill and verification.
- *
- * 1. Build the spec as the models wrote it and run the plain-text checks
- *    (@gen/verify plainTextIssues) and the comprehension check (one small call).
- * 2. If either fails and time allows, one text repair call: the mid model
- *    rewrites only the failing strings (and, for a comprehension failure, the
- *    opening: goal, intro, first conversation, first quest lines). Rewrites
- *    are stored by stable key in sections.textFixes, so every later rebuild
- *    keeps them.
- * 3. Whatever still fails is rewritten from templates in every build
- *    (templates.ts). If a new player still cannot tell the goal and the first
- *    step, the goal and an intro line are replaced from templates as well.
- *
- * Results go into the job notes. In "measure" mode nothing is changed.
- */
 import type { GameSpec } from "@gen/spec";
 import { plainTextIssues, stepsGivenBy, type PlainIssue } from "@gen/verify";
 import { S } from "../schema/builder";
@@ -47,7 +31,6 @@ export interface TextPassResult {
   skipped?: string;
 }
 
-
 export async function comprehend(run: Run, spec: GameSpec): Promise<Judgement | null> {
   try {
     const answer = await timed(run, "comprehension", () =>
@@ -66,7 +49,6 @@ export async function comprehend(run: Run, spec: GameSpec): Promise<Judgement | 
 const record = (label: ComprehensionRecord["label"], j: Judgement): ComprehensionRecord => ({ label, pass: j.pass, goal: j.goal, step: j.step, place: j.place, answer: j.answer });
 const describe = (i: PlainIssue) => `${i.code} ${i.path}`;
 
-/** The names a rewrite may use, with where each thing is: the facts a writer needs. */
 export function textFacts(spec: GameSpec): string {
   const regionOf = (id: string) => spec.regions.find((r) => r.id === id)?.name ?? id;
   const lines = [
@@ -87,14 +69,8 @@ export interface Candidate {
   problems: string[];
 }
 
-/** Strings the repair may rewrite: each failing string, and the whole conversation for conversation-level issues. */
-/**
- * Plain-text codes that never send a line to the paid model repair: `text.cut_off` is repaired in
- * code for the goal and quest titles (templates) and stays a warning on other lines.
- */
 const CODE_ONLY: ReadonlySet<string> = new Set(["text.cut_off", "text.xp_promise", "text.run_promise", "text.draft_promise", "text.ending_act"]);
 
-/** The plain-text issues worth a paid model repair. */
 export function paidIssues(issues: readonly PlainIssue[]): PlainIssue[] {
   return issues.filter((i) => !CODE_ONLY.has(i.code));
 }
@@ -134,11 +110,6 @@ const textRepairSchema = () =>
     }), "One entry per line you rewrite. Leave out lines that are already fine."),
   });
 
-/**
- * Q2: dialogue promises (open.dialogue_promise, @gen/verify's consistency checks) join the
- * rewrite: a giver's line promising a step, place or item none of their missions has, with
- * the reason. Lines already listed get the reason added.
- */
 export function withPromiseCandidates(spec: GameSpec, cands: Candidate[]): Candidate[] {
   const out = cands.map((c) => ({ ...c, problems: [...c.problems] }));
   for (const p of promiseLines(spec)) {
@@ -149,10 +120,6 @@ export function withPromiseCandidates(spec: GameSpec, cands: Candidate[]): Candi
   return out;
 }
 
-/**
- * Rewrites stored by stable key for the dialogue promises still in a spec: the helper's own
- * rewrite of each line (its promise sentences dropped). The fallback after the model's try.
- */
 export function promiseFallbackFixes(spec: GameSpec): Record<string, string> {
   const fixed = promiseFallback(spec).spec;
   const out: Record<string, string> = {};
@@ -163,7 +130,6 @@ export function promiseFallbackFixes(spec: GameSpec): Record<string, string> {
   return out;
 }
 
-/** One mid-model call that rewrites failing strings. Returns rewrites keyed by stable key. */
 export async function textRepair(run: Run, spec: GameSpec, cands: Candidate[]): Promise<Record<string, string>> {
   if (!cands.length) return {};
   const steps = spec.dialogues.flatMap((d) => stepsGivenBy(spec, d.id).map((st) => `- ${spec.npcs.find((n) => n.dialogue === d.id)?.name ?? d.id} gives: ${stepPhrase(spec, spec.quests.find((q) => q.id === st.quest)!.stages[st.stage]!.objective)}`));
@@ -190,7 +156,6 @@ export async function textRepair(run: Run, spec: GameSpec, cands: Candidate[]): 
   return fixes;
 }
 
-/** Last resort for a failed comprehension check: the goal and the first intro lines from templates. */
 function comprehensionFallback(spec: GameSpec, sections: Sections): Sections {
   const t = truthOf(spec);
   const goal = goalTemplate(spec);
@@ -205,7 +170,6 @@ function comprehensionFallback(spec: GameSpec, sections: Sections): Sections {
 
 export async function textPass(run: Run, initial: Sections): Promise<TextPassResult> {
   const measure = run.textMode === "measure";
-  // Repair, a second look and a template fallback, each only with enough time left for verification after it.
   const MIN_MS_FOR_REPAIR = budgetOf(run).textRepairMinMs;
   let sections = initial;
   const raw = build(run, sections, { enforce: false }).spec;
@@ -213,7 +177,6 @@ export async function textPass(run: Run, initial: Sections): Promise<TextPassRes
   const res: TextPassResult = { sections, issuesBefore: before.map(describe), issuesAfter: [], comprehension: [], rewritten: 0, fallback: false };
   const first = await comprehend(run, raw);
   if (first) res.comprehension.push(record("first", first));
-  // K1: open worlds also ask about each story mission (one call); failures join the same repair.
   const missions = await comprehendMissions(run, raw);
   const missionsBad = missionsFailed(missions?.judged ?? null);
   run.notes.push(missionNote("first", missions?.judged ?? null));
@@ -221,7 +184,6 @@ export async function textPass(run: Run, initial: Sections): Promise<TextPassRes
   if (promises) run.notes.push(`consistency: ${promises} giver lines promise what their missions do not have`);
 
   if (!measure) {
-    // Issues the template step repairs in code (or leaves as a warning) never by themselves buy a model call.
     const paid = paidIssues(before);
     if ((paid.length || (first && !first.pass) || missionsBad || promises) && run.deadline.has(MIN_MS_FOR_REPAIR)) {
       try {
@@ -233,7 +195,6 @@ export async function textPass(run: Run, initial: Sections): Promise<TextPassRes
       }
     } else if (paid.length || (first && !first.pass) || missionsBad || promises) res.skipped = "text repair skipped: behind schedule";
     let final = build(run, sections).spec;
-    // Promises the model did not fix (or had no time for): the helper's rewrite, stored like any other.
     const left = promiseFallbackFixes(final);
     if (Object.keys(left).length) {
       sections = { ...sections, textFixes: { ...(sections.textFixes ?? {}), ...left } };
@@ -260,7 +221,6 @@ export async function textPass(run: Run, initial: Sections): Promise<TextPassRes
         if (last) res.comprehension.push(record("after_fallback", last));
       }
     }
-    // Confirmed strong language survives the rewrites above (#95): a dialogue line that lost its swear word gets that sentence back.
     if (run.themes?.includes("language")) {
       const kept = keepStrongLanguage(raw, final);
       if (Object.keys(kept).length) {

@@ -1,8 +1,3 @@
-/**
- * Hand-built BuiltWorlds for the dev harness, standing in for @gen/worldgen
- * until it lands. Four areas cover both views, several palettes and every
- * lighting mode the screenshots need.
- */
 import { Tile, type Area, type BuiltWorld, type Decor } from "@gen/spec";
 
 class Grid {
@@ -43,7 +38,6 @@ function area(id: string, g: Grid, o: Partial<Area> & Pick<Area, "view" | "biome
 
 const D = (key: string, x: number, y: number, layer: Decor["layer"], scale = 1, extra: Partial<Decor> = {}): Decor => ({ key, x, y, layer, scale, flip: (Math.floor(x * 7 + y * 3) & 1) === 1, ...extra });
 
-/** Side view: a forest stage with hills, water, platforms, a ladder, spikes, breakables and a cave. */
 export function pinewood(over: Partial<Area> = {}): Area {
   const W = 120, H = 30;
   const g = new Grid(W, H);
@@ -52,16 +46,16 @@ export function pinewood(over: Partial<Area> = {}): Area {
     if (x < 20) return 19;
     if (x < 26) return 18;
     if (x < 33) return 19;
-    if (x < 38) return 24; // pond basin
+    if (x < 38) return 24;
     if (x < 56) return 20;
-    if (x < 72) return 16; // plateau
+    if (x < 72) return 16;
     if (x < 96) return 20;
     if (x < 104) return 18;
     return 20;
   };
   for (let x = 0; x < W; x++) g.rect(x, groundY(x), 1, H - groundY(x), Tile.Solid);
   g.rect(33, 20, 5, 4, Tile.Water);
-  g.rect(60, 17, 9, 2, Tile.Empty); // tunnel under the plateau
+  g.rect(60, 17, 9, 2, Tile.Empty);
   g.rect(60, 19, 9, 1, Tile.Solid);
   g.rect(42, 15, 4, 1, Tile.OneWay);
   g.rect(48, 12, 4, 1, Tile.OneWay);
@@ -92,7 +86,6 @@ export function pinewood(over: Partial<Area> = {}): Area {
   });
 }
 
-/** Side view: a snowy night arena for the boss. */
 export function summit(over: Partial<Area> = {}): Area {
   const W = 46, H = 24;
   const g = new Grid(W, H);
@@ -114,7 +107,6 @@ export function summit(over: Partial<Area> = {}): Area {
   });
 }
 
-/** Top view: a village with houses, a pond, paths, fences, a pit and spikes. */
 export function town(over: Partial<Area> = {}): Area {
   const W = 56, H = 40;
   const g = new Grid(W, H);
@@ -157,7 +149,6 @@ export function town(over: Partial<Area> = {}): Area {
   });
 }
 
-/** Top view: dark dungeon rooms joined by corridors. */
 export function crypt(over: Partial<Area> = {}): Area {
   const W = 48, H = 36;
   const g = new Grid(W, H);

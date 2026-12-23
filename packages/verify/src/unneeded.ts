@@ -1,14 +1,6 @@
-/**
- * An ability the world never needs (#105). In top-view games the generator lays terrain for an
- * ability only where a gate asks for it (a river for `swim`, a chasm for `dash`:
- * packages/worldgen/src/top/overworld.ts); a `teach` beat or an item that grants the ability
- * makes none. A game that hands out the ability with no such gate has a world with nothing to
- * use it on (The Drowned Archive's Cork Vest "so you can swim there", in a dungeon with no water).
- */
 import type { GameSpec } from "@gen/spec";
 import type { Ctx } from "./context";
 
-/** Abilities the top-view generator turns into terrain only behind a gate. */
 const GATED_TERRAIN = ["swim", "dash"] as const;
 
 export function unneededAbilities(spec: GameSpec): { ability: string; item?: string }[] {
@@ -19,7 +11,6 @@ export function unneededAbilities(spec: GameSpec): { ability: string; item?: str
   for (const a of GATED_TERRAIN) {
     if (gated.has(a)) continue;
     const item = spec.items.find((i) => i.kind === "ability" && i.ref === a);
-    // Dash is also the dodge roll in top view: only an item that promises it is worth a warning.
     if (item) out.push({ ability: a, item: item.id });
     else if (a === "swim" && spec.player.abilities.includes(a)) out.push({ ability: a });
   }

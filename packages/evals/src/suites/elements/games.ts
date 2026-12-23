@@ -1,8 +1,3 @@
-/**
- * The four games of the elements suite: the two regional fixtures' authoring sections as
- * `scripts/elements.ts pick --fixtures` builds them (decompile), and two stored generated games
- * copied into `games/` so a later smoke run cannot change them.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,7 +14,6 @@ export interface ElementsGame {
   label: string;
   axes: Axes;
   sections: Omit<Authoring, "seed" | "axes" | "encounters">;
-  /** The game's own encounters with no behaviours: only the dry run's fake model answers with them. */
   dryEncounters: EncountersOut;
 }
 

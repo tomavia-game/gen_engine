@@ -1,8 +1,3 @@
-/**
- * After any cut, numbers a complete measurement found too hard never ship (feedback round, stream G, r6): the next
- * easier step ships, said as not tested, never harder than written on either axis, and the creator's line gives the
- * true reason. Stand-in fights, no sim.
- */
 import { describe, expect, it } from "vitest";
 import { HUMAN, HUMAN_PASS, HUMAN_STEER, type HumanBossResult } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -29,7 +24,6 @@ describe("an idle cut after a complete too-hard measurement (MUST 1)", () => {
     let full = 0;
     const measure = (_hp: number, _dmg: number, probe = false): HumanFight[] => {
       if (probe) return [hardChain()];
-      // Round 0 complete and too hard; round 1: one seed never reached the fight.
       return ++full === 1 ? [hardChain(), hardChain(), hardChain()] : [hardChain(), hardChain(), chain([], "idle")];
     };
     const out = steerHumanBoss("b", {}, measure, HUMAN_PASS.standard, 4, { rounds: 5, deadline: Infinity, purse, stopWhenSame: true });
@@ -37,7 +31,6 @@ describe("an idle cut after a complete too-hard measurement (MUST 1)", () => {
     expect(out.idle).toBe(1);
     expect(out.untested).toBe(true);
     expect(out.result.verdict).toBe("unproven");
-    // Easier than round 0 (as written: x1, x1).
     expect(out.damage).toBeLessThan(1);
     expect(out.hp).toBeLessThanOrEqual(1);
   });
@@ -85,7 +78,6 @@ describe("every not-proven exit ships no harder than written (MUST 5)", () => {
   it("a hard probe on a short loss, then the clock: the untested step is at most x1 on both axes", () => {
     const purse = { seconds: 1e6 };
     const o = { rounds: 5, deadline: Infinity, purse, stopWhenSame: true };
-    // Lost quickly with most of the boss left: the probe's step raises health (the fight looked too short).
     const measure = (_hp: number, _dmg: number, probe = false): HumanFight[] => {
       if (!probe) o.deadline = 0;
       return Array.from({ length: probe ? 1 : 3 }, () => chain([lost(60, 5), lost(60, 5), lost(60, 5), lost(60, 5)]));
@@ -93,9 +85,7 @@ describe("every not-proven exit ships no harder than written (MUST 5)", () => {
     const out = steerHumanBoss("b", {}, measure, HUMAN_PASS.standard, 4, o);
     expect(out.aborted).toBe(true);
     expect(out.untested).toBe(true);
-    // What the search hands the stage can be above as written ...
     expect(out.hp).toBeGreaterThan(1);
-    // ... and what the stage ships is not.
     unprovenNoHarder(out);
     expect(out.hp).toBeLessThanOrEqual(1);
     expect(out.damage).toBeLessThanOrEqual(1);
@@ -128,7 +118,6 @@ describe("second read on stream G's hand-in (B-1, M-1, m-2, m-3)", () => {
     const o = { rounds: 5, deadline: Infinity, purse, stopWhenSame: true };
     const measure = (_hp: number, _dmg: number, probe = false): HumanFight[] => {
       if (probe) return [chain([lost(85, 3)])];
-      // The first full measurement: one seed won, the others cut by the purse (no complete answer).
       purse.seconds = 0;
       return [chain([lost(50, 5), won()]), chain([lost(50, 5)], "purse"), chain([lost(50, 5)], "purse")];
     };
@@ -144,12 +133,10 @@ describe("second read on stream G's hand-in (B-1, M-1, m-2, m-3)", () => {
   it("M-1: a later complete trivial measurement ships instead of the too-hard best, and the sentence says both", () => {
     const purse = { seconds: 1e6 };
     let full = 0;
-    // Round 0 too hard (every seed wins only at try 4); round 1 eased is trivial (won at once, barely touched); round 2 cut.
     const measure = (_hp: number, _dmg: number, probe = false): HumanFight[] => {
       if (probe) return [chain([lost(20, 40), lost(20, 40), lost(20, 40), won()])];
       full++;
       if (full === 1) return Array.from({ length: 3 }, () => chain([lost(20, 40), lost(20, 40), lost(20, 40), won()]));
-      // Won at once and short (below the window's length), so its miss is above round 0's: the search's best stays on round 0.
       if (full === 2) return Array.from({ length: 3 }, () => chain([won(10, 2)]));
       purse.seconds = 0;
       return [chain([lost(50, 5)], "purse"), chain([lost(50, 5)], "purse"), chain([lost(50, 5)], "purse")];
@@ -177,21 +164,16 @@ describe("second read on stream G's hand-in (B-1, M-1, m-2, m-3)", () => {
   it("m-3: a step that moves nothing ships one easing step, not the floors", () => {
     const purse = { seconds: 1e6 };
     let full = 0;
-    // Every point of damage dealt by the summons: each too-hard round cuts the adds until they reach their floor, and
-    // from there a step moves nothing (no damage of the boss's own to cut, the fight's length inside the window).
     const adder = (left: number): HumanAttempt => ({ ...lost(left, 40), hurt: { boss: 0, summons: 100, arena: 0, world: 0, refs: {} } });
     const measure = (_hp: number, _dmg: number, probe = false, adds = 1): HumanFight[] => {
       full++;
       if (probe) return [chain([adder(20)])];
-      // The round at the adds' floor is complete; the purse is empty after it, so the search is cut there.
       if (adds <= 0.25 + 1e-9) purse.seconds = 0;
-      // Each round a little nearer (the boss left with less), so no round reads as a step that changed nothing.
       return Array.from({ length: 3 }, () => chain([adder(30 - full), adder(30 - full), adder(30 - full), adder(30 - full)]));
     };
     const out = steerHumanBoss("b", { "b.damage": 0.8 }, measure, HUMAN_PASS.standard, 4, { rounds: 10, deadline: Infinity, purse, stopWhenSame: true, adds: true });
     expect(out.adds).toBe(0.25);
     expect(out.untested).toBe(true);
-    // One step below the last complete measurement (x0.8 damage), not the floors.
     expect(out.damage).toBe(0.56);
     expect(out.hp).toBe(1);
   });

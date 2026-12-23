@@ -40,7 +40,6 @@ describe("composeSong", () => {
       expect(e.vel).toBeGreaterThan(0);
       expect(e.vel).toBeLessThanOrEqual(1);
       expect(Number.isFinite(e.midi)).toBe(true);
-      // Every onset is on the sixteenth grid once swing is taken out.
       const steps = unswing(s, e.beat) * 4;
       expect(Math.abs(steps - Math.round(steps))).toBeLessThan(1e-6);
     }
@@ -60,12 +59,10 @@ describe("composeSong", () => {
     for (const c of s.chords) {
       const want = chordPcs(parseChord(c.symbol), pc(d.tonic));
       expect(c.pcs).toEqual(want);
-      // A four-voice pad holds every chord tone (a five-note chord drops its fifth).
       const have = new Set(c.voicing.map(pc));
       for (const p of want.length > 4 ? want.filter((_, i) => i !== 2) : want) expect(have.has(p)).toBe(true);
       for (const m of c.voicing) expect(want).toContain(pc(m));
     }
-    // Pad notes sound the voicing of the chord at their onset.
     const pads = s.events.filter((e) => e.voice === "pad");
     for (const e of pads) {
       const c = s.chords.filter((x) => x.beat <= unswing(s, e.beat) + 1e-9).pop()!;
@@ -140,14 +137,12 @@ describe("SongCursor", () => {
     const spb = 60 / song.bpm;
     const loopSec = song.lengthBeats * spb;
     const all = [] as ReturnType<SongCursor["take"]>;
-    // Uneven chunks, like a timer firing irregularly.
     let t = 10;
     for (let i = 0; t < 10 + loopSec * 2.5; i++) { t += 0.017 + (i % 7) * 0.031; all.push(...cur.take(t)); }
     for (let i = 1; i < all.length; i++) expect(all[i]!.time).toBeGreaterThanOrEqual(all[i - 1]!.time);
     const first = all.filter((n) => n.pass === 0);
     expect(first.length).toBe(song.events.length);
     first.forEach((n, i) => expect(n.time).toBeCloseTo(10 + song.events[i]!.beat * spb, 9));
-    // Second pass starts exactly one loop later.
     const second = all.filter((n) => n.pass === 1);
     expect(second[0]!.time).toBeCloseTo(10 + loopSec + composeSong("frantic", 7, 1).events[0]!.beat * spb, 9);
     expect(all.filter((n) => n.pass === 2).length).toBeGreaterThan(0);

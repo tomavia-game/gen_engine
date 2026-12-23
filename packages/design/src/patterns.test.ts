@@ -33,7 +33,6 @@ describe("pattern cards", () => {
     const bad: string[] = [];
     for (const c of PATTERN_CARDS) {
       const view = c.view === "any" ? undefined : c.view;
-      // Open-world cards may name open-world vocabulary that is not enabled yet (see open.ts).
       for (const id of c.ids) {
         if (!isVocabId(id, view, isOpenWorldCard(c))) bad.push(`${c.id}: ${id} (${tablesWith(id).join(",") || "unknown"}) for view ${c.view}`);
       }

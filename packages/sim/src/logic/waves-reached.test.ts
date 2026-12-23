@@ -1,9 +1,3 @@
-/**
- * A survive stage is met once every wave the player can have reached has run: waves only in an
- * area never entered do not hold it (the stored twin-stick game: "Survive 5" at a bench of 4, the
- * greenhouse door opening only when the stage is done). Waves in an area entered and not finished
- * still count. Compile caps a stage at its own region's waves (compile/waves.ts), so the two agree.
- */
 import { describe, expect, it } from "vitest";
 import type { Entity } from "../entity";
 import type { Game } from "../game";

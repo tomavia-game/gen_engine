@@ -1,10 +1,3 @@
-/**
- * Per-tick boss upkeep that is not tied to one attack (today: the
- * shield_phase shield). The machine calls a movement function every idle
- * tick and the current pattern's update every attack tick, so wrapping both
- * covers every tick in which the boss can be hit, without touching the
- * machine.
- */
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import type { BossPatternModule } from "./registry";
@@ -15,7 +8,6 @@ export function bossTick(b: Entity, g: Game): void {
   shieldTick(b, g);
 }
 
-/** A pattern whose update runs the boss upkeep first. */
 export function withUpkeep(m: BossPatternModule): BossPatternModule {
   if (m.passive) return m;
   const update = m.update;
@@ -30,7 +22,6 @@ export function withUpkeep(m: BossPatternModule): BossPatternModule {
 
 let wrapped = false;
 
-/** Wrap every movement once so idle ticks run the upkeep too. */
 export function wrapMoves(): void {
   if (wrapped) return;
   wrapped = true;

@@ -12,7 +12,7 @@ describe("parseChord", () => {
     expect(names(57, "bVII")).toEqual(["G", "B", "D"]);
     expect(names(62, "bIII")).toEqual(["F", "A", "C"]);
     expect(names(61, "bII")).toEqual(["D", "F#", "A"]);
-    expect(names(57, "viidim")).toEqual(["Ab", "B", "D"]); // G# spelled flat
+    expect(names(57, "viidim")).toEqual(["Ab", "B", "D"]);
   });
 
   it("handles sevenths, sixths, suspensions and added ninths", () => {
@@ -56,14 +56,12 @@ describe("voiceChord", () => {
 describe("localScale", () => {
   it("drops avoid notes over diatonic chords", () => {
     const cMajor = SCALES.major.map((s) => s);
-    // F over C major is the classic avoid note.
     expect(localScale(cMajor, [0, 4, 7])).not.toContain(5);
     expect(localScale(cMajor, [0, 4, 7])).toEqual(expect.arrayContaining([0, 2, 4, 7, 9]));
   });
 
   it("keeps melodies off semitone clashes over borrowed chords", () => {
     const cMajor = SCALES.major.map((s) => s);
-    // Ab major in C: no A, D, E or G natural rubbing against Ab, C, Eb.
     const ls = localScale(cMajor, [8, 0, 3]);
     expect(ls).toEqual(expect.arrayContaining([8, 0, 3]));
     for (const bad of [9, 2, 4, 7]) expect(ls).not.toContain(bad);

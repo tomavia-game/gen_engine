@@ -1,4 +1,3 @@
-/** Richer prop descriptions that replace terse first drafts, merged over the base biome tables. */
 import type { BiomeId } from "@gen/spec";
 import type { BiomeArt } from "./biomes";
 

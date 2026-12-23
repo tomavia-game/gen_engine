@@ -1,7 +1,3 @@
-/**
- * K1 clarity: the opening lessons, the free-roam list, the offer flow, and the
- * plain-reason notes, on the hand-built open world.
- */
 import { describe, expect, it } from "vitest";
 import { Button, type SimEvent } from "@gen/spec";
 import type { Game } from "../../game";
@@ -28,7 +24,6 @@ describe("opening lessons", () => {
     expect(lessons(ev)).toEqual([{ t: "lesson", about: "move", state: "show" }]);
     ev = run(g, 60 * 3, { moveX: 1 });
     expect(lessons(ev).find((l) => l.about === "move")?.state).toBe("done");
-    // The look lesson finishes on a turn of the camera.
     ev = run(g, 120);
     expect(shown(g)).toBe("look");
     run(g, 1, { moveX: 0, moveY: 0, aimX: 0, aimY: 0, buttons: 0, look: 1 });
@@ -50,7 +45,6 @@ describe("opening lessons", () => {
     expect(t.done).toContain("map");
     expect(shown(g)).toBe("drive");
     expect(g.state.open!.tutorial!.text).toMatch(/get on/);
-    // The wanted lesson waits for its moment.
     g.inject({ vehicle: g.spec.vehicles![0]!.id });
     run(g, 120);
     expect(t.done).toContain("drive");
@@ -80,7 +74,6 @@ describe("opening lessons", () => {
     const t = tutorial(g);
     expect(t.done).toEqual(expect.arrayContaining(["move", "look", "interact", "map", "drive"]));
     expect(shown(g)).toBe("");
-    // A short step: a building's door is three tiles east of the start, and walking into it enters it.
     run(g, 20, { moveX: 1 });
     expect(g.player.x).toBeGreaterThan(x0);
   });
@@ -163,7 +156,6 @@ describe("offer flow", () => {
     expect(g.state.mode).toBe("offer");
     run(g, 1, { ui: { type: "decline" } });
     run(g, 2);
-    // Declined, with a dialogue: the next visit offers the job again at once, no repeat.
     run(g, 1, { buttons: Button.Interact });
     expect(g.state.mode).toBe("offer");
   });
@@ -207,7 +199,6 @@ describe("plain reasons", () => {
     playerDie(g);
     let ev = run(g, 2);
     expect(g.state.mode).toBe("dead");
-    // #134: the down card itself says what the knockout cost, under the engine's heading.
     expect(g.state.deathTitle).toBe("Knocked down");
     expect(g.state.deathText).toMatch(/ It cost you \d+ Chits\.$/);
     ev = ev.concat(run(g, 1, { ui: { type: "respawn" } }), run(g, 3));

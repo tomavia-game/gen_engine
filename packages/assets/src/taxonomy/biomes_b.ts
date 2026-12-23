@@ -1,4 +1,3 @@
-/** Biome art direction, part two: built places, tech, fantasy and oddities. */
 import type { BiomeId } from "@gen/spec";
 import type { BiomeArt } from "./biomes";
 

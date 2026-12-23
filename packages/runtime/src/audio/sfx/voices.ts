@@ -1,16 +1,3 @@
-/**
- * Voice limiting for sound effects. Pure bookkeeping with time passed in, so
- * the policy is unit-tested; the Web Audio side just obeys its verdicts.
- *
- * - Identical sounds requested within a few milliseconds merge into one (a
- *   spread shot hitting five enemies is one meaty hit, not five stacked).
- * - Each sound has a cap on simultaneous copies; the oldest copy is cut.
- * - A global cap protects the mix: when full, the lowest-priority voice
- *   (oldest on ties) is stolen if it is no more important than the newcomer,
- *   otherwise the newcomer is dropped.
- * - Copies of the same sound get quieter as they stack, so a crowd stays clean.
- */
-
 export interface VoiceSlot {
   id: number;
   sound: string;
@@ -22,9 +9,7 @@ export interface VoiceSlot {
 export interface VoiceVerdict {
   ok: boolean;
   id: number;
-  /** Voices the caller must fade out now. */
   steal: VoiceSlot[];
-  /** Multiply the new voice's gain by this. */
   gain: number;
 }
 
@@ -32,7 +17,6 @@ export interface VoicePolicy {
   maxVoices: number;
   perSound: Record<string, number>;
   defaultPerSound: number;
-  /** Seconds within which identical requests merge. */
   mergeWindow: number;
 }
 

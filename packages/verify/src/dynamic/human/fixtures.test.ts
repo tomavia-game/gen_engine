@@ -1,8 +1,3 @@
-/**
- * Both regional reference games verified at each difficulty: the difficulty's human profile gets through every
- * boss inside its window (after balance), the report carries what it found, and the stage stays inside its
- * budget. (The open-world reference games are covered in dynamic/open/.)
- */
 import { describe, expect, it } from "vitest";
 import { HUMAN_PASS, PROFILE_FOR, type Difficulty } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -28,7 +23,6 @@ describe.each(["side_emberwake", "top_lanternfox"])("%s at each difficulty", (na
     expect(h.line).toMatch(/^Playtested for a (relaxed|balanced|tough) game: our test player \((beginner|average|practised) skill\), a simulated player .*?, beat /);
     expect(Object.keys(h.stages).length).toBeGreaterThan(0);
 
-    // (No assertion on wall-clock time: the stage is bounded in simulated seconds, and test machines are loaded.)
   }, 120_000);
 
   it("is deterministic: the same game gives the same report", async () => {

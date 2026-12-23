@@ -1,14 +1,3 @@
-/**
- * The gate for one fault class (the study's first live revisions, 2026-12-14): a game made on the current
- * engine was told it "was made with an older version of the engine" and could take no addition, because what
- * the repair ladder or compile changed after the sections were written did not survive a rebuild. Every stored
- * bundle of the study's round B takes one request of each kind here, under fake models, and none may end at
- * the rebuild check.
- *
- * The playtests of the rebuilt game are replaced (the question here is whether the game reaches them, and an
- * open world's full verification takes minutes). GEN_REVISE_BUNDLES=1 also runs a plain difficulty request
- * with the real verification on every bundle.
- */
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -30,7 +19,6 @@ const SETTLE_LINES = new Set(STORED_SETTLES.map((x) => x.line));
 const CLOSED = /add or remove things in this game|older version of the engine/;
 const unmeasured: CheckBossFight = (spec) => ({ measured: false, pass: false, difficulty: spec.meta.difficulty, profile: "average" });
 
-/** Verification replaced: the game as built, with one won playtest and no repair. */
 const passes = async (run: Parameters<typeof build>[0], sections: Parameters<typeof build>[1]): Promise<RepairResult> => {
   const out = build(run, sections).spec;
   return {
@@ -69,7 +57,6 @@ describe("round B's stored games take every kind of request (no game ends at the
       }, 240_000);
 
       it("difficulty, read as the live reader read it (difficulty and the enemies themselves), is a direct edit", () => {
-        // Dials are direct edits (dials.test.ts): it never reaches the rebuild check, and noticing is named as missing.
         const t = normalise(triageOut({ areas: ["balance", "enemies"], concerns: [enemy.id], balance: [{ target: "enemy", ref: enemy.id, direction: "harder", amount: "a_little" }] }), spec, `Make ${enemy.name} tougher and quicker to notice me`);
         expect(isDirect(t)).toBe(true);
         expect(t.missing).toEqual(["how quickly enemies notice you"]);
@@ -84,8 +71,6 @@ describe("round B's stored games take every kind of request (no game ends at the
         {
           const after = r.output.bundle!.spec;
           expect(after.enemies.some((e) => e.id === "frost_wolf")).toBe(true);
-          // Everything the ladder or compile had changed in the stored game is still as stored, except what the
-          // settles of the stored game's own compile-settled conditions wrote (settle.ts), each named in the change list.
           const settled = await settleStored(spec);
           const wrote = new Set(settled.paths);
           const moved = diffById(spec, after).map((d) => d.path).filter((p) => areasOfPath(p) !== "any" && !wrote.has(p) && !/^enemies\{frost_wolf\}/.test(p) && !/^regions\{[^}]+\}\.(enemies|waves)/.test(p));

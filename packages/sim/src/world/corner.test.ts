@@ -1,13 +1,8 @@
-/**
- * #28: in a top-view game, pushing straight past a corner the body only clips slides around it
- * instead of snagging; a block square in the way still stops the player.
- */
 import { describe, expect, it } from "vitest";
 import { FEEL } from "../feel";
 import { run } from "../testing";
 import { bareSpec, game, world } from "../test-utils";
 
-// One crate at (10, 2) sticks into the lane the player walks along row 3.
 const LANE = `
   ##############################
   #............................#
@@ -17,7 +12,6 @@ const LANE = `
   #............................#
   ##############################`;
 
-/** Walk right from x = 6 with the body's centre at `y`; returns the final x and the ticks spent pushing without moving. */
 function walk(y: number, ticks = 150) {
   const g = game(bareSpec("top"), world({ map: LANE }, "top"));
   run(g, 2);
@@ -35,7 +29,6 @@ function walk(y: number, ticks = 150) {
 
 describe("top-view corners (#28)", () => {
   const hh = walk(3.5, 1).hh;
-  /** Centre y that puts the body's top edge `clip` tiles inside the crate's row. */
   const clipping = (clip: number) => 3 + hh - clip;
 
   it("slides past a crate the body only clips", () => {

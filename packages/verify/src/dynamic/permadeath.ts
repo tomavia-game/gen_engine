@@ -1,14 +1,7 @@
-/**
- * Permadeath against the bot's own run (issue #10): one fall ends a permadeath game, so a
- * mid-skill run that fell, or lost most of its health in one region or boss fight, means a
- * first-time player will likely lose the whole run. Compile allows permadeath only when the
- * creator chose it; this is the warning that the choice is harsh for this game.
- */
 import type { GameSpec, Issue } from "@gen/spec";
 import type { PlaytestRun } from "./bot";
 import { issue } from "./shared";
 
-/** Health lost in one region or boss fight (share of maximum) that counts as a near fall. */
 export const NEAR_FALL = 0.75;
 
 export function permadeathIssues(spec: GameSpec, run: PlaytestRun): Issue[] {

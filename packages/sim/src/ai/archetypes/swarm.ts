@@ -1,11 +1,3 @@
-/**
- * swarm: tiny, weak units (half health, 60% damage) that move as a flock:
- * separation keeps them from stacking on one point, cohesion and alignment
- * keep the group together, and the whole flock steers at the player once any
- * member has noticed them. A swarm placed in the world (it has a spawn uid)
- * brings SWARM_GROUP - 1 companions when it first acts; summoned swarm units
- * arrive alone so spawner and boss caps hold. Contact damage only.
- */
 import { setAnim, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import type { Archetype } from "../registry";
@@ -80,21 +72,18 @@ export const swarm: Archetype = {
       if (d2 < SEP * SEP) {
         const d = Math.sqrt(d2) || 0.01;
         const push = (SEP - d) / SEP;
-        // Coincident units separate along an id-dependent direction.
         sx += d2 > 1e-6 ? (dx / d) * push : Math.cos(e.id) * push;
         sy += d2 > 1e-6 ? (dy / d) * push : Math.sin(e.id) * push;
       }
     }
     if (aware && e.ai.pdist > e.ai.aggro * 2) aware = false;
     e.ai.aware = aware;
-    // Goal: the player when aware, else a lazy loop around home.
     const t = e.t + e.ai.ph;
     const gx = aware ? g.player.x : e.ai.homeX + Math.cos(t * 0.8) * 1.5;
     const gy = aware ? playerCY(g) : e.ai.homeY + Math.sin(t * 1.1) * 1.0;
     let dx = gx - ex;
     let dy = gy - ey;
     const gd = Math.hypot(dx, dy) || 1;
-    // Ease off the goal when close, so the flock surrounds the target instead of piling onto it.
     const gw = Math.min(1, gd / 1.5);
     dx = (dx / gd) * gw;
     dy = (dy / gd) * gw;

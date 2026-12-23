@@ -1,4 +1,3 @@
-/** Round C, #232: full health reads as a full row of hearts, whatever the difficulty's health scale. */
 import { describe, expect, it } from "vitest";
 import { heartFills } from "./Status";
 
@@ -9,7 +8,6 @@ describe("the heart row", () => {
       expect(row.every((f) => f === 1), `max ${max}: ${row.join(",")}`).toBe(true);
     }
     expect(heartFills(100, 100)).toHaveLength(5);
-    // Tough gives 0.9 of the standard health: five whole hearts, not four and a half.
     expect(heartFills(90, 90)).toEqual([1, 1, 1, 1, 1]);
   });
 
@@ -19,7 +17,6 @@ describe("the heart row", () => {
     expect(heartFills(45, 90)).toEqual([1, 1, 0.5, 0, 0]);
     expect(heartFills(89, 90)).toEqual([1, 1, 1, 1, 1]);
     expect(heartFills(80, 90)[4]).toBeLessThan(1);
-    // A maximum that is a whole number of hearts reads exactly as before.
     expect(heartFills(50, 100)).toEqual([1, 1, 0.5, 0, 0]);
     expect(heartFills(70, 100)).toEqual([1, 1, 1, 0.5, 0]);
   });

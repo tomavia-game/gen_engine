@@ -1,8 +1,3 @@
-/**
- * The truth gate (truth.ts) on the stored games of the 2026-12-14 study (Straw Sentinel, issues #199 to #201):
- * version 1, version 2 ("nine waves, with the Stag only in the last one") and version 3 ("the beetles attack the
- * pumpkins, and I lose if all are smashed").
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -24,7 +19,6 @@ const v3 = load("bundle-v3.json");
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const unmeasured: CheckBossFight = (spec) => ({ measured: false, pass: false, difficulty: spec.meta.difficulty, profile: "average" });
 
-/** A text answer that writes `lines` (by spec path) into the offered lines at those paths. */
 const writeLines = (spec: GameSpec, lines: Record<string, string>): EditAnswer => (_cur, req) => ({
   rewrites: offeredLines(req).flatMap((l) => {
     const p = pathForKey(spec, l.key);
@@ -37,8 +31,6 @@ describe("T1: an edit that promises what the game does not do is not published",
     for (const stored of [v1, v2]) {
       const found = newUntruths(stored, v3);
       const at = found.map((f) => f.hit.path).sort();
-      // Stream D's detector is certain of two (the quest line and the intro line); the sign's "Keep one alive or you
-      // lose." names nothing, and is caught because this game cannot be lost at all.
       expect(at.filter((p) => !p.startsWith("objects"))).toEqual(["quests[1].desc", "text.intro[2]"]);
       expect(found.filter((f) => f.hit.path.startsWith("objects")).every((f) => /cannot be lost/.test(f.reason))).toBe(true);
       const intro = found.find((f) => f.hit.path === "text.intro[2]")!;
@@ -56,9 +48,6 @@ describe("T1: an edit that promises what the game does not do is not published",
   });
 
   it("end to end: version 3's goal, intro and lose text written by the text pass are refused and cost no edit", async () => {
-    // The pumpkins must be in the game for the detector to read them (a promise about pumpkins version 2 does not have
-    // is not flagged: see the report). So the stored game is version 3's structure (three pumpkin pylons and the
-    // defend side quest) with version 2's text, and the edit's text answer is version 3's actual lines.
     const stored = clone(v3);
     stored.text.goal = v2.text.goal;
     stored.text.intro = [...v2.text.intro];
@@ -68,7 +57,6 @@ describe("T1: an edit that promises what the game does not do is not published",
     const lines = { "text.goal": v3.text.goal, "text.intro[1]": v3.text.intro[1]!, "text.intro[2]": v3.text.intro[2]!, "lose.text": v3.lose.text };
     const s = reviseSetup(stored, "Rewrite the goal, the intro and the lose text: the beetles attack the pumpkins, and I lose if all the pumpkins are smashed.", triageOut({ areas: ["text"] }), { revise_text: writeLines(stored, lines) });
     const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: unmeasured });
-    // The model did write the promising lines: the gate, not the edit, stopped them.
     expect(s.models.calls).toContain("revise_text");
     expect(r.debug.path).toBe("direct");
     expect(r.output.outcome).toBe("unsupported");
@@ -100,13 +88,11 @@ describe("T1: an edit that promises what the game does not do is not published",
   });
 
   it("a stored game's own old promise does not block an edit of something else; rewriting that line and keeping it does", () => {
-    // Version 1 carries one certain finding of its own (the Harvest Seed's description promises experience).
     const old = mechanicPromiseHits(v1).filter((h) => h.certain);
     expect(old.map((h) => [h.kind, h.path])).toEqual([["effect", "items[0].desc"]]);
     const goal = clone(v1);
     goal.text.goal = "Defeat the Autumn Moon Stag on Stag Hill.";
     expect(newUntruths(v1, goal)).toEqual([]);
-    // The edit rewrote the line and the promise is still in it: now it is the edit's.
     const kept = clone(v1);
     kept.items[0]!.desc = `${kept.items[0]!.desc} Grab them fast.`;
     expect(newUntruths(v1, kept).map((f) => f.hit.path)).toEqual(["items[0].desc"]);
@@ -121,17 +107,14 @@ describe("T2: a count the edit changed is carried to what still quotes the old o
     expect(c.spec.rules.find((r) => r.id === "wave_8_portal")!.n).toBe(9);
     expect(c.spec.meta.synopsis).toMatch(/Survive 9 waves/);
     expect(c.spec.text.intro[1]).toMatch(/survive 9 waves/);
-    // No player-facing line still quotes the old count.
     expect(JSON.stringify({ s: c.spec.meta.synopsis, i: c.spec.text.intro, d: c.spec.dialogues, o: c.spec.objects.map((o) => o.text) })).not.toMatch(/\b8 waves\b/);
     expect(c.lines).toEqual(expect.arrayContaining([
       'What happened after wave 8, the old last wave, now happens after wave 9 ("The portal to Stag Hill is open. Step in to face the Stag").',
       "Changed the number of waves from 8 to 9 in the game's summary.",
       "Changed the number of waves from 8 to 9 in the intro.",
     ].map((l) => expect.stringContaining(l))));
-    // Nothing else moved: the stored-but-unchanged parts are as the edit left them.
     const rest = (s: GameSpec) => ({ ...s, rules: [], meta: { ...s.meta, synopsis: "" }, text: { ...s.text, intro: [] } });
     expect(rest(c.spec)).toEqual(rest(v2));
-    // And the whole gate publishes it (no new certain finding).
     const t = await tellsTruth(v1, v2);
     expect(t.stop).toBeUndefined();
     expect(t.lines).toEqual(c.lines);
@@ -154,7 +137,6 @@ describe("T2: a count the edit changed is carried to what still quotes the old o
     expect(c.spec.text.intro[1]).not.toMatch(/nine/i);
     expect(c.spec.text.intro[1]).toMatch(/\b(?:eight|8) waves\b/i);
     expect(c.lines).toEqual(["Corrected the number of waves in the intro to match the game."]);
-    // Only that line moved.
     expect({ ...c.spec, text: { ...c.spec.text, intro: [] } }).toEqual({ ...wrote, text: { ...wrote.text, intro: [] } });
   });
 
@@ -164,13 +146,11 @@ describe("T2: a count the edit changed is carried to what still quotes the old o
     const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: unmeasured });
     expect(s.models.calls).toContain("revise_text");
     expect(r.debug.path).toBe("direct");
-    // The rule: corrected and listed, or stopped. Here verify can correct it, so it is published corrected.
     expect(r.output.outcome).toBe("published");
     const intro = r.output.bundle!.spec.text.intro[1]!;
     expect(intro).not.toMatch(/nine/i);
     expect(intro).toMatch(/\b(?:eight|8) waves\b/i);
     expect(r.output.changes).toContain("Corrected the number of waves in the intro to match the game.");
-    // No published line states a wave count the game does not have.
     expect(JSON.stringify(r.output.bundle!.spec)).not.toMatch(/\bnine waves\b/i);
   });
 
@@ -182,8 +162,6 @@ describe("T2: a count the edit changed is carried to what still quotes the old o
 });
 
 describe("a line that says the game is lost, in a game that cannot be lost (the replay of the study's request)", () => {
-  // What the stand-in model wrote on the replay, which was published: the sentence names nothing, so the detector is
-  // not certain; but nothing in this game can end it in a loss.
   const promise = "Keep at least one pumpkin safe through all 9 waves. You lose if the beetles smash them all.";
 
   it("is a finding when the edit wrote it, and not when the game has a rule that loses", () => {
@@ -195,7 +173,6 @@ describe("a line that says the game is lost, in a game that cannot be lost (the 
     const withRule = clone(edited);
     withRule.rules.push({ ...clone(withRule.rules[0]!), id: "all_smashed", do: [{ do: "lose" }] } as never);
     expect(newUntruths(v2, withRule)).toEqual([]);
-    // Losing something is not losing the game.
     const hearts = clone(v2);
     hearts.text.intro[1] = "You lose 2 hearts when a beetle hits you.";
     expect(newUntruths(v2, hearts)).toEqual([]);

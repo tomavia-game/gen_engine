@@ -1,13 +1,3 @@
-/**
- * Points of interest: a site for every landmark of every district, plus a door
- * for each special region (dungeon, arena, interior region) connected to a
- * district. In towns a landmark is a building on a street (its door faces the
- * street, avenues preferred), an open square or park, a spot on the road, or a
- * pier; in the wilds a clearing; a landmark that names a gate, bridge or cave
- * mouth stands at its district's sealed crossing. Landmarks with
- * `interior: true` and special regions get an entrance cell in their building:
- * an exit into the other area. Places in the home district cluster around home.
- */
 import { NEEDS, OPEN_FAIR, Tile, slot, type Landmark, type Region } from "@gen/spec";
 import { gateSpec } from "../layout";
 import { S, dist, type District, type OpenGen, type Site } from "./gen";
@@ -24,7 +14,6 @@ export interface SpecialDoor {
   site?: Site;
 }
 
-/** Special regions joined to districts, and which landmark (if any) hosts each one's door. Which district and gate: `specialDoorWays` (ways.ts), shared with verify. */
 export function specialDoors(g: OpenGen): SpecialDoor[] {
   const out: SpecialDoor[] = [];
   const used = new Set<string>();
@@ -34,8 +23,6 @@ export function specialDoors(g: OpenGen): SpecialDoor[] {
     const words = new Set(`${r.id.replace(/_/g, " ")} ${r.name}`.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && w !== "the"));
     let host: Landmark | undefined, bs = 1.5;
     for (const l of d.region.landmarks) {
-      // A landmark with its own interior keeps its door for that interior: one door cannot lead to two places
-      // (a warehouse hosting the way into the office tower had every visit end inside the warehouse).
       if (used.has(l.id) || l.id === g.spec.open?.home || l.interior) continue;
       const lw = landmarkWords(l).split(/[^a-z]+/);
       let s = lw.filter((w) => words.has(w)).length * 3;
@@ -129,7 +116,6 @@ function placeOne(
     if (!o) return placeOne(g, d, id, kind, name, "road", entrance, special, lots, bdist, rng, avenueDist, near);
     o.for = id;
     const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
-    // The door is the middle of the side facing a street.
     const sides = [{ x: cx, y: o.y + 0.5 }, { x: cx, y: o.y + o.h - 0.5 }, { x: o.x + 0.5, y: cy }, { x: o.x + o.w - 0.5, y: cy }];
     let door = sides[0]!, bd = Infinity;
     for (const p of sides) {
@@ -164,7 +150,6 @@ function placeOne(
   if (need === "pier" || need === "pierEnd") {
     const piers = g.piers.filter((p) => p.d === d.idx && !p.used);
     if (!piers.length) return placeOne(g, d, id, kind, name, "building", entrance, special, lots, bdist, rng, avenueDist, near);
-    // Docks take a pier near the middle of the shore, lighthouses the far end of the outermost one.
     const p = need === "pier" ? piers[Math.floor(piers.length / 2)]! : piers[piers.length - 1]!;
     p.used = true;
     if (need === "pier") {
@@ -172,11 +157,9 @@ function placeOne(
       g.deco(slot.landmark(id), site.x, site.y, 9, { scale: 1.4 });
       return site;
     }
-    // A small round tower on the pier's end; its door faces back along the pier.
     const ex = p.ex - p.dx, ey = p.ey - p.dy;
     const rx = ex - 1, ry = ey - 1;
     for (let y = ry; y < ry + 3; y++) for (let x = rx; x < rx + 3; x++) if (g.inner(x, y)) g.setSolid(y * N + x, S.Building);
-    // Extend the pier where the tower took its width.
     g.buildings.push({ rect: { x: rx, y: ry, w: 3, h: 3 }, floors: 8, facade: slot.terrain(d.region.biome, "facade"), roof: slot.terrain(d.region.biome, "roof"), poi: id });
     const fx = ex - p.dx * 2, fy = ey - p.dy * 2;
     const site = add({ id, kind, name, d: d.idx, x: ex + 0.5, y: ey + 0.5, door: { x: fx + 0.5, y: fy + 0.5 }, building: g.buildings.length - 1 });
@@ -189,7 +172,6 @@ function placeOne(
     if (c) {
       c.host = id;
       const inside = c.d === d.idx;
-      // Stand beside the road just off the corridor, on the landmark's own side.
       const [tx, ty] = corridorTile(c, inside ? 8 : (g.districts[c.q]!.locked ? -9 : -7), Math.floor(c.width / 2) + 2);
       const door = inside ? c.inner : c.outer;
       clearing(g, tx, ty, 3);
@@ -200,7 +182,6 @@ function placeOne(
     need = "clearing";
   }
 
-  // A clearing in the wilds.
   const r = id === g.spec.open?.home ? 8 : 6;
   let best: { x: number; y: number } | undefined, bs = -Infinity;
   const step = 3;
@@ -226,14 +207,12 @@ function placeOne(
       if (s > bs) { bs = s; best = { x, y }; }
     }
   if (!best) {
-    // Crowded district: anywhere walkable near the centre.
     const p = nearestFree(g, d, Math.floor(d.cx) + 6, Math.floor(d.cy) + 4);
     best = p;
   }
   clearing(g, best.x, best.y, r);
   const site = add({ id, kind, name, d: d.idx, x: best.x + 0.5, y: best.y + 0.5, door: { x: best.x + 0.5, y: best.y + 2.5 } });
   if (entrance) {
-    // A hut, cave mouth or spire on the north side of the clearing, its door facing the clearing.
     const w = kind === "lair" ? 5 : 4, h = kind === "lair" ? 5 : 3;
     const bx = best.x - (w >> 1), by = best.y - 2 - h;
     for (let y = by; y < by + h; y++) for (let x = bx; x < bx + w; x++) if (g.inner(x, y)) { g.setSolid(y * N + x, S.Building); g.keep[y * N + x] = 0; }
@@ -247,12 +226,6 @@ function placeOne(
   return site;
 }
 
-/**
- * A fishing place casts within NEEDS.spotRadius + castReach of its point; under an airy
- * biome the islands channel is open sky, which holds no fish (the sim refuses to cast
- * into it), so no fishing place stands where its reach takes in the channel. Land worlds
- * and sea channels never ask (`skyGap` is false).
- */
 function skyNear(g: OpenGen, x: number, y: number): boolean {
   if (!g.skyGap || !g.island) return false;
   const { N } = g;
@@ -265,7 +238,6 @@ function skyNear(g: OpenGen, x: number, y: number): boolean {
   return false;
 }
 
-/** The door cell inside a building footprint becomes walkable: stepping in is the way inside. */
 function openEntrance(g: OpenGen, site: Site, x: number, y: number): void {
   const i = y * g.N + x;
   g.tile[i] = Tile.Empty;
@@ -291,7 +263,6 @@ export function clearing(g: OpenGen, cx: number, cy: number, r: number): void {
 
 const waterCache = new WeakMap<OpenGen, Uint8Array>();
 
-/** Chebyshev distance (capped at 255) from each tile to the nearest lake, sea or river tile. */
 export function waterDist(g: OpenGen): Uint8Array {
   let d = waterCache.get(g);
   if (d) return d;
@@ -340,7 +311,6 @@ function nearestFree(g: OpenGen, d: District, x: number, y: number): { x: number
   return { x: Math.floor(d.cx), y: Math.floor(d.cy) };
 }
 
-/** Exits, anchors and safe circles of every site: doors into interiors and special regions, landmark anchors, home. */
 export function wireSites(g: OpenGen, doors: SpecialDoor[], interiorOf: Map<string, string>): void {
   const b = g.b;
   const home = g.spec.open?.home ?? "";
@@ -363,7 +333,6 @@ export function wireSites(g: OpenGen, doors: SpecialDoor[], interiorOf: Map<stri
     const s = sd.site;
     if (!s?.entrance) continue;
     const toAnchor = `from:${sd.d.id}`;
-    // Like every layout: a key gate lives on the door object, other gates on the exit too.
     const e = b.exit(sd.region.id, doorTrigger(s.entrance, s.door), sd.gate && sd.gate.kind !== "key" ? { ...sd.gate } : undefined);
     e.toAnchor = toAnchor;
     if (sd.gate) {
@@ -379,16 +348,8 @@ export function wireSites(g: OpenGen, doors: SpecialDoor[], interiorOf: Map<stri
   }
 }
 
-/** How far the door trigger reaches out of the entrance cell, in tiles: less than a body's half-depth past the wall face plus the gap to the arrival point. */
 const DOOR_REACH = 0.4;
 
-/**
- * The exit rectangle of a building's door. The entrance is one cell in the facade; a
- * trigger of just that cell needed the player's body lined up within a few hundredths of
- * a tile. The trigger reaches DOOR_REACH out toward the street and half a cell to each
- * side, so walking into the facade at the door goes in, while the arrival point in
- * front of it (`front`: a site's `door`, one cell out) stays outside the trigger.
- */
 export function doorTrigger(e: { x: number; y: number }, front: { x: number; y: number }): { x: number; y: number; w: number; h: number } {
   const dx = front.x - (e.x + 0.5), dy = front.y - (e.y + 0.5);
   if (Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25) return { x: e.x, y: e.y, w: 1, h: 1 };

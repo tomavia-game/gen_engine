@@ -27,12 +27,10 @@ describe("a vehicle the story asks to buy (#250)", () => {
     const price = spec.npcs.find((n) => n.id === "gus_ortega")!.shop.find((x) => x.item === "dune_dart")!.price;
     const firstPrize = ECONOMY.reward[spec.quests.find((q) => q.id === "first_heat")!.mission!.reward]!;
     expect(price).toBeGreaterThan(firstPrize);
-    // Affordable from what the story has paid before Lot Day can be taken.
     const lot = spec.quests.find((q) => q.id === "lot_day")!;
     const paid = lot.mission!.requires.filter((g) => g.kind === "quest").length;
     expect(paid).toBeGreaterThan(0);
     expect(fixes.join("\n")).toMatch(/dune_dart costs \d+, not 20/);
-    // A second pass changes nothing.
     const again: string[] = [];
     settleBoughtVehicles(spec, (m) => again.push(m));
     expect(again).toEqual([]);

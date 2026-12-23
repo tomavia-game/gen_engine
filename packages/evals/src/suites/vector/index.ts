@@ -1,8 +1,3 @@
-/**
- * Creating visuals with text models: eight briefs for art the engine draws in code, each answered as
- * one SVG through the pipeline's router (role mid, one JSON request with schema { svg }), then checked
- * and rendered in code. Claude, GPT and SubQ models answer the same request.
- */
 import { CostMeter } from "@gen/pipeline";
 import { timeProfile } from "@gen/pipeline/providers/router";
 import { S } from "@gen/pipeline/schema/builder";
@@ -15,7 +10,6 @@ import { measureSvg } from "./measure";
 const LABEL = "vector";
 export const vectorSchema = () => S.obj({ svg: S.str("one complete SVG document") });
 
-/** The fake model of a dry run: a disc and a ring in the brief's first two colours. */
 export function drySvg(b: VectorBrief): string {
   const [a = "#000000", c = "#ffffff"] = briefPalette(b);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BOX} ${BOX}"><circle cx="64" cy="64" r="40" fill="${a}"/><circle cx="64" cy="64" r="20" fill="none" stroke="${c}" stroke-width="6"/></svg>`;

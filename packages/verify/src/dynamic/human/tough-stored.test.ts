@@ -1,9 +1,3 @@
-/**
- * Wave 4 follow-up: stored games verified again at tough (the difficulty table in docs/feedback/streams/g-wave4.md).
- * - sunken-library: the mid bot kept falling to the Great Blot until "no progress for 90s": a loss at that boss, not a
- *   softlock of the way. It is reported as playtest.lost (balance and the human stage take the fight) and the human
- *   stage runs, so the ladder answers it at the fight, not with new world seeds.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSpec } from "@gen/spec";
@@ -34,8 +28,6 @@ describe("a run stuck in a boss fight is lost at that boss", () => {
   });
 
   it("sunken-library at tough: no softlock at the Blot, and the human stage measures the fight", async () => {
-    // (With the bot walking round the pillar, c30eee85, the mid bot no longer sticks at the Blot at all; a loss there,
-    // if one comes, is playtest.lost naming the boss, never a softlock of the way.)
     const { report } = await verify(at("sunken-library"));
     expect(report.issues.some((i) => i.code === "playtest.softlock")).toBe(false);
     const lost = report.issues.find((i) => i.code === "playtest.lost");
@@ -45,10 +37,6 @@ describe("a run stuck in a boss fight is lost at that boss", () => {
 });
 
 describe("a pillar between the bot and a boss that waits at home (sunken-library at tough)", () => {
-  // The practised player's whole run stuck beside the Great Blot for 90 s in its second phase: the boss idled at home,
-  // a pillar stood on the straight line between them, and the fight's steering walked into the pillar for ever (the
-  // "blocked by flag blot_cellar_seal_2, key black_key" note was stale: every gate was open). Now a fight whose straight
-  // line to the target is walled walks the planned path instead (CombatOut.detour).
   it("the practised player finishes the whole game", async () => {
     const { spec, report } = await verify(at("sunken-library"));
     const st = runStatic(spec, {});

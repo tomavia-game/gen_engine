@@ -10,7 +10,6 @@ describe("set-ups only from games that passed the human check (design review 1, 
   it("the card records the human verdict name-free", () => {
     const card = fixtureCard("side_emberwake");
     expect(card.outcome.human).toEqual({ verdict: "ok", difficulty: "standard", minutes: 14.3 });
-    // No boss or region id, no line of text from the report.
     expect(JSON.stringify(card.outcome)).not.toContain("plays as intended");
     expect(fixtureCard("side_emberwake", { human: "none" }).outcome.human).toBeUndefined();
   });

@@ -1,9 +1,3 @@
-/**
- * The model choice (CreateJobRequest.model, ApiHealth.models, Job.model): offered only with
- * a SubQ credential, validated on create, stored on the job only when it really applies, and
- * handed to every phase (intake, note and change checks, plan, build) as
- * PipelineHost.env.MODEL_PRESET. A spy around the fixture pipeline records what each phase saw.
- */
 import { describe, expect, it } from "vitest";
 import type { ApiHealth, Job, PipelineHost } from "@gen/spec";
 import { makeTestServer, pollJob, req } from "./testing";
@@ -13,7 +7,6 @@ import { loadConfig } from "./config";
 import { effectiveModel, jobEnv } from "./models";
 import { parseModel } from "./validate";
 
-/** Placeholder: in the build workspace the proxy injects the real key. */
 const KEY = { SUBQ_API_KEY: "proxy-injected" };
 
 type Phase = "intake" | "notes" | "plan" | "build";
@@ -46,7 +39,6 @@ const finished = (j: Job) => j.status === "done" || j.status === "failed";
 const approve = (handler: ApiHandler, id: string, token: string, extra: Record<string, unknown> = {}) =>
   handler(req("POST", `/api/jobs/${id}/approve`, extra, { "x-edit-token": token }));
 
-/** Create (with `model`), start with a note and review, ask for one change, approve, build. */
 async function walk(handler: ApiHandler, model: unknown) {
   const created = await handler(req("POST", "/api/jobs", { prompt: "a city where you drive stolen cars", model }));
   expect(created.status).toBe(201);
@@ -79,12 +71,9 @@ describe("model choice", () => {
     const { created, revised, done } = await walk(handler, "savant");
     expect(created.model).toBe("savant");
     expect(done.model).toBe("savant");
-    // Intake, the note check, the plan, the change check, the revised plan, the build.
     expect(seen.map((s) => s.phase)).toEqual(["intake", "notes", "plan", "notes", "plan", "build"]);
     expect(seen.every((s) => s.preset === "savant")).toBe(true);
-    // The rest of the server's environment still reaches the pipeline.
     expect(seen.every((s) => s.env.SUBQ_API_KEY === "proxy-injected" && s.env.FAKE_PIPELINE_STEP_MS === "2")).toBe(true);
-    // The fixture pipeline shows what it saw, so the web flow can be checked without model calls.
     expect(created.summary).toContain("(preset savant)");
     expect(revised.stages.find((s) => s.id === "brief")?.note).toBe("Plan ready (preset savant)");
     expect(done.reveal.notes).toEqual(["Fake pipeline: fixture game (preset savant)."]);
@@ -122,7 +111,6 @@ describe("model choice", () => {
       expect(await body(res)).toEqual({ error: "model must be one of: default, savant.", code: "bad_request" });
     }
     expect(seen).toEqual([]);
-    // null is the same as absent.
     expect((await handler(req("POST", "/api/jobs", { prompt: "a fox who delivers letters", model: null }))).status).toBe(201);
   });
 

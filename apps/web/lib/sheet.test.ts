@@ -25,7 +25,6 @@ describe("design sheet layout", () => {
     ]);
     expect(l.advanced.map((s) => s.group)).toEqual(["Play", "Systems"]);
     expect(l.note?.id).toBe("notes");
-    // Old jobs: three plain questions, no groups, nothing folded.
     const old = layoutSheet([{ id: "mood", text: "Mood?", options: [{ id: "a", label: "A" }], default: "a" }]);
     expect(old.upFront).toEqual([{ group: "", questions: [expect.objectContaining({ id: "mood" })] }]);
     expect(old.advanced).toEqual([]);
@@ -35,10 +34,8 @@ describe("design sheet layout", () => {
   it("a notice leads the sheet with the genre choice under it (#8)", () => {
     const l = layoutSheet(Q, { notice: "We can't make tower defense yet. The closest we can make is a wave arena." });
     expect(l.lead?.id).toBe("genre");
-    // Asked once: under the notice, not again in its group.
     expect(l.upFront.flatMap((s) => s.questions.map((q) => q.id))).not.toContain("genre");
     expect(l.upFront.map((s) => s.group)).toEqual(["World", "Story"]);
-    // No notice, no lead: the genre stays in its group.
     expect(layoutSheet(Q).lead).toBeUndefined();
     expect(layoutSheet(Q, { notice: "  " }).lead).toBeUndefined();
   });

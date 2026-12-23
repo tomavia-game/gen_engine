@@ -1,10 +1,3 @@
-/**
- * The oracle's tie-break (OracleOpts.tieBreak: among plans hit at the same moment, the one that leaves the danger
- * soonest) came in with the tall-boss floors it helps prove. This holds it apart from them: on the dodge suite
- * as it was (a boss of normal size against a dash and a double jump, where no body floor applies), the oracle
- * without the tie-break still takes no hit, the same as with it (dodge-side and dodge-top). So the tie-break
- * loosens nothing the old proof proved. GEN_DODGE_MATRIX=1 also runs both and names the patterns whose path changed.
- */
 import { describe, expect, it } from "vitest";
 import { BOSS_PATTERNS } from "@gen/spec";
 import { bossFight, runOracle } from "./dodge-kit";

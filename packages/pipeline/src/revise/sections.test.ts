@@ -1,7 +1,3 @@
-/**
- * The section path (revise/edit.ts) on requests that change structure: removals, the fleshed-out
- * parts of open worlds, failed calls, and how much each call is sent.
- */
 import { describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
@@ -16,7 +12,6 @@ const ember = settle(FIXTURES.side_emberwake!);
 const salt = settle(FIXTURES.open_saltmarrow!);
 const vale = settle(FIXTURES.open_sundered_vale!);
 
-/** Verification that only compiles (no playtests), for paths whose playtests other tests cover. */
 const staticVerify = async (run: Parameters<typeof build>[0], sections: Parameters<typeof build>[1]): Promise<RepairResult> => {
   const spec = build(run, sections).spec;
   return {
@@ -46,7 +41,6 @@ describe("removals (never a broken game)", () => {
     } else {
       expect(r.output.outcome).toBe("unproven");
       expect(r.output.reason).toMatch(/unchanged/);
-      // Said as what it is, not as a change elsewhere (the fake repair puts the region back).
       expect(r.output.reason).toMatch(/could not remove The Frozen Stair|could not be finished|would have lost/);
       expect(r.output.bundle).toBeUndefined();
       expect(JSON.stringify(r.input.bundle)).toBe(r.frozen);
@@ -75,7 +69,6 @@ describe("removals (never a broken game)", () => {
       expect(r.output.suggestions!.length).toBeGreaterThan(0);
       expect(calls(r.models.calls)).toEqual([]);
     }
-    // A rewrite that drops it anyway (the request did not name it) is answered the same way.
     const r = await revise(ember, "Make the last part shorter", triageOut({ areas: ["places"] }), {
       revise_skeleton_regions: () => ({ regions: [], remove: ["summit"] }),
     }, { verify: staticVerify });
@@ -112,7 +105,6 @@ describe("the fleshed-out parts of open worlds", () => {
       }),
     }, { verify: staticVerify });
     expect(calls(r.models.calls)).toContain("revise_wild");
-    // Only the concerned animal was sent in full; the others as a listing.
     const req = r.models.requests.find((q) => q.label === "revise_wild")!;
     expect(req.user).toMatch(/Other entries of this part/);
     expect(req.user).toMatch(/fox_pup \(Fox Pup\)/);
@@ -129,7 +121,6 @@ describe("the fleshed-out parts of open worlds", () => {
       revise_streets: (cur) => ({ jobs: (cur.jobs as { id: string; pay: number }[]).filter((j) => j.id === "parcels").map((j) => ({ ...j, pay: 4 })) }),
     }, { verify: staticVerify });
     expect(calls(r.models.calls)).toContain("revise_streets");
-    // Only parts that hold the side job or refer to it are sent anything (a mission whose stage is the job).
     expect(calls(r.models.calls).every((c) => ["revise_streets", "revise_missions", "revise_narrative"].includes(c))).toBe(true);
     expect(r.output.outcome).toBe("published");
     const spec = r.output.bundle!.spec;

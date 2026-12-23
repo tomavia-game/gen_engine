@@ -1,8 +1,3 @@
-/**
- * #30: the 2D screens and HUD: the intro pager shows no line twice (nor the goal the title and
- * the goal card already show), one modal card at a time with none left over after a restart,
- * and the last few enemies of a wave are marked.
- */
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -30,8 +25,6 @@ describe("intro pager (#30)", () => {
       },
     };
     expect(introLines(spec)).toEqual(["The valley sleeps.", "Start at the mill."]);
-    // The goal said again in other words (a generated game's first intro line) is dropped too;
-    // a setting line that shares a few of its names stays.
     const restated: GameSpec = {
       ...top,
       text: {
@@ -81,9 +74,7 @@ describe("one modal card at a time (#30)", () => {
     (sim.state as { mode: SimState["mode"] }).mode = "lost";
     expect(html()).toContain("gx-end");
     expect(cards(html())).toBe(1);
-    // Paused over the end card: only the pause menu.
     expect(html(true)).not.toContain("gx-end");
-    // Restart: a new run starts on the title, with no end card.
     sim = createSim({ spec: top, world, seed: 1 });
     expect(sim.state.mode).toBe("title");
     expect(html()).not.toContain("gx-end");

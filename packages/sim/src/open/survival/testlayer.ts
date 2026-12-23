@@ -1,10 +1,3 @@
-/**
- * A block layer for the open core's hand-built test world (`openTestWorld`), until the
- * real generator (W1, packages/worldgen/src/open) lands: natural blocks scattered on free
- * ground of their districts at BLOCKS.density[abundance], and every district behind a
- * `tool` gate walled in (three tiles thick) with one crossing of the matching seal block.
- * Not a generator: no clusters, no supply pass. Tests only.
- */
 import { BLOCKS, Tile, districtAt, type Area, type Block, type BuiltWorld, type GameSpec } from "@gen/spec";
 import { blockIds } from "./data";
 
@@ -19,13 +12,10 @@ function rng(seed: number): () => number {
 }
 
 export interface LayerOptions {
-  /** Multiply every block's density (default 1). */
   density?: number;
-  /** Wall in districts behind tool gates (default true). */
   seals?: boolean;
 }
 
-/** Add a block layer to a test world in place and return it. */
 export function withBlocks(spec: GameSpec, world: BuiltWorld, seed = 1, opts: LayerOptions = {}): BuiltWorld {
   const area = Object.values(world.areas).find((a) => a.open);
   if (!area?.open) throw new Error("withBlocks: world has no open area");
@@ -63,7 +53,6 @@ function put(area: Area, c: number, b: Block, idx: number): void {
   if (b.solid) area.tiles[c] = Tile.Solid;
 }
 
-/** Roads, POI clearings, spawns, anchors and exits stay free of blocks. */
 function clearMask(area: Area): Uint8Array {
   const W = area.w;
   const m = new Uint8Array(W * area.h);
@@ -88,11 +77,6 @@ function clearMask(area: Area): Uint8Array {
   return m;
 }
 
-/**
- * Wall in each district entered through a tool gate: a 3-thick ring of solid rock just
- * inside its rectangle, with a 3 x 3 crossing of the matching seal block in the middle of
- * the side that faces an open neighbour (the gate's own district when it touches it).
- */
 function seal(spec: GameSpec, area: Area, index: Map<string, number>, clear: Uint8Array): void {
   const o = area.open!;
   const W = area.w;
@@ -119,7 +103,6 @@ function seal(spec: GameSpec, area: Area, index: Map<string, number>, clear: Uin
           o.block[y * W + x] = 0;
         }
       }
-    // The crossing side: outside it lies the gate's district, else an unsealed one.
     const mx = Math.floor((x0 + x1) / 2);
     const my = Math.floor((y0 + y1) / 2);
     const sides = [
@@ -134,13 +117,11 @@ function seal(spec: GameSpec, area: Area, index: Map<string, number>, clear: Uin
     const idx = index.get(block.id)!;
     for (let k = -1; k <= 1; k++) {
       for (let t = 0; t < 3; t++) {
-        // t steps inward from the outer edge of the ring.
         const x = side.ox ? side.x - side.ox * t : side.x + k;
         const y = side.oy ? side.y - side.oy * t : side.y + k;
         put(area, y * W + x, block, idx);
         clear[y * W + x] = 1;
       }
-      // Keep the approach on both sides open.
       for (let t = 1; t <= 4; t++) {
         for (const sgn of [1, -1]) {
           const base = sgn > 0 ? t : 2 + t;
@@ -157,7 +138,6 @@ function seal(spec: GameSpec, area: Area, index: Map<string, number>, clear: Uin
   }
 }
 
-/** The crossing cells (seal blocks) of a sealed district in a world from `withBlocks`. */
 export function sealCells(world: BuiltWorld, sealBlock: string): number[] {
   const area = Object.values(world.areas).find((a) => a.open)!;
   const idx = world.blocks!.indexOf(sealBlock);

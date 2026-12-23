@@ -1,7 +1,3 @@
-/**
- * Issue #281 (study round D, `last-ferry`): two story stages passed the tick they began. Compile settles one shape, a
- * delivery to the person the stage before talked with; the escape is left as written (docs/study/ROOT-CAUSES.md).
- */
 import { readFileSync } from "node:fs";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { describe, expect, it } from "vitest";
@@ -16,7 +12,6 @@ describe("stages that pass the tick they begin (#281)", () => {
     settleMetStages(s, () => {});
     const fuel = s.quests.find((q) => q.id === "whose_fuel")!;
     expect(fuel.stages.map((st) => `${st.objective.type} ${st.objective.ref}`)).toEqual(["talk teague", "deliver fuel_can", "reach pier_twelve_terminal"]);
-    // The delivery keeps its clock, which now counts the walk to Captain Odile, and its reward.
     expect(fuel.stages[1]!.timer).toBe(3);
     expect(fuel.stages[1]!.then.some((a) => a.do === "give_item" && a.ref === "ferry_ticket")).toBe(true);
   });

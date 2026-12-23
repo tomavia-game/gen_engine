@@ -1,14 +1,3 @@
-/**
- * The per-session guard's memory, measured (code review 5). The export keeps the guard's state
- * between runs in private storage, cut to SESSION_GUARD_MAX_BYTES (2,000,000 bytes of JSON; the
- * constant lives in @gen/server's telemetryExportRun.ts, which this package may not import) by
- * forgetting the sessions whose last batch is oldest. This file measures what one session costs
- * in that state for four kinds of session, prints how many of each fit, and shows what a
- * session the guard forgot can still add when its batches come in again.
- *
- * The numbers are quoted in docs/TELEMETRY.md ("The export's per-session memory") and
- * docs/OPERATIONS.md ("Play telemetry"); the assertions keep them honest within a margin.
- */
 import { describe, expect, it } from "vitest";
 import { parseSpec, TELEMETRY_LIMITS, type GameSpec, type TelemetryBatch, type TelemetryEvent } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -19,12 +8,10 @@ import { BATCH_CAPS, closedSetFromSpec, sanitizeBatch, type ClosedSet } from "./
 import { SESSION_CAPS, SessionGuard, fitSessionState, type SessionGuardState } from "./session";
 import { closedFor, seeded, synthSession, type SynthGame } from "./testing";
 
-/** SESSION_GUARD_MAX_BYTES in packages/server/src/telemetryExportRun.ts. */
 const GUARD_BYTES = 2_000_000;
 const NOW = Date.UTC(2026, 11, 14, 12);
 const enc = new TextEncoder();
 const size = (x: unknown) => enc.encode(JSON.stringify(x)).length;
-/** The state's fixed part, as fitSessionState counts it. */
 const EMPTY = size({ v: 1, s: {} });
 
 function closedOf(spec: GameSpec): ClosedSet {
@@ -35,7 +22,6 @@ function closedOf(spec: GameSpec): ClosedSet {
   return closedSetFromSpec(spec, [...ids], sizes);
 }
 
-/** One session's batches through sanitizeBatch and the guard; its bytes in the saved state, as fitSessionState adds them up. */
 function measure(batches: readonly TelemetryBatch[], closed: ClosedSet, at = NOW - 60_000): { bytes: number; guard: SessionGuard; state: SessionGuardState } {
   const guard = new SessionGuard(NOW);
   for (const b of batches) guard.admit(sanitizeBatch(b, closed).batch, at);
@@ -47,16 +33,9 @@ function measure(batches: readonly TelemetryBatch[], closed: ClosedSet, at = NOW
 
 const fits = (bytes: number) => Math.floor((GUARD_BYTES - EMPTY) / bytes);
 
-/** The longest ids the schema allows, so the key is as large as it can be. */
 const LONG_GAME = "z".repeat(32);
 const LONG_SESSION = "S".repeat(24);
 
-/**
- * The state one hostile session can make the guard keep for a game: every first reach and
- * finish, three replays of each, every quest finished, every boss attempt the guard keeps and
- * a win, `again` for every area, boss and mission at every count the closed set allows, spread
- * over batches that respect BATCH_CAPS, with every other batch number so no two ranges merge.
- */
 function hostileSession(closed: ClosedSet): TelemetryBatch[] {
   const evs: TelemetryEvent[] = [{ e: "begin", t: 1 }];
   for (const [q, kinds] of Object.entries(closed.stages)) {
@@ -78,7 +57,6 @@ function hostileSession(closed: ClosedSet): TelemetryBatch[] {
     ...Object.keys(closed.missions).map((id) => ["mission", id] as ["mission", string]),
   ];
   for (const [what, id] of targets) for (let n = 0; n <= TELEMETRY_LIMITS.maxCounter; n++) evs.push({ e: "again", t: 6, what, id, n });
-  // Fill batches without going over any per-batch cap (capEvents would drop the excess).
   const capOf = (e: TelemetryEvent["e"]) => (e === "begin" ? 1 : (BATCH_CAPS as Record<string, number>)[e] ?? 0);
   const batches: TelemetryEvent[][] = [];
   const counts: Record<string, number>[] = [];
@@ -92,10 +70,8 @@ function hostileSession(closed: ClosedSet): TelemetryBatch[] {
     batches[j]!.push(ev);
     counts[j]![ev.e] = (counts[j]![ev.e] ?? 0) + 1;
   }
-  // Even batch numbers first (ranges that never merge), then odd ones if more are needed.
   const seqs = [...Array.from({ length: 200 }, (_x, i) => 2 * i), ...Array.from({ length: 200 }, (_x, i) => 2 * i + 1)];
   expect(batches.length).toBeLessThanOrEqual(seqs.length);
-  // Pad with empty batches on the remaining even numbers, so the ranges are as many as they can be.
   while (batches.length < 200) batches.push([]);
   return batches.map((ev, x) => ({
     v: 1, s: LONG_SESSION, g: LONG_GAME, gv: 1, seq: seqs[x]!, dev: "desktop", inp: "keyboard", kind: closed.kind, diff: "standard", r: "2d",
@@ -103,7 +79,6 @@ function hostileSession(closed: ClosedSet): TelemetryBatch[] {
   }));
 }
 
-/** How many `again` keys and stage keys a fixture's closed set allows: the larger, the larger the hostile state. */
 function weight(c: ClosedSet): number {
   const stages = Object.values(c.stages).reduce((t, s) => t + s.length, 0);
   return stages * 4 + c.bosses.length * 32 + (c.areas.length + c.bosses.length + Object.keys(c.missions).length) * (TELEMETRY_LIMITS.maxCounter + 1);
@@ -156,14 +131,10 @@ describe("the session guard's memory, measured", () => {
         `${Object.values(closed.stages).reduce((t, s) => t + s.length, 0)} stages; ${batches.length} batches, ${seen.q.length} seq ranges, ${seen.o.length} once-keys)`,
       bytes,
     );
-    // Revisits are counted per place (one counter each), and one session remembers at most
-    // SESSION_CAPS.keys things: its state stays a few kB however hard it tries.
     expect(seen.o.filter((k) => k.startsWith("a:")).length).toBe(0);
     expect(seen.o.length + Object.keys(seen.n ?? {}).length).toBeLessThanOrEqual(SESSION_CAPS.keys);
     expect(bytes).toBeLessThan(20_000);
-    // 200 batch numbers apart from each other; a batch beyond those takes an odd number and joins two ranges.
     expect(seen.q.length).toBe(Math.min(200, 400 - batches.length));
-    // Bounded: every key is from the closed set and every count is capped.
     expect(bytes).toBeLessThan(GUARD_BYTES);
     console.log(`[session guard] summary: ${rows.map(([l, b, n]) => `${l.split(" (")[0]} ${b} B (${n} fit)`).join("; ")}`);
   });
@@ -195,13 +166,10 @@ describe("the session guard's memory, measured", () => {
         if (b) foldBatch(acc, b);
       }
     };
-    // Run one reads batches 0..19; its saved state is too small to keep the session (as when
-    // honest sessions push it out of SESSION_GUARD_MAX_BYTES).
     const one = new SessionGuard(NOW);
     fold(one, Array.from({ length: 20 }, (_x, i) => i));
     const fitted = fitSessionState(one.toJSON(), EMPTY + 10);
     expect(fitted.forgot).toBe(1);
-    // Run two: the rest of its batches, and all of the first ones again (as if sent once more after the route's marks expired).
     const two = SessionGuard.from(fitted.state, NOW);
     fold(two, Array.from({ length: 380 }, (_x, i) => 20 + i));
     fold(two, Array.from({ length: 20 }, (_x, i) => i));
@@ -210,7 +178,6 @@ describe("the session guard's memory, measured", () => {
       expect(v.stages[`${q}#${i}`]!.reach).toBe(2);
       expect(v.stages[`${q}#${i}`]!.done).toBe(2);
     }
-    // Everything else is bounded by SESSION_CAPS once per guard entry: twice in all.
     expect(v.falls).toBe(2 * SESSION_CAPS.falls);
     expect(v.bosses.boss_x!.won[0]).toBe(2);
     console.log(

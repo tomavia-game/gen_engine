@@ -1,11 +1,3 @@
-// Proofs for the open3d rest (render3d/open/feedback.ts; docs/feedback/streams/b-visuals.md): the
-// player's own parked vehicle marked, skid marks behind a skidding vehicle, a first-person status
-// tint, a placed bed standing as its prop art, a sneaking crouch, race and secret bursts. Runs the
-// wreck harness (dev/wreck.ts) on the city and the survival fixtures and writes 640 px WebP shots
-// named rest_<what>.webp, then the renderer's cost at low quality.
-//
-// Usage (one browser at a time on the build machine):
-//   scripts/heavy.sh --browser node packages/runtime/scripts/rest-shots.mjs [--out DIR] [--only own,skid,status,bed,perf]
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -26,7 +18,6 @@ const arg = (name, def) => {
 const out = arg("out", join(repo, "docs/feedback/streams/b-visuals/open3d"));
 const only = new Set(arg("only", "own,skid,status,bed,perf").split(","));
 const port = Number(arg("port", "5193"));
-// Flag bits (packages/spec/src/sim.ts).
 const F = { Burning: 1 << 2, Chilled: 1 << 3, Owned: 1 << 17, Sneaking: 1 << 21 };
 
 const dist = join(root, "dev/dist/wreck");
@@ -121,7 +112,6 @@ try {
     await shot("bed_prop_chase");
   }
   if (only.has("perf")) {
-    // The measured spot of the wreck shots: overhead, low quality, a vehicle burning; then with the own mark and skid marks showing.
     await open("open_saltmarrow", "camera=overhead&quality=low");
     await w("stage", ["burning"]);
     await w("run", [60]);

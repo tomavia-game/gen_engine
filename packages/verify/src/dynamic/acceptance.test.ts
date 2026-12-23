@@ -1,10 +1,3 @@
-/**
- * Acceptance and performance: both reference games verify end to end (static,
- * full mid-skill playthrough, state injection, auto-balance and the balanced
- * re-check) on generated worlds for the spec seed and two more, and full
- * verification of one game fits the pipeline's budget with room to spare.
- * Runs in plain Node child processes (see scripts/acceptance.ts).
- */
 import { execFile } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,7 +24,6 @@ describe("acceptance", () => {
       expect(r.won, JSON.stringify(r)).toBe(true);
       expect(r.ok, JSON.stringify(r)).toBe(true);
     }
-    // Loose bound: the pipeline affords 15-20 s; one verification on a loaded two-core machine must stay well inside 60 s.
     const spec = [a![0]!, b![0]!];
     for (const r of spec) expect(r.ms, JSON.stringify(r)).toBeLessThan(60_000);
   }, 300_000);

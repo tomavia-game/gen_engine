@@ -1,17 +1,3 @@
-/**
- * The city system (OpenSystem "city", order 25: after crime, before survival and
- * missions). Everything but selling is off unless the game uses it (`usesCity`: side
- * jobs, property or armour items), so an open world without them steps, saves and
- * renders exactly as before.
- *
- *   load   rebuild a lost fare or target after an area load or Sim.load()
- *   modes  carry out an arrest decided last step (through the core's respawn)
- *   world  respawns end the job and the armour; the job's step; leftovers; the job
- *          cooldown; income and visits; the law's arrest of a player who gave up
- *   sync   state.open.job, state.open.properties, map markers, PlayerView.armor
- *   ui     job (start or stop), buy_property, shop_sell
- *   inject Injection.properties (owned at start, for tests and the bots)
- */
 import type { Injection, JobView, MapMarker, PropertyView, UiCommand } from "@gen/spec";
 import type { Game } from "../../game";
 import { takeItem } from "../../logic/items";
@@ -106,7 +92,6 @@ export const citySystem: OpenSystem = {
   },
 };
 
-/** Sell up to n of an item to the open shop at its sell price. */
 function sell(g: Game, item: string, n: number): void {
   const s = g.d.state;
   if (!s.shop) return;
@@ -156,7 +141,6 @@ function propertyViews(g: Game): PropertyView[] {
   return out;
 }
 
-/** Properties (for sale or owned) and job places on the map, and the running job's step. */
 function markers(g: Game, list: MapMarker[]): void {
   const a = openArea(g);
   if (!a) return;

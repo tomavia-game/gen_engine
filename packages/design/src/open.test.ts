@@ -31,7 +31,6 @@ describe("open-world vocabulary", () => {
     expect(openAvailable(ABILITIES, "top")).toContain("hotwire");
     expect(openAvailable(TREATMENTS)).not.toContain("neon");
     expect(openAvailable(VEHICLE_KINDS, "top")).toContain("car");
-    // Other games see the enabled vocabulary without the open-world ids, old or new.
     expect(vocabFor(OBJECTIVES, "top", false)).toEqual(
       available(OBJECTIVES, "top").filter((id) => !isOpenVocab(OBJECTIVES, id) && !isFleshVocab(OBJECTIVES, id)),
     );

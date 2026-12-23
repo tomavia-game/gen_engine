@@ -13,7 +13,6 @@ const T = (g: { state: { tick: number } }) => g.state.tick / 60;
 describe("crashes, wrecks and explosions", () => {
   it("a hard crash into a wall damages the vehicle by the speed over crashSpeed; a bump does not", () => {
     const g = vehicleGame(cityVehicleSpec());
-    // Drive north up the street at x = 66 into a wall built across it.
     for (let x = 64; x < 68; x++) g.grid.set(x, 80, 1);
     const v = rideAt(g, "sedan", 66, ROAD_Y - 1, -Math.PI / 2);
     const hp0 = v.hp;
@@ -23,7 +22,6 @@ describe("crashes, wrecks and explosions", () => {
     expect(crash).toBeDefined();
     expect(crash!.speed).toBeGreaterThan(VEHICLE.crashSpeed);
     expect(hp0 - v.hp).toBeCloseTo(Math.max(1, Math.round(VEHICLE.crashDamage * (crash!.speed - VEHICLE.crashSpeed))), -1);
-    // Creep into it again: no damage.
     const hp1 = v.hp;
     hold(g, 1, 0, 0);
     hold(g, 0.3, 0, -0.3);
@@ -35,7 +33,6 @@ describe("crashes, wrecks and explosions", () => {
     const v = rideAt(g, "hatchback", 60, ROAD_Y + 1);
     g.drainEvents();
     v.hp = 5;
-    // Damage it with a shot from an enemy-less source: the explosion has to wait for the telegraph.
     damageVehicle(g, v, 10, 0);
     expect(wrecking(v)).toBe(true);
     expect(v.flags & Flag.Wrecking).toBeTruthy();
@@ -44,7 +41,6 @@ describe("crashes, wrecks and explosions", () => {
     const t0 = T(g);
     hold(g, 0.5, 0, 0);
     expect(exitVehicle(g)).toBe(true);
-    // Walk well clear.
     hold(g, 1.5, 0, -1);
     let boom = -1;
     for (let i = 0; i < 300 && boom < 0; i++) {
@@ -52,7 +48,6 @@ describe("crashes, wrecks and explosions", () => {
       if (g.drainEvents().some((e) => e.t === "explosion")) boom = T(g);
     }
     expect(boom - t0).toBeGreaterThanOrEqual(VEHICLE.wreckDelay - 0.02);
-    // The burnt wreck stays (parity/destruction.test.ts covers what it is).
     expect(v.gone).toBe(false);
     expect(v.flags & Flag.Wrecked).toBeTruthy();
     expect(g.player.hp).toBe(g.player.maxHp);
@@ -82,7 +77,6 @@ describe("ramming fairness", () => {
     let maxDuringTell = 0;
     const hurts: number[] = [];
     for (let i = 0; i < 60 * 12; i++) {
-      // The player stands still: the worst case.
       g.step(NO_INPUT);
       for (const e of g.drainEvents()) {
         if (e.t === "tell" && e.id === v.id) (tellAt = T(g)), (tellSpeed = forwardSpeed(v)), (maxDuringTell = 0);
@@ -99,7 +93,6 @@ describe("ramming fairness", () => {
 
   it("traffic never hurts the player on foot: it stops in front of them and honks", () => {
     const g = vehicleGame(cityVehicleSpec(), { god: false });
-    // Past the crossing at x = 66 so it does not turn off before reaching the player.
     const v = spawnVehicle(g, "sedan", 70, ROAD_Y + 1, { dir: 0, crew: ["ped:office_worker"] })!;
     joinTraffic(g, v);
     g.player.x = 85;
@@ -125,7 +118,6 @@ describe("ramming fairness", () => {
   });
 
   it("in a world without fighting the player's car at speed shoves a law walker and kills nobody; the law sends no one on foot at a driver (#251)", () => {
-    // The game states "no fighting" by having no weapon but one of kind none.
     const peace = (s: Parameters<NonNullable<Parameters<typeof cityVehicleSpec>[0]>>[0]) => {
       s.weapons = [{ ...s.weapons[0]!, id: "no_weapon", name: "No Weapon", kind: "none" }];
       s.player.primary = "no_weapon";
@@ -149,8 +141,7 @@ describe("ramming fairness", () => {
       expect(ev.some((e) => e.t === "hit" && e.target === en.id), `peaceful ${peaceful}`).toBe(!peaceful);
       if (peaceful) {
         expect(en.alive).toBe(true);
-        expect(en.x).toBeGreaterThan(x0); // shoved along, not driven through
-        // Wanted while driving: cars may come, nobody on foot does.
+        expect(en.x).toBeGreaterThan(x0);
         g.inject({ wanted: 3 });
         for (let i = 0; i < 20; i++) hold(g, 1, 1, 0);
         const foot = (g.state.entities as unknown as { kind: string; ai: Record<string, unknown>; alive: boolean }[]).filter((e) => e.kind === "enemy" && e.alive && e.ai.owPur && e.ai.fromVehicle === undefined);
@@ -175,7 +166,6 @@ describe("ramming fairness", () => {
     const g = vehicleGame(cityVehicleSpec(), { god: false });
     for (let x = 64; x < 68; x++) g.grid.set(x, 84, 1);
     const v = rideAt(g, "scooter", 66, ROAD_Y - 1, -Math.PI / 2);
-    // Scooters top out below throwSpeed: make this one fast for the test.
     statsOf(g, v);
     hold(g, 0.1, 0, 0);
     v.vy = -(VEHICLE.throwSpeed + 3);

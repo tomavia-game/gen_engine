@@ -6,7 +6,6 @@ import { FIXTURES } from "@gen/spec/fixtures";
 import { runStatic } from "./static";
 import { idleChoices, spoilingLabels } from "./choices";
 
-/** Pearls in the Snow as it shipped (study 2026-12-14, hotel-heron-01): three accusations, every one wins. */
 function hotelHeron(): GameSpec {
   const file = path.join(__dirname, "../../../docs/study/2026-12-14/bundles/hotel-heron.json");
   return parseSpec((JSON.parse(readFileSync(file, "utf8")) as { spec: unknown }).spec);
@@ -23,7 +22,6 @@ describe("choice.decides_nothing (#36)", () => {
     expect(c).toMatchObject({ quest: "find_the_pearls", flag: "accused", dialogue: "mr_bram_talk", node: "pick" });
     const issue = runStatic(spec).issues.find((i) => i.code === "choice.decides_nothing")!;
     expect(issue.severity).toBe("error");
-    // The repair model is told exactly what to write.
     expect(issue.hint).toContain('do: "lose"');
   });
 

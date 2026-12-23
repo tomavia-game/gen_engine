@@ -1,9 +1,3 @@
-/**
- * Q2: the text pass repairs the text the fleshing-out round added, or rebuilds it from
- * templates: barks and bystander lines (small talk, dropped when they instruct or say
- * nothing), calls, notes, act titles and intros, endings; stale names in them after the
- * ladder; protected names in bystander lines; and the content review reads them.
- */
 import { describe, expect, it } from "vitest";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { parseSpec, type GameSpec } from "@gen/spec";
@@ -54,10 +48,8 @@ describe("templates for the new text", () => {
     s.open!.story!.endings[0]!.text = "";
     enforcePlainText(s);
     expect(s.open!.story!.acts[0]!.title).toBe("Act 1");
-    // The intro says what the act's first story mission asks (Saltmarrow's act 2 opens with the runner chase).
     expect(s.quests.find((q) => q.mission?.kind === "story" && q.mission.act === 2)!.id).toBe("m3_runner");
     expect(s.open!.story!.acts[1]!.intro).toBe("Next: catch the Syndicate Runner before it reaches Lighthouse Point in Harbor Row.");
-    // An act no story mission belongs to says nothing rather than something empty.
     expect(storyTemplate(s, "open.story.acts[4].intro")).toBe("");
     expect(s.open!.story!.endings[0]!.text).toMatch(/^You did it: /);
     expect(issuesAt(s, /open\.story/)).toEqual([]);
@@ -126,7 +118,6 @@ describe("drive and steal lines follow the vehicle (#90)", () => {
     const boats = parseSpec(structuredClone(OPEN_FIXTURES.open_saltmarrow!));
     for (const v of boats.vehicles ?? []) v.kind = "boat";
     expect(openStepPhrase(boats, drive)).toBe("Sail to Palm Gazebo in Palm Heights");
-    // A drive that names a kind uses that kind's verb.
     expect(openStepPhrase(city, { ...drive, ref: "mount" })).toBe("Ride to Palm Gazebo in Palm Heights");
   });
 

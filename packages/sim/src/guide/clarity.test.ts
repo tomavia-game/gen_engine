@@ -1,8 +1,3 @@
-/**
- * K1 clarity in the guide: long mission chains, `how`, `progress` and `after`, the
- * tracked mission, and the `how` registry covering every objective type and gate kind an
- * open world can use.
- */
 import { describe, expect, it } from "vitest";
 import { GATE_KINDS, OBJECTIVES, available, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -18,7 +13,6 @@ const VALE = "open_sundered_vale";
 
 const guide = (g: Game) => g.state.guide!;
 
-/** Saltmarrow with `n` story missions chained one after another, all from Rook, ending in a finale. */
 function chain(n: number): GameSpec {
   return openSpec(CITY, true, (s) => {
     s.quests = [];
@@ -38,7 +32,6 @@ describe("long story chains", () => {
       const g = openGame(chain(n));
       run(g, 1);
       expect(guide(g)).toMatchObject({ instruction: "Talk to Rook at Rook's Garage in the Old Quarter.", reason: "Rook offers Job 1." });
-      // Half way along the chain the guide names the next one.
       const half = Math.floor(n / 2);
       for (let i = 0; i < half; i++) g.d.quests.find((q) => q.id === `m${i}`)!.state = "done";
       g.d.guideDirty = true;
@@ -74,11 +67,9 @@ describe("how, progress and after", () => {
     g.inject({ quests: { job: 0 } });
     run(g, 1);
     const gd = guide(g);
-    // On foot the step is the ride itself (the player's scooter at home), and the reason names the drive.
     expect(gd.instruction).toMatch(/^Get on the Scooter /);
     expect(gd.reason).toMatch(/^The drive to Palm Gazebo .* needs a vehicle\.$/);
     expect(gd.how).toMatch(/\{interact\}/);
-    // After the detour comes the stage itself.
     expect(gd.after).toEqual(["Drive to Palm Gazebo in Palm Heights. Get in a vehicle first."]);
     g.inject({ quests: { job: 1 } });
     run(g, 1);
@@ -153,7 +144,6 @@ describe("the how registry", () => {
     expect(how("checkpoint")).toMatch(/^Walk onto it/);
     expect(how("pressure_plate")).toMatch(/^Walk onto it/);
     expect(how("breakable")).toMatch(/\{attack\}.*until it breaks/);
-    // By the object's own type when the stage names an object id.
     const some = g.spec.objects.find((x) => x.type === "breakable" || x.type === "pylon");
     if (some) expect(how(some.id)).toMatch(/until it breaks/);
   });

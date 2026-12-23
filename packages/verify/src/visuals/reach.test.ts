@@ -12,7 +12,6 @@ const clone = (s: GameSpec): GameSpec => structuredClone(s);
 
 describe("reachableStates", () => {
   it("has a decision for every vocabulary id that can burn, explode, break or change a look", () => {
-    // Keyed by every id: a new id fails here until someone writes what it reaches (or "none").
     const tables: [Record<string, unknown>, Record<string, unknown>][] = [
       [WEAPON_KINDS, WEAPON_REACH], [ENEMY_ARCHETYPES, ARCHETYPE_REACH], [BOSS_PATTERNS, PATTERN_REACH],
       [ELEMENTS, ELEMENT_REACH], [OBJECT_TYPES, OBJECT_REACH], [BLOCK_KINDS, BLOCK_REACH],
@@ -28,7 +27,6 @@ describe("reachableStates", () => {
       const needs = reachableStates(spec);
       expect(needs.length, name).toBeGreaterThan(0);
       for (const n of needs) expect(ROWS, `${name}: ${n.state}`).toContain(n.state);
-      // Most seen first.
       for (let i = 1; i < needs.length; i++) expect(needs[i - 1]!.seen).toBeGreaterThanOrEqual(needs[i]!.seen);
     }
   });

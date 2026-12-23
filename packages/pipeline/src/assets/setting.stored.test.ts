@@ -1,9 +1,3 @@
-/**
- * The setting read from every stored open-world game (real model output under smoke-results/)
- * against a label a person gave each game from its title and tagline. The rule may stay silent
- * (undefined: the game then resolves as it did before the themed art), but it must not name a
- * wrong setting: a wrong one would dress a town in another world's buildings.
- */
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -15,7 +9,6 @@ import { SETTINGS, settingOf, type Setting } from "./setting";
 
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../smoke-results");
 
-/** By title. `none` is a world with no setting of its own (a bright blocky valley, a mixed wild). */
 const LABEL: Record<string, Setting | "none"> = {
   "Dust Run": "frontier", "Cinder Bounty": "frontier", "Border Dust": "frontier",
   "Hollowlight": "haunted", "Hollowmere": "haunted", "Hollowroot": "haunted", "Lanternfall": "haunted", "Lanternwood": "haunted",
@@ -37,7 +30,7 @@ function stored(d: string, out: GameSpec[] = []): GameSpec[] {
         const j = JSON.parse(readFileSync(p, "utf8"));
         const raw = j.spec ?? j.bundle?.spec;
         if (raw?.open) out.push(parseSpec(raw));
-      } catch { /* a stored failure without a valid spec */ }
+      } catch { }
     }
   }
   return out;
@@ -56,8 +49,6 @@ describe("the setting of the stored open worlds", () => {
     const wrong = rows.filter((r) => r.got && r.got !== r.label);
     expect(wrong.map((r) => `${r.title}: ${r.got} for ${r.label}`)).toEqual([]);
     const silent = rows.filter((r) => !r.got && r.label !== "none");
-    // Known: "Border Dust" (a modern border town that reads as frontier, wasteland and modern at once)
-    // and "The Last Lamp" (foggy islands with no island word the rule trusts).
     expect([...new Set(silent.map((r) => r.title))].sort()).toEqual(["Border Dust", "The Last Lamp"]);
     const right = rows.filter((r) => (r.got ?? "none") === r.label).length;
     expect(right / rows.length).toBeGreaterThan(0.95);
@@ -86,7 +77,6 @@ describe("the setting of the stored open worlds", () => {
     }
     expect([...new Set(foreign)]).toEqual([]);
     expect(places).toBeGreaterThan(300);
-    // The rest are places found by their name among the biome's own buildings ("Hilde's Barn" is the farm's barn).
     expect(rightKind / places).toBeGreaterThan(0.85);
   });
 });

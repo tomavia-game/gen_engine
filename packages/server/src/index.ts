@@ -1,15 +1,3 @@
-/**
- * @gen/server: framework-agnostic HTTP API on web-standard Request/Response.
- *
- * `handleApi` builds its dependencies from the environment on first use
- * (STORAGE=local|aws, PIPELINE=real|fake|auto, limits; see config.ts), so it can
- * be mounted directly in a Next.js route handler:
- *
- *   export const GET = (req: Request) => handleApi(req);
- *   export const POST = (req: Request) => handleApi(req);
- *
- * Errors are JSON `{ error, code }` (see errors.ts).
- */
 import { defaultDeps, type ApiContext } from "./deps";
 import { createApiHandler, type ApiHandler } from "./handler";
 
@@ -19,7 +7,6 @@ export async function handleApi(request: Request, ctx?: ApiContext): Promise<Res
   try {
     handler ??= createApiHandler(defaultDeps());
   } catch (err) {
-    // Bad configuration (missing env, PIPELINE=real without a pipeline): answer in the API's error shape.
     console.error("[gen/server] cannot start the API", err);
     return new Response(JSON.stringify({ error: "The game service is not configured correctly.", code: "internal" }), {
       status: 500,

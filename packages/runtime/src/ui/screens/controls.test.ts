@@ -1,9 +1,3 @@
-/**
- * Pause, Controls rendered: the pause menu is unchanged without a ControlsChoice and gains
- * one Controls button with it; the screen lists the rows with their hooks, shows a capture,
- * a refused edit's message, presets, touch options and the creator's save; the touch
- * controls follow the stick side and size.
- */
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -32,7 +26,6 @@ function pauseHtml(spec: GameSpec, controls?: ControlsChoice): string {
   }));
 }
 
-/** A HUD context with just what the controls screen and the touch layer read. */
 function ctx(spec: GameSpec, controls: ControlsChoice | undefined, kind: InputKind = "keyboard", game: unknown = null): HudCtx {
   const world = buildWorld(spec, 1);
   const sim = createSim({ spec, world, seed: 1, autostart: true });
@@ -69,11 +62,8 @@ describe("the Controls screen", () => {
     expect(html).toContain('data-gx-ctl-add="jump"');
     expect(html).toContain('data-gx-ctl-remove="attack:Mouse0"');
     expect(html).toContain('data-gx-ctl-preset="arrows"');
-    // The default layout is marked as the preset in use.
     expect(html).toMatch(/data-gx-ctl-preset="wasd" aria-pressed="true"/);
-    // Nothing changed yet: reset is there but off.
     expect(html).toMatch(/data-gx-ctl-reset="" aria-disabled="true"/);
-    // No creator: no save button.
     expect(html).not.toContain("data-gx-ctl-save");
     expect(html).toContain("Choose Change on a row, then press the new key.");
   });

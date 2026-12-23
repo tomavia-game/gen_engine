@@ -1,8 +1,3 @@
-/**
- * Worker Lambda, invoked asynchronously by the API with `{ jobId }`.
- * runJob records failures on the job and never throws, so the async invoke is
- * not retried (the stack also sets MaximumRetryAttempts to 0).
- */
 import { defaultDeps } from "../deps";
 import { runJob } from "../jobs/run";
 import { ID_RE } from "../util";

@@ -2,11 +2,9 @@ import { TELEMETRY_LIMITS } from "@gen/spec";
 import type { Config } from "./config";
 import { HttpError, type ApiErrorBody } from "./errors";
 
-/** Request body limits in bytes. */
 export const LIMITS = {
   json: 16 * 1024,
   shots: 2_500_000,
-  /** One play-telemetry batch (POST /api/telemetry). */
   telemetry: TELEMETRY_LIMITS.batchBytes,
 };
 
@@ -38,7 +36,6 @@ export function errorResponse(err: HttpError, headers: Record<string, string> = 
   return json(err.status, body, headers);
 }
 
-/** Reads a JSON object body, enforcing a byte limit even without Content-Length. */
 export async function readJson(request: Request, limit: number): Promise<Record<string, unknown>> {
   const declared = Number(request.headers.get("content-length") ?? "0");
   if (declared > limit) throw new HttpError(413, "payload_too_large", "That request is too large.");

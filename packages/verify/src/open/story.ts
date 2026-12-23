@@ -1,18 +1,3 @@
-/**
- * Story checks (M1, docs/FLESHOUT.md): acts, endings, calls, the rival, the tail
- * objective and stealth stages.
- *
- * - Acts: mission act numbers lie in 1..acts.length, every act has a story mission (or
- *   the finale), and no mission requires one of a later act (the sim holds a later act's
- *   missions back until the earlier acts' story missions are done, so that would never
- *   be offered).
- * - Endings: ids are unique, the last has no conditions (so one always applies),
- *   set_ending names an ending.
- * - Calls and the rival name NPCs.
- * - A tail follows an NPC placed in a district to a landmark in a district (the target
- *   walks or drives the roads there).
- * - A stage with a `spotted` fail in a game whose player can never sneak is a warning.
- */
 import type { GameSpec } from "@gen/spec";
 import type { Ctx } from "../context";
 import { forEachActionList } from "../view";

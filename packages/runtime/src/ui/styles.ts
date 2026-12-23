@@ -1,10 +1,3 @@
-/**
- * The HUD stylesheet, injected once as a <style> element. Everything is
- * scoped under `.gx-root` with the `gx-` prefix so it cannot leak into the
- * host page. Sizes are in `em` off one base font size that follows the game
- * container (container query units), so the HUD scales from a phone in
- * landscape to a large monitor without breakpoints for every widget.
- */
 import { themeCss } from "./themes";
 
 const DISPLAY = "var(--gx-font-display, var(--gx-t-font-display))";
@@ -567,7 +560,6 @@ export const HUD_CSS = [themeCss(), core, play, screens, guidance, touch, respon
 
 const STYLE_ID = "gx-hud-styles";
 
-/** Insert the stylesheet once per document. Safe to call on every mount. */
 export function injectStyles(doc: Document | undefined = typeof document === "undefined" ? undefined : document): void {
   if (!doc) return;
   const existing = doc.getElementById(STYLE_ID);

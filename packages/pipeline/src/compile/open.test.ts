@@ -24,19 +24,9 @@ const fromFixture = (spec: GameSpec): Authoring => {
   const d = decompile(spec);
   return { seed: spec.meta.seed, axes: d.axes, brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, open: d.open };
 };
-/** Stages as authored, without the time_out compile adds to every timed stage (docs/OPENWORLD.md). */
 const stagesOf = (q: GameSpec["quests"][number]) =>
   q.stages.map((s) => ({ objective: s.objective, begin: s.begin, timer: s.timer, fail: (s.fail ?? []).filter((f) => f.kind !== "time_out" || !s.timer), then: s.then }));
 
-/**
- * What a round trip may legitimately change, because code owns it and re-derives it:
- * - shop prices are authored as tiers, so a hand-set price between two tiers comes back at
- *   the nearest tier's price (Saltmarrow's vest at 100 chits is the 60-chit tier);
- * - a crop's harvest gives back one seed to plant again (compile/open/flesh/build.ts); the
- *   authored sections carry no seed count, so a hand-set count comes back as one;
- * - a side mission or activity written without an act takes the act of the mission it
- *   requires (compile/open/story.ts, assignActs), which offers it exactly when before.
- */
 const asAuthored = (spec: GameSpec): GameSpec => {
   const s = clone(spec);
   if (s.open?.story?.acts.length) {
@@ -63,7 +53,6 @@ describe("open-world round trip", () => {
       expect(out.open).toEqual(spec.open);
       expect(out.meta.render).toBe("3d");
       expect(out.lose.death).toBe("respawn");
-      // The fleshed-out tables (docs/FLESHOUT.md) come back whole.
       for (const k of ["vehicles", "factions", "peds", "blocks", "recipes", "creatures", "jobs", "properties"] as const) expect(out[k], k).toEqual(spec[k]);
       expect(out.regions.map((r) => [r.id, r.layout, r.district, r.landmarks, r.enemies])).toEqual(spec.regions.map((r) => [r.id, r.layout, r.district, r.landmarks, r.enemies]));
       expect(out.items.map((i) => [i.id, i.kind, i.ref, i.n])).toEqual(spec.items.map((i) => [i.id, i.kind, i.ref, i.n]));
@@ -81,10 +70,8 @@ describe("open-world round trip", () => {
       expect(out.win).toEqual(spec.win);
       expect(out.rules).toEqual(spec.rules);
       expect(out.objects).toEqual(spec.objects);
-      // The characters' barks and what the player starts able to do (climb, vault, sneak) survive too.
       expect(out.npcs.map((n) => [n.id, n.barks])).toEqual(spec.npcs.map((n) => [n.id, n.barks]));
       expect([...out.player.abilities].sort()).toEqual([...spec.player.abilities].sort());
-      // Well-formed input needs no structural repairs.
       expect(repairs.filter((r) => /dropped|unreachable|could never|open world:|tool gate|became the finale|cycle|filled/.test(r))).toEqual([]);
     });
   }
@@ -97,7 +84,6 @@ describe("open-world round trip", () => {
     const out = compile(a).spec;
     expect(out.open!.layout).toBe("islands");
     expect(compile(fromFixture(out)).spec.open!.layout).toBe("islands");
-    // Land (written or left out) keeps the field absent: land games are byte-identical to before.
     const land = fromFixture(OPEN_FIXTURES.open_saltmarrow!);
     expect(land.open!.briefOpen!.layout).toBe("land");
     expect("layout" in compile(land).spec.open!).toBe(false);
@@ -125,7 +111,6 @@ describe("open-world round trip", () => {
     expect(none.gate?.kind).toBe("quest");
     expect(none.repairs.some((r) => /crossed open sky by boat and the game has no hover vehicle; it is a bridge shut until mission/.test(r))).toBe(true);
     expect(none.codes).not.toContain("open.sky_boat");
-    // Under a sea the same boat crossing stands.
     const f = clone(OPEN_FIXTURES.open_saltmarrow!);
     f.open!.layout = "islands";
     f.regions.find((r) => r.id === "old_quarter")!.connections.find((c) => c.to === "palm_heights")!.gate = { kind: "vehicle", ref: "boat", n: 1 };
@@ -163,8 +148,6 @@ describe("open-world compile fills what the design says code owns", () => {
     for (const q of spec.quests.filter((x) => x.mission?.kind === "activity")) expect(q.mission!.requires.map((g) => g.ref)).toEqual([story[0]!.id]);
   });
 
-  // Study round A: sky-shepherd shipped with win "boss" and a finale that never fights it (unwinnable);
-  // ringside-couriers with a flag win a lever sets (won in 130 s without a mission).
   it("an open world's win is its finale whatever kind was written; a peaceful game gets no boss stage", () => {
     for (const [kind, ref] of [["flag", "tower_lever_on"], ["survive", ""]] as const) {
       const a = fromFixture(OPEN_FIXTURES.open_saltmarrow);
@@ -174,11 +157,9 @@ describe("open-world compile fills what the design says code owns", () => {
       expect(out.spec.win).toMatchObject({ kind: "quest", ref: fin.id });
       expect(out.repairs.some((f) => /an open world is won by its finale/.test(f))).toBe(true);
     }
-    // A boss win stays when defeating that boss is the finale's last stage: the two agree.
     const kept = fromFixture(OPEN_FIXTURES.open_saltmarrow);
     (kept.skeleton as { win: unknown }).win = { kind: "boss", ref: "glass_queen", n: 0, text: "Done." };
     expect(compile(kept).spec.win).toMatchObject({ kind: "boss", ref: "glass_queen" });
-    // The finale without its defeat stage: a game with fighting gets the stage back, a peaceful one does not.
     const strip = (combat: string) => {
       const a = fromFixture(OPEN_FIXTURES.open_saltmarrow);
       (a.axes as { combat: string }).combat = combat;
@@ -196,7 +177,7 @@ describe("open-world compile fills what the design says code owns", () => {
 
   it("keeps timers only on route objectives, with a time_out fail, and adds the begin actions objectives need", () => {
     const a = survival();
-    a.open!.missions!.missions[0]!.stages[0]!.timer = 3; // gather: no timer
+    a.open!.missions!.missions[0]!.stages[0]!.timer = 3;
     const c = city();
     const steal = c.open!.missions!.missions[0]!.stages[0]!;
     steal.begin = { do: "", ref: "", n: 0, at: "", text: "" };
@@ -213,7 +194,7 @@ describe("open-world compile fills what the design says code owns", () => {
   it("a race to a place off the roads stays a race and finishes at the district beside it (#248)", () => {
     const c = city();
     const m = c.open!.missions!.missions.find((x) => x.id === "a_harbor_sprint")!;
-    m.stages[0]!.to = "queen_office"; // inside Nightjar Tower, a dungeon region reached from Glass Mile
+    m.stages[0]!.to = "queen_office";
     m.stages[0]!.text = "Race to the Queen's Office";
     const { spec, repairs } = compile(c);
     const st = spec.quests.find((q) => q.id === "a_harbor_sprint")!.stages[0]!;
@@ -237,7 +218,6 @@ describe("open-world compile fills what the design says code owns", () => {
       const st = spec.quests.find((q) => q.id === "m3_runner")!.stages[0]!;
       return { spec, at: st.begin!.find((b) => b.do === "spawn_vehicle" && b.ref === "runner_car")!.at, repairs };
     };
-    // Written with no spawn, and written at the giver's own door: both start a district away from both ends.
     for (const at of ["-", "rooks_garage"]) {
       const r = startOf(city(), at);
       const giver = r.spec.npcs.find((n) => n.id === "rook_tamsin")!.at;
@@ -246,7 +226,6 @@ describe("open-world compile fills what the design says code owns", () => {
       expect(r.at).not.toBe(r.spec.open!.home);
       if (at !== "-") expect(r.repairs.join(" ")).toMatch(/chase of runner_car starts at .+, not rooks_garage/);
     }
-    // A fair place as written stays.
     expect(startOf(city(), "glass_plaza").at).toBe("glass_plaza");
   });
 
@@ -266,7 +245,6 @@ describe("open-world compile fills what the design says code owns", () => {
   });
 
   it("a recipe whose output names a block makes that block's placing item, not a similar material", () => {
-    // From a real run: the model wrote the block id "wood_wall" as the output; by name it is nearest the material "wood".
     const item = new IdTable("item");
     for (const [id, name] of [["wood", "Wood"], ["wooden_wall", "Wooden Wall"]]) item.add(id, name);
     const block = new IdTable("block");
@@ -279,7 +257,6 @@ describe("open-world compile fills what the design says code owns", () => {
   });
 
   it("a recipe named for a block nothing makes, written with a material as its output, makes the block's item", () => {
-    // From a real run: "make_wood_wall" made "wood", so the shelter mission could not be built.
     const a = survival();
     a.open!.crafting!.recipes.find((x) => x.item === "plank_wall_item")!.item = "oak_log";
     const { spec, repairs } = compile(a);
@@ -300,7 +277,6 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(spec.recipes!.some((r) => r.item === "iron_pick")).toBe(true);
     expect(spec.recipes!.some((r) => r.item === "furnace_item")).toBe(true);
     expect(blocks.find((b) => b.id === "iron_rock")!.abundance).toBeGreaterThanOrEqual(2);
-    // The tool gates stay: the ladder is solvable in code.
     expect(spec.regions.find((r) => r.id === "stonebarrow")!.connections.filter((c) => c.gate?.kind === "tool")).toHaveLength(2);
     expect(repairs.some((r) => /gate removed/.test(r))).toBe(false);
   });
@@ -325,7 +301,6 @@ describe("open-world compile fills what the design says code owns", () => {
   });
 
   it("a block a build stage asks for gets the item that places it, and a source for that item", () => {
-    // Written as a material with the block's name (a recipe makes it): that item places the block.
     const a = survival();
     const bed = a.skeleton!.items!.find((i) => i.id === "bed_item")!;
     bed.kind = "material";
@@ -333,7 +308,6 @@ describe("open-world compile fills what the design says code owns", () => {
     let spec = compile(a).spec;
     expect(spec.items.find((i) => i.id === "bed_item")).toMatchObject({ kind: "block", ref: "bed" });
     expect(spec.blocks!.find((b) => b.id === "bed")!.item).toBe("bed_item");
-    // No item at all: one is made, crafted from the material the block is named after.
     const b = survival();
     b.skeleton!.items = b.skeleton!.items!.filter((i) => i.id !== "plank_wall_item");
     b.open!.crafting!.recipes = b.open!.crafting!.recipes.filter((r) => r.item !== "plank_wall_item");
@@ -345,8 +319,6 @@ describe("open-world compile fills what the design says code owns", () => {
   });
 
   it("a station's same-named material is the item that places it: no second item of that name", () => {
-    // From a real run: the model's recipe made a material "Furnace"; compile added a second "Furnace" to place the
-    // station, and the one the mission had the player craft could not be put down.
     const a = survival();
     const f = a.skeleton!.items!.find((i) => i.id === "furnace_item")!;
     f.kind = "material";
@@ -358,8 +330,6 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(spec.blocks!.find((b) => b.id === "furnace")!.item).toBe("furnace_item");
     expect(spec.recipes!.filter((r) => r.item === "furnace_item")).toHaveLength(1);
     expect(repairs.some((r) => /block furnace: item furnace_item places it/.test(r)), repairs.join("\n")).toBe(true);
-    // The same when no item was written at all and the station's own drop names it: the drop is the placing
-    // item, not a material that takes its id.
     const b = survival();
     b.skeleton!.items = b.skeleton!.items!.filter((i) => i.id !== "furnace_item");
     Object.assign(b.open!.crafting!.blocks.find((x) => x.id === "furnace")!, { drop: "furnace_item", placeable: true });
@@ -398,10 +368,6 @@ describe("open-world compile fills what the design says code owns", () => {
   });
 
   it("names the issue wrote resolve to the tier they name: Wooden Pick is the Wood Pick, stone is the stone (#25)", () => {
-    // The Fogbound Isle case: the picks the gates need written first among the items, the first pick named
-    // "Wood Pick", the stone written as a material "Stone", the first mission asking for a "Wooden Pick" and the
-    // later one gathering "stone". "Wooden Pick" and "Stone Pick" tied on word overlap and the first id won, and
-    // "stone" was taken for the Stone Pick: the first mission made the Stone Pick, and "Gather 4 Stone Picks".
     const a = survival();
     const items = a.skeleton!.items as { id: string; name: string; kind: string }[];
     const picks = items.filter((i) => i.id === "stone_pick" || i.id === "iron_pick");
@@ -418,7 +384,6 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(spec.quests[0]!.stages[4]!.objective).toEqual({ type: "craft", ref: "wood_pick", to: "", n: 1 });
     expect(spec.quests[3]!.stages[0]!.objective).toEqual({ type: "gather", ref: "stone", to: "", n: 4 });
     expect(spec.quests[3]!.stages[1]!.objective.ref).toBe("stone_pick");
-    // Recipes and drops made of stone use the stone, not a pick.
     expect(spec.blocks!.find((b) => b.id === "stone_rock")!.drops[0]!.item).toBe("stone");
     expect(spec.recipes!.find((r) => r.item === "stone_pick")!.inputs.map((i) => i.item)).toContain("stone");
   });
@@ -429,7 +394,6 @@ describe("open-world compile fills what the design says code owns", () => {
     const old = regs.find((r) => r.id === "old_quarter")!;
     old.connections.find((c) => c.to === "palm_heights")!.gate = { kind: "rep", ref: "brass_gulls", n: 30 };
     regs.find((r) => r.id === "harbor_row")!.connections.find((c) => c.to === "cinder_yards")!.gate = { kind: "items", ref: "chits", n: 5 };
-    // A second gated way into the Cinder Yards, from the Glass Mile.
     regs.find((r) => r.id === "glass_mile")!.connections.push({ to: "cinder_yards", gate: { kind: "flag", ref: "bridge_down", n: 0 } });
     const { spec, repairs } = compile(a);
     const conn = (from: string, to: string) => spec.regions.find((r) => r.id === from)!.connections.find((c) => c.to === to);
@@ -451,7 +415,6 @@ describe("open-world compile fills what the design says code owns", () => {
   });
 
   it("seals a district a story mission says it opens, behind the flag it sets that nothing read (#22)", () => {
-    // Neon Heat: the mission sets the flag and says "the gate to Slag Yards opens", but no connection was gated.
     const a = city();
     a.skeleton!.regions!.find((r) => r.id === "harbor_row")!.connections.find((c) => c.to === "cinder_yards")!.gate = { kind: "none", ref: "", n: 0 };
     const m4 = a.open!.missions!.missions.find((m) => m.id === "m4_witness")!;
@@ -460,7 +423,6 @@ describe("open-world compile fills what the design says code owns", () => {
     const conn = spec.regions.find((r) => r.id === "harbor_row")!.connections.find((c) => c.to === "cinder_yards")!;
     expect(conn.gate).toMatchObject({ kind: "flag", ref: "bridge_down" });
     expect(repairs.some((r) => /m4_witness says it opens cinder_yards/.test(r))).toBe(true);
-    // A district the mission itself needs cannot be sealed behind it: the promise is left for the text pass to drop.
     const b = city();
     const m1 = b.open!.missions!.missions.find((m) => m.id === "m1_wheels")!;
     m1.desc = "Steal the courier van at Pier Four. You open Harbor Row.";
@@ -507,7 +469,6 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(s.recipes![1]!.inputs.map((x) => x.item)).toEqual(["pine_log"]);
     expect(s.recipes![2]!.inputs).toEqual([{ item: "pine_log", n: 2 }]);
     expect(fixes).toHaveLength(3);
-    // Nothing to do when every input has a source.
     settleRecipeInputs(s, (m) => fixes.push(m));
     expect(fixes).toHaveLength(3);
   });
@@ -529,7 +490,6 @@ describe("open-world compile fills what the design says code owns", () => {
     } as unknown as Parameters<typeof breakToolCycles>[0];
     const fixes = breakToolCycles(s);
     expect(s.blocks!.find((b) => b.id === "blackbark_tree")!.tier).toBe(0);
-    // The pick is made from logs: its own rock stays at its tier.
     expect(s.blocks!.find((b) => b.id === "granite")!.tier).toBe(1);
     expect(fixes).toHaveLength(1);
     expect(breakToolCycles(s)).toEqual([]);
@@ -562,19 +522,15 @@ describe("open-world compile fills what the design says code owns", () => {
     const fixes: string[] = [];
     settleStages(s, (m) => fixes.push(m));
     const [m5, m6, m4] = s.quests;
-    // Rosa dying cannot fail the stage before she joins; a time_out with no timer cannot happen. The escort keeps its own.
     expect(m5!.stages[0]!.fail).toBeUndefined();
     expect(m5!.stages[1]!.fail).toEqual([{ kind: "npc_dies", ref: "rosa", n: 0 }]);
-    // Nothing yields glacier ore: the ore of the giver's district does now. Nothing makes a lantern: that stage goes.
     expect(s.blocks!.find((b) => b.id === "copper_vein")!.drops).toContainEqual({ item: "glacier_ore", n: 1 });
     expect(m6!.stages.map((x) => x.objective.type)).toEqual(["gather"]);
-    // A lone choice nobody can be asked: reaching the mission's place.
     expect(m4!.stages[0]!.objective).toMatchObject({ type: "reach", ref: "old_mine" });
     expect(fixes).toHaveLength(4);
   });
 
   it("what the main chain must have can be had: put down what nothing gives, price low what only shops sell", () => {
-    // A deliver stage for an item nothing gives: it is put down at the giver's place when the stage begins.
     const a = city();
     const m3 = a.open!.missions!.missions.find((m) => m.id === "m3_runner")!;
     m3.stages = m3.stages.filter((st) => st.type !== "collect");
@@ -583,7 +539,6 @@ describe("open-world compile fills what the design says code owns", () => {
     const deliver = res.spec.quests.find((q) => q.id === "m3_runner")!.stages.find((st) => st.objective.type === "deliver")!;
     expect(deliver.begin?.some((b) => b.do === "spawn_item" && b.ref === "ledger")).toBe(true);
     expect(res.repairs.some((r) => /nothing gave ledger/.test(r))).toBe(true);
-    // A key only a shop sells, which a gate needs: the lowest price tier.
     const b = city();
     b.skeleton!.npcs!.find((n) => n.id === "dix_halloran")!.shop!.push({ item: "racer_title", price: 4 });
     const conn = b.skeleton!.regions!.find((r) => r.id === "glass_mile")!.connections!.find((c) => c.to === "nightjar_tower")!;
@@ -612,7 +567,6 @@ describe("open-world compile fills what the design says code owns", () => {
     const q = spec.quests.find((x) => x.id === "m2_hot_cargo")!;
     expect(q.stages).toHaveLength(n);
     expect(q.stages[0]!.objective.type).not.toBe("reach");
-    // Its call rides along with the stage that now begins when the mission is taken.
     expect(q.stages[0]!.begin?.some((b) => b.do === "call" && b.ref === "rook_tamsin")).toBe(true);
     expect(repairs.some((r) => /m2_hot_cargo: its first stage (asked to reach|went to) rooks_garage, where the mission is (taken|offered); dropped/.test(r))).toBe(true);
   });
@@ -630,7 +584,6 @@ describe("open-world compile fills what the design says code owns", () => {
     const q = spec.quests.find((x) => x.id === "m2_hot_cargo")!;
     expect(q.stages).toHaveLength(n + 1);
     expect(q.stages[0]!.objective).toMatchObject({ type: "reach", ref: "pier_four" });
-    // The later stage carries what the step asks (its begin actions): its text and actions stay.
     expect(q.stages[0]!.text).toMatch(/unseen/i);
     expect(q.stages[0]!.begin?.some((b) => b.do === "spawn_enemy" && b.ref === "nightjar_thug")).toBe(true);
     expect(q.stages[1]!.objective.type).not.toBe("reach");
@@ -640,8 +593,6 @@ describe("open-world compile fills what the design says code owns", () => {
   it("a choice stage no dialogue offers becomes a talk with the giver", () => {
     const a = city();
     const m3 = a.open!.missions!.missions.find((m) => m.id === "m3_runner")!;
-    // Before the ledger is grabbed: a talk with Rook right after handing him the ledger is that same conversation, and
-    // one right before handing it over hands it over (#281, compile/open/met.ts), so either is settled away.
     m3.stages.splice(1, 0, { ...m3.stages[1]!, text: "Choose who gets the ledger", type: "choice", ref: "chose_police", to: "", n: 1 });
     const { spec, repairs } = compile(a);
     const st = spec.quests.find((q) => q.id === "m3_runner")!.stages[1]!;
@@ -654,12 +605,10 @@ describe("open-world compile fills what the design says code owns", () => {
     const m5 = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
     m5.rewards = m5.rewards.filter((r) => r.ref !== "tower_open");
     let res = compile(a);
-    // The finale is the first mission that goes into the tower; the story mission it requires opens it.
     const before = a.open!.missions!.missions.find((m) => m.kind === "finale")!.requires[0]!;
     expect(before).toBe("m5b_ledger");
     expect(res.spec.quests.find((q) => q.id === before)!.rewards.some((r) => r.do === "set_flag" && r.ref === "tower_open")).toBe(true);
     expect(res.repairs.some((r) => new RegExp(`nothing gave flag tower_open; mission ${before} now does`).test(r))).toBe(true);
-    // A gate in front of the first mission's own district: nothing can come before it, so it is removed.
     const b = city();
     const oq = b.skeleton!.regions!.find((r) => r.id === "old_quarter")!;
     oq.connections!.find((c) => c.to === "harbor_row")!.gate = { kind: "flag", ref: "harbor_pass", n: 1 };
@@ -667,20 +616,16 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(res.spec.regions.find((r) => r.id === "old_quarter")!.connections.find((c) => c.to === "harbor_row")!.gate).toBeUndefined();
   });
 
-  // Issue #46 (cannery-row-03, ringside-couriers-09): targets nobody wrote went to the first district after the
-  // start, and "destroy relay_box_a x3" beside relay_box_b and _c made two more Relay Mast As.
   it("destroy targets nobody wrote stand where the mission is, not in a fallback district (#46)", () => {
     const a = city();
     a.skeleton!.objects = a.skeleton!.objects!.filter((o) => !o.id.startsWith("relay_box"));
     const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
-    // The stage before reaches Palm Heights; the destroy stage names no place.
     relays.stages.unshift({ ...relays.stages[1]!, type: "reach", ref: "palm_heights", to: "", n: 1, text: "Reach Palm Heights", begin: [] } as never);
     relays.stages[1] = { ...relays.stages[1]!, ref: "krall_stash", text: "Burn the three stashes", timer: 0 } as never;
     let spec = compile(a).spec;
     const made = spec.objects.filter((o) => o.id.startsWith("krall_stash"));
     expect(made).toHaveLength(3);
     expect(new Set(made.map((o) => o.region))).toEqual(new Set(["palm_heights"]));
-    // A place the stage line names wins over the other stages.
     relays.stages[1] = { ...relays.stages[1]!, text: "Burn the three stashes at the Parcel Lockers" } as never;
     spec = compile(a).spec;
     expect(spec.objects.filter((o) => o.id.startsWith("krall_stash")).map((o) => o.at)).toEqual(["parcel_lockers", "parcel_lockers", "parcel_lockers"]);
@@ -712,7 +657,6 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(spec.objects.filter((o) => o.id.startsWith("relay_box")).map((o) => o.id)).toEqual(["relay_box_a", "relay_box_b", "relay_box_c"]);
   });
 
-  // Issue #84 (sky-shepherd-10): "Ring the 3 Calm Bells" was the first bell (a switch) used three times.
   it("an activate stage asking for n uses of one of a lettered family asks for each sibling once (#84)", () => {
     const a = city();
     const bell = { type: "switch", lookTags: "large bronze bell on a wooden frame", region: "palm_heights", at: "palm_gazebo", item: "", text: "", hidden: false };
@@ -733,9 +677,6 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(repairs.some((r) => /one stage for each of calm_bell_a, calm_bell_b, calm_bell_c/.test(r))).toBe(true);
   });
 
-  // Issue #78 (ringside-couriers-12): Tock, at the Signal Tower, opened with a timed "Drive to the Signal Tower".
-  // Code review 5, e1: the dropped first stage was done as the mission was taken, so what it did then must
-  // happen when the new first stage BEGINS; prepended to that stage's `then` it came after the stage it was for.
   it("a dropped first stage's completion actions run as the new first stage begins, not when it ends", () => {
     const a = city();
     const m2 = a.open!.missions!.missions.find((m) => m.id === "m2_hot_cargo")!;
@@ -744,23 +685,19 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(q.stages[0]!.objective.type).not.toBe("reach");
     expect((q.stages[0]!.begin ?? []).some((b) => b.do === "set_flag" && b.ref === "garage_seen")).toBe(true);
     expect(q.stages[0]!.then.some((b) => b.do === "set_flag" && b.ref === "garage_seen")).toBe(false);
-    // Money is paid once: `begin` runs again on every retry of the stage, so a payment never moves there (B2).
     expect((q.stages[0]!.begin ?? []).some((b) => b.do === "give_money")).toBe(false);
   });
 
   it("a first stage that goes where the mission is offered is dropped (#78)", () => {
     const a = city();
     const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
-    // captain_marrow gives it, standing at Gull Hall.
     relays.stages.unshift({ ...relays.stages[0]!, type: "drive", ref: "", to: "gull_hall", n: 1, timer: 2, text: "Drive to Gull Hall", begin: [] } as never);
-    // The player starts with more than the stage asks for: it is met before it begins.
     const purse = a.skeleton!.player as { startItems: { item: string; n: number }[] };
     purse.startItems = [...purse.startItems.filter((x) => x.item !== "chits"), { item: "chits", n: 10 }];
     let { spec, repairs } = compile(a);
     let q = spec.quests.find((x) => x.id === "m5_relays")!;
     expect(q.stages.map((s) => s.objective.type)).toEqual(["destroy", "escape"]);
     expect(repairs.some((r) => /m5_relays: its first stage went to gull_hall/.test(r))).toBe(true);
-    // A reach of the giver's own district is over before it starts too; a reach elsewhere stays.
     relays.stages[0] = { ...relays.stages[0]!, type: "reach", ref: "harbor_row", to: "", timer: 0, text: "Reach Harbor Row" } as never;
     q = compile(a).spec.quests.find((x) => x.id === "m5_relays")!;
     expect(q.stages.map((s) => s.objective.type)).toEqual(["destroy", "escape"]);
@@ -770,7 +707,6 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(q.stages.map((s) => s.objective.type)).toEqual(["reach", "destroy", "escape"]);
   });
 
-  // Issue #83 (sky-shepherd-08): "Find 3 Wool Tufts" in a game paid in Wool Tufts passed before it began.
   it("a collect stage of the currency, or of a starting item never lost, is dropped; a reward a stage gave is not given twice (#83)", () => {
     const a = city();
     const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
@@ -780,8 +716,6 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(q.stages.map((s) => s.objective.type)).toEqual(["destroy", "escape"]);
     expect(q.stages.flatMap((s) => s.begin ?? []).some((b) => b.ref === "chits")).toBe(false);
     expect(repairs.some((r) => /collect 3 chits was met before it began/.test(r))).toBe(true);
-    // "Earn a sum" the player does not start with is a real stage and stays (code review 5, e7): on the spec
-    // itself, since compile first lowers a currency count to what the story pays.
     const earn = clone(OPEN_FIXTURES.open_saltmarrow!);
     const eq = earn.quests.find((x) => x.id === "m5_relays")!;
     const held = earn.player.items.find((x) => x.item === "chits")!.n;
@@ -791,7 +725,6 @@ describe("open-world compile fills what the design says code owns", () => {
     eq.stages.find((st) => st.objective.type === "collect")!.objective.n = held;
     settleHeldCollects(earn, () => {});
     expect(eq.stages.some((st) => st.objective.type === "collect" && st.objective.ref === "chits")).toBe(false);
-    // A tool the player starts with and nothing uses up: met before it begins too.
     const v = survival();
     const q1 = v.open!.missions!.missions[0]!;
     const tool = { id: "fishing_rod" };
@@ -802,10 +735,8 @@ describe("open-world compile fills what the design says code owns", () => {
     ({ spec, repairs } = compile(v));
     q = spec.quests.find((x) => x.id === spec.quests.find((y) => y.mission)!.id)!;
     expect(q.stages.some((s) => s.objective.type === "collect" && s.objective.ref === tool.id)).toBe(false);
-    // Berries a stage handed over are not handed over again as the reward.
     expect(q.stages.some((s) => s.then.some((x) => x.ref === "berries"))).toBe(true);
     expect(q.rewards.some((x) => x.do === "give_item" && x.ref === "berries")).toBe(false);
-    // Something the player may have eaten stays asked for: telling picked up from held needs the sim.
     const w = survival();
     const w1 = w.open!.missions!.missions[0]!;
     w1.stages.push({ ...w1.stages[0]!, type: "collect", ref: "berries", to: "", n: 2, text: "Pick 2 berries", begin: [] } as never);
@@ -813,20 +744,16 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(ws.quests.find((x) => x.mission)!.stages.some((s) => s.objective.type === "collect" && s.objective.ref === "berries")).toBe(true);
   });
 
-  // Issue #79 (ringside-couriers-13): the home "Drip Loft" was for sale at a second "Drip Loft" 33 tiles away.
   it("a place to buy that is the home is bought at the home's door; two places never share a name (#79)", () => {
     const a = city();
     const props = (a.open!.streets as { properties: Record<string, unknown>[] }).properties;
     props[0] = { ...props[0], id: "junos_loft", name: "Juno's Loft", at: "safehouse_loft" };
-    // A place to buy written with only the name of a place standing in its district: that place.
     props[1] = { ...props[1], id: "point_house", name: "Lighthouse Point", at: "", region: "harbor_row" };
     let { spec } = compile(a);
     const lms = spec.regions.flatMap((r) => r.landmarks);
     expect(spec.properties!.filter((p) => p.id !== "quay_loft").map((p) => [p.id, p.at])).toEqual([["junos_loft", "safehouse_loft"], ["point_house", "lighthouse_point"]]);
     expect(lms.filter((l) => l.name === "Juno's Loft" || l.name === "Lighthouse Point").map((l) => l.id)).toEqual(["safehouse_loft", "lighthouse_point"]);
-    // The home stays the safehouse it was.
     expect(lms.find((l) => l.id === "safehouse_loft")!.poi).toBe("safehouse");
-    // Two landmarks of one name that are different places are told apart.
     const b = city();
     const sk = b.skeleton!.regions!.find((r) => r.id === "palm_heights")!;
     sk.landmarks!.find((l) => l.id === "palm_gazebo")!.name = "Pier Four";
@@ -837,13 +764,11 @@ describe("open-world compile fills what the design says code owns", () => {
   });
 
   it("a timed destroy stage keeps its timer only with its targets together", () => {
-    // Spread over one district: gathered at the first one's place, timer kept.
     const a = city();
     a.skeleton!.objects!.find((o) => o.id === "relay_box_b")!.at = "cinder_gate";
     let { spec } = compile(a);
     expect(spec.objects.filter((o) => o.id.startsWith("relay_box_")).map((o) => o.at)).toEqual(["relay_yard", "relay_yard", "relay_yard"]);
     expect(spec.quests.find((q) => q.id === "m5_relays")!.stages[0]!.timer).toBe(2);
-    // In two districts: the stage loses its timer.
     const b = city();
     Object.assign(b.skeleton!.objects!.find((o) => o.id === "relay_box_c")!, { region: "harbor_row", at: "pier_four" });
     spec = compile(b).spec;
@@ -873,8 +798,6 @@ describe("open-world compile fills what the design says code owns", () => {
   });
 });
 
-// Stream K, Milestone 2: stages that are met before they begin (the shapes `playtest.open_stage_unplayed` reported on the
-// stored open worlds) are settled by compile (open/met.ts). Each case is written into a reference game.
 describe("open-world compile drops stages met before they begin", () => {
   const city = () => fromFixture(OPEN_FIXTURES.open_saltmarrow!);
   const base = { to: "", n: 1, timer: 0, fail: "", failRef: "", begin: { do: "", ref: "", n: 0, at: "", text: "" }, then: [] as unknown[] };
@@ -885,7 +808,6 @@ describe("open-world compile drops stages met before they begin", () => {
     const a = city();
     const m3 = mission(a, "m3_runner");
     m3.stages[0]!.then = [{ do: "give_item", ref: "ledger", n: 1 }] as never;
-    // A rule on the hand-over (stage 3) must still fire after the stage before it is gone (code review 5, e9).
     (a.skeleton!.rules as unknown[]).push({ id: "after_handover", on: "quest_stage", ref: "m3_runner", n: 3, if: [], do: [{ do: "toast", ref: "", n: 0, at: "", text: "Rook has the ledger." }], once: true });
     const { spec, repairs } = compile(a);
     expect(stages(spec, "m3_runner")).toEqual(["chase runner_car", "deliver ledger"]);
@@ -896,7 +818,6 @@ describe("open-world compile drops stages met before they begin", () => {
   it("a talk after a hand-over to the same person stays when their dialogue offers a choice (an ending's choice is met there)", () => {
     const a = city();
     const m = mission(a, "m5b_ledger");
-    // The ledger is handed to Captain Marrow, then the talk with her is where the player chooses who gets it.
     m.stages.splice(0, 0, { ...base, type: "deliver", ref: "ledger", to: "captain_marrow", text: "Bring the ledger to Captain Marrow", begin: { do: "give_item", ref: "ledger", n: 1, at: "", text: "" } } as never);
     const { spec } = compile(a);
     const got = stages(spec, "m5b_ledger");
@@ -911,15 +832,12 @@ describe("open-world compile drops stages met before they begin", () => {
     mission(a, "m3_runner").rewards = [...(mission(a, "m3_runner").rewards ?? []), { do: "give_item", ref: "bribe_file", n: 1 }] as never;
     let spec = compile(a).spec;
     expect(stages(spec, "m3c_file")).toEqual(["reach watch_station", "deliver bribe_file"]);
-    // Its spare copy is not put down at the Watch Station.
     expect(spec.quests.find((q) => q.id === "m3c_file")!.stages.flatMap((s) => s.begin ?? []).some((x) => x.do === "spawn_item" && x.ref === "bribe_file")).toBe(false);
-    // Another mission hands it in: the player may not hold it any more.
     const b = city();
     mission(b, "m3_runner").rewards = [...(mission(b, "m3_runner").rewards ?? []), { do: "give_item", ref: "bribe_file", n: 1 }] as never;
     mission(b, "m3b_bagman").stages.push({ ...base, text: "Hand the file to Rook", type: "deliver", ref: "bribe_file", to: "rook_tamsin" } as never);
     spec = compile(b).spec;
     expect(stages(spec, "m3c_file")).toContain("collect bribe_file");
-    // A medkit the player may have used: stays.
     const c = city();
     const m3 = mission(c, "m3_runner");
     m3.stages[0]!.then = [{ do: "give_item", ref: "medkit", n: 1 }] as never;
@@ -941,11 +859,9 @@ describe("open-world compile drops stages met before they begin", () => {
     expect(stages(spec, "m2_hot_cargo")).toEqual(["collect gull_crate", "defeat nightjar_thug", "escape ", "deliver gull_crate"]);
     expect(stages(spec, "m5_relays")).toEqual(["destroy relay_box", "talk dix_halloran", "escape "]);
     expect(repairs.some((r) => /m2_hot_cargo stage 3: reach pier_four was met before it began \(the stage before ends at pier_four\)/.test(r))).toBe(true);
-    // A reach somewhere else stays.
     const b = city();
     mission(b, "m5_relays").stages.splice(1, 0, { ...base, text: "Talk to Dix", type: "talk", ref: "dix_halloran" } as never, { ...base, text: "Go to the Gull Hall", type: "reach", ref: "gull_hall" } as never);
     expect(stages(compile(b).spec, "m5_relays")).toContain("reach gull_hall");
-    // Ines stands at her house until the mission that makes her a companion is done; after it she may follow the player.
     const c = city();
     mission(c, "m4_witness").stages.splice(1, 0, { ...base, text: "Go to Larkspur House", type: "reach", ref: "larkspur_house" } as never);
     mission(c, "m5_relays").stages.splice(1, 0, { ...base, text: "Talk to Ines", type: "talk", ref: "ines_larkspur" } as never, { ...base, text: "Go to Larkspur House", type: "reach", ref: "larkspur_house" } as never);
@@ -960,7 +876,6 @@ describe("open-world compile drops stages met before they begin", () => {
     const { spec, repairs } = compile(a);
     const q = spec.quests.find((x) => x.id === "m3_runner")!;
     expect(stages(spec, "m3_runner")).toEqual(["chase runner_car", "collect ledger", "deliver ledger"]);
-    // What the talk did when it was done happens when the hand-over is done.
     expect(q.stages.at(-1)!.then.some((x) => x.do === "set_flag" && x.ref === "rook_paid")).toBe(true);
     expect(repairs.some((r) => /handing ledger to rook_tamsin in the stage before was that conversation/.test(r))).toBe(true);
   });
@@ -976,7 +891,6 @@ describe("open-world compile drops stages met before they begin", () => {
     let spec = compile(a).spec;
     expect(stages(spec, "m5_relays").filter((x) => x === "defeat glass_queen")).toHaveLength(1);
     expect(stages(spec, "m6_finale").at(-1)).toBe("defeat glass_queen");
-    // The clear leaves the queen to the stage after it (clearSpares in @gen/sim): that fight is real.
     const b = city();
     mission(b, "m5_relays").stages.push(
       { ...base, text: "Clear the Nightjar Tower", type: "clear", ref: "nightjar_tower" } as never,
@@ -999,7 +913,6 @@ describe("open-world compile drops stages met before they begin", () => {
   it("a clear of a district where the world places no foes fights the foes the stage sends, else goes there", () => {
     const a = city();
     const m5 = mission(a, "m5_relays");
-    // Palm Heights has no boss and is no gang's turf: "cleared" as soon as the player has been there.
     m5.stages.splice(1, 0,
       { ...base, text: "Clear the thugs out of Palm Heights", type: "clear", ref: "palm_heights", begin: { do: "spawn_enemy", ref: "nightjar_thug", n: 3, at: "palm_gazebo", text: "" } } as never,
       { ...base, text: "Talk to Dix", type: "talk", ref: "dix_halloran" } as never,
@@ -1010,7 +923,6 @@ describe("open-world compile drops stages met before they begin", () => {
     expect(q.stages[1]!.objective).toMatchObject({ type: "defeat", ref: "nightjar_thug", n: 3 });
     expect(q.stages[3]!.objective).toMatchObject({ type: "defeat", ref: "nightjar_thug", n: 3 });
     expect(repairs.some((r) => /clear palm_heights, where the world places no foes/.test(r))).toBe(true);
-    // A district a gang holds keeps its clear.
     const b = city();
     mission(b, "m5_relays").stages.splice(1, 0, { ...base, text: "Clear the Glass Mile", type: "clear", ref: "glass_mile" } as never);
     expect(stages(compile(b).spec, "m5_relays")).toContain("clear glass_mile");
@@ -1018,18 +930,15 @@ describe("open-world compile drops stages met before they begin", () => {
 
   it("an escort or tail of a person to the place they stand at is a walk there", () => {
     const a = city();
-    // Dix stands at his armory (Vesper is tailed elsewhere in another mission, so she may not be at her own place).
     mission(a, "m3b_bagman").stages[0] = { ...mission(a, "m3b_bagman").stages[0]!, ref: "dix_halloran", to: "dix_armory" } as never;
     mission(a, "m4_witness").stages[1] = { ...mission(a, "m4_witness").stages[1]!, to: "larkspur_house" } as never;
     const { spec, repairs } = compile(a);
     const tail = spec.quests.find((x) => x.id === "m3b_bagman")!.stages[0]!;
     expect(tail.objective).toMatchObject({ type: "reach", ref: "dix_armory" });
     expect(tail.text).toMatch(/^Go to /);
-    // The escort of Ines to her own house is a walk there, which the talk with her at her house has already made.
     expect(repairs.some((r) => /escort ines_larkspur to larkspur_house, where ines_larkspur stands, passed at once; it is a walk/.test(r))).toBe(true);
     expect(stages(spec, "m4_witness")).toEqual(["talk ines_larkspur"]);
     expect(repairs.some((r) => /tail dix_halloran to dix_armory, where dix_halloran stands, passed at once/.test(r))).toBe(true);
-    // A person following the player (recruited earlier in the mission) is a real escort.
     const b = city();
     const w = mission(b, "m4_witness");
     w.stages[0]!.then = [{ do: "recruit", ref: "ines_larkspur" }] as never;
@@ -1071,7 +980,6 @@ describe("open-world text", () => {
     const look = firstLook(spec);
     expect(look.quest).toBeNull();
     expect(look.marker).toContain("Wheels of Your Own");
-    // K1: the engine's guide line is not handed to the tester; the marker reads as the map labels it.
     expect(renderFirstLook(look)).not.toContain("Guide line");
     expect(look.marker).toContain('"Rook: Wheels of Your Own"');
   });
@@ -1084,7 +992,6 @@ describe("open-world text", () => {
     expect(stepPhrase(city, city.quests[0]!.stages[0]!.objective)).toBe("Steal the Courier Van and drive it to Rook's Garage in the Old Quarter");
     const vale = OPEN_FIXTURES.open_sundered_vale!;
     expect(stepPhrase(vale, vale.quests[0]!.stages[0]!.objective)).toBe("Gather 3 Oak Logs in Greenhollow");
-    // The fleshed-out objectives name the target and the place too (docs/FLESHOUT.md).
     const line = (spec: GameSpec, o: Partial<GameSpec["quests"][number]["stages"][number]["objective"]>) => stepPhrase(spec, { type: "reach", ref: "", to: "", n: 1, ...o } as never);
     expect(line(city, { type: "job", ref: "cab_fares", n: 1 })).toBe("Finish a fare for Gull Cabs in the Old Quarter");
     expect(line(city, { type: "job", ref: "parcels", n: 3 })).toBe("Finish 3 deliveries for Parcel Run at the Parcel Lockers in Palm Heights");

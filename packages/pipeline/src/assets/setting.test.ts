@@ -14,7 +14,6 @@ const byId = new Map(manifest.assets.map((a) => [a.id, a]));
 const city = OPEN_FIXTURES.open_saltmarrow as GameSpec;
 const vale = OPEN_FIXTURES.open_sundered_vale as GameSpec;
 
-/** The city fixture moved to another setting: its words and its districts' biomes replaced. */
 function reset(spec: GameSpec, words: string, biomes: string[]): GameSpec {
   const s = structuredClone(spec);
   s.meta = { ...s.meta, title: "Test World", tagline: words, synopsis: words, tone: "plain" };
@@ -40,18 +39,15 @@ describe("the setting of an open world", () => {
     expect(settingOf(reset(city, "Keep the colony alive on a far planet.", ["space_station", "lab", "alien"]))).toBe("scifi");
     expect(settingOf(reset(city, "Cross the frozen north.", ["snow", "mountain"]))).toBe("snow");
     expect(settingOf(reset(city, "Walk the land.", ["forest", "meadow"]))).toBeUndefined();
-    // One desert alone is a frontier and a wasteland at once.
     expect(settingOf(reset(city, "Walk the land.", ["desert"]))).toBeUndefined();
   });
 
   it("on a tie, only a setting the game's words name outright wins over its biomes (review A2)", () => {
-    // Exactly these districts, not the fixture's cycled through them, so the votes are the ones written here.
     const exact = (words: string, biomes: string[]) => {
       const s = reset(city, words, biomes);
       return { ...s, regions: s.regions.slice(0, biomes.length) };
     };
-    const streets = ["downtown", "harbor"]; // modern 2 + 1
-    // A stray hint of the future in a present-day city game leaves the city modern.
+    const streets = ["downtown", "harbor"];
     for (const words of [
       "Run parcels under neon signs and keep the gangs off your back.",
       "Deliver parcels across town and fight for a brighter future.",
@@ -59,13 +55,10 @@ describe("the setting of an open world", () => {
       "Clean up the harbour and save the planet one bag at a time.",
       "Neon-lit streets, a better future and a space to call your own.",
     ]) expect(settingOf(exact( words, streets)), words).toBe("modern");
-    // A single modern district is not outvoted by a hint either.
     expect(settingOf(exact( "Ride the neon streets of a city that never sleeps.", ["downtown", "forest"]))).toBe("modern");
-    // A setting named outright still breaks the tie: the station game of #146 and a plainly futuristic one.
     expect(settingOf(exact( "Ride hover-bikes across a neon ring station and deliver medicine.", streets))).toBe("scifi");
     expect(settingOf(exact( "Ride hover-bikes across a neon ring station and deliver medicine.", ["city", "harbor", "downtown", "factory", "lab"]))).toBe("scifi");
     expect(settingOf(exact( "Ride hover-bikes through a megacity and deliver medicine.", streets))).toBe("scifi");
-    // A named setting that only ties a named other one still says nothing.
     expect(settingOf(exact( "Outlaws hold up the police.", ["forest"]))).toBeUndefined();
   });
 
@@ -115,7 +108,6 @@ describe("the setting of an open world", () => {
     const pois = needs.filter((n) => n.key.startsWith("poi:") && !n.key.startsWith("poi:landmark"));
     expect(pois.length).toBeGreaterThan(3);
     const themed = pois.filter((n) => asset(n.key).roles.includes("frontier"));
-    // Every kind of place the frontier set has is drawn from it, wherever the district lies.
     expect(themed.length / pois.length).toBeGreaterThan(0.8);
     for (const n of pois) expect(asset(n.key).roles, n.key).not.toContain("modern");
     const peds = needs.filter((n) => n.key.startsWith("ped:"));

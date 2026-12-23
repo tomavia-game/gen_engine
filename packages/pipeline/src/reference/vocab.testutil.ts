@@ -1,8 +1,3 @@
-/**
- * Test helper: every id a card or pack may hold as a bare value: the vocabulary tables of
- * @gen/spec, the onboarding axis options, genre ids, palettes, gameplay element ids and the
- * small enums of the card type itself.
- */
 import * as spec from "@gen/spec";
 import { BEHAVIOR_ELEMENTS, GENRES, ONBOARDING_AXES, PALETTE_IDS } from "@gen/design";
 
@@ -24,7 +19,6 @@ export function allVocab(): Set<string> {
     "", "S", "M", "L", "none", "river", "lake", "coast", "regional", "open", "side", "top", "2d", "3d", "player", "enemy", "boss", "npc", "item",
     "weapon", "object", "vehicle", "creature", "ped", "proven", "simplified", "cut", "station", "hearts", "bar", "character", "projectile",
     "prop", "texture", "backdrop", "cap", "right", "front", "generated", "low", "mid", "high", "hp", "damage",
-    // ReferenceOpen.systems: short ids assembled by card.ts.
     "explore", "life", "companions", "needs", "story", "acts", "endings", "jobs", "properties", "creatures", "vehicles", "factions",
     "wanted", "arsenal", "blocks", "crafting", "nights",
   ]) out.add(x);

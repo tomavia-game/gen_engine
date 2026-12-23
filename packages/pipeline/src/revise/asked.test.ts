@@ -1,11 +1,3 @@
-/**
- * What was asked against what was made (asked.ts; study 2026-12-14-b issues #200 and #207, the lead's rule T3).
- * Straw Sentinel version 1: "Make it nine waves, with the Harvest Moon Stag only in the last one." on the section
- * path, with fake models whose edit answers make nine waves and write the two misleading lines of the live edit
- * (Pip's "The Stag only comes after the last wave." and the Stag Hill banner "Wave 9: the Autumn Moon Stag waits"),
- * and a fake `revise_check` answer that marks the Stag part not done. Fog and Rye: "Rename the rival gang boss to
- * Silas Crane and make him talk more before the last fight." on the direct path.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -28,7 +20,6 @@ const fog: GameSpec = parseSpec(fogFile.spec);
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const unmeasured: CheckBossFight = (spec) => ({ measured: false, pass: false, difficulty: spec.meta.difficulty, profile: "average" });
 
-/** Verification replaced: the game as built, with one won playtest and no repair (bundles.test.ts). */
 const passes = async (run: Parameters<typeof build>[0], sections: Parameters<typeof build>[1]): Promise<RepairResult> => {
   const out = build(run, sections).spec;
   return {
@@ -37,8 +28,6 @@ const passes = async (run: Parameters<typeof build>[0], sections: Parameters<typ
     ladder: { path: "first", fullRuns: 1, seeds: [], fixes: [], codes: new Set(), runs: [], steps: [], cut: [], authoredRegions: out.regions.length },
   } as unknown as RepairResult;
 };
-
-/* ------------------------------------------------------------ Straw Sentinel */
 
 const STAG = "Make it nine waves, with the Harvest Moon Stag only in the last one.";
 const PARTS = [
@@ -56,7 +45,6 @@ const BANNER_WRITTEN = "Stag Hill: Wave 9: the Autumn Moon Stag waits in the sto
 type Rec = Record<string, unknown>;
 const list = (cur: Rec, k: string) => (cur[k] as Rec[] | undefined) ?? [];
 
-/** The live edit's answers: nine waves, the first step's count, and the two misleading lines. `waves: false` makes no wave change. */
 function stagEdits(o: { waves?: boolean } = {}): Record<string, EditAnswer> {
   const waves = o.waves !== false;
   return {
@@ -95,16 +83,13 @@ describe("Straw Sentinel: nine waves, with the Stag only in the last one (issue 
     expect(changes.slice(1).join("\n")).toMatch(/9 waves|nine waves|waves/);
     const spec = r.output.bundle!.spec;
     expect(spec.regions.find((x) => x.id === "pumpkin_patch")!.waves!.count).toBe(9);
-    // The lines the edit wrote that name the Stag are back to their published wording.
     expect(pipLine(spec)).toBe(PIP_PUBLISHED);
     expect(banner(spec)).toBe(BANNER_PUBLISHED);
     expect(JSON.stringify(spec)).not.toContain("The Stag only comes after the last wave");
-    // The waves part was decided by code; only the Stag part went to the one check call.
     expect(r.calls.filter((c) => c === "revise_check")).toHaveLength(1);
   }, 240_000);
 
   it("the check call alone saying that nothing was made of a game that changed refuses nothing and writes no line", async () => {
-    // Both parts left to the model (kind "other", no count for code to read), the game did change, the model says no.
     const s = reviseSetup(v1, STAG, triageOut({ areas: ["places", "enemies", "text", "missions"], concerns: ["pumpkin_patch", "stag_hill"], parts: [{ ask: "make the patch feel busier", kind: "other", ref: "" }, { ask: "make the hill feel emptier", kind: "other", ref: "" }] }),
       { ...stagEdits(), revise_check: () => ({ verdicts: [{ part: 1, verdict: "not_done", reason: "no facts show it" }, { part: 2, verdict: "not_done", reason: "no facts show it" }] }) },
       { balance: load("pumpkin-watch", "bundle.json").balance ?? {} });
@@ -139,15 +124,12 @@ describe("Straw Sentinel: nine waves, with the Stag only in the last one (issue 
   }, 240_000);
 });
 
-/* ------------------------------------------------------------------ Fog and Rye */
-
 const CRANE = "Rename the rival gang boss to Silas Crane and make him talk more before the last fight.";
 const craneTriage = () => triageOut({
   areas: ["text"], rename: true, renames: [{ from: "the rival gang boss", to: "Silas Crane" }], concerns: ["silas_crane"],
   parts: [{ ask: "Rename the rival gang boss to Silas Crane", kind: "text", ref: "silas_crane" }, { ask: "make him talk more before the last fight", kind: "text", ref: "silas_crane" }],
 });
 const bossIntro = fog.bosses.find((b) => b.id === "silas_crane")!.intro;
-/** A text answer that writes `lines` (by spec path) into the offered lines at those paths (truth.test.ts). */
 const writeLines = (spec: GameSpec, lines: Record<string, string>): EditAnswer => (_cur, req) => ({
   rewrites: offeredLines(req).flatMap((l) => {
     const p = pathForKey(spec, l.key);
@@ -170,7 +152,6 @@ describe("Fog and Rye: the name he has, and \"talk more\" (issue #207)", () => {
   });
 
   it("a rewrite that adds no words: \"talk more\" is not done by code, nothing was made, and the already-named sentence is said once", async () => {
-    // The same number of words, other wording.
     const same = bossIntro.split(" ").reverse().join(" ");
     expect(same.split(/\s+/).length).toBe(bossIntro.split(/\s+/).length);
     const r = await craneRun(same);
@@ -193,8 +174,6 @@ describe("Fog and Rye: the name he has, and \"talk more\" (issue #207)", () => {
     expect(changes.join("\n")).not.toMatch(/Not done: Rename/);
   }, 240_000);
 });
-
-/* ------------------------------------------------------------------------ units */
 
 describe("the parts and the code's verdicts", () => {
   it("the reader's parts are cleaned: empties and repeats dropped, kinds and refs checked, at most six", () => {
@@ -243,7 +222,6 @@ describe("the parts and the code's verdicts", () => {
     expect(byCode(part("add a scarecrow friend", "add"), facts(v1))).toEqual({ verdict: "not_done", reason: "nothing new was added to the game" });
     expect(byCode(part("remove Pip", "remove", "pip"), facts(v1))).toEqual({ verdict: "not_done", reason: "Pip is still in the game" });
     expect(byCode(part("Make it nine waves", "other"), facts(v1))).toEqual({ verdict: "not_done", reason: "Pumpkin Patch still has eight waves" });
-    // A count with a second ask joined to it is left to the model.
     expect(byCode(part("nine waves with the Stag in the last", "other"), facts(v1))).toBeUndefined();
   });
 

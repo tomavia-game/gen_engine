@@ -1,9 +1,3 @@
-/**
- * Duplicate ids. The first entry keeps its id (it is what lookups already
- * resolve to); later duplicates get a numeric suffix. References are updated
- * where the duplicate can be told apart: landmark references carry their
- * region, so those that sit in the renamed landmark's region follow it.
- */
 import type { GameSpec } from "@gen/spec";
 import type { Ctx } from "./context";
 import { refSites } from "./refs";
@@ -22,7 +16,6 @@ function tables(spec: GameSpec): Table[] {
     { path: "dialogues", rows: spec.dialogues }, { path: "rules", rows: spec.rules },
     { path: "behaviors", rows: spec.behaviors }, { path: "brief.checklist", rows: spec.brief.checklist },
   ];
-  // Open-world tables (absent in every other game).
   for (const key of ["vehicles", "factions", "peds", "blocks", "recipes"] as const) {
     const rows = spec[key];
     if (rows) t.push({ path: key, rows });
@@ -57,7 +50,6 @@ export function fixDuplicateIds(ctx: Ctx): void {
     });
   }
 
-  // Landmarks are unique across all regions because objectives and actions name them without a region.
   const allLandmarks = new Set(spec.regions.flatMap((r) => r.landmarks.map((l) => l.id)));
   const seen = new Set<string>();
   spec.regions.forEach((r, ri) => r.landmarks.forEach((l, li) => {

@@ -1,18 +1,7 @@
-/**
- * Low-poly vehicles drawn while a `vehicle:<id>` slot has no directional art:
- * flat-shaded boxes in the vehicle's colour with glass, wheels, bumpers,
- * headlights, tail lights and, for siren vehicles, a light bar. One merged
- * geometry per (kind, colour, siren), vertex-coloured, with a glow channel the
- * vehicle material lights at night or while the siren runs.
- *
- * Local axes: +x forward, +y up, +z to the vehicle's right (sim +y when it
- * heads east). Sizes come from VEHICLE.kind in tuning (length w, width h).
- */
 import * as THREE from "three";
 import { VEHICLE } from "@gen/spec";
 import { darken, lighten, mix } from "../../assets/color";
 
-/** Glow channel values. */
 export const GLOW = { None: 0, Head: 1, Tail: 2, SirenA: 3, SirenB: 4, Glass: 5, Hover: 6 } as const;
 
 class Builder {
@@ -22,23 +11,21 @@ class Builder {
   glow: number[] = [];
   private c = new THREE.Color();
 
-  /** Axis-aligned box from (x0, y0, z0) to (x1, y1, z1); `taper` narrows the top in z (cabins). */
   box(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, color: number, glow = 0, taper = 0, slantF = 0, slantB = 0): void {
     this.c.set(color);
     const tz0 = z0 + taper, tz1 = z1 - taper;
-    // Top corners can slant forward and back (windscreens).
     const tx0 = x0 + slantB, tx1 = x1 - slantF;
     const v = {
       a: [x0, y0, z0], b: [x1, y0, z0], c: [x1, y0, z1], d: [x0, y0, z1],
       e: [tx0, y1, tz0], f: [tx1, y1, tz0], g: [tx1, y1, tz1], h: [tx0, y1, tz1],
     };
     const faces: number[][][] = [
-      [v.e, v.h, v.g, v.f], // top
-      [v.d, v.c, v.g, v.h], // right (+z)
-      [v.b, v.a, v.e, v.f], // left (-z)
-      [v.c, v.b, v.f, v.g], // front (+x)
-      [v.a, v.d, v.h, v.e], // back (-x)
-      [v.a, v.b, v.c, v.d], // bottom
+      [v.e, v.h, v.g, v.f],
+      [v.d, v.c, v.g, v.h],
+      [v.b, v.a, v.e, v.f],
+      [v.c, v.b, v.f, v.g],
+      [v.a, v.d, v.h, v.e],
+      [v.a, v.b, v.c, v.d],
     ];
     for (const [p, q, r, s] of faces) {
       const n = new THREE.Vector3().crossVectors(new THREE.Vector3(r![0]! - p![0]!, r![1]! - p![1]!, r![2]! - p![2]!), new THREE.Vector3(s![0]! - q![0]!, s![1]! - q![1]!, s![2]! - q![2]!)).normalize();
@@ -66,7 +53,6 @@ const TYRE = 0x1e1e22;
 const GLASS = 0x2a3a4c;
 const TRIM = 0x2c2c30;
 
-/** Vehicle size in tiles: [length, width]. */
 export function vehicleSize(kind: string): [number, number] {
   const k = (VEHICLE.kind as Record<string, { w: number; h: number }>)[kind] ?? VEHICLE.kind.car;
   return [k.w, k.h];
@@ -106,7 +92,6 @@ export function buildVehicleGeometry(kind: string, color: number, siren: boolean
     case "heavy": {
       wheels(0.26, [l * 0.6, -l * 0.55, -l * 0.2]);
       b.box(-l, 0.24, -w, l, 0.7, w, dark);
-      // Cab in front, box body behind.
       b.box(l * 0.42, 0.7, -w, l, 1.35, w, color, 0, 0, 0.14, 0);
       b.box(l * 0.55, 0.85, -w - 0.01, l + 0.005, 1.28, w + 0.01, GLASS, GLOW.Glass, 0, 0.14, 0);
       b.box(-l, 0.7, -w, l * 0.4, 1.75, w, mix(color, 0xffffff, 0.08));
@@ -131,7 +116,6 @@ export function buildVehicleGeometry(kind: string, color: number, siren: boolean
       break;
     }
     case "boat": {
-      // Hull with a pinched bow, a deck and a little wheelhouse.
       b.box(-l, -0.1, -w, l * 0.55, 0.42, w, color);
       b.box(l * 0.55, -0.1, -w * 0.75, l, 0.42, w * 0.75, color, 0, w * 0.5, 0, 0);
       b.box(-l * 0.9, 0.42, -w * 0.85, l * 0.5, 0.48, w * 0.85, 0xc8a878);

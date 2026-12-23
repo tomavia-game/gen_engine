@@ -1,22 +1,8 @@
-/**
- * Static checks and solver sources for V1 survival depth (docs/FLESHOUT.md): needs,
- * food, crops, animals, taming, fishing.
- *
- * - `wildMines`: animals, fish and crops as item sources for the open model, so the
- *   progression solver and the recipe check see raw meat, fish and wheat as obtainable:
- *   an animal is "mined" by hand in the districts it lives in, a fish with a rod of
- *   tier 1, a crop's drops anywhere once its seed has a source outside the crop itself,
- *   and what a tame herd animal gives where it lives.
- * - `checkWild`: ids exist (regions, drops, food, gives, vehicles), a steed names a mount
- *   vehicle, a seed names a crop block, food a `tame` asks for is obtainable, hunger above
- *   0 needs at least one obtainable food item, fishing has both a rod and a fish.
- */
 import type { Creature, GameSpec } from "@gen/spec";
 import type { Ctx } from "../context";
 import { buildModel } from "../solver/model";
 import type { MineSource } from "./model";
 
-/** Regions an animal lives in: its own, else every district without streets. */
 const STREET_STYLES = new Set(["downtown", "residential", "industrial", "harbor", "oldtown"]);
 
 export function creatureRegions(spec: GameSpec, c: Creature, districts: Set<string>): string[] {
@@ -24,7 +10,6 @@ export function creatureRegions(spec: GameSpec, c: Creature, districts: Set<stri
   return spec.regions.filter((r) => districts.has(r.id) && !STREET_STYLES.has(r.district?.style ?? "wilds") && !r.district?.safe).map((r) => r.id);
 }
 
-/** Extra mine sources for the open model (index -1: not a block). */
 export function wildMines(spec: GameSpec, districts: Set<string>): MineSource[] {
   if (!spec.open) return [];
   const out: MineSource[] = [];
@@ -37,13 +22,10 @@ export function wildMines(spec: GameSpec, districts: Set<string>): MineSource[] 
       out.push({ block: `creature:${c.id}`, index: -1, regions: creatureRegions(spec, c, districts), tool: "hand", tier: 0, drops: c.drops });
     }
   }
-  // What a tame herd animal gives once a day: a source in the districts it lives in once its food can be had
-  // (taming is the `tame` objective's business; here the gift is counted where the animal is).
   for (const c of spec.creatures ?? []) {
     if (c.kind !== "herd" || !c.food || !c.gives) continue;
     out.push({ block: `herd:${c.id}`, index: -1, regions: creatureRegions(spec, c, districts), tool: "hand", tier: 0, drops: [{ item: c.gives, n: 1 }] });
   }
-  // A crop's drops, when its seed comes from somewhere other than the crop.
   for (const b of spec.blocks ?? []) {
     if (b.kind !== "crop" || !b.drops.length) continue;
     const seed = spec.items.find((i) => i.kind === "seed" && i.ref === b.id);
@@ -53,7 +35,6 @@ export function wildMines(spec: GameSpec, districts: Set<string>): MineSource[] 
   return out;
 }
 
-/** The seed is held at the start, dropped by a natural block, an animal, a shop, a recipe or an action. */
 function seedSourced(spec: GameSpec, seed: string, crop: string): boolean {
   if (spec.player.items.some((i) => i.item === seed)) return true;
   if ((spec.blocks ?? []).some((b) => b.id !== crop && b.kind !== "crop" && b.abundance > 0 && b.drops.some((d) => d.item === seed))) return true;
@@ -118,12 +99,10 @@ export function checkWild(ctx: Ctx): void {
     if (b.solid) ctx.add("wild.ref", `blocks[${bi}].solid`, `Crop ${b.id} is solid; crops are walked through.`, `Set solid to false.`, "warn");
   });
 
-  // A tame objective needs a tamable creature whose food can be had.
   spec.quests.forEach((q, qi) => q.stages.forEach((st, si) => {
     const o = st.objective;
     if (o.type !== "tame") return;
     const path = `quests[${qi}].stages[${si}].objective`;
-    // #115: with no animal named, any tamable one counts, and neither the tracker nor the guide can say which or where.
     if (!o.ref) ctx.add("wild.tame_any", `${path}.ref`, `Stage "${st.text}" names no animal to tame, so the player is not told which one or where it lives.`, `Name the creature the stage is about (ref), e.g. the one the mission's giver talks about.`, "warn");
     const list = creatures.filter((c) => TAMABLE.has(c.kind) && !!c.food && (!o.ref || c.id === o.ref));
     if (!list.length) {
@@ -135,7 +114,6 @@ export function checkWild(ctx: Ctx): void {
     }
   }));
 
-  // Hunger needs food the player can get.
   if ((needs?.hunger ?? 0) > 0) {
     const foods = spec.items.filter((i) => i.kind === "food");
     if (!foods.length || !foods.some((f) => sourced(f.id))) {

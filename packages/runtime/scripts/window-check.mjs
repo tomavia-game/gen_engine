@@ -1,18 +1,3 @@
-// Lit windows at night stand on the drawn windows (src/render3d/open/windowCell.ts): screenshots of the
-// reference city and a pixel check, written to docs/feedback/streams/b-visuals/windows/.
-//
-// Usage: node scripts/window-check.mjs [--tag after] [--out DIR] [--cameras chase,overhead,first]
-//        [--raw DIR] (also keep the frames as raw RGBA there)  [--from DIR] (measure frames kept by --raw, no browser)
-// Builds the open-world bundles first if missing. Run it through scripts/heavy.sh --browser.
-//
-// The check, per camera: the same view of open_saltmarrow is drawn at noon and at 23:00 (the scripted state,
-// so the player and the camera stand still). In the noon frame the drawn glass is found by colour (the city's
-// facades are red brick and pale plaster with blue-grey glass); in the night frame the lit windows are the
-// bright warm pixels on the facades. Each lit window (a connected group of lit pixels) is paired with the
-// drawn glass group nearest it, and the offset between the two centroids is reported in pixels, with the
-// glass group's width for scale. The check passes when every pair's horizontal offset is under
-// TOL of that window's width (a half window lit on its own is about a third of a window off).
-// Windows are listed with their screen position, so storeys can be told apart on the pictures.
 import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -37,7 +22,6 @@ const port = Number(arg("port", "5188"));
 const W = 1280, H = 720;
 const TOL = 0.15;
 const MIN_LIT = 60;
-// Windows narrower than this on screen are too far off to measure to a fraction of their width.
 const MIN_W = 12;
 
 const raw = arg("raw", ""), from = arg("from", "");
@@ -92,7 +76,6 @@ const shot = async (q, file) => {
   return { w: r.w, h: r.h, data };
 };
 
-/** Grow a mask by r pixels each way (a box): the panes of one window, split by glazing bars, become one group. */
 function dilate(mask, w, h, r) {
   const a = new Uint8Array(w * h), b = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (mask[y * w + x]) for (let d = -r; d <= r; d++) if (x + d >= 0 && x + d < w) a[y * w + x + d] = 1;
@@ -100,10 +83,6 @@ function dilate(mask, w, h, r) {
   return b;
 }
 
-/**
- * Connected groups (4-neighbour) of `grow` (or of the mask itself), each measured on the pixels of `mask` it holds:
- * pixel count, centroid and box.
- */
 function groups(mask, w, h, grow = mask) {
   const seen = new Uint8Array(w * h);
   const res = [];
@@ -130,7 +109,6 @@ function groups(mask, w, h, grow = mask) {
 }
 
 const px = (img, i) => [img.data[i * 4], img.data[i * 4 + 1], img.data[i * 4 + 2]];
-/** Drawn glass by day: blue-grey, cooler than the brick and plaster around it, not the bright sky. */
 const glassMask = (img) => {
   const m = new Uint8Array(img.w * img.h);
   for (let i = 0; i < m.length; i++) {
@@ -139,7 +117,6 @@ const glassMask = (img) => {
   }
   return m;
 };
-/** Lit windows by night: bright and warm (lamplight) or bright and cool (screens), well above the dark wall. */
 const litMask = (img) => {
   const m = new Uint8Array(img.w * img.h);
   for (let i = 0; i < m.length; i++) {
@@ -155,23 +132,17 @@ try {
     const noon = await shot(`hour=12&camera=${cam}`, `noon_${cam}.webp`);
     const night = await shot(`hour=23&camera=${cam}`, `night_${cam}_${tag}.webp`);
     const gm = glassMask(noon);
-    // The sky and a blue car are not windows: a drawn window is narrower than 150 pixels in these views.
     const glass = groups(gm, W, H, dilate(gm, W, H, 3)).filter((g) => g.n >= 40 && g.x1 - g.x0 < 150 && g.y1 - g.y0 < 150);
     const lm = litMask(night);
     const pairs = [];
     for (const g of glass) {
       const gw = g.x1 - g.x0 + 1, gh = g.y1 - g.y0 + 1;
-      // The city's windows stand upright; flat blue bits (a car's roof, a puddle of sky in the cobbles) are not windows.
       if (gw < MIN_W || gh < gw) continue;
-      // The light that belongs to this window: lit pixels in its box widened by most of a window each way (a
-      // half window lit on its own, with its share of lintel and sill, lies inside) and by a third of it up and down.
       const bx0 = Math.max(0, Math.floor(g.x0 - 0.75 * gw)), bx1 = Math.min(W - 1, Math.ceil(g.x1 + 0.75 * gw));
       const by0 = Math.max(0, Math.floor(g.y0 - 0.35 * gh)), by1 = Math.min(H - 1, Math.ceil(g.y1 + 0.35 * gh));
       let n = 0, sx = 0, sy = 0;
       for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) if (lm[y * W + x]) n++, (sx += x), (sy += y);
       if (process.env.DEBUG_WIN) console.log("    glass", Math.round(g.cx), Math.round(g.cy), gw, gh, g.n, "lit", n);
-      // An unlit window is not measured, nor one with a lamp or a sign beside it: a lit window (glass, frame,
-      // lintel and sill) covers about twice the box of the glass found by day, a lit half about one box.
       if (n < Math.max(MIN_LIT, 0.4 * gw * gh) || n > 3.5 * gw * gh) continue;
       const cx = sx / n, cy = sy / n;
       pairs.push({ at: [Math.round(g.cx), Math.round(g.cy)], dx: +(cx - g.cx).toFixed(1), dy: +(cy - g.cy).toFixed(1), glassW: gw, litN: n, glassN: g.n, ok: Math.abs(cx - g.cx) <= TOL * gw });

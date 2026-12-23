@@ -1,25 +1,3 @@
-/**
- * Generates the art library.
- *
- *   NODE_USE_ENV_PROXY=1 pnpm --filter @gen/assets gen -- [options]
- *
- * Options
- *   --only a,b        groups or job ids (prefix match): heroes, npcs, enemies, bosses, items,
- *                     weapons, fx, objects, biome:forest, biome (all biomes), forest_tall ...
- *   --slice           only the vertical-slice jobs
- *   --limit N         at most N jobs this run
- *   --concurrency N   parallel image requests (default 6)
- *   --dry-run         list what would run and the estimated cost; no requests
- *   --redo a,b        reject the current result of these job ids and regenerate them (a locked file keeps its
- *                     bytes: the new picture is written as <id>_r1.webp and the manifest entry follows)
- *   --lock            add every art file that is not locked yet to library/files.lock (run before handing art in)
- *   --reprocess a,b   re-slice and re-encode these jobs from cached downloads (no cost)
- *   --note "text"     extra prompt text for this run (use with --redo)
- *   --cap N           spend cap in dollars (default 110), measured from the ledger
- *   --contact         write contact sheets for the selected groups and exit
- *   --manifest        rebuild library/manifest.json and exit
- *   --work DIR        scratch directory for raw downloads (default .cache/assets-work)
- */
 import { appendLock } from "../src/lock";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -114,7 +92,6 @@ async function main() {
   const client = new ImageClient({ ledger, cap, concurrency: Number(arg("concurrency") ?? 6), log });
   const note = arg("note");
   let ok = 0, failed = 0, stop = false;
-  // A worker pool: one job in flight per worker keeps memory bounded while processing.
   const queue = [...run];
   const workers = Math.max(1, Number(arg("concurrency") ?? 6));
   await Promise.all(

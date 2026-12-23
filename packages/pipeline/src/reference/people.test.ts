@@ -32,11 +32,9 @@ describe("how people fared, from the host's play data", () => {
 
   it("ranks the game people finished above an equally close game they left, and never lifts a game over the threshold", () => {
     const q = queryOf(request);
-    // Equal scores: the id decides.
     expect(closest(q, [b, a]).map((x) => x.card.gameId)).toEqual(["aaaa", "bbbb"]);
     const fared = withPeople([a, b], index(row("aaaa", { winRate: 0.1 }), row("bbbb", { winRate: 0.9 })));
     expect(closest(q, fared).map((x) => x.card.gameId)).toEqual(["bbbb", "aaaa"]);
-    // A game of another view stays out however well people did in it.
     const far: ReferenceCard = { ...fixtureCard("top_lanternfox", { withRequest: true }), gameId: "cccc" };
     expect(closest(q, withPeople([far], index(row("cccc", { winRate: 1 }))))).toEqual([]);
   });
@@ -44,17 +42,13 @@ describe("how people fared, from the host's play data", () => {
   it("the reference check reads the host's play data: the pack's sources follow how people fared", async () => {
     const data = index(row("aaaa", { winRate: 0.1 }), row("bbbb", { winRate: 0.9 }));
     const plain = ["aaaa", "bbbb"];
-    // No method: the plain ranking.
     expect((await referenceCheck({ host: referenceHost(async () => [a, b]), ...request }))!.sources.map((s) => s.gameId)).toEqual(plain);
-    // With the data: the ranking follows it.
     const host: PipelineHost = { ...referenceHost(async () => [a, b]), playData: async () => ({ index: data }) };
     expect((await referenceCheck({ host, ...request }))!.sources.map((s) => s.gameId)).toEqual(["bbbb", "aaaa"]);
-    // PIPELINE_TELEMETRY=0: the method is not even called.
     let called = 0;
     const off: PipelineHost = { ...host, env: { ...host.env, PIPELINE_TELEMETRY: "0" }, playData: async () => (called++, { index: data }) };
     expect((await referenceCheck({ host: off, ...request }))!.sources.map((s) => s.gameId)).toEqual(plain);
     expect(called).toBe(0);
-    // Null, a missing index, or a method that throws: no data, no failure.
     for (const playData of [async () => null, async () => ({ lessons: [] }), async () => Promise.reject(new Error("down"))]) {
       expect((await referenceCheck({ host: { ...host, playData }, ...request }))!.sources.map((s) => s.gameId)).toEqual(plain);
     }

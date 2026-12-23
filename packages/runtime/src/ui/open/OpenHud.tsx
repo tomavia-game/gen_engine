@@ -1,9 +1,3 @@
-/**
- * The open-world layer of the in-play HUD, mounted by PlayHud when `state.open`
- * exists: the minimap cluster (wanted level, minimap, clock, money, menu buttons),
- * the mission panel in place of the tracker, the weapon and vehicle gauges and the
- * build bar. Everything it says comes from the sim's words; it adds only layout.
- */
 import { useEffect, useInsertionEffect, useState, type ReactElement } from "react";
 import type { QuestView } from "@gen/spec";
 import { useHud } from "../context";
@@ -29,12 +23,9 @@ import { StepExtras } from "./flesh/ClarityHud";
 
 const uiAttr = { [UI_ATTR]: "" };
 
-/* ----------------------------------------------------------------- cluster */
-
 function Wanted(): ReactElement | null {
   const { state, spec } = useHud();
   const w = state.open?.wanted;
-  // Nothing to say while nobody is after the player: the stars appear with the first one.
   if (!w || w.max <= 0 || w.level <= 0) return null;
   const law = lawName(spec);
   const advice = wantedAdvice(w, law);
@@ -100,7 +91,6 @@ const TOP_ICON: Record<string, Parameters<typeof OwIcon>[0]["name"]> = { map: "m
 function MenuButtons(): ReactElement {
   const { spec, kind, state, game } = useHud();
   const act = useMenuActions();
-  // On touch the input layer's layout decides the top-row buttons and what they do.
   if (kind === "touch" && game) {
     const top = touchLayout(state, spec).top;
     return (
@@ -166,13 +156,10 @@ function Cluster(): ReactElement {
         <MoneyChip />
       </div>
       <MenuButtons />
-      {/* #140: on touch the way-out line sits here, under the minimap it points at. */}
       {kind === "touch" ? <WayOut /> : null}
     </div>
   );
 }
-
-/* ------------------------------------------------------------ mission panel */
 
 function MissionCard({ q }: { q: QuestView }): ReactElement {
   const { spec, state } = useHud();
@@ -226,10 +213,6 @@ function MissionCard({ q }: { q: QuestView }): ReactElement {
   );
 }
 
-/**
- * Inside a building with the next target outside: say so and where the door is, whatever the
- * guide's words, so the player is never left reading a street address in a back room.
- */
 function WayOut(): ReactElement | null {
   const { state, world } = useHud();
   const inside = mapView(world, state)?.inside ?? "";
@@ -238,11 +221,9 @@ function WayOut(): ReactElement | null {
   return <div className="gx-chip gx-ow-wayout"><OwIcon name="pin" /><span>You are inside {inside}. The way out is the gold door on the minimap.</span></div>;
 }
 
-/** One active mission, or the next thing to do when none is active. */
 function MissionPanel(): ReactElement | null {
   const { state, kind, view } = useHud();
   const q = activeMission(state) ?? state.quests.find((x) => x.state === "active" && x.main) ?? null;
-  // On touch the way-out line is under the minimap (Cluster).
   const wayOut = kind === "touch" ? null : <WayOut />;
   if (q) return <div className="gx-ow-panel" data-gx-avoid=""><MissionCard q={q} />{wayOut}</div>;
   const step = nextStep(state);
@@ -263,8 +244,6 @@ function MissionPanel(): ReactElement | null {
   );
 }
 
-/* ------------------------------------------------------------- right side */
-
 function Arsenal(): ReactElement | null {
   const { state, spec } = useHud();
   const a = state.open?.arsenal;
@@ -273,7 +252,6 @@ function Arsenal(): ReactElement | null {
   const id = a.weapons[a.current] ?? a.weapons[0]!;
   const w = spec.weapons.find((x) => x.id === id);
   const reloading = a.reload < 1;
-  // #157: a gun shows rounds, a counted throwable how many are left, anything else nothing.
   const line = ammoLine(spec, a, state.player.inventory, id);
   const empty = line?.kind === "rounds" ? line.mag === 0 && line.reserve === 0 : line?.kind === "left" ? line.n === 0 : false;
   const said = ammoWords(line);
@@ -315,8 +293,6 @@ function VehicleGauge(): ReactElement | null {
   );
 }
 
-/* --------------------------------------------------------------- build bar */
-
 function BuildBar(): ReactElement | null {
   const { state, spec, send, sound } = useHud();
   const b = state.open?.build;
@@ -346,17 +322,10 @@ function BuildBar(): ReactElement | null {
   );
 }
 
-/* -------------------------------------------------------------------- root */
-
-/**
- * `quiet` (a dialogue or a mission card is over play) keeps only the mission panel,
- * so the objective stays readable while the minimap and gauges step back.
- */
 export function OpenHud({ quiet }: { quiet: boolean }): ReactElement | null {
   const { state, kind } = useHud();
   const act = useMenuActions();
   useInsertionEffect(() => injectOpenStyles(), []);
-  // Holding Next opens the weapon wheel; the input layer handles the other menu keys.
   useWheelHold(() => act("wheel"), !quiet && state.mode === "playing" && !!state.open?.arsenal && !state.open.build);
   if (!state.open) return null;
   return (
