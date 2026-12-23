@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GEN_OWN_GATES, GEN_SECRET_HOLLOW, Tile, parseSpec, type Area, type BuiltWorld, type GameSpec } from "@gen/spec";
+import { GEN_OWN_GATES, GEN_OWN_SPOT, GEN_SECRET_HOLLOW, Tile, parseSpec, type Area, type BuiltWorld, type GameSpec } from "@gen/spec";
 import { buildWorld, checkWorld } from "../index";
 import { syntheticSpec } from "../synthetic";
 
@@ -30,7 +30,7 @@ const at = (rel: string, gen: number | undefined): GameSpec => {
 };
 const built = new Map<string, BuiltWorld>();
 const worldOf = (spec: GameSpec, seed: number): BuiltWorld => {
-  const key = `${spec.meta.title}/${spec.meta.gen}/${seed}`;
+  const key = `${spec.meta.title}/${spec.regions.map((r) => r.layout)}/${spec.meta.gen}/${seed}`;
   if (!built.has(key)) built.set(key, buildWorld(spec, seed));
   return built.get(key)!;
 };
@@ -114,5 +114,32 @@ describe("side_hub: a gated way out does not close the others (#313)", () => {
         const gated = a.exits.filter((e) => e.rect.y === 0 && e.gate);
         for (const e of gated) expect(a.spawns.some((s) => s.objectType === "door" && s.props?.gate?.ref === e.gate!.ref), `seed ${seed} ${a.id} ${e.toArea}`).toBe(false);
       }
+  });
+});
+
+describe("side view: everything the player uses has a spot of its own (#314)", () => {
+  const USED = new Set(["npc", "chest", "switch", "sign", "altar", "portal", "checkpoint", "torch", "breakable"]);
+  const crowded = (spec: GameSpec, a: Area) => {
+    const type = (s: Area["spawns"][number]) => (s.kind === "npc" ? "npc" : s.objectType ?? spec.objects.find((o) => o.id === s.ref)?.type ?? "");
+    const things = a.spawns.filter((s) => USED.has(type(s)));
+    return things.flatMap((p, i) => things.slice(i + 1).filter((q) => Math.abs(p.y - q.y) < 2 && Math.abs(p.x - q.x) < 2).map((q) => `${type(p)} and ${type(q)} at ${p.x},${p.y}`));
+  };
+
+  it("a hub's seal switch never shares its spot with a chest, nor any two things theirs", () => {
+    const spec = at(BASE, GEN_OWN_SPOT);
+    let seals = 0;
+    for (const seed of SEEDS)
+      for (const a of hubs(spec, seed)) {
+        seals += a.spawns.filter((s) => s.objectType === "switch" && s.props?.flag?.includes("_seal_")).length;
+        expect(crowded(spec, a), `seed ${seed} ${a.id}`).toEqual([]);
+      }
+    expect(seals).toBeGreaterThan(SEEDS.length);
+  });
+
+  it("nor in a flattened hub or a stage beside it", () => {
+    for (const rel of [`${REPRO}lin-dock.json`, TIDE]) {
+      const spec = at(rel, GEN_OWN_SPOT);
+      for (let seed = 1; seed <= 8; seed++) for (const a of Object.values(worldOf(spec, seed).areas)) if (a.layout === "side_linear") expect(crowded(spec, a), `${path.basename(rel)} seed ${seed} ${a.id}`).toEqual([]);
+    }
   });
 });

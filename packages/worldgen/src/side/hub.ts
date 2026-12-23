@@ -51,13 +51,37 @@ function fixShortcutLevers(kit: SideKit, edges: Edge[]) {
       const left = reach.stand.has(e.fl! * b.w + e.wx! - 1) || reach.stand.has(e.fl! * b.w + e.wx! - 2);
       const right = reach.stand.has(e.fl! * b.w + e.wx! + 2) || reach.stand.has(e.fl! * b.w + e.wx! + 3);
       if (!left && !right) continue;
-      sw.x = (left ? e.wx! - 3 : e.wx! + 4) + 0.5;
+      const to = (left ? e.wx! - 3 : e.wx! + 4) + 0.5;
+      const spot = kit.ownSpots ? leverSpot(kit, sw, to, left ? e.wx! - 12 : e.wx! + 2, left ? e.wx! : e.wx! + 14, e.fl!, reach) : undefined;
+      sw.x = spot?.x ?? to;
       sw.y = e.fl!;
       opened.add(e.doorUid!);
       changed = true;
     }
     if (!changed) break;
   }
+}
+
+function leverSpot(kit: SideKit, sw: Area["spawns"][number], x: number, x0: number, x1: number, fl: number, reach: ReturnType<typeof sideReach>) {
+  const k = kit.b.spawns.indexOf(sw);
+  kit.b.spawns.splice(k, 1);
+  const spots = floorSpots(kit, x0, x1, [fl]).filter((p) => reach.stand.has(fl * kit.b.w + Math.floor(p.x)));
+  const hit = kit.nearestOwn(x, spots);
+  kit.b.spawns.splice(k, 0, sw);
+  return hit;
+}
+
+function floorSpots(kit: SideKit, x0: number, x1: number, rows: number[]): { x: number; y: number }[] {
+  const out: { x: number; y: number }[] = [];
+  for (let x = x0; x < x1; x++) {
+    const y = rows.find((r) => kit.b.get(x, r) === Tile.Solid && kit.b.get(x, r - 1) === Tile.Empty && kit.b.get(x, r - 2) === Tile.Empty);
+    if (y !== undefined) out.push({ x: x + 0.5, y });
+  }
+  return out;
+}
+
+function ownSpot(kit: SideKit, r: Box, x: number): { x: number; y: number } {
+  return (kit.ownSpots && kit.nearestOwn(x, floorSpots(kit, r.x0 + 1, r.x1 - 1, [r.floor, r.floor - 1, r.floor - 2]))) || { x, y: r.floor };
 }
 
 const CW = 22;
@@ -362,8 +386,8 @@ export function buildSideHub(ctx: LayoutCtx): Area {
     const gapW = Math.max(1, Math.min(3, maxGapAt(j, 0) - 2));
     c.beats.forEach((m, k) => fillBeat(kit, c, m.beat, m.index, c.hosts[k] ?? { landmarks: [], npcs: [], objects: [] }, r, k, c.beats.length, gapW, hides ? hollows.get(m.index) ?? "none" : undefined));
     for (let k = c.beats.length; k < c.hosts.length; k++) placeHostsIn(kit, c.hosts[k]!, r, k);
-    if (c.extras.includes("key") && c.nookItem) kit.chest(rng.pick([r.x0 + 3.5, r.x1 - 3.5]), r.floor, c.nookItem);
-    if (c.extras.includes("flag") && c.nookFlag) kit.object("switch", (r.x0 + r.x1) / 2, r.floor, { flag: c.nookFlag });
+    if (c.extras.includes("key") && c.nookItem) { const p = ownSpot(kit, r, rng.pick([r.x0 + 3.5, r.x1 - 3.5])); kit.chest(p.x, p.y, c.nookItem); }
+    if (c.extras.includes("flag") && c.nookFlag) { const p = ownSpot(kit, r, (r.x0 + r.x1) / 2); kit.object("switch", p.x, p.y, { flag: c.nookFlag }); }
     if (!c.beats.length && !c.extras.length && c !== entry) {
       // Unassigned rooms still hold something: a guard or a little loot.
       if (kit.content.enemies.length && rng.chance(0.6)) kit.enemies(Math.max(1, kit.content.count(1.5)), r.x0 + 2, r.x1 - 2, { y0: r.top + 1, y1: r.floor + 1 });
@@ -443,6 +467,7 @@ function carveEdge(kit: SideKit, a: Cell, c: Cell, e: Edge, box: (c: Cell) => Bo
       const px = hx - 2 * dir;
       b.fill(px, host.top, 1, host.floor - 3 - host.top, Tile.Solid);
       kit.door(px + 0.5, host.floor, e.gate, {}, e.doorRef);
+      kit.reserved.push({ x0: dir < 0 ? host.x0 : px, x1: dir < 0 ? px + 1 : host.x1, y0: host.top, y1: host.floor });
     }
   }
 }
@@ -518,6 +543,7 @@ function carveHollow(kit: SideKit, r: Box, dir: -1 | 1, keep: { x0: number; x1: 
   b.fill(col(face), r.floor - 2, 1, 2, Tile.Breakable);
   for (let k = face + 1 + HOLLOW.gap; k < HOLLOW_W; k++) b.set(col(k), r.floor - 1, Tile.Solid);
   keep.push({ x0: Math.min(col(0), col(HOLLOW_W)), x1: Math.max(col(0), col(HOLLOW_W)) + 1, y0: r.top, y1: r.floor });
+  kit.reserved.push({ x0: Math.min(col(0), col(HOLLOW_W - 1)), x1: Math.max(col(0), col(HOLLOW_W - 1)) + 1, y0: r.top, y1: r.floor });
   const at = { x: (col(0) + col(face - 1) + 1) / 2, y: r.floor };
   kit.safe.push({ ...at, r: face + 1 + HOLLOW.gap });
   return at;
@@ -581,7 +607,7 @@ function furnish(kit: SideKit, c: Cell, r: Box, keep: { x0: number; x1: number; 
 
 function placeHostsIn(kit: SideKit, hosts: HostSet, r: Box, k: number) {
   const cx = (r.x0 + r.x1) / 2 + (k % 2 ? 5 : -5);
-  placeHosts(kit.b, kit.spec, hosts, { x: cx, y: r.floor }, (i) => ({ x: Math.max(r.x0 + 1.5, Math.min(r.x1 - 1.5, cx + (i % 2 ? -3 : 3) * Math.ceil(i / 2))), y: r.floor }), (id, x, y) => landmarkSetPiece(kit, id, x, y));
+  placeHosts(kit.b, kit.spec, hosts, hosts.landmarks.length ? { x: cx, y: r.floor } : ownSpot(kit, r, cx), (i) => ownSpot(kit, r, Math.max(r.x0 + 1.5, Math.min(r.x1 - 1.5, cx + (i % 2 ? -3 : 3) * Math.ceil(i / 2)))), (id, x, y) => landmarkSetPiece(kit, id, x, y));
 }
 
 /** What a beat puts in its chamber. Several beats in one chamber spread across it. */
@@ -592,12 +618,12 @@ function fillBeat(kit: SideKit, c: Cell, beat: BeatRef, index: number, hosts: Ho
   const room = `${beat.beat}_${index}`;
   const yb = { y0: r.top + 1, y1: r.floor + 1 };
   switch (beat.beat) {
-    case "rest": kit.checkpoint(slotX, r.floor); break;
-    case "treasure": case "choice": kit.chest(slotX, r.floor, content.treasureItem(beat)); break;
+    case "rest": { const p = ownSpot(kit, r, slotX); kit.checkpoint(p.x, p.y); break; }
+    case "treasure": case "choice": { const p = ownSpot(kit, r, slotX); kit.chest(p.x, p.y, content.treasureItem(beat)); break; }
     case "secret": {
       if (hollow) {
         const item = content.secretItem();
-        const at = hollow === "none" ? { x: slotX, y: r.floor } : hollow;
+        const at = hollow === "none" ? ownSpot(kit, r, slotX) : hollow;
         if (item && hollow !== "none") b.spawn("pickup", item, at.x, at.y);
         else kit.object("breakable", at.x, at.y, item ? { item } : undefined);
         b.anchor(`secret:${index}`, at.x, at.y);
@@ -654,12 +680,12 @@ function fillBeat(kit: SideKit, c: Cell, beat: BeatRef, index: number, hosts: Ho
       break;
     case "teach": case "intro": case "npc": case "shop": case "landmark": case "key_door": case "puzzle": default: {
       const hint = beat.beat === "teach" ? content.hint(beat.ref) : undefined;
-      if (hint) kit.sign(slotX - 2, r.floor, hint);
+      if (hint) { const p = ownSpot(kit, r, slotX - 2); kit.sign(p.x, p.y, hint); }
       break;
     }
   }
   if (hosts.landmarks.length || hosts.npcs.length || hosts.objects.length) {
-    placeHosts(b, kit.spec, hosts, { x: slotX, y: r.floor }, (i) => ({ x: Math.max(r.x0 + 1.5, Math.min(r.x1 - 1.5, slotX + (i % 2 ? -3 : 3) * Math.ceil(i / 2))), y: r.floor }), (id, x, y) => landmarkSetPiece(kit, id, x, y));
+    placeHosts(b, kit.spec, hosts, hosts.landmarks.length ? { x: slotX, y: r.floor } : ownSpot(kit, r, slotX), (i) => ownSpot(kit, r, Math.max(r.x0 + 1.5, Math.min(r.x1 - 1.5, slotX + (i % 2 ? -3 : 3) * Math.ceil(i / 2)))), (id, x, y) => landmarkSetPiece(kit, id, x, y));
     if (hosts.npcs.length) kit.safe.push({ x: slotX, y: r.floor, r: 6 });
   }
 }

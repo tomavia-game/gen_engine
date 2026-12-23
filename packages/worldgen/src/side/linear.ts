@@ -334,7 +334,10 @@ function leverNook(c: ChunkCtx, flag: string) {
 /** Landmarks at the centre, NPCs and objects spread either side on the same ground. */
 function hostAt(kit: SideKit, hosts: HostSet, x: number, gy: number) {
   const offsets = [0, -3.5, 3.5, -6, 6, -8, 8];
-  placeHosts(kit.b, kit.spec, hosts, { x, y: gy }, (i) => {
+  const own = (ox: number) => (kit.ownSpots ? kit.nearestOwn(ox, groundAround(kit, x, gy)) : undefined);
+  placeHosts(kit.b, kit.spec, hosts, (!hosts.landmarks.length && own(x)) || { x, y: gy }, (i) => {
+    const spot = own(x + offsets[i % offsets.length]!);
+    if (spot) return spot;
     for (let k = i; k < offsets.length + i; k++) {
       const ox = x + offsets[k % offsets.length]!;
       if (kit.standable(Math.floor(ox), gy)) return { x: ox, y: gy };
@@ -342,4 +345,20 @@ function hostAt(kit: SideKit, hosts: HostSet, x: number, gy: number) {
     return { x: x + i * 0.8, y: gy };
   }, (id, lx, ly) => landmarkSetPiece(kit, id, lx, ly));
   if (hosts.npcs.length) kit.safe.push({ x, y: gy, r: 6 });
+}
+
+function groundAround(kit: SideKit, x: number, gy: number): { x: number; y: number }[] {
+  const out: { x: number; y: number }[] = [];
+  const door = (cx: number, y: number) => kit.b.spawns.some((s) => !!s.props?.h && Math.abs(s.x - cx) < 1 && Math.abs(s.y - y) < 3);
+  for (const dir of [-1, 1]) {
+    let y = gy;
+    for (let k = dir < 0 ? 0 : 1; k <= 14; k++) {
+      const cx = Math.floor(x) + dir * k;
+      const next = [0, -1, 1, -2, 2].map((d) => y + d).find((t) => kit.standable(cx, t) && kit.b.get(cx, t) === Tile.Solid);
+      if (next === undefined || door(cx + 0.5, next)) break;
+      y = next;
+      out.push({ x: cx + 0.5, y });
+    }
+  }
+  return out;
 }
