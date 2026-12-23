@@ -13,10 +13,10 @@ Before changing anything structural read `docs/ARCHITECTURE.md` (the system) and
 | `packages/sim` | The deterministic simulation; open-world systems in `src/open/`; the guide in `src/guide/` | spec |
 | `packages/worldgen` | `buildWorld(spec, seed)`: regional layouts, the open world in `src/open/`, world checks | spec |
 | `packages/verify` | Static checks, progression solver, playtest bots, the test player, balance | spec, sim, worldgen |
-| `packages/runtime` | The browser player: 2D and 3D renderers, HUD, input, audio, saves, the play recorder's shell | spec, design, sim, worldgen, telemetry |
+| `packages/runtime` | The browser player: 2D and 3D renderers, HUD, input, audio, saves, the play recorder's shell | spec, design, sim, worldgen, telemetry (the dev harness also uses pipeline and assets) |
 | `packages/assets` | Art library tooling | spec |
 | `packages/pipeline` | Model stages, prompts, compile, repair, asset resolution, the text pass, revisions, the reference check | spec, design, verify, worldgen, assets |
-| `packages/telemetry` | Play data: the pure session recorder, the aggregator, the committed files as imports | spec |
+| `packages/telemetry` | Play data: the pure session recorder, the aggregator, the committed files as imports | spec (the bot's baseline session also uses sim, worldgen, verify) |
 | `packages/server` | HTTP API, job runner, storage, Lambda entries, publish, revisions, the play-data route and export | spec, pipeline, telemetry, worldgen |
 | `packages/evals` | Model evals on the engine's own jobs, and the ranking rule | spec, design, assets, pipeline, worldgen |
 | `apps/web` | The Next.js site: create, play, gallery, creator area, `/evals` | spec, design, runtime, server, evals |

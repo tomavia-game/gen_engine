@@ -62,7 +62,7 @@ The bots decide what to do; `dynamic/human/` changes how well and how fast it ge
 - **Per boss** (`human/fight.ts`, `human/judge.ts`): a chain of attempts by one person from the situation the main run met the boss in. It passes inside the difficulty's window of tries and seconds; outside it, health and damage are steered and the best measurement kept.
 - **Adds** (`human/adds.ts`): when a boss's summons and the arena's enemies deal most of the damage, a cut goes to them first.
 - **Bosses the main run never met** are fought from an injected situation (`human/unmet.ts`).
-- **The whole game** is then played once as that profile. A game with one life is judged on the whole run.
+- **The whole game** is then played once as that profile. A game with one life is judged on the whole run: a fall anywhere ends it, so the place is eased and the run played once more, and a run the test player still cannot finish does not ship (`human.run_lost`).
 - **Numbers found too hard never ship**, and a boss nobody measured ships no harder than written.
 - The creator reads one line, `Job.playtest.line`, built from `TEST_PLAYER` words. It says what was run and never that a person can beat the game.
 
