@@ -97,23 +97,21 @@ export function keepOneCopy(spec: GameSpec, world: BuiltWorld): void {
     }
     const place = made.find((c) => reached(c) && (!written.length || written.some((w) => w.area === c.area)));
     if (!place) continue;
-    const mover = written.find((w) => w.area === place.area);
-    if (!mover) {
-      for (const c of made) if (c !== place) remove(world, c);
-      continue;
-    }
-    const from = { x: mover.spawn.x, y: mover.spawn.y };
-    mover.spawn.x = place.spawn.x;
-    mover.spawn.y = place.spawn.y;
-    if (inTime()(mover)) {
-      const area = world.areas[place.area]!;
-      area.spawns = area.spawns.filter((s) => s !== place.spawn);
-      for (const c of made) if (c !== place) remove(world, c);
-    } else {
+    const mover = written.find((w) => w.area === place.area && !w.spawn.props?.gate);
+    if (mover) {
+      const from = { x: mover.spawn.x, y: mover.spawn.y };
+      mover.spawn.x = place.spawn.x;
+      mover.spawn.y = place.spawn.y;
+      if (inTime()(mover)) {
+        const area = world.areas[place.area]!;
+        area.spawns = area.spawns.filter((s) => s !== place.spawn);
+        for (const c of made) if (c !== place) remove(world, c);
+        continue;
+      }
       mover.spawn.x = from.x;
       mover.spawn.y = from.y;
-      if (written.some((w) => spec.quests.some((q) => q.stages.some((s) => s.objective.ref === w.spawn.ref)))) continue;
-      for (const c of copies) if (c !== place) remove(world, c);
     }
+    if (written.some((w) => spec.quests.some((q) => q.stages.some((s) => s.objective.ref === w.spawn.ref)))) continue;
+    for (const c of copies) if (c !== place) remove(world, c);
   }
 }

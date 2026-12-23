@@ -43,6 +43,14 @@ describe("one copy of a key item (#307, #261)", () => {
     expect(after.map((c) => c.written)).toEqual([false]);
   });
 
+  it("a written chest with a gate of its own is never moved away from it (sunken-library, seed 1)", () => {
+    const spec = atVersion(library, GEN_ONE_COPY);
+    const [copper] = copiesOf(spec, buildWorld(spec, 1), "copper_key");
+    expect(copiesOf(spec, buildWorld(library, 1), "copper_key").some((c) => c.written && c.spawn.props?.gate?.kind === "clear")).toBe(true);
+    expect(copper!.written).toBe(false);
+    expect(copper!.spawn.props?.gate).toBeUndefined();
+  });
+
   it("no needed single item lies twice and every place is reached, on five seeds of three games", () => {
     for (const spec of [night, tiles, library].map((s) => atVersion(s, GEN_ONE_COPY))) for (const seed of [spec.meta.seed, 1, 2, 3, 4]) {
       const world = buildWorld(spec, seed);
