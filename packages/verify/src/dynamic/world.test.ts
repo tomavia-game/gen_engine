@@ -271,6 +271,17 @@ describe("world stage: count logic on controlled specs", () => {
     expect(sparse[0]!.message).toMatch(/marsh_road holds 1 enemy in \d+ walkable tiles/);
   });
 
+  it("a key item lying twice and an item sealed from an unarmed hero are warnings on a stored game, errors at version 3 (#307, #299)", () => {
+    for (const [slug, code] of [["museum-night", "world.item_doubled"], ["pharaoh-tiles", "world.item_sealed"]] as const) {
+      const bundle = join(dirname(fileURLToPath(import.meta.url)), "../../../../docs/study/2026-12-23/bundles", `${slug}.json`);
+      const s = parseSpec(JSON.parse(readFileSync(bundle, "utf8")).spec);
+      const world = buildWorld(s);
+      const severity = (gen?: number) => new Set(codes(note(checkWorldCounts({ ...s, meta: { ...s.meta, gen } }, world, { fix: false }).issues), code).map((i) => i.severity));
+      expect(severity(), slug).toEqual(new Set(["warn"]));
+      expect(severity(3), slug).toEqual(new Set(["error"]));
+    }
+  });
+
   it("covers every world code", () => {
     const missing = Object.keys(CODES).filter((k) => k.startsWith("world.") && !seen.has(k));
     expect(missing).toEqual([]);
