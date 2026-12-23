@@ -160,13 +160,18 @@
 # match gpt-6.2-astra --extend
 # elements gpt-6.2-astra --extend
 
-# 2026-12-23, batch 4: what batch 3 left unfinished.
+# 2026-12-23, batch 4 (done, $2.44): what batch 3 left unfinished. One line stopped again on the fault of the
+# result writer with 8 of its 18 results; it goes on in batch 5.
+# @branch claude/kind-brown-w3409o
+# @parallel 5
+# @minutes 36
+# games savant --extend
+# image-gen gpt-image-2.6-flare --extend
+# match gpt-6.1-terra --extend
+# match subq-savant-1.4 --extend
+# elements subq-savant-1.4 --extend
+# elements gpt-6.2-astra --extend
+
+# 2026-12-23, batch 5: the last unfinished run.
 @branch claude/kind-brown-w3409o
-@parallel 5
-@minutes 36
-games savant --extend
-image-gen gpt-image-2.6-flare --extend
 match gpt-6.1-terra --extend
-match subq-savant-1.4 --extend
-elements subq-savant-1.4 --extend
-elements gpt-6.2-astra --extend
