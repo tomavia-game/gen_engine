@@ -10,10 +10,11 @@ import { pruneDangling } from "../compile/prune";
 import { deadLocks } from "./locks";
 import { keepCoreBeat, NO_CORE, singleAllowed, type Core } from "./core";
 
-export type IssueClass = "nav" | "count" | "boss" | "room" | "other";
+export type IssueClass = "nav" | "count" | "boss" | "room" | "engine" | "other";
 
 /** Geometry and navigation: usually a fault of one generated world. */
-const NAV = new Set(["playtest.unreachable", "playtest.softlock", "playtest.timeout", "playtest.bot_error", "inject.gate_open", "inject.gate_leaks", "world.build_failed", "verify.stage_failed", "playtest.push_stuck"]);
+const NAV = new Set(["playtest.unreachable", "playtest.softlock", "playtest.timeout", "inject.gate_open", "inject.gate_leaks", "world.build_failed", "playtest.push_stuck"]);
+const ENGINE = new Set(["playtest.bot_error", "playtest.open_bot_error", "verify.stage_failed"]);
 /** Something the route needs is missing or too scarce. */
 const COUNT = /^(playtest\.objective_stuck|inject\.quest_stage|progress\.|item\.|quest\.|win\.|.*count)/;
 /** A fight the mid-skill bot cannot win in time. */
@@ -30,6 +31,7 @@ const ROOM = new Set(["human.run_lost"]);
 const LOST_RUN = new Set(["balance.failed", "playtest.lost"]);
 
 export function classify(i: Issue): IssueClass {
+  if (ENGINE.has(i.code)) return "engine";
   if (ROOM.has(i.code)) return "room";
   // The bot's run note says "gave up on boss <id>" when a fight ended it; a run lost anywhere else is a place's doing.
   if (LOST_RUN.has(i.code) && /^regions\[\d+\]/.test(i.path) && !/gave up on boss|boss beat/.test(i.message)) return "room";

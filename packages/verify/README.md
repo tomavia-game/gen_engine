@@ -19,7 +19,7 @@ Proves a game spec sound before it ships. `verify(spec, options)` runs named sta
 
 9. `runs` (#220, `src/dynamic/runs.ts`): a run-based game with `meta.runs` = n is played in n worlds (run r from `runSeed(meta.seed, r)`, `@gen/spec` `runs.ts`; run 0 is the world the stages above verified). This stage plays each other run world whole with the mid-skill bot and the final balance, after the static world check run 0 gets. A world not won raises what a lost playthrough raises (`playtest.softlock` and the rest, `playtest.lost` as an error), named "run world k of n (seed s)", so the ladder answers with the same rungs; a seed step moves every run world. Skipped when run 0 was not won (`verify.runs_skipped`, info). The human stage and the opening check play run 0 only.
 
-Dynamic stages (3 to 9) are skipped with `staticOnly`; balance and human also with `noBalance`; human alone with `human: { off: true }` (boss steering then falls back to the mid-skill bot, as before the stage existed). A stage that throws becomes a `verify.stage_failed` issue and never aborts verification.
+Dynamic stages (3 to 9) are skipped with `staticOnly`; balance and human also with `noBalance`; human alone with `human: { off: true }` (boss steering then falls back to the mid-skill bot, as before the stage existed). A stage that throws becomes a `verify.stage_failed` issue and never aborts verification; its message and top stack frames, and those of a playtest that crashed, are in `report.crashes` (`crash.ts`).
 
 ## Entry points
 
@@ -29,7 +29,7 @@ Dynamic stages (3 to 9) are skipped with `staticOnly`; balance and human also wi
 |---|---|
 | `src/static.ts` and the check modules beside it | Fix and check passes |
 | `src/solver/` | Abstract progression model and search |
-| `src/dynamic/` | Bot (`bot.ts`, `brain.ts`, `combat.ts`, `nav-side.ts`, `nav-top.ts`), the playtest, inject and balance stages |
+| `src/dynamic/` | Bot (`bot.ts`, `brain.ts`, `combat.ts`, `nav-side.ts`, `nav-top.ts`, `envelope.ts`: the jump envelope for the abilities held), the playtest, inject and balance stages |
 | `src/dynamic/solver-replay.ts` | Plays the solver's `progress.softlock` path in the sim and asks the bot to complete the named stage from where it ends |
 | `src/outrank.ts` | When every whole playthrough won, turns the solver's `win.unreachable`, `quest.stage_unreachable` (named quest completed in every won run) and `progress.softlock` (only when its path, played in the sim, completes the stage) into the warning `verify.solver_disagrees`; run where the report is assembled |
 | `src/codes.ts` | Issue codes |

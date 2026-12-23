@@ -1900,3 +1900,24 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/verify/src/naming.test.ts`; `packages/pipeline/src/compile/hotel-heron-v2.test.ts` (the published version refused as stored, mended without a model, won by both bots, not winnable without the right name).
 - **Rule:** a step that waits on a choice is passed by that choice and by nothing else, and a rule that lets a game be proved around its own goal is an error, not a warning.
 - **Round D:** found in the confirming round (17 Dec); the live game is unchanged until it is re-verified.
+
+## Round F: proving
+
+### #291: a side-view hero who starts with no moves crashed the test player at 0 s
+
+- **Seen in:** `rooftop-post` ("I learn a new move on each street"), round F, live job; severity blocker; area verify
+- **Symptom:** the build stopped after 208 s with no game. Every playtest crashed at 0 s with "Cannot read properties of undefined (reading 'maxClimb')", on every world seed. That the live plan's hero had no starting move is inferred from the plan and the matching codes; the spec was not read.
+- **Root cause:** `SideNav` kept the jump envelope beside a key made of the ability list joined by commas. The key started as `""`, which is also the key of an empty list, so for a hero with no moves the envelope was never worked out, and a definite-assignment `!` hid that from the type checker. `combat.ts` held a second copy of the same cache with the missing guard. Every stored side-view game starts with at least one move, so nothing had run the case.
+- **Fix:** one memo for both, `EnvelopeMemo` (`packages/verify/src/dynamic/envelope.ts`), which holds the key and the value together and starts as nothing. The other caches of the bots (`nav-top.ts`, `open/nav.ts`, `open/drive.ts`, `bot.ts`, `count.ts`, the human layer) were read for the same fault: none has it.
+- **Check:** `packages/verify/src/dynamic/no-moves.test.ts` plays `side_emberwake` without its starting move through `verify()`. The rebuilt Rooftop Post (`docs/study/2026-12-23/data/rooftop-post/repro/after.ts`) without loose objects is won on seeds 1 to 4; with them it is stuck beside a bounce pad, which is a fault of its own.
+- **Rule:** a cache starts as "nothing held", never as a key that a real input can have, and never behind a `!`.
+
+### #293: a crash of our own test player was told as a level that is too hard
+
+- **Seen in:** `rooftop-post`, round F, live job; severity major; area pipeline, verify, server
+- **Symptom:** the creator read "We could not make the jumps, hazards, moving platforms and climbs in [all five places] playable ... ask for a shorter or easier game", although no level was ever played. The ladder ran for two minutes, `failure.stage` was "assets", and neither the message nor the stack could be found by an operator without the private record, which did not hold the stack.
+- **Root cause:** `NAV` in `stages/fixes.ts` classed `playtest.bot_error` and `verify.stage_failed` with unreachable ledges, so a crash got new seeds and every cut of the ladder, none of which can mend it, and the failure sentence never looked at the codes. Verify kept the first line of the error only. The server named the first stage still marked running, and the art stage runs beside verification. The open-world ladder did not class `playtest.open_bot_error` at all: it went through its sure path and last rungs and then named a mission as unplayable.
+- **Fix:** a class of its own, `engine`, and `engineFault` (`packages/pipeline/src/stages/engine-fault.ts`): one other world seed, then stop with `engine.test_player_crashed` and a sentence that says the fault is ours. An open world where only some missions crashed also tries the sure path. `VerifyReport.crashes` carries message and frames into the build record and into one log line, `engine fault`. `Job.failure.kind` is `engine`, and its stage is the one the pipeline was in. An edit stopped by a crash is told the same and gets no second rewrite.
+- **Check:** `packages/pipeline/src/stages/engine-fault.test.ts` (the bot is made to throw: two full runs, no rung, the sentence, the stack; a crash on one world only ships the other; the open-world cases), `packages/server/src/jobs/record.test.ts` (kind, stage, record, log line), `packages/pipeline/src/revise/revise.test.ts`. A game whose levels fail keeps its sentence: `packages/pipeline/src/stages/core.test.ts`.
+- **Rule:** an exception in our own code is never a verdict on a creator's game: it has its own class, its own sentence and its stack in the record. A new code for a thrown error goes into the `engine` class.
+- **Not covered:** the progress page still marks every stage that was running as failed, the art stage included.

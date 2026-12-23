@@ -4,7 +4,7 @@ import type { StoredJob } from "../storage/types";
 import { publishVersion } from "../publish";
 import { isConfirmedMature } from "../mature";
 import { JobHost } from "./host";
-import { classifyFailure, creatorReason, isPaceStop, UNPROVEN_MESSAGE } from "./failure";
+import { classifyFailure, creatorReason, failedStage, isPaceStop, UNPROVEN_MESSAGE } from "./failure";
 import { failureDetail, saveBuildRecord } from "./record";
 import { runRevisionJob } from "./revise";
 
@@ -214,7 +214,7 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
         const running = j.stages.find((s) => s.status === "running") ?? [...j.stages].reverse().find((s) => s.status === "failed" || s.status === "done");
         // When the engine can say in the game's own terms what could not be made playable, the creator is told that.
         const reason = creatorReason(err);
-        const failure = classifyFailure(err, running?.id ?? "intake", started);
+        const failure = classifyFailure(err, failedStage(err, j.stages) ?? running?.id ?? "intake", started);
         j.failure = { ...failure, ...(reason ? { told: true } : {}) };
         j.status = "failed";
         // A game that could not be proved is never reported as a crash: without the engine's own sentence the

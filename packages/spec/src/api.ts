@@ -227,10 +227,11 @@ export interface JobFailure {
    * refused: a model or the content rules refused the idea. timeout: a call or the whole job
    * ran out of time. model: a model call failed or its reply was unusable (status when known).
    * unproven: the game was written but verification and repair could not prove it (codes).
+   * engine: our test player or the simulation crashed, so the game was never judged (codes).
    * storage: the game was made but could not be stored or published. internal: anything else.
    */
-  kind: "refused" | "timeout" | "model" | "unproven" | "storage" | "internal";
-  /** unproven: the first blocking verification issue codes, most frequent first (at most 8). */
+  kind: "refused" | "timeout" | "model" | "unproven" | "engine" | "storage" | "internal";
+  /** unproven, engine: the first blocking verification issue codes, most frequent first (at most 8). */
   codes?: string[];
   /** model: the HTTP status of the failed call, when there was one. */
   status?: number;
