@@ -1,0 +1,81 @@
+{
+  "plan": {
+    "title": "Hollow Orbit",
+    "pitch": "Explore a dark space station, restore its power and destroy the Bloom in the Reactor Core. You are a lone station engineer who walks into the dark and switches the lights back on.",
+    "loop": "Light your way, blast creatures with your Plasma Cutter, and find gear that opens doors you passed earlier. Each restored deck loops back to the hub.",
+    "view": "side",
+    "places": [
+      {
+        "name": "Docking Ring",
+        "about": "Teaches your light, dash and charged shots; locked doors and high walls tease later gear."
+      },
+      {
+        "name": "Hydro Bay",
+        "about": "Overgrown gardens with ambushes in the dark; win the Magnet Boots and climb out."
+      },
+      {
+        "name": "Cargo Shaft",
+        "about": "A long climb past crushers and drones; the Jetpack lifts you to the top."
+      },
+      {
+        "name": "Med Lab",
+        "about": "Shielded drones and brutes test all your gear; find Grav Boots and face Dr. Vance."
+      },
+      {
+        "name": "Reactor Core",
+        "about": "A quiet checkpoint, then the final fight against the Bloom."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Tess Marlow",
+        "role": "You",
+        "about": "A calm repair engineer sent alone to find out why Station Kestra went silent."
+      },
+      {
+        "name": "Dr. Imra Vance",
+        "role": "mentor and quest giver",
+        "about": "Calm voice on the radio guiding you to the Reactor; secretly she grew the Bloom."
+      },
+      {
+        "name": "Kettle",
+        "role": "shopkeeper",
+        "about": "Cheerful repair bot selling Med Gels and the Arc Mine for Scrap; it hid from the Bloom."
+      },
+      {
+        "name": "Juno Reyes",
+        "role": "warning survivor",
+        "about": "Trapped cargo pilot who warns that Welder Drones fire after their red light blinks."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Tess docks at silent Station Kestra and finds the decks dark."
+      },
+      {
+        "title": "Part 2",
+        "about": "Dr. Vance radios: restore power and reach the Reactor Core."
+      },
+      {
+        "title": "Part 3",
+        "about": "Crew Logs reveal plants in Hydro Bay grew wrong and spread."
+      },
+      {
+        "title": "Part 4",
+        "about": "Juno warns that the Bloom feeds on reactor power."
+      },
+      {
+        "title": "Part 5",
+        "about": "In Med Lab, Vance admits she grew the Bloom."
+      },
+      {
+        "title": "Part 6",
+        "about": "Tess destroys the Bloom and the station lights come back on."
+      }
+    ],
+    "systems": [],
+    "minutes": 25
+  },
+  "planRound": 0
+}

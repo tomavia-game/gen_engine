@@ -1,0 +1,55 @@
+Hollow Orbit (seed 1, mid skill): SOFTLOCK after 137.3s of play, 0 deaths, 0 kills, 0 damage taken
+wall clock 3128 ms, 572 tested jumps
+quests done: none
+
+region            seconds  damage  deaths
+docking_ring      137.3    0       0
+
+STUCK in docking_ring at 33.6,13
+  objective: main stage 2: Defeat the Root Warden in Hydro Bay: defeat root_warden: needs flag docking_ring_seal_10
+  note: no progress for 90s; tested 16 jumps from x 24-32, y 13 to x 11-16, y 11 and none landed
+
+[0.0s docking_ring] quest main started: Talk to Dr. Imra Vance at the Airlock in Docking Ring.
+[0.0s docking_ring] quest logs started: Collect 8 Crew Logs (0 of 8). 4 are in Docking Ring.
+[0.0s docking_ring] task talk: talk to dr_vance
+[3.9s docking_ring] quest main advanced: Defeat the Root Warden in Hydro Bay. Take the exit at the top right of Docking Ring.
+[4.0s docking_ring] task boss: defeat root_warden
+[30.6s docking_ring] tested 16 jumps from x 33-34, y 13 to x 44-103, y 26 and none landed
+[31.4s docking_ring] tested 16 jumps from x 15-32, y 13 to x 44-103, y 26 and none landed
+[32.4s docking_ring] tested 15 jumps from x 33-34, y 13 to x 48-51, y 24 and none landed
+[32.4s docking_ring] tested 15 jumps from x 33-34, y 13 to x 49-61, y 22 and none landed
+[39.3s docking_ring] tested 16 jumps from x 35-87, y 13 to x 103-106, y 25 and none landed
+[39.3s docking_ring] task use: defeat root_warden: needs flag docking_ring_seal_10
+[47.2s docking_ring] tested 14 jumps from x 24-32, y 13 to x 15-23, y 13 and none landed
+[47.3s docking_ring] tested 14 jumps from x 24-32, y 13 to x 11-16, y 11 and none landed
+[51.3s docking_ring] tested 15 jumps from x 23-24, y 11 to x 12-15, y 12 and none landed
+[51.7s docking_ring] tested 16 jumps from x 24-32, y 13 to x 12-15, y 12 and none landed
+[53.5s docking_ring] tested 15 jumps from x 33-34, y 13 to x 15-23, y 13 and none landed
+[59.0s docking_ring] tested 15 jumps from x 23-24, y 11 to x 1-12, y 13 and none landed
+[63.9s docking_ring] tested 15 jumps from x 24-32, y 13 to x 15-23, y 13 and none landed
+[63.9s docking_ring] tested 16 jumps from x 24-32, y 13 to x 11-16, y 11 and none landed
+[71.7s docking_ring] tested 15 jumps from x 23-24, y 11 to x 12-15, y 12 and none landed
+[72.1s docking_ring] tested 16 jumps from x 24-32, y 13 to x 12-15, y 12 and none landed
+[72.3s docking_ring] no headway on use defeat root_warden: needs flag docking_ring_seal_10; trying another way
+[73.9s docking_ring] tested 15 jumps from x 33-34, y 13 to x 15-23, y 13 and none landed
+[82.0s docking_ring] tested 15 jumps from x 24-32, y 13 to x 15-23, y 13 and none landed
+[82.0s docking_ring] tested 16 jumps from x 24-32, y 13 to x 11-16, y 11 and none landed
+[86.1s docking_ring] tested 15 jumps from x 23-24, y 11 to x 1-12, y 13 and none landed
+[88.3s docking_ring] tested 15 jumps from x 23-24, y 11 to x 12-15, y 12 and none landed
+[88.8s docking_ring] tested 16 jumps from x 24-32, y 13 to x 12-15, y 12 and none landed
+[92.0s docking_ring] tested 15 jumps from x 33-34, y 13 to x 15-23, y 13 and none landed
+[97.3s docking_ring] no headway on use defeat root_warden: needs flag docking_ring_seal_10; trying another way
+[100.2s docking_ring] tested 15 jumps from x 24-32, y 13 to x 15-23, y 13 and none landed
+[100.3s docking_ring] tested 16 jumps from x 24-32, y 13 to x 11-16, y 11 and none landed
+[106.5s docking_ring] tested 15 jumps from x 23-24, y 11 to x 12-15, y 12 and none landed
+[107.0s docking_ring] tested 16 jumps from x 24-32, y 13 to x 12-15, y 12 and none landed
+[111.0s docking_ring] tested 15 jumps from x 23-24, y 11 to x 1-12, y 13 and none landed
+[113.2s docking_ring] tested 15 jumps from x 33-34, y 13 to x 15-23, y 13 and none landed
+[119.1s docking_ring] tested 15 jumps from x 24-32, y 13 to x 15-23, y 13 and none landed
+[119.2s docking_ring] tested 16 jumps from x 24-32, y 13 to x 11-16, y 11 and none landed
+[122.3s docking_ring] no headway on use defeat root_warden: needs flag docking_ring_seal_10; trying another way
+[127.7s docking_ring] tested 15 jumps from x 23-24, y 11 to x 12-15, y 12 and none landed
+[128.1s docking_ring] tested 16 jumps from x 24-32, y 13 to x 12-15, y 12 and none landed
+[132.2s docking_ring] tested 15 jumps from x 23-24, y 11 to x 1-12, y 13 and none landed
+[135.8s docking_ring] tested 15 jumps from x 24-32, y 13 to x 15-23, y 13 and none landed
+[135.8s docking_ring] tested 16 jumps from x 24-32, y 13 to x 11-16, y 11 and none landed

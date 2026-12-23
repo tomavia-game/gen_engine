@@ -1,0 +1,127 @@
+{
+  "slug": "derelict-nine",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1798051856012,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "va5wchijmeyafrfm",
+  "intakeMs": 4150,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": true,
+  "controls": {
+    "asked": {
+      "preset": "wasd"
+    },
+    "steps": [
+      {
+        "did": "keyboard layout wasd",
+        "status": ""
+      }
+    ],
+    "kind": "side",
+    "summary": "The usual controls",
+    "status": "",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"view\"",
+    "no question \"structure\""
+  ],
+  "answers": {
+    "length": "long",
+    "difficulty": "standard",
+    "genre": "metroidvania_lite",
+    "combat": "ranged",
+    "progression": "abilities",
+    "narrative": "some",
+    "tone": "spooky"
+  },
+  "buildStartedAt": 1798051868600,
+  "startBody": {
+    "answers": {
+      "genre": "metroidvania_lite",
+      "combat": "ranged",
+      "progression": "abilities",
+      "length": "long",
+      "difficulty": "standard",
+      "narrative": "some",
+      "tone": "spooky"
+    },
+    "review": true
+  },
+  "controlsSent": null,
+  "changesSent": 1,
+  "finishedAt": 1798052039288,
+  "shots": {
+    "asked": 0,
+    "uploaded": 0,
+    "status": []
+  },
+  "status": "failed",
+  "gameId": "szkfs5yycyq8p559",
+  "cost": {
+    "usd": 1.43,
+    "tokensIn": 365940,
+    "tokensOut": 30735,
+    "images": 8
+  },
+  "error": "We could not make the jumps, hazards, gauntlets and climbs and the locked doors in Docking Ring, Hydro Bay, Cargo Shaft and Med Lab playable, so we stopped instead of giving you a single Reactor Core. Try again, or ask for a shorter or easier game.",
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3317
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 37922
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 14036
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 13816
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "failed",
+      "note": "Finding art"
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "failed",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "failed",
+      "note": "Softening the fights"
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "pending"
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 170688
+}
