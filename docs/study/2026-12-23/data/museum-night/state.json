@@ -1,0 +1,166 @@
+{
+  "slug": "museum-night",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1798051689505,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "99drg7h9wcthrfcw",
+  "intakeMs": 4651,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": true,
+  "controls": {
+    "asked": {
+      "preset": "wasd"
+    },
+    "steps": [
+      {
+        "did": "keyboard layout wasd",
+        "status": ""
+      }
+    ],
+    "kind": "top",
+    "summary": "The usual controls",
+    "status": "",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"view\"",
+    "no question \"structure\"",
+    "no question \"combat\""
+  ],
+  "answers": {
+    "length": "standard",
+    "difficulty": "standard",
+    "genre": "stealth_puzzle",
+    "progression": "story",
+    "narrative": "rich",
+    "tone": "mysterious"
+  },
+  "buildStartedAt": 1798051701057,
+  "startBody": {
+    "answers": {
+      "genre": "stealth_puzzle",
+      "progression": "story",
+      "length": "standard",
+      "difficulty": "standard",
+      "narrative": "rich",
+      "tone": "mysterious"
+    },
+    "review": true
+  },
+  "controlsSent": null,
+  "changesSent": 1,
+  "changesShown": "What we changed to make it playable\n\nThe game differs from what you asked for in these ways:\n\nYou asked for \"Security Cameras sweep beams on a rhythm you must time\"; the game has no enemy of that kind.\nThe way to \"Glass Roof\" no longer needs the The Lantern Girl: it was opened to make the game playable.\n\"Grand Galleries\" was made simpler to make the game playable: it lost its maze.\n\"Lower Vault\" was made simpler to make the game playable: it lost its maze.\n\"Steal back The Lantern Girl\" lost a step to make the game playable: \"Choose the fate of The Lantern Girl\".\nYou asked for no fighting: the Floor Polisher and three other creatures that could hurt you were taken out.\nGuards can still hurt you if they catch you: sneaking past them is the game.\n\"Night Guard\" hits softer than written (much less damage each hit): the playtest found it too hard for the difficulty you chose.",
+  "play": {
+    "playNowShown": true,
+    "titleShown": true,
+    "titleMs": 750,
+    "creator": {
+      "reviseButton": true,
+      "controlsSave": true,
+      "inGallery": true,
+      "galleryNote": true,
+      "contentNotice": false,
+      "privateTag": false
+    },
+    "reviseLabel": "Edit game, 3 of 3 edits left",
+    "published": true,
+    "version": 1
+  },
+  "published": true,
+  "version": 1,
+  "finishedAt": 1798051851566,
+  "shots": {
+    "asked": 1,
+    "uploaded": 1,
+    "status": [
+      200
+    ],
+    "askedAt": 1798051795749,
+    "started": {
+      "status": 200,
+      "afterAskMs": 268
+    }
+  },
+  "status": "done",
+  "gameId": "g27hhkah6dq2dmqn",
+  "cost": {
+    "usd": 1.2223,
+    "tokensIn": 298807,
+    "tokensOut": 22496,
+    "images": 7
+  },
+  "changes": [
+    "You asked for \"Security Cameras sweep beams on a rhythm you must time\"; the game has no enemy of that kind.",
+    "The way to \"Glass Roof\" no longer needs the The Lantern Girl: it was opened to make the game playable.",
+    "\"Grand Galleries\" was made simpler to make the game playable: it lost its maze.",
+    "\"Lower Vault\" was made simpler to make the game playable: it lost its maze.",
+    "\"Steal back The Lantern Girl\" lost a step to make the game playable: \"Choose the fate of The Lantern Girl\".",
+    "You asked for no fighting: the Floor Polisher and three other creatures that could hurt you were taken out.",
+    "Guards can still hurt you if they catch you: sneaking past them is the game.",
+    "\"Night Guard\" hits softer than written (much less damage each hit): the playtest found it too hard for the difficulty you chose."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3902
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 34627
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 17870
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 14816
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 39043
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 21502
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 21132
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 36969
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 150509
+}

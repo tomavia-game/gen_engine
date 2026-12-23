@@ -1,0 +1,16 @@
+{
+  "id": "g27hhkah6dq2dmqn",
+  "title": "The Lantern Girl",
+  "tagline": "Sneak through a night museum, open the vault, and bring your grandmother's painting home.",
+  "synopsis": "You are Margo Vale, a retired thief in her sixties pulling one last quiet job. Use Sprint and Dash to slip past Night Guards and Security Cameras, collect Key Cards to open each gallery, and light the dark Lower Vault with your Vault Lantern. Then reach the Glass Roof and decide where the painting belongs.",
+  "view": "top",
+  "render": "2d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/g27hhkah6dq2dmqn/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/g27hhkah6dq2dmqn/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/g27hhkah6dq2dmqn/a/d082c87ff0-titlecard.jpg",
+  "published": true,
+  "createdAt": 1798051832920,
+  "difficulty": "standard",
+  "contentVersion": 1
+}
