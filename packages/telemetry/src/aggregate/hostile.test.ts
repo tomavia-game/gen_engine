@@ -185,7 +185,7 @@ describe("closed sets", () => {
     const stuck = batch.ev.filter((e) => e.e === "stuck");
     expect(stuck.slice(1)).toEqual([
       { e: "stuck", t: 13, a: AREA, x: 2, y: 2, how: "pushing", dt: 10_800, mv: 100, p: ["jump"] },
-      { e: "stuck", t: 13, a: AREA, x: 2, y: 2, how: "far", dt: 1 },
+      { e: "stuck", t: 13, a: AREA, x: 2, y: 2, gx: AREA_W - 1, gy: AREA_H - 1, ga: AREA, gout: true, how: "far", dt: 1 },
     ]);
     expect(batch.ev.filter((e) => e.e === "quit").slice(1)).toEqual([
       { e: "quit", t: 14, played: 1, how: "closed" },
