@@ -159,6 +159,24 @@ export interface GameCheck {
   codes?: string[];
 }
 
+export interface VariantMark {
+  set: string;
+  key: string;
+  label: string;
+  tag: string;
+  name: string;
+  question: string;
+  note?: string;
+}
+
+export interface VariantSetView {
+  set: string;
+  name: string;
+  tag: string;
+  question: string;
+  games: GameRecord[];
+}
+
 export interface GameRecord {
   id: string;
   title: string;
@@ -181,6 +199,7 @@ export interface GameRecord {
   check?: GameCheck;
   revisions?: import("./revision").RevisionInfo;
   difficulty?: import("./human").Difficulty;
+  variant?: VariantMark;
 }
 
 export interface GameBundle {
