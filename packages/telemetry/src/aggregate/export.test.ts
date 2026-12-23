@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { TelemetryBatch } from "@gen/spec";
-import { parseCalibration, parseGameSummary, parseLessons, parseTelemetryIndex } from "@gen/spec";
+import { parseCalibration, parseGameSummary, parseGameTraces, parseLessons, parseTelemetryIndex, traceEvents } from "@gen/spec";
 import { canonical, newGameAcc, type GameAcc } from "./acc";
 import { PositionMismatch, memoryFs, runExport as runWith, startCursor, utcDay, type ExportFs, type ExportOptions, type PendingStore, type RawSource } from "./export";
 import { SAMPLE_GAME, closedFor, foldThrough, synthNewSender, synthSessions, totalPlay, type SynthGame } from "./testing";
@@ -159,22 +159,27 @@ describe("runExport", () => {
     expect((city.acc as { versions: Record<string, { batches: number }> }).versions["1"]!.batches).toBe(expected.versions["1"]!.batches);
   });
 
-  it("does not count twice after a run that failed before writing its state", async () => {
+  it("gives the files of one clean run after a run that failed at any of its writes and was never pushed", async () => {
     const fs = memoryFs();
     await runExport({ source: sourceOf(DATA.slice(0, 40)), dir: DIR, now: END, fs });
-    const failing: ExportFs = {
-      ...fs,
-      write: async (p, t) => {
-        if (p.endsWith("state.json")) throw new Error("disk full");
-        await fs.write(p, t);
-      },
-    };
-    await expect(runExport({ source: sourceOf(DATA.slice(0, 70)), dir: DIR, now: END, fs: failing })).rejects.toThrow("disk full");
-    const r = await runExport({ source: sourceOf(DATA), dir: DIR, now: END, fs });
-    expect(r.read + r.skipped).toBe(DATA.length - 40);
-    const ref = memoryFs();
-    await runExport({ source: sourceOf(DATA), dir: DIR, now: END, fs: ref });
-    expect(totalPlay(fs.files, DIR)).toEqual(totalPlay(ref.files, DIR));
+    const pushed = new Map(fs.files);
+    const clean = memoryFs(new Map(pushed));
+    let writes = 0;
+    const counting: ExportFs = { ...clean, write: async (p, t) => { writes++; await clean.write(p, t); } };
+    await runExport({ source: sourceOf(DATA), dir: DIR, now: END, fs: counting });
+    expect(writes).toBeGreaterThan(9);
+    expect([...clean.files.keys()].filter((k) => k.startsWith("/t/traces/"))).toHaveLength(2);
+    for (let bad = 1; bad <= writes; bad++) {
+      const broken = memoryFs(new Map(pushed));
+      let n = 0;
+      const failing: ExportFs = { ...broken, write: async (p, t) => { if (++n === bad) throw new Error("disk full"); await broken.write(p, t); } };
+      await expect(runExport({ source: sourceOf(DATA.slice(0, 70)), dir: DIR, now: END, fs: failing })).rejects.toThrow("disk full");
+      const next = memoryFs(new Map(pushed));
+      next.files.set("/t/pending/cursor.json", broken.files.get("/t/pending/cursor.json")!);
+      const r = await runExport({ source: sourceOf(DATA), dir: DIR, now: END, fs: next });
+      expect(r.read + r.skipped).toBe(DATA.length - 40);
+      expect(next.files, `write ${bad}`).toEqual(clean.files);
+    }
   });
 
   it("writes real files through Node's file system", async () => {
@@ -184,7 +189,8 @@ describe("runExport", () => {
     const dir = await mkdtemp(join(tmpdir(), "telemetry-export-"));
     try {
       const r = await runExport({ source: sourceOf(DATA), dir, now: END, baselines: async () => null });
-      expect(r.wrote.length).toBe(7);
+      expect(r.wrote.length).toBe(9);
+      expect((await readdir(join(dir, "traces"))).sort()).toEqual(["citygame7.json", "gamealpha1.json"]);
       expect((await readdir(join(dir, "games"))).sort()).toEqual(["citygame7.json", "gamealpha1.json"]);
       expect(JSON.parse(await readFile(join(dir, "state.json"), "utf8")).cursor).toEqual({ day: utcDay(DATA[DATA.length - 1]!.receivedAt), key: "" });
       expect(JSON.parse(await readFile(join(dir, "pending", "cursor.json"), "utf8")).cursor.key).toBe(DATA[DATA.length - 1]!.key);
@@ -199,7 +205,6 @@ function memoryPending(): PendingStore & { map: Map<string, GameAcc> } {
   return {
     map,
     async load(g) { return map.has(g) ? structuredClone(map.get(g)!) : null; },
-    async save(g, acc) { map.set(g, structuredClone(acc)); },
     async remove(g) { map.delete(g); },
   };
 }
@@ -211,102 +216,58 @@ function rowsOf(batches: TelemetryBatch[], start: number): Row[] {
   });
 }
 
-describe("games under the floor", () => {
+describe("a game's file from its first play", () => {
   const batches = synthSessions(SAMPLE_GAME, 3, 21);
   const ids = [...new Set(batches.map((b) => b.s))];
   const of = (i: number) => batches.filter((b) => b.s === ids[i]);
 
-  it("leave no trace but state.json until the third session, then appear with all three", async () => {
+  it("one person's play writes the game's file, its traces with the events in order and its index row; lessons and calibration stay empty", async () => {
     const fs = memoryFs();
-    const pending = memoryPending();
-    const early = rowsOf([...of(0), ...of(1)], T0);
-    const r1 = await runExport({ source: sourceOf(early), dir: DIR, now: T0 + DAY, fs, pending });
-    expect(r1.games).toEqual([]);
-    expect(r1.pending).toEqual(["gamealpha1"]);
-    expect([...fs.files.keys()].filter((k) => !k.startsWith("/t/pending/"))).toEqual(["/t/state.json"]);
-    expect(pending.map.get("gamealpha1")!.versions["1"]!.began).toBe(2);
-    fs.files.delete("/t/state.json");
-    await runExport({ source: sourceOf(early), dir: DIR, now: T0 + DAY, fs, pending });
-    expect(pending.map.get("gamealpha1")!.versions["1"]!.began).toBe(2);
-
-    const all = [...early, ...rowsOf(of(2), T0 + 2 * DAY)];
-    const r2 = await runExport({ source: sourceOf(all), dir: DIR, now: T0 + 3 * DAY, fs, pending });
-    expect(r2.games).toEqual(["gamealpha1"]);
-    expect(pending.map.get("gamealpha1")).toMatchObject({ versions: {}, base: 1 });
+    const play = of(0);
+    const r = await runExport({ source: sourceOf(rowsOf(play, T0)), dir: DIR, now: T0 + DAY, fs });
+    expect(r.games).toEqual(["gamealpha1"]);
     const game = parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!;
-    expect(game.fared.sessions).toBe(3);
+    expect(game.fared).toMatchObject({ sessions: 1, people: 1, confidence: "low" });
     expect(game.heat.length).toBe(1);
-    const direct = newGameAcc("gamealpha1");
-    for (const b of batches) foldBatch(direct, b);
-    expect(game.acc).toEqual(canonical(direct));
-    expect(parseTelemetryIndex(JSON.parse(fs.files.get("/t/index.json")!)).games.map((g) => g.game)).toEqual(["gamealpha1"]);
+    const traces = parseGameTraces(JSON.parse(fs.files.get("/t/traces/gamealpha1.json")!))!;
+    expect(traces).toMatchObject({ game: "gamealpha1", epoch: 1, version: 1, kind: "top", difficulty: "standard", rotated: 0 });
+    expect(traces.sessions).toHaveLength(1);
+    expect(traceEvents(traces.sessions[0]!)).toEqual(play.flatMap((b) => b.ev));
+    expect(parseTelemetryIndex(JSON.parse(fs.files.get("/t/index.json")!)).games).toMatchObject([{ game: "gamealpha1", sessions: 1, confidence: "low" }]);
+    expect(parseLessons(JSON.parse(fs.files.get("/t/lessons.json")!))).toMatchObject({ sessions: 0, games: 0, lessons: [] });
+    expect(parseCalibration(JSON.parse(fs.files.get("/t/calibration.json")!))).toMatchObject({ sessions: 0, games: 0, steps: [], bosses: [], falls: [], pace: {} });
+    expect([...fs.files.keys()].filter((k) => k.startsWith("/t/pending/")).sort()).toEqual(["/t/pending/cursor.json", "/t/pending/sessions.json"]);
   });
 
-  it("a released file changes only when three new people have arrived, never by one person's play (review m2-telemetry M2)", async () => {
-    const fs = memoryFs();
-    const first = synthSessions(SAMPLE_GAME, 4, 31);
-    const later = synthSessions(SAMPLE_GAME, 3, 32);
-    const sid = [...new Set(later.map((b) => b.s))];
-    const day = (n: number) => T0 + n * DAY;
-    let data = rowsOf(first, T0);
-    const r1 = await runExport({ source: sourceOf(data), dir: DIR, now: day(1), fs });
-    expect(r1.games).toEqual(["gamealpha1"]);
-    const committed = () => [...fs.files.entries()].filter(([k]) => !k.includes("/pending/") && !k.endsWith("/state.json")).sort();
-    const before = committed();
-    const file1 = parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!;
-    expect(file1.releases).toBe(1);
-
-    data = [...data, ...rowsOf(later.filter((b) => b.s === sid[0]), day(2))];
-    const r2 = await runExport({ source: sourceOf(data), dir: DIR, now: day(3), fs });
-    expect(r2.read).toBeGreaterThan(0);
-    expect(r2.games).toEqual([]);
-    expect(r2.pending).toEqual(["gamealpha1"]);
-    expect(r2.wrote).toEqual(["state.json"]);
-    expect(committed()).toEqual(before);
-    data = [...data, ...rowsOf(later.filter((b) => b.s === sid[1]), day(4))];
-    const r3 = await runExport({ source: sourceOf(data), dir: DIR, now: day(5), fs });
-    expect(r3.games).toEqual([]);
-    expect(committed()).toEqual(before);
-    data = [...data, ...rowsOf(later.filter((b) => b.s === sid[2]), day(6))];
-    const r4 = await runExport({ source: sourceOf(data), dir: DIR, now: day(7), fs });
-    expect(r4.games).toEqual(["gamealpha1"]);
-    const file2 = parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!;
-    expect(file2.releases).toBe(2);
-    expect(file2.fared.sessions).toBe(7);
-    expect(file2.fared.people! - file1.fared.people!).toBe(3);
-    const direct = newGameAcc("gamealpha1");
-    for (const b of [...first, ...later]) foldBatch(direct, b);
-    expect(file2.acc).toEqual(canonical(direct));
-  });
-
-  it("a play on another version does not ride along with a release: each version needs its own three new people (review m2-telemetry-tip2, MJ2)", async () => {
+  it("changes with every new play, of any version, and keeps nothing back", async () => {
     const fs = memoryFs();
     const v1: SynthGame = { ...SAMPLE_GAME, version: 1 };
     const v2: SynthGame = { ...SAMPLE_GAME, version: 2 };
-    const opts = { dir: DIR, fs, epochs: async () => [1, 2] as const };
-    const held = () => JSON.parse(fs.files.get("/t/pending/gamealpha1.json")!) as GameAcc;
-    const file = () => parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!.acc as GameAcc;
-    let data = rowsOf(synthSessions(v1, 4, 61), T0);
-    await runExport({ ...opts, source: sourceOf(data), now: T0 + DAY });
-    const v1Before = file().versions["1"]!;
-    const straggler = synthSessions(v1, 1, 62);
-    data = [...data, ...rowsOf([...synthSessions(v2, 3, 63), ...straggler], T0 + 2 * DAY)];
-    const r = await runExport({ ...opts, source: sourceOf(data), now: T0 + 3 * DAY });
-    expect(r.games).toEqual(["gamealpha1"]);
-    expect(file().versions["2"]!.people).toBe(3);
-    expect(file().versions["1"]).toEqual(v1Before);
-    expect(Object.keys(held().versions)).toEqual(["1"]);
-    expect(held().versions["1"]).toMatchObject({ began: 1, people: 1 });
-    expect(r.pending).toEqual(["gamealpha1"]);
-    data = [...data, ...rowsOf(synthSessions(v1, 1, 64), T0 + 4 * DAY)];
-    const r2 = await runExport({ ...opts, source: sourceOf(data), now: T0 + 5 * DAY });
-    expect(r2.games).toEqual([]);
-    expect(file().versions["1"]).toEqual(v1Before);
-    data = [...data, ...rowsOf(synthSessions(v1, 1, 65), T0 + 6 * DAY)];
-    const r3 = await runExport({ ...opts, source: sourceOf(data), now: T0 + 7 * DAY });
-    expect(r3.games).toEqual(["gamealpha1"]);
-    expect(file().versions["1"]!.people! - v1Before.people!).toBe(3);
-    expect(held().versions).toEqual({});
+    const steps = [synthSessions(v1, 4, 61), synthSessions(v1, 1, 62), [...synthSessions(v2, 1, 63), ...synthSessions(v1, 1, 64)]];
+    const direct = newGameAcc("gamealpha1");
+    let data: Row[] = [];
+    for (const [n, batches] of steps.entries()) {
+      data = [...data, ...rowsOf(batches, T0 + 2 * n * DAY)];
+      for (const b of batches) foldBatch(direct, b);
+      const r = await runExport({ source: sourceOf(data), dir: DIR, now: T0 + (2 * n + 1) * DAY, fs, epochs: async () => [1, 2] });
+      expect(r.games).toEqual(["gamealpha1"]);
+      const file = parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!;
+      expect(file.releases).toBe(n + 1);
+      expect(file.acc).toEqual(canonical(direct));
+    }
+    expect(fs.files.has("/t/pending/gamealpha1.json")).toBe(false);
+    const file = parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!;
+    expect(file.fared).toMatchObject({ version: 2, epoch: 2, sessions: 1 });
+    expect(file.all.sessions).toBe(7);
+  });
+
+  it("counts a person at whatever batch the route marked, and a session at its first", async () => {
+    const fs = memoryFs();
+    const play = of(0);
+    expect(play.length).toBeGreaterThan(1);
+    const late = rowsOf([play[1]!, play[0]!, ...play.slice(2)], T0).map((r, i) => ({ ...r, newSender: i === 0 }));
+    await runExport({ source: sourceOf(late), dir: DIR, now: T0 + DAY, fs });
+    expect(parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!.fared).toMatchObject({ sessions: 1, people: 1 });
   });
 
   it("commits the day it read to and never the key, which holds the minute a batch arrived", async () => {
@@ -445,20 +406,62 @@ describe("games under the floor", () => {
     expect(broken.files.has("/t/state.json")).toBe(false);
   });
 
-  it("drops held play that a lost run already released into the file, instead of counting it twice", async () => {
+  const heldAcc = (sessions: TelemetryBatch[], base: number): GameAcc => {
+    const acc = newGameAcc("gamealpha1");
+    for (const b of sessions) foldBatch(acc, b);
+    return { ...acc, seen: { day: "2026-12-09", key: "k" }, base };
+  };
+
+  it("play held back before every play was released comes out in the first run, also with no new play, and its entry is removed", async () => {
     const fs = memoryFs();
     const pending = memoryPending();
-    const data = rowsOf(synthSessions(SAMPLE_GAME, 2, 35), T0);
-    await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs, pending });
-    const stale = structuredClone(pending.map.get("gamealpha1")!);
-    const more = [...data, ...rowsOf(synthSessions(SAMPLE_GAME, 2, 36), T0 + 2 * DAY)];
-    const r2 = await runExport({ source: sourceOf(more), dir: DIR, now: T0 + 3 * DAY, fs, pending });
-    expect(r2.games).toEqual(["gamealpha1"]);
-    pending.map.set("gamealpha1", stale);
-    const third = [...more, ...rowsOf(synthSessions(SAMPLE_GAME, 3, 37), T0 + 4 * DAY)];
-    const r3 = await runExport({ source: sourceOf(third), dir: DIR, now: T0 + 5 * DAY, fs, pending });
-    expect(r3.problems.join(" ")).toMatch(/belong to an earlier release of its file; all of them are dropped, also of versions that were not released/);
-    expect(parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!.fared.sessions).toBe(7);
+    const held = [...of(0), ...of(1)];
+    pending.map.set("gamealpha1", heldAcc(held, 0));
+    pending.map.set("citygame7", { ...newGameAcc("citygame7"), seen: null, base: 3 });
+    const heldGames = async () => ["citygame7", "gamealpha1", "neverplayed1"];
+    const r = await runExport({ source: sourceOf([]), dir: DIR, now: T0 + DAY, fs, pending, heldGames });
+    expect(r).toMatchObject({ games: ["gamealpha1"], heldReleased: ["gamealpha1"], read: 0 });
+    const file = parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!;
+    const direct = newGameAcc("gamealpha1");
+    for (const b of held) foldBatch(direct, b);
+    expect(file.acc).toEqual(canonical(direct));
+    expect(pending.map.size).toBe(0);
+    expect(parseTelemetryIndex(JSON.parse(fs.files.get("/t/index.json")!)).games).toMatchObject([{ game: "gamealpha1", sessions: 2 }]);
+    const again = await runExport({ source: sourceOf([]), dir: DIR, now: T0 + 2 * DAY, fs, pending, heldGames });
+    expect(again.wrote).toEqual([]);
+  });
+
+  it("held play and new play of one game are released together", async () => {
+    const fs = memoryFs();
+    const pending = memoryPending();
+    pending.map.set("gamealpha1", heldAcc(of(0), 0));
+    const r = await runExport({ source: sourceOf(rowsOf(of(1), T0)), dir: DIR, now: T0 + DAY, fs, pending });
+    expect(r.heldReleased).toEqual(["gamealpha1"]);
+    expect(parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!.fared).toMatchObject({ sessions: 2, people: 2 });
+    expect(pending.map.size).toBe(0);
+  });
+
+  it("held play that is still stored after its release was pushed is removed, not counted twice", async () => {
+    const fs = memoryFs();
+    const pending = memoryPending();
+    const held = heldAcc(of(0), 0);
+    pending.map.set("gamealpha1", held);
+    const heldGames = async () => ["gamealpha1"];
+    await runExport({ source: sourceOf([]), dir: DIR, now: T0 + DAY, fs, pending, heldGames });
+    const file = fs.files.get("/t/games/gamealpha1.json");
+    pending.map.set("gamealpha1", held);
+    const r = await runExport({ source: sourceOf([]), dir: DIR, now: T0 + 2 * DAY, fs, pending, heldGames });
+    expect(r.problems.join(" ")).toMatch(/belong to an earlier release of its file, which holds them already; they are removed/);
+    expect(r.wrote).toEqual([]);
+    expect(fs.files.get("/t/games/gamealpha1.json")).toBe(file);
+    expect(pending.map.size).toBe(0);
+  });
+
+  it("stops when the held play cannot be read from the store, so nothing of it is lost", async () => {
+    const fs = memoryFs();
+    const pending: PendingStore = { ...memoryPending(), load: async () => { throw new Error("throttled"); } };
+    await expect(runExport({ source: sourceOf(rowsOf(of(0), T0)), dir: DIR, now: T0 + DAY, fs, pending })).rejects.toThrow("throttled");
+    expect(fs.files.size).toBe(0);
   });
 
   it("stops at the row budget with the cursor on the last row read, and the next runs work the backlog off", async () => {
@@ -481,19 +484,6 @@ describe("games under the floor", () => {
     const whole = await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs: ref });
     expect(whole.more).toBe(false);
     expect(totalPlay(fs.files, DIR)).toEqual(totalPlay(ref.files, DIR));
-  });
-
-  it("are kept in dir/pending/ without a pending store, and left out of the index", async () => {
-    const fs = memoryFs();
-    const other = synthSessions(CITY, 5, 3);
-    await runExport({ source: sourceOf(rowsOf([...of(0), ...other], T0)), dir: DIR, now: T0 + DAY, fs });
-    expect(fs.files.has("/t/pending/gamealpha1.json")).toBe(true);
-    expect(fs.files.has("/t/games/gamealpha1.json")).toBe(false);
-    expect(fs.files.has("/t/games/citygame7.json")).toBe(true);
-    expect(fs.files.get("/t/index.json")).not.toContain("gamealpha1");
-    expect(fs.files.get("/t/calibration.json")!).not.toContain("gamealpha1");
-    expect(JSON.parse(fs.files.get("/t/index.json")!).games.map((g: { game: string; confidence: string }) => [g.game, g.confidence])).toEqual([["citygame7", "low"]]);
-    expect(JSON.parse(fs.files.get("/t/calibration.json")!).games).toBe(0);
   });
 });
 
@@ -534,6 +524,8 @@ describe("what the files may contain", () => {
     const bad: string[] = [];
     const walk = (v: unknown, key: string, path: string) => {
       if (PROSE.has(key) || key === "cursor") return;
+      if (key === "id" && /^[0-9a-f]{12}$/.test(String(v))) return;
+      if (key === "seqs" && /^\d+(-\d+)?(,\d+(-\d+)?)*$/.test(String(v))) return;
       if (typeof v === "string") { if (!allowed(v)) bad.push(`${path}=${v}`); }
       else if (Array.isArray(v)) v.forEach((x, i) => walk(x, key, `${path}[${i}]`));
       else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) { if (!allowed(k)) bad.push(`${path}.${k}`); walk(x, k, `${path}.${k}`); }
