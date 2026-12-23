@@ -31,6 +31,7 @@ import type { SlotNeed } from "./slots";
 import { entityNeeds, type Candidate } from "./offline";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
 import { fitsKind, kindOf } from "./kind";
+import { standing } from "./culture";
 import { attributesAgree, coloursAgree } from "../reference/attributes";
 
 /** Proven art: the share of look words two descriptions have in common (Dice), and at least this many shared words. */
@@ -176,6 +177,7 @@ export class ReferenceUse {
       // A proven asset of another kind than the look names never takes the slot (issue #56: nothing clears a wrong kind but the right kind).
       const kind = kindOf(need);
       if (kind && !fitsKind(proven.asset, kind) && cur?.slot.asset) continue;
+      if (standing(proven.asset, need) === "foreign" && cur?.slot.asset) continue;
       taken.add(proven.art.asset);
       const own = cur?.candidates.find((c) => c.asset.id === proven.asset.id);
       const first: Candidate = own ?? { asset: proven.asset, text: cur?.candidates[0]?.text ?? 0, score: cur?.candidates[0]?.score ?? 0 };

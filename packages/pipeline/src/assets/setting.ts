@@ -50,9 +50,29 @@ const HINTS: [Setting, RegExp][] = [
   ["scifi", /\b(neon|futures?|space|planets?)\b/],
 ];
 
+// The game's own description of itself. The tone line is left out: "a mild spooky edge at night" is a mood, not a place.
+const ownWords = (spec: GameSpec) => [spec.meta.title, spec.meta.tagline, spec.meta.synopsis, spec.player.look.tags].join(" ").toLowerCase();
+
+function namedSettings(spec: GameSpec): Set<Setting> {
+  const words = ownWords(spec);
+  const named = new Set<Setting>();
+  for (const [s, re] of WORDS) if (re.test(words)) named.add(s);
+  // A game set aboard a station names science fiction as plainly as any word on the list ("a neon ring station").
+  if (onStation(spec)) named.add("scifi");
+  return named;
+}
+
 /** The score of a word that names a setting, and of one that only hints at it. */
 const NAMED = 3;
 const HINTED = 1;
+
+const AGES: Setting[] = ["frontier", "medieval", "wasteland", "scifi", "modern"];
+
+export function otherAges(spec: GameSpec): Setting[] {
+  const own = settingOf(spec);
+  if (!own || !AGES.includes(own) || !namedSettings(spec).has(own)) return [];
+  return AGES.filter((s) => s !== own && !(own === "scifi" && s === "modern"));
+}
 
 export function settingOf(spec: GameSpec): Setting | undefined {
   // Aboard a station nothing outvotes science fiction (#146): a ring station whose six districts are written as city,
@@ -61,12 +81,8 @@ export function settingOf(spec: GameSpec): Setting | undefined {
   const score = new Map<Setting, number>();
   const add = (s: Setting, n: number) => score.set(s, (score.get(s) ?? 0) + n);
   for (const r of spec.regions) for (const [s, n] of Object.entries(BIOME_VOTES[r.biome] ?? {})) add(s as Setting, n);
-  // The game's own description of itself. The tone line is left out: "a mild spooky edge at night" is a mood, not a place.
-  const words = [spec.meta.title, spec.meta.tagline, spec.meta.synopsis, spec.player.look.tags].join(" ").toLowerCase();
-  const named = new Set<Setting>();
-  for (const [s, re] of WORDS) if (re.test(words)) named.add(s);
-  // A game set aboard a station names science fiction as plainly as any word on the list ("a neon ring station").
-  if (onStation(spec)) named.add("scifi");
+  const words = ownWords(spec);
+  const named = namedSettings(spec);
   for (const s of named) add(s, NAMED);
   for (const [s, re] of HINTS) if (!named.has(s) && re.test(words)) add(s, HINTED);
   const ranked = [...score].sort((a, b) => b[1] - a[1]);
