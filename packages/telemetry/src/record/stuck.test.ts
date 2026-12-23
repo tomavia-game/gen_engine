@@ -18,6 +18,13 @@ describe("stuck classification", () => {
     const p = path(45, (i) => [10 + (i % 2) * 0.1, 10]);
     expect(classify(p.xs, p.ys, 45, 45, null)).toBe("idle");
   });
+  it("pushing: barely moved while a movement input was held half the time or more", () => {
+    const p = path(45, () => [10, 10]);
+    expect(classify(p.xs, p.ys, 45, 45, null, RECORD.pushShare)).toBe("pushing");
+    expect(classify(p.xs, p.ys, 45, 45, null, RECORD.pushShare - 0.01)).toBe("idle");
+    const roaming = path(45, (i) => [10 + 4 * Math.cos(i), 10 + 4 * Math.sin(i)]);
+    expect(classify(roaming.xs, roaming.ys, 45, 45, null, 1)).toBe("circling");
+  });
   it("circling: moved a lot inside a small circle", () => {
     const p = path(45, (i) => [10 + 4 * Math.cos(i), 10 + 4 * Math.sin(i)]);
     expect(classify(p.xs, p.ys, 45, 45, { x: 12, y: 12 })).toBe("circling");
@@ -35,6 +42,12 @@ describe("stuck classification", () => {
 });
 
 describe("stuck windows", () => {
+  it("tells the share of the spell a movement input was held", () => {
+    const w = new StuckWatch();
+    w.progress(0);
+    for (let s = 1; s <= RECORD.stuckFirst; s++) w.sample(s * 60, 5, 5, s % 3 === 0);
+    expect(w.check(RECORD.stuckFirst * 60, null)).toMatchObject({ how: "idle", moving: 33 });
+  });
   it("first after stuckFirst seconds, then doubling windows up to the cap; progress starts over", () => {
     const w = new StuckWatch();
     w.progress(0);
