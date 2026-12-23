@@ -215,8 +215,9 @@ export function variantInput(set: VariantSet, key: string, read: ReadRepo): Vari
   if (set.rules === "current") settleGenVersion(spec);
   const baseTitle = set.title ?? (isObject(base.spec) && isObject(base.spec.meta) && typeof base.spec.meta.title === "string" ? base.spec.meta.title : spec.meta.title);
   const stored = set.rules === "stored" && from.balance ? from.balance : undefined;
-  const hash = createHash("sha256").update(JSON.stringify({ v: 1, spec, assets: from.assets ?? null, balance: stored ?? null })).digest("hex").slice(0, 32);
-  return { spec, ...(from.assets ? { assets: from.assets } : {}), ...(stored ? { balance: stored } : {}), baseTitle, hash };
+  const assets = from.assets ?? base.assets;
+  const hash = createHash("sha256").update(JSON.stringify({ v: 1, spec, assets: assets ?? null, balance: stored ?? null })).digest("hex").slice(0, 32);
+  return { spec, ...(assets ? { assets } : {}), ...(stored ? { balance: stored } : {}), baseTitle, hash };
 }
 
 export interface BuiltVariant {

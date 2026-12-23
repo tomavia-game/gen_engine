@@ -119,9 +119,10 @@ describe("a variant's game", () => {
     const fox = FIXTURES.top_lanternfox!;
     const rewritten = { ...fox, meta: { ...fox.meta, tagline: "A shorter line." } };
     const assets = { base: "https://cdn.example/lib", slots: { player: { asset: "hero" } }, assets: {} };
+    const own = { base: "", slots: { player: { asset: "other_hero" } }, assets: {} };
     const files = memoryFiles({
       "variants/text-fox/c.json": JSON.stringify(rewritten),
-      "variants/text-fox/d.json": JSON.stringify({ spec: rewritten, assets, balance: { "boss.hp": 0.8 } }),
+      "variants/text-fox/d.json": JSON.stringify({ spec: rewritten, assets: own, balance: { "boss.hp": 0.8 } }),
       "docs/study/fox.json": JSON.stringify({ spec: fox, assets, balance: { "boss.hp": 0.5 } }),
     });
     const set = parseSet("text-fox", {
@@ -134,10 +135,12 @@ describe("a variant's game", () => {
     expect(a.baseTitle).toBe(fox.meta.title);
     const c = variantInput(set, "C", files.read);
     expect(c.spec.meta.tagline).toBe("A shorter line.");
-    expect(c.assets).toBeUndefined();
+    expect(c.assets).toEqual(assets);
+    expect(c.balance).toBeUndefined();
     const d = variantInput(set, "D", files.read);
     expect(d.spec.meta).toMatchObject({ tagline: "A shorter line.", difficulty: "relaxed" });
     expect(d.balance).toEqual({ "boss.hp": 0.8 });
+    expect(d.assets).toEqual(own);
     expect(() => variantInput(parseSet("text-fox", { ...CITY, base: { path: "docs/none.json" } }), "A", files.read)).toThrow(/docs\/none\.json does not exist/);
   });
 });

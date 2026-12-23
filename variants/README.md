@@ -50,7 +50,7 @@ A variant:
 | `label` | Plain label, at most 24 characters. |
 | `note` | Optional line under the label on `/variants`, at most 120 characters: what is different, in a player's words. |
 | `patch` | Optional. Merged into the spec after the set's patch. |
-| `spec` | Optional. A file in the set's folder holding a whole spec or bundle that replaces the base for this variant. The set's patch and the variant's patch still apply on top. |
+| `spec` | Optional. A file in the set's folder holding a whole spec or bundle that replaces the base for this variant. The set's patch and the variant's patch still apply on top. A spec without art of its own keeps the art of a base that is a bundle, so the variants of a set look the same. |
 
 A variant with neither `patch` nor `spec` is the base as it is, which gives the owner something to compare against.
 
