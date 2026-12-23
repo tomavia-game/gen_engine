@@ -1927,6 +1927,6 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Seen in:** `museum-night`, eight of eleven landmarks.
 - **Symptom:** landmarks were buildings that have nothing to do with their names, and no report said so.
 - **Root cause:** the named thing was looked for only in the region's own set (the guard of #59 and #231), then any structure of the biome was taken; `unnamedSight` knew the pick was wrong and only reordered; the visual plan left landmarks out. The alternates, which the browser draws by position, were any structure too.
-- **Fix:** `sightCandidates` and `isThing` in `offline.ts`: another plain set, then a building that shares a word with the look, then the place's own sign. `baseCoverage` lists a landmark that is not its name as `poor`.
-- **Check:** `study-f-culture.test.ts` ("landmarks"); the cases of #59 and #231 in `study-a-world.test.ts` and `study-c.test.ts` still hold.
-- **Rule:** when the picker knows its pick is not the thing, it draws a plain marker and says so.
+- **Fix:** `sightCandidates` and `isThing` in `offline.ts`: another plain set (never a `sign`), then a picture of the same kind (a plain building for a building, a jetty for a pier, a gate for a door, a cave mouth for a den in a cave; the words are the table in `sights.ts`), then the top pick alone if it shares a word with the look, then the place's own sign. In a game with a culture a building takes that culture's own building first. `baseCoverage` lists a landmark that is not its name as `poor`.
+- **Check:** `study-f-culture.test.ts` ("landmarks"); `study-f-landmarks.test.ts` holds the stored landmarks a plain sign must not replace; the cases of #59 and #231 in `study-a-world.test.ts` and `study-c.test.ts` still hold.
+- **Rule:** when the picker knows its pick is not the thing, it draws a picture of the same kind, or a plain marker, and says so.
