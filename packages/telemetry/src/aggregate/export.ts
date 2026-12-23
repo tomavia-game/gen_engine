@@ -49,6 +49,7 @@ export interface ExportOptions {
   baselines?: (game: string, version: number) => Promise<Baseline | null>;
   stepKind?: CalibrationOptions["stepKind"];
   baselineKind?: CalibrationOptions["baseline"];
+  pooled?: (game: string) => Promise<boolean>;
   pageSize?: number;
   fs?: ExportFs;
   pending?: PendingStore;
@@ -452,6 +453,8 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
       if (view && humanAtFloor(view.v)) accs.push(acc);
     }
     accs.sort((a, b) => (a.game < b.game ? -1 : 1));
+    const pooled: GameAcc[] = [];
+    for (const acc of accs) if (!opts.pooled || (await opts.pooled(acc.game))) pooled.push(acc);
 
     const baselines: Baselines = dict();
     if (opts.baselines) {
@@ -465,9 +468,9 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
         }
       }
     }
-    const lessons = buildLessons(accs, baselines, opts.now, epochs);
+    const lessons = buildLessons(pooled, baselines, opts.now, epochs);
     const index = buildIndex(accs, opts.now, epochs);
-    const calibration = buildCalibration(accs, baselines, opts.now, { stepKind: opts.stepKind, baseline: opts.baselineKind, epochs });
+    const calibration = buildCalibration(pooled, baselines, opts.now, { stepKind: opts.stepKind, baseline: opts.baselineKind, epochs });
     const robots = candidates.filter((acc) => autoSessions(acc) > 0);
     if (robots.length) {
       const automatedLeftOut = { sessions: robots.reduce((n, acc) => n + autoSessions(acc), 0), games: robots.length };

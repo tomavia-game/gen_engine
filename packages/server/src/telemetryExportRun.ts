@@ -115,6 +115,7 @@ export async function exportTelemetryRun(opts: ExportRunOptions): Promise<Export
     now: opts.now,
     settleMs: opts.settleMs,
     baselines: baselinesFromStorage(storage),
+    pooled: async (game) => !(await storage.getGame(game))?.variant,
     pending,
     sessions,
     cursorStore,
