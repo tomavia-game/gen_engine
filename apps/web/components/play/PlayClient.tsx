@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { TelemetryStatus } from "@gen/runtime";
 import type { GameBundle, GameRecord } from "@gen/spec";
 import { api, ApiError } from "../../lib/api";
 import { getEditToken, getJobEntryForGame, isGalleryNoteSeen, markGalleryNoteSeen } from "../../lib/creator";
@@ -26,6 +27,25 @@ const TELEMETRY = { endpoint: "/api/telemetry", build: process.env.NEXT_PUBLIC_G
 
 const TELEMETRY_NOTE = "This game records anonymous play data (where players go, where they get stuck) to improve future games. You can turn it off in the pause menu.";
 
+const NOT_RECORDED: Record<string, string> = {
+  off: "play data is switched off on this site.",
+  draft: "this game is still a draft.",
+  unpublished: "this game is not published.",
+  session_cap: "this connection has reached today's limit of recorded plays for this game.",
+  game_cap: "this game has reached today's limit of recorded plays.",
+  unknown_game: "the server does not know this game.",
+  switched_off: "you switched play data off.",
+  browser: "your browser asks sites not to track you.",
+};
+
+function recordingLine(s: TelemetryStatus): string | null {
+  if (s.state === "refused" || s.state === "stopped") return `Not recorded: ${NOT_RECORDED[s.why ?? ""] ?? "the server did not keep this play."}`;
+  if (s.state === "waiting") return `Not reaching the server: ${s.queued} ${s.queued === 1 ? "report is" : "reports are"} waiting and will be sent when the connection is back.`;
+  return s.sent > 0 ? `Recording: ${s.sent} ${s.sent === 1 ? "report" : "reports"} sent.` : null;
+}
+
+const isProbe = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("probe") === "1";
+
 export function PlayClient({ initial }: { initial: GameRecord }) {
   const [game, setGame] = useState(initial);
   const [access, setAccess] = useState<Access>(initial.published ? "ok" : "checking");
@@ -33,6 +53,8 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   const [savant, setSavant] = useState(game.model === "savant");
   const [bundle, setBundle] = useState<GameBundle>();
   const [telemetryOn, setTelemetryOn] = useState(false);
+  const [recording, setRecording] = useState<TelemetryStatus>();
+  const telemetry = useMemo(() => ({ ...TELEMETRY, probe: isProbe(), onStatus: setRecording }), []);
   const [loadError, setLoadError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
   const [toast, setToast] = useState<string>();
@@ -168,6 +190,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   }, [game.id]);
   const onSaveControls = useSaveControls(game.id, editToken, reloadGame, flash);
 
+  const recordingText = recording ? recordingLine(recording) : null;
   const isCreator = Boolean(editToken);
   const creator = useCreatorArea({ game, editToken, onNewVersion: setGame });
 
@@ -205,7 +228,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
             balance={bundle.balance}
             gameId={game.id}
             version={game.published ? String(game.version) : "draft"}
-            telemetry={telemetryOn ? TELEMETRY : undefined}
+            telemetry={telemetryOn ? telemetry : undefined}
             onSaveControls={onSaveControls}
             className={styles.player}
           />
@@ -338,7 +361,14 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
 
       {telemetryOn && dataCard && !noteOpen ? (
         <div id="telemetry-card" className={styles.dataCard} role="note" data-testid="telemetry-card">
-          <p>{TELEMETRY_NOTE}</p>
+          <div className={styles.dataCardText}>
+            <p>{TELEMETRY_NOTE}</p>
+            {recording && recordingText ? (
+              <p data-testid="telemetry-status" data-state={recording.state}>
+                {recordingText}
+              </p>
+            ) : null}
+          </div>
           <button type="button" className={styles.dataCardClose} onClick={() => setDataCard(false)} aria-label="Close this notice">
             OK
           </button>
