@@ -3,7 +3,7 @@
  * a freshly generated world, reported as PlaytestResult rows plus issues a
  * repair model can act on (where the bot got stuck, on what, and why).
  */
-import type { BuiltWorld, GameSpec, Issue } from "@gen/spec";
+import type { BuiltWorld, Difficulty, GameSpec, Issue } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import type { VerifyStage } from "../pipeline";
 import { Bot, type PlaytestRun, type Wallet } from "./bot";
@@ -14,6 +14,8 @@ import { carelessPushes } from "./careless";
 import { permadeathIssues } from "./permadeath";
 import { OPENING_SECONDS, openingIssues } from "./opening";
 import { keepOf } from "./keep";
+import { namedGoods, shopPriceIssues } from "./human/shops";
+import { keepOrder } from "./world";
 import { enemyCost, hazardFalls, hazardWords, regionTally } from "./hurt";
 
 export interface PlayOptions {
@@ -184,6 +186,37 @@ export function shopIssues(spec: GameSpec, wallet: Wallet, opts: { fix: boolean 
   return out;
 }
 
+const SHOP_SKILL = { relaxed: "low", standard: "mid", tough: "high" } as const;
+
+export function namedPrices(spec: GameSpec, wallets: readonly { who: string; wallet: Wallet; won: boolean }[], difficulty: Difficulty): Issue[] {
+  const best = new Map<string, { price: number; found: Issue }>();
+  const at = (s: GameSpec, path: string) => { const m = /^npcs\[(\d+)\]\.shop\[(\d+)\]/.exec(path)!; return { ni: Number(m[1]), good: s.npcs[Number(m[1])]!.shop[Number(m[2])]! }; };
+  for (const w of wallets) {
+    const trial = structuredClone(spec);
+    for (const found of shopPriceIssues(trial, w.wallet, { difficulty, who: w.who, fix: true, won: true })) {
+      if (!found.fixed || found.code !== "human.shop_named") continue;
+      const { ni, good } = at(trial, found.path);
+      const met = w.wallet.marks.findIndex((m) => m.kind === "region" && m.id === spec.npcs[ni]!.region);
+      if (!w.won && !w.wallet.marks.slice(met + 1).some((m) => m.kind === "boss")) continue;
+      const price = good.price;
+      if (price < (best.get(found.path)?.price ?? Infinity)) best.set(found.path, { price, found });
+    }
+  }
+  const out: Issue[] = [];
+  const was = spec.npcs.map((n) => n.shop.map((e) => e.price));
+  for (const [path, { price, found }] of best) {
+    const { good } = at(spec, path);
+    if (good.price <= price) continue;
+    good.price = price;
+    out.push({ ...found, code: "playtest.shop_unaffordable", severity: "warn" });
+  }
+  for (const [path, { price }] of best) {
+    const { ni, good } = at(spec, path);
+    out.push(...keepOrder(spec, ni, was[ni]!, was[ni]![spec.npcs[ni]!.shop.indexOf(good)]!, price, "playtest.shop_unaffordable"));
+  }
+  return out;
+}
+
 export const playtestStage: VerifyStage = {
   name: "playtest",
   kind: "dynamic",
@@ -213,6 +246,19 @@ export const playtestStage: VerifyStage = {
       const shops = shopIssues(fixed, d.main.bot.wallet, { fix: true });
       if (shops.some((i) => i.fixed)) ctx.spec = fixed;
       ctx.report.issues.push(...shops);
+    }
+    if (d.main && namedGoods(ctx.spec).size > 0) {
+      const difficulty = spec.meta.difficulty;
+      const skill = SHOP_SKILL[difficulty];
+      const wallets = [{ who: "mid-skill bot", wallet: d.main.bot.wallet, won: d.main.run.result.outcome === "won" }];
+      if (skill !== "mid") {
+        const other = playthrough(spec, worldFor(ctx, d.main.seed), { seed: d.main.seed, skill, maxSeconds: ctx.options.maxSeconds, hints: d.hints, ...(keep ? { balance: { ...keep.start } } : {}) });
+        wallets.push({ who: `${skill}-skill bot`, wallet: other.bot.wallet, won: other.run.result.outcome === "won" });
+      }
+      const fixed = structuredClone(ctx.spec);
+      const named = namedPrices(fixed, wallets, difficulty);
+      if (named.length) ctx.spec = fixed;
+      ctx.report.issues.push(...named);
     }
     // The first minutes as a newcomer plays them (opening.ts): a fall outside a boss fight is a difficulty cliff.
     const first = seeds[0]!;

@@ -1950,3 +1950,13 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/verify/src/dynamic/hurt.test.ts` (every fall on spikes: no number moves; both stored games keep their enemies' numbers; ronin-bridge still eases the enemies that dealt its falls), `packages/pipeline/src/rebalance.test.ts` (a republish keeps the published, softer number).
 - **Rule:** a number is eased for what it caused. A measurement that feeds the balance says what it measured, not only how much.
 - **Not covered:** nothing eases the spikes. Hazard damage is a fixed share of health (`FEEL.hazardDamagePct`) in the simulation and no balance key reaches it; a key would have to be read in `packages/sim/src/player/common.ts` and `packages/sim/src/objects/index.ts`, behind a new simulation version. A hit with source 0 does not say whether it was a tile, a pit or burning; the tile under the player and the status flags decide.
+
+### #86, round F: a shop sells what the game can never pay for
+
+- **Seen in:** ronin-bridge, round F; area verify (world count, shop prices). Related: #86 (round A, the Steel Quill), #115 (open worlds).
+- **Symptom:** the Lacquered Bracer, which the request names, costs 15 coins and Iron Armour 30. The whole game pays 22 coins at most and 13 on average, and the bots reach the boss with 2 to 5.
+- **Root cause:** `countWorld` counted the drops of every enemy as endless, although a killed enemy stays gone in a regional game, so `world.shop_unaffordable` never ran. The warning `human.shop_named` was right, but the human stage may not edit the game and the playtest stage looked at each shop's cheapest item only.
+- **Fix:** `packages/verify/src/dynamic/drops.ts` says which enemies come back, by the simulation's rules, and counts the drops of the others once. A price above the most the world can pay is lowered to the expected income. The playtest stage lowers a good the brief names to what its bots took in before the boss. No drop is raised and no price goes up.
+- **Check:** `packages/verify/src/dynamic/drops.test.ts` (the stored game: at most 22 coins, Iron Armour named; after verification the bracer is within every bot's purse before the boss), `packages/verify/src/dynamic/world.test.ts`, `packages/verify/src/dynamic/human/shops.test.ts`.
+- **Rule:** a source is endless only when the simulation brings it back. "Can it ever be bought" is asked of the most the world can pay, "what should it cost" of what a first play takes in.
+- **Not covered:** the static checks still treat any enemy drop as endless. A good that is neither named in the brief nor beyond the world's money keeps its price.

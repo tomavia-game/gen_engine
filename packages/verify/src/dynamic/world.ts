@@ -5,6 +5,10 @@
  * every count requirement: items gates, collect and deliver stages, and shop
  * prices against finite currency.
  *
+ * A price above all the money a regional world can pay is lowered to what a
+ * first play is expected to take in (chance drops at their chance); whether a
+ * price can be paid at all is asked of the most the world can pay.
+ *
  * Code-first fix: when a gate or objective needs a little more than the
  * player can hold at that point (at least half of it exists there), its count
  * is lowered to what exists, in the spec and in the built world, and the
@@ -30,6 +34,7 @@ import type { StageContext, VerifyStage } from "../pipeline";
 import { countWorld, type CountResult, type ReachCache, type Shortfall } from "./count";
 import { dyn, issue, planHints, timed, worldFor } from "./shared";
 import { runStatic } from "../static";
+import type { IssueCode } from "../codes";
 import { sparseAreas } from "../ramp";
 import { mechanicMessage, worldEnemyHits } from "../mechanics";
 import { forEachActionList } from "../view";
@@ -115,6 +120,54 @@ function generatorCheck(spec: GameSpec, world: BuiltWorld, gates: Shortfall[]): 
   return found.filter((i) => still.has(`${i.area}|${i.kind}|${i.what}`));
 }
 
+function shopPrices(spec: GameSpec, counts: CountResult, fix: boolean, tag: string): Issue[] {
+  const out: Issue[] = [];
+  const cur = spec.progression.currency;
+  const open = spec.open && cur ? openCurrency(spec, cur, counts) : null;
+  if (!cur || counts.renewable.has(cur) || open?.renewable) return out;
+  const peak = Math.max(counts.peak.get(cur) ?? 0, open?.finite ?? 0);
+  const first = Math.min(peak, Math.floor(counts.usual.get(cur) ?? 0));
+  const ask = Math.max(1, first);
+  spec.npcs.forEach((n, ni) => {
+    const was = n.shop.map((e) => e.price);
+    const over = was.filter((p) => p > peak);
+    if (!over.length) return;
+    const from = Math.min(...over);
+    n.shop.forEach((e, si) => {
+      const old = was[si]!;
+      if (old <= peak) return;
+      const said = `${tag}${n.id} sells ${e.item} for ${old} ${cur}, but the player never holds more than ${peak} ${cur} in this world, and nothing drops more.`;
+      const path = `npcs[${ni}].shop[${si}].price`;
+      if (!fix || spec.open || peak < 1) {
+        out.push(issue("world.shop_unaffordable", path, said, `Lower the price to ${peak} or less, or give an enemy a ${cur} drop.`));
+        return;
+      }
+      e.price = ask;
+      const i = issue("world.shop_unaffordable", path, `${said} Lowered the price from ${old} to ${ask}, what a first play is expected to take in.`,
+        `If ${old} mattered, put more ${cur} in chests and quest rewards, and restore it.`);
+      i.fixed = true;
+      out.push(i);
+    });
+    if (fix && !spec.open && peak >= 1) out.push(...keepOrder(spec, ni, was, from, ask, "world.shop_unaffordable", tag));
+  });
+  return out;
+}
+
+export function keepOrder(spec: GameSpec, ni: number, was: readonly number[], from: number, to: number, code: IssueCode, tag = ""): Issue[] {
+  const n = spec.npcs[ni]!;
+  const out: Issue[] = [];
+  n.shop.forEach((e, si) => {
+    if (e.price <= to || was[si]! >= from) return;
+    const old = e.price;
+    e.price = to;
+    const i = issue(code, `npcs[${ni}].shop[${si}].price`, `${tag}${n.id} sold ${e.item} for less than a good that now costs ${to}. Lowered its price from ${old} to ${to}.`,
+      `Restore ${old} together with the dearer good's price.`);
+    i.fixed = true;
+    out.push(i);
+  });
+  return out;
+}
+
 /** Check one built world; with `fix`, lower small shortfalls in `spec` and `world` in place. */
 export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix: boolean; label?: string }): WorldCheckResult {
   const issues: Issue[] = [];
@@ -122,6 +175,8 @@ export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix:
   let t = performance.now();
   const cache: ReachCache = new Map();
   let counts = countWorld(spec, world, cache);
+  const lowered = opts.fix ? shopPrices(spec, counts, true, tag).filter((i) => i.fixed) : [];
+  if (lowered.length) counts = countWorld(spec, world, cache);
   for (let round = 0; opts.fix && round < MAX_FIX_ROUNDS; round++) {
     // One fix per round, gates first: opening a gate can bring more copies into reach for everything after it.
     const ok = (sf: Shortfall) => sf.have >= 1 && sf.have >= Math.ceil(sf.need * LOWER_MIN_SHARE);
@@ -172,18 +227,7 @@ export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix:
   const checkMs = performance.now() - t;
 
   // Shop prices against finite currency.
-  const cur = spec.progression.currency;
-  const open = spec.open && cur ? openCurrency(spec, cur, counts) : null;
-  if (cur && !counts.renewable.has(cur) && !open?.renewable) {
-    const peak = Math.max(counts.peak.get(cur) ?? 0, open?.finite ?? 0);
-    spec.npcs.forEach((n, ni) => n.shop.forEach((e, si) => {
-      if (e.price > peak) {
-        issues.push(issue("world.shop_unaffordable", `npcs[${ni}].shop[${si}].price`,
-          `${tag}${n.id} sells ${e.item} for ${e.price} ${cur}, but the player never holds more than ${peak} ${cur} in this world, and nothing drops more.`,
-          `Lower the price to ${peak} or less, or give an enemy a ${cur} drop.`));
-      }
-    }));
-  }
+  issues.push(...lowered, ...shopPrices(spec, counts, false, tag));
   // #50: a line naming an enemy kind the built world never places (there, for a region's own banner).
   for (const h of worldEnemyHits(spec, world)) {
     const m = mechanicMessage(h);
@@ -257,7 +301,7 @@ function reconcile(ctx: StageContext, c: CountResult): void {
     m = /^items\[(\d+)\]$/.exec(i.path);
     if (m) item = spec.items[Number(m[1])]?.id ?? "";
     if (!item) continue;
-    const exist = c.renewable.has(item) ? Infinity : total(c.placed.get(item)) + (c.specFinite.get(item) ?? 0);
+    const exist = c.renewable.has(item) ? Infinity : total(c.placed.get(item)) + (c.specFinite.get(item) ?? 0) + (c.fromEnemies.get(item) ?? 0);
     if (exist >= need) {
       i.severity = "info";
       i.message += ` The built world settles it: it holds ${exist === Infinity ? "an unlimited supply" : exist} of ${item}.`;

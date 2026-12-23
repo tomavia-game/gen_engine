@@ -118,6 +118,7 @@ describe("world stage: count logic on controlled specs", () => {
 
   it("a repeatable drop satisfies any count", () => {
     const s = fixture("top_lanternfox");
+    Object.assign(s.enemies.find((e) => e.id === "marsh_slime")!, { archetype: "spawner", minion: "reed_stalker" });
     s.quests.push(make.quest({ id: "hoard", title: "Hoard", auto: true, stages: [{ text: "Gather glim", objective: { type: "collect", ref: "glim", n: 500 } }] }));
     s.objects[0]!.gate = { kind: "items", ref: "glim", n: 300 };
     s.regions[1]!.connections[1]!.gate = { kind: "items", ref: "glim", n: 300 };
@@ -138,9 +139,12 @@ describe("world stage: count logic on controlled specs", () => {
     expect(peak).toBeLessThan(20);
     const shop = codes(r.issues, "world.shop_unaffordable");
     expect(shop.map((i) => i.path)).toEqual(["npcs[1].shop[1].price"]); // flare kit at 20; the heart bun at 5 is fine
+    expect(r.spec.npcs[1]!.shop.map((e) => e.price)).toEqual([5, Math.floor(r.counts.usual.get("glim")!)]);
     expect(shop[0]!.message).toContain(`flare_kit for 20 glim, but the player never holds more than ${peak} glim`);
-    // With glim dropping again, no price is too high.
-    expect(codes(worldCheck(fixture("top_lanternfox")).issues, "world.shop_unaffordable")).toEqual([]);
+    // With glim dropping without end, no price is too high.
+    const nest = fixture("top_lanternfox");
+    Object.assign(nest.enemies.find((e) => e.id === "marsh_slime")!, { archetype: "spawner", minion: "reed_stalker" });
+    expect(codes(worldCheck(nest).issues, "world.shop_unaffordable")).toEqual([]);
   });
 
   it("an open world counts mission rewards, herd produce and side jobs as money (#115)", () => {
@@ -254,7 +258,8 @@ describe("world stage: count logic on controlled specs", () => {
   for (const name of ["side_emberwake", "top_lanternfox"]) {
     it(`fixture ${name} has no world issues`, () => {
       const r = worldCheck(FIXTURES[name]!);
-      expect(r.issues, describeIssues(r.issues)).toEqual([]);
+      const known = name === "top_lanternfox" ? ["world.shop_unaffordable:npcs[1].shop[1].price:true"] : [];
+      expect(r.issues.map((i) => `${i.code}:${i.path}:${i.fixed}`), describeIssues(r.issues)).toEqual(known);
       expect(r.counts.entered.size).toBe(3);
     });
   }
