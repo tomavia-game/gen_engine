@@ -1,4 +1,4 @@
-import { useEffect, useInsertionEffect, useRef, type ReactElement } from "react";
+import { useEffect, useInsertionEffect, useLayoutEffect, useRef, type ReactElement } from "react";
 import { useHud } from "../context";
 import { Counters, XpBar } from "../play/Status";
 import { AbilitySlots, BossBar, InteractPrompt, WaveAndTimer } from "../play/Widgets";
@@ -89,16 +89,29 @@ export function KitHud({ quiet, onPause, captions }: { quiet?: boolean; onPause(
     return <div key={r} className={`gk-r gk-${r}`} data-r={r}>{kids}</div>;
   };
 
+  const hudRef = useRef<HTMLDivElement>(null);
+  const fleshRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const flesh = fleshRef.current;
+    const tc = hudRef.current?.querySelector<HTMLElement>(".gk-tc");
+    if (!flesh || !tc || typeof ResizeObserver === "undefined") return;
+    const set = () => flesh.style.setProperty("--gk-tc-end", `${Math.round(tc.offsetTop + tc.offsetHeight)}px`);
+    const ro = new ResizeObserver(set);
+    ro.observe(tc);
+    set();
+    return () => ro.disconnect();
+  }, [layout, open, calm]);
+
   return (
     <>
       {!calm ? <Waypoint /> : null}
       {!calm ? <WaveMarkers /> : null}
-      <div className="gk-hud" data-density={kit.hud.density} data-open={open ? "" : undefined} data-quiet={calm ? "" : undefined} data-bar={layout.bottom?.length ? "bottom" : layout.top?.length ? "top" : undefined}>
+      <div ref={hudRef} className="gk-hud" data-density={kit.hud.density} data-open={open ? "" : undefined} data-quiet={calm ? "" : undefined} data-bar={layout.bottom?.length ? "bottom" : layout.top?.length ? "top" : undefined}>
         {REGIONS.map(region)}
         {!calm ? <Captions lines={captions} /> : null}
       </div>
       {open ? (
-        <div className="gx-ow gk-flesh" data-kind={kind}>
+        <div ref={fleshRef} className="gx-ow gk-flesh" data-kind={kind}>
           {!calm ? <BuildBar /> : null}
           <FleshHud quiet={calm} toasts={false} />
         </div>

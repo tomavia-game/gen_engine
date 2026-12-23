@@ -7,14 +7,14 @@ export const GHOST_CSS = css`
   --gx-key-bg:transparent;--gx-key-ink:#fff;--gx-key-border:rgba(255,255,255,.6);--gx-float-ink:#fff;--gx-hp:#f4f6f8;--gx-boss:#f4f6f8;--gx-bar-back:rgba(255,255,255,.18);--gx-chip-trail:rgba(255,255,255,.5);
   --gx-t-display-weight:300;--gx-t-display-track:.08em;--gx-t-display-case:none;--gx-t-body-weight:400;--gx-scrim:rgba(6,8,12,.72);--gx-banner-band:none}
 & .gx-ui{--gk-display:"Jost",system-ui,-apple-system,"Segoe UI",sans-serif;--gk-body:"Jost",system-ui,-apple-system,"Segoe UI",sans-serif;--gk-numf:"Jost",system-ui,sans-serif;
-  --gk-ink:#f4f6f8;--gk-dim:rgba(244,246,248,.66);--gk-label:.64em;--gk-value:2em;--gk-track:.24em;--gk-fade:.9s;--gk-back:rgba(255,255,255,.2);--gk-hp:#f4f6f8;
+  --gk-ink:#f4f6f8;--gk-dim:rgba(244,246,248,.84);--gk-label:.64em;--gk-value:2em;--gk-track:.24em;--gk-fade:.9s;--gk-back:rgba(255,255,255,.2);--gk-hp:#f4f6f8;
   --gk-accent:var(--gk-game);--gk-accent:color-mix(in srgb,var(--gk-game) 62%,#fff);--gk-unit-mask:none;--gk-map:8.6em;--gk-fl-top:8em}
-& .gk-hud{text-shadow:0 0 2px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.9),0 0 16px rgba(0,0,0,.7);background:linear-gradient(180deg,rgba(0,0,0,.34) 0,rgba(0,0,0,0) 17%,rgba(0,0,0,0) 80%,rgba(0,0,0,.3) 100%)}
+& .gk-hud{text-shadow:0 0 2px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.9),0 0 16px rgba(0,0,0,.7);background:linear-gradient(180deg,rgba(0,0,0,.5) 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 80%,rgba(0,0,0,.3) 100%)}
 & .gk-hud .gk-fill,& .gk-hud .gk-unit,& .gk-hud .gk-mark{filter:drop-shadow(0 0 2px rgba(0,0,0,.8))}
 & .gk-tc{gap:.3em}
 & .gk-bc{gap:.7em}
 & .gk-objective{align-items:center;text-align:center;max-width:100%}
-& .gk-objective.is-idle{opacity:.5}
+& .gk-objective.is-idle{opacity:.82}
 & .gk-obj-head{justify-content:center}
 & .gk-obj-kind{display:none}
 & .gk-obj-line{font-size:1.02em;font-weight:400;letter-spacing:.02em;justify-content:center}
@@ -43,6 +43,7 @@ export const GHOST_CSS = css`
 & .gk-vehicle-info{display:none}
 & .gk-mini{opacity:.86;box-shadow:0 0 0 1px rgba(255,255,255,.4)}
 & .gk-place{font-size:.64em;letter-spacing:.24em}
+& .gk-route:not(.is-own){display:none}
 & .gk-compass{height:1.7em}
 & .gk-tick b{font-weight:400;letter-spacing:.2em}
 & .gk-compass-foot{font-size:.64em;letter-spacing:.24em;text-transform:uppercase;opacity:.75}
@@ -84,4 +85,7 @@ export const GHOST_CSS = css`
 & .gx-ui[data-pause="veil"] .gx-pause .gx-menu .gx-btn{border:0!important;border-bottom:1px solid rgba(255,255,255,.16)!important;border-radius:0!important}
 & .gx-ui[data-pause="veil"] .gx-pause .gx-menu .gx-btn:focus,& .gx-ui[data-pause="veil"] .gx-pause .gx-menu .gx-btn:hover{border-bottom-color:var(--gk-accent)!important}
 & .gx-ui[data-dead="fade"] .gx-dead .gx-btn{border:0!important;border-top:1px solid rgba(255,255,255,.5)!important;border-radius:0!important}
+&~[data-gx-crosshair]>div:nth-child(1){display:none}
+&~[data-gx-crosshair]>div:nth-child(2){width:3px!important;height:3px!important;margin:-1.5px 0 0 -1.5px!important;box-shadow:0 0 3px rgba(0,0,0,.9)!important}
+&~[data-gx-crosshair]>div:nth-child(n+3):nth-child(-n+6){height:1px!important;width:8px!important;box-shadow:0 0 2px rgba(0,0,0,.8)!important}
 `;

@@ -40,7 +40,7 @@ async function run(game, sizeName) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.stack || e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  await page.goto(`http://localhost:${port}/player.html?game=${game}&flesh=1&seed=${seed}&renderer=${renderer}&quality=low`);
+  await page.goto(`http://localhost:${port}/player.html?game=${game}&flesh=1&seed=${seed}&renderer=${renderer}&quality=low&hud=classic`);
   const ctl = (fn, a) => page.evaluate(fn, a);
   const S = () => ctl(() => {
     const c = document.querySelector("[data-gen-player]")?.__genPlayer;

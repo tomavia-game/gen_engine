@@ -114,7 +114,7 @@ async function open(size, query) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.addInitScript(PROBE);
   const params = new URLSearchParams({ bare: "1", ...query, ...(SIZES[size].hasTouch ? { kind: "touch" } : {}) });
-  await page.goto(`${PAGE}?${params}`);
+  await page.goto(`${PAGE}?${params}&hud=classic`);
   await page.waitForTimeout(900);
   return { page, errors, close: () => ctx.close() };
 }

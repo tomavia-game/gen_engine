@@ -7,13 +7,13 @@ export const DIEGETIC_CSS = css`
   --gx-key-bg:rgba(255,255,255,.12);--gx-key-ink:#fff;--gx-key-border:rgba(255,255,255,.4);--gx-float-ink:#e9f1f5;--gx-hp:var(--gk-game);--gx-boss:#ff6b57;--gx-bar-back:rgba(255,255,255,.14);
   --gx-t-display-weight:500;--gx-t-display-track:.14em;--gx-t-display-case:uppercase;--gx-t-body-weight:400;--gx-scrim:rgba(6,9,13,.5)}
 & .gx-ui{--gk-display:"Oxanium","Eurostile","Trebuchet MS",system-ui,sans-serif;--gk-body:"Oxanium","Trebuchet MS",system-ui,sans-serif;--gk-numf:"Oxanium",ui-monospace,Menlo,monospace;
-  --gk-ink:#e9f1f5;--gk-dim:rgba(233,241,245,.62);--gk-label:.66em;--gk-value:1.5em;--gk-track:.18em;--gk-fade:.7s;--gk-back:rgba(255,255,255,.16);
+  --gk-ink:#e9f1f5;--gk-dim:rgba(233,241,245,.84);--gk-label:.66em;--gk-value:1.5em;--gk-track:.18em;--gk-fade:.7s;--gk-back:rgba(255,255,255,.16);
   --gk-accent:var(--gk-game);--gk-accent:color-mix(in srgb,var(--gk-game) 60%,#dff6ff);--gk-map:9.6em;--gk-unit-mask:none;--gk-fl-top:8em;font-size:clamp(12px,2.05cqmin,19px)}
 & .gk-hud{text-shadow:0 0 2px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.7)}
-& .gk-hud{background:linear-gradient(180deg,rgba(0,0,0,.36) 0,rgba(0,0,0,0) 18%,rgba(0,0,0,0) 82%,rgba(0,0,0,.28) 100%)}
+& .gk-hud{background:linear-gradient(180deg,rgba(0,0,0,.5) 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 82%,rgba(0,0,0,.28) 100%)}
 & .gk-objective{gap:.15em;padding-left:1em}
 & .gk-objective::before{content:"";position:absolute;left:0;top:.42em;width:.5em;height:.5em;transform:rotate(45deg);background:var(--gk-accent);box-shadow:0 0 .6em var(--gk-accent)}
-& .gk-objective.is-idle{opacity:.45}
+& .gk-objective.is-idle{opacity:.78}
 & .gk-obj-kind{display:none}
 & .gk-obj-line{font-size:.98em;letter-spacing:.02em}
 & .gk-obj-timer{margin:0;font-size:1.3em}
@@ -80,4 +80,6 @@ export const DIEGETIC_CSS = css`
 & .gx-wp-label{background:rgba(12,17,23,.4);border:1px solid rgba(255,255,255,.25);box-shadow:none;letter-spacing:.06em;font-size:.86em}
 & .gx-wp-arrow circle{fill:rgba(12,17,23,.4);stroke-width:1.2}
 & .gx-ui[data-kind="touch"] .gk-wanted[data-form="edge"]{top:calc(var(--gx-et) + 3.6em)}
+&~[data-gx-crosshair]>div:nth-child(1){width:30px!important;height:30px!important;margin:-15px 0 0 -15px!important;border:1px solid rgba(233,241,245,.28)!important;box-shadow:none!important}
+&~[data-gx-crosshair]>div:nth-child(2){width:3px!important;height:3px!important;margin:-1.5px 0 0 -1.5px!important;background:#e9f1f5!important;box-shadow:0 0 6px rgba(233,241,245,.9)!important}
 `;

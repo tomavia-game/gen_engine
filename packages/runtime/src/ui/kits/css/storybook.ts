@@ -88,4 +88,7 @@ export const STORYBOOK_CSS = css`
 & .gx-wp{--gx-wp:#b5432e}
 & .gx-wp-label{background:var(--gk-paper);color:var(--gk-inkd);border:.12em solid var(--gk-inkd);box-shadow:.15em .2em 0 rgba(40,26,10,.3);text-shadow:none}
 & .gx-wp-arrow circle{fill:var(--gk-paper);stroke:var(--gk-inkd)}
+&~[data-gx-crosshair]>div:nth-child(1){width:22px!important;height:20px!important;margin:-10px 0 0 -11px!important;border:2.5px solid #fff8e8!important;border-radius:58% 42% 55% 45%/48% 56% 44% 52%!important;box-shadow:0 0 0 1.5px rgba(74,52,28,.75)!important;transform:rotate(-8deg)}
+&~[data-gx-crosshair]>div:nth-child(2){background:#fff8e8!important;box-shadow:0 0 0 1.5px rgba(74,52,28,.75)!important}
+&~[data-gx-crosshair]>div:nth-child(n+3):nth-child(-n+6){height:3px!important;border-radius:2px;box-shadow:0 0 0 1.5px rgba(74,52,28,.75)!important}
 `;

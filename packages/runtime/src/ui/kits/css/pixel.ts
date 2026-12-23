@@ -98,4 +98,7 @@ export const PIXEL_CSS = css`
 & .gx-ui[data-kind="touch"] .gk-top .gk-weapon-name{display:none}
 & .gx-ui[data-kind="touch"] .gk-top .gk-ibtn{width:2.7em;height:2.7em}
 & .gx-ui[data-pause="window"] .gx-pause .gx-modal-head *{color:#10142a;border-color:#10142a}
+&~[data-gx-crosshair]>div:nth-child(1){width:24px!important;height:24px!important;margin:-12px 0 0 -12px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(#fff,#fff) 50% 0/3px 6px no-repeat,linear-gradient(#fff,#fff) 50% 100%/3px 6px no-repeat,linear-gradient(#fff,#fff) 0 50%/6px 3px no-repeat,linear-gradient(#fff,#fff) 100% 50%/6px 3px no-repeat;filter:drop-shadow(0 0 1px rgba(0,0,0,.9))}
+&~[data-gx-crosshair]>div:nth-child(2){width:3px!important;height:3px!important;margin:-1.5px 0 0 -1.5px!important;border-radius:0!important;box-shadow:0 0 0 1px #000!important}
+&~[data-gx-crosshair]>div:nth-child(n+3):nth-child(-n+6){height:3px!important;width:6px!important;border-radius:0;box-shadow:0 0 0 1px #000!important}
 `;

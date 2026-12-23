@@ -14,7 +14,7 @@ The browser player. `GamePlayer` takes a spec, resolved assets and balance multi
 | `src/player/` | Shell and loop (`controller.ts`, `loop.ts` fixed step with interpolation), HUD store, screenshots |
 | `src/render2d/` | PixiJS renderer: terrain contours and surfaces, sky and parallax, lighting, entities, telegraphs, particles, weather, post-process treatments, decor planning |
 | `src/assets/` | Slot resolution, texture loading, hue recolouring, placeholders, biome fallbacks |
-| `src/ui/` | HUD, menus, dialogue, touch controls, six themes |
+| `src/ui/` | HUD, menus, dialogue, touch controls, six themes; the HUD kits in `src/ui/kits/` (docs/HUD.md) |
 | `src/input/` | Keyboard and mouse, gamepad, touch stick, bindings |
 | `src/audio/` | Sound effects (four kits, event mapping) and a generative music engine (twelve moods); no audio files |
 
@@ -37,13 +37,20 @@ pnpm --filter @gen/runtime exec tsx scripts/build-games.ts   # bundles for the h
 pnpm --filter @gen/runtime shots            # screenshot harness scenes in headless Chromium
 pnpm --filter @gen/runtime player-check     # exercise GamePlayer in headless Chromium
 scripts/heavy.sh --browser node packages/runtime/scripts/controls-check.mjs --game all --out /tmp/controls   # rebinding end to end in the real player
-scripts/heavy.sh --browser node packages/runtime/scripts/boss-hud-check.mjs --out /tmp/boss-hud       # #126: the HUD never covers the player in a boss fight
-scripts/heavy.sh --browser node packages/runtime/scripts/hud-layout.mjs --out /tmp/hud-layout          # #141, #140: HUD text whole and boxes apart (dev page)
+scripts/heavy.sh --browser node packages/runtime/scripts/boss-hud-check.mjs --out /tmp/boss-hud       # #126: the classic HUD never covers the player in a boss fight
+scripts/heavy.sh --browser node packages/runtime/scripts/hud-layout.mjs --out /tmp/hud-layout          # #141, #140: classic HUD text whole and boxes apart (dev page)
+scripts/heavy.sh --browser node packages/runtime/scripts/hud-sheets.mjs --out /tmp/hud-sheets --sizes desktop,phone   # every kit side by side on each dev page scene
+scripts/heavy.sh --browser node packages/runtime/scripts/hud-real.mjs --out /tmp/hud-real               # every kit on the real player: first person, chase camera, side view, top view
+node packages/runtime/scripts/build-fonts.mjs   # the kits' typefaces as modules (after a change under fonts/)
 node packages/runtime/dev-audio/render.mjs /tmp/audio   # offline audio render and loudness checks
 node packages/runtime/dev-ui/build.mjs      # HUD dev page
 ```
 
 The harness serves `dev/` and the repo's `library/` (at `/library/`), so it uses real art without a CDN.
+
+## HUD kits (docs/HUD.md)
+
+Every game wears one of seven kits (`src/ui/kits/`): `ghost`, `tactical`, `arcade`, `diegetic`, `storybook`, `pixel`, and `classic`, the first HUD. A kit decides where each element sits in four layouts (open world and 2D, keyboard and touch), the form each element takes, what stays hidden until it changes, the typefaces, the panel shape, the entry motion and the variant of each screen. `kitRuntime(spec, { touch, force })` reads `spec.meta.hud`, or chooses a kit from the stored spec with `hudOf` (`@gen/design`) when the field is absent; `?hud=<kit>` on the page forces one. `classic` renders through `ui/play/PlayHud.tsx` and `ui/open/OpenHud.tsx`; the others through `ui/kits/KitHud.tsx`, which places the kit's elements (`ui/kits/elements.tsx`) in its regions and reuses the notice, boss, wave, prompt and flesh components. The sections below describe the parts every kit shares; where they name a position, it is the classic kit's. The scripts that measure positions (`hud-layout.mjs`, `boss-hud-check.mjs`, `flesh-hud.mjs`, `dev-ui/flows*.cjs`) load the page with `hud=classic`.
 
 ## Player guidance in the HUD
 

@@ -23,7 +23,9 @@ export const ARCADE_CSS = css`
 & .gk-obj-title{font-size:1.15em;padding:.15em .8em;text-transform:uppercase;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 & .gk-obj-timer{background:#0b0b0e;margin:0;padding:.1em .6em;font-weight:900;font-style:italic;display:flex;align-items:center}
 & .gk-obj-line{font-weight:500;font-size:1.02em;justify-content:center;background:#17171d;border:.16em solid #0b0b0e;border-radius:.3em;padding:.12em .9em;transform:skewX(-9deg);box-shadow:.2em .2em 0 rgba(0,0,0,.5);text-wrap:balance}
-& .gk-obj-why,& .gk-obj-fails,& .gk-obj-sides{text-shadow:var(--gk-thin);color:#fff;font-weight:500}
+& .gk-obj-why,& .gk-obj-fails{text-shadow:var(--gk-thin);color:#fff;font-weight:500}
+& .gk-obj-sides{color:#fff;font-weight:500;align-items:center;gap:.25em}
+& .gk-obj-sides li{background:#17171d;border-radius:.3em;padding:.12em .8em;transform:skewX(-6deg);font-style:italic}
 & .gk-obj-prog .gk-track{height:.6em;border:.14em solid #0b0b0e;border-radius:.3em;flex:none;width:9em}
 & .gk-obj-prog{justify-content:center;text-shadow:var(--gk-out);font-weight:700}
 & .gk-money{font-style:italic;font-weight:900;font-size:1.9em;text-shadow:var(--gk-out);line-height:1}
@@ -78,4 +80,7 @@ export const ARCADE_CSS = css`
 & .gx-stick-knob{background:var(--gk-game);border:.2em solid #0b0b0e}
 & .gx-end-kicker,& .gx-card-k{font-style:italic;font-weight:900;letter-spacing:.06em}
 & .gx-wp-label{border-radius:.3em;background:#17171d;border:.16em solid #0b0b0e;box-shadow:.2em .2em 0 rgba(0,0,0,.5);transform-origin:center;font-style:italic;font-weight:700}
+&~[data-gx-crosshair]>div:nth-child(1){width:26px!important;height:26px!important;margin:-13px 0 0 -13px!important;border:3px solid #fff!important;box-shadow:0 0 0 2px #0b0b0e,inset 0 0 0 2px #0b0b0e!important}
+&~[data-gx-crosshair]>div:nth-child(2){width:6px!important;height:6px!important;margin:-3px 0 0 -3px!important;box-shadow:0 0 0 2px #0b0b0e!important}
+&~[data-gx-crosshair]>div:nth-child(n+3):nth-child(-n+6){height:4px!important;width:10px!important;margin:-2px 0 0 -5px!important;box-shadow:0 0 0 2px #0b0b0e!important}
 `;

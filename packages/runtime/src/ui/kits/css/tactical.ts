@@ -87,4 +87,7 @@ export const TACTICAL_CSS = css`
 & .gx-wp-arrow circle{stroke-width:1.4}
 & .gk-r .gx-boss{width:min(24em,32cqw)}
 & .gx-ui[data-kind="touch"] .gk-compass-foot{display:none}
+&~[data-gx-crosshair]>div:nth-child(1){width:22px!important;height:22px!important;margin:-11px 0 0 -11px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(#e6f0f2,#e6f0f2) 50% 0/1px 6px no-repeat,linear-gradient(#e6f0f2,#e6f0f2) 50% 100%/1px 6px no-repeat,linear-gradient(#e6f0f2,#e6f0f2) 0 50%/6px 1px no-repeat,linear-gradient(#e6f0f2,#e6f0f2) 100% 50%/6px 1px no-repeat;filter:drop-shadow(0 0 1px rgba(0,0,0,.9))}
+&~[data-gx-crosshair]>div:nth-child(2){width:2px!important;height:2px!important;margin:-1px 0 0 -1px!important;border-radius:0!important}
+&~[data-gx-crosshair]>div:nth-child(n+3):nth-child(-n+6){height:1px!important;width:9px!important}
 `;

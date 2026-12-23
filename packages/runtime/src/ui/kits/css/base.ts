@@ -31,6 +31,7 @@ export const BASE_CSS = css`
 & .gk-hero{width:0;height:0;max-width:none;overflow:visible;align-items:center;justify-content:flex-end;gap:.3em;padding-bottom:.6em;box-sizing:content-box}
 & .gk-aim>*{position:absolute;left:2.6em;top:1.5em;white-space:nowrap}
 & .gk-aim[data-at="hero"]>*{left:1.6em;top:-3.2em}
+& .gx-ui[data-kind="touch"] .gk-aim:not([data-at="hero"])>*{left:auto;right:2.6em}
 & .gk-hero>*{flex:none;white-space:nowrap;max-width:none}
 
 & .gk-el{position:relative;pointer-events:none;transition:opacity var(--gk-fade) ease;min-width:0;max-width:100%}
@@ -66,6 +67,8 @@ export const BASE_CSS = css`
 
 & .gk-objective{display:flex;flex-direction:column;gap:.22em;width:max-content;max-width:min(24em,100%);text-align:left}
 & .gk-obj-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15em .6em}
+& .gk-obj-head:empty{display:none}
+& .gk-obj-next .gk-k{color:var(--gk-accent);margin-right:.4em}
 & .gk-obj-title{font-size:1.2em;line-height:1.1;min-width:0;overflow-wrap:anywhere}
 & .gk-obj-timer{margin-left:auto;font-size:1.15em;color:var(--gk-warn)}
 & .gk-obj-timer.is-low{color:var(--gk-bad);animation:gk-throb .7s ease-in-out infinite}
@@ -172,10 +175,10 @@ export const BASE_CSS = css`
 & .gk-hud [data-gx-ui]{pointer-events:auto}
 
 & .gk-flesh .gx-fl-col{justify-content:flex-end;left:var(--gx-el);top:calc(var(--gx-et) + var(--gk-fl-coltop,11em));bottom:calc(var(--gx-eb) + var(--gk-fl-colbottom,15em));width:min(14em,26cqw)}
-& .gk-flesh .gx-fl-top{top:calc(var(--gx-et) + var(--gk-fl-top,9em));left:30cqw;right:30cqw}
+& .gk-flesh .gx-fl-top{top:calc(var(--gk-tc-end,calc(var(--gx-et) + var(--gk-fl-top,9em))) + .6em);left:30cqw;right:30cqw}
 & .gk-flesh .gx-fl-bottom{bottom:calc(var(--gx-eb) + var(--gk-bottom-h,0em) + var(--gk-fl-bottom,8.5em));left:0;right:0;margin-inline:auto;width:min(28em,44cqw)}
 & .gx-ui[data-kind="touch"] .gk-flesh .gx-fl-col{left:var(--gx-el);top:calc(var(--gx-et) + 13em);bottom:calc(var(--gx-eb) + 13em);width:min(12em,22cqw);font-size:.86em}
-& .gx-ui[data-kind="touch"] .gk-flesh .gx-fl-top{top:calc(var(--gx-et) + var(--gk-top-h,0em) + 7em);left:32cqw;right:32cqw;font-size:.9em}
+& .gx-ui[data-kind="touch"] .gk-flesh .gx-fl-top{left:26cqw;right:26cqw;font-size:.9em}
 & .gx-ui[data-kind="touch"] .gk-flesh .gx-fl-bottom{bottom:calc(var(--gx-eb) + .6em);width:min(22em,36cqw);font-size:.9em}
 
 & .gk-captions{position:absolute;left:50%;bottom:calc(var(--gx-eb) + var(--gk-bottom-h,0em) + 20cqh);transform:translateX(-50%);width:min(40em,64cqw);text-align:center;pointer-events:none}
@@ -200,11 +203,24 @@ export const BASE_CSS = css`
 @keyframes gk-cap{0%{opacity:0;transform:translateY(.4em)}9%{opacity:1;transform:translateY(0)}88%{opacity:1}100%{opacity:0}}
 @keyframes gk-up{0%{opacity:0;transform:translateY(1em)}100%{opacity:1;transform:translateY(0)}}
 @keyframes gk-pop{0%{transform:scale(1.5);opacity:0}60%{transform:scale(.94);opacity:1}100%{transform:scale(1)}}
+& .gk-r .gx-toast,& .gk-r .gx-hint,& .gk-r .gx-banner,& .gk-r .gk-obj-line{animation:gk-in-drop var(--gk-ms,.22s) ease backwards}
+&[data-enter="fade"] .gk-r .gx-toast,&[data-enter="fade"] .gk-r .gx-hint,&[data-enter="fade"] .gk-r .gx-banner,&[data-enter="fade"] .gk-r .gk-obj-line{animation-name:gk-in-fade}
+&[data-enter="draw"] .gk-r .gx-toast,&[data-enter="draw"] .gk-r .gx-hint,&[data-enter="draw"] .gk-r .gx-banner,&[data-enter="draw"] .gk-r .gk-obj-line{animation-name:gk-in-draw;animation-timing-function:linear}
+&[data-enter="pop"] .gk-r .gx-toast,&[data-enter="pop"] .gk-r .gx-hint,&[data-enter="pop"] .gk-r .gx-banner,&[data-enter="pop"] .gk-r .gk-obj-line{animation-name:gk-in-pop;animation-timing-function:cubic-bezier(.2,1.5,.4,1)}
+&[data-enter="focus"] .gk-r .gx-toast,&[data-enter="focus"] .gk-r .gx-hint,&[data-enter="focus"] .gk-r .gx-banner,&[data-enter="focus"] .gk-r .gk-obj-line{animation-name:gk-in-focus}
+&[data-enter="settle"] .gk-r .gx-toast,&[data-enter="settle"] .gk-r .gx-hint,&[data-enter="settle"] .gk-r .gx-banner,&[data-enter="settle"] .gk-r .gk-obj-line{animation-name:gk-in-settle}
+&[data-enter="step"] .gk-r .gx-toast,&[data-enter="step"] .gk-r .gx-hint,&[data-enter="step"] .gk-r .gx-banner,&[data-enter="step"] .gk-r .gk-obj-line{animation-name:gk-in-fade;animation-timing-function:steps(2)}
+@keyframes gk-in-drop{0%{opacity:0;transform:translateY(-.5em)}}
+@keyframes gk-in-fade{0%{opacity:0}}
+@keyframes gk-in-draw{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 0 0 0)}}
+@keyframes gk-in-pop{0%{opacity:0;transform:scale(.7)}}
+@keyframes gk-in-focus{0%{opacity:0;filter:blur(.5em)}}
+@keyframes gk-in-settle{0%{opacity:0;transform:translateY(-.7em) rotate(-2.5deg)}}
 @keyframes gk-blink{0%,69%{opacity:1}70%,100%{opacity:0}}
 @keyframes gk-slam{0%{transform:scale(2.6) rotate(-7deg);opacity:0}55%{transform:scale(.92) rotate(-4deg);opacity:1}100%{transform:scale(1) rotate(-4deg)}}
 
 @media (prefers-reduced-motion:reduce){
-  & .gk-el,& .gk-veil,& .gk-caption,& .gk-rise,& .gk-mark,& .gx-banner,& .gx-dead-title,& .gx-prompt,& .gx-prompt>span{animation:none!important;transition:none!important}
+  & .gk-el,& .gk-veil,& .gk-caption,& .gk-rise,& .gk-mark,& .gx-banner,& .gk-r .gx-toast,& .gk-r .gx-hint,& .gk-r .gk-obj-line,& .gx-dead-title,& .gx-prompt,& .gx-prompt>span{animation:none!important;transition:none!important}
 }
 & .gx-prompt .gx-key{background:transparent;color:inherit;border-color:currentColor}
 & .gx-ui[data-now="dialogue"] .gk-bl,& .gx-ui[data-now="dialogue"] .gk-bc,& .gx-ui[data-now="dialogue"] .gk-br{opacity:0}
@@ -214,7 +230,13 @@ export const BASE_CSS = css`
 & .gx-ui[data-kind="touch"] .gk-tl{grid-column:1;max-width:34cqw}
 & .gx-ui[data-kind="touch"] .gk-tc{grid-column:2;justify-self:center;max-width:100%}
 & .gx-ui[data-kind="touch"] .gk-tr{grid-column:3;max-width:42cqw}
+& .gx-ui[data-kind="touch"] .gk-bc{bottom:calc(var(--gx-eb) + .5em);width:min(20em,32cqw)}
+& .gx-ui[data-kind="touch"] .gk-hud:has(.gk-bc>.gk-el:not(:empty))~.gk-flesh .gx-fl-bottom,& .gx-ui[data-kind="touch"] .gk-flesh:has(~.gk-hud .gk-bc>.gk-el:not(:empty)) .gx-fl-bottom{bottom:calc(var(--gx-eb) + 4.6em)}
+& .gx-ui[data-kind="touch"] .gk-place{display:none}
+& .gx-ui[data-kind="touch"] .gk-captions{left:42%;width:min(24em,38cqw);bottom:calc(var(--gx-eb) + 24cqh)}
+& .gx-ui[data-kind="touch"]:has(.gk-flesh .gx-fl-top>*) .gk-tc .gk-toasts{display:none}
 & .gx-ui[data-kind="touch"] .gk-compass{width:100%;max-width:26em}
-& .gx-ui[data-kind="touch"] .gk-wanted-tip{font-size:.74em;max-width:15em}
+& .gx-ui[data-kind="touch"] .gk-wanted-tip{display:none}
 & .gx-ui[data-kind="touch"] .gk-tc .gx-toasts{align-items:center}
+&~[data-gx-crosshair]>div:nth-child(7){top:auto!important;bottom:27%!important;padding:.35em .9em!important;border-radius:999px!important;background:rgba(8,10,14,.5)!important;font-weight:500!important;letter-spacing:.02em!important}
 `;

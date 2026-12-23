@@ -19,6 +19,7 @@ import { WeaponIcon, useMenuActions } from "../open/common";
 import { ammoLine, ammoWords } from "../open/ammo";
 import { StepExtras } from "../open/flesh/ClarityHud";
 import type { ElementId } from "./types";
+import { screenWords, trackerFor } from "./words";
 
 const uiAttr = { [UI_ATTR]: "" };
 const IDLE_MS = 4200;
@@ -112,18 +113,22 @@ function Meter({ n, of, text }: { n: number; of: number; text: string }): ReactE
 }
 
 function OpenObjective({ form, change }: { form: string; change: boolean }): ReactElement {
-  const { spec, state } = useHud();
+  const ctx = useHud();
+  const { spec, state } = ctx;
   const q = activeMission(state) ?? state.quests.find((x) => x.state === "active" && x.main) ?? null;
   const step = nextStep(state, q);
   const dist = distanceTo(state);
-  const line = q ? (step?.detour ? step.instruction : questLine(q)) : step?.instruction || "Find a job: mission markers are on the map.";
+  const t = trackerFor(screenWords(ctx), q?.id ?? "");
+  const line = t?.line || (q ? (step?.detour ? step.instruction : questLine(q)) : step?.instruction || "Find a job: mission markers are on the map.");
+  const why = t ? t.why : step && (!q || step.detour) ? step.reason : "";
+  const next = t?.next ? <div className="gk-obj-why gk-obj-next"><span className="gk-k">Next</span> {t.next}</div> : null;
   const idle = useIdle(`${q?.id ?? ""}|${line}|${q?.progress ?? 0}`, change && !(q?.timeLeft !== undefined && q.timeLeft >= 0), 7000);
   if (!q) {
     return (
       <El id="objective" form={form} idle={idle}>
         <div className="gk-obj-head"><span className="gk-k gk-obj-kind">Next</span></div>
-        <div className="gk-obj-line"><span>{line}</span>{dist ? <b className="gk-num gk-obj-dist">{dist}</b> : null}</div>
-        {step?.reason ? <div className="gk-obj-why">{step.reason}</div> : null}
+        <div className="gk-obj-line" key={line}><span>{line}</span>{dist ? <b className="gk-num gk-obj-dist">{dist}</b> : null}</div>
+        {why ? <div className="gk-obj-why">{why}</div> : null}
         <div className="gk-obj-more"><StepExtras guide={state.guide} /></div>
       </El>
     );
@@ -136,13 +141,14 @@ function OpenObjective({ form, change }: { form: string; change: boolean }): Rea
   return (
     <El id="objective" form={form} idle={idle} tone={`kind-${kind}`}>
       <div className="gk-obj-head" role="region" aria-label={`${KIND_LABEL[kind]}: ${q.title}`}>
-        <span className="gk-k gk-obj-kind">{KIND_LABEL[kind]}</span>
-        {steps ? <span className="gk-k gk-obj-step">{steps}</span> : null}
-        <span className="gk-obj-title gx-display">{q.title}</span>
+        {!t || t.title ? <span className="gk-k gk-obj-kind">{KIND_LABEL[kind]}</span> : null}
+        {steps && (!t || t.title) ? <span className="gk-k gk-obj-step">{steps}</span> : null}
+        {!t || t.title ? <span className="gk-obj-title gx-display">{t?.title || q.title}</span> : null}
         {timer ? <span className={`gk-num gk-obj-timer${low ? " is-low" : ""}`} role="timer" aria-label={timer}>{timer}</span> : null}
       </div>
-      <div className="gk-obj-line"><span>{line}</span>{dist ? <b className="gk-num gk-obj-dist">{dist}</b> : null}</div>
-      {step?.detour && step.reason ? <div className="gk-obj-why">{step.reason}</div> : null}
+      <div className="gk-obj-line" key={line}><span>{line}</span>{dist ? <b className="gk-num gk-obj-dist">{dist}</b> : null}</div>
+      {why ? <div className="gk-obj-why">{why}</div> : null}
+      {next}
       {race ? <Meter n={q.progress} of={Math.max(1, q.goal)} text={race} /> : q.goal > 1 ? <Meter n={Math.min(q.progress, q.goal)} of={q.goal} text={`${Math.min(q.progress, q.goal)}/${q.goal}`} /> : null}
       {q.fails?.length ? <ul className="gk-obj-fails" aria-label="The mission fails if you break these">{q.fails.map((f) => <li key={f}>{f}</li>)}</ul> : null}
       <div className="gk-obj-more"><StepExtras guide={step?.detour && state.guide ? { ...state.guide, after: [] } : state.guide} count={!race && q.goal <= 1} /></div>
@@ -151,27 +157,32 @@ function OpenObjective({ form, change }: { form: string; change: boolean }): Rea
 }
 
 function FlatObjective({ form, change }: { form: string; change: boolean }): ReactElement | null {
-  const { state, notices } = useHud();
+  const ctx = useHud();
+  const { state, notices } = ctx;
+  const words = screenWords(ctx);
   const shown = pickQuests(state.quests, notices.questFlash);
   const step = nextStep(state);
   const main = shown.find((q) => q.main) ?? null;
-  const sides = shown.filter((q) => !q.main);
-  const line = main ? (step?.detour ? step.instruction : questLine(main)) : step?.instruction ?? "";
+  const sides = shown.filter((q) => !q.main).filter((q) => !words || words.side.some((x) => x.quest === q.id));
+  const t = trackerFor(words, main?.id ?? "");
+  const line = t?.line || (main ? (step?.detour ? step.instruction : questLine(main)) : step?.instruction ?? "");
+  const why = t ? t.why : step?.reason && (!main || step.detour) ? step.reason : "";
   const dist = distanceTo(state);
   const idle = useIdle(`${main?.id ?? ""}|${line}|${main?.progress ?? 0}|${sides.length}`, change, 7000);
   if (!shown.length && !step) return null;
   return (
     <El id="objective" form={form} idle={idle}>
       <div className="gk-obj-head" role="region" aria-label="Objectives">
-        <span className="gk-k gk-obj-kind">{main ? "Goal" : "Next"}</span>
-        {main ? <span className="gk-obj-title gx-display">{main.title}</span> : null}
+        {!t || t.title ? <span className="gk-k gk-obj-kind">{main ? "Goal" : "Next"}</span> : null}
+        {main && (!t || t.title) ? <span className="gk-obj-title gx-display">{t?.title || main.title}</span> : null}
       </div>
-      {line ? <div className="gk-obj-line"><span>{line}</span>{dist ? <b className="gk-num gk-obj-dist">{dist}</b> : null}</div> : null}
-      {step?.reason && (!main || step.detour) ? <div className="gk-obj-why">{step.reason}</div> : null}
+      {line ? <div className="gk-obj-line" key={line}><span>{line}</span>{dist ? <b className="gk-num gk-obj-dist">{dist}</b> : null}</div> : null}
+      {why ? <div className="gk-obj-why">{why}</div> : null}
+      {t?.next ? <div className="gk-obj-why gk-obj-next"><span className="gk-k">Next</span> {t.next}</div> : null}
       {main && main.goal > 1 ? <Meter n={Math.min(main.progress, main.goal)} of={main.goal} text={`${Math.min(main.progress, main.goal)}/${main.goal}`} /> : null}
       {sides.length ? (
         <ul className="gk-obj-sides">
-          {sides.map((q: QuestView) => <li key={q.id}><span>{questLine(q)}</span>{q.goal > 1 ? <b className="gk-num">{Math.min(q.progress, q.goal)}/{q.goal}</b> : null}</li>)}
+          {sides.map((q: QuestView) => <li key={q.id}><span>{words?.side.find((x) => x.quest === q.id)?.line || questLine(q)}</span>{q.goal > 1 ? <b className="gk-num">{Math.min(q.progress, q.goal)}/{q.goal}</b> : null}</li>)}
         </ul>
       ) : null}
     </El>

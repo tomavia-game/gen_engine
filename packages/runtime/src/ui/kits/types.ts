@@ -58,7 +58,7 @@ export interface KitDef {
   type: KitType;
   fonts: readonly FontId[];
   shape: { panel: "box" | "none" | "line" | "slab" | "glass" | "paper" | "frame"; radius: number; line: number; skew: number };
-  motion: { ms: number; enter: "drop" | "fade" | "snap" | "pop" | "draw" | "settle" | "step" };
+  motion: { ms: number; enter: "drop" | "fade" | "focus" | "pop" | "draw" | "settle" | "step" };
   screens: KitScreens;
   flow: { intro: "pages" | "captions"; deadGuardMs: number };
 }

@@ -26,7 +26,7 @@ async function open(browser, query, opts = {}) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   if (opts.pad) await page.addInitScript(FAKE_PAD);
-  await page.goto(`${PAGE}?bare=1&${query}`);
+  await page.goto(`${PAGE}?bare=1&hud=classic&${query}`);
   await page.waitForTimeout(400);
   page.errors = errors;
   return page;
