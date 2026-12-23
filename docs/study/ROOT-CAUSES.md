@@ -1900,3 +1900,15 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/verify/src/naming.test.ts`; `packages/pipeline/src/compile/hotel-heron-v2.test.ts` (the published version refused as stored, mended without a model, won by both bots, not winnable without the right name).
 - **Rule:** a step that waits on a choice is passed by that choice and by nothing else, and a rule that lets a game be proved around its own goal is an error, not a warning.
 - **Round D:** found in the confirming round (17 Dec); the live game is unchanged until it is re-verified.
+
+## Round F: promises
+
+### #300: a cut quest leaves its "done" line as the first thing said
+
+- **Seen in:** round F, "The Scribe and the Sun" (`pharaoh-tiles`); severity minor; area pipeline. The same shape (an unconditional start with others after it) stands in about 48 conversations of the 155 stored games, most of them open worlds that lost a mission.
+- **Symptom:** at the first meeting Tia thanks the player for paint nobody asked for and tells them to use a Cat Bell they do not have; her real first lines and her choice can never appear.
+- **Root cause:** `pruneOnce` answered every condition on a cut thing by removing the condition. A start that waited for "quest done" became unconditional and, standing first, hid the rest. The text pass then kept "Use the Cat Bell": it counted the gift as a source although the rule that gives it waits on a flag only her hidden lines set.
+- **Fix:** stream Promises. `packages/pipeline/src/compile/cut-guards.ts`, called by `pruneDangling`: a condition that always holds now goes, and what waits on one that never can goes with it and the lines only it led to, unless the story waits on what that does. `livingSpec` (`packages/verify/src/living.ts`): what a regional game's player can bring about, used by `unkeptNames` and the text pass's `lostNames`.
+- **Check:** `packages/pipeline/src/compile/cut-guards.test.ts` (the stored game with the quest put back and cut by the ladder's own step), `packages/verify/src/living.test.ts` (the stored game's Cat Bell lines are found by `text.promise_unkept`).
+- **Rule:** a condition on something that was cut is worth what it says now, true or false; it is never simply dropped. A gift counts as a source only when the player can bring it about.
+- **Not covered:** Tia still asks for the Blue Paint. The rule left from the cut quest takes it, but only looks at the moment the player agrees, so paint brought later is not taken.

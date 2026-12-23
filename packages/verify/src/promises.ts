@@ -28,6 +28,7 @@
 import type { GameSpec, Item, Quest, QuestStage } from "@gen/spec";
 import type { Ctx } from "./context";
 import { obtainableAbilities } from "./checklist";
+import { livingSpec } from "./living";
 import { scatteredItems, staticSupply } from "./supply";
 import { namesPhrase, readableText } from "./text";
 import { mechanicMessage, mechanicPromiseHits } from "./mechanics";
@@ -49,7 +50,7 @@ export const abilityPhrase = (id: string) => id.replace(/_/g, " ").trim();
 
 /** Abilities the game promises (an item grants it, or the brief's checklist asks for it) that the player can never gain. */
 export function unkeptAbilities(spec: Spec): string[] {
-  const have = obtainableAbilities(spec);
+  const have = obtainableAbilities(livingSpec(spec));
   const promised = new Set<string>();
   for (const it of spec.items) if (it.kind === "ability" && it.ref) promised.add(it.ref);
   for (const c of spec.brief.checklist) if (c.check === "has_ability" && c.ref) promised.add(c.ref);
@@ -59,7 +60,8 @@ export function unkeptAbilities(spec: Spec): string[] {
 /** Items of the promised kinds that nothing gives the player. */
 export function unsourcedItems(spec: Spec): Item[] {
   const scattered = scatteredItems(spec);
-  return spec.items.filter((it) => PROMISED_KINDS.has(it.kind) && !hasSource(spec, it.id, scattered));
+  const living = livingSpec(spec);
+  return spec.items.filter((it) => PROMISED_KINDS.has(it.kind) && !hasSource(living, it.id, scattered));
 }
 
 /** Names a line must not promise: items of the promised kinds nothing gives, and abilities nobody can gain. */

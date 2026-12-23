@@ -6,6 +6,7 @@
 import type { GameSpec } from "@gen/spec";
 import { collectRefs, refExists } from "./refs";
 import { mendEmptyChests } from "./chests";
+import { settleCutGuards } from "./cut-guards";
 
 type Any = Record<string, unknown> & unknown[];
 
@@ -45,6 +46,7 @@ export function pruneDangling(spec: GameSpec, log: (m: string) => void): void {
 
 function pruneOnce(spec: GameSpec, log: (m: string) => void): void {
   for (let iter = 0; iter < 8; iter++) {
+    settleCutGuards(spec, log);
     const bad = collectRefs(spec).filter((u) => !refExists(spec, u.table, u.ref));
     if (!bad.length) break;
     // Deepest and highest-index paths first, so earlier removals do not shift later paths.
@@ -56,8 +58,6 @@ function pruneOnce(spec: GameSpec, log: (m: string) => void): void {
       if ((m = p.match(/^(.*\.(?:do|then|rewards|begin))\[(\d+)\]\.(?:ref|at)$/))) {
         if (p.endsWith(".at")) setAt(spec, t, "");
         else removeAt(spec, tokens(m[1]!), Number(m[2]));
-      } else if ((m = p.match(/^(.*\.if)\[(\d+)\]\.ref$/))) {
-        removeAt(spec, tokens(m[1]!), Number(m[2]));
       } else if ((m = p.match(/^(.*\.(?:fail|requires|rep|ranks|inputs))\[(\d+)\]\.(?:ref|faction|enemy|item)$/)) || (m = p.match(/^(.*\.(?:members|vehicles|turf|rivals|regions))\[(\d+)\]$/))) {
         // Open-world lists: a stage's fail conditions, a mission's requirements and reputation, law ranks, recipe inputs, id lists.
         removeAt(spec, tokens(m[1]!), Number(m[2]));

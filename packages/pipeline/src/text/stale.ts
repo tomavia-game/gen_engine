@@ -11,7 +11,7 @@
  */
 import { inPlace, splitSentences, type GameSpec, type Issue } from "@gen/spec";
 import { finalBoss } from "../stages/fixes";
-import { abilityPhrase, goneNames, hasSource, namesPhrase, obtainableAbilities, staleNameIssues, stepsGivenBy, unkeptNames, unkeptOpenings } from "@gen/verify";
+import { abilityPhrase, goneNames, hasSource, livingSpec, namesPhrase, obtainableAbilities, staleNameIssues, stepsGivenBy, unkeptNames, unkeptOpenings } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { finalText, questSummary } from "./final";
@@ -113,12 +113,13 @@ export function fallback(spec: Spec, path: string): string {
  */
 export function lostNames(authored: Spec, spec: Spec): string[] {
   const out = new Set<string>();
+  const [before, after] = [livingSpec(authored), livingSpec(spec)];
   for (const it of spec.items) {
     if (it.name.trim().length < 4 || !authored.items.some((x) => x.id === it.id)) continue;
-    if (hasSource(authored, it.id) && !hasSource(spec, it.id)) out.add(it.name);
+    if (hasSource(before, it.id) && !hasSource(after, it.id)) out.add(it.name);
   }
-  const now = obtainableAbilities(spec);
-  for (const a of obtainableAbilities(authored)) if (!now.has(a) && abilityPhrase(a).length >= 4) out.add(abilityPhrase(a));
+  const now = obtainableAbilities(after);
+  for (const a of obtainableAbilities(before)) if (!now.has(a) && abilityPhrase(a).length >= 4) out.add(abilityPhrase(a));
   return [...out];
 }
 
