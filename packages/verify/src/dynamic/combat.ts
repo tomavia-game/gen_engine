@@ -1,4 +1,4 @@
-import { Button, Flag, SIDE, SIM_BOSS_BODY, TOP, sideEnvelope, t5, type EntityView, type InputFrame, type Telegraph } from "@gen/spec";
+import { Button, Flag, SIDE, SIM_BOSS_BODY, TOP, sideEnvelope, t5, topWalkSpeed, type EntityView, type InputFrame, type Telegraph } from "@gen/spec";
 import type { Bot } from "./bot";
 import { PlainDodge } from "./human/plain";
 
@@ -153,7 +153,7 @@ export class Combat {
 
   private speed(): number {
     const bot = this.bot;
-    return bot.side ? t5(SIDE.runSpeed, bot.spec.player.speed) : t5(TOP.moveSpeed, bot.spec.player.speed);
+    return bot.side ? t5(SIDE.runSpeed, bot.spec.player.speed) : topWalkSpeed(bot.spec);
   }
 
   private danger(o: Option, tells: Tell[], shots: EntityView[], bodies: EntityView[] = []): number {

@@ -2,7 +2,7 @@ import {
   BOSS_DAMAGE, BOSS_HP, BOSS_TELL_TIME, DIFFICULTY_SETTING, ENEMY_AGGRO_RANGE, ENEMY_ATTACK_COOLDOWN,
   ENEMY_DAMAGE, ENEMY_HP, ENEMY_SPEED, ENEMY_TELL_TIME, FAIR, KNOCKBACK, MELEE_REACH, PLAYER_HP,
   PROJECTILE_SPEED, RANGED_RANGE, SIDE, TOP, WEAPON_COOLDOWN, WEAPON_DAMAGE, difficultyDamageMul,
-  difficultyHpMul, t5, XP, type Boss, type Enemy, type GameSpec, type Weapon,
+  difficultyHpMul, t5, topWalkSpeed, XP, type Boss, type Enemy, type GameSpec, type Weapon,
 } from "@gen/spec";
 
 export type Balance = Record<string, number>;
@@ -34,7 +34,7 @@ export function playerMaxHp(spec: GameSpec, mods: Mods): number {
 }
 
 export function playerMoveSpeed(spec: GameSpec, mods: Mods): number {
-  const base = spec.meta.view === "side" ? t5(SIDE.runSpeed, spec.player.speed) : t5(TOP.moveSpeed, spec.player.speed);
+  const base = spec.meta.view === "side" ? t5(SIDE.runSpeed, spec.player.speed) : topWalkSpeed(spec);
   return base * (1 + pct(mods, "move_speed"));
 }
 
@@ -72,7 +72,7 @@ export function bossDamage(spec: GameSpec, boss: Boss, power: number, difficulty
 export const bossTell = (speed: number) => Math.max(FAIR.minTell, t5(BOSS_TELL_TIME, speed));
 
 export function fairShotSpeed(spec: GameSpec, want: number): number {
-  const ps = spec.meta.view === "side" ? t5(SIDE.runSpeed, spec.player.speed) : t5(TOP.moveSpeed, spec.player.speed);
+  const ps = spec.meta.view === "side" ? t5(SIDE.runSpeed, spec.player.speed) : topWalkSpeed(spec);
   return Math.min(want, ps * FAIR.maxProjectileSpeedRatio);
 }
 

@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
+import { FEEL_MODEL_IDS } from "@gen/spec";
 
 const run = promisify(execFile);
 const script = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "scripts", "open-acceptance.ts");
@@ -17,8 +18,8 @@ interface Row {
   traffic: { cars: number; moving: number; share: number };
 }
 
-async function accept(fixture: string, seeds: number[], drill = false): Promise<Row[]> {
-  const { stdout } = await run(process.execPath, ["--import", "tsx", script, fixture, seeds.join(","), ...(drill ? ["drill"] : [])], { cwd: dirname(script), maxBuffer: 1 << 24 });
+async function accept(fixture: string, seeds: number[], drill = false, feel = ""): Promise<Row[]> {
+  const { stdout } = await run(process.execPath, ["--import", "tsx", script, fixture, seeds.join(","), ...(drill ? ["drill"] : []), ...(feel ? [`feel=${feel}`] : [])], { cwd: dirname(script), maxBuffer: 1 << 24 });
   return stdout.trim().split("\n").filter((l) => l.startsWith("{")).map((l) => JSON.parse(l) as Row);
 }
 
@@ -53,4 +54,21 @@ describe.runIf(process.env.GEN_OPEN_ACCEPTANCE === "1")("open-world acceptance",
     }
     expect(drills).toBeGreaterThanOrEqual(5 * 4);
   }, 1_500_000);
+});
+
+describe.runIf(process.env.GEN_OPEN_ACCEPTANCE === "1" && process.env.GEN_ACCEPT_FEEL === "1")("open-world acceptance under every handling model", () => {
+  for (const model of FEEL_MODEL_IDS) {
+    it(`passes every story mission and the finale of both fixtures with the ${model} model on seeds 1 and 2`, async () => {
+      const [city, vale] = await Promise.all([accept("open_saltmarrow", [1, 2], false, model), accept("open_sundered_vale", [1, 2], false, model)]);
+      for (const r of [...city!, ...vale!]) {
+        for (const m of r.runs) {
+          if (m.kind !== "story" && m.kind !== "finale") continue;
+          expect(m.outcome, `${r.fixture} seed ${r.seed} ${m.quest}: ${m.note}`).toBe("done");
+          expect(m.unplayed ?? [], `${r.fixture} seed ${r.seed} ${m.quest}: stages that passed as they began`).toEqual([]);
+        }
+      }
+      for (const r of city!) expect(r.escapes.map((e) => `${e.stars} ${e.outcome} ${e.note}`.trim()), `seed ${r.seed}`).toEqual(["3 done", "5 done"]);
+      for (const r of vale!) expect(r.ladder?.outcome, `seed ${r.seed}`).toBe("done");
+    }, 1_500_000);
+  }
 });

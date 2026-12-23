@@ -4,6 +4,7 @@ import { setAnim, setFlag } from "../../entity";
 import { hurtPlayer } from "../../combat/damage";
 import { approach, sign } from "../../math";
 import { emitMove } from "../../player/common";
+import { clearJump } from "../../handling/move";
 import { cache, ed, roofUnder, roofZ, type Act, type ExploreCache, type ExploreData } from "./data";
 
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]] as const;
@@ -132,6 +133,7 @@ function vaultLanding(g: Game, c: ExploreCache): { x: number; y: number } | null
 export function begin(g: Game, d: ExploreData, o: Option): void {
   d.act = o.act;
   const p = g.player;
+  if (g.handling) clearJump(g);
   p.vx = p.vy = 0;
   const state = o.act.kind === "up" ? "up" : o.act.kind === "down" ? "down" : o.act.kind === "zip" ? "zip" : o.act.kind === "vault" ? "vault" : null;
   if (state) g.emit({ t: "climb", state, x: round(p.x), y: round(p.y) });

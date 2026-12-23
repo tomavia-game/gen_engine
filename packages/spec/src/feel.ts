@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TOP } from "./tuning";
 
 export const FEEL_MODELS = {
   heavy: { name: "Heavy and deliberate", desc: "A slow, weighty walk, a short winded sprint, no jump. Weapons come up slowly and only steady when aimed. The handling of a survival horror game." },
@@ -173,7 +174,7 @@ export const FEEL_WEAPONS: Record<FeelModel, WeaponFeel> = {
     bloom: { shot: 0.9, max: 5, move: 1, air: 1.5, crouch: 0.9, delay: 0.15, recover: 22 },
     recoil: { kick: 0.4, rise: 0.9, pattern: "sway", recover: 0.25 },
     reload: { mul: 0.85, style: "mag" },
-    melee: { lunge: 1.6, swing: 0.9 },
+    melee: { lunge: 1, swing: 0.9 },
   },
   gunslinger: {
     holster: 0.2, draw: 0.5, quick: null,
@@ -191,7 +192,7 @@ export const FEEL_WEAPONS: Record<FeelModel, WeaponFeel> = {
     bloom: { shot: 1.2, max: 6, move: 1.5, air: 3, crouch: 0.9, delay: 0.2, recover: 18 },
     recoil: { kick: 0.6, rise: 1.2, pattern: "sway", recover: 0.3 },
     reload: { mul: 0.9, style: "mag" },
-    melee: { lunge: 1.5, swing: 0.8 },
+    melee: { lunge: 2.4, swing: 0.8 },
   },
   steady: {
     holster: 0.16, draw: 0.3, quick: null,
@@ -316,8 +317,20 @@ export const FEEL_TIERS = {
 export const FEEL_LIMITS = {
   mantleGap: 1,
   mantleReach: 0.8,
+  mantleSquare: 0.42,
+  mantleArc: 0.55,
+  mantleMin: 0.1,
+  tap: 0.2,
+  landSlow: 0.5,
+  hardLand: 0.15,
+  slideFloor: 0.6,
+  sprintFade: 2,
+  aimSteady: 0.5,
+  reloadMin: 0.12,
   overheadZoomMax: 1,
 } as const;
+
+export const FEEL_RECOIL_CLIMB: readonly number[] = [0, 0, 0.4, 0.8, 1, 0.6, -0.4, -1, -0.8, 0.3, 1, -0.6];
 
 export interface Handling {
   model: FeelModel;
@@ -373,8 +386,26 @@ export function resolveFeel(feel: FeelSpec): Handling {
   };
 }
 
-export function handlingOf(spec: { feel?: FeelSpec | undefined }): Handling | null {
-  return spec.feel ? resolveFeel(spec.feel) : null;
+export interface FeelHost {
+  open?: unknown;
+  feel?: FeelSpec | undefined;
+}
+
+export function handlingOf(spec: FeelHost): Handling | null {
+  return spec.open && spec.feel ? resolveFeel(spec.feel) : null;
+}
+
+const row = (spec: FeelHost): MoveFeel | null => (spec.open && spec.feel ? FEEL_MOVE[spec.feel.move ?? spec.feel.model] : null);
+
+export function topWalkSpeed(spec: FeelHost & { player: { speed: number } }): number {
+  const base = pick(TOP.moveSpeed, spec.player.speed);
+  const m = row(spec);
+  return m ? base * m.speed : base;
+}
+
+export function topSprintMul(spec: FeelHost): number {
+  const m = row(spec);
+  return m ? m.sprint.mul : TOP.sprintMul;
 }
 
 export type FeelStance = "stand" | "crouch" | "slide" | "air" | "mantle";

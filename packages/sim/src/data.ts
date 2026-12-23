@@ -1,4 +1,5 @@
 import type { SimState } from "@gen/spec";
+import type { FeelData } from "./handling/data";
 
 export interface WeaponSlot {
   id: string;
@@ -143,4 +144,5 @@ export interface GameData {
   hintQ?: string[];
   hintT?: number;
   ow?: Record<string, unknown>;
+  fl?: FeelData;
 }
