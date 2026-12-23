@@ -9,8 +9,10 @@ export interface Signals {
   pushing: number;
   guided: boolean;
   guideDistance: number | null;
+  guideOutside: number;
   source: { name: string; kind: string; tier: number; region?: { name: string; difficulty: number } } | null;
   sourceShare: number;
+  sourceFalls: number;
   ground: boolean;
   botAttempts: number | null;
   neverBegan: boolean;
@@ -18,7 +20,7 @@ export interface Signals {
 }
 
 export const NO_SIGNALS: Omit<Signals, "kind"> = {
-  far: 0, elsewhere: 0, pushing: 0, guided: false, guideDistance: null, source: null, sourceShare: 0, ground: false, botAttempts: null, neverBegan: false, slowLoad: false,
+  far: 0, elsewhere: 0, pushing: 0, guided: false, guideDistance: null, guideOutside: 0, source: null, sourceShare: 0, sourceFalls: 0, ground: false, botAttempts: null, neverBegan: false, slowLoad: false,
 };
 
 export type CauseWhere = (typeof FINDING_CAUSES)[number];
@@ -34,6 +36,7 @@ const fight = (s: Signals) => s.kind === "deaths" || s.kind === "boss";
 const botStruggled = (s: Signals) => (s.botAttempts ?? 0) >= BRIEF.botManyTries;
 const hardSource = (s: Signals) => !!s.source && s.source.tier >= BRIEF.hardTier;
 const mainSource = (s: Signals) => !!s.source && s.sourceShare >= BRIEF.mostDamage;
+const hardAndCounted = (s: Signals) => hardSource(s) && s.sourceFalls >= BRIEF.sourceFalls;
 const near = (s: Signals) => s.guideDistance !== null && s.guideDistance <= BRIEF.guideNear && s.elsewhere < 0.5;
 
 function sourceWords(s: Signals): string[] {
@@ -48,6 +51,11 @@ function sourceWords(s: Signals): string[] {
 export const CAUSE_RULES: readonly CauseRule[] = [
   { id: "engine_kind", where: "engine", when: (s) => s.kind === "fault" || s.kind === "performance" || s.kind === "transport",
     why: () => ["Faults, frame rates and lost data come from the player, the renderer or the network path, not from a game's content."] },
+  { id: "guide_outside", where: "engine", when: (s) => s.kind === "stall" && s.guideOutside > 0,
+    why: () => [
+      "The guide pointed at a place outside the area's grid, where nobody can go. The guide worked out a wrong target; the level is not the first suspect.",
+      "Read how the guide turns the objective's place into the target on the screen, also for a step on the way such as an exit, a door or a key.",
+    ] },
   { id: "guide_elsewhere", where: "unclear", when: (s) => s.kind === "stall" && s.guided && (s.far > 0.5 || s.elsewhere > 0.5 || (s.guideDistance ?? 0) > BRIEF.guideFar),
     why: (s) => [
       "The guide may point at the wrong place, or the way there is not readable.",
@@ -65,6 +73,12 @@ export const CAUSE_RULES: readonly CauseRule[] = [
       : "People kept playing without progress between the guide's target and other places. The numbers do not say whether the way is shut or not seen."] },
   { id: "bot_struggled", where: "unclear", when: (s) => fight(s) && botStruggled(s),
     why: (s) => [`The bot also needed ${num(s.botAttempts!)} attempts, so the checks let through a fight that is hard by their own measure: read the balance pass as well as the tiers.`] },
+  { id: "hard_source_and_ground", where: "content", when: (s) => s.kind === "deaths" && s.ground && hardAndCounted(s),
+    why: (s) => [
+      "Two things knocked people down: the ground at one place, and an enemy whose tiers are high for where it stands. Either may be at fault, so reproduce both.",
+      ...sourceWords(s),
+      "The ground: a hazard or a fall at one place is the region's geometry, so the content or its generator.",
+    ] },
   { id: "ground", where: "content", when: (s) => s.kind === "deaths" && s.ground,
     why: () => ["Most knock-downs came from the ground itself (a hazard or a fall) at one place: the region's geometry, so the content or its generator."] },
   { id: "hard_source", where: "content", when: (s) => fight(s) && (hardSource(s) || mainSource(s)),

@@ -147,10 +147,14 @@ function optBoss<T extends { boss?: string }>(l: Lookup, ev: T): T {
   return rest as T;
 }
 
-function guideOf(l: Lookup, ev: Extract<TelemetryEvent, { e: "stuck" }>): { gx?: number; gy?: number; ga?: string } {
+function guideOf(l: Lookup, ev: Extract<TelemetryEvent, { e: "stuck" }>): { gx?: number; gy?: number; ga?: string; gout?: true } {
   if (ev.gx === undefined || ev.gy === undefined || (ev.ga !== undefined && !l.areas.has(ev.ga))) return {};
-  const g = pointIn(l, ev.ga ?? ev.a, ev.gx, ev.gy);
-  return g ? { gx: g.x, gy: g.y, ...(ev.ga !== undefined ? { ga: ev.ga } : {}) } : {};
+  const area = ev.ga ?? ev.a;
+  const ga = ev.ga !== undefined ? { ga: ev.ga } : {};
+  const g = pointIn(l, area, ev.gx, ev.gy);
+  if (g) return { gx: g.x, gy: g.y, ...ga };
+  const z = getOwn(l.sizes, area);
+  return z ? { gx: clamp(ev.gx, z.w - 1), gy: clamp(ev.gy, z.h - 1), ...ga, gout: true } : {};
 }
 
 function walked(l: Lookup, paths: readonly TelemetryPath[]): TelemetryPath[] {
@@ -222,7 +226,7 @@ function event(l: Lookup, ev: TelemetryEvent): TelemetryEvent | null {
       if (!l.areas.has(ev.a)) return null;
       const p = pointIn(l, ev.a, ev.x, ev.y);
       if (!p) return null;
-      const { gx: _gx, gy: _gy, p: pressed, ga: _ga, ...rest } = ev;
+      const { gx: _gx, gy: _gy, p: pressed, ga: _ga, gout: _gout, ...rest } = ev;
       const acts = [...new Set(pressed?.filter((a) => ACTIONS.has(a)))];
       return at(l, { ...rest, ...p, ...guideOf(l, ev), ...(acts.length ? { p: acts } : {}), dt: stageS(ev.dt) });
     }

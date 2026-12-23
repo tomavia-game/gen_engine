@@ -53,6 +53,21 @@ export function centre<T extends { x: number; y: number }>(points: readonly T[])
   return [...points].sort((a, b) => Math.hypot(a.x - mx, a.y - my) - Math.hypot(b.x - mx, b.y - my))[0]!;
 }
 
+export function densest<T extends { a: string; x: number; y: number }>(points: readonly T[], radius: number): { at: T; n: number } | null {
+  const cells = new Map<string, T[]>();
+  for (const p of points) {
+    const key = `${p.a}|${Math.floor(p.x / radius)}|${Math.floor(p.y / radius)}`;
+    const cell = cells.get(key);
+    if (cell) cell.push(p);
+    else cells.set(key, [p]);
+  }
+  const fullest = [...cells.values()].sort((a, b) => b.length - a.length)[0];
+  const seed = fullest && centre(fullest);
+  if (!seed) return null;
+  const group = points.filter((q) => q.a === seed.a && Math.hypot(q.x - seed.x, q.y - seed.y) <= radius);
+  return { at: centre(group)!, n: group.length };
+}
+
 export class FindingBuilder {
   constructor(readonly game: string, readonly sessions: readonly SessionFacts[], readonly catalog: BriefCatalog | null, readonly automated: boolean) {}
 
@@ -212,6 +227,7 @@ export class FindingBuilder {
     const elsewhere = guided.filter((e) => e.ga !== undefined && e.ga !== e.a).length;
     const local = guided.filter((e) => e.ga === undefined || e.ga === e.a);
     const distance = local.length ? median(local.map((e) => Math.hypot(e.gx! - e.x, e.gy! - e.y))) : null;
+    const outside = guided.filter((e) => e.gout).length;
     const how = tally(spells.map((e) => e.how));
     const moving = spells.filter((e) => e.mv !== undefined).map((e) => e.mv!);
     const pressed = tally(spells.flatMap((e) => e.p ?? []));
@@ -229,12 +245,16 @@ export class FindingBuilder {
       const same = guideKeys[0]![1];
       evidence.push(`The guide pointed at tile ${g.gx},${g.gy} in ${this.areaName(g.ga ?? g.a)} in ${same} of ${spells.length} spells${distance !== null ? `; the guide's target was ${num(distance)} tiles from the player (median)` : ""}${elsewhere ? `; in ${elsewhere} it was in another area` : ""}.`);
     } else evidence.push("The guide gave no place during these spells.");
+    if (outside) evidence.push(`In ${outside} of ${spells.length} spells the guide's target lay outside the area's grid, where nobody can go; the tile given is the nearest one inside.`);
     evidence.push(this.after(hits));
     const place = this.place(o, { area, x: at.x, y: at.y });
     if (g) place.guide = { x: g.gx!, y: g.gy!, area: g.ga ?? g.a };
     return {
       ...this.base("stall", hits, of), problem: `stalled for ${BRIEF.stallSeconds} seconds or more on ${this.stageName(o)}`, evidence, place,
-      signals: { far: share("far"), pushing: share("pushing"), guided: guided.length > 0, elsewhere: guided.length ? elsewhere / guided.length : 0, guideDistance: distance },
+      signals: {
+        far: share("far"), pushing: share("pushing"), guided: guided.length > 0, elsewhere: guided.length ? elsewhere / guided.length : 0, guideDistance: distance,
+        guideOutside: guided.length ? outside / guided.length : 0,
+      },
     };
   }
 
@@ -275,28 +295,37 @@ export class FindingBuilder {
     const leading = leader && leader[0] !== UNKNOWN && leader[1] >= damage.total * BRIEF.mostDamage ? leader[0] : null;
     const cause = (f: FallEvent) => (f.by !== UNKNOWN && (GROUND.has(f.by) || CAUSE_WORDS[f.by] || !this.catalog || this.source(f.by)) ? f.by : f.boss && f.boss !== UNKNOWN ? f.boss : leading ?? UNKNOWN);
     const by = tally(falls.map(cause));
-    const top = by[0]![0];
     const inferred = falls.filter((f) => f.by === UNKNOWN && cause(f) !== UNKNOWN).length;
-    const area = tally(falls.map((f) => f.a))[0]![0];
-    const here = falls.filter((f) => f.a === area);
-    const at = centre(here)!;
+    const worst = densest(falls, BRIEF.onePlace)!;
     const ground = falls.filter((f) => GROUND.has(f.by));
-    const spot = centre(ground);
-    const onePlace = !!spot && ground.filter((f) => f.a === spot.a && Math.hypot(f.x - spot.x, f.y - spot.y) <= BRIEF.onePlace).length >= falls.length / 2;
-    const src = this.source(top);
-    const place = this.place(o, { area, x: at.x, y: at.y });
+    const pit = densest(ground, BRIEF.onePlace);
+    const onePlace = !!pit && pit.n >= falls.length / 2;
+    const known = by.flatMap(([k, n]) => {
+      const src = this.source(k);
+      return src ? [{ src, n }] : [];
+    });
+    const counted = known.filter((k) => k.n >= falls.length * BRIEF.sourceFalls);
+    const picked = [...counted].sort((a, b) => b.src.tier - a.src.tier || b.n - a.n)[0] ?? known[0];
+    const src = picked?.src;
+    const place = this.place(o, { area: worst.at.a, x: worst.at.x, y: worst.at.y });
     if (src) (place.subject = src.id), (place.subjectPath = src.path);
+    const where = (k: string, n: number) => {
+      const own = densest(falls.filter((f) => cause(f) === k), BRIEF.onePlace)!;
+      return n > 1 ? ` (${own.n} around tile ${own.at.x},${own.at.y}${own.at.a !== worst.at.a ? ` in ${this.areaName(own.at.a)}` : ""})` : "";
+    };
     const evidence = [
       `Knock-downs on this objective, per session: median ${num(median(hits.map((h) => h.o.falls.length)))}, most ${Math.max(...hits.map((h) => h.o.falls.length))}.`,
-      `Knocked down by: ${by.map(([k, n]) => `${this.sourceName(k)} ${n}`).join(", ")}.${inferred ? ` In ${inferred} the page did not name the source; it is taken from the fight or from the damage below.` : ""}`,
+      `Knocked down by: ${by.map(([k, n]) => `${this.sourceName(k)} ${n}${where(k, n)}`).join(", ")}.${inferred ? ` In ${inferred} the page did not name the source; it is taken from the fight or from the damage below.` : ""}`,
     ];
     if (damage.total > 0) evidence.push(`Share of all the damage these sessions took: ${damage.rows.slice(0, 4).map(([k, n]) => `${this.sourceName(k)} ${percent(n, damage.total)}`).join(", ")}.`);
-    const tiers = src && this.tiersOf(src, place.region);
-    if (tiers) evidence.push(tiers);
-    evidence.push(`It happened around tile ${at.x},${at.y} in ${this.areaName(area)}${here.length < falls.length ? ` (${here.length} of ${falls.length} knock-downs were in this area)` : ""}.`, this.after(hits));
+    for (const k of (counted.length ? counted : known.slice(0, 1)).slice(0, BRIEF.sourcesShown)) {
+      const tiers = this.tiersOf(k.src, place.region);
+      if (tiers) evidence.push(tiers);
+    }
+    evidence.push(`The place with the most knock-downs: ${worst.n} of ${falls.length} around tile ${worst.at.x},${worst.at.y} in ${this.areaName(worst.at.a)}.`, this.after(hits));
     return {
       ...this.base("deaths", hits, of), problem: `were knocked down ${BRIEF.deaths} times or more on ${this.stageName(o)}`, evidence, place,
-      signals: { ground: onePlace, ...this.sourceSignals(src, damage, place.region) },
+      signals: { ground: onePlace, sourceFalls: picked ? picked.n / falls.length : 0, ...this.sourceSignals(src, damage, place.region) },
     };
   }
 

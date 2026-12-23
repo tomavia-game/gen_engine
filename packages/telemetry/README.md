@@ -68,7 +68,7 @@ A game's file, traces and brief start with one play. A game is used across games
 
 - `facts.ts` turns each trace into per-objective facts: seconds stalled, knock-downs by cause, boss attempts, help and map opens, how the play ended and where.
 - `findings.ts` makes a finding where the facts cross a threshold in `thresholds.ts`, counts the sessions it hurt out of those that reached the place, and ranks serious findings first, then by sessions hurt.
-- `causes.ts` reads a likely cause from the numbers: tiers against the region's difficulty, the guide's distance from the player, the same trouble at one tile, the test player's own time.
+- `causes.ts` reads a likely cause from the numbers: tiers against the region's difficulty, the guide's distance from the player, a guide target outside the area's grid, the same trouble at one tile, the test player's own time.
 - `read.ts`, `repro.ts` and `prove.ts` add the code to read, the reproduce command and what a fix must prove.
 - `across.ts` builds the index and names trouble seen in more than one game, which points at the engine.
 - `issues.ts` plans one issue per game with a serious finding: create, update, reopen or close, found again by a marker in the body.

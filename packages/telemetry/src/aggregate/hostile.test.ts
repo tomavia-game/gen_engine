@@ -170,7 +170,7 @@ describe("closed sets", () => {
     expect(fall.q).toBeUndefined();
     expect([fall.x, fall.y]).toEqual([AREA_W - 1, 0]);
     const stuck = batch.ev.find((e) => e.e === "stuck")! as Extract<TelemetryEvent, { e: "stuck" }>;
-    expect([stuck.x, stuck.y, stuck.gx, stuck.gy]).toEqual([0, AREA_H - 1, undefined, undefined]);
+    expect([stuck.x, stuck.y, stuck.gx, stuck.gy, stuck.gout]).toEqual([0, AREA_H - 1, 0, AREA_H - 1, true]);
     expect(batch.ev.filter((e) => e.e === "mission")).toEqual([]);
     expect(batch.acts).toEqual({ jump: 5000 });
     expect(batch.rebound).toEqual(["attack"]);
@@ -201,6 +201,8 @@ describe("closed sets", () => {
     expect(batch.dmg).toEqual({ unknown: 5_000, hazard: 5_000, [boss]: 7 });
     const guided = { ...b!, ev: [{ e: "stuck" as const, t: 1, a: AREA, x: 1, y: 1, gx: 3, gy: 2, ga: AREAS[1]!, how: "far" as const, dt: 50 }] };
     expect(sanitizeBatch(guided, CLOSED).batch.ev[0]).toMatchObject({ gx: 3, gy: 2, ga: AREAS[1] });
+    const claimed = { ...b!, ev: [{ ...guided.ev[0]!, gout: true as const }] };
+    expect(sanitizeBatch(claimed, CLOSED).batch.ev[0]).not.toHaveProperty("gout");
     const city = closedSetFromSpec(FIXTURES.open_saltmarrow!, ["open"]);
     const car = city.vehicles![0]!;
     expect(sanitizeBatch({ ...b!, veh: { [`${MARK}_veh`]: 5, [car]: 86_400 } }, city).batch.veh).toEqual({ [car]: 10_800 });

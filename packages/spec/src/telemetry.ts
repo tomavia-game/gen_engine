@@ -125,7 +125,7 @@ export const TelemetryEvent = z.discriminatedUnion("e", [
   z.object({
     e: z.literal("stuck"), t: T, a: Id, x: Tile, y: Tile, gx: Tile.optional(), gy: Tile.optional(),
     how: z.enum(STUCK_KINDS), dt: Dur, ...At,
-    mv: z.number().int().min(0).max(100).optional(), p: z.array(Id).max(4).optional(), ga: Id.optional(),
+    mv: z.number().int().min(0).max(100).optional(), p: z.array(Id).max(4).optional(), ga: Id.optional(), gout: z.literal(true).optional(),
   }).strict(),
   z.object({ e: z.literal("again"), t: T, what: z.enum(["area", "mission", "boss"]), id: Id, n: Count }).strict(),
   z.object({

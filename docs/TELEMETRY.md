@@ -37,7 +37,7 @@ Events, in order, with `t` in seconds since the page began (time in the backgrou
 |---|---|
 | `begin`, `end`, `quit`, `resume` | Play began; won or lost; the page was hidden or closed (`how`: `hidden`, `closed`) with the place, the objective and the seconds played; the player came back |
 | `stage`, `stage_done`, `quest_done`, `again`, `restart` | An objective became current, was finished (seconds taken, knock-downs, reading time); a quest was finished; an area or a mission was started again; the game was restarted |
-| `stuck` | A spell without progress: the tile, the objective, where the guide pointed (`gx`, `gy`, `ga`), how the player moved (`idle`, `pushing`, `circling`, `far`, `wander`), the share of the time a direction was held (`mv`) and the buttons pressed most (`p`). The first after 45 seconds of play, then at doubling intervals; the open part of a spell is sent when the player leaves |
+| `stuck` | A spell without progress: the tile, the objective, where the guide pointed (`gx`, `gy`, `ga`; the export marks a target outside the area's grid with `gout` and keeps the nearest tile inside), how the player moved (`idle`, `pushing`, `circling`, `far`, `wander`), the share of the time a direction was held (`mv`) and the buttons pressed most (`p`). The first after 45 seconds of play, then at doubling intervals; the open part of a spell is sent when the player leaves |
 | `fall` | A knock-down: what caused it (`by`, an id from the game), the place and the objective |
 | `boss` | One attempt at a boss: how it ended, the health and phase reached |
 | `mission`, `help` | An open-world mission offered, started, passed, failed or given up, with the stage; the help panel opened |

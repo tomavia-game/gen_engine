@@ -6,12 +6,14 @@ const gnat = { name: "Gnat", kind: "enemy", tier: 2 };
 
 const ROWS: [string, "content" | "engine" | "unclear", Partial<Signals> & Pick<Signals, "kind">][] = [
   ["engine_kind", "engine", { kind: "fault" }],
+  ["guide_outside", "engine", { kind: "stall", guided: true, guideOutside: 1, guideDistance: 30, far: 1 }],
   ["guide_elsewhere", "unclear", { kind: "stall", guided: true, far: 0.6, guideDistance: 10 }],
   ["marker_unusable", "content", { kind: "stall", guided: true, pushing: 0.8, guideDistance: 3 }],
   ["marker_unclear", "unclear", { kind: "stall", guided: true, guideDistance: 3 }],
   ["no_marker", "unclear", { kind: "stall" }],
   ["stall_other", "unclear", { kind: "stall", guided: true, guideDistance: 15 }],
   ["bot_struggled", "unclear", { kind: "boss", source: ogre, botAttempts: 4 }],
+  ["hard_source_and_ground", "content", { kind: "deaths", ground: true, source: ogre, sourceFalls: 0.4 }],
   ["ground", "content", { kind: "deaths", ground: true }],
   ["hard_source", "content", { kind: "deaths", source: ogre }],
   ["fight_other", "unclear", { kind: "deaths", source: gnat, sourceShare: 0.2 }],

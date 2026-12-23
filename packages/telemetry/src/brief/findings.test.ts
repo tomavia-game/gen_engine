@@ -27,6 +27,15 @@ describe("each kind of finding", () => {
     expect(f.sessions).toHaveLength(3);
   });
 
+  it("stall: a guide target outside the area's grid is said, and points at the engine", () => {
+    const off = { gx: 59, gy: 12, gout: true as const, how: "far" as const };
+    const f = finding(brief([stalled(off), stalled(off), winner()]), "stall");
+    expect(f.evidence.join(" ")).toMatch(/In 4 of 4 spells the guide's target lay outside the area's grid/);
+    expect(f.cause.where).toBe("engine");
+    expect(f.cause.why.join(" ")).toMatch(/outside the area's grid/);
+    expect(f.read.join(" ")).toContain("packages/sim/src/guide/places.ts");
+  });
+
   it("stall: not below 90 seconds", () => {
     expect(brief([trace([stage(10), stuck(60, 45), quit(80)])]).findings.map((f) => f.kind)).toEqual(["quit"]);
   });
@@ -36,6 +45,17 @@ describe("each kind of finding", () => {
     const f = finding(brief([hard(), hard()]), "deaths");
     expect(f).toMatchObject({ hurt: 2, of: 2, serious: true, place: { subject: "ogre", subjectPath: "enemies[4]", x: 50, y: 9 }, cause: { where: "content" } });
     expect(f.evidence.join(" ")).toMatch(/Bog Ogre \(enemy `ogre`\) 6.*Bog Ogre \(enemy `ogre`\) 90%.*toughness 5, speed 2, power 5; Sedge Fen has difficulty 2/s);
+  });
+
+  it("deaths: a pit and a hard enemy are both named, each with its own place", () => {
+    const pit = (t: number) => fall(t, "hazard", { x: 31, y: 36 });
+    const mauled = (t: number) => fall(t, "ogre", { x: 101, y: 32 });
+    const both = () => trace([stage(10), pit(30), pit(50), pit(70), mauled(90), mauled(110), quit(120)], { dmg: { hazard: 60, ogre: 40 } });
+    const f = finding(brief([both(), both()]), "deaths");
+    expect(f.evidence.join(" ")).toMatch(/a hazard in the ground 6 \(6 around tile 31,36\), Bog Ogre \(enemy `ogre`\) 4 \(4 around tile 101,32\).*toughness 5, speed 2, power 5; Sedge Fen has difficulty 2.*6 of 10 around tile 31,36/s);
+    expect(f.place).toMatchObject({ x: 31, y: 36, subject: "ogre", subjectPath: "enemies[4]" });
+    expect(f.cause.where).toBe("content");
+    expect(f.cause.why.join(" ")).toMatch(/Two things knocked people down.*tier of 5 out of 5.*difficulty is 2 out of 10/s);
   });
 
   it("deaths: an unnamed cause takes the source that dealt most of the damage", () => {

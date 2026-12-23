@@ -16,6 +16,8 @@ export const BRIEF = {
   guideNear: 6,
   hardTier: 4,
   mostDamage: 0.5,
+  sourceFalls: 0.25,
+  sourcesShown: 3,
   onePlace: 6,
   botManyTries: 3,
   maxFindings: 12,
