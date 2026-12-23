@@ -159,6 +159,7 @@ export const CODES = {
   "world.count_lowered": { severity: "warn", desc: "A count was a little above what the built world provides and was lowered to match (fixed)." },
   "world.shop_unaffordable": { severity: "warn", desc: "A shop price is above all the finite currency the player can ever hold." },
   "world.sparse_region": { severity: "warn", desc: "A region with an enemy mix holds fewer enemies than the floor for its size (RAMP): it plays as an empty walk." },
+  "world.person_hidden": { severity: "error", desc: "A person the game names stands where scenery drawn in front covers most of them (regional top view, generator version 3 on)." },
   "world.check": { severity: "warn", desc: "The world generator's own reachability check flagged a spawn, anchor or exit." },
   "playtest.softlock": { severity: "error", desc: "The bot made no progress for a long time; the location and objective are named." },
   "playtest.unreachable": { severity: "error", desc: "A place the route needs cannot be reached with real jumps and the abilities held." },
