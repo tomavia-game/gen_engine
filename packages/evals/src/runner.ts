@@ -19,6 +19,8 @@ export interface RunOptions {
   dry?: boolean;
   resume?: boolean;
   extend?: boolean;
+  stopAt?: number;
+  clock?: () => number;
   env?: Record<string, string | undefined>;
   roots?: Roots;
   date?: string;
@@ -65,7 +67,7 @@ export function earlierSitting(root: string, like: Pick<EvalRun, "suite" | "reps
     .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))[0];
 }
 
-export async function runSuite(suite: Suite, subject: SubjectDef, opts: RunOptions = {}): Promise<{ run: EvalRun; file: string }> {
+export async function runSuite(suite: Suite, subject: SubjectDef, opts: RunOptions = {}): Promise<{ run: EvalRun; file: string; left: number }> {
   const dry = !!opts.dry;
   applyPriceStandIns();
   const log = opts.log ?? (() => {});
@@ -148,8 +150,10 @@ export async function runSuite(suite: Suite, subject: SubjectDef, opts: RunOptio
 
   const jobs: { item: SuiteItem; rep: number }[] = [];
   for (const item of wanted) for (let rep = 1; rep <= reps; rep++) jobs.push({ item, rep });
-  const asked = new Set(jobs.map((j) => `${j.item.id}#${j.rep}`));
-  const done: EvalItem[] = [...kept].filter(([key]) => !asked.has(key)).map(([, it]) => it);
+  const done: EvalItem[] = [...kept.values()];
+  const clock = opts.clock ?? Date.now;
+  let left = 0;
+  let ran = 0;
   const before = earlier?.seconds ?? 0;
   const order = (a: EvalItem, b: EvalItem) => run.inputs.items.indexOf(a.item) - run.inputs.items.indexOf(b.item) || a.rep - b.rep;
   const flush = async (complete: boolean) => {
@@ -166,11 +170,12 @@ export async function runSuite(suite: Suite, subject: SubjectDef, opts: RunOptio
   await Promise.all(Array.from({ length: workers }, async () => {
     for (let job = queue.shift(); job; job = queue.shift()) {
       const key = `${job.item.id}#${job.rep}`;
-      const old = kept.get(key);
-      if (old) {
-        done.push(old);
+      if (kept.has(key)) continue;
+      if (opts.stopAt !== undefined && clock() >= opts.stopAt) {
+        left++;
         continue;
       }
+      ran++;
       const s0 = ctx.now();
       let it: EvalItem;
       try {
@@ -184,8 +189,13 @@ export async function runSuite(suite: Suite, subject: SubjectDef, opts: RunOptio
       await flush(false);
     }
   }));
+  if (left) {
+    log(`out of time: ${left} of ${jobs.length} results not started; the same line with --extend goes on from here`);
+    if (ran) await flush(false);
+    return { run, file, left };
+  }
   const failed = done.filter((i) => !i.ok).length;
   if (failed) run.notes.push(`${failed} of ${done.length} items did not finish; they count as failures in "ok" and report no other metric unless the suite wrote one.`);
   await flush(true);
-  return { run, file };
+  return { run, file, left };
 }

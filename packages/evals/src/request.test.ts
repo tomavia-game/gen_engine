@@ -49,6 +49,10 @@ describe("evals request file", () => {
     expect(nextRun(runs.slice(1), new Set())).toBe(runs[1]);
     expect(parseRequest("@parallel 9\n@parallel two\n@parallel", known).errors).toHaveLength(3);
     expect(parseRequest("vector gpt-6-luna", known).parallel).toBeUndefined();
+    expect(parseRequest("@minutes 40\nvector gpt-6-luna", known).minutes).toBe(40);
+    expect(parseRequest("@minutes 0\nvector gpt-6-luna", known).errors).toHaveLength(1);
+    expect(parseRequest("@minutes 51\nvector gpt-6-luna", known).errors).toHaveLength(1);
+    expect(parseRequest("vector gpt-6-luna", known).minutes).toBeUndefined();
     expect(parseRequest("vector gpt-6-luna --items simple_tree,tree", known).runs[0]!.items).toEqual(["simple_tree", "tree"]);
   });
 

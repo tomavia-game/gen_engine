@@ -13,17 +13,19 @@ export interface Known {
 }
 
 export const MAX_REPS = 5;
-export const MAX_PARALLEL = 3;
+export const MAX_PARALLEL = 5;
+export const MAX_MINUTES = 50;
 
 export const JOBS = ["gold-second", "refs-all"] as const;
 export type JobName = (typeof JOBS)[number];
 const WORD = /^[a-z0-9][a-z0-9.-]*$/;
 
-export function parseRequest(text: string, known: Known): { runs: RunLine[]; jobs: JobName[]; errors: string[]; parallel?: number } {
+export function parseRequest(text: string, known: Known): { runs: RunLine[]; jobs: JobName[]; errors: string[]; parallel?: number; minutes?: number } {
   const runs: RunLine[] = [];
   const jobs: JobName[] = [];
   const errors: string[] = [];
   let parallel: number | undefined;
+  let minutes: number | undefined;
   text.split("\n").forEach((raw, i) => {
     const n = i + 1;
     const line = raw.trim();
@@ -34,6 +36,12 @@ export function parseRequest(text: string, known: Known): { runs: RunLine[]; job
     if (lanes !== undefined) {
       if (!/^\d+$/.test(lanes) || Number(lanes) < 1 || Number(lanes) > MAX_PARALLEL) return bad(`@parallel takes a whole number from 1 to ${MAX_PARALLEL}`);
       parallel = Number(lanes);
+      return;
+    }
+    const box = /^@minutes\s+(\S+)$/.exec(line)?.[1];
+    if (box !== undefined) {
+      if (!/^\d+$/.test(box) || Number(box) < 1 || Number(box) > MAX_MINUTES) return bad(`@minutes takes a whole number from 1 to ${MAX_MINUTES}`);
+      minutes = Number(box);
       return;
     }
     const job = /^@job\s+(\S+)$/.exec(line)?.[1];
@@ -70,7 +78,7 @@ export function parseRequest(text: string, known: Known): { runs: RunLine[]; job
     }
     runs.push(run);
   });
-  return { runs, jobs, errors, ...(parallel ? { parallel } : {}) };
+  return { runs, jobs, errors, ...(parallel ? { parallel } : {}), ...(minutes ? { minutes } : {}) };
 }
 
 export const laneOf = (run: RunLine) => `${run.suite} ${run.subject}`;

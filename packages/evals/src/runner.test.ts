@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { CostMeter } from "@gen/pipeline";
 import { EvalIndex, EvalRun, type EvalItem } from "./record";
 import { missingCredentials, runSuite } from "./runner";
-import { buildIndex, listRuns, REPO, writeIndex, type Roots } from "./store";
+import { buildIndex, listRuns, readRun, REPO, writeIndex, type Roots } from "./store";
 import { provenance } from "./provenance";
 import { findSubject, priced, SUBJECTS } from "./subjects";
 import { summarise, summariseWith, judged } from "./summary";
@@ -86,6 +86,36 @@ describe("runSuite", () => {
     expect(other.file).not.toBe(first.file);
     expect(calls).toBe(4);
     await expect(runSuite(toy, sol, { dry: true, roots, provenance: { ...tree, dirty: true }, extend: true })).rejects.toThrow(/clean tree/);
+  });
+
+  it("starts nothing new once the time is up, and the same line with --extend goes on from there", async () => {
+    const roots = scratch();
+    const sol = findSubject("gpt-6.2-sol");
+    const tree = { code: "t1", library: "l1", dirty: false };
+    let t = 0;
+    let calls = 0;
+    const slow: Suite = { ...toy, run: (c, i, r) => (calls++, (t += 10), toy.run(c, i, r)) };
+    const opts = { dry: true, roots, commit: "aaaaaaa1", provenance: tree, extend: true, clock: () => t };
+    const first = await runSuite(slow, sol, { ...opts, date: "2026-12-14T00:00:00.000Z", stopAt: 25 });
+    expect(calls).toBe(3);
+    expect(first.left).toBe(3);
+    expect(first.run.complete).toBe(false);
+    expect(readRun(first.file).items.map((i) => `${i.item}#${i.rep}`)).toEqual(["a#1", "a#2", "b#1"]);
+    const none = await runSuite(slow, sol, { ...opts, date: "2026-12-15T00:00:00.000Z", stopAt: 0 });
+    expect(calls).toBe(3);
+    expect(none.left).toBe(3);
+    expect(readRun(first.file).items).toHaveLength(3);
+    const second = await runSuite(slow, sol, { ...opts, date: "2026-12-16T00:00:00.000Z", stopAt: 1000 });
+    expect(calls).toBe(6);
+    expect(second.file).toBe(first.file);
+    expect(second.left).toBe(0);
+    expect(second.run.complete).toBe(true);
+    const whole = await runSuite(toy, sol, { dry: true, roots: scratch(), date: "2026-12-14T00:00:00.000Z", commit: "aaaaaaa1", provenance: tree });
+    expect(second.run.items.map((i) => `${i.item}#${i.rep}`)).toEqual(whole.run.items.map((i) => `${i.item}#${i.rep}`));
+    expect(second.run.summary).toEqual(whole.run.summary);
+    const empty = scratch();
+    await runSuite(slow, sol, { ...opts, roots: empty, stopAt: 0 });
+    expect(listRuns(empty.results)).toHaveLength(0);
   });
 
   it("refuses a subject of the wrong kind and a Claude run without a key", async () => {
