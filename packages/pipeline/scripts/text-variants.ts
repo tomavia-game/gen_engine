@@ -123,7 +123,7 @@ async function main() {
   const file = argv.find((a) => !a.startsWith("--"));
   const opt = (k: string, d: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1]! : d; };
   if (!file) {
-    console.error("usage: text-variants.ts <bundle.json> --out DIR [--styles plain/lean,plain/bare,gruff/lean,dry/lean] [--cap USD]");
+    console.error("usage: text-variants.ts <bundle.json> --out DIR [--styles plain/lean,plain/bare,gruff/lean,dry/lean] [--cap USD] [--set variants/<set> --keys c,d,e,f]");
     process.exit(2);
   }
   const outDir = path.resolve(opt("out", "out/text-variants"));
@@ -133,6 +133,8 @@ async function main() {
     if (!(TEXT_VOICES as readonly string[]).includes(voice!) || !(TEXT_DENSITIES as readonly string[]).includes(density!)) throw new Error(`unknown style ${s}`);
     return { voice, density } as TextStyle;
   });
+  const setDir = argv.includes("--set") ? path.resolve(opt("set", "")) : "";
+  const keys = opt("keys", "c,d,e,f").split(",");
   mkdirSync(outDir, { recursive: true });
   const raw = JSON.parse(readFileSync(file, "utf8")) as { spec?: unknown; bundle?: { spec: unknown } };
   const base = parseSpec(raw.bundle?.spec ?? raw.spec ?? raw);
@@ -150,6 +152,8 @@ async function main() {
     const issues = plainTextIssues(spec);
     writeFileSync(path.join(outDir, `${name}.json`), JSON.stringify({ ...raw, spec }));
     writeFileSync(path.join(outDir, `${name}.txt`), dumpText(spec));
+    const key = keys[styles.indexOf(style)];
+    if (setDir && key) writeFileSync(path.join(setDir, `${key}.json`), `${JSON.stringify(spec, null, 1)}\n`);
     report.push({ style: name, words: words(spec), issues: issues.map((i) => `${i.code} ${i.path}`), usd: Number(meter.usd.toFixed(3)) });
     log(`${name}: ${words(spec)} words, ${issues.length} text issues, $${meter.usd.toFixed(2)} so far`);
   }

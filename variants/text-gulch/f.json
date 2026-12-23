@@ -3,7 +3,7 @@
  "meta": {
   "title": "Dust and Iron",
   "tagline": "A stolen ledger can wipe out your bounty.",
-  "synopsis": "You’re Wade Cutter, a broke drifter on Rosa Quill’s payroll. Cornelius Vane is taking the land along the rail line, and the Sheriff's Posse is after you.",
+  "synopsis": "You're Wade Cutter, a broke drifter on Rosa Quill's payroll. Cornelius Vane is taking the land along the rail line, and the Sheriff's Posse is after you.",
   "seed": 135083790,
   "view": "top",
   "render": "3d",
@@ -926,7 +926,7 @@
     "tags": "thick green book, gold corners, red ribbon, rail stamp",
     "asset": "itm_account_ledger"
    },
-   "desc": "Whoever gets it decides what happens to Vane’s land.",
+   "desc": "Whoever gets it decides what happens to Vane's land.",
    "ref": "",
    "n": 0
   },
@@ -1070,7 +1070,7 @@
     "tags": "folded paper note",
     "asset": "itm_folded_note"
    },
-   "desc": "Hank Moss, keep watch on Mabel Hatch. She’s been talking about the books. Cornelius Vane.",
+   "desc": "Hank Moss, keep watch on Mabel Hatch. She's been talking about the books. Cornelius Vane.",
    "ref": "read_vane_telegram",
    "n": 0
   },
@@ -4291,18 +4291,18 @@
     },
     {
      "title": "Wanted Man",
-     "intro": "Your bounty has doubled, and Mabel Hatch isn’t safe."
+     "intro": "Your bounty has doubled, and Mabel Hatch isn't safe."
     },
     {
      "title": "End of the Line",
-     "intro": "Cornelius Vane’s men took Sam Tully."
+     "intro": "Cornelius Vane's men took Sam Tully."
     }
    ],
    "endings": [
     {
      "id": "clean_slate",
      "title": "Clean Slate",
-     "text": "Your bounty’s gone. You run the Old Stable with Sam Tully.",
+     "text": "Your bounty's gone. You run the Old Stable with Sam Tully.",
      "if": [
       {
        "test": "flag",
@@ -4315,7 +4315,7 @@
     {
      "id": "rosas_frontier",
      "title": "Rosa's Frontier",
-     "text": "Rosa Quill takes Vane’s land. Sheriff Amos Brand still watches you.",
+     "text": "Rosa Quill takes Vane's land. Sheriff Amos Brand still watches you.",
      "if": []
     }
    ],
