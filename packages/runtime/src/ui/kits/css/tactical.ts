@@ -86,4 +86,5 @@ export const TACTICAL_CSS = css`
 & .gx-wp-label{border-radius:0;background:rgba(8,13,18,.78);border:0;border-left:2px solid var(--gk-accent);box-shadow:none;text-transform:uppercase;letter-spacing:.08em}
 & .gx-wp-arrow circle{stroke-width:1.4}
 & .gk-r .gx-boss{width:min(24em,32cqw)}
+& .gx-ui[data-kind="touch"] .gk-compass-foot{display:none}
 `;

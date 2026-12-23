@@ -13,7 +13,7 @@ export type Layout = Partial<Record<Region, readonly ElementId[]>>;
 
 export type Show = "always" | "change";
 
-export type FontId = "jost" | "barlow" | "jetbrains" | "kanit" | "oxanium" | "patrick" | "gochi" | "pixelify" | "pressstart";
+export type FontId = "jost" | "barlow" | "jetbrains" | "kanit" | "oxanium" | "patrick" | "gochi" | "jersey15" | "pressstart";
 
 export interface KitForms {
   health: "bar" | "line" | "cells" | "slab" | "hearts" | "pips" | "veil";
@@ -33,6 +33,7 @@ export interface KitScreens {
   dead: "veil" | "fade" | "band" | "slam" | "blur" | "page" | "box";
   talk: "portrait" | "sub" | "comms" | "pop" | "bubble" | "box";
   offer: "card" | "stinger";
+  wheel: "ring" | "list" | "strip" | "cards" | "window";
 }
 
 export interface KitType {

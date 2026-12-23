@@ -309,7 +309,7 @@ export function Hud(props: HudProps): ReactElement {
         <div className={classic ? "gx-root" : "gx-root gk"} data-theme={spec.look.uiTheme} data-kit={kit.def.id} ref={rootRef}
           style={classic ? undefined : ({ ["--gk-game" as string]: kit.hud.accent ?? "#ffd23f" })}>
           <div className="gx-ui" data-kind={kind} data-mode={state.mode} data-view={spec.meta.view}
-            {...(classic ? {} : { "data-title": kit.def.screens.title, "data-pause": kit.def.screens.pause, "data-map": kit.def.screens.map, "data-dead": kit.def.screens.dead, "data-talk": kit.def.screens.talk, "data-now": state.mode })}>
+            {...(classic ? {} : { "data-title": kit.def.screens.title, "data-pause": kit.def.screens.pause, "data-map": kit.def.screens.map, "data-dead": kit.def.screens.dead, "data-talk": kit.def.screens.talk, "data-wheel": kit.def.screens.wheel, "data-now": state.mode })}>
             {screen}
             {paused && help ? <HelpPanel onClose={closeHelp} /> : null}
             {paused && !help ? <PauseMenu onResume={onPauseToggle} onRestart={onRestart} onVolume={onVolume} telemetry={props.telemetry} /> : null}

@@ -23,11 +23,11 @@ function withFirst(layout: Layout, region: Region, el: ElementId): Layout {
   return regionOf(layout, el) ? layout : { ...layout, [region]: [el, ...(layout[region] ?? [])] };
 }
 
-export function navLayout(def: KitDef, layout: Layout, nav: HudSpec["nav"]): Layout {
+export function navLayout(def: KitDef, layout: Layout, nav: HudSpec["nav"], touch = false): Layout {
   const want = nav ?? (def.nav === "compass" ? "compass" : "map");
   if (want === "none") return without(without(layout, "map"), "compass");
   if (want === "compass") return withFirst(without(layout, "map"), "tc", "compass");
-  const mapped = withFirst(layout, "bl", "map");
+  const mapped = withFirst(layout, touch ? "tl" : "bl", "map");
   return def.nav === "both" ? mapped : without(mapped, "compass");
 }
 
@@ -43,7 +43,7 @@ export function kitRuntime(spec: GameSpec, o: { touch: boolean; force?: HudKitId
   const def = KITS[hud.kit];
   const open = !!spec.open;
   let layout = layoutFor(def, open, o.touch);
-  if (open) layout = navLayout(def, layout, hud.nav);
+  if (open) layout = navLayout(def, layout, hud.nav, o.touch);
   else layout = without(without(layout, "map"), "compass");
   let show = def.show;
   if (hud.density === "full") show = {};

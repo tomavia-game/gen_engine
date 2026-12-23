@@ -11,7 +11,7 @@ Each folder holds the Latin subset of one typeface as distributed by Fontsource,
 | `oxanium` | Oxanium | diegetic |
 | `patrick` | Patrick Hand | storybook |
 | `gochi` | Gochi Hand | storybook |
-| `pixelify` | Pixelify Sans | pixel |
+| `jersey15` | Jersey 15 | pixel |
 | `pressstart` | Press Start 2P | pixel |
 
 `node packages/runtime/scripts/build-fonts.mjs` writes one module per folder into `src/ui/kits/fonts/`. The player loads only the modules of the kit a game uses (`src/ui/kits/fonts/load.ts`).

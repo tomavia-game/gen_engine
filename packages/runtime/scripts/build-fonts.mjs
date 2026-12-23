@@ -14,7 +14,7 @@ const FAMILIES = {
   oxanium: { family: "Oxanium", weights: { wght: "200 800" } },
   patrick: { family: "Patrick Hand" },
   gochi: { family: "Gochi Hand" },
-  pixelify: { family: "Pixelify Sans", weights: { wght: "400 700" } },
+  jersey15: { family: "Jersey 15" },
   pressstart: { family: "Press Start 2P" },
 };
 

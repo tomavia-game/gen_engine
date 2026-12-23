@@ -37,6 +37,15 @@ const SCENES = {
   failed: "state=ow_failed&game=city",
   won: "state=won",
   shop: "state=shop",
+  levelup: "state=levelup",
+  choices: "state=choices",
+  intro: "state=intro",
+  offer: "state=ow_offer&game=city",
+  craft: "state=ow_craft&game=survival",
+  build: "state=ow_build&game=survival",
+  help: "state=help",
+  lost: "state=lost",
+  interior: "state=ow_interior&game=city",
 };
 
 const out = resolve(arg("out", "hud-sheets"));

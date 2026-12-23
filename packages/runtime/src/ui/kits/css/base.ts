@@ -208,4 +208,13 @@ export const BASE_CSS = css`
 }
 & .gx-prompt .gx-key{background:transparent;color:inherit;border-color:currentColor}
 & .gx-ui[data-now="dialogue"] .gk-bl,& .gx-ui[data-now="dialogue"] .gk-bc,& .gx-ui[data-now="dialogue"] .gk-br{opacity:0}
+& .gx-ui[data-kind="touch"] .gk-hud{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto;align-items:start;column-gap:.7em;box-sizing:border-box;
+  padding:calc(var(--gx-et) + var(--gk-top-h,0em)) var(--gx-er) 0 var(--gx-el);--gk-map:7.4em}
+& .gx-ui[data-kind="touch"] .gk-tl,& .gx-ui[data-kind="touch"] .gk-tc,& .gx-ui[data-kind="touch"] .gk-tr{position:static;transform:none;grid-row:1;width:auto}
+& .gx-ui[data-kind="touch"] .gk-tl{grid-column:1;max-width:34cqw}
+& .gx-ui[data-kind="touch"] .gk-tc{grid-column:2;justify-self:center;max-width:100%}
+& .gx-ui[data-kind="touch"] .gk-tr{grid-column:3;max-width:42cqw}
+& .gx-ui[data-kind="touch"] .gk-compass{width:100%;max-width:26em}
+& .gx-ui[data-kind="touch"] .gk-wanted-tip{font-size:.74em;max-width:15em}
+& .gx-ui[data-kind="touch"] .gk-tc .gx-toasts{align-items:center}
 `;

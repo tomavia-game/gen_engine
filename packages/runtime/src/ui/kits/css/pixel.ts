@@ -8,10 +8,10 @@ export const PIXEL_CSS = css`
   --gx-chip-bg:#10142a;--gx-btn-bg:#10142a;--gx-btn-border:3px solid #fff;--gx-btn-ink:#fff;--gx-btn-on-bg:#fff;--gx-btn-on-ink:#10142a;--gx-btn-radius:0px;
   --gx-key-bg:#fff;--gx-key-ink:#10142a;--gx-key-border:#000;--gx-float-ink:#fff;--gx-hp:#ff4f64;--gx-boss:#ff4f64;--gx-bar-back:#000;--gx-chip-trail:#fff;
   --gx-t-display-weight:400;--gx-t-display-track:0em;--gx-t-display-case:uppercase;--gx-t-body-weight:400;--gx-scrim:rgba(0,0,10,.7);--gx-image-rendering:pixelated}
-& .gx-ui{--gk-display:"Press Start 2P","Courier New",ui-monospace,monospace;--gk-body:"Pixelify Sans","Courier New",ui-monospace,monospace;--gk-numf:"Press Start 2P","Courier New",ui-monospace,monospace;
+& .gx-ui{--gk-display:"Press Start 2P","Courier New",ui-monospace,monospace;--gk-body:"Jersey 15","Courier New",ui-monospace,monospace;--gk-numf:"Press Start 2P","Courier New",ui-monospace,monospace;
   --gk-ink:#fff;--gk-dim:#a9b3d6;--gk-label:.56em;--gk-value:1em;--gk-track:0em;--gk-fade:0s;--gk-back:#000;
   --gk-accent:var(--gk-game);--gk-accent:color-mix(in srgb,var(--gk-game) 70%,#fff);--gk-hp:#ff4f64;--gk-bar-h:3.7em;--gk-map:9.4em;--gk-fl-top:9em;
-  --gk-unit-mask:var(--gk-pheart);--gk-mark-mask:var(--gk-star);font-size:clamp(12px,2.3cqmin,22px);-webkit-font-smoothing:none;font-smooth:never}
+  --gk-unit-mask:var(--gk-pheart);--gk-mark-mask:var(--gk-star);font-size:clamp(13px,2.55cqmin,24px);-webkit-font-smoothing:none;font-smooth:never;font-synthesis:none}
 & .gx-display{font-size:.72em;line-height:1.5}
 & .gk-k{font-family:var(--gk-display)}
 & .gk-num{font-size:.7em}
@@ -94,4 +94,8 @@ export const PIXEL_CSS = css`
 & .gk-bottom .gx-row,& .gk-top .gx-row{gap:.9em!important;align-items:center!important}
 & .gx-ui[data-pause="window"] .gx-pause>*:not(.gx-modal-head):not(.gx-pause-cols){margin-inline:1em}
 & .gx-ui[data-pause="window"] .gx-pause .gx-menu .gx-btn{border:0!important}
+& .gx-ui[data-kind="touch"] .gk-top>.gk-el{padding:0 .55em}
+& .gx-ui[data-kind="touch"] .gk-top .gk-weapon-name{display:none}
+& .gx-ui[data-kind="touch"] .gk-top .gk-ibtn{width:2.7em;height:2.7em}
+& .gx-ui[data-pause="window"] .gx-pause .gx-modal-head *{color:#10142a;border-color:#10142a}
 `;

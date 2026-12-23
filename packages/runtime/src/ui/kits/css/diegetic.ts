@@ -10,7 +10,7 @@ export const DIEGETIC_CSS = css`
   --gk-ink:#e9f1f5;--gk-dim:rgba(233,241,245,.62);--gk-label:.66em;--gk-value:1.5em;--gk-track:.18em;--gk-fade:.7s;--gk-back:rgba(255,255,255,.16);
   --gk-accent:var(--gk-game);--gk-accent:color-mix(in srgb,var(--gk-game) 60%,#dff6ff);--gk-map:9.6em;--gk-unit-mask:none;--gk-fl-top:8em;font-size:clamp(12px,2.05cqmin,19px)}
 & .gk-hud{text-shadow:0 0 2px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.7)}
-& .gk-tl::before,& .gk-tc::before{content:"";position:absolute;inset:-2em -3em -1.4em -3em;z-index:-1;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,.4),rgba(0,0,0,0) 70%);pointer-events:none}
+& .gk-hud{background:linear-gradient(180deg,rgba(0,0,0,.36) 0,rgba(0,0,0,0) 18%,rgba(0,0,0,0) 82%,rgba(0,0,0,.28) 100%)}
 & .gk-objective{gap:.15em;padding-left:1em}
 & .gk-objective::before{content:"";position:absolute;left:0;top:.42em;width:.5em;height:.5em;transform:rotate(45deg);background:var(--gk-accent);box-shadow:0 0 .6em var(--gk-accent)}
 & .gk-objective.is-idle{opacity:.45}
@@ -79,4 +79,5 @@ export const DIEGETIC_CSS = css`
 @keyframes gk-siren{0%{box-shadow:inset 0 0 3em .2em rgba(255,50,50,.55)}50%{box-shadow:inset 0 0 3em .2em rgba(60,110,255,.55)}}
 & .gx-wp-label{background:rgba(12,17,23,.4);border:1px solid rgba(255,255,255,.25);box-shadow:none;letter-spacing:.06em;font-size:.86em}
 & .gx-wp-arrow circle{fill:rgba(12,17,23,.4);stroke-width:1.2}
+& .gx-ui[data-kind="touch"] .gk-wanted[data-form="edge"]{top:calc(var(--gx-et) + 3.6em)}
 `;

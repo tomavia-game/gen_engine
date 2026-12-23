@@ -23,13 +23,13 @@ const classic: KitDef = {
     br: ["abilities"],
   },
   openTouch: {
-    tl: ["wanted", "map", "clock", "money", "menu"],
+    tl: ["health", "wanted", "map", "clock", "money", "menu"],
     tc: ["hint", "toasts", "banner"],
     tr: ["objective", "buttons", "vehicle", "weapon"],
   },
   flatTouch: {
-    tl: ["health", "xp", "counters", "toasts"],
-    tc: ["boss", "wave", "hint", "banner"],
+    tl: ["health", "xp", "counters"],
+    tc: ["boss", "wave", "hint", "banner", "toasts"],
     tr: ["objective", "buttons"],
   },
   nav: "map",
@@ -39,7 +39,7 @@ const classic: KitDef = {
   fonts: [],
   shape: { panel: "box", radius: 0.6, line: 2, skew: 0 },
   motion: { ms: 250, enter: "drop" },
-  screens: { title: "foot", pause: "modal", map: "modal", dead: "veil", talk: "portrait", offer: "card" },
+  screens: { title: "foot", pause: "modal", map: "modal", dead: "veil", talk: "portrait", offer: "card", wheel: "ring" },
   flow: { intro: "pages", deadGuardMs: 600 },
 };
 
@@ -62,16 +62,14 @@ const ghost: KitDef = {
     br: ["abilities"],
   },
   openTouch: {
-    tl: ["map", "health", "xp"],
-    tc: ["compass", "objective", "boss", "wave", "banner", "hint", "bark"],
-    tr: ["menu", "wanted", "money", "weapon", "vehicle"],
-    ml: ["toasts"],
+    tl: ["map", "health", "xp", "vehicle"],
+    tc: ["compass", "objective", "boss", "wave", "banner", "hint", "bark", "toasts"],
+    tr: ["menu", "wanted", "money", "weapon"],
   },
   flatTouch: {
     tl: ["health", "xp"],
-    tc: ["objective", "boss", "wave", "banner", "hint", "bark"],
+    tc: ["objective", "boss", "wave", "banner", "hint", "bark", "toasts"],
     tr: ["menu", "counters"],
-    ml: ["toasts"],
   },
   nav: "compass",
   forms: { health: "line", objective: "line", map: "round", compass: "ticks", weapon: "numerals", vehicle: "num", wanted: "dots", money: "plain" },
@@ -81,7 +79,7 @@ const ghost: KitDef = {
   fonts: ["jost"],
   shape: { panel: "none", radius: 0, line: 1, skew: 0 },
   motion: { ms: 420, enter: "fade" },
-  screens: { title: "poster", pause: "veil", map: "full", dead: "fade", talk: "sub", offer: "stinger" },
+  screens: { title: "poster", pause: "veil", map: "full", dead: "fade", talk: "sub", offer: "stinger", wheel: "list" },
   flow: { intro: "captions", deadGuardMs: 350 },
 };
 
@@ -105,15 +103,13 @@ const tactical: KitDef = {
     br: ["abilities"],
   },
   openTouch: {
-    top: ["compass"],
-    tl: ["health", "objective", "toasts"],
-    tc: ["wanted", "boss", "wave", "banner", "hint", "bark"],
-    tr: ["menu", "map", "money"],
-    mr: ["weapon", "vehicle"],
+    tl: ["map", "health", "vehicle"],
+    tc: ["compass", "objective", "boss", "wave", "banner", "hint", "bark", "toasts"],
+    tr: ["menu", "wanted", "money", "weapon"],
   },
   flatTouch: {
-    tl: ["health", "xp", "objective", "toasts"],
-    tc: ["boss", "wave", "banner", "hint", "bark"],
+    tl: ["health", "xp", "objective"],
+    tc: ["boss", "wave", "banner", "hint", "bark", "toasts"],
     tr: ["menu", "counters"],
   },
   nav: "both",
@@ -123,7 +119,7 @@ const tactical: KitDef = {
   fonts: ["barlow", "jetbrains"],
   shape: { panel: "line", radius: 0, line: 1, skew: 0 },
   motion: { ms: 140, enter: "draw" },
-  screens: { title: "brief", pause: "drawer", map: "frame", dead: "band", talk: "comms", offer: "stinger" },
+  screens: { title: "brief", pause: "drawer", map: "frame", dead: "band", talk: "comms", offer: "stinger", wheel: "strip" },
   flow: { intro: "captions", deadGuardMs: 350 },
 };
 
@@ -147,16 +143,14 @@ const arcade: KitDef = {
     br: ["abilities"],
   },
   openTouch: {
-    tl: ["health", "map"],
-    tc: ["objective", "boss", "wave", "banner", "hint", "bark"],
-    tr: ["menu", "money", "wanted", "weapon", "vehicle"],
-    ml: ["toasts"],
+    tl: ["health", "map", "vehicle"],
+    tc: ["objective", "boss", "wave", "banner", "hint", "bark", "toasts"],
+    tr: ["menu", "money", "wanted", "weapon"],
   },
   flatTouch: {
     tl: ["health", "xp"],
-    tc: ["objective", "boss", "wave", "banner", "hint", "bark"],
+    tc: ["objective", "boss", "wave", "banner", "hint", "bark", "toasts"],
     tr: ["menu", "counters"],
-    ml: ["toasts"],
   },
   nav: "map",
   forms: { health: "slab", objective: "marquee", map: "round", compass: "ticks", weapon: "slab", vehicle: "slab", wanted: "stars", money: "pop" },
@@ -165,7 +159,7 @@ const arcade: KitDef = {
   fonts: ["kanit"],
   shape: { panel: "slab", radius: 0.25, line: 3, skew: -9 },
   motion: { ms: 180, enter: "pop" },
-  screens: { title: "splash", pause: "stack", map: "window", dead: "slam", talk: "pop", offer: "stinger" },
+  screens: { title: "splash", pause: "stack", map: "window", dead: "slam", talk: "pop", offer: "stinger", wheel: "ring" },
   flow: { intro: "captions", deadGuardMs: 350 },
 };
 
@@ -194,17 +188,15 @@ const diegetic: KitDef = {
   openTouch: {
     fx: ["health", "wanted"],
     aim: ["weapon"],
-    tl: ["map", "money"],
-    tc: ["compass", "objective", "boss", "wave", "banner", "hint", "bark"],
-    tr: ["menu", "vehicle"],
-    ml: ["toasts"],
+    tl: ["map", "money", "vehicle"],
+    tc: ["compass", "objective", "boss", "wave", "banner", "hint", "bark", "toasts"],
+    tr: ["menu"],
   },
   flatTouch: {
     hero: ["health"],
     tl: ["objective", "xp"],
-    tc: ["boss", "wave", "banner", "hint", "bark"],
+    tc: ["boss", "wave", "banner", "hint", "bark", "toasts"],
     tr: ["menu", "counters"],
-    ml: ["toasts"],
   },
   nav: "map",
   forms: { health: "veil", objective: "line", map: "tilt", compass: "ticks", weapon: "ticks", vehicle: "dash", wanted: "edge", money: "plain" },
@@ -214,7 +206,7 @@ const diegetic: KitDef = {
   fonts: ["oxanium"],
   shape: { panel: "glass", radius: 0.9, line: 1, skew: 0 },
   motion: { ms: 260, enter: "settle" },
-  screens: { title: "cinema", pause: "rail", map: "device", dead: "blur", talk: "sub", offer: "stinger" },
+  screens: { title: "cinema", pause: "rail", map: "device", dead: "blur", talk: "sub", offer: "stinger", wheel: "ring" },
   flow: { intro: "captions", deadGuardMs: 350 },
 };
 
@@ -238,16 +230,14 @@ const storybook: KitDef = {
     bc: ["bark", "hint", "prompt"],
   },
   openTouch: {
-    tl: ["health", "wanted", "money", "weapon"],
-    tc: ["objective", "boss", "wave", "banner", "hint", "bark"],
-    tr: ["menu", "map", "vehicle"],
-    ml: ["toasts"],
+    tl: ["health", "map", "vehicle"],
+    tc: ["objective", "boss", "wave", "banner", "hint", "bark", "toasts"],
+    tr: ["menu", "money", "weapon", "wanted"],
   },
   flatTouch: {
     tl: ["health", "xp", "counters"],
-    tc: ["objective", "boss", "wave", "banner", "hint", "bark"],
+    tc: ["objective", "boss", "wave", "banner", "hint", "bark", "toasts"],
     tr: ["menu"],
-    ml: ["toasts"],
   },
   nav: "map",
   forms: { health: "hearts", objective: "note", map: "round", compass: "ticks", weapon: "tag", vehicle: "tag", wanted: "stars", money: "tag" },
@@ -256,7 +246,7 @@ const storybook: KitDef = {
   fonts: ["patrick", "gochi"],
   shape: { panel: "paper", radius: 0.5, line: 2, skew: 0 },
   motion: { ms: 320, enter: "settle" },
-  screens: { title: "cover", pause: "book", map: "sheet", dead: "page", talk: "bubble", offer: "stinger" },
+  screens: { title: "cover", pause: "book", map: "sheet", dead: "page", talk: "bubble", offer: "stinger", wheel: "cards" },
   flow: { intro: "captions", deadGuardMs: 350 },
 };
 
@@ -280,23 +270,23 @@ const pixel: KitDef = {
   },
   openTouch: {
     top: ["health", "weapon", "wanted", "money", "menu"],
-    tl: ["objective", "toasts"],
-    tc: ["boss", "wave", "banner", "hint", "bark"],
-    tr: ["map", "vehicle"],
+    tl: ["map"],
+    tc: ["objective", "boss", "wave", "banner", "hint", "bark", "toasts"],
+    tr: ["vehicle"],
   },
   flatTouch: {
     top: ["health", "xp", "counters", "menu"],
-    tl: ["objective", "toasts"],
-    tc: ["boss", "wave", "banner", "hint", "bark"],
+    tl: ["objective"],
+    tc: ["boss", "wave", "banner", "hint", "bark", "toasts"],
   },
   nav: "map",
   forms: { health: "hearts", objective: "box", map: "square", compass: "ruler", weapon: "cell", vehicle: "cell", wanted: "stars", money: "cell" },
   show: {},
-  type: { display: `"Press Start 2P","Courier New",${MONO}`, body: `"Pixelify Sans","Courier New",${MONO}`, num: `"Press Start 2P","Courier New",${MONO}`, scale: { label: 0.62, body: 1.1, value: 1.05, title: 1.7 }, caps: "labels", track: 0.02 },
-  fonts: ["pixelify", "pressstart"],
+  type: { display: `"Press Start 2P","Courier New",${MONO}`, body: `"Jersey 15","Courier New",${MONO}`, num: `"Press Start 2P","Courier New",${MONO}`, scale: { label: 0.62, body: 1.1, value: 1.05, title: 1.7 }, caps: "labels", track: 0.02 },
+  fonts: ["jersey15", "pressstart"],
   shape: { panel: "frame", radius: 0, line: 3, skew: 0 },
   motion: { ms: 0, enter: "step" },
-  screens: { title: "cart", pause: "window", map: "window", dead: "box", talk: "box", offer: "stinger" },
+  screens: { title: "cart", pause: "window", map: "window", dead: "box", talk: "box", offer: "stinger", wheel: "window" },
   flow: { intro: "captions", deadGuardMs: 350 },
 };
 

@@ -15,7 +15,7 @@ const LOADERS: Record<FontId, () => Promise<{ faces: FontFaceData[] }>> = {
   oxanium: () => import("./oxanium"),
   patrick: () => import("./patrick"),
   gochi: () => import("./gochi"),
-  pixelify: () => import("./pixelify"),
+  jersey15: () => import("./jersey15"),
   pressstart: () => import("./pressstart"),
 };
 
