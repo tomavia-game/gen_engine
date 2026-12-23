@@ -26,6 +26,7 @@ ${T("brief")} .gx-title{align-items:stretch;justify-content:flex-start}
 ${T("brief")} .gx-title-shade{background:linear-gradient(90deg,rgba(6,10,14,.5),rgba(6,10,14,0) 60%)}
 ${T("brief")} .gx-title-body{position:absolute;left:0;top:0;bottom:0;align-items:flex-start;text-align:left;justify-content:center;gap:.7em;width:min(32em,48cqw);max-width:none;padding:2em 2.2em 2em max(2.2em,var(--gx-el));
   background:linear-gradient(180deg,rgba(8,13,18,.9),rgba(8,13,18,.78));border-right:1px solid var(--gk-accent);box-shadow:inset -.5em 0 0 -.4em var(--gk-accent)}
+${T("brief")} .gx-ow-titlemenu{width:100%}
 ${T("brief")} .gx-title-name{font-size:clamp(2.2em,8.5cqmin,4.4em);text-transform:uppercase;letter-spacing:.02em;line-height:.92;font-weight:700}
 ${T("brief")} .gx-title-tag{font-style:normal;text-transform:uppercase;letter-spacing:.2em;font-size:.82em;color:var(--gk-accent);order:-1}
 ${T("brief")} .gx-title-tag::before{content:"// "}
@@ -91,6 +92,7 @@ ${P("drawer")} .gx-pause .gx-modal-title::before{content:"// ";color:var(--gk-ac
 ${P("drawer")} .gx-pause-cols{grid-template-columns:minmax(0,1fr);gap:1em}
 
 ${P("stack")} .gx-scrim{background:rgba(10,10,14,.7)}
+${P("stack")}:has(.gx-pause) .gk-tc{visibility:hidden}
 ${P("stack")} .gx-pause{background:none;border:0;box-shadow:none;outline:0;width:min(52em,94cqw);align-items:stretch;padding:0}
 ${P("stack")} .gx-pause .gx-modal-head{justify-content:center}
 ${P("stack")} .gx-pause .gx-modal-title{font-size:3.6em;font-style:italic;font-weight:900;text-transform:uppercase;color:#fff;-webkit-text-stroke:.05em #111;paint-order:stroke fill;text-shadow:.08em .08em 0 var(--gk-accent);transform:rotate(-2deg)}

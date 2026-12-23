@@ -86,7 +86,22 @@ async function shoot(page, game, kit, size, file) {
   if (g.camera) {
     await page.waitForFunction(`(() => { const c = (${player})(); const o = c.renderer?.open; return !!o && o.pending(o.cam.fx, o.cam.fy) === 0; })()`, null, { timeout: 900000, polling: 500 });
   }
-  if (touch) await page.touchscreen.tap(8, 200);
+  if (touch) {
+    const at = await page.evaluate(() => {
+      const free = (x, y) => {
+        const el = document.elementFromPoint(x, y);
+        return !!el && (el.tagName === "CANVAS" || !el.closest("button,a,[data-gx-ui],[data-gx-avoid],.gx-tl,.gx-tr,.gx-ow-left,.gx-ow-right"));
+      };
+      for (const x of [8, 40, 90, 150]) for (let y = 200; y > 90; y -= 10) if (free(x, y)) return [x, y];
+      return null;
+    });
+    if (at) await page.touchscreen.tap(at[0], at[1]);
+  }
+  const menu = await page.evaluate(`(() => { const c = (${player})(); const m = c.state.mode === "menu" ? c.state.open?.menu ?? "?" : ""; if (m) c.input?.pushUi?.({ type: "menu", menu: "" }); return m; })()`);
+  if (menu) {
+    console.log(`note ${game} ${size} ${kit}: the ${menu} menu was open and was closed`);
+    await ticks(6);
+  }
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(900);
   const shown = await page.evaluate(`({ mode: (${player})().state.mode, title: !!document.querySelector(".gx-title") })`);

@@ -85,6 +85,10 @@ export const STORYBOOK_CSS = css`
 & .gx-stick-knob{background:var(--gk-paper);border:.16em solid var(--gk-inkd)}
 & .gx-end-kicker,& .gx-card-k{letter-spacing:.02em;text-transform:none;font-size:1em;font-weight:400}
 & .gx-dead .gx-btn{position:relative}
+& .gx-ui[data-kind="touch"] .gk-tr:has(.gk-map){flex-direction:row-reverse;align-items:flex-start;gap:1.1em}
+& .gx-ui[data-kind="touch"] .gk-tr:has(.gk-map) .gk-menu{flex-wrap:wrap-reverse;justify-content:flex-end;width:10.1em;flex:none}
+& .gx-ui[data-kind="touch"] .gk-tr .gk-map{margin-top:.45em}
+& .gx-ui[data-kind="touch"] .gk-tr .gk-route{display:none}
 & .gx-wp{--gx-wp:#b5432e}
 & .gx-wp-label{background:var(--gk-paper);color:var(--gk-inkd);border:.12em solid var(--gk-inkd);box-shadow:.15em .2em 0 rgba(40,26,10,.3);text-shadow:none}
 & .gx-wp-arrow circle{fill:var(--gk-paper);stroke:var(--gk-inkd)}
