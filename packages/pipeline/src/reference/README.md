@@ -1,16 +1,15 @@
 # Reference cards and the reference check
 
 What a published game is made of, kept so later games can learn from it, and the check that
-finds close games during generation (design: `docs/feedback/streams/f-gallery.md`; types:
-`packages/spec/src/reference.ts`). Pure code: no model calls except one optional embeddings call.
+finds close games during generation (types: `packages/spec/src/reference.ts`; the whole path:
+[docs/REFERENCES.md](../../../../docs/REFERENCES.md)). Pure code: no model calls except one optional embeddings call.
 
 | File | What |
 |---|---|
 | `keywords.ts` | `keywordsOf(prompt)`: lowercase content words, names and protected names removed; `conceptLine(...)`: the line the embedding is made from, assembled from axis ids and keywords |
 | `axes.ts` | `axesRecord(run.axes)` (string axes; the mood becomes `tone`, the free-text tone never enters) and `inferAxes(spec)` for games made before cards |
 | `card.ts` | `buildReferenceCard({ bundle, report, axes, prompt, mature, repair })`, `cardStrings(card)` (without `taken`; `{ withTaken: true }` for the tests), `takenOf(spec)` |
-| `names.ts` | Names already used (ruling 21): `takenNames(cards, query)`, `loadTakenNames(...)` (in `prepareRun`), `takenNamesBlock(names)` (cut to `NAMES_BLOCK_MAX`), `briefCollisions`, `collisionNotes`; `withoutCreatorNames` (a name the creator wrote in the prompt, note, a free-text answer or a plan change is never avoided) and `admissibleTakenName` (letters, digits, spaces, apostrophes, hyphens; at most four words and thirty characters; applied when cards are built and read) |
-| `names.ts` | Names already used (ruling 21): `takenNames(cards, query)`, `loadTakenNames(...)` (in `prepareRun`), `takenNamesBlock(names)`, `briefCollisions`, `collisionNotes` |
+| `names.ts` | Names already used: `takenNames(cards, query)`, `loadTakenNames(...)` (in `prepareRun`), `takenNamesBlock(names)` (cut to `NAMES_BLOCK_MAX`), `briefCollisions`, `collisionNotes`; `withoutCreatorNames` (a name the creator wrote in the prompt, note, a free-text answer or a plan change is never avoided) and `admissibleTakenName` (letters, digits, spaces, apostrophes, hyphens; at most four words and thirty characters; applied when cards are built and read) |
 | `attributes.ts` | `attributesOf(look)`, `attributesAgree(need, candidate)`, `coloursAgree(a, b)`: colour, element, size and material named in a look; reused art (assets/reference.ts) must name every value the slot's look names, and a proven pick's hue is kept only when the colours agree |
 | `embed.ts` | `embedText`, `withEmbedding`: `text-embedding-3-small`, 256 dimensions; undefined on any failure |
 | `similarity.ts` | `REFERENCE_TUNING` (every number), `similarity`, `closest`, `lookMatch` |
