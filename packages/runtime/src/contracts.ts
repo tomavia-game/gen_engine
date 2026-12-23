@@ -1,5 +1,5 @@
 import type {
-  Area, BuiltWorld, CameraMode, ControlDevice, ControlIssue, ControlKind, ControlsSpec, GameSpec, InputFrame, ResolvedAssets, ResolvedControls,
+  Area, BuiltWorld, CameraMode, ControlDevice, ControlIssue, ControlKind, ControlsSpec, FeelStance, GameSpec, InputFrame, ResolvedAssets, ResolvedControls,
   SimEvent, SimState, UiCommand,
 } from "@gen/spec";
 
@@ -124,4 +124,15 @@ export interface GamePlayerProps {
   quality?: "low" | "high";
   onSaveControls?(controls: ControlsSpec): Promise<{ ok: boolean; message: string }>;
   telemetry?: { endpoint: string; build?: string } | false;
+}
+
+export interface FeelCue {
+  stance: FeelStance;
+  sprint: boolean;
+  spread: number;
+  rest: number;
+  aim: number;
+  sights: boolean;
+  swap: number;
+  ready: boolean;
 }

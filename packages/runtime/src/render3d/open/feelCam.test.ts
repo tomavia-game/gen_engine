@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { CAMERA, FEEL_LIMITS, FEEL_MODEL_IDS, resolveFeel, topWalkSpeed, type FeelModel, type FeelView, type SimEvent } from "@gen/spec";
+import { CAMERA, FEEL_HANDS, FEEL_LIMITS, FEEL_MODEL_IDS, resolveFeel, topWalkSpeed, type FeelModel, type FeelView, type SimEvent } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { FeelCam } from "./feelCam";
 import { CameraRig } from "./rig";
@@ -337,7 +337,8 @@ describe("the hands of a handling model", () => {
       for (let i = 0; i < 90; i++) o = step(h, view({ sprint: true }), { speed: WALK * H.move.sprint.mul });
       return rest - o.y;
     };
-    expect(lowered("heavy")).toBeGreaterThan(0.05);
+    expect(lowered("heavy")).toBeGreaterThan(FEEL_HANDS.sprint.drop * 0.5);
+    expect(lowered("heavy")).toBeGreaterThan(lowered("brawler"));
     expect(lowered("arcade")).toBeCloseTo(0, 3);
   });
 
