@@ -6,10 +6,10 @@ import { buildWorld } from "@gen/worldgen";
 import { createSim } from "@gen/sim";
 
 const RECORDED: Record<string, string> = {
-  side_emberwake: "1f280f3b3487d025",
-  top_lanternfox: "abd808bcdb4fe928",
-  open_saltmarrow: "8b5d8c26a4f5a453",
-  open_sundered_vale: "e2647ad4bd746ffe",
+  side_emberwake: "e3edf90259e8f7f9",
+  top_lanternfox: "ddbe8c0471151fcc",
+  open_saltmarrow: "84f388823e20c1ee",
+  open_sundered_vale: "94699cdbec04992c",
 };
 
 const BUTTONS = [Button.Attack, Button.Dash, Button.Interact, Button.Jump, Button.Secondary, Button.Special, Button.Next, Button.Prev, Button.Reload, Button.Sneak, Button.Item];
