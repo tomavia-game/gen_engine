@@ -191,15 +191,15 @@ function main(): void {
     return i >= 0 ? args[i + 1] : undefined;
   };
   const games = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1]!.startsWith("--") && !["--human"].includes(args[i - 1]!)));
-  if (!games.length) throw new Error("usage: text-measure.ts <fixture|bundle.json>... [--density full,lean,bare] [--seconds 300] [--seed N] [--human] [--out DIR]");
-  const densities = (opt("density") ?? "full,lean,bare").split(",") as TextDensity[];
+  if (!games.length) throw new Error("usage: text-measure.ts <fixture|bundle.json>... [--density full,lean,bare|own] [--seconds 300] [--seed N] [--human] [--out DIR]");
+  const densities = (opt("density") ?? "full,lean,bare").split(",") as (TextDensity | "own")[];
   const out = opt("out");
   if (out) mkdirSync(out, { recursive: true });
   const rows: Measure[] = [];
   for (const g of games) {
     const spec = load(g);
     for (const density of densities) {
-      const r = measure(spec, { density, seconds: Number(opt("seconds") ?? 300), human: args.includes("--human"), ...(opt("seed") ? { seed: Number(opt("seed")) } : {}) });
+      const r = measure(spec, { ...(density === "own" ? {} : { density }), seconds: Number(opt("seconds") ?? 300), human: args.includes("--human"), ...(opt("seed") ? { seed: Number(opt("seed")) } : {}) });
       rows.push(r);
       const name = path.basename(g).replace(/\.json$/, "");
       if (out) writeFileSync(path.join(out, `${name}.${density}.txt`), `${r.log.join("\n")}\n`);

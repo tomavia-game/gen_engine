@@ -15,7 +15,7 @@ function recorder(): { models: Models; seen: JsonRequest[] } {
   return { models, seen };
 }
 
-const req = (label: string): JsonRequest => ({ role: "mid", label, system: "SYSTEM", user: "USER", schema: { type: "object" }, schemaName: label });
+const req = (label: string): JsonRequest => ({ role: "mid", label, system: "SYSTEM", user: "USER", schema: { type: "object" }, schemaName: label, timeoutMs: 1000 });
 
 describe("the voice block on writing calls", () => {
   it("is added to the end of the user message of a stage that writes, and the system prompt stays as it was", async () => {

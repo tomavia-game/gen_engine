@@ -2,7 +2,7 @@ import { overLimit, wordCount, writtenTextStyle, type GameSpec } from "@gen/spec
 import { voiceBlock } from "@gen/design";
 import { plainTextIssues, stepsGivenBy, textKinds, writtenLimits, type PlainIssue } from "@gen/verify";
 import { S } from "../schema/builder";
-import { TEXT_REPAIR_SYSTEM } from "../prompts/stages";
+import { TEXT_REPAIR_LEGACY_SYSTEM, TEXT_REPAIR_SYSTEM } from "../prompts/stages";
 import { build } from "../stages/repair";
 import { keepStrongLanguage } from "./language";
 import { timed, type Run, type Sections } from "../stages/context";
@@ -164,7 +164,7 @@ export async function textRepair(run: Run, spec: GameSpec, cands: Candidate[]): 
   type Out = { lines?: { path?: string; text?: string }[] };
   const out = await timed(run, "text_repair", () =>
     run.models.json<Out>({
-      role: "mid", label: "text_repair", system: TEXT_REPAIR_SYSTEM, user, schema: textRepairSchema().json, schemaName: "text_repair",
+      role: "mid", label: "text_repair", system: style ? TEXT_REPAIR_SYSTEM : TEXT_REPAIR_LEGACY_SYSTEM, user, schema: textRepairSchema().json, schemaName: "text_repair",
       effort: "low", maxTokens: 12000, timeoutMs: run.deadline.callTimeout(budgetOf(run).textRepairMs),
     }),
   );

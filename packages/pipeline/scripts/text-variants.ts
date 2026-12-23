@@ -9,19 +9,25 @@ import { withContentPolicy } from "../src/prompts/mature";
 import { CostMeter } from "../src/providers/cost";
 import { createModels } from "../src/providers/router";
 import { characterBriefing } from "../src/text/briefing";
-import { enforcePlainText } from "../src/text/final";
+import { enforcePlainText } from "../src/text/templates";
 import { getText, keyForPath, pathForKey, setText } from "../src/text/keys";
 import { realClock } from "../src/util/clock";
 import { dumpText } from "./text-dump";
 
 const SYSTEM = `You are the game's writer. The game is finished and plays well. Its words are being rewritten in one voice, and nothing else changes. You receive the game's names, what the screen already shows for each character's step, and every line with its key, its kind, its ceiling in words and who says it.
-- Return every line you are given with its key exactly as given. Return "" for a line when the screen already says everything it said.
+- Return every line you are given with its key exactly as given. An intro line, a quest description, an item line or an act's intro may be returned as "" when the screen already says everything it said. Every other line needs words.
 - Never change what the game does: who gives which mission, what a step asks, what an item does, what a choice sets. Two choices in one conversation stay different enough to tell apart.
 - A stage line is a verb and its target's exact name. A title is a name of a few words.
 - A spoken line keeps one thing the old line held that the screen cannot show (the reason, the price, the stake, what the speaker thinks of the player) and drops the rest. When the old line held none, write one from the game's own facts or return "".
+- Lines differ in shape. No speaker opens two lines with the same two words, and no opening is used three times in the game. A line that starts "I can", "I will" or "I am still waiting" is a line nobody says: start from the thing (the horse, the rent, the bridge).
+- A boss's phase line gives away the attack in a few words, as a threat ("Cane's coming round."), never as a description of what the boss can do.
+- An item line says what it does in play in a few words ("Heals.", "Opens the bridge gate."). Return "" when the name already says it.
+- A quest description is the reason or the pay, never the steps. Descriptions do not share one pattern.
 - Use only names from the list, spelled exactly. Never names of existing games, characters or franchises.
 
 ${stageSkills("text_repair")}`;
+
+const FIX_SYSTEM = `You are the game's writer, on a second pass. Some lines of the game still break the voice. Each is listed with what is wrong. Write each one again so the problem is gone, inside its ceiling in words, in the voice given. An intro line, a quest description or an item line may also become "". Change nothing else about the game. Use only the game's own names, spelled exactly.`;
 
 const schema = () => S.obj({ rewrites: S.arr(S.obj({ key: S.str("The line's key, exactly as given."), text: S.str("The whole new line, or \"\".") })) });
 type Out = Infer<ReturnType<typeof schema>>;
@@ -36,6 +42,8 @@ function names(spec: GameSpec): string {
   for (const q of spec.quests) rows.push(`${q.mission ? "mission" : "quest"}: ${q.title}`);
   return rows.join("\n");
 }
+
+const MAY_BE_EMPTY: ReadonlySet<string> = new Set(["intro", "questDesc", "item", "actIntro"]);
 
 const GROUPS: [string, (l: KindedText) => boolean][] = [
   ["talk", (l) => /^(dialogues|npcs|peds|bosses|behaviors)\b/.test(l.path)],
@@ -53,6 +61,7 @@ async function rewrite(base: GameSpec, style: TextStyle, env: Record<string, str
   const themes = spec.meta.themes ?? [];
   const models = withContentPolicy(createModels({ env, meter, clock: realClock, log }), { themes, mature: !!spec.meta.mature && themes.length > 0 });
   const lines = textKinds(spec).filter((l) => l.path !== "meta.title");
+  const kindOf = new Map(lines.map((l) => [l.path, l.kind as string]));
   const taken = new Set<string>();
   const briefing = characterBriefing(spec);
   for (const [group, mine] of GROUPS) {
@@ -71,12 +80,37 @@ async function rewrite(base: GameSpec, style: TextStyle, env: Record<string, str
     for (const r of out.rewrites ?? []) {
       const p = pathForKey(spec, r.key);
       if (!p || getText(spec, p) === undefined || typeof r.text !== "string") continue;
+      if (!r.text.trim() && !MAY_BE_EMPTY.has(kindOf.get(p) ?? "")) continue;
       if (setText(spec, p, r.text.trim())) applied++;
     }
     log(`${style.voice}/${style.density} ${group}: ${chunk.length} lines offered, ${applied} rewritten`);
   }
   spec.text.intro = spec.text.intro.filter((l) => l.trim());
   enforcePlainText(spec);
+  const kinds = new Map(textKinds(spec).map((l) => [l.path, l]));
+  const wrong = new Map<string, string[]>();
+  for (const i of plainTextIssues(spec)) {
+    if (!kinds.has(i.path)) continue;
+    wrong.set(i.path, [...(wrong.get(i.path) ?? []), i.message]);
+  }
+  if (wrong.size) {
+    const listed = [...wrong].map(([p, why]) => {
+      const l = kinds.get(p)!;
+      return `${keyForPath(spec, p)} | ${l.kind} | ${limitOf(style, l)} | ${l.speaker ?? (l.spoken ? "someone" : "the game")} | ${l.text.replace(/\s+/g, " ")}\n  wrong: ${why.join(" ")}`;
+    }).join("\n");
+    const user = [`Names:\n${names(spec)}`, `Lines to write again, each as key | kind | most words | who says it | current text:\n${listed}`, voiceBlock(style)].filter(Boolean).join("\n\n");
+    const out = await models.json<Out>({ role: "mid", label: "variant_fix", system: FIX_SYSTEM, user, schema: schema().json, schemaName: "variant_text", effort: "low", maxTokens: 12000, timeoutMs: 240_000 });
+    let fixed = 0;
+    for (const r of out.rewrites ?? []) {
+      const p = pathForKey(spec, r.key);
+      if (!p || !wrong.has(p) || typeof r.text !== "string") continue;
+      if (!r.text.trim() && !MAY_BE_EMPTY.has(kinds.get(p)!.kind)) continue;
+      if (setText(spec, p, r.text.trim())) fixed++;
+    }
+    log(`${style.voice}/${style.density} fix: ${wrong.size} lines flagged, ${fixed} written again`);
+    spec.text.intro = spec.text.intro.filter((l) => l.trim());
+    enforcePlainText(spec);
+  }
   return parseSpec(spec);
 }
 

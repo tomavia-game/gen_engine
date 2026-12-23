@@ -109,10 +109,11 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
 
 const STRONG_MOOD: Record<string, TextVoice> = { cozy: "warm", playful: "dry", spooky: "dry", bittersweet: "warm" };
 const BY_GENRE: Partial<Record<GenreId, TextVoice>> = {
-  city_sandbox: "gruff", run_and_gun: "clipped", twin_stick_shooter: "clipped", survivor_arena: "clipped", boss_rush: "clipped",
-  roguelite_chambers: "clipped", cozy_exploration: "warm", stealth_puzzle: "dry",
+  city_sandbox: "gruff", dungeon_crawler: "gruff",
+  run_and_gun: "clipped", twin_stick_shooter: "clipped", survivor_arena: "clipped", boss_rush: "clipped", roguelite_chambers: "clipped", precision_platformer: "clipped",
+  cozy_exploration: "warm", stealth_puzzle: "dry",
 };
-const BY_MOOD: Record<string, TextVoice> = { intense: "clipped", retro_scifi: "clipped" };
+const BY_MOOD: Record<string, TextVoice> = { intense: "clipped", retro_scifi: "clipped", mysterious: "dry" };
 
 export function pickTextStyle(a: { genre: string; mood: string; narrative: string }): TextStyle {
   const voice = STRONG_MOOD[a.mood] ?? BY_GENRE[a.genre as GenreId] ?? BY_MOOD[a.mood] ?? "plain";
