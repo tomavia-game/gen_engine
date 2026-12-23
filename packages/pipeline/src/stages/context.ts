@@ -1,4 +1,4 @@
-import type { GameSpec, Lesson, MatureTheme, OpenFamily, PipelineHost, ReferenceCheckSummary, ReferencePack, Reveal, StageId, StageStatus } from "@gen/spec";
+import type { EngineCrash, GameSpec, Lesson, MatureTheme, OpenFamily, PipelineHost, ReferenceCheckSummary, ReferencePack, Reveal, StageId, StageStatus } from "@gen/spec";
 import type { Axes } from "../authoring/axes";
 import type { OpenSections } from "../authoring/open";
 import type { StoryOut } from "../authoring/story";
@@ -98,6 +98,7 @@ export interface Run {
   progress(stage: StageId, status: StageStatus["status"], pct: number, extra?: { note?: string; reveal?: Partial<Reveal> }): Promise<void>;
   /** The last status this run reported for each stage (set by progress), so a phase can close what it left running. */
   stageStatus?: Map<StageId, StageStatus["status"]>;
+  crashes?: EngineCrash[];
 }
 
 /** Time a stage into run.timings. */

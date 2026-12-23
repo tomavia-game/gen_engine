@@ -68,6 +68,14 @@ export interface VerifyReport {
    * either side is 1), with one plain sentence a creator can read on why. Absent otherwise.
    */
   retuned?: Retune[];
+  crashes?: EngineCrash[];
+}
+
+export interface EngineCrash {
+  stage: string;
+  seed?: number;
+  message: string;
+  frames: string[];
 }
 
 /** One balance key a verification with VerifyOptions.keep did not keep. */

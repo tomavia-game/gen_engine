@@ -10,12 +10,13 @@
  *
  * Saving it never fails a job: every error is logged and swallowed.
  */
-import { referenceCheckNote, type BuildRecord, type JobCost, type JobFailure } from "@gen/spec";
+import { referenceCheckNote, type BuildRecord, type EngineCrash, type JobCost, type JobFailure } from "@gen/spec";
 import type { LibraryLoad } from "../references";
 import type { Storage } from "../storage/types";
 
 /** Under DynamoDB's 400 KB item limit, with room for the key and the other attributes. */
 export const RECORD_MAX_BYTES = 350_000;
+const CRASHES_MAX = 8;
 
 export interface StoredBuildRecord {
   v: 1;
@@ -62,8 +63,22 @@ export function failureDetail(err: unknown): BuildRecord | undefined {
     ...(x.sections !== undefined ? { sections: x.sections } : {}),
     ...(x.spec !== undefined ? { spec: x.spec } : {}),
     ...(x.references && typeof x.references === "object" ? { references: x.references as BuildRecord["references"] } : {}),
+    ...(crashes(x.crashes).length ? { crashes: crashes(x.crashes) } : {}),
   };
   return Object.keys(rec).length ? rec : undefined;
+}
+
+function crashes(x: unknown): EngineCrash[] {
+  if (!Array.isArray(x)) return [];
+  return x.filter((c): c is EngineCrash => !!c && typeof c.stage === "string" && typeof c.message === "string" && Array.isArray(c.frames)).slice(0, CRASHES_MAX);
+}
+
+export function crashLogLine(rec: Pick<StoredBuildRecord, "jobId" | "outcome" | "pipeline">): string | undefined {
+  const all = crashes(rec.pipeline?.crashes);
+  const c = all[0];
+  if (!c) return undefined;
+  const line = `[gen/server] job ${rec.jobId} engine fault (${rec.outcome}), ${all.length} ${all.length === 1 ? "crash" : "crashes"}; first in ${c.stage}${c.seed !== undefined ? ` (seed ${c.seed})` : ""}: ${c.message} ${c.frames.join(" < ")}`;
+  return line.replace(/\s+/g, " ").trim().slice(0, 1500);
 }
 
 const size = (x: unknown) => Buffer.byteLength(JSON.stringify(x) ?? "", "utf8");
@@ -110,6 +125,8 @@ export function referenceLogLine(rec: Pick<StoredBuildRecord, "jobId" | "outcome
 /** Stores the record; logs and carries on when it cannot. */
 export async function saveBuildRecord(storage: Storage, rec: StoredBuildRecord): Promise<void> {
   console.log(referenceLogLine(rec));
+  const crash = crashLogLine(rec);
+  if (crash) console.error(crash);
   try {
     const json = capRecord(rec);
     await storage.putBuildRecord(rec.jobId, json);
