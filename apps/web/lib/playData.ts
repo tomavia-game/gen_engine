@@ -245,6 +245,15 @@ export function funnelRows(summary: GameSummary, name: Namer): FunnelRow[] {
   }));
 }
 
+export function inputsUsed(traces: GameTraces): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const t of traces.sessions) {
+    if (t.auto) continue;
+    for (const kind of new Set(t.inp)) out[kind] = (out[kind] ?? 0) + 1;
+  }
+  return out;
+}
+
 export function percent(share: number): string {
   return `${Math.round(share * 100)}%`;
 }

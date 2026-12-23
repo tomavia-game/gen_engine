@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GameTraces, SessionTrace, TelemetryEvent } from "@gen/spec";
-import { areaMaps, clock, eventLine, namer, namesFromSpec, sessionRow, span } from "./playData";
+import { areaMaps, clock, eventLine, inputsUsed, namer, namesFromSpec, sessionRow, span } from "./playData";
 
 const name = namer({ fen_letters: "Return Fen's Letters", marsh_road: "Marsh Road", bog_wisp: "Bog Wisp" });
 
@@ -59,5 +59,10 @@ describe("play data words", () => {
     expect(maps[0]!.guides).toEqual([{ x: 40, y: 8 }]);
     expect(maps[0]!.paths).toEqual(["1,1 6,6"]);
     expect(maps[0]!.w).toBeGreaterThanOrEqual(42);
+  });
+
+  it("counts the plays that used each input at any time, people only", () => {
+    const sessions = [trace([], { inp: ["keyboard", "touch"] }), trace([], { inp: ["keyboard", "gamepad", "gamepad"] }), trace([], { inp: ["touch"], auto: true })];
+    expect(inputsUsed({ sessions } as GameTraces)).toEqual({ keyboard: 2, touch: 1, gamepad: 1 });
   });
 });

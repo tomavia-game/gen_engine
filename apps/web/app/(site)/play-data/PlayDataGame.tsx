@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { parseGameBrief, parseGameSummary, parseGameTraces, type BriefFinding, type GameSummary, type PlayDataGameResponse } from "@gen/spec";
 import { api } from "../../../lib/api";
-import { areaMaps, funnelRows, MARK_KINDS, MARK_LABEL, namer, namesFromSpec, percent, sessionRow, shares, span, type AreaMap, type AreaMark, type Names } from "../../../lib/playData";
+import { areaMaps, funnelRows, inputsUsed, MARK_KINDS, MARK_LABEL, namer, namesFromSpec, percent, sessionRow, shares, span, type AreaMap, type AreaMark, type Names } from "../../../lib/playData";
 import { KeyForm } from "./KeyForm";
 import { usePrivate } from "./usePrivate";
 import styles from "./play-data.module.css";
@@ -284,7 +284,7 @@ export function PlayDataGame({ id }: { id: string }) {
             <div className={styles.tile}>
               <span className={styles.tileLabel}>Time per play</span>
               <span className={styles.tileValue}>{span(fared.minutes * 60)}</span>
-              <span className={styles.tileNote}>on average{summary?.time ? `; ${percent(summary.time.idle)} idle, ${percent(summary.time.menu)} in menus, ${percent(summary.time.hidden)} away from the page` : ""}</span>
+              <span className={styles.tileNote}>the middle play of all, half were shorter{summary?.time ? `; ${percent(summary.time.idle)} idle, ${percent(summary.time.menu)} in menus, ${percent(summary.time.hidden)} away from the page` : ""}</span>
             </div>
             <div className={styles.tile}>
               <span className={styles.tileLabel}>Automated plays</span>
@@ -420,7 +420,8 @@ export function PlayDataGame({ id }: { id: string }) {
         <section className={`parchment ${styles.card}`}>
           <h2>Devices and habits</h2>
           <Shares title="Device" record={summary.devices.device} />
-          <Shares title="Input" record={summary.devices.input} />
+          <Shares title="Input a play began with" record={summary.devices.input} />
+          {traces ? <Tally title="Plays listed above that used, at any time" record={inputsUsed(traces)} unit="" /> : null}
           <Shares title="Screen" record={summary.devices.screen} />
           <Shares title="Frames per second" record={summary.devices.fps} />
           <Shares title="Load time" record={summary.devices.load} />

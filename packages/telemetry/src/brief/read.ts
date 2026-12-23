@@ -60,7 +60,7 @@ export const LAYOUT_READ: Record<string, string> = {
 
 const HOW = at(`${G}/how.ts`, "the how-to line under the instruction");
 const GUIDE = at(`${G}/index.ts`, "how the guide picks the step and its target (`computeGuide`, `stageTarget`)");
-const PLACES = at(`${G}/places.ts`, "where things are, the way between areas and the target shown for an exit (`Ctx.route`, `exitTarget`, `arrival`)");
+const PLACES = at(`${G}/places.ts`, "where the guide finds things, the way between areas and the target it shows on the way (`Ctx`)");
 const STAGES = at(`${V}/dynamic/inject.ts`, "the check that plays each main stage from where it begins (`checkStages`)");
 const OPEN_PLAY = at(`${V}/dynamic/open/playtest.ts`, "the check that plays each mission (`playMission`)");
 const REACH = at("packages/worldgen/src/check/index.ts", "the check that everything placed in the world can be reached");
