@@ -301,8 +301,8 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
             </span>
           ) : null}
           {telemetryOn ? (
-            <button type="button" className={styles.dataTag} onClick={() => setDataCard((v) => !v)} aria-expanded={dataCard} aria-controls="telemetry-card" aria-label="Play data: what is recorded and how to turn it off" data-testid="telemetry-tag">
-              Play data
+            <button type="button" className={styles.dataTag} onClick={() => setDataCard((v) => !v)} aria-expanded={dataCard} aria-controls="telemetry-card" aria-label="Play data: what is recorded and how to turn it off" data-testid="telemetry-tag" data-state={recording?.state ?? "sending"}>
+              {recording?.state === "waiting" ? "Play data: waiting" : recording?.state === "refused" || recording?.state === "stopped" ? "Play data: off" : "Play data"}
             </button>
           ) : null}
         </div>
