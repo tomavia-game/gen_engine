@@ -1,14 +1,15 @@
-import type { GameSpec } from "@gen/spec";
-import { plainTextIssues, stepsGivenBy, type PlainIssue } from "@gen/verify";
+import { overLimit, wordCount, writtenTextStyle, type GameSpec } from "@gen/spec";
+import { voiceBlock } from "@gen/design";
+import { plainTextIssues, stepsGivenBy, textKinds, writtenLimits, type PlainIssue } from "@gen/verify";
 import { S } from "../schema/builder";
 import { TEXT_REPAIR_SYSTEM } from "../prompts/stages";
 import { build } from "../stages/repair";
 import { keepStrongLanguage } from "./language";
 import { timed, type Run, type Sections } from "../stages/context";
-import { COMPREHENSION_SYSTEM, comprehensionProblems, comprehensionSchema, firstLook, judge, renderFirstLook, truthOf, type ComprehensionAnswer, type Judgement } from "./comprehension";
+import { COMPREHENSION_SYSTEM, comprehensionProblems, comprehensionSchema, firstLook, judge, renderFirstLook, truthOf, writtenProblems, type ComprehensionAnswer, type Judgement } from "./comprehension";
 import { comprehendMissions, missionFallbackFixes, missionNote, missionsFailed, withMissionCandidates } from "./comprehension";
 import { getText, keyForPath } from "./keys";
-import { goalTemplate, stepPhrase } from "./templates";
+import { LONG_FORM, goalTemplate, stepPhrase } from "./templates";
 import { budgetOf } from "../util/budget";
 import { promiseFallback, promiseLines } from "../stages/consistency";
 
@@ -58,7 +59,7 @@ export function textFacts(spec: GameSpec): string {
     `Items: ${spec.items.map((i) => `${i.name} (${i.kind}${i.ref ? ` ${i.ref}` : ""}${i.desc ? `: ${i.desc}` : ""})`).join("; ") || "none"}.`,
     `Enemies: ${spec.enemies.map((e) => `${e.name} (${e.archetype})`).join("; ") || "none"}. Bosses: ${spec.bosses.map((b) => `${b.name} (${b.phases.flatMap((p) => p.attacks.map((a) => a.pattern)).filter((x, i, a) => a.indexOf(x) === i).join(", ")})`).join("; ") || "none"}.`,
     ...spec.quests.map((q) => `Quest "${q.title}"${q.main ? " (main)" : ""}: ${q.stages.map((s, i) => `${i + 1}. ${stepPhrase(spec, s.objective)}`).join("; ")}.`),
-    `Winning requires: ${goalTemplate(spec)}`,
+    `Winning requires: ${goalTemplate(spec, LONG_FORM)}`,
   ];
   return lines.join("\n");
 }
@@ -69,10 +70,14 @@ export interface Candidate {
   problems: string[];
 }
 
-const CODE_ONLY: ReadonlySet<string> = new Set(["text.cut_off", "text.xp_promise", "text.run_promise", "text.draft_promise", "text.ending_act"]);
+const CODE_ONLY: ReadonlySet<string> = new Set(["text.cut_off", "text.xp_promise", "text.run_promise", "text.draft_promise", "text.ending_act", "text.long_talk"]);
 
-export function paidIssues(issues: readonly PlainIssue[]): PlainIssue[] {
-  return issues.filter((i) => !CODE_ONLY.has(i.code));
+export function paidIssues(issues: readonly PlainIssue[], spec?: GameSpec): PlainIssue[] {
+  const paid = issues.filter((i) => !CODE_ONLY.has(i.code));
+  const limits = spec && writtenLimits(spec);
+  if (!limits) return paid;
+  const leftOut = new Set(textKinds(spec).filter((k) => !limits.byKind[k.kind].words).map((k) => k.path));
+  return paid.filter((i) => i.path !== "text.intro" && !/^regions\[\d+\]\.intro$/.test(i.path) && !leftOut.has(i.path));
 }
 
 function candidates(spec: GameSpec, issues: PlainIssue[], comp: Judgement | null): Candidate[] {
@@ -90,7 +95,9 @@ function candidates(spec: GameSpec, issues: PlainIssue[], comp: Judgement | null
     if (m) spec.dialogues[Number(m[1])]?.nodes.forEach((_, ni) => add(`dialogues[${m[1]}].nodes[${ni}].text`, ni === 0 ? msg : undefined));
     else add(i.path, msg);
   }
-  if (comp && !comp.pass) {
+  if (comp && !comp.pass && writtenTextStyle(spec)) {
+    for (const problem of writtenProblems(comp)) add("text.goal", problem);
+  } else if (comp && !comp.pass) {
     const problems = comprehensionProblems(comp).join(" ");
     add("text.goal", problems);
     spec.text.intro.forEach((_, k) => add(`text.intro[${k}]`, k === 0 ? problems : undefined));
@@ -130,14 +137,29 @@ export function promiseFallbackFixes(spec: GameSpec): Record<string, string> {
   return out;
 }
 
+function keepsToStyle(spec: GameSpec): (path: string, text: string) => boolean {
+  const limits = writtenLimits(spec);
+  if (!limits) return () => true;
+  const kinds = new Map(textKinds(spec).map((k) => [k.path, k.kind]));
+  return (path, text) => {
+    const kind = kinds.get(path);
+    return wordCount(text) <= wordCount(getText(spec, path) ?? "") && (!kind || !overLimit(text, limits.byKind[kind]));
+  };
+}
+
+const REWRITE = "Rewrite the lines that have problems, and any other listed line that needs to change so the conversation reads well. Keep each speaker's voice in a short final clause at most. Return only the lines you change, with their paths exactly as listed.";
+const CUT = "Fix the lines that have problems by cutting. Every fix is a cut: a rewritten line never has more words than the line it replaces, and it stays inside the limit for its kind. Do not add a place, a name or an instruction: the tracker and the marker show those. Hold the game's voice in spoken lines. Return only the lines you change, with their paths exactly as listed.";
+
 export async function textRepair(run: Run, spec: GameSpec, cands: Candidate[]): Promise<Record<string, string>> {
   if (!cands.length) return {};
-  const steps = spec.dialogues.flatMap((d) => stepsGivenBy(spec, d.id).map((st) => `- ${spec.npcs.find((n) => n.dialogue === d.id)?.name ?? d.id} gives: ${stepPhrase(spec, spec.quests.find((q) => q.id === st.quest)!.stages[st.stage]!.objective)}`));
+  const style = writtenTextStyle(spec);
+  const steps = style ? [] : spec.dialogues.flatMap((d) => stepsGivenBy(spec, d.id).map((st) => `- ${spec.npcs.find((n) => n.dialogue === d.id)?.name ?? d.id} gives: ${stepPhrase(spec, spec.quests.find((q) => q.id === st.quest)!.stages[st.stage]!.objective)}`));
   const user = [
+    style ? voiceBlock(style) : "",
     `The game's names and facts (use these exact names):\n${textFacts(spec)}`,
     steps.length ? `What each quest-giver must tell the player:\n${steps.join("\n")}` : "",
     `Lines to rewrite (path: current text; then what is wrong):\n${cands.slice(0, 40).map((c) => `- ${c.path}: ${JSON.stringify(c.text)}${c.problems.length ? `\n  problem: ${c.problems.join(" ")}` : ""}`).join("\n")}`,
-    "Rewrite the lines that have problems, and any other listed line that needs to change so the conversation reads well. Keep each speaker's voice in a short final clause at most. Return only the lines you change, with their paths exactly as listed.",
+    style ? CUT : REWRITE,
   ].filter(Boolean).join("\n\n");
   type Out = { lines?: { path?: string; text?: string }[] };
   const out = await timed(run, "text_repair", () =>
@@ -147,24 +169,31 @@ export async function textRepair(run: Run, spec: GameSpec, cands: Candidate[]): 
     }),
   );
   const allowed = new Set(cands.map((c) => c.path));
+  const inStyle = keepsToStyle(spec);
   const fixes: Record<string, string> = {};
   for (const l of out.lines ?? []) {
     const p = String(l.path ?? "").trim();
     const t = String(l.text ?? "").trim();
-    if (allowed.has(p) && t) fixes[keyForPath(spec, p)] = t;
+    if (allowed.has(p) && t && inStyle(p, t)) fixes[keyForPath(spec, p)] = t;
   }
   return fixes;
 }
 
-function comprehensionFallback(spec: GameSpec, sections: Sections): Sections {
-  const t = truthOf(spec);
+export function comprehensionFallback(spec: GameSpec, sections: Sections): Sections {
   const goal = goalTemplate(spec);
+  const limits = writtenLimits(spec);
+  if (limits) return withOpening(sections, goal, spec.text.intro.slice(0, limits.introLines));
+  const t = truthOf(spec);
   const intro = [`Your goal: ${goal.charAt(0).toLowerCase()}${goal.slice(1)}`, t.firstStep ? `First, ${t.firstStep.charAt(0).toLowerCase()}${t.firstStep.slice(1)}.` : ""].filter(Boolean);
   const rest = spec.text.intro.filter((l) => !intro.includes(l)).slice(0, Math.max(0, 4 - intro.length - 1));
+  return withOpening(sections, goal, [...intro, ...rest.slice(-1)]);
+}
+
+function withOpening(sections: Sections, goal: string, intro: string[]): Sections {
   const fixes = { ...(sections.textFixes ?? {}) };
   delete fixes["text.goal"];
   for (const k of Object.keys(fixes)) if (k.startsWith("text.intro")) delete fixes[k];
-  const tables = { ...(sections.tables ?? ({} as NonNullable<Sections["tables"]>)), goal, intro: [...intro, ...rest.slice(-1)] };
+  const tables = { ...(sections.tables ?? ({} as NonNullable<Sections["tables"]>)), goal, intro };
   return { ...sections, tables: tables as Sections["tables"], textFixes: fixes };
 }
 
@@ -184,7 +213,7 @@ export async function textPass(run: Run, initial: Sections): Promise<TextPassRes
   if (promises) run.notes.push(`consistency: ${promises} giver lines promise what their missions do not have`);
 
   if (!measure) {
-    const paid = paidIssues(before);
+    const paid = paidIssues(before, raw);
     if ((paid.length || (first && !first.pass) || missionsBad || promises) && run.deadline.has(MIN_MS_FOR_REPAIR)) {
       try {
         const fixes = await textRepair(run, raw, withPromiseCandidates(raw, withMissionCandidates(raw, candidates(raw, paid, first), missions?.looks ?? [], missions?.judged ?? null)));

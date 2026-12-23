@@ -1,9 +1,10 @@
 import { unknownPlaces } from "./places";
 import { draftPromiseSentences, runPromiseSentences } from "./loop-promises";
-import { OBJECTIVES, VEHICLE_WORDS, bossIsPerson, endsCutOff, plural, splitSentences, type GameSpec, type Issue, type LookRef } from "@gen/spec";
+import { OBJECTIVES, VEHICLE_WORDS, bossIsPerson, endsCutOff, plural, splitSentences, writtenTextStyle, type GameSpec, type Issue, type LookRef } from "@gen/spec";
 import type { Ctx, TextFinder } from "./context";
 import { BASIC_MECHANICS } from "./refs";
 import { forEachActionList } from "./view";
+import { styleIssues, underStyle } from "./text-style";
 
 export interface TextString {
   path: string;
@@ -266,7 +267,7 @@ export function recipientOf(spec: Spec, o: Objective): { name: string; place: st
   return ob ? { name: ob.name || ob.type.replace(/_/g, " "), place: placeOf(spec, ob.region, ob.at), region: ob.region } : { name: "", place: "", region: "" };
 }
 
-const GENERIC_WORDS = new Set([
+export const GENERIC_WORDS = new Set([
   "the", "and", "for", "with", "from", "into", "over", "under", "old", "new", "great", "little", "big", "small", "lost", "last", "first",
   "key", "keys", "door", "gate", "town", "city", "village", "cave", "caves", "hall", "halls", "room", "rooms", "tower", "peak", "road",
   "path", "house", "lord", "lady", "king", "queen", "sir", "mister", "miss", "of", "a", "an", "to", "in", "on", "at",
@@ -413,7 +414,8 @@ export function holdsAccusation(spec: Spec): boolean {
 
 export type PlainCode =
   | "text.goal_missing" | "text.goal_vague" | "text.quest_giver_vague" | "text.shop_vague" | "text.filler_line"
-  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk" | "text.cut_off" | "text.no_such_move" | "text.sign_repeats_banner" | "text.double_toast" | "text.self_named" | "text.foe_directions" | "text.unknown_place" | "text.xp_promise" | "text.run_promise" | "text.draft_promise" | "text.ending_act";
+  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk" | "text.cut_off" | "text.no_such_move" | "text.sign_repeats_banner" | "text.double_toast" | "text.self_named" | "text.foe_directions" | "text.unknown_place" | "text.xp_promise" | "text.run_promise" | "text.draft_promise" | "text.ending_act"
+  | "text.over_limit" | "text.tell" | "text.recites" | "text.long_talk";
 
 export interface PlainIssue {
   code: PlainCode;
@@ -423,6 +425,10 @@ export interface PlainIssue {
 }
 
 export function plainTextIssues(spec: Spec): PlainIssue[] {
+  return writtenTextStyle(spec) ? [...keptTextIssues(spec), ...styleIssues(spec)] : keptTextIssues(spec);
+}
+
+export function keptTextIssues(spec: Spec): PlainIssue[] {
   const out: PlainIssue[] = [];
   const add = (code: PlainCode, path: string, message: string, hint: string) => out.push({ code, path, message, hint });
   const quote = (xs: string[]) => xs.map((n) => `"${n}"`).join(" or ");
@@ -573,7 +579,7 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
   for (const d of doubleToasts(spec)) add("text.double_toast", d.path, `"${d.text}" shows in the same moment as the stage's own "${d.stageText}".`, "Keep one toast for the event: drop this one or the stage's.");
 
   plainOpenText(spec, add);
-  return out;
+  return writtenTextStyle(spec) ? underStyle(out) : out;
 }
 
 const SELF_ME = /\bthat(?:'s|’s| is) me\b/i;
