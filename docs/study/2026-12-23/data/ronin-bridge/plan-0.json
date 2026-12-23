@@ -1,0 +1,78 @@
+{
+  "plan": {
+    "title": "Red Maple Pass",
+    "pitch": "Free three mountain bridges with sword and bow, then duel bandit lord Kuroda. You are Akane, a lone swordswoman who frees a frightened village and decides a bandit lord's fate.",
+    "loop": "Dodge and strike bandits up close, shoot archers from range, and parry arrows back. Free each bridge, earn coins, and buy better gear.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Kaede Village",
+        "about": "Meet the villagers, buy gear, take the main quest and the letter errand."
+      },
+      {
+        "name": "Maple Pass",
+        "about": "Learn dodge, bow and parry; free three guarded bridges in falling leaves."
+      },
+      {
+        "name": "Kuroda Castle",
+        "about": "Climb dark halls with lantern and parry, rest, then duel Kuroda in the Moon Courtyard."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Akane",
+        "role": "You",
+        "about": "A quiet wandering swordswoman who once failed to protect her own home village."
+      },
+      {
+        "name": "Elder Sato",
+        "role": "quest giver",
+        "about": "Tired headman who asks you to free the 3 bridges; secretly he once sent Kuroda away."
+      },
+      {
+        "name": "Tomoe",
+        "role": "shopkeeper",
+        "about": "Blunt blacksmith selling the Bracer, armour and Rice Balls; she warns you that archers punish standing still."
+      },
+      {
+        "name": "Fumi",
+        "role": "side quest giver",
+        "about": "Gentle widow who asks you to bring her letter to her son Jiro, now a bandit."
+      },
+      {
+        "name": "Jiro",
+        "role": "mystery",
+        "about": "Young bandit at the Second Bridge who tells you Kuroda was once the village guard."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Akane reaches Kaede Village on tribute day; Elder Sato asks her to free the bridges."
+      },
+      {
+        "title": "Part 2",
+        "about": "Fumi gives Akane a letter for her son Jiro, a bandit."
+      },
+      {
+        "title": "Part 3",
+        "about": "At the Second Bridge, Jiro reveals Kuroda was once the village's own guard."
+      },
+      {
+        "title": "Part 4",
+        "about": "With 3 Bridge Seals, the Castle Gate opens at dusk."
+      },
+      {
+        "title": "Part 5",
+        "about": "Akane defeats Kuroda in the Moon Courtyard as maple leaves fall."
+      },
+      {
+        "title": "Part 6",
+        "about": "Akane chooses: spare Kuroda or defeat him for good."
+      }
+    ],
+    "systems": [],
+    "minutes": 15
+  },
+  "planRound": 0
+}
