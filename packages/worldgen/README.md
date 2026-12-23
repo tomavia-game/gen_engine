@@ -17,6 +17,12 @@ Seeded level generators. `buildWorld(spec, seed)` turns each spec region into on
 
 Layout code: `src/side/` (chunk tables per beat, linear, vertical, hub, arena) and `src/top/` (rooms, dungeon, overworld, arena, chambers, town, decor).
 
+**Hubs** (`side/hub.ts`). From generator version `GEN_SECRET_HOLLOW` a secret is a hollow in a thickened side wall that has no doorway: its own chamber first, else the nearest one that has such a wall and no fight; with none, a crate holds the item. A step two tiles before the breakable face lets a ranged hero break the upper half from the step and the lower half from the floor. Before that version the face stood at the chamber's edge even where a doorway was.
+
+**Exits and gates in side view** (`side/linear.ts`, the exits of `side/hub.ts`). From generator version `GEN_OWN_GATES`, in a stage with several ways on, the right edge is a free exit when there is one; every other exit is a doorway on a ledge above the path that carries its own gate, or, when the spec has a door object with that gate, a raised room behind that door. A locked door whose key, ability or flag the player cannot have by then is a raised room with a chest beside the path, never a door across it. The player comes back to the foot of the exit they took. Exits that share one key stay together behind one door. In a hub, a gated roof exit carries its gate itself instead of a door on the floor of the goal room. Before that version every gate of every exit stood in a row on the ground line, before all exits.
+
+**Spots.** From `GEN_OWN_SPOT`, `side/hub.ts` and the hosts of `side/linear.ts` ask `SideKit.nearestOwn` where a switch, chest, checkpoint, sign, person or spec object goes: the ground nearest the wanted place that is three tiles from every other such thing (two when the room is full), not in a door, a hollow or behind a closet's door.
+
 Two passes hold across layouts. `src/density.ts`: a region with an enemy mix gets at least `RAMP.topPer1000` enemies per 1,000 walkable tiles (top view) or one per `RAMP.sideTilesPerEnemy` tiles of stage (side view); `top_overworld` and `side_linear` top up to it along the route (`top/fill.ts`, `side/fill.ts`), away from calm places and arrivals. `src/top/push.ts`: in a top-view area with a pressure plate, a push block that no sequence of pushes brings onto a plate is moved to the nearest cell of its room from which one does (`settlePushBlocks`, run by `buildWorld`); dungeon plates go on a cell a block can be pushed onto (two clear cells in a line beside it).
 
 ## Commands

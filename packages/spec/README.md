@@ -45,10 +45,13 @@ The rule: a change in `@gen/worldgen` or `@gen/sim` that would alter a stored ga
 |---|---|---|---|
 | 2 | `GEN_ARENA_PYLONS` | A pylon a defend stage names is placed inside the arena room of a `top_arena` | `packages/worldgen/src/top/arena.ts` |
 | 2 | `GEN_SIEGE` | During an active defend stage, wave enemies nearer the defended object than the player go for it | `packages/sim/src/logic/defend.ts` |
+| 3 | `GEN_SECRET_HOLLOW` | A `side_hub` secret is a hollow behind a breakable wall on a side of a chamber that has no doorway, with a step in front so a level shot reaches both halves (#311) | `packages/worldgen/src/side/hub.ts` |
+| 3 | `GEN_OWN_GATES` | In side view a gate stands only before the exit it belongs to: the free ways out of a stage or a hub's goal room come without passing another way's gate, and a locked door the player cannot open yet stands beside the path (#313) | `packages/worldgen/src/side/linear.ts`, `packages/worldgen/src/side/hub.ts` (exits) |
+| 3 | `GEN_OWN_SPOT` | What a hub or a linear stage places for the player to use (switches, chests, checkpoints, signs, people, spec objects) stands out of reach of every other such thing (#314) | `packages/worldgen/src/side/kit.ts` (`ownSpots`), read by `hub.ts` and `linear.ts` |
 
 `GEN_VERSION` is the newest number. Who writes the field:
 
-- Compile writes the lowest version a new game needs and nothing when it needs none (`packages/pipeline/src/compile/gen.ts`), so other compiled specs and the recorded identity hashes do not move.
+- Compile writes the lowest version a new game needs and nothing when it needs none (`packages/pipeline/src/compile/gen.ts`), so other compiled specs and the recorded identity hashes do not move. A side-view game needs 3 when it has a `side_hub`, a gated way next to another way, or a locked door that belongs to no exit; `GEN_OWN_SPOT` asks for no version by itself, so a plain linear game stays as it was.
 - Re-verifying or republishing a stored game never writes it.
 - An edit that changes the published spec in place (`packages/pipeline/src/revise/direct.ts`: names, lines, looks, tiers) keeps what the game has, so the world stays as verified.
 - An edit that decompiles and compiles the game again (`packages/pipeline/src/revise/run.ts`) keeps the stored version: the revision's keep list (`revise/keep.ts`) puts the stored value back, absent included, so the levels stay as verified and the edited game is proven at that version. No code moves a stored game to a newer version. (Open after round C: an edit that itself adds the first defend stage on an object keeps version 1 today; it should move that game to version 2, since its levels are new and proven again.)
