@@ -117,7 +117,7 @@ Each rule has a named constant beside the version in `packages/spec/src/spec.ts`
 
 Who keeps what: an edit, a re-verification and a republish keep the versions a game holds. A stored game moves to the current simulation version only through the named republish option, which proves it under the newer rules first (`reverify` in `packages/pipeline/src/rebalance.ts`; `SIM_CHANGES` there says what a player notices per version).
 
-To add a rule: raise the version, add a named constant, read it at the one place the behaviour changes, and add a test that a stored game without the field builds or plays exactly as before. A rule ships switched on for everyone only when no stored game loses a playtest in the replay gate.
+To add a rule: raise the version, add a named constant, read it at the one place the behaviour changes, and add a test that a stored game without the field builds or plays exactly as before. A rule ships switched on for everyone only when no stored game loses a playtest in the replay gate. Before a rule joins a version, replay the stored games under the old and the new version (`packages/pipeline/scripts/replay.ts` with `--sim N`) and run the open-world acceptance run with `GEN_ACCEPT_SIM`: no game that passes may fail and no mission may be lost.
 
 ## Open worlds
 
