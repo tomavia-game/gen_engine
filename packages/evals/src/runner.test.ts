@@ -118,6 +118,24 @@ describe("runSuite", () => {
     expect(listRuns(empty.results)).toHaveLength(0);
   });
 
+  it("finishes what a cut sitting left out even when the extending line names other items", async () => {
+    const roots = scratch();
+    const sol = findSubject("gpt-6.2-sol");
+    let t = 0;
+    const slow: Suite = { ...toy, run: (c, i, r) => ((t += 10), toy.run(c, i, r)) };
+    const opts = { dry: true, roots, commit: "aaaaaaa1", provenance: { code: "t1", library: "l1", dirty: false }, extend: true, clock: () => t };
+    const first = await runSuite(slow, sol, { ...opts, date: "2026-12-14T00:00:00.000Z", stopAt: 25 });
+    expect(first.run.complete).toBe(false);
+    const second = await runSuite(slow, sol, { ...opts, date: "2026-12-16T00:00:00.000Z", items: ["a"] });
+    expect(second.file).toBe(first.file);
+    expect(second.run.complete).toBe(true);
+    expect(second.run.items).toHaveLength(first.run.items.length + first.left);
+    const written = readFileSync(second.file, "utf8");
+    const third = await runSuite(slow, sol, { ...opts, date: "2026-12-17T00:00:00.000Z" });
+    expect(third.run.notes).toEqual(second.run.notes);
+    expect(readFileSync(second.file, "utf8")).toBe(written);
+  });
+
   it("refuses a subject of the wrong kind and a Claude run without a key", async () => {
     await expect(runSuite(toy, findSubject("gpt-image-2"), { dry: true, roots: scratch() })).rejects.toThrow(/measures text/);
     expect(missingCredentials(findSubject("claude-opus-5-5"), {})).toMatch(/workflow/);
