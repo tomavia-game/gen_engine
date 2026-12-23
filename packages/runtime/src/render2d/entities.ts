@@ -21,6 +21,7 @@ import { T, type SharedTextures } from "./context";
 import type { Fx } from "./fx";
 import type { LightLayer } from "./lighting";
 import type { Camera } from "./camera";
+import type { SightLayer } from "./sight";
 import type { TelegraphLayer } from "./telegraphs";
 import { topLook, topLookInit } from "./open/flesh2d/look";
 import { isStunned, itemIconRef, objectStandIn, walks } from "../assets/stateLook";
@@ -66,6 +67,7 @@ export interface EntityEnv {
   fx: Fx;
   lights: LightLayer;
   telegraphs: TelegraphLayer;
+  sight: SightLayer;
   cam: Camera;
   quality: "low" | "high";
 }
@@ -638,6 +640,7 @@ export class EntityLayer {
     }
     this.drawBar(g, e, x, y, hTiles, dt);
     this.drawMarker(g, e, x, y, hTiles);
+    if (e.sight && e.anim !== "dead" && a > 0) env.sight.draw(e.sight, x, env.view === "side" ? y - e.h / 2 : y);
     for (const tg of e.telegraphs) env.telegraphs.draw(tg);
   }
 

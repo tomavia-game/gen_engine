@@ -31,6 +31,7 @@ import { Lighting } from "./lighting";
 import { Particles } from "./particles";
 import { Post3 } from "./post";
 import { Sky3 } from "./sky";
+import { Sight3 } from "./sight";
 import { Telegraphs3 } from "./telegraphs";
 import { ROOM_H, buildTerrain, type TerrainBuild } from "./terrain";
 import { TexBridge, blobCanvas, markerCanvas, particleAtlas } from "./textures";
@@ -93,6 +94,7 @@ export class Renderer3D implements Renderer {
   private weather!: Weather3;
   private fx!: Fx3;
   private telegraphs!: Telegraphs3;
+  private readonly sight = new Sight3();
   private entities!: Entities3;
   private blobs!: BlobLayer;
   private numbers!: Numbers3;
@@ -191,7 +193,7 @@ export class Renderer3D implements Renderer {
     this.numbers = new Numbers3(this.shared);
     this.fx.number = (x, y, z, v, c, big) => this.numbers.add(x, y, z, v, c, big);
     this.scene.add(this.numbers.mesh);
-    this.scene.add(this.lighting.group, this.particles.group, this.weatherPs.group, this.telegraphs.group, this.entities.group, this.blobs.mesh);
+    this.scene.add(this.lighting.group, this.particles.group, this.weatherPs.group, this.telegraphs.group, this.sight.group, this.entities.group, this.blobs.mesh);
     this.resize(this.cssW, this.cssH, this.dpr);
 
     await this.lib.preload(areaSlotKeys(this.spec, start));
@@ -215,6 +217,7 @@ export class Renderer3D implements Renderer {
       fx: this.fx,
       lights: this.lighting,
       telegraphs: this.telegraphs,
+      sight: this.sight,
       blobs: this.blobs,
       quality: this.quality,
       glowTex: this.glowTex,
@@ -525,6 +528,7 @@ export class Renderer3D implements Renderer {
     // Begin the per-frame batches first: the open world's vehicles and pedestrians add shadows and lights to them.
     this.lighting.begin(dt);
     this.telegraphs.begin(dt);
+    this.sight.begin();
     this.blobs.begin();
     if (open) {
       open.prepare(state, events, alpha, dt);
@@ -611,6 +615,7 @@ export class Renderer3D implements Renderer {
     this.cur.sky?.update(c.position);
     this.blobs.end();
     this.telegraphs.end();
+    this.sight.end();
 
     const fk = 1 - Math.exp(-dt * 9);
     this.fadeAmt += (this.fadeTarget - this.fadeAmt) * fk;
@@ -765,6 +770,7 @@ export class Renderer3D implements Renderer {
       this.particles?.dispose();
       this.weatherPs?.dispose();
       this.telegraphs?.dispose();
+      this.sight.dispose();
       this.blobs?.dispose();
       this.numbers?.dispose();
       this.lighting?.dispose();
