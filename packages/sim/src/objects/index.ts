@@ -745,7 +745,7 @@ function resetBlock(g: Game, e: Entity): boolean {
   persist(g, e, "px", o.cx);
   persist(g, e, "py", o.cy);
   evt(g, e, "use");
-  g.emit({ t: "toast", text: "The block was stuck, so it slid back to where it started." });
+  g.emit({ t: "toast", text: "The block slid back to its start." });
   return true;
 }
 

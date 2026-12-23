@@ -9,18 +9,18 @@ import { cityTodo } from "./todo";
 function job(h: HowCtx): string {
   const g = h.g;
   const run = city(g).run;
-  if (run && (!h.o?.ref || run.job === h.o.ref)) return "Follow each step to its marker. Press {option} on foot to stop the job.";
+  if (run && (!h.o?.ref || run.job === h.o.ref)) return "Press {option} on foot to stop the job.";
   const def = h.o?.ref ? jobDef(g, h.o.ref) : undefined;
   if (def && !def.at && def.vehicle) {
     const w = rideWords(g, def.vehicle);
-    return `${capitalize(w.getIn)} the ${w.noun} and press {option} to start the job, then follow each step to its marker.`;
+    return `${capitalize(w.getIn)} the ${w.noun} and press {option}.`;
   }
-  return "Stand at the sign and press {option} to start the job, then follow each step to its marker.";
+  return "Press {option} at the sign.";
 }
 
 export function registerCityHow(): void {
   registerTodoSource(cityTodo);
   registerHow("job", job);
-  registerHow("buy", () => "Stand at its door and press {option} to buy it.");
-  registerHow("step:earn", () => "Side jobs and missions pay. Press {option} at a job's sign to start one.");
+  registerHow("buy", () => "Press {option} at its door.");
+  registerHow("step:earn", () => "Side jobs pay: {option} at a job's sign.");
 }

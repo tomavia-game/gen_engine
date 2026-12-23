@@ -24,7 +24,7 @@ describe("hunger", () => {
     const ev = run(g, 120);
     expect(needEvents(ev)).toEqual([{ t: "need", need: "hunger", state: "low" }]);
     const hint = ev.find((e) => e.t === "hint" && e.about === "need:hunger") as { text: string };
-    expect(hint.text).toMatch(/^You are hungry\. /);
+    expect(hint.text).toMatch(/^Hungry\. /);
     expect(hint.text).toMatch(/\{item\}/);
     g.inject({ needs: { hunger: 0.0001 } });
     const ev2 = run(g, 60);

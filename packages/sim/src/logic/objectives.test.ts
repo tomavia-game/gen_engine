@@ -294,7 +294,7 @@ describe("defend counts only while the target is under attack, and can be lost (
     expect(t.hp).toBe(t.maxHp);
     expect(qd(g).stage).toBe(0);
     expect(qd(g).timer).toBeLessThan(0.1);
-    expect(ev.some((e) => e.t === "toast" && e.text === "The Core Pylon fell. Defend it again: keep enemies off it until the time is up.")).toBe(true);
+    expect(ev.some((e) => e.t === "toast" && e.text === "The Core Pylon fell. Defend it again.")).toBe(true);
   });
 
   const fell = (g: Game) => {
