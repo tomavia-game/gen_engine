@@ -329,9 +329,16 @@ describe("the export's outbox (code review 5, finding 4)", () => {
     expect(yml).toContain("ref: ${{ github.ref }}");
     const steps = yml.split(/\n      - /).slice(1);
     const names = steps.map((s) => /name: (.+)/.exec(s)?.[1] ?? "").filter(Boolean);
-    expect(names).toEqual(["Export", "Commit telemetry/", "Apply private state"]);
-    for (const s of steps.filter((x) => /name: (Commit telemetry\/|Apply private state)/.test(x))) expect(s).toContain("if: github.ref == 'refs/heads/main'");
-    expect(yml.indexOf("grep -E '^(notice|warning):' export.log")).toBeLessThan(yml.indexOf('exit "$status"'));
+    expect(names).toEqual([
+      "Send today's probe play through the site", "Export", "Commit telemetry/", "Apply private state",
+      "Open or update one issue per game with a serious finding", "Check that earlier probe plays arrived",
+    ]);
+    for (const s of steps.filter((x) => /name: (Commit telemetry\/|Apply private state|Open or update|Check that earlier)/.test(x))) expect(s).toContain("if: github.ref == 'refs/heads/main'");
+    expect(steps.find((x) => x.includes("name: Send today's probe"))).toContain("continue-on-error: true");
+    expect(steps.at(-1)).toContain("steps.probe.outcome");
+    const exportStep = steps.find((x) => x.startsWith("name: Export"))!;
+    expect(exportStep.indexOf("grep -E '^(notice|warning):' export.log")).toBeGreaterThan(0);
+    expect(exportStep.indexOf("grep -E '^(notice|warning):' export.log")).toBeLessThan(exportStep.indexOf('exit "$status"'));
   });
 
   it("refuses an outbox it cannot read rather than apply part of it", () => {
