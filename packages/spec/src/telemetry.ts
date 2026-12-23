@@ -480,7 +480,18 @@ export const GameSummary = z.object({
     fps: z.record(z.string(), Share),
     actions: z.record(z.string(), z.number()),
     rebound: z.record(z.string(), Share),
+    screen: z.record(z.string(), Share).optional(),
+    load: z.record(z.string(), Share).optional(),
   }),
+  faults: z.record(z.string(), z.number().int()).optional(),
+  panels: z.record(z.string(), z.object({ opens: z.number().int(), seconds: z.number() })).optional(),
+  time: z.object({ hidden: Share, idle: Share, menu: Share }).optional(),
+  uses: z.object({
+    vehicles: z.record(z.string(), z.number()),
+    weapons: z.record(z.string(), z.number()),
+    damage: z.record(z.string(), z.number()),
+  }).optional(),
+  lostBatches: z.number().int().min(0).optional(),
   cursor: z.object({ day: z.string(), key: z.string() }).nullable().optional(),
   releases: z.number().int().min(0).optional(),
   automated: z.object({
