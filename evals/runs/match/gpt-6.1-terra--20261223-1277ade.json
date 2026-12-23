@@ -1,0 +1,333 @@
+{
+ "schema": 1,
+ "id": "match--gpt-6.1-terra--20261223-1277ade",
+ "suite": "match",
+ "subject": {
+  "kind": "text",
+  "id": "gpt-6.1-terra",
+  "label": "GPT-6.1 Terra",
+  "provider": "openai",
+  "models": {
+   "model": "gpt-6.1-terra"
+  }
+ },
+ "commit": "1277ade591d537b6d055fc02ac5d108eaffab7d6",
+ "date": "2026-12-23T20:00:59.336Z",
+ "runner": "actions",
+ "inputs": {
+  "items": [
+   "side_emberwake",
+   "top_lanternfox",
+   "open_saltmarrow",
+   "open_sundered_vale",
+   "stored_mole_shop",
+   "stored_open_city"
+  ],
+  "hash": "729b940a3f08cf17f62a449db49bd1d46afa05fb34ec51c55205e423b1cb7fd5",
+  "seeds": [],
+  "code": "a883b018808ea35b1fba65da451ca38ac95ef7ad",
+  "library": "624f58267cb2ed6b0ee8f5e689b5ebe645d229edf7d06a31c1774e6ad3efeb6d"
+ },
+ "reps": 3,
+ "spendUsd": 0.0285,
+ "usdEstimated": true,
+ "seconds": 11.2,
+ "complete": false,
+ "items": [
+  {
+   "item": "side_emberwake",
+   "rep": 1,
+   "ok": true,
+   "seconds": 8.54,
+   "usd": 0.01426,
+   "metrics": {
+    "slots": 17,
+    "goldSlots": 17,
+    "staleSlots": 0,
+    "goldCoverage": 1,
+    "modelSeconds": 6.161,
+    "dollars": 0.014262,
+    "baselineAgreement": 0.8824,
+    "validIds": 1,
+    "schemaValid": 1,
+    "tagOverlap": 0.2428,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 2,
+    "goldAgreement": 0.9412,
+    "goldAgreementSecond": 0.9412,
+    "goldAgreementBoth": 0.9412
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 100% of 17 slots, kappa 0.62"
+   },
+   "excerpt": "player -> chr_knight_pim (gold)\nenemy:frost_mite -> enm_horned_beetle (not gold)\nenemy:snow_bat -> enm_snow_bat (gold)\nenemy:icicle_imp -> enm_icicle_imp (gold)\nproj:icicle_imp -> prj_ice_shard (gold)\nenemy:frost_wisp -> enm_frost_wisp (gold)\nboss:rime_warden -> bos_rime_warden (gold)\nproj:rime_warden -> prj_ice_shard (gold)"
+  },
+  {
+   "item": "side_emberwake",
+   "rep": 2,
+   "ok": true,
+   "seconds": 8.54,
+   "usd": 0.01426,
+   "metrics": {
+    "slots": 17,
+    "goldSlots": 17,
+    "staleSlots": 0,
+    "goldCoverage": 1,
+    "modelSeconds": 7.247,
+    "dollars": 0.014262,
+    "baselineAgreement": 0.8824,
+    "validIds": 1,
+    "schemaValid": 1,
+    "tagOverlap": 0.2428,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 2,
+    "goldAgreement": 0.9412,
+    "goldAgreementSecond": 0.9412,
+    "goldAgreementBoth": 0.9412
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 100% of 17 slots, kappa 0.62"
+   },
+   "excerpt": "player -> chr_knight_pim (gold)\nenemy:frost_mite -> enm_horned_beetle (not gold)\nenemy:snow_bat -> enm_snow_bat (gold)\nenemy:icicle_imp -> enm_icicle_imp (gold)\nproj:icicle_imp -> prj_ice_shard (gold)\nenemy:frost_wisp -> enm_frost_wisp (gold)\nboss:rime_warden -> bos_rime_warden (gold)\nproj:rime_warden -> prj_ice_shard (gold)"
+  }
+ ],
+ "summary": {
+  "baselineAgreement": {
+   "mean": 0.8824,
+   "min": 0.8824,
+   "max": 0.8824,
+   "n": 2,
+   "reps": 2,
+   "repMin": 0.8824,
+   "repMax": 0.8824,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "changed": {
+   "mean": 2,
+   "min": 2,
+   "max": 2,
+   "n": 2,
+   "reps": 2,
+   "repMin": 2,
+   "repMax": 2,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "dollars": {
+   "mean": 0.014262,
+   "min": 0.014262,
+   "max": 0.014262,
+   "n": 2,
+   "reps": 2,
+   "repMin": 0.014262,
+   "repMax": 0.014262,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "duplicateSprites": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 2,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "eraMismatch": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 2,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "goldAgreement": {
+   "mean": 0.9412,
+   "min": 0.9412,
+   "max": 0.9412,
+   "n": 2,
+   "reps": 2,
+   "repMin": 0.9412,
+   "repMax": 0.9412,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "goldAgreementBoth": {
+   "mean": 0.9412,
+   "min": 0.9412,
+   "max": 0.9412,
+   "n": 2,
+   "reps": 2,
+   "repMin": 0.9412,
+   "repMax": 0.9412,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "goldAgreementSecond": {
+   "mean": 0.9412,
+   "min": 0.9412,
+   "max": 0.9412,
+   "n": 2,
+   "reps": 2,
+   "repMin": 0.9412,
+   "repMax": 0.9412,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "goldCoverage": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2,
+   "reps": 2,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "goldSlots": {
+   "mean": 17,
+   "min": 17,
+   "max": 17,
+   "n": 2,
+   "reps": 2,
+   "repMin": 17,
+   "repMax": 17,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "mismatches": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 2,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "modelSeconds": {
+   "mean": 6.704,
+   "min": 6.161,
+   "max": 7.247,
+   "n": 2,
+   "reps": 2,
+   "repMin": 6.161,
+   "repMax": 7.247,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "ok": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2,
+   "reps": 2,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "schemaValid": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2,
+   "reps": 2,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "seconds": {
+   "mean": 8.54,
+   "min": 8.54,
+   "max": 8.54,
+   "n": 2,
+   "reps": 2,
+   "repMin": 8.54,
+   "repMax": 8.54,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "slots": {
+   "mean": 17,
+   "min": 17,
+   "max": 17,
+   "n": 2,
+   "reps": 2,
+   "repMin": 17,
+   "repMax": 17,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "staleSlots": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 2,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "tagOverlap": {
+   "mean": 0.2428,
+   "min": 0.2428,
+   "max": 0.2428,
+   "n": 2,
+   "reps": 2,
+   "repMin": 0.2428,
+   "repMax": 0.2428,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "usd": {
+   "mean": 0.01426,
+   "min": 0.01426,
+   "max": 0.01426,
+   "n": 2,
+   "reps": 2,
+   "repMin": 0.01426,
+   "repMax": 0.01426,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "validIds": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2,
+   "reps": 2,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  }
+ },
+ "notes": [
+  "A model in this run has no list price in the pipeline's table; its dollars are an estimate at the rates of a priced model of the same tier (image models: the library's image model).",
+  "A second labeller that is not a Claude model (openai:gpt-6.2-astra) labelled the same 201 slots from the same shortlists without seeing the first labeller's answers. They share at least one acceptable asset (or both accept none) on 95% of slots, the mean Jaccard overlap of their acceptable sets is 0.79, and Cohen's kappa over 1503 accept-or-reject decisions is 0.80. \"Gold agreement\" scores against the first labeller, \"second labeller\" against the second, and \"both labellers\" only counts picks both accept, on slots where they share an acceptable asset."
+ ],
+ "limits": [
+  "Six games: the four hand-written fixtures and two generated specs copied from stored smoke results.",
+  "The gold set was labelled by an agent reading the library's descriptions and tags, not by a person; only ids from each slot's shortlist were accepted, and slots with no acceptable candidate are left out of agreement.",
+  "Both labellers are models: the first is an agent of the Claude family and the second is gpt-6.2-astra. A model is not ranked on a column scored against labels its own family wrote: the Claude models are not ranked on \"Gold agreement (first labeller)\" and the OpenAI models are not ranked on \"Second labeller agreement\". \"Both labellers agreement\" (only picks both accept) is the column every model is ranked on and the one the overview shows, with the caveat that each family wrote half of those labels.",
+  "A second labeller that is not a Claude model (openai:gpt-6.2-astra) labelled the same 201 slots from the same shortlists without seeing the first labeller's answers. They share at least one acceptable asset (or both accept none) on 95% of slots, the mean Jaccard overlap of their acceptable sets is 0.79, and Cohen's kappa over 1503 accept-or-reject decisions is 0.80. \"Gold agreement\" scores against the first labeller, \"second labeller\" against the second, and \"both labellers\" only counts picks both accept, on slots where they share an acceptable asset.",
+  "The gold set was last relabelled on 23 December 2026 after the art library grew (201 slots). A run is scored against the labels its own code held, so agreement numbers compare only between runs on the same code; the runs of 14 December were scored against that day's 206 slots.",
+  "The model is shown six candidates per slot; the job's own checks (figure fit, one sprite per named character) can overrule a pick, so agreement measures the job with this model, not the model alone.",
+  "Three repetitions per game by default; agreement is a share over the labelled slots of each game whose shortlist is still the one they were labelled against (17 to 45 per game when labelled)."
+ ]
+}

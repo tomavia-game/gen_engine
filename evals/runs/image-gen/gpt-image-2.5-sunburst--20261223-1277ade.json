@@ -1,0 +1,1377 @@
+{
+ "schema": 1,
+ "id": "image-gen--gpt-image-2.5-sunburst--20261223-1277ade",
+ "suite": "image-gen",
+ "subject": {
+  "kind": "image",
+  "id": "gpt-image-2.5-sunburst",
+  "label": "GPT Image 2.5 Sunburst",
+  "provider": "openai",
+  "models": {
+   "model": "gpt-image-2.5-sunburst"
+  }
+ },
+ "commit": "1277ade591d537b6d055fc02ac5d108eaffab7d6",
+ "date": "2026-12-23T19:53:38.711Z",
+ "runner": "actions",
+ "inputs": {
+  "items": [
+   "character",
+   "enemy",
+   "boss",
+   "vehicle",
+   "props",
+   "texture",
+   "effects",
+   "items",
+   "backdrop"
+  ],
+  "hash": "3b413fb085cc9d85919f92298df2b2bef1d030cafdcb1fd45a5c086ed950515c",
+  "seeds": [],
+  "code": "a883b018808ea35b1fba65da451ca38ac95ef7ad",
+  "library": "624f58267cb2ed6b0ee8f5e689b5ebe645d229edf7d06a31c1774e6ad3efeb6d"
+ },
+ "reps": 3,
+ "spendUsd": 0.5343,
+ "usdEstimated": true,
+ "seconds": 178.7,
+ "complete": true,
+ "items": [
+  {
+   "item": "character",
+   "rep": 1,
+   "ok": true,
+   "seconds": 15.53,
+   "usd": 0.01162,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 6,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 0.9949,
+    "frames": 6,
+    "framesOk": 1,
+    "usablePerImage": 6,
+    "edgeDensity": 0.1378,
+    "colors": 1108.1667,
+    "entropy": 6.6477,
+    "complexity": 0.5477,
+    "paletteDistance": 0.3092,
+    "heightSpread": 0.1523,
+    "framePaletteDistance": 0.0615,
+    "footSpread": 0.0235,
+    "frameConsistency": 0.9209,
+    "generationSeconds": 14.55,
+    "usdPerUsable": 0.001936,
+    "secondsPerUsable": 2.425
+   },
+   "flags": {
+    "jobType": "poses",
+    "kind": "character",
+    "size": "1536x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/character-r1.webp"
+   ]
+  },
+  {
+   "item": "character",
+   "rep": 2,
+   "ok": true,
+   "seconds": 16.21,
+   "usd": 0.01162,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 6,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 0.9999,
+    "frames": 6,
+    "framesOk": 1,
+    "usablePerImage": 6,
+    "edgeDensity": 0.1161,
+    "colors": 1183.6667,
+    "entropy": 6.6726,
+    "complexity": 0.5436,
+    "paletteDistance": 0.2812,
+    "heightSpread": 0.1328,
+    "framePaletteDistance": 0.0575,
+    "footSpread": 0.0062,
+    "frameConsistency": 0.9345,
+    "generationSeconds": 15.5,
+    "usdPerUsable": 0.001936,
+    "secondsPerUsable": 2.584
+   },
+   "flags": {
+    "jobType": "poses",
+    "kind": "character",
+    "size": "1536x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/character-r2.webp"
+   ]
+  },
+  {
+   "item": "character",
+   "rep": 3,
+   "ok": true,
+   "seconds": 15.43,
+   "usd": 0.01162,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 6,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 1,
+    "frames": 6,
+    "framesOk": 1,
+    "usablePerImage": 6,
+    "edgeDensity": 0.1531,
+    "colors": 1211.8333,
+    "entropy": 6.6084,
+    "complexity": 0.554,
+    "paletteDistance": 0.2973,
+    "heightSpread": 0.093,
+    "framePaletteDistance": 0.0543,
+    "footSpread": 0.0361,
+    "frameConsistency": 0.9389,
+    "generationSeconds": 14.24,
+    "usdPerUsable": 0.001936,
+    "secondsPerUsable": 2.373
+   },
+   "flags": {
+    "jobType": "poses",
+    "kind": "character",
+    "size": "1536x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/character-r3.webp"
+   ]
+  },
+  {
+   "item": "enemy",
+   "rep": 1,
+   "ok": true,
+   "seconds": 15.47,
+   "usd": 0.01159,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 6,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 1,
+    "frames": 6,
+    "framesOk": 1,
+    "usablePerImage": 6,
+    "edgeDensity": 0.2522,
+    "colors": 1569.6667,
+    "entropy": 7.4972,
+    "complexity": 0.6323,
+    "paletteDistance": 0.2147,
+    "heightSpread": 0.262,
+    "framePaletteDistance": 0.083,
+    "footSpread": 0.0029,
+    "frameConsistency": 0.884,
+    "generationSeconds": 14.7,
+    "usdPerUsable": 0.001932,
+    "secondsPerUsable": 2.45
+   },
+   "flags": {
+    "jobType": "poses",
+    "kind": "enemy",
+    "size": "1536x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/enemy-r1.webp"
+   ]
+  },
+  {
+   "item": "enemy",
+   "rep": 2,
+   "ok": true,
+   "seconds": 14.63,
+   "usd": 0.01159,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 6,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 1,
+    "frames": 6,
+    "framesOk": 1,
+    "usablePerImage": 6,
+    "edgeDensity": 0.2568,
+    "colors": 1547.3333,
+    "entropy": 7.5153,
+    "complexity": 0.6342,
+    "paletteDistance": 0.2527,
+    "heightSpread": 0.223,
+    "framePaletteDistance": 0.0594,
+    "footSpread": 0.0085,
+    "frameConsistency": 0.903,
+    "generationSeconds": 13.9,
+    "usdPerUsable": 0.001932,
+    "secondsPerUsable": 2.317
+   },
+   "flags": {
+    "jobType": "poses",
+    "kind": "enemy",
+    "size": "1536x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/enemy-r2.webp"
+   ]
+  },
+  {
+   "item": "enemy",
+   "rep": 3,
+   "ok": true,
+   "seconds": 16.22,
+   "usd": 0.01159,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 6,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 1,
+    "frames": 6,
+    "framesOk": 1,
+    "usablePerImage": 6,
+    "edgeDensity": 0.2106,
+    "colors": 1367.6667,
+    "entropy": 7.4051,
+    "complexity": 0.6103,
+    "paletteDistance": 0.2217,
+    "heightSpread": 0.0786,
+    "framePaletteDistance": 0.063,
+    "footSpread": 0.0308,
+    "frameConsistency": 0.9425,
+    "generationSeconds": 15.51,
+    "usdPerUsable": 0.001932,
+    "secondsPerUsable": 2.584
+   },
+   "flags": {
+    "jobType": "poses",
+    "kind": "enemy",
+    "size": "1536x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/enemy-r3.webp"
+   ]
+  },
+  {
+   "item": "boss",
+   "rep": 1,
+   "ok": true,
+   "seconds": 30.5,
+   "usd": 0.0426,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 4,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 0.997,
+    "frames": 4,
+    "framesOk": 1,
+    "usablePerImage": 4,
+    "edgeDensity": 0.2385,
+    "colors": 1546.25,
+    "entropy": 7.1969,
+    "complexity": 0.6148,
+    "paletteDistance": 0.3956,
+    "heightSpread": 0.0498,
+    "framePaletteDistance": 0.0692,
+    "footSpread": 0.006,
+    "frameConsistency": 0.9583,
+    "generationSeconds": 28.53,
+    "usdPerUsable": 0.010649,
+    "secondsPerUsable": 7.133
+   },
+   "flags": {
+    "jobType": "poses",
+    "kind": "boss",
+    "size": "1536x1024",
+    "quality": "high",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/boss-r1.webp"
+   ]
+  },
+  {
+   "item": "boss",
+   "rep": 2,
+   "ok": true,
+   "seconds": 30.8,
+   "usd": 0.0426,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 4,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 0.9989,
+    "frames": 4,
+    "framesOk": 1,
+    "usablePerImage": 4,
+    "edgeDensity": 0.2249,
+    "colors": 1572.5,
+    "entropy": 7.183,
+    "complexity": 0.6102,
+    "paletteDistance": 0.402,
+    "heightSpread": 0.0757,
+    "framePaletteDistance": 0.0611,
+    "footSpread": 0.0123,
+    "frameConsistency": 0.9503,
+    "generationSeconds": 28.27,
+    "usdPerUsable": 0.010649,
+    "secondsPerUsable": 7.066
+   },
+   "flags": {
+    "jobType": "poses",
+    "kind": "boss",
+    "size": "1536x1024",
+    "quality": "high",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/boss-r2.webp"
+   ]
+  },
+  {
+   "item": "boss",
+   "rep": 3,
+   "ok": true,
+   "seconds": 31.03,
+   "usd": 0.0426,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 4,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 0.9966,
+    "frames": 4,
+    "framesOk": 1,
+    "usablePerImage": 4,
+    "edgeDensity": 0.2528,
+    "colors": 1696.75,
+    "entropy": 7.1522,
+    "complexity": 0.6207,
+    "paletteDistance": 0.412,
+    "heightSpread": 0.0407,
+    "framePaletteDistance": 0.043,
+    "footSpread": 0.0207,
+    "frameConsistency": 0.9652,
+    "generationSeconds": 28.83,
+    "usdPerUsable": 0.010649,
+    "secondsPerUsable": 7.207
+   },
+   "flags": {
+    "jobType": "poses",
+    "kind": "boss",
+    "size": "1536x1024",
+    "quality": "high",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/boss-r3.webp"
+   ]
+  },
+  {
+   "item": "vehicle",
+   "rep": 1,
+   "ok": true,
+   "seconds": 26.44,
+   "usd": 0.04324,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 6,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 1,
+    "frames": 6,
+    "framesOk": 1,
+    "usablePerImage": 6,
+    "edgeDensity": 0.36,
+    "colors": 2045.5,
+    "entropy": 7.774,
+    "complexity": 0.6883,
+    "paletteDistance": 0.2279,
+    "heightSpread": 0.2093,
+    "framePaletteDistance": 0.1488,
+    "footSpread": 0.0751,
+    "frameConsistency": 0.8556,
+    "generationSeconds": 25.66,
+    "usdPerUsable": 0.007207,
+    "secondsPerUsable": 4.276
+   },
+   "flags": {
+    "jobType": "dirs",
+    "kind": "vehicle",
+    "size": "1536x1024",
+    "quality": "high",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/vehicle-r1.webp"
+   ]
+  },
+  {
+   "item": "vehicle",
+   "rep": 2,
+   "ok": true,
+   "seconds": 28.25,
+   "usd": 0.04324,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 6,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 1,
+    "frames": 6,
+    "framesOk": 1,
+    "usablePerImage": 6,
+    "edgeDensity": 0.349,
+    "colors": 2061.6667,
+    "entropy": 7.7819,
+    "complexity": 0.6851,
+    "paletteDistance": 0.2375,
+    "heightSpread": 0.2138,
+    "framePaletteDistance": 0.1518,
+    "footSpread": 0.149,
+    "frameConsistency": 0.8285,
+    "generationSeconds": 27.44,
+    "usdPerUsable": 0.007207,
+    "secondsPerUsable": 4.574
+   },
+   "flags": {
+    "jobType": "dirs",
+    "kind": "vehicle",
+    "size": "1536x1024",
+    "quality": "high",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/vehicle-r2.webp"
+   ]
+  },
+  {
+   "item": "vehicle",
+   "rep": 3,
+   "ok": true,
+   "seconds": 27.96,
+   "usd": 0.04324,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 6,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 1,
+    "frames": 6,
+    "framesOk": 1,
+    "usablePerImage": 6,
+    "edgeDensity": 0.3166,
+    "colors": 1922.3333,
+    "entropy": 7.5521,
+    "complexity": 0.6626,
+    "paletteDistance": 0.2434,
+    "heightSpread": 0.1584,
+    "framePaletteDistance": 0.1897,
+    "footSpread": 0.0843,
+    "frameConsistency": 0.8559,
+    "generationSeconds": 27.23,
+    "usdPerUsable": 0.007207,
+    "secondsPerUsable": 4.538
+   },
+   "flags": {
+    "jobType": "dirs",
+    "kind": "vehicle",
+    "size": "1536x1024",
+    "quality": "high",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/vehicle-r3.webp"
+   ]
+  },
+  {
+   "item": "props",
+   "rep": 1,
+   "ok": true,
+   "seconds": 17.46,
+   "usd": 0.01465,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 9,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 0.9995,
+    "frames": 9,
+    "framesOk": 1,
+    "usablePerImage": 9,
+    "edgeDensity": 0.2256,
+    "colors": 2165.4444,
+    "entropy": 7.3444,
+    "complexity": 0.6248,
+    "paletteDistance": 0.2929,
+    "generationSeconds": 16.01,
+    "usdPerUsable": 0.001628,
+    "secondsPerUsable": 1.779
+   },
+   "flags": {
+    "jobType": "sheet",
+    "kind": "prop",
+    "size": "1024x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/props-r1.webp"
+   ]
+  },
+  {
+   "item": "props",
+   "rep": 2,
+   "ok": true,
+   "seconds": 19.32,
+   "usd": 0.01465,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 9,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 0.9999,
+    "frames": 9,
+    "framesOk": 1,
+    "usablePerImage": 9,
+    "edgeDensity": 0.2103,
+    "colors": 2305.1111,
+    "entropy": 7.4018,
+    "complexity": 0.6208,
+    "paletteDistance": 0.276,
+    "generationSeconds": 17.95,
+    "usdPerUsable": 0.001628,
+    "secondsPerUsable": 1.994
+   },
+   "flags": {
+    "jobType": "sheet",
+    "kind": "prop",
+    "size": "1024x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/props-r2.webp"
+   ]
+  },
+  {
+   "item": "props",
+   "rep": 3,
+   "ok": true,
+   "seconds": 20.91,
+   "usd": 0.01465,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 9,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 0.9998,
+    "frames": 9,
+    "framesOk": 1,
+    "usablePerImage": 9,
+    "edgeDensity": 0.2446,
+    "colors": 2342.5556,
+    "entropy": 7.3889,
+    "complexity": 0.6366,
+    "paletteDistance": 0.2921,
+    "generationSeconds": 19.54,
+    "usdPerUsable": 0.001628,
+    "secondsPerUsable": 2.171
+   },
+   "flags": {
+    "jobType": "sheet",
+    "kind": "prop",
+    "size": "1024x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/props-r3.webp"
+   ]
+  },
+  {
+   "item": "texture",
+   "rep": 1,
+   "ok": true,
+   "seconds": 14.79,
+   "usd": 0.01387,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 1,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "frames": 1,
+    "framesOk": 1,
+    "seam": 0.2922,
+    "seamOk": 1,
+    "usablePerImage": 1,
+    "edgeDensity": 0.0765,
+    "colors": 953,
+    "entropy": 5.8976,
+    "complexity": 0.4912,
+    "paletteDistance": 0.4265,
+    "generationSeconds": 14.34,
+    "usdPerUsable": 0.01387,
+    "secondsPerUsable": 14.338
+   },
+   "flags": {
+    "jobType": "texture",
+    "kind": "texture",
+    "size": "1024x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/texture-r1.webp"
+   ]
+  },
+  {
+   "item": "texture",
+   "rep": 2,
+   "ok": true,
+   "seconds": 14.19,
+   "usd": 0.01387,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 1,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "frames": 1,
+    "framesOk": 1,
+    "seam": 0.7587,
+    "seamOk": 1,
+    "usablePerImage": 1,
+    "edgeDensity": 0.1093,
+    "colors": 936,
+    "entropy": 5.8615,
+    "complexity": 0.5,
+    "paletteDistance": 0.4095,
+    "generationSeconds": 13.79,
+    "usdPerUsable": 0.01387,
+    "secondsPerUsable": 13.785
+   },
+   "flags": {
+    "jobType": "texture",
+    "kind": "texture",
+    "size": "1024x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/texture-r2.webp"
+   ]
+  },
+  {
+   "item": "texture",
+   "rep": 3,
+   "ok": true,
+   "seconds": 15.16,
+   "usd": 0.01387,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 1,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "frames": 1,
+    "framesOk": 1,
+    "seam": 1.152,
+    "seamOk": 1,
+    "usablePerImage": 1,
+    "edgeDensity": 0.082,
+    "colors": 881,
+    "entropy": 5.7154,
+    "complexity": 0.4829,
+    "paletteDistance": 0.4108,
+    "generationSeconds": 14.8,
+    "usdPerUsable": 0.01387,
+    "secondsPerUsable": 14.795
+   },
+   "flags": {
+    "jobType": "texture",
+    "kind": "texture",
+    "size": "1024x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/texture-r3.webp"
+   ]
+  },
+  {
+   "item": "effects",
+   "rep": 1,
+   "ok": true,
+   "seconds": 19.87,
+   "usd": 0.01448,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 9,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 1,
+    "frames": 9,
+    "framesOk": 1,
+    "usablePerImage": 9,
+    "edgeDensity": 0.2808,
+    "colors": 1898.6667,
+    "entropy": 7.3746,
+    "complexity": 0.6404,
+    "paletteDistance": 0.2587,
+    "generationSeconds": 18.81,
+    "usdPerUsable": 0.001608,
+    "secondsPerUsable": 2.089
+   },
+   "flags": {
+    "jobType": "sheet",
+    "kind": "effect",
+    "size": "1024x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/effects-r1.webp"
+   ]
+  },
+  {
+   "item": "effects",
+   "rep": 2,
+   "ok": true,
+   "seconds": 18.98,
+   "usd": 0.01448,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 9,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 0.9982,
+    "frames": 9,
+    "framesOk": 1,
+    "usablePerImage": 9,
+    "edgeDensity": 0.2717,
+    "colors": 1394.7778,
+    "entropy": 7.3782,
+    "complexity": 0.6284,
+    "paletteDistance": 0.2777,
+    "generationSeconds": 17.89,
+    "usdPerUsable": 0.001608,
+    "secondsPerUsable": 1.988
+   },
+   "flags": {
+    "jobType": "sheet",
+    "kind": "effect",
+    "size": "1024x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/effects-r2.webp"
+   ]
+  },
+  {
+   "item": "effects",
+   "rep": 3,
+   "ok": true,
+   "seconds": 19.84,
+   "usd": 0.01448,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 9,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 1,
+    "frames": 9,
+    "framesOk": 1,
+    "usablePerImage": 9,
+    "edgeDensity": 0.2653,
+    "colors": 1369.4444,
+    "entropy": 7.3949,
+    "complexity": 0.6259,
+    "paletteDistance": 0.2742,
+    "generationSeconds": 18.47,
+    "usdPerUsable": 0.001608,
+    "secondsPerUsable": 2.052
+   },
+   "flags": {
+    "jobType": "sheet",
+    "kind": "effect",
+    "size": "1024x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/effects-r3.webp"
+   ]
+  },
+  {
+   "item": "items",
+   "rep": 1,
+   "ok": true,
+   "seconds": 16.36,
+   "usd": 0.01485,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 15,
+    "sliceOk": 0,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 0.9936,
+    "frames": 16,
+    "framesOk": 1,
+    "usablePerImage": 16,
+    "edgeDensity": 0.3758,
+    "colors": 1487.75,
+    "entropy": 7.6052,
+    "complexity": 0.6743,
+    "paletteDistance": 0.1633,
+    "generationSeconds": 15.56,
+    "usdPerUsable": 0.000928,
+    "secondsPerUsable": 0.972
+   },
+   "flags": {
+    "jobType": "sheet",
+    "kind": "item",
+    "size": "1024x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/items-r1.webp"
+   ]
+  },
+  {
+   "item": "items",
+   "rep": 2,
+   "ok": true,
+   "seconds": 16.37,
+   "usd": 0.01485,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 16,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 1,
+    "frames": 16,
+    "framesOk": 1,
+    "usablePerImage": 16,
+    "edgeDensity": 0.3789,
+    "colors": 1445.0625,
+    "entropy": 7.6038,
+    "complexity": 0.6745,
+    "paletteDistance": 0.1468,
+    "generationSeconds": 15.54,
+    "usdPerUsable": 0.000928,
+    "secondsPerUsable": 0.971
+   },
+   "flags": {
+    "jobType": "sheet",
+    "kind": "item",
+    "size": "1024x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/items-r2.webp"
+   ]
+  },
+  {
+   "item": "items",
+   "rep": 3,
+   "ok": true,
+   "seconds": 16.27,
+   "usd": 0.01485,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 16,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 1,
+    "frames": 16,
+    "framesOk": 1,
+    "usablePerImage": 16,
+    "edgeDensity": 0.3692,
+    "colors": 1471.5,
+    "entropy": 7.5912,
+    "complexity": 0.6722,
+    "paletteDistance": 0.1382,
+    "generationSeconds": 15.48,
+    "usdPerUsable": 0.000928,
+    "secondsPerUsable": 0.968
+   },
+   "flags": {
+    "jobType": "sheet",
+    "kind": "item",
+    "size": "1024x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/items-r3.webp"
+   ]
+  },
+  {
+   "item": "backdrop",
+   "rep": 1,
+   "ok": true,
+   "seconds": 15.16,
+   "usd": 0.01119,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 1,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 1,
+    "frames": 1,
+    "framesOk": 1,
+    "seam": 1.2213,
+    "seamOk": 1,
+    "usablePerImage": 1,
+    "edgeDensity": 0.067,
+    "colors": 1663,
+    "entropy": 6.911,
+    "complexity": 0.5481,
+    "paletteDistance": 0.3685,
+    "generationSeconds": 14.12,
+    "usdPerUsable": 0.011185,
+    "secondsPerUsable": 14.121
+   },
+   "flags": {
+    "jobType": "backdrop",
+    "kind": "backdrop",
+    "size": "1536x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/backdrop-r1.webp"
+   ]
+  },
+  {
+   "item": "backdrop",
+   "rep": 2,
+   "ok": true,
+   "seconds": 15.56,
+   "usd": 0.01119,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 1,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 1,
+    "frames": 1,
+    "framesOk": 1,
+    "seam": 1.0165,
+    "seamOk": 1,
+    "usablePerImage": 1,
+    "edgeDensity": 0.0541,
+    "colors": 1591,
+    "entropy": 6.7782,
+    "complexity": 0.5368,
+    "paletteDistance": 0.3813,
+    "generationSeconds": 14.6,
+    "usdPerUsable": 0.011185,
+    "secondsPerUsable": 14.6
+   },
+   "flags": {
+    "jobType": "backdrop",
+    "kind": "backdrop",
+    "size": "1536x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/backdrop-r2.webp"
+   ]
+  },
+  {
+   "item": "backdrop",
+   "rep": 3,
+   "ok": true,
+   "seconds": 15.11,
+   "usd": 0.01119,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 1,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 1,
+    "frames": 1,
+    "framesOk": 1,
+    "seam": 0.8565,
+    "seamOk": 1,
+    "usablePerImage": 1,
+    "edgeDensity": 0.098,
+    "colors": 2224,
+    "entropy": 6.9563,
+    "complexity": 0.5696,
+    "paletteDistance": 0.3137,
+    "generationSeconds": 14.15,
+    "usdPerUsable": 0.011185,
+    "secondsPerUsable": 14.148
+   },
+   "flags": {
+    "jobType": "backdrop",
+    "kind": "backdrop",
+    "size": "1536x1024",
+    "quality": "medium",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.5-sunburst/backdrop-r3.webp"
+   ]
+  }
+ ],
+ "summary": {
+  "backgroundClean": {
+   "mean": 0.999096,
+   "min": 0.9936,
+   "max": 1,
+   "n": 24,
+   "reps": 3,
+   "repMin": 0.998125,
+   "repMax": 0.999613,
+   "items": 8,
+   "itemsKey": "bdc3897f1040"
+  },
+  "backgroundOk": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 27,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "boundsOk": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 27,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "checksPassed": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 27,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "colors": {
+   "mean": 1591.17207,
+   "min": 881,
+   "max": 2342.5556,
+   "n": 27,
+   "reps": 3,
+   "repMin": 1559.679789,
+   "repMax": 1609.675922,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "complexity": {
+   "mean": 0.604826,
+   "min": 0.4829,
+   "max": 0.6883,
+   "n": 27,
+   "reps": 3,
+   "repMin": 0.603733,
+   "repMax": 0.606878,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "edgeDensity": {
+   "mean": 0.221389,
+   "min": 0.0541,
+   "max": 0.3789,
+   "n": 27,
+   "reps": 3,
+   "repMin": 0.219011,
+   "repMax": 0.2238,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "entropy": {
+   "mean": 7.118126,
+   "min": 5.7154,
+   "max": 7.7819,
+   "n": 27,
+   "reps": 3,
+   "repMin": 7.084944,
+   "repMax": 7.138733,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "footSpread": {
+   "mean": 0.03795,
+   "min": 0.0029,
+   "max": 0.149,
+   "n": 12,
+   "reps": 3,
+   "repMin": 0.026875,
+   "repMax": 0.044,
+   "items": 4,
+   "itemsKey": "4fbb8e59153b"
+  },
+  "frameConsistency": {
+   "mean": 0.911467,
+   "min": 0.8285,
+   "max": 0.9652,
+   "n": 12,
+   "reps": 3,
+   "repMin": 0.904075,
+   "repMax": 0.925625,
+   "items": 4,
+   "itemsKey": "4fbb8e59153b"
+  },
+  "framePaletteDistance": {
+   "mean": 0.086858,
+   "min": 0.043,
+   "max": 0.1897,
+   "n": 12,
+   "reps": 3,
+   "repMin": 0.08245,
+   "repMax": 0.090625,
+   "items": 4,
+   "itemsKey": "4fbb8e59153b"
+  },
+  "frames": {
+   "mean": 6.444444,
+   "min": 1,
+   "max": 16,
+   "n": 27,
+   "reps": 3,
+   "repMin": 6.444444,
+   "repMax": 6.444444,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "framesOk": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 27,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "generationSeconds": {
+   "mean": 18.348519,
+   "min": 13.79,
+   "max": 28.83,
+   "n": 27,
+   "reps": 3,
+   "repMin": 18.031111,
+   "repMax": 18.694444,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "heightSpread": {
+   "mean": 0.140783,
+   "min": 0.0407,
+   "max": 0.262,
+   "n": 12,
+   "reps": 3,
+   "repMin": 0.092675,
+   "repMax": 0.16835,
+   "items": 4,
+   "itemsKey": "4fbb8e59153b"
+  },
+  "ok": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 27,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "paletteDistance": {
+   "mean": 0.293533,
+   "min": 0.1382,
+   "max": 0.4265,
+   "n": 27,
+   "reps": 3,
+   "repMin": 0.289267,
+   "repMax": 0.296078,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "seam": {
+   "mean": 0.882867,
+   "min": 0.2922,
+   "max": 1.2213,
+   "n": 6,
+   "reps": 3,
+   "repMin": 0.75675,
+   "repMax": 1.00425,
+   "items": 2,
+   "itemsKey": "814f1ac309bd"
+  },
+  "seamOk": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 6,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 2,
+   "itemsKey": "814f1ac309bd"
+  },
+  "seconds": {
+   "mean": 19.400741,
+   "min": 14.19,
+   "max": 31.03,
+   "n": 27,
+   "reps": 3,
+   "repMin": 19.064444,
+   "repMax": 19.77,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "secondsPerUsable": {
+   "mean": 2.847184,
+   "min": 0.9675,
+   "max": 14.8,
+   "n": 27,
+   "reps": 3,
+   "repMin": 2.797931,
+   "repMax": 2.900862,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "sliceOk": {
+   "mean": 0.962963,
+   "min": 0,
+   "max": 1,
+   "n": 27,
+   "reps": 3,
+   "repMin": 0.888889,
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "spritesFound": {
+   "mean": 6.407407,
+   "min": 1,
+   "max": 16,
+   "n": 27,
+   "reps": 3,
+   "repMin": 6.333333,
+   "repMax": 6.444444,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "usablePerImage": {
+   "mean": 6.444444,
+   "min": 1,
+   "max": 16,
+   "n": 27,
+   "reps": 3,
+   "repMin": 6.444444,
+   "repMax": 6.444444,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "usd": {
+   "mean": 0.019788,
+   "min": 0.01119,
+   "max": 0.04324,
+   "n": 27,
+   "reps": 3,
+   "repMin": 0.019788,
+   "repMax": 0.019788,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "usdPerUsable": {
+   "mean": 0.003071,
+   "min": 0.000928,
+   "max": 0.01387,
+   "n": 27,
+   "reps": 3,
+   "repMin": 0.003071,
+   "repMax": 0.003071,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  }
+ },
+ "notes": [
+  "A model in this run has no list price in the pipeline's table; its dollars are an estimate at the rates of a priced model of the same tier (image models: the library's image model)."
+ ],
+ "limits": [
+  "One image per brief, three repetitions per model by default: three pictures per brief still let a single unlucky or lucky picture move a model's numbers, which the spread across repetitions shows.",
+  "Nine briefs, one per library category; results may not hold for other subjects or kinds of art.",
+  "A real library run regenerates a rejected image up to twice; here every image gets one attempt, so validity is the first-try pass rate.",
+  "Animation is not judged: frame consistency compares sizes, colours and foot lines, not whether the poses read as the asked actions or face the right way.",
+  "Visual complexity counts detail at game scale; it is not quality, and more detail is not better art.",
+  "Palette distance compares colour statistics with a sample of at most 60 library assets of the same kind; it cannot tell a fitting new colour scheme from a wrong one.",
+  "Dollars use the pipeline's price table; models without an entry are priced as gpt-image-2.6-sunburst (see the priceSource flag).",
+  "Style fit, readability and faithfulness to the brief are not measured in code; those are judged columns, when present.",
+  "State-picture edits: three base sprites (a knight hero, an inkpot enemy with almost no legs, a wolf), each in the two poses the product makes (hurt and wind-up), one picture per repetition. Results may not hold for other bodies or poses.",
+  "Sheets and edits are separate blocks: every sheet column (checksPassed, complexity, dollars and seconds, the judged columns) is computed over the nine sheet briefs only, so models that cannot edit are compared on the same nine items; the edit columns (ids starting with edit.) cover the six edits only, for the models that can edit.",
+  "The edit measures are proxies, not a likeness judgement: size, shape and foot line against the base, colour histograms, and the share of changed pixels (edit.keptBase). Whether the edit is still the same character is the judges' verdict (edit.judgedSameCharacter), and an edit counts as usable only when both hold (edit.usable). The limb proxies (solidityRatio, limbGain, flag limbSuspect at two or more thin parts gained) are a noisy hint and decide nothing: in the ranked runs the flag fired on 9 of 18 Flare edits and 6 of 18 Sunburst edits, heroes and wolves included; what told the limb-growing inkpots apart was the judges.",
+  "Edits in this run were scored by the product's own state-picture check (checkStateImage, flag stateCheck: product); an edit that hands the input back unchanged fails as well.",
+  "Edits are sent exactly as the product sends them (transparent background asked for); a model that refuses a transparent background fails the edit items instead of being asked again without it.",
+  "A partial run: 9 of the suite's 15 items."
+ ]
+}
