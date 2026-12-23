@@ -1,0 +1,15 @@
+{
+  "name": "Dust and Iron, six ways to talk",
+  "tag": "Text",
+  "question": "Which amount of text and which voice do you want games to ship with?",
+  "base": { "path": "docs/study/2026-12-16/bundles/dry-gulch.json" },
+  "title": "Dust and Iron",
+  "variants": [
+    { "key": "A", "label": "As it is today", "note": "The old words, shown the old way: every toast, card and hint.", "patch": { "meta": { "text": { "voice": "plain", "density": "full" } } } },
+    { "key": "B", "label": "Old words, paced", "note": "The same words. The game now says one thing at a time and skips what you already did." },
+    { "key": "C", "label": "Plain and short", "note": "Rewritten short. People say why or what it pays; the tracker says what to do.", "spec": "c.json" },
+    { "key": "D", "label": "Almost no words", "note": "No intro, no mission blurbs, lines of a few words. Markers and the tracker do the work.", "spec": "d.json" },
+    { "key": "E", "label": "Gruff", "note": "Short trade talk: everything is a price or a debt. What a new city game gets by default.", "spec": "e.json" },
+    { "key": "F", "label": "Dry", "note": "Deadpan. Trouble is reported as a nuisance.", "spec": "f.json" }
+  ]
+}
