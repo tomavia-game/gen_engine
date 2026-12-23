@@ -13,7 +13,7 @@ import type { Asset, AssetManifest, GameSpec, ResolvedAssets } from "@gen/spec";
 import { searchLibrary, tokenize } from "@gen/assets/search";
 import { openNeeds, refineForOpenWorld, refineObjectFamily, refineThrown, refineWorldNeeds, strictPool, type OpenNeed } from "./open";
 import { entitySlots, themeArtBiome, themeObjectFamily, worldSlotNeeds, type SlotNeed } from "./slots";
-import { askedFor, cultureOf, standing, withoutForeign } from "./culture";
+import { askedFor, cultureOf, ofSetting, standing, withoutForeign } from "./culture";
 import { SETTINGS, eraOf, presentDay } from "./setting";
 import { namesThing, singular } from "./shots";
 import { isBuildingName, isCaveSight, sameKindOfSight } from "./sights";
@@ -33,6 +33,7 @@ export const POOR_TEXT_SCORE = 2;
 
 /** Candidates for one slot, best first. */
 export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8): Candidate[] {
+  manifest = ofSetting(manifest, need);
   if ("steps" in need && need.steps) return rankPool(strictPool(manifest, need), need, k);
   let pool = manifest.assets.filter((a) => (a.kind === need.kind || (!!need.animal && isAnimal(a, need.animal))) && (need.kind !== "vehicle" || !a.roles.includes("wreck")));
   // A named object (#60): a prop that is the thing its name says ("Lantern Pumpkin", "Apple Crate"), wherever the
@@ -124,7 +125,7 @@ const isAnimal = (a: Asset, species: string): boolean => a.kind === "creature" &
 
 function placeSigns(manifest: AssetManifest, need: SlotNeed): Candidate[] {
   const home = need.artBiome ?? need.biome;
-  const signs = manifest.assets.filter((a) => a.kind === "prop" && a.roles.includes("sign") && !a.roles.some((r) => NOT_A_SIGHT.has(r)) && !!home && a.biomes.includes(home));
+  const signs = ofSetting(manifest, need).assets.filter((a) => a.kind === "prop" && a.roles.includes("sign") && !a.roles.some((r) => NOT_A_SIGHT.has(r)) && !!home && a.biomes.includes(home));
   const plain = signs.filter((a) => /\b(sign|signpost|marker|milestone|plaque|tablet|board)\b/.test(a.name.toLowerCase()));
   return rankPool(plain.length ? plain : signs, need, 12);
 }
