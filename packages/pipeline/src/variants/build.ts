@@ -53,7 +53,7 @@ export async function buildSet(set: VariantSet, deps: BuildDeps, opts: BuildOpti
         const { errors, known, repaired } = await reverifyStatic(art.spec);
         const passed = [`static checks pass${repaired ? " after the code repairs a stored game gets" : ""}; the bots have not played it`, ...(known.length ? [`conditions of the stored game that stay as published: ${[...new Set(known.map((i) => i.code))].join(", ")}`] : [])];
         rows.push({ ...row, outcome: errors.length ? "not_proved" : "static_ok", seconds: seconds(), ...(errors.length ? { codes: [...new Set(errors.map((i) => i.code))].slice(0, 8) } : {}), notes: errors.length ? errors.slice(0, 6).map((i) => `${i.code} ${i.path}: ${i.message.slice(0, 160)}`) : passed });
-        say(`${set.id} ${v.key}: ${errors.length ? "static checks fail" : "static checks pass"}`);
+        say(`${set.id} ${v.key}: ${errors.length ? "static checks fail" : passed.join("; ")}`);
         continue;
       }
       const source: GameBundle = { spec: art.spec, assets: art.assets, balance: input.balance ?? {} };
