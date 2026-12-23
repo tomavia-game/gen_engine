@@ -1,0 +1,12 @@
+{
+  "name": "Example: one adventure, three levels",
+  "tag": "Level",
+  "question": "Which difficulty feels right for the lantern fox?",
+  "base": { "fixture": "top_lanternfox" },
+  "example": true,
+  "variants": [
+    { "key": "A", "label": "Relaxed", "note": "Gentle fights for someone new to games.", "patch": { "meta": { "difficulty": "relaxed" } } },
+    { "key": "B", "label": "Balanced", "note": "The game as written." },
+    { "key": "C", "label": "Tough", "note": "Hard fights for practised players.", "patch": { "meta": { "difficulty": "tough" } } }
+  ]
+}
