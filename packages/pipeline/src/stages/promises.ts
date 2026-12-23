@@ -77,6 +77,13 @@ export function lockPromised(spec: Spec): boolean {
   return spec.brief.checklist.some((c) => !engineGoal(c) && ((c.check === "has_item_kind" && c.ref === "key") || /\b(keys?|locks?|locked)\b/i.test(c.text)));
 }
 
+const NAMES_PUZZLES = /\bpuzzles?\b|\b(pressure|floor)[- ]plates?\b|\bpush[- ]?blocks?\b|\bpush(es|ing)?\b[^.]*\b(blocks?|plates?)\b/i;
+const NO_PUZZLES = /\b(no|not|never|without)\b[^.,;]*\bpuzzles?\b/i;
+
+export function puzzlePromised(spec: Spec): boolean {
+  return spec.brief.checklist.some((c) => !engineGoal(c) && NAMES_PUZZLES.test(c.text) && !NO_PUZZLES.test(c.text));
+}
+
 /** Entries the spec does not meet, with their checklist item. */
 export function unmet(spec: Spec): { item: ChecklistItem; note: string }[] {
   return evaluateChecklist(spec).flatMap((r) => {

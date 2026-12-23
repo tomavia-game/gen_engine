@@ -15,10 +15,10 @@ import { fullVerifyOptions } from "./verify-options";
 import { PipelineError } from "../errors";
 import { sealFinale, settleFinale } from "../compile/open/seals";
 import { lightPylons } from "../compile/prune";
-import { bareRegionsFix, blocking, bossFirst, bossFix, bossRound, classify, countFix, easeFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, summonFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
+import { bareRegionsFix, blocking, bossFirst, bossFix, bossRound, classify, countFix, easeFix, finalBoss, layoutFix, openAbilitiesFix, openFix, plainFix, puzzleKindFix, regionFix, regionOf, seedFix, spineFix, summonFix, trimFix, trimFixKeeping, verdict, weaponFix, whereItFailed, type Fix } from "./fixes";
 import { ENGINE_FAULT, ENGINE_FAULT_REASON, engineFault } from "./engine-fault";
 import { refreshText, notReported } from "../text/stale";
-import { ABILITIES_GONE, coreFailureReason, coreLost, coreOf, hasCore, LOCKS_GONE, STORY_LOSS, storyFailureReason } from "./core";
+import { ABILITIES_GONE, coreFailureReason, coreLost, coreOf, hasCore, LOCKS_GONE, PUZZLES_GONE, STORY_LOSS, storyFailureReason } from "./core";
 import { creatorChanges } from "./changes";
 import { paceShort } from "./pace";
 import { balanceLines, namedRenames, type NameChange } from "./changes-lost";
@@ -444,8 +444,10 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     for (const f of fixes) {
       const r = f.apply(next);
       // A code fix that would leave an abilities game with no ability gate is not applied (#243).
-      if (coreLost(core, r.spec).includes(ABILITIES_GONE) && !coreLost(core, next).includes(ABILITIES_GONE)) {
-        ladder.fixes.push(`${f.name}: not applied, structure.core_lost (${ABILITIES_GONE})`);
+      const before = coreLost(core, next);
+      const gone = coreLost(core, r.spec).find((l) => (l === ABILITIES_GONE || l === PUZZLES_GONE) && !before.includes(l));
+      if (gone) {
+        ladder.fixes.push(`${f.name}: not applied, structure.core_lost (${gone})`);
         applied.push(f);
         continue;
       }
@@ -477,7 +479,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
         for (const f of applied) b = f.apply(b).spec;
         const m = await playFull(run, b, ladder, "model repair");
         // Keep the model's version only if it is no worse: it may have fixed one thing and broken another.
-        if (verdict(m.report).pass || blocking(m.report).length <= blocking(v.report).length) {
+        if (!coreLost(core, m.spec).includes(PUZZLES_GONE) && (verdict(m.report).pass || blocking(m.report).length <= blocking(v.report).length)) {
           sections = next;
           v = m;
           spec = v.spec;
@@ -491,6 +493,9 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
 
   // Rung 3: the simplification ladder, played even when late (the guarantee outranks the deadline, within a grace period).
   if (!verdict(v.report).pass) {
+    const failingNow = () => [...new Set([...blocking(v.report).map((i) => regionOf(v.spec, i)), ...v.report.playtests.map((p) => p.stuck?.area)])].filter((x): x is string => !!x && v.spec.regions.some((r) => r.id === x));
+    const rebuilt = new Set<string>();
+    const untried = () => failingNow().filter((id) => !rebuilt.has(id) && !!rebuilt.add(id));
     const stuck = [...new Set(blocking(v.report).map((i) => regionOf(spec, i)).filter((x): x is string => !!x))];
     // Where the bots gave up, as well as the regions the issues name: the narrow open acts there first (#67).
     const stuckHere = [...new Set([...stuck, ...v.report.playtests.map((p) => p.stuck?.area ?? "").filter((a) => spec.regions.some((r) => r.id === a))])];
@@ -511,7 +516,9 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     const steps: { fix: Fix; seeds: number; note: string }[] = [
       ...(leaking.length ? [{ fix: openLeakingDoorsFix(leaking), seeds: 2, note: "Opening a door the level lets you walk round" }] : []),
       { fix: elements ? trimFixKeeping(isLibraryBehavior, core) : hasCore(core) ? trimFixKeeping(undefined, core) : trimFix, seeds: 2, note: "Leaving out optional extras" },
-      ...(stuckHere.length ? [{ fix: openRegionsFix(stuckHere), seeds: 2, note: "Opening the locked ways where the test player got stuck" }] : []),
+      ...(core.puzzles
+        ? [0, 1].flatMap(() => [{ fix: puzzleKindFix(untried), seeds: 2, note: "Trying another kind of puzzle" }, { fix: { name: "open_here", apply: (s: GameSpec) => openRegionsFix(failingNow()).apply(s) }, seeds: 2, note: "Opening the locked ways where the test player got stuck" }])
+        : stuckHere.length ? [{ fix: openRegionsFix(stuckHere), seeds: 2, note: "Opening the locked ways where the test player got stuck" }] : []),
       { fix: openFix, seeds: 2, note: "Opening locked ways" },
       ...(elements ? [{ fix: plainFix, seeds: 1, note: "Giving enemies their plain behaviour" }] : []),
       // Simpler levels cannot mend a logic fault (stages/logic.ts): the step is skipped when that is all that is wrong.
@@ -551,6 +558,13 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       if (lost.length) {
         // The gentlest such rung (the first refused) is kept: it opens ways and cuts the least.
         if (lost.length === 1 && lost[0] === ABILITIES_GONE && !abilityLast) abilityLast = { name: step.fix.name, spec: clean.spec, changes: [...r.changes, ...clean.removed], seeds: step.seeds };
+        else if (!abilityLast && lost.includes(ABILITIES_GONE) && lost.every((l) => l === ABILITIES_GONE || l === LOCKS_GONE || l === PUZZLES_GONE)) {
+          const o = openAbilitiesFix(failingNow(), core).apply(cur);
+          const t = tidyAfterCut(cur, o.spec);
+          const c = await cleanStatic(run, t.spec);
+          const gone = coreLost(core, c.spec);
+          if (o.changes.length && gone.length === 1 && gone[0] === ABILITIES_GONE) abilityLast = { name: "open_abilities", spec: c.spec, changes: [...o.changes, ...t.changes, ...c.removed], seeds: 2 };
+        }
         coreRefused.push(`${step.fix.name.split(":")[0]}: ${lost.join("; ")}`);
         if (lost.some((l) => STORY_LOSS.test(l))) storyPlaces = clean.spec.regions.length;
         ladder.fixes.push(`${step.fix.name}: not played, structure.core_lost (${lost.join("; ")})`);
@@ -602,7 +616,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       const fb = finalBoss(v.spec);
       const bossOnly = left.length > 0 && left.every((i) => classify(i) === "boss");
       const reason = (storyPlaces !== null ? storyFailureReason(core, storyPlaces) : null)
-        ?? coreFailureReason(core, coreBase, bossOnly && fb ? (v.spec.bosses.find((b) => b.id === fb)?.name ?? "") : "");
+        ?? coreFailureReason(core, coreBase, bossOnly && fb ? (v.spec.bosses.find((b) => b.id === fb)?.name ?? "") : "", whereItFailed(v.spec, left));
       const e = new PipelineError(reason);
       e.detail = {
         spec: v.spec, ladder: { ...ladder, codes: [...ladder.codes] }, code: "structure.core_lost", reason, tried: [...ladder.steps],
@@ -619,6 +633,14 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       throw e;
     }
     if (ladder.cut.length) run.notes.push(`simplified to make it playable: ${ladder.cut.join("; ")}`);
+  }
+  if (coreLost(core, v.spec).includes(PUZZLES_GONE)) {
+    ladder.path = "failed";
+    run.meter.note(`verification: failed keeping the core of the request (${PUZZLES_GONE})`);
+    const reason = coreFailureReason(core, coreBase);
+    const e = new PipelineError(reason);
+    e.detail = { spec: v.spec, ladder: { ...ladder, codes: [...ladder.codes] }, code: "structure.core_lost", reason, tried: [...ladder.steps], issues: [`structure.core_lost regions: ${PUZZLES_GONE}`] };
+    throw e;
   }
   await run.progress("repair", "done", 93, { note: "Playtested" });
   run.meter.note(`verification: ${ladder.path === "first" ? "passed full verification first time" : `passed after ${ladder.path.replace("_", " ")} repair`} (${ladder.fullRuns} full runs${ladder.seeds.length ? `, seeds ${ladder.seeds.join("/")}` : ""}${ladder.steps.length ? `, ladder ${ladder.steps.join(" > ")}` : ""})`);

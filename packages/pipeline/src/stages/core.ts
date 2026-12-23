@@ -19,7 +19,7 @@
  */
 import type { GameSpec } from "@gen/spec";
 import { recipeFor } from "@gen/design";
-import { lockPromised } from "./promises";
+import { lockPromised, puzzlePromised } from "./promises";
 import { promisesPeace } from "@gen/verify";
 
 type Beat = GameSpec["regions"][number]["beats"][number];
@@ -35,6 +35,9 @@ export const CHALLENGE = ["platforming", "hazards", "gauntlet", "combat_room", "
 const FIGHT_KINDS = new Set(["combat_room", "waves", "gauntlet"]);
 /** Genres whose challenge is the story (people, clues, choices), not the beats a recipe sprinkles in. */
 const STORY_GENRES = new Set(["story_adventure", "cozy_exploration"]);
+const PUZZLE_GENRES = new Set(["stealth_puzzle"]);
+export const SIGN_ONLY_LAYOUTS = new Set(["top_overworld", "top_arena", "top_town"]);
+const SOLVED_BY = new Set(["switch", "pressure_plate", "torch"]);
 
 export interface Core {
   /** The genre recipe the core was read from ("" when none). */
@@ -51,6 +54,7 @@ export interface Core {
   locks?: boolean;
   /** An abilities game written with ability gates: at least one way still needs an ability (#243). Absent: false. */
   abilities?: boolean;
+  puzzles?: string[];
   /** Story games (gen-detective-1): the shape the writing promised. Absent: no story core. */
   story?: StoryCore;
 }
@@ -127,10 +131,11 @@ export function coreOf(authored: GameSpec, axes?: { genre?: string; structure?: 
   // list their starting moves that way, and their last rungs must stay as they were.
   const abilitiesGame = axes.progression === "abilities" || recipe.id === "metroidvania_lite";
   const abilities = abilitiesGame && abilityGates(authored) > 0;
-  return { genre: recipe.id, beats, regions, names: Object.fromEntries(authored.regions.map((r) => [r.id, r.name])), minRegions, ...(locks ? { locks } : {}), ...(abilities ? { abilities } : {}), ...(story ? { story } : {}) };
+  const solved = (PUZZLE_GENRES.has(recipe.id) && !storyGame) || puzzlePromised(authored) ? puzzleRegions(authored) : [];
+  return { genre: recipe.id, beats, regions, names: Object.fromEntries(authored.regions.map((r) => [r.id, r.name])), minRegions, ...(locks ? { locks } : {}), ...(abilities ? { abilities } : {}), ...(solved.length ? { puzzles: solved } : {}), ...(story ? { story } : {}) };
 }
 
-export const hasCore = (core: Core): boolean => core.beats.length > 0 || core.minRegions > 1 || !!core.locks || !!core.abilities || !!core.story;
+export const hasCore = (core: Core): boolean => core.beats.length > 0 || core.minRegions > 1 || !!core.locks || !!core.abilities || !!core.puzzles || !!core.story;
 
 /** Ability gates on connections and objects. */
 export const abilityGates = (spec: GameSpec): number =>
@@ -143,6 +148,34 @@ export const ABILITIES_GONE = "no way needs an ability any more";
 export const keyGates = (spec: GameSpec): number =>
   spec.regions.reduce((n, r) => n + r.connections.filter((c) => c.gate?.kind === "key").length, 0) + spec.objects.filter((o) => o.gate?.kind === "key").length;
 
+export const PUZZLES_GONE = "no puzzle is left to solve";
+
+export function puzzleFlags(spec: GameSpec): Map<string, string> {
+  const asked = new Set<string>();
+  for (const x of [...spec.regions.flatMap((r) => r.connections), ...spec.objects]) if (x.gate?.kind === "flag") asked.add(x.gate.ref);
+  for (const r of spec.rules) if (r.on === "flag_set" && r.do.some((a) => a.do === "open" && spec.objects.some((o) => o.id === a.ref && !!o.gate))) asked.add(r.ref);
+  return new Map(spec.objects.filter((o) => SOLVED_BY.has(o.type) && !!o.flag && asked.has(o.flag)).map((o) => [o.flag, o.region]));
+}
+
+export function puzzleRegions(spec: GameSpec): string[] {
+  const byObject = new Set(puzzleFlags(spec).values());
+  return spec.regions.filter((r) => byObject.has(r.id) || (!SIGN_ONLY_LAYOUTS.has(r.layout) && r.beats.some((b) => b.beat === "puzzle"))).map((r) => r.id);
+}
+
+function putBack(before: Beat[], after: Beat[], pick: Beat | undefined): Beat[] {
+  if (!pick) return after;
+  const at = before.indexOf(pick);
+  const next = after.findIndex((b) => before.indexOf(b) > at);
+  const out = [...after];
+  out.splice(next < 0 ? out.length : next, 0, pick);
+  return out;
+}
+
+export function keepPuzzleBeat(core: Core, regionId: string, before: Beat[], after: Beat[]): Beat[] {
+  if (!core.puzzles?.includes(regionId) || after.some((b) => b.beat === "puzzle")) return after;
+  return putBack(before, after, before.find((b) => b.beat === "puzzle"));
+}
+
 /**
  * A region's beats after a rung filtered them: when the region was written with core beats and
  * the filter left none, the simplest one it still had before the filter goes back, in its place.
@@ -152,12 +185,7 @@ export function keepCoreBeat(core: Core, regionId: string, before: Beat[], after
   const own = core.regions[regionId];
   if (!own?.length || after.some((b) => core.beats.includes(b.beat))) return after;
   const pick = CHALLENGE.map((k) => before.find((b) => b.beat === k && own.includes(k))).find(Boolean);
-  if (!pick) return after;
-  const at = before.indexOf(pick);
-  const next = after.findIndex((b) => before.indexOf(b) > at);
-  const out = [...after];
-  out.splice(next < 0 ? out.length : next, 0, pick);
-  return out;
+  return putBack(before, after, pick);
 }
 
 /** Whether "single" (only the final region) may be offered: never for a game whose core needs more. */
@@ -181,6 +209,7 @@ export function coreLost(core: Core, spec: GameSpec): string[] {
   const out: string[] = [];
   if (core.locks && keyGates(spec) === 0) out.push(LOCKS_GONE);
   if (core.abilities && abilityGates(spec) === 0) out.push(ABILITIES_GONE);
+  if (core.puzzles?.length && !puzzleRegions(spec).length) out.push(PUZZLES_GONE);
   if (core.story) {
     const st = core.story;
     const q = winQuest(spec);
@@ -224,11 +253,18 @@ export function storyFailureReason(core: Core, places: number): string | null {
   return `We could not make ${list(parts)} work, so we stopped instead of giving you a walk through ${word(places)} ${places === 1 ? "place" : "places"}. Try again, or ask for ${st.minPeople ? "fewer people" : "a simpler story"}.`;
 }
 
-export function coreFailureReason(core: Core, authored: GameSpec, boss = ""): string {
-  const held = authored.regions.filter((r) => core.regions[r.id]?.length).map((r) => r.name);
-  const what = core.beats.length ? `the ${beatNouns(core.beats)}${core.locks ? " and the locked doors" : ""}` : core.locks ? "the locked doors" : "the places";
+export interface FailedAt {
+  place: string;
+  what: string;
+}
+
+export function coreFailureReason(core: Core, authored: GameSpec, boss = "", failed: FailedAt | null = null): string {
+  const held = authored.regions.filter((r) => core.regions[r.id]?.length || core.puzzles?.includes(r.id)).map((r) => r.name);
+  const kept = [...(core.beats.length ? [`the ${beatNouns(core.beats)}`] : []), ...(core.puzzles ? ["the puzzles"] : []), ...(core.locks ? ["the locked doors"] : [])];
+  const what = kept.length ? list(kept) : "the places";
   const where = held.length ? ` in ${list(held)}` : "";
-  const instead = core.minRegions > 1 ? `a single ${authored.regions[authored.regions.length - 1]?.name ?? "room"}` : `a game without ${what}`;
+  const instead = core.puzzles ? "a game without puzzles" : core.minRegions > 1 ? `a single ${authored.regions[authored.regions.length - 1]?.name ?? "room"}` : `a game without ${what}`;
   if (boss) return `The test player could not beat ${boss}, and cutting the game down further would lose ${core.minRegions > 1 ? `${list(held.length ? held : ["its places"])}` : what}, so we stopped instead of giving you ${instead}. Try again, or ask for an easier final fight.`;
+  if (failed) return `We could not make ${failed.place} playable: ${failed.what}, so we stopped instead of giving you ${instead === `a single ${failed.place}` ? "that one place alone" : instead}. Try again, or ask for a shorter or easier game.`;
   return `We could not make ${what}${where} playable, so we stopped instead of giving you ${instead}. Try again, or ask for a shorter or easier game.`;
 }
