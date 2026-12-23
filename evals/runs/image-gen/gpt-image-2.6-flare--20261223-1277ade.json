@@ -80,7 +80,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/character-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "character",
@@ -120,7 +149,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/character-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "character",
@@ -160,7 +218,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/character-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "enemy",
@@ -200,7 +287,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/enemy-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "enemy",
@@ -240,7 +356,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/enemy-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "enemy",
@@ -280,7 +425,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/enemy-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "boss",
@@ -320,7 +494,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/boss-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "boss",
@@ -365,6 +568,35 @@
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/boss-r2.webp"
    ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   },
    "error": "library checks failed: cutoff #0 top"
   },
   {
@@ -405,7 +637,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/boss-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "vehicle",
@@ -445,7 +706,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/vehicle-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "vehicle",
@@ -485,7 +775,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/vehicle-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "vehicle",
@@ -525,7 +844,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/vehicle-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "props",
@@ -561,7 +909,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/props-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "props",
@@ -597,7 +974,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/props-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "props",
@@ -633,7 +1039,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/props-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "texture",
@@ -670,7 +1105,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/texture-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "texture",
@@ -707,7 +1171,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/texture-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "texture",
@@ -744,7 +1237,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/texture-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "effects",
@@ -780,7 +1302,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/effects-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "effects",
@@ -816,7 +1367,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/effects-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "effects",
@@ -852,7 +1432,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/effects-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "items",
@@ -888,7 +1497,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/items-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "items",
@@ -924,7 +1562,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/items-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "items",
@@ -960,7 +1627,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/items-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "backdrop",
@@ -998,7 +1694,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/backdrop-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "backdrop",
@@ -1036,7 +1761,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/backdrop-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "backdrop",
@@ -1074,7 +1828,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/backdrop-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "edit-hero-hurt",
@@ -1115,7 +1898,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/edit-hero-hurt-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      4
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "edit-hero-hurt",
@@ -1155,7 +1967,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/edit-hero-hurt-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "edit-hero-hurt",
@@ -1196,7 +2037,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/edit-hero-hurt-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "edit-hero-tell",
@@ -1236,7 +2106,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/edit-hero-tell-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "edit-hero-tell",
@@ -1277,7 +2176,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/edit-hero-tell-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "edit-hero-tell",
@@ -1317,7 +2245,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/edit-hero-tell-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "edit-jar-hurt",
@@ -1358,7 +2315,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/edit-jar-hurt-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "edit-jar-hurt",
@@ -1399,7 +2385,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/edit-jar-hurt-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "edit-jar-hurt",
@@ -1440,7 +2455,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/edit-jar-hurt-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "edit-jar-tell",
@@ -1481,7 +2525,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/edit-jar-tell-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      4
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "edit-jar-tell",
@@ -1522,7 +2595,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/edit-jar-tell-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "edit-jar-tell",
@@ -1562,7 +2664,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/edit-jar-tell-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "edit-wolf-hurt",
@@ -1609,6 +2740,35 @@
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/edit-wolf-hurt-r1.webp"
    ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      4
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   },
    "error": "edit checks failed: product_shape"
   },
   {
@@ -1656,6 +2816,35 @@
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/edit-wolf-hurt-r2.webp"
    ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   },
    "error": "edit checks failed: product_shape"
   },
   {
@@ -1703,6 +2892,35 @@
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/edit-wolf-hurt-r3.webp"
    ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      3
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 2
+    },
+    "readability": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   },
    "error": "edit checks failed: product_shape"
   },
   {
@@ -1743,7 +2961,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/edit-wolf-tell-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "edit-wolf-tell",
@@ -1784,7 +3031,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/edit-wolf-tell-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "edit-wolf-tell",
@@ -1824,7 +3100,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.6-flare/edit-wolf-tell-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   }
  ],
  "summary": {
@@ -1971,6 +3276,50 @@
    "items": 6,
    "itemsKey": "3fcab63b457d"
   },
+  "edit.judged.faithfulness": {
+   "mean": 3.888889,
+   "min": 3,
+   "max": 5,
+   "n": 18,
+   "reps": 3,
+   "repMin": 3.833333,
+   "repMax": 3.916667,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.judged.readability": {
+   "mean": 4.472222,
+   "min": 3.5,
+   "max": 5,
+   "n": 18,
+   "reps": 3,
+   "repMin": 4.25,
+   "repMax": 4.583333,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.judged.style": {
+   "mean": 4.805556,
+   "min": 4,
+   "max": 5,
+   "n": 18,
+   "reps": 3,
+   "repMin": 4.666667,
+   "repMax": 5,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.judgedSameCharacter": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 18,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
   "edit.keptBase": {
    "mean": 1,
    "min": 1,
@@ -2034,6 +3383,17 @@
    "reps": 3,
    "repMin": 0.833333,
    "repMax": 0.833333,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.usable": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 18,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1,
    "items": 6,
    "itemsKey": "3fcab63b457d"
   },
@@ -2135,6 +3495,39 @@
    "repMax": 0.153775,
    "items": 4,
    "itemsKey": "4fbb8e59153b"
+  },
+  "judged.faithfulness": {
+   "mean": 4.092593,
+   "min": 3,
+   "max": 5,
+   "n": 27,
+   "reps": 3,
+   "repMin": 3.888889,
+   "repMax": 4.222222,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "judged.readability": {
+   "mean": 4.5,
+   "min": 3,
+   "max": 5,
+   "n": 27,
+   "reps": 3,
+   "repMin": 4.277778,
+   "repMax": 4.666667,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
+  },
+  "judged.style": {
+   "mean": 3.814815,
+   "min": 3,
+   "max": 5,
+   "n": 27,
+   "reps": 3,
+   "repMin": 3.611111,
+   "repMax": 3.944444,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "ok": {
    "mean": 0.962963,
@@ -2260,7 +3653,8 @@
  },
  "notes": [
   "Measured in 2 sittings on the same code and library; a later sitting added items and repetitions the earlier ones had not run, and nothing was run twice.",
-  "4 of 45 items did not finish; they count as failures in \"ok\" and report no other metric unless the suite wrote one."
+  "4 of 45 items did not finish; they count as failures in \"ok\" and report no other metric unless the suite wrote one.",
+  "Judged columns: 2 blind judges per item at most, scores 1 to 5 on a written rubric; see each item for every score."
  ],
  "limits": [
   "One image per brief, three repetitions per model by default: three pictures per brief still let a single unlucky or lucky picture move a model's numbers, which the spread across repetitions shows.",
