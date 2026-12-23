@@ -4,6 +4,7 @@ import type { GenreId } from "./genre_ids";
 export interface VoiceCard {
   voice: TextVoice;
   label: string;
+  hint: string;
   register: string;
   rules: readonly string[];
   never: readonly string[];
@@ -14,6 +15,7 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
   plain: {
     voice: "plain",
     label: "Plain",
+    hint: "Ordinary words, one fact a line.",
     register: "People say what they know in ordinary words, the way you would tell a neighbour where the keys are.",
     rules: [
       "Whole short sentences, contractions allowed.",
@@ -31,6 +33,7 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
   clipped: {
     voice: "clipped",
     label: "Clipped",
+    hint: "Radio-short. Fragments, nouns first.",
     register: "Radio traffic. The speaker is busy and the channel is bad, so only the words that carry weight get sent.",
     rules: [
       "Fragments. Drop the subject and the article when the line still reads.",
@@ -49,6 +52,7 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
   dry: {
     voice: "dry",
     label: "Dry",
+    hint: "Deadpan. Trouble told as a nuisance.",
     register: "Deadpan. The speaker reports trouble as a minor inconvenience and lets the gap between the words and the facts do the work.",
     rules: [
       "Understate. A disaster is a nuisance, a killer is a difficult man.",
@@ -67,6 +71,7 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
   warm: {
     voice: "warm",
     label: "Warm",
+    hint: "Neighbourly. First names, people before things.",
     register: "Neighbourly. The speaker knows the player's character by first name and talks about people before things.",
     rules: [
       "First names. Contractions. Offers rather than orders: I'd, could you, there's.",
@@ -84,6 +89,7 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
   gruff: {
     voice: "gruff",
     label: "Gruff",
+    hint: "Blunt trade talk about price and consequence.",
     register: "Trade talk from someone who has done this job for twenty years and is behind on it. Blunt, and always about price or consequence.",
     rules: [
       "Short declaratives of nine words or fewer.",
@@ -112,6 +118,11 @@ export function pickTextStyle(a: { genre: string; mood: string; narrative: strin
   const voice = STRONG_MOOD[a.mood] ?? BY_GENRE[a.genre as GenreId] ?? BY_MOOD[a.mood] ?? "plain";
   return { voice, density: a.narrative === "light" ? "bare" : "lean" };
 }
+
+export const WORDS_OPTIONS: readonly { id: Exclude<TextDensity, "full">; label: string; hint: string }[] = [
+  { id: "lean", label: "A few words", hint: "Short lines from people, one line to open, a card for what matters." },
+  { id: "bare", label: "Almost none", hint: "Names and prices. No intro, no small talk, no cards." },
+];
 
 const KIND_LABEL: Record<TextKind, string> = {
   goal: "goal", tagline: "tagline", synopsis: "synopsis", intro: "intro line", questTitle: "quest or mission title", questDesc: "quest description",
