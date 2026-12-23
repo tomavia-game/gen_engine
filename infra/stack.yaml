@@ -408,8 +408,7 @@ Resources:
                   - dynamodb:UpdateItem
                   - dynamodb:Query
                   - dynamodb:DeleteItem
-                # The index too: the worker lists the published games when it loads the reference cards
-                # (packages/server/src/references.ts). Without it every live job ran without references.
+                # The index too: the worker lists the published games when it loads the reference cards.
                 Resource:
                   - !GetAtt Table.Arn
                   - !Sub "${Table.Arn}/index/gsi1"

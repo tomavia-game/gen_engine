@@ -1,27 +1,16 @@
 name: telemetry-export
 
-# Turns the raw play events kept privately in the table into the aggregate files under
-# telemetry/ and commits them (docs/feedback/streams/h-telemetry.md, docs/OPERATIONS.md).
-# Runs every day, by hand, and on request: append a dated line to telemetry/export-request
-# and push it. The commit touches only telemetry/**, which no deploy workflow watches, and
-# carries [skip ci], so it starts neither CI nor a deploy.
+# Turns the raw play events kept privately in the table into the aggregate files under telemetry/
+# and commits them (docs/TELEMETRY.md). Runs daily, by hand, and when a dated line is appended to
+# telemetry/export-request. The commit touches only telemetry/** and carries [skip ci].
 #
-# Only the run on main writes production's shared state: the private pending store (games under
-# the floor) and the live copy the running servers read. The Export step sets
-# TELEMETRY_EXPORT_WRITE=1 only when github.ref is refs/heads/main; without it the script is a dry
-# run (docs/OPERATIONS.md "Play telemetry"; code review 3, m2): it reads production, computes the
-# files in memory and writes nothing, and the commit step is skipped. The job itself runs only on
-# main (its `if`): a manual dispatch on another branch starts a run whose job is skipped, so
-# nothing is read there.
+# Main only. A run writes production's private state from the branch's telemetry/ folder, so a run
+# from another branch would overwrite it: the job is skipped there, and the Export step is a dry
+# run without TELEMETRY_EXPORT_WRITE=1.
 #
-# The private state moves only after the files are pushed (code review 5, finding 4): the Export
-# step writes the files and puts the private writes (pending store, session guard, live copy) in
-# an outbox under $RUNNER_TEMP, outside the repository; the commit step pushes telemetry/; only
-# then does the Apply step write the outbox to the table. A failed push leaves the private state
-# where the committed cursor is, and the next run simply makes the same export again. A failed
-# apply after a good push leaves the files ahead: games with held play lose that run's batches
-# and the live copy stays one run stale (docs/OPERATIONS.md "Play telemetry"); nothing is folded
-# twice, which is why this order is the safer one.
+# The order is the safeguard: the files are pushed first, then the private writes, kept in an
+# outbox outside the checkout, are applied. A failed push leaves the private state where the
+# committed cursor is, so the next run makes the same export again and nothing is folded twice.
 on:
   schedule:
     - cron: "17 5 * * *"
@@ -32,9 +21,7 @@ on:
         required: false
         default: ""
   push:
-    # main only: a run writes the private pending store and the live copy that production's
-    # prompts read, both built from the branch's telemetry/ folder, so a run from another
-    # branch would overwrite production's state (docs/feedback/reviews/code-review-3.md, m2).
+    # main only (see the header).
     branches:
       - main
     paths: ["telemetry/export-request"]
@@ -48,16 +35,13 @@ concurrency:
 
 jobs:
   export:
-    # A run started by hand from another branch would read production's table with this branch's
-    # telemetry/ folder and overwrite production's private state (code review 5): main only.
+    # main only (see the header).
     if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      # The branch as it is when the job starts, not the commit that triggered the run: a run
-      # that waited in the concurrency group behind another export must see that export's
-      # commit. On the trigger's commit it would find the private position one export ahead of
-      # its state.json, take the earlier run for one whose push failed, and make it again.
+      # The branch as it is when the job starts, not the commit that triggered the run: a run that
+      # waited behind another export must see that export's commit, or it would make it again.
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
@@ -79,16 +63,13 @@ jobs:
           # An AWS error names resources by ARN; the account id must not reach a log or an annotation.
           mask-aws-account-id: true
 
-      # Reads the table (raw batches after the cursor in telemetry/state.json) and published
-      # bundles from the CDN (for the bot's baseline on games with enough play). On main it writes
-      # the files and the outbox of private writes; elsewhere it is a dry run and writes neither.
       - name: Export
         env:
-          # The authoritative run on main alone (see the header); anything else is a dry run.
+          # Anything but main is a dry run.
           TELEMETRY_EXPORT_WRITE: ${{ github.ref == 'refs/heads/main' && '1' || '' }}
           # Outside the checkout: it holds session ids and must never be committed.
           TELEMETRY_PRIVATE_OUTBOX: ${{ runner.temp }}/telemetry-outbox.json
-          # A person's decision after a stopped run (the dispatch input); empty on every other run.
+          # The dispatch input; empty on every other run.
           TELEMETRY_EXPORT_RESUME: ${{ github.event_name == 'workflow_dispatch' && inputs.resume || '' }}
         run: |
           set -euo pipefail
@@ -99,8 +80,7 @@ jobs:
           export CDN_BASE="$(jq -r .cdnBase infra/outputs.json)"
           status=0
           pnpm --filter @gen/server telemetry:export | tee export.log || status=$?
-          # First the run's own lines, so a run that stopped (a refused permission, a private
-          # position that does not match state.json) says why in an annotation.
+          # The run's own lines first, so a run that stopped says why in an annotation.
           grep -E '^(notice|warning):' export.log | while IFS= read -r line; do
             kind="${line%%:*}"; rest="${line#*: }"
             echo "::${kind} title=Telemetry export::${rest}"
@@ -116,7 +96,7 @@ jobs:
           fi
 
       - name: Commit telemetry/
-        # A dry run (any branch but main) wrote no file; nothing of it may be committed.
+        # A dry run wrote no file; nothing of it may be committed.
         if: github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
@@ -132,8 +112,7 @@ jobs:
           git push origin "HEAD:${GITHUB_REF_NAME}"
           echo "::notice title=Telemetry export::committed $(git rev-parse --short HEAD) to ${GITHUB_REF_NAME}"
 
-      # Only after the push succeeded, or there was nothing to commit (a failed commit step skips
-      # this one): the private writes the export recorded, in order. Applying them again is safe.
+      # Only after the push succeeded or there was nothing to commit. Applying again is safe.
       - name: Apply private state
         if: github.ref == 'refs/heads/main'
         env:

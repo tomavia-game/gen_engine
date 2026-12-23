@@ -1,24 +1,49 @@
 # @gen/spec
 
-The contracts every other package shares: the vocabulary, the `GameSpec` schema, the generated world format, the simulation API, the asset manifest and slot keys, tuning tables, the verification report, the HTTP API types and the pipeline host seam. It has no runtime logic beyond zod parsing and small pure helpers, and depends only on `zod`.
+The contracts every other package shares. No logic beyond zod parsing and small pure helpers; depends only on `zod`. The game spec itself is explained in [docs/SPEC.md](../../docs/SPEC.md).
+
+## Rules
+
+- **Additive only.** Never rename or remove a field of a spec, bundle, job, report or API type: published games are immutable JSON that must keep loading. A new field on an existing schema is optional and not defaulted, so stored games keep their exact shape. A tuning constant no stored record holds may change.
+- A new vocabulary id is implemented by `@gen/sim` (its coverage test checks) or carries `enabled: false`.
+- A rule that would move how a stored game builds or plays goes behind `meta.gen` or `meta.sim` ([docs/SPEC.md](../../docs/SPEC.md), "Versions").
+- The fixtures stay valid: every package tests against them.
 
 ## Entry points
 
-- `@gen/spec`: everything (`src/index.ts` re-exports each file).
-- `@gen/spec/fixtures`: `FIXTURES`, the two hand-written reference games (`side_emberwake`, `top_lanternfox`), parsed.
-- `@gen/spec/<file>` for a single file, for example `@gen/spec/vocab`.
+`@gen/spec` re-exports every file; `@gen/spec/fixtures` gives `FIXTURES` (`REGIONAL_FIXTURES`: `side_emberwake`, `top_lanternfox`; `OPEN_FIXTURES`: `open_saltmarrow`, `open_sundered_vale`); `@gen/spec/<file>` imports one file.
 
 | File | Holds |
 |---|---|
-| `vocab.ts` | Every id a model may write, its prompt description, views and `enabled` flag; `available()`, `describe()` |
-| `spec.ts` | `GameSpec` and its parts; `parseSpec` |
-| `tuning.ts` | Tier tables, `SIDE` and `TOP` movement constants, `FAIR` floors, difficulty multipliers, XP, `sideEnvelope` |
-| `world.ts` | `BuiltWorld`, `Area`, `Tile`, spawns, decor, exits |
-| `sim.ts` | `Sim`, `InputFrame`, `Button`, `SimState`, `SimEvent`, `Injection`, `TICK_HZ` |
-| `assets.ts`, `slots.ts` | `Asset`, `AssetManifest`, `ResolvedAssets`; `slot` key builders, `DECOR_CATEGORIES` |
-| `verify.ts` | `Issue`, `PlaytestResult`, `VerifyReport`, `Verify` |
-| `api.ts` | `Job`, `StageStatus`, `GameRecord`, `GameBundle`, `Shot` |
-| `pipeline.ts` | `PipelineHost`, `RunIntake`, `RunPipeline` |
+| `src/vocab.ts` | Every id a model may write, its prompt description, views and `enabled` flag; `available()`, `describe()` |
+| `src/spec.ts` | `GameSpec` and its parts, `parseSpec`, `openTables`, `fleshTables`, the generator and simulation versions |
+| `src/tuning.ts` | Tier tables, movement constants, `FAIR` and `OPEN_FAIR`, difficulty multipliers, `RAMP`, the human profiles (`HUMAN`, `HUMAN_PASS`, `HUMAN_OPEN`), the open-world blocks (`OPEN`, `VEHICLE`, `WANTED`, `BLOCKS`, `MISSION` and others), `sideEnvelope`, `missionTimer` |
+| `src/world.ts` | `BuiltWorld`, `Area`, `Tile`, spawns, decor, exits, the open area (districts, roads, buildings, climbs) |
+| `src/sim.ts` | `Sim`, `InputFrame`, `Button`, `UiCommand`, `SimState` and its views, `SimEvent`, `Injection` |
+| `src/assets.ts`, `src/slots.ts` | `Asset`, `AssetManifest`, `ResolvedAssets`; the `slot` key builders |
+| `src/verify.ts` | `Issue`, `PlaytestResult`, `VerifyReport`, `VerifyOptions` |
+| `src/api.ts` | `Job`, `StageStatus`, `GameRecord`, `GameBundle`, `GamePlan`, `PLAN_LIMITS`, `SHOTS_LIMITS` |
+| `src/pipeline.ts` | `PipelineHost`, `RunIntake`, `RunPipeline`, `BuildRecord` |
+| `src/controls.ts` | The action table (`CONTROL_ACTIONS`), defaults per kind of game (`CONTROL_DEFAULTS`), the sparse `ControlsSpec`, `controlIssues`, `fitControls` |
+| `src/revision.ts` | `REVISION_LIMITS`, the revise request, outcome and record types |
+| `src/human.ts` | `Difficulty`, the profile for each (`PROFILE_FOR`), `HumanReport`, the words of the playtest line (`TEST_PLAYER`, `TEST_PLAYER_NOTE`) |
+| `src/telemetry.ts` | The play-data wire format, `TELEMETRY_LIMITS` and the committed file formats |
+| `src/reference.ts` | `ReferenceCard` and what a new game may take from one |
+| `src/visuals.ts`, `src/destruction.ts` | Visual states of things (`VISUAL_STATES`), effects drawn in code (`DRAWN_FX`), vehicle damage stages (`DAMAGE_STAGES`) |
+| `src/words.ts`, `src/sentences.ts`, `src/vehicle-words.ts` | How a spec name reads in a sentence (articles, `inPlace`, `plural`), sentence clipping, the words for a game's vehicles. Shared by the sim's guide and the pipeline's templates |
+| `src/runs.ts` | Run worlds of a one-life game: `runSeed(seed, r)` |
+| `src/content.ts` | `CONTENT_LIMITS`: the four limits every game keeps |
+| `src/feedback.ts` | The play page's feedback form types and limits |
+
+## Conventions the types do not show
+
+**World** (`src/world.ts`). Units are tiles. x grows right and y grows down in both views; side view has gravity along +y. An entity's position is the centre of its feet. `tiles` is a row-major collision grid. `Decor` never collides and the sim ignores it. `Area.route` is the generator's intended route: bots may use it as a hint, and verification still proves it with real physics. In an open area `elev` is visual only: the simulation is flat.
+
+**Input** (`InputFrame`). `buttons` is a bitmask of what is held; the sim derives presses and releases. Aim `0,0` means "use facing". `look` is the camera's heading in radians, 0 along +x and growing toward +y, the same as `EntityView.dir`; when present the player faces and aims along it and movement strafes. At most one `UiCommand` per tick.
+
+**State** (`SimState`). Cooldown fills run 0 to 1 and 1 means ready. Hit-stop is `timeScale` 0. `ObjectiveTarget.area` is always the player's current area: when the real target is elsewhere the point is the exit to take and `label` says where it leads. In modes `menu`, `offer` and `failed` the world is frozen. A `Telegraph` is the warning a renderer must draw for every attack; fairness depends on it being visible.
+
+**Tuning** (`src/tuning.ts`). A tier table holds five entries, tier 1 first; open-world tables for a 0 to 5 tier hold six. Speeds are tiles per second, times are seconds.
 
 ## Commands
 
@@ -26,47 +51,3 @@ The contracts every other package shares: the vocabulary, the `GameSpec` schema,
 pnpm --filter @gen/spec typecheck
 pnpm vitest run packages/spec
 ```
-
-## Rules
-
-- Changes are additive only. Never rename or remove a field: published game bundles are immutable JSON and must keep loading. Call out any change here in your report.
-- A new vocabulary id must be implemented by `@gen/sim` (its coverage test checks) or carry `enabled: false`.
-- Keep the fixtures valid and meaningful: every package tests against them.
-
-See [docs/SPEC.md](../../docs/SPEC.md) for a guide to the spec and how to add a mechanic.
-
-## Generator versions
-
-`spec.meta.gen` is the version of the generator and of the play rules a game was proven with. It is optional and absent means 1: every game stored before the field existed. The browser rebuilds the world from `(spec, seed)`, so a published game keeps the world and the behaviour the bots verified only if the code keeps doing for it what it did then.
-
-The rule: a change in `@gen/worldgen` or `@gen/sim` that would alter a stored game's built world, or how a stored game plays, either goes behind the next generator version or is proven on every stored game by name (the fixtures, the study bundles, the replay set). A fix that only makes a broken thing work, and that no stored game reaches, needs neither; say which case it is in the commit.
-
-| Version | Constant | What it switches on | Where |
-|---|---|---|---|
-| 2 | `GEN_ARENA_PYLONS` | A pylon a defend stage names is placed inside the arena room of a `top_arena` | `packages/worldgen/src/top/arena.ts` |
-| 2 | `GEN_SIEGE` | During an active defend stage, wave enemies nearer the defended object than the player go for it | `packages/sim/src/logic/defend.ts` |
-
-`GEN_VERSION` is the newest number. Who writes the field:
-
-- Compile writes the lowest version a new game needs and nothing when it needs none (`packages/pipeline/src/compile/gen.ts`), so other compiled specs and the recorded identity hashes do not move.
-- Re-verifying or republishing a stored game never writes it.
-- An edit that changes the published spec in place (`packages/pipeline/src/revise/direct.ts`: names, lines, looks, tiers) keeps what the game has, so the world stays as verified.
-- An edit that decompiles and compiles the game again (`packages/pipeline/src/revise/run.ts`) keeps the stored version: the revision's keep list (`revise/keep.ts`) puts the stored value back, absent included, so the levels stay as verified and the edited game is proven at that version. No code moves a stored game to a newer version. (Open after round C: an edit that itself adds the first defend stage on an object keeps version 1 today; it should move that game to version 2, since its levels are new and proven again.)
-
-To add a version: raise `GEN_VERSION`, add a named constant for the feature, read `(spec.meta.gen ?? 1) >= THAT_CONSTANT` at the one place the behaviour changes, teach `settleGenVersion` when a new game needs it, and add a test that a stored game without the field builds or plays exactly as before (a recorded world hash is the usual proof).
-
-## Simulation versions
-
-`spec.meta.sim` is the twin of `meta.gen` for rules of play that every new game should have: the version of the simulation rules the game is played, balanced and proven with. It is optional and absent means 1, the rules every game stored before the field existed was verified with. A sim rule that would change how a stored game plays is switched on by this number, never by a global switch.
-
-| Version | Constant | What it switches on | Where |
-|---|---|---|---|
-| 2 | `SIM_BOSS_BODY` | A boss's body is not an attack: it hurts only while a pattern marked `body` strikes, after its tell, and a body dash's line covers it from its rear edge | `packages/sim/src/boss/helpers.ts` (`bodyRule`), read by `machine.ts` and the `charge` and `dash_combo` patterns; the bot reads the line in `packages/verify/src/dynamic/combat.ts` (`rearStart`) |
-| 3 | `SIM_ROOM_CLEARED` | A regional game signals `room_cleared` when the player clears a room that shut its doors, once per room in a game; compile gives a game of runs through `top_chambers` with upgrades the repeatable rule `upgrade_after_room` (room cleared, offer the draft), so the choice comes after every cleared room as well as on each level-up (#221). `SIM_VERSION` is still 2: new games get it once the version is raised | `packages/sim/src/rooms.ts` (the unseal loop), `packages/pipeline/src/compile/rooms.ts`; `text.draft_promise` (`packages/verify/src/loop-promises.ts`, `offersAfterRoom`) keeps a room promise in such a game |
-| 3 | `SIM_ESCAPE_ALIVE` | An escape stage passes only when the player loses the law alive and free: a knockout or an arrest during it fails the stage (Retry), and the retry puts back the stars it began with (#211). Written into new games once `SIM_VERSION` is raised to 3 | `packages/sim/src/open/missions/escape.ts` (`escapeAlive`), read by `objectives.ts`, `fails.ts`, `stages.ts` and `city/busted.ts`; the bot's drill counts the escape as failable (`packages/verify/src/dynamic/open/bot.ts`, `failable`) |
-
-`SIM_VERSION` is the newest number. Who writes the field:
-
-- Compile writes `SIM_VERSION` into every new game, regional and open world (`packages/pipeline/src/compile/sim.ts`), so the bots balance and prove it under the rules it is played with.
-- A rebuild of a stored game (a revision that decompiles and compiles again) keeps the stored version: `decompile` and `sectionsOf` carry it (`Authoring.sim`, `Sections.sim`), so absent stays absent.
-- Re-verifying, republishing and in-place edits never write it.

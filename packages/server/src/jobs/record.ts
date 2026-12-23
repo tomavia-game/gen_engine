@@ -2,6 +2,7 @@ import { referenceCheckNote, type BuildRecord, type JobCost, type JobFailure } f
 import type { LibraryLoad } from "../references";
 import type { Storage } from "../storage/types";
 
+// A table item holds at most 400 KB.
 export const RECORD_MAX_BYTES = 350_000;
 
 export interface StoredBuildRecord {

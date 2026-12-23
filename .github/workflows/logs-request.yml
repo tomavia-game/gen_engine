@@ -1,9 +1,8 @@
 name: logs-request
 
-# Prints lines from the live functions' CloudWatch logs into this run's log, so a build
-# session (which has no AWS access) can see why a job failed. Read-only.
-#
-# Request it by changing .github/ops/logs-request.json and pushing:
+# Prints lines of the live functions' logs into this run's log, masked and read-only, so a build
+# session without AWS access can see why a job failed. Request it by changing
+# .github/ops/logs-request.json on main:
 #
 #   { "note": "why", "group": "worker", "pattern": "<job id or a word>", "minutes": 90,
 #     "context": true, "limit": 300 }
@@ -11,21 +10,16 @@ name: logs-request
 #   group    "worker" or "api"
 #   pattern  letters, digits and . _ : - only; empty prints every line in the window
 #   minutes  how far back to look (1 to 1440)
-#   context  true also prints the other lines of each matching invocation's log stream,
-#            from five minutes before its first match to one minute after its last
+#   context  true also prints the other lines of each matching invocation
 #   limit    most lines to read (1 to 500)
-#
-#   skip     true: read nothing. Set it when a request has been read, so that a branch which merges
-#            this file later does not run the request again.
-#
-#   record   optional: a job id. Also prints that job's build record (jobs/record.ts: the ladder,
-#            the blocking issues and the game as written when the build failed), as a short summary
-#            and as gzip + base64 lines that scripts/ops/read-build-record.sh turns back into JSON.
-#            A record holds a creator's game as written: ask only for a job of our own studies or
-#            one whose creator reported a problem, and never commit what comes back.
+#   skip     true reads nothing. Set it once a request has been read, so a later merge of this
+#            file does not run the request again.
+#   record   a job id: also prints that job's build record, as a summary and as lines that
+#            scripts/ops/read-build-record.sh turns back into JSON. A record holds a creator's
+#            game as written: ask only for a job of our own or one whose creator reported a
+#            problem, and never commit what comes back.
 #
 # Read the result with: gh api repos/{owner}/{repo}/actions/jobs/<job id>/logs
-# Account ids, bearer tokens and anything shaped like a key are masked before printing.
 # The request file is outside infra/ on purpose: a push that touches infra/ on main deploys.
 on:
   push:
@@ -47,7 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The keys go to this step only (the same rule as ops-request.yml): the checkout needs none.
+      # The keys go to this step only.
       - name: Print the requested log lines
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
@@ -55,8 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           REQ=.github/ops/logs-request.json
-          # A stream that merges the integration branch pushes this file too, which would run the last
-          # request again on its branch. "skip": true is the resting state between requests.
+          # "skip": true is the resting state between requests.
           if [ "$(jq -r '.skip // false' "$REQ")" = "true" ]; then
             echo "::notice title=Log request::nothing asked for (skip is true)"
             exit 0
@@ -115,7 +108,7 @@ jobs:
               echo "::notice title=Build record::job $RECORD: $(jq -r '"\(.outcome) after \(.seconds) s, \(.failure.kind // "no failure") at \(.failure.stage // "-"), codes \((.failure.codes // []) | join(" "))"' record.json | tr -d '\n\r' | cut -c1-300) ($BYTES bytes)"
               # Every line gets a fixed prefix, so nothing in a record can be read by the runner as a command.
               echo "=== RECORD SUMMARY job=$RECORD ==="
-              # The summary is a convenience and must never keep the record itself from being printed (#288).
+              # The summary must never keep the record itself from being printed.
               jq -r '
                 def cap: tostring | gsub("[\n\r\t]+"; " ") | .[0:300];
                 (.pipeline.repair.ladder // {}) as $l
