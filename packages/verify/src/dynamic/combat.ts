@@ -9,8 +9,9 @@
  * and the areas the noticed telegraphs will hit; the move with the fewest
  * predicted hits, closest to where the fight wants to be, wins.
  */
-import { Button, Flag, SIDE, SIM_BOSS_BODY, TOP, sideEnvelope, t5, type EntityView, type InputFrame, type Telegraph } from "@gen/spec";
+import { Button, Flag, SIDE, SIM_BOSS_BODY, TOP, t5, type EntityView, type InputFrame, type Telegraph } from "@gen/spec";
 import type { Bot } from "./bot";
+import { EnvelopeMemo } from "./envelope";
 import { PlainDodge } from "./human/plain";
 
 export interface CombatOut {
@@ -190,16 +191,9 @@ export class Combat {
     }
   }
 
-  private envKey = "";
-  private envCache: ReturnType<typeof sideEnvelope> | null = null;
-  private envelope(): ReturnType<typeof sideEnvelope> {
-    const ab = this.bot.state.player.abilities;
-    const k = ab.join(",");
-    if (k !== this.envKey || !this.envCache) {
-      this.envKey = k;
-      this.envCache = sideEnvelope(this.bot.spec.player, ab);
-    }
-    return this.envCache;
+  private readonly envMemo = new EnvelopeMemo();
+  private envelope() {
+    return this.envMemo.get(this.bot.spec.player, this.bot.state.player.abilities);
   }
 
   private speed(): number {

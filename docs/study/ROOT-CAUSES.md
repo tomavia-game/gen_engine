@@ -1900,3 +1900,14 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/verify/src/naming.test.ts`; `packages/pipeline/src/compile/hotel-heron-v2.test.ts` (the published version refused as stored, mended without a model, won by both bots, not winnable without the right name).
 - **Rule:** a step that waits on a choice is passed by that choice and by nothing else, and a rule that lets a game be proved around its own goal is an error, not a warning.
 - **Round D:** found in the confirming round (17 Dec); the live game is unchanged until it is re-verified.
+
+## Round F: proving
+
+### #291: a side-view hero who starts with no moves crashed the test player at 0 s
+
+- **Seen in:** `rooftop-post` ("I learn a new move on each street"), round F, live job; severity blocker; area verify
+- **Symptom:** the build stopped after 208 s with no game. Every playtest crashed at 0 s with "Cannot read properties of undefined (reading 'maxClimb')", on every world seed. That the live plan's hero had no starting move is inferred from the plan and the matching codes; the spec was not read.
+- **Root cause:** `SideNav` kept the jump envelope beside a key made of the ability list joined by commas. The key started as `""`, which is also the key of an empty list, so for a hero with no moves the envelope was never worked out, and a definite-assignment `!` hid that from the type checker. `combat.ts` held a second copy of the same cache with the missing guard. Every stored side-view game starts with at least one move, so nothing had run the case.
+- **Fix:** one memo for both, `EnvelopeMemo` (`packages/verify/src/dynamic/envelope.ts`), which holds the key and the value together and starts as nothing. The other caches of the bots (`nav-top.ts`, `open/nav.ts`, `open/drive.ts`, `bot.ts`, `count.ts`, the human layer) were read for the same fault: none has it.
+- **Check:** `packages/verify/src/dynamic/no-moves.test.ts` plays `side_emberwake` without its starting move through `verify()`. The rebuilt Rooftop Post (`docs/study/2026-12-23/data/rooftop-post/repro/after.ts`) without loose objects is won on seeds 1 to 4; with them it is stuck beside a bounce pad, which is a fault of its own.
+- **Rule:** a cache starts as "nothing held", never as a key that a real input can have, and never behind a `!`.

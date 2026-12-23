@@ -12,8 +12,9 @@
  * its edge, and the route is planned again; when no route remains the target
  * is reported unreachable with what was tried.
  */
-import { Button, Flag, NO_INPUT, SIDE, Tile, sideEnvelope, type EntityView, type InputFrame } from "@gen/spec";
+import { Button, Flag, NO_INPUT, SIDE, Tile, type EntityView, type InputFrame } from "@gen/spec";
 import type { Bot } from "./bot";
+import { EnvelopeMemo } from "./envelope";
 import { AStar, LiveGrid } from "./grid";
 import type { GateRef } from "./knowledge";
 import type { Drive } from "./types";
@@ -98,21 +99,14 @@ export class SideNav {
     this.refresh(true);
   }
 
-  private envKey = "";
-  private envCache!: ReturnType<typeof sideEnvelope>;
+  private readonly envMemo = new EnvelopeMemo();
   /** Abilities assumed held while asking what route an ability would open (see `blockers`). */
   private extra: string[] = [];
   private has(a: string): boolean {
     return this.bot.hasAbility(a) || this.extra.includes(a);
   }
   private get env() {
-    const ab = [...this.bot.state.player.abilities, ...this.extra];
-    const k = ab.join(",");
-    if (k !== this.envKey) {
-      this.envKey = k;
-      this.envCache = sideEnvelope(this.bot.spec.player, ab);
-    }
-    return this.envCache;
+    return this.envMemo.get(this.bot.spec.player, [...this.bot.state.player.abilities, ...this.extra]);
   }
 
   refresh(force = false): void {
