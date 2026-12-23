@@ -4,6 +4,21 @@ import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
 import { missionPlan } from "../../open/plan";
 import { playMission } from "./playtest";
+import type { OpenBot } from "./bot";
+import { tailGoal } from "./tail";
+
+function onRoad(mine: { x: number; dir: number; vx?: number }, car: { x: number; vx: number; dir: number }) {
+  const me = { id: 1, kind: "player", x: mine.x, y: 50, vx: mine.vx ?? 0, vy: 0, dir: mine.dir };
+  const ride = { id: 2, kind: "vehicle", x: mine.x, y: 50, vx: mine.vx ?? 0, vy: 0, dir: mine.dir };
+  const target = { id: 3, kind: "vehicle", x: car.x, y: 50, vx: car.vx, vy: 0, dir: car.dir };
+  const bot = {
+    state: { areaId: "open", entities: [me, ride, target], open: { stealth: { target: 3, near: 9, far: 34 }, vehicle: { entity: 2 } } },
+    me: () => me,
+    progress: () => undefined,
+  } as unknown as OpenBot;
+  return tailGoal(bot, { type: "tail", ref: "vesper_kade" } as never)!;
+}
+
 
 function city(stages: Record<string, unknown>[], abilities: string[] = []): GameSpec {
   const raw = structuredClone(OPEN_FIXTURES.open_saltmarrow!) as unknown as { quests: { id: string; stages: unknown[]; rewards: unknown[] }[]; player: { abilities: string[] } };
@@ -45,6 +60,23 @@ describe("the bot tails and sneaks", () => {
       expect(run.log.some((l) => l.includes("advanced") && l.includes("Nightjar Shooters"))).toBe(true);
     }, 180_000);
   }
+
+  it("turns round at once when the car it tails comes head-on, and waits when it already faces the car's way", () => {
+    const headOn = onRoad({ x: 100, dir: 0, vx: 12 }, { x: 125, vx: -10, dir: Math.PI });
+    expect(headOn.why).toMatch(/turn round$/);
+    expect(headOn.kind === "go" && headOn.x).toBeLessThan(95);
+    expect(headOn.kind === "go" && !!headOn.brake).toBe(false);
+    const turned = onRoad({ x: 100, dir: Math.PI }, { x: 125, vx: -10, dir: Math.PI });
+    expect(turned.why).toMatch(/let it by$/);
+    expect(turned.kind === "go" && turned.brake).toBe(true);
+    const close = onRoad({ x: 100, dir: 0 }, { x: 108, vx: -10, dir: Math.PI });
+    expect(close.why).toMatch(/let it by$/);
+    const leaving = onRoad({ x: 100, dir: 0 }, { x: 125, vx: 10, dir: 0 });
+    expect(leaving.why).not.toMatch(/:/);
+    expect(leaving.kind === "go" && leaving.x).toBe(125);
+    const parked = onRoad({ x: 100, dir: 0, vx: 12 }, { x: 135, vx: 0, dir: Math.PI });
+    expect(parked.why).not.toMatch(/:/);
+  });
 
   it("passes a stage that fails when the Syndicate sees the player", () => {
     const spec = city([

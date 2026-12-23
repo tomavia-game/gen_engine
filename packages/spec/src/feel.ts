@@ -151,7 +151,7 @@ export const FEEL_WEAPONS: Record<FeelModel, WeaponFeel> = {
     recoil: { kick: 1.6, rise: 3.2, pattern: "buck", recover: 0.7 },
     reload: { mul: 1.35, style: "mag" },
     melee: { lunge: 0.5, swing: 1.3 },
-    hold: { side: 0.02, drop: 0.07, back: 0.03, tilt: -0.22, cant: 0.05, sprint: 1, swing: 1.4 },
+    hold: { side: 0.02, drop: 0.04, back: 0.03, tilt: -0.14, cant: 0.05, sprint: 1, swing: 1.4 },
   },
   arcade: {
     holster: 0, draw: 0.1, quick: 0.06,
@@ -191,7 +191,7 @@ export const FEEL_WEAPONS: Record<FeelModel, WeaponFeel> = {
     recoil: { kick: 2.2, rise: 5, pattern: "buck", recover: 0.6 },
     reload: { mul: 1.2, style: "rounds" },
     melee: { lunge: 0.8, swing: 1.15 },
-    hold: { side: 0.06, drop: 0.1, back: -0.02, tilt: 0.08, cant: -0.2, sprint: 0.7, swing: 1 },
+    hold: { side: 0.06, drop: 0.06, back: -0.02, tilt: 0.08, cant: -0.2, sprint: 0.7, swing: 1 },
   },
   brawler: {
     holster: 0.1, draw: 0.22, quick: 0.14,
@@ -375,7 +375,7 @@ export const FEEL_HANDS = {
   wobble: 0.07,
   aim: { x: -0.15, y: 0.066, z: 0.045, long: { x: -0.14, y: 0.075, z: 0.1 } },
   kick: { time: 0.16, back: 0.05, up: 0.14, rise: 0.012, side: 0.6 },
-  sprint: { drop: 0.09, turn: 0.55, tilt: 0.4 },
+  sprint: { drop: 0.05, turn: 0.55, tilt: 0.3 },
   crouch: { rise: 0.02, cant: 0.07 },
   slide: { drop: 0.05, cant: 0.32 },
   air: { float: 0.035 },
