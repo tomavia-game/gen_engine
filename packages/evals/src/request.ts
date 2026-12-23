@@ -43,7 +43,7 @@ export function parseRequest(text: string, known: Known): { runs: RunLine[]; job
       return;
     }
     const words = line.split(/\s+/);
-    const odd = words.find((w) => !WORD.test(w) && !/^--(reps|items|extend)$/.test(w) && !/^[a-z0-9-]+(,[a-z0-9-]+)*$/.test(w));
+    const odd = words.find((w) => !WORD.test(w) && !/^--(reps|items|extend)$/.test(w) && !/^[a-z0-9_-]+(,[a-z0-9_-]+)*$/.test(w));
     if (odd !== undefined) return bad(`"${odd.slice(0, 40)}" is not a suite, model, flag or item list`);
     const [suite, subjectWord, ...rest] = words;
     if (!suite || !(suite in known.suites)) return bad(`unknown suite "${suite}"; known: ${Object.keys(known.suites).join(", ")}`);

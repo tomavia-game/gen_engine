@@ -9,10 +9,15 @@
 # again in the commit that records the results.
 #
 # One run per line:
-#   <suite> <model or line-up> [--reps N] [--items a,b]
+#   <suite> <model or line-up> [--reps N] [--items a,b] [--extend]
 # Suites: image-gen, vector, match, elements, games. Models and line-ups: see
 # `pnpm --filter @gen/evals eval list` (a line-up may be named without "lineup-", e.g. claude).
 # --reps N: repetitions per item (1 to 5; default: the suite's own). --items: only these item ids.
+# --extend: add the items to the subject's newest run made on the same code, library and repetitions
+# (in an earlier request, or an earlier line of this one) instead of starting a new run; nothing is run
+# twice. A workflow run is cut at 60 minutes, so a line-up's five games times three go in two or three requests.
+#   @parallel N
+# runs up to N lines at a time (1 to 3; default 1), never two of the same suite and subject.
 # Anything else on a line rejects it. Blank lines and lines starting with # are ignored, so a file of
 # comments only runs nothing.
 #
@@ -36,3 +41,17 @@
 # @branch claude/dazzling-turing-xmvez6
 # @job gold-second
 # @job refs-all
+
+# 2026-12-23, probe: one item, one repetition for each new model id, one game for the new Claude line-up,
+# and --extend and @parallel themselves, before any larger batch.
+@branch claude/kind-brown-w3409o
+@parallel 3
+vector claude-sonnet-5-6 --reps 1 --items minimap_icon
+vector claude-opus-5-6 --reps 1 --items minimap_icon
+vector claude-fable-5-2 --reps 1 --items minimap_icon
+vector subq-savant-1.5 --reps 1 --items minimap_icon
+vector gpt-6.3-astra --reps 1 --items minimap_icon
+match claude-opus-5-6 --reps 1 --items stored_mole_shop
+elements claude-sonnet-5-6 --reps 1 --items side_emberwake
+games claude-next --reps 1 --items top
+vector claude-sonnet-5-6 --reps 1 --items simple_tree --extend

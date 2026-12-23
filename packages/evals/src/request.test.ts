@@ -3,7 +3,7 @@ import { argsOf, laneOf, nextRun, parseRequest, type Known } from "./request";
 import { SUBJECTS } from "./subjects";
 
 const known: Known = {
-  suites: { vector: ["tree", "padlock"], games: ["side", "top", "city", "survival", "new-area"], match: [] },
+  suites: { vector: ["tree", "padlock", "simple_tree"], games: ["side", "top", "city", "survival", "new-area"], match: [] },
   subjects: SUBJECTS.map((s) => s.id),
 };
 
@@ -49,6 +49,7 @@ describe("evals request file", () => {
     expect(nextRun(runs.slice(1), new Set())).toBe(runs[1]);
     expect(parseRequest("@parallel 9\n@parallel two\n@parallel", known).errors).toHaveLength(3);
     expect(parseRequest("vector gpt-6-luna", known).parallel).toBeUndefined();
+    expect(parseRequest("vector gpt-6-luna --items simple_tree,tree", known).runs[0]!.items).toEqual(["simple_tree", "tree"]);
   });
 
   it("finds nothing to run in a file of comments", () => {
