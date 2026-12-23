@@ -169,3 +169,7 @@ Stream L's run on `439cf80d` against `m5-be9f3819.tsv`: 51 unchanged, 1 changed,
 The change: the side-view bot steers off a bounce pad, and its route map counts a door as open as soon as its gate is met. Both can move how the bot plays a stored regional game; no stored verdict moved. The three new lines are this round's bundles (`museum-night`, `pharaoh-tiles`, `ronin-bridge`), all PASS.
 
 Against `main-before.tsv` the same run lists 17 broken, 1 fixed and 7 changed lines. None is this change's: each has the same verdict and codes in `m5-be9f3819.tsv`, made before it, and is explained in the sections above. The result is not kept as a baseline.
+
+## Round F, proving, stream F (side-view bot, hub rooms, `SIM_BOSS_ROOM`; against stream D's run on `a3a1412`): 55 unchanged, 0 fixed, 0 broken
+
+The change: the side-view bot counts ground before a platform, stays with the foes that shut a room, finishes long climbs and slides, and opens the way to a foe it hunts; hubs from generator version 3 have doors in their sealed rooms; from simulation version 4 a side-view boss with a room wakes when the player enters it. The versions do not touch a stored game. The bot changes can move how it plays one, and no stored verdict or code moved. The result is not kept as a baseline.
