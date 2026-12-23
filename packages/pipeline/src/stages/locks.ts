@@ -16,6 +16,7 @@
  */
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
+import { isFinaleGate } from "../compile/finale";
 import type { Fix } from "./fixes";
 
 type Spec = GameSpec;
@@ -33,7 +34,7 @@ export function openRegionsFix(ids: string[]): Fix {
       for (const r of s.regions) for (const c of r.connections) {
         if (c.gate && c.gate.kind !== "boss" && (here.has(r.id) || here.has(c.to))) (delete c.gate, gates++);
       }
-      for (const o of s.objects) if (o.gate && o.gate.kind !== "boss" && here.has(o.region)) (delete o.gate, gates++);
+      for (const o of s.objects) if (o.gate && o.gate.kind !== "boss" && here.has(o.region) && !isFinaleGate(o)) (delete o.gate, gates++);
       let beats = 0;
       for (const r of s.regions) {
         if (!here.has(r.id)) continue;

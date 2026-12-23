@@ -7,6 +7,7 @@ import { parseSpec, type GameSpec, type Issue, type VerifyReport } from "@gen/sp
 import { buildWorld } from "@gen/worldgen";
 import { promisesPeace, smoothDifficulty } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
+import { isFinaleGate } from "../compile/finale";
 import { deadLocks } from "./locks";
 import { keepCoreBeat, NO_CORE, singleAllowed, type Core } from "./core";
 
@@ -426,7 +427,7 @@ export const openFix: Fix = {
     const s = clone(spec);
     let gates = 0;
     for (const r of s.regions) for (const c of r.connections) if (c.gate && c.gate.kind !== "boss") (delete c.gate, gates++);
-    for (const o of s.objects) if (o.gate && o.gate.kind !== "boss") (delete o.gate, gates++);
+    for (const o of s.objects) if (o.gate && o.gate.kind !== "boss" && !isFinaleGate(o)) (delete o.gate, gates++);
     let beats = 0;
     for (const r of s.regions) {
       const n = r.beats.length;

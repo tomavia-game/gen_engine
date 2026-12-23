@@ -35,6 +35,7 @@ export {
   type Condition, type ConditionHit, type CountHit, type StrayHit, type RepeatedCraft,
 } from "./promises";
 export { livingSpec } from "./living";
+export { finaleEarly, finaleUse, type FinaleUse } from "./finale";
 export { mechanicPromiseHits, mechanicMessage, sourcesOf, sourceLine, givenBy, presentEnemyKinds, placedEnemyKinds, type MechanicHit, type MechanicKind, type Source } from "./mechanics";
 export { refSites, type RefSite, type RefKind } from "./refs";
 export { buildModel, type Model } from "./solver/model";

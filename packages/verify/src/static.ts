@@ -19,6 +19,7 @@ import { checkSpentAdvances } from "./spent";
 import { checkChests } from "./chests";
 import { checkPeaceEnemies } from "./peace-enemies";
 import { checkStoryDoors } from "./storydoors";
+import { checkFinale } from "./finale";
 import { checkUnshownClues } from "./clues";
 import { checkUnneededAbilities } from "./unneeded";
 import { checkShieldElsewhere } from "./shield";
@@ -62,6 +63,7 @@ export const CHECK_PASSES: Pass[] = [
   { name: "chests", run: checkChests },
   { name: "peace_enemies", run: checkPeaceEnemies },
   { name: "story_doors", run: checkStoryDoors },
+  { name: "finale", run: checkFinale },
   { name: "clues", run: checkUnshownClues },
   { name: "unneeded", run: checkUnneededAbilities },
   { name: "shield", run: checkShieldElsewhere },

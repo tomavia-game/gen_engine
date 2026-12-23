@@ -67,6 +67,7 @@ import { fillEmptyChests } from "./chests";
 import { SOLITARY_CHECK } from "../stages/solitary";
 import { gateStoryDoors } from "./storydoors";
 import { countLine } from "./counts";
+import { gateFinale } from "./finale";
 import { buildClueShowing } from "./clues";
 import { honestRescues } from "./rescue";
 import { stripBannerNames } from "./banners";
@@ -1327,6 +1328,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   settleSimVersion(spec as unknown as GameSpec, a.sim);
   // A game of runs offers its choice of upgrades after every cleared room, from SIM_ROOM_CLEARED on (#221).
   if (!ow) offerUpgradeAfterRooms(spec as unknown as GameSpec, a.axes, fix);
+  if (!ow && a.sim === undefined) gateFinale(spec as unknown as GameSpec, fix);
   return { spec: parseSpec(spec), repairs: ctx.repairs };
 }
 

@@ -7,6 +7,7 @@ import type { GameSpec } from "@gen/spec";
 import { collectRefs, refExists } from "./refs";
 import { mendEmptyChests } from "./chests";
 import { settleCutGuards } from "./cut-guards";
+import { keepFinaleGate } from "./finale";
 
 type Any = Record<string, unknown> & unknown[];
 
@@ -42,6 +43,7 @@ export function pruneDangling(spec: GameSpec, log: (m: string) => void): void {
     pruneOnce(spec, log);
     if (!mendEmptyChests(spec, log)) break;
   }
+  keepFinaleGate(spec, log);
 }
 
 function pruneOnce(spec: GameSpec, log: (m: string) => void): void {

@@ -560,6 +560,15 @@ const cases: Case[] = [
     want: [{ code: "object.story_door_ungated", severity: "warn" }],
   },
   {
+    name: "a game that ends on an altar usable from the start", fixture: E,
+    mutate: (s) => {
+      const q = s.quests.find((x) => x.id === s.win.ref)!;
+      s.objects.push({ id: "last_altar", type: "altar", name: "Last Altar", region: s.start, at: "", item: "", flag: "", text: "", hidden: false, look: { tags: "stone altar" } } as unknown as (typeof s.objects)[number]);
+      q.stages.push({ text: "Use the Last Altar", objective: { type: "activate", ref: "last_altar", to: "", n: 1 }, then: [] } as unknown as (typeof q.stages)[number]);
+    },
+    want: [{ code: "finale.early", severity: "warn", path: /^quests\[\d+\]\.stages\[\d+\]\.objective$/ }],
+  },
+  {
     // #127: a game without fighting still places enemies, and every regional enemy hurts.
     name: "no fighting promised, an enemy still placed", fixture: L,
     mutate: (s) => {

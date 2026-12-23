@@ -81,6 +81,7 @@ export const CODES = {
   "ability.unneeded": { severity: "warn", desc: "A top-view game grants swim or dash with no gate that asks for it, so the generator lays nothing to use it on." },
   "item.show_unbuilt": { severity: "warn", desc: "An item's text says to show it to someone whose conversation has no line for holding it." },
   "object.story_door_ungated": { severity: "warn", desc: "A door a rule, stage or conversation opens has no gate, so the player opens it by hand before the story does." },
+  "finale.early": { severity: "warn", desc: "The object the winning quest ends on can be used before its step, and that use counts, so the game can end elsewhere without its last scene." },
   "quest.action_spent": { severity: "warn", desc: "A greeting's advance_quest on a quest whose talk stage names that person, where every other stage passes by itself: talking already passes that stage and the engine ignores the action there. An advance that could be the way a stage passes is kept and not reported." },
   "quest.stage_unreachable": { severity: "error", desc: "A quest stage can never be completed." },
 
