@@ -71,7 +71,8 @@ describe("publishing a variant set", () => {
     expect(thumb.headers.get("content-type")).toBe("image/svg+xml");
     const svg = await thumb.text();
     expect(svg).toContain(">A</text>");
-    expect(svg).toContain("Variant · Fox levels");
+    expect(svg).toContain(`>${FOX}</text>`);
+    expect(svg).toContain(">Relaxed</text>");
 
     const list = (await (await handler(req("GET", "/api/games"))).json()) as { games: GameRecord[] };
     expect(list.games.map((g) => g.variant?.key).sort()).toEqual(["A", "B", "C"]);
@@ -185,7 +186,7 @@ describe("a variant game stays out of what later games learn from", () => {
 });
 
 describe("taking a set down", () => {
-  it("removes it from the gallery and the variants list, keeps record and files, and publishing brings it back", async () => {
+  it("removes it from the gallery and the variants list, keeps record and files, and publishing brings the same version back", async () => {
     const { deps, handler } = makeTestServer();
     const files = await repo({ "fox-levels": LEVELS, "city-cams": CITY });
     await publishVariants(deps, sets(files, "fox-levels", "city-cams"), files.read, { apply: true });
@@ -208,7 +209,8 @@ describe("taking a set down", () => {
     expect((await deps.storage.getGame(ID.A))!.published).toBe(false);
 
     const back = await publishVariants(deps, sets(files, "fox-levels"), files.read, { apply: true });
-    expect(back.map((r) => [r.key, r.outcome, r.version])).toEqual([["A", "published", 2], ["B", "published", 2], ["C", "published", 2]]);
+    expect(back.map((r) => [r.key, r.outcome, r.version])).toEqual([["A", "published", 1], ["B", "published", 1], ["C", "published", 1]]);
     expect(await deps.storage.listPublishedGames(10)).toHaveLength(5);
+    expect(await deps.storage.getGame(ID.A)).toMatchObject({ published: true, version: 1, history: [{ version: 1, reason: "variant" }] });
   });
 });

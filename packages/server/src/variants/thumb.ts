@@ -6,14 +6,14 @@ const xml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 
 export function variantThumb(mark: VariantMark, baseTitle: string): Uint8Array {
   const ground = GROUNDS[(mark.key.charCodeAt(0) - 65 + (Number(mark.key[1] ?? 0) || 0)) % GROUNDS.length]!;
+  const x = mark.key.length > 1 ? 330 : 215;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
 <rect width="640" height="360" fill="${ground}"/>
 <rect x="14" y="14" width="612" height="332" fill="none" stroke="#d8b169" stroke-width="2"/>
-<text x="40" y="64" font-family="Georgia, serif" font-size="26" fill="#f6e2b0">${xml(baseTitle)}</text>
-<text x="40" y="250" font-family="Georgia, serif" font-size="200" font-weight="700" fill="#f6ecd6">${xml(mark.key)}</text>
-<text x="${mark.key.length > 1 ? 330 : 210}" y="178" font-family="Georgia, serif" font-size="54" fill="#d8b169">${xml(mark.tag)}</text>
-<text x="${mark.key.length > 1 ? 330 : 210}" y="236" font-family="Georgia, serif" font-size="34" fill="#f6ecd6">${xml(mark.label)}</text>
-<text x="40" y="322" font-family="Georgia, serif" font-size="22" font-style="italic" fill="#f6e2b0">Variant · ${xml(mark.name)}</text>
+<text x="40" y="262" font-family="Georgia, serif" font-size="200" font-weight="700" fill="#f6ecd6">${xml(mark.key)}</text>
+<text x="${x}" y="158" font-family="Georgia, serif" font-size="54" fill="#d8b169">${xml(mark.tag)}</text>
+<text x="${x}" y="206" font-family="Georgia, serif" font-size="30" fill="#f6ecd6">${xml(mark.label)}</text>
+<text x="${x}" y="246" font-family="Georgia, serif" font-size="22" font-style="italic" fill="#f6e2b0">${xml(baseTitle)}</text>
 </svg>`;
   return new TextEncoder().encode(svg);
 }

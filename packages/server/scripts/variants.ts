@@ -17,11 +17,12 @@ const flag = (name: string): boolean => {
   return i >= 0;
 };
 const apply = flag("--apply");
+const examples = flag("--examples");
 const files = repoFiles(option("--root"));
 const [command, ...names] = args;
 
 if ((command !== "publish" && command !== "unpublish") || !names.length || names.some((n) => n !== "all" && !SET_ID.test(n)) || (command === "unpublish" && names.includes("all"))) {
-  console.error("usage: variants publish <set>...|all [--apply] | variants unpublish <set>... [--apply]");
+  console.error("usage: variants publish <set>...|all [--apply] [--examples] | variants unpublish <set>... [--apply]");
   process.exit(2);
 }
 
@@ -33,8 +34,11 @@ const WORDS: Record<VariantOutcome["outcome"], string> = {
 
 try {
   const storage = createStorage(loadConfig(process.env));
+  const wanted = command === "publish" ? setsNamed(names.includes("all") ? "all" : names, files) : [];
+  const refused = examples ? [] : wanted.filter((s) => s.example);
+  for (const s of refused) console.log(`::warning title=Variants ${s.id}::an example set is not published (a local run may pass --examples)`);
   const rows = command === "publish"
-    ? await publishVariants({ storage }, setsNamed(names.includes("all") ? "all" : names, files), files.read, { apply })
+    ? await publishVariants({ storage }, wanted.filter((s) => !refused.includes(s)), files.read, { apply })
     : await unpublishVariants({ storage }, names, { apply });
   const sets = [...new Set(rows.map((r) => r.set))];
   for (const set of sets) {

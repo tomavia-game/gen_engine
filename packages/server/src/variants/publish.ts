@@ -64,27 +64,29 @@ export async function publishVariants(deps: Deps, sets: VariantSet[], read: Read
           out.push({ ...row, outcome: "skipped", note: "a game that is not a variant already has this id" });
           continue;
         }
-        const live = cur?.published && cur.version > 0 ? await storage.getFile(versionKeys(id, cur.version).bundle) : null;
-        const sameBundle = !!live && comparable(JSON.parse(new TextDecoder().decode(live)) as GameBundle) === comparable(bundle);
+        const stored = cur && cur.version > 0 ? await storage.getFile(versionKeys(id, cur.version).bundle) : null;
+        const sameBundle = !!stored && comparable(JSON.parse(new TextDecoder().decode(stored)) as GameBundle) === comparable(bundle);
         const thumb = variantThumb(mark, input.baseTitle);
         const thumbKey = assetKey(id, "variant.svg", thumb, "image/svg+xml");
         if (cur && sameBundle) {
-          if (sameMark(cur.variant, mark) && cur.title === row.title && cur.thumbUrl === storage.publicUrl(thumbKey)) {
+          const sameLabel = sameMark(cur.variant, mark) && cur.title === row.title && cur.thumbUrl === storage.publicUrl(thumbKey);
+          if (cur.published && sameLabel) {
             out.push({ ...row, outcome: "unchanged", version: cur.version, note: `version ${cur.version} is already this build` });
             continue;
           }
+          const back = !cur.published;
           if (!opts.apply) {
-            out.push({ ...row, outcome: "would_relabel", version: cur.version, note: "same game, new label or picture; no new version" });
+            out.push({ ...row, outcome: back ? "would_publish" : "would_relabel", version: cur.version, note: back ? `back in the gallery as version ${cur.version}, the game unchanged` : "same game, new label or picture; no new version" });
             continue;
           }
           await storage.putFile(thumbKey, thumb, { contentType: "image/svg+xml" });
-          await updateGame(deps, id, (g) => ({ ...g, title: row.title, variant: mark, thumbUrl: storage.publicUrl(thumbKey), updatedAt: Date.now() }));
-          out.push({ ...row, outcome: "relabelled", version: cur.version, note: "label and picture updated; no new version" });
+          await updateGame(deps, id, (g) => ({ ...g, title: row.title, variant: mark, thumbUrl: storage.publicUrl(thumbKey), published: true, updatedAt: Date.now() }));
+          out.push({ ...row, outcome: back ? "published" : "relabelled", version: cur.version, note: back ? `back in the gallery as version ${cur.version}, the game unchanged` : "label and picture updated; no new version" });
           continue;
         }
         const next = (cur?.version ?? 0) + 1;
         if (!opts.apply) {
-          out.push({ ...row, outcome: "would_publish", version: next, note: cur ? (cur.published ? `next version ${next}` : `back in the gallery as version ${next}`) : "new game, version 1" });
+          out.push({ ...row, outcome: "would_publish", version: next, note: cur ? `next version ${next}` : "new game, version 1" });
           continue;
         }
         await storage.putFile(thumbKey, thumb, { contentType: "image/svg+xml" });
