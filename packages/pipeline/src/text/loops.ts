@@ -21,6 +21,15 @@ export function draftLine(spec: GameSpec): string {
   return `You pick ${an(noun)} ${noun} when you level up, not after every room.`;
 }
 
+const DEADLINE = /\b(?:time limit|against (?:the clock|time)|beat the clock)\b|\bbefore (?!each\b|every\b)[^.,;!?]{1,40}?\b(?:closes?|shuts?|leaves?|departs?|runs? out)\b(?! in\b)/gi;
+const NO_DEADLINE = /\b(?:no|not|never|without)\b[^.,;!?]{0,12}$/i;
+
+export function timeLimitLine(prompt: string, shipped: GameSpec): string {
+  const asked = [...prompt.matchAll(DEADLINE)].find((m) => !NO_DEADLINE.test(prompt.slice(0, m.index)));
+  if (!asked || shipped.lose.timeLimit > 0 || shipped.quests.some((q) => q.stages.some((st) => (st.timer ?? 0) > 0))) return "";
+  return `You wrote "${asked[0]}"; the game has no time limit.`;
+}
+
 /** Creator lines for the loops the prompt or the written game asked for and this game does not run. */
 export function loopLines(prompt: string, authored: GameSpec, shipped: GameSpec): string[] {
   const asked = plainTextIssues(authored);
@@ -29,5 +38,7 @@ export function loopLines(prompt: string, authored: GameSpec, shipped: GameSpec)
   if (!shipped.meta.runs && (runPromiseSentences(prompt).length || asked.some((i) => i.code === "text.run_promise"))) out.push(RUN_LINE);
   // A game that offers the choice after every cleared room (#221) runs the loop: no line.
   if (shipped.progression.xp && !offersAfterRoom(shipped) && (draftPromiseSentences(shipped, prompt).length || asked.some((i) => i.code === "text.draft_promise"))) out.push(draftLine(shipped));
+  const time = timeLimitLine(prompt, shipped);
+  if (time) out.push(time);
   return out;
 }

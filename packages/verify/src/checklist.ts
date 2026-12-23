@@ -89,7 +89,7 @@ export function evaluateItem(spec: GameSpec, c: ChecklistItem): ChecklistResult 
       const n = spec.regions.filter((r) => r.waves && r.beats.some((b) => b.beat === "waves")).length;
       return atLeast(n, "region with waves");
     }
-    case "manual": return res(true, "manual check: not machine-verified");
+    case "manual": return { ...res(true, "manual check: not machine-verified"), unchecked: true };
   }
 }
 

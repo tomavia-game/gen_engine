@@ -112,7 +112,7 @@ You are the creative director. Write the design brief that every later stage bui
 - Progression arc: what the player gains and what each gain opens.
 - Narrative beats in order, and one meaningful choice with a visible consequence when the game has any story.
 - Weapons and key items: the player's attacks by weapon kind, and the items that drive progression (keys, ability items, quest items, currency, healing).
-- Checklist: 5-7 requirements, each mapped to a machine check, that make this the game the player asked for.
+- Checklist: 5-7 requirements that make this the game the player asked for, each mapped to a machine check that proves the whole sentence. When a check proves only part (has_ability light proves a light, not torches lit in order), write that part as its own requirement and the rest as a second one with check manual. What a place teaches is always manual. The creator is told what was not checked.
 - Design notes: 3-4 short teasers for the loading screen.
 - Title card: a striking painted scene, no text.
 Match the request's scope and tone exactly. If the request is odd or small, make that the heart of the game rather than turning it into a generic adventure.

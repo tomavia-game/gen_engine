@@ -85,6 +85,16 @@ export function unmet(spec: Spec): { item: ChecklistItem; note: string }[] {
   });
 }
 
+export const UNCHECKED_LINE = "Not checked by the build";
+
+export function uncheckedLines(spec: Spec): string[] {
+  const open = new Set(evaluateChecklist(spec).filter((r) => r.unchecked).map((r) => r.id));
+  const asked = [...new Set(spec.brief.checklist.filter((c) => open.has(c.id)).map(quoteOf))];
+  if (!asked.length) return [];
+  const one = asked.length === 1;
+  return [`${UNCHECKED_LINE}: ${list(asked)}. Play the game to see whether it keeps ${one ? "this promise" : "these promises"}.`];
+}
+
 /** Core promises the spec breaks: a game that ships with one of these must fail instead. */
 export function coreFailures(spec: Spec): ChecklistItem[] {
   return unmet(spec).map((u) => u.item).filter((c) => !engineGoal(c) && PROMISE_RULES[c.check].core(c));

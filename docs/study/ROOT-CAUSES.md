@@ -1951,3 +1951,33 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `finale.early` (`packages/verify/src/finale.ts`, a warning); `packages/verify/src/finale.test.ts` plays the stored game (used at the start, accepted) and the same game with the gate (refused at the start, accepted at its step, won); `packages/pipeline/src/compile/finale.test.ts` for the settle and the rungs.
 - **Rule:** the object a game ends on has its own condition; the ways to it may all be opened.
 - **Not covered:** a switch and a torch ignore a gate in the simulation, so a game that ends on one is only warned about (4 of the 11); so is one whose altar an earlier step or a rule of the game needs (1 of the 11). An altar that is shut shows no prompt and no reason when the player presses Interact at it; the line above is said once, on reaching its landmark. Both, and an objective that counts only uses made while its step is active, are simulation rules for the next version.
+
+### #297: a promise no check covers was passed without a word
+
+- **Seen in:** round F, "The Scribe and the Sun" (`pharaoh-tiles`); severity major; area pipeline. 19 of the 146 stored games with a brief hold at least one such line.
+- **Symptom:** "Each room teaches me one true fact about Egypt" was approved in the plan and never made; nothing on the finished page says so. The block and plate puzzles, cut by the ladder, are the same case.
+- **Root cause:** the checklist holds both as `manual` lines; `evaluateItem` passed every manual line and nothing read it again. And "Light torches in the right order" was mapped to `has_ability light`, which proves only the light: the brief asked for "a machine check" per line and never said the check must prove the sentence.
+- **Fix:** stream Promises. A manual line's result carries `unchecked` (`packages/verify/src/checklist.ts`; additive in `VerifyReport`), and `uncheckedLines` (`packages/pipeline/src/stages/promises.ts`, called in `finishResult`) lists them for the creator in one line. The brief's checklist rule (`prompts/stages.ts`) asks for a check that proves the whole sentence and a second, manual line for the rest; the request hashes in `elements/identity.test.ts` were recorded again for that sentence alone. The title card's image prompt refuses made-up writing and symbols paired like a lesson (`assets/resolve.ts`).
+- **Check:** `packages/pipeline/src/stages/unchecked.test.ts` (the stored game's checklist yields the line; a finished build carries it to the creator); `packages/pipeline/src/assets/titlecard.test.ts`.
+- **Rule:** a promise is kept, told as broken, or told as not checked; never passed in silence.
+- **Not covered:** the facts are still not written or checked for truth. Counting a line per region was left out: code cannot tell a lesson from any other sign, so it would pass games that teach nothing. Whether a check fits its sentence rests on the prompt; no code compares them.
+
+### #294: asked moves and a deadline were replaced without a word
+
+- **Seen in:** round F, "Rooftop Post" (`rooftop-post`); severity minor; area pipeline
+- **Symptom:** the prompt asks to "sprint, wall jump, slide and swing over gaps" before the post office closes. The sheet has no notice, and the plan says "slide" for a dash and turns the swing into a glide.
+- **Root cause:** `partialNotice` (`packages/pipeline/src/stages/unsupported.ts`) knew one kind of request, mysteries; nothing compared the moves a prompt names with `ABILITIES`, or a named deadline with the game's time limits.
+- **Fix:** stream Promises. `MOVES` in `stages/unsupported.ts`: the moves the engine lacks, each with the closest abilities, offered only when the view has them; `movesNotice` joins the sheet's notice (`stages/intake.ts`) and `movesPreference` tells the brief (`run.ts`). `timeLimitLine` (`text/loops.ts`) tells the creator at the end when the prompt names a deadline and the game has no time limit.
+- **Check:** `packages/pipeline/src/stages/unsupported.test.ts` ("moves the engine lacks are said before anything is spent"); `packages/pipeline/src/text/loops.test.ts` ("a deadline the prompt names").
+- **Rule:** a move the vocabulary lacks is named before anything is spent, with what stands in for it; when an ability is added, its row leaves `MOVES`.
+- **Not covered:** the plan itself does not state the time limit or its absence: the brief has no field for it, and only the finished game answers. When the intake model gives no answer, the sheet's own notice takes the place of this one.
+
+### #94, seen again: two play times on one page
+
+- **Seen in:** round F, "Red Maple Pass" (`ronin-bridge`); severity minor; area pipeline. Round C's kitchen-titans had the same.
+- **Symptom:** "about 4 minutes for a first play" in the changes, "finished in about 6 minutes" in the playtest line.
+- **Root cause:** `paceShort` scaled the mid bot's time by a fixed factor, while the playtest line gives the minutes the test player took (`HumanReport.minutes`).
+- **Fix:** stream Promises. `packages/pipeline/src/stages/pace.ts` uses the test player's minutes when that player finished the game, for the number and for the decision to say it; the bot's scaled time stays for games that player did not finish.
+- **Check:** `packages/pipeline/src/stages/pace.test.ts` ("one play time on the page").
+- **Rule:** one quantity shown to the creator has one source.
+- **Not covered:** the game is still shorter than asked.

@@ -38,4 +38,17 @@ describe("a game well under the length asked (#94)", () => {
     expect(paceShort(s, runs([["mid", "lost", 30]]))).toBeNull();
     expect(paceShort(FIXTURES.open_saltmarrow!, runs([["mid", "won", 5]]))).toBeNull();
   });
+
+  it("one play time on the page: Red Maple Pass says the test player's six minutes in both lines", () => {
+    const at = (rel: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../../docs/study/2026-12-23/${rel}`, import.meta.url)), "utf8"));
+    const b = at("bundles/ronin-bridge.json");
+    const job = at("data/ronin-bridge/job.json");
+    const s = parseSpec(b.spec);
+    const p = paceShort(s, runs([["mid", "won", 120]]), b.human.minutes)!;
+    expect((job.job ?? job).playtest.line).toContain("finished in about 6 minutes");
+    expect(p.line).toBe("The game is shorter than asked: about 6 minutes for a first play, against the 15 minutes you chose.");
+    expect(p.issue.message).toContain("our test player took about 6 min");
+    expect(paceShort(s, runs([["mid", "won", 120]]), 0)!.line).toContain("about 4 minutes");
+    expect(paceShort(s, runs([["mid", "won", 120]]), 9)).toBeNull();
+  });
 });

@@ -218,6 +218,7 @@ export class AssetJob {
           `Mood: ${brief.tone}.`,
           "Hand-painted storybook style: soft gouache and watercolor texture, thin warm-brown ink linework, gentle light from the upper left, rich slightly muted colors, strong focal point, clear negative space in the upper third.",
           "Absolutely no text, letters, logos, signatures or watermarks anywhere in the image.",
+          "No made-up writing, and no symbols or pictures paired or listed as if they were a lesson, a key or an answer.",
         ].join(" ");
         const req = { label: "titlecard", prompt, ...IMAGE_CALLS.titlecard, transparent: false, format: "jpeg" as const, compression: 85, timeoutMs: this.run.deadline.callTimeout(90_000, 15_000) };
         sent = true;

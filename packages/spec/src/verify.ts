@@ -54,7 +54,7 @@ export interface VerifyReport {
   playtests: PlaytestResult[];
   /** Balance multipliers found by auto-balance; passed to the sim as SimOptions.balance. */
   balance: Record<string, number>;
-  checklist: { id: string; pass: boolean; note: string }[];
+  checklist: { id: string; pass: boolean; note: string; unchecked?: true }[];
   /** Wall-clock milliseconds spent verifying. */
   ms: number;
   /** What the chosen difficulty's human profile found (human.ts). Absent when the human stage did not run. */

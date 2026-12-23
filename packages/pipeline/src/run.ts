@@ -26,7 +26,7 @@ import { idPlan, stageBrief, stageBriefExtras, stageSkeleton } from "./stages/de
 import { openFamilyOf, openWorldsEnabled, regionalFallback, stageBriefOpen, stageOpenParts } from "./stages/open";
 import { stageNarrative, stageRules, stageTables, startEarlyFill } from "./stages/fill";
 import { intake } from "./stages/intake";
-import { unsupportedNote } from "./stages/unsupported";
+import { movesPreference, unsupportedNote } from "./stages/unsupported";
 import { SOLITARY_PREFERENCE } from "./stages/solitary";
 import { build, verifyAndRepair, type RepairResult } from "./stages/repair";
 import { withSheetPromises } from "./stages/promises";
@@ -158,6 +158,8 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     family = "";
   }
   if (family) axes = { ...axes, view: "top" };
+  const moves = movesPreference(input.prompt, axes.view, !!family);
+  if (moves) preferences = [...preferences, moves];
   // A slower text model's profile stretches the budget's deadline and every call cap (providers/subq.ts); 1 and 1 otherwise.
   const scales = timeProfile(host.env);
   // SubQ runs also measure the model's pace as they go (providers/pace.ts): what is left of the caps and

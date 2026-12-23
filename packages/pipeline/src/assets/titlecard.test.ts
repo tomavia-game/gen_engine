@@ -62,6 +62,7 @@ describe("the title card copies no wrong hero sprite (#63)", () => {
     const { resolved } = await assets.finish(spec);
     const card = prompts.get("titlecard")!;
     expect(card).toContain(`The hero: ${tags}.`);
+    expect(card).toContain("no symbols or pictures paired or listed as if they were a lesson");
     expect(card).not.toContain(heroLine(byId.get(copied)!));
     expect(card).not.toContain("Draw the hero as this character");
     // The game's hero is not forced onto the copied sprite by the title card.
