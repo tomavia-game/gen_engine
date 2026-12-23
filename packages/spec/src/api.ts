@@ -82,6 +82,53 @@ export interface ApiHealth {
   accessCode?: boolean;
   models?: ModelChoice[];
   telemetry?: boolean;
+  telemetryCounts?: { today: TelemetryDayCounts; yesterday: TelemetryDayCounts };
+}
+
+export interface TelemetryDayCounts {
+  day: string;
+  accepted: number;
+  duplicate: number;
+  refused: number;
+  reasons: Record<string, number>;
+}
+
+export interface TelemetryAnswer {
+  stored: boolean;
+  why?: string;
+}
+
+export interface PlayDataGameRow {
+  id: string;
+  title: string;
+  thumbUrl: string;
+  version: number;
+  sessions: number;
+  people: number;
+  automated: number;
+  wins: number;
+  minutes: number;
+  findings: number;
+  serious: number;
+  worst: string | null;
+  updated: string;
+}
+
+export interface PlayDataListResponse {
+  at: number | null;
+  games: PlayDataGameRow[];
+  index: unknown;
+  probe: unknown;
+  counts?: { today: TelemetryDayCounts; yesterday: TelemetryDayCounts };
+}
+
+export interface PlayDataGameResponse {
+  game: { id: string; title: string; thumbUrl: string; version: number };
+  at: number | null;
+  summary: unknown;
+  traces: unknown;
+  brief: unknown;
+  briefMarkdown: string | null;
 }
 
 export interface CreateJobRequest {
@@ -159,6 +206,24 @@ export interface GameCheck {
   codes?: string[];
 }
 
+export interface VariantMark {
+  set: string;
+  key: string;
+  label: string;
+  tag: string;
+  name: string;
+  question: string;
+  note?: string;
+}
+
+export interface VariantSetView {
+  set: string;
+  name: string;
+  tag: string;
+  question: string;
+  games: GameRecord[];
+}
+
 export interface GameRecord {
   id: string;
   title: string;
@@ -181,6 +246,7 @@ export interface GameRecord {
   check?: GameCheck;
   revisions?: import("./revision").RevisionInfo;
   difficulty?: import("./human").Difficulty;
+  variant?: VariantMark;
 }
 
 export interface GameBundle {

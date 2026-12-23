@@ -402,6 +402,54 @@ describe("AwsStorage", () => {
     expect(s3.objects.size).toBe(0);
   });
 
+  it("keeps a private doc in chunks with the head last, drops chunks it no longer needs and deletes every item", async () => {
+    const { ddb, s3, storage } = setup();
+    expect(await storage.getPrivateDoc("playindex")).toBeNull();
+    const big = { v: 1, games: Array.from({ length: 6000 }, (_, i) => ({ id: `game${i}`, note: "ünï ✓ ".repeat(12) })) };
+    const order: string[] = [];
+    const send = ddb.send.bind(ddb);
+    ddb.send = async (cmd: { constructor: { name: string }; input: any }) => {
+      if (cmd.constructor.name === "PutCommand") order.push(String(cmd.input.Item.sk));
+      return send(cmd);
+    };
+    await storage.putPrivateDoc("playindex", big);
+    await storage.putPrivateDoc("playprobe", { v: 1 });
+    const items = () => [...ddb.items.values()].filter((it) => it.pk === "teldoc#playindex");
+    expect(order.indexOf("head")).toBeGreaterThan(2);
+    for (const c of items().filter((it) => it.sk !== "head")) {
+      expect(String(c.sk)).toMatch(/^chunk#\d{3}$/);
+      expect(Buffer.byteLength(String(c.s), "utf8")).toBeLessThanOrEqual(300_000);
+      expect(Number(c.ttl)).toBeGreaterThan(Math.floor(Date.now() / 1000));
+    }
+    expect(await storage.getPrivateDoc("playindex")).toEqual(big);
+    await storage.putPrivateDoc("playindex", { v: 1, games: [] });
+    expect(items().map((it) => it.sk).sort()).toEqual(["chunk#000", "head"]);
+    expect(await storage.getPrivateDoc("playindex")).toEqual({ v: 1, games: [] });
+    await storage.deletePrivateDoc("playindex");
+    expect(items()).toEqual([]);
+    expect(await storage.getPrivateDoc("playindex")).toBeNull();
+    expect(await storage.getPrivateDoc("playprobe")).toEqual({ v: 1 });
+    expect(s3.objects.size).toBe(0);
+  });
+
+  it("reads a private doc again when it was torn, and gives up with null while it stays torn", async () => {
+    const { ddb, storage } = setup();
+    await storage.putPrivateDoc("playindex", { v: 1, n: 1 });
+    const chunk = ddb.items.get("teldoc#playindex|chunk#000")!;
+    const whole = { ...chunk };
+    ddb.items.set("teldoc#playindex|chunk#000", { ...whole, gen: "another" });
+    expect(await storage.getPrivateDoc("playindex")).toBeNull();
+    const send = ddb.send.bind(ddb);
+    let queries = 0;
+    ddb.send = async (cmd: { constructor: { name: string }; input: any }) => {
+      const res = await send(cmd);
+      if (cmd.constructor.name === "QueryCommand" && ++queries === 1) ddb.items.set("teldoc#playindex|chunk#000", whole);
+      return res;
+    };
+    expect(await storage.getPrivateDoc("playindex")).toEqual({ v: 1, n: 1 });
+    expect(queries).toBe(2);
+  });
+
   it("never gives a reader half of a set being written: the previous complete set or null", async () => {
     const { ddb, storage } = setup();
     const big = (tag: string) => ({ v: 1, games: Array.from({ length: 4000 }, (_, i) => ({ game: `${tag}${i}`, pad: "x".repeat(100) })) });

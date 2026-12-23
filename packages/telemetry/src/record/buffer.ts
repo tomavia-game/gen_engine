@@ -3,21 +3,27 @@ import { RECORD } from "./constants";
 
 export const PRIORITY = {
   stuckAgain: 0,
-  againArea: 1,
-  help: 2,
-  stuck: 3,
-  again: 3,
-  fall: 4,
-  boss: 5,
-  mission: 5,
-  stage: 6,
-  session: 7,
+  ui: 1,
+  cam: 1,
+  againArea: 2,
+  help: 3,
+  stuck: 4,
+  again: 4,
+  fall: 5,
+  boss: 6,
+  mission: 6,
+  stage: 7,
+  fault: 8,
+  session: 8,
 } as const;
 
 export function priorityOf(ev: TelemetryEvent): number {
   switch (ev.e) {
     case "stuck": return PRIORITY.stuck;
     case "again": return ev.what === "area" ? PRIORITY.againArea : PRIORITY.again;
+    case "ui": return PRIORITY.ui;
+    case "cam": return PRIORITY.cam;
+    case "fault": return PRIORITY.fault;
     case "help": return PRIORITY.help;
     case "fall": return PRIORITY.fall;
     case "boss": return PRIORITY.boss;

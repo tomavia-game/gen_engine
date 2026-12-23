@@ -439,7 +439,7 @@ export function lessonsMarkdown(l: Lessons): string {
   const lines = [
     "# Lessons from play",
     "",
-    "Findings across every game with play data, written by the telemetry export from the numbers in `lessons.json`; do not edit by hand. " +
+    "Findings across every game with enough play, written by the telemetry export from the numbers in `lessons.json`; do not edit by hand. " +
       `Each finding has at least ${LESSON_FLOOR.sessions} plays in ${LESSON_FLOOR.games} games; "low confidence" means fewer than ${LESSON_OK.sessions} plays or ${LESSON_OK.games} games.`,
     "",
   ];
@@ -453,9 +453,9 @@ export function lessonsMarkdown(l: Lessons): string {
   }
   if (l.lessons.length === 0) {
     lines.push(
-      `No lessons yet. A game's own numbers appear once it has been played from ${TELEMETRY_LIMITS.minPeopleForGame} addresses or on ${TELEMETRY_LIMITS.minPeopleForGame} days (an address on a day stands in for a person), ` +
-        `and a lesson needs at least ${LESSON_FLOOR.sessions} plays in ${LESSON_FLOOR.games} games` +
-        (l.sessions > 0 ? "; with the play counted so far nothing stands out." : `; so far ${l.sessions} people's sessions are counted.`),
+      `No lessons yet. A game's own numbers appear from its first play. A game counts toward lessons from ${TELEMETRY_LIMITS.minSessionsForConfidence} plays by ${TELEMETRY_LIMITS.minPeopleForConfidence} people (an address on a day stands in for a person), ` +
+        `and a lesson needs at least ${LESSON_FLOOR.sessions} plays in ${LESSON_FLOOR.games} such games` +
+        (l.sessions > 0 ? "; with the play counted so far nothing stands out." : "; so far no game has that many."),
     );
     return lines.join("\n") + "\n";
   }
