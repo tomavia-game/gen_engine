@@ -418,7 +418,7 @@ describe("stuck", () => {
     press(Button.Attack, 3);
     press(Button.Item, 1);
     press(Button.Sneak, 2);
-    d.run(RECORD.stuckFirst, undefined, still);
+    d.run(RECORD.stuckFirst + 2, undefined, still);
     press(Button.Reload, 1);
     d.run(RECORD.stuckFirst * 2 + 2, undefined, still);
     const st = of(events(d.rec), "stuck");
