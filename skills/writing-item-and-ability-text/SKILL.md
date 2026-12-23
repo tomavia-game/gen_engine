@@ -1,43 +1,51 @@
 ---
 name: writing-item-and-ability-text
-description: Use when writing descriptions of items, keys, weapons, abilities, upgrades and shop goods. Say what it does in play and how to use it in one sentence, then optional flavour.
+description: Use when writing descriptions of items, keys, weapons, armour, abilities, upgrades, shop goods and found notes. Say what the thing really does, in a few true words.
 ---
 
 # Writing item and ability text
 
-## Principle
+The name says what it is and the picture shows it. The shop shows the price. The text has one job left, which is what the thing does. It has to be true.
 
-When a player picks something up or reads a shop list, they need to know what it is for. The first sentence says what it does in play and how or where to use it. Flavour, if any, is a short second sentence.
+## Limits
 
-## Hard rules
+A bare game's limit is in brackets. The prompt's own limits win if they differ.
 
-1. **First sentence: the effect in play.** "Heals you." "Opens the Ice Gate on Frost Peak." "Lets you dash through Thorn Walls." "Fires three sparks at once."
-2. **Say where it matters** when it is a key or a quest item: "Opens the Crypt door in the Graveyard." "Bring it to Fen in Reed Hollow."
-3. **Abilities say what you can now do or reach:** "You can now double jump. Reach the high ledges in the Clock Tower."
-4. **Currency says what it buys:** "Sea Glass. Spend it at Nell's Shop in the Harbour."
-5. **Collectibles say why to collect them:** "Find all 5 Moon Seeds to open the Moon Garden."
-6. **Optional flavour second, short.** "Opens the Crypt door in the Graveyard. It is ice-cold to the touch."
-7. **No mystery-only lines.** Never "It hums with a forgotten song." alone.
-8. **Under about 110 characters in total.**
-9. **Open-world goods say what they do for you:** food says it fills you and whether to cook it first ("Fills you a little. Cook it at a campfire to fill you more."); seeds say where to plant them; armour says it soaks hits; a tool says what it mines or opens. A note is different: its description is the note itself, read in a character's voice.
+- Item, ability or upgrade: 9 words, one sentence [5]
+- Found note: 25 words, three sentences [12 words, two sentences]
 
-## Checklist
+## Rules
 
-- [ ] Does the first sentence say what it does or opens, in game terms?
-- [ ] Is the place or person named for keys and quest items?
-- [ ] Is flavour (if any) after the effect and short?
+1. Start with the effect: "Heals one heart."
+2. The effect is the one the game gives this item. If it heals over time, don't write "right away". If nothing in the game uses it, don't hint that something will.
+3. A key or tool names what it opens. Leave out the room that door is in, and where the key was found.
+4. An ability says what the player can do now: "Lets you swim in deep water." Never which button does it.
+5. Say the catch when there is one the player would otherwise learn the hard way: slow to load, breaks, better cooked.
+6. Currency says who takes it. A collectible says what the set is, and what it earns if it earns anything.
+7. No second sentence of flavour. The name can carry that ("Marla's Second-Best Pistol").
+8. No real gun makers and no names from existing games.
+
+## Found notes
+
+A note is the exception: its text is the note, written by someone who never expected the player to read it. Give it a hand and a reason. It can hold a clue. It never holds the only copy of a step.
 
 ## Before and after
 
-- Before: "A lantern that remembers the sun."
-  After: "Lights up dark rooms so you can see enemies. It once lit the Lighthouse."
-- Before: "Brass legs, for brave little feet."
-  After: "Lets you glide over gaps. Hold jump in the air to glide."
-- Before: "It hums with a forgotten song."
-  After: "Opens the Music Box Door in the Toy Attic."
-- Before: "The town's lifeblood."
-  After: "Acorns. Spend them at Pip's Stall in Oak Town."
-- Before (shop good): "For the bold."
-  After: "Iron Boots: walk safely over spikes."
-- Before (food): "Meat."
-  After: "Raw Venison. Fills you a little; roast it at a campfire to fill you more."
+- Ability.
+  Before: "Lets you swim across deep water in the Sunken Shelves and beyond."
+  After: "Lets you swim in deep water."
+- Key.
+  Before: "Opens Fenn's Cell door in the Salt Reading Rooms."
+  After: "Opens Fenn's cell."
+- Armour.
+  Before: "Soaks up bullet damage until it is worn through. Buy it at Iggy's Pawn Shop."
+  After: "Soaks up bullets until it wears out."
+- Weapon.
+  Before: "Long gun that fires one charged shot from range. Buy it and Rifle Rounds at Iggy's Pawn Shop."
+  After: "One charged shot from a long way off."
+- Currency.
+  Before: "Spend it at Odo's Bindery in Gull Landing to buy gear. Archivists and breakables drop it."
+  After: "Odo takes it as money."
+- Note.
+  Before: "Otis Pike keeps the Cannery Key on him at Cannery Flats. Ma Dolan's payoff is written on page nine."
+  After: "Page nine. Paid Ma Dolan in full for Rourke."
