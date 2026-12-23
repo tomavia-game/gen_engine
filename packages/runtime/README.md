@@ -185,7 +185,7 @@ situation tests are `situations.test.ts`.
 - `player/controls.ts` `PlayerControls`: the game's layer (`spec.controls`, fitted) and the
   player's (localStorage `gx.controls:<saveKey>`, fitted on load against the game's; the
   player's clashing entries are dropped, never the game's). It implements `ControlsChoice`
-  (`HudProps.controls`); `saveAsGame` exists only with `GamePlayerProps.onSaveControls`.
+  (`HudProps.controls`); `saveAsGame` exists only with `GamePlayerProps.onSaveControls`. `GamePlayerProps.onStart` is called once, when the run leaves the title screen: a page closes there whatever it laid over the player.
   `PlayerController.controlsSummary()` says which actions were rebound, without keys.
 
 ### Audio

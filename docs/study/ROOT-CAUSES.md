@@ -1977,3 +1977,12 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `apps/web/lib/api.test.ts` ("answers that are not our API's"); the `gallery` flow answers the job poll with that 403 until the build has ended, reads the page, then lets the next poll through.
 - **Rule:** the site shows only sentences this repository wrote. `OWN_CODES` is typed by the server's `ErrorCode`, so a new code that is not listed fails the type check.
 - **Not covered:** a build that asks for screenshots while the polls are refused waits `SHOTS_LIMITS.waitMs` and goes on without them. Whether the job poll should pass the checkpoint is the owner's decision (`docs/OPERATIONS.md`).
+
+### #304: the "Your game is in the gallery" note covered the goal card through the creator's first play
+
+- **Seen in:** `pharaoh-tiles`, `museum-night`, `ronin-bridge`, round F; area site, play page
+- **Symptom:** the note lies over the goal card and the hint line until the creator presses its close button. A long note also covers the title screen's name and goal.
+- **Root cause:** the page could not know that play had begun, so the note stayed until closed by hand; its height was limited only by the window.
+- **Fix:** the player calls `GamePlayerProps.onStart` once, when the run leaves the title screen, and the page then closes the note and the play-data card. Before that the note keeps to the top 46% of the page and scrolls.
+- **Check:** the `gallery` flow: at three window sizes a short and a long note touch nothing on the title screen; after Start no element of the page overlaps the goal card or a hint; the note stays away after a pause.
+- **Rule:** a page element laid over the player closes on `onStart` or sits outside the player's frame.

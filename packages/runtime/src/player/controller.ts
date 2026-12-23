@@ -349,6 +349,8 @@ export class PlayerController {
     return this.sim?.state ?? null;
   }
 
+  private started = false;
+
   private frame = (now: number): void => {
     if (this.destroyed) return;
     this.raf = requestAnimationFrame(this.frame);
@@ -400,6 +402,10 @@ export class PlayerController {
       const area = this.world!.areas[shown];
       if (area && this.areaShown && !events.some((e) => e.t === "area")) void renderer.setArea(area);
       this.areaShown = shown;
+    }
+    if (!this.started && sim.state.mode !== "title") {
+      this.started = true;
+      this.props.onStart?.();
     }
     this.saves?.handle(events);
     this.audio!.handle(events, sim.state);
