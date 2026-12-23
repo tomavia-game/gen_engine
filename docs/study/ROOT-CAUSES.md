@@ -1900,3 +1900,24 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/verify/src/naming.test.ts`; `packages/pipeline/src/compile/hotel-heron-v2.test.ts` (the published version refused as stored, mended without a model, won by both bots, not winnable without the right name).
 - **Rule:** a step that waits on a choice is passed by that choice and by nothing else, and a rule that lets a game be proved around its own goal is an error, not a warning.
 - **Round D:** found in the confirming round (17 Dec); the live game is unchanged until it is re-verified.
+
+## Round F: world
+
+### #307: every key card and the stolen painting lay in two places (with #261)
+
+- **Seen in:** The Lantern Girl (`docs/study/2026-12-23/bundles/museum-night.json`); also `sunken-library` (#261) and the Jackal Key of `pharaoh-tiles`; area world generation
+- **Symptom:** each key card lies in the chest the story names and in a second, generated chest; the painting also sits in a chest outside the vault, so the heist can skip the vault.
+- **Root cause:** a region's `treasure` beat always builds a chest for its item, and nothing asks whether a written object already holds it. The written Gold Key Card stood behind the door it opens, so only the generated copy made that game winnable and the double hid the fault.
+- **Fix:** `keepOneCopy` (`packages/worldgen/src/single.ts`), from generator version 3 (`GEN_ONE_COPY`), top-view regional games. The world check's own search, played without the item, says which copies are reached before the gate. The written one stays when it is; otherwise it moves to the generated chest's place.
+- **Check:** `world.item_doubled` (`packages/verify/src/placement.ts`; `placement.test.ts`), `packages/worldgen/src/single.test.ts`. Stored games get a warning and build as before.
+- **Rule:** what a game needs once lies in one place, and that place is reached before the gate it opens.
+- **Not covered:** on the study's seed the version 3 build is not won by the bots: they solve the statue puzzle, then die six times in the spike room on the only way to the card (the stored build loses four lives there and gets through). With that room's spikes removed the same build is won, so the placement is sound and the room is too hard for them.
+
+### #299: a Golden Scarab sealed behind blocks an unarmed hero cannot break (world part)
+
+- **Seen in:** The Scribe and the Sun (`docs/study/2026-12-23/bundles/pharaoh-tiles.json`), the scarab at 56,39 in the first region; area world generation
+- **Symptom:** a quest item lies inside a square of blocks; the hero's reed pen is no weapon and nothing in the game breaks them.
+- **Root cause:** `hideTrail` (`top/overworld.ts`) and the secret side rooms (`top/dungeon.ts`) sealed every secret with `Tile.Breakable` whatever the hero holds, and the world check walks through breakable tiles. Spare scarabs elsewhere kept the count right, so no count check spoke.
+- **Fix:** `opensSecrets` (`packages/worldgen/src/breaking.ts`), from generator version 3 (`GEN_OPEN_SECRETS`): a hero whose starting kit breaks nothing gets a passable screen of bushes or hangings.
+- **Check:** `world.item_sealed` (`packages/verify/src/placement.ts`; `placement.test.ts`), `packages/worldgen/src/single.test.ts`.
+- **Rule:** a barrier is only a secret for a hero who can open it; reach is asked for this hero, not for heroes in general.
