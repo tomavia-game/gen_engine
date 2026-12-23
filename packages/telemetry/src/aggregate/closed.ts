@@ -1,6 +1,6 @@
 import {
   FALL_WORDS, TELEMETRY_ACTIONS, TELEMETRY_LIMITS, telemetryKindOf,
-  type GameSpec, type TelemetryBatch, type TelemetryEvent, type TelemetryGrid, type TelemetryKind,
+  type GameSpec, type TelemetryBatch, type TelemetryEvent, type TelemetryGrid, type TelemetryKind, type TelemetryPath,
 } from "@gen/spec";
 import { gridShape, type GridShape } from "../record/grid";
 import { dict, getOwn } from "./util";
@@ -15,6 +15,8 @@ export interface ClosedSet {
   areaSizes: Record<string, { w: number; h: number }>;
   kind: TelemetryKind;
   difficulty: "relaxed" | "standard" | "tough";
+  vehicles?: string[];
+  weapons?: string[];
 }
 
 declare const sanitized: unique symbol;
@@ -46,14 +48,15 @@ export function closedSetFromSpec(
     if (z && Number.isFinite(z.w) && Number.isFinite(z.h) && z.w >= 1 && z.h >= 1) sizes[a] = { w: Math.floor(z.w), h: Math.floor(z.h) };
   }
   const bosses = spec.bosses.map((b) => b.id).filter(safeKey);
+  const vehicles = (spec.vehicles ?? []).map((v) => v.id).filter(safeKey);
   const causes = new Set<string>([
-    ...spec.enemies.map((e) => e.id), ...bosses,
-    ...(spec.vehicles ?? []).map((v) => v.id), ...(spec.creatures ?? []).map((c) => c.id),
+    ...spec.enemies.map((e) => e.id), ...bosses, ...vehicles, ...(spec.creatures ?? []).map((c) => c.id),
     ...(spec.peds ?? []).map((p) => p.id), ...spec.objects.map((o) => o.id),
   ].filter(safeKey));
   return {
     stages, main: main.sort(), missions, areas: [...areas].sort(), bosses: [...bosses].sort(),
     causes: [...causes].sort(), areaSizes: sizes, kind: telemetryKindOf(spec), difficulty: spec.meta.difficulty ?? "standard",
+    vehicles: vehicles.sort(), weapons: spec.weapons.map((w) => w.id).filter(safeKey).sort(),
   };
 }
 
@@ -69,6 +72,9 @@ export const BATCH_CAPS = {
   help: 20,
   quitPairs: 10,
   restart: 6,
+  fault: 12,
+  ui: 40,
+  cam: 20,
 } as const;
 
 export const TILE_MARGIN = 8;
@@ -79,6 +85,7 @@ const own = (r: object, k: string) => Object.prototype.hasOwnProperty.call(r, k)
 const FALL = new Set<string>(FALL_WORDS);
 const ACTIONS = new Set<string>(TELEMETRY_ACTIONS);
 const MAX_PRESSES = 5_000;
+const DAY_SECONDS = 86_400;
 
 interface Lookup {
   c: ClosedSet;
@@ -87,13 +94,18 @@ interface Lookup {
   areas: Set<string>;
   bosses: Set<string>;
   causes: Set<string>;
+  vehicles: Set<string>;
+  weapons: Set<string>;
 }
 
 const lookups = new WeakMap<ClosedSet, Lookup>();
 function lookup(c: ClosedSet): Lookup {
   let l = lookups.get(c);
   if (!l) {
-    l = { c, sizes: c.areaSizes ?? dict(), main: new Set(c.main), areas: new Set(c.areas), bosses: new Set(c.bosses), causes: new Set(c.causes) };
+    l = {
+      c, sizes: c.areaSizes ?? dict(), main: new Set(c.main), areas: new Set(c.areas), bosses: new Set(c.bosses), causes: new Set(c.causes),
+      vehicles: new Set(c.vehicles), weapons: new Set(c.weapons),
+    };
     lookups.set(c, l);
   }
   return l;
@@ -133,6 +145,42 @@ function optBoss<T extends { boss?: string }>(l: Lookup, ev: T): T {
   if (ev.boss === undefined || l.bosses.has(ev.boss)) return ev;
   const { boss: _b, ...rest } = ev;
   return rest as T;
+}
+
+function guideOf(l: Lookup, ev: Extract<TelemetryEvent, { e: "stuck" }>): { gx?: number; gy?: number; ga?: string; gout?: true } {
+  if (ev.gx === undefined || ev.gy === undefined || (ev.ga !== undefined && !l.areas.has(ev.ga))) return {};
+  const area = ev.ga ?? ev.a;
+  const ga = ev.ga !== undefined ? { ga: ev.ga } : {};
+  const g = pointIn(l, area, ev.gx, ev.gy);
+  if (g) return { gx: g.x, gy: g.y, ...ga };
+  const z = getOwn(l.sizes, area);
+  return z ? { gx: clamp(ev.gx, z.w - 1), gy: clamp(ev.gy, z.h - 1), ...ga, gout: true } : {};
+}
+
+function walked(l: Lookup, paths: readonly TelemetryPath[]): TelemetryPath[] {
+  const byArea = new Map<string, number[]>();
+  for (const { a, p } of paths) {
+    if (!l.areas.has(a) || (!byArea.has(a) && byArea.size >= L.pathAreas)) continue;
+    const kept = byArea.get(a) ?? [];
+    for (let j = 0; j + 2 < p.length && kept.length < L.pathPoints * 3; j += 3) {
+      const at = pointIn(l, a, p[j + 1]!, p[j + 2]!);
+      const t = clamp(p[j]!, DAY_SECONDS);
+      if (at && t >= (kept[kept.length - 3] ?? 0)) kept.push(t, at.x, at.y);
+    }
+    if (kept.length) byArea.set(a, kept);
+  }
+  return [...byArea].map(([a, p]) => ({ a, p }));
+}
+
+function tally(
+  from: Record<string, number> | undefined, keyOf: (key: string) => string | null, max: number,
+): Record<string, number> | undefined {
+  const out = dict<number>();
+  for (const id of Object.keys(from ?? {}).sort()) {
+    const key = keyOf(id);
+    if (key !== null) out[key] = clamp((out[key] ?? 0) + from![id]!, max);
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 const stageS = (x: number) => clamp(x, L.maxStageSeconds);
@@ -178,9 +226,9 @@ function event(l: Lookup, ev: TelemetryEvent): TelemetryEvent | null {
       if (!l.areas.has(ev.a)) return null;
       const p = pointIn(l, ev.a, ev.x, ev.y);
       if (!p) return null;
-      const { gx, gy, ...rest } = ev;
-      const g = gx !== undefined && gy !== undefined ? pointIn(l, ev.a, gx, gy) : null;
-      return at(l, { ...rest, ...p, ...(g ? { gx: g.x, gy: g.y } : {}), dt: stageS(ev.dt) });
+      const { gx: _gx, gy: _gy, p: pressed, ga: _ga, gout: _gout, ...rest } = ev;
+      const acts = [...new Set(pressed?.filter((a) => ACTIONS.has(a)))];
+      return at(l, { ...rest, ...p, ...guideOf(l, ev), ...(acts.length ? { p: acts } : {}), dt: stageS(ev.dt) });
     }
     case "again": {
       const ok = ev.what === "area" ? l.areas.has(ev.id) : ev.what === "boss" ? l.bosses.has(ev.id) : own(c.missions, ev.id);
@@ -191,14 +239,23 @@ function event(l: Lookup, ev: TelemetryEvent): TelemetryEvent | null {
       return { ...ev, n: counter(ev.n), dt: stageS(ev.dt) };
     case "help":
       return optArea(l, at(l, ev));
-    case "quit":
-      return optBoss(l, optArea(l, at(l, { ...ev, played: sessionS(ev.played) })));
+    case "quit": {
+      const { x, y, ...rest } = ev;
+      const p = x !== undefined && y !== undefined && ev.a !== undefined && l.areas.has(ev.a) ? pointIn(l, ev.a, x, y) : null;
+      return optBoss(l, optArea(l, at(l, { ...rest, ...(p ?? {}), played: sessionS(ev.played) })));
+    }
     case "resume":
       return optBoss(l, optArea(l, at(l, ev.played === undefined ? ev : { ...ev, played: sessionS(ev.played) })));
     case "restart":
       return at(l, ev);
     case "end":
       return { ...ev, played: sessionS(ev.played), falls: counter(ev.falls) };
+    case "fault":
+      return optArea(l, at(l, ev));
+    case "ui":
+      return at(l, ev.dt === undefined ? ev : { ...ev, dt: stageS(ev.dt) });
+    case "cam":
+      return ev;
   }
 }
 
@@ -213,13 +270,20 @@ export function sanitizeBatch(batch: TelemetryBatch, closed: ClosedSet): { batch
   }
   const kept = capEvents(clean, batch.seq);
   dropped += clean.length - kept.length;
-  const { build: _build, grid, acts, rebound, fps, auto, cam, ...head } = batch;
+  const {
+    build: _build, grid, acts, rebound, fps, auto, cam,
+    probe, scr, load, lost, hid, idle, menu, path, veh, wpn, dmg,
+    ...head
+  } = batch;
   const out: TelemetryBatch = {
     ...head,
     kind: closed.kind,
     diff: closed.difficulty,
     ...(cam ? { cam } : {}),
     ...(auto ? { auto: true as const } : {}),
+    ...(probe ? { probe: true as const } : {}),
+    ...(scr ? { scr } : {}),
+    ...(load ? { load } : {}),
     played: stageS(batch.played),
     wall: stageS(batch.wall),
     ev: kept,
@@ -252,6 +316,18 @@ export function sanitizeBatch(batch: TelemetryBatch, closed: ClosedSet): { batch
     if (kept.length) out.rebound = kept;
   }
   if (fps) out.fps = fps.map((s) => clamp(s, L.maxStageSeconds));
+  if (lost) out.lost = clamp(lost, L.batchesPerSession);
+  if (hid) out.hid = stageS(hid);
+  if (idle) out.idle = stageS(idle);
+  if (menu) out.menu = stageS(menu);
+  const paths = walked(l, path ?? []);
+  if (paths.length) out.path = paths;
+  const driven = tally(veh, (id) => (l.vehicles.has(id) ? id : null), L.maxStageSeconds);
+  if (driven) out.veh = driven;
+  const used = tally(wpn, (id) => (l.weapons.has(id) ? id : null), MAX_PRESSES);
+  if (used) out.wpn = used;
+  const hurt = tally(dmg, (id) => (FALL.has(id) || l.causes.has(id) ? id : "unknown"), MAX_PRESSES);
+  if (hurt) out.dmg = hurt;
   return { batch: out as SanitizedBatch, dropped };
 }
 

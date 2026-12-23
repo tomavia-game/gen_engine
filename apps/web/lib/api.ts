@@ -1,4 +1,4 @@
-import type { ApiHealth, ApproveJobRequest, FeedbackListItem, SendFeedbackRequest, CreateJobRequest, GameBundle, GameRecord, Job, ModelChoice, ReviseGameRequest, Shot, ControlsSpec, SaveControlsRequest } from "@gen/spec";
+import type { ApiHealth, ApproveJobRequest, FeedbackListItem, SendFeedbackRequest, CreateJobRequest, GameBundle, GameRecord, Job, ModelChoice, PlayDataGameResponse, PlayDataListResponse, ReviseGameRequest, Shot, ControlsSpec, SaveControlsRequest } from "@gen/spec";
 import { getAccessCode } from "./creator";
 import { offeredModels } from "./models";
 
@@ -124,6 +124,11 @@ export function createApiClient(opts: ApiClientOptions = {}) {
   const path = (p: string) => `${base}/api${p}`;
   const enc = encodeURIComponent;
 
+  const keyed = (key?: string): RequestInit => {
+    const init = json("GET");
+    return key ? { ...init, headers: { ...(init.headers as Record<string, string>), "x-feedback-key": key } } : init;
+  };
+
   let healthOnce: Promise<ApiHealth | null> | undefined;
   function health(): Promise<ApiHealth | null> {
     if (!healthOnce) {
@@ -197,6 +202,12 @@ export function createApiClient(opts: ApiClientOptions = {}) {
       const init = json("GET");
       init.headers = { ...(init.headers as Record<string, string>), "x-feedback-key": key };
       return (await request<{ feedback: FeedbackListItem[] }>(path("/feedback"), init, "idempotent")).feedback;
+    },
+    async listPlayData(key?: string): Promise<PlayDataListResponse> {
+      return request<PlayDataListResponse>(path("/play-data"), keyed(key), "idempotent");
+    },
+    async getPlayData(id: string, key?: string): Promise<PlayDataGameResponse> {
+      return request<PlayDataGameResponse>(path(`/play-data/${enc(id)}`), keyed(key), "idempotent");
     },
     async listGames(limit = 24): Promise<GameRecord[]> {
       return (await request<{ games: GameRecord[] }>(path(`/games?limit=${limit}`), json("GET"), "idempotent")).games;

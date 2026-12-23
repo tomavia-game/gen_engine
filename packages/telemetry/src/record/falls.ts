@@ -3,6 +3,7 @@ import { RECORD } from "./constants";
 import { safeId } from "./ids";
 
 const RING = 8;
+const CAUSE_KINDS: ReadonlySet<EntityView["kind"]> = new Set(["enemy", "boss", "creature", "vehicle", "object", "ped"]);
 
 export class FallCause {
   private readonly ids = new Int32Array(RING);
@@ -52,7 +53,7 @@ export class FallCause {
       if (e.flags & Flag.Ally || e.id === own) continue;
       for (let i = 0; i < RING; i++) {
         if (this.ids[i] !== e.id || this.at[i]! < horizon || this.at[i]! <= bestAt) continue;
-        if (e.kind === "enemy" || e.kind === "boss" || e.kind === "creature" || e.kind === "vehicle" || e.kind === "object" || e.kind === "ped") {
+        if (CAUSE_KINDS.has(e.kind)) {
           best = e;
           bestAt = this.at[i]!;
         }
@@ -65,6 +66,20 @@ export class FallCause {
     if (state.boss) return safeId(state.boss.ref);
     if (foe) return safeId(foe.ref);
     if (car) return safeId(car.ref);
+    return this.word(state, me, x, y, now);
+  }
+
+  source(state: SimState, src: number | undefined, x: number, y: number, now: number): string {
+    const own = state.open?.vehicle?.entity ?? -1;
+    let me: EntityView | null = null;
+    for (const e of state.entities) {
+      if (e.id === state.player.entity) me = e;
+      else if (src && e.id === src && e.id !== own && CAUSE_KINDS.has(e.kind)) return safeId(e.ref);
+    }
+    return this.word(state, me, x, y, now);
+  }
+
+  private word(state: SimState, me: EntityView | null, x: number, y: number, now: number): string {
     const ground = this.ground(state.areaId, x, y);
     if (ground) return ground;
     if (me && me.flags & (Flag.Burning | Flag.Poisoned)) return "hazard";

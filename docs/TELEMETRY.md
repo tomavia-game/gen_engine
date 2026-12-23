@@ -1,101 +1,153 @@
 # Play telemetry
 
-How people really play the games made with gen_engine, recorded anonymously and fed back into later games. This page is the short reference: the rules, the constants and where each lives. The design, its decisions and the evidence are in [feedback/streams/h-telemetry.md](feedback/streams/h-telemetry.md); what is collected, how long it is kept and how to switch it off is in [OPERATIONS.md](OPERATIONS.md) ("Play telemetry"); the package is described in [`packages/telemetry/README.md`](../packages/telemetry/README.md) and in [ARCHITECTURE.md](ARCHITECTURE.md).
+How people play the games made with gen_engine: recorded without names from the first play, shown to the owner play by play, turned into briefs a coding agent can act on, and pooled into later games once enough people have played. The formats are contracts in `packages/spec/src/telemetry.ts`; the package is described in [`packages/telemetry/README.md`](../packages/telemetry/README.md); what is kept, for how long and how to switch it off is in [OPERATIONS.md](OPERATIONS.md) ("Play telemetry").
 
 ## The path
 
 ```
-player shell (packages/runtime/src/telemetry) -> recorder (packages/telemetry/src/record)
+play page (packages/runtime/src/telemetry: collector, queue, transport)
+  -> recorder (packages/telemetry/src/record)
   -> POST /api/telemetry (packages/server/src/telemetry.ts) -> private table, 90 days
-  -> telemetry-export workflow (packages/server/scripts/telemetry-export.ts, packages/telemetry/src/aggregate)
-  -> telemetry/ in the repository, and a private live copy in the table
-  -> PipelineHost.playData -> the pipeline's design context, verification's human model, the reference ranking
+  -> telemetry-export workflow, every four hours (packages/server/scripts/telemetry-export.ts,
+     packages/telemetry/src/aggregate, packages/telemetry/src/brief)
+  -> telemetry/ in the repository: games/, traces/, briefs/, BRIEFS.md, probe.json, index, lessons, calibration
+  -> private documents in the table -> the owner's page /play-data
+  -> one GitHub issue per game with a serious finding, labelled play-data
+  -> PipelineHost.playData -> prompts, verification's human model, the reference ranking (floors apply)
 ```
 
 ## The rules
 
-1. **Anonymous.** A batch holds a random id made for one play, the game and version, and events built from ids of the game's own spec, fixed words and small numbers. No account, name, free text, address or user agent. A beacon is a same-origin request, so the browser attaches the site's cookies to it like to any other; the site sets none for players, and the server never reads a cookie on this route. The contract is `TelemetryBatch` in `packages/spec/src/telemetry.ts`; it is strict, so a field that is not listed is refused.
-2. **The player decides.** A line on the play page says play data is recorded; the pause menu switches it off; Do Not Track and Global Privacy Control count as off. Verification modes, drafts and games without an id are never recorded.
-3. **Nothing a client sends is trusted.** Objective kinds and action names must be in the engine's vocabulary at the route. At the export every id is checked against the game's own published bundle (`sanitizeBatch`); what the game does not have is dropped, and the build id never reaches a file. Lessons name only vocabulary ids and fixed words, are written by code from numbers, and are checked again before they enter a prompt.
-4. **One address on one day cannot move a game's numbers alone.** The route records at most two plays per sender address per game per day; later ones are answered and not stored. A play exists only if its first batch was accepted. The only thing kept about a sender is a counter under a keyed hash of the address (the key: the address, the UTC day, a random secret made for that day and held only in the table, and `TELEMETRY_SALT` when set); it expires with the counter after two days and never reaches the export, a log or a file. The stored record of a sender's first play of a game that day carries one anonymous bit, and the export adds those up as `people`: address-days, not proven people (the same person on another day or another network counts again; see "A file changes by a group").
-5. **Scripted play is not people.** A browser driven by automation marks its batches `auto`. They are exported in their own section of a game's file and never count toward people, a floor or any number the pipeline reads. The mark is a label the client sets, not proof of scripted play, and is trusted only to lower what a session counts for.
-6. **Raw data is private and expires; the files are aggregates.** Raw batches live in the private table for 90 days, never in the bucket, with the arrival time in whole minutes only (key, record and expiry). The export is incremental (a cursor in `telemetry/state.json`; it passes no batch younger than its settle window, three minutes, which covers a whole minute of arrival) and keeps each game's mergeable accumulator in the game's own file. Only the workflow's run on `main` (`TELEMETRY_EXPORT_WRITE=1`) writes production's private pending store, session guard and live copy, and only after its files are pushed (an outbox applied by `telemetry:export:commit`); any other run against production is a dry run.
-7. **Play data belongs to a content epoch**: the versions of a game since its last publish that was not a controls save.
-8. **Play data never starts a deploy.** The export commits under `telemetry/` only, with `[skip ci]`, and writes a private live copy that the running functions read through `PipelineHost.playData`. `PIPELINE_TELEMETRY=0` switches its use off; `TELEMETRY=0` switches collection off.
+1. **Anonymous.** A batch holds a random id made for one page load, the game and version, and events built from ids of the game's own spec, fixed words and small numbers. No account, name, free text, address or user-agent string. The id is not kept between page loads, and a committed trace carries a hash of it (`traceIdOf`), so nothing links two plays. `TelemetryBatch` is strict: a field that is not listed is refused.
+2. **The player decides.** The play page says that play data is recorded and shows whether it is arriving (`data-testid="telemetry-status"`). The pause menu switches it off or on; that choice wins. Without a choice, Do Not Track and Global Privacy Control count as off. Drafts and games without an id are never recorded.
+3. **Play data is a closed set.** Objective kinds and action names are checked against the vocabulary at the route. At the export every id is checked against the game version's own bundle (`sanitizeBatch`); what the game does not have is dropped. Briefs, issue bodies and lessons are written by code from those ids, fixed words and numbers. `packages/telemetry/src/aggregate/hostile.test.ts` proves it for every committed byte.
+4. **A count of people is a count of address-days.** The route marks a sender address's first play of a game on a UTC day; the files add those marks up. One person on three days counts three times. Every place that shows the number says so. The address itself is kept nowhere: only a counter under a keyed hash that changes every day and expires after two.
+5. **Scripted play is not people.** A browser driven by automation marks its batches `auto`. They have their own section in a game's file, are marked in traces and never count toward people, lessons or calibration.
+6. **Probe plays prove the path and count nowhere.** A batch marked `probe` goes only to the probe file, never into a game's files.
+7. **A game's own data starts with its first play; what feeds prompts keeps its floors.** See "The floors".
+8. **Raw data is private and expires.** Raw batches live in the private table for 90 days. The committed files are the lasting record.
+9. **Play data belongs to a content epoch**: the versions of a game since its last publish that was not a controls save.
+10. **Play data never starts a deploy.** The export commits under `telemetry/` only, with `[skip ci]`. `TELEMETRY=0` switches collection off; `PIPELINE_TELEMETRY=0` switches its use in the pipeline off.
 
-## A file changes by a group, never by one session
+## What is recorded
 
-The floors decide whether a game has a file. They would not stop a day with one play from showing as that day's change to the file, and the repository keeps every version. So new play waits in the private store and is released into the game's file only in groups, counted per version of the game (the file carries each version's numbers): a version's people's play when that version has at least 3 new "people" and 3 new sessions since it was last released, its scripted play from 3 new automated sessions. `index.json`, `lessons.json`, `LESSONS.md` and `calibration.json` are built from released play only, and are rewritten only in a run that released something. The committed files say which day the export read to and never the minute: the exact position is private.
+The recorder reads the simulation: its state, its events, its guide's target and the player's inputs. It records no text. Which words reach the screen is the message director's decision (`packages/runtime/src/ui/director.ts`); a brief says from the game's own text density when the where-line is held back.
 
-**What a group is, exactly.** The export cannot count people. It counts a sender address on a UTC day (rule 4): the route marks a sender's first play of a game on a day, and nothing that links a sender across days is kept (the hash key changes every day and is thrown away). So a group is **at least three address-days**, not three proven people. The limit, named: one person who plays on three days, or from three networks, makes a group alone; a creator who tests their own game on three days writes its first file alone. Tightening this would need a link between a person's days, which this system deliberately does not keep.
+Events, in order, with `t` in seconds since the page began (time in the background left out):
 
-**Held play of a version nobody else plays.** A version's held play that never reaches three address-days is never released and never folded into another version. It stays in the private store as long as the game's entry there is rewritten (each run that touches the game), and expires with that entry 365 days after the game's last counted batch. It can be lost earlier in one case: when a run released another version of the game, its files were pushed, and its private writes then failed. The next run finds the file one release ahead of the held entry, cannot know what of that entry went into the file, and drops the game's held play whole, the versions that were not released included. Nothing is counted twice and nothing held is published; that play is gone.
+| Event | What it says |
+|---|---|
+| `begin`, `end`, `quit`, `resume` | Play began; won or lost; the page was hidden or closed (`how`: `hidden`, `closed`) with the place, the objective and the seconds played; the player came back |
+| `stage`, `stage_done`, `quest_done`, `again`, `restart` | An objective became current, was finished (seconds taken, knock-downs, reading time); a quest was finished; an area or a mission was started again; the game was restarted |
+| `stuck` | A spell without progress: the tile, the objective, the simulation's guide target, where the marker goes (`gx`, `gy`, `ga`; the export marks a target outside the area's grid with `gout` and keeps the nearest tile inside), how the player moved (`idle`, `pushing`, `circling`, `far`, `wander`), the share of the time a direction was held (`mv`) and the buttons pressed most (`p`). The first after 45 seconds of play, then at doubling intervals; the open part of a spell is sent when the player leaves |
+| `fall` | A knock-down: what caused it (`by`, an id from the game), the place and the objective |
+| `boss` | One attempt at a boss: how it ended, the health and phase reached |
+| `mission`, `help` | An open-world mission offered, started, passed, failed or given up, with the stage; the help panel opened |
+| `ui`, `cam` | A panel opened (map, bag, pause and others) and for how long; a camera switch |
+| `fault` | Something broke, named from `FAULT_WORDS`: a script error, a rejected promise, a lost WebGL context, a renderer that fell back or failed, audio or storage that failed |
 
-## What a run reveals
+Per batch: device, input kinds seen, renderer, screen class (`scr`), load-time class (`load`), a frame-time histogram, seconds hidden, idle and in menus, a coarse path (`path`), presses per action, rebinds, seconds per vehicle (`veh`), attacks per weapon (`wpn`), health lost per source (`dmg`), a heat grid, and how many batches the page gave up on (`lost`).
 
-To someone who can read the repository and its Actions (nobody else can see any of this), a run that released nothing gives away two things: **that at least one batch arrived since the last run** (the run commits `state.json`, whose export number goes up; even a draft's batch that is then left out does this) and **the day** it read to. Not which game, not how much, not when in the day.
+Every one of these is read by the brief (`packages/telemetry/src/brief/`) or the owner's page.
 
-Beyond the committed files, for completeness:
+## From the page to the API
 
-- **Times.** `generatedAt` in the files and `lastExportAt` in `state.json` are the day of the export run, nothing finer. The commit carries git's own time, as every commit must: that is when the run ran, not when anyone played. The commit message has the date only.
-- **The run's notice line** (an annotation in Actions, not a file) prints totals of that run: batches read, new sessions, games released, games with play held back (every game that still holds play after the run, also one that released another version), drafts and unknown games left out, events dropped. One session moves these totals.
-- **Warnings that name a game** (annotations): a game file that could not be read, and held play that was dropped after a lost private write (above). An unreadable `games/<id>.json` with nothing to release is removed, and that removal is a commit that names the game.
-- **The automated line** (also an annotation) names a game that got scripted batches in the run, also while its play is held back, with its scripted totals. A game with only people's batches in the run is not named.
-- **A release** changes a game's file by a group (above), and the derived files with it.
-- **History.** The first export (2026-12-14, before the position became private) committed a cursor key in `state.json`: the minute its last batch arrived and eight random characters the server made. Nothing in it comes from a person or a client. It remains in git history, and the `state.json` on `main` keeps that key and a full ISO `lastExportAt` until the next run that reads a batch rewrites the file in the day-only form.
+- **The collector** (`collector.ts`) waits for play to begin, then sends at 5 and 15 seconds, then every 30, and at once on `end`, on a fault and when the page is hidden or closed.
+- **The transport** (`transport.ts`) numbers a play's batches (`seq`) and keeps them in a queue of at most 40 batches or 400 kB. A failed send is tried again after 2, 5, 15, 30 and 60 seconds and when the browser comes back online. On page hide the queue goes out by `sendBeacon`. The queue is also written to `localStorage` (`gx.tel.q.<play>`): what a closed tab or a sleeping phone could not send is sent by the next page that opens on the site within 24 hours.
+- **An older API.** A batch refused with 400 is sent once more without the fields and events added later (`TELEMETRY_NEWER_BATCH_FIELDS`, `TELEMETRY_NEWER_EVENTS`). Add a new optional field to those lists in the release that adds it to `@gen/spec`.
+- **Status.** The play page shows one of `sending`, `waiting` (queued, will retry), `refused` (the API said why) or `stopped` (switched off, a draft, an unknown game), with the counts sent, queued and lost.
 
-## The one private write before the push
+## The route
 
-The rule from code review 5 stands: the export's private state (held play, the per-session guard, the live copy) is written only after the files are pushed, through the outbox. One item bends it on purpose and should not be "fixed" back: the export's exact position (`telacc#cursor`) is written by the export itself before the push. It has to be: the committed files may name only the day, so nothing committed can tell the next run where exactly the last one stopped. The item cannot put the private state ahead of the files because it is only ever read against `state.json`:
+`POST /api/telemetry` answers:
 
-- it holds the run's number, where the run ended and where it **started**;
-- the same number as `state.json`: the run was pushed, reading goes on after its end;
-- one ahead of `state.json`: the push failed, the run is made again from its start. A second failed push writes the same number and the same start, so the position never moves forward twice on work that was not pushed;
-- `state.json`'s number is written last, and the workflow commits it in the one commit that carries the files it describes;
-- anything else (more than one ahead, behind, missing beside a `state.json` that names only a day) means a table was restored or a commit reverted. The run stops with "the export's private position ..." and reads nothing; a person decides. The decision the workflow offers is its `resume` input set to `next-day` on a manual run: go on from the day after the committed one, counting nothing twice and losing what arrived later on that day.
+| Answer | Meaning |
+|---|---|
+| `204` | Stored |
+| `200 { stored: false, why }` | Not stored, and why (`TELEMETRY_REFUSALS`): `off`, `draft`, `unpublished`, `session_cap`, `game_cap`, `duplicate` |
+| `400` | Not a valid batch |
+| `404`, `410` | The game does not exist or is gone: the page stops sending |
+| `429`, `5xx` | Try again later |
 
-Tests: `packages/telemetry/src/aggregate/export.test.ts` ("two failed pushes in a row", "stops and reads nothing", "writes state.json's new number only together with the files") and `packages/server/src/telemetryOutbox.test.ts` (the workflow's one commit).
+Batches of a play are accepted in any order and each `seq` once: a batch sent twice is answered `duplicate` and counted once. A play is admitted by the first of its batches to arrive. Every answer is counted per UTC day, and `/api/health` reports `telemetryCounts` for today and yesterday: batches accepted, duplicates, and refusals by reason.
 
-## Release order
+Caps (environment variables of the API, with defaults): `TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` 20, `TELEMETRY_MAX_AUTO_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` 40, `TELEMETRY_MAX_PROBE_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` 50, `TELEMETRY_MAX_SESSIONS_PER_GAME_PER_DAY` 300, `TELEMETRY_MAX_AUTO_SESSIONS_PER_GAME_PER_DAY` 200, `TELEMETRY_MAX_PROBE_SESSIONS_PER_GAME_PER_DAY` 100, `TELEMETRY_MAX_BATCHES_PER_SENDER_PER_DAY` 3000, `TELEMETRY_MAX_BATCHES_PER_GAME_PER_DAY` 6000, `TELEMETRY_MAX_BATCHES_PER_DAY` 20000. A batch is at most 24 kB, a play at most 400 batches. The first batch of a play costs eight one-unit counter writes, a later one fewer.
 
-The API is deployed before the site, and rolled back after it (`docs/OPERATIONS.md`, "Release order"). The API refuses a batch with a field it does not know (rule 3), and a newer player can send one: today `read` on `stage_done`. Every field added to the contract after its first release is optional, and `withoutNewerFields` in `packages/runtime/src/telemetry/transport.ts` lists them: a batch refused with 400 is sent once more without them, and the play goes on in the older form. A new such field is added there in the release that adds it to `@gen/spec`.
+The sender is the leftmost `X-Forwarded-For` entry, so a caller who talks to the API directly can present any address. The per-sender caps and the address-day count resist accident, not a determined caller; the per-game and daily caps, the closed sets and the floors bound such a caller.
+
+## The export
+
+`telemetry-export` runs every four hours, on a dated line pushed to `telemetry/export-request`, and by hand. One run:
+
+1. **Sends today's probe play through the site** (once a day; `telemetry:probe send`).
+2. **Exports.** Reads the batches that arrived since the last run and are older than the settle window (three minutes), checks each against its game's closed set, and writes the files below.
+3. **Commits `telemetry/`** in one commit.
+4. **Applies the private state** (the session guard, the live copy the servers read, the owner's documents) from an outbox, only after the commit is pushed. A run that fails before the push changes nothing private, so the next run reads the same batches again. A run that fails after it is repeated safely: the outbox is applied again in full.
+5. **Opens or updates issues** (`pnpm --filter @gen/telemetry issues`): one issue per game with a serious finding, found again by a marker in its body and never duplicated, its body the brief, labelled `play-data`; closed when the finding is gone.
+6. **Checks the probes** (`telemetry:probe check`): every probe play sent on an earlier day must be in the probe file. If one is missing, or today's could not be sent, the run fails.
+
+```
+telemetry/
+  games/<id>.json     one game's pooled numbers, from its first play
+  traces/<id>.json    the newest 60 plays of people and 12 scripted ones: each with its events in order,
+                      its path, its totals, which batches are missing and how it ended
+  briefs/<id>.md      what is wrong in the game, worst first; with <id>.json, only for games with findings
+  briefs/index.json   the worst finding of each game and trouble seen in several games
+  BRIEFS.md           the same index to read
+  probe.json          probe plays only
+  probe-sent.json     the probe plays the workflow sent, by day
+  index.json  lessons.json  LESSONS.md  calibration.json  state.json
+```
+
+The committed files name the day the export read to; the exact position is private. `state.json` and the private position are compared at the start of every run; a mismatch stops the run before it reads anything, and the workflow's `resume` input decides how to go on (`docs/OPERATIONS.md`).
 
 ## The floors
 
-All in `TELEMETRY_LIMITS` (`packages/spec/src/telemetry.ts`), and nowhere else:
+All in `TELEMETRY_LIMITS` (`packages/spec/src/telemetry.ts`):
 
-| Constant | Value | What it gates |
-|---|---|---|
-| `minSessionsForPositions` | 3 | A game's own numbers appear in its file only from this many plays that began (scripted plays: the same number, for the automated section) |
-| `minPeopleForGame` | 3 | and from this many address-days: a sender address counted once per UTC day, per version of the game, since that version was last released. Not proven people: one person on three days or three networks counts three times |
-| `minSessionsForConfidence` | 10 | A game's numbers are "ok" (used by the index ranking, lessons and calibration) only from this many plays |
-| `minPeopleForConfidence` | 5 | and this many address-days |
-| `minGamesForConfidence` | 3 | A number that crosses games (a lesson, a calibration row, the blocks verification reads) is "ok" only from this many distinct games |
+| What | Floor |
+|---|---|
+| A game's file, its traces and its brief | One play |
+| A game counted across games (`confidence: "ok"` in the index; lessons and calibration use only such games) | 10 sessions from 5 address-days |
+| A number that crosses games (a lesson, a calibration row, the blocks verification reads) | 3 such games |
+| A lesson in a prompt | The stricter check in `packages/pipeline/src/lessons.ts` |
 
-A session contributes each first reach, first finish and boss attempt once (the export deduplicates per session before folding, and the route stores each batch number of a session once), so with at most two recorded plays per sender per day and five address-days needed, one address on one day is at most two of six finishes of a stage, under half, and a median stays inside the range of the honest plays. An address counts once per UTC day and again on every other day: the same address on five days counts five times, so one person on five days, or on five networks, reaches the five alone. The pipeline applies a second, stricter check where a lesson enters a prompt (`packages/pipeline/src/lessons.ts`).
+A brief marks a finding serious when it hurt at least two sessions and a third of those that reached the place. One or two sessions are a lead, not a pattern, and the brief says how many it rests on.
 
-What stays possible, on purpose stated: a sender who returns on several days or uses several addresses counts as several; someone who knows a published game's ids can send false outcomes for it inside these caps.
+## Briefs
 
-## The caps at the route
+`pnpm --filter @gen/telemetry brief <gameId>` prints one game's brief; `--all` prints the index across games. Each finding has:
 
-Environment variables of the API function, with their defaults: `TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` 2, `TELEMETRY_MAX_AUTO_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` 40, `TELEMETRY_MAX_BATCHES_PER_SENDER_PER_DAY` 3000, `TELEMETRY_MAX_BATCHES_PER_GAME_PER_DAY` 6000, `TELEMETRY_MAX_SESSIONS_PER_GAME_PER_DAY` 300, `TELEMETRY_MAX_AUTO_SESSIONS_PER_GAME_PER_DAY` 200, `TELEMETRY_MAX_BATCHES_PER_DAY` 20000. Beyond a per-sender batch cap or the daily total the answer is 429; beyond a per-game cap or a per-sender session cap it is 204 and nothing is stored. A batch is at most 24 kB, a play at most 400 batches (`TELEMETRY_LIMITS`). A `begin` event only on a play's first batch (`seq` 0) and at most one there; at most one `end` in any batch; otherwise 400. The per-game and global counters are spent only by a batch its own sender and session were allowed (the sender's plays of the game, a repeated first batch, a play that never began, a repeated batch number are checked first), so one address cannot use up a game's plays for the day.
+- the evidence in counts of sessions ("3 of 4 sessions stalled for 90 seconds or more on ...");
+- the place: quest, stage, objective, area, tile, region and the path in the spec;
+- the likely cause (this game's content, the engine, or unclear) with its reasons;
+- the code to read;
+- a command that reproduces it: `pnpm --filter @gen/telemetry repro <gameId> --quest <id> --stage <n> --area <id> --at <x>,<y>` rebuilds the world, brings the game to that stage, puts the player on that tile and plays twice, once with a bot that knows the world and once with one that follows only the guide;
+- what a fix must prove;
+- the ids of the plays in `traces/<id>.json`.
 
-A caller who talks to the API's public address directly can present any sender address (the sender is the leftmost `X-Forwarded-For` entry), so the per-sender caps and the `people` count resist accident and casual misuse, not a determined caller. What bounds such a caller is the per-game and global caps, the closed sets and the floors of distinct games. Closing it needs a secret shared by the site and the API, which is not set up yet.
+Kinds of finding (`FINDING_KINDS`): `stall`, `deaths` (repeated knock-downs), `boss` (a fight people lose again and again), `mission` (failed again and again), `slow` (an objective far slower than the test player), `lost` (help or the map opened again and again), `quit`, `fault`, `performance` (poor frame rate or loading), `first_minute` (plays that end in the first minute or never begin), `unused` (buttons and weapons nobody used) and `transport` (batches that never arrived).
 
-Worst case with every cap reached, per day (DynamoDB on-demand, assumed $0.625 per million write units and $0.25 per GB-month): 20,000 stored batches of at most 24 kB at 24 write units each (0.48 million units, 0.48 GB) and at most six one-unit counter writes each (0.12 million), so about 0.6 million write units, about $0.38 a day. Kept 90 days, the batches level off at about 43 GB, about $11 a month; with the writes about $22 a month in all (about 75 cents a day), and only if the caps are filled every day. Refused requests are not bounded by the caps: each costs up to five one-unit counter writes (about $3 per million) and a Lambda invocation, limited only by the rate the function URL accepts. `docs/OPERATIONS.md` ("Play telemetry") has the breakdown.
+`skills/play-data/SKILL.md` tells a coding agent how to go from a brief to a reproduced fault, a fix in the right place and its proof.
 
-## The export's per-session memory
+## The owner's page
 
-The export counts each first reach, first finish and boss attempt once per play by remembering what each play already sent (`SessionGuard`, `packages/telemetry/src/aggregate/session.ts`). That memory is private (the table's `telguard` items, a key no game id can equal) and cut to 2,000,000 bytes (`SESSION_GUARD_MAX_BYTES`, stored in chunks), oldest play first; plays idle for 36 hours are dropped. Measured in `session.size.test.ts`: a two-minute play of one stage costs 157 bytes, a bot's full play of `top_lanternfox` 363 and of `side_emberwake` 399, an open-world play of four `open_saltmarrow` missions 737. So the memory holds about 12,700 short, 5,000 regional or 2,700 open-world plays: about 3,300 regional or 1,800 open-world plays a day deduplicated exactly. A play it forgot that sends again adds at most one more first reach and first finish per stage and `SESSION_CAPS` once more. One play's share of it is capped: revisits are counted per place and a play is remembered by at most 600 things (`SESSION_CAPS.keys`), so the worst a hostile play can make it keep is 6,092 bytes on `open_saltmarrow` (57 areas, a boss and 13 missions), about eight times an honest open-world play; about 330 such plays would be needed to fill the memory. `docs/OPERATIONS.md` ("Play telemetry") says what to do past these numbers.
+`/play-data` on the site, behind the same key as `/feedback`: whether play is arriving (today's accepted and refused batches, the last export, the last probe), the games with their plays and worst finding, and per game the brief, the funnel by objective, a map of each area with where people stalled, were knocked down and left, the bosses, and every play with its events. The API behind it is `GET /api/play-data` and `GET /api/play-data/:id` (`packages/server/src/playRoutes.ts`), which read the private documents the export wrote.
 
-## The files
+## Proving the live path
 
-`telemetry/games/<id>.json` (one game: per stage reached, finished, median time, falls, retries, stuck; bosses by attempt; where people stop; for open worlds a `missions` section, one row per mission with its offers, starts, passes, fails, retries and abandons and per stage where people failed, gave up or got stuck; a heat grid; scripted play apart), `telemetry/index.json` (one row per game), `telemetry/lessons.json` and `LESSONS.md` (findings across games), `telemetry/calibration.json` (people against the profile that proved each game), `telemetry/state.json` (the export's cursor). Formats: `GameSummary`, `TelemetryIndex`, `Lessons`, `Calibration` in `packages/spec/src/telemetry.ts`. Reading time (the seconds from a stage starting to the player's first move or button press, `stage_done.read`) reaches the calibration as `readS` per step row and `readingByDifficulty`.
+After a release, in this order:
+
+1. `GET /api/health` answers `"telemetry": true` and has `telemetryCounts`.
+2. Push a dated line to `telemetry/export-request` on `main`, in a push of its own. The run sends a probe play through the site: its annotations say `batch 0: stored`, `repeat: batch 1 sent twice was recognised as a duplicate` and `counts: health counted the batches`.
+3. Wait five minutes and push another dated line. This run's export reads the probe: the probe file in `telemetry/` holds a play with today's date, and the annotation says `today's probe <id> is in the export`.
+4. Open a published game with `?probe=1` added to its address, play for a minute and close the tab. After the next export the play is in the probe file and in no game's file. Without `?probe=1` the same play is in the game's traces file and on `/play-data`.
+
+From then on the workflow fails loudly when a probe play sent on an earlier day never arrived.
 
 ## Checking it
 
-- `scripts/heavy.sh pnpm vitest run packages/telemetry packages/server/src/telemetry.test.ts packages/server/src/telemetry.path.test.ts packages/pipeline/src/lessons.test.ts packages/pipeline/src/lessons.seam.test.ts`
-- The browser flow: `scripts/flows.sh telemetry`, or the long form with the export: `scripts/heavy.sh --browser node apps/web/scripts/telemetry-e2e.mjs --full --out <dir>`.
-- The export by hand: `STORAGE=local pnpm --filter @gen/server telemetry:export`; on the live data: append a dated line to `telemetry/export-request` on `main`. A look at the live data without writing it: the same with `STORAGE=aws` (and the table, bucket and CDN variables) and `TELEMETRY_DIR` set to a scratch folder, without `TELEMETRY_EXPORT_WRITE`: a dry run (`docs/OPERATIONS.md`, "Running the export"). Every run also prints one line ("automated play of <game>, all runs so far: N batches, N sessions began, N won, N stages with data") for every game that got automated batches in that run, also under the floor: scripted sessions are not people, so their counts may be shown, and it is how a scripted run on the live site is checked to have arrived whole. A game with only people's batches in the run gets no such line.
-- The dry run and the raw keys: `scripts/heavy.sh pnpm vitest run packages/server/src/telemetryExport.test.ts packages/server/src/telemetry.path.test.ts packages/server/src/storage/aws.test.ts`.
-- The outbox and the guard's storage: `scripts/heavy.sh pnpm vitest run packages/server/src/telemetryOutbox.test.ts packages/server/src/storage/aws.test.ts`; the guard's memory: `scripts/heavy.sh pnpm vitest run packages/telemetry/src/aggregate/session.size.test.ts --silent=false` prints the measured numbers.
+- Tests: `scripts/heavy.sh pnpm vitest run packages/telemetry packages/server/src/telemetry packages/server/src/playRoutes.test.ts packages/runtime/src/telemetry`.
+- The browser flow: `scripts/flows.sh telemetry` (a scripted play, a person's play, a lost and a repeated report, a closed tab, a connection that drops, a probe play, the export, the owner's page).
+- People in trouble: `scripts/heavy.sh --browser node apps/web/scripts/telemetry-trouble.mjs --out <dir>` plays as someone who walks into a wall, is knocked down again and again, quits, closes the tab, loses the connection, plays by touch and with a gamepad, then runs the export and checks the traces, the brief and the owner's page.
+- The export by hand on local data: `STORAGE=local TELEMETRY_EXPORT_WRITE=1 TELEMETRY_DIR=<folder> pnpm --filter @gen/server telemetry:export`. Against production without `TELEMETRY_EXPORT_WRITE` it is a dry run that writes only into `TELEMETRY_DIR`.

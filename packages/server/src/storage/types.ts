@@ -66,6 +66,11 @@ export interface PlayData {
 
 export const PLAY_DATA_PARTS = ["lessons", "calibration", "index"] as const;
 
+export const PRIVATE_DOC_NAME = /^[a-z0-9][a-z0-9_.-]{0,63}$/;
+export const PLAY_GAME_DOC = (gameId: string) => `playgame.${gameId}`;
+export const PLAY_INDEX_DOC = "playindex";
+export const PLAY_PROBE_DOC = "playprobe";
+
 export interface PutOptions {
   contentType: string;
   cacheControl?: string;
@@ -121,6 +126,10 @@ export interface Storage {
 
   putPlayData(data: PlayData): Promise<void>;
   getPlayData(): Promise<PlayData | null>;
+
+  putPrivateDoc(name: string, value: unknown): Promise<void>;
+  getPrivateDoc(name: string): Promise<unknown | null>;
+  deletePrivateDoc(name: string): Promise<void>;
 
   putFeedback(entry: FeedbackEntry): Promise<void>;
   listFeedback(limit: number): Promise<FeedbackEntry[]>;

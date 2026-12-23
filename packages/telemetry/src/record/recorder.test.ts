@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { Button, NO_INPUT, TelemetryBatch, Tile, type SimEvent, type TelemetryEvent } from "@gen/spec";
+import { Button, NO_INPUT, TELEMETRY_LIMITS, TelemetryBatch, Tile, type SimEvent, type TelemetryEvent } from "@gen/spec";
 import { RECORD } from "./constants";
-import { Driver, entity, makeSpec, makeState, makeWorld, quest } from "./testkit";
+import { createRecorder } from "./recorder";
+import { Driver, HEADER, entity, makeSpec, makeState, makeWorld, quest } from "./testkit";
 import type { Recorder } from "./types";
 
 function batches(rec: Recorder): TelemetryBatch[] {
@@ -348,6 +349,23 @@ describe("stuck", () => {
     expect(st[0]).toMatchObject({ a: "field", x: 10, y: 10, gx: 80, gy: 40, q: "q1", i: 0, k: "reach" });
   });
 
+  it("a player who leaves in the middle of a stall leaves the open part in the trace, before the quit", () => {
+    const d = new Driver(makeState({ quests: [quest({ id: "q1" })] }), spec);
+    d.run(RECORD.stuckFirst + 40);
+    d.rec.signal({ t: "hidden", how: "closed" });
+    const ev = events(d.rec);
+    expect(of(ev, "stuck").map((e) => e.dt)).toEqual([RECORD.stuckFirst, 40]);
+    expect(ev.map((e) => e.e).slice(-2)).toEqual(["stuck", "quit"]);
+    const e = new Driver(makeState({ quests: [quest({ id: "q1" })] }), spec);
+    e.run(RECORD.stuckFirst - 5);
+    e.rec.signal({ t: "hidden", how: "closed" });
+    expect(of(events(e.rec), "stuck")).toHaveLength(0);
+    const f = new Driver(makeState({ quests: [quest({ id: "q1" })] }), spec);
+    f.run(RECORD.stuckFirst + RECORD.stuckTail - 5);
+    f.rec.signal({ t: "hidden", how: "closed" });
+    expect(of(events(f.rec), "stuck")).toHaveLength(1);
+  });
+
   it("progress resets the clock; dialogue, menus, a hidden page and a boss fight do not count", () => {
     const s = makeState({ quests: [quest({ id: "q1" })] });
     const d = new Driver(s, spec);
@@ -382,6 +400,56 @@ describe("stuck", () => {
     expect(run((i, d) => Object.assign(d.me, { x: 10 + ((i / 10) % 20), y: 10 + ((i / 30) % 8) }))).toBe("far");
     expect(run((i, d) => Object.assign(d.me, { x: 10 + (i / 20), y: 30 }), true)).toBe("wander");
     expect(run((i, d) => Object.assign(d.me, { x: 10 + (i / 40), y: 39 }))).toBe("wander");
+  });
+
+  const still = { ...NO_INPUT };
+  const push = { ...NO_INPUT, moveX: 1 };
+
+  it("walking into a wall is pushing, leaving the keyboard is idle", () => {
+    const run = (held: number) => {
+      const d = new Driver(makeState({ quests: [quest({ id: "q1" })] }), spec);
+      d.run(held, undefined, push);
+      d.run(RECORD.stuckFirst + 1 - held, undefined, still);
+      return of(events(d.rec), "stuck")[0]!;
+    };
+    expect(run(RECORD.stuckFirst).how).toBe("pushing");
+    expect(run(RECORD.stuckFirst).mv).toBeGreaterThan(95);
+    expect(run(10).how).toBe("idle");
+    expect(run(10).mv).toBeGreaterThan(15);
+    expect(run(0)).toMatchObject({ how: "idle", mv: 0 });
+    expect(run(0)).not.toHaveProperty("p");
+  });
+
+  it("names the actions pressed most during the spell, and starts over with the next one", () => {
+    const d = new Driver(makeState({ quests: [quest({ id: "q1" })] }), spec);
+    const press = (buttons: number, n: number) => {
+      for (let k = 0; k < n; k++) {
+        d.tick([], { ...NO_INPUT, buttons });
+        d.tick([], still);
+      }
+    };
+    press(Button.Dash, 9);
+    d.tick([{ t: "pickup", item: "coin", n: 1, x: 0, y: 0 }], still);
+    press(Button.Jump, 5);
+    press(Button.Interact, 8);
+    press(Button.Attack, 3);
+    press(Button.Item, 1);
+    press(Button.Sneak, 2);
+    d.run(RECORD.stuckFirst + 2, undefined, still);
+    press(Button.Reload, 1);
+    d.run(RECORD.stuckFirst * 2 + 2, undefined, still);
+    const st = of(events(d.rec), "stuck");
+    expect(st.map((e) => e.p)).toEqual([["interact", "jump", "attack", "sneak"], ["reload"]]);
+  });
+
+  it("says where the guide pointed when that is another area", () => {
+    const d = new Driver(makeState({ quests: [quest({ id: "q1" })] }), spec);
+    d.state.guide!.target = { area: "cave", x: 7.6, y: 3, label: "the cave" };
+    d.run(RECORD.stuckFirst + 1);
+    expect(of(events(d.rec), "stuck")[0]).toMatchObject({ a: "field", gx: 7, gy: 3, ga: "cave" });
+    const e = new Driver(makeState({ quests: [quest({ id: "q1" })] }), spec);
+    e.run(RECORD.stuckFirst + 1);
+    expect(of(events(e.rec), "stuck")[0]).not.toHaveProperty("ga");
   });
 
   it("no objective, no stuck", () => {
@@ -432,7 +500,7 @@ describe("signals", () => {
     const ev = events(d.rec);
     expect(ev.filter((e) => ["help", "quit", "resume", "restart"].includes(e.e))).toEqual([
       { e: "help", t: 3, a: "field", q: "q1", i: 0, k: "talk" },
-      { e: "quit", t: 3, a: "field", played: 3, q: "q1", i: 0, k: "talk" },
+      { e: "quit", t: 3, a: "field", played: 3, q: "q1", i: 0, k: "talk", x: 10, y: 10 },
       { e: "resume", t: 3, a: "field", played: 3, q: "q1", i: 0, k: "talk" },
       { e: "restart", t: 5, q: "q1", i: 0, k: "talk" },
     ]);
@@ -449,6 +517,226 @@ describe("signals", () => {
     expect(b).toMatchObject({ inp: "gamepad", cam: "chase", rebound: ["jump", "dash"] });
     d.run(2);
     expect(d.rec.take()!.rebound).toBeUndefined();
+  });
+});
+
+describe("before play begins", () => {
+  it("gives no batch, so begin always travels in the first one", () => {
+    const d = new Driver(makeState({ mode: "title" }));
+    d.rec.signal({ t: "rebound", actions: ["jump"] });
+    d.rec.signal({ t: "fault", why: "renderer_failed" });
+    d.rec.signal({ t: "paused", on: false, seconds: 9 });
+    d.run(3);
+    expect(d.rec.take()).toBeNull();
+    d.state.mode = "playing";
+    d.tick();
+    const [first] = batches(d.rec);
+    expect(first).toMatchObject({ seq: 0, rebound: ["jump"] });
+    expect(first!.ev.map((e) => e.e)).toEqual(["fault", "begin"]);
+    expect(first!.menu).toBeUndefined();
+  });
+});
+
+describe("what the page tells", () => {
+  const spec = makeSpec([{ id: "q1", types: ["talk"] }]);
+  const started = () => {
+    const d = new Driver(makeState({ quests: [quest({ id: "q1" })] }), spec);
+    d.run(2);
+    return d;
+  };
+
+  it("a pause and a panel are told once they end, and add up in menu", () => {
+    const d = started();
+    d.rec.signal({ t: "paused", on: true });
+    expect(of(events(d.rec), "ui")).toHaveLength(0);
+    d.rec.signal({ t: "paused", on: false, seconds: 12.34 });
+    d.rec.signal({ t: "ui", w: "help", on: true });
+    d.rec.signal({ t: "ui", w: "help", on: false, seconds: 3 });
+    const [b] = batches(d.rec);
+    expect(of(b!.ev, "ui")).toEqual([{ e: "ui", t: 2, w: "pause", dt: 12.3 }, { e: "ui", t: 2, w: "help", dt: 3 }]);
+    expect(b!.menu).toBe(15.3);
+    d.run(2);
+    expect(batches(d.rec)[0]!.menu).toBeUndefined();
+  });
+
+  it("a fault says where and in which objective it happened", () => {
+    const d = started();
+    d.rec.signal({ t: "fault", why: "webgl_lost" });
+    expect(of(events(d.rec), "fault")).toEqual([{ e: "fault", t: 2, why: "webgl_lost", a: "field", q: "q1", i: 0, k: "talk" }]);
+  });
+
+  it("a quit says how the page went away, and the hidden time goes to hid", () => {
+    const d = started();
+    d.rec.signal({ t: "hidden", how: "hidden" });
+    expect(of(events(d.rec), "quit")[0]).toMatchObject({ how: "hidden", x: 10, y: 10 });
+    d.rec.signal({ t: "visible", seconds: 61 });
+    const [b] = batches(d.rec);
+    expect(b!.hid).toBe(61);
+    expect(of(b!.ev, "resume")[0]).not.toHaveProperty("how");
+  });
+
+  it("lost batches add up until the next batch", () => {
+    const d = started();
+    d.rec.signal({ t: "lost", n: 1 });
+    d.rec.signal({ t: "lost", n: 2 });
+    expect(batches(d.rec)[0]!.lost).toBe(3);
+    d.run(2);
+    expect(batches(d.rec)[0]!.lost).toBeUndefined();
+  });
+
+  it("the screen class goes on every batch, the load class on the first; a new camera is an event", () => {
+    const d = new Driver(makeState());
+    d.rec.signal({ t: "device", scr: "l", load: "slow", cam: "overhead" });
+    d.run(2);
+    d.rec.signal({ t: "device", cam: "overhead" });
+    d.rec.signal({ t: "device", cam: "first", scr: "s" });
+    const [a] = batches(d.rec);
+    expect(a).toMatchObject({ scr: "s", load: "slow", cam: "first" });
+    expect(of(a!.ev, "cam")).toEqual([{ e: "cam", t: 2, to: "first" }]);
+    d.run(2);
+    const [b] = batches(d.rec);
+    expect(b!.scr).toBe("s");
+    expect(b).not.toHaveProperty("load");
+  });
+
+  it("a probe play is marked on every batch", () => {
+    const rec = createRecorder({ spec, world: makeWorld(), header: { ...HEADER, probe: true } });
+    const s = makeState();
+    for (let i = 0; i < 120; i++) {
+      s.tick++;
+      rec.frame(s, [], 1000 / 60);
+    }
+    expect(rec.take()!.probe).toBe(true);
+  });
+});
+
+describe("panels the simulation shows", () => {
+  it("one ui event per closed panel, with the time it was open", () => {
+    const s = makeState();
+    s.open = { region: "", menu: null, vehicle: null } as unknown as NonNullable<typeof s.open>;
+    const d = new Driver(s, makeSpec([], true));
+    d.run(1);
+    const show = (menu: "map" | "inventory" | "craft" | "weapons" | null, seconds: number) => {
+      s.mode = menu ? "menu" : "playing";
+      s.open!.menu = menu;
+      d.run(seconds);
+    };
+    show("map", 4);
+    show("inventory", 2);
+    show(null, 1);
+    show("craft", 3);
+    show("weapons", 1);
+    show(null, 1);
+    s.mode = "shop";
+    d.run(5);
+    s.mode = "playing";
+    d.run(1);
+    const [b] = batches(d.rec);
+    const ui = of(b!.ev, "ui");
+    expect(ui.map((e) => e.w)).toEqual(["map", "bag", "craft", "wheel", "shop"]);
+    [4, 2, 3, 1, 5].forEach((want, i) => expect(ui[i]!.dt).toBeCloseTo(want, 0));
+    expect(b!.menu).toBeCloseTo(15, 0);
+  });
+});
+
+describe("idle time", () => {
+  const still = { ...NO_INPUT };
+  const move = { ...NO_INPUT, moveX: 1 };
+
+  it("counts only stretches of ten seconds or more without input", () => {
+    const d = new Driver(makeState());
+    d.run(1, undefined, move);
+    d.run(8, undefined, still);
+    d.run(1, undefined, move);
+    expect(batches(d.rec)[0]!.idle).toBeUndefined();
+    d.run(14, undefined, still);
+    d.tick([], { ...NO_INPUT, buttons: Button.Jump });
+    expect(batches(d.rec)[0]!.idle).toBeCloseTo(14, 0);
+  });
+
+  it("goes on over a flush, and stops for dialogue and a hidden page", () => {
+    const d = new Driver(makeState());
+    d.run(12, undefined, still);
+    expect(batches(d.rec)[0]!.idle).toBeCloseTo(12, 0);
+    d.run(3, undefined, still);
+    expect(batches(d.rec)[0]!.idle).toBeCloseTo(3, 0);
+    d.state.mode = "dialogue";
+    d.run(30, undefined, still);
+    d.state.mode = "playing";
+    d.run(8, undefined, still);
+    d.rec.signal({ t: "hidden" });
+    d.rec.signal({ t: "visible", seconds: 100 });
+    d.run(8, undefined, still);
+    expect(batches(d.rec)[0]!.idle).toBeUndefined();
+  });
+});
+
+describe("path", () => {
+  it("is the player's tile every five seconds, by area", () => {
+    const s = makeState();
+    const d = new Driver(s, makeSpec(), makeWorld({ field: { w: 100, h: 60 }, cave: { w: 40, h: 40 } }));
+    d.run(14, () => (d.me.x += 1 / 60));
+    s.areaId = "cave";
+    d.run(6);
+    const path = batches(d.rec)[0]!.path!;
+    expect(path.map((p) => [p.a, p.p.length])).toEqual([["field", 9], ["cave", 3]]);
+    const [t0, x0, y0, t1, x1] = path[0]!.p;
+    expect([t0, x0, y0]).toEqual([0, 10, 10]);
+    expect(t1! - t0!).toBe(5);
+    expect(x1! - x0!).toBe(5);
+  });
+
+  it("is thinned evenly to the limits and follows the vehicle", () => {
+    const areas = Object.fromEntries(["a", "b", "c", "d", "e", "f"].map((id) => [id, { w: 100, h: 60 }]));
+    const s = makeState({ areaId: "a" });
+    s.open = { region: "", menu: null, vehicle: { entity: 5, ref: "van" } } as unknown as NonNullable<typeof s.open>;
+    s.entities = [...s.entities, entity({ id: 5, kind: "vehicle", ref: "van", x: 50, y: 20 })];
+    const d = new Driver(s, makeSpec([], true), makeWorld(areas));
+    for (const a of Object.keys(areas)) {
+      s.areaId = a;
+      d.run(100);
+    }
+    const b = d.rec.take()!;
+    expect(TelemetryBatch.safeParse(b).success).toBe(true);
+    expect(b.path!.length).toBeLessThanOrEqual(TELEMETRY_LIMITS.pathAreas);
+    const points = b.path!.reduce((n, p) => n + p.p.length / 3, 0);
+    expect(points).toBe(TELEMETRY_LIMITS.pathPoints);
+    expect(b.path![0]!.p.slice(1, 3)).toEqual([50, 20]);
+  });
+});
+
+describe("what was used and what hurt", () => {
+  it("seconds per vehicle, uses per weapon, damage per source", () => {
+    const s = makeState();
+    s.open = { region: "", menu: null, vehicle: { entity: 5, ref: "van" } } as unknown as NonNullable<typeof s.open>;
+    s.entities = [...s.entities, entity({ id: 5, kind: "vehicle", ref: "van" }), entity({ id: 7, ref: "marsh_wolf", x: 40, y: 40 })];
+    const d = new Driver(s, makeSpec([], true));
+    d.run(6);
+    s.open!.vehicle = null;
+    d.run(2);
+    const swing = (id: number, weapon: string): SimEvent => ({ t: "attack", id, weapon, kind: "melee_swing", x: 0, y: 0, dir: 0, combo: 0 });
+    d.tick([swing(1, "pistol"), { t: "shoot", id: 90, variant: "pistol", x: 0, y: 0, dir: 0 }]);
+    d.tick([swing(1, "pistol"), swing(1, "bat"), swing(7, "marsh_wolf"), swing(1, "")]);
+    d.tick([{ t: "player_hurt", dmg: 3, x: 10, y: 10, src: 7 }, { t: "player_hurt", dmg: 2, x: 10, y: 10, src: 7 }]);
+    d.tick([{ t: "player_hurt", dmg: 4, x: 10, y: 10, src: 0 }]);
+    const [b] = batches(d.rec);
+    expect(b!.veh!.van).toBeCloseTo(6, 0);
+    expect(b!.wpn).toEqual({ pistol: 2, bat: 1 });
+    expect(b!.dmg).toEqual({ marsh_wolf: 5, unknown: 4 });
+  });
+
+  it("damage from the ground is named by the ground, and only the most used keys are kept", () => {
+    const tiles = new Array(100 * 60).fill(0);
+    tiles[10 * 100 + 10] = Tile.Hazard;
+    const d = new Driver(makeState(), makeSpec(), makeWorld({ field: { w: 100, h: 60, tiles } }));
+    d.run(1);
+    d.tick([{ t: "player_hurt", dmg: 1, x: 10.5, y: 10.5 }]);
+    for (let k = 0; k < 30; k++) for (let n = 0; n <= k; n++) d.tick([{ t: "attack", id: 1, weapon: `w${k}`, kind: "x", x: 0, y: 0, dir: 0, combo: 0 }]);
+    const [b] = batches(d.rec);
+    expect(b!.dmg).toEqual({ hazard: 1 });
+    expect(Object.keys(b!.wpn!)).toHaveLength(TELEMETRY_LIMITS.useKeys);
+    expect(b!.wpn!.w29).toBe(30);
+    expect(b!.wpn).not.toHaveProperty("w0");
   });
 });
 

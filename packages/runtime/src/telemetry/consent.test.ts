@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { browserSaysNo, loadTelemetryPref, setTelemetryPref, telemetryAllowed, TELEMETRY_PREF_KEY, type ConsentEnv } from "./consent";
+import { browserSaysNo, loadTelemetryPref, setTelemetryPref, telemetryAllowed, TELEMETRY_PREF_KEY, whyNotAllowed, type ConsentEnv } from "./consent";
 
 function memory(initial?: string) {
   const map = new Map<string, string>();
@@ -40,10 +40,20 @@ describe("telemetry consent", () => {
         const { storage } = memory(pref);
         const env: ConsentEnv = { ...sig.env, storage: () => storage };
         expect(browserSaysNo(env)).toBe(sig.says);
-        expect(telemetryAllowed(env)).toBe(!sig.says && pref !== "off");
+        expect(telemetryAllowed(env)).toBe(pref === "on" || (pref !== "off" && !sig.says));
       });
     }
   }
+
+  it("says why nothing is recorded", () => {
+    const asks = { doNotTrack: "1" };
+    const why = (navigator: ConsentEnv["navigator"], pref?: string) => whyNotAllowed({ navigator, storage: () => memory(pref).storage });
+    expect(why({})).toBeNull();
+    expect(why(asks)).toBe("browser");
+    expect(why(asks, "on")).toBeNull();
+    expect(why(asks, "off")).toBe("switched_off");
+    expect(why({}, "off")).toBe("switched_off");
+  });
 
   it("broken or missing storage means no stored choice", () => {
     expect(loadTelemetryPref({ storage: () => broken })).toBeNull();

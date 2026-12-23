@@ -57,13 +57,13 @@ export function byKey<T>(rec: Record<string, T>): [string, T][] {
   return Object.entries(rec).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
-export function stableJson(value: unknown): string {
-  return write(value, "") + "\n";
-}
-
 const INLINE = 100;
 
-function write(value: unknown, indent: string): string {
+export function stableJson(value: unknown, inline = INLINE): string {
+  return write(value, "", inline) + "\n";
+}
+
+function write(value: unknown, indent: string, inline: number): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value ?? null);
   const inner = indent + "  ";
   if (Array.isArray(value)) {
@@ -71,18 +71,18 @@ function write(value: unknown, indent: string): string {
     const flat = value.every((x) => x === null || typeof x !== "object");
     if (flat) {
       const one = `[${value.map((x) => JSON.stringify(x)).join(", ")}]`;
-      if (one.length + indent.length <= INLINE) return one;
+      if (one.length + indent.length <= inline) return one;
     }
-    return `[\n${value.map((x) => inner + write(x, inner)).join(",\n")}\n${indent}]`;
+    return `[\n${value.map((x) => inner + write(x, inner, inline)).join(",\n")}\n${indent}]`;
   }
   const entries = Object.entries(value as Record<string, unknown>).filter(([, v]) => v !== undefined);
   if (entries.length === 0) return "{}";
   const flat = entries.every(([, v]) => v === null || typeof v !== "object");
   if (flat) {
     const one = `{ ${entries.map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(", ")} }`;
-    if (one.length + indent.length <= INLINE) return one;
+    if (one.length + indent.length <= inline) return one;
   }
-  return `{\n${entries.map(([k, v]) => `${inner}${JSON.stringify(k)}: ${write(v, inner)}`).join(",\n")}\n${indent}}`;
+  return `{\n${entries.map(([k, v]) => `${inner}${JSON.stringify(k)}: ${write(v, inner, inline)}`).join(",\n")}\n${indent}}`;
 }
 
 export function dict<T>(): Record<string, T> {

@@ -26,7 +26,7 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 | `publish.ts` | `publishVersion`: the one function that makes the next published version of a game |
 | `references.ts` | Reference cards: loading, lazy back-fill, upkeep |
 | `republish.ts` | Re-verifying a stored game for a republish |
-| `telemetry.ts`, `playData.ts`, the `telemetryExport` files | The play-data route, the live copy the pipeline reads, the export ([docs/TELEMETRY.md](../../docs/TELEMETRY.md)) |
+| `telemetry.ts`, `playData.ts`, `playRoutes.ts`, `telemetryDocs.ts`, `telemetryProbe.ts`, the `telemetryExport` files | The play-data route, the live copy the pipeline reads, the owner's private play-data routes, the probe play, the export ([docs/TELEMETRY.md](../../docs/TELEMETRY.md)) |
 | `pipeline/` | The only import of `@gen/pipeline`, and the fixture pipeline |
 | `storage/` | `LocalStorage` (files under the data folder) and `AwsStorage` (one table and one bucket) |
 
@@ -34,7 +34,7 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 
 | Route | Does |
 |---|---|
-| `GET /api/health` | `ok`, storage, pipeline mode, whether an access code is set, the model choices, whether play data is on |
+| `GET /api/health` | `ok`, storage, pipeline mode, whether an access code is set, the model choices, whether play data is on, and how many play-data batches were stored, repeated and refused today and yesterday (`telemetryCounts`) |
 | `POST /api/jobs` | Intake inside the request. Answers with the design sheet's questions, or a refusal |
 | `GET /api/jobs/:id` | Status, stages, cost, the plan, the result. A job with no update for `STALE_JOB_MS` reads as failed; that time must stay above the worker's timeout in `infra/stack.yaml` |
 | `POST /api/jobs/:id/start` | Answers, notes, `mature`, `review`, `controls`. Returns the edit token, once |
@@ -45,7 +45,8 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 | `POST /api/games/:id/controls` | A creator's bindings as the game's own. The token is read from the `x-edit-token` header only |
 | `POST /api/games/:id/publish` | Publishes an old private draft |
 | `POST /api/games/:id/feedback`, `GET /api/feedback` | A player's stars and text; the private list |
-| `POST /api/telemetry` | One batch of anonymous play data |
+| `POST /api/telemetry` | One batch of anonymous play data. `204` stored, `200 { stored: false, why }` refused for a reason in `TELEMETRY_REFUSALS` |
+| `GET /api/play-data`, `GET /api/play-data/:id` | The owner's private play data: every game with plays, and one game's summary, traces and brief (the feedback key) |
 
 Job status is one of `questions`, `running`, `needs_shots`, `review`, `done`, `failed`. Types are in `packages/spec/src/api.ts`.
 
@@ -110,6 +111,8 @@ pnpm vitest run packages/server
 PIPELINE=fake pnpm --filter @gen/server dev     # the API on :8787
 pnpm lambda:build                               # Lambda bundles
 STORAGE=local pnpm --filter @gen/server telemetry:export
+pnpm --filter @gen/server telemetry:probe send --base <site> --ledger <file>   # a marked play through the site
+pnpm --filter @gen/server telemetry:probe check --dir <telemetry folder>       # fails when an earlier probe never arrived
 pnpm --filter @gen/server exec tsx scripts/republish.ts <game id> [--apply] [--sim]
 ```
 

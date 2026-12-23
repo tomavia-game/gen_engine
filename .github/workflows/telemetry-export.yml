@@ -1,7 +1,7 @@
 name: telemetry-export
 
-# Turns the raw play events kept privately in the table into the aggregate files under telemetry/
-# and commits them (docs/TELEMETRY.md). Runs daily, by hand, and when a dated line is appended to
+# Turns the raw play events kept privately in the table into the files under telemetry/ and commits
+# them (docs/TELEMETRY.md). Runs every four hours, by hand, and when a dated line is appended to
 # telemetry/export-request. The commit touches only telemetry/** and carries [skip ci].
 #
 # Main only. A run writes production's private state from the branch's telemetry/ folder, so a run
@@ -11,9 +11,12 @@ name: telemetry-export
 # The order is the safeguard: the files are pushed first, then the private writes, kept in an
 # outbox outside the checkout, are applied. A failed push leaves the private state where the
 # committed cursor is, so the next run makes the same export again and nothing is folded twice.
+#
+# A probe play is sent through the site first and looked for in the export at the end: the run
+# fails when one sent on an earlier day never arrived.
 on:
   schedule:
-    - cron: "17 5 * * *"
+    - cron: "17 */4 * * *"
   workflow_dispatch:
     inputs:
       resume:
@@ -28,17 +31,21 @@ on:
 
 permissions:
   contents: write # commits telemetry/** back to the branch
+  issues: write # one issue per game with a serious finding
 
 concurrency:
   group: telemetry-export
   cancel-in-progress: false
+
+env:
+  PROBE_BASE: ${{ vars.SITE_URL || 'https://gen-engine-ten.vercel.app' }}
 
 jobs:
   export:
     # main only (see the header).
     if: github.ref_name == 'main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       # The branch as it is when the job starts, not the commit that triggered the run: a run that
       # waited behind another export must see that export's commit, or it would make it again.
@@ -63,6 +70,20 @@ jobs:
           # An AWS error names resources by ARN; the account id must not reach a log or an annotation.
           mask-aws-account-id: true
 
+      # A failure here must not stop the export; the last step reports it.
+      - name: Send today's probe play through the site
+        id: probe
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          status=0
+          pnpm --filter @gen/server telemetry:probe send --base "$PROBE_BASE" --ledger "$GITHUB_WORKSPACE/telemetry/probe-sent.json" | tee probe.log || status=$?
+          grep -E '^(notice|warning):' probe.log | while IFS= read -r line; do
+            kind="${line%%:*}"; rest="${line#*: }"
+            echo "::${kind} title=Telemetry probe::${rest}"
+          done || true
+          exit "$status"
+
       - name: Export
         env:
           # Anything but main is a dry run.
@@ -71,6 +92,7 @@ jobs:
           TELEMETRY_PRIVATE_OUTBOX: ${{ runner.temp }}/telemetry-outbox.json
           # The dispatch input; empty on every other run.
           TELEMETRY_EXPORT_RESUME: ${{ github.event_name == 'workflow_dispatch' && inputs.resume || '' }}
+          TELEMETRY_SITE: ${{ env.PROBE_BASE }}
         run: |
           set -euo pipefail
           export STORAGE=aws
@@ -132,11 +154,44 @@ jobs:
             echo "::${kind} title=Telemetry export::${rest}"
           done || true
           if [ "$status" -ne 0 ]; then
-            echo "::error title=Telemetry export::the files are pushed but the private state was not (fully) applied; games with held play lose this run's batches, a game this run released loses all its held play at the next run, and the live copy is one run stale"
+            echo "::error title=Telemetry export::the files are pushed but the private state was not (fully) applied; the session guard and the owner's page are one run stale"
             exit "$status"
           fi
           # pnpm exits 0 when no package has the script, so a silent run is a failed run.
           if ! grep -q '^notice: applied ' apply.log; then
             echo "::error title=Telemetry export::the private state was not applied"
+            exit 1
+          fi
+
+      - name: Open or update one issue per game with a serious finding
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          status=0
+          pnpm --filter @gen/telemetry issues --dir "$GITHUB_WORKSPACE/telemetry" | tee issues.log || status=$?
+          grep -E '^(notice|warning):' issues.log | while IFS= read -r line; do
+            kind="${line%%:*}"; rest="${line#*: }"
+            echo "::${kind} title=Play data issues::${rest}"
+          done || true
+          exit "$status"
+
+      - name: Check that earlier probe plays arrived
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          status=0
+          pnpm --filter @gen/server telemetry:probe check --dir "$GITHUB_WORKSPACE/telemetry" | tee check.log || status=$?
+          grep -E '^(notice|warning):' check.log | while IFS= read -r line; do
+            kind="${line%%:*}"; rest="${line#*: }"
+            echo "::${kind} title=Telemetry probe::${rest}"
+          done || true
+          if [ "$status" -ne 0 ]; then
+            echo "::error title=Telemetry probe::a probe play sent on an earlier day never reached the export: the path from the play page to telemetry/ is broken"
+            exit "$status"
+          fi
+          if [ "${{ steps.probe.outcome }}" != "success" ]; then
+            echo "::error title=Telemetry probe::today's probe play could not be sent: the site or the API refused it"
             exit 1
           fi
