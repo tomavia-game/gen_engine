@@ -83,7 +83,7 @@ The sender is the leftmost `X-Forwarded-For` entry, so a caller who talks to the
 2. **Exports.** Reads the batches that arrived since the last run and are older than the settle window (three minutes), checks each against its game's closed set, and writes the files below.
 3. **Commits `telemetry/`** in one commit.
 4. **Applies the private state** (the session guard, the live copy the servers read, the owner's documents) from an outbox, only after the commit is pushed. A run that fails before the push changes nothing private, so the next run reads the same batches again. A run that fails after it is repeated safely: the outbox is applied again in full.
-5. **Opens or updates issues** (`pnpm --filter @gen/telemetry issues`): one issue per game with a serious finding, found again by a marker in its body and never duplicated, its body the brief, labelled `play-data`; closed when the finding is gone.
+5. **Opens or updates issues** (`pnpm --filter @gen/telemetry issues`): one issue per game with a serious finding, found again by a marker in its body and never duplicated, its body the brief, labelled `play-data`; closed when the finding is gone. The step is a dry run that lists what it would do until the repository variable `PLAY_DATA_ISSUES` is `1`, because the repository is public and an issue quotes the game's title and objective lines.
 6. **Checks the probes** (`telemetry:probe check`): every probe play sent on an earlier day must be in the probe file. If one is missing, or today's could not be sent, the run fails.
 
 ```
