@@ -63,9 +63,9 @@ Real lines from generated games, then what they should have been.
 - A person pointing the way.
   Before: "Head on to the Frozen Pier next, darling inspector. I never left my room, you know."
   After: "I never left my room. Ask the porter."
-- Intro, three lines.
+- Intro: three lines become one.
   Before: "Odile Crane's pearl necklace vanished in the blizzard. Reach the Long Table in the Dining Room and accuse the thief." / "Start in the Hotel Lobby. Talk to Odile Crane at the Front Desk." / "The snow has cut off the hotel, so the thief is still inside."
-  After, one line: "The pearls went missing in the blizzard. Nobody has left the hotel."
+  After: "The pearls went missing in the blizzard. Nobody has left the hotel."
 - Banner.
   Before: "Frozen Pier: Snow Gulls swoop here. Felix Dunn is by the Old Lighthouse."
   After: "Frozen Pier"
