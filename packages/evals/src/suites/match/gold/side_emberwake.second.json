@@ -9,7 +9,7 @@
     "chr_knight_pim",
     "chr_shadow_knight"
    ],
-   "why": "Small Knight has the plume and short sword, while Shadow Knight still reads as a chibi armored knight."
+   "why": "Small Knight matches the chibi armour and red plume, while Shadow Knight still reads as a chibi knight despite its greatsword and lack of a stated plume."
   },
   "enemy:frost_mite": {
    "ok": [
@@ -81,7 +81,7 @@
     "itm_flame_key",
     "itm_gold_key"
    ],
-   "why": "The Flame Key has the identifying flame emblem, while the ornate Gold Key offers a plausible brass-key silhouette."
+   "why": "Flame Key has the defining flame-shaped bow, while Gold Key offers a fitting ornate metal silhouette with a gem in place of the emblem."
   },
   "item:heart_berry": {
    "ok": [
@@ -162,6 +162,14 @@
     "weapon:watch_blade",
     "weapon:ember_shot",
     "proj:ember_shot"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "promptHash": "6f306b6565959e7b835ccd6c851a45932abca277582f76141dea4b28ac2fad4e",
+   "slots": [
+    "player",
+    "item:beacon_key"
    ]
   }
  ]

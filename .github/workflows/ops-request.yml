@@ -1,28 +1,23 @@
 name: ops-request
 
-# Maintenance on the live data, requested by changing infra/ops-request.json on v1.
-# There is no admin API yet; this is how a game is removed from the live table and bucket.
+# Maintenance on the live data, requested by changing infra/ops-request.json on v1 or main.
 #
 #   { "note": "why", "deleteGames": ["<game id>", ...], "publishDrafts": "dry-run" }
 #
-# Each deleted game loses its table record (so it leaves the gallery and its link stops
-# working) and every object under games/<id>/ in the bucket.
-#
 # Only what CHANGED in the pushed file compared with the commit before is acted on
-# (infra/ops-plan.mjs), so a line left over from an earlier request never runs again.
+# (infra/ops-plan.mjs), so a key left over from an earlier request never runs again.
 # The AWS keys are given only to the steps that call AWS, never to the install or to an action.
 #
-# "publishDrafts" (optional; absent = nothing happens) handles the private drafts made before
-# every finished game was published automatically: "dry-run" lists them, "apply" publishes
-# them all into the gallery and needs "publishDraftsCount": the number the dry run printed, and a list of game ids publishes only those
-# (packages/server/scripts/publish-drafts.ts; docs/OPERATIONS.md, "Old drafts").
-#
-# "republish" (optional): a list of game ids (or "all" for a check of every published game,
-# which never publishes) to verify again on the current build and, when
-# proved, publish as their next version; "republishApply": true does it, otherwise it is a
-# dry run (packages/server/scripts/republish.ts; docs/OPERATIONS.md, "Republishing a game").
-# "republishSim": true with a list (never with "all") verifies and publishes those games at the
-# current simulation version, their numbers never made harder.
+# deleteGames     each game loses its table record, its reference card and every object under
+#                 games/<id>/ in the bucket
+# publishDrafts   "dry-run" lists the old private drafts; "apply" publishes them all and needs
+#                 "publishDraftsCount", the number the dry run printed; a list of game ids
+#                 publishes only those (packages/server/scripts/publish-drafts.ts)
+# republish       a list of game ids, or "all" for a check of every published game that never
+#                 publishes: verified again on the current build; "republishApply": true publishes
+#                 what is proved (packages/server/scripts/republish.ts)
+# republishSim    true with a list, never with "all": brings those games to the current simulation
+#                 version, their numbers never made harder
 on:
   push:
     branches: [v1, main]

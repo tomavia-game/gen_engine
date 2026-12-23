@@ -288,7 +288,7 @@ const EVENT_ROWS: Row[] = [
   ...(["bought", "income"] as const).map((s) => ev("property", s, { ...NW4, open3d: S(CITY3, /o\?\.properties/, "the property sign turns owned"), audio: A, hud: S(CITYH, /propert/, "the property prompt and bank") })),
   ev("busted", null, { ...NW4, audio: A, hud: H }),
   ev("sell", null, { ...NW4, audio: A, hud: S("ui/open/flesh/CitySell.tsx", /shop_sell/, "the sell list updates") }),
-  ...(["show", "done"] as const).map((s) => ev("lesson", s, { ...NW4, audio: A, hud: S(CLARH, /state\.open\?\.tutorial/, "the lesson card") })),
+  ...(["show", "done"] as const).map((s) => ev("lesson", s, { ...NW4, audio: A, hud: S(CLARH, /useScreen\(\)\.lesson/, "the lesson card") })),
 ];
 
 const WPLAN3 = "render3d/open/wreckPlan.ts", FX3F = "render3d/fx.ts";

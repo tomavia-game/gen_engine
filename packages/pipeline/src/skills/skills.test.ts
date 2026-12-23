@@ -1,26 +1,62 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { findProtectedNames } from "@gen/design";
+import { TEXT_LIMITS, textTells, wordCount } from "@gen/spec";
 import { BUNDLE_FILE, readSkillsDir } from "./files";
 import { allSkills, getSkill, skillsBlock } from "./index";
 import { parseSkill, renderBundle } from "./source";
 import { OPEN_STAGE_SKILLS, PROMPT_STAGES, STAGE_SKILLS, stageSkills } from "../prompts/skills";
+
+const WRITING_SKILLS = [
+  "writing-objectives", "writing-briefings", "writing-directive-dialogue", "writing-feedback-text", "writing-item-and-ability-text", "writing-endings",
+] as const;
+
+function quotedExamples(body: string, side: "Before" | "After"): string[] {
+  const line = new RegExp(`^\\s*(?:- )?${side}(?: \\([^)]*\\))?: "([^"]*)"$`, "gm");
+  return [...body.matchAll(line)].map((m) => m[1]!);
+}
 
 describe("skills bundle", () => {
   it("matches skills/*/SKILL.md (run `pnpm --filter @gen/pipeline skills` after editing a skill)", () => {
     expect(readFileSync(BUNDLE_FILE, "utf8")).toBe(renderBundle(readSkillsDir()));
   });
 
-  it("has the writing skills with descriptions, bodies and before-and-after examples", () => {
-    const names = allSkills().map((s) => s.name);
-    for (const n of ["plain-game-language", "writing-objectives", "writing-briefings", "writing-directive-dialogue", "writing-feedback-text", "writing-item-and-ability-text", "writing-endings"]) {
-      expect(names).toContain(n);
+  it("has the house skill and the six writing skills with descriptions, rules and before-and-after examples", () => {
+    for (const n of ["plain-game-language", ...WRITING_SKILLS]) {
       const s = getSkill(n);
-      expect(s.description.length).toBeGreaterThan(40);
-      expect(s.body).toMatch(/## Hard rules/);
-      expect(s.body).toMatch(/## Checklist/);
-      expect((s.body.match(/^\s*After/gm) ?? []).length).toBeGreaterThanOrEqual(3);
+      expect(s.description.length, n).toBeGreaterThan(40);
+      expect(s.body, n).toMatch(/^## (?:Rules|Titles|Who says what)$/m);
+      expect(s.body, n).toMatch(/^## Before and after$/m);
+      expect(quotedExamples(s.body, "Before").length, n).toBeGreaterThanOrEqual(4);
+      expect(quotedExamples(s.body, "After").length, n).toBeGreaterThanOrEqual(4);
     }
+    expect(getSkill("plain-game-language").body).toMatch(/## Checklist/);
+  });
+
+  it("writes every After line of a writing skill as one quoted line, so the checks below read it", () => {
+    for (const n of ["plain-game-language", ...WRITING_SKILLS]) {
+      const { body } = getSkill(n);
+      expect(quotedExamples(body, "After").length, n).toBe((body.match(/^\s*(?:- )?After\b/gm) ?? []).length);
+    }
+  });
+
+  it("shows After lines that keep the house voice", () => {
+    for (const s of allSkills()) {
+      for (const line of quotedExamples(s.body, "After")) {
+        expect(textTells(line), `${s.name}: ${line}`).toEqual([]);
+        expect(wordCount(line), `${s.name}: ${line}`).toBeLessThanOrEqual(TEXT_LIMITS.lean.byKind.dialogue.words);
+      }
+    }
+  });
+
+  it("quotes nothing from the game the owner judges the variants on", () => {
+    for (const s of allSkills()) {
+      for (const name of ["Rosa Quill", "Dry Gulch", "Cornelius Vane", "Wade Cutter"]) expect(`${s.description}\n${s.body}`, s.name).not.toContain(name);
+    }
+  });
+
+  it("keeps each writing skill short", () => {
+    for (const n of WRITING_SKILLS) expect(getSkill(n).body.split(/\s+/).length, n).toBeLessThanOrEqual(520);
   });
 
   it("has the open-world design skills, each loaded by at least one stage of an open world", () => {

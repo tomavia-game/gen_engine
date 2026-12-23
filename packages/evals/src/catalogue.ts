@@ -41,13 +41,6 @@ const commonOf = (suite: SuiteId): MetricDef[] => {
   return main ? COMMON_METRICS.map((m) => ({ ...m, scope: main })) : COMMON_METRICS;
 };
 
-const SHIPPED_NOT_RANKED = {
-  notRankedFor: ["lineup-claude", "lineup-openai"],
-  notRankedWhy: "the games that did not ship were stopped by an engine fault, so shipping is not compared (see the limits)",
-};
-const gamesCaveat = (suite: SuiteId, defs: MetricDef[]): MetricDef[] =>
-  suite === "games" ? defs.map((m) => (m.id === "ok" || m.id === "shipped" ? { ...m, ...SHIPPED_NOT_RANKED } : m)) : defs;
-
 export const SHIPPED_ONLY: Partial<Record<SuiteId, readonly string[]>> = { games: gamesShippedOnly };
 
 export const shippedOnlyDefs = (suite: SuiteId): MetricDef[] => {
@@ -72,7 +65,7 @@ const withCommonBlock = (suite: SuiteId, defs: MetricDef[]): MetricDef[] => {
   return [...plain, ...common];
 };
 
-export const metricsOf = (suite: SuiteId): MetricDef[] => withCommonBlock(suite, gamesCaveat(suite, [...commonOf(suite), ...SUITE_METRICS[suite], ...judgedMetrics(suite)]));
+export const metricsOf = (suite: SuiteId): MetricDef[] => withCommonBlock(suite, [...commonOf(suite), ...SUITE_METRICS[suite], ...judgedMetrics(suite)]);
 
 export const summariseSuite = (suite: SuiteId, items: EvalItem[]): Record<string, Stat> => summariseWith(metricsOf(suite), items, SUITE_PLANS[suite]);
 

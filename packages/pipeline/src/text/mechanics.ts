@@ -1,4 +1,4 @@
-import { inPlace, splitSentences, type BuiltWorld, type GameSpec, type Issue } from "@gen/spec";
+import { inPlace, splitSentences, writtenTextStyle, type BuiltWorld, type GameSpec, type Issue } from "@gen/spec";
 import { collectText, mechanicMessage, mechanicPromiseHits, namesPhrase, plainTextIssues, startsWithVerb, type MechanicHit, type MechanicKind } from "@gen/verify";
 import { buildWorld } from "@gen/worldgen";
 import { clip } from "../util/text";
@@ -149,7 +149,7 @@ export function repairMechanicPromises(
         if (k === 0) firstDropped = true;
       }
       let text = kept.join(" ").trim();
-      if (dropped && isQuestDesc && (firstDropped || text.length < 40)) {
+      if (dropped && isQuestDesc && !writtenTextStyle(spec) && (firstDropped || text.length < 40)) {
         const quest = spec.quests[Number(/\d+/.exec(path)![0])]!;
         const room = (max.get(path) ?? 200) - (text ? text.length + 1 : 0);
         const lead = room >= 40 ? questSummary(spec, quest, room) : "";

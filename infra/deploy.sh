@@ -13,11 +13,9 @@
 #                REVISIONS ("0" switches revising games off)
 #                SUBQ_API_KEY: the SubQ key that switches the "savant" model choice on
 #                SUBQ_OFF=1:   clear the stored SubQ key (switches Savant off)
-# Parameters left unset keep their current stack value (or the template default).
-# For the SubQ key that means: SUBQ_API_KEY set -> Savant on with that key; unset or empty
-# -> the stack keeps whatever key it had (off on a first deploy); SUBQ_OFF=1 with no key ->
-# the key is cleared and Savant is off. The deploy workflow sets SUBQ_OFF=1 whenever the
-# repository secret is absent, so in CI Savant is on exactly when the secret exists.
+# Parameters left unset keep their current stack value (or the template default). An unset
+# SUBQ_API_KEY keeps the stored key; SUBQ_OFF=1 clears it. The deploy workflow sets SUBQ_OFF=1
+# whenever the repository secret is absent, so in CI Savant is on exactly when the secret exists.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -100,8 +98,7 @@ run aws cloudformation package \
   --output-template-file "$TMP/packaged.yaml" >/dev/null
 
 # Parameter overrides as Key=Value arguments. Unset or empty variables are skipped,
-# so the stack keeps its current value. (The CI runner is ephemeral and GitHub
-# masks secrets in logs; the CLI's JSON-file form for this flag varies by version.)
+# so the stack keeps its current value.
 PARAMS=()
 add_param() { # <ParameterKey> <ENV_NAME>
   local value="${!2:-}"

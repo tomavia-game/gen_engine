@@ -1,11 +1,12 @@
 import {
-  REVISION_LIMITS, TEST_PLAYER, bossInSentence, capChangeLines, parseSpec, placeInSentence, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput, type VerifyReport,
+  REVISION_LIMITS, TEST_PLAYER, bossInSentence, capChangeLines, parseSpec, placeInSentence, writtenTextStyle, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput, type VerifyReport,
 } from "@gen/spec";
 import { decompile } from "../compile/decompile";
 import { keepHud } from "../compile/hud";
 import { CostMeter } from "../providers/cost";
 import { createModels, timeProfile } from "../providers/router";
 import { markMature, normaliseThemes, themesFromKeywords, withContentPolicy, type ContentPolicy } from "../prompts/mature";
+import { withTextStyle } from "../prompts/voice";
 import { contentReview } from "../stages/review";
 import { finishGame } from "../finish";
 import { build, verifyAndRepair, type RepairResult } from "../stages/repair";
@@ -91,7 +92,7 @@ function prepare(input: RevisionInput, host: PipelineHost, deps: RunDeps) {
   const themes = normaliseThemes([...had, ...asked]);
   const policy: ContentPolicy = { themes, mature: !!input.mature && themes.length > 0 };
   if (policy.mature) axes = { ...axes, mature: true };
-  const models = withContentPolicy(baseModels, policy);
+  const models = withTextStyle(withContentPolicy(baseModels, policy), writtenTextStyle(spec));
   const earlier = (input.earlier ?? []).map((e) => e.trim()).filter(Boolean);
   let lastPct = 0;
   const run: Run = {
@@ -115,7 +116,7 @@ function prepare(input: RevisionInput, host: PipelineHost, deps: RunDeps) {
 
 export function sectionsOf(spec: GameSpec): Sections {
   const d = decompile(spec);
-  return { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}), sim: d.sim, runs: d.runs, hud: d.hud };
+  return { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}), sim: d.sim, runs: d.runs, hud: d.hud, text: d.text };
 }
 
 function capLines(ordinary: string[], always: string[] = []): string[] {

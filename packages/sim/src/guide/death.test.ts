@@ -26,7 +26,7 @@ describe("death line", () => {
     run(g, 2);
     knockDown(g, spawnEnemy(g, "mill_rat", g.player.x + 2, g.player.y, false)!);
     expect(g.state.mode).toBe("dead");
-    expect(g.state.deathText).toBe("A Mill Rat knocked you down on the Marsh Road. Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can.");
+    expect(g.state.deathText).toBe("A Mill Rat knocked you down on the Marsh Road. Strike between its attacks.");
     expect(g.state.deathText).not.toContain("Unread");
   });
 
@@ -34,7 +34,7 @@ describe("death line", () => {
     const g = inRegion("marsh_road");
     run(g, 2);
     knockDown(g, spawnEnemy(g, "paper_wraith", g.player.x + 4, g.player.y, false)!, "shot");
-    expect(g.state.deathText).toMatch(/^A Paper Wraith shot you down on the Marsh Road\. Watch for its aim line/);
+    expect(g.state.deathText).toMatch(/^A Paper Wraith shot you down on the Marsh Road\. Step off its aim line/);
   });
 
   it("keeps the model's lose text in the region of the boss it names while that boss's fight is on", () => {

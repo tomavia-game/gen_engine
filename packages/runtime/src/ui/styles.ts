@@ -398,6 +398,10 @@ const guidance = css`
 /* waypoint */
 .gx-wp{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;transition:opacity .2s ease;z-index:0;--gx-wp:#ffd23f}
 .gx-wp[data-mode="none"]{visibility:hidden}
+.gx-wp[data-pulse="1"] .gx-wp-pin{animation:gx-wppulse .7s ease-in-out infinite}
+.gx-wp[data-pulse="1"] .gx-wp-arrow{animation:gx-wpglow .7s ease-in-out infinite}
+@keyframes gx-wppulse{0%,100%{transform:scale(1);filter:none}50%{transform:scale(1.45);filter:drop-shadow(0 0 .5em var(--gx-wp))}}
+@keyframes gx-wpglow{0%,100%{filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}50%{filter:drop-shadow(0 0 .7em var(--gx-wp)) brightness(1.5)}}
 .gx-wm{--gx-wp:#ff5a4a;font-size:.72em}
 .gx-wp-pin,.gx-wp-arrow{position:absolute;display:none}
 .gx-wp[data-mode="on"] .gx-wp-pin{display:block}

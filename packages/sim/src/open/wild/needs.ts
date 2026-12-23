@@ -68,12 +68,12 @@ function announce(g: Game, need: "hunger" | "warmth", v: number): void {
 export function needText(g: Game, need: "hunger" | "warmth", state: "low" | "empty"): string {
   if (need === "warmth") {
     return state === "empty"
-      ? "You are freezing and losing health. Stand by a fire or a torch, or go indoors."
-      : "You are getting cold. Stand by a fire or a torch, or go indoors.";
+      ? "Freezing: you are losing health. Find a fire or go indoors."
+      : "Cold. Find a fire or go indoors.";
   }
   const held = bestFood(g);
   const what = held ? `Eat your ${held.name} with {item}.` : `${foodHow(g)}, then eat it with {item}.`;
-  return state === "empty" ? `You are starving and losing health. ${what}` : `You are hungry. ${what}`;
+  return state === "empty" ? `Starving: you are losing health. ${what}` : `Hungry. ${what}`;
 }
 
 function foodHow(g: Game): string {

@@ -24,7 +24,10 @@ describe("intro pager (#30)", () => {
         intro: ["Ring the three bells to wake the valley", "The valley sleeps.", "", "the valley sleeps!", "Start at the mill."],
       },
     };
-    expect(introLines(spec)).toEqual(["The valley sleeps.", "Start at the mill."]);
+    expect(introLines(spec, 3)).toEqual(["The valley sleeps.", "Start at the mill."]);
+    expect(introLines(spec)).toEqual(["The valley sleeps."]);
+    expect(introLines({ ...spec, meta: { ...spec.meta, text: { voice: "plain", density: "bare" } } })).toEqual([]);
+    expect(introLines({ ...spec, meta: { ...spec.meta, text: { voice: "plain", density: "full" } } })).toEqual(["The valley sleeps.", "Start at the mill."]);
     const restated: GameSpec = {
       ...top,
       text: {
@@ -37,8 +40,8 @@ describe("intro pager (#30)", () => {
         ],
       },
     };
-    expect(introLines(restated)).toEqual(["Varg holds the Bandit Hideout east of Brightvale Village.", "Start at the Village Square."]);
-    const lines = introLines(top);
+    expect(introLines(restated, 3)).toEqual(["Varg holds the Bandit Hideout east of Brightvale Village.", "Start at the Village Square."]);
+    const lines = introLines(top, 3);
     expect(new Set(lines.map((l) => l.toLowerCase())).size).toBe(lines.length);
   });
 });

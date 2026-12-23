@@ -4,6 +4,7 @@ import type { HudProps, HudStore, InputKind, InputSource, SaveAccess } from "../
 import type { GameInput } from "../input/dom";
 import type { Notices } from "./notices";
 import type { KitRuntime } from "./kits/runtime";
+import type { Director } from "./director";
 
 export interface HudCtx {
   spec: GameSpec;
@@ -14,6 +15,7 @@ export interface HudCtx {
   kind: InputKind;
   view: View;
   notices: Notices;
+  director?: Director;
   relevant: number;
   paused: boolean;
   send(cmd: UiCommand): void;

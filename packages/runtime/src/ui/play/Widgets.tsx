@@ -8,6 +8,7 @@ import { activeQuests, nextStep, questLine } from "../objectives";
 import { resolveSlot } from "../assets";
 import { SpriteImg } from "../SlotImage";
 import { ItemIcon } from "./Status";
+import { useDirector } from "../screenText";
 
 export function pickQuests(quests: readonly QuestView[], flash: Record<string, number>, sides = 2): QuestView[] {
   const all = activeQuests(quests, flash);
@@ -38,9 +39,12 @@ function NextLine({ instruction, reason }: { instruction: string; reason: string
 
 export function QuestTracker(): ReactElement | null {
   const { state, notices } = useHud();
-  const shown = pickQuests(state.quests, notices.questFlash);
+  const director = useDirector();
+  const scr = director.screen(state);
+  const shown = pickQuests(state.quests, notices.questFlash, director.policy.tracker.side);
   const step = nextStep(state);
   if (!shown.length && !step) return null;
+  const lines = new Map([scr.tracker, ...scr.side].filter((x) => x && x.quest).map((x) => [x!.quest, x!]));
   const now = performance.now();
   const hasMain = shown.some((q) => q.main);
   return (
@@ -48,21 +52,23 @@ export function QuestTracker(): ReactElement | null {
       {!hasMain && step ? (
         <div className="gx-chip gx-quest is-main">
           <div className="gx-quest-title"><Icon name="flag" />Next</div>
-          <div className="gx-quest-text">{step.instruction}</div>
-          {step.reason ? <div className="gx-next-why">{step.reason}</div> : null}
+          <div className="gx-quest-text">{scr.tracker?.line || step.instruction}</div>
+          {(scr.tracker ? scr.tracker.why : step.reason) ? <div className="gx-next-why">{scr.tracker ? scr.tracker.why : step.reason}</div> : null}
         </div>
       ) : null}
       {shown.map((q) => {
         const at = notices.questFlash[q.id] ?? 0;
         const flash = at > 0 && now - at < 2000;
-        const detour = q.main && step?.detour;
+        const t = lines.get(q.id);
+        const detour = q.main && step?.detour && (!t || !!t.next);
         return (
           <div
             key={`${q.id}:${flash ? at : 0}`}
             className={`gx-chip gx-quest${q.main ? " is-main" : " is-side"}${flash ? " is-flash" : ""}${detour ? " is-blocked" : ""}`}
           >
-            <div className="gx-quest-title"><Icon name={q.main ? "flag" : "scroll"} /><span>{q.title}</span></div>
-            <div className="gx-quest-text">{questLine(q)}</div>
+            {!t || t.title ? <div className="gx-quest-title"><Icon name={q.main ? "flag" : "scroll"} /><span>{q.title}</span></div> : null}
+            <div className="gx-quest-text">{t?.line || questLine(q)}</div>
+            {t && !t.next && t.why ? <div className="gx-next-why">{t.why}</div> : null}
             <Progress q={q} />
             {detour && step ? <NextLine instruction={step.instruction} reason={step.reason} /> : null}
           </div>

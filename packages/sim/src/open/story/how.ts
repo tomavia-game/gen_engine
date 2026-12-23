@@ -4,13 +4,13 @@ import { registerHow } from "../../guide/registry";
 const canSneak = (h: HowCtx) => h.g.has("sneak");
 
 function tail(h: HowCtx): string {
-  const sneak = canSneak(h) ? " Press {sneak} to sneak." : "";
-  return `Keep them in sight but not too close: keep the dot on the gauge inside its band.${sneak} Keep out of their sight cone.`;
+  const sneak = canSneak(h) ? " {sneak} to sneak." : "";
+  return `Keep the dot inside the band. Stay out of their cone.${sneak}`;
 }
 
 function spotted(h: HowCtx): string {
-  if (h.driving) return "Do not let them see you: keep out of the cones on the ground.";
-  return canSneak(h) ? "Press {sneak} to sneak, and keep out of the cones on the ground." : "Keep out of the cones on the ground: they show where they look.";
+  if (h.driving) return "Stay out of the cones on the ground.";
+  return canSneak(h) ? "Stay out of the cones. {sneak} to sneak." : "Stay out of the cones on the ground.";
 }
 
 export function registerStoryHow(): void {

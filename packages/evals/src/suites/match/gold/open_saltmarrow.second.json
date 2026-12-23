@@ -8,7 +8,7 @@
    "ok": [
     "chr_m_courier"
    ],
-   "why": "The cap, bomber jacket and messenger bag make her immediately recognizable as the courier."
+   "why": "The cap, red bomber jacket and messenger bag identify the young woman as the courier."
   },
   "enemy:watch_officer": {
    "ok": [
@@ -50,10 +50,9 @@
   },
   "enemy:gull_deckhand": {
    "ok": [
-    "enm_m_dock_bruiser",
-    "enm_fb_heavy_thug"
+    "enm_m_dock_bruiser"
    ],
-   "why": "The dock bruiser's hooked work tool fits best, while the tattooed heavy also reads as burly gang muscle."
+   "why": "The burly build, rain slicker and cargo hook identify a dockside gang fighter even though the hook replaces the crowbar."
   },
   "enemy:gull_hook": {
    "ok": [
@@ -71,7 +70,7 @@
    "ok": [
     "enm_m_gang_shooter"
    ],
-   "why": "The sunglasses, suit and pistol-firing pose match, and the suit can be recoloured."
+   "why": "The sunglasses and pistol-firing pose match the shooter, and the suit can be recoloured purple."
   },
   "proj:nightjar_shooter": {
    "ok": [
@@ -115,7 +114,7 @@
     "chr_m_mechanic",
     "npc_mechanic"
    ],
-   "why": "Both have the oil stains and wrench, but the older mechanic also has Rook's grey beard."
+   "why": "Both mechanics have oil stains and a wrench, but the older mechanic also matches Rook’s grey beard and overalls."
   },
   "npc:dix_halloran": {
    "ok": [
@@ -133,7 +132,7 @@
    "ok": [
     "chr_m_dockworker"
    ],
-   "why": "The nervous young worker wears both Ines’s hi-vis vest and knit beanie."
+   "why": "The hi-vis vest, knit beanie and nervous expression match the young harbor witness."
   },
   "npc:benny_quill": {
    "ok": [
@@ -145,7 +144,7 @@
    "ok": [
     "chr_m_businesswoman"
    ],
-   "why": "The tailored blazer and phone at her ear convey Vesper’s sharp financial-fixer look despite the shorter coat."
+   "why": "The tailored blazer and phone-at-ear pose suit Vesper as a sharp financial operator despite the shorter coat."
   },
   "item:chits": {
    "ok": [
@@ -196,7 +195,7 @@
     "itm_car_keys_plain",
     "itm_vehicle_key_token"
    ],
-   "why": "All three read as vehicle keys, with the red car-key ring matching most closely."
+   "why": "The red-ringed car keys match directly, while the plain car keys and tagged ignition key remain recognizable as vehicle keys."
   },
   "item:ledger": {
    "ok": [
@@ -425,6 +424,19 @@
     "weapon:shotgun",
     "weapon:firebomb",
     "weapon:watch_carbine"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "promptHash": "98d9cc630a1e501a516141945a272cd3b888d53b5503b9dcbbfb3edf3135eec7",
+   "slots": [
+    "player",
+    "enemy:gull_deckhand",
+    "enemy:nightjar_shooter",
+    "npc:rook_tamsin",
+    "npc:ines_larkspur",
+    "npc:vesper_kade",
+    "item:racer_title"
    ]
   }
  ]

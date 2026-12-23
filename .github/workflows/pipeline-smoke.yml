@@ -1,14 +1,16 @@
 name: pipeline-smoke
 
 # Runs the generation pipeline with the real Claude models for the prompts in
-# packages/pipeline/smoke-request and commits one compact result per prompt to
-# packages/pipeline/smoke-results/ on the same branch. Edit the request file
-# and push to start a run.
+# packages/pipeline/smoke-request and commits one result per prompt to
+# packages/pipeline/smoke-results/ on the same branch.
 #
-# The request file travels with every merge, so a request says which branch it is for: a line
-# "@branch <branch name>". On any other branch the workflow starts, sees the request is not its
-# own, and runs nothing (no model call). Without this, a merge that carried a request started the
-# same paid prompts on every branch that merged it (2026-12-14).
+# THIS SPENDS MONEY. The request file travels with every merge, so a request names its branch with
+# "@branch <branch name>"; on any other branch the workflow starts and runs nothing.
+#
+# Other lines of the request file: "@probe [model]" checks which authoring schemas strict decoding
+# accepts; "@env MODEL_PRESET=savant" runs the prompts after it on SubQ Savant; "@out <folder>" puts
+# their results in that folder of smoke-results; "@concurrency N" sets how many prompts run at once
+# (default 2; use 1 for open worlds).
 on:
   push:
     branches: [v1-pipeline, fixing_text-pipeline, reliability, openworld, claude/cool-pascal-05g0qz]
@@ -26,7 +28,6 @@ concurrency:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    # A fleshed-out open world takes about six minutes; ten prompts one at a time need more than an hour.
     timeout-minutes: 90
     steps:
       - name: Check required secrets
@@ -86,7 +87,6 @@ jobs:
         working-directory: packages/pipeline
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        # A line "@probe [model]" in the request file checks which authoring schemas strict decoding accepts.
         run: |
           mkdir -p smoke-results
           grep '^@probe' smoke-request | while read -r _ model; do
@@ -99,11 +99,8 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          # Optional: "@env MODEL_PRESET=savant" in the request file runs the prompts after it on SubQ Savant.
           SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
         # Results are written even when prompts fail; the script exits non-zero only on a crash.
-        # A line "@concurrency N" in the request file sets how many prompts run at once (default 2). Use 1 for
-        # open worlds: their playtests hold the process for tens of seconds, which stalls the other job's model calls.
         run: |
           conc="$(grep -m1 '^@concurrency' smoke-request | awk '{print $2}')"
           npx tsx scripts/smoke.ts smoke-request smoke-results "${conc:-${SMOKE_CONCURRENCY:-2}}"

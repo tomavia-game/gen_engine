@@ -1,0 +1,336 @@
+{
+  "scores": {
+    "backdrop-r3": {
+      "A": {
+        "style": 3,
+        "readability": 4,
+        "faithfulness": 3
+      },
+      "B": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 5
+      },
+      "C": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "D": {
+        "style": 3,
+        "readability": 4,
+        "faithfulness": 2
+      },
+      "E": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 4
+      }
+    },
+    "boss-r3": {
+      "A": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 5
+      },
+      "B": {
+        "style": 3,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "C": {
+        "style": 3,
+        "readability": 3,
+        "faithfulness": 3
+      },
+      "D": {
+        "style": 3,
+        "readability": 4,
+        "faithfulness": 3
+      },
+      "E": {
+        "style": 3,
+        "readability": 4,
+        "faithfulness": 4
+      }
+    },
+    "character-r3": {
+      "A": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 5
+      },
+      "B": {
+        "style": 3,
+        "readability": 4,
+        "faithfulness": 3
+      },
+      "C": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 4
+      },
+      "D": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "E": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 3
+      }
+    },
+    "edit-hero-hurt-r3": {
+      "A": {
+        "style": 5,
+        "readability": 4,
+        "faithfulness": 3
+      },
+      "B": {
+        "style": 5,
+        "readability": 4,
+        "faithfulness": 4
+      }
+    },
+    "edit-hero-tell-r3": {
+      "A": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 5
+      },
+      "B": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 5
+      }
+    },
+    "edit-jar-hurt-r3": {
+      "A": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 3
+      },
+      "B": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 5
+      }
+    },
+    "edit-jar-tell-r3": {
+      "A": {
+        "style": 5,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "B": {
+        "style": 5,
+        "readability": 3,
+        "faithfulness": 3
+      }
+    },
+    "edit-wolf-hurt-r3": {
+      "A": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "B": {
+        "style": 5,
+        "readability": 3,
+        "faithfulness": 3
+      }
+    },
+    "edit-wolf-tell-r3": {
+      "A": {
+        "style": 5,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "B": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 5
+      }
+    },
+    "effects-r3": {
+      "A": {
+        "style": 3,
+        "readability": 3,
+        "faithfulness": 3
+      },
+      "B": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 5
+      },
+      "C": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "D": {
+        "style": 3,
+        "readability": 5,
+        "faithfulness": 4
+      },
+      "E": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 4
+      }
+    },
+    "enemy-r3": {
+      "A": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "B": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 4
+      },
+      "C": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 5
+      },
+      "D": {
+        "style": 3,
+        "readability": 3,
+        "faithfulness": 3
+      },
+      "E": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 4
+      }
+    },
+    "items-r3": {
+      "A": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 4
+      },
+      "B": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 3
+      },
+      "C": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 4
+      },
+      "D": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 5
+      },
+      "E": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 3
+      }
+    },
+    "props-r3": {
+      "A": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 5
+      },
+      "B": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 5
+      },
+      "C": {
+        "style": 3,
+        "readability": 3,
+        "faithfulness": 3
+      },
+      "D": {
+        "style": 3,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "E": {
+        "style": 3,
+        "readability": 4,
+        "faithfulness": 4
+      }
+    },
+    "texture-r3": {
+      "A": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 4
+      },
+      "B": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 3
+      },
+      "C": {
+        "style": 3,
+        "readability": 3,
+        "faithfulness": 3
+      },
+      "D": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "E": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 4
+      }
+    },
+    "vehicle-r3": {
+      "A": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 3
+      },
+      "B": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 5
+      },
+      "C": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 5
+      },
+      "D": {
+        "style": 3,
+        "readability": 4,
+        "faithfulness": 3
+      },
+      "E": {
+        "style": 3,
+        "readability": 5,
+        "faithfulness": 4
+      }
+    }
+  },
+  "notes": {
+    "backdrop-r3": "B has round-roofed huts and windswept cypresses on clear terraces; D shows tiled farmhouses instead of drying huts and A has a painted checkerboard instead of transparency; all are full colour rather than a tintable limited palette.",
+    "boss-r3": "A is the lightest and closest to the storybook hand with four clear poses; the others are darker and more realistically rendered, C carries a baked checkerboard and D adds banners.",
+    "character-r3": "A and C keep the coat, scarf, black hat and pole through six clear poses; B has a baked checkerboard and a weak recoil, E turns the hat brown and adds a satchel.",
+    "edit-hero-hurt-r3": "Both keep the knight's look but lose the sword; B is more clearly knocked back with eyes squeezed shut.",
+    "edit-hero-tell-r3": "Both keep the knight exactly and show a clear crouched wind-up with the sword drawn back.",
+    "edit-jar-hurt-r3": "A gives the armless inkpot arms and hands, B keeps the body and shows the flinch with tipped body and shut eyes.",
+    "edit-jar-tell-r3": "A leans back with the ink curling up as a readable wind-up, B barely differs from the idle frame.",
+    "edit-wolf-hurt-r3": "A reads as knocked back with a shut eye but shifts the proportions a little, B looks like a rearing attack with open angry eyes.",
+    "edit-wolf-tell-r3": "B is a clear low coiled crouch before a pounce, A only lifts a paw and hunches.",
+    "effects-r3": "B shows all nine effects cleanly in the soft painted look; A is paler with a baked checkerboard and weak lightning, D is glossier and more saturated than the library.",
+    "enemy-r3": "C has the clearest six poses of a chunky teapot crab; D is spindly, more realistic and on a baked checkerboard, B faces the viewer more than the right.",
+    "items-r3": "All sixteen items appear in each; D alone shows the cracked compass lid, B has a baked checkerboard and E draws round coins instead of square ones.",
+    "props-r3": "A and B show all nine props in a warm outlined storybook hand; C, D and E are darker and more realistic, and C has a baked checkerboard.",
+    "texture-r3": "A and E are calm, even terracotta tiles with grass in the joints; B shows almost no cracks or grass and C is blotchy with irregular patches rather than clear tiles.",
+    "vehicle-r3": "B and C give six correct views of the same scooter; A adds a roofed cab that vanishes in the plan view, D has a baked checkerboard and an oversized box, E looks glossy and near 3D."
+  }
+}

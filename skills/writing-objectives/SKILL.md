@@ -1,43 +1,55 @@
 ---
 name: writing-objectives
-description: Use when writing quest titles, quest descriptions and quest stage lines (the tracker text the player sees while playing), so that each one is a short imperative naming the target and the place.
+description: Use when writing quest and mission titles, quest descriptions and stage lines. A title is a name, a stage line is verb and target, a description is one sentence of why.
 ---
 
 # Writing objectives
 
-## Principle
+The engine writes the tracker line itself, from the objective, with the target and the place. The stage line you write is its fallback. The title is what the player will call this job afterwards. The description says why anyone would do it.
 
-The quest tracker is the player's to-do list. Glancing at it must answer "what do I do right now, and where?" A quest title or stage line is a command with a verb, a target and, when it is not obvious, a place: "Talk to Mara in Mill Town", "Find the Brass Key in the Old Well", "Defeat Gorvald at Frost Peak".
+## Limits
 
-## Hard rules
+A bare game's limit is in brackets. The prompt's own limits win if they differ.
 
-1. **Start with a verb.** Talk, Find, Bring, Reach, Defeat, Open, Light, Free, Climb, Escape, Collect, Use, Survive, Clear, Return.
-2. **Name the target with the game's exact name.** The npc, item, enemy, boss, object, landmark or region the objective points at.
-3. **Name the place** when the target is not itself a place: "in Mill Town", "at the Old Well", "on Frost Peak". Use the region or landmark name where the target is.
-4. **Match the objective.** The line says what completes the stage. A `deliver` stage says "Bring the Letter to Fen in Reed Hollow", not "Help Fen". A `collect` stage with a count says the count: "Find 3 Moon Seeds in the Garden".
-5. **Short.** Stage lines under about 60 characters, quest titles under about 40. No full stops needed.
-6. **No mood, no mystery.** Never "Face what waits below", "Follow the song", "The last light". Those are not objectives.
-7. **Quest title = the overall task.** "Relight the Great Beacon", "Return Fen's Letters". The description (if any) is one plain sentence on why: "The town is dark until the Beacon burns again."
+- Title: 4 words [3]
+- Stage line: 7 words [5]
+- Quest description: 14 words, one sentence [leave it empty]
 
-## Checklist
+## Titles
 
-- [ ] First word is a verb?
-- [ ] Target named exactly as the game names it?
-- [ ] Place named (region or landmark) unless the target is the place?
-- [ ] Line describes the thing that completes the stage, with the count?
-- [ ] Nothing a player would have to decode?
+A title is a name, and it needs no verb. Take it from the thing at stake or from what people in the game would call the job. It gives no instruction and no place. Two titles in one game never share a pattern: after "Marla's Pistol", the next is not "Hal's Van".
+
+## Stage lines
+
+1. Verb first, then the target: "Burn 4 Crane Stills".
+2. The target is the objective's own, spelled as the game spells it. A check compares the two.
+3. No place, unless the place is the target ("Reach the Fuel Depot"). No reason.
+4. Keep a count, and keep a condition that fails the stage, such as staying unseen. Never add a condition the stage does not have.
+5. No full stop.
+
+## Descriptions
+
+One sentence of why: who wants it, or what goes wrong otherwise. If it could be turned back into the list of stages, it is the wrong sentence. Mention a reward only if the quest gives it.
+
+Titles and descriptions use no names from existing games or stories.
 
 ## Before and after
 
-- Before: "The ember's long road" (quest title)
-  After: "Carry the Ember to Beacon Crown"
-- Before: "Listen to the people who are still waiting for their things back"
-  After: "Talk to Old Bram in Lantern Square"
-- Before: "Someone must row their way out"
-  After: "Reach the Lighthouse on Gull Rock"
-- Before: "Face the singing dark"
-  After: "Defeat the Bone Choir in the Crypt"
-- Before: "Gather what the storm scattered"
-  After: "Find 4 Lost Letters in Reed Hollow"
-- Before: "Help the miller"
-  After: "Bring the Millstone Cog to Mara at the Mill"
+- Title.
+  Before: "Decide Who Gets the Fuel"
+  After: "Whose Fuel"
+- Title.
+  Before: "Collect 3 Silver Spoons"
+  After: "The Good Silver"
+- Stage line.
+  Before: "Build the Plank Barricade at the Varga Workshop on Rope Street"
+  After: "Build a Plank Barricade"
+- Stage line with a condition.
+  Before: "Follow Otis Pike to the Rail Yard without being seen"
+  After: "Tail Otis Pike unseen"
+- Description.
+  Before: "Take the 3 Fuel Cans to the Harbor Office. Choose to give them to Teague or Captain Odile and earn the Ferry Ticket for Pier Twelve Terminal."
+  After: "Teague and Odile both want the fuel."
+- Description.
+  Before: "Haul 3 Liquor Crates to Pier Six in Gull Wharf and lose the police in the Foghorn's fog. You earn cash and credit at Iggy's Pawn Shop."
+  After: "Pier Six has been dry since Crane took it."

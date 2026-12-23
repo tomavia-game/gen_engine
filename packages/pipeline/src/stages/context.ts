@@ -1,4 +1,4 @@
-import type { GameSpec, HudSpec, Lesson, MatureTheme, OpenFamily, PipelineHost, ReferenceCheckSummary, ReferencePack, Reveal, StageId, StageStatus } from "@gen/spec";
+import type { GameSpec, HudSpec, Lesson, MatureTheme, OpenFamily, PipelineHost, ReferenceCheckSummary, ReferencePack, Reveal, StageId, StageStatus, TextStyle } from "@gen/spec";
 import type { Axes } from "../authoring/axes";
 import type { OpenSections } from "../authoring/open";
 import type { StoryOut } from "../authoring/story";
@@ -21,6 +21,7 @@ export interface Sections {
   sim?: number;
   runs?: number;
   hud?: HudSpec | null;
+  text?: TextStyle | null;
 }
 
 export interface Run {

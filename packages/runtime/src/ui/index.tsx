@@ -6,7 +6,8 @@ import type { HudProps, HudStore, InputKind, InputSource } from "../contracts";
 import { isGameInput } from "../input/dom";
 import { relevantButtons } from "../input/relevance";
 import { injectStyles } from "./styles";
-import { Notices } from "./notices";
+import type { Notices } from "./notices";
+import { Director, browserLearned } from "./director";
 import { HudContext, type HudCtx } from "./context";
 import { NavProvider, NavRegistry } from "./nav";
 import { PlayHud } from "./play/PlayHud";
@@ -20,7 +21,7 @@ import { Icon } from "./icons";
 import { HelpPanel } from "./screens/Help";
 import { HELP_PAD_BUTTON, HELP_PAD_HOLD_BUTTON, isHelpKey } from "./HelpGlyph";
 import { BACK_HOLD_MS } from "../input/openBindings";
-import { OpenScreen, OpenTitle, OpenTouch, handleOpenEvents } from "./open";
+import { OpenScreen, OpenTitle, OpenTouch } from "./open";
 import { KitHud } from "./kits/KitHud";
 import { useKitFlow } from "./kits/flow";
 import { forcedKit, kitRuntime } from "./kits/runtime";
@@ -176,14 +177,11 @@ export function Hud(props: HudProps): ReactElement {
   helpRef.current = props.onHelp;
   useInsertionEffect(() => injectStyles(), []);
 
-  const notices = useMemo(() => Object.assign(new Notices(() => performance.now()), { cardsHoldHints: !!spec.open }), []);
+  const director = useMemo(() => new Director({ spec, now: () => performance.now(), learned: browserLearned(spec) }), []);
+  const notices: Notices = director.notices;
   const rootRef = useRef<HTMLDivElement>(null);
   const registry = useMemo(() => new NavRegistry(), []);
-  useStore(store, (ev) => {
-    notices.observe(store.getState());
-    if (ev.length) notices.handle(ev, spec);
-    if (ev.length) handleOpenEvents(notices, ev, spec, performance.now(), store.getState());
-  });
+  useStore(store, (ev) => director.step(store.getState(), ev, performance.now()));
   useNotices(notices);
   const state = store.getState();
   const kind = useInputKind(input);
@@ -249,7 +247,7 @@ export function Hud(props: HudProps): ReactElement {
 
   const ctx: HudCtx = {
     kit,
-    spec, assets, state, input, game, kind, view: spec.meta.view, notices, relevant, send, paused,
+    spec, assets, state, input, game, kind, view: spec.meta.view, notices, director, relevant, send, paused,
     sound, store, project: props.project, drawnTop: props.drawnTop, openHelp, world: props.world, camera: props.view, saves: props.saves, graphics: props.graphics,
     cameraChoice: props.camera,
     controls: props.controls,
