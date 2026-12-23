@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { AssetManifest } from "@gen/spec";
 import { buildSet } from "../src/variants/build";
 import { REPO_ROOT, repoFiles } from "../src/variants/files";
-import { listSets, loadSet, SetError, variantGameId } from "../src/variants/set";
+import { listSets, loadSet, readBuilt, SetError, variantGameId, variantInput, type VariantSet } from "../src/variants/set";
 
 const args = process.argv.slice(2);
 const option = (name: string): string | undefined => {
@@ -24,13 +24,23 @@ if (!["build", "check", "list"].includes(command ?? "") || (command !== "list" &
   process.exit(2);
 }
 
+const state = (set: VariantSet, key: string): string => {
+  try {
+    const built = readBuilt(set, key, files.read);
+    if (!built) return "not built";
+    return built.built.input === variantInput(set, key, files.read).hash ? "built" : "stale: build it again";
+  } catch (err) {
+    return err instanceof SetError ? `invalid: ${err.message.slice(0, 120)}` : "unreadable";
+  }
+};
+
 let failed = false;
 try {
   if (command === "list") {
     for (const id of listSets(files)) {
       const set = loadSet(id, files.read);
       console.log(`${id}${set.example ? " (example)" : ""}: ${set.question}`);
-      for (const v of set.variants) console.log(`  ${v.key}  ${variantGameId(id, v.key)}  ${v.label}${files.read(`variants/${id}/built/${v.key}.json`) === null ? "  (not built)" : ""}`);
+      for (const v of set.variants) console.log(`  ${v.key}  ${variantGameId(id, v.key)}  ${v.label}  (${state(set, v.key)})`);
     }
   } else {
     const manifest = JSON.parse(readFileSync(process.env.GEN_MANIFEST ?? join(REPO_ROOT, "library/manifest.json"), "utf8")) as AssetManifest;

@@ -71,8 +71,8 @@ The patched spec must parse (`parseSpec`), and every field a patch sets must sti
 ## Build and prove
 
 ```bash
-pnpm --filter @gen/pipeline variants list                                     # every set, its keys, game ids, what is built
-pnpm --filter @gen/pipeline variants check hud-city                           # parse and static checks only, seconds
+pnpm --filter @gen/pipeline variants list                                     # every set, its keys and game ids; built, stale or not built
+pnpm --filter @gen/pipeline variants check hud-city                           # parse and static checks as the build judges them, seconds
 scripts/heavy.sh pnpm --filter @gen/pipeline variants build hud-city          # every variant of a set
 scripts/heavy.sh pnpm --filter @gen/pipeline variants build hud-city --only B,C
 ```
