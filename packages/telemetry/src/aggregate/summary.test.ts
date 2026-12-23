@@ -78,13 +78,12 @@ describe("game summary", () => {
 });
 
 describe("privacy", () => {
-  it("leaves positions out below the floor and marks low confidence", () => {
-    const two = summarizeGame(accOf(GAME, 2, 1).acc, NOW);
-    expect(two.heat).toEqual([]);
-    expect(two.hotspots).toEqual([]);
-    expect(two.confidence).toBe("low");
-    expect(JSON.stringify(two.acc)).not.toMatch(/"grid":\{"/);
-    expect(two.notes.join(" ")).toMatch(/left out under 3 sessions/);
+  it("shows positions from the first play and marks low confidence", () => {
+    const one = summarizeGame(accOf(GAME, 1, 1).acc, NOW);
+    expect(one.heat.length).toBe(1);
+    expect(one.confidence).toBe("low");
+    expect(JSON.stringify(one.acc)).toMatch(/"grid":\{"/);
+    expect(one.notes.join(" ")).not.toMatch(/left out|held back/);
 
     const five = summarizeGame(accOf(GAME, 5, 2).acc, NOW);
     expect(five.heat.length).toBe(1);

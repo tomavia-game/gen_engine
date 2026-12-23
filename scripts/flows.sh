@@ -28,6 +28,7 @@ FLOWS=(
   "difficulty|node apps/web/scripts/difficulty-flow.mjs --base {base} --out {out}/difficulty"
   "model|node apps/web/scripts/model-choice-flow.mjs --base {base} --out {out}/model"
   "controls|node apps/web/scripts/controls-flow.mjs --base {base} --out {out}/controls"
+  "variants|node apps/web/scripts/variants-flow.mjs --base {base} --out {out}/variants --data {out}/data"
 )
 
 mkdir -p "$out"
@@ -66,7 +67,7 @@ if [ -z "${FLOWS_BASE:-}" ]; then
   curl -sf -m 10 "$base/api/health" > /dev/null || { echo "the site did not answer on $base; see $out/server.log" >&2; exit 2; }
   # The dev server compiles a page on its first request; load the first pages once so a flow's
   # first click does not race that compile.
-  for page in / /gallery /evals; do curl -s -m 120 -o /dev/null "$base$page" || true; done
+  for page in / /gallery /evals /variants; do curl -s -m 120 -o /dev/null "$base$page" || true; done
 fi
 echo "site: $(curl -s -m 10 "$base/api/health")"
 

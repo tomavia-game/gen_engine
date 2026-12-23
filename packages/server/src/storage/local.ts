@@ -6,6 +6,7 @@ import { TELEMETRY_LIMITS, parseTelemetryBatch, type AssetManifest, type Feedbac
 import { dayKey } from "../util";
 import {
   EMPTY_MANIFEST,
+  PRIVATE_DOC_NAME,
   type PlayData,
   TELEMETRY_DAY_RE,
   telemetryKey,
@@ -316,6 +317,23 @@ export class LocalStorage implements Storage {
       return;
     }
     for (const n of names) if (n.endsWith(".json") && n.slice(0, -5) < cutoff) await rm(this.db("telsalt", n), { force: true });
+  }
+
+  private docPath(name: string): string {
+    if (!PRIVATE_DOC_NAME.test(name)) throw new Error(`Invalid private doc name: ${name}`);
+    return this.db("teldoc", `${name}.json`);
+  }
+
+  async putPrivateDoc(name: string, value: unknown): Promise<void> {
+    await this.writeAtomic(this.docPath(name), JSON.stringify(value));
+  }
+
+  async getPrivateDoc(name: string): Promise<unknown | null> {
+    return this.readJson<unknown>(this.docPath(name)).catch(() => null);
+  }
+
+  async deletePrivateDoc(name: string): Promise<void> {
+    await rm(this.docPath(name), { force: true });
   }
 
   async putPlayData(data: PlayData): Promise<void> {

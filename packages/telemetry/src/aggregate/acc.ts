@@ -63,6 +63,20 @@ export interface GridAcc {
   c: Record<number, number>;
 }
 
+export interface PageAcc {
+  scr: Record<string, number>;
+  load: Record<string, number>;
+  faults: Record<string, number>;
+  panels: Record<string, { n: number; s10: number }>;
+  hid10: number;
+  idle10: number;
+  menu10: number;
+  veh10: Record<string, number>;
+  wpn: Record<string, number>;
+  dmg: Record<string, number>;
+  lost: number;
+}
+
 export interface VerAcc {
   batches: number;
   people?: number;
@@ -104,6 +118,7 @@ export interface VerAcc {
   fps: number[];
   acts: Record<string, number>;
   rebound: Record<string, number>;
+  page?: PageAcc;
 }
 
 export interface GameAcc {
@@ -111,12 +126,12 @@ export interface GameAcc {
   game: string;
   versions: Record<string, VerAcc>;
   auto?: Record<string, VerAcc>;
-  seen?: { day: string; key: string } | null;
+  seen?: unknown;
   base?: number;
 }
 
-export function beganSessions(acc: GameAcc): number {
-  return Object.values(acc.versions).reduce((s, v) => s + v.began, 0);
+export function hasPlay(acc: GameAcc): boolean {
+  return [...Object.values(acc.versions), ...Object.values(acc.auto ?? {})].some((v) => v.batches > 0 || v.began > 0);
 }
 
 export function peopleOf(v: VerAcc): number {
@@ -131,6 +146,17 @@ export function newGameAcc(game: string): GameAcc {
   return { v: ACC_VERSION, game, versions: dict() };
 }
 
+function newPage(): PageAcc {
+  return {
+    scr: dict(), load: dict(), faults: dict(), panels: dict(), hid10: 0, idle10: 0, menu10: 0,
+    veh10: dict(), wpn: dict(), dmg: dict(), lost: 0,
+  };
+}
+
+export function pageOf(v: VerAcc): PageAcc {
+  return (v.page ??= newPage());
+}
+
 export function newVerAcc(): VerAcc {
   return {
     batches: 0, people: 0, ses: 0, began: 0, won: 0, lost: 0, restarts: 0, played10: 0, wall10: 0,
@@ -138,7 +164,7 @@ export function newVerAcc(): VerAcc {
     help: 0, helpEarly: 0, stuck: 0, stuckBy: dict(), falls: 0, fallsBoss: 0, fallBy: dict(), fallArea: dict(),
     kind: dict(), diff: dict(), dev: dict(), inp: dict(), r: dict(), cam: dict(),
     stages: dict(), quests: dict(), bosses: dict(), hot: dict(), grid: dict(), gridDrop: 0, posHeld: 0,
-    again: dict(), fps: [0, 0, 0, 0, 0], acts: dict(), rebound: dict(),
+    again: dict(), fps: [0, 0, 0, 0, 0], acts: dict(), rebound: dict(), page: newPage(),
   };
 }
 
@@ -277,7 +303,7 @@ function foldEvent(acc: VerAcc, ev: TelemetryEvent, seq: number): void {
       cell.n++;
       inc(cell.how, ev.how);
       cell.dt10 += tenths(ev.dt);
-      if (ev.gx !== undefined && ev.gy !== undefined) {
+      if (ev.gx !== undefined && ev.gy !== undefined && ev.ga === undefined) {
         incGuide(cell.g, `${Math.floor(ev.gx / HOT_CELL)},${Math.floor(ev.gy / HOT_CELL)}`);
       }
       return;
@@ -342,6 +368,17 @@ function foldEvent(acc: VerAcc, ev: TelemetryEvent, seq: number): void {
         histAdd(acc.endLost, ev.played);
       }
       return;
+    case "fault":
+      inc(pageOf(acc).faults, ev.why);
+      return;
+    case "ui": {
+      const p = (pageOf(acc).panels[ev.w] ??= { n: 0, s10: 0 });
+      p.n++;
+      p.s10 += tenths(ev.dt ?? 0);
+      return;
+    }
+    case "cam":
+      return;
   }
 }
 
@@ -375,6 +412,31 @@ export function verOf(acc: GameAcc, version: number | string): VerAcc {
   return (acc.versions[String(version)] ??= newVerAcc());
 }
 
+function foldPage(v: VerAcc, batch: SanitizedBatch): void {
+  const page = pageOf(v);
+  if (batch.seq === 0) {
+    if (batch.scr) inc(page.scr, batch.scr);
+    if (batch.load) inc(page.load, batch.load);
+  }
+  page.hid10 += tenths(batch.hid ?? 0);
+  page.idle10 += tenths(batch.idle ?? 0);
+  page.menu10 += tenths(batch.menu ?? 0);
+  page.lost += batch.lost ?? 0;
+  for (const [id, s] of Object.entries(batch.veh ?? {})) inc(page.veh10, id, tenths(s));
+  addRec(page.wpn, batch.wpn ?? {});
+  addRec(page.dmg, batch.dmg ?? {});
+}
+
+function mergePage(a: PageAcc, b: PageAcc): void {
+  for (const k of ["scr", "load", "faults", "veh10", "wpn", "dmg"] as const) addRec(a[k], b[k]);
+  for (const k of ["hid10", "idle10", "menu10", "lost"] as const) a[k] += b[k];
+  for (const [w, x] of Object.entries(b.panels)) {
+    const have = (a.panels[w] ??= { n: 0, s10: 0 });
+    have.n += x.n;
+    have.s10 += x.s10;
+  }
+}
+
 export interface FoldMeta {
   newSender?: boolean;
 }
@@ -383,7 +445,7 @@ export function foldBatch(acc: GameAcc, batch: SanitizedBatch, meta?: FoldMeta):
   if (batch.g !== acc.game) throw new Error(`batch of game ${batch.g} folded into ${acc.game}`);
   const v = batch.auto ? ((acc.auto ??= dict())[String(batch.gv)] ??= newVerAcc()) : verOf(acc, batch.gv);
   v.batches++;
-  if (meta?.newSender && batch.seq === 0 && !batch.auto) v.people = peopleOf(v) + 1;
+  if (meta?.newSender && !batch.auto) v.people = peopleOf(v) + 1;
   v.played10 += tenths(batch.played);
   v.wall10 += tenths(batch.wall);
   if (batch.seq === 0) {
@@ -400,6 +462,7 @@ export function foldBatch(acc: GameAcc, batch: SanitizedBatch, meta?: FoldMeta):
   if (batch.fps) batch.fps.forEach((s, i) => (v.fps[i] = (v.fps[i] ?? 0) + s));
   for (const [a, n] of Object.entries(batch.acts ?? {})) inc(v.acts, a, n);
   for (const a of new Set(batch.rebound ?? [])) inc(v.rebound, a);
+  foldPage(v, batch);
 }
 
 function addRec(into: Record<string, number>, from: Record<string, number>): void {
@@ -481,6 +544,7 @@ export function mergeVer(a: VerAcc, b: VerAcc): void {
     have.n += x.n;
     have.s += x.s;
   }
+  if (b.page) mergePage(pageOf(a), b.page);
 }
 
 export function mergeAcc(a: GameAcc, b: GameAcc): GameAcc {
@@ -498,18 +562,6 @@ export function canonical<T>(value: T): T {
     return out as T;
   }
   return value;
-}
-
-export function withoutEarlyPositions(acc: GameAcc, minSessions: number): GameAcc {
-  const out = structuredClone(acc);
-  for (const v of [...Object.values(out.versions), ...Object.values(out.auto ?? {})]) {
-    if (v.began >= minSessions) continue;
-    for (const g of Object.values(v.grid)) for (const n of Object.values(g.c)) v.posHeld += n;
-    for (const cells of Object.values(v.hot)) for (const c of Object.values(cells)) v.posHeld += c.n;
-    v.grid = {};
-    v.hot = {};
-  }
-  return out;
 }
 
 export function loadAcc(value: GameAcc): GameAcc {

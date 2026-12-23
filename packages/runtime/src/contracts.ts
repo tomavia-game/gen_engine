@@ -94,6 +94,14 @@ export interface TelemetryChoice {
   set(on: boolean): void;
 }
 
+export interface TelemetryStatus {
+  state: "sending" | "waiting" | "refused" | "stopped";
+  sent: number;
+  queued: number;
+  lost: number;
+  why?: string;
+}
+
 export interface CameraChoice {
   current(): CameraMode;
   modes(): CameraMode[];
@@ -123,5 +131,5 @@ export interface GamePlayerProps {
   renderer?: "auto" | "2d" | "3d";
   quality?: "low" | "high";
   onSaveControls?(controls: ControlsSpec): Promise<{ ok: boolean; message: string }>;
-  telemetry?: { endpoint: string; build?: string } | false;
+  telemetry?: { endpoint: string; build?: string; probe?: boolean; onStatus?: (s: TelemetryStatus) => void } | false;
 }
