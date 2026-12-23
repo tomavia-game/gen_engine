@@ -72,7 +72,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   // In the creator's browser, say once that the game is in the gallery, with the job's notes. Others see nothing.
   useEffect(() => {
     if (!editToken || !game.published || isGalleryNoteSeen(game.id)) return;
-    // Shown on the first visit only; it stays until closed.
+    // Shown on the first visit only; it stays until closed or until play starts.
     setNoteOpen(true);
     markGalleryNoteSeen(game.id);
   }, [editToken, game.id, game.published]);
@@ -91,9 +91,11 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     };
   }, [noteOpen, game.id]);
 
-  function closeNote() {
+  const closeNote = useCallback(() => setNoteOpen(false), []);
+  const onPlayStart = useCallback(() => {
     setNoteOpen(false);
-  }
+    setDataCard(false);
+  }, []);
 
   useEffect(() => {
     if (access !== "ok") return;
@@ -232,6 +234,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
             gameId={game.id}
             version={game.published ? String(game.version) : "draft"}
             telemetry={telemetryOn ? TELEMETRY : undefined}
+            onStart={onPlayStart}
             onSaveControls={onSaveControls}
             className={styles.player}
           />

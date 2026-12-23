@@ -1988,3 +1988,31 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/sim/src/guide/plate-block.test.ts`; both stored games in `packages/verify/src/guide-stored.test.ts`, which also holds what the guide of three stored games says below version 4 to recorded hashes.
 - **Rule:** a step is done when its effect lasts without the player, and the marker is on the thing the player has to act on.
 - **Not covered:** a plate no block can reach still sends the guide back and forth, because the door really does shut behind the player.
+
+### #295: the progress page showed the host's own words and could not learn how the build went
+
+- **Seen in:** `rooftop-post`, `pharaoh-tiles`, round F; area site, progress page
+- **Symptom:** the page stops at 50% and says "This request requires a challenge to be completed. Retrying…".
+- **Root cause:** the site's `/api` rewrite has the host's security checkpoint in front of it, and `errorFromResponse` (`apps/web/lib/api.ts`) showed the sentence of any JSON error, whoever wrote it.
+- **Fix:** an error is ours only when its body is `{ error: "<sentence>", code: "<a code of ErrorCode>" }` (a missing code is allowed). Any other answer gets the site's own sentence (`ApiError.outside`); the job polls go on, 2 seconds apart at first and up to 30, once per poll; the progress page offers Reload. The first good answer sets everything back, also when the build has ended by then.
+- **Check:** `apps/web/lib/api.test.ts` ("answers that are not our API's"); the `gallery` flow answers the job poll with that 403 until the build has ended, reads the page, then lets the next poll through.
+- **Rule:** the site shows only sentences this repository wrote. `OWN_CODES` is typed by the server's `ErrorCode`, so a new code that is not listed fails the type check.
+- **Not covered:** a build that asks for screenshots while the polls are refused waits `SHOTS_LIMITS.waitMs` and goes on without them. Whether the job poll should pass the checkpoint is the owner's decision (`docs/OPERATIONS.md`).
+
+### #304: the "Your game is in the gallery" note covered the goal card through the creator's first play
+
+- **Seen in:** `pharaoh-tiles`, `museum-night`, `ronin-bridge`, round F; area site, play page
+- **Symptom:** the note lies over the goal card and the hint line until the creator presses its close button. A long note also covers the title screen's name and goal.
+- **Root cause:** the page could not know that play had begun, so the note stayed until closed by hand; its height was limited only by the window.
+- **Fix:** the player calls `GamePlayerProps.onStart` once, when the run leaves the title screen, and the page then closes the note and the play-data card. Before that the note keeps to the top 46% of the page and scrolls.
+- **Check:** the `gallery` flow: at three window sizes a short and a long note touch nothing on the title screen; after Start no element of the page overlaps the goal card or a hint; the note stays away after a pause.
+- **Rule:** a page element laid over the player closes on `onStart` or sits outside the player's frame.
+
+### #305: purple fans of dark lines spread from every small rock and bush
+
+- **Seen in:** `pharaoh-tiles`, round F, and every outdoor top view with small clumps (`ronin-bridge` too); area renderer, 2D terrain
+- **Symptom:** each small clump sits in a dark disc or cross several tiles wide, with straight lines fanning out.
+- **Root cause:** `buildNaturalWalls` (`packages/runtime/src/render2d/terrain/top.ts`) shaded a wall mass's edge with three inward strokes up to 3.5 tiles wide. On a clump narrower than the stroke the inner side came out beyond the far edge, and the pieces at the rounded corners overlapped, so the transparent colour was laid down twice.
+- **Fix:** `drawWallRim` (`terrain/rim.ts`) fills the cells within 4, 2 and 1 cells of the mass's outer edge, each layer once, so the shade cannot leave the mass. The contact shadow south and east of a clump was there already and now shows.
+- **Check:** `terrain/rim.test.ts` triangulates what is drawn: no point off the mass, and no layer larger than the mass (all seven drawing cases fail with the strokes).
+- **Rule:** shade inside a shape is a fill of a part of that shape, never a stroke that may be wider than it.

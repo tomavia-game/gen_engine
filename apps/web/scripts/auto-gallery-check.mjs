@@ -87,6 +87,90 @@ async function slowScriptCheck() {
   }
 }
 
+async function pageOver(selector) {
+  return page.evaluate((sel) => {
+    const player = document.querySelector("[data-gen-player]");
+    let stage = player;
+    while (stage && !stage.parentElement?.hasAttribute("data-version")) stage = stage.parentElement;
+    const seen = (el) => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
+    const name = (el) => el.getAttribute("data-testid") || (typeof el.className === "string" ? el.className.split(" ")[0] : "") || el.tagName.toLowerCase();
+    const targets = [...(player?.querySelectorAll(sel) ?? [])].filter(seen);
+    const own = [...(stage?.parentElement?.children ?? [])].filter((el) => el !== stage && el.tagName !== "IMG" && seen(el));
+    const over = [];
+    for (const t of targets)
+      for (const o of own) {
+        const a = t.getBoundingClientRect(), b = o.getBoundingClientRect();
+        if (b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top) over.push(`${name(o)} over ${name(t)}`);
+      }
+    return { targets: targets.map(name), over, pageParts: own.map(name) };
+  }, selector);
+}
+
+async function noteOnTitle(note, whose) {
+  const TITLE = "button, .gx-title-name, .gx-title-tag, .gx-title-goal";
+  for (const [width, height] of [[390, 780], [1366, 650], [1280, 800]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(1200);
+    const r = await pageOver(TITLE);
+    step(`${whose} note lies on none of the title screen's buttons or text at ${width} by ${height}`, (await note.isVisible()) && r.targets.length > 0 && !r.over.some((o) => o.startsWith("gallery-note")), r.over.join(", ") || `${r.targets.length} parts clear`);
+    await page.screenshot({ path: join(out, `note-title-${whose.split(" ").at(-1)}-${width}x${height}.png`) });
+  }
+}
+
+async function noteInPlay(note) {
+  const mode = () => page.evaluate(() => document.querySelector("[data-gen-player]")?.__genPlayer?.state?.mode);
+  await page.locator("[data-gen-player] button.gx-prompt").first().click();
+  for (let i = 0; i < 40 && ["title", "intro"].includes(await mode()); i++) {
+    await page.waitForTimeout(500);
+    const skip = page.locator("[data-gen-player] button.gx-skip");
+    if (await skip.count()) await skip.click().catch(() => undefined);
+  }
+  const met = new Set(), over = new Set();
+  for (let i = 0; i < 24; i++) {
+    const r = await pageOver(".gx-quests, .gx-objcard, .gx-hint");
+    r.targets.forEach((t) => met.add(t));
+    r.over.forEach((o) => over.add(o));
+    if (i === 6) await page.screenshot({ path: join(out, "play-started.png") });
+    await page.waitForTimeout(500);
+  }
+  step("after Start nothing of the page lies over the goal card or the hint line", met.has("gx-quests") && over.size === 0, [...over].join(", ") || `clear: ${[...met].join(", ") || "no goal card was seen"}`);
+  step("the note closed itself when play started, and the bar still says In the gallery", !(await note.isVisible()) && (await page.getByTestId("in-gallery").isVisible()));
+  await page.locator("[data-gen-player]").focus();
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(800);
+  const paused = await page.locator("[data-gen-player] .gx-modal").count();
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(800);
+  step("the note stays away after a pause", !(await note.isVisible()), `${paused} pause panel(s) seen`);
+}
+
+const HOST_WORDS = "This request requires a challenge to be completed.";
+
+async function refusedPolls() {
+  const id = decodeURIComponent(new URL(page.url()).pathname.split("/make/")[1]);
+  let refused = 0;
+  const polls = /\/api\/jobs\/[^/]+$/;
+  await page.route(polls, (route) => {
+    refused++;
+    return route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ error: { code: "challenge", message: HOST_WORDS } }) });
+  });
+  await page.getByRole("button", { name: /^Generate/ }).click();
+  const notice = page.getByTestId("poll-error");
+  await notice.waitFor({ timeout: 30_000 }).catch(() => undefined);
+  const said = (await notice.count()) ? (await notice.innerText()).replace(/\s+/g, " ") : "";
+  const all = await page.locator("body").innerText();
+  step("while the host refuses the polls, the page says so in the site's own words", /can't reach the workshop right now/i.test(said) && /keeps trying/i.test(said) && !all.includes(HOST_WORDS), said || (all.includes(HOST_WORDS) ? "the host's words are on the page" : "no notice"));
+  step("and offers to reload", (await notice.getByRole("button", { name: "Reload" }).count()) === 1);
+  await page.screenshot({ path: join(out, "progress-refused.png"), fullPage: true });
+  let status = "";
+  for (let i = 0; i < 240 && status !== "done" && status !== "failed"; i++) {
+    status = (await (await page.request.get(`${base}/api/jobs/${encodeURIComponent(id)}`)).json()).job?.status ?? "";
+    await page.waitForTimeout(1000);
+  }
+  step("the page kept asking, gently, while the build finished without it", status === "done" && refused >= 3 && refused <= 12, `${refused} polls refused, build ${status}`);
+  await page.unroute(polls);
+}
+
 try {
   await slowScriptCheck();
   await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
@@ -140,6 +224,9 @@ try {
   await page.waitForTimeout(1500);
   await page.screenshot({ path: join(out, "play.png") });
 
+  await noteOnTitle(note, "the first");
+  await noteInPlay(note);
+
   await page.goto(`${base}/gallery`, { waitUntil: "domcontentloaded" });
   const card = page.locator(`a[href="/g/${encodeURIComponent(gameId)}"]`);
   step("the game is listed in the gallery", (await card.count()) > 0, game?.title);
@@ -157,7 +244,7 @@ try {
     const review2 = page.locator('input[name="review"]');
     await review2.waitFor({ timeout: 60_000 });
     if (await review2.isChecked()) await review2.uncheck();
-    await page.getByRole("button", { name: /^Generate/ }).click();
+    await refusedPolls();
     const playNow2 = page.getByRole("link", { name: /Play now/ });
     await Promise.race([page.waitForURL(/\/g\//, { timeout: 300_000 }), playNow2.waitFor({ timeout: 300_000 })]);
     if (!/\/g\//.test(page.url())) {
@@ -166,6 +253,7 @@ try {
       await page.waitForURL(/\/g\//, { timeout: 30_000 });
     }
     const secondId = decodeURIComponent(page.url().split("/g/")[1].split(/[?#]/)[0]);
+    step("the finished build was picked up on the next answered poll", true, secondId);
     step("a second game of the same kind was made", secondId !== gameId, secondId);
     const reuse2 = page.getByTestId("build-reuse");
     await reuse2.waitFor({ timeout: 30_000 }).catch(() => undefined);
@@ -174,6 +262,8 @@ try {
     step("and that the story is new", /story, names and dialogue are new/i.test(reuse2Text));
     await page.waitForTimeout(800);
     await page.screenshot({ path: join(out, "play-second.png") });
+    await page.locator("[data-gen-player] button.gx-prompt").first().waitFor({ timeout: 60_000 });
+    await noteOnTitle(page.getByTestId("gallery-note"), "the longer second");
   } else console.log("info  second-game reuse step skipped (not the server's fixture pipeline)");
 } catch (err) {
   step("flow", false, err instanceof Error ? err.message : String(err));

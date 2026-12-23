@@ -237,6 +237,7 @@ export interface GamePlayerProps {
   balance?: Record<string, number>;
   /** Override the spec's seed (daily runs, tests). */
   seed?: number;
+  onStart?(): void;
   /** Called on win or loss with final stats. */
   onEnd?(result: "won" | "lost", state: SimState): void;
   /**
