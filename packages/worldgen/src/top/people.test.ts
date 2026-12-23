@@ -73,11 +73,11 @@ describe("people stand where the game says (#318)", () => {
     expect(BESIDE).toBeLessThan(10);
   });
 
-  it("leaves a person before a locked door that stands between them and their landmark", () => {
+  for (const shut of ["key_door", "puzzle", "boss"] as const) it(`a person stays before a ${shut} on the way to their landmark, and the check says so`, () => {
     const spec = seenVersion(stored(RONIN));
     const region = spec.regions.find((r) => r.id === "maple_pass")!;
     const i = region.beats.findIndex((b) => b.ref === "second_bridge");
-    region.beats.splice(i, 0, { beat: "key_door", ref: "" });
+    region.beats.splice(i, 0, { beat: shut, ref: "" });
     const world = buildWorld(spec);
     expect(peopleAway(world.areas.maple_pass!, spec).map((p) => p.spawn.ref)).toEqual(["jiro"]);
     expect(checkWorld(spec, world).issues.some((x) => x.kind === "away")).toBe(true);

@@ -1918,6 +1918,6 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Seen in:** `ronin-bridge`, round F; area worldgen, regional top view
 - **Symptom:** the quest, Fumi's lines and the letter name the Second Bridge; nobody is there, and Jiro stands in the far east of the map.
 - **Root cause:** `planHosts` (`packages/worldgen/src/hosts.ts`) placed a person at their own `npc` beat and used `npc.at` only when the landmark had no beat of its own.
-- **Fix:** generator version 3 (`GEN_PEOPLE_AT`): the person joins the landmark's beat, unless a key door, a gated door or a boss lies on the way there. The beat left empty stays a calm place.
-- **Check:** `people.test.ts` (over 40 tiles as published, under 4 at version 3; a key door between keeps the person before it); `away` in `checkWorld`, reported as the warning `world.check`.
+- **Fix:** generator version 3 (`GEN_PEOPLE_AT`): the person joins the landmark's beat, unless a key door, a gated door, a puzzle or a boss lies on the way there. The beat left empty stays a calm place.
+- **Check:** `people.test.ts` (over 40 tiles as published, under 4 at version 3; a key door, a puzzle or a boss between keeps the person before it); `packages/pipeline/src/compile/hotel-w4-c.test.ts` (the bot could not reach a person moved past a puzzle); `away` in `checkWorld`, reported as the warning `world.check`.
 - **Rule:** where the spec names a place for a person, the world puts them there; where it cannot, the check says so.

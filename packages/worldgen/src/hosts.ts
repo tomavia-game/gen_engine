@@ -132,7 +132,7 @@ function standAtLandmarks(spec: GameSpec, content: Content, byBeat: HostSet[], l
   const beats = content.region.beats;
   const gated = content.objectsHere().filter((o) => o.type === "door" && !!o.gate && !beats.some((b) => b.beat === "key_door" && b.ref === o.id));
   const shutBetween = (from: number, to: number) =>
-    beats.some((b, k) => k > from && k <= to && (b.beat === "key_door" || b.beat === "boss"))
+    beats.some((b, k) => k > from && k <= to && (b.beat === "key_door" || b.beat === "puzzle" || b.beat === "boss"))
     || gated.some((o) => { const k = lmHost.get(o.at); return k !== undefined && k >= from && k < to; });
   byBeat.forEach((hosts, i) => {
     for (const id of [...hosts.npcs]) {
