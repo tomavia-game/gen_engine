@@ -543,8 +543,8 @@ describe("hints", () => {
     const g = new Game({ spec, world: asciiWorld({ view: "side", map: ROOM.replace(/\.\.P/, "..P") }), seed: 1 });
     const ev = run(g, 1, { ui: { type: "start" } }).concat(run(g, 60 * 12));
     const hs = hints(ev);
-    expect(hs[0]).toMatchObject({ about: "move", text: "Use {move} to run and {jump} to jump. Hold {jump} to jump higher." });
-    expect(hs.find((h) => h.about === "wall_jump")?.text).toBe("Jump into a wall to slide down it, then press {jump} to kick off it.");
+    expect(hs[0]).toMatchObject({ about: "move", text: "{move} to run, {jump} to jump. Hold {jump} to go higher." });
+    expect(hs.find((h) => h.about === "wall_jump")?.text).toBe("Slide down a wall, then press {jump} to kick off.");
     for (const h of hs) expect(spec.text.hints.map((x) => x.text)).not.toContain(h.text);
   });
 
@@ -553,7 +553,7 @@ describe("hints", () => {
     const ev = [] as SimEvent[];
     g.inject({ abilities: ["swim"] });
     ev.push(...g.drainEvents());
-    expect(hints(ev).find((h) => h.about === "swim")?.text).toBe("You can swim now. Walk into water to cross it.");
+    expect(hints(ev).find((h) => h.about === "swim")?.text).toBe("You can swim now.");
     g.inject({});
     giveItem(g, "flare_kit", 1);
     expect(hints(g.drainEvents()).find((h) => h.about === "weapon:flare_burst")?.text).toBe("Press {secondary} to fire the Flare Burst.");
@@ -580,7 +580,7 @@ describe("hints", () => {
     g.inject({ items: { tea: 1 } });
     g.state.player.quickItem = "tea";
     g.player.hp = g.player.maxHp * 0.2;
-    expect(hints(run(g, 2)).find((h) => h.about === "low_hp")?.text).toBe("Your health is low. Press {item} to use a Tea.");
+    expect(hints(run(g, 2)).find((h) => h.about === "low_hp")?.text).toBe("Low health. Press {item} to use a Tea.");
   });
 });
 

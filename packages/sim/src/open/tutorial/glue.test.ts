@@ -137,7 +137,7 @@ describe("free-roam sources", () => {
     expect(goat?.text).toMatch(/Feed the Ridge Goat Wheat/);
     expect(list.some((t) => t.id === "tame:fox")).toBe(false);
     wd(g).hunger = 0.05;
-    expect(buildTodo(g).find((t) => t.id === "need:hunger")?.text).toMatch(/hungry/);
+    expect(buildTodo(g).find((t) => t.id === "need:hunger")?.text).toMatch(/hungry/i);
   });
 
   it("a street event in progress, and a companion who can be asked along", () => {

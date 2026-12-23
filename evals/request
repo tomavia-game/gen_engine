@@ -9,10 +9,19 @@
 # again in the commit that records the results.
 #
 # One run per line:
-#   <suite> <model or line-up> [--reps N] [--items a,b]
+#   <suite> <model or line-up> [--reps N] [--items a,b] [--extend]
 # Suites: image-gen, vector, match, elements, games. Models and line-ups: see
 # `pnpm --filter @gen/evals eval list` (a line-up may be named without "lineup-", e.g. claude).
 # --reps N: repetitions per item (1 to 5; default: the suite's own). --items: only these item ids.
+# --extend: add the items to the subject's newest run made on the same code, library and repetitions
+# (in an earlier request, or an earlier line of this one) instead of starting a new run; nothing is run
+# twice. A workflow run is cut at 60 minutes, so a line-up's five games times three go in two or three requests.
+#   @parallel N
+# runs up to N lines at a time (1 to 5; default 1), never two of the same suite and subject.
+#   @minutes M
+# starts no line and no new item once M minutes (1 to 50) have passed since the first line started. A
+# run that stopped that way is left unfinished in its file, and the same line with --extend in the next
+# request goes on from there, so put --extend on every line of a request that has @minutes.
 # Anything else on a line rejects it. Blank lines and lines starting with # are ignored, so a file of
 # comments only runs nothing.
 #
@@ -36,3 +45,142 @@
 # @branch claude/dazzling-turing-xmvez6
 # @job gold-second
 # @job refs-all
+
+# 2026-12-23, probe (done, $1.02): one item, one repetition for each new model id, one game for the new
+# Claude line-up, and --extend and @parallel themselves, before any larger batch.
+# @branch claude/kind-brown-w3409o
+# @parallel 3
+# vector claude-sonnet-5-6 --reps 1 --items minimap_icon
+# vector claude-opus-5-6 --reps 1 --items minimap_icon
+# vector claude-fable-5-2 --reps 1 --items minimap_icon
+# vector subq-savant-1.5 --reps 1 --items minimap_icon
+# vector gpt-6.3-astra --reps 1 --items minimap_icon
+# match claude-opus-5-6 --reps 1 --items stored_mole_shop
+# elements claude-sonnet-5-6 --reps 1 --items side_emberwake
+# games claude-next --reps 1 --items top
+# vector claude-sonnet-5-6 --reps 1 --items simple_tree --extend
+
+# 2026-12-23, batch 1 (done, $32.07; the six lines of Sonnet 5.5 and Opus 5.5 were not started in its 36
+# minutes and moved to batch 2): the line-ups that never ran on whole games, the new Claude line-up, the new Claude
+# models on the three text jobs, then the pipeline's default models on the same code.
+# @branch claude/kind-brown-w3409o
+# @parallel 5
+# @minutes 36
+# games savant --extend
+# games openai-next --extend
+# games claude-next --extend
+# games savant-next --extend
+# vector claude-sonnet-5-6 --extend
+# match claude-sonnet-5-6 --extend
+# elements claude-sonnet-5-6 --extend
+# vector claude-opus-5-6 --extend
+# match claude-opus-5-6 --extend
+# elements claude-opus-5-6 --extend
+# vector claude-fable-5-2 --extend
+# match claude-fable-5-2 --extend
+# elements claude-fable-5-2 --extend
+# vector claude-haiku-5-5 --extend
+# match claude-haiku-5-5 --extend
+# elements claude-haiku-5-5 --extend
+# vector claude-sonnet-5-5 --extend
+# match claude-sonnet-5-5 --extend
+# elements claude-sonnet-5-5 --extend
+# vector claude-opus-5-5 --extend
+# match claude-opus-5-5 --extend
+# elements claude-opus-5-5 --extend
+
+# 2026-12-23, batch 2 (done, $33.19; the lines from image-gen on were not started in its 36 minutes and
+# moved to batch 3): the whole-game runs go on; the pipeline's own Claude and OpenAI line-ups start on
+# the same code; drawing for every other text model; the image models; then the default models' text jobs.
+# @branch claude/kind-brown-w3409o
+# @parallel 5
+# @minutes 36
+# games savant --extend
+# games openai-next --extend
+# games claude-next --extend
+# games savant-next --extend
+# games claude --extend
+# games openai --extend
+# elements claude-haiku-5-5 --extend
+# vector claude-sonnet-5-5 --extend
+# vector claude-opus-5-5 --extend
+# vector gpt-6.1-terra --extend
+# vector gpt-6.3-astra --extend
+# vector gpt-6-luna --extend
+# vector gpt-6.2-sol --extend
+# vector gpt-6.2-astra --extend
+# vector subq-savant-1.4 --extend
+# vector subq-savant-1.5 --extend
+# image-gen gpt-image-2.6-sunburst --extend
+# image-gen gpt-image-2.6-flare --extend
+# image-gen gpt-image-2.5-sunburst --items character,enemy,boss,vehicle,props,texture,effects,items,backdrop --extend
+# image-gen gpt-image-2 --items character,enemy,boss,vehicle,props,texture,effects,items,backdrop --extend
+# image-gen gpt-image-2.5-flare --items character,enemy,boss,vehicle,props,texture,effects,items,backdrop --extend
+# match claude-sonnet-5-5 --extend
+# elements claude-sonnet-5-5 --extend
+# match claude-opus-5-5 --extend
+# elements claude-opus-5-5 --extend
+# match gpt-6.1-terra --extend
+# elements gpt-6.1-terra --extend
+# match gpt-6.3-astra --extend
+# elements gpt-6.3-astra --extend
+
+# 2026-12-23, batch 3 (done, $23.94; three lines stopped on a fault of the result writer and two ran out of
+# time, all five go on in batch 4): the whole-game runs go on; the image models; picking art and combining elements for
+# the default models and the other text models.
+# @branch claude/kind-brown-w3409o
+# @parallel 5
+# @minutes 36
+# games savant --extend
+# games savant-next --extend
+# games claude --extend
+# games openai --extend
+# vector subq-savant-1.5 --extend
+# image-gen gpt-image-2.6-sunburst --extend
+# image-gen gpt-image-2.6-flare --extend
+# image-gen gpt-image-2.5-sunburst --items character,enemy,boss,vehicle,props,texture,effects,items,backdrop --extend
+# image-gen gpt-image-2 --items character,enemy,boss,vehicle,props,texture,effects,items,backdrop --extend
+# image-gen gpt-image-2.5-flare --items character,enemy,boss,vehicle,props,texture,effects,items,backdrop --extend
+# match claude-sonnet-5-5 --extend
+# elements claude-sonnet-5-5 --extend
+# match claude-opus-5-5 --extend
+# elements claude-opus-5-5 --extend
+# match gpt-6.1-terra --extend
+# elements gpt-6.1-terra --extend
+# match gpt-6.3-astra --extend
+# elements gpt-6.3-astra --extend
+# match subq-savant-1.5 --extend
+# elements subq-savant-1.5 --extend
+# match gpt-6-luna --extend
+# elements gpt-6-luna --extend
+# match subq-savant-1.4 --extend
+# elements subq-savant-1.4 --extend
+# match gpt-6.2-sol --extend
+# elements gpt-6.2-sol --extend
+# match gpt-6.2-astra --extend
+# elements gpt-6.2-astra --extend
+
+# 2026-12-23, batch 4 (done, $2.44): what batch 3 left unfinished. One line stopped again on the fault of the
+# result writer with 8 of its 18 results; it goes on in batch 5.
+# @branch claude/kind-brown-w3409o
+# @parallel 5
+# @minutes 36
+# games savant --extend
+# image-gen gpt-image-2.6-flare --extend
+# match gpt-6.1-terra --extend
+# match subq-savant-1.4 --extend
+# elements subq-savant-1.4 --extend
+# elements gpt-6.2-astra --extend
+
+# 2026-12-23, batch 5 (done, $0.08): the last unfinished run. It stopped on the same fault after two more results.
+# @branch claude/kind-brown-w3409o
+# match gpt-6.1-terra --extend
+
+# 2026-12-23, batch 6 (done, $0.24): the same run, one sitting per line; the second line finished it and the
+# last three had nothing to add. Every run of 23 December is complete: $92.92 metered in all.
+# @branch claude/kind-brown-w3409o
+# match gpt-6.1-terra --extend
+# match gpt-6.1-terra --extend
+# match gpt-6.1-terra --extend
+# match gpt-6.1-terra --extend
+# match gpt-6.1-terra --extend

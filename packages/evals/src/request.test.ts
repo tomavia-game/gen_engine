@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { argsOf, parseRequest, type Known } from "./request";
+import { argsOf, laneOf, nextRun, parseRequest, type Known } from "./request";
 import { SUBJECTS } from "./subjects";
 
 const known: Known = {
-  suites: { vector: ["tree", "padlock"], games: ["side", "top", "city", "survival", "new-area"], match: [] },
+  suites: { vector: ["tree", "padlock", "simple_tree"], games: ["side", "top", "city", "survival", "new-area"], match: [] },
   subjects: SUBJECTS.map((s) => s.id),
 };
 
@@ -34,6 +34,26 @@ describe("evals request file", () => {
     ]);
     expect(argsOf(runs[1]!)).toEqual(["games", "--model", "lineup-claude", "--items", "side,city"]);
     expect(argsOf(runs[2]!)).toEqual(["vector", "--model", "claude-haiku-5-5", "--reps", "2", "--items", "tree"]);
+  });
+
+  it("reads --extend and the number of runs at a time, and never starts two runs of one subject together", () => {
+    const { runs, errors, parallel } = parseRequest(["@parallel 3", "games claude --items side,top", "games claude --items city --extend", "games openai --extend --reps 2", "vector claude-opus-5-6"].join("\n"), known);
+    expect(errors).toEqual([]);
+    expect(parallel).toBe(3);
+    expect(runs[1]).toEqual({ line: 3, suite: "games", subject: "lineup-claude", items: ["city"], extend: true });
+    expect(argsOf(runs[1]!)).toEqual(["games", "--model", "lineup-claude", "--items", "city", "--extend"]);
+    expect(argsOf(runs[2]!)).toEqual(["games", "--model", "lineup-openai", "--reps", "2", "--extend"]);
+    const busy = new Set([laneOf(runs[0]!)]);
+    expect(nextRun(runs.slice(1), busy)).toBe(runs[2]);
+    expect(nextRun([runs[1]!], busy)).toBeUndefined();
+    expect(nextRun(runs.slice(1), new Set())).toBe(runs[1]);
+    expect(parseRequest("@parallel 9\n@parallel two\n@parallel", known).errors).toHaveLength(3);
+    expect(parseRequest("vector gpt-6-luna", known).parallel).toBeUndefined();
+    expect(parseRequest("@minutes 40\nvector gpt-6-luna", known).minutes).toBe(40);
+    expect(parseRequest("@minutes 0\nvector gpt-6-luna", known).errors).toHaveLength(1);
+    expect(parseRequest("@minutes 51\nvector gpt-6-luna", known).errors).toHaveLength(1);
+    expect(parseRequest("vector gpt-6-luna", known).minutes).toBeUndefined();
+    expect(parseRequest("vector gpt-6-luna --items simple_tree,tree", known).runs[0]!.items).toEqual(["simple_tree", "tree"]);
   });
 
   it("finds nothing to run in a file of comments", () => {

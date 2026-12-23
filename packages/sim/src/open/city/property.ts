@@ -63,8 +63,8 @@ export function grantProperty(g: Game, p: Property, paid: number): void {
   }
   if (propertyHere(g)?.id === p.id) d.at = p.id;
   g.emit({ t: "property", property: p.id, state: "bought", n: paid });
-  const what = [p.safehouse ? "a safehouse: you can rest, heal and save here" : "", p.vehicle ? "a vehicle waits outside" : "", incomeOf(p) ? `it earns ${incomeOf(p)} a day, collected here` : ""].filter(Boolean);
-  g.emit({ t: "toast", text: `${p.name} is yours${what.length ? `: ${what.join("; ")}` : ""}.` });
+  const what = [p.safehouse ? "Safehouse" : "", p.vehicle ? "a vehicle outside" : "", incomeOf(p) ? `+${incomeOf(p)} a day` : ""].filter(Boolean);
+  g.emit({ t: "toast", text: `${p.name} is yours.${what.length ? ` ${what.join(", ")}.` : ""}` });
   g.signal("property_bought", p.id, 1);
   g.d.guideDirty = true;
 }

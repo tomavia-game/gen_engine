@@ -92,7 +92,7 @@ export function wreck(g: Game, v: Entity, source: number, fuse: number = VEHICLE
   }
   if (vdata(g).drive === v.id) {
     const w = rideWords(g, v.ref);
-    g.hint("vehicle_burning", `Your ${w.noun} is on fire! Press {interact} to ${w.getOut} before it blows.`);
+    g.hint("vehicle_burning", `Your ${w.noun} is on fire. {interact} to ${w.getOut}.`);
   }
   notify("wrecked", g, v, source);
   g.signal("vehicle_wrecked", v.ref, 0);

@@ -212,7 +212,7 @@ describe("plain reasons", () => {
     run(g, 2);
     g.inject({ wanted: 1 });
     let ev = run(g, 2);
-    expect(toasts(ev).some((t) => /are after you\. Get out of their sight/.test(t))).toBe(true);
+    expect(toasts(ev).some((t) => /are after you\.$/.test(t))).toBe(true);
     g.inject({ wanted: 0 });
     ev = run(g, 2);
     expect(toasts(ev).some((t) => /^You lost the /.test(t))).toBe(true);
@@ -225,6 +225,6 @@ describe("plain reasons", () => {
     g.inject({ hour: 23 });
     const ev = run(g, 3);
     const h = ev.find((e): e is Extract<SimEvent, { t: "hint" }> => e.t === "hint" && e.about === "night_danger");
-    expect(h?.text).toMatch(/^Night has fallen\. .* Stay near lit torches or your home/);
+    expect(h?.text).toMatch(/^Night\. .* come out in the dark\. Stay near light/);
   });
 });

@@ -14,7 +14,7 @@ const BEHAVIOR_WHENS = BehaviorTransition.shape.when.options;
 export const briefSchema = (view: View, open = false) =>
   S.obj({
     title: S.str("Evocative, original, 1-4 words. No subtitle colon."),
-    tagline: S.str("One line, under 90 characters, that says what the player does (not only the mood)."),
+    tagline: S.str("One short line: what the player does, in this game's own nouns."),
     tone: S.str(),
     minutes: S.int("Intended length of one playthrough in minutes (5-40)."),
     difficulty: S.en(["relaxed", "standard", "tough"]),
@@ -167,13 +167,13 @@ export const skeletonSchema = (view: View, open = false) =>
       boss: S.str("boss id fought here, or \"\""),
       landmarks: S.arr(S.obj({ id: S.str(), name: S.str(), tags: S.str("what it looks like") })),
       connections: S.arr(S.obj({ to: S.str("region id"), gate: gate(open) })),
-      intro: S.str("One plain line about what is here (an enemy, a person, an item, the boss), under 60 chars, without the region name, or \"\"."),
+      intro: S.str("Leave \"\": the banner shows the region's name alone."),
     })),
     start: S.str("region id"),
     quests: S.arr(S.obj({
-      id: S.str(), title: S.str("Imperative naming the overall task, under 40 chars: \"Relight the Great Beacon\"."), desc: S.str("One plain sentence on why."), main: S.bool(), auto: S.bool(),
+      id: S.str(), title: S.str("A few words naming the task: \"Relight the Beacon\"."), desc: S.str("One short sentence on why, or \"\"."), main: S.bool(), auto: S.bool(),
       stages: S.arr(S.obj({
-        text: S.str("Tracker line: a verb, the target's exact name and its place, under 60 chars: \"Find the Brass Key in the Old Well\"."),
+        text: S.str("Tracker line: a verb and the target's exact name, no place: \"Find the Brass Key\"."),
         objective: S.obj({ type: S.en(vocabFor(OBJECTIVES, undefined, open)), ref: S.str(), to: S.str(), n: S.int() }),
         then: S.arr(action(open)),
       })),
@@ -214,7 +214,7 @@ export const BARK_WHEN = ["always", "flag", "not_flag", "quest_done", "quest_act
 const barksSchema = () =>
   S.arr(S.obj({
     npc: S.str("npc id who says it"),
-    text: S.str("Under 100 chars, in their voice: a greeting, or a reaction to what the player did. Never an instruction or the next step."),
+    text: S.str("A few words: a remark, or a reaction to what the player did. Never an instruction or the next step."),
     when: S.en(BARK_WHEN, "always: the everyday greeting; flag/not_flag: once a choice flag is set or while it is not; quest_done/quest_active/quest_waiting: after, during or before a mission; act: from that story act on; night/day"),
     ref: S.str("the flag or mission id for when, the act number for act, or \"\""),
   }), "Open worlds: 2-4 lines per named character, one with when always.");
@@ -229,7 +229,7 @@ export const narrativeSchema = (open = false) =>
       nodes: S.arr(S.obj({
         id: S.str(),
         who: S.str("npc id, \"player\" or \"narrator\""),
-        text: S.str("Under 200 chars. Information first (what to do, where, what it needs, what you get), then at most one short clause of the character's voice."),
+        text: S.str("One or two short sentences of what the screen cannot show: the reason, the price, the stake. Never the step itself."),
         emote: S.en(EMOTES),
         next: S.str("node id or \"end\" (ignored when choices exist)"),
         choices: S.arr(S.obj({ text: S.str(), next: S.str(), if: S.arr(cond()), do: S.arr(action()) })),
@@ -244,12 +244,12 @@ export const encountersSchema = (open = false) =>
   S.obj({
     bosses: S.arr(S.obj({
       boss: S.str("boss id"),
-      intro: S.str("Line before the fight, under 140 chars."),
-      defeat: S.str("Line on defeat, under 140 chars."),
+      intro: S.str("A short line before the fight."),
+      defeat: S.str("A short line on defeat."),
       drops: S.arr(S.obj({ item: S.str(), chance: S.num() })),
       phases: S.arr(S.obj({
         untilHpPct: S.int("phase lasts until health falls to this percent; strictly decreasing; last phase 0"),
-        bark: S.str("under 100 chars; at least one line per boss says how to avoid an attack"),
+        bark: S.str("a few words; at least one line per boss says how to avoid an attack"),
         attacks: S.arr(S.obj({
           pattern: S.en(available(BOSS_PATTERNS)), power: S.int("tier"), speed: S.int("tier"),
           element: S.en(available(ELEMENTS)), minion: S.str("enemy id for summon/shield_phase, else \"\""),
@@ -280,13 +280,13 @@ export type EncountersOut = Infer<ReturnType<typeof encountersSchema>>;
 
 export const tablesSchema = () =>
   S.obj({
-    goal: S.str("The player's goal in one plain sentence naming what winning requires, under 150 chars: \"Defeat Gorvald on Frost Peak and relight the Great Beacon.\""),
-    tagline: S.str("Under 100 chars; says what the player does."),
-    synopsis: S.str("Two or three sentences for the title screen, under 380 chars: who you are, what you must do, how."),
-    intro: S.arr(S.str(), "2-4 opening lines, each under 150 chars: the goal, then the first step with target and place, then at most one line of setting."),
-    items: S.arr(S.obj({ id: S.str(), desc: S.str("What it does in play and where it matters, then optional flavour; under 110 chars") })),
-    winText: S.str("What the player achieved, by name, under 200 chars."),
-    loseText: S.str("What happened and one useful tip for the next try, under 200 chars."),
+    goal: S.str("The player's goal in one short sentence naming what winning requires: \"Defeat Gorvald and relight the Great Beacon.\""),
+    tagline: S.str("One short line: what the player does."),
+    synopsis: S.str("One or two short sentences for the title screen: who you are and what you do."),
+    intro: S.arr(S.str(), "At most one short line of setting or stakes that the goal does not already say; [] is fine."),
+    items: S.arr(S.obj({ id: S.str(), desc: S.str("What it does in play, in a few words. It must be true.") })),
+    winText: S.str("What the player achieved, in one or two short sentences."),
+    loseText: S.str("What happened, in one short sentence."),
     look: S.obj({
       treatment: S.en(available(TREATMENTS)),
       uiTheme: S.en(available(UI_THEMES)),

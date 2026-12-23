@@ -24,6 +24,8 @@ describe("a quest of sixteen stages", () => {
     expect(now.meta.sim).toBe(SIM_VERSION);
     expect(stored.meta.sim).toBeUndefined();
     delete now.meta.sim;
+    expect(now.meta.text).toBeDefined();
+    delete now.meta.text;
     expect(stored).toEqual(now);
   });
 });

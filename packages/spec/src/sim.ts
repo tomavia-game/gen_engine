@@ -153,11 +153,13 @@ export interface QuestView {
   timeLeft?: number;
   fails?: string[];
   instruction: string;
+  brief?: string;
   target: ObjectiveTarget | null;
 }
 
 export interface GuideView {
   instruction: string;
+  brief?: string;
   reason: string;
   target: ObjectiveTarget | null;
   how?: string;

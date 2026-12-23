@@ -99,8 +99,8 @@ export function placeBlock(g: Game, item: string, x: number, y: number): PlaceCh
   if (d.log.length > LOG_MAX * 3) d.log.splice(0, d.log.length - LOG_MAX * 3);
   if (def.object) spawnPlacedObject(g, cell);
   g.emit({ t: "block", state: "placed", block: def.id, x, y, progress: 1 });
-  if (def.kind === "station") g.hint("station", `Stand by your ${def.name} and open crafting with {craft} to use it.`);
-  if (def.object === "bed") g.hint("bed", "Sleep in your bed with {interact} when night falls. It also saves your game.");
+  if (def.kind === "station") g.hint("station", `Craft at your ${def.name} with {craft}.`);
+  if (def.object === "bed") g.hint("bed", "Sleep here at night with {interact}. It saves the game.");
   g.signal("block_placed", def.id, 1);
   return chk;
 }
@@ -121,7 +121,7 @@ export function setBuild(g: Game, item: string): void {
     s.mode = "playing";
     if (s.open) s.open.menu = null;
   }
-  g.hint("build_mode", "Place with {attack}, take blocks down with {secondary}. {build} leaves build mode.");
+  g.hint("build_mode", "{attack} places, {secondary} removes, {build} leaves.");
 }
 
 function heldBlockItems(g: Game): string[] {
