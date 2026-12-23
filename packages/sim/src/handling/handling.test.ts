@@ -45,6 +45,7 @@ interface Measure {
   stop: number;
   sprint: number;
   toSprint: number;
+  coast: number;
   swap: number;
   reload: number;
   kick: number;
@@ -71,6 +72,9 @@ function measure(m: FeelModel | null): Measure {
   while (speed(g) < sprintTop * 0.98 && toSprint < 600) (run(g, 1, { moveX: 1, buttons: Button.Dash }), toSprint++);
   run(g, 30, { moveX: 1, buttons: Button.Dash });
   const sprint = speed(g);
+  const sx = g.player.x;
+  run(g, 180);
+  const coast = g.player.x - sx;
 
   g = armed(make());
   tap(g, Button.Next);
@@ -103,7 +107,7 @@ function measure(m: FeelModel | null): Measure {
   g = start(make());
   g.hitstop(10);
   const stopHit = g.d.hitstop;
-  return { walk, toWalk: toWalk / 60, stop, sprint, toSprint: toSprint / 60, swap: swap / 60, reload: reload / 60, kick, bloom, lunge, stopHit };
+  return { walk, toWalk: toWalk / 60, stop, sprint, toSprint: toSprint / 60, coast, swap: swap / 60, reload: reload / 60, kick, bloom, lunge, stopHit };
 }
 
 describe("the handling models", () => {
@@ -114,7 +118,7 @@ describe("the handling models", () => {
   };
 
   it("differ from each other in what a player feels: every pair is at least a fifth apart on four measures", () => {
-    const keys: (keyof Measure)[] = ["walk", "toWalk", "stop", "sprint", "toSprint", "swap", "reload", "kick", "bloom", "lunge", "stopHit"];
+    const keys: (keyof Measure)[] = ["walk", "toWalk", "stop", "sprint", "toSprint", "coast", "swap", "reload", "kick", "bloom", "lunge", "stopHit"];
     const rows: string[] = [];
     for (const m of ["none", ...FEEL_MODEL_IDS] as const) rows.push([m, ...keys.map((k) => of(m)[k].toFixed(2))].join("\t"));
     if (process.env.FEEL_TABLE) writeFileSync(process.env.FEEL_TABLE, ["model", ...keys].join("\t") + "\n" + rows.join("\n") + "\n");
@@ -134,6 +138,7 @@ describe("the handling models", () => {
     for (const m of FEEL_MODEL_IDS) if (m !== "gunslinger") expect(of(m).kick).toBeLessThan(gun.kick);
     for (const m of FEEL_MODEL_IDS) if (m !== "momentum") expect(of(m).sprint).toBeLessThan(momentum.sprint);
     for (const m of FEEL_MODEL_IDS) if (m !== "momentum") expect(of(m).toSprint).toBeLessThan(momentum.toSprint);
+    for (const m of FEEL_MODEL_IDS) if (m !== "momentum") expect(of(m).coast).toBeLessThan(momentum.coast * 0.6);
     for (const m of FEEL_MODEL_IDS) if (m !== "brawler") expect(of(m).lunge).toBeLessThan(brawler.lunge);
     expect(heavy.swap).toBeGreaterThan(arcade.swap * 4);
     expect(tactical.stopHit).toBe(0);
@@ -221,6 +226,23 @@ describe("moves", () => {
     expect(h.player.z).toBe(0);
   });
 
+  it("a hop keeps its height in a game with rooftops to climb", () => {
+    const roofs = (s: GameSpec) => {
+      s.open!.explore = FIXTURES.open_saltmarrow!.open!.explore;
+    };
+    const g = start(model("steady", roofs));
+    expect(g.spec.open!.explore).toBeTruthy();
+    run(g, 1, { buttons: Button.Jump });
+    run(g, 10);
+    expect(g.player.z).toBeGreaterThan(0.3);
+    expect(g.state.feel!.z).toBeGreaterThan(0.3);
+    run(g, 40);
+    expect(g.player.z).toBe(0);
+    const base = start(city(roofs));
+    run(base, 12, { buttons: Button.Jump });
+    expect(base.player.z).toBe(0);
+  });
+
   it("the tactical landing costs speed and is announced", () => {
     const g = start(model("tactical"));
     run(g, 60, { moveX: 1 });
@@ -243,6 +265,11 @@ describe("moves", () => {
     run(h, 4, { moveX: 1, buttons: both });
     run(h, 6, { moveX: 1 });
     expect(h.player.z).toBeGreaterThan(0);
+    const bare = start(model("arcade"));
+    const P = bare.d.state.player;
+    P.abilities = P.abilities.filter((a) => a !== "sprint" && a !== "dash");
+    run(bare, 3, { moveX: 1, buttons: both });
+    expect(bare.player.z).toBeGreaterThan(0);
   });
 
   it("a slide starts from a sprint, is faster than the sprint and ends by itself", () => {
@@ -290,6 +317,25 @@ describe("mantling", () => {
     for (let k = 0; k < thick; k++) for (let y = 30; y <= 37; y++) g.grid.set(x + k, y, t);
     g.grid.touch();
   };
+
+  it("slides along a wall at the free part of the push, as fast as a game without the field", () => {
+    const base = start(city(), 122.5);
+    fence(base, 124, 1, Tile.Solid);
+    run(base, 45, { moveX: 1, moveY: 0.5 });
+    const share = base.player.vy / topWalkSpeed(base.spec);
+    expect(share).toBeGreaterThan(0.4);
+    for (const m of FEEL_MODEL_IDS) {
+      const g = start(model(m), 122.5);
+      fence(g, 124, 1, Tile.Solid);
+      run(g, 45, { moveX: 1, moveY: 0.5 });
+      expect(g.player.vx, m).toBe(0);
+      expect(g.player.vy / topWalkSpeed(g.spec), m).toBeGreaterThan(share * 0.9);
+      const near = start(model(m), 122.5);
+      fence(near, 124, 1, Tile.Solid);
+      run(near, 45, { moveX: 1, moveY: 0.06 });
+      expect(near.player.vy / topWalkSpeed(near.spec), m).toBeGreaterThan(0.05);
+    }
+  });
 
   it("crosses a low wall one tile thick and keeps speed in the running model", () => {
     const g = start(model("momentum"), 120.5);

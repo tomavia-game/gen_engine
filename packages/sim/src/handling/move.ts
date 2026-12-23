@@ -1,7 +1,7 @@
 import { Button, FEEL_LIMITS, Flag, Tile, type Handling } from "@gen/spec";
 import type { Game } from "../game";
-import { approach, sign } from "../math";
 import { emitMove } from "../player/common";
+import { HIT_D, HIT_L, HIT_R, HIT_U } from "../world/collide";
 import { emitFeel, fl, type FeelData } from "./data";
 
 const L = FEEL_LIMITS;
@@ -60,6 +60,18 @@ export function clearJump(g: Game): void {
   if (f.stance === "air" || f.stance === "slide") f.stance = "stand";
 }
 
+export function liftOf(g: Game): number {
+  const f = g.d.fl;
+  if (!f) return 0;
+  if (f.mantle) {
+    const k = Math.min(1, f.mantle.t / f.mantle.dur);
+    return 4 * L.mantleArc * k * (1 - k);
+  }
+  if (f.air <= 0 || f.airT <= 0) return 0;
+  const k = 1 - f.air / f.airT;
+  return 4 * f.airH * k * (1 - k);
+}
+
 function tickMantle(g: Game, f: FeelData): void {
   const e = g.player;
   const m = f.mantle!;
@@ -84,8 +96,11 @@ function tickMantle(g: Game, f: FeelData): void {
 function wantsJump(g: Game, f: FeelData, locked: boolean): boolean {
   const P = g.d.pl;
   if (g.pressed(Button.Jump) && g.pressed(Button.Dash)) {
-    P.jumpBuf = 0;
-    if (!g.has("dash") && g.has("sprint")) f.tapT = L.tap;
+    if (g.has("dash")) P.jumpBuf = 0;
+    else if (g.has("sprint")) {
+      P.jumpBuf = 0;
+      f.tapT = L.tap;
+    }
   }
   let jump = P.jumpBuf > 0;
   if (f.tapT > 0) {
@@ -230,14 +245,44 @@ export function feltMove(g: Game, H: Handling, mx: number, my: number, base: num
   if (f.landT > 0 && f.landMax > 0) top *= 1 - L.landSlow * (f.landT / f.landMax);
 
   const air = f.stance === "air" && M.jump ? M.jump.air : 1;
-  if (air < 1 && !moving) return false;
-  const tx = mx * top;
-  const ty = my * top;
-  const accel = (ref / M.accel) * air;
-  const decel = (ref / M.stop) * air;
-  const fx = tx !== 0 && (e.vx === 0 || sign(tx) === sign(e.vx)) && Math.abs(tx) >= Math.abs(e.vx);
-  const fy = ty !== 0 && (e.vy === 0 || sign(ty) === sign(e.vy)) && Math.abs(ty) >= Math.abs(e.vy);
-  e.vx = approach(e.vx, tx, (fx ? accel : decel) * dt);
-  e.vy = approach(e.vy, ty, (fy ? accel : decel) * dt);
+  const decel = (ref / (sp > base ? M.stop * M.sprint.coast : M.stop)) * air * dt;
+  if (!moving) {
+    if (air < 1) return false;
+    const left = Math.max(0, sp - decel);
+    const k = sp > 0 ? left / sp : 0;
+    e.vx *= k;
+    e.vy *= k;
+    return false;
+  }
+  let wx = ux, wy = uy;
+  const wallX = ux !== 0 && (e.hits & (ux > 0 ? HIT_R : HIT_L)) !== 0;
+  const wallY = uy !== 0 && (e.hits & (uy > 0 ? HIT_D : HIT_U)) !== 0;
+  if (wallX) wx = 0;
+  if (wallY) wy = 0;
+  const free = Math.hypot(wx, wy);
+  const sliding = (wallX || wallY) && free > 0;
+  if (sliding) {
+    wx /= free;
+    wy /= free;
+  } else {
+    wx = ux;
+    wy = uy;
+  }
+  const want = Math.hypot(mx, my) * top * (sliding ? free : 1);
+  let along = e.vx * wx + e.vy * wy;
+  let px = e.vx - along * wx, py = e.vy - along * wy;
+  const side = Math.hypot(px, py);
+  const cut = Math.min(side, (ref / M.turn) * air * dt);
+  if (side > 0) {
+    const k = (side - cut) / side;
+    px *= k;
+    py *= k;
+  }
+  if (along < want) along = Math.min(want, along + (along < 0 ? decel : (ref / M.accel) * air * dt) + cut * M.corner);
+  else along = Math.max(want, along - decel);
+  e.vx = along * wx + px;
+  e.vy = along * wy + py;
+  if (sliding && wallX) e.vx = Math.sign(ux) * L.wallPush;
+  if (sliding && wallY) e.vy = Math.sign(uy) * L.wallPush;
   return false;
 }

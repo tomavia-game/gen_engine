@@ -4,7 +4,7 @@ import { setAnim, setFlag } from "../../entity";
 import { hurtPlayer } from "../../combat/damage";
 import { approach, sign } from "../../math";
 import { emitMove } from "../../player/common";
-import { clearJump } from "../../handling/move";
+import { clearJump, liftOf } from "../../handling/move";
 import { cache, ed, roofUnder, roofZ, type Act, type ExploreCache, type ExploreData } from "./data";
 
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]] as const;
@@ -13,7 +13,7 @@ export function applyLevel(g: Game, d: ExploreData): void {
   const p = g.player as typeof g.player & EntityView;
   p.level = d.level;
   setFlag(p, Flag.Raised, d.level > 0 || (!!d.act && d.act.tz > 0.5));
-  if (!d.act) p.z = d.level > 0 && d.roof >= 0 ? roofZ(cache(g).buildings[d.roof]?.floors ?? 1) : 0;
+  if (!d.act) p.z = d.level > 0 && d.roof >= 0 ? roofZ(cache(g).buildings[d.roof]?.floors ?? 1) : g.handling ? liftOf(g) : 0;
 }
 
 export function heading(g: Game): [number, number] {

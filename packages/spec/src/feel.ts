@@ -34,9 +34,11 @@ export interface MoveFeel {
   speed: number;
   accel: number;
   stop: number;
+  turn: number;
+  corner: number;
   strafe: number;
   back: number;
-  sprint: { mul: number; ramp: number; cone: number; out: number };
+  sprint: { mul: number; ramp: number; cone: number; out: number; coast: number };
   crouch: { speed: number; time: number } | null;
   slide: { boost: number; friction: number; min: number; time: number; steer: number; cooldown: number } | null;
   jump: { height: number; time: number; air: number; keep: number; land: number } | null;
@@ -56,6 +58,7 @@ export interface WeaponFeel {
   recoil: { kick: number; rise: number; pattern: RecoilPattern; recover: number };
   reload: { mul: number; style: ReloadStyle };
   melee: { lunge: number; swing: number };
+  hold: { side: number; drop: number; back: number; tilt: number; cant: number; sprint: number; swing: number };
 }
 
 export interface ImpactFeel {
@@ -82,56 +85,56 @@ export interface CameraFeel {
 
 export const FEEL_MOVE: Record<FeelModel, MoveFeel> = {
   heavy: {
-    speed: 0.86, accel: 0.34, stop: 0.2, strafe: 0.75, back: 0.6,
-    sprint: { mul: 1.3, ramp: 0.5, cone: 50, out: 0.35 },
+    speed: 0.86, accel: 0.34, stop: 0.2, turn: 0.1, corner: 0.5, strafe: 0.75, back: 0.6,
+    sprint: { mul: 1.3, ramp: 0.5, cone: 50, out: 0.35, coast: 1 },
     crouch: { speed: 0.5, time: 0.35 },
     slide: null,
     jump: null,
     mantle: { time: 0.9, keep: 0, hold: 0.35 },
   },
   arcade: {
-    speed: 1.08, accel: 0.05, stop: 0.05, strafe: 1, back: 1,
-    sprint: { mul: 1.5, ramp: 0.08, cone: 180, out: 0 },
+    speed: 1.08, accel: 0.05, stop: 0.05, turn: 0.04, corner: 1, strafe: 1, back: 1,
+    sprint: { mul: 1.5, ramp: 0.08, cone: 180, out: 0, coast: 1.5 },
     crouch: { speed: 0.7, time: 0.1 },
     slide: { boost: 1.35, friction: 7, min: 1.2, time: 0.9, steer: 1.6, cooldown: 0.4 },
     jump: { height: 1, time: 0.5, air: 0.9, keep: 1, land: 0 },
     mantle: { time: 0.3, keep: 0.8, hold: 0 },
   },
   tactical: {
-    speed: 0.94, accel: 0.16, stop: 0.12, strafe: 0.85, back: 0.7,
-    sprint: { mul: 1.4, ramp: 0.3, cone: 60, out: 0.25 },
+    speed: 0.94, accel: 0.16, stop: 0.12, turn: 0.08, corner: 0.7, strafe: 0.85, back: 0.7,
+    sprint: { mul: 1.4, ramp: 0.3, cone: 60, out: 0.25, coast: 1 },
     crouch: { speed: 0.55, time: 0.22 },
     slide: null,
     jump: { height: 0.6, time: 0.42, air: 0.25, keep: 0.6, land: 0.22 },
     mantle: { time: 0.7, keep: 0.2, hold: 0.2 },
   },
   momentum: {
-    speed: 1, accel: 0.22, stop: 0.3, strafe: 0.9, back: 0.75,
-    sprint: { mul: 1.7, ramp: 1.2, cone: 75, out: 0.1 },
+    speed: 1, accel: 0.22, stop: 0.18, turn: 0.12, corner: 1, strafe: 0.9, back: 0.75,
+    sprint: { mul: 1.7, ramp: 1.2, cone: 75, out: 0.1, coast: 3 },
     crouch: { speed: 0.65, time: 0.12 },
     slide: { boost: 1.2, friction: 3.5, min: 1.3, time: 1.6, steer: 1, cooldown: 0.3 },
     jump: { height: 1.1, time: 0.58, air: 0.3, keep: 1, land: 0 },
     mantle: { time: 0.26, keep: 1, hold: 0 },
   },
   gunslinger: {
-    speed: 0.95, accel: 0.14, stop: 0.12, strafe: 0.85, back: 0.7,
-    sprint: { mul: 1.35, ramp: 0.35, cone: 70, out: 0.2 },
+    speed: 0.95, accel: 0.14, stop: 0.12, turn: 0.08, corner: 0.7, strafe: 0.85, back: 0.7,
+    sprint: { mul: 1.35, ramp: 0.35, cone: 70, out: 0.2, coast: 1 },
     crouch: { speed: 0.6, time: 0.2 },
     slide: null,
     jump: { height: 0.55, time: 0.44, air: 0.35, keep: 0.7, land: 0.14 },
     mantle: { time: 0.6, keep: 0.3, hold: 0.25 },
   },
   brawler: {
-    speed: 1.03, accel: 0.09, stop: 0.08, strafe: 0.95, back: 0.85,
-    sprint: { mul: 1.45, ramp: 0.15, cone: 180, out: 0 },
+    speed: 1.03, accel: 0.09, stop: 0.08, turn: 0.06, corner: 0.9, strafe: 0.95, back: 0.85,
+    sprint: { mul: 1.45, ramp: 0.15, cone: 180, out: 0, coast: 1 },
     crouch: { speed: 0.65, time: 0.12 },
     slide: null,
     jump: { height: 0.8, time: 0.46, air: 0.6, keep: 0.9, land: 0.06 },
     mantle: { time: 0.4, keep: 0.6, hold: 0.1 },
   },
   steady: {
-    speed: 0.98, accel: 0.12, stop: 0.1, strafe: 0.9, back: 0.8,
-    sprint: { mul: 1.45, ramp: 0.25, cone: 90, out: 0.1 },
+    speed: 0.98, accel: 0.12, stop: 0.1, turn: 0.07, corner: 0.8, strafe: 0.9, back: 0.8,
+    sprint: { mul: 1.45, ramp: 0.25, cone: 90, out: 0.1, coast: 1 },
     crouch: { speed: 0.6, time: 0.18 },
     slide: null,
     jump: { height: 0.75, time: 0.48, air: 0.5, keep: 0.8, land: 0.1 },
@@ -148,6 +151,7 @@ export const FEEL_WEAPONS: Record<FeelModel, WeaponFeel> = {
     recoil: { kick: 1.6, rise: 3.2, pattern: "buck", recover: 0.7 },
     reload: { mul: 1.35, style: "mag" },
     melee: { lunge: 0.5, swing: 1.3 },
+    hold: { side: 0.02, drop: 0.07, back: 0.03, tilt: -0.22, cant: 0.05, sprint: 1, swing: 1.4 },
   },
   arcade: {
     holster: 0, draw: 0.1, quick: 0.06,
@@ -157,6 +161,7 @@ export const FEEL_WEAPONS: Record<FeelModel, WeaponFeel> = {
     recoil: { kick: 0.25, rise: 0.6, pattern: "sway", recover: 0.15 },
     reload: { mul: 0.65, style: "mag" },
     melee: { lunge: 1.25, swing: 0.85 },
+    hold: { side: -0.05, drop: -0.025, back: -0.05, tilt: 0, cant: 0, sprint: 0, swing: 0.6 },
   },
   tactical: {
     holster: 0.28, draw: 0.42, quick: null,
@@ -166,6 +171,7 @@ export const FEEL_WEAPONS: Record<FeelModel, WeaponFeel> = {
     recoil: { kick: 0.7, rise: 1.5, pattern: "climb", recover: 0.4 },
     reload: { mul: 1.15, style: "mag" },
     melee: { lunge: 0.7, swing: 1.1 },
+    hold: { side: -0.03, drop: 0, back: 0.06, tilt: -0.04, cant: 0.08, sprint: 0.8, swing: 0.5 },
   },
   momentum: {
     holster: 0.08, draw: 0.2, quick: 0.12,
@@ -175,6 +181,7 @@ export const FEEL_WEAPONS: Record<FeelModel, WeaponFeel> = {
     recoil: { kick: 0.4, rise: 0.9, pattern: "sway", recover: 0.25 },
     reload: { mul: 0.85, style: "mag" },
     melee: { lunge: 1, swing: 0.9 },
+    hold: { side: 0.05, drop: 0.05, back: 0, tilt: -0.1, cant: -0.1, sprint: 1, swing: 2 },
   },
   gunslinger: {
     holster: 0.2, draw: 0.5, quick: null,
@@ -184,6 +191,7 @@ export const FEEL_WEAPONS: Record<FeelModel, WeaponFeel> = {
     recoil: { kick: 2.2, rise: 5, pattern: "buck", recover: 0.6 },
     reload: { mul: 1.2, style: "rounds" },
     melee: { lunge: 0.8, swing: 1.15 },
+    hold: { side: 0.06, drop: 0.1, back: -0.02, tilt: 0.08, cant: -0.2, sprint: 0.7, swing: 1 },
   },
   brawler: {
     holster: 0.1, draw: 0.22, quick: 0.14,
@@ -193,6 +201,7 @@ export const FEEL_WEAPONS: Record<FeelModel, WeaponFeel> = {
     recoil: { kick: 0.6, rise: 1.2, pattern: "sway", recover: 0.3 },
     reload: { mul: 0.9, style: "mag" },
     melee: { lunge: 2.4, swing: 0.8 },
+    hold: { side: 0, drop: -0.05, back: -0.03, tilt: 0.06, cant: 0, sprint: 0.4, swing: 1.2 },
   },
   steady: {
     holster: 0.16, draw: 0.3, quick: null,
@@ -202,6 +211,7 @@ export const FEEL_WEAPONS: Record<FeelModel, WeaponFeel> = {
     recoil: { kick: 0.7, rise: 1.6, pattern: "climb", recover: 0.4 },
     reload: { mul: 1, style: "mag" },
     melee: { lunge: 1, swing: 1 },
+    hold: { side: 0, drop: 0.02, back: 0, tilt: -0.05, cant: 0.03, sprint: 0.6, swing: 1 },
   },
 };
 
@@ -315,6 +325,7 @@ export const FEEL_TIERS = {
 } as const;
 
 export const FEEL_LIMITS = {
+  wallPush: 0.5,
   mantleGap: 1,
   mantleReach: 0.8,
   mantleSquare: 0.42,
@@ -328,6 +339,51 @@ export const FEEL_LIMITS = {
   aimSteady: 0.5,
   reloadMin: 0.12,
   overheadZoomMax: 1,
+} as const;
+
+export const FEEL_VIEW = {
+  kickFull: 2.5,
+  overSprint: 1.3,
+  aimEase: 0.08,
+  chaseSprint: 0.5,
+  chaseZoom: 0.6,
+  slideDrop: 0.12,
+  dipAttack: 0.25,
+  bobFrom: 0.5,
+  strideEase: 0.25,
+  sprintBob: 0.35,
+  aimStill: 0.7,
+  crouchBob: 0.6,
+  bobSide: 0.5,
+  turnFull: 3,
+  slideRoll: 5,
+  leanEase: 0.3,
+  aimShoulder: 0.35,
+  stickFull: 0.92,
+  flinchSettle: 0.35,
+  punchSettle: 0.12,
+  punchFov: 1.6,
+} as const;
+
+export const FEEL_HANDS = {
+  swapDrop: 0.34,
+  swapTilt: 0.9,
+  swapCant: 0.5,
+  quickUnder: 0.15,
+  pop: 0.04,
+  slowOver: 0.4,
+  wobble: 0.07,
+  aim: { x: -0.15, y: 0.066, z: 0.045, long: { x: -0.14, y: 0.075, z: 0.1 } },
+  kick: { time: 0.16, back: 0.05, up: 0.14, rise: 0.012, side: 0.6 },
+  sprint: { drop: 0.09, turn: 0.55, tilt: 0.4 },
+  crouch: { rise: 0.02, cant: 0.07 },
+  slide: { drop: 0.05, cant: 0.32 },
+  air: { float: 0.035 },
+  land: { drop: 0.07 },
+  round: { time: 0.2, tilt: 0.14, drop: 0.022 },
+  lag: { pitch: 0.6 },
+  mantle: { drop: 0.3, reach: 0.14 },
+  lunge: 0.22,
 } as const;
 
 export const FEEL_RECOIL_CLIMB: readonly number[] = [0, 0, 0.4, 0.8, 1, 0.6, -0.4, -1, -0.8, 0.3, 1, -0.6];
@@ -367,6 +423,7 @@ export function resolveFeel(feel: FeelSpec): Handling {
       ...m,
       accel: m.accel * w,
       stop: m.stop * w,
+      turn: m.turn * w,
       sprint: { ...m.sprint, ramp: m.sprint.ramp * w },
       jump: m.jump ? { ...m.jump, land: m.jump.land * w } : null,
       mantle: m.mantle ? { ...m.mantle, time: m.mantle.time * w } : null,
