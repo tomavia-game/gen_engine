@@ -26,7 +26,13 @@ const TELEMETRY = { endpoint: "/api/telemetry", build: process.env.NEXT_PUBLIC_G
 
 const TELEMETRY_NOTE = "This game records anonymous play data (where players go, where they get stuck) to improve future games. You can turn it off in the pause menu.";
 
-export function PlayClient({ initial }: { initial: GameRecord }) {
+export interface VariantSibling {
+  id: string;
+  key: string;
+  label: string;
+}
+
+export function PlayClient({ initial, siblings }: { initial: GameRecord; siblings?: VariantSibling[] }) {
   const [game, setGame] = useState(initial);
   const [access, setAccess] = useState<Access>(initial.published ? "ok" : "checking");
   const [editToken, setEditToken] = useState<string>();
@@ -264,6 +270,24 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
         </Link>
         <div className={styles.barTitle}>
           <span className={styles.barName}>{game.title}</span>
+          {game.variant ? (
+            <nav className={styles.variantNav} aria-label={`Versions of ${game.variant.name}`} data-testid="variant-nav">
+              <Link href="/variants" className={styles.variantTag} title={game.variant.question} data-testid="variant-tag">
+                Variant
+              </Link>
+              {(siblings ?? []).map((s) =>
+                s.id === game.id ? (
+                  <span key={s.id} className={styles.variantKey} aria-current="page" title={s.label}>
+                    {s.key}
+                  </span>
+                ) : (
+                  <a key={s.id} href={`/g/${encodeURIComponent(s.id)}`} className={styles.variantKey} title={s.label}>
+                    {s.key}
+                  </a>
+                ),
+              )}
+            </nav>
+          ) : null}
           {!game.published ? <span className={styles.privateTag}>Private</span> : null}
           {game.mature ? <span className={styles.matureTag}>Mature</span> : null}
           {difficultyLabel(game.difficulty) ? (

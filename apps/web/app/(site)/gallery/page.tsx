@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GameCard } from "../../../components/GameCard";
-import { listPublished } from "../../../lib/server/data";
+import { listPublished, listVariantSets } from "../../../lib/server/data";
 import styles from "./gallery.module.css";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ const PAGE = 24;
 export default async function GalleryPage({ searchParams }: { searchParams: Promise<{ before?: string }> }) {
   const raw = Number((await searchParams).before);
   const before = Number.isInteger(raw) && raw > 0 ? raw : undefined;
-  const { games, next, error } = await listPublished(PAGE, before);
+  const [{ games, next, error }, variants] = await Promise.all([listPublished(PAGE, before), listVariantSets()]);
   const now = Date.now();
   return (
     <div className="page">
@@ -24,6 +24,13 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
         <p className="eyebrow left">The gallery</p>
         <h1 className={styles.title}>Freshly bound, ready to play</h1>
         <p className={styles.lede}>Every game made here lands on these shelves when it is finished. Pick one and play it in your browser. You don't need an account.</p>
+        {variants.sets.length > 0 ? (
+          <p className={styles.variants}>
+            <Link href="/variants" data-testid="gallery-variants">
+              Compare versions of the same game <span aria-hidden="true">→</span>
+            </Link>
+          </p>
+        ) : null}
       </header>
 
       {games.length > 0 ? (
