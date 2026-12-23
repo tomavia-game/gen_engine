@@ -110,6 +110,21 @@ describe("counts quoted in text (#20)", () => {
     for (const [name, raw] of Object.entries(FIXTURES)) expect(quotedCountHits(parseSpec(raw)), name).toEqual([]);
   });
 
+  it("reads stage lines, the goal, the endings, the title texts and an item's own text (#302)", () => {
+    const s = fixture("side_emberwake");
+    const shard = s.items.findIndex((i) => i.id === "ember_shard");
+    const other = s.items.findIndex((i) => i.id !== "ember_shard");
+    const qi = s.quests.findIndex((q) => q.stages.some((st) => st.objective.ref === "ember_shard"));
+    const si = s.quests[qi]!.stages.findIndex((st) => st.objective.ref === "ember_shard");
+    s.quests[qi]!.stages[si]!.text = "Collect 7 Ember Shards";
+    s.items[shard]!.desc = "Find all 7 to light the beacon. All 3 doors stay shut.";
+    s.items[other]!.desc = "Made from 2 Ember Shards.";
+    s.meta.tagline = s.meta.synopsis = s.text.goal = s.win.text = s.lose.text = "Find 7 Ember Shards.";
+    expect(quotedCountHits(s).map((h) => `${h.path} ${h.said} ${h.asked}`).sort()).toEqual([
+      `items[${shard}].desc 7 5`, "lose.text 7 5", "meta.synopsis 7 5", "meta.tagline 7 5", `quests[${qi}].stages[${si}].text 7 5`, "text.goal 7 5", "win.text 7 5",
+    ].sort());
+  });
+
   it("finds a wrong count of an item or a foe, and leaves prices, money and two-size counts alone", () => {
     const s = fixture("side_emberwake");
     s.dialogues[0]!.nodes[0]!.text = "Bring me 7 Ember Shards. Then defeat 2 Frost Mites. It costs 40 coins.";

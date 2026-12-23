@@ -20,8 +20,9 @@
  * own output changes nothing.
  */
 import { splitSentences, type GameSpec, type Quest, type QuestStage } from "@gen/spec";
-import { CONDITIONS, itemsNamed, setsCondition, strayItems, strayPlaces, unkeptConditions, namesPhrase } from "@gen/verify";
+import { CONDITIONS, itemsNamed, setsCondition, strayItems, strayPlaces, quotedCountHits, unkeptConditions, namesPhrase } from "@gen/verify";
 import { clip } from "../util/text";
+import { getText, limits, setText } from "./keys";
 import { stepPhrase } from "./templates";
 
 type Spec = GameSpec;
@@ -154,19 +155,7 @@ export function reconcileQuests(spec: Spec, authored?: Spec): string[] {
 
 /* --------------------------------------------------------------- counts */
 
-const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const COUNTED = new Set(["collect", "deliver", "gather", "craft", "build", "defeat", "destroy", "tame"]);
-
-/** The counts the game asks of an item or a foe: stage objectives and items gates. */
-function countsFor(spec: Spec, id: string, quest?: Quest): number[] {
-  const qs = quest ? [quest] : spec.quests;
-  const out = new Set<number>();
-  for (const q of qs) for (const st of q.stages) if (COUNTED.has(st.objective.type) && st.objective.ref === id) out.add(Math.max(1, st.objective.n));
-  if (!quest) for (const g of [...spec.regions.flatMap((r) => r.connections.map((c) => c.gate)), ...spec.objects.map((o) => o.gate)]) if (g && g.kind === "items" && g.ref === id) out.add(g.n);
-  return [...out];
-}
-
-/** Text paths that can quote a count: dialogue, quest descriptions, intro lines. */
+/** Text paths that can ask for an item: dialogue, quest descriptions, intro lines. */
 function countedPaths(spec: Spec): { path: string; get(): string; set(t: string): void; quest?: Quest }[] {
   const out: { path: string; get(): string; set(t: string): void; quest?: Quest }[] = [];
   spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => out.push({ path: `dialogues[${di}].nodes[${ni}].text`, get: () => n.text, set: (t) => (n.text = t) })));
@@ -181,28 +170,17 @@ function countedPaths(spec: Spec): { path: string; get(): string; set(t: string)
  * left alone (prices), and so is a count the game asks in more than one size.
  */
 export function fixQuotedCounts(spec: Spec): string[] {
-  const changes: string[] = [];
-  const things = [
-    ...spec.items.filter((i) => i.kind !== "currency" && i.id !== spec.progression.currency).map((i) => ({ id: i.id, name: i.name })),
-    ...spec.enemies.map((e) => ({ id: e.id, name: e.name })),
-  ].filter((x) => x.name.trim().length >= 3);
-  for (const p of countedPaths(spec)) {
-    let text = p.get();
-    if (!/\d/.test(text)) continue;
-    for (const t of things) {
-      const counts = countsFor(spec, t.id, p.quest);
-      const n = counts.length === 1 ? counts[0]! : counts.length === 0 && p.quest ? (countsFor(spec, t.id).length === 1 ? countsFor(spec, t.id)[0]! : 0) : 0;
-      if (!n) continue;
-      const re = new RegExp(`\\b(\\d+)(\\s+(?:more\\s+)?(?:the\\s+)?${esc(t.name.replace(/^the\s+/i, ""))}(?:e?s)?\\b)`, "gi");
-      const next = text.replace(re, (all, k: string, rest: string) => (Number(k) === n || Number(k) > 999 ? all : `${n}${rest}`));
-      if (next !== text) {
-        changes.push(`${p.path}: the count of ${t.name} follows the game (${n})`);
-        text = next;
-      }
-    }
-    if (text !== p.get()) p.set(text);
+  const changes = new Set<string>();
+  const max = limits(spec);
+  const hits = quotedCountHits(spec);
+  for (const path of new Set(hits.map((h) => h.path))) {
+    let text = getText(spec, path)!;
+    const here = hits.filter((h) => h.path === path).sort((a, b) => b.at - a.at);
+    for (const h of here) text = `${text.slice(0, h.at)}${h.asked}${text.slice(h.at + String(h.said).length)}`;
+    if (text.length > (max.get(path) ?? 240) || !setText(spec, path, text)) continue;
+    for (const h of here) changes.add(`${path}: the count of ${h.name} follows the game (${h.asked})`);
   }
-  return changes;
+  return [...changes];
 }
 
 /* ------------------------------------------------------- asks for nothing */

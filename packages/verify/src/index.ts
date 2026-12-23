@@ -31,8 +31,8 @@ export { staticSupply, scatteredItems, type Supply } from "./supply";
 export { fightsIn, promisesPeace, playerWeaponIds, HARMLESS_WEAPONS, FIGHT_BEATS, FIGHTING_ROLES, type Fight } from "./peace";
 export {
   checkPromises, unkeptNames, unkeptAbilities, unsourcedItems, unkeptPromiseHits, unkeptConditions, keepsCondition, strayItems, repeatedCrafts, storyOrder, nameForms,
-  itemsNamed, stageRefs, questRefs, oneOff, consumed, hasSource, abilityPhrase, sets as setsCondition, CONDITIONS,
-  type Condition, type ConditionHit, type StrayHit, type RepeatedCraft,
+  itemsNamed, stageRefs, questRefs, oneOff, consumed, hasSource, quotedCountHits, askedCounts, abilityPhrase, sets as setsCondition, CONDITIONS,
+  type Condition, type ConditionHit, type CountHit, type StrayHit, type RepeatedCraft,
 } from "./promises";
 export { livingSpec } from "./living";
 export { mechanicPromiseHits, mechanicMessage, sourcesOf, sourceLine, givenBy, presentEnemyKinds, placedEnemyKinds, type MechanicHit, type MechanicKind, type Source } from "./mechanics";

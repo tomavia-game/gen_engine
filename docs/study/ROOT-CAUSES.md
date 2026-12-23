@@ -1912,3 +1912,12 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/pipeline/src/compile/cut-guards.test.ts` (the stored game with the quest put back and cut by the ladder's own step), `packages/verify/src/living.test.ts` (the stored game's Cat Bell lines are found by `text.promise_unkept`).
 - **Rule:** a condition on something that was cut is worth what it says now, true or false; it is never simply dropped. A gift counts as a source only when the player can bring it about.
 - **Not covered:** Tia still asks for the Blue Paint. The rule left from the cut quest takes it, but only looks at the moment the player agrees, so paint brought later is not taken.
+
+### #302: seven scarabs or six
+
+- **Seen in:** round F, "The Scribe and the Sun" (`pharaoh-tiles`); severity minor; area pipeline. Four more stored games quote another count in an item's own text, and eight in a stage line.
+- **Symptom:** the title, the goal, the stage line, the Scarab's own text and the win text say 7; Senu and the tracker say 6; the world holds 9. The creator asked for seven and is not told.
+- **Root cause:** two. Compile lowers every count above `MAX_REQUIRED_COPIES` (6), even when the written game places enough copies, and only the build log says so (the write-up blamed the ladder's `countFix`; that one leaves a line in the creator's changes, and this game's changes have none). And the text pass corrected quoted counts only in dialogue, quest descriptions and the intro.
+- **Fix:** stream Promises. `compile/compile.ts` keeps an asked count the written game holds enough copies for, and otherwise says it to the creator (`compile/counts.ts`, listed in `CREATOR_LINES` of `stages/repair.ts`). `quotedCountHits` (`packages/verify/src/promises.ts`) reads the other texts too, and `fixQuotedCounts` (`packages/pipeline/src/text/final.ts`) now rewrites exactly what it finds.
+- **Check:** `packages/pipeline/src/compile/counts.test.ts` (one number in every text of the stored game; seven asked and eight placed stays seven; nine asked and five placed is lowered and told); `text.count_mismatch` in `packages/verify/src/promises.test.ts`.
+- **Rule:** a number the creator asked for is changed only when the game cannot hold it, and then it is said. A number in a text has one source, the stage that asks for it, and one reader for the check and the repair.

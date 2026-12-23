@@ -66,6 +66,7 @@ import { promisesPeace } from "@gen/verify/peace";
 import { fillEmptyChests } from "./chests";
 import { SOLITARY_CHECK } from "../stages/solitary";
 import { gateStoryDoors } from "./storydoors";
+import { countLine } from "./counts";
 import { buildClueShowing } from "./clues";
 import { honestRescues } from "./rescue";
 import { stripBannerNames } from "./banners";
@@ -1061,16 +1062,25 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const renewable = (item: string) => !!ow && (ow.blocks.some((b) => b.abundance > 0 && b.drops.some((d) => d.item === item)) || ow.recipes.some((r) => r.item === item));
     const need = new Map<string, number>();
     const want = (item: string, n: number) => item && need.set(item, Math.max(need.get(item) ?? 0, n));
+    const acts = [...rules.flatMap((r) => r.do), ...quests.flatMap((q) => [...q.rewards, ...q.stages.flatMap((s) => [...s.then, ...(s.begin ?? [])])]), ...dialogues.flatMap((d) => d.nodes.flatMap((n) => [...n.do, ...n.choices.flatMap((c) => c.do)]))];
+    const written = (item: string, beats: readonly string[]) => player.items.filter((x) => x.item === item).reduce((s, x) => s + x.n, 0)
+      + regions.reduce((s, r) => s + r.beats.filter((b) => beats.includes(b.beat) && b.ref === item).length, 0)
+      + objects.filter((o) => o.item === item && ["chest", "pickup", "breakable"].includes(o.type)).length
+      + acts.filter((x) => (x.do === "give_item" || x.do === "spawn_item") && x.ref === item).reduce((s, x) => s + Math.max(1, x.n), 0);
     // Big collections are where specs and built worlds disagree: keep required counts small.
+    const kept = (item: string, n: number) => n <= MAX_REQUIRED_COPIES || renewable(item) || written(item, ["treasure", "secret"]) >= n;
     for (const q of quests) for (const st of q.stages) if (st.objective.type === "collect" || st.objective.type === "deliver") {
-      if (st.objective.n > MAX_REQUIRED_COPIES && !renewable(st.objective.ref)) (fix(`quest ${q.id}: needed ${st.objective.n} ${st.objective.ref}; lowered to ${MAX_REQUIRED_COPIES}`), (st.objective.n = MAX_REQUIRED_COPIES));
+      if (!kept(st.objective.ref, st.objective.n)) {
+        fix(`quest ${q.id}: needed ${st.objective.n} ${st.objective.ref}; lowered to ${MAX_REQUIRED_COPIES}`);
+        fix(countLine(q.title, st.objective.n, MAX_REQUIRED_COPIES, items.find((i) => i.id === st.objective.ref)?.name ?? st.objective.ref));
+        st.objective.n = MAX_REQUIRED_COPIES;
+      }
       want(st.objective.ref, st.objective.n);
     }
     for (const g of [...regions.flatMap((r) => r.connections), ...objects].map((x) => x.gate)) if (g?.kind === "items") {
-      if (g.n > MAX_REQUIRED_COPIES) (fix(`items gate on ${g.ref} lowered from ${g.n} to ${MAX_REQUIRED_COPIES}`), (g.n = MAX_REQUIRED_COPIES));
+      if (!kept(g.ref, g.n)) (fix(`items gate on ${g.ref} lowered from ${g.n} to ${MAX_REQUIRED_COPIES}`), (g.n = MAX_REQUIRED_COPIES));
       want(g.ref, g.n);
     }
-    const acts = [...rules.flatMap((r) => r.do), ...quests.flatMap((q) => [...q.rewards, ...q.stages.flatMap((s) => [...s.then, ...(s.begin ?? [])])]), ...dialogues.flatMap((d) => d.nodes.flatMap((n) => [...n.do, ...n.choices.flatMap((c) => c.do)]))];
     for (const [item, n] of need) {
       const repeatable = npcs.some((x) => x.shop.some((s) => s.item === item)) || enemies.some((e) => e.drops.some((d) => d.item === item)) || bosses.some((b) => b.drops.some((d) => d.item === item)) || renewable(item);
       if (repeatable) continue;
@@ -1081,10 +1091,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
         b.beat = "treasure";
         fix(`region ${r.id}: secret ${item} is needed by a quest or a gate; now a treasure there, which the world places`);
       }
-      let have = player.items.filter((x) => x.item === item).reduce((s, x) => s + x.n, 0);
-      have += regions.reduce((s, r) => s + r.beats.filter((b) => b.beat === "treasure" && b.ref === item).length, 0);
-      have += objects.filter((o) => o.item === item && ["chest", "pickup", "breakable"].includes(o.type)).length;
-      have += acts.filter((x) => (x.do === "give_item" || x.do === "spawn_item") && x.ref === item).reduce((s, x) => s + Math.max(1, x.n), 0);
+      const have = written(item, ["treasure"]);
       if (have >= n) continue;
       // Spread the missing copies over the regions the player passes through before the last one.
       const route = order.map((id) => regionById.get(id)!).filter((r, i, all) => i < all.length - 1 || all.length === 1);
@@ -1358,7 +1365,7 @@ export function deathRule(axes: Authoring["axes"], open: boolean, asked: unknown
   return asked === "permadeath" && chosen ? "permadeath" : "respawn";
 }
 
-/** Largest count a quest objective or items gate may require of one non-repeatable item. */
+/** Largest count a quest objective or items gate may require of one non-repeatable item the written game does not place that often. */
 export const MAX_REQUIRED_COPIES = 6;
 /** Hits with the player's best weapon: a boss fight should last roughly 40-90 s, an enemy a few seconds. */
 export const MAX_BOSS_HITS_TARGET = 60;

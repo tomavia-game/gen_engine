@@ -36,6 +36,7 @@ import { CALM_LINE, GUARD_LINE } from "./calm";
 import { SPENT_LINE } from "../compile/spent";
 import { loopLines } from "../text/loops";
 import { STORY_DOOR_LINE } from "../compile/storydoors";
+import { COUNT_LINE, countLineHolds } from "../compile/counts";
 import { CLUE_LINE } from "../compile/clues";
 import { BOAT_LINE } from "../compile/open/boats";
 import { ACCUSATION_LINE } from "../compile/accusation";
@@ -44,7 +45,7 @@ import { QUESTION_LINE } from "../compile/questioning";
 
 /** Openings of compile repairs' creator lines (a repair that changes what the player can do says so in Job.changes). */
 /** Code repairs the creator is told in their own plain sentence: a line of the build that opens with one of these is shown. */
-export const CREATOR_LINES = [ACCUSATION_LINE, ADOPT_LINE, QUESTION_LINE, DECIDING_LINE, STORY_DOOR_LINE, CLUE_LINE, CALM_LINE, BOAT_LINE];
+export const CREATOR_LINES = [ACCUSATION_LINE, ADOPT_LINE, QUESTION_LINE, DECIDING_LINE, STORY_DOOR_LINE, CLUE_LINE, CALM_LINE, BOAT_LINE, COUNT_LINE];
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
 import { applyTextFixes } from "../text/keys";
@@ -1223,6 +1224,7 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
     if (!(CREATOR_LINES.some((p) => line.startsWith(p)) || line === GUARD_LINE) || changes.includes(line)) continue;
     // A story door the ladder opened again ships without its gate: the compile line would contradict the ladder's.
     if (line.startsWith(STORY_DOOR_LINE) && !v.spec.objects.some((o) => o.gate && line === `${STORY_DOOR_LINE}: ${o.name || o.id}.`)) continue;
+    if (line.startsWith(COUNT_LINE) && !countLineHolds(line, v.spec)) continue;
     changes.push(line);
   }
   // Loops the prompt or the written game asked for and the engine does not run (round C, Fox Fold): one line each.
