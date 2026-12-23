@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GEN_OWN_GATES, GEN_OWN_SPOT, GEN_SECRET_HOLLOW, Tile, parseSpec, type Area, type BuiltWorld, type GameSpec } from "@gen/spec";
+import { GEN_OWN_GATES, GEN_OWN_SHAFT, GEN_OWN_SPOT, GEN_SECRET_HOLLOW, GEN_SHUT_ROOMS, Tile, parseSpec, type Area, type BuiltWorld, type GameSpec } from "@gen/spec";
 import { buildWorld, checkWorld } from "../index";
 import { syntheticSpec } from "../synthetic";
 
@@ -141,5 +141,48 @@ describe("side view: everything the player uses has a spot of its own (#314)", (
       const spec = at(rel, GEN_OWN_SPOT);
       for (let seed = 1; seed <= 8; seed++) for (const a of Object.values(worldOf(spec, seed).areas)) if (a.layout === "side_linear") expect(crowded(spec, a), `${path.basename(rel)} seed ${seed} ${a.id}`).toEqual([]);
     }
+  });
+});
+
+describe("side_hub: a room that seals has a door in every way out", () => {
+  const openings = (a: Area, r: { x: number; y: number; w: number; h: number }) => {
+    const out: { x: number; y: number }[] = [];
+    const floor = r.y + r.h;
+    const free = (x: number, y: number) => tile(a, x, y) !== Tile.Solid && tile(a, x, y) !== Tile.Breakable && tile(a, x, y) !== Tile.Hazard;
+    for (const x of [r.x - 1, r.x + r.w]) if (free(x, floor - 1) && free(x, floor - 2)) out.push({ x: x + 0.5, y: floor });
+    for (const y of [r.y - 1, floor]) for (let x = r.x; x < r.x + r.w; x++) if (tile(a, x, y) === Tile.Ladder) out.push({ x: x + 0.5, y: y + 1 });
+    return out;
+  };
+  const doorAt = (spec: GameSpec, a: Area, p: { x: number; y: number }) =>
+    a.spawns.some((s) => (s.objectType === "door" || spec.objects.find((o) => o.id === s.ref)?.type === "door") && Math.abs(s.x - p.x) <= 2 && Math.abs(s.y - p.y) <= 3);
+
+  it("the reconstruction's hubs on seeds 1 to 40", () => {
+    const spec = at(BASE, GEN_SHUT_ROOMS);
+    let ways = 0;
+    for (const seed of SEEDS)
+      for (const a of hubs(spec, seed))
+        for (const r of a.rooms.filter((x) => x.seal))
+          for (const p of openings(a, r.rect)) {
+            ways++;
+            expect(doorAt(spec, a, p), `seed ${seed} ${a.id} ${r.id} ${p.x},${p.y}`).toBe(true);
+          }
+    expect(ways).toBeGreaterThan(SEEDS.length);
+  });
+});
+
+describe("side_hub: the ladder to a roof exit has the floor to itself", () => {
+  it("no other ladder goes down within a step of it, seeds 1 to 40", () => {
+    const spec = at(BASE, GEN_OWN_SHAFT);
+    let roofs = 0;
+    for (const seed of SEEDS)
+      for (const a of hubs(spec, seed))
+        for (const e of a.exits.filter((x) => x.rect.y === 0 && x.rect.h === 1)) {
+          roofs++;
+          const c = e.rect.x + 1;
+          let y = 1;
+          while (y < a.h && tile(a, c, y) !== Tile.Solid) y++;
+          for (let x = c - 1; x <= c + 1; x++) expect(tile(a, x, y), `seed ${seed} ${a.id} ${x},${y}`).toBe(Tile.Solid);
+        }
+    expect(roofs).toBeGreaterThan(SEEDS.length / 2);
   });
 });
