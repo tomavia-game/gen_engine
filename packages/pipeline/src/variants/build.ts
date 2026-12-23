@@ -1,10 +1,8 @@
 import type { AssetManifest, GameBundle, GameSpec, ResolvedAssets } from "@gen/spec";
-import { runVerify } from "../adapters/verify";
 import { referencedAssets, resolveAssetsOffline } from "../assets/offline";
 import { applyToSpec } from "../assets/resolve";
 import { resolveStateSlots } from "../assets/states";
-import { reverify, type ReverifyResult } from "../rebalance";
-import { blocking } from "../stages/fixes";
+import { reverify, reverifyStatic, type ReverifyResult } from "../rebalance";
 import { assetsHash, assetsPath, builtPath, reportPath, setDir, SetError, variantGameId, variantInput, type BuildReport, type BuildRow, type BuiltVariant, type ReadRepo, type VariantSet } from "./set";
 
 export interface BuildDeps {
@@ -52,9 +50,9 @@ export async function buildSet(set: VariantSet, deps: BuildDeps, opts: BuildOpti
       const input = variantInput(set, v.key, deps.read);
       const art = input.assets ? { spec: input.spec, assets: { ...input.assets, base: "" } } : withArt(input.spec, deps.manifest);
       if (opts.check) {
-        const { report } = await runVerify(art.spec, { staticOnly: true });
-        const errors = blocking(report);
-        rows.push({ ...row, outcome: errors.length ? "not_proved" : "static_ok", seconds: seconds(), ...(errors.length ? { codes: [...new Set(errors.map((i) => i.code))].slice(0, 8) } : {}), notes: errors.length ? errors.slice(0, 6).map((i) => `${i.code} ${i.path}: ${i.message.slice(0, 160)}`) : ["static checks pass; the bots have not played it"] });
+        const { errors, known, repaired } = await reverifyStatic(art.spec);
+        const passed = [`static checks pass${repaired ? " after the code repairs a stored game gets" : ""}; the bots have not played it`, ...(known.length ? [`conditions of the stored game that stay as published: ${[...new Set(known.map((i) => i.code))].join(", ")}`] : [])];
+        rows.push({ ...row, outcome: errors.length ? "not_proved" : "static_ok", seconds: seconds(), ...(errors.length ? { codes: [...new Set(errors.map((i) => i.code))].slice(0, 8) } : {}), notes: errors.length ? errors.slice(0, 6).map((i) => `${i.code} ${i.path}: ${i.message.slice(0, 160)}`) : passed });
         say(`${set.id} ${v.key}: ${errors.length ? "static checks fail" : "static checks pass"}`);
         continue;
       }

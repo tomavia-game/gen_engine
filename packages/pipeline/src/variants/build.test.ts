@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { AssetManifest, GameBundle } from "@gen/spec";
+import { runVerify } from "../adapters/verify";
+import { blocking } from "../stages/fixes";
 import { buildSet, UNJUDGED, withArt } from "./build";
 import { REPO_ROOT } from "./files";
 import { assetsPath, builtPath, listSets, parseSet, readBuilt, reportPath, setsNamed, variantGameId, variantInput, type BuildReport, type BuiltVariant } from "./set";
@@ -108,6 +110,19 @@ describe("buildSet", () => {
     const report = await buildSet(parseSet("fox-levels", LEVELS), deps(files, async () => { throw new Error("check must not play"); }), { check: true });
     expect(report.rows.map((r) => r.outcome)).toEqual(["static_ok", "static_ok", "static_ok"]);
     expect(files.files.size).toBe(0);
+  });
+
+  it("check judges a stored game as a re-verification does: its code repairs first, its known conditions kept", async () => {
+    const stored = "docs/study/2026-12-16/bundles/dry-gulch.json";
+    const bundle = JSON.parse(readFileSync(join(REPO_ROOT, stored), "utf8")) as GameBundle;
+    const plain = blocking((await runVerify(bundle.spec, { staticOnly: true })).report).map((i) => i.code);
+    expect(plain).toContain("open.district_waves");
+    const files = memoryFiles({ [stored]: JSON.stringify(bundle) });
+    const set = parseSet("text-gulch", { name: "Gulch text", tag: "Text", question: "Which text reads best?", base: { path: stored }, variants: [{ key: "A", label: "Stored" }, { key: "B", label: "Tough", patch: { meta: { difficulty: "tough" } } }] });
+    const report = await buildSet(set, deps(files, async () => { throw new Error("check must not play"); }), { check: true });
+    expect(report.rows.map((r) => r.outcome)).toEqual(["static_ok", "static_ok"]);
+    expect(report.rows[0]!.notes[0]).toMatch(/after the code repairs a stored game gets/);
+    expect(variantInput(set, "A", files.read).assets).toEqual(bundle.assets);
   });
 
   it("gives a fixture its pictures from the library", () => {

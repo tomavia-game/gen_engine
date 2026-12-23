@@ -1,4 +1,4 @@
-import { parseSpec, SIM_BOSS_BODY, SIM_DEFEND, SIM_DRIVE_FLOOR, SIM_ESCAPE_ALIVE, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
+import { parseSpec, SIM_BOSS_BODY, SIM_DEFEND, SIM_DRIVE_FLOOR, SIM_ESCAPE_ALIVE, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type Issue, type VerifyReport } from "@gen/spec";
 import { runVerify } from "./adapters/verify";
 import { playCalibration } from "./calibration";
 import { budgetOf } from "./util/budget";
@@ -176,8 +176,8 @@ export async function reverify(bundle: GameBundle, env: Record<string, string | 
   return reverifyAt(bundle, env, play);
 }
 
-async function reverifyAt(bundle: GameBundle, env: Record<string, string | undefined>, play?: Pick<PipelineHost, "playData">): Promise<ReverifyResult> {
-  const gated = gateFix.apply(bundle.spec);
+export async function storedForward(spec: GameSpec): Promise<{ base: GameSpec; forward: GameSpec }> {
+  const gated = gateFix.apply(spec);
   const base = pylonFix.apply(winFix.apply(gated.spec).spec).spec;
   let forward = base;
   if (base.open) {
@@ -185,6 +185,18 @@ async function reverifyAt(bundle: GameBundle, env: Record<string, string | undef
     forward = settleByCode(base, codes).spec;
     if ([...codes].some((c) => SOURCE_CODES.has(c))) forward = sourceFix.apply(forward).spec;
   }
+  return { base, forward };
+}
+
+export async function reverifyStatic(spec: GameSpec): Promise<{ errors: Issue[]; known: Issue[]; repaired: boolean }> {
+  const { forward } = await storedForward(spec);
+  const issues = blocking((await runVerify(forward, { staticOnly: true })).report);
+  const isKnown = (i: Issue) => !!forward.open && KNOWN_IN_STORED.has(i.code);
+  return { errors: issues.filter((i) => !isKnown(i)), known: issues.filter(isKnown), repaired: forward !== spec };
+}
+
+async function reverifyAt(bundle: GameBundle, env: Record<string, string | undefined>, play?: Pick<PipelineHost, "playData">): Promise<ReverifyResult> {
+  const { base, forward } = await storedForward(bundle.spec);
   const first = await reverifyOne(bundle, forward, env, play);
   if (first.ok || forward === base) return first;
   const kept = await reverifyOne(bundle, base, env, play);
