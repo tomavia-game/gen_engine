@@ -15,6 +15,7 @@ import { WorldKnowledge } from "./knowledge";
 import { playthrough, runIssues } from "./playtest";
 import { dyn, issue, stageBudget, timed, worldFor } from "./shared";
 import { humanOn } from "./human/on";
+import { enemyCost } from "./hurt";
 import { because, keepOf, refOf, type KeepState } from "./keep";
 
 export interface BalanceTargets {
@@ -155,38 +156,42 @@ function miss(m: FightSample, t: BalanceTargets): number {
  */
 export function balanceRegions(spec: GameSpec, run: PlaytestRun, t = TARGETS, why?: Map<string, string>): Record<string, number> {
   const out: Record<string, number> = {};
+  const costly = new Set<string>();
+  const ease = (ids: Iterable<string>, mul: number, said: string) => {
+    for (const id of ids) {
+      const k = `${id}.damage`;
+      if (why && mul < 1 && !why.has(k)) why.set(k, said);
+      out[k] = out[k] === undefined ? mul : Math.min(out[k]!, mul);
+    }
+  };
+  const times = (n: number) => `${n} ${n === 1 ? "time" : "times"}`;
   for (const [id, r] of Object.entries(run.regions)) {
     const reg = spec.regions.find((x) => x.id === id);
     if (!reg || !reg.enemies.length) continue;
-    let mul = 1;
+    const mix = reg.enemies.map((e) => e.enemy);
     if (reg.boss) {
       // A boss's region (#260): its rooms on the way to the fight are eased when the bot fell there outside the fight
       // (each lost attempt at the boss is the fight's). Never on the health share (it holds the fight's damage) and
       // never made harder; the boss's keys and what it summons are left to its own fight.
       const f = run.result.bossFights[reg.boss];
       const rooms = Math.max(0, r.deaths - (f ? (f.won ? f.attempts - 1 : f.attempts) : 0));
-      if (rooms > 0) mul = clamp(1 / (1 + rooms), 0.35, 0.9);
-      if (mul === 1) continue;
+      const cost = enemyCost(r, mix, { rooms: true });
+      const falls = Math.min(rooms, cost.falls);
+      if (falls === 0) continue;
       const summons = new Set((spec.bosses.find((b) => b.id === reg.boss)?.phases ?? []).flatMap((p) => p.attacks.map((a) => a.minion)).filter(Boolean));
-      for (const e of reg.enemies) {
-        if (summons.has(e.enemy)) continue;
-        const k = `${e.enemy}.damage`;
-        if (why && !why.has(k)) why.set(k, `the playtest bot fell ${rooms} ${rooms === 1 ? "time" : "times"} in ${reg.name} before its boss fight at the stored numbers`);
-        out[k] = out[k] === undefined ? mul : Math.min(out[k]!, mul);
-      }
+      ease([...cost.fell].filter((e) => !summons.has(e)), clamp(1 / (1 + falls), 0.35, 0.9), `the playtest bot fell ${times(falls)} to enemies in ${reg.name} before its boss fight at the stored numbers`);
       continue;
     }
-    const share = r.damage / Math.max(1, r.maxHp);
-    if (r.deaths > 0 || share > t.regionMaxShare) mul = clamp(t.regionMaxShare / Math.max(share, t.regionMaxShare * (1 + r.deaths)), 0.35, 0.9);
-    else if (share < t.regionMinShare && r.seconds > 20) mul = 1.25;
-    if (mul === 1) continue;
-    for (const e of reg.enemies) {
-      const k = `${e.enemy}.damage`;
-      if (why && mul < 1 && !why.has(k)) why.set(k, `the playtest bot ${r.deaths > 0 ? `fell ${r.deaths} ${r.deaths === 1 ? "time" : "times"}` : `lost ${Math.round(share * 100)}% of its health`} in ${reg.name} at the stored numbers`);
-      // An enemy shared by several regions takes the gentlest change toward easier.
-      out[k] = out[k] === undefined ? mul : Math.min(out[k]!, mul);
-    }
+    const total = r.damage / Math.max(1, r.maxHp);
+    const cost = enemyCost(r, mix);
+    const share = cost.damage / Math.max(1, r.maxHp);
+    if (r.deaths > 0 || total > t.regionMaxShare) for (const e of mix) costly.add(`${e}.damage`);
+    if (cost.falls > 0 || share > t.regionMaxShare) {
+      const mul = clamp(t.regionMaxShare / Math.max(share, t.regionMaxShare * (1 + cost.falls)), 0.35, 0.9);
+      ease(share > t.regionMaxShare ? cost.hurt : cost.fell, mul, `the playtest bot ${cost.falls > 0 ? `fell ${times(cost.falls)} to enemies` : `lost ${Math.round(share * 100)}% of its health to enemies`} in ${reg.name} at the stored numbers`);
+    } else if (r.deaths === 0 && total < t.regionMinShare && r.seconds > 20) ease(mix, 1.25, "");
   }
+  for (const k of costly) if (out[k]! > 1) delete out[k];
   for (const k of Object.keys(out)) out[k] = r2(out[k]!);
   return out;
 }

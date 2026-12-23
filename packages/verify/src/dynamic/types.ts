@@ -34,6 +34,7 @@ export interface RegionStats {
   /** Player max health when the region was last entered (to turn damage into a share). */
   maxHp: number;
   entered: number;
+  hurt?: import("./hurt").RegionHurt;
 }
 
 export interface TracePoint {

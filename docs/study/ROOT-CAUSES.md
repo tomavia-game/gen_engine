@@ -1940,3 +1940,13 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/pipeline/src/stages/puzzles.test.ts` on the stored game with a puzzle beat back in each place: the core holds the puzzles, the whole-game cut loses it, a failure in one place leaves the other places' puzzles and gates alone, and a game that passes only without puzzles fails. The same spec passes full verification (three runs won). The Drowned Archive (2026-12-14), which `open_here` shipped without its plate puzzle, now ships at `puzzle_kind` with a puzzle.
 - **Rule:** what the genre is named after is in the core, counted by what the world builds and not by the beat's name; and a step that answers a failure acts where the failure is.
 - **Not covered:** a `puzzle` beat in an overworld, an arena or a town builds only a sign. The spec cannot ask for a block and plate, a torch order or a glyph match by name, so the kind a place gets is the generator's choice; the prompt was not made again.
+
+### #301: Falls on spikes make the enemies softer and leave the spikes alone
+
+- **Seen in:** pharaoh-tiles, museum-night, round F; severity minor; area verify (balance pass, human layer).
+- **Symptom:** the shipped balance holds `jackal_statue.damage` 0.35 and `night_guard.damage` 0.35, although the bots fell on spikes. The enemies are harmless and the place is as hard as before.
+- **Root cause:** the region record held one number for deaths and one for damage. `balanceRegions` and the region loop of the human stage lowered the damage of every enemy of the place for any fall.
+- **Fix:** `packages/verify/src/dynamic/hurt.ts` splits a place's damage and falls by source from the simulation's `player_hurt` events. Only enemies that dealt the damage are eased. Falls on spikes, into pits and to traps are named in `playtest.region_hard`, `human.region_hard` and the creator's line, and ease nothing.
+- **Check:** `packages/verify/src/dynamic/hurt.test.ts` (every fall on spikes: no number moves; both stored games keep their enemies' numbers; ronin-bridge still eases the enemies that dealt its falls), `packages/pipeline/src/rebalance.test.ts` (a republish keeps the published, softer number).
+- **Rule:** a number is eased for what it caused. A measurement that feeds the balance says what it measured, not only how much.
+- **Not covered:** nothing eases the spikes. Hazard damage is a fixed share of health (`FEEL.hazardDamagePct`) in the simulation and no balance key reaches it; a key would have to be read in `packages/sim/src/player/common.ts` and `packages/sim/src/objects/index.ts`, behind a new simulation version. A hit with source 0 does not say whether it was a tile, a pit or burning; the tile under the player and the status flags decide.

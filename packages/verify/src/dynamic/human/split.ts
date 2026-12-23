@@ -24,19 +24,41 @@ export interface HurtSplit {
 
 export const emptySplit = (): HurtSplit => ({ boss: 0, summons: 0, arena: 0, world: 0, refs: {} });
 
+export interface HurtSource {
+  by: HurtBy;
+  ref: string;
+  object?: true;
+}
+
 /** The live entity behind an id, read from the sim's own table (a Game); undefined for any other Sim. */
 type Live = { kind: string; ref: string; ai?: { boss?: unknown; source?: unknown } } | undefined;
 const live = (sim: Sim, id: number): Live => (sim as unknown as { get?: (id: number) => Live }).get?.(id);
 
 /** Classify one entity: the boss, one of its summons (the sim marks those with `ai.boss`), another enemy, or the world. */
-function classify(e: Live, sim: Sim, depth = 0): { by: HurtBy; ref: string } {
+function classify(e: Live, sim: Sim, depth = 0): HurtSource {
   if (!e) return { by: "world", ref: "" };
   if (e.kind === "boss") return { by: "boss", ref: e.ref };
   if (e.kind === "enemy") return { by: e.ai?.boss ? "summons" : "arena", ref: e.ref };
   // A lingering zone or similar carries its owner in ai.source.
   const src = typeof e.ai?.source === "number" ? e.ai.source : 0;
   if (src && depth < 2) return classify(live(sim, src), sim, depth + 1);
-  return { by: "world", ref: "" };
+  return e.kind === "object" ? { by: "world", ref: e.ref, object: true } : { by: "world", ref: "" };
+}
+
+export function hurtSource(sim: Sim): (id: number, enemy?: string) => HurtSource {
+  const known = new Map<number, HurtSource>();
+  const of = (id: number, enemy?: string): HurtSource => {
+    if (!id) return { by: "world", ref: "" };
+    let k = known.get(id);
+    if (!k) {
+      k = live(sim, id) || !enemy ? classify(live(sim, id), sim) : { by: "arena", ref: enemy };
+      // Only a found entity is remembered: an id not (yet) in the table may still turn up.
+      if (k.by !== "world" || live(sim, id)) known.set(id, k);
+    }
+    return k;
+  };
+  for (const e of sim.state.entities) if (e.kind === "enemy" || e.kind === "boss") of(e.id);
+  return of;
 }
 
 /**
@@ -45,18 +67,7 @@ function classify(e: Live, sim: Sim, depth = 0): { by: HurtBy; ref: string } {
  */
 export function hurtTally(sim: Sim): { split: HurtSplit; take: (ev: readonly SimEvent[]) => void } {
   const split = emptySplit();
-  const known = new Map<number, { by: HurtBy; ref: string }>();
-  const of = (id: number) => {
-    if (!id) return { by: "world" as const, ref: "" };
-    let k = known.get(id);
-    if (!k) {
-      k = classify(live(sim, id), sim);
-      // Only a found entity is remembered: an id not (yet) in the table may still turn up.
-      if (k.by !== "world" || live(sim, id)) known.set(id, k);
-    }
-    return k;
-  };
-  for (const e of sim.state.entities) if (e.kind === "enemy" || e.kind === "boss") of(e.id);
+  const of = hurtSource(sim);
   const take = (ev: readonly SimEvent[]) => {
     for (const x of ev) {
       if (x.t === "spawn" && (x.kind === "enemy" || x.kind === "boss")) of(x.id);

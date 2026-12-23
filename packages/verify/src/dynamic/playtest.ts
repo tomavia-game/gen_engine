@@ -14,6 +14,7 @@ import { carelessPushes } from "./careless";
 import { permadeathIssues } from "./permadeath";
 import { OPENING_SECONDS, openingIssues } from "./opening";
 import { keepOf } from "./keep";
+import { enemyCost, hazardFalls, hazardWords, regionTally } from "./hurt";
 
 export interface PlayOptions {
   seed: number;
@@ -32,8 +33,11 @@ export interface PlayOptions {
 
 export function playthrough(spec: GameSpec, world: BuiltWorld, o: PlayOptions): { bot: Bot; run: PlaytestRun } {
   const sim = createSim({ spec, world, seed: o.seed, balance: o.balance });
-  const bot = new Bot(sim, spec, { seed: o.seed, skill: o.skill ?? "mid", maxSeconds: playCap(spec, o.maxSeconds), hints: o.hints, trace: o.trace, maxBossAttempts: o.maxBossAttempts ?? 2, human: o.human, ...(o.deadline !== undefined ? { deadline: o.deadline } : {}) });
-  return { bot, run: bot.run() };
+  const tally = regionTally(sim);
+  const bot = new Bot(sim, spec, { onEvents: tally.take, seed: o.seed, skill: o.skill ?? "mid", maxSeconds: playCap(spec, o.maxSeconds), hints: o.hints, trace: o.trace, maxBossAttempts: o.maxBossAttempts ?? 2, human: o.human, ...(o.deadline !== undefined ? { deadline: o.deadline } : {}) });
+  const run = bot.run();
+  tally.attach(run.regions);
+  return { bot, run };
 }
 
 /** Issues for one playtest: softlocks with their place and objective, unreachable ledges, missing spawns. */
@@ -111,8 +115,11 @@ export function regionIssues(spec: GameSpec, run: PlaytestRun): Issue[] {
     if (!reg || reg.boss) continue;
     const share = r.damage / Math.max(1, r.maxHp);
     if (r.deaths > 0 || share > 2) {
-      out.push(issue("playtest.region_hard", `regions[${ri}]`, `${id} cost the mid-skill bot ${r.deaths} deaths and ${Math.round(share * 100)}% of its health in ${Math.round(r.seconds)}s.`,
-        `Lower ${id}'s difficulty or thin its enemy mix; auto-balance scales the enemy damage there.`));
+      const cost = enemyCost(r, reg.enemies.map((e) => e.enemy));
+      const hazards = hazardWords(hazardFalls(r));
+      const foes = cost.falls > 0 || cost.damage * 2 >= r.damage;
+      out.push(issue("playtest.region_hard", `regions[${ri}]`, `${id} cost the mid-skill bot ${r.deaths} deaths${hazards ? ` (${hazards})` : ""} and ${Math.round(share * 100)}% of its health in ${Math.round(r.seconds)}s.`,
+        foes ? `Lower ${id}'s difficulty or thin its enemy mix; auto-balance scales the enemy damage there.` : `Its hazards did this, not its enemies: take a hazards beat out of ${id} or lower its difficulty. Auto-balance has no number for hazards.`));
     } else if (reg.enemies.length && share < 0.03 && r.seconds > 20) {
       out.push(issue("playtest.region_trivial", `regions[${ri}]`, `${id} cost the mid-skill bot almost nothing (${Math.round(share * 100)}% health in ${Math.round(r.seconds)}s).`,
         `Raise ${id}'s difficulty or add a gauntlet or ambush beat if it should threaten the player.`));
