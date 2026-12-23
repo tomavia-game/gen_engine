@@ -10,7 +10,7 @@
  * Horizontal neighbours share a doorway at floor level; vertical neighbours a
  * ladder through the slab (inside a closet with a door when that edge is gated).
  */
-import { GEN_SECRET_HOLLOW, Tile, type Area, type BeatRef } from "@gen/spec";
+import { GEN_OWN_GATES, GEN_SECRET_HOLLOW, Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
 import { INDOOR, SIZE_MUL } from "../content";
 import { planHosts, placeHosts, type HostSet } from "../hosts";
@@ -289,6 +289,7 @@ export function buildSideHub(ctx: LayoutCtx): Area {
   const forward = plan.exits.filter((e) => !e.back);
   // The way on leaves through the outer wall nearest the goal cell (or the roof).
   const goalSide: "L" | "R" | "T" = goal.i === 0 ? "L" : goal.i === C - 1 ? "R" : "T";
+  const ownGates = (spec.meta.gen ?? 1) >= GEN_OWN_GATES;
   const jEnd = kit.jumper(abilitiesAt(spec, plan, beats.length));
   forward.forEach((e, k) => {
     let rect: { x: number; y: number; w: number; h: number };
@@ -302,7 +303,7 @@ export function buildSideHub(ctx: LayoutCtx): Area {
       for (let y = 0; y < gb.floor; y++) b.set(hx + 1, y, Tile.Ladder);
       rect = { x: hx, y: 0, w: 3, h: 1 };
       anchor = { x: hx + 1.5, y: gb.floor };
-      keepClear.push({ x0: hx - 2, x1: hx + 5, y0: gb.top, y1: gb.floor });
+      keepClear.push({ x0: hx - 2, x1: hx + 5, y0: ownGates ? 0 : gb.top, y1: gb.floor });
     } else {
       const ey = gb.floor - 4 - k * 0;
       const wx = goalSide === "L" ? 0 : W - 1;
@@ -313,7 +314,8 @@ export function buildSideHub(ctx: LayoutCtx): Area {
     }
     const g = gateSpec(e.gate);
     // A roof exit that is not the first carries its own gate (exitGateFor), so it needs a door only for a key.
-    const needDoor = exitSide !== "T" || goalSide === "T" || g?.kind === "key";
+    const needDoor = exitSide !== "T" || (!ownGates && (goalSide === "T" || g?.kind === "key"));
+    const passed = placedDoors.some((p) => sameGate(p, g));
     const own = g ? exitDoors.find((d) => sameGate(d.gate, g)) : undefined;
     if (g && own && !placedDoors.some((p) => sameGate(p, g))) {
       // The spec's own door for this gate stands at this exit: across the top of a roof exit's shaft (a hatch
@@ -327,7 +329,7 @@ export function buildSideHub(ctx: LayoutCtx): Area {
       else kit.door(anchor.x - 2.5, gb.floor, g);
       placedDoors.push(g);
     }
-    b.exit(e.to, rect, exitGateFor(e.gate));
+    b.exit(e.to, rect, ownGates && exitSide === "T" && !passed && !own ? g : exitGateFor(e.gate));
     b.anchor(`to:${e.to}`, anchor.x, anchor.y);
   });
   for (const from of plan.incoming) if (!b.anchors[`from:${from}`]) b.anchor(`from:${from}`, (gb.x0 + gb.x1) / 2, gb.floor);

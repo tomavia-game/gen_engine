@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GEN_SECRET_HOLLOW, Tile, parseSpec, type Area, type GameSpec } from "@gen/spec";
+import { GEN_OWN_GATES, GEN_SECRET_HOLLOW, Tile, parseSpec, type Area, type BuiltWorld, type GameSpec } from "@gen/spec";
 import { buildWorld, checkWorld } from "../index";
 import { syntheticSpec } from "../synthetic";
 
@@ -28,8 +28,14 @@ const at = (rel: string, gen: number | undefined): GameSpec => {
   if (gen) spec.meta.gen = gen;
   return spec;
 };
+const built = new Map<string, BuiltWorld>();
+const worldOf = (spec: GameSpec, seed: number): BuiltWorld => {
+  const key = `${spec.meta.title}/${spec.meta.gen}/${seed}`;
+  if (!built.has(key)) built.set(key, buildWorld(spec, seed));
+  return built.get(key)!;
+};
 const hubs = (spec: GameSpec, seed: number): Area[] => {
-  const world = buildWorld(spec, seed);
+  const world = worldOf(spec, seed);
   return spec.regions.filter((r) => r.layout === "side_hub").map((r) => world.areas[r.id]!);
 };
 const tile = (a: Area, x: number, y: number) => (x < 0 || y < 0 || x >= a.w || y >= a.h ? Tile.Solid : a.tiles[y * a.w + x]!);
@@ -92,5 +98,21 @@ describe("side_hub: a secret is behind a wall of its own (#311)", () => {
       spec.meta.gen = GEN_SECRET_HOLLOW;
       expect(checkWorld(spec, buildWorld(spec)).issues, `seed ${seed}`).toEqual([]);
     }
+  });
+});
+
+describe("side_hub: a gated way out does not close the others (#313)", () => {
+  it("the reconstruction's hubs pass the checks on seeds 1 to 40", () => {
+    const spec = at(BASE, GEN_OWN_GATES);
+    for (const seed of SEEDS) expect(checkWorld(spec, worldOf(spec, seed)).issues, `seed ${seed}`).toEqual([]);
+  });
+
+  it("no door of a roof exit stands on the floor of the goal room", () => {
+    const spec = at(BASE, GEN_OWN_GATES);
+    for (const seed of SEEDS)
+      for (const a of hubs(spec, seed)) {
+        const gated = a.exits.filter((e) => e.rect.y === 0 && e.gate);
+        for (const e of gated) expect(a.spawns.some((s) => s.objectType === "door" && s.props?.gate?.ref === e.gate!.ref), `seed ${seed} ${a.id} ${e.toArea}`).toBe(false);
+      }
   });
 });
