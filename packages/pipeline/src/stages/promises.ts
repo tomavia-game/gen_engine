@@ -467,6 +467,12 @@ export function peaceBase(authored: Spec): Spec {
   return promisedNoFighting(authored) ? peaceFix(false).apply(authored).spec : authored;
 }
 
+export function artSpec<T extends { checklist?: unknown[] }>(preview: Spec, brief: T, axes: { combat?: string }, rebuild: (brief: T) => Spec): Spec {
+  const promised = withSheetPromises({ brief }, axes).brief;
+  const peace = ((promised.checklist ?? []) as { check?: string; ref?: string }[]).some((c) => c.check === "uses_weapon_kind" && c.ref === "none");
+  return peace ? peaceBase(rebuild(promised)) : peaceBase(preview);
+}
+
 /** The peace repair rebuilt the main quest: the opening and the ending are rewritten from the final game. */
 export function restructured(authored: Spec, spec: Spec): boolean {
   return authored.win.kind === "boss" && spec.win.kind !== "boss" && promisesPeace(spec);

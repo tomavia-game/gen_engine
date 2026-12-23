@@ -66,6 +66,38 @@ function countRefs(spec: GameSpec): Map<string, number> {
   return out;
 }
 
+const SECRET_KINDS = ["collectible", "currency", "heal", "upgrade", "consumable"] as const;
+
+export function placedEnemies(spec: GameSpec, from: Iterable<string>): Set<string> {
+  const byId = new Map(spec.enemies.map((e) => [e.id, e]));
+  const out = new Set<string>();
+  const todo = [...from];
+  while (todo.length) {
+    const e = byId.get(todo.pop()!);
+    if (!e || out.has(e.id)) continue;
+    out.add(e.id);
+    if (e.minion) todo.push(e.minion);
+  }
+  return out;
+}
+
+function namedOutside(spec: GameSpec): Set<string> {
+  const out = new Set<string>();
+  const walk = (v: unknown): void => {
+    if (typeof v === "string") out.add(v);
+    else if (v && typeof v === "object") Object.values(v).forEach(walk);
+  };
+  walk({ ...spec, enemies: null, brief: null, text: null });
+  return out;
+}
+
+function settled(spec: GameSpec, placed: ReadonlySet<string>): GameSpec {
+  const secretKind = SECRET_KINDS.find((k) => spec.items.some((i) => i.kind === k));
+  const kindOf = new Map(spec.items.map((i) => [i.id, i.kind]));
+  const gives = (b: GameSpec["regions"][number]["beats"][number]) => spec.open || b.beat !== "secret" || kindOf.get(b.ref) === secretKind;
+  return { ...spec, enemies: spec.enemies.filter((e) => placed.has(e.id)), regions: spec.regions.map((r) => ({ ...r, beats: r.beats.filter(gives) })) };
+}
+
 const memo = new WeakMap<GameSpec, Map<string, number>>();
 
 /** Every entity slot key of the spec with its on-screen score (see the header). Memoised per spec object. */
@@ -73,7 +105,8 @@ function scores(spec: GameSpec): Map<string, number> {
   const hit = memo.get(spec);
   if (hit) return hit;
   const m = new Map<string, number>();
-  const refs = countRefs(spec);
+  const placed = placedEnemies(spec, namedOutside(spec));
+  const refs = countRefs(settled(spec, placed));
   m.set("player", 100);
   const finalBoss = spec.win.kind === "boss" ? spec.win.ref : spec.regions.map((r) => r.boss).filter(Boolean).pop();
   for (const b of spec.bosses) m.set(`boss:${b.id}`, b.id === finalBoss ? 90 : 70);
@@ -81,7 +114,7 @@ function scores(spec: GameSpec): Map<string, number> {
   const appearances = new Map<string, number>();
   for (const r of spec.regions) for (const e of r.enemies) appearances.set(e.enemy, (appearances.get(e.enemy) ?? 0) + e.weight);
   const ranked = [...spec.enemies].sort((a, b) => (appearances.get(b.id) ?? 0) + b.toughness - ((appearances.get(a.id) ?? 0) + a.toughness));
-  spec.enemies.forEach((e) => m.set(`enemy:${e.id}`, Math.max(30, 60 - 5 * ranked.indexOf(e))));
+  spec.enemies.forEach((e) => m.set(`enemy:${e.id}`, placed.has(e.id) ? Math.max(30, 60 - 5 * ranked.indexOf(e)) : 0));
   const held = [spec.player.primary, spec.player.secondary, spec.player.special];
   for (const w of spec.weapons) {
     const by = held.indexOf(w.id);

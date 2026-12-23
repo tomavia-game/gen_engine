@@ -29,7 +29,7 @@ import { intake } from "./stages/intake";
 import { movesPreference, unsupportedNote } from "./stages/unsupported";
 import { SOLITARY_PREFERENCE } from "./stages/solitary";
 import { build, verifyAndRepair, type RepairResult } from "./stages/repair";
-import { withSheetPromises } from "./stages/promises";
+import { artSpec, withSheetPromises } from "./stages/promises";
 import { runVerify } from "./adapters/verify";
 import { visualCheck, type VisualResult } from "./stages/visual";
 import { textPass, type TextPassResult } from "./text/pass";
@@ -349,7 +349,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
 
   /* ------------------------------------------ fill (+ assets in parallel) */
   await run.progress("assets", "running", 46, { note: "Finding art" });
-  assets.startEarly(preview.spec);
+  assets.startEarly(preview.spec, { settled: extras.then(() => artSpec(preview.spec, brief, axes, (promised) => compile({ seed: run.seed, axes, brief: promised, skeleton: rawSkeleton, open: rawOpen }).spec)) });
   // The visual plan's state images of the early sprites (PIPELINE_STATE_IMAGES=1 only) start as soon as those sprites exist.
   const stateImageStart = startStateImages(run, assets, preview.spec);
   await run.progress("fill", "running", 48, { note: "Writing dialogue, encounters and text" });
@@ -407,8 +407,9 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   });
   const { bundle, reference, reuse, visuals } = done;
   const visual = done.visual!;
+  const changes = [...upFront, ...rr.changes, ...done.changes];
 
-  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(upFront.length || rr.changes.length ? { changes: [...upFront, ...rr.changes] } : {}), ...(reference ? { reference } : {}), ...(reuse ? { reuse } : {}), ...(visuals ? { visuals } : {}) };
+  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(changes.length ? { changes } : {}), ...(reference ? { reference } : {}), ...(reuse ? { reuse } : {}), ...(visuals ? { visuals } : {}) };
   return {
     output,
     debug: {

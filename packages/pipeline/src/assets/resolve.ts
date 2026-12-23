@@ -265,11 +265,12 @@ export class AssetJob {
    * Match entity slots and generate the priority sprites from the preview spec, in the background.
    * `sprites: false` matches only (no images are generated: a revision costs text calls only).
    */
-  startEarly(preview: GameSpec, opts: { sprites?: boolean } = {}): void {
+  startEarly(preview: GameSpec, opts: { sprites?: boolean; settled?: Promise<GameSpec> } = {}): void {
+    const settled = opts.settled?.catch((err) => void this.run.log(`[assets] the settled preview failed: ${String((err as Error).message).slice(0, 160)}`));
     this.early = (async () => {
       await this.loadLibrary();
       await this.matchEntities(preview);
-      if (opts.sprites !== false) await this.generateSprites(preview);
+      if (opts.sprites !== false) await this.generateSprites((await settled) ?? preview);
     })().catch((err) => this.run.log(`[assets] early pass failed: ${String((err as Error).message).slice(0, 200)}`));
   }
 

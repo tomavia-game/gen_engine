@@ -19,6 +19,7 @@
  * callers go through before they come here.
  */
 import { parseSpec, referenceCheckNote, type ControlsSpec, type GameBundle, type GameSpec, type PipelineOutput, type ResolvedAssets, type VerifyReport } from "@gen/spec";
+import { madeSlots, unseenReport } from "./assets/placed";
 import type { AssetJob } from "./assets/resolve";
 import { applyControls } from "./compile/controls";
 import { offeredCombinations } from "./reference/block";
@@ -61,6 +62,7 @@ export interface Finished {
   reuse?: PipelineOutput["reuse"];
   /** Stream B: the visual plan's report on the finished bundle (needs `assetJob`). */
   visuals?: PipelineOutput["visuals"];
+  changes: string[];
 }
 
 /** Step 3. The controls a finished game carries: the sheet's, or the ones saved on the version being revised. */
@@ -101,6 +103,9 @@ export async function finishGame(i: FinishInput): Promise<Finished> {
     report.issues = plan.issues;
   }
 
+  const unseen = i.assetJob ? unseenReport(bundle.spec, [...i.assetJob.planView().generated.keys(), ...madeSlots(bundle.assets)]) : { issues: [], changes: [] };
+  report.issues.push(...unseen.issues);
+
   if (visual?.skipped) run.notes.push(`visual check skipped: ${visual.skipped}`);
   for (const n of run.notes) report.issues.push({ code: "pipeline.note", severity: "info", path: "", message: n });
   await i.ready?.();
@@ -126,5 +131,5 @@ export async function finishGame(i: FinishInput): Promise<Finished> {
   } catch (err) {
     run.log(`[references] card failed: ${String((err as Error).message).slice(0, 160)}`);
   }
-  return { bundle, ...(visual ? { visual } : {}), ...(reference ? { reference } : {}), ...(reuse ? { reuse } : {}), ...(visuals ? { visuals } : {}) };
+  return { bundle, changes: unseen.changes, ...(visual ? { visual } : {}), ...(reference ? { reference } : {}), ...(reuse ? { reuse } : {}), ...(visuals ? { visuals } : {}) };
 }
