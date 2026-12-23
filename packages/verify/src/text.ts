@@ -425,6 +425,10 @@ export interface PlainIssue {
 }
 
 export function plainTextIssues(spec: Spec): PlainIssue[] {
+  return writtenTextStyle(spec) ? [...keptTextIssues(spec), ...styleIssues(spec)] : keptTextIssues(spec);
+}
+
+export function keptTextIssues(spec: Spec): PlainIssue[] {
   const out: PlainIssue[] = [];
   const add = (code: PlainCode, path: string, message: string, hint: string) => out.push({ code, path, message, hint });
   const quote = (xs: string[]) => xs.map((n) => `"${n}"`).join(" or ");
@@ -575,7 +579,7 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
   for (const d of doubleToasts(spec)) add("text.double_toast", d.path, `"${d.text}" shows in the same moment as the stage's own "${d.stageText}".`, "Keep one toast for the event: drop this one or the stage's.");
 
   plainOpenText(spec, add);
-  return writtenTextStyle(spec) ? [...underStyle(out), ...styleIssues(spec)] : out;
+  return writtenTextStyle(spec) ? underStyle(out) : out;
 }
 
 const SELF_ME = /\bthat(?:'s|’s| is) me\b/i;

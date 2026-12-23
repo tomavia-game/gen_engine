@@ -1,7 +1,7 @@
-import { splitSentences, type GameSpec, type Quest, type QuestStage } from "@gen/spec";
+import { splitSentences, writtenTextStyle, type GameSpec, type Quest, type QuestStage } from "@gen/spec";
 import { CONDITIONS, itemsNamed, setsCondition, strayItems, strayPlaces, unkeptConditions, namesPhrase } from "@gen/verify";
 import { clip } from "../util/text";
-import { stepPhrase } from "./templates";
+import { stepText } from "./templates";
 
 type Spec = GameSpec;
 
@@ -13,8 +13,9 @@ const STAGE_MAX = 80;
 const stageKey = (st: QuestStage) => JSON.stringify([st.objective.type, st.objective.ref, st.objective.to, st.objective.n, (st.fail ?? []).map((f) => f.kind).sort(), st.timer ?? 0]);
 
 export function questSummary(spec: Spec, q: Quest, room = DESC_MAX): string {
-  const phrases = q.stages.map((st) => stepPhrase(spec, st.objective)).filter(Boolean);
+  const phrases = q.stages.map((st) => stepText(spec, st.objective)).filter(Boolean);
   const L = phrases.length;
+  if (writtenTextStyle(spec)) return clip(`${phrases[L - 1]}.`, room);
   if (!L) return "Finish the job.";
   const picks = [L <= 3 ? phrases : [phrases[0]!, phrases[L - 2]!, phrases[L - 1]!], L >= 2 ? [phrases[0]!, phrases[L - 1]!] : phrases, [phrases[L - 1]!]];
   for (const ps0 of picks) {
@@ -65,7 +66,7 @@ export function reconcileQuests(spec: Spec, authored?: Spec): string[] {
       const place = placeHits.some((h) => h.quest === qi && h.stage === si);
       if (moved) changed = true;
       if (!moved && !cond.length && !stray && !place) return;
-      const line = clip(stepPhrase(spec, st.objective), STAGE_MAX);
+      const line = clip(stepText(spec, st.objective), STAGE_MAX);
       if (!line || line === st.text) return;
       const why = moved ? "its stage changed" : cond.length ? `its stage has no ${cond.map((c) => c.what).join(" or ")}` : stray ? "it named something the stage does not ask for" : "it named a place the stage does not send the player to";
       changes.push(`quests[${qi}].stages[${si}].text: "${st.text}" -> "${line}" (${why})`);
@@ -97,14 +98,14 @@ export function reconcileQuests(spec: Spec, authored?: Spec): string[] {
       else kept.push(cur);
     }
     let desc = kept.join(" ").trim();
-    if (dropped) {
+    if (dropped && !writtenTextStyle(spec)) {
       while (kept.length && DESC_MAX - kept.join(" ").length - 1 < 40) kept.pop();
       const rest = kept.join(" ");
       const lead = questSummary(spec, q, rest ? DESC_MAX - rest.length - 1 : DESC_MAX);
       desc = rest ? `${lead} ${rest}` : lead;
     }
     desc = clip(desc, DESC_MAX);
-    if (desc && desc !== q.desc) {
+    if ((desc || writtenTextStyle(spec)) && desc !== q.desc) {
       changes.push(`quests[${qi}].desc: rewritten from the final stages (${[...cond.map((c) => `no ${c}`), ...stray.map((i) => `not about ${i.name}`), ...(lost.length ? [`cut: ${lost.join(", ")}`] : [])].join("; ")})`);
       q.desc = desc;
     }
