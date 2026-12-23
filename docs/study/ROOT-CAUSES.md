@@ -2018,3 +2018,12 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** a diagonal step beside a hazard cell costs what crossing it costs, and the bot plans again when it stands farther from where it was than a dash could carry it.
 - **Check:** `packages/verify/src/dynamic/hazard-lane.test.ts`: a small spike field with a free lane (4 touches before, 0 after), the same field with the player put back (fails without the second half of the fix), and `museum-night` as stored with all three skills (4 to 5 falls on spikes before, none after).
 - **Rule:** the price of a step counts every cell the body passes over, not only the one it ends on, and a plan is thrown away when the player is moved by something other than their own steps.
+
+### Two block-and-plate rooms in one place: the bot took the first block off its plate again
+
+- **Seen in:** `museum-night`, round F, on world seeds other than the stored one (9 of 21 worlds at generator version 3); no issue of its own; area verify.
+- **Symptom:** the bot solves the first plate, walks to the second room, goes back and pushes the first block off its plate, puts it back, and so on until the time runs out ("blocked by flag grand_galleries_seal_2"). On some worlds it falls 13 to 15 times to the lasers it switches on again.
+- **Root cause:** the plan names the block nearest to the plate (since #170), but `pushStep` in `packages/verify/src/dynamic/push.ts` then took the first push block of the place within 30 tiles of it, which can be the other room's.
+- **Fix:** `pushStep` takes the push block nearest to the one the plan names.
+- **Check:** `packages/verify/src/dynamic/two-plates.test.ts` (`museum-night`, world seed 5: stuck before, won after).
+- **Rule:** the code that carries a step out acts on the very thing the plan named, never on the first of its kind.
