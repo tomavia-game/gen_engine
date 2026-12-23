@@ -163,3 +163,9 @@ The same four new lines as wave 5b, with the same results: three round D bundles
 ## Wave 5c (#288): one changed line
 
 Stream L's run on `439cf80d` against `m5-be9f3819.tsv`: 51 unchanged, 1 changed, nothing broken. `hotel-heron.json seed 110167165` (round A's hotel) already failed with `choice.decides_nothing` and now also reports `accusation.bypass` ("3 names of the accusation pass the step"): the new check on an accusation's flag states the same fault. The run's result is not kept as a baseline.
+
+## Round F, proving (#292, #312; against `m5-be9f3819.tsv`): 52 unchanged, 0 fixed, 0 broken, 3 new
+
+The change: the side-view bot steers off a bounce pad, and its route map counts a door as open as soon as its gate is met. Both can move how the bot plays a stored regional game; no stored verdict moved. The three new lines are this round's bundles (`museum-night`, `pharaoh-tiles`, `ronin-bridge`), all PASS.
+
+Against `main-before.tsv` the same run lists 17 broken, 1 fixed and 7 changed lines. None is this change's: each has the same verdict and codes in `m5-be9f3819.tsv`, made before it, and is explained in the sections above. The result is not kept as a baseline.

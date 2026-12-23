@@ -112,7 +112,7 @@ export class SideNav {
   }
 
   refresh(force = false): void {
-    const sig = this.bot.doorSignature();
+    const sig = `${this.bot.doorSignature()}/${this.bot.gateSignature()}`;
     const abil = this.bot.state.player.abilities.join(",");
     if (!force && sig === this.sig && abil === this.abil) return;
     if (abil !== this.abil) this.failedEdges.clear();
@@ -544,18 +544,17 @@ export class SideNav {
     ])].filter((a) => !bot.hasAbility(a)).sort();
     if (!grantable.length) return [];
     const saved = { grid: this.grid, segs: this.segs, plats: this.plats, segAt: this.segAt, byRow: new Map(this.byRow), astar: this.astar };
-    let found = "";
-    for (const a of grantable) {
-      this.extra = [a];
+    const opens = (extra: string[]) => {
+      this.extra = extra;
       this.edgeCache.clear();
       this.build();
       const start = this.segAt[old.y * this.grid.w + old.x0] ?? -1;
-      if (start >= 0 && this.plan(start, tx, ty, r, exit)) {
-        found = a;
-        break;
-      }
-    }
+      return start >= 0 && !!this.plan(start, tx, ty, r, exit);
+    };
+    const stale = opens([]);
+    const found = stale ? "" : grantable.find((a) => opens([a])) ?? "";
     this.extra = [];
+    if (stale) this.sig = "";
     Object.assign(this, saved);
     this.edgeCache.clear();
     return found ? [{ kind: "ability", ref: found, n: 1 }] : [];
