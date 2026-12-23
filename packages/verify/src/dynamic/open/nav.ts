@@ -17,6 +17,7 @@ export type NavResult =
 
 const BODY = 0.33;
 const LOOKAHEAD = 34;
+const ROUTE_SLACK = 6;
 
 export class OpenNav {
   roads: RoadMap | null;
@@ -40,6 +41,7 @@ export class OpenNav {
   private progress: { route: Route | null; at: number; sub?: { x: number; y: number; at: number } } = { route: null, at: 0 };
   private roadGoal = { x: 0, y: 0 };
   private liveRev = -1;
+  private free = false;
   lastNote = "";
   sub = { x: 0, y: 0 };
 
@@ -94,6 +96,11 @@ export class OpenNav {
   invalidate(): void {
     this.win = null;
     this.planT = -999;
+    this.free = true;
+  }
+
+  release(): void {
+    this.free = true;
   }
 
   private window(p: { x: number; y: number }, t: number): Window {
@@ -118,10 +125,13 @@ export class OpenNav {
       this.liveRev = rev;
       this.roads.refreshLive((ax, ay) => this.host.sim.solidAt(ax, ay));
     }
-    const stale = edited || !r || !end || Math.hypot(end.x - x, end.y - y) > 3 || t - this.routeT > 600 || project(r.points, p.x, p.y).off > 14;
-    if (force || stale) {
-      this.route = this.roads.route(p.x, p.y, x, y, "foot");
+    const stale = edited || !r || !end || Math.hypot(end.x - x, end.y - y) > 3 || project(r.points, p.x, p.y).off > 14;
+    if (force || stale || t - this.routeT > 600) {
+      const next = this.roads.route(p.x, p.y, x, y, "foot");
+      const left = force || stale || this.free || !r ? Infinity : r.length - (this.progress.route === r ? this.progress.at : project(r.points, p.x, p.y).at);
+      if (!next || next.length <= left + ROUTE_SLACK) this.route = next;
       this.routeT = t;
+      this.free = false;
     }
     return this.route;
   }

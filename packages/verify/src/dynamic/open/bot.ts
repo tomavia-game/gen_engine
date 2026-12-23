@@ -1163,6 +1163,7 @@ export class OpenBot {
     if (this.best.key === goalKey(g) && this.tick - this.best.t > detour * 60 && straight > r + 1.5) {
       this.best.t = this.tick;
       this.say(`no headway on ${g.kind} ${g.why}; trying another way`);
+      this.nav().release();
       return this.travelFailed(`${why}: no headway for 20s at ${p.x.toFixed(1)},${p.y.toFixed(1)}`, true);
     }
     const keep = g.kind === "go" && !!g.drive && this.driving();

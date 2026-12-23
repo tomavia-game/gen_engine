@@ -5,6 +5,7 @@ import { buildWorld } from "@gen/worldgen";
 import { missionPlan } from "../../open/plan";
 import { playMission } from "./playtest";
 import type { OpenBot } from "./bot";
+import { Driver } from "./drive";
 import { tailGoal } from "./tail";
 
 function onRoad(mine: { x: number; dir: number; vx?: number }, car: { x: number; vx: number; dir: number }) {
@@ -19,6 +20,17 @@ function onRoad(mine: { x: number; dir: number; vx?: number }, car: { x: number;
   return tailGoal(bot, { type: "tail", ref: "vesper_kade" } as never)!;
 }
 
+
+function rideFor(tailing: boolean) {
+  const me = { id: 1, kind: "player", x: 50, y: 50, vx: 0, vy: 0, dir: 0 };
+  const car = (id: number, x: number) => ({ id, kind: "vehicle", ref: "sedan", x, y: 50, vx: 0, vy: 0, dir: 0, hp: 100, maxHp: 100, flags: 0, w: 2, h: 1 });
+  const bot = {
+    state: { tick: 100, areaId: "open", entities: [me, car(3, 52), car(4, 58)], player: { abilities: ["hotwire"] }, quests: [], open: { stealth: tailing ? { target: 3, near: 9, far: 34 } : null } },
+    spec: { vehicles: [{ id: "sedan", kind: "car", speed: 3 }], quests: [] },
+    me: () => me,
+  } as unknown as OpenBot;
+  return new Driver(bot).candidate({ mustDrive: true });
+}
 
 function city(stages: Record<string, unknown>[], abilities: string[] = []): GameSpec {
   const raw = structuredClone(OPEN_FIXTURES.open_saltmarrow!) as unknown as { quests: { id: string; stages: unknown[]; rewards: unknown[] }[]; player: { abilities: string[] } };
@@ -35,6 +47,12 @@ function play(spec: GameSpec, seed = 1) {
 }
 
 describe("the bot tails and sneaks", () => {
+  it("never takes the car it tails as its own ride", () => {
+    expect(rideFor(false)!.id).toBe(3);
+    expect(rideFor(true)!.id).toBe(4);
+  });
+
+
   it("follows the witness on foot to the gazebo at a distance", () => {
     const spec = city([{ text: "Follow Ines", objective: { type: "tail", ref: "ines_larkspur", to: "palm_gazebo" } }]);
     const { run } = play(spec);
