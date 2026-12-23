@@ -3,7 +3,7 @@
  * things in a stored game are switched on by it; compile writes it only when such a feature applies,
  * so every other compiled spec (and the identity hashes) stays as it was.
  */
-import { GEN_ARENA_PYLONS, GEN_SIEGE, type GameSpec } from "@gen/spec";
+import { GEN_ARENA_PYLONS, GEN_SECRET_HOLLOW, GEN_SIEGE, type GameSpec } from "@gen/spec";
 
 /** Whether a top arena has a pylon a defend stage names (#69 d: worldgen places it in the arena). */
 export function hasDefendedArenaPylon(spec: GameSpec): boolean {
@@ -20,7 +20,11 @@ export function hasDefendedObject(spec: GameSpec): boolean {
   return spec.objects.some((o) => defended.has(o.id));
 }
 
+export function hasSideHub(spec: GameSpec): boolean {
+  return spec.meta.view === "side" && spec.regions.some((r) => r.layout === "side_hub");
+}
+
 export function settleGenVersion(spec: GameSpec): void {
-  const need = Math.max(hasDefendedArenaPylon(spec) ? GEN_ARENA_PYLONS : 1, hasDefendedObject(spec) ? GEN_SIEGE : 1);
+  const need = Math.max(hasDefendedArenaPylon(spec) ? GEN_ARENA_PYLONS : 1, hasDefendedObject(spec) ? GEN_SIEGE : 1, hasSideHub(spec) ? GEN_SECRET_HOLLOW : 1);
   if (need > 1) spec.meta.gen = Math.max(spec.meta.gen ?? 1, need);
 }

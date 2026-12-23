@@ -1,0 +1,96 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { GEN_SECRET_HOLLOW, Tile, parseSpec, type Area, type GameSpec } from "@gen/spec";
+import { buildWorld, checkWorld } from "../index";
+import { syntheticSpec } from "../synthetic";
+
+const ROOT = path.join(__dirname, "../../../..");
+const load = (rel: string): GameSpec => {
+  const raw = JSON.parse(readFileSync(path.join(ROOT, rel), "utf8")) as { spec: unknown };
+  return parseSpec(raw.spec);
+};
+const TIDE = "docs/study/2026-12-16/bundles/tide-knight.json";
+const REPRO = "docs/study/2026-12-23/data/derelict-nine/repro/specs/";
+const BASE = `${REPRO}base-s1.json`;
+const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
+
+const STORED: [string, number, string][] = [
+  [TIDE, 1306962515, "7248752fa1131c7a"],
+  [TIDE, 2, "e8fd8e345e353908"],
+  [BASE, 1, "77296dfa87da4403"],
+  [BASE, 3, "1240b2667e28ac75"],
+];
+
+const at = (rel: string, gen: number | undefined): GameSpec => {
+  const spec = load(rel);
+  if (gen) spec.meta.gen = gen;
+  return spec;
+};
+const hubs = (spec: GameSpec, seed: number): Area[] => {
+  const world = buildWorld(spec, seed);
+  return spec.regions.filter((r) => r.layout === "side_hub").map((r) => world.areas[r.id]!);
+};
+const tile = (a: Area, x: number, y: number) => (x < 0 || y < 0 || x >= a.w || y >= a.h ? Tile.Solid : a.tiles[y * a.w + x]!);
+
+function faces(a: Area): { x: number; y: number; doorway: boolean }[] {
+  const out: { x: number; y: number; doorway: boolean }[] = [];
+  for (let y = 1; y < a.h - 1; y++)
+    for (let x = 1; x < a.w - 1; x++) {
+      if (tile(a, x, y) !== Tile.Breakable || tile(a, x, y + 1) !== Tile.Breakable) continue;
+      const open = (d: number) => [1, 2].every((k) => tile(a, x + d * k, y) !== Tile.Solid && tile(a, x + d * k, y + 1) !== Tile.Solid);
+      out.push({ x, y, doorway: open(-1) && open(1) });
+    }
+  return out;
+}
+
+const worldHash = (spec: GameSpec, seed: number) => createHash("sha256").update(JSON.stringify(buildWorld(spec, seed))).digest("hex").slice(0, 16);
+
+describe("side_hub: a stored game keeps its world", () => {
+  for (const [rel, seed, want] of STORED) {
+    it(`${path.basename(rel)} seed ${seed} builds byte-identical without a version and at 1 and 2`, () => {
+      for (const gen of [undefined, 1, 2]) expect(worldHash(at(rel, gen), seed), `gen ${gen}`).toBe(want);
+    });
+  }
+});
+
+describe("side_hub: a secret is behind a wall of its own (#311)", () => {
+  for (const rel of [BASE, TIDE]) {
+    it(`${path.basename(rel)}: no breakable wall stands in a doorway`, () => {
+      const spec = at(rel, GEN_SECRET_HOLLOW);
+      let hollows = 0;
+      for (const seed of SEEDS)
+        for (const a of hubs(spec, seed)) {
+          const f = faces(a);
+          hollows += f.length;
+          expect(f.filter((x) => x.doorway), `seed ${seed} ${a.id}`).toEqual([]);
+        }
+      expect(hollows).toBeGreaterThan(SEEDS.length / 2);
+    });
+  }
+
+  it("the hollow holds the secret, and a step in front of it lets a level shot break the upper half", () => {
+    const spec = at(BASE, GEN_SECRET_HOLLOW);
+    for (const seed of SEEDS)
+      for (const a of hubs(spec, seed))
+        for (const f of faces(a)) {
+          const floor = f.y + 2;
+          const dir = tile(a, f.x + 1, f.y) === Tile.Empty && tile(a, f.x + 2, f.y) === Tile.Solid ? 1 : -1;
+          const why = `seed ${seed} ${a.id} ${f.x},${f.y}`;
+          expect(a.spawns.some((s) => s.kind === "pickup" && Math.floor(s.x) === f.x + dir && s.y === floor), why).toBe(true);
+          expect([1, 2].map((k) => tile(a, f.x - dir * k, floor - 1)), why).toEqual([Tile.Empty, Tile.Empty]);
+          expect(tile(a, f.x - dir * 3, floor - 1), why).toBe(Tile.Solid);
+          expect([1, 2, 3, 4].map((k) => tile(a, f.x - dir * k, floor - 2)), why).toEqual([Tile.Empty, Tile.Empty, Tile.Empty, Tile.Empty]);
+          expect(a.spawns.some((s) => s.kind === "enemy" && Math.floor(s.x) === f.x + dir && s.y === floor), why).toBe(false);
+        }
+  });
+
+  it("synthetic hubs of every size pass the checks", () => {
+    for (let seed = 1; seed <= 24; seed++) {
+      const spec = syntheticSpec({ layout: "side_hub", seed, size: (["S", "M", "L"] as const)[seed % 3], difficulty: 1 + (seed % 10) });
+      spec.meta.gen = GEN_SECRET_HOLLOW;
+      expect(checkWorld(spec, buildWorld(spec)).issues, `seed ${seed}`).toEqual([]);
+    }
+  });
+});

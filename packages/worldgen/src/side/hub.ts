@@ -10,7 +10,7 @@
  * Horizontal neighbours share a doorway at floor level; vertical neighbours a
  * ladder through the slab (inside a closet with a door when that edge is gated).
  */
-import { Tile, type Area, type BeatRef } from "@gen/spec";
+import { GEN_SECRET_HOLLOW, Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
 import { INDOOR, SIZE_MUL } from "../content";
 import { planHosts, placeHosts, type HostSet } from "../hosts";
@@ -333,6 +333,19 @@ export function buildSideHub(ctx: LayoutCtx): Area {
   for (const from of plan.incoming) if (!b.anchors[`from:${from}`]) b.anchor(`from:${from}`, (gb.x0 + gb.x1) / 2, gb.floor);
   if (!forward.length) b.anchor("goal", (gb.x0 + gb.x1) / 2, gb.floor);
 
+  const hollows = new Map<number, Hollow>();
+  const hides = (spec.meta.gen ?? 1) >= GEN_SECRET_HOLLOW;
+  if (hides) for (const c of cells) for (const m of c.beats) {
+    if (m.beat.beat !== "secret") continue;
+    const rooms = cells.filter((x) => x !== c && !x.beats.some((y) => FIGHTS.has(y.beat.beat)) && !lateLeaves.some((l) => l.leaf === x));
+    for (const x of [c, ...rooms.sort((p, q) => Math.abs(p.order - c.order) - Math.abs(q.order - c.order) || p.id - q.id)]) {
+      const sides = ([-1, 1] as const).filter((d) => !sideOpen(x, d) && hollowFits(kit, box(x), d));
+      if (!sides.length) continue;
+      hollows.set(m.index, carveHollow(kit, box(x), rng.pick(sides), keepClear));
+      break;
+    }
+  }
+
   /* ----------------------------------------------------------- interiors */
   for (const c of [...path, ...side]) {
     const r = box(c);
@@ -345,7 +358,7 @@ export function buildSideHub(ctx: LayoutCtx): Area {
       kit.trail(pts);
     }
     const gapW = Math.max(1, Math.min(3, maxGapAt(j, 0) - 2));
-    c.beats.forEach((m, k) => fillBeat(kit, c, m.beat, m.index, c.hosts[k] ?? { landmarks: [], npcs: [], objects: [] }, r, k, c.beats.length, gapW));
+    c.beats.forEach((m, k) => fillBeat(kit, c, m.beat, m.index, c.hosts[k] ?? { landmarks: [], npcs: [], objects: [] }, r, k, c.beats.length, gapW, hides ? hollows.get(m.index) ?? "none" : undefined));
     for (let k = c.beats.length; k < c.hosts.length; k++) placeHostsIn(kit, c.hosts[k]!, r, k);
     if (c.extras.includes("key") && c.nookItem) kit.chest(rng.pick([r.x0 + 3.5, r.x1 - 3.5]), r.floor, c.nookItem);
     if (c.extras.includes("flag") && c.nookFlag) kit.object("switch", (r.x0 + r.x1) / 2, r.floor, { flag: c.nookFlag });
@@ -476,6 +489,38 @@ function raisedSill(kit: SideKit, ability: string, j: ReturnType<SideKit["jumper
   return true;
 }
 
+interface Hollow {
+  x: number;
+  y: number;
+}
+
+const FIGHTS = new Set(["boss", "miniboss", "waves", "ambush", "combat_room"]);
+const HOLLOW = { deep: 1, face: 1, gap: 2, step: 2 };
+const HOLLOW_W = HOLLOW.deep + HOLLOW.face + HOLLOW.gap + HOLLOW.step;
+
+function hollowFits(kit: SideKit, r: Box, dir: -1 | 1): boolean {
+  const b = kit.b;
+  for (let k = 0; k <= HOLLOW_W; k++) {
+    const x = dir < 0 ? r.x0 + k : r.x1 - 1 - k;
+    if (b.get(x, r.floor) !== Tile.Solid || b.get(x, r.top - 1) !== Tile.Solid) return false;
+    for (let y = r.top; y < r.floor; y++) if (b.get(x, y) !== Tile.Empty) return false;
+  }
+  return true;
+}
+
+function carveHollow(kit: SideKit, r: Box, dir: -1 | 1, keep: { x0: number; x1: number; y0: number; y1: number }[]): Hollow {
+  const b = kit.b;
+  const col = (k: number) => (dir < 0 ? r.x0 + k : r.x1 - 1 - k);
+  const face = HOLLOW.deep;
+  for (let k = 0; k <= face; k++) b.fill(col(k), r.top, 1, r.floor - 2 - r.top, Tile.Solid);
+  b.fill(col(face), r.floor - 2, 1, 2, Tile.Breakable);
+  for (let k = face + 1 + HOLLOW.gap; k < HOLLOW_W; k++) b.set(col(k), r.floor - 1, Tile.Solid);
+  keep.push({ x0: Math.min(col(0), col(HOLLOW_W)), x1: Math.max(col(0), col(HOLLOW_W)) + 1, y0: r.top, y1: r.floor });
+  const at = { x: (col(0) + col(face - 1) + 1) / 2, y: r.floor };
+  kit.safe.push({ ...at, r: face + 1 + HOLLOW.gap });
+  return at;
+}
+
 /** Interior structure: a few ledges and blocks that never crowd doorways or ladders. */
 function furnish(kit: SideKit, c: Cell, r: Box, keep: { x0: number; x1: number; y0: number; y1: number }[], jumpH: number) {
   const b = kit.b;
@@ -538,7 +583,7 @@ function placeHostsIn(kit: SideKit, hosts: HostSet, r: Box, k: number) {
 }
 
 /** What a beat puts in its chamber. Several beats in one chamber spread across it. */
-function fillBeat(kit: SideKit, c: Cell, beat: BeatRef, index: number, hosts: HostSet, r: Box, k: number, n: number, gapW: number) {
+function fillBeat(kit: SideKit, c: Cell, beat: BeatRef, index: number, hosts: HostSet, r: Box, k: number, n: number, gapW: number, hollow?: Hollow | "none") {
   const b = kit.b;
   const content = kit.content;
   const slotX = r.x0 + ((k + 0.5) * (r.x1 - r.x0)) / n;
@@ -548,6 +593,14 @@ function fillBeat(kit: SideKit, c: Cell, beat: BeatRef, index: number, hosts: Ho
     case "rest": kit.checkpoint(slotX, r.floor); break;
     case "treasure": case "choice": kit.chest(slotX, r.floor, content.treasureItem(beat)); break;
     case "secret": {
+      if (hollow) {
+        const item = content.secretItem();
+        const at = hollow === "none" ? { x: slotX, y: r.floor } : hollow;
+        if (item && hollow !== "none") b.spawn("pickup", item, at.x, at.y);
+        else kit.object("breakable", at.x, at.y, item ? { item } : undefined);
+        b.anchor(`secret:${index}`, at.x, at.y);
+        break;
+      }
       // A hollow in the chamber's back wall behind a breakable face.
       const left = c.i === 0 ? false : kit.rng.chance(0.5);
       const fx = left ? r.x0 : r.x1 - 1;

@@ -45,6 +45,7 @@ The rule: a change in `@gen/worldgen` or `@gen/sim` that would alter a stored ga
 |---|---|---|---|
 | 2 | `GEN_ARENA_PYLONS` | A pylon a defend stage names is placed inside the arena room of a `top_arena` | `packages/worldgen/src/top/arena.ts` |
 | 2 | `GEN_SIEGE` | During an active defend stage, wave enemies nearer the defended object than the player go for it | `packages/sim/src/logic/defend.ts` |
+| 3 | `GEN_SECRET_HOLLOW` | A `side_hub` secret is a hollow behind a breakable wall on a side of a chamber that has no doorway, with a step in front so a level shot reaches both halves (#311) | `packages/worldgen/src/side/hub.ts` |
 
 `GEN_VERSION` is the newest number. Who writes the field:
 

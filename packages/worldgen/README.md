@@ -17,6 +17,8 @@ Seeded level generators. `buildWorld(spec, seed)` turns each spec region into on
 
 Layout code: `src/side/` (chunk tables per beat, linear, vertical, hub, arena) and `src/top/` (rooms, dungeon, overworld, arena, chambers, town, decor).
 
+**Hubs** (`side/hub.ts`). From generator version `GEN_SECRET_HOLLOW` a secret is a hollow in a thickened side wall that has no doorway: its own chamber first, else the nearest one that has such a wall and no fight; with none, a crate holds the item. A step two tiles before the breakable face lets a ranged hero break the upper half from the step and the lower half from the floor. Before that version the face stood at the chamber's edge even where a doorway was.
+
 Two passes hold across layouts. `src/density.ts`: a region with an enemy mix gets at least `RAMP.topPer1000` enemies per 1,000 walkable tiles (top view) or one per `RAMP.sideTilesPerEnemy` tiles of stage (side view); `top_overworld` and `side_linear` top up to it along the route (`top/fill.ts`, `side/fill.ts`), away from calm places and arrivals. `src/top/push.ts`: in a top-view area with a pressure plate, a push block that no sequence of pushes brings onto a plate is moved to the nearest cell of its room from which one does (`settlePushBlocks`, run by `buildWorld`); dungeon plates go on a cell a block can be pushed onto (two clear cells in a line beside it).
 
 ## Commands

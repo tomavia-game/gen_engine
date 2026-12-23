@@ -1900,3 +1900,15 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/verify/src/naming.test.ts`; `packages/pipeline/src/compile/hotel-heron-v2.test.ts` (the published version refused as stored, mended without a model, won by both bots, not winnable without the right name).
 - **Rule:** a step that waits on a choice is passed by that choice and by nothing else, and a rule that lets a game be proved around its own goal is an error, not a warning.
 - **Round D:** found in the confirming round (17 Dec); the live game is unchanged until it is re-verified.
+
+## Round F: proving
+
+### #311: a hub's "secret" wall stood in the doorway of the room
+
+- **Seen in:** the reconstruction of `derelict-nine` ("Hollow Orbit", round F; the game itself was never published) and `tide-knight`; severity major; area worldgen
+- **Symptom:** a breakable wall two tiles high closed the way into a room; a gun fired from the floor broke only its lower half. The test player stopped there and the build blamed the level.
+- **Root cause:** `fillBeat` in `packages/worldgen/src/side/hub.ts` set two breakable tiles at the chamber's first or last column without asking whether that side had a doorway. Nothing was hollowed out and the item lay in the open. `checkWorld` lets a body through a breakable tile, so it reported the world as fine.
+- **Fix:** behind `GEN_SECRET_HOLLOW` (generator version 3): the secret is a hollow in a side wall without a doorway, in its own chamber or the nearest that has one, else in a crate. A step stands before the face, so level shots from the step and the floor break both halves. Compile gives the version to every side-view game with a hub.
+- **Check:** `packages/worldgen/src/side/hub.test.ts` (seeds 1 to 40 of the reconstruction and of tide-knight: no breakable wall in a doorway, the item in the hollow, the step in front; stored games byte for byte as before). The old generator puts 95 of 120 and 29 of 40 walls in a doorway.
+- **Rule:** a generator closes a way only after it has asked which ways are there, and a wall that must be shot is reachable at both heights from where the hero can stand.
+- **Not covered:** the two-tile faces of the `secret` pieces in `side_linear` and `side_vertical` close only their own hollow, but a hero with only a gun still needs a jump shot for the upper half. `checkWorld` still counts any breakable wall as passable: a rule there would change results for stored games.
