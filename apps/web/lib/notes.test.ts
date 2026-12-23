@@ -150,7 +150,7 @@ describe("visualLines", () => {
     expect(lines).toEqual([
       expect.stringMatching(/^Checked \d+ things this game can show, such as .+: \d+ use painted art, \d+ are drawn by the engine\.$/),
       "Made 1 new picture for this game: the hero.",
-      "2 things still use a library picture that does not fit them well: Snow Bat and Icicle Imp.",
+      "3 things still use a library picture that does not fit them well: Snow Bat, Icicle Imp and Beacon Dais.",
       "Some keep it because this game's number of new pictures went to the things you see most; some because a new picture was drawn but showed the wrong thing, so it was thrown away.",
       "1 thing has no picture, so the engine draws a plain shape: Frost Mite.",
       "2 of the things it can show have no picture yet.",
