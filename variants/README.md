@@ -88,14 +88,15 @@ Each built file records a hash of what it was made from (the base, the patches, 
 Locally (a data folder, nothing live):
 
 ```bash
-STORAGE=local DATA_DIR=/path/to/data pnpm --filter @gen/server variants publish hud-city          # dry run
-STORAGE=local DATA_DIR=/path/to/data pnpm --filter @gen/server variants publish hud-city --apply
-STORAGE=local DATA_DIR=/path/to/data pnpm --filter @gen/server variants unpublish hud-city --apply
+export STORAGE=local DATA_DIR=/path/to/data PUBLIC_BASE_URL=http://localhost:3000
+pnpm --filter @gen/server variants publish hud-city          # dry run
+pnpm --filter @gen/server variants publish hud-city --apply
+pnpm --filter @gen/server variants unpublish hud-city --apply
 ```
 
-`--examples` lets a local run publish an example set, and `--root <folder>` on either command reads and writes `variants/` under another folder. The site started with `DATA_DIR=/path/to/data PIPELINE=fake pnpm dev` then shows the games, `/variants` and their art from `library/`.
+`PUBLIC_BASE_URL` is the address of the local site, because a game's record holds the addresses of its files. The site started with `DATA_DIR=/path/to/data PIPELINE=fake pnpm dev` then shows the games, `/variants` and their art from `library/`. `--examples` lets a local run publish an example set, and `--root <folder>` on either command reads and writes `variants/` under another folder.
 
-On the live site, by pushing `infra/ops-request.json` to `main` in a push of its own, after the deploy that carries the built files has finished:
+On the live site, by pushing `infra/ops-request.json` to `main` in a push of its own, after the deploy of the code that knows variants has finished and with the `built/` folders committed. Add the keys to the file and leave the keys already there as they are (only a key that changed is acted on):
 
 ```json
 { "note": "variants: dry run", "publishVariants": ["hud-city", "feel-city", "text-city"] }
