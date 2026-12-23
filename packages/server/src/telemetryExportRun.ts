@@ -1,5 +1,6 @@
 import { closedSetFromSpec, fitSessionState, publicCursor, runExport, type ExportReport, type GameAcc, type PrivateCursor } from "@gen/telemetry";
 import type { Storage } from "./storage/types";
+import { recordPlayDocs } from "./telemetryDocs";
 import {
   DRY_RUN_NOTICE,
   baselinesFromStorage,
@@ -8,6 +9,7 @@ import {
   dryRunPending,
   epochsFromStorage,
   overlayFs,
+  publishedGameIds,
   type ExportFsLike,
   type ExportMode,
   type PendingStoreLike,
@@ -116,6 +118,7 @@ export async function exportTelemetryRun(opts: ExportRunOptions): Promise<Export
     settleMs: opts.settleMs,
     baselines: baselinesFromStorage(storage),
     pending,
+    heldGames: () => publishedGameIds(storage),
     sessions,
     cursorStore,
     ...(opts.maxRows !== undefined ? { maxRows: opts.maxRows } : {}),
@@ -125,7 +128,7 @@ export async function exportTelemetryRun(opts: ExportRunOptions): Promise<Export
 
   log(
     `notice: read ${report.read} batches (${report.skipped} skipped), ${report.sessions} new sessions; ` +
-      `${report.games.length} game files written, ${report.pending.length} games with play held back; ` +
+      `${report.games.length} game files written, held play of ${report.heldReleased.length} games released, ${report.probes} probe batches; ` +
       `${report.drafts} draft and ${report.unknown} unknown-game batches left out, ${report.dropped} events with ids the game does not have dropped; ` +
       `read up to ${report.cursor ? report.cursor.day : "nothing"}` +
       `${report.unsettled ? "; newer batches left to settle" : ""}${report.more ? "; stopped at this run's row budget, the next run goes on from here" : ""}`,
@@ -135,10 +138,10 @@ export async function exportTelemetryRun(opts: ExportRunOptions): Promise<Export
   for (const f of report.wrote) log(`${mode.files ? "wrote" : "would write"} ${f}`);
 
   if (!recorder) return { report, liveFailed: false, outbox: null };
-  if (mode.live && report.wrote.some((f) => f !== "state.json")) {
-    if (report.live) recorder.live({ lessons: report.live.lessons, calibration: report.live.calibration, index: report.live.index, at: Date.now() });
-    else log("warning: the files changed but the export gave no live copy; the running servers keep the previous one");
+  if (mode.live && report.live) {
+    recorder.live({ lessons: report.live.lessons, calibration: report.live.calibration, index: report.live.index, at: opts.now });
   }
+  await recordPlayDocs({ storage, fs, dir, wrote: report.wrote, at: opts.now, docs: recorder });
   const outbox: PrivateOutbox = { v: 1, madeAt: opts.now, cursor: publicCursor(report.cursor), exports: report.exports, ops: recorder.ops };
   if (opts.outbox) {
     await disk.write(opts.outbox, outboxText(outbox));
