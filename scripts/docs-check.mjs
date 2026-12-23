@@ -9,7 +9,7 @@ const ARCHIVE = /^(docs\/(PLAN|FEEDBACK)\.md$|docs\/(feedback|study|design)\/|sc
 const SOURCE = /\.(ts|tsx|mts|js|jsx|mjs|cjs|json|ya?ml|sh|py|css|html|toml|txt)$|(^|\/)[^./]+$/;
 const NOT_SOURCE = /^(docs|library|evals\/(runs|judged)|telemetry\/games|packages\/pipeline\/smoke-results)\/|pnpm-lock\.yaml$/;
 const PNPM_BUILTIN = new Set(
-  "install add remove update exec dlx run test why list ls outdated store rebuild prune link publish pack init create audit dedupe i up vitest tsx tsc node playwright next".split(" "),
+  "install add remove update exec dlx why list ls outdated store rebuild prune link publish pack init create audit dedupe i up vitest tsx tsc node playwright next".split(" "),
 );
 const PLACEHOLDER = /[<>*{}…|$]|\.\.\./;
 const PLAIN_WORDS = new Set(readList("docs-check.words"));
@@ -83,10 +83,10 @@ function checkLinks(page, text, fail) {
   }
 }
 
-function pathToken(page, token, fail) {
+function pathToken(page, token, fail, declared) {
   const clean = token.replace(/:\d+(-\d+)?$/, "").replace(/^\.\//, "");
   const first = clean.split("/")[0];
-  const bases = [".", dirname(page)].filter((b) => exists(join(b, first)));
+  const bases = [".", dirname(page), ...declared].filter((b) => exists(join(b, first)));
   if (bases.length === 0) return false;
   const cut = clean.search(PLACEHOLDER);
   const fixed = cut === -1 ? clean : clean.slice(0, clean.lastIndexOf("/", cut) + 1);
@@ -117,15 +117,19 @@ function checkPnpm(page, text, fail) {
   for (const m of text.matchAll(/\bpnpm((?:\s+(?:-[\w-]+(?:[= ](?:@gen\/[\w-]+|\d+|\.{3}))?|--))*)\s+([\w:@/.-]+)(?:\s+([\w:-]+))?/g)) {
     const flags = m[1] ?? "";
     let script = m[2] === "run" ? m[3] : m[2];
-    if (!script || script.startsWith("-") || PNPM_BUILTIN.has(m[2] === "run" ? "" : script)) continue;
+    if (!script || script.startsWith("-")) continue;
     const filter = /(?:--filter|-F)[= ](@gen\/[\w-]+)/.exec(flags);
     if (filter) {
       const pkg = packages.get(filter[1]);
+      const file = /\bexec\s+(?:tsx|node)\s+([\w./-]+\.\w+)/.exec(text.slice(m.index));
       if (!pkg) fail(`pnpm --filter ${filter[1]}: no such package`);
-      else if (!(script in pkg.scripts)) fail(`pnpm --filter ${filter[1]} ${script}: no such script`);
+      else if (m[2] === "exec") {
+        if (file && !exists(join(pkg.dir, file[1]))) fail(`pnpm --filter ${filter[1]} exec: ${file[1]} does not exist in ${pkg.dir}`);
+      } else if (!(script in pkg.scripts) && !PNPM_BUILTIN.has(script)) fail(`pnpm --filter ${filter[1]} ${script}: no such script`);
     } else if (/(^|\s)(-r|--recursive)\b/.test(flags)) {
       if (![...packages.values()].some((p) => script in p.scripts)) fail(`pnpm -r ${script}: no package has this script`);
-    } else if (!(script in rootScripts) && !(own && script in own.scripts)) fail(`pnpm ${script}: no such script`);
+    } else if (m[2] !== "run" && PNPM_BUILTIN.has(script)) continue;
+    else if (!(script in rootScripts) && !(own && script in own.scripts)) fail(`pnpm ${script}: no such script`);
   }
 }
 
@@ -137,6 +141,8 @@ function checkPage(page) {
   let at = 0;
   const fail = (msg) => problems.push(`${page}:${at} ${msg}`);
 
+  const declared = [...raw.matchAll(/<!--\s*paths:\s*([^>]*?)\s*-->/g)].flatMap((m) => m[1].split(/[\s,]+/)).filter(Boolean);
+  for (const d of declared) if (!exists(d)) problems.push(`${page}:1 paths base ${d} does not exist`);
   const prose = raw.replace(/^```[\s\S]*?^```/gm, (block) => block.replace(/[^\n]/g, " "));
   for (const m of prose.matchAll(/\[[^\]]*\]\([^)]*\)/g)) {
     at = lineOf(m.index);
@@ -146,11 +152,11 @@ function checkPage(page) {
     at = lineOf(m.index);
     const token = m[1].trim();
     if (/\s/.test(token)) {
-      if (/^pnpm\s/.test(token)) checkPnpm(page, token, fail);
+      if (/\bpnpm\s/.test(token)) checkPnpm(page, token, fail);
       continue;
     }
     if (token.includes("/") && !token.startsWith("@") && !/^(https?:)?\/\//.test(token) && !token.startsWith("/")) {
-      if (pathToken(page, token, fail)) continue;
+      if (pathToken(page, token, fail, declared)) continue;
     }
     identToken(token, fail);
   }
