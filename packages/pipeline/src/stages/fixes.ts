@@ -8,7 +8,7 @@ import { buildWorld } from "@gen/worldgen";
 import { promisesPeace, smoothDifficulty } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
 import { deadLocks } from "./locks";
-import { keepCoreBeat, NO_CORE, singleAllowed, type Core, type FailedAt } from "./core";
+import { keepCoreBeat, keepPuzzleBeat, NO_CORE, puzzleFlags, puzzleRegions, SIGN_ONLY_LAYOUTS, singleAllowed, type Core, type FailedAt } from "./core";
 
 export type IssueClass = "nav" | "count" | "boss" | "room" | "other";
 
@@ -472,7 +472,46 @@ export const openFix: Fix = {
   },
 };
 
-export function openAbilitiesFix(stuck: string[]): Fix {
+const OTHER_PUZZLES: Partial<Record<GameSpec["regions"][number]["layout"], GameSpec["regions"][number]["layout"]>> = {
+  top_dungeon: "top_chambers", top_chambers: "top_dungeon", side_hub: "side_linear", side_vertical: "side_linear",
+};
+
+export function puzzleKindFix(ids: () => string[]): Fix {
+  return {
+    name: "puzzle_kind",
+    apply(spec) {
+      const s = clone(spec);
+      const here = ids();
+      const changes: string[] = [];
+      const flags = puzzleFlags(s);
+      const opened = new Set<string>();
+      for (const r of s.regions) {
+        if (!here.includes(r.id)) continue;
+        const other = OTHER_PUZZLES[r.layout];
+        if (r.beats.some((b) => b.beat === "puzzle")) {
+          if (!other) continue;
+          changes.push(`region ${r.id}: ${r.layout} -> ${other}, its puzzles built another way`);
+          r.layout = other;
+          continue;
+        }
+        const own = [...flags].filter(([, place]) => place === r.id).map(([flag]) => flag);
+        if (!own.length || SIGN_ONLY_LAYOUTS.has(r.layout)) continue;
+        own.forEach((f) => opened.add(f));
+        const end = r.beats.findIndex((b) => b.beat === "exit" || b.beat === "boss");
+        r.beats.splice(end < 0 ? r.beats.length : end, 0, { beat: "puzzle", ref: "" });
+        changes.push(`region ${r.id}: its own puzzle (${own.join(", ")}) replaced by one the level builds`);
+      }
+      if (!changes.length) return { spec, changes };
+      const doors = new Set(s.rules.filter((r) => r.on === "flag_set" && opened.has(r.ref)).flatMap((r) => r.do.filter((a) => a.do === "open").map((a) => a.ref)));
+      for (const c of s.regions.flatMap((r) => r.connections)) if (c.gate?.kind === "flag" && opened.has(c.gate.ref)) delete c.gate;
+      for (const o of s.objects) if (o.gate?.kind === "flag" && (opened.has(o.gate.ref) || doors.has(o.id))) delete o.gate;
+      const dead = deadLocks(finish(s), spec);
+      return { spec: dead.spec, changes: [...changes, ...dead.changes] };
+    },
+  };
+}
+
+export function openAbilitiesFix(stuck: string[], core: Core): Fix {
   return {
     name: "open_abilities",
     apply(spec) {
@@ -482,21 +521,25 @@ export function openAbilitiesFix(stuck: string[]): Fix {
       for (const r of s.regions) for (const c of r.connections) if (c.gate?.kind === "key") note(c.gate.ref, r.id, c.to);
       for (const o of s.objects) if (o.gate?.kind === "key") note(o.gate.ref, o.region);
       const clear = [...at].filter(([, places]) => !places.some((p) => stuck.includes(p))).map(([ref]) => ref);
-      const kept = new Set(clear.length ? clear : [...at.keys()].slice(-1));
-      const stays = (g: { kind: string; ref: string }) => g.kind === "boss" || (g.kind === "key" && kept.has(g.ref));
+      const kept = new Set(!core.locks ? [] : clear.length ? clear : [...at.keys()].slice(-1));
+      const solve = core.puzzles ? puzzleRegions(s) : [];
+      const calm = solve.filter((id) => !stuck.includes(id));
+      const puzzles = new Set(calm.length ? calm : solve.slice(-1));
+      const flags = puzzleFlags(s);
+      const stays = (g: { kind: string; ref: string }) => g.kind === "boss" || (g.kind === "key" && kept.has(g.ref)) || (g.kind === "flag" && puzzles.has(flags.get(g.ref) ?? ""));
       let gates = 0;
       for (const x of [...s.regions.flatMap((r) => r.connections), ...s.objects]) if (x.gate && !stays(x.gate)) (delete x.gate, gates++);
       const doors = new Set(s.objects.filter((o) => o.gate?.kind === "key").map((o) => o.id));
       let beats = 0;
       for (const r of s.regions) {
         const n = r.beats.length;
-        r.beats = r.beats.filter((b) => b.beat !== "puzzle" && (b.beat !== "key_door" || doors.has(b.ref) || kept.has(b.ref)));
+        r.beats = r.beats.filter((b) => (b.beat !== "puzzle" || puzzles.has(r.id)) && (b.beat !== "key_door" || doors.has(b.ref) || kept.has(b.ref)));
         if (!r.beats.length) r.beats = [{ beat: "intro", ref: "" }];
         beats += n - r.beats.length;
       }
       if (!gates && !beats) return { spec, changes: [] };
       const dead = deadLocks(finish(s), spec);
-      return { spec: dead.spec, changes: [`${gates} gates opened, the ways that need ${[...kept].join(", ") || "no key"} kept locked`, ...(beats ? [`${beats} lock and puzzle beats cut`] : []), ...dead.changes] };
+      return { spec: dead.spec, changes: [`${gates} gates opened${kept.size ? `, the ways that need ${[...kept].join(", ")} kept locked` : ""}${puzzles.size ? `, the puzzles of ${[...puzzles].join(", ")} kept` : ""}`, ...(beats ? [`${beats} lock and puzzle beats cut`] : []), ...dead.changes] };
     },
   };
 }
@@ -557,7 +600,7 @@ export function bareRegionsFix(ids: string[], core: Core = NO_CORE): Fix {
         if (!ids.includes(r.id)) continue;
         const n = r.beats.length;
         const before = r.beats;
-        const kept = keepCoreBeat(core, r.id, before, before.filter((b) => ESSENTIAL.has(b.beat) || (b.beat === "teach" && !!b.ref)));
+        const kept = keepPuzzleBeat(core, r.id, before, keepCoreBeat(core, r.id, before, before.filter((b) => ESSENTIAL.has(b.beat) || (b.beat === "teach" && !!b.ref))));
         r.beats = kept.length ? kept : [{ beat: "intro", ref: "" }];
         const gone = [...new Set(before.filter((b) => !r.beats.includes(b)).map((b) => b.beat))];
         if (n !== r.beats.length) changes.push(`region ${r.id}: ${n - r.beats.length} beats cut${core === NO_CORE ? "" : ` (${gone.join(", ")})`}`);
@@ -600,7 +643,7 @@ export function spineFix(single: boolean, core: Core = NO_CORE): Fix {
       s.start = start.id;
       for (const r of s.regions) {
         r.connections = start === final ? [] : r.id === start.id ? [{ to: final.id }] : [{ to: start.id }];
-        r.beats = keepCoreBeat(core, r.id, r.beats, r.beats.filter((b) => ESSENTIAL.has(b.beat)));
+        r.beats = keepPuzzleBeat(core, r.id, r.beats, keepCoreBeat(core, r.id, r.beats, r.beats.filter((b) => ESSENTIAL.has(b.beat))));
         if (r.id === final.id && r.boss && !r.beats.some((b) => b.beat === "boss")) r.beats.push({ beat: "boss", ref: r.boss });
         if (!r.beats.length) r.beats = [{ beat: "intro", ref: "" }];
       }

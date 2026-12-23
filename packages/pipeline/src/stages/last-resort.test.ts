@@ -8,7 +8,7 @@ import { CostMeter } from "../providers/cost";
 import { PipelineError } from "../errors";
 import { Deadline, type Clock } from "../util/clock";
 import { decompile } from "../compile/decompile";
-import { abilityGates, coreLost, coreOf, keyGates } from "./core";
+import { abilityGates, coreLost, coreOf, keyGates, puzzleRegions } from "./core";
 import { openAbilitiesFix, whereItFailed } from "./fixes";
 
 let passes: (s: GameSpec) => boolean = () => true;
@@ -78,13 +78,24 @@ describe("a game that promises locked doors and new moves (#310)", () => {
   }, 120_000);
 
   it("keeps the locks away from the places that failed, and one lock when every lock touches them", () => {
-    const refs = (s: GameSpec) => [...new Set([...s.regions.flatMap((r) => r.connections), ...s.objects].flatMap((x) => (x.gate?.kind === "key" ? [x.gate.ref] : [])))].sort();
-    expect(refs(openAbilitiesFix([]).apply(station()).spec)).toEqual(["blue_card", "red_card"]);
-    expect(refs(openAbilitiesFix(["docking_ring"]).apply(station()).spec)).toEqual(["red_card"]);
-    expect(refs(openAbilitiesFix(["med_lab"]).apply(station()).spec)).toHaveLength(1);
     const core = coreOf(station(), decompile(station()).axes);
-    expect(coreLost(core, openAbilitiesFix(["med_lab"]).apply(station()).spec)).toEqual(["no way needs an ability any more"]);
+    const refs = (s: GameSpec) => [...new Set([...s.regions.flatMap((r) => r.connections), ...s.objects].flatMap((x) => (x.gate?.kind === "key" ? [x.gate.ref] : [])))].sort();
+    expect(refs(openAbilitiesFix([], core).apply(station()).spec)).toEqual(["blue_card", "red_card"]);
+    expect(refs(openAbilitiesFix(["docking_ring"], core).apply(station()).spec)).toEqual(["red_card"]);
+    expect(refs(openAbilitiesFix(["med_lab"], core).apply(station()).spec)).toHaveLength(1);
+    expect(coreLost(core, openAbilitiesFix(["med_lab"], core).apply(station()).spec)).toEqual(["no way needs an ability any more"]);
   });
+
+  it("keeps the puzzles too when the game promised them, away from the places that failed (#296)", async () => {
+    const s = station();
+    s.brief.checklist.push({ id: "c_puzzles", text: "Power puzzles on the decks.", check: "manual", ref: "", n: 0 });
+    for (const r of s.regions) if (["hydro_bay", "med_lab"].includes(r.id)) r.beats.splice(1, 0, { beat: "puzzle", ref: "" });
+    passes = (x) => abilityGates(x) === 0;
+    const r = await ladderOn(s);
+    expect(r.ladder.path).toBe("last_resort");
+    expect(keyGates(r.spec)).toBeGreaterThan(0);
+    expect(puzzleRegions(r.spec)).toEqual(["hydro_bay"]);
+  }, 120_000);
 
   it("says nothing about a place when the report names none", () => {
     expect(whereItFailed(station(), [{ code: "playtest.softlock", severity: "error", path: "", message: "no progress", fixed: false }])).toBeNull();
