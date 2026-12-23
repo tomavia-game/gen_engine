@@ -46,7 +46,7 @@ describe("stuck windows", () => {
     const w = new StuckWatch();
     w.progress(0);
     for (let s = 1; s <= RECORD.stuckFirst + 30; s++) w.sample(s * 60, 5, 5);
-    expect(w.tail((RECORD.stuckTail - 1) * 60, null)).toBeNull();
+    expect(w.tail((RECORD.stuckFirst - 1) * 60, null)).toBeNull();
     expect(w.check(RECORD.stuckFirst * 60, null)?.ticks).toBe(RECORD.stuckFirst * 60);
     expect(w.tail((RECORD.stuckFirst + 5) * 60, null)).toBeNull();
     expect(w.tail((RECORD.stuckFirst + 30) * 60, null)).toMatchObject({ ticks: 30 * 60, repeat: 1, how: "idle" });

@@ -1,15 +1,19 @@
 import { closedSetFromSpec, fitSessionState, publicCursor, runExport, type ExportReport, type GameAcc, type PrivateCursor } from "@gen/telemetry";
+import { briefCatalog, writeBriefs, type WrittenBriefs } from "@gen/telemetry/brief/index";
 import type { Storage } from "./storage/types";
 import { recordPlayDocs } from "./telemetryDocs";
 import {
   DRY_RUN_NOTICE,
   baselinesFromStorage,
+  catalogsFromStorage,
   closedFromStorage,
   diskFs,
   dryRunPending,
   epochsFromStorage,
   overlayFs,
   publishedGameIds,
+  safeErrorText,
+  trackingFs,
   type ExportFsLike,
   type ExportMode,
   type PendingStoreLike,
@@ -47,10 +51,13 @@ export interface ExportRunOptions {
   outbox?: string;
   maxRows?: number;
   resume?: "next-day";
+  site?: string;
 }
 
 export interface ExportRunResult {
   report: ExportReport;
+  briefs: WrittenBriefs | null;
+  briefFiles: string[];
   liveFailed: boolean;
   outbox: PrivateOutbox | null;
 }
@@ -137,17 +144,29 @@ export async function exportTelemetryRun(opts: ExportRunOptions): Promise<Export
   for (const p of report.problems) log(`warning: ${p}`);
   for (const f of report.wrote) log(`${mode.files ? "wrote" : "would write"} ${f}`);
 
-  if (!recorder) return { report, liveFailed: false, outbox: null };
+  const tracked = trackingFs(fs);
+  let briefs: WrittenBriefs | null = null;
+  try {
+    briefs = await writeBriefs({ fs: tracked.fs, dir, catalog: catalogsFromStorage(storage, briefCatalog), ...(opts.site ? { site: opts.site } : {}) });
+    const serious = briefs.index.games.filter((g) => g.serious > 0).length;
+    log(`notice: briefs: ${briefs.index.games.length} games with findings, ${serious} with a serious one`);
+  } catch (err) {
+    log(`warning: the briefs were not written: ${safeErrorText(err)}`);
+  }
+  const briefFiles = [...new Set(tracked.changed.map((f) => (f.startsWith(`${dir}/`) ? f.slice(dir.length + 1) : f)))];
+  for (const f of briefFiles) log(`${mode.files ? "wrote" : "would write"} ${f}`);
+
+  if (!recorder) return { report, briefs, briefFiles, liveFailed: false, outbox: null };
   if (mode.live && report.live) {
     recorder.live({ lessons: report.live.lessons, calibration: report.live.calibration, index: report.live.index, at: opts.now });
   }
-  await recordPlayDocs({ storage, fs, dir, wrote: report.wrote, at: opts.now, docs: recorder });
+  await recordPlayDocs({ storage, fs, dir, wrote: [...report.wrote, ...briefFiles], at: opts.now, docs: recorder, briefs });
   const outbox: PrivateOutbox = { v: 1, madeAt: opts.now, cursor: publicCursor(report.cursor), exports: report.exports, ops: recorder.ops };
   if (opts.outbox) {
     await disk.write(opts.outbox, outboxText(outbox));
     log(`notice: wrote ${outbox.ops.length} private writes to the outbox; they are applied only after the files are committed (telemetry:export:commit)`);
-    return { report, liveFailed: false, outbox };
+    return { report, briefs, briefFiles, liveFailed: false, outbox };
   }
   const { liveFailed } = await applyOutbox(storage, outbox, log);
-  return { report, liveFailed, outbox };
+  return { report, briefs, briefFiles, liveFailed, outbox };
 }

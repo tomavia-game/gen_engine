@@ -357,9 +357,13 @@ describe("stuck", () => {
     expect(of(ev, "stuck").map((e) => e.dt)).toEqual([RECORD.stuckFirst, 40]);
     expect(ev.map((e) => e.e).slice(-2)).toEqual(["stuck", "quit"]);
     const e = new Driver(makeState({ quests: [quest({ id: "q1" })] }), spec);
-    e.run(RECORD.stuckTail - 5);
+    e.run(RECORD.stuckFirst - 5);
     e.rec.signal({ t: "hidden", how: "closed" });
     expect(of(events(e.rec), "stuck")).toHaveLength(0);
+    const f = new Driver(makeState({ quests: [quest({ id: "q1" })] }), spec);
+    f.run(RECORD.stuckFirst + RECORD.stuckTail - 5);
+    f.rec.signal({ t: "hidden", how: "closed" });
+    expect(of(events(f.rec), "stuck")).toHaveLength(1);
   });
 
   it("progress resets the clock; dialogue, menus, a hidden page and a boss fight do not count", () => {

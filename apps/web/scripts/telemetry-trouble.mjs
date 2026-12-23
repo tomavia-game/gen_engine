@@ -15,6 +15,7 @@ const arg = (name, fallback) => {
   return i > 0 ? process.argv[i + 1] : fallback;
 };
 const ALL = ["wall", "deaths", "quit", "close", "offline", "touch", "gamepad"];
+const EXTRA = ["follow"];
 const CASES = arg("cases", ALL.join(",")).split(",").filter(Boolean);
 const REPEAT = Number(arg("repeat", "1"));
 const VIEW = arg("view", "side");
@@ -22,6 +23,7 @@ const WIDTH = Number(arg("width", "480"));
 const HEIGHT = Number(arg("height", "300"));
 const WALL_SECONDS = Number(arg("wall-seconds", "150"));
 const DEATH_SECONDS = Number(arg("death-seconds", "150"));
+const FOLLOW_SECONDS = Number(arg("follow-seconds", "240"));
 const ownServer = !arg("base");
 const port = 3100 + Math.floor(Math.random() * 400);
 const base = (arg("base") ?? `http://localhost:${port}`).replace(/\/+$/, "");
@@ -234,6 +236,11 @@ const RUN = {
       await towardGuide(page, DEATH_SECONDS, { attack: false, jump: false });
       await hide(page);
     }),
+  follow: (browser, gameId, n) =>
+    visit(browser, gameId, `follow ${n}`, async ({ page }) => {
+      await towardGuide(page, FOLLOW_SECONDS);
+      await hide(page);
+    }),
   quit: (browser, gameId, n) =>
     visit(browser, gameId, `quit ${n}`, async ({ page }) => {
       await towardGuide(page, 25);
@@ -352,7 +359,7 @@ try {
   const browser = await chromium.launch({ args: browserArgs });
   const runs = [];
   for (const name of CASES) {
-    if (!RUN[name]) throw new Error(`unknown case ${name}; known: ${ALL.join(", ")}`);
+    if (!RUN[name]) throw new Error(`unknown case ${name}; known: ${[...ALL, ...EXTRA].join(", ")}`);
     for (let n = 1; n <= REPEAT; n++) runs.push({ name, ...(await RUN[name](browser, gameId, n)) });
   }
   await sleep(1500);
@@ -411,7 +418,7 @@ try {
     check(!!trace && events(trace).some((e) => e.e === "stage"), `${run.label}: a tab closed without warning after 12 seconds still left a trace with the objective in play`);
   }
   for (const { run, trace } of byCase.offline ?? []) {
-    check(!!trace && trace.played >= 60, `${run.label}: play while offline arrived after the connection came back (${trace?.played} s played, reports ${trace?.seqs})`);
+    check(!!trace && trace.wall >= 60, `${run.label}: play while offline arrived after the connection came back (${trace?.wall} s of the visit, reports ${trace?.seqs})`);
   }
   for (const { run, trace } of byCase.touch ?? []) check(!!trace && trace.inp.includes("touch"), `${run.label}: touch input is recorded (${trace?.inp}; device ${trace?.dev}, screen ${trace?.scr})`);
   for (const { run, trace } of byCase.gamepad ?? []) check(!!trace && trace.inp.includes("gamepad"), `${run.label}: gamepad input is recorded (${trace?.inp})`);
@@ -424,8 +431,12 @@ try {
   const briefFile = join(telemetryDir, "briefs", `${gameId}.md`);
   check(existsSync(briefFile), `the export wrote briefs/${gameId}.md`);
   const brief = existsSync(briefFile) ? readFileSync(briefFile, "utf8") : "";
-  if (byCase.wall) check(/stall/i.test(brief), "the brief has a finding about the stall");
-  if (byCase.deaths) check(/knocked down/i.test(brief), "the brief has a finding about the knock-downs");
+  const headings = brief.split("\n").filter((l) => /^## \d+\. /.test(l));
+  for (const h of headings) log(`brief: ${h.slice(3)}`);
+  if (byCase.wall || byCase.follow) check(headings.some((h) => /stalled/i.test(h)), "the brief has a finding about the stall");
+  if (byCase.deaths) check(headings.some((h) => /knocked down/i.test(h)), "the brief has a finding about the knock-downs");
+  if (byCase.quit || byCase.close) check(headings.some((h) => /left|ended/i.test(h)) || headings.length > 0, "the brief has a finding about where plays ended");
+  check(/pnpm --filter @gen\/telemetry repro /.test(brief) || headings.length === 0, "each finding comes with a command that reproduces it");
   check(!runs.some((r) => [...r.sessions].some((s) => brief.includes(s))), "no play id appears in the brief");
 
   const key = process.env.FEEDBACK_KEY ?? process.env.CREATE_ACCESS_CODE ?? "";

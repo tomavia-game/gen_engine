@@ -2,12 +2,12 @@ import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GameSummary, GameTraces, parseCalibration, parseTelemetryIndex, traceEvents, type TelemetryBatch } from "@gen/spec";
+import { GameSummary, GameTraces, parseBriefIndex, parseCalibration, parseGameBrief, parseTelemetryIndex, traceEvents, type TelemetryBatch } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { closedSetFromSpec, foldBatch, newGameAcc, runExport, sanitizeBatch, type GameAcc } from "@gen/telemetry";
 import { DRY_RUN_NOTICE, bundleWorld, exportMode } from "./telemetryExport";
 import { DRY_RUN_GUARD_FILE, exportTelemetryRun } from "./telemetryExportRun";
-import { PLAY_GAME_DOC, type Storage } from "./storage/types";
+import { PLAY_GAME_DOC, PLAY_INDEX_DOC, type Storage } from "./storage/types";
 import { recordBotSession } from "@gen/telemetry/record/botSession";
 import { makeTestServer, putTestGame, req } from "./testing";
 import { versionKeys } from "./keys";
@@ -87,6 +87,58 @@ describe("play telemetry from the route to the files", () => {
     const third = await exportNow();
     expect(third.read).toBe(0);
     expect(third.wrote).toEqual([]);
+  });
+
+  it("writes a brief for a game people stalled in, and the owner's documents carry it", async () => {
+    const { handler, deps } = makeTestServer();
+    const storage = deps.storage;
+    await putTestGame(storage, GAME, 1);
+    await storage.putFile(versionKeys(GAME, 1).bundle, new TextEncoder().encode(JSON.stringify({ spec, assets: {}, balance: {} })), { contentType: "application/json" });
+    const at = { q: "the_route", i: 1, k: "deliver" } as const;
+    const stalled = (s: string): TelemetryBatch => ({
+      v: 1, s, g: GAME, gv: 1, seq: 0, dev: "desktop", inp: "keyboard", kind: "top", diff: "standard", r: "2d", played: 200, wall: 200,
+      ev: [
+        { e: "begin", t: 0 },
+        { e: "stage", t: 0, ...at, n: 1, main: true },
+        { e: "stuck", t: 150, a: "lowmarsh", x: 31, y: 37, gx: 25, gy: 34, how: "pushing", dt: 150, ...at, mv: 90 },
+        { e: "quit", t: 200, a: "lowmarsh", played: 200, ...at, x: 31, y: 37, how: "closed" },
+      ],
+    });
+    for (const [s, ip] of [["sessionJJJJJJJJJJJJJJ", "203.0.113.31"], ["sessionKKKKKKKKKKKKKK", "203.0.113.32"]] as const) {
+      expect((await handler(req("POST", "/api/telemetry", JSON.stringify(stalled(s)), { "x-forwarded-for": ip }))).status).toBe(204);
+    }
+    const dir = mkdtempSync(join(tmpdir(), "gen-tel-brief-"));
+    const lines: string[] = [];
+    const run = () =>
+      (laterMinute(), exportTelemetryRun)({
+        storage, mode: exportMode({ storage: "aws", write: true, dir, repoTelemetryDir: dir }), dir, now: Date.now(), settleMs: 0, log: (l) => lines.push(l), site: "https://play.example",
+      });
+
+    const first = await run();
+    expect(first.briefFiles).toEqual(expect.arrayContaining([`briefs/${GAME}.json`, `briefs/${GAME}.md`, "briefs/index.json", "BRIEFS.md"]));
+    expect(lines).toContain("notice: briefs: 1 games with findings, 1 with a serious one");
+    const brief = parseGameBrief(JSON.parse(readFileSync(join(dir, "briefs", `${GAME}.json`), "utf8")))!;
+    expect(brief.findings[0]).toMatchObject({ id: "stall:the_route:1", kind: "stall", hurt: 2, of: 2, serious: true });
+    const markdown = readFileSync(join(dir, "briefs", `${GAME}.md`), "utf8");
+    expect(markdown).toContain("2 of 2");
+    expect(markdown).toContain(`https://play.example/g/${GAME}`);
+    const serious = brief.findings.filter((f) => f.serious).length;
+    expect(parseBriefIndex(JSON.parse(readFileSync(join(dir, "briefs", "index.json"), "utf8"))).games).toMatchObject([{ game: GAME, serious }]);
+
+    const doc = (await storage.getPrivateDoc(PLAY_GAME_DOC(GAME))) as { brief: unknown; briefMarkdown: string };
+    expect(doc.briefMarkdown).toBe(markdown);
+    expect(parseGameBrief(doc.brief)).toEqual(brief);
+    const list = (await storage.getPrivateDoc(PLAY_INDEX_DOC)) as { games: unknown[]; index: unknown };
+    expect(list.games).toMatchObject([{ id: GAME, findings: brief.findings.length, serious, worst: brief.findings[0]!.title }]);
+    expect(parseBriefIndex(list.index).games).toHaveLength(1);
+
+    const text = walk(dir).map((f) => readFileSync(join(dir, f), "utf8")).join("\n");
+    expect(text).not.toContain("sessionJJJJ");
+    expect(text).not.toContain("203.0.113.31");
+
+    const again = await run();
+    expect(again.report.wrote).toEqual([]);
+    expect(again.briefFiles).toEqual([]);
   });
 
   it("counts the plays of one address on a day as one person", async () => {

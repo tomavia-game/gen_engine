@@ -69,6 +69,7 @@ jobs:
           TELEMETRY_EXPORT_WRITE: ${{ github.ref == 'refs/heads/main' && '1' || '' }}
           TELEMETRY_PRIVATE_OUTBOX: ${{ runner.temp }}/telemetry-outbox.json
           TELEMETRY_EXPORT_RESUME: ${{ github.event_name == 'workflow_dispatch' && inputs.resume || '' }}
+          TELEMETRY_SITE: ${{ env.PROBE_BASE }}
         run: |
           set -euo pipefail
           export STORAGE=aws

@@ -105,6 +105,50 @@ export function baselinesFromStorage(storage: Pick<Storage, "getFile">): (game: 
   };
 }
 
+export interface CatalogExtraLike {
+  game: string;
+  version: number;
+  areas: Record<string, { region: string; w: number; h: number }>;
+  bot: BaselineLike | null;
+}
+
+export function catalogsFromStorage<C>(
+  storage: Pick<Storage, "getFile">,
+  build: (spec: GameSpec, extra: CatalogExtraLike) => C,
+): (game: string, version: number) => Promise<C | null> {
+  const bots = baselinesFromStorage(storage);
+  return async (game, version) => {
+    const spec = await publishedSpec(storage, game, version);
+    if (!spec) return null;
+    try {
+      const world = buildWorld(spec, spec.meta.seed);
+      const areas = Object.fromEntries(Object.entries(world.areas).map(([id, a]) => [id, { region: a.regionId, w: a.w, h: a.h }]));
+      return build(spec, { game, version, areas, bot: await bots(game, version) });
+    } catch {
+      return null;
+    }
+  };
+}
+
+export function trackingFs(fs: ExportFsLike): { fs: ExportFsLike; changed: string[] } {
+  const changed: string[] = [];
+  return {
+    changed,
+    fs: {
+      read: (p) => fs.read(p),
+      list: (p) => fs.list(p),
+      async write(p, text) {
+        changed.push(p);
+        await fs.write(p, text);
+      },
+      async remove(p) {
+        changed.push(p);
+        await fs.remove(p);
+      },
+    },
+  };
+}
+
 export async function storeLive(
   storage: Pick<Storage, "putPlayData">,
   live: { lessons: unknown; calibration: unknown; index: unknown } | null | undefined,

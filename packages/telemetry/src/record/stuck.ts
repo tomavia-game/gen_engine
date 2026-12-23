@@ -88,7 +88,7 @@ export class StuckWatch {
   }
 
   tail(now: number, target: Point | null): StuckFinding | null {
-    if (now - this.windowStart < RECORD.stuckTail * 60) return null;
+    if (this.spell === 0 || now - this.windowStart < RECORD.stuckTail * 60) return null;
     return this.close(now, target);
   }
 

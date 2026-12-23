@@ -199,7 +199,7 @@ describe("the export's outbox (code review 5, finding 4)", () => {
     expect(doc.traces.sessions).toHaveLength(1);
     expect(JSON.stringify(doc)).not.toContain("outboxsession00000001");
     const row = { id: GAME, title: "Test Game", thumbUrl: "", version: 1, sessions: 1, people: 1, automated: 0, findings: 0, serious: 0, worst: null, updated: "2026-12-14" };
-    expect(await w.deps.storage.getPrivateDoc(PLAY_INDEX_DOC)).toMatchObject({ v: 1, at: Date.now(), games: [row], index: null });
+    expect(await w.deps.storage.getPrivateDoc(PLAY_INDEX_DOC)).toMatchObject({ v: 1, at: Date.now(), games: [row], index: { v: 1, games: [], across: [] } });
     expect(await w.deps.storage.getPrivateDoc(PLAY_PROBE_DOC)).toBeNull();
 
     const probe = sampleTelemetryBatch({ g: GAME, s: "outboxprobe0000000001", seq: 0, auto: true, probe: true });
