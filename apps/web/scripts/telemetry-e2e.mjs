@@ -51,8 +51,17 @@ const stop = () => {
 };
 process.on("exit", stop);
 
+async function ask(url, init) {
+  try {
+    return await fetch(url, init);
+  } catch {
+    await sleep(500);
+    return fetch(url, init);
+  }
+}
+
 async function api(path, body) {
-  const res = await fetch(`${base}${path}`, body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const res = await ask(`${base}${path}`, body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   const text = await res.text();
   let json = null;
   try {
@@ -474,7 +483,8 @@ try {
     check(whole(plain), `a person's play is stored whole (${plain.kept.length} reports)`);
     check(whole(lostFirst) && lostFirst.kept.some((b) => b.seq === 0 && b.ev.some((e) => e.e === "begin")), "a play whose first report was lost on the way is stored whole, beginning included");
     check(closed.kept.some((b) => b.ev.some((e) => e.e === "begin")), `a play whose tab closed after 9 seconds without warning is stored (${closed.kept.length} reports)`);
-    check(whole(cut) && cut.kept.some((b) => b.played >= 12), "play made while the connection was down arrives when it is back, with no report missing");
+    const wall = cut.kept.reduce((n, b) => n + b.wall, 0);
+    check(whole(cut) && wall >= 25, `play made while the connection was down arrives when it is back, with no report missing (${Math.round(wall)} s of the visit in ${cut.kept.length} reports)`);
     const rows = stored();
     const once = new Set(rows.map((b) => `${b.s}:${b.seq}`));
     check(once.size === rows.length, "no report is stored twice, however often the page sent it");
@@ -522,10 +532,10 @@ try {
     check(/read 0 batches/.test(again) && !/^wrote /m.test(again), "a second export with nothing new writes nothing");
 
     const key = process.env.FEEDBACK_KEY ?? process.env.CREATE_ACCESS_CODE ?? "";
-    const list = await fetch(`${base}/api/play-data`, { headers: key ? { "x-feedback-key": key } : {} });
+    const list = await ask(`${base}/api/play-data`, { headers: key ? { "x-feedback-key": key } : {} });
     const listed = list.ok ? await list.json() : null;
     check(!!listed && listed.games.some((g) => g.id === gameId && g.sessions === humans.length), `the owner's private list holds the game with its plays (${list.status})`);
-    if (key) check((await fetch(`${base}/api/play-data`)).status === 401, "the private list is refused without the key");
+    if (key) check((await ask(`${base}/api/play-data`)).status === 401, "the private list is refused without the key");
     const context = await people.newContext({ viewport: { width: 1280, height: 900 } });
     if (key) await context.addInitScript((k) => localStorage.setItem("gen.feedbackKey", k), key);
     const page = await context.newPage();

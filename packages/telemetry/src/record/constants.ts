@@ -2,6 +2,7 @@ export const RECORD = {
   sampleSeconds: 1,
 
   stuckFirst: 45,
+  stuckTail: 20,
   stuckCap: 360,
   idleSpeed: 0.2,
   idleRadius: 1.5,

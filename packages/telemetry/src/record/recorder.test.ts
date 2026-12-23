@@ -349,6 +349,19 @@ describe("stuck", () => {
     expect(st[0]).toMatchObject({ a: "field", x: 10, y: 10, gx: 80, gy: 40, q: "q1", i: 0, k: "reach" });
   });
 
+  it("a player who leaves in the middle of a stall leaves the open part in the trace, before the quit", () => {
+    const d = new Driver(makeState({ quests: [quest({ id: "q1" })] }), spec);
+    d.run(RECORD.stuckFirst + 40);
+    d.rec.signal({ t: "hidden", how: "closed" });
+    const ev = events(d.rec);
+    expect(of(ev, "stuck").map((e) => e.dt)).toEqual([RECORD.stuckFirst, 40]);
+    expect(ev.map((e) => e.e).slice(-2)).toEqual(["stuck", "quit"]);
+    const e = new Driver(makeState({ quests: [quest({ id: "q1" })] }), spec);
+    e.run(RECORD.stuckTail - 5);
+    e.rec.signal({ t: "hidden", how: "closed" });
+    expect(of(events(e.rec), "stuck")).toHaveLength(0);
+  });
+
   it("progress resets the clock; dialogue, menus, a hidden page and a boss fight do not count", () => {
     const s = makeState({ quests: [quest({ id: "q1" })] });
     const d = new Driver(s, spec);

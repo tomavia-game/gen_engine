@@ -12,7 +12,7 @@ import { clampInt, count, safeId, secs, stageIx, tile, wallSecs } from "./ids";
 import { PanelWatch, panelOf, type ClosedPanel } from "./panels";
 import { PathTrail } from "./path";
 import { QuestTracker } from "./quests";
-import { StuckWatch } from "./stuck";
+import { StuckWatch, type StuckFinding } from "./stuck";
 import type { HostSignal, Recorder, RecorderOptions, SessionHeader } from "./types";
 
 const OPEN_AREA = "open";
@@ -74,6 +74,7 @@ export class SessionRecorder implements Recorder {
   private playerIdx = -1;
   private pos = { x: 0, y: 0, ok: false };
   private lastGuide = "";
+  private spot: { area: string; target?: { area: string; x: number; y: number } } | null = null;
   private lastProgress = 0;
   private lastCur = "";
   private playingNow = false;
@@ -284,19 +285,36 @@ export class SessionRecorder implements Recorder {
       return;
     }
     const tg = g.target;
-    const here = tg?.area === state.areaId;
-    const f = this.stuck.check(this.playTicks, here ? tg : null);
-    if (!f) return;
+    this.spot = { area: state.areaId, ...(tg ? { target: { area: tg.area, x: tg.x, y: tg.y } } : {}) };
+    const f = this.stuck.check(this.playTicks, this.targetHere());
+    if (f) this.stuckEvent(f, t);
+  }
+
+  private targetHere(): { x: number; y: number } | null {
+    const target = this.spot?.target;
+    return target && target.area === this.spot!.area ? target : null;
+  }
+
+  private stuckEvent(f: StuckFinding, t: number): void {
+    const spot = this.spot;
+    if (!spot) return;
+    const tg = spot.target;
     const pressed = this.acts.mostPressed();
     this.acts.newSpell();
     this.buffer.push(
       {
-        e: "stuck", t, a: safeId(state.areaId), x: tile(f.x), y: tile(f.y),
-        ...(tg ? { gx: tile(tg.x), gy: tile(tg.y), ...(here ? {} : { ga: safeId(tg.area) }) } : {}),
+        e: "stuck", t, a: safeId(spot.area), x: tile(f.x), y: tile(f.y),
+        ...(tg ? { gx: tile(tg.x), gy: tile(tg.y), ...(tg.area === spot.area ? {} : { ga: safeId(tg.area) }) } : {}),
         how: f.how, dt: secs(f.ticks), ...this.at(), mv: f.moving, ...(pressed.length ? { p: pressed } : {}),
       },
       f.repeat ? PRIORITY.stuckAgain : PRIORITY.stuck,
     );
+  }
+
+  private stuckTail(t: number): void {
+    if (!this.spot) return;
+    const f = this.stuck.tail(this.playTicks, this.targetHere());
+    if (f) this.stuckEvent(f, t);
   }
 
   private player(state: SimState): EntityView | null {
@@ -367,6 +385,7 @@ export class SessionRecorder implements Recorder {
         this.hidden = true;
         this.quietTicks = 0;
         if (this.begun && !this.ended) {
+          this.stuckTail(t);
           const boss = this.boss.open?.ref;
           const rest = { ...(this.lastArea ? { a: safeId(this.lastArea) } : {}), played: secs(this.now), ...(boss ? { boss: safeId(boss) } : {}), ...this.at() };
           this.emit({ e: "quit", t, ...rest, ...(this.pos.ok ? { x: tile(this.pos.x), y: tile(this.pos.y) } : {}), ...(s.how ? { how: s.how } : {}) });

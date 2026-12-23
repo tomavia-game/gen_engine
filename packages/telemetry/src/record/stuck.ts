@@ -82,6 +82,17 @@ export class StuckWatch {
 
   check(now: number, target: Point | null): StuckFinding | null {
     if (now - this.windowStart < this.windowTicks) return null;
+    const found = this.close(now, target);
+    this.windowTicks = Math.min(this.windowTicks * 2, RECORD.stuckCap * 60);
+    return found;
+  }
+
+  tail(now: number, target: Point | null): StuckFinding | null {
+    if (now - this.windowStart < RECORD.stuckTail * 60) return null;
+    return this.close(now, target);
+  }
+
+  private close(now: number, target: Point | null): StuckFinding | null {
     const xs: number[] = [];
     const ys: number[] = [];
     let held = 0;
@@ -95,7 +106,6 @@ export class StuckWatch {
     const ticks = now - this.windowStart;
     const repeat = this.spell++;
     this.windowStart = now;
-    this.windowTicks = Math.min(this.windowTicks * 2, RECORD.stuckCap * 60);
     if (!xs.length) return null;
     const share = held / xs.length;
     const how = classify(xs, ys, xs.length, ticks / 60, target, share);

@@ -18,6 +18,8 @@ const ALL = ["wall", "deaths", "quit", "close", "offline", "touch", "gamepad"];
 const CASES = arg("cases", ALL.join(",")).split(",").filter(Boolean);
 const REPEAT = Number(arg("repeat", "1"));
 const VIEW = arg("view", "side");
+const WIDTH = Number(arg("width", "480"));
+const HEIGHT = Number(arg("height", "300"));
 const WALL_SECONDS = Number(arg("wall-seconds", "150"));
 const DEATH_SECONDS = Number(arg("death-seconds", "150"));
 const ownServer = !arg("base");
@@ -54,8 +56,17 @@ const stop = () => {
 };
 process.on("exit", stop);
 
+async function ask(url, init) {
+  try {
+    return await fetch(url, init);
+  } catch {
+    await sleep(500);
+    return fetch(url, init);
+  }
+}
+
 async function api(path, body) {
-  const res = await fetch(`${base}${path}`, body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const res = await ask(`${base}${path}`, body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   const text = await res.text();
   let json = null;
   try {
@@ -84,7 +95,7 @@ async function look(page) {
 
 async function begin(page) {
   await page.waitForSelector("[data-gen-player] canvas", { timeout: 240_000 });
-  await page.locator("[data-gen-player]").click({ position: { x: 300, y: 200 } }).catch(() => {});
+  await page.locator("[data-gen-player]").click({ position: { x: 200, y: 120 } }).catch(() => {});
   for (let i = 0; i < 80; i++) {
     const s = await look(page);
     if (s?.mode === "playing") return true;
@@ -162,7 +173,7 @@ function padScript() {
 const browserArgs = ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-blink-features=AutomationControlled"];
 
 async function visit(browser, gameId, label, run, contextOptions = {}, init) {
-  const context = await browser.newContext({ viewport: { width: 800, height: 500 }, ...contextOptions });
+  const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, ...contextOptions });
   const sessions = new Set();
   const seqs = [];
   context.on("request", (r) => {
@@ -200,6 +211,7 @@ async function visit(browser, gameId, label, run, contextOptions = {}, init) {
   try {
     await run({ page, context, result });
     if (!result.closed) {
+      result.played = await page.evaluate(() => Math.round((document.querySelector("[data-gen-player]")?.__genPlayer?.state?.tick ?? 0) / 60)).catch(() => null);
       status = await page.locator('[data-testid="telemetry-status"]').first().getAttribute("data-state", { timeout: 2000 }).catch(() => null);
       for (const s of await page.evaluate(() => window.__beaconSessions ?? []).catch(() => [])) sessions.add(s);
     }
@@ -207,7 +219,7 @@ async function visit(browser, gameId, label, run, contextOptions = {}, init) {
     result.status = status;
     await context.close().catch(() => {});
   }
-  log(`[${label}] began=${began} webdriver=${webdriver} sessions=${sessions.size} posts=${seqs.length} status=${status}`);
+  log(`[${label}] began=${began} webdriver=${webdriver} sessions=${sessions.size} posts=${seqs.length} status=${status} played=${result.played ?? "?"}`);
   return result;
 }
 
