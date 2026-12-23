@@ -1,0 +1,21 @@
+{
+ "order": 5,
+ "slug": "ronin-bridge",
+ "kind": "regional, top view, feudal Japan, sword fighting, gear, story first, tough",
+ "prompt": "Feudal Japan in autumn. I am a wandering swordswoman who comes to a mountain village that pays tribute to a bandit lord. Talk to the villagers, fight bandits with a katana and a bow, buy better armour from the smith, free the three bridges to the castle, and duel the bandit lord Kuroda. I can spare him or not.",
+ "answers": {
+  "view": "top",
+  "structure": "town_and_dungeons",
+  "combat": "mixed",
+  "progression": "gear",
+  "narrative": "rich",
+  "length": "standard",
+  "difficulty": "tough",
+  "tone": "bittersweet"
+ },
+ "controls": {
+  "preset": "wasd"
+ },
+ "revisions": [],
+ "round": "f"
+}

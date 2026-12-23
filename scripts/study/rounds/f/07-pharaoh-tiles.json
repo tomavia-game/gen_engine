@@ -1,0 +1,21 @@
+{
+ "order": 7,
+ "slug": "pharaoh-tiles",
+ "kind": "regional, top view, puzzle and learning game for children about ancient Egypt, no fighting, collection, relaxed",
+ "prompt": "A puzzle game for children about ancient Egypt, with no fighting. I am a young scribe exploring a pyramid with my cat. Push stone blocks onto plates, light torches in the right order, match hieroglyphs to their meaning, and collect seven golden scarabs. Each room teaches me one true fact about Egypt. The last room opens the hall of the sun.",
+ "answers": {
+  "view": "top",
+  "structure": "stages",
+  "combat": "none",
+  "progression": "collection",
+  "narrative": "some",
+  "length": "standard",
+  "difficulty": "relaxed",
+  "tone": "mysterious"
+ },
+ "controls": {
+  "preset": "wasd"
+ },
+ "revisions": [],
+ "round": "f"
+}
