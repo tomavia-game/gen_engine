@@ -158,6 +158,7 @@ export const CODES = {
   "world.count_fragile": { severity: "warn", desc: "A count is met only if the player holds a delivery back or picks one particular dialogue choice." },
   "world.count_lowered": { severity: "warn", desc: "A count was a little above what the built world provides and was lowered to match (fixed)." },
   "world.shop_unaffordable": { severity: "warn", desc: "A shop price is above all the finite currency the player can ever hold." },
+  "stealth.nothing_to_pass": { severity: "warn", desc: "A top-view game built on sneaking past guards (no fighting promised, guards asked for by the brief) in which no guard's turning view reaches the way to any story step (played at SIM_GUARD_VIEW or later)." },
   "world.sparse_region": { severity: "warn", desc: "A region with an enemy mix holds fewer enemies than the floor for its size (RAMP): it plays as an empty walk." },
   "world.check": { severity: "warn", desc: "The world generator's own reachability check flagged a spawn, anchor or exit." },
   "playtest.softlock": { severity: "error", desc: "The bot made no progress for a long time; the location and objective are named." },
