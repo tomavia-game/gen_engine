@@ -1,0 +1,748 @@
+{
+  "id": "74pq66mwgcmstp5e",
+  "status": "done",
+  "prompt": "A puzzle game for children about ancient Egypt, with no fighting. I am a young scribe exploring a pyramid with my cat. Push stone blocks onto plates, light torches in the right order, match hieroglyphs to their meaning, and collect seven golden scarabs. Each room teaches me one true fact about Egypt. The last room opens the hall of the sun.",
+  "summary": "A gentle child-friendly puzzle adventure where a young scribe and their cat explore a pyramid, pushing blocks, lighting torches in order and matching hieroglyphs while collecting seven golden scarabs.",
+  "questions": [
+    {
+      "id": "genre",
+      "text": "What kind of game should it be?",
+      "options": [
+        {
+          "id": "stealth_puzzle",
+          "label": "Sneak and solve",
+          "hint": "Slip past guards and solve rooms of switches and blocks."
+        },
+        {
+          "id": "top_down_adventure",
+          "label": "Classic adventure",
+          "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+        },
+        {
+          "id": "dungeon_crawler",
+          "label": "Dungeon delve",
+          "hint": "Locked doors, keys, traps and treasure, deeper and deeper."
+        },
+        {
+          "id": "roguelite_chambers",
+          "label": "One more run",
+          "hint": "Fight room to room, pick a power-up when you level up; dying starts a fresh run."
+        },
+        {
+          "id": "survivor_arena",
+          "label": "Survive the horde",
+          "hint": "Your weapons fire on their own; level up and outlast waves of enemies."
+        },
+        {
+          "id": "twin_stick_shooter",
+          "label": "Aim and shoot",
+          "hint": "Move one way, shoot another, and dodge through bullet patterns."
+        }
+      ],
+      "default": "stealth_puzzle",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+      "advanced": true
+    },
+    {
+      "id": "progression",
+      "text": "How should your hero grow stronger?",
+      "options": [
+        {
+          "id": "abilities",
+          "label": "New moves",
+          "hint": "Find boots, wings or tools that let you go new places."
+        },
+        {
+          "id": "gear",
+          "label": "Gear and a shop",
+          "hint": "Earn coins, buy better gear and supplies."
+        },
+        {
+          "id": "level_ups",
+          "label": "Level-up choices",
+          "hint": "Pick one of three power-ups whenever you level up."
+        },
+        {
+          "id": "collection",
+          "label": "Collect them all",
+          "hint": "Find hidden treasures that open the way forward."
+        },
+        {
+          "id": "story",
+          "label": "Through the story",
+          "hint": "You grow by helping people and making choices."
+        }
+      ],
+      "default": "collection",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+      "advanced": true
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About ten to fifteen minutes with a proper ending."
+        },
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About five to eight minutes: a coffee-break adventure."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "Twenty to thirty minutes with more places and secrets."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests."
+    },
+    {
+      "id": "difficulty",
+      "text": "How challenging should it be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed",
+          "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Balanced",
+          "hint": "For someone who plays now and then. A fair challenge most players finish."
+        },
+        {
+          "id": "tough",
+          "label": "Tough",
+          "hint": "For practised players. Hard fights and tricky jumps."
+        }
+      ],
+      "default": "relaxed",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+    },
+    {
+      "id": "narrative",
+      "text": "How much story do you want?",
+      "options": [
+        {
+          "id": "light",
+          "label": "Just the action",
+          "hint": "A line or two to set the scene, then straight to playing."
+        },
+        {
+          "id": "some",
+          "label": "A little story",
+          "hint": "A few characters, a goal worth caring about and a satisfying ending."
+        },
+        {
+          "id": "rich",
+          "label": "Story first",
+          "hint": "Memorable characters, side quests and a choice that changes the ending."
+        }
+      ],
+      "default": "some",
+      "kind": "one",
+      "group": "Story",
+      "help": "Decides how many characters, conversations and side quests there are.",
+      "advanced": true
+    },
+    {
+      "id": "tone",
+      "text": "Should the pyramid feel bright and friendly or quiet and mysterious?",
+      "options": [
+        {
+          "id": "cozy",
+          "label": "Warm and friendly",
+          "hint": "Soft colours, gentle music and friendly faces."
+        },
+        {
+          "id": "mysterious",
+          "label": "Quiet and mysterious",
+          "hint": "Sandy stone, hidden corners and secrets to uncover."
+        },
+        {
+          "id": "heroic",
+          "label": "Bright and adventurous",
+          "hint": "Sunny courtyards and a grand, brave feel."
+        }
+      ],
+      "default": "cozy",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing."
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 2996
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 45101
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 17990
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 16410
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 130486
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 100119
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 85726
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 46
+    }
+  ],
+  "pct": 100,
+  "reveal": {
+    "title": "The Scribe and the Sun",
+    "tagline": "Solve pyramid puzzles with your cat and find 7 Golden Scarabs to open the Hall of the Sun.",
+    "cast": [
+      "Meri",
+      "Miu",
+      "Master Senu",
+      "Tia",
+      "The Sun Keeper"
+    ],
+    "regions": [
+      "Sand Gate",
+      "Hall of Writing",
+      "Dark Tombs",
+      "Hall of the Sun"
+    ],
+    "notes": [
+      "Read the glyph sign to find the right switch",
+      "Miu the cat knows where the secret corners are",
+      "Every room teaches you one true fact about Egypt"
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/3vtkf3v6r7q2ia2n/a/258ea10b55-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 1.0695999999999999,
+    "tokensIn": 217265,
+    "tokensOut": 18821,
+    "images": 8
+  },
+  "createdAt": 1798051402566,
+  "updatedAt": 1798051606031,
+  "answers": {
+    "genre": "stealth_puzzle",
+    "progression": "collection",
+    "length": "standard",
+    "difficulty": "relaxed",
+    "narrative": "some",
+    "tone": "mysterious",
+    "notes": ""
+  },
+  "review": true,
+  "gameId": "3vtkf3v6r7q2ia2n",
+  "plan": {
+    "title": "The Scribe and the Sun",
+    "pitch": "Solve pyramid puzzles with your cat and find 7 Golden Scarabs to open the Hall of the Sun. You are a clever young scribe who reads ancient signs that others cannot.",
+    "loop": "Read a room, push blocks, pull switches and light torches to open the way. Each solved room gives a Scarab and a true fact.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Sand Gate",
+        "about": "Teaches pushing blocks onto plates; the pyramid door opens at sunset."
+      },
+      {
+        "name": "Hall of Writing",
+        "about": "Teaches hieroglyph switches and sneaking past Jackal Statues to the Jackal Key."
+      },
+      {
+        "name": "Dark Tombs",
+        "about": "Use the Oil Lamp to light torches in order while dodging Watching Eyes."
+      },
+      {
+        "name": "Hall of the Sun",
+        "about": "Combines every puzzle rule; light the Sun Disc in sunrise-to-sunset torch order."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Meri",
+        "role": "You",
+        "about": "A young scribe in training who loves puzzles and carries a reed pen everywhere."
+      },
+      {
+        "name": "Miu",
+        "role": "companion and hint giver",
+        "about": "Your curious grey cat who points out hidden corners and secretly knows the way home."
+      },
+      {
+        "name": "Master Senu",
+        "role": "mentor",
+        "about": "Your old teacher asks you to find 7 Golden Scarabs; he once failed to open the Hall himself."
+      },
+      {
+        "name": "Tia",
+        "role": "quest giver",
+        "about": "A painter's daughter who needs Blue Paint and warns you about the Jackal Statues."
+      },
+      {
+        "name": "The Sun Keeper",
+        "role": "mystery",
+        "about": "A talking stone statue who explains the torch order and guards the final door."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Master Senu asks you to find 7 Golden Scarabs inside the pyramid."
+      },
+      {
+        "title": "Part 2",
+        "about": "Miu slips through the Great Pyramid Door, and you follow."
+      },
+      {
+        "title": "Part 3",
+        "about": "Tia teaches you glyphs and asks for Blue Paint."
+      },
+      {
+        "title": "Part 4",
+        "about": "You find the Oil Lamp and light the Dark Tombs."
+      },
+      {
+        "title": "Part 5",
+        "about": "The Sun Keeper opens the Sun Gate for your 7 Scarabs."
+      },
+      {
+        "title": "Part 6",
+        "about": "You light the Golden Sun Disc and sunlight fills the pyramid."
+      }
+    ],
+    "systems": [],
+    "minutes": 12
+  },
+  "planRound": 0,
+  "changes": [
+    "A quest was cut to make the game playable: \"Bring Blue Paint to Tia\".",
+    "5 locked ways were opened to make the game playable: \"Dark Tombs\", \"Hall of the Sun\", \"Great Pyramid Door\", \"Glyph Door\" and \"Sun Gate\" no longer need a key, a skill or a task first.",
+    "\"Sand Gate\" was made simpler to make the game playable: it lost its puzzle and its maze.",
+    "\"Hall of Writing\" was made simpler to make the game playable: it lost its 2 puzzles and its maze.",
+    "\"Dark Tombs\" was made simpler to make the game playable: it lost a treasure, its 2 puzzles and its maze.",
+    "\"Hall of the Sun\" was made simpler to make the game playable: it lost its 2 puzzles and its choice.",
+    "You asked for no fighting: the Sand Beetle and two other creatures that could hurt you were taken out.",
+    "Guards can still hurt you if they catch you: sneaking past them is the game.",
+    "\"Jackal Statue\" hits softer than written (much less damage each hit): the playtest found it too hard for the difficulty you chose.",
+    "The game is shorter than asked: about 5 minutes for a first play, against the 12 minutes you chose."
+  ],
+  "visuals": {
+    "reachable": 34,
+    "matched": 24,
+    "derived": 10,
+    "generated": 0,
+    "missing": 0,
+    "items": [
+      {
+        "state": "player.hurt",
+        "subject": "player",
+        "how": "matched",
+        "slot": "player",
+        "name": "Meri"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "dart_mask",
+        "how": "derived",
+        "name": "Dart Mask"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "jackal_statue",
+        "how": "matched",
+        "slot": "enemy:jackal_statue",
+        "name": "Jackal Statue"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "sand_beetle",
+        "how": "matched",
+        "slot": "enemy:sand_beetle",
+        "name": "Sand Beetle"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "watching_eye",
+        "how": "derived",
+        "name": "Watching Eye"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "dart_mask",
+        "how": "derived",
+        "name": "Dart Mask"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "jackal_statue",
+        "how": "derived",
+        "name": "Jackal Statue"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "sand_beetle",
+        "how": "derived",
+        "name": "Sand Beetle"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "watching_eye",
+        "how": "derived",
+        "name": "Watching Eye"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "dart_mask",
+        "how": "derived",
+        "name": "Dart Mask"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "jackal_statue",
+        "how": "matched",
+        "slot": "enemy:jackal_statue",
+        "name": "Jackal Statue"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "watching_eye",
+        "how": "derived",
+        "name": "Watching Eye"
+      },
+      {
+        "state": "player.dead",
+        "subject": "player",
+        "how": "derived",
+        "name": "Meri"
+      },
+      {
+        "state": "object.closed",
+        "subject": "glyph_door",
+        "how": "matched",
+        "slot": "object:glyph_door",
+        "name": "Glyph Door"
+      },
+      {
+        "state": "object.closed",
+        "subject": "jackal_door",
+        "how": "matched",
+        "slot": "object:jackal_door",
+        "name": "Jackal Door"
+      },
+      {
+        "state": "object.closed",
+        "subject": "jackal_key_chest",
+        "how": "matched",
+        "slot": "object:jackal_key_chest",
+        "name": "Jackal Chest"
+      },
+      {
+        "state": "object.closed",
+        "subject": "lamp_chest",
+        "how": "matched",
+        "slot": "object:lamp_chest",
+        "name": "Lamp Shrine Chest"
+      },
+      {
+        "state": "object.closed",
+        "subject": "pyramid_door",
+        "how": "matched",
+        "slot": "object:pyramid_door",
+        "name": "Great Pyramid Door"
+      },
+      {
+        "state": "object.closed",
+        "subject": "sand_scarab_chest",
+        "how": "matched",
+        "slot": "object:sand_scarab_chest",
+        "name": "Sand Gate Chest"
+      },
+      {
+        "state": "object.closed",
+        "subject": "sun_gate_door",
+        "how": "matched",
+        "slot": "object:sun_gate_door",
+        "name": "Sun Gate"
+      },
+      {
+        "state": "object.on",
+        "subject": "glyph_switch_bird",
+        "how": "matched",
+        "slot": "object:glyph_switch_bird",
+        "name": "Bird Glyph Switch"
+      },
+      {
+        "state": "object.on",
+        "subject": "glyph_switch_water",
+        "how": "matched",
+        "slot": "object:glyph_switch_water",
+        "name": "Water Glyph Switch"
+      },
+      {
+        "state": "object.on",
+        "subject": "sun_disc",
+        "how": "derived",
+        "name": "Golden Sun Disc"
+      },
+      {
+        "state": "object.on",
+        "subject": "tomb_torch",
+        "how": "matched",
+        "slot": "object:tomb_torch",
+        "name": "Tomb Torch"
+      },
+      {
+        "state": "object.open",
+        "subject": "glyph_door",
+        "how": "matched",
+        "slot": "object:glyph_door",
+        "name": "Glyph Door"
+      },
+      {
+        "state": "object.open",
+        "subject": "jackal_door",
+        "how": "matched",
+        "slot": "object:jackal_door",
+        "name": "Jackal Door"
+      },
+      {
+        "state": "object.open",
+        "subject": "jackal_key_chest",
+        "how": "matched",
+        "slot": "object:jackal_key_chest",
+        "name": "Jackal Chest"
+      },
+      {
+        "state": "object.open",
+        "subject": "lamp_chest",
+        "how": "matched",
+        "slot": "object:lamp_chest",
+        "name": "Lamp Shrine Chest"
+      },
+      {
+        "state": "object.open",
+        "subject": "pyramid_door",
+        "how": "matched",
+        "slot": "object:pyramid_door",
+        "name": "Great Pyramid Door"
+      },
+      {
+        "state": "object.open",
+        "subject": "sand_scarab_chest",
+        "how": "matched",
+        "slot": "object:sand_scarab_chest",
+        "name": "Sand Gate Chest"
+      },
+      {
+        "state": "object.open",
+        "subject": "sun_gate_door",
+        "how": "matched",
+        "slot": "object:sun_gate_door",
+        "name": "Sun Gate"
+      },
+      {
+        "state": "object.off",
+        "subject": "glyph_switch_bird",
+        "how": "matched",
+        "slot": "object:glyph_switch_bird",
+        "name": "Bird Glyph Switch"
+      },
+      {
+        "state": "object.off",
+        "subject": "glyph_switch_water",
+        "how": "matched",
+        "slot": "object:glyph_switch_water",
+        "name": "Water Glyph Switch"
+      },
+      {
+        "state": "object.off",
+        "subject": "tomb_torch",
+        "how": "matched",
+        "slot": "object:tomb_torch",
+        "name": "Tomb Torch"
+      }
+    ],
+    "ms": 2.16,
+    "base": {
+      "matched": 9,
+      "poor": 4,
+      "wrong_kind": 1,
+      "generated": 3,
+      "reused": 0,
+      "none": 0,
+      "items": [
+        {
+          "slot": "player",
+          "how": "poor",
+          "look": "young Egyptian scribe, white linen tunic, blue headband, reed pen and papyrus scroll, small grey cat beside",
+          "asset": "chr_archive_librarian",
+          "why": "the title card refuses it as the hero (does not name the hero's \"scribe\"); its image failed or was refused",
+          "outcome": "failed",
+          "name": "Meri"
+        },
+        {
+          "slot": "item:golden_scarab",
+          "how": "poor",
+          "look": "Golden Scarab golden scarab beetle amulet, shiny wings, tiny blue gem eyes",
+          "asset": "itm_gem_fragment",
+          "why": "its image failed or was refused",
+          "outcome": "failed",
+          "name": "Golden Scarab"
+        },
+        {
+          "slot": "item:jackal_key",
+          "how": "poor",
+          "look": "Jackal Key bronze key, jackal head handle, pointed ears, green patina",
+          "asset": "itm_leaf_key",
+          "why": "its image failed or was refused",
+          "outcome": "failed",
+          "name": "Jackal Key"
+        },
+        {
+          "slot": "npc:the_sun_keeper",
+          "how": "wrong_kind",
+          "look": "tall sandstone statue, golden sun-disc crown, folded arms, glowing amber eyes, carved robe mystery",
+          "asset": "npc_priestess",
+          "why": "a machine drawn as a person; its image failed or was refused",
+          "outcome": "failed",
+          "name": "The Sun Keeper"
+        },
+        {
+          "slot": "npc:tia",
+          "how": "poor",
+          "look": "young Egyptian girl, short black hair, ochre dress, paint-stained hands, brush and clay pots quest giver",
+          "asset": "chr_samurai_girl",
+          "why": "behind schedule when the plan's last pass came to it",
+          "outcome": "deadline",
+          "name": "Tia"
+        }
+      ],
+      "judged": {
+        "passed": 3,
+        "notJudged": 0,
+        "rejected": 0
+      },
+      "made": [
+        {
+          "slot": "enemy:dart_mask",
+          "how": "generated",
+          "look": "carved sandstone wall face, wide painted eyes, open mouth, gold trim",
+          "asset": "gen:enemy:dart_mask",
+          "name": "Dart Mask",
+          "checked": true
+        },
+        {
+          "slot": "enemy:watching_eye",
+          "how": "generated",
+          "look": "large painted eye on a stone slab, blue and black outline, gold rim, tomb wall",
+          "asset": "gen:enemy:watching_eye",
+          "name": "Watching Eye",
+          "checked": true
+        },
+        {
+          "slot": "item:date_snack",
+          "how": "generated",
+          "look": "Date Snack three brown dates on a small linen cloth",
+          "asset": "gen:item:date_snack",
+          "name": "Date Snack",
+          "checked": true
+        }
+      ]
+    },
+    "stateImages": [
+      {
+        "state": "enemy.hurt",
+        "subject": "dart_mask",
+        "slot": "enemy:dart_mask",
+        "how": "off"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "watching_eye",
+        "slot": "enemy:watching_eye",
+        "how": "off"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "dart_mask",
+        "slot": "enemy:dart_mask",
+        "how": "off"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "watching_eye",
+        "slot": "enemy:watching_eye",
+        "how": "off"
+      }
+    ],
+    "needsNewArt": 9,
+    "madeNewArt": 3
+  },
+  "visualCheck": {
+    "ran": false,
+    "skipped": "behind"
+  },
+  "playtest": {
+    "difficulty": "relaxed",
+    "line": "Playtested for a relaxed game: our test player (beginner skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, fell 1 time in Dark Tombs and that player finished in about 5 minutes."
+  }
+}

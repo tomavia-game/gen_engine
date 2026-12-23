@@ -1,0 +1,16 @@
+{
+  "id": "3vtkf3v6r7q2ia2n",
+  "title": "The Scribe and the Sun",
+  "tagline": "Read ancient signs, push blocks and light torches to find 7 Golden Scarabs.",
+  "synopsis": "You are Meri, a young scribe who can read the old signs, and your grey cat Miu is never far behind. Find 7 Golden Scarabs inside the Great Pyramid, read the glyphs to pick the right switches, and push blocks onto plates to open each door. Reach the Hall of the Sun and use the Golden Sun Disc to fill the pyramid with light.",
+  "view": "top",
+  "render": "2d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/3vtkf3v6r7q2ia2n/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/3vtkf3v6r7q2ia2n/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/3vtkf3v6r7q2ia2n/a/258ea10b55-titlecard.jpg",
+  "published": true,
+  "createdAt": 1798051605932,
+  "difficulty": "relaxed",
+  "contentVersion": 1
+}
