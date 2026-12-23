@@ -1,0 +1,315 @@
+{
+ "schema": 1,
+ "id": "vector--claude-fable-5-2--20261223-4eedc74",
+ "suite": "vector",
+ "subject": {
+  "kind": "text",
+  "id": "claude-fable-5-2",
+  "label": "Claude Fable 5.2",
+  "provider": "anthropic",
+  "models": {
+   "model": "claude-fable-5-2"
+  }
+ },
+ "commit": "4eedc74baa2f6a3da4ccec8dec1cd2402ddbff63",
+ "date": "2026-12-23T17:51:00.384Z",
+ "runner": "actions",
+ "inputs": {
+  "items": [
+   "minimap_icon"
+  ],
+  "hash": "0c9888b9ac2a615933addab3c501a63b3d2d1e9f2dea47638b1e931e8635f8c6",
+  "seeds": [],
+  "code": "d66921ce5b6e43b67c352ee1aff5056bbb45be20",
+  "library": "624f58267cb2ed6b0ee8f5e689b5ebe645d229edf7d06a31c1774e6ad3efeb6d"
+ },
+ "reps": 1,
+ "spendUsd": 0.023,
+ "seconds": 4.8,
+ "complete": true,
+ "items": [
+  {
+   "item": "minimap_icon",
+   "rep": 1,
+   "ok": true,
+   "seconds": 4.8,
+   "usd": 0.02297,
+   "metrics": {
+    "genSeconds": 4.778,
+    "dollars": 0.02297,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 544,
+    "elements": 7,
+    "pathCommands": 9,
+    "colours": 5,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.7211,
+    "nonEmpty": 1,
+    "edgeDensity": 0.6477,
+    "entropy": 4.8185,
+    "renderColours": 68,
+    "complexity": 0.6441,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-fable-5-2/minimap_icon-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><circle cx=\"64\" cy=\"64\" r=\"58\" fill=\"#150c30\" stroke=\"#030208\" stroke-width=\"6\"/><circle cx=\"64\" cy=\"64\" r=\"50\" fill=\"none\" stroke=\"#22f0ff\" stroke-width=\"7\"/><path d=\"M48 54 V44 a16 16 0 0 1 32 0 V54\" fill=\"none\" stroke=\"#ff3df0\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M36 50 H92 L96 94 H32 Z\" fill=\"#22f0ff\" stroke=\"#030208\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"48\" cy=\"62\" r=\"4.5\" fill=\"#1f1245\"/><circle cx=\"80\" cy=\"62\" r=\"4.5\" fill=\"#1f1245\"/></svg>"
+  }
+ ],
+ "summary": {
+  "bytes": {
+   "mean": 544,
+   "min": 544,
+   "max": 544,
+   "n": 1,
+   "reps": 1,
+   "repMin": 544,
+   "repMax": 544,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "colours": {
+   "mean": 5,
+   "min": 5,
+   "max": 5,
+   "n": 1,
+   "reps": 1,
+   "repMin": 5,
+   "repMax": 5,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "complexity": {
+   "mean": 0.6441,
+   "min": 0.6441,
+   "max": 0.6441,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.6441,
+   "repMax": 0.6441,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "dollars": {
+   "mean": 0.02297,
+   "min": 0.02297,
+   "max": 0.02297,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.02297,
+   "repMax": 0.02297,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "edgeDensity": {
+   "mean": 0.6477,
+   "min": 0.6477,
+   "max": 0.6477,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.6477,
+   "repMax": 0.6477,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "elements": {
+   "mean": 7,
+   "min": 7,
+   "max": 7,
+   "n": 1,
+   "reps": 1,
+   "repMin": 7,
+   "repMax": 7,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "entropy": {
+   "mean": 4.8185,
+   "min": 4.8185,
+   "max": 4.8185,
+   "n": 1,
+   "reps": 1,
+   "repMin": 4.8185,
+   "repMax": 4.8185,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "genSeconds": {
+   "mean": 4.778,
+   "min": 4.778,
+   "max": 4.778,
+   "n": 1,
+   "reps": 1,
+   "repMin": 4.778,
+   "repMax": 4.778,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "insideShare": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "nonEmpty": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "ok": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "opaqueShare": {
+   "mean": 0.7211,
+   "min": 0.7211,
+   "max": 0.7211,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.7211,
+   "repMax": 0.7211,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "paletteDistance": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "parses": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "pathCommands": {
+   "mean": 9,
+   "min": 9,
+   "max": 9,
+   "n": 1,
+   "reps": 1,
+   "repMin": 9,
+   "repMax": 9,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "renderColours": {
+   "mean": 68,
+   "min": 68,
+   "max": 68,
+   "n": 1,
+   "reps": 1,
+   "repMin": 68,
+   "repMax": 68,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "renders": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "schemaValid": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "seconds": {
+   "mean": 4.8,
+   "min": 4.8,
+   "max": 4.8,
+   "n": 1,
+   "reps": 1,
+   "repMin": 4.8,
+   "repMax": 4.8,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "usd": {
+   "mean": 0.02297,
+   "min": 0.02297,
+   "max": 0.02297,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.02297,
+   "repMax": 0.02297,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "valid": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "validRenders": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  }
+ },
+ "notes": [],
+ "limits": [
+  "Eight briefs with three repetitions each by default: a small sample of one kind of drawing.",
+  "Validity, size and complexity are measured in code; complexity counts detail, not whether the drawing is good. How well it reads and fits the brief are judged columns.",
+  "One request per brief with no repair round: the product would not get a second try either.",
+  "A partial run: 1 of the suite's 8 items."
+ ]
+}

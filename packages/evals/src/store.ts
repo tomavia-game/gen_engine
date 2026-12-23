@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { EvalIndex, EvalRun, SCHEMA_VERSION, SUITE_IDS, type IndexEntry, type SuiteId, type SuiteInfo } from "./record";
@@ -29,10 +29,20 @@ export const runFile = (run: Pick<EvalRun, "id" | "suite">) => `runs/${run.suite
 
 const json = (v: unknown) => JSON.stringify(v, null, 1) + "\n";
 
+const writing = new Map<string, Promise<void>>();
+let parts = 0;
+
 export async function writeRun(root: string, run: EvalRun): Promise<string> {
   const file = path.join(root, runFile(run));
-  await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, json(EvalRun.parse(run)));
+  const text = json(EvalRun.parse(run));
+  const write = (writing.get(file) ?? Promise.resolve()).catch(() => undefined).then(async () => {
+    await mkdir(path.dirname(file), { recursive: true });
+    const part = `${file}.part-${process.pid}-${++parts}`;
+    await writeFile(part, text);
+    await rename(part, file);
+  });
+  writing.set(file, write);
+  await write;
   return file;
 }
 

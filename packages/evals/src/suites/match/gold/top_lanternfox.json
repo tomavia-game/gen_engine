@@ -1,8 +1,8 @@
 {
  "game": "top_lanternfox",
  "labelledBy": "agent, from library descriptions",
- "relabelled": "2026-12-16",
- "library": 3207,
+ "relabelled": "2026-12-23",
+ "library": 3214,
  "eras": ["fantasy", "medieval"],
  "biomes": ["village", "swamp", "dungeon", "forest", "meadow", "autumn_woods", "farm", "jungle", "sewer", "crypt", "haunted", "castle", "cave", "crystal_cave", "ruins", "library"],
  "slots": {
@@ -27,7 +27,7 @@
   "item:glim": { "ok": ["itm_gold_coin", "itm_candy_coin", "itm_bronze_coin", "itm_copper_coin"], "why": "A small coin: the gold coin and the gold-foil coin, and the bronze and copper coins after a hue shift. A stack, an acorn, a grey silver coin and a shell are not one small gold coin.", "shortlist": ["itm_gold_coin", "itm_candy_coin", "itm_coin_stack", "itm_acorn_coin", "itm_copper_coin", "itm_silver_coin", "itm_seashell_coin", "itm_bronze_coin"] },
   "item:heart_bun": { "ok": ["itm_bread_loaf"], "why": "No bun; the bread loaf is the closest baked bread. A hot dog is modern, and fruit, a carrot, cheese, cake and a cookie are other foods.", "shortlist": ["itm_hot_dog", "itm_apple", "itm_berries", "itm_bread_loaf", "itm_cake_slice", "itm_carrot", "itm_cheese_wedge", "itm_cookie"] },
   "item:flare_kit": { "ok": [], "why": "No flares: repair kits, a medical kit, armour and boxes.", "shortlist": ["itm_repair_kit", "itm_repair_kit_2", "itm_health_pack", "itm_leather_armour", "itm_music_box", "itm_mysterious_box", "itm_noodle_box", "itm_power_plate"] },
-  "item:cellar_key": { "ok": ["itm_iron_key", "itm_boss_key"], "why": "A rusty iron key: the old iron key; the dark iron key is close.", "shortlist": ["itm_iron_key", "itm_boss_key", "itm_sunkey", "itm_candy_key", "itm_crystal_key", "itm_flame_key", "itm_gear_key", "itm_gold_key"] },
+  "item:cellar_key": { "ok": ["itm_iron_key", "itm_boss_key"], "why": "A rusty iron key: the old iron key; the dark iron key is close. The new wagon wheel and ship's wheel are wheels, not keys, and the sunstone, candy, crystal and flame keys do not fit.", "shortlist": ["itm_wagon_wheel_token", "itm_iron_key", "itm_ships_wheel_token", "itm_boss_key", "itm_sunkey", "itm_candy_key", "itm_crystal_key", "itm_flame_key"] },
   "item:wax_key": { "ok": ["itm_flame_key", "itm_gold_key", "itm_candy_key"], "why": "A red key: the red flame key; the ornate gold and candy keys can be hue-shifted. Ice, crystal, shell and iron keys are other materials and a keycard is modern.", "shortlist": ["itm_flame_key", "itm_gold_key", "itm_candy_key", "itm_ice_key", "itm_shell_key", "itm_keycard_red", "itm_boss_key", "itm_crystal_key"] },
   "weapon:spark_toss": { "ok": ["wpn_spark_orb"], "why": "The spark orb is a small glowing ember held to throw; a sun orb, a disc, an acorn, a boat hook, a harpoon, a lasso and a seed bomb are not.", "shortlist": ["wpn_spark_orb", "wpn_throwing_disc", "wpn_sun_orb", "wpn_acorn", "wpn_boat_hook", "wpn_iron_harpoon", "wpn_lasso", "wpn_seed_bomb"] },
   "proj:spark_toss": { "ok": ["prj_spark_bolt", "prj_fireball"], "why": "The spark bolt is exact and a small fireball reads as a spark; flasks, bombs, a keg, a pot, lava and a big sun orb do not.", "shortlist": ["prj_spark_bolt", "prj_fireball", "prj_fire_flask_shot", "prj_fire_pot_shot", "prj_fuse_bomb_shot", "prj_powder_keg_shot", "prj_lava_ball", "prj_sun_orb_shot"] },

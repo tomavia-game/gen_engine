@@ -182,7 +182,7 @@
    "ok": [
     "itm_sunkey"
    ],
-   "why": "The blazing stone set into dark iron distinguishes this key from ordinary keys."
+   "why": "Only the Sunkey depicts an iron key set with the defining blazing sunstone."
   },
   "item:plank_wall_item": {
    "ok": [
@@ -393,6 +393,13 @@
     "item:fishing_rod",
     "item:raw_trout",
     "item:grilled_trout"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "promptHash": "71019454bc05a7455a5afe1b829ba247aac32e5c837de1262f076d058173fe0c",
+   "slots": [
+    "item:sunkey"
    ]
   }
  ]

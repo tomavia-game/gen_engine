@@ -132,10 +132,9 @@
   },
   "item:cellar_key": {
    "ok": [
-    "itm_iron_key",
-    "itm_gear_key"
+    "itm_iron_key"
    ],
-   "why": "The old iron key fits the cellar lock, and the gear bow offers a recognizable wheel motif."
+   "why": "The old iron key reads as a cellar key, and its round bow echoes a mill wheel without depicting the emblem."
   },
   "item:wax_key": {
    "ok": [
@@ -231,6 +230,13 @@
    "promptHash": "bb9d0046654c7061f3dc946a323a7a5638a305837474637db146ab116ef97845",
    "slots": [
     "weapon:spark_toss"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "promptHash": "1ac0c82cdfda69a424fbd8f669a3ae65b2eb52e201e4213113c8831f419dfdf8",
+   "slots": [
+    "item:cellar_key"
    ]
   }
  ]
