@@ -132,16 +132,19 @@ function MapCard({ map, name }: { map: AreaMap; name: (id: string | undefined) =
         {map.guides.map((g, i) => (
           <circle key={i} cx={g.x} cy={g.y} r={r * 1.5} className={styles.guide} />
         ))}
-        {map.marks.map((m, i) => (
-          <g key={i} className={`${styles.mark} ${styles[m.kind]}`} onMouseEnter={() => setHover(m.text)} onMouseLeave={() => setHover(undefined)} onFocus={() => setHover(m.text)} onBlur={() => setHover(undefined)} tabIndex={0}>
-            <circle cx={m.x} cy={m.y} r={r * 2.4} className={styles.hit} />
-            {shape(m, r)}
-            <title>{m.text}</title>
-          </g>
-        ))}
+        {map.marks.map((m, i) => {
+          const at = { ...m, x: m.x + (MARK_KINDS.indexOf(m.kind) - 1) * r * 1.4 };
+          return (
+            <g key={i} className={`${styles.mark} ${styles[m.kind]}`} onMouseEnter={() => setHover(m.text)} onMouseLeave={() => setHover(undefined)} onFocus={() => setHover(m.text)} onBlur={() => setHover(undefined)} tabIndex={0}>
+              <circle cx={at.x} cy={at.y} r={r * 2.4} className={styles.hit} />
+              {shape(at, r)}
+              <title>{m.text}</title>
+            </g>
+          );
+        })}
       </svg>
       <p className={styles.readout} aria-live="polite">
-        {hover ?? "Point at a mark to read what happened there. Positions are tiles."}
+        {hover ?? "Point at a mark to read what happened there. Marks of different kinds on one tile sit side by side."}
       </p>
     </figure>
   );

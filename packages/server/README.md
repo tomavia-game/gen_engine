@@ -14,9 +14,11 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 | `config.ts` | Every setting, read from the environment once |
 | `models.ts` | The job's model choice: which choice a new job really gets, and the `PipelineHost.env` for it |
 | `guards.ts` | Access code, daily spend cap, per-IP daily limit |
-| `telemetry.ts` | `POST /api/telemetry`: validation, vocabulary check, game check with a small cache, rate limits, storing (see Play telemetry) |
+| `telemetry.ts` | `POST /api/telemetry`: batches in any order, each `seq` of a play once, every answer counted per UTC day for `/api/health` (`telemetryCounts`) (`docs/TELEMETRY.md`, "The route") |
 | `playData.ts` | The live play data the job host gives the pipeline (`PipelineHost.playData`): the export's private copy, cached ten minutes per instance |
 | `telemetryExport.ts` | What the export script needs from storage: a game version's closed set (`bundleAreas`), its content epochs (`epochStarts`), storing the live copy |
+| `playRoutes.ts`, `telemetryDocs.ts` | The owner's private play data: `GET /api/play-data` and `GET /api/play-data/:id` (the feedback key), read from the documents the export writes per game (summary, traces, brief) |
+| `telemetryProbe.ts`, `scripts/telemetry-probe.ts` | The probe play that proves the path: `telemetry:probe send --base <site>` posts a marked play through the site, `telemetry:probe check --dir <telemetry>` fails when one sent on an earlier day is not in `probe.json` |
 | `telemetryExportRun.ts`, `telemetryOutbox.ts` | One export run, and its private writes (pending store, session guard, live copy) recorded in order and written to an outbox that `scripts/telemetry-export-commit.ts` applies after the files are pushed |
 | `mature.ts` | Mature themes on jobs: stored unconfirmed at intake, confirmed (with the time) at start only when themes exist |
 | `jobs/host.ts` | `JobHost`, the `PipelineHost` for one job: progress, cost, per-game assets, screenshot hand-off |
@@ -125,14 +127,16 @@ A writing run does not write the private state as it goes: it records the pendin
 | `DATA_DIR`, `LIBRARY_DIR`, `PUBLIC_BASE_URL`, `PORT` | `.data/`, `library/`, `http://localhost:<PORT>`, 3000 | Local storage |
 | `AWS_REGION`, `TABLE_NAME`, `BUCKET_NAME`, `CDN_BASE`, `WORKER_FUNCTION_NAME` | `us-east-2` | AWS storage and launcher (set by the stack) |
 | `FAKE_PIPELINE_STEP_MS` | | Step delay of the fixture pipeline |
-| `TELEMETRY` | on | `0` switches play telemetry off: the route answers `204` and stores nothing, health stops reporting it |
+| `TELEMETRY` | on | `0` switches play telemetry off: the route answers `200 { stored: false, why: "off" }` and stores nothing, health stops reporting it |
 | `TELEMETRY_MAX_BATCHES_PER_SENDER_PER_DAY` | 3000 | Telemetry batches one sender (daily IP hash) may send per UTC day |
 | `TELEMETRY_MAX_BATCHES_PER_DAY` | 20000 | Telemetry batches stored per UTC day from everyone (429 beyond it) |
-| `TELEMETRY_MAX_BATCHES_PER_GAME_PER_DAY` | 6000 | Telemetry batches per game per UTC day whatever the sender; beyond it 204 and not stored |
-| `TELEMETRY_MAX_SESSIONS_PER_GAME_PER_DAY` | 300 | People's plays (first batches without `auto`) per game per UTC day whatever the sender; beyond it 204 and not stored |
+| `TELEMETRY_MAX_BATCHES_PER_GAME_PER_DAY` | 6000 | Telemetry batches per game per UTC day whatever the sender; beyond it `200 { stored: false, why: "game_cap" }` |
+| `TELEMETRY_MAX_SESSIONS_PER_GAME_PER_DAY` | 300 | People's plays per game per UTC day whatever the sender; beyond it `game_cap` |
 | `TELEMETRY_MAX_AUTO_SESSIONS_PER_GAME_PER_DAY` | 200 | The same for plays marked `auto` |
-| `TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` | 2 | Plays (batches with `seq` 0, not `auto`) recorded per sender per game per UTC day; later plays are answered 204 and not stored, nor are their later batches |
+| `TELEMETRY_MAX_PROBE_SESSIONS_PER_GAME_PER_DAY` | 100 | The same for plays marked `probe` |
+| `TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` | 20 | Plays recorded per sender per game per UTC day (a play is admitted by the first of its batches to arrive); later plays are answered `200 { stored: false, why: "session_cap" }`, and so are their later batches |
 | `TELEMETRY_MAX_AUTO_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` | 40 | The same for plays marked `auto`, on a separate counter |
+| `TELEMETRY_MAX_PROBE_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` | 50 | The same for plays marked `probe`, on a separate counter |
 | `TELEMETRY_SALT` | unset | Optional deploy-time secret mixed into the sender hash's salt, on top of the random daily secret |
 | `SUBQ_API_KEY` | unset | When set and not blank, the server offers the `savant` model choice (see below). Under the build workspace's proxy the placeholder `proxy-injected` is enough; the same rule holds with `PIPELINE=fake` |
 
