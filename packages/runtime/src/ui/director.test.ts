@@ -7,6 +7,7 @@ import { handleOpenEvents } from "./open/status";
 
 const top = FIXTURES.top_lanternfox!;
 const city = FIXTURES.open_saltmarrow!;
+const vale = FIXTURES.open_sundered_vale!;
 
 function withText(spec: GameSpec, density: TextDensity): GameSpec {
   return { ...spec, meta: { ...spec.meta, text: { voice: "plain", density } } };
@@ -410,6 +411,51 @@ describe("director: tutorial steps", () => {
     expect(r.screen().lesson).not.toBeNull();
     r.run(0.1, [{ t: "hint", about: "locked", text: "This door needs the Brass Key." }]);
     expect(r.screen().lesson).toBeNull();
+  });
+
+  it("a step for something the player already did is never drawn, in this session or the next", () => {
+    const learned = memoryLearned();
+    const r = rig(vale, "lean", learned);
+    r.run(1, [{ t: "block", state: "mined", block: "oak", x: 0, y: 0, progress: 1 }, { t: "craft", recipe: "plank", item: "plank", n: 1 }]);
+    for (const about of ["gather", "craft"]) {
+      r.w.tutorial = { about, text: "Hit an Oak Tree with {attack} to chop it.", step: 5, of: 7 };
+      r.run(MESSAGE_POLICY.lean.hintDelay + 2);
+      expect(r.screen().lesson, about).toBeNull();
+      expect(learned.has(`lesson:${about}`), about).toBe(true);
+    }
+    r.w.tutorial = { about: "build", text: "Press {build} to hold the Plank Wall.", step: 7, of: 7 };
+    r.run(MESSAGE_POLICY.lean.hintDelay + 0.5);
+    expect(r.screen().lesson).toMatchObject({ about: "build" });
+  });
+
+  it("a step the player has had time to read and a hint then cut off does not come back", () => {
+    const r = rig(city, "lean");
+    r.w.tutorial = lesson;
+    r.run(MESSAGE_POLICY.lean.hintDelay + 4);
+    expect(r.screen().lesson).not.toBeNull();
+    r.run(12, [{ t: "hint", about: "locked", text: "This door needs the Brass Key." }]);
+    expect(r.titles("hint")).toEqual([]);
+    expect(r.screen().lesson).toBeNull();
+  });
+
+  it("a step cut off before it could be read returns once the hint is gone", () => {
+    const r = rig(city, "lean");
+    r.w.tutorial = lesson;
+    r.run(MESSAGE_POLICY.lean.hintDelay + 0.5);
+    expect(r.screen().lesson).not.toBeNull();
+    r.run(12, [{ t: "hint", about: "locked", text: "This door needs the Brass Key." }]);
+    expect(r.titles("hint")).toEqual([]);
+    expect(r.screen().lesson).not.toBeNull();
+  });
+
+  it("bare draws no step until the player stalls", () => {
+    const r = rig(city, "bare");
+    r.w.guide = guide();
+    r.w.tutorial = lesson;
+    r.run(MESSAGE_POLICY.bare.stall.pulse - 1);
+    expect(r.screen().lesson).toBeNull();
+    r.run(2);
+    expect(r.screen().lesson).toMatchObject({ about: "interact" });
   });
 
   it("full density draws it at once with its count", () => {

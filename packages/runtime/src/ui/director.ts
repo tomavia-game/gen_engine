@@ -104,6 +104,7 @@ const FX_FOR: Record<string, string> = {
 };
 
 const BUSY_SECONDS = 4;
+const LESSON_READ = 3;
 const START_QUIET_SECONDS = 2;
 const PICKUP_COST = 1 / 3;
 const DEBT = -3;
@@ -153,6 +154,10 @@ export class Director {
   private stallLine = "";
   private lessonAbout = "";
   private lessonT = 0;
+  private lessonOn = false;
+  private lessonSeen = 0;
+  private lessonCut = false;
+  private readonly practised = new Set<string>();
 
   constructor(init: DirectorInit) {
     this.spec = init.spec;
@@ -238,6 +243,8 @@ export class Director {
     this.busyT = -Infinity;
     this.level = 0;
     this.lessonAbout = "";
+    this.lessonOn = false;
+    this.practised.clear();
   }
 
   step(state: SimState, events: readonly SimEvent[], now: number = this.now()): void {
@@ -258,9 +265,9 @@ export class Director {
     const kept = events.length ? this.filter(state, events, t, now) : events;
     if (kept.length) this.notices.handle(kept, this.spec);
     if (kept.length) handleOpenEvents(this.notices, kept, this.spec, now, state, true);
-    this.lessons(state, events, t);
     this.hints(state, events, t);
     this.stall(state, events, t, dt);
+    this.lessons(state, events, t, dt);
   }
 
   private filter(state: SimState, events: readonly SimEvent[], t: number, now: number): SimEvent[] {
@@ -355,13 +362,32 @@ export class Director {
     return teaching || this.notices.visible("hint").length > 0 || this.notices.queuedCount("hint") > 0;
   }
 
-  private lessons(state: SimState, events: readonly SimEvent[], t: number): void {
-    for (const e of events) if (e.t === "lesson" && e.state === "done") this.learned.add(`lesson:${e.about}`);
+  private lessons(state: SimState, events: readonly SimEvent[], t: number, dt: number): void {
+    for (const e of events) {
+      if (e.t === "lesson" && e.state === "done") this.learned.add(`lesson:${e.about}`);
+      else if (e.t === "block" && e.state === "mined") this.practised.add("gather");
+      else if (e.t === "block" && e.state === "placed") this.practised.add("build");
+      else if (e.t === "craft") this.practised.add("craft");
+      else if (e.t === "dialogue" && e.state === "open") this.practised.add("interact");
+    }
+    if (state.open?.vehicle) this.practised.add("drive").add("interact");
+    if (state.open?.menu === "map") this.practised.add("map");
+    const body = state.entities.find((x) => x.id === state.player.entity);
+    if (body && state.mode === "playing" && (Math.abs(body.vx) > 0.01 || Math.abs(body.vy) > 0.01)) this.practised.add("move");
     const about = state.open?.tutorial?.about ?? "";
     if (about !== this.lessonAbout) {
       this.lessonAbout = about;
       this.lessonT = t;
+      this.lessonSeen = 0;
+      this.lessonCut = false;
     }
+    if (about && this.practised.has(about)) this.learned.add(`lesson:${about}`);
+    const open = !!about && state.mode === "playing" && !this.lessonCut && !this.learned.has(`lesson:${about}`)
+      && t - this.lessonT >= this.policy.hintDelay && (this.policy.ambient || this.level >= 1);
+    const on = open && !this.instructing();
+    if (this.lessonOn && open && !on && this.lessonSeen >= LESSON_READ) this.lessonCut = true;
+    if (on) this.lessonSeen += dt;
+    this.lessonOn = on;
   }
 
   private stall(state: SimState, events: readonly SimEvent[], t: number, dt: number): void {
@@ -416,7 +442,7 @@ export class Director {
     const l = state.open?.tutorial;
     if (!l || state.mode !== "playing") return false;
     if (this.full) return !this.notices.teachingBusy;
-    return t - this.lessonT >= this.policy.hintDelay && !this.learned.has(`lesson:${l.about}`) && !this.instructing();
+    return this.lessonOn && l.about === this.lessonAbout && t >= this.lessonT;
   }
 
   private trackerOf(state: SimState, q: QuestView | null, primary: boolean): TrackerText | null {
