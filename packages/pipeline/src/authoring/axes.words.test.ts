@@ -34,10 +34,14 @@ const OPEN: Record<string, string> = {
   "oasis-keepers": "survival_sandbox",
   "last-ferry": "survival_sandbox",
   "moon-rover": "city_sandbox",
+  "engine-nine": "city_sandbox",
+  "palm-castaway": "survival_sandbox",
+  "savanna-lens": "open_adventure",
 };
 /** Racing games (cars, boats): a kind the engine does not make, handled by its own notice (stages/unsupported.ts), not read here. */
 const OTHER = ["redline-canyon", "lagoon-cup"];
-const REGIONAL = ["clockwork-mouse", "drowned-archive", "pumpkin-watch", "hotel-heron", "tide-knight", "kitchen-titans", "paper-fox", "sunken-library", "hive-wardens", "flooded-mine"];
+const REGIONAL = ["clockwork-mouse", "drowned-archive", "pumpkin-watch", "hotel-heron", "tide-knight", "kitchen-titans", "paper-fox", "sunken-library", "hive-wardens", "flooded-mine",
+  "ramen-run", "white-cell", "rooftop-post", "museum-night", "ronin-bridge", "derelict-nine", "pharaoh-tiles"];
 
 describe("the plain-words reading on the study rounds' prompts", () => {
   it("covers every round prompt", () => {

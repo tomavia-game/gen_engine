@@ -121,7 +121,9 @@ export function choiceFromIntake(o: Partial<IntakeOut>): { known: Partial<AxisCh
 
 /** A prompt that asks for an open world in so many words. */
 export const OPEN_WORLD_WORDS = /\bopen[- ]?world\b|\bsandbox\b|\bfree[- ]?roam(ing)?\b/i;
-const CITY_WORDS = /\b(city|cities|cars?|driv(e|er|ing)|getaway|gangs?|police|cops?|sheriff|heists?|crime|criminal|cartel|smuggl\w+|mob|mafia|syndicate)\b/i;
+const CITY_WORDS = /\b(city|cities|cars?|getaway|gangs?|police|cops?|sheriff|heists?|crime|criminal|cartel|smuggl\w+|mob|mafia|syndicate)\b/i;
+const DRIVE_WORDS = /\bdriv(e|er|ing)\b/i;
+const WILDERNESS_WORDS = /\b(wildlife|safari|savannah?|national park|nature reserve|wilderness)\b/i;
 const SURVIVAL_WORDS = /\b(surviv\w+|craft\w*|mining|mine (ore|rock|stone|iron)|gather\w*|chop\w*|build (a|an|your|my) (shelter|camp|base|home|house|fort|cabin))\b/i;
 
 /**
@@ -174,7 +176,7 @@ export function choiceFromPrompt(prompt: string, read: { known: Partial<AxisChoi
   const asked = OPEN_WORLD_WORDS.test(prompt) || !!named;
   const described = asked ? undefined : openFamilyFromWords(prompt);
   if (!asked && !described) return read;
-  const city = CITY_WORDS.test(prompt);
+  const city = CITY_WORDS.test(prompt) || (DRIVE_WORDS.test(prompt) && !WILDERNESS_WORDS.test(prompt));
   const genre = named ?? described ?? (city ? "city_sandbox" : SURVIVAL_WORDS.test(prompt) ? "survival_sandbox" : "open_adventure");
   const set: Partial<AxisChoice> = {};
   for (const [axis, value] of [["structure", "open_world"], ["genre", genre], ["view", "top"]] as const) {
