@@ -1,5 +1,19 @@
 name: telemetry-export
 
+# Turns the raw play events kept privately in the table into the files under telemetry/ and commits
+# them (docs/TELEMETRY.md). Runs every four hours, by hand, and when a dated line is appended to
+# telemetry/export-request. The commit touches only telemetry/** and carries [skip ci].
+#
+# Main only. A run writes production's private state from the branch's telemetry/ folder, so a run
+# from another branch would overwrite it: the job is skipped there, and the Export step is a dry
+# run without TELEMETRY_EXPORT_WRITE=1.
+#
+# The order is the safeguard: the files are pushed first, then the private writes, kept in an
+# outbox outside the checkout, are applied. A failed push leaves the private state where the
+# committed cursor is, so the next run makes the same export again and nothing is folded twice.
+#
+# A probe play is sent through the site first and looked for in the export at the end: the run
+# fails when one sent on an earlier day never arrived.
 on:
   schedule:
     - cron: "17 */4 * * *"
@@ -10,13 +24,14 @@ on:
         required: false
         default: ""
   push:
+    # main only (see the header).
     branches:
       - main
     paths: ["telemetry/export-request"]
 
 permissions:
-  contents: write
-  issues: write
+  contents: write # commits telemetry/** back to the branch
+  issues: write # one issue per game with a serious finding
 
 concurrency:
   group: telemetry-export
@@ -27,10 +42,13 @@ env:
 
 jobs:
   export:
+    # main only (see the header).
     if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      # The branch as it is when the job starts, not the commit that triggered the run: a run that
+      # waited behind another export must see that export's commit, or it would make it again.
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
@@ -49,8 +67,10 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-2
+          # An AWS error names resources by ARN; the account id must not reach a log or an annotation.
           mask-aws-account-id: true
 
+      # A failure here must not stop the export; the last step reports it.
       - name: Send today's probe play through the site
         id: probe
         continue-on-error: true
@@ -66,8 +86,11 @@ jobs:
 
       - name: Export
         env:
+          # Anything but main is a dry run.
           TELEMETRY_EXPORT_WRITE: ${{ github.ref == 'refs/heads/main' && '1' || '' }}
+          # Outside the checkout: it holds session ids and must never be committed.
           TELEMETRY_PRIVATE_OUTBOX: ${{ runner.temp }}/telemetry-outbox.json
+          # The dispatch input; empty on every other run.
           TELEMETRY_EXPORT_RESUME: ${{ github.event_name == 'workflow_dispatch' && inputs.resume || '' }}
           TELEMETRY_SITE: ${{ env.PROBE_BASE }}
         run: |
@@ -79,6 +102,7 @@ jobs:
           export CDN_BASE="$(jq -r .cdnBase infra/outputs.json)"
           status=0
           pnpm --filter @gen/server telemetry:export | tee export.log || status=$?
+          # The run's own lines first, so a run that stopped says why in an annotation.
           grep -E '^(notice|warning):' export.log | while IFS= read -r line; do
             kind="${line%%:*}"; rest="${line#*: }"
             echo "::${kind} title=Telemetry export::${rest}"
@@ -87,12 +111,14 @@ jobs:
             echo "::error title=Telemetry export::the export stopped; nothing was committed (see the warning above)"
             exit "$status"
           fi
+          # pnpm exits 0 when no package has the script, so a silent run is a failed run.
           if ! grep -q '^notice: read ' export.log; then
             echo "::error title=Telemetry export::the export did not report what it read"
             exit 1
           fi
 
       - name: Commit telemetry/
+        # A dry run wrote no file; nothing of it may be committed.
         if: github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
@@ -108,6 +134,7 @@ jobs:
           git push origin "HEAD:${GITHUB_REF_NAME}"
           echo "::notice title=Telemetry export::committed $(git rev-parse --short HEAD) to ${GITHUB_REF_NAME}"
 
+      # Only after the push succeeded or there was nothing to commit. Applying again is safe.
       - name: Apply private state
         if: github.ref == 'refs/heads/main'
         env:
@@ -130,6 +157,7 @@ jobs:
             echo "::error title=Telemetry export::the files are pushed but the private state was not (fully) applied; the session guard and the owner's page are one run stale"
             exit "$status"
           fi
+          # pnpm exits 0 when no package has the script, so a silent run is a failed run.
           if ! grep -q '^notice: applied ' apply.log; then
             echo "::error title=Telemetry export::the private state was not applied"
             exit 1

@@ -10,12 +10,12 @@ export function wearArmor(g: Game, item: Item): boolean {
   const d = city(g);
   const pts = armorPoints(g, item);
   if (pts <= d.armor) {
-    g.emit({ t: "toast", text: "Your armour is already stronger than this." });
+    g.emit({ t: "toast", text: "Your armour is already stronger." });
     return false;
   }
   d.armor = pts;
   d.armorMax = pts;
-  g.emit({ t: "toast", text: `${item.name} on: it takes the next ${pts} damage before your health does.` });
+  g.emit({ t: "toast", text: `${item.name} on. +${pts} armour.` });
   return true;
 }
 
@@ -34,7 +34,7 @@ export function absorb(g: Game, dmg: number): number {
   if (d.armor <= 0) {
     d.armor = 0;
     d.armorMax = 0;
-    g.emit({ t: "toast", text: "Your armour is used up." });
+    g.emit({ t: "toast", text: "Armour gone." });
   }
   return dmg - took;
 }

@@ -17,16 +17,16 @@
   "top_lanternfox": {
    "slots": 27,
    "overlap": 0.852,
-   "jaccard": 0.625,
-   "kappa": 0.629,
+   "jaccard": 0.631,
+   "kappa": 0.641,
    "decisions": 187
   },
   "open_saltmarrow": {
    "slots": 49,
    "overlap": 0.959,
-   "jaccard": 0.884,
-   "kappa": 0.91,
-   "decisions": 372
+   "jaccard": 0.874,
+   "kappa": 0.9,
+   "decisions": 370
   },
   "open_sundered_vale": {
    "slots": 50,
@@ -46,15 +46,15 @@
    "slots": 42,
    "overlap": 0.976,
    "jaccard": 0.842,
-   "kappa": 0.848,
+   "kappa": 0.847,
    "decisions": 326
   }
  },
  "overall": {
   "slots": 201,
   "overlap": 0.945,
-  "jaccard": 0.796,
-  "kappa": 0.8,
-  "decisions": 1505
+  "jaccard": 0.794,
+  "kappa": 0.799,
+  "decisions": 1503
  }
 }

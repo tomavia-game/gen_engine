@@ -3,868 +3,1588 @@
  "folders": {
   "crop_stage-r1": {
    "A": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
     "item": "crop_stage",
     "rep": 1
    },
    "B": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
     "item": "crop_stage",
     "rep": 1
    },
    "C": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
     "item": "crop_stage",
     "rep": 1
    },
    "D": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
     "item": "crop_stage",
     "rep": 1
    },
    "E": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
     "item": "crop_stage",
     "rep": 1
    },
    "F": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
+    "item": "crop_stage",
+    "rep": 1
+   },
+   "G": {
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
+    "item": "crop_stage",
+    "rep": 1
+   },
+   "H": {
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
+    "item": "crop_stage",
+    "rep": 1
+   },
+   "J": {
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
+    "item": "crop_stage",
+    "rep": 1
+   },
+   "K": {
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
+    "item": "crop_stage",
+    "rep": 1
+   },
+   "L": {
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
+    "item": "crop_stage",
+    "rep": 1
+   },
+   "M": {
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
+    "item": "crop_stage",
+    "rep": 1
+   },
+   "N": {
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
     "item": "crop_stage",
     "rep": 1
    }
   },
   "crop_stage-r2": {
    "A": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
     "item": "crop_stage",
     "rep": 2
    },
    "B": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
     "item": "crop_stage",
     "rep": 2
    },
    "C": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
     "item": "crop_stage",
     "rep": 2
    },
    "D": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
     "item": "crop_stage",
     "rep": 2
    },
    "E": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
     "item": "crop_stage",
     "rep": 2
    },
    "F": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
     "item": "crop_stage",
     "rep": 2
    },
    "G": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
+    "item": "crop_stage",
+    "rep": 2
+   },
+   "H": {
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
+    "item": "crop_stage",
+    "rep": 2
+   },
+   "J": {
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
+    "item": "crop_stage",
+    "rep": 2
+   },
+   "K": {
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
+    "item": "crop_stage",
+    "rep": 2
+   },
+   "L": {
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
+    "item": "crop_stage",
+    "rep": 2
+   },
+   "M": {
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
+    "item": "crop_stage",
+    "rep": 2
+   },
+   "N": {
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
     "item": "crop_stage",
     "rep": 2
    }
   },
   "crop_stage-r3": {
    "A": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
     "item": "crop_stage",
     "rep": 3
    },
    "B": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
     "item": "crop_stage",
     "rep": 3
    },
    "C": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
     "item": "crop_stage",
     "rep": 3
    },
    "D": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
     "item": "crop_stage",
     "rep": 3
    },
    "E": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
     "item": "crop_stage",
     "rep": 3
    },
    "F": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
     "item": "crop_stage",
     "rep": 3
    },
    "G": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
+    "item": "crop_stage",
+    "rep": 3
+   },
+   "H": {
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
+    "item": "crop_stage",
+    "rep": 3
+   },
+   "J": {
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
+    "item": "crop_stage",
+    "rep": 3
+   },
+   "K": {
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
+    "item": "crop_stage",
+    "rep": 3
+   },
+   "L": {
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
+    "item": "crop_stage",
+    "rep": 3
+   },
+   "M": {
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
+    "item": "crop_stage",
+    "rep": 3
+   },
+   "N": {
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
     "item": "crop_stage",
     "rep": 3
    }
   },
   "held_tool-r1": {
    "A": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
     "item": "held_tool",
     "rep": 1
    },
    "B": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
     "item": "held_tool",
     "rep": 1
    },
    "C": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
     "item": "held_tool",
     "rep": 1
    },
    "D": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
     "item": "held_tool",
     "rep": 1
    },
    "E": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
     "item": "held_tool",
     "rep": 1
    },
    "F": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
     "item": "held_tool",
     "rep": 1
    },
    "G": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
+    "item": "held_tool",
+    "rep": 1
+   },
+   "H": {
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
+    "item": "held_tool",
+    "rep": 1
+   },
+   "J": {
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
+    "item": "held_tool",
+    "rep": 1
+   },
+   "K": {
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
+    "item": "held_tool",
+    "rep": 1
+   },
+   "L": {
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
+    "item": "held_tool",
+    "rep": 1
+   },
+   "M": {
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
     "item": "held_tool",
     "rep": 1
    }
   },
   "held_tool-r2": {
    "A": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
     "item": "held_tool",
     "rep": 2
    },
    "B": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
     "item": "held_tool",
     "rep": 2
    },
    "C": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
     "item": "held_tool",
     "rep": 2
    },
    "D": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
     "item": "held_tool",
     "rep": 2
    },
    "E": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
     "item": "held_tool",
     "rep": 2
    },
    "F": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
     "item": "held_tool",
     "rep": 2
    },
    "G": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
+    "item": "held_tool",
+    "rep": 2
+   },
+   "H": {
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
+    "item": "held_tool",
+    "rep": 2
+   },
+   "J": {
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
+    "item": "held_tool",
+    "rep": 2
+   },
+   "K": {
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
+    "item": "held_tool",
+    "rep": 2
+   },
+   "L": {
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
+    "item": "held_tool",
+    "rep": 2
+   },
+   "M": {
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
+    "item": "held_tool",
+    "rep": 2
+   },
+   "N": {
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
     "item": "held_tool",
     "rep": 2
    }
   },
   "held_tool-r3": {
    "A": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
     "item": "held_tool",
     "rep": 3
    },
    "B": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
     "item": "held_tool",
     "rep": 3
    },
    "C": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
     "item": "held_tool",
     "rep": 3
    },
    "D": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
     "item": "held_tool",
     "rep": 3
    },
    "E": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
     "item": "held_tool",
     "rep": 3
    },
    "F": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
     "item": "held_tool",
     "rep": 3
    },
    "G": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
+    "item": "held_tool",
+    "rep": 3
+   },
+   "H": {
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
+    "item": "held_tool",
+    "rep": 3
+   },
+   "J": {
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
+    "item": "held_tool",
+    "rep": 3
+   },
+   "K": {
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
+    "item": "held_tool",
+    "rep": 3
+   },
+   "L": {
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
+    "item": "held_tool",
+    "rep": 3
+   },
+   "M": {
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
+    "item": "held_tool",
+    "rep": 3
+   },
+   "N": {
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
     "item": "held_tool",
     "rep": 3
    }
   },
   "hud_emblem-r1": {
    "A": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
     "item": "hud_emblem",
     "rep": 1
    },
    "B": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
     "item": "hud_emblem",
     "rep": 1
    },
    "C": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
     "item": "hud_emblem",
     "rep": 1
    },
    "D": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
     "item": "hud_emblem",
     "rep": 1
    },
    "E": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
     "item": "hud_emblem",
     "rep": 1
    },
    "F": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
     "item": "hud_emblem",
     "rep": 1
    },
    "G": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
+    "item": "hud_emblem",
+    "rep": 1
+   },
+   "H": {
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
+    "item": "hud_emblem",
+    "rep": 1
+   },
+   "J": {
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
+    "item": "hud_emblem",
+    "rep": 1
+   },
+   "K": {
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
+    "item": "hud_emblem",
+    "rep": 1
+   },
+   "L": {
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
+    "item": "hud_emblem",
+    "rep": 1
+   },
+   "M": {
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
+    "item": "hud_emblem",
+    "rep": 1
+   },
+   "N": {
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
     "item": "hud_emblem",
     "rep": 1
    }
   },
   "hud_emblem-r2": {
    "A": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
     "item": "hud_emblem",
     "rep": 2
    },
    "B": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
     "item": "hud_emblem",
     "rep": 2
    },
    "C": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
     "item": "hud_emblem",
     "rep": 2
    },
    "D": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
     "item": "hud_emblem",
     "rep": 2
    },
    "E": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
     "item": "hud_emblem",
     "rep": 2
    },
    "F": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
     "item": "hud_emblem",
     "rep": 2
    },
    "G": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
+    "item": "hud_emblem",
+    "rep": 2
+   },
+   "H": {
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
+    "item": "hud_emblem",
+    "rep": 2
+   },
+   "J": {
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
+    "item": "hud_emblem",
+    "rep": 2
+   },
+   "K": {
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
+    "item": "hud_emblem",
+    "rep": 2
+   },
+   "L": {
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
+    "item": "hud_emblem",
+    "rep": 2
+   },
+   "M": {
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
     "item": "hud_emblem",
     "rep": 2
    }
   },
   "hud_emblem-r3": {
    "A": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
     "item": "hud_emblem",
     "rep": 3
    },
    "B": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
     "item": "hud_emblem",
     "rep": 3
    },
    "C": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
     "item": "hud_emblem",
     "rep": 3
    },
    "D": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
     "item": "hud_emblem",
     "rep": 3
    },
    "E": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
     "item": "hud_emblem",
     "rep": 3
    },
    "F": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
     "item": "hud_emblem",
     "rep": 3
    },
    "G": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
+    "item": "hud_emblem",
+    "rep": 3
+   },
+   "H": {
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
+    "item": "hud_emblem",
+    "rep": 3
+   },
+   "J": {
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
+    "item": "hud_emblem",
+    "rep": 3
+   },
+   "K": {
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
+    "item": "hud_emblem",
+    "rep": 3
+   },
+   "L": {
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
+    "item": "hud_emblem",
+    "rep": 3
+   },
+   "M": {
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
+    "item": "hud_emblem",
+    "rep": 3
+   },
+   "N": {
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
     "item": "hud_emblem",
     "rep": 3
    }
   },
   "minimap_icon-r1": {
    "A": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
     "item": "minimap_icon",
     "rep": 1
    },
    "B": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
     "item": "minimap_icon",
     "rep": 1
    },
    "C": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
     "item": "minimap_icon",
     "rep": 1
    },
    "D": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
     "item": "minimap_icon",
     "rep": 1
    },
    "E": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
     "item": "minimap_icon",
     "rep": 1
    },
    "F": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
+    "item": "minimap_icon",
+    "rep": 1
+   },
+   "G": {
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
+    "item": "minimap_icon",
+    "rep": 1
+   },
+   "H": {
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
+    "item": "minimap_icon",
+    "rep": 1
+   },
+   "J": {
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
+    "item": "minimap_icon",
+    "rep": 1
+   },
+   "K": {
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
+    "item": "minimap_icon",
+    "rep": 1
+   },
+   "L": {
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
+    "item": "minimap_icon",
+    "rep": 1
+   },
+   "M": {
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
+    "item": "minimap_icon",
+    "rep": 1
+   },
+   "N": {
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
     "item": "minimap_icon",
     "rep": 1
    }
   },
   "minimap_icon-r2": {
    "A": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
     "item": "minimap_icon",
     "rep": 2
    },
    "B": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
     "item": "minimap_icon",
     "rep": 2
    },
    "C": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
     "item": "minimap_icon",
     "rep": 2
    },
    "D": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
     "item": "minimap_icon",
     "rep": 2
    },
    "E": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
     "item": "minimap_icon",
     "rep": 2
    },
    "F": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
     "item": "minimap_icon",
     "rep": 2
    },
    "G": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
+    "item": "minimap_icon",
+    "rep": 2
+   },
+   "H": {
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
+    "item": "minimap_icon",
+    "rep": 2
+   },
+   "J": {
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
+    "item": "minimap_icon",
+    "rep": 2
+   },
+   "K": {
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
+    "item": "minimap_icon",
+    "rep": 2
+   },
+   "L": {
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
+    "item": "minimap_icon",
+    "rep": 2
+   },
+   "M": {
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
+    "item": "minimap_icon",
+    "rep": 2
+   },
+   "N": {
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
     "item": "minimap_icon",
     "rep": 2
    }
   },
   "minimap_icon-r3": {
    "A": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
     "item": "minimap_icon",
     "rep": 3
    },
    "B": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
     "item": "minimap_icon",
     "rep": 3
    },
    "C": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
     "item": "minimap_icon",
     "rep": 3
    },
    "D": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
     "item": "minimap_icon",
     "rep": 3
    },
    "E": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
     "item": "minimap_icon",
     "rep": 3
    },
    "F": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
+    "item": "minimap_icon",
+    "rep": 3
+   },
+   "G": {
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
+    "item": "minimap_icon",
+    "rep": 3
+   },
+   "H": {
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
+    "item": "minimap_icon",
+    "rep": 3
+   },
+   "J": {
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
+    "item": "minimap_icon",
+    "rep": 3
+   },
+   "K": {
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
+    "item": "minimap_icon",
+    "rep": 3
+   },
+   "L": {
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
+    "item": "minimap_icon",
+    "rep": 3
+   },
+   "M": {
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
     "item": "minimap_icon",
     "rep": 3
    }
   },
   "padlock_beacon-r1": {
    "A": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
     "item": "padlock_beacon",
     "rep": 1
    },
    "B": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
     "item": "padlock_beacon",
     "rep": 1
    },
    "C": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
     "item": "padlock_beacon",
     "rep": 1
    },
    "D": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
     "item": "padlock_beacon",
     "rep": 1
    },
    "E": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
     "item": "padlock_beacon",
     "rep": 1
    },
    "F": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
     "item": "padlock_beacon",
     "rep": 1
    },
    "G": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
+    "item": "padlock_beacon",
+    "rep": 1
+   },
+   "H": {
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
+    "item": "padlock_beacon",
+    "rep": 1
+   },
+   "J": {
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
+    "item": "padlock_beacon",
+    "rep": 1
+   },
+   "K": {
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
+    "item": "padlock_beacon",
+    "rep": 1
+   },
+   "L": {
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
+    "item": "padlock_beacon",
+    "rep": 1
+   },
+   "M": {
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
+    "item": "padlock_beacon",
+    "rep": 1
+   },
+   "N": {
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
     "item": "padlock_beacon",
     "rep": 1
    }
   },
   "padlock_beacon-r2": {
    "A": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
     "item": "padlock_beacon",
     "rep": 2
    },
    "B": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
     "item": "padlock_beacon",
     "rep": 2
    },
    "C": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
     "item": "padlock_beacon",
     "rep": 2
    },
    "D": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
     "item": "padlock_beacon",
     "rep": 2
    },
    "E": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
     "item": "padlock_beacon",
     "rep": 2
    },
    "F": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
     "item": "padlock_beacon",
     "rep": 2
    },
    "G": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
+    "item": "padlock_beacon",
+    "rep": 2
+   },
+   "H": {
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
+    "item": "padlock_beacon",
+    "rep": 2
+   },
+   "J": {
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
+    "item": "padlock_beacon",
+    "rep": 2
+   },
+   "K": {
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
+    "item": "padlock_beacon",
+    "rep": 2
+   },
+   "L": {
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
+    "item": "padlock_beacon",
+    "rep": 2
+   },
+   "M": {
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
+    "item": "padlock_beacon",
+    "rep": 2
+   },
+   "N": {
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
     "item": "padlock_beacon",
     "rep": 2
    }
   },
   "padlock_beacon-r3": {
    "A": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
     "item": "padlock_beacon",
     "rep": 3
    },
    "B": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
     "item": "padlock_beacon",
     "rep": 3
    },
    "C": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
     "item": "padlock_beacon",
     "rep": 3
    },
    "D": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
     "item": "padlock_beacon",
     "rep": 3
    },
    "E": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
     "item": "padlock_beacon",
     "rep": 3
    },
    "F": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
     "item": "padlock_beacon",
     "rep": 3
    },
    "G": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
+    "item": "padlock_beacon",
+    "rep": 3
+   },
+   "H": {
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
+    "item": "padlock_beacon",
+    "rep": 3
+   },
+   "J": {
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
+    "item": "padlock_beacon",
+    "rep": 3
+   },
+   "K": {
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
+    "item": "padlock_beacon",
+    "rep": 3
+   },
+   "L": {
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
+    "item": "padlock_beacon",
+    "rep": 3
+   },
+   "M": {
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
+    "item": "padlock_beacon",
+    "rep": 3
+   },
+   "N": {
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
     "item": "padlock_beacon",
     "rep": 3
    }
   },
   "placed_bed-r1": {
    "A": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
     "item": "placed_bed",
     "rep": 1
    },
    "B": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
     "item": "placed_bed",
     "rep": 1
    },
    "C": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
     "item": "placed_bed",
     "rep": 1
    },
    "D": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
     "item": "placed_bed",
     "rep": 1
    },
    "E": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
     "item": "placed_bed",
     "rep": 1
    },
    "F": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
     "item": "placed_bed",
     "rep": 1
    },
    "G": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
+    "item": "placed_bed",
+    "rep": 1
+   },
+   "H": {
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
+    "item": "placed_bed",
+    "rep": 1
+   },
+   "J": {
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
+    "item": "placed_bed",
+    "rep": 1
+   },
+   "K": {
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
+    "item": "placed_bed",
+    "rep": 1
+   },
+   "L": {
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
+    "item": "placed_bed",
+    "rep": 1
+   },
+   "M": {
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
+    "item": "placed_bed",
+    "rep": 1
+   },
+   "N": {
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
     "item": "placed_bed",
     "rep": 1
    }
   },
   "placed_bed-r2": {
    "A": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
     "item": "placed_bed",
     "rep": 2
    },
    "B": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
     "item": "placed_bed",
     "rep": 2
    },
    "C": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
     "item": "placed_bed",
     "rep": 2
    },
    "D": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
     "item": "placed_bed",
     "rep": 2
    },
    "E": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
     "item": "placed_bed",
     "rep": 2
    },
    "F": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
     "item": "placed_bed",
     "rep": 2
    },
    "G": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
+    "item": "placed_bed",
+    "rep": 2
+   },
+   "H": {
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
+    "item": "placed_bed",
+    "rep": 2
+   },
+   "J": {
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
+    "item": "placed_bed",
+    "rep": 2
+   },
+   "K": {
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
+    "item": "placed_bed",
+    "rep": 2
+   },
+   "L": {
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
+    "item": "placed_bed",
+    "rep": 2
+   },
+   "M": {
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
+    "item": "placed_bed",
+    "rep": 2
+   },
+   "N": {
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
     "item": "placed_bed",
     "rep": 2
    }
   },
   "placed_bed-r3": {
    "A": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
     "item": "placed_bed",
     "rep": 3
    },
    "B": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
     "item": "placed_bed",
     "rep": 3
    },
    "C": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
     "item": "placed_bed",
     "rep": 3
    },
    "D": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
     "item": "placed_bed",
     "rep": 3
    },
    "E": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
     "item": "placed_bed",
     "rep": 3
    },
    "F": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
     "item": "placed_bed",
     "rep": 3
    },
    "G": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
+    "item": "placed_bed",
+    "rep": 3
+   },
+   "H": {
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
+    "item": "placed_bed",
+    "rep": 3
+   },
+   "J": {
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
+    "item": "placed_bed",
+    "rep": 3
+   },
+   "K": {
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
+    "item": "placed_bed",
+    "rep": 3
+   },
+   "L": {
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
+    "item": "placed_bed",
+    "rep": 3
+   },
+   "M": {
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
+    "item": "placed_bed",
+    "rep": 3
+   },
+   "N": {
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
     "item": "placed_bed",
     "rep": 3
    }
   },
   "simple_tree-r1": {
    "A": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
     "item": "simple_tree",
     "rep": 1
    },
    "B": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
     "item": "simple_tree",
     "rep": 1
    },
    "C": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
     "item": "simple_tree",
     "rep": 1
    },
    "D": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
     "item": "simple_tree",
     "rep": 1
    },
    "E": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
     "item": "simple_tree",
     "rep": 1
    },
    "F": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
     "item": "simple_tree",
     "rep": 1
    },
    "G": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
+    "item": "simple_tree",
+    "rep": 1
+   },
+   "H": {
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
+    "item": "simple_tree",
+    "rep": 1
+   },
+   "J": {
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
+    "item": "simple_tree",
+    "rep": 1
+   },
+   "K": {
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
+    "item": "simple_tree",
+    "rep": 1
+   },
+   "L": {
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
+    "item": "simple_tree",
+    "rep": 1
+   },
+   "M": {
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
+    "item": "simple_tree",
+    "rep": 1
+   },
+   "N": {
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
     "item": "simple_tree",
     "rep": 1
    }
   },
   "simple_tree-r2": {
    "A": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
     "item": "simple_tree",
     "rep": 2
    },
    "B": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
     "item": "simple_tree",
     "rep": 2
    },
    "C": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
     "item": "simple_tree",
     "rep": 2
    },
    "D": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
     "item": "simple_tree",
     "rep": 2
    },
    "E": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
     "item": "simple_tree",
     "rep": 2
    },
    "F": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
     "item": "simple_tree",
     "rep": 2
    },
    "G": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
+    "item": "simple_tree",
+    "rep": 2
+   },
+   "H": {
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
+    "item": "simple_tree",
+    "rep": 2
+   },
+   "J": {
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
+    "item": "simple_tree",
+    "rep": 2
+   },
+   "K": {
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
+    "item": "simple_tree",
+    "rep": 2
+   },
+   "L": {
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
+    "item": "simple_tree",
+    "rep": 2
+   },
+   "M": {
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
+    "item": "simple_tree",
+    "rep": 2
+   },
+   "N": {
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
     "item": "simple_tree",
     "rep": 2
    }
   },
   "simple_tree-r3": {
    "A": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
     "item": "simple_tree",
     "rep": 3
    },
    "B": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
     "item": "simple_tree",
     "rep": 3
    },
    "C": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
     "item": "simple_tree",
     "rep": 3
    },
    "D": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
     "item": "simple_tree",
     "rep": 3
    },
    "E": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
     "item": "simple_tree",
     "rep": 3
    },
    "F": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
     "item": "simple_tree",
     "rep": 3
    },
    "G": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
+    "item": "simple_tree",
+    "rep": 3
+   },
+   "H": {
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
+    "item": "simple_tree",
+    "rep": 3
+   },
+   "J": {
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
+    "item": "simple_tree",
+    "rep": 3
+   },
+   "K": {
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
+    "item": "simple_tree",
+    "rep": 3
+   },
+   "L": {
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
+    "item": "simple_tree",
+    "rep": 3
+   },
+   "M": {
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
+    "item": "simple_tree",
+    "rep": 3
+   },
+   "N": {
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
     "item": "simple_tree",
     "rep": 3
    }
   },
   "wreck_marker-r1": {
    "A": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
     "item": "wreck_marker",
     "rep": 1
    },
    "B": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
     "item": "wreck_marker",
     "rep": 1
    },
    "C": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
     "item": "wreck_marker",
     "rep": 1
    },
    "D": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
     "item": "wreck_marker",
     "rep": 1
    },
    "E": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
     "item": "wreck_marker",
     "rep": 1
    },
    "F": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
     "item": "wreck_marker",
     "rep": 1
    },
    "G": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
+    "item": "wreck_marker",
+    "rep": 1
+   },
+   "H": {
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
+    "item": "wreck_marker",
+    "rep": 1
+   },
+   "J": {
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
+    "item": "wreck_marker",
+    "rep": 1
+   },
+   "K": {
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
+    "item": "wreck_marker",
+    "rep": 1
+   },
+   "L": {
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
+    "item": "wreck_marker",
+    "rep": 1
+   },
+   "M": {
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
+    "item": "wreck_marker",
+    "rep": 1
+   },
+   "N": {
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
     "item": "wreck_marker",
     "rep": 1
    }
   },
   "wreck_marker-r2": {
    "A": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
     "item": "wreck_marker",
     "rep": 2
    },
    "B": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
     "item": "wreck_marker",
     "rep": 2
    },
    "C": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
     "item": "wreck_marker",
     "rep": 2
    },
    "D": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--claude-haiku-5-5--20261223-e94a2cf",
     "item": "wreck_marker",
     "rep": 2
    },
    "E": {
-    "run": "vector--claude-haiku-5-5--20261214-d51d2dc",
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
     "item": "wreck_marker",
     "rep": 2
    },
    "F": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
     "item": "wreck_marker",
     "rep": 2
    },
    "G": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
+    "item": "wreck_marker",
+    "rep": 2
+   },
+   "H": {
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
+    "item": "wreck_marker",
+    "rep": 2
+   },
+   "J": {
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
+    "item": "wreck_marker",
+    "rep": 2
+   },
+   "K": {
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
+    "item": "wreck_marker",
+    "rep": 2
+   },
+   "L": {
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
+    "item": "wreck_marker",
+    "rep": 2
+   },
+   "M": {
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
+    "item": "wreck_marker",
+    "rep": 2
+   },
+   "N": {
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
     "item": "wreck_marker",
     "rep": 2
    }
   },
   "wreck_marker-r3": {
    "A": {
-    "run": "vector--gpt-6.2-sol--20261214-2a07a8d",
+    "run": "vector--subq-savant-1.5--20261223-11dd6a1",
     "item": "wreck_marker",
     "rep": 3
    },
    "B": {
-    "run": "vector--gpt-6.2-astra--20261214-2a07a8d",
+    "run": "vector--subq-savant-1.4--20261223-11dd6a1",
     "item": "wreck_marker",
     "rep": 3
    },
    "C": {
-    "run": "vector--gpt-6-luna--20261214-2a07a8d",
+    "run": "vector--gpt-6-luna--20261223-11dd6a1",
     "item": "wreck_marker",
     "rep": 3
    },
    "D": {
-    "run": "vector--claude-opus-5-5--20261214-d51d2dc",
+    "run": "vector--claude-opus-5-5--20261223-11dd6a1",
     "item": "wreck_marker",
     "rep": 3
    },
    "E": {
-    "run": "vector--subq-savant-1.4--20261214-2a07a8d",
+    "run": "vector--gpt-6.1-terra--20261223-11dd6a1",
     "item": "wreck_marker",
     "rep": 3
    },
    "F": {
-    "run": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+    "run": "vector--gpt-6.2-astra--20261223-11dd6a1",
+    "item": "wreck_marker",
+    "rep": 3
+   },
+   "G": {
+    "run": "vector--claude-sonnet-5-6--20261223-e94a2cf",
+    "item": "wreck_marker",
+    "rep": 3
+   },
+   "H": {
+    "run": "vector--gpt-6.3-astra--20261223-11dd6a1",
+    "item": "wreck_marker",
+    "rep": 3
+   },
+   "J": {
+    "run": "vector--gpt-6.2-sol--20261223-11dd6a1",
+    "item": "wreck_marker",
+    "rep": 3
+   },
+   "K": {
+    "run": "vector--claude-fable-5-2--20261223-e94a2cf",
+    "item": "wreck_marker",
+    "rep": 3
+   },
+   "L": {
+    "run": "vector--claude-opus-5-6--20261223-e94a2cf",
+    "item": "wreck_marker",
+    "rep": 3
+   },
+   "M": {
+    "run": "vector--claude-sonnet-5-5--20261223-11dd6a1",
     "item": "wreck_marker",
     "rep": 3
    }

@@ -3,6 +3,7 @@ import { badRequest } from "./errors";
 
 export const SHOT_LIMITS = {
   maxShots: 6,
+  // One shot is one table item, which holds at most 400 KB.
   maxDataUrlChars: 390_000,
   maxLabelChars: 32,
 };

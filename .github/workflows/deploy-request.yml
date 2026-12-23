@@ -1,8 +1,6 @@
 name: deploy-request
 
-# On-demand deploy of the v1 branch: change infra/deploy-request and push.
-# Used to exercise the stack before a change reaches main, where deploy-aws.yml
-# runs by itself. The deploy job lives in deploy-aws.yml.
+# Deploys the v1 branch on request: change infra/deploy-request and push. The job is in deploy-aws.yml.
 on:
   push:
     branches: [v1]

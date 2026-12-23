@@ -179,7 +179,7 @@ export function throwRider(g: Game, v: Entity, speed: number): void {
   hurtPlayer(g, Math.max(1, Math.round((p.maxHp * VEHICLE.throwDamagePct) / 100)), {
     source: v.id, element: "none", kb: Math.min(10, speed * 0.5), dirX: v.vx / m, dirY: v.vy / m, kind: "contact",
   });
-  g.hint("thrown", "Hard crashes throw you off a bike. Ease off before corners.");
+  g.hint("thrown", "Hard crashes throw you off. Ease off before corners.");
 }
 
 export function playerVehicleTick(g: Game): boolean {

@@ -59,8 +59,8 @@ The survival loop is gather, craft, build, and every turn of it makes the player
 - Before: a furnace recipe at the furnace.
   After: Furnace: 8 Stone at the Workbench; Iron Ingot: 1 Iron Ore and 1 Coal at the Furnace.
 - Before (mission): "Become strong enough."
-  After: "Mine 14 stone", "Make a stone pick", "Make a furnace", "Place the furnace at your clearing".
+  After: "Mine 14 Stone", "Make a Stone Pick", "Make a Furnace", "Place the Furnace".
 - Before (food): one item "Food" bought at the start, and hunger tier 4.
   After: hunger tier 2; Red Deer (`prey`) drops Raw Venison (food tier 1); Roast Venison (food tier 3) from Raw Venison at the Campfire; Wheat Seeds from tall grass grow into Wheat (food tier 2).
 - Before (taming): "Tame the Dragon" with no food named.
-  After: Ridge Goat (`herd`, tamed with Wheat, gives Milk each day); Wild Pony (`steed`, tamed with Wheat, becomes the Pony mount); a story stage "Tame a Wild Pony in Flintback Hills".
+  After: Ridge Goat (`herd`, tamed with Wheat, gives Milk each day); Wild Pony (`steed`, tamed with Wheat, becomes the Pony mount); a story stage "Tame a Wild Pony".

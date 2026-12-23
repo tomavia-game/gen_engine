@@ -29,6 +29,8 @@ import { clip } from "./util/text";
 import { PipelineError } from "./errors";
 import { loadRunLessons } from "./lessons";
 import { markMature, policyFor, withContentPolicy } from "./prompts/mature";
+import { withTextStyle } from "./prompts/voice";
+import { styleFor } from "./compile/text";
 import { contentReview } from "./stages/review";
 import { stageStory, withStoryCast } from "./stages/story";
 import { isPlanState, type PlanState } from "./stages/plan-state";
@@ -165,7 +167,7 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
   }
   const policy = policyFor(input, state);
   if (policy.mature) axes = { ...axes, mature: true };
-  const models = withContentPolicy(baseModels, policy);
+  const models = withTextStyle(withContentPolicy(baseModels, policy), styleFor(axes));
   const notes = (planned?.notes ?? input.notes ?? "").trim();
   const lessons = await loadRunLessons(host);
 

@@ -1,0 +1,1530 @@
+{
+ "schema": 1,
+ "id": "vector--subq-savant-1.5--20261223-11dd6a1",
+ "suite": "vector",
+ "subject": {
+  "kind": "text",
+  "id": "subq-savant-1.5",
+  "label": "SubQ Savant 1.5",
+  "provider": "subq",
+  "models": {
+   "model": "subq-savant-1.5"
+  }
+ },
+ "commit": "11dd6a13ce9cec0f6023406c418e08443fa45516",
+ "date": "2026-12-23T19:24:49.759Z",
+ "runner": "actions",
+ "inputs": {
+  "items": [
+   "crop_stage",
+   "held_tool",
+   "placed_bed",
+   "padlock_beacon",
+   "wreck_marker",
+   "minimap_icon",
+   "hud_emblem",
+   "simple_tree"
+  ],
+  "hash": "ba0d16c706ae6468e37cb8203a52fe7f14a575c0aaae40450b9302f179a7ff62",
+  "seeds": [],
+  "code": "a883b018808ea35b1fba65da451ca38ac95ef7ad",
+  "library": "624f58267cb2ed6b0ee8f5e689b5ebe645d229edf7d06a31c1774e6ad3efeb6d"
+ },
+ "reps": 3,
+ "spendUsd": 0.1068,
+ "usdEstimated": true,
+ "seconds": 505.6,
+ "complete": true,
+ "items": [
+  {
+   "item": "crop_stage",
+   "rep": 1,
+   "ok": true,
+   "seconds": 42.41,
+   "usd": 0.0034,
+   "metrics": {
+    "genSeconds": 42.369,
+    "dollars": 0.003403,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 4489,
+    "elements": 51,
+    "pathCommands": 127,
+    "colours": 5,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.3159,
+    "nonEmpty": 1,
+    "edgeDensity": 0.7611,
+    "entropy": 5.936,
+    "renderColours": 62,
+    "complexity": 0.8901,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/crop_stage-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <defs>\n    <linearGradient id=\"soil\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#23405a\"/>\n      <stop offset=\"1\" stop-color=\"#23405a\" stop-opacity=\"0.8\"/>\n    </linearGradient>\n    <linearGradient id=\"head\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#9cc6b0\"/>\n      <stop offset=\"1\" stop-color=\"#5f9f7a\"/>\n    </linearGradient>\n  </defs>\n\n  <path d=\"M 8 120 Q 28 100 64 97 Q 100 100 120 120 Z\" fill=\"url(#soil)\"/>\n  <path d=\"M 14 117 Q 32 102 64 100 Q 96 102 114 117\" fill=\"none\" stroke=\"#2f…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "crop_stage",
+   "rep": 2,
+   "ok": true,
+   "seconds": 73.6,
+   "usd": 0.00596,
+   "metrics": {
+    "genSeconds": 73.579,
+    "dollars": 0.005961,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 7337,
+    "elements": 66,
+    "pathCommands": 67,
+    "colours": 4,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.3481,
+    "nonEmpty": 1,
+    "edgeDensity": 0.7105,
+    "entropy": 5.9469,
+    "renderColours": 56,
+    "complexity": 0.8492,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/crop_stage-2.webp"
+   ],
+   "excerpt": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='stemGrad' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#5f9f7a'/><stop offset='1' stop-color='#2f6b4f'/></linearGradient></defs><path d='M38 116 C34 100 29 84 27 68' fill='none' stroke='url(#stemGrad)' stroke-width='5' stroke-linecap='round'/><path d='M50 116 C48 95 45 72 44 51' fill='none' stroke='url(#stemGrad)' stroke-width='5.5' stroke-linecap='round'/><path d='M65 116 C66 94 64 68 66 45' fill='none' stroke='url(#stemGrad)' stroke-width='6' stroke-linecap='round'/><path d='M79 116 C82 96 85 …",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
+  },
+  {
+   "item": "crop_stage",
+   "rep": 3,
+   "ok": true,
+   "seconds": 186.42,
+   "usd": 0.01505,
+   "metrics": {
+    "genSeconds": 186.41,
+    "dollars": 0.015049,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 4045,
+    "elements": 79,
+    "pathCommands": 86,
+    "colours": 4,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.2974,
+    "nonEmpty": 1,
+    "edgeDensity": 0.7435,
+    "entropy": 5.3845,
+    "renderColours": 65,
+    "complexity": 0.8473,
+    "schemaValid": 0
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/crop_stage-3.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <g fill=\"none\" stroke=\"#2f6b4f\" stroke-width=\"5\" stroke-linecap=\"round\">\n    <path d=\"M40,108 C41,92 40,80 40,68\"/>\n    <path d=\"M51,108 C51,90 51,72 51,56\"/>\n    <path d=\"M65,108 C65,86 65,62 65,42\"/>\n    <path d=\"M80,108 C79,90 79,70 80,54\"/>\n    <path d=\"M92,108 C92,94 92,82 92,70\"/>\n  </g>\n  <path d=\"M10,116 C16,102 36,93 64,93 C92,93 112,102 118,116 Z\" fill=\"#23405a\"/>\n  <path d=\"M18,112 C26,101 44,96 64,96 C84,96 102,101 110,112 C100,104 82,101 64,101 C46,101 28,104 18,112 Z\" fill=\"#5f9f7a\" opacity=\"0.45\"/>\n  <g fill=\"#9cc6…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "held_tool",
+   "rep": 1,
+   "ok": false,
+   "seconds": 320.12,
+   "usd": 0.02403,
+   "metrics": {
+    "genSeconds": 320.123,
+    "dollars": 0.024029,
+    "parses": 0,
+    "valid": 0,
+    "renders": 0,
+    "validRenders": 0,
+    "schemaValid": 0
+   },
+   "error": "model failed: vector: response incomplete (max_output_tokens)"
+  },
+  {
+   "item": "held_tool",
+   "rep": 2,
+   "ok": true,
+   "seconds": 103.69,
+   "usd": 0.00788,
+   "metrics": {
+    "genSeconds": 103.667,
+    "dollars": 0.007877,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 2491,
+    "elements": 29,
+    "pathCommands": 39,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 0.8972,
+    "opaqueShare": 0.2589,
+    "nonEmpty": 1,
+    "edgeDensity": 0.7862,
+    "entropy": 6.2277,
+    "renderColours": 92,
+    "complexity": 0.843,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/held_tool-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"wood\" x1=\"0\" y1=\"1\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#5c2f1f\"/><stop offset=\"0.55\" stop-color=\"#a05a32\"/><stop offset=\"1\" stop-color=\"#c98f5a\"/></linearGradient><linearGradient id=\"stone\" x1=\"0\" y1=\"1\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#a05a32\"/><stop offset=\"0.5\" stop-color=\"#c98f5a\"/><stop offset=\"1\" stop-color=\"#ffcf7a\"/></linearGradient><linearGradient id=\"skin\" x1=\"0\" y1=\"1\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#a05a32\"/><stop offset=\"1\" stop-color=\"#c98f5a\"/></linearGradient><…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      2,
+      2
+     ],
+     "mean": 2,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      2,
+      2
+     ],
+     "mean": 2,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "held_tool",
+   "rep": 3,
+   "ok": true,
+   "seconds": 110.94,
+   "usd": 0.00902,
+   "metrics": {
+    "genSeconds": 110.925,
+    "dollars": 0.009022,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 2033,
+    "elements": 19,
+    "pathCommands": 27,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 0.6272,
+    "opaqueShare": 0.3009,
+    "nonEmpty": 1,
+    "edgeDensity": 0.8353,
+    "entropy": 6.3348,
+    "renderColours": 95,
+    "complexity": 0.8143,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/held_tool-3.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <g transform=\"translate(46 28) rotate(-36.7)\">\n    <rect x=\"-7.5\" y=\"-8\" width=\"15\" height=\"210\" rx=\"4\" fill=\"#5c2f1f\" stroke=\"#3b2640\" stroke-width=\"2.5\"/>\n    <rect x=\"-4.5\" y=\"-6\" width=\"5\" height=\"206\" rx=\"2.5\" fill=\"#a05a32\"/>\n    <rect x=\"-4.5\" y=\"-6\" width=\"1.6\" height=\"206\" fill=\"#c98f5a\" opacity=\"0.85\"/>\n    <path d=\"M 2,8 L 2,40 M 3,16 L 3,30 M 2,50 L 2,58\" stroke=\"#3b2640\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.5\" fill=\"none\"/>\n    <path d=\"M -42,4 C -38,-10 -22,-19 0,-19 C 22,-19 38,-10 42,4 C 33,-2 18,-…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "placed_bed",
+   "rep": 1,
+   "ok": true,
+   "seconds": 42.06,
+   "usd": 0.00331,
+   "metrics": {
+    "genSeconds": 42.05,
+    "dollars": 0.003306,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1794,
+    "elements": 16,
+    "pathCommands": 45,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.5187,
+    "nonEmpty": 1,
+    "edgeDensity": 0.6565,
+    "entropy": 6.4618,
+    "renderColours": 139,
+    "complexity": 0.7879,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/placed_bed-1.webp"
+   ],
+   "excerpt": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><ellipse cx='66' cy='103' rx='46' ry='9' fill='#4a2a4f' opacity='0.18'/><path d='M32 20 Q32 15 37 15 L95 8 Q100 8 100 13 L100 28 L32 37 Z' fill='#5e3724' stroke='#4a2a4f' stroke-width='2.5' stroke-linejoin='round'/><path d='M35 19 L95 12 Q98 12 98 15 L98 18 L35 25 Z' fill='#a8663f'/><rect x='29' y='25' width='8' height='13' rx='3' fill='#a8663f' stroke='#4a2a4f' stroke-width='2'/><rect x='95' y='17' width='8' height='13' rx='3' fill='#a8663f' stroke='#4a2a4f' stroke-width='2'/><path d='M30 37 L98 27 Q102 27 103 31 L112 88 Q113 92 10…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "placed_bed",
+   "rep": 2,
+   "ok": true,
+   "seconds": 82.38,
+   "usd": 0.00647,
+   "metrics": {
+    "genSeconds": 82.366,
+    "dollars": 0.00647,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 2055,
+    "elements": 20,
+    "pathCommands": 83,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.5192,
+    "nonEmpty": 1,
+    "edgeDensity": 0.6207,
+    "entropy": 5.8324,
+    "renderColours": 82,
+    "complexity": 0.8047,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/placed_bed-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"63\" cy=\"106\" rx=\"51\" ry=\"10\" fill=\"#4a2a4f\" opacity=\"0.28\"/><ellipse cx=\"57\" cy=\"105\" rx=\"36\" ry=\"6\" fill=\"#4a2a4f\" opacity=\"0.25\"/><path d=\"M29 38 L29 24 Q29 15 38 15 L100 15 Q109 15 109 24 L109 38 Z\" fill=\"#a8663f\" stroke=\"#5e3724\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M32 25 L32 24 Q32 17 39 17 L99 17 Q106 17 106 24 L106 25 Z\" fill=\"#d99a6c\"/><polygon points=\"107,34 107,44 93,104 93,94\" fill=\"#5e3724\" stroke=\"#5e3724\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M17 94 L93 94 L93 101 Q93 104 90 1…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "placed_bed",
+   "rep": 3,
+   "ok": true,
+   "seconds": 71.41,
+   "usd": 0.00599,
+   "metrics": {
+    "genSeconds": 71.401,
+    "dollars": 0.005988,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1979,
+    "elements": 22,
+    "pathCommands": 87,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.3672,
+    "nonEmpty": 1,
+    "edgeDensity": 0.7072,
+    "entropy": 6.296,
+    "renderColours": 90,
+    "complexity": 0.838,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/placed_bed-3.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><polygon points=\"22,48 71,37 114,90 61,106\" fill=\"#4a2a4f\" opacity=\"0.28\"/><polygon points=\"11,21 17,20 17,43 11,44\" fill=\"#5e3724\"/><polygon points=\"69,8 75,7 75,30 69,31\" fill=\"#5e3724\"/><polygon points=\"16,25 71,12 72,22 17,35\" fill=\"#a8663f\" stroke=\"#5e3724\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><polygon points=\"16,25 71,12 71,8 16,21\" fill=\"#d99a6c\" stroke=\"#5e3724\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"10,20 17,18 17,21 10,23\" fill=\"#a8663f\" stroke=\"#5e3724\" stroke-width=\"1\"/><polygon points=\"68,7 …",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
+  },
+  {
+   "item": "padlock_beacon",
+   "rep": 1,
+   "ok": true,
+   "seconds": 24.45,
+   "usd": 0.00201,
+   "metrics": {
+    "genSeconds": 24.424,
+    "dollars": 0.002013,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1224,
+    "elements": 17,
+    "pathCommands": 8,
+    "colours": 4,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.4696,
+    "nonEmpty": 1,
+    "edgeDensity": 0.456,
+    "entropy": 5.2534,
+    "renderColours": 43,
+    "complexity": 0.6322,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/padlock_beacon-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <defs>\n    <radialGradient id=\"glow\" cx=\"0.5\" cy=\"0.5\" r=\"0.5\">\n      <stop offset=\"0\" stop-color=\"#ffcf7a\" stop-opacity=\"0.38\"/>\n      <stop offset=\"0.55\" stop-color=\"#ffb347\" stop-opacity=\"0.16\"/>\n      <stop offset=\"1\" stop-color=\"#ffb347\" stop-opacity=\"0\"/>\n    </radialGradient>\n    <linearGradient id=\"lockBody\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#2f3f72\"/>\n      <stop offset=\"1\" stop-color=\"#141c3a\"/>\n    </linearGradient>\n  </defs>\n  <circle cx=\"64\" cy=\"64\" r=\"60\" fill=\"url(#glow)\"/>\n  <circle c…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "padlock_beacon",
+   "rep": 2,
+   "ok": true,
+   "seconds": 45.52,
+   "usd": 0.00386,
+   "metrics": {
+    "genSeconds": 45.49,
+    "dollars": 0.003864,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1705,
+    "elements": 22,
+    "pathCommands": 23,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.3862,
+    "nonEmpty": 1,
+    "edgeDensity": 0.4563,
+    "entropy": 5.7102,
+    "renderColours": 63,
+    "complexity": 0.7201,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/padlock_beacon-2.webp"
+   ],
+   "excerpt": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><radialGradient id='glow' cx='0.5' cy='0.5' r='0.5'><stop offset='0' stop-color='#ffcf7a' stop-opacity='0.65'/><stop offset='0.45' stop-color='#ffb347' stop-opacity='0.38'/><stop offset='0.75' stop-color='#ffb347' stop-opacity='0.12'/><stop offset='1' stop-color='#ffb347' stop-opacity='0'/></radialGradient></defs><ellipse cx='64' cy='124' rx='36' ry='3' fill='#080d20' opacity='0.6'/><path d='M34 122 V100 A30 30 0 0 1 94 100 V122 Z' fill='#141c3a' stroke='#2f3f72' stroke-width='3'/><path d='M40 122 V100 A24 24 0 0 1 88 100 V122…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "padlock_beacon",
+   "rep": 3,
+   "ok": true,
+   "seconds": 11.35,
+   "usd": 0.00085,
+   "metrics": {
+    "genSeconds": 11.332,
+    "dollars": 0.000855,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1678,
+    "elements": 23,
+    "pathCommands": 9,
+    "colours": 5,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.4249,
+    "nonEmpty": 1,
+    "edgeDensity": 0.7289,
+    "entropy": 6.2304,
+    "renderColours": 89,
+    "complexity": 0.7573,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/padlock_beacon-3.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <defs>\n    <radialGradient id=\"glow\" cx=\"0.5\" cy=\"0.5\" r=\"0.5\">\n      <stop offset=\"0\" stop-color=\"#ffcf7a\" stop-opacity=\"0.55\"/>\n      <stop offset=\"0.55\" stop-color=\"#ffb347\" stop-opacity=\"0.22\"/>\n      <stop offset=\"1\" stop-color=\"#ffb347\" stop-opacity=\"0\"/>\n    </radialGradient>\n    <linearGradient id=\"lockBody\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#ffcf7a\"/>\n      <stop offset=\"1\" stop-color=\"#ffb347\"/>\n    </linearGradient>\n  </defs>\n\n  <circle cx=\"64\" cy=\"62\" r=\"54\" fill=\"url(#glow)\"/>\n  <circle …",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "wreck_marker",
+   "rep": 1,
+   "ok": true,
+   "seconds": 33.12,
+   "usd": 0.003,
+   "metrics": {
+    "genSeconds": 33.112,
+    "dollars": 0.002996,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 2511,
+    "elements": 30,
+    "pathCommands": 48,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.3856,
+    "nonEmpty": 1,
+    "edgeDensity": 0.1623,
+    "entropy": 4.416,
+    "renderColours": 46,
+    "complexity": 0.643,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/wreck_marker-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <ellipse cx=\"64\" cy=\"74\" rx=\"42\" ry=\"44\" fill=\"#150f0b\" opacity=\"0.35\"/>\n  <rect x=\"34\" y=\"46\" width=\"11\" height=\"21\" rx=\"4\" fill=\"#150f0b\"/>\n  <rect x=\"83\" y=\"46\" width=\"11\" height=\"21\" rx=\"4\" fill=\"#150f0b\"/>\n  <rect x=\"34\" y=\"82\" width=\"11\" height=\"21\" rx=\"4\" fill=\"#150f0b\"/>\n  <rect x=\"83\" y=\"82\" width=\"11\" height=\"21\" rx=\"4\" fill=\"#150f0b\"/>\n  <path d=\"M 46 110 C 42 110 40 106 40 100 L 40 58 L 40 48 L 48 47 L 44 38 L 54 36 L 59 44 L 65 33 L 71 42 L 78 35 L 84 44 L 88 48 L 88 58 L 88 100 C 88 106 86 110 82 110 Z\" fill=\"#2a1e1…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "wreck_marker",
+   "rep": 2,
+   "ok": true,
+   "seconds": 35.03,
+   "usd": 0.00308,
+   "metrics": {
+    "genSeconds": 35.025,
+    "dollars": 0.00308,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 2729,
+    "elements": 32,
+    "pathCommands": 55,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.2241,
+    "nonEmpty": 1,
+    "edgeDensity": 0.4,
+    "entropy": 5.2338,
+    "renderColours": 44,
+    "complexity": 0.7374,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/wreck_marker-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <defs>\n    <radialGradient id=\"ember\" cx=\"0.5\" cy=\"0.5\" r=\"0.5\">\n      <stop offset=\"0\" stop-color=\"#ffd23d\" stop-opacity=\"0.95\"/>\n      <stop offset=\"0.45\" stop-color=\"#ff9d3d\" stop-opacity=\"0.7\"/>\n      <stop offset=\"1\" stop-color=\"#ff9d3d\" stop-opacity=\"0\"/>\n    </radialGradient>\n  </defs>\n\n  <path d=\"M 64 38 C 54 32 58 22 64 20 C 71 18 70 11 65 6\" fill=\"none\" stroke=\"#5f4632\" stroke-width=\"7\" stroke-linecap=\"round\" opacity=\"0.55\"/>\n  <path d=\"M 74 36 C 80 31 76 24 81 19\" fill=\"none\" stroke=\"#5f4632\" stroke-width=\"5\" stroke-li…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "wreck_marker",
+   "rep": 3,
+   "ok": true,
+   "seconds": 74.14,
+   "usd": 0.00623,
+   "metrics": {
+    "genSeconds": 74.13,
+    "dollars": 0.006231,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 2575,
+    "elements": 27,
+    "pathCommands": 59,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.3211,
+    "nonEmpty": 1,
+    "edgeDensity": 0.3475,
+    "entropy": 4.9316,
+    "renderColours": 47,
+    "complexity": 0.7086,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/wreck_marker-3.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"> <ellipse cx=\"64\" cy=\"70\" rx=\"48\" ry=\"27\" fill=\"#150f0b\" opacity=\"0.3\"/> <rect x=\"28\" y=\"37\" width=\"16\" height=\"10\" rx=\"3\" fill=\"#150f0b\"/> <rect x=\"28\" y=\"89\" width=\"16\" height=\"10\" rx=\"3\" fill=\"#150f0b\"/> <rect x=\"78\" y=\"35\" width=\"14\" height=\"10\" rx=\"3\" fill=\"#150f0b\" transform=\"rotate(-12 85 40)\"/> <rect x=\"78\" y=\"91\" width=\"14\" height=\"10\" rx=\"3\" fill=\"#150f0b\" transform=\"rotate(9 85 96)\"/> <path d=\"M 36 45 L 76 45 C 84 45 90 46 95 49 L 103 53 L 98 57 L 105 63 L 99 68 L 104 75 L 97 79 L 100 86 C 95 89 88 91 80 91 L 36 91 C 27 9…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "minimap_icon",
+   "rep": 1,
+   "ok": true,
+   "seconds": 8.12,
+   "usd": 0.00058,
+   "metrics": {
+    "genSeconds": 8.11,
+    "dollars": 0.000584,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 448,
+    "elements": 6,
+    "pathCommands": 2,
+    "colours": 4,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.7112,
+    "nonEmpty": 1,
+    "edgeDensity": 0.5714,
+    "entropy": 4.2943,
+    "renderColours": 52,
+    "complexity": 0.5447,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/minimap_icon-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><circle cx=\"64\" cy=\"64\" r=\"58\" fill=\"#0c071c\" stroke=\"#22f0ff\" stroke-width=\"5\"/><circle cx=\"64\" cy=\"64\" r=\"47\" fill=\"#150c30\"/><path d=\"M50 58 C50 32 78 32 78 58\" fill=\"none\" stroke=\"#ff3df0\" stroke-width=\"8\" stroke-linecap=\"round\"/><rect x=\"40\" y=\"54\" width=\"48\" height=\"40\" rx=\"9\" fill=\"#22f0ff\"/><rect x=\"54\" y=\"68\" width=\"20\" height=\"6\" rx=\"3\" fill=\"#150c30\" opacity=\"0.75\"/></svg>",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      2,
+      2
+     ],
+     "mean": 2,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "minimap_icon",
+   "rep": 2,
+   "ok": true,
+   "seconds": 7.4,
+   "usd": 0.00056,
+   "metrics": {
+    "genSeconds": 7.387,
+    "dollars": 0.000556,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1191,
+    "elements": 15,
+    "pathCommands": 16,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.6758,
+    "nonEmpty": 1,
+    "edgeDensity": 0.6519,
+    "entropy": 5.9565,
+    "renderColours": 96,
+    "complexity": 0.7474,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/minimap_icon-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <defs>\n    <radialGradient id=\"badgeBg\" cx=\"50%\" cy=\"38%\" r=\"70%\">\n      <stop offset=\"0\" stop-color=\"#1f1245\"/>\n      <stop offset=\"0.65\" stop-color=\"#150c30\"/>\n      <stop offset=\"1\" stop-color=\"#0c071c\"/>\n    </radialGradient>\n    <linearGradient id=\"bagFill\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#22f0ff\"/>\n      <stop offset=\"1\" stop-color=\"#22f0ff\" stop-opacity=\"0.78\"/>\n    </linearGradient>\n  </defs>\n\n  <circle cx=\"64\" cy=\"64\" r=\"56\" fill=\"url(#badgeBg)\" stroke=\"#22f0ff\" stroke-width=\"6\"/>\n  <circl…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      2,
+      2
+     ],
+     "mean": 2,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      3,
+      2
+     ],
+     "mean": 2.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
+  },
+  {
+   "item": "minimap_icon",
+   "rep": 3,
+   "ok": true,
+   "seconds": 11.8,
+   "usd": 0.00089,
+   "metrics": {
+    "genSeconds": 11.794,
+    "dollars": 0.000891,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 709,
+    "elements": 10,
+    "pathCommands": 2,
+    "colours": 5,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.7585,
+    "nonEmpty": 1,
+    "edgeDensity": 0.5148,
+    "entropy": 4.9504,
+    "renderColours": 64,
+    "complexity": 0.5886,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/minimap_icon-3.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <defs>\n    <radialGradient id=\"badgeFill\" cx=\"50%\" cy=\"42%\" r=\"62%\">\n      <stop offset=\"0%\" stop-color=\"#1f1245\"/>\n      <stop offset=\"68%\" stop-color=\"#150c30\"/>\n      <stop offset=\"100%\" stop-color=\"#030208\"/>\n    </radialGradient>\n  </defs>\n\n  <circle cx=\"64\" cy=\"64\" r=\"60\" fill=\"url(#badgeFill)\" stroke=\"#22f0ff\" stroke-width=\"5\"/>\n\n  <path d=\"M 51 52 C 51 26 77 26 77 52\" fill=\"none\" stroke=\"#22f0ff\" stroke-width=\"8\" stroke-linecap=\"round\"/>\n\n  <rect x=\"38\" y=\"50\" width=\"52\" height=\"48\" rx=\"8\" fill=\"#ff3df0\" stroke=\"#030208\" …",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      4
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "hud_emblem",
+   "rep": 1,
+   "ok": true,
+   "seconds": 19.39,
+   "usd": 0.00157,
+   "metrics": {
+    "genSeconds": 19.382,
+    "dollars": 0.001569,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 986,
+    "elements": 13,
+    "pathCommands": 26,
+    "colours": 6,
+    "paletteDistance": 1.9088,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.4874,
+    "nonEmpty": 1,
+    "edgeDensity": 0.6343,
+    "entropy": 5.3073,
+    "renderColours": 88,
+    "complexity": 0.7311,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/hud_emblem-1.webp"
+   ],
+   "excerpt": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='shieldFill' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#3a323b'/><stop offset='1' stop-color='#241f27'/></linearGradient><linearGradient id='rimFill' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffc978'/><stop offset='1' stop-color='#e0a95c'/></linearGradient></defs><path d='M18 14 L110 14 L110 58 C110 88 88 106 64 117 C40 106 18 88 18 58 Z' fill='#120f16'/><path d='M24 20 L104 20 L104 58 C104 84 84 100 64 110 C44 100 24 84 24 58 Z' fill='url(#rimFill)'/><path d='M30 26 L98 26 L98…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "hud_emblem",
+   "rep": 2,
+   "ok": true,
+   "seconds": 10.13,
+   "usd": 0.00066,
+   "metrics": {
+    "genSeconds": 10.119,
+    "dollars": 0.000659,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 672,
+    "elements": 5,
+    "pathCommands": 24,
+    "colours": 4,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.4384,
+    "nonEmpty": 1,
+    "edgeDensity": 0.6896,
+    "entropy": 4.8698,
+    "renderColours": 65,
+    "complexity": 0.6602,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/hud_emblem-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M64 10C52 17 38 19 22 20L22 61C22 87 41 105 64 119C87 105 106 87 106 61L106 20C90 19 76 17 64 10Z\" fill=\"#120f16\"/><path d=\"M64 16C53 22 40 24 27 25L27 61C27 83 44 99 64 111C84 99 101 83 101 61L101 25C88 24 75 22 64 16Z\" fill=\"#241f27\" stroke=\"#ffc978\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M64 85C58 79 39 67 39 51C39 41 46 34 55 34C60 34 63 37 64 41C65 37 68 34 73 34C82 34 89 41 89 51C89 67 70 79 64 85Z\" fill=\"#e23b4a\" stroke=\"#120f16\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"53\" cy=\"47\" rx=\"6\" ry…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "hud_emblem",
+   "rep": 3,
+   "ok": true,
+   "seconds": 9.6,
+   "usd": 0.00075,
+   "metrics": {
+    "genSeconds": 9.598,
+    "dollars": 0.00075,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1070,
+    "elements": 13,
+    "pathCommands": 22,
+    "colours": 6,
+    "paletteDistance": 1.6876,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.4945,
+    "nonEmpty": 1,
+    "edgeDensity": 0.5336,
+    "entropy": 6.0412,
+    "renderColours": 87,
+    "complexity": 0.7234,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/hud_emblem-3.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"shieldFill\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4f454e\"/><stop offset=\"1\" stop-color=\"#241f27\"/></linearGradient><linearGradient id=\"heartFill\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ff5a66\"/><stop offset=\"1\" stop-color=\"#e23b4a\"/></linearGradient></defs><path d=\"M64 8 L110 22 L110 60 C110 88 90 106 64 120 C38 106 18 88 18 60 L18 22 Z\" fill=\"#120f16\"/><path d=\"M64 15 L105 27.5 L105 60 C105 85.5 87 102 64 113.5 C41 102 23 85.5 23 60 L23 27.5 Z\" fill=\"url(#shieldFill)\"…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
+  },
+  {
+   "item": "simple_tree",
+   "rep": 1,
+   "ok": true,
+   "seconds": 4.02,
+   "usd": 0.00026,
+   "metrics": {
+    "genSeconds": 4.015,
+    "dollars": 0.00026,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 674,
+    "elements": 11,
+    "pathCommands": 0,
+    "colours": 4,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.3932,
+    "nonEmpty": 1,
+    "edgeDensity": 0.5516,
+    "entropy": 4.6832,
+    "renderColours": 41,
+    "complexity": 0.5404,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/simple_tree-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <ellipse cx=\"64\" cy=\"114\" rx=\"26\" ry=\"7\" fill=\"#0f3028\" opacity=\"0.25\"/>\n  <rect x=\"56\" y=\"84\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#0f3028\"/>\n  <rect x=\"59\" y=\"86\" width=\"10\" height=\"26\" rx=\"5\" fill=\"#165a35\"/>\n  <circle cx=\"64\" cy=\"52\" r=\"42\" fill=\"#0f3028\"/>\n  <circle cx=\"64\" cy=\"52\" r=\"37\" fill=\"#165a35\"/>\n  <circle cx=\"58\" cy=\"46\" r=\"30\" fill=\"#2f8a4f\"/>\n  <circle cx=\"50\" cy=\"38\" r=\"17\" fill=\"#5fae6a\"/>\n  <circle cx=\"76\" cy=\"62\" r=\"12\" fill=\"#5fae6a\" opacity=\"0.55\"/>\n  <circle cx=\"82\" cy=\"34\" r=\"8\" fill=\"#5fae6a\" opacity=\"0.4…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
+  },
+  {
+   "item": "simple_tree",
+   "rep": 2,
+   "ok": true,
+   "seconds": 11.7,
+   "usd": 0.00086,
+   "metrics": {
+    "genSeconds": 11.691,
+    "dollars": 0.000857,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 660,
+    "elements": 12,
+    "pathCommands": 0,
+    "colours": 4,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.3876,
+    "nonEmpty": 1,
+    "edgeDensity": 0.6154,
+    "entropy": 4.5026,
+    "renderColours": 39,
+    "complexity": 0.5542,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/simple_tree-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"108\" rx=\"30\" ry=\"9\" fill=\"#0f3028\" opacity=\"0.22\"/><rect x=\"56\" y=\"74\" width=\"16\" height=\"38\" rx=\"8\" fill=\"#0f3028\"/><rect x=\"60\" y=\"78\" width=\"8\" height=\"27\" rx=\"4\" fill=\"#165a35\"/><circle cx=\"64\" cy=\"52\" r=\"41\" fill=\"#0f3028\"/><circle cx=\"64\" cy=\"52\" r=\"36\" fill=\"#165a35\"/><circle cx=\"50\" cy=\"44\" r=\"23\" fill=\"#2f8a4f\"/><circle cx=\"76\" cy=\"45\" r=\"23\" fill=\"#2f8a4f\"/><circle cx=\"64\" cy=\"66\" r=\"21\" fill=\"#2f8a4f\"/><circle cx=\"49\" cy=\"34\" r=\"12\" fill=\"#5fae6a\"/><circle cx=\"76\" cy=\"54\" r=\"10\" fill=\"#5fae6a\"/><circl…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "simple_tree",
+   "rep": 3,
+   "ok": true,
+   "seconds": 6.68,
+   "usd": 0.00054,
+   "metrics": {
+    "genSeconds": 6.67,
+    "dollars": 0.000536,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1100,
+    "elements": 19,
+    "pathCommands": 10,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.4089,
+    "nonEmpty": 1,
+    "edgeDensity": 0.6031,
+    "entropy": 5.1891,
+    "renderColours": 51,
+    "complexity": 0.7053,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/simple_tree-3.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <ellipse cx=\"64\" cy=\"112\" rx=\"24\" ry=\"7\" fill=\"#0f3028\" opacity=\"0.25\"/>\n  <rect x=\"53\" y=\"80\" width=\"22\" height=\"31\" rx=\"7\" fill=\"#0f3028\"/>\n  <rect x=\"58\" y=\"82\" width=\"12\" height=\"26\" rx=\"5\" fill=\"#165a35\"/>\n  <path d=\"M53 100 L42 111 L47 114 L56 105 Z\" fill=\"#0f3028\"/>\n  <path d=\"M75 100 L86 111 L81 114 L72 105 Z\" fill=\"#0f3028\"/>\n  <circle cx=\"64\" cy=\"54\" r=\"41\" fill=\"#165a35\" stroke=\"#0f3028\" stroke-width=\"4\"/>\n  <circle cx=\"51\" cy=\"45\" r=\"23\" fill=\"#2f8a4f\"/>\n  <circle cx=\"79\" cy=\"49\" r=\"21\" fill=\"#2f8a4f\"/>\n  <circle cx=\"…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  }
+ ],
+ "summary": {
+  "bytes": {
+   "mean": 2006.73913,
+   "min": 448,
+   "max": 7337,
+   "n": 23,
+   "reps": 3,
+   "repMin": 1732.285714,
+   "repMax": 2355,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "colours": {
+   "mean": 5.26087,
+   "min": 4,
+   "max": 6,
+   "n": 23,
+   "reps": 3,
+   "repMin": 5,
+   "repMax": 5.5,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "complexity": {
+   "mean": 0.724713,
+   "min": 0.5404,
+   "max": 0.8901,
+   "n": 23,
+   "reps": 3,
+   "repMin": 0.681343,
+   "repMax": 0.74785,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "dollars": {
+   "mean": 0.00445,
+   "min": 0.00026,
+   "max": 0.024029,
+   "n": 24,
+   "reps": 3,
+   "repMin": 0.003666,
+   "repMax": 0.004915,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "edgeDensity": {
+   "mean": 0.597291,
+   "min": 0.1623,
+   "max": 0.8353,
+   "n": 23,
+   "reps": 3,
+   "repMin": 0.541886,
+   "repMax": 0.626738,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "elements": {
+   "mean": 24.217391,
+   "min": 5,
+   "max": 79,
+   "n": 23,
+   "reps": 3,
+   "repMin": 20.571429,
+   "repMax": 26.5,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "entropy": {
+   "mean": 5.477822,
+   "min": 4.2943,
+   "max": 6.4618,
+   "n": 23,
+   "reps": 3,
+   "repMin": 5.193143,
+   "repMax": 5.66975,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "genSeconds": {
+   "mean": 56.048708,
+   "min": 4.015,
+   "max": 320.123,
+   "n": 24,
+   "reps": 3,
+   "repMin": 46.1655,
+   "repMax": 61.698125,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "insideShare": {
+   "mean": 0.979322,
+   "min": 0.6272,
+   "max": 1,
+   "n": 23,
+   "reps": 3,
+   "repMin": 0.9534,
+   "repMax": 1,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "judged.faithfulness": {
+   "mean": 4.086957,
+   "min": 2,
+   "max": 5,
+   "n": 23,
+   "reps": 3,
+   "repMin": 3.875,
+   "repMax": 4.3125,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "judged.readability": {
+   "mean": 3.76087,
+   "min": 2,
+   "max": 5,
+   "n": 23,
+   "reps": 3,
+   "repMin": 3.625,
+   "repMax": 4,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "nonEmpty": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 23,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "ok": {
+   "mean": 0.958333,
+   "min": 0,
+   "max": 1,
+   "n": 24,
+   "reps": 3,
+   "repMin": 0.875,
+   "repMax": 1,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "opaqueShare": {
+   "mean": 0.430143,
+   "min": 0.2241,
+   "max": 0.7585,
+   "n": 23,
+   "reps": 3,
+   "repMin": 0.404788,
+   "repMax": 0.4688,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "paletteDistance": {
+   "mean": 0.156365,
+   "min": 0,
+   "max": 1.9088,
+   "n": 23,
+   "reps": 3,
+   "repMin": 0,
+   "repMax": 0.272686,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "parses": {
+   "mean": 0.958333,
+   "min": 0,
+   "max": 1,
+   "n": 24,
+   "reps": 3,
+   "repMin": 0.875,
+   "repMax": 1,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "pathCommands": {
+   "mean": 37.608696,
+   "min": 0,
+   "max": 127,
+   "n": 23,
+   "reps": 3,
+   "repMin": 36.571429,
+   "repMax": 38.375,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "renderColours": {
+   "mean": 69.391304,
+   "min": 39,
+   "max": 139,
+   "n": 23,
+   "reps": 3,
+   "repMin": 67.125,
+   "repMax": 73.5,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "renders": {
+   "mean": 0.958333,
+   "min": 0,
+   "max": 1,
+   "n": 24,
+   "reps": 3,
+   "repMin": 0.875,
+   "repMax": 1,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "schemaValid": {
+   "mean": 0.916667,
+   "min": 0,
+   "max": 1,
+   "n": 24,
+   "reps": 3,
+   "repMin": 0.875,
+   "repMax": 1,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "seconds": {
+   "mean": 56.061667,
+   "min": 4.02,
+   "max": 320.12,
+   "n": 24,
+   "reps": 3,
+   "repMin": 46.18125,
+   "repMax": 61.71125,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "usd": {
+   "mean": 0.00445,
+   "min": 0.00026,
+   "max": 0.02403,
+   "n": 24,
+   "reps": 3,
+   "repMin": 0.003666,
+   "repMax": 0.004915,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "valid": {
+   "mean": 0.958333,
+   "min": 0,
+   "max": 1,
+   "n": 24,
+   "reps": 3,
+   "repMin": 0.875,
+   "repMax": 1,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  },
+  "validRenders": {
+   "mean": 0.958333,
+   "min": 0,
+   "max": 1,
+   "n": 24,
+   "reps": 3,
+   "repMin": 0.875,
+   "repMax": 1,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
+  }
+ },
+ "notes": [
+  "A model in this run has no list price in the pipeline's table; its dollars are an estimate at the rates of a priced model of the same tier (image models: the library's image model).",
+  "Measured in 2 sittings on the same code and library; a later sitting added items and repetitions the earlier ones had not run, and nothing was run twice.",
+  "1 of 24 items did not finish; they count as failures in \"ok\" and report no other metric unless the suite wrote one.",
+  "Judged columns: 2 blind judges per item at most, scores 1 to 5 on a written rubric; see each item for every score."
+ ],
+ "limits": [
+  "Eight briefs with three repetitions each by default: a small sample of one kind of drawing.",
+  "Validity, size and complexity are measured in code; complexity counts detail, not whether the drawing is good. How well it reads and fits the brief are judged columns.",
+  "One request per brief with no repair round: the product would not get a second try either."
+ ]
+}

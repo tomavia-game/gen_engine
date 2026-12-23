@@ -51,7 +51,6 @@ jobs:
         env:
           SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
         run: |
-          # SUBQ_API_KEY is optional: with it the site offers the SubQ Savant model choice.
           if [ -n "$SUBQ_API_KEY" ]; then
             echo "::notice title=SubQ key::present; this deploy switches the savant model choice on"
           else
@@ -83,31 +82,27 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          # Optional. Savant follows the secret: present turns it on, absent clears the stored key
-          # (SUBQ_OFF=1), so deleting the secret and deploying switches Savant off.
+          # Savant follows the secret: absent clears the stored key (SUBQ_OFF=1) and switches it off.
           SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
           SUBQ_OFF: ${{ secrets.SUBQ_API_KEY == '' && '1' || '' }}
           SKIP_BUILD: "1"
-          # Optional overrides from repository variables (Settings > Variables); empty keeps the stack value.
+          # Repository variables; empty keeps the stack value.
           ALLOWED_ORIGIN: ${{ vars.ALLOWED_ORIGIN }}
-          # An existing stack keeps a parameter's previous value when none is passed, so a new template default
-          # alone changes nothing: the two spend limits are passed on every deploy.
+          # A stack keeps a parameter's old value when none is passed, so a new template default alone
+          # changes nothing: these three are passed on every deploy.
           DAILY_SPEND_CAP_USD: ${{ vars.DAILY_SPEND_CAP_USD || '50' }}
           MAX_USD_PER_GAME: ${{ vars.MAX_USD_PER_GAME || '4' }}
-          # The images one game may have made, title card included (the visual plan spends it). Passed on every
-          # deploy for the same reason: the live stack was created with 6 and would keep it whatever the template says.
           MAX_IMAGES_PER_GAME: ${{ vars.MAX_IMAGES_PER_GAME || '8' }}
           MAX_JOBS_PER_IP_PER_DAY: ${{ vars.MAX_JOBS_PER_IP_PER_DAY }}
           MAX_REVISIONS_PER_IP_PER_DAY: ${{ vars.MAX_REVISIONS_PER_IP_PER_DAY }}
-          # "0" switches open-world games off (the kill switch in docs/OPERATIONS.md); empty keeps the stack value.
+          # "0" switches open-world games off.
           OPEN_WORLDS: ${{ vars.OPEN_WORLDS }}
-          # "0" switches revising games off (docs/OPERATIONS.md, Revisions); empty keeps the stack value.
+          # "0" switches revising games off.
           REVISIONS: ${{ vars.REVISIONS }}
-          # The code people must enter to make a game (stack parameter CreateAccessCode). A repository secret
-          # CREATE_ACCESS_CODE takes its place when set; set one and delete the default here to keep the code out of the repo.
+          # The code people enter to make a game. A repository secret CREATE_ACCESS_CODE replaces the default;
+          # set one and delete the default here to keep the code out of the repo.
           CREATE_ACCESS_CODE: ${{ secrets.CREATE_ACCESS_CODE || 'TOMAVIAFRIENDS' }}
-          # main must run the real pipeline. Other branches use "auto", which falls back to the
-          # fixture pipeline while @gen/pipeline is not merged yet (infrastructure smoke tests).
+          # main runs the real pipeline; other branches use "auto", which may fall back to the fixture pipeline.
           PIPELINE_MODE: ${{ vars.PIPELINE_MODE || (github.ref_name == 'main' && 'real' || 'auto') }}
         run: infra/deploy.sh
 
@@ -115,8 +110,7 @@ jobs:
         run: |
           jq -r 'to_entries[] | "::notice title=\(.key)::\(.value)"' infra/outputs.json
 
-      # Reports what the live API offers. Never fails the deploy: a cold start or a slow
-      # first request is not a failed deploy.
+      # Never fails the deploy: a cold start or a slow first request is not a failed deploy.
       - name: Live health
         run: |
           api=$(jq -r '.apiUrl // empty' infra/outputs.json | sed 's#/*$##')

@@ -28,7 +28,7 @@ export interface Notice extends NoticeInput {
   until: number;
 }
 
-interface LaneRule {
+export interface LaneRule {
   visible: number;
   queue: number;
   base: number;
@@ -70,6 +70,10 @@ export class Notices {
   private pausedAt: number | null = null;
   private holds: Partial<Record<Lane, number>> = {};
   cardsHoldHints = false;
+  rules: Record<Lane, LaneRule> = LANES;
+  gate: ((lane: Lane, input: NoticeInput) => NoticeInput | null) | null = null;
+  briefing = true;
+  settleOnHold = false;
   private lastMode: SimState["mode"] | null = null;
   private briefedAt = -Infinity;
   version = 0;
@@ -100,7 +104,7 @@ export class Notices {
 
   private duration(lane: Lane, n: NoticeInput): number {
     if (n.ms) return n.ms;
-    const r = LANES[lane];
+    const r = this.rules[lane];
     const chars = (n.title?.length ?? 0) + (n.sub?.length ?? 0) + (n.body?.length ?? 0);
     return Math.min(r.max, r.base + chars * r.perChar);
   }
@@ -118,6 +122,7 @@ export class Notices {
     const at = this.holds[lane];
     if (held && at === undefined) {
       this.holds[lane] = t;
+      if (this.settleOnHold) this.settle(lane, t);
     } else if (!held && at !== undefined) {
       const d = t - at;
       delete this.holds[lane];
@@ -128,6 +133,20 @@ export class Notices {
       this.promote(lane);
       this.changed();
     }
+  }
+
+  private settle(lane: Lane, t: number): void {
+    const rule = this.rules[lane];
+    const stay: Notice[] = [];
+    const back: Notice[] = [];
+    for (const n of this.shown[lane]) {
+      if (n.kind === "briefing") stay.push(n);
+      else if (t - n.shownAt < (n.minMs ?? rule.min)) back.push(n);
+    }
+    if (stay.length === this.shown[lane].length) return;
+    this.shown[lane] = stay;
+    this.queued[lane].unshift(...back);
+    this.changed();
   }
 
   private syncHintHold(): void {
@@ -142,11 +161,13 @@ export class Notices {
     return (this.shown.major.length > 0 && !this.isHeld("major")) || (this.shown.hint.length > 0 && !this.isHeld("hint"));
   }
 
-  push(lane: Lane, input: NoticeInput): void {
-    if (!input.title) return;
+  push(lane: Lane, offered: NoticeInput): void {
+    if (!offered.title) return;
+    const input = this.gate ? this.gate(lane, offered) : offered;
+    if (!input || !input.title) return;
     const key = input.key ?? `${lane}:${input.title}:${input.sub ?? ""}`;
     const add = input.n ?? 1;
-    const rule = LANES[lane];
+    const rule = this.rules[lane];
     const t = this.now();
     const live = input.replace ? undefined : this.shown[lane].find((x) => x.key === key);
     if (live) {
@@ -193,6 +214,19 @@ export class Notices {
     }
   }
 
+  withdraw(lane: Lane, key: string): void {
+    const live = this.shown[lane].find((x) => x.key === key);
+    if (live) {
+      this.dismiss(live.id);
+      return;
+    }
+    const i = this.queued[lane].findIndex((x) => x.key === key);
+    if (i >= 0) {
+      this.queued[lane].splice(i, 1);
+      this.changed();
+    }
+  }
+
   dismissSeenBriefing(): boolean {
     if (this.held) return false;
     const brief = this.shown.major.find((n) => n.kind === "briefing");
@@ -204,12 +238,12 @@ export class Notices {
   private promote(lane: Lane): boolean {
     if (this.isHeld(lane)) return false;
     let moved = false;
-    while (this.shown[lane].length < LANES[lane].visible && this.queued[lane].length > 0) {
+    while (this.shown[lane].length < this.rules[lane].visible && this.queued[lane].length > 0) {
       this.show(lane, this.queued[lane].shift()!);
       moved = true;
     }
     if (moved && this.queued[lane].length > 0) {
-      for (const s of this.shown[lane]) s.until = Math.min(s.until, s.shownAt + (s.minMs ?? LANES[lane].min));
+      for (const s of this.shown[lane]) s.until = Math.min(s.until, s.shownAt + (s.minMs ?? this.rules[lane].min));
     }
     return moved;
   }
@@ -277,7 +311,7 @@ export class Notices {
     this.lastMode = mode;
     this.setHeld(cardsWait(state));
     if (mode === "title") this.briefedAt = -Infinity;
-    if (mode === "playing" && (prev === "title" || prev === "intro")) this.brief();
+    if (mode === "playing" && (prev === "title" || prev === "intro") && this.briefing) this.brief();
   }
 
   brief(): void {

@@ -1,0 +1,490 @@
+{
+ "schema": 1,
+ "id": "elements--gpt-6.2-sol--20261223-1277ade",
+ "suite": "elements",
+ "subject": {
+  "kind": "text",
+  "id": "gpt-6.2-sol",
+  "label": "GPT-6.2 Sol",
+  "provider": "openai",
+  "models": {
+   "model": "gpt-6.2-sol"
+  }
+ },
+ "commit": "1277ade591d537b6d055fc02ac5d108eaffab7d6",
+ "date": "2026-12-23T20:15:42.988Z",
+ "runner": "actions",
+ "inputs": {
+  "items": [
+   "side_emberwake",
+   "top_lanternfox",
+   "stored_fox_courier",
+   "stored_lighthouse_cat"
+  ],
+  "hash": "3e1a07745feda749d7717fb9ee9773151bb52edec91dc1815735278de4b6c0d9",
+  "seeds": [
+   7
+  ],
+  "code": "a883b018808ea35b1fba65da451ca38ac95ef7ad",
+  "library": "624f58267cb2ed6b0ee8f5e689b5ebe645d229edf7d06a31c1774e6ad3efeb6d"
+ },
+ "reps": 3,
+ "spendUsd": 0.2821,
+ "seconds": 242.8,
+ "complete": true,
+ "items": [
+  {
+   "item": "side_emberwake",
+   "rep": 1,
+   "ok": true,
+   "seconds": 17.99,
+   "usd": 0.02497,
+   "metrics": {
+    "genSeconds": 13.44,
+    "dollars": 0.024968,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 0,
+    "customBehaviors": 1,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 0
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won,won,won"
+   },
+   "excerpt": "offered: reload_rush, second_wind_run, swing_feint, backpedal_barrage, final_fuse, final_barrage\nverified: yes; control: yes"
+  },
+  {
+   "item": "side_emberwake",
+   "rep": 2,
+   "ok": true,
+   "seconds": 9.51,
+   "usd": 0.01937,
+   "metrics": {
+    "genSeconds": 7.19,
+    "dollars": 0.019368,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 0,
+    "customBehaviors": 0,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 0
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won,won,won"
+   },
+   "excerpt": "offered: reload_rush, second_wind_run, swing_feint, backpedal_barrage, final_fuse, final_barrage\nverified: yes; control: yes"
+  },
+  {
+   "item": "side_emberwake",
+   "rep": 3,
+   "ok": true,
+   "seconds": 9.02,
+   "usd": 0.01934,
+   "metrics": {
+    "genSeconds": 7.14,
+    "dollars": 0.019338,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 0,
+    "customBehaviors": 0,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 0
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won,won,won"
+   },
+   "excerpt": "offered: reload_rush, second_wind_run, swing_feint, backpedal_barrage, final_fuse, final_barrage\nverified: yes; control: yes"
+  },
+  {
+   "item": "top_lanternfox",
+   "rep": 1,
+   "ok": true,
+   "seconds": 14.53,
+   "usd": 0.02154,
+   "metrics": {
+    "genSeconds": 8.58,
+    "dollars": 0.021544,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 0,
+    "customBehaviors": 0,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 0
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won,won"
+   },
+   "excerpt": "offered: brood_husk, reload_rush, second_wind_run, final_fuse, swing_feint, ward\nverified: yes; control: yes"
+  },
+  {
+   "item": "top_lanternfox",
+   "rep": 2,
+   "ok": true,
+   "seconds": 11.72,
+   "usd": 0.02159,
+   "metrics": {
+    "genSeconds": 8.7,
+    "dollars": 0.021594,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 0,
+    "customBehaviors": 0,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 0
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won"
+   },
+   "excerpt": "offered: brood_husk, reload_rush, second_wind_run, final_fuse, swing_feint, ward\nverified: yes; control: yes"
+  },
+  {
+   "item": "top_lanternfox",
+   "rep": 3,
+   "ok": true,
+   "seconds": 14,
+   "usd": 0.02127,
+   "metrics": {
+    "genSeconds": 8.24,
+    "dollars": 0.021274,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 0,
+    "customBehaviors": 0,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 0
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won,won"
+   },
+   "excerpt": "offered: brood_husk, reload_rush, second_wind_run, final_fuse, swing_feint, ward\nverified: yes; control: yes"
+  },
+  {
+   "item": "stored_fox_courier",
+   "rep": 1,
+   "ok": true,
+   "seconds": 15.27,
+   "usd": 0.02356,
+   "metrics": {
+    "genSeconds": 9.41,
+    "dollars": 0.02356,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 0,
+    "customBehaviors": 0,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 0
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won,won"
+   },
+   "excerpt": "offered: swing_feint, lantern_stalker, brood_husk, backpedal_barrage, reload_rush, tithe\nverified: yes; control: yes"
+  },
+  {
+   "item": "stored_fox_courier",
+   "rep": 2,
+   "ok": true,
+   "seconds": 16.21,
+   "usd": 0.02347,
+   "metrics": {
+    "genSeconds": 9.43,
+    "dollars": 0.02347,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 0,
+    "customBehaviors": 0,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 0
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won,won"
+   },
+   "excerpt": "offered: swing_feint, lantern_stalker, brood_husk, backpedal_barrage, reload_rush, tithe\nverified: yes; control: yes"
+  },
+  {
+   "item": "stored_fox_courier",
+   "rep": 3,
+   "ok": true,
+   "seconds": 15.43,
+   "usd": 0.02359,
+   "metrics": {
+    "genSeconds": 9.37,
+    "dollars": 0.02359,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 0,
+    "customBehaviors": 0,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 0
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won,won"
+   },
+   "excerpt": "offered: swing_feint, lantern_stalker, brood_husk, backpedal_barrage, reload_rush, tithe\nverified: yes; control: yes"
+  },
+  {
+   "item": "stored_lighthouse_cat",
+   "rep": 1,
+   "ok": true,
+   "seconds": 55.04,
+   "usd": 0.02779,
+   "metrics": {
+    "genSeconds": 13.34,
+    "dollars": 0.027788,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 0,
+    "customBehaviors": 0,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 0
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "lost,won,won"
+   },
+   "excerpt": "offered: reload_rush, second_wind_run, final_fuse, ward, brood_husk, backpedal_barrage\nverified: yes; control: yes"
+  },
+  {
+   "item": "stored_lighthouse_cat",
+   "rep": 2,
+   "ok": true,
+   "seconds": 31.07,
+   "usd": 0.02783,
+   "metrics": {
+    "genSeconds": 13.46,
+    "dollars": 0.027828,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 0,
+    "customBehaviors": 0,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 0
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won,won,won"
+   },
+   "excerpt": "offered: reload_rush, second_wind_run, final_fuse, ward, brood_husk, backpedal_barrage\nverified: yes; control: yes"
+  },
+  {
+   "item": "stored_lighthouse_cat",
+   "rep": 3,
+   "ok": true,
+   "seconds": 32.94,
+   "usd": 0.02779,
+   "metrics": {
+    "genSeconds": 13.37,
+    "dollars": 0.027788,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 0,
+    "customBehaviors": 0,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 0
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "lost,won,won"
+   },
+   "excerpt": "offered: reload_rush, second_wind_run, final_fuse, ward, brood_husk, backpedal_barrage\nverified: yes; control: yes"
+  }
+ ],
+ "summary": {
+  "controlVerified": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 12,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
+  },
+  "customBehaviors": {
+   "mean": 0.083333,
+   "min": 0,
+   "max": 1,
+   "n": 12,
+   "reps": 3,
+   "repMin": 0,
+   "repMax": 0.25,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
+  },
+  "dollars": {
+   "mean": 0.023509,
+   "min": 0.019338,
+   "max": 0.027828,
+   "n": 12,
+   "reps": 3,
+   "repMin": 0.022998,
+   "repMax": 0.024465,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
+  },
+  "genSeconds": {
+   "mean": 10.139167,
+   "min": 7.14,
+   "max": 13.46,
+   "n": 12,
+   "reps": 3,
+   "repMin": 9.53,
+   "repMax": 11.1925,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
+  },
+  "offered": {
+   "mean": 6,
+   "min": 6,
+   "max": 6,
+   "n": 12,
+   "reps": 3,
+   "repMin": 6,
+   "repMax": 6,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
+  },
+  "ok": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 12,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
+  },
+  "picks": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 12,
+   "reps": 3,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
+  },
+  "picksProven": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 12,
+   "reps": 3,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
+  },
+  "schemaValid": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 12,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
+  },
+  "seconds": {
+   "mean": 20.2275,
+   "min": 9.02,
+   "max": 55.04,
+   "n": 12,
+   "reps": 3,
+   "repMin": 17.1275,
+   "repMax": 25.7075,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
+  },
+  "unproven": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 12,
+   "reps": 3,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
+  },
+  "usd": {
+   "mean": 0.023509,
+   "min": 0.01934,
+   "max": 0.02783,
+   "n": 12,
+   "reps": 3,
+   "repMin": 0.022998,
+   "repMax": 0.024465,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
+  },
+  "verified": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 12,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
+  }
+ },
+ "notes": [],
+ "limits": [
+  "Four games (two hand-written fixtures and two stored generated games) with three repetitions each by default.",
+  "Verification plays whole games with bots and has causes of failure other than the elements; the control game (the same answer without its picks) separates them, and only a failure the control does not share counts as unproven.",
+  "The stored games' axes are rebuilt from their specs (the stored results keep only the chosen options), so the element shortlist may differ slightly from the one the original run saw.",
+  "Both stored games are top view: of the stored regional games whose own encounters were tried, only two top-view ones verify without the pipeline's repair pass, which this suite does not run.",
+  "Picking no element is allowed by the prompt; those repetitions report no pick shares."
+ ]
+}
