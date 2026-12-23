@@ -160,7 +160,7 @@ export class SideNav {
           transient[y * w + x] = 1;
         }
       } else if (type === "moving_platform") {
-        const path = s.props?.path?.length ? s.props.path : [{ x: s.x, y: s.y }];
+        const path = s.props?.path?.length ? s.props.path : [{ x: s.x, y: s.y }, { x: s.x + 4, y: s.y }];
         this.plats.push({ id: -1, ref: s.ref, path: path.map((p) => ({ x: p.x, y: p.y })), w: pw });
       }
     }
@@ -468,6 +468,8 @@ export class SideNav {
   current(): number {
     const me = this.bot.me();
     if (!(me.flags & Flag.Grounded)) return -1;
+    const under = this.segAt[Math.round(me.y) * this.grid.w + Math.floor(me.x)];
+    if (under !== undefined && under >= 0 && Math.abs(me.y - Math.round(me.y)) <= 0.06) return under;
     for (const P of this.plats) {
       const e = this.platEntity(P);
       if (e && Math.abs(me.y - (e.y - e.h)) < 0.06 && Math.abs(me.x - e.x) < e.w / 2 + HW) return P.id;
@@ -481,6 +483,18 @@ export class SideNav {
       if (s !== undefined && s >= 0) return s;
     }
     return -1;
+  }
+
+  perchUnder(x: number, y: number, room: { x: number; y: number; w: number; h: number }): { x: number; y: number } | null {
+    this.refresh();
+    const cur = this.current();
+    if (cur < 0) return null;
+    const spots = this.segs
+      .filter((s) => s.y > y && s.y > room.y && s.y <= room.y + room.h && s.x0 >= room.x && s.x1 < room.x + room.w)
+      .map((s) => ({ s, x: Math.max(s.x0 + HW + 0.05, Math.min(s.x1 + 1 - HW - 0.05, x)) }))
+      .sort((a, b) => Math.hypot(a.x - x, a.s.y - y) - Math.hypot(b.x - x, b.s.y - y));
+    for (const p of spots.slice(0, 6)) if (this.plan(cur, p.x, p.s.y, 0.6, false)) return { x: p.x, y: p.s.y };
+    return null;
   }
 
   private platEntity(P: Plat): EntityView | undefined {
@@ -1026,7 +1040,8 @@ export class SideNav {
     let held = 0;
     const startDeaths = bot.state.stats.deaths;
     const startY = bot.me().y;
-    for (let step = 0; step < 420; step++) {
+    const limit = m.ladder >= 0 ? 900 : 420;
+    for (let step = 0; step < limit; step++) {
       const me = bot.me();
       if (bot.state.mode !== "playing") {
         if (bot.state.mode === "transition") return later.size > 0 && to === this.route[this.route.length - 1];
@@ -1052,7 +1067,7 @@ export class SideNav {
         if (Math.abs(dx) > 0.15 && me.anim !== "climb") input.moveX = Math.sign(dx) * 0.6;
         input.moveY = goingUp ? -1 : 1;
         if (t > 30 && grounded && me.anim !== "climb" && Math.abs(me.y - startY) > 0.5) return this.landedOk(to, later);
-        if (t > 300) return false;
+        if (t > 300 && me.anim !== "climb") return false;
       } else if (phase === "approach") {
         let target = m.takeoff;
         if (m.plat) {
@@ -1169,7 +1184,7 @@ export class SideNav {
             airT = 0;
           } else return false;
         }
-        if (airT > 260) return false;
+        if (airT > 260 && me.vy <= 0) return false;
       }
       bot.step(input);
       t++;
