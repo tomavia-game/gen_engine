@@ -44,8 +44,8 @@ async function fingerprint(spec: GameSpec, env: Record<string, string>) {
  * 42ea924f41f76578): with meta.sim removed both still give the first values, and the requests did not move.
  */
 const BEFORE: Record<string, { requests: string; spec: string }> = {
-  side_emberwake: { requests: "d4161a760f9d5727", spec: "5ad8ace1a7c09a7e" },
-  top_lanternfox: { requests: "c6a17ad3f8538687", spec: "af14131a275923e8" },
+  side_emberwake: { requests: "d4161a760f9d5727", spec: "42cb629a73175c1f" },
+  top_lanternfox: { requests: "c6a17ad3f8538687", spec: "9af5a38c7dacf373" },
 };
 
 describe("elements switched off leave the pipeline unchanged", () => {

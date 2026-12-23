@@ -722,6 +722,26 @@ the dodge or move what the bots plan with are `it.todo`s that state the measured
   was never solid (contact damage does not block or push) and is not now.
 - Enemies spawn with `spawnT = FEEL.enemySpawnTime`: no contact damage, no damage taken.
 
+## What a guard sees
+
+`guard` (`ai/archetypes/guard.ts`) holds a post and fights inside its zone (`guardRange`, 3 to 6 tiles).
+Up to simulation version 3 it notices anyone in the zone with a clear line, wherever it faces, and never
+turns. From version 4 (`SIM_GUARD_VIEW`, regional games, both views; `ai/looks.ts` is the pure geometry,
+`ai/sight.ts` the state), with every number in `GUARD_VIEW` (`packages/spec/src/tuning.ts`):
+
+- It notices the player inside a cone of `half` radians each side of where it looks, in its zone, with a
+  clear line; or within `near` tiles whatever way it looks (it hears you); or when it was hurt in the last
+  `startleTicks`. Once it has noticed, it closes in, warns, strikes, recovers and gives up as before.
+- At its post it looks one way for `hold` seconds, turns at `turn` radians a second, and looks the next way.
+  The ways are read once from the world (`lookDirs`): up to `looks` directions a quarter turn apart with at
+  least `open` tiles of floor, longest first. A post with one way out glances `sway` to each side of it, so
+  the way itself is free between turns. Side view: left and right. The start of the rhythm comes from the
+  entity id; there is no random draw and no clock. Walking back to its post, it looks where it walks.
+- `EntityView.sight` carries the direction, half angle, range, hearing radius, alert state and
+  `GUARD_VIEW.rays` + 1 ray lengths, each cut by walls and by the edge of its zone, so what is drawn is what
+  is seen. Absent on every other entity and in every game before version 4.
+- A wave guard, and a guard whose custom behaviour is running, keep the old rule and show no view.
+
 ## How to add an enemy archetype
 
 1. Create `src/ai/archetypes/<id>.ts` exporting `const <id>: Archetype`:
