@@ -21,6 +21,7 @@ import { effectiveModel, jobEnv } from "./models";
 import { createTelemetryRoute } from "./telemetry";
 import { parseAnswers, parseBefore, parseFlag, parseLimit, parseMature, parseModel, parsePrompt, parseRevisionPrompt, parseShots, parseText, parseControls, parseStartControls } from "./validate";
 import { saveGameControls } from "./controls/save";
+import { groupVariants, variantGames } from "./variants/list";
 
 export const ATTEMPTS_USED =
   `This game has had the most edit attempts it allows. Edits that were not published did not use your ${REVISION_LIMITS.perGame} edits, but every attempt counts toward this limit.`;
@@ -53,6 +54,7 @@ function publicGame(g: StoredGame, revisions?: RevisionInfo, mine = false): Game
     ...(g.contentVersion !== undefined ? { contentVersion: g.contentVersion } : {}),
     ...(mine && g.check && g.check.version === g.version ? { check: g.check } : {}),
     ...(revisions ? { revisions } : {}),
+    ...(g.variant ? { variant: g.variant } : {}),
   };
 }
 
@@ -365,6 +367,11 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     return json(200, { games: games.map((g) => publicGame(g)), ...(found.length > limit && last ? { next: last.publishedAt ?? last.createdAt } : {}) });
   }
 
+  async function listVariants(): Promise<Response> {
+    const sets = groupVariants((await variantGames(storage)).map((g) => publicGame(g)));
+    return json(200, { sets });
+  }
+
   async function publishGame(id: string, request: Request, url: URL): Promise<Response> {
     const body = await readJson(request, LIMITS.json);
     const game = await storage.getGame(checkId(id));
@@ -487,6 +494,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       "telemetry/": ["POST", () => postTelemetry(request, ctx)],
       "games/:id/controls": ["POST", () => saveControls(id, request)],
       "games/:id/feedback": ["POST", () => sendFeedback(id, request, ctx)],
+      "variants/": ["GET", () => listVariants()],
       "feedback/": ["GET", () => listFeedback(request, url)],
     };
     if (parts.length > 5) throw notFound();

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 
 const ID = /^[a-z0-9]{8,32}$/;
+const SET = /^[a-z0-9][a-z0-9-]{1,22}[a-z0-9]$/;
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 export function plan(prev, next) {
@@ -13,7 +14,15 @@ export function plan(prev, next) {
     }
     return [...new Set(value)];
   };
-  const out = { delete: "", drafts: "", only: "", expect: "", republish: "", republishApply: "false", republishMark: "false", republishSim: "false" };
+  const sets = (value, what) => {
+    if (value === undefined || value === null) return [];
+    if (!Array.isArray(value) || value.some((x) => typeof x !== "string" || !SET.test(x))) {
+      errors.push(`${what} must be a list of variant set names (the folders under variants/)`);
+      return [];
+    }
+    return [...new Set(value)];
+  };
+  const out = { delete: "", drafts: "", only: "", expect: "", republish: "", republishApply: "false", republishMark: "false", republishSim: "false", variants: "", variantsApply: "false", variantsDown: "", variantsDownApply: "false" };
 
   const had = new Set(ids(prev.deleteGames, "the previous deleteGames").map(String));
   out.delete = ids(next.deleteGames, "deleteGames").filter((id) => !had.has(id)).join(",");
@@ -47,6 +56,21 @@ export function plan(prev, next) {
       if (list.length) Object.assign(out, { republish: list.join(","), republishApply: String(next.republishApply === true), republishSim: String(next.republishSim === true) });
     }
   }
+
+  let up = [];
+  if (!(same(next.publishVariants, prev.publishVariants) && same(next.publishVariantsApply, prev.publishVariantsApply))) {
+    if (next.publishVariantsApply !== undefined && typeof next.publishVariantsApply !== "boolean") errors.push("publishVariantsApply must be true or false");
+    up = next.publishVariants === "all" ? ["all"] : sets(next.publishVariants, "publishVariants");
+    if (up.length) Object.assign(out, { variants: up.join(","), variantsApply: String(next.publishVariantsApply === true) });
+  }
+  if (!(same(next.unpublishVariants, prev.unpublishVariants) && same(next.unpublishVariantsApply, prev.unpublishVariantsApply))) {
+    if (next.unpublishVariantsApply !== undefined && typeof next.unpublishVariantsApply !== "boolean") errors.push("unpublishVariantsApply must be true or false");
+    const down = sets(next.unpublishVariants, "unpublishVariants");
+    const both = down.filter((s) => up.includes(s));
+    if (down.length && up.includes("all")) errors.push('unpublishVariants does not go with publishVariants "all" in one request');
+    if (both.length) errors.push(`a set is either published or taken down in one request, not both: ${both.join(", ")}`);
+    if (down.length) Object.assign(out, { variantsDown: down.join(","), variantsDownApply: String(next.unpublishVariantsApply === true) });
+  }
   return { out, errors };
 }
 
@@ -63,6 +87,8 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop()
       process.exit(1);
     }
     for (const [k, v] of Object.entries(out)) console.log(`${k}=${v}`);
+    if (out.variants) console.log(`::notice title=Variants plan::${out.variantsApply === "true" ? "publish" : "dry run of publishing"} ${out.variants === "all" ? "every set" : out.variants}`);
+    if (out.variantsDown) console.log(`::notice title=Variants plan::${out.variantsDownApply === "true" ? "take down" : "dry run of taking down"} ${out.variantsDown}`);
     if (out.republish) console.log(`::notice title=Republish plan::${out.republish === "all" ? "check every published game" : `${out.republishApply === "true" ? "republish" : "dry run of"} ${out.republish}`}${out.republishSim === "true" ? " at the current simulation version" : ""}${out.republishMark === "true" ? ", marking each verdict" : ""}`);
   } catch (err) {
     console.log(`::error title=Bad ops request::${String(err.message).slice(0, 200)}`);

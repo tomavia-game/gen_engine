@@ -22,7 +22,10 @@ if (ids === "all" && sim) {
   process.exit(2);
 }
 const config = loadConfig(process.env);
-const rows = await republishGames({ storage: createStorage(config), pipeline: selectPipeline(config.pipeline) }, ids, { apply, env: process.env, mark, ...(sim ? { sim: "current" as const } : {}) });
+const rows = await republishGames({ storage: createStorage(config), pipeline: selectPipeline(config.pipeline) }, ids, {
+  apply, env: process.env, mark, ...(sim ? { sim: "current" as const } : {}),
+  leftOut: (n) => console.log(`::notice title=Variants left out::${n} variant ${n === 1 ? "game is" : "games are"} not part of the check of every game; their set's build proves them (variants/README.md)`),
+});
 for (const r of rows) {
   const verdict = { unchanged: "passes", would_republish: "passes with new numbers", would_repair: "passes after a code repair", republished: "republished", not_proved: "fails", skipped: "skipped" }[r.outcome];
   const withConditions = r.conditions?.length && r.outcome !== "not_proved" && r.outcome !== "skipped";
