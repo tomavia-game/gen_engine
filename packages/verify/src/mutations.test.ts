@@ -780,6 +780,23 @@ const cases: Case[] = [
     ],
   },
   {
+    name: "a written style: a long goal, a tell, a line that names everything, a speech", fixture: L,
+    mutate: (s) => {
+      s.meta.text = { voice: "plain", density: "lean" };
+      s.text.intro = ["You must find the ancient key.", "The post office shut last week."];
+      const d = s.dialogues[0]!;
+      d.nodes = ["a", "b", "c"].map((id, i) => ({ ...d.nodes[0]!, id, text: `Line ${i} is about rent.`, choices: [], do: [], next: ["b", "c", "end"][i]! }));
+      d.starts = [{ node: "a", if: [] }];
+      d.nodes[0]!.text = `Ask ${s.regions[0]!.name}, ${s.regions[1]!.name} and ${s.regions[2]!.name}.`;
+    },
+    want: [
+      { code: "text.over_limit", path: "text.intro", severity: "warn" },
+      { code: "text.tell", path: "text.intro[0]", severity: "warn" },
+      { code: "text.recites", path: "dialogues[0].nodes[0].text", severity: "warn" },
+      { code: "text.long_talk", path: "dialogues[0]", severity: "warn" },
+    ],
+  },
+  {
     name: "no goal sentence; a quest-giver who never names the place", fixture: L,
     mutate: (s) => { s.text.goal = ""; },
     want: [{ code: "text.goal_missing", path: "text.goal" }, { code: "text.quest_giver_vague", path: "dialogues[0]" }],
