@@ -10,7 +10,7 @@ import { settleRunsDry } from "./open/rundry";
 import { settleSealedTeleports } from "./open/sealed-teleport";
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
-import { RUNS_DEFAULT, SIM_DEFEND, SIM_VERSION, BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, gameVehicleWords, t5 } from "@gen/spec";
+import { RUNS_DEFAULT, SIM_DEFEND, SIM_VERSION, BOSS_HP, type FeelSpec, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, gameVehicleWords, t5 } from "@gen/spec";
 import { decidedCamera, decidedDifficulty, specMinutes, type Axes } from "../authoring/axes";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 import { CHECK_KINDS } from "../authoring/schemas";
@@ -43,6 +43,7 @@ import { oneBossPerArena } from "./bossarena";
 import { settleNamedLand } from "./placebiome";
 import { bossRushBeats, isBossRush, offerPowerAfterBosses } from "./bossrush";
 import { settleSimVersion } from "./sim";
+import { settleFeel } from "./feel";
 import { offerUpgradeAfterRooms } from "./rooms";
 import { dropDoubleTakes } from "./handovers";
 import { buildAccusation } from "./accusation";
@@ -88,6 +89,7 @@ export interface Authoring {
   elements?: boolean;
   sim?: number;
   runs?: number;
+  feel?: FeelSpec | null;
 }
 
 export interface CompileResult {
@@ -1085,7 +1087,9 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (!ow) settleGenVersion(spec as unknown as GameSpec);
   settleSimVersion(spec as unknown as GameSpec, a.sim);
   if (!ow) offerUpgradeAfterRooms(spec as unknown as GameSpec, a.axes, fix);
-  return { spec: parseSpec(spec), repairs: ctx.repairs };
+  const done = parseSpec(spec);
+  settleFeel(done, a.feel, a.axes.handling);
+  return { spec: done, repairs: ctx.repairs };
 }
 
 export function upgradePercent(stat: string, amount: number): number {
