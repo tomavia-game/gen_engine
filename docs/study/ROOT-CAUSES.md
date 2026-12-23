@@ -1986,3 +1986,12 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** the player calls `GamePlayerProps.onStart` once, when the run leaves the title screen, and the page then closes the note and the play-data card. Before that the note keeps to the top 46% of the page and scrolls.
 - **Check:** the `gallery` flow: at three window sizes a short and a long note touch nothing on the title screen; after Start no element of the page overlaps the goal card or a hint; the note stays away after a pause.
 - **Rule:** a page element laid over the player closes on `onStart` or sits outside the player's frame.
+
+### #305: purple fans of dark lines spread from every small rock and bush
+
+- **Seen in:** `pharaoh-tiles`, round F, and every outdoor top view with small clumps (`ronin-bridge` too); area renderer, 2D terrain
+- **Symptom:** each small clump sits in a dark disc or cross several tiles wide, with straight lines fanning out.
+- **Root cause:** `buildNaturalWalls` (`packages/runtime/src/render2d/terrain/top.ts`) shaded a wall mass's edge with three inward strokes up to 3.5 tiles wide. On a clump narrower than the stroke the inner side came out beyond the far edge, and the pieces at the rounded corners overlapped, so the transparent colour was laid down twice.
+- **Fix:** `drawWallRim` (`terrain/rim.ts`) fills the cells within 4, 2 and 1 cells of the mass's outer edge, each layer once, so the shade cannot leave the mass. The contact shadow south and east of a clump was there already and now shows.
+- **Check:** `terrain/rim.test.ts` triangulates what is drawn: no point off the mass, and no layer larger than the mass (all seven drawing cases fail with the strokes).
+- **Rule:** shade inside a shape is a fill of a part of that shape, never a stroke that may be wider than it.

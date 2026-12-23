@@ -11,6 +11,7 @@ import { rng } from "../../assets/hash";
 import { makeCanvas } from "../../assets/procedural";
 import { T, tileAt, type SceneCtx, type ViewRect } from "../context";
 import { flat, roundLoop, rowRuns, toShapes, traceLoops } from "./contours";
+import { drawWallRim } from "./rim";
 import { surfaceFill } from "./surfaces";
 import { naturalWallMask } from "./walls";
 import type { TerrainLight } from "./side";
@@ -436,9 +437,8 @@ function buildNaturalWalls(ctx: SceneCtx, ground: Container, sorted: Container[]
       for (const hl of s.holes) g.poly(flat(roundLoop(hl, 0.45, 4), T));
       g.cut();
     }
-    const rim = leafy ? mix(shadowCol, 0x10200c, 0.6) : shadowCol;
-    for (const [sw, a] of [[3.5, 0.12], [2, 0.14], [0.9, 0.15]] as const) g.poly(outer).stroke({ width: sw * T, color: rim, alpha: a, alignment: 1, join: "round" });
   }
+  drawWallRim(g, w, h, mask.mass, leafy ? mix(shadowCol, 0x10200c, 0.6) : shadowCol);
   ground.addChild(g);
 
   // Planting: a jittered grid, denser near the edge.
