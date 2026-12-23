@@ -1,0 +1,315 @@
+{
+ "schema": 1,
+ "id": "vector--claude-opus-5-6--20261223-4eedc74",
+ "suite": "vector",
+ "subject": {
+  "kind": "text",
+  "id": "claude-opus-5-6",
+  "label": "Claude Opus 5.6",
+  "provider": "anthropic",
+  "models": {
+   "model": "claude-opus-5-6"
+  }
+ },
+ "commit": "4eedc74baa2f6a3da4ccec8dec1cd2402ddbff63",
+ "date": "2026-12-23T17:51:00.368Z",
+ "runner": "actions",
+ "inputs": {
+  "items": [
+   "minimap_icon"
+  ],
+  "hash": "0c9888b9ac2a615933addab3c501a63b3d2d1e9f2dea47638b1e931e8635f8c6",
+  "seeds": [],
+  "code": "d66921ce5b6e43b67c352ee1aff5056bbb45be20",
+  "library": "624f58267cb2ed6b0ee8f5e689b5ebe645d229edf7d06a31c1774e6ad3efeb6d"
+ },
+ "reps": 1,
+ "spendUsd": 0.0123,
+ "seconds": 4,
+ "complete": true,
+ "items": [
+  {
+   "item": "minimap_icon",
+   "rep": 1,
+   "ok": true,
+   "seconds": 4,
+   "usd": 0.01234,
+   "metrics": {
+    "genSeconds": 3.983,
+    "dollars": 0.01234,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 629,
+    "elements": 7,
+    "pathCommands": 17,
+    "colours": 5,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.7461,
+    "nonEmpty": 1,
+    "edgeDensity": 0.7724,
+    "entropy": 5.2202,
+    "renderColours": 98,
+    "complexity": 0.7093,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-opus-5-6/minimap_icon-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><circle cx=\"64\" cy=\"64\" r=\"62\" fill=\"#030208\"/><circle cx=\"64\" cy=\"64\" r=\"53\" fill=\"#1f1245\" stroke=\"#ff3df0\" stroke-width=\"9\"/><path d=\"M47 54V43a17 17 0 0 1 34 0V54\" fill=\"none\" stroke=\"#030208\" stroke-width=\"18\" stroke-linecap=\"round\"/><path d=\"M35 50H93L98 95Q98 100 93 100H35Q30 100 30 95Z\" fill=\"#22f0ff\" stroke=\"#030208\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M47 52V43a17 17 0 0 1 34 0V52\" fill=\"none\" stroke=\"#22f0ff\" stroke-width=\"9\"/><path d=\"M48 65a16 16 0 0 0 32 0\" fill=\"none\" stroke=\"#0c071c\" stroke-width=\"9\" s…"
+  }
+ ],
+ "summary": {
+  "bytes": {
+   "mean": 629,
+   "min": 629,
+   "max": 629,
+   "n": 1,
+   "reps": 1,
+   "repMin": 629,
+   "repMax": 629,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "colours": {
+   "mean": 5,
+   "min": 5,
+   "max": 5,
+   "n": 1,
+   "reps": 1,
+   "repMin": 5,
+   "repMax": 5,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "complexity": {
+   "mean": 0.7093,
+   "min": 0.7093,
+   "max": 0.7093,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.7093,
+   "repMax": 0.7093,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "dollars": {
+   "mean": 0.01234,
+   "min": 0.01234,
+   "max": 0.01234,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.01234,
+   "repMax": 0.01234,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "edgeDensity": {
+   "mean": 0.7724,
+   "min": 0.7724,
+   "max": 0.7724,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.7724,
+   "repMax": 0.7724,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "elements": {
+   "mean": 7,
+   "min": 7,
+   "max": 7,
+   "n": 1,
+   "reps": 1,
+   "repMin": 7,
+   "repMax": 7,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "entropy": {
+   "mean": 5.2202,
+   "min": 5.2202,
+   "max": 5.2202,
+   "n": 1,
+   "reps": 1,
+   "repMin": 5.2202,
+   "repMax": 5.2202,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "genSeconds": {
+   "mean": 3.983,
+   "min": 3.983,
+   "max": 3.983,
+   "n": 1,
+   "reps": 1,
+   "repMin": 3.983,
+   "repMax": 3.983,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "insideShare": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "nonEmpty": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "ok": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "opaqueShare": {
+   "mean": 0.7461,
+   "min": 0.7461,
+   "max": 0.7461,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.7461,
+   "repMax": 0.7461,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "paletteDistance": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "parses": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "pathCommands": {
+   "mean": 17,
+   "min": 17,
+   "max": 17,
+   "n": 1,
+   "reps": 1,
+   "repMin": 17,
+   "repMax": 17,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "renderColours": {
+   "mean": 98,
+   "min": 98,
+   "max": 98,
+   "n": 1,
+   "reps": 1,
+   "repMin": 98,
+   "repMax": 98,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "renders": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "schemaValid": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "seconds": {
+   "mean": 4,
+   "min": 4,
+   "max": 4,
+   "n": 1,
+   "reps": 1,
+   "repMin": 4,
+   "repMax": 4,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "usd": {
+   "mean": 0.01234,
+   "min": 0.01234,
+   "max": 0.01234,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.01234,
+   "repMax": 0.01234,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "valid": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "validRenders": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  }
+ },
+ "notes": [],
+ "limits": [
+  "Eight briefs with three repetitions each by default: a small sample of one kind of drawing.",
+  "Validity, size and complexity are measured in code; complexity counts detail, not whether the drawing is good. How well it reads and fits the brief are judged columns.",
+  "One request per brief with no repair round: the product would not get a second try either.",
+  "A partial run: 1 of the suite's 8 items."
+ ]
+}

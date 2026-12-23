@@ -1,0 +1,318 @@
+{
+ "schema": 1,
+ "id": "vector--subq-savant-1.5--20261223-4eedc74",
+ "suite": "vector",
+ "subject": {
+  "kind": "text",
+  "id": "subq-savant-1.5",
+  "label": "SubQ Savant 1.5",
+  "provider": "subq",
+  "models": {
+   "model": "subq-savant-1.5"
+  }
+ },
+ "commit": "4eedc74baa2f6a3da4ccec8dec1cd2402ddbff63",
+ "date": "2026-12-23T17:51:03.992Z",
+ "runner": "actions",
+ "inputs": {
+  "items": [
+   "minimap_icon"
+  ],
+  "hash": "0c9888b9ac2a615933addab3c501a63b3d2d1e9f2dea47638b1e931e8635f8c6",
+  "seeds": [],
+  "code": "d66921ce5b6e43b67c352ee1aff5056bbb45be20",
+  "library": "624f58267cb2ed6b0ee8f5e689b5ebe645d229edf7d06a31c1774e6ad3efeb6d"
+ },
+ "reps": 1,
+ "spendUsd": 0.0011,
+ "usdEstimated": true,
+ "seconds": 20.4,
+ "complete": true,
+ "items": [
+  {
+   "item": "minimap_icon",
+   "rep": 1,
+   "ok": true,
+   "seconds": 20.38,
+   "usd": 0.00114,
+   "metrics": {
+    "genSeconds": 20.357,
+    "dollars": 0.001141,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 946,
+    "elements": 15,
+    "pathCommands": 4,
+    "colours": 5,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.6425,
+    "nonEmpty": 1,
+    "edgeDensity": 0.6715,
+    "entropy": 6.2282,
+    "renderColours": 106,
+    "complexity": 0.6989,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.5/minimap_icon-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"bg\" cx=\"50%\" cy=\"40%\" r=\"65%\"><stop offset=\"0%\" stop-color=\"#1f1245\"/><stop offset=\"100%\" stop-color=\"#0c071c\"/></radialGradient><linearGradient id=\"bag\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#ff3df0\"/><stop offset=\"100%\" stop-color=\"#ff3df0\" stop-opacity=\"0.7\"/></linearGradient></defs><circle cx=\"64\" cy=\"64\" r=\"55\" fill=\"#030208\"/><circle cx=\"64\" cy=\"64\" r=\"55\" fill=\"url(#bg)\" stroke=\"#22f0ff\" stroke-width=\"5\"/><circle cx=\"64\" cy=\"64\" r=\"45\" fill=\"none\" stroke=\"#ff3df0\" stroke-width=\"2\"…"
+  }
+ ],
+ "summary": {
+  "bytes": {
+   "mean": 946,
+   "min": 946,
+   "max": 946,
+   "n": 1,
+   "reps": 1,
+   "repMin": 946,
+   "repMax": 946,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "colours": {
+   "mean": 5,
+   "min": 5,
+   "max": 5,
+   "n": 1,
+   "reps": 1,
+   "repMin": 5,
+   "repMax": 5,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "complexity": {
+   "mean": 0.6989,
+   "min": 0.6989,
+   "max": 0.6989,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.6989,
+   "repMax": 0.6989,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "dollars": {
+   "mean": 0.001141,
+   "min": 0.001141,
+   "max": 0.001141,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.001141,
+   "repMax": 0.001141,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "edgeDensity": {
+   "mean": 0.6715,
+   "min": 0.6715,
+   "max": 0.6715,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.6715,
+   "repMax": 0.6715,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "elements": {
+   "mean": 15,
+   "min": 15,
+   "max": 15,
+   "n": 1,
+   "reps": 1,
+   "repMin": 15,
+   "repMax": 15,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "entropy": {
+   "mean": 6.2282,
+   "min": 6.2282,
+   "max": 6.2282,
+   "n": 1,
+   "reps": 1,
+   "repMin": 6.2282,
+   "repMax": 6.2282,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "genSeconds": {
+   "mean": 20.357,
+   "min": 20.357,
+   "max": 20.357,
+   "n": 1,
+   "reps": 1,
+   "repMin": 20.357,
+   "repMax": 20.357,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "insideShare": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "nonEmpty": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "ok": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "opaqueShare": {
+   "mean": 0.6425,
+   "min": 0.6425,
+   "max": 0.6425,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.6425,
+   "repMax": 0.6425,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "paletteDistance": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "parses": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "pathCommands": {
+   "mean": 4,
+   "min": 4,
+   "max": 4,
+   "n": 1,
+   "reps": 1,
+   "repMin": 4,
+   "repMax": 4,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "renderColours": {
+   "mean": 106,
+   "min": 106,
+   "max": 106,
+   "n": 1,
+   "reps": 1,
+   "repMin": 106,
+   "repMax": 106,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "renders": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "schemaValid": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "seconds": {
+   "mean": 20.38,
+   "min": 20.38,
+   "max": 20.38,
+   "n": 1,
+   "reps": 1,
+   "repMin": 20.38,
+   "repMax": 20.38,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "usd": {
+   "mean": 0.00114,
+   "min": 0.00114,
+   "max": 0.00114,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.00114,
+   "repMax": 0.00114,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "valid": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  },
+  "validRenders": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "59fd45bcacdc"
+  }
+ },
+ "notes": [
+  "A model in this run has no list price in the pipeline's table; its dollars are an estimate at the rates of a priced model of the same tier (image models: the library's image model)."
+ ],
+ "limits": [
+  "Eight briefs with three repetitions each by default: a small sample of one kind of drawing.",
+  "Validity, size and complexity are measured in code; complexity counts detail, not whether the drawing is good. How well it reads and fits the brief are judged columns.",
+  "One request per brief with no repair round: the product would not get a second try either.",
+  "A partial run: 1 of the suite's 8 items."
+ ]
+}

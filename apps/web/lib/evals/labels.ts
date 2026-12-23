@@ -39,5 +39,6 @@ export const TALLY_LABELS: Record<string, OutcomeLabel> = {
   issues: { label: "Issues left in what shipped", about: "Verification codes left in the shipped game's report." },
   problems: { label: "Problems the checks found", about: "Each kind of problem the library's checks or the edit measure reported." },
   verifyErrors: { label: "Verification errors of games that failed", about: "The error codes of the games that did not pass verification." },
+  degraded: { label: "Stages that fell back to defaults", about: "Each pipeline stage that fell back to code defaults or a weaker path while the game was built, by the pipeline's own notes." },
   dropped: { label: "Why picks were dropped", about: "The reason the compile step gave for each element it did not keep." },
 };

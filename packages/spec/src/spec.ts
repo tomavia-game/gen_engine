@@ -2,6 +2,7 @@ import { RUNS_MAX } from "./runs";
 import { z } from "zod";
 import { ControlsSpec } from "./controls";
 import { FeelSpec } from "./feel";
+import { TextStyle } from "./textStyle";
 import {
   ABILITIES, ACTIONS, AIM_MODES, BEATS, BIOMES, BOSS_MOVEMENT, BOSS_PATTERNS, CONDITIONS,
   ELEMENTS, EMOTES, ENEMY_ARCHETYPES, GATE_KINDS, ITEM_KINDS, LAYOUTS, LIGHTING, MUSIC_MOODS,
@@ -618,6 +619,7 @@ export const GameSpec = z.object({
     themes: z.array(z.enum(MATURE_THEMES)).optional(),
     camera: enumOf(CAMERA_MODES).optional(),
     runs: z.number().int().min(2).max(RUNS_MAX).optional(),
+    text: TextStyle.optional(),
   }),
   brief: z.object({
     loop: Text(300),

@@ -44,6 +44,8 @@ import { settleNamedLand } from "./placebiome";
 import { bossRushBeats, isBossRush, offerPowerAfterBosses } from "./bossrush";
 import { settleSimVersion } from "./sim";
 import { settleFeel } from "./feel";
+import { settleTextStyle } from "./text";
+import type { TextStyle } from "@gen/spec";
 import { offerUpgradeAfterRooms } from "./rooms";
 import { dropDoubleTakes } from "./handovers";
 import { buildAccusation } from "./accusation";
@@ -90,6 +92,7 @@ export interface Authoring {
   sim?: number;
   runs?: number;
   feel?: FeelSpec | null;
+  text?: TextStyle | null;
 }
 
 export interface CompileResult {
@@ -1086,6 +1089,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (!ow && (a.sim ?? SIM_VERSION) >= SIM_DEFEND) guardPylons(spec as unknown as GameSpec, fix);
   if (!ow) settleGenVersion(spec as unknown as GameSpec);
   settleSimVersion(spec as unknown as GameSpec, a.sim);
+  settleTextStyle(spec as unknown as GameSpec, a.text, a.axes);
   if (!ow) offerUpgradeAfterRooms(spec as unknown as GameSpec, a.axes, fix);
   const done = parseSpec(spec);
   settleFeel(done, a.feel, a.axes.handling);

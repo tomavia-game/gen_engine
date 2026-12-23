@@ -1,6 +1,8 @@
 import { useInsertionEffect, type ReactElement } from "react";
 import type { CompanionView } from "@gen/spec";
 import { useHud } from "../../context";
+import { eventLine } from "../../director";
+import { useDirector } from "../../screenText";
 import { UI_ATTR } from "../../../input/dom";
 import { COMPANION_STATE, stripOrder, timeLeftText } from "./life";
 
@@ -64,6 +66,7 @@ export function CompanionStrip({ quiet }: { quiet: boolean }): ReactElement | nu
 function EventCard({ quiet }: { quiet: boolean }): ReactElement | null {
   const { state } = useHud();
   const ev = state.open?.event;
+  const density = useDirector().density;
   if (!ev) return null;
   if (quiet) {
     return <div className="gx-chip gx-life-event is-quiet" role="timer"><time>{timeLeftText(ev.timeLeft)}</time></div>;
@@ -72,7 +75,7 @@ function EventCard({ quiet }: { quiet: boolean }): ReactElement | null {
     <div className="gx-chip gx-life-event" role="status" aria-live="polite">
       <div>
         <div className="gx-life-kind">Street event</div>
-        <p>{ev.text}</p>
+        <p>{eventLine(density, ev)}</p>
       </div>
       <time aria-label={`${Math.ceil(ev.timeLeft)} seconds left`}>{timeLeftText(ev.timeLeft)}</time>
     </div>

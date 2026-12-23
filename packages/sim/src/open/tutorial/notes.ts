@@ -69,7 +69,7 @@ export function tickNotes(g: Game, t: TutorialData): void {
     if (arrest) {
       delete c.arrested;
       const cost = arrest.cost > 0 && cur ? ` It cost you ${itemCount(knowledge(g), cur, arrest.cost)}.` : "";
-      g.emit({ t: "toast", text: `You were arrested.${cost} You kept your weapons and were let go${at ? ` at ${at}` : ""}.` });
+      g.emit({ t: "toast", text: `Arrested.${cost}${at ? ` Released at ${at}.` : ""}` });
     } else {
       const cause = t.cause && t.cause !== "-" ? `${capitalize(t.cause)} took you down. ` : "You went down. ";
       const lost = t.money - money;
@@ -87,11 +87,11 @@ export function tickNotes(g: Game, t: TutorialData): void {
     if (phase === "night" && was && (g.spec.open?.clock.nights ?? 0) > 0) {
       const foes = nightFoes(g);
       const sleep = g.spec.open?.clock.sleep ?? true;
-      const text = `Night has fallen. ${foes ? `${foes} come out` : "Danger comes out"} in the dark, away from light. Stay near lit torches or your home${sleep ? ", or sleep in a bed until morning" : ""}.`;
+      const text = `Night. ${foes ? `${foes} come out` : "Danger comes out"} in the dark. Stay near light${sleep ? " or sleep until morning" : ""}.`;
       if (!g.d.hints.includes("night_danger")) g.hint("night_danger", text);
-      else g.emit({ t: "toast", text: "Night has fallen. Stay near light." });
+      else g.emit({ t: "toast", text: "Night. Stay near light." });
     } else if (phase === "dawn" && was === "night" && (g.spec.open?.clock.nights ?? 0) > 0) {
-      g.emit({ t: "toast", text: "Morning: the night's danger is going." });
+      g.emit({ t: "toast", text: "Morning." });
     }
   }
 
@@ -99,7 +99,7 @@ export function tickNotes(g: Game, t: TutorialData): void {
   if (w !== t.wanted) {
     const law = lawName(g);
     if (t.wanted === 0 && w > 0 && t.shown !== "wanted") {
-      g.emit({ t: "toast", text: `${capitalize(law)} are after you. Get out of their sight and leave the search circle on the minimap.` });
+      g.emit({ t: "toast", text: `${capitalize(law)} are after you.` });
     } else if (w === 0 && t.wanted > 0 && g.d.playTime - c.respawnAt > 1) {
       g.emit({ t: "toast", text: `You lost ${law}.` });
     }

@@ -115,7 +115,7 @@ describe("doorways and vehicles (#91)", () => {
     const g = vehicleGame(cityVehicleSpec());
     rideAt(g, "test_horse", 40, 98);
     run(g, 1);
-    expect(howLine("step:enter", { g, name: "", driving: true })).toBe("Get off, then walk through its door to go in. The marker shows the door.");
-    expect(howLine("step:enter", { g, name: "", driving: false })).toBe("Walk through its door to go in. The marker shows the door.");
+    expect(howLine("step:enter", { g, name: "", driving: true })).toBe("Get off, then go in through its door.");
+    expect(howLine("step:enter", { g, name: "", driving: false })).toBe("Go in through its door.");
   });
 });

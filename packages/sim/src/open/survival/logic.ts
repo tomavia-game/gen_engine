@@ -43,7 +43,7 @@ export const SURVIVAL_ITEM_KINDS: Record<string, ItemKindImpl> = {
   },
   block: {
     gain: (g, item) => {
-      g.hint("block_item", `${item.name} can be placed: open build mode with {build}.`);
+      g.hint("block_item", `${item.name} can be placed: {build}.`);
       return true;
     },
   },

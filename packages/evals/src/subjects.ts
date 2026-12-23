@@ -25,7 +25,11 @@ export const SUBJECTS: SubjectDef[] = [
   text("anthropic", "claude-haiku-5-5", "Claude Haiku 5.5", "small"),
   text("anthropic", "claude-sonnet-5-5", "Claude Sonnet 5.5", "mid"),
   text("anthropic", "claude-opus-5-5", "Claude Opus 5.5", "top"),
+  text("anthropic", "claude-sonnet-5-6", "Claude Sonnet 5.6", "mid"),
+  text("anthropic", "claude-opus-5-6", "Claude Opus 5.6", "top"),
+  text("anthropic", "claude-fable-5-2", "Claude Fable 5.2", "top"),
   text("subq", "subq-savant-1.4", "SubQ Savant 1.4", "small"),
+  text("subq", "subq-savant-1.5", "SubQ Savant 1.5", "small"),
   image("gpt-image-2.6-sunburst", "GPT Image 2.6 Sunburst"),
   image("gpt-image-2.6-flare", "GPT Image 2.6 Flare"),
   image("gpt-image-2.5-sunburst", "GPT Image 2.5 Sunburst"),
@@ -35,6 +39,9 @@ export const SUBJECTS: SubjectDef[] = [
   lineup("openai", "OpenAI (Luna, 6.2 Sol, 6.2 Astra)", "openai", "openai:gpt-6-luna", "openai:gpt-6.2-sol", "openai:gpt-6.2-astra"),
   lineup("openai-next", "OpenAI (Luna, 6.1 Terra, 6.3 Astra)", "openai", "openai:gpt-6-luna", "openai:gpt-6.1-terra", "openai:gpt-6.3-astra"),
   lineup("savant", "SubQ Savant 1.4 (every role)", "subq", "subq:subq-savant-1.4", "subq:subq-savant-1.4", "subq:subq-savant-1.4", { MODEL_PRESET: "savant" }),
+  lineup("claude-next", "Claude (Haiku 5.5, Sonnet 5.6, Opus 5.6)", "anthropic", "anthropic:claude-haiku-5-5", "anthropic:claude-sonnet-5-6", "anthropic:claude-opus-5-6"),
+  lineup("claude-fable", "Claude (Haiku 5.5, Sonnet 5.6, Fable 5.2)", "anthropic", "anthropic:claude-haiku-5-5", "anthropic:claude-sonnet-5-6", "anthropic:claude-fable-5-2"),
+  lineup("savant-next", "SubQ Savant 1.5 (every role)", "subq", "subq:subq-savant-1.5", "subq:subq-savant-1.5", "subq:subq-savant-1.5", { MODEL_PRESET: "savant", MODEL_SAVANT: "subq:subq-savant-1.5" }),
 ];
 
 export function findSubject(id: string): SubjectDef {
@@ -52,6 +59,7 @@ export function billedRefs(s: SubjectDef): string[] {
 export const PRICE_STAND_INS: Record<string, string> = {
   "openai:gpt-6.1-terra": "openai:gpt-6.2-sol",
   "openai:gpt-6.3-astra": "openai:gpt-6.2-astra",
+  "subq:subq-savant-1.5": "subq:subq-savant-1.4",
 };
 
 export function applyPriceStandIns(): void {

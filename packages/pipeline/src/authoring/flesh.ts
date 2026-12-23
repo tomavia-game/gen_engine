@@ -132,7 +132,7 @@ function streetsFields(p: FleshPlan): Record<string, Sch<unknown>> {
   if (p.life?.talk) {
     f.talk = S.arr(S.obj({
       who: S.str("pedestrian id from the plan, or a kind of passer-by (\"dock worker\")"),
-      lines: S.arr(S.str("Small talk about the place or the times, under 90 chars, in their voice; never an instruction.")),
+      lines: S.arr(S.str("A few words of small talk about the place or the times; never an instruction.")),
       nerve: S.en(NERVES, "flee: runs from trouble; fight: hits back; call: phones the law"),
     }), "2-4 kinds of passer-by, each with 2-4 lines.");
   }

@@ -1,0 +1,350 @@
+{
+ "schema": 1,
+ "id": "vector--claude-sonnet-5-6--20261223-4eedc74",
+ "suite": "vector",
+ "subject": {
+  "kind": "text",
+  "id": "claude-sonnet-5-6",
+  "label": "Claude Sonnet 5.6",
+  "provider": "anthropic",
+  "models": {
+   "model": "claude-sonnet-5-6"
+  }
+ },
+ "commit": "4eedc74baa2f6a3da4ccec8dec1cd2402ddbff63",
+ "date": "2026-12-23T17:51:00.416Z",
+ "runner": "actions",
+ "inputs": {
+  "items": [
+   "minimap_icon",
+   "simple_tree"
+  ],
+  "hash": "5ddbace4e6c0915a67719ec375deb1fc452c88f32fd91a80ec423212fed51a88",
+  "seeds": [],
+  "code": "d66921ce5b6e43b67c352ee1aff5056bbb45be20",
+  "library": "624f58267cb2ed6b0ee8f5e689b5ebe645d229edf7d06a31c1774e6ad3efeb6d"
+ },
+ "reps": 1,
+ "spendUsd": 0.009,
+ "seconds": 4.8,
+ "complete": true,
+ "items": [
+  {
+   "item": "minimap_icon",
+   "rep": 1,
+   "ok": true,
+   "seconds": 2.25,
+   "usd": 0.00487,
+   "metrics": {
+    "genSeconds": 2.233,
+    "dollars": 0.00487,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 443,
+    "elements": 5,
+    "pathCommands": 9,
+    "colours": 4,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.7705,
+    "nonEmpty": 1,
+    "edgeDensity": 0.6379,
+    "entropy": 4.4317,
+    "renderColours": 65,
+    "complexity": 0.6006,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-sonnet-5-6/minimap_icon-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><circle cx=\"64\" cy=\"64\" r=\"60\" fill=\"#1f1245\" stroke=\"#030208\" stroke-width=\"6\"/><circle cx=\"64\" cy=\"64\" r=\"53\" fill=\"none\" stroke=\"#22f0ff\" stroke-width=\"8\"/><path d=\"M49 55V45C49 24 79 24 79 45V55\" fill=\"none\" stroke=\"#ff3df0\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M36 49H92L97 97H31Z\" fill=\"#ff3df0\" stroke=\"#ff3df0\" stroke-width=\"4\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "item": "simple_tree",
+   "rep": 1,
+   "ok": true,
+   "seconds": 2.54,
+   "usd": 0.00418,
+   "metrics": {
+    "genSeconds": 2.519,
+    "dollars": 0.004177,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 494,
+    "elements": 7,
+    "pathCommands": 7,
+    "colours": 4,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.56,
+    "nonEmpty": 1,
+    "edgeDensity": 0.4567,
+    "entropy": 4.269,
+    "renderColours": 34,
+    "complexity": 0.556,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-sonnet-5-6/simple_tree-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"114\" rx=\"36\" ry=\"10\" fill=\"#0f3028\" opacity=\"0.3\"/><path d=\"M54 84H74L76 112Q77 118 82 120H46Q51 118 52 112Z\" fill=\"#165a35\" stroke=\"#0f3028\" stroke-width=\"6\" stroke-linejoin=\"round\"/><circle cx=\"64\" cy=\"54\" r=\"47\" fill=\"#165a35\" stroke=\"#0f3028\" stroke-width=\"6\"/><circle cx=\"59\" cy=\"48\" r=\"36\" fill=\"#2f8a4f\"/><circle cx=\"50\" cy=\"37\" r=\"19\" fill=\"#5fae6a\"/><circle cx=\"73\" cy=\"31\" r=\"9\" fill=\"#5fae6a\"/></svg>"
+  }
+ ],
+ "summary": {
+  "bytes": {
+   "mean": 468.5,
+   "min": 443,
+   "max": 494,
+   "n": 2,
+   "reps": 1,
+   "repMin": 468.5,
+   "repMax": 468.5,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "colours": {
+   "mean": 4,
+   "min": 4,
+   "max": 4,
+   "n": 2,
+   "reps": 1,
+   "repMin": 4,
+   "repMax": 4,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "complexity": {
+   "mean": 0.5783,
+   "min": 0.556,
+   "max": 0.6006,
+   "n": 2,
+   "reps": 1,
+   "repMin": 0.5783,
+   "repMax": 0.5783,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "dollars": {
+   "mean": 0.004524,
+   "min": 0.004177,
+   "max": 0.00487,
+   "n": 2,
+   "reps": 1,
+   "repMin": 0.004524,
+   "repMax": 0.004524,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "edgeDensity": {
+   "mean": 0.5473,
+   "min": 0.4567,
+   "max": 0.6379,
+   "n": 2,
+   "reps": 1,
+   "repMin": 0.5473,
+   "repMax": 0.5473,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "elements": {
+   "mean": 6,
+   "min": 5,
+   "max": 7,
+   "n": 2,
+   "reps": 1,
+   "repMin": 6,
+   "repMax": 6,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "entropy": {
+   "mean": 4.35035,
+   "min": 4.269,
+   "max": 4.4317,
+   "n": 2,
+   "reps": 1,
+   "repMin": 4.35035,
+   "repMax": 4.35035,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "genSeconds": {
+   "mean": 2.376,
+   "min": 2.233,
+   "max": 2.519,
+   "n": 2,
+   "reps": 1,
+   "repMin": 2.376,
+   "repMax": 2.376,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "insideShare": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "nonEmpty": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "ok": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "opaqueShare": {
+   "mean": 0.66525,
+   "min": 0.56,
+   "max": 0.7705,
+   "n": 2,
+   "reps": 1,
+   "repMin": 0.66525,
+   "repMax": 0.66525,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "paletteDistance": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 2,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "parses": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "pathCommands": {
+   "mean": 8,
+   "min": 7,
+   "max": 9,
+   "n": 2,
+   "reps": 1,
+   "repMin": 8,
+   "repMax": 8,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "renderColours": {
+   "mean": 49.5,
+   "min": 34,
+   "max": 65,
+   "n": 2,
+   "reps": 1,
+   "repMin": 49.5,
+   "repMax": 49.5,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "renders": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "schemaValid": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "seconds": {
+   "mean": 2.395,
+   "min": 2.25,
+   "max": 2.54,
+   "n": 2,
+   "reps": 1,
+   "repMin": 2.395,
+   "repMax": 2.395,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "usd": {
+   "mean": 0.004525,
+   "min": 0.00418,
+   "max": 0.00487,
+   "n": 2,
+   "reps": 1,
+   "repMin": 0.004525,
+   "repMax": 0.004525,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "valid": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  },
+  "validRenders": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 2,
+   "itemsKey": "cff924784d97"
+  }
+ },
+ "notes": [
+  "Measured in 2 sittings on the same code and library; a later sitting added items and repetitions the earlier ones had not run, and nothing was run twice."
+ ],
+ "limits": [
+  "Eight briefs with three repetitions each by default: a small sample of one kind of drawing.",
+  "Validity, size and complexity are measured in code; complexity counts detail, not whether the drawing is good. How well it reads and fits the brief are judged columns.",
+  "One request per brief with no repair round: the product would not get a second try either.",
+  "A partial run: 2 of the suite's 8 items."
+ ]
+}

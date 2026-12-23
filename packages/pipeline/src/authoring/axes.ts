@@ -2,7 +2,10 @@ import {
   GENRES, OPEN_LENGTH_MINUTES, ONBOARDING_AXES, axisById, designSheet, impliedBy, isGenreId, isOpenGenre, namedSandbox, pickOnboardingQuestions, recipeFor, sheetFamily,
   type AxisId, type GenreId, type Implies, type OnboardingAxis, type SheetId, type SheetQuestion,
 } from "@gen/design";
-import { CAMERA_MODES, FEEL_MODELS, OPEN_FEATURES, PLAN_LIMITS, type CameraMode, type FeelModel, type OnboardingQuestion, type OpenFeature, type View } from "@gen/spec";
+import {
+  CAMERA_MODES, FEEL_MODELS, OPEN_FEATURES, PLAN_LIMITS, TEXT_VOICES,
+  type CameraMode, type FeelModel, type OnboardingQuestion, type OpenFeature, type TextDensity, type TextVoice, type View,
+} from "@gen/spec";
 import type { IntakeOut } from "./intake";
 import { clamp, clip, num, slug, str } from "../util/text";
 import { preferenceLines } from "../prompts/preferences";
@@ -34,6 +37,7 @@ export interface Axes {
   decided?: SheetId[];
   solitary?: boolean;
   permadeath?: boolean;
+  text?: { voice?: TextVoice; density?: Exclude<TextDensity, "full"> };
 }
 
 export interface IntakeState {
@@ -320,6 +324,8 @@ export function designChoices(state: IntakeState, answers: Record<string, string
   let handling: FeelModel | undefined;
   let size: DesignChoices["size"];
   let features: OpenFeature[] | undefined;
+  let voice: TextVoice | undefined;
+  let words: "lean" | "bare" | undefined;
   let text = "";
   const given = new Set<string>();
   const decided = new Set<SheetId>(Object.keys(state.known ?? {}).filter((k) => state.known?.[k as AxisId]) as AxisId[]);
@@ -342,6 +348,15 @@ export function designChoices(state: IntakeState, answers: Record<string, string
     }
     const opt = q.options.find((x) => x.id === ans) ?? q.options.find((x) => x.id === q.default);
     if (!opt) continue;
+    if (target === "voice" || target === "words") {
+      if (typeof ans !== "string" || ans !== opt.id || ans === q.default) continue;
+      if (target === "voice" && (TEXT_VOICES as readonly string[]).includes(opt.id)) voice = opt.id as TextVoice;
+      else if (target === "words" && (opt.id === "lean" || opt.id === "bare")) words = opt.id;
+      else continue;
+      decided.add(target);
+      picked.push({ question: q.text, kind: "one", picked: [{ label: opt.label, ...(opt.hint ? { hint: opt.hint } : {}) }] });
+      continue;
+    }
     if (isAxis(target)) choice[target] = opt.id;
     else if (target === "camera" && Object.hasOwn(CAMERA_MODES, opt.id)) camera = opt.id as CameraMode;
     else if (target === "size" && (SIZES as readonly string[]).includes(opt.id)) size = opt.id as DesignChoices["size"];
@@ -372,6 +387,7 @@ export function designChoices(state: IntakeState, answers: Record<string, string
     ...(open && size ? { size } : {}),
     ...(open && features ? { features } : {}),
     ...(note ? { notes: note } : {}),
+    ...(voice || words ? { text: { ...(voice ? { voice } : {}), ...(words ? { density: words } : {}) } } : {}),
     decided: [...decided],
   };
   return {
