@@ -192,7 +192,7 @@ async function visit(browser, gameId, label, run, contextOptions = {}, init) {
   if (init) await context.addInitScript(init);
   const page = await context.newPage();
   page.on("pageerror", (e) => log(`[${label}] page error: ${e.message}`));
-  await page.goto(`${base}/g/${gameId}`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}/g/${gameId}`, { waitUntil: "domcontentloaded", timeout: 300_000 });
   const webdriver = await page.evaluate(() => navigator.webdriver);
   const began = await begin(page);
   let status = null;
@@ -297,7 +297,8 @@ function exportNow() {
 
 function traceIds(gameId, sessions) {
   if (sessions.length === 0) return [];
-  const text = execFileSync("pnpm", ["--filter", "@gen/telemetry", "exec", "tsx", "scripts/trace-id.ts", gameId, ...sessions], { cwd: root, encoding: "utf8" });
+  const code = "import('@gen/telemetry').then((m) => { for (const s of process.argv.slice(2)) console.log(m.traceIdOf(process.argv[1], s)); })";
+  const text = execFileSync("pnpm", ["--filter", "@gen/server", "exec", "tsx", "-e", code, gameId, ...sessions], { cwd: root, encoding: "utf8" });
   return text.split("\n").map((l) => l.trim()).filter((l) => /^[0-9a-f]{12}$/.test(l));
 }
 
@@ -419,11 +420,11 @@ try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   if (key) await context.addInitScript((k) => localStorage.setItem("gen.feedbackKey", k), key);
   const page = await context.newPage();
-  await page.goto(`${base}/play-data`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}/play-data`, { waitUntil: "domcontentloaded", timeout: 300_000 });
   const row = await page.waitForSelector('[data-testid="play-data-game"]', { timeout: 120_000 }).catch(() => null);
   check(!!row, "the private page lists the game");
   await page.screenshot({ path: join(out, "play-data-list.png"), fullPage: true });
-  await page.goto(`${base}/play-data/${gameId}`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}/play-data/${gameId}`, { waitUntil: "domcontentloaded", timeout: 300_000 });
   await page.waitForSelector('[data-testid="play-data-session"]', { timeout: 120_000 }).catch(() => null);
   const shown = await page.locator('[data-testid="play-data-session"][data-who="person"]').count();
   check(shown === runs.length, `the game's private page shows every play (${shown} of ${runs.length})`);

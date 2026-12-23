@@ -117,7 +117,7 @@ function Legend() {
 
 function MapCard({ map, name }: { map: AreaMap; name: (id: string | undefined) => string }) {
   const [hover, setHover] = useState<string>();
-  const r = Math.max(map.w, map.h) / 70;
+  const r = Math.max(map.w / 180, map.h / 75);
   const counts = MARK_KINDS.map((k) => `${map.marks.filter((m) => m.kind === k).length} ${MARK_LABEL[k].toLowerCase()}`).join(" · ");
   return (
     <figure className={styles.map} data-testid="play-data-map">
@@ -419,7 +419,7 @@ export function PlayDataGame({ id }: { id: string }) {
           <Shares title="Device" record={summary.devices.device} />
           <Shares title="Input" record={summary.devices.input} />
           <Shares title="Screen" record={summary.devices.screen} />
-          <Shares title="Picture" record={summary.devices.fps} />
+          <Shares title="Frames per second" record={summary.devices.fps} />
           <Shares title="Load time" record={summary.devices.load} />
           <Shares title="Camera" record={summary.devices.camera} />
           <Shares title="Actions people gave their own keys" record={summary.devices.rebound} />
@@ -438,11 +438,14 @@ export function PlayDataGame({ id }: { id: string }) {
             </p>
           ) : null}
           {summary.lostBatches ? <p className={styles.meta}>{summary.lostBatches} reports were dropped by players' pages before they could be sent.</p> : null}
-          <ul className={`${styles.plain} ${styles.meta}`}>
-            {summary.notes.map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ul>
+          <details>
+            <summary>How to read these numbers</summary>
+            <ul className={`${styles.plain} ${styles.meta}`}>
+              {summary.notes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          </details>
         </section>
       ) : null}
     </>
