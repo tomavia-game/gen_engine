@@ -88,12 +88,12 @@ A stored game keeps what it holds. Editing a game after generation, re-verifying
 |---|---|
 | The models differ measurably and keep their character; fairness floors hold under each | `scripts/heavy.sh pnpm vitest run packages/sim/src/handling` (`FEEL_TABLE=<file>` also writes the measured table) |
 | A game without the field plays to the same state hash as before the field existed | `scripts/heavy.sh pnpm vitest run packages/verify/src/dynamic/open/feel.identity.test.ts` |
-| The bots finish every story mission and the finale of both reference worlds under every model | `GEN_OPEN_ACCEPTANCE=1 GEN_ACCEPT_FEEL=1 scripts/heavy.sh pnpm vitest run packages/verify/src/dynamic/open/open.acceptance.test.ts` |
+| The bots prove both reference worlds under every model and the rules a new game gets (`SIM_VERSION`): every story mission, the finale, the escapes and the survival ladder on every seed in `FEEL_SEEDS`; a failure lists every mission lost | `GEN_OPEN_ACCEPTANCE=1 GEN_ACCEPT_FEEL=1 scripts/heavy.sh pnpm vitest run packages/verify/src/dynamic/open/open.acceptance.test.ts` |
 | Camera, held weapon and look differ per model; a game without the field keeps the stored camera | `scripts/heavy.sh pnpm vitest run packages/runtime/src/render3d/open/feelCam.test.ts packages/runtime/src/input/feelLook.test.ts` |
 | Selection is deterministic, follows content and spreads | `scripts/heavy.sh pnpm vitest run packages/design/src/feel.test.ts packages/pipeline/src/compile/feel.test.ts` |
 | The same first-person moment under each model, as pictures and a table | `node --import tsx packages/runtime/scripts/build-open3d.ts open_saltmarrow`, then `scripts/heavy.sh --browser node packages/runtime/scripts/feel-shots.mjs --out <folder>` |
 
-The open-world bot aims down sights after a shot when the model has them (`packages/verify/src/dynamic/open/steady.ts`). It does not hop, slide or climb over on purpose, which is why no mission may need those moves.
+The open-world bot aims down sights after a shot when the model has them (`packages/verify/src/dynamic/open/steady.ts`). It does not hop, slide or climb over on purpose, which is why no mission may need those moves. Only a new game carries the field, and a new game is compiled with the current `SIM_VERSION`, so that is the version the handling proof runs under.
 
 To try a model on a game by hand: `node --import tsx packages/verify/scripts/open-playtest.ts open_saltmarrow 1 all --feel=momentum`, or the dev harness with `harnessOpen.html?game=open_saltmarrow&sim=1&camera=first&feel=momentum`.
 
