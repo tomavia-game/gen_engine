@@ -29,9 +29,9 @@
   "library": "624f58267cb2ed6b0ee8f5e689b5ebe645d229edf7d06a31c1774e6ad3efeb6d"
  },
  "reps": 3,
- "spendUsd": 0.0199,
- "seconds": 415.2,
- "complete": false,
+ "spendUsd": 0.0231,
+ "seconds": 473.8,
+ "complete": true,
  "items": [
   {
    "item": "side_emberwake",
@@ -340,6 +340,34 @@
     "playtests": "lost,won,won"
    },
    "excerpt": "offered: reload_rush, second_wind_run, final_fuse, ward, brood_husk, backpedal_barrage\npicked backpedal_barrage on fog_wisp (shooter)\npicked final_fuse on barnacle_brute (brute)\nverified: yes; control: yes"
+  },
+  {
+   "item": "stored_lighthouse_cat",
+   "rep": 3,
+   "ok": true,
+   "seconds": 58.54,
+   "usd": 0.00312,
+   "metrics": {
+    "genSeconds": 12.79,
+    "dollars": 0.003124,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 2,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 1,
+    "picksKept": 1,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 2
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won,won,won"
+   },
+   "excerpt": "offered: reload_rush, second_wind_run, final_fuse, ward, brood_husk, backpedal_barrage\npicked backpedal_barrage on fog_wisp (shooter)\npicked final_fuse on barnacle_brute (brute)\nverified: yes; control: yes"
   }
  ],
  "summary": {
@@ -347,7 +375,7 @@
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 11,
+   "n": 12,
    "reps": 3,
    "repMin": 1,
    "repMax": 1,
@@ -358,7 +386,7 @@
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 11,
+   "n": 12,
    "reps": 3,
    "repMin": 1,
    "repMax": 1,
@@ -369,7 +397,7 @@
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 11,
+   "n": 12,
    "reps": 3,
    "repMin": 0,
    "repMax": 0,
@@ -377,10 +405,10 @@
    "itemsKey": "efa5ca1e1df0"
   },
   "dollars": {
-   "mean": 0.001812,
+   "mean": 0.001922,
    "min": 0.001035,
-   "max": 0.002731,
-   "n": 11,
+   "max": 0.003124,
+   "n": 12,
    "reps": 3,
    "repMin": 0.001481,
    "repMax": 0.002344,
@@ -388,10 +416,10 @@
    "itemsKey": "efa5ca1e1df0"
   },
   "genSeconds": {
-   "mean": 10.140909,
+   "mean": 10.361667,
    "min": 4.34,
    "max": 13.85,
-   "n": 11,
+   "n": 12,
    "reps": 3,
    "repMin": 8.8075,
    "repMax": 11.9475,
@@ -402,7 +430,7 @@
    "mean": 6,
    "min": 6,
    "max": 6,
-   "n": 11,
+   "n": 12,
    "reps": 3,
    "repMin": 6,
    "repMax": 6,
@@ -413,7 +441,7 @@
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 11,
+   "n": 12,
    "reps": 3,
    "repMin": 1,
    "repMax": 1,
@@ -421,10 +449,10 @@
    "itemsKey": "efa5ca1e1df0"
   },
   "picks": {
-   "mean": 1.909091,
+   "mean": 1.916667,
    "min": 1,
    "max": 2,
-   "n": 11,
+   "n": 12,
    "reps": 3,
    "repMin": 1.75,
    "repMax": 2,
@@ -435,7 +463,7 @@
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 11,
+   "n": 12,
    "reps": 3,
    "repMin": 1,
    "repMax": 1,
@@ -443,10 +471,10 @@
    "itemsKey": "efa5ca1e1df0"
   },
   "picksProven": {
-   "mean": 1.909091,
+   "mean": 1.916667,
    "min": 1,
    "max": 2,
-   "n": 11,
+   "n": 12,
    "reps": 3,
    "repMin": 1.75,
    "repMax": 2,
@@ -457,7 +485,7 @@
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 11,
+   "n": 12,
    "reps": 3,
    "repMin": 1,
    "repMax": 1,
@@ -465,12 +493,12 @@
    "itemsKey": "efa5ca1e1df0"
   },
   "seconds": {
-   "mean": 37.737273,
+   "mean": 39.470833,
    "min": 16.05,
    "max": 112.94,
-   "n": 11,
+   "n": 12,
    "reps": 3,
-   "repMin": 21.886667,
+   "repMin": 31.05,
    "repMax": 45.56,
    "items": 4,
    "itemsKey": "efa5ca1e1df0"
@@ -479,7 +507,7 @@
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 11,
+   "n": 12,
    "reps": 3,
    "repMin": 0,
    "repMax": 0,
@@ -487,10 +515,10 @@
    "itemsKey": "efa5ca1e1df0"
   },
   "usd": {
-   "mean": 0.001813,
+   "mean": 0.001922,
    "min": 0.00103,
-   "max": 0.00273,
-   "n": 11,
+   "max": 0.00312,
+   "n": 12,
    "reps": 3,
    "repMin": 0.001482,
    "repMax": 0.002343,
@@ -501,7 +529,7 @@
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 11,
+   "n": 12,
    "reps": 3,
    "repMin": 1,
    "repMax": 1,
@@ -512,7 +540,7 @@
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 11,
+   "n": 12,
    "reps": 3,
    "repMin": 1,
    "repMax": 1,
@@ -520,7 +548,9 @@
    "itemsKey": "efa5ca1e1df0"
   }
  },
- "notes": [],
+ "notes": [
+  "Measured in 2 sittings on the same code and library; a later sitting added items and repetitions the earlier ones had not run, and nothing was run twice."
+ ],
  "limits": [
   "Four games (two hand-written fixtures and two stored generated games) with three repetitions each by default.",
   "Verification plays whole games with bots and has causes of failure other than the elements; the control game (the same answer without its picks) separates them, and only a failure the control does not share counts as unproven.",
