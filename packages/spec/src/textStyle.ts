@@ -128,7 +128,7 @@ export const TELL_MEANS: Record<TextTell, string> = {
   label: "recites a title or numbered steps instead of speaking",
   dash: "uses a dash or a semicolon",
   contrast: "uses a not-just-this-but-that turn",
-  hedge: "hedges or pads with an empty intensifier",
+  hedge: "hedges or pads with a stock phrase",
   address: "addresses the player with a stock greeting",
   exclaim: "shouts with more than one exclamation mark",
 };
@@ -142,7 +142,7 @@ const TELL_PATTERNS: Record<TextTell, RegExp> = {
   label: /^(?:[A-Z][\w'’-]*(?: [\w'’-]+){0,5}: \S|(?:first|second|third|next|then|later|finally|after that|step \d)\b[,:])|(?:[.!?] )(?:first|next|then|later|finally|after that),/i,
   dash: /—|–| - |;/,
   contrast: /\b(not just|not only|more than just|isn['’]?t just|is not just|not merely|no mere)\b/i,
-  hedge: /\b(perhaps|it seems|you (?:may|might) (?:want|wish|be able)|of course|indeed|truly|very|really|quite|simply|certainly|surely|rather|somewhat|as you know|needless to say|to be honest)\b/i,
+  hedge: /\b(perhaps|it seems|you (?:may|might) (?:want|wish|be able)|of course|indeed|truly|certainly|surely|as you know|needless to say|to be honest)\b/i,
   address: /(?:^|[.!?] )(?:greetings|welcome|ah|oh|well,? well|hail|hello there|hey there|ahoy|psst|listen up|listen well)\b|\b(?:travell?er|adventurer|stranger|wanderer|young one|little one|my friend|dear (?:friend|child|one))\b/i,
   exclaim: /!.*!/,
 };

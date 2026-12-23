@@ -9,3 +9,4 @@ export * from "./onboarding";
 export * from "./reference";
 export * from "./open";
 export * from "./elements";
+export * from "./voices";
