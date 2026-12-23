@@ -78,7 +78,7 @@ export function visible(spec: GameSpec, state: SimState, d: Director): Shown[] {
   if (s.tracker) tracker(s.tracker, "tracker");
   s.side.forEach((t, i) => tracker(t, `side${i}`));
   const q = s.tracker ? state.quests.find((x) => x.id === s.tracker!.quest) : undefined;
-  for (const f of q?.fails ?? []) add("tracker.fail", f);
+  for (const f of s.tracker?.fails ?? []) add("tracker.fail", f);
   if (s.card) {
     if (s.card.kind === "briefing") {
       add("card", `Your goal. ${goalText(spec)}`);
@@ -92,7 +92,7 @@ export function visible(spec: GameSpec, state: SimState, d: Director): Shown[] {
   const o = state.open;
   if (o) {
     add("call", o.call ? `${o.call.name}: ${o.call.text}` : "");
-    add("event", o.event?.text);
+    add("event", s.event ?? "");
     const noMission = !q;
     const jobs = o.markers?.some((m) => m.icon === "story" || m.icon === "finale" || m.icon === "side" || m.icon === "activity");
     if (noMission && jobs && (s.density === "full" || s.pulse)) add("tip", "Coloured markers on the map are jobs. To see them all, open the map.");

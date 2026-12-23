@@ -204,9 +204,9 @@ function MissionCard({ q }: { q: QuestView }): ReactElement {
           <OwIcon name="timer" />{timer}
         </div>
       ) : null}
-      {q.fails?.length ? (
+      {(t ? t.fails : q.fails ?? []).length ? (
         <ul className="gx-ow-fails" aria-label="The mission fails if you break these">
-          {q.fails.map((f) => <li key={f}><OwIcon name="warn" />{f}</li>)}
+          {(t ? t.fails : q.fails ?? []).map((f) => <li key={f}><OwIcon name="warn" />{f}</li>)}
         </ul>
       ) : null}
       {step?.detour && (!t || t.next) ? (

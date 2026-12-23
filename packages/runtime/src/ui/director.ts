@@ -1,5 +1,5 @@
 import {
-  ABILITIES, MESSAGE_POLICY, TICK_HZ, textStyleOf,
+  ABILITIES, MESSAGE_POLICY, TICK_HZ, splitSentences, textStyleOf,
   type GameSpec, type MessagePolicy, type ObjectiveTarget, type QuestView, type SimEvent, type SimState, type TextDensity,
 } from "@gen/spec";
 import { LANES, Notices, type Lane, type Notice, type NoticeInput } from "./notices";
@@ -21,6 +21,7 @@ export interface TrackerText {
   main: boolean;
   detour: boolean;
   tips: boolean;
+  fails: string[];
   timeLeft?: number;
   target: ObjectiveTarget | null;
 }
@@ -41,9 +42,29 @@ export interface ScreenText {
   hint: Notice | null;
   bark: Notice | null;
   lesson: LessonText | null;
+  event: string | null;
   stall: 0 | 1 | 2;
   pulse: boolean;
   intro: string[];
+}
+
+const EVENT_LINE: Record<string, (text: string) => string> = {
+  trader: (t) => {
+    const m = /selling (.+?), which/.exec(t);
+    return m ? `Trader nearby: ${m[1]}` : "Trader nearby";
+  },
+  mugging: () => "Robbery nearby",
+  ambush: (t) => {
+    const m = /^(.+?) are closing in/.exec(t);
+    return m ? `${m[1]} closing in` : "Ambush";
+  },
+  stranded: (t) => (/^Take them to/.test(t) ? t.split(/[,.]/)[0]! : "Someone needs a ride"),
+  supply_drop: () => "Supply crate down",
+};
+
+export function eventLine(density: TextDensity, ev: { kind: string; text: string }): string {
+  if (density === "full") return ev.text;
+  return EVENT_LINE[ev.kind]?.(ev.text) ?? splitSentences(ev.text)[0] ?? ev.text;
 }
 
 export interface LearnedStore {
@@ -104,7 +125,9 @@ const FX_FOR: Record<string, string> = {
 };
 
 const BUSY_SECONDS = 4;
+const SHOWN_FAIL = /^(Finish before the time runs out|Do not get knocked out( or arrested)?)$/;
 const LESSON_READ = 3;
+const LESSON_SHOWN = 10;
 const START_QUIET_SECONDS = 2;
 const PICKUP_COST = 1 / 3;
 const DEBT = -3;
@@ -155,8 +178,8 @@ export class Director {
   private lessonAbout = "";
   private lessonT = 0;
   private lessonOn = false;
-  private lessonSeen = 0;
-  private lessonCut = false;
+  private readonly lessonSeen = new Map<string, number>();
+  private readonly lessonCut = new Set<string>();
   private readonly practised = new Set<string>();
 
   constructor(init: DirectorInit) {
@@ -244,6 +267,8 @@ export class Director {
     this.level = 0;
     this.lessonAbout = "";
     this.lessonOn = false;
+    this.lessonSeen.clear();
+    this.lessonCut.clear();
     this.practised.clear();
   }
 
@@ -272,7 +297,9 @@ export class Director {
 
   private filter(state: SimState, events: readonly SimEvent[], t: number, now: number): SimEvent[] {
     const out: SimEvent[] = [];
+    const checkpoint = events.some((e) => e.t === "checkpoint");
     for (const e of events) {
+      if (e.t === "toast" && checkpoint && e.text === "Game saved") continue;
       if (e.t === "quest") {
         this.notices.questFlash[e.quest] = now;
         const card = this.questCard(state, e, t);
@@ -369,6 +396,7 @@ export class Director {
       else if (e.t === "block" && e.state === "placed") this.practised.add("build");
       else if (e.t === "craft") this.practised.add("craft");
       else if (e.t === "dialogue" && e.state === "open") this.practised.add("interact");
+      else if (e.t === "wanted" && e.level === 0 && e.from > 0) this.practised.add("wanted");
     }
     if (state.open?.vehicle) this.practised.add("drive").add("interact");
     if (state.open?.menu === "map") this.practised.add("map");
@@ -378,15 +406,17 @@ export class Director {
     if (about !== this.lessonAbout) {
       this.lessonAbout = about;
       this.lessonT = t;
-      this.lessonSeen = 0;
-      this.lessonCut = false;
     }
     if (about && this.practised.has(about)) this.learned.add(`lesson:${about}`);
-    const open = !!about && state.mode === "playing" && !this.lessonCut && !this.learned.has(`lesson:${about}`)
+    const seen = this.lessonSeen.get(about) ?? 0;
+    const open = !!about && state.mode === "playing" && !this.lessonCut.has(about) && !this.learned.has(`lesson:${about}`)
       && t - this.lessonT >= this.policy.hintDelay && (this.policy.ambient || this.level >= 1);
     const on = open && !this.instructing();
-    if (this.lessonOn && open && !on && this.lessonSeen >= LESSON_READ) this.lessonCut = true;
-    if (on) this.lessonSeen += dt;
+    if (this.lessonOn && open && !on && seen >= LESSON_READ) this.lessonCut.add(about);
+    if (on) {
+      this.lessonSeen.set(about, seen + dt);
+      if (seen + dt >= LESSON_SHOWN) this.lessonCut.add(about);
+    }
     this.lessonOn = on;
   }
 
@@ -468,6 +498,7 @@ export class Director {
       main: q ? q.main : true,
       detour,
       tips: this.full || this.lineUp(),
+      fails: this.full ? q?.fails ?? [] : (q?.fails ?? []).filter((f) => !SHOWN_FAIL.test(f)),
       ...(q?.timeLeft !== undefined ? { timeLeft: q.timeLeft } : {}),
       target: step?.target ?? q?.target ?? null,
     };
@@ -488,6 +519,7 @@ export class Director {
       hint: n.laneHeld("hint") ? null : n.visible("hint")[0] ?? null,
       bark: n.visible("bark")[0] ?? null,
       lesson: l && this.lessonShown(state, t) ? { about: l.about, text: l.text, step: l.step, of: this.full ? l.of : 0 } : null,
+      event: state.open?.event ? eventLine(this.density, state.open.event) : null,
       stall: this.lineUp() ? 2 : this.level,
       pulse: this.pulsing,
       intro: introLines(this.spec, this.policy.introLines),

@@ -127,7 +127,9 @@ export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], 
         }
         break;
       case "clock":
-        if (e.phase === "dusk" && (spec.open.clock.nights ?? 0) > 0) notices.push("minor", { key: "dusk", title: lean ? "Night is coming. Find light." : "Night is coming. Get to light or shelter, or sleep in a bed." });
+        if (e.phase === "dusk" && (spec.open.clock.nights ?? 0) > 0) {
+          if (!lean) notices.push("minor", { key: "dusk", title: "Night is coming. Get to light or shelter, or sleep in a bed." });
+        }
         else if (e.phase === "night" && (spec.open.clock.nights ?? 0) > 0) notices.push("minor", { key: "night", title: lean ? "Night" : "Night has fallen. Stay near light." });
         else if (e.phase === "dawn" && (spec.open.clock.nights ?? 0) > 0) notices.push("minor", { key: "dawn", title: lean ? `Day ${e.day}` : `Day ${e.day} begins`, tone: "good" });
         break;

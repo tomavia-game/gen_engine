@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MESSAGE_POLICY, TICK_HZ, type GameSpec, type GuideView, type QuestView, type SimEvent, type SimState, type TextDensity } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
-import { Director, memoryLearned, type LearnedStore } from "./director";
+import { Director, eventLine, memoryLearned, type LearnedStore } from "./director";
 import { Notices } from "./notices";
 import { handleOpenEvents } from "./open/status";
 
@@ -23,11 +23,12 @@ interface World {
   guide: GuideView | null;
   quests: QuestView[];
   tutorial: { about: string; text: string; step: number; of: number } | null;
+  event: { kind: string; text: string; x: number; y: number; timeLeft: number } | null;
   open: boolean;
 }
 
 function world(over: Partial<World> = {}): World {
-  return { t: 0, ms: 1000, px: 0, py: 0, vx: 0, mode: "playing", guide: null, quests: [], tutorial: null, open: false, ...over };
+  return { t: 0, ms: 1000, px: 0, py: 0, vx: 0, mode: "playing", guide: null, quests: [], tutorial: null, event: null, open: false, ...over };
 }
 
 function stateOf(w: World): SimState {
@@ -36,7 +37,7 @@ function stateOf(w: World): SimState {
     entities: [{ id: 1, x: w.px, y: w.py, vx: w.vx, vy: 0 }],
     player: { entity: 1, weapons: { primary: "sword", secondary: "", special: "" }, inventory: {}, abilities: [] },
     quests: w.quests, guide: w.guide, boss: null, wave: null, dialogue: null,
-    ...(w.open ? { open: { tutorial: w.tutorial, markers: [] } } : {}),
+    ...(w.open ? { open: { tutorial: w.tutorial, markers: [], event: w.event } } : {}),
   } as unknown as SimState;
 }
 
@@ -448,6 +449,20 @@ describe("director: tutorial steps", () => {
     expect(r.screen().lesson).not.toBeNull();
   });
 
+  it("a step that has been on screen ten seconds in all is not drawn again", () => {
+    const r = rig(city, "lean");
+    r.w.tutorial = lesson;
+    r.run(MESSAGE_POLICY.lean.hintDelay + 5);
+    expect(r.screen().lesson).not.toBeNull();
+    r.w.tutorial = null;
+    r.run(2);
+    r.w.tutorial = lesson;
+    r.run(MESSAGE_POLICY.lean.hintDelay + 4);
+    expect(r.screen().lesson).not.toBeNull();
+    r.run(3);
+    expect(r.screen().lesson).toBeNull();
+  });
+
   it("bare draws no step until the player stalls", () => {
     const r = rig(city, "bare");
     r.w.guide = guide();
@@ -463,6 +478,58 @@ describe("director: tutorial steps", () => {
     r.w.tutorial = lesson;
     r.run(0.1);
     expect(r.screen().lesson).toMatchObject({ step: 2, of: 7 });
+  });
+});
+
+describe("director: one line for one thing", () => {
+  it("a save at a checkpoint is one chip", () => {
+    const r = rig(city, "lean");
+    r.run(0.5, [{ t: "checkpoint", x: 0, y: 0 }, toast("Game saved")]);
+    expect(r.titles("minor")).toEqual(["Checkpoint reached"]);
+  });
+
+  it("losing the law once is the lesson about the law", () => {
+    const learned = memoryLearned();
+    const r = rig(city, "lean", learned);
+    r.run(1, [{ t: "wanted", level: 0, from: 2 }]);
+    r.w.tutorial = { about: "wanted", text: "Break their line of sight and leave the search circle.", step: 6, of: 6 };
+    r.run(MESSAGE_POLICY.lean.hintDelay + 2);
+    expect(r.screen().lesson).toBeNull();
+    expect(learned.has("lesson:wanted")).toBe(true);
+  });
+});
+
+describe("director: fail conditions on the tracker", () => {
+  const fails = ["Finish before the time runs out", "Do not get knocked out or arrested", "Keep the Ranch Horse in one piece"];
+
+  it("below full density only the ones the screen does not already show are listed", () => {
+    for (const [density, want] of [["full", fails], ["lean", [fails[2]]], ["bare", [fails[2]]]] as const) {
+      const r = rig(city, density);
+      r.w.quests = [quest({ fails, timeLeft: 40 })];
+      r.w.guide = guide();
+      r.run(0.1);
+      expect(r.screen().tracker?.fails, density).toEqual(want);
+    }
+  });
+});
+
+describe("director: street events", () => {
+  const trader = { kind: "trader", text: "A trader has stopped to the southeast, in the Mesa Ranches selling Canteen, which no shop sells. Go and buy one before they move on." };
+
+  it("lean and bare name the event in a few words; full shows the sentence", () => {
+    expect(eventLine("full", trader)).toBe(trader.text);
+    expect(eventLine("lean", trader)).toBe("Trader nearby: Canteen");
+    expect(eventLine("bare", { kind: "ambush", text: "Rattler Bandits are closing in to the north. Fight them off or get away." })).toBe("Rattler Bandits closing in");
+    expect(eventLine("lean", { kind: "stranded", text: "Take them to the Old Mill, southeast, in Mesa Ranches. They pay when you get there." })).toBe("Take them to the Old Mill");
+    expect(eventLine("lean", { kind: "stranded", text: "Someone to the north needs to get to the Old Mill. Go to them and offer to take them there." })).toBe("Someone needs a ride");
+    expect(eventLine("lean", { kind: "new_kind", text: "A crowd has gathered. Go and look." })).toBe("A crowd has gathered.");
+  });
+
+  it("the screen carries the line", () => {
+    const r = rig(city, "lean");
+    r.w.event = { ...trader, x: 0, y: 0, timeLeft: 30 };
+    r.run(0.1);
+    expect(r.screen().event).toBe("Trader nearby: Canteen");
   });
 });
 
