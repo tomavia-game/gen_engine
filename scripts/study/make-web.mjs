@@ -37,7 +37,7 @@ import { createRequire } from "node:module";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { apiBase, checkpoint, pace } from "./site.mjs";
+import { apiBase, checkpoint, pace, watchBlockedFiles } from "./site.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -245,14 +245,20 @@ const finish = async (code) => {
 };
 
 // 1. The home page: the prompt, the access code, the model switch.
-try {
-  await checkpoint(page, await page.goto(site + "/", { waitUntil: "domcontentloaded", timeout: 60_000 }));
-} catch (e) {
+const stopIfFilesBlocked = watchBlockedFiles(page);
+const stopAtCheckpoint = async (e) => {
   state.error = e.message;
   state.checkpoint = true;
   log(e.message);
   await snap("checkpoint");
   await finish(e.exit ?? 1);
+};
+try {
+  await checkpoint(page, await page.goto(site + "/", { waitUntil: "domcontentloaded", timeout: 60_000 }));
+  await page.waitForLoadState("load", { timeout: 60_000 });
+  stopIfFilesBlocked();
+} catch (e) {
+  await stopAtCheckpoint(e);
 }
 await page.locator("textarea").first().waitFor({ timeout: 30_000 });
 // A fill before React hydrates stays in the box but never reaches the form's state (seen on a cold
@@ -273,7 +279,12 @@ const fillKept = async (loc, value, counted) => {
   }
   return false;
 };
-if (!(await fillKept(page.locator("textarea").first(), cfg.prompt, true))) log("warning: the prompt box did not keep the prompt");
+if (!(await fillKept(page.locator("textarea").first(), cfg.prompt, true))) {
+  try { stopIfFilesBlocked(); } catch (e) { await stopAtCheckpoint(e); }
+  log("the prompt box did not keep the prompt: the page never became interactive; stopping before a slot is spent");
+  await snap("home-dead");
+  await finish(1);
+}
 const code = page.locator('input[name="accessCode"]');
 if (await code.count()) await fillKept(code, accessCode);
 const sw = page.locator('button[role="switch"]');
