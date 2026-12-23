@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseSpec, PROPERTY, type GameSpec, type Issue } from "@gen/spec";
+import { GEN_PEOPLE_SEEN, parseSpec, PROPERTY, type GameSpec, type Issue } from "@gen/spec";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkWorld } from "@gen/worldgen";
 import { CODES } from "../codes";
@@ -47,6 +47,29 @@ function beaconGate(n: number): GameSpec {
   s.objects[0]!.gate = { kind: "items", ref: "beacon_key", n };
   return s;
 }
+
+describe("world stage: people the player must find (#316)", () => {
+  const ronin = () => parseSpec((JSON.parse(readFileSync(join(examples, "../../../docs/study/2026-12-23/bundles/ronin-bridge.json"), "utf8")) as { spec: unknown }).spec);
+  const hiddenIn = (world: ReturnType<typeof buildWorld>, gen?: number) => {
+    const s = ronin();
+    if (gen) s.meta.gen = gen;
+    return note(checkWorldCounts(s, world, { fix: false }).issues).filter((i) => i.code === "world.person_hidden");
+  };
+
+  it("is an error for a game of generator version 3 and silent for a stored one", () => {
+    const published = buildWorld(ronin());
+    const found = hiddenIn(published, GEN_PEOPLE_SEEN);
+    for (const name of ["Fumi", "Tomoe", "Jiro"]) expect(found.some((i) => i.message.includes(name)), name).toBe(true);
+    expect(found.every((i) => i.severity === "error")).toBe(true);
+    expect(hiddenIn(published)).toEqual([]);
+  });
+
+  it("finds nobody hidden in the same game built at version 3", () => {
+    const s = ronin();
+    s.meta.gen = GEN_PEOPLE_SEEN;
+    expect(hiddenIn(buildWorld(s), GEN_PEOPLE_SEEN)).toEqual([]);
+  });
+});
 
 describe("world stage: count logic on controlled specs", () => {
   it("too few copies for a gate: a small shortfall is lowered, a large one is an error (and static agrees)", () => {

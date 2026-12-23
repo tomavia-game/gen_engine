@@ -8,6 +8,7 @@ export { checkWorld, checkArea, progress, type CheckIssue, type CheckReport } fr
 export { renderAscii, renderPpm } from "./preview";
 export { checkOpenWorld, unlockedDistricts, type OpenCheckReport, type SupplyCount } from "./check/open";
 export { renderOpenPpm } from "./open/preview";
+export { hiddenPeople, peopleAway, type HiddenPerson } from "./top/people";
 export { planWorld, type WorldPlan, type RegionPlan } from "./plan";
 export { jumper, canJump, SAFE } from "./physics";
 export { enemyFloor, type EnemyFloor } from "./density";

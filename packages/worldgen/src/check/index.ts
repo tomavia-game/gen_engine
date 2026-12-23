@@ -22,11 +22,12 @@ import { objectType, platesReached } from "../top/push";
 import { sideInSolid, sideReach, sideTouch, type Reach } from "./side";
 import { topInSolid, topReach, topTouch } from "./top";
 import { checkOpenWorldAll } from "./open";
+import { hiddenPeople, peopleAt, peopleAway, peopleSeen } from "../top/people";
 
 export interface CheckIssue {
   area: string;
   /** "seal", "road", "door" and "supply" come from the open-world check (check/open.ts). */
-  kind: "size" | "in_solid" | "unreachable" | "missing_anchor" | "exit" | "start" | "seal" | "road" | "door" | "supply";
+  kind: "size" | "in_solid" | "unreachable" | "missing_anchor" | "exit" | "start" | "seal" | "road" | "door" | "supply" | "hidden" | "away";
   what: string;
 }
 export interface CheckReport {
@@ -74,8 +75,19 @@ export function checkWorld(spec: GameSpec, world: BuiltWorld): CheckReport {
     if (!area) { issues.push({ area: r.id, kind: "missing_anchor", what: "no area for region" }); continue; }
     issues.push(...staticIssues(spec, world, area, plan.regions.get(r.id)!));
     issues.push(...reachIssues(spec, area, prog));
+    issues.push(...peopleIssues(spec, area));
   }
   return { ok: issues.length === 0, issues };
+}
+
+function peopleIssues(spec: GameSpec, area: Area): CheckIssue[] {
+  const name = (id: string) => spec.npcs.find((n) => n.id === id)?.name ?? id;
+  const hidden = peopleSeen(spec) ? hiddenPeople(area, spec) : [];
+  const away = peopleAt(spec) ? peopleAway(area, spec) : [];
+  return [
+    ...hidden.map((p): CheckIssue => ({ area: area.id, kind: "hidden", what: `${name(p.spawn.ref)} at ${p.spawn.x},${p.spawn.y} is ${Math.round(p.share * 100)}% covered by ${[...new Set(p.by)].join(", ")}` })),
+    ...away.map((p): CheckIssue => ({ area: area.id, kind: "away", what: `${name(p.spawn.ref)} stands ${Math.round(p.tiles)} tiles from ${p.at}, the place the game names` })),
+  ];
 }
 
 /** Issues for one area, under the progression of the whole world. */

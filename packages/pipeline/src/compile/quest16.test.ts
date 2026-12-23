@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GEN_ONE_COPY, QUEST_STAGES_MAX, SIM_VERSION } from "@gen/spec";
+import { GEN_PEOPLE_SEEN, QUEST_STAGES_MAX, SIM_VERSION } from "@gen/spec";
 import { buildWorld } from "@gen/worldgen";
 import { verify } from "@gen/verify";
 import { sixteen } from "./sixteen";
@@ -32,7 +32,7 @@ describe("a quest of sixteen stages", () => {
     expect(now.meta.sim).toBe(SIM_VERSION);
     expect(stored.meta.sim).toBeUndefined();
     delete now.meta.sim;
-    expect(now.meta.gen).toBe(GEN_ONE_COPY);
+    expect(now.meta.gen).toBe(GEN_PEOPLE_SEEN);
     expect(stored.meta.gen).toBeUndefined();
     delete now.meta.gen;
     expect(stored).toEqual(now);

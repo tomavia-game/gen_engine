@@ -1949,3 +1949,21 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** `opensSecrets` (`packages/worldgen/src/breaking.ts`), from generator version 3 (`GEN_OPEN_SECRETS`): a hero whose starting kit breaks nothing gets a passable screen of bushes or hangings.
 - **Check:** `world.item_sealed` (`packages/verify/src/placement.ts`; `placement.test.ts`), `packages/worldgen/src/single.test.ts`.
 - **Rule:** a barrier is only a secret for a hero who can open it; reach is asked for this hero, not for heroes in general.
+### #316: people the player must find were drawn behind houses, stalls and a brazier
+
+- **Seen in:** `ronin-bridge` (Red Maple Pass), round F, seed 1356509552; area worldgen, regional top view
+- **Symptom:** Fumi, Tomoe the smith and Jiro could not be seen; only the "Talk to" prompt gave them away. The check finds Elder Sato covered as well.
+- **Root cause:** nothing in the generator compared a person's place with the pictures around it. A house south of its street has its door on the north edge, and its picture is anchored at the south edge and drawn upward over the door and the person before it. A landmark's picture was drawn over the lot's own house, a shop's stall about a tile from the shopkeeper, and a checkpoint's second brazier on the tile later given to Jiro.
+- **Fix:** generator version 3 (`GEN_PEOPLE_SEEN`): in a town people get a door in view, one building per lot, the stall clear of the shopkeeper; in every regional top layout `showPeople` (`packages/worldgen/src/top/people.ts`) removes dressing that hides a person and moves a person a building or an object hides.
+- **Check:** `hidden` in `checkWorld`, the error `world.person_hidden` in verify; `packages/worldgen/src/top/people.test.ts` (fails on this bundle's published world for all three, passes on six seeds at version 3 and on 24 synthetic specs per top layout) and `packages/verify/src/dynamic/world.test.ts`.
+- **Rule:** a place given to a person is judged by what is drawn in front of it, not only by whether it can be walked to.
+- **Not covered:** stored games keep their worlds. Open worlds are not checked: measured by the same rule, people in garages and at some doors there are covered too.
+
+### #318: "Jiro is at the Second Bridge", and Jiro stood 50 tiles away
+
+- **Seen in:** `ronin-bridge`, round F; area worldgen, regional top view
+- **Symptom:** the quest, Fumi's lines and the letter name the Second Bridge; nobody is there, and Jiro stands in the far east of the map.
+- **Root cause:** `planHosts` (`packages/worldgen/src/hosts.ts`) placed a person at their own `npc` beat and used `npc.at` only when the landmark had no beat of its own.
+- **Fix:** generator version 3 (`GEN_PEOPLE_AT`): the person joins the landmark's beat, unless a key door, a gated door, a puzzle or a boss lies on the way there. The beat left empty stays a calm place.
+- **Check:** `people.test.ts` (over 40 tiles as published, under 4 at version 3; a key door, a puzzle or a boss between keeps the person before it); `packages/pipeline/src/compile/hotel-w4-c.test.ts` (the bot could not reach a person moved past a puzzle); `away` in `checkWorld`, reported as the warning `world.check`.
+- **Rule:** where the spec names a place for a person, the world puts them there; where it cannot, the check says so.

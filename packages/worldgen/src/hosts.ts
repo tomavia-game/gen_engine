@@ -11,6 +11,7 @@
 import { slot, type GameSpec, type Npc, type Spawn, type WorldObject } from "@gen/spec";
 import type { AreaBuilder, SpawnProps } from "./canvas";
 import type { Content } from "./content";
+import { peopleAt } from "./top/people";
 
 export interface HostSet {
   landmarks: string[];
@@ -74,6 +75,8 @@ export function planHosts(spec: GameSpec, content: Content, view: "side" | "top"
     }
   });
 
+  if (view === "top" && peopleAt(spec)) standAtLandmarks(spec, content, byBeat, lmHost);
+
   for (const o of content.objectsHere()) {
     if (placedObj.has(o.id)) continue;
     const isGateDoor = o.type === "door" && !!o.gate;
@@ -122,8 +125,24 @@ export function planHosts(spec: GameSpec, content: Content, view: "side" | "top"
     if (signs.length) extras.push({ kind: "objects", before: Math.min(1, endIdx), hosts: { landmarks: [], npcs: [], objects: signs.map((o) => o.id) } });
     if (others.length) extras.push({ kind: "objects", before: Math.max(1, Math.floor(endIdx / 2)), hosts: { landmarks: [], npcs: [], objects: others.map((o) => o.id) } });
   }
-  void view;
   return { byBeat, extras, doorOfBeat };
+}
+
+function standAtLandmarks(spec: GameSpec, content: Content, byBeat: HostSet[], lmHost: Map<string, number>): void {
+  const beats = content.region.beats;
+  const gated = content.objectsHere().filter((o) => o.type === "door" && !!o.gate && !beats.some((b) => b.beat === "key_door" && b.ref === o.id));
+  const shutBetween = (from: number, to: number) =>
+    beats.some((b, k) => k > from && k <= to && (b.beat === "key_door" || b.beat === "puzzle" || b.beat === "boss"))
+    || gated.some((o) => { const k = lmHost.get(o.at); return k !== undefined && k >= from && k < to; });
+  byBeat.forEach((hosts, i) => {
+    for (const id of [...hosts.npcs]) {
+      const at = spec.npcs.find((n) => n.id === id)?.at;
+      const to = at ? lmHost.get(at) : undefined;
+      if (to === undefined || to < 0 || to === i || shutBetween(i, to)) continue;
+      hosts.npcs.splice(hosts.npcs.indexOf(id), 1);
+      byBeat[to]!.npcs.push(id);
+    }
+  });
 }
 
 /** Props for a spawn of a spec object. */

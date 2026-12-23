@@ -868,6 +868,8 @@ export const GEN_ARENA_PYLONS = 2;
 export const GEN_SIEGE = 2;
 export const GEN_ONE_COPY = 3;
 export const GEN_OPEN_SECRETS = 3;
+export const GEN_PEOPLE_SEEN = 3;
+export const GEN_PEOPLE_AT = 3;
 
 /**
  * The current simulation version (meta.sim), the twin of GEN_VERSION for the rules a game is played by.

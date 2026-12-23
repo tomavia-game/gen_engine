@@ -19,6 +19,7 @@ import { buildTopChambers } from "./top/chambers";
 import { buildTopTown } from "./top/town";
 import { buildOpenWorld } from "./open";
 import { settlePushBlocks } from "./top/push";
+import { peopleSeen, showPeople } from "./top/people";
 import { buildTopInterior } from "./open/interior";
 import { keepOneCopy } from "./single";
 
@@ -49,6 +50,7 @@ export function buildWorld(spec: GameSpec, seed: number = spec.meta.seed): Built
     const info = { ...areaInfo(spec, plan), layout };
     const rng = new Rng(hashSeed(seed >>> 0, "region", region.id));
     const area = GENERATORS[layout]!({ spec, world, plan, rng, info });
+    if (peopleSeen(spec)) showPeople(area, spec);
     // Every push block can reach a plate from where it starts (the sim returns stuck blocks there).
     settlePushBlocks(area, spec);
     ensureAnchors(area, plan.incoming, plan.from, region.id === world.ordered[0]!.region.id);
