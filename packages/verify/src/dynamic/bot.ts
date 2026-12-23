@@ -927,6 +927,12 @@ export class Bot {
       for (const foe of this.side ? hidden : hidden.slice(0, 1)) {
         const dr = this.driveInRoom(foe, 0.6);
         if (this.side && dr.kind === "acted") return null;
+        if (this.side && dr.kind === "arrived") {
+          const beat = st.tick % 60;
+          const buttons = (beat < 24 ? Button.Jump : 0) | (beat % 12 === 0 ? Button.Attack : 0);
+          this.step(Combat.merge(this.withPresses({ ...NO_INPUT, moveX: Math.sign(foe.x - me.x) * 0.25, buttons }), fight, this.side));
+          return null;
+        }
         if (dr.kind === "move") {
           this.step(Combat.merge(this.withPresses({ ...dr.input, buttons: dr.input.buttons | ((st.tick & 15) === 0 ? Button.Attack : 0) }), fight, this.side));
           return null;
@@ -1010,7 +1016,7 @@ export class Bot {
 
   private driveInRoom(foe: EntityView, r: number): Drive {
     const dr = this.nav!.drive(foe.x, foe.y, r, false);
-    if (dr.kind !== "unreachable" || !(this.nav instanceof SideNav)) return dr;
+    if (dr.kind !== "unreachable" || !(this.nav instanceof SideNav) || this.area.layout === "side_linear") return dr;
     const room = this.area.rooms.find((x) => x.id === this.sim.state.roomId)?.rect;
     const perch = room ? this.nav.perchUnder(foe.x, foe.y, room) : null;
     return perch ? this.nav.drive(perch.x, perch.y, 0.6, false) : dr;

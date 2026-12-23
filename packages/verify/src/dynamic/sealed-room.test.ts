@@ -54,6 +54,12 @@ describe("Hollow Orbit rebuilt as a new game: ways the mid bot gave up on", () =
     expect(run.result.regionsVisited, JSON.stringify(run.result.stuck)).toContain("hydro_bay");
   }, 180_000);
 
+  it("jumps at a foe that hangs over the ledge and keeps the room shut (world seed 7920)", () => {
+    const { spec, world, hints } = hollowOrbit(7920, GEN_SHUT_ROOMS, SIM_BOSS_ROOM);
+    const { run } = playthrough(spec, world, { seed: 7920, skill: "mid", hints });
+    expect(run.result.regionsVisited, JSON.stringify(run.result.stuck)).toContain("med_lab");
+  }, 180_000);
+
   it("presses the switch that opens the way to a foe it hunts in the same region", () => {
     const { spec, world, hints } = hollowOrbit(1, GEN_SHUT_ROOMS, SIM_BOSS_ROOM, (s) => {
       const main = s.quests.find((q) => q.main)!;
