@@ -1,0 +1,371 @@
+import { describe, expect, it } from "vitest";
+import { MESSAGE_POLICY, TICK_HZ, type GameSpec, type GuideView, type QuestView, type SimEvent, type SimState, type TextDensity } from "@gen/spec";
+import { FIXTURES } from "@gen/spec/fixtures";
+import { Director, memoryLearned, type LearnedStore } from "./director";
+import { Notices } from "./notices";
+import { handleOpenEvents } from "./open/status";
+
+const top = FIXTURES.top_lanternfox!;
+const city = FIXTURES.open_saltmarrow!;
+
+function withText(spec: GameSpec, density: TextDensity): GameSpec {
+  return { ...spec, meta: { ...spec.meta, text: { voice: "plain", density } } };
+}
+
+interface World {
+  t: number;
+  ms: number;
+  px: number;
+  py: number;
+  vx: number;
+  mode: SimState["mode"];
+  guide: GuideView | null;
+  quests: QuestView[];
+  tutorial: { about: string; text: string; step: number; of: number } | null;
+  open: boolean;
+}
+
+function world(over: Partial<World> = {}): World {
+  return { t: 0, ms: 1000, px: 0, py: 0, vx: 0, mode: "playing", guide: null, quests: [], tutorial: null, open: false, ...over };
+}
+
+function stateOf(w: World): SimState {
+  return {
+    tick: Math.round(w.t * TICK_HZ), mode: w.mode, areaId: "a", roomId: "",
+    entities: [{ id: 1, x: w.px, y: w.py, vx: w.vx, vy: 0 }],
+    player: { entity: 1, weapons: { primary: "sword", secondary: "", special: "" }, inventory: {}, abilities: [] },
+    quests: w.quests, guide: w.guide, boss: null, wave: null, dialogue: null,
+    ...(w.open ? { open: { tutorial: w.tutorial, markers: [] } } : {}),
+  } as unknown as SimState;
+}
+
+function rig(spec: GameSpec, density: TextDensity, learned: LearnedStore = memoryLearned()) {
+  const w = world({ open: !!spec.open });
+  const d = new Director({ spec: withText(spec, density), now: () => w.ms, learned });
+  const run = (seconds: number, events: SimEvent[] = []) => {
+    d.step(stateOf(w), events, w.ms);
+    const steps = Math.round(seconds * 10);
+    for (let i = 0; i < steps; i++) {
+      w.t += 0.1;
+      w.ms += 100;
+      d.notices.tick();
+      d.step(stateOf(w), [], w.ms);
+    }
+  };
+  const titles = (lane: "major" | "minor" | "hint" | "bark") => d.notices.visible(lane).map((n) => n.title);
+  return { w, d, run, titles, screen: () => d.screen(stateOf(w)) };
+}
+
+const toast = (text: string): SimEvent => ({ t: "toast", text });
+const guide = (over: Partial<GuideView> = {}): GuideView => ({
+  instruction: "Talk to Mara at the Mill in Mill Town.", brief: "Talk to Mara", reason: "", target: { area: "a", x: 100, y: 0, label: "Mara" },
+  how: "Walk up to Mara and press {interact}.", after: ["Bring the Lantern to the Tower."], ...over,
+});
+const quest = (over: Partial<QuestView> = {}): QuestView => ({
+  id: "q1", title: "The Lost Lantern", state: "active", stage: 0, text: "Talk to Mara", progress: 0, goal: 1, main: true,
+  instruction: "Talk to Mara at the Mill in Mill Town.", brief: "Talk to Mara", target: { area: "a", x: 100, y: 0, label: "Mara" }, ...over,
+});
+
+describe("director: a full-density game is shown as before", () => {
+  it("fills the lanes exactly as the notices alone do", () => {
+    const events: SimEvent[] = [
+      toast("Saved"), toast("Saved"), { t: "banner", text: top.regions[0]!.name, sub: "A line about the place." },
+      { t: "hint", about: "move", text: "Use {move} to walk." }, { t: "quest", quest: top.quests[0]!.id, state: "advanced", text: "Next step" },
+      { t: "checkpoint", x: 0, y: 0 }, { t: "pickup", item: top.items[0]!.id, n: 2, x: 0, y: 0 },
+    ];
+    const r = rig(top, "full");
+    r.d.step(stateOf(r.w), events, r.w.ms);
+    const plain = new Notices(() => 1000);
+    plain.observe(stateOf(r.w));
+    plain.handle(events, top);
+    handleOpenEvents(plain, events, top, 1000, stateOf(r.w));
+    for (const lane of ["major", "minor", "hint", "bark", "quest"] as const) {
+      expect(r.d.notices.visible(lane).map((n) => [n.title, n.sub, n.count])).toEqual(plain.visible(lane).map((n) => [n.title, n.sub, n.count]));
+      expect(r.d.notices.queuedCount(lane)).toBe(plain.queuedCount(lane));
+    }
+  });
+
+  it("draws the whole tracker: title, the full line, how and then", () => {
+    const r = rig(top, "full");
+    r.w.guide = guide();
+    r.w.quests = [quest()];
+    r.run(0.1);
+    const t = r.screen().tracker!;
+    expect(t.title).toBe("The Lost Lantern");
+    expect(t.line).toBe("Talk to Mara at the Mill in Mill Town.");
+    expect(t.how).toBe("Walk up to Mara and press {interact}.");
+    expect(t.then).toBe("Bring the Lantern to the Tower.");
+    r.run(120);
+    expect(r.screen().pulse).toBe(false);
+  });
+});
+
+describe("director: budget", () => {
+  it("lets through no more feedback than the burst, then refills by the minute", () => {
+    const r = rig(top, "lean");
+    const p = MESSAGE_POLICY.lean;
+    r.run(0, Array.from({ length: 12 }, (_, i) => toast(`Thing ${i}`)));
+    const first = r.d.stats.shown;
+    expect(first).toBe(p.burst);
+    expect(r.d.stats.dropped.budget).toBe(12 - p.burst);
+    r.run(60);
+    r.run(0, Array.from({ length: 30 }, (_, i) => toast(`Later ${i}`)));
+    expect(r.d.stats.shown - first).toBeLessThanOrEqual(p.burst);
+    expect(r.d.stats.shown - first).toBeGreaterThan(0);
+  });
+
+  it("holds a minute of play to the budget", () => {
+    for (const density of ["lean", "bare"] as const) {
+      const r = rig(top, density);
+      for (let s = 0; s < 60; s++) r.run(1, [toast(`Line ${s}`), toast(`Other ${s}`)]);
+      expect(r.d.stats.shown).toBeLessThanOrEqual(MESSAGE_POLICY[density].perMinute + MESSAGE_POLICY[density].burst);
+    }
+  });
+
+  it("always shows a critical message, even with the budget spent", () => {
+    const r = rig(city, "lean");
+    r.run(0, Array.from({ length: 12 }, (_, i) => toast(`Thing ${i}`)));
+    r.run(0, [{ t: "mission", quest: city.quests[0]!.id, state: "passed", title: "Dock Run", text: "Paid.", reward: 400 }]);
+    expect(r.d.notices.visible("major").concat([]).some((n) => n.title === "Dock Run") || r.d.notices.queuedCount("major") > 0).toBe(true);
+    r.run(0, [{ t: "busted", cost: 40 }]);
+    expect(r.d.stats.dropped.budget).toBe(12 - MESSAGE_POLICY.lean.burst);
+  });
+
+  it("shows fewer toasts at once as the density drops", () => {
+    for (const density of ["full", "lean", "bare"] as const) {
+      const r = rig(top, density);
+      r.run(0, [toast("One"), toast("Two"), toast("Three"), toast("Four")]);
+      expect(r.d.notices.visible("minor").length).toBeLessThanOrEqual(MESSAGE_POLICY[density].toasts);
+      expect(r.screen().toasts.length).toBeLessThanOrEqual(MESSAGE_POLICY[density].toasts);
+    }
+  });
+
+  it("does not show the same line twice", () => {
+    const r = rig(top, "lean");
+    r.run(30, [toast("Night has fallen.")]);
+    r.run(30, [toast("Night has fallen.")]);
+    expect(r.d.stats.dropped.repeat).toBe(1);
+    const f = rig(top, "full");
+    f.run(30, [toast("Night has fallen.")]);
+    f.run(1, [toast("Night has fallen.")]);
+    expect(f.titles("minor")).toEqual(["Night has fallen."]);
+  });
+});
+
+describe("director: cards", () => {
+  const q = top.quests[0]!;
+
+  it("lean: a new stage flashes the tracker and shows no card; a quest that starts later shows its title once", () => {
+    const r = rig(top, "lean");
+    r.run(5);
+    r.run(0, [{ t: "quest", quest: q.id, state: "advanced", text: "Find the Lantern in the Mill" }]);
+    expect(r.titles("major")).toEqual([]);
+    expect(r.d.notices.questFlash[q.id]).toBe(r.w.ms);
+    r.run(0, [{ t: "quest", quest: q.id, state: "started", text: "Find the Lantern in the Mill" }]);
+    expect(r.titles("major")).toEqual([q.title]);
+    expect(r.d.notices.visible("major")[0]!.body).toBeUndefined();
+  });
+
+  it("lean: the quest that starts with the game shows no card and no briefing", () => {
+    const r = rig(top, "lean");
+    r.w.mode = "intro";
+    r.run(0.1);
+    r.w.mode = "playing";
+    r.run(0.1, [{ t: "quest", quest: q.id, state: "started", text: "x" }]);
+    expect(r.titles("major")).toEqual([]);
+    const f = rig(top, "full");
+    f.w.mode = "intro";
+    f.run(0.1);
+    f.w.mode = "playing";
+    f.run(0.1);
+    expect(f.d.notices.visible("major")[0]?.kind).toBe("briefing");
+  });
+
+  it("bare: no objective cards at all", () => {
+    const r = rig(top, "bare");
+    r.run(5);
+    r.run(0, [{ t: "quest", quest: q.id, state: "started", text: "x" }, { t: "quest", quest: q.id, state: "done", text: "x" }]);
+    expect(r.titles("major")).toEqual([]);
+  });
+
+  it("a region banner is the name alone below full density", () => {
+    const name = top.regions[0]!.name;
+    const ev: SimEvent = { t: "banner", text: name, sub: `${name}: watch for bats.` };
+    const lean = rig(top, "lean");
+    lean.run(0, [ev]);
+    expect(lean.d.notices.visible("major")[0]).toMatchObject({ title: name });
+    expect(lean.d.notices.visible("major")[0]!.sub).toBeUndefined();
+    const full = rig(top, "full");
+    full.run(0, [ev]);
+    expect(full.d.notices.visible("major")[0]!.sub).toBe(`${name}: watch for bats.`);
+  });
+});
+
+describe("director: control hints", () => {
+  const move: SimEvent = { t: "hint", about: "move", text: "Use {move} to walk." };
+
+  it("never shows a hint for something the player does first", () => {
+    const r = rig(top, "lean");
+    r.run(1, [move]);
+    expect(r.titles("hint")).toEqual([]);
+    r.w.vx = 2;
+    r.run(1);
+    r.w.vx = 0;
+    r.run(30);
+    expect(r.titles("hint")).toEqual([]);
+  });
+
+  it("shows it after the delay when the player has not, and takes it away at first success", () => {
+    const r = rig(top, "lean");
+    r.run(MESSAGE_POLICY.lean.hintDelay - 1, [move]);
+    expect(r.titles("hint")).toEqual([]);
+    r.run(1.5);
+    expect(r.titles("hint")).toEqual(["Use {move} to walk."]);
+    r.w.vx = 2;
+    r.run(0.2);
+    expect(r.titles("hint")).toEqual([]);
+  });
+
+  it("does not return once learned, in this session or the next", () => {
+    const learned = memoryLearned();
+    const r = rig(top, "lean", learned);
+    r.w.vx = 2;
+    r.run(1, [move]);
+    r.w.vx = 0;
+    r.run(20, [move]);
+    expect(r.titles("hint")).toEqual([]);
+    const again = rig(top, "lean", learned);
+    again.run(20, [move]);
+    expect(again.titles("hint")).toEqual([]);
+  });
+
+  it("answers the player's own action at once (a locked door)", () => {
+    const r = rig(top, "lean");
+    r.run(0.1, [{ t: "hint", about: "locked", text: "This door needs the Brass Key." }]);
+    expect(r.titles("hint")).toEqual(["This door needs the Brass Key."]);
+  });
+
+  it("shows an attack hint only until the first swing", () => {
+    const r = rig(top, "lean");
+    r.run(MESSAGE_POLICY.lean.hintDelay + 1, [{ t: "hint", about: "attack", text: "Press {attack} to swing." }]);
+    expect(r.titles("hint")).toEqual(["Press {attack} to swing."]);
+    r.run(0.2, [{ t: "attack", id: 1, weapon: "sword", kind: "melee_swing", x: 0, y: 0, dir: 0, combo: 0 }]);
+    expect(r.titles("hint")).toEqual([]);
+  });
+});
+
+describe("director: escalation when the player stalls", () => {
+  it("nothing, then the marker pulses, then one short line; progress clears it", () => {
+    const r = rig(top, "lean");
+    const p = MESSAGE_POLICY.lean.stall;
+    r.w.guide = guide();
+    r.w.quests = [quest()];
+    r.run(p.pulse - 1);
+    expect(r.screen()).toMatchObject({ stall: 0, pulse: false, hint: null });
+    expect(r.screen().tracker).toMatchObject({ line: "Talk to Mara", title: "", how: "", then: "" });
+    r.run(2);
+    expect(r.screen()).toMatchObject({ stall: 1, pulse: true, hint: null });
+    r.run(p.line - p.pulse);
+    const s = r.screen();
+    expect(s.stall).toBe(2);
+    expect(s.hint?.title).toBe("Walk up to Mara and press {interact}.");
+    expect(s.tracker!.line).toBe("Talk to Mara at the Mill in Mill Town.");
+    r.w.px = 30;
+    r.run(0.2);
+    expect(r.screen()).toMatchObject({ stall: 0, pulse: false, hint: null });
+    expect(r.screen().tracker!.line).toBe("Talk to Mara");
+  });
+
+  it("walking toward the target is never a stall", () => {
+    const r = rig(top, "lean");
+    r.w.guide = guide({ target: { area: "a", x: 10000, y: 0, label: "Mara" } });
+    for (let i = 0; i < 80; i++) {
+      r.w.px += 100;
+      r.run(1);
+    }
+    expect(r.screen().stall).toBe(0);
+    expect(r.titles("hint")).toEqual([]);
+  });
+
+  it("does not count time in a conversation or a fight", () => {
+    const r = rig(top, "lean");
+    r.w.guide = guide();
+    r.w.mode = "dialogue";
+    r.run(60);
+    r.w.mode = "playing";
+    r.run(1);
+    expect(r.screen().stall).toBe(0);
+    for (let i = 0; i < 40; i++) r.run(1, [{ t: "player_hurt", dmg: 1, x: 0, y: 0 }]);
+    expect(r.screen().stall).toBe(0);
+  });
+
+  it("holds one instructional element at a time", () => {
+    const r = rig(top, "lean");
+    r.w.guide = guide();
+    r.run(0.1, [{ t: "hint", about: "locked", text: "This door needs the Brass Key." }]);
+    r.run(MESSAGE_POLICY.lean.stall.line + 5, []);
+    const hints = r.d.notices.visible("hint");
+    expect(hints.length).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("director: tutorial steps", () => {
+  const lesson = { about: "interact", text: "Press {interact} beside people.", step: 2, of: 7 };
+
+  it("a step the player completes within the delay is never drawn", () => {
+    const r = rig(city, "lean");
+    r.w.tutorial = lesson;
+    r.run(MESSAGE_POLICY.lean.hintDelay - 1);
+    expect(r.screen().lesson).toBeNull();
+    r.w.tutorial = null;
+    r.run(1, [{ t: "lesson", about: "interact", state: "done" }]);
+    expect(r.screen().lesson).toBeNull();
+  });
+
+  it("is drawn after the delay without a count, and never returns once done", () => {
+    const learned = memoryLearned();
+    const r = rig(city, "lean", learned);
+    r.w.tutorial = lesson;
+    r.run(MESSAGE_POLICY.lean.hintDelay + 0.5);
+    expect(r.screen().lesson).toMatchObject({ about: "interact", of: 0 });
+    r.w.tutorial = null;
+    r.run(1, [{ t: "lesson", about: "interact", state: "done" }]);
+    const next = rig(city, "lean", learned);
+    next.w.tutorial = lesson;
+    next.run(30);
+    expect(next.screen().lesson).toBeNull();
+  });
+
+  it("gives way to a hint that is already up", () => {
+    const r = rig(city, "lean");
+    r.w.tutorial = lesson;
+    r.run(MESSAGE_POLICY.lean.hintDelay + 0.5);
+    expect(r.screen().lesson).not.toBeNull();
+    r.run(0.1, [{ t: "hint", about: "locked", text: "This door needs the Brass Key." }]);
+    expect(r.screen().lesson).toBeNull();
+  });
+
+  it("full density draws it at once with its count", () => {
+    const r = rig(city, "full");
+    r.w.tutorial = lesson;
+    r.run(0.1);
+    expect(r.screen().lesson).toMatchObject({ step: 2, of: 7 });
+  });
+});
+
+describe("director: what a stored game gets", () => {
+  it("a game without a text style is lean", () => {
+    const d = new Director({ spec: top, now: () => 0 });
+    expect(d.density).toBe("lean");
+    expect(d.screen(stateOf(world())).intro.length).toBeLessThanOrEqual(MESSAGE_POLICY.lean.introLines);
+  });
+
+  it("bare draws no side quests and no intro lines", () => {
+    const r = rig(top, "bare");
+    r.w.quests = [quest(), quest({ id: "q2", main: false, title: "Side" })];
+    r.w.guide = guide();
+    r.run(0.1);
+    expect(r.screen().side).toEqual([]);
+    expect(r.screen().intro).toEqual([]);
+  });
+});

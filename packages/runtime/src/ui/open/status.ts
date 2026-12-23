@@ -56,7 +56,7 @@ function definiteName(name: string): string {
   return `the ${name}`;
 }
 
-export function attitudeCard(spec: GameSpec, factionId: string, attitude: Attitude): { title: string; tone?: "good" } | null {
+export function attitudeCard(spec: GameSpec, factionId: string, attitude: Attitude, lean = false): { title: string; tone?: "good" } | null {
   const f = spec.factions?.find((x) => x.id === factionId);
   if (!f || (f.kind !== "gang" && f.kind !== "guild")) return null;
   const who = definiteName(f.name);
@@ -64,7 +64,8 @@ export function attitudeCard(spec: GameSpec, factionId: string, attitude: Attitu
   const means = attitude === "hostile" ? "They attack you on sight."
     : attitude === "friendly" ? "They will not attack you."
     : "They leave you alone unless you attack them.";
-  return { title: `${head} ${means}`, ...(attitude === "friendly" ? { tone: "good" as const } : {}) };
+  const title = lean ? `${f.name}: ${attitude}` : `${head} ${means}`;
+  return { title, ...(attitude === "friendly" ? { tone: "good" as const } : {}) };
 }
 
 function looksPlural(name: string): boolean {
@@ -72,7 +73,7 @@ function looksPlural(name: string): boolean {
   return /[^s]s$/i.test(last) && !/(ness|ss|us|is)$/i.test(last);
 }
 
-export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], spec: GameSpec, now: number, state?: SimState): void {
+export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], spec: GameSpec, now: number, state?: SimState, lean = false): void {
   if (!spec.open) return;
   let seen = attitudes.get(notices);
   if (!seen) attitudes.set(notices, (seen = new Map()));
@@ -83,19 +84,19 @@ export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], 
           const money = moneyText(spec, e.reward);
           notices.push("major", {
             key: `mission:${e.quest}`, replace: true, title: e.title || humanize(e.quest), sub: "Mission passed", tone: "good",
-            body: [money ? `+${money}` : "", e.text].filter(Boolean).join(". ") || undefined,
+            body: [money ? `+${money}` : "", lean ? "" : e.text].filter(Boolean).join(". ") || undefined,
           });
         } else if (e.state === "retry") {
-          notices.push("minor", { title: "Trying again from the start of this step" });
+          notices.push("minor", { title: lean ? "Back to the last step" : "Trying again from the start of this step" });
         } else if (e.state === "abandoned") {
-          notices.push("minor", { title: `${e.title || "Mission"} abandoned. Take it again at its marker.` });
+          notices.push("minor", { title: lean ? `${e.title || "Mission"} dropped` : `${e.title || "Mission"} abandoned. Take it again at its marker.` });
         }
         break;
       case "rep": {
         const before = seen.get(e.faction) ?? spec.factions?.find((f) => f.id === e.faction)?.attitude ?? "neutral";
         seen.set(e.faction, e.attitude);
         if (before === e.attitude) break;
-        const card = attitudeCard(spec, e.faction, e.attitude);
+        const card = attitudeCard(spec, e.faction, e.attitude, lean);
         if (card) notices.push("minor", { key: `rep:${e.faction}`, replace: true, ...card, ms: 4600 });
         break;
       }
@@ -119,16 +120,16 @@ export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], 
       case "weapon":
         if (e.state === "pickup") {
           const name = spec.weapons.find((w) => w.id === e.weapon)?.name ?? humanize(e.weapon);
-          notices.push("minor", { key: `weapon:${e.weapon}`, title: `${name} added to your weapon wheel`, tone: "good" });
+          notices.push("minor", { key: `weapon:${e.weapon}`, title: lean ? name : `${name} added to your weapon wheel`, tone: "good" });
         } else if (e.state === "empty") {
           const name = spec.weapons.find((w) => w.id === e.weapon)?.name ?? humanize(e.weapon);
-          notices.push("minor", { key: `empty:${e.weapon}`, title: `Out of ammo for the ${name}. Buy more at an armory.` });
+          notices.push("minor", { key: `empty:${e.weapon}`, title: lean ? `${name}: empty` : `Out of ammo for the ${name}. Buy more at an armory.` });
         }
         break;
       case "clock":
-        if (e.phase === "dusk" && (spec.open.clock.nights ?? 0) > 0) notices.push("minor", { key: "dusk", title: "Night is coming. Get to light or shelter, or sleep in a bed." });
-        else if (e.phase === "night" && (spec.open.clock.nights ?? 0) > 0) notices.push("minor", { key: "night", title: "Night has fallen. Stay near light." });
-        else if (e.phase === "dawn" && (spec.open.clock.nights ?? 0) > 0) notices.push("minor", { key: "dawn", title: `Day ${e.day} begins`, tone: "good" });
+        if (e.phase === "dusk" && (spec.open.clock.nights ?? 0) > 0) notices.push("minor", { key: "dusk", title: lean ? "Night is coming. Find light." : "Night is coming. Get to light or shelter, or sleep in a bed." });
+        else if (e.phase === "night" && (spec.open.clock.nights ?? 0) > 0) notices.push("minor", { key: "night", title: lean ? "Night" : "Night has fallen. Stay near light." });
+        else if (e.phase === "dawn" && (spec.open.clock.nights ?? 0) > 0) notices.push("minor", { key: "dawn", title: lean ? `Day ${e.day}` : `Day ${e.day} begins`, tone: "good" });
         break;
       case "world_event":
         if (e.state !== "start") {
@@ -151,7 +152,9 @@ export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], 
         const cost = moneyText(spec, e.cost);
         notices.push("major", {
           key: "busted", replace: true, title: "You were arrested", sub: "Busted",
-          body: `${cost ? `It cost you ${cost}. ` : ""}You keep your weapons and are let go at the nearest station or safehouse. Next time, get out of sight until the stars fade.`,
+          body: lean
+            ? (cost ? `-${cost}` : undefined)
+            : `${cost ? `It cost you ${cost}. ` : ""}You keep your weapons and are let go at the nearest station or safehouse. Next time, get out of sight until the stars fade.`,
         });
         break;
       }
