@@ -114,6 +114,9 @@ const KEYS = { left: "ArrowLeft", right: "ArrowRight", up: "ArrowUp", down: "Arr
 async function towardGuide(page, seconds, { attack = true, jump = true } = {}) {
   const t0 = Date.now();
   let step = 0;
+  let still = 0;
+  let side = 1;
+  let last = null;
   while (Date.now() - t0 < seconds * 1000) {
     const s = await look(page);
     if (!s) break;
@@ -122,14 +125,27 @@ async function towardGuide(page, seconds, { attack = true, jump = true } = {}) {
       await sleep(500);
       continue;
     }
+    const top = VIEW !== "side";
     const dx = s.gx === null ? 1 : s.gx - s.x;
     const dy = s.gy === null ? 0 : s.gy - s.y;
-    const keys = [dx >= 0 ? KEYS.right : KEYS.left];
-    if (VIEW === "top" && Math.abs(dy) > 1) keys.push(dy > 0 ? KEYS.down : KEYS.up);
+    const near = Math.hypot(dx, top ? dy : 0) < 2;
+    still = last && Math.hypot(s.x - last.x, s.y - last.y) < 0.3 ? still + 1 : 0;
+    last = s;
+    const keys = [];
+    if (Math.abs(dx) > 0.6 || !top) keys.push(dx >= 0 ? KEYS.right : KEYS.left);
+    if (top && Math.abs(dy) > 0.6) keys.push(dy > 0 ? KEYS.down : KEYS.up);
+    if (top && !near && still >= 2) {
+      const across = Math.abs(dx) >= Math.abs(dy) ? (side > 0 ? KEYS.down : KEYS.up) : side > 0 ? KEYS.right : KEYS.left;
+      await page.keyboard.down(across);
+      await sleep(900 + 300 * Math.min(still, 6));
+      await page.keyboard.up(across);
+      if (still % 4 === 3) side = -side;
+    }
     for (const k of keys) await page.keyboard.down(k);
     await sleep(300);
-    if (jump && step % 2 === 0) await page.keyboard.press("Space");
-    if (attack) await page.keyboard.press("KeyZ");
+    if (!top && jump && step % 2 === 0) await page.keyboard.press("Space");
+    if (attack) await page.keyboard.press("KeyJ");
+    if (near || step % 4 === 3) await page.keyboard.press("KeyE");
     await sleep(300);
     for (const k of keys) await page.keyboard.up(k);
     step++;
