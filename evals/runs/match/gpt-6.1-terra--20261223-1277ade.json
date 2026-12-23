@@ -29,9 +29,9 @@
   "library": "624f58267cb2ed6b0ee8f5e689b5ebe645d229edf7d06a31c1774e6ad3efeb6d"
  },
  "reps": 3,
- "spendUsd": 0.1916,
+ "spendUsd": 0.2737,
  "usdEstimated": true,
- "seconds": 51,
+ "seconds": 69.7,
  "complete": false,
  "items": [
   {
@@ -273,234 +273,294 @@
     "labellers": "the two labellers share an acceptable asset on 96% of 49 slots, kappa 0.90"
    },
    "excerpt": "player -> chr_m_courier (gold)\nenemy:watch_officer -> enm_m_patrol_officer (gold)\nenemy:watch_gunner -> enm_m_officer_pistol (gold)\nproj:watch_gunner -> prj_bullet_tracer (gold)\nenemy:watch_heavy -> enm_m_riot_officer (gold)\nenemy:watch_marksman -> enm_m_marksman (gold)\nproj:watch_marksman -> prj_bullet_tracer (gold)\nenemy:gull_deckhand -> enm_m_dock_bruiser (gold)"
+  },
+  {
+   "item": "open_saltmarrow",
+   "rep": 3,
+   "ok": true,
+   "seconds": 17.48,
+   "usd": 0.0423,
+   "metrics": {
+    "slots": 49,
+    "goldSlots": 49,
+    "staleSlots": 0,
+    "goldCoverage": 1,
+    "modelSeconds": 16.378,
+    "dollars": 0.042302,
+    "baselineAgreement": 0.9184,
+    "validIds": 1,
+    "schemaValid": 1,
+    "tagOverlap": 0.2663,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 4,
+    "goldAgreement": 1,
+    "goldAgreementSecond": 1,
+    "goldAgreementBoth": 1
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 96% of 49 slots, kappa 0.90"
+   },
+   "excerpt": "player -> chr_m_courier (gold)\nenemy:watch_officer -> enm_m_patrol_officer (gold)\nenemy:watch_gunner -> enm_m_officer_pistol (gold)\nproj:watch_gunner -> prj_bullet_tracer (gold)\nenemy:watch_heavy -> enm_m_riot_officer (gold)\nenemy:watch_marksman -> enm_m_marksman (gold)\nproj:watch_marksman -> prj_bullet_tracer (gold)\nenemy:gull_deckhand -> enm_m_dock_bruiser (gold)"
+  },
+  {
+   "item": "open_sundered_vale",
+   "rep": 1,
+   "ok": true,
+   "seconds": 17.47,
+   "usd": 0.03985,
+   "metrics": {
+    "slots": 50,
+    "goldSlots": 50,
+    "staleSlots": 0,
+    "goldCoverage": 1,
+    "modelSeconds": 15.144,
+    "dollars": 0.039854,
+    "baselineAgreement": 0.9556,
+    "validIds": 0.88,
+    "schemaValid": 1,
+    "tagOverlap": 0.2669,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 1,
+    "goldAgreement": 0.9556,
+    "goldAgreementSecond": 0.9545,
+    "goldAgreementBoth": 0.9545
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 98% of 50 slots, kappa 0.86"
+   },
+   "excerpt": "player -> chr_ranger_girl (gold)\nenemy:gloomling -> enm_m_shadow_imp (gold)\nenemy:mire_wisp -> enm_m_bog_wisp (gold)\nenemy:stone_beetle -> enm_horned_beetle (gold)\nenemy:delve_crawler -> enm_cave_spider (gold)\nenemy:ash_hound -> enm_m_ash_hound (gold)\nenemy:ember_imp -> enm_fire_imp (gold)\nproj:ember_imp -> prj_lava_ball (gold)"
   }
  ],
  "summary": {
   "baselineAgreement": {
-   "mean": 0.877825,
+   "mean": 0.88966,
    "min": 0.8462,
-   "max": 0.9184,
-   "n": 8,
+   "max": 0.9556,
+   "n": 10,
    "reps": 3,
-   "repMin": 0.8643,
-   "repMax": 0.882333,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "repMin": 0.882333,
+   "repMax": 0.90065,
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "changed": {
-   "mean": 2.75,
-   "min": 2,
+   "mean": 2.7,
+   "min": 1,
    "max": 5,
-   "n": 8,
+   "n": 10,
    "reps": 3,
-   "repMin": 2,
+   "repMin": 2.5,
    "repMax": 3,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "dollars": {
-   "mean": 0.023946,
+   "mean": 0.027372,
    "min": 0.014262,
    "max": 0.042882,
-   "n": 8,
+   "n": 10,
    "reps": 3,
-   "repMin": 0.017744,
-   "repMax": 0.026103,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "repMin": 0.025923,
+   "repMax": 0.029541,
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "duplicateSprites": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 8,
+   "n": 10,
    "reps": 3,
    "repMin": 0,
    "repMax": 0,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "eraMismatch": {
-   "mean": 0.375,
+   "mean": 0.3,
    "min": 0,
    "max": 1,
-   "n": 8,
+   "n": 10,
    "reps": 3,
-   "repMin": 0.333333,
-   "repMax": 0.5,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "repMin": 0.25,
+   "repMax": 0.333333,
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "goldAgreement": {
-   "mean": 0.929875,
+   "mean": 0.93946,
    "min": 0.8462,
    "max": 1,
-   "n": 8,
+   "n": 10,
    "reps": 3,
-   "repMin": 0.9129,
-   "repMax": 0.941933,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "repMin": 0.929133,
+   "repMax": 0.94535,
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "goldAgreementBoth": {
-   "mean": 0.955213,
+   "mean": 0.95962,
    "min": 0.9091,
    "max": 1,
-   "n": 8,
+   "n": 10,
    "reps": 3,
-   "repMin": 0.94785,
+   "repMin": 0.9501,
    "repMax": 0.965233,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "goldAgreementSecond": {
-   "mean": 0.960888,
+   "mean": 0.96416,
    "min": 0.9412,
    "max": 1,
-   "n": 8,
+   "n": 10,
    "reps": 3,
-   "repMin": 0.94785,
+   "repMin": 0.96255,
    "repMax": 0.965233,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "goldCoverage": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 8,
+   "n": 10,
    "reps": 3,
    "repMin": 1,
    "repMax": 1,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "goldSlots": {
-   "mean": 28.75,
+   "mean": 32.9,
    "min": 17,
-   "max": 49,
-   "n": 8,
+   "max": 50,
+   "n": 10,
    "reps": 3,
-   "repMin": 22,
-   "repMax": 31,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "repMin": 31,
+   "repMax": 35.75,
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "mismatches": {
-   "mean": 0.375,
+   "mean": 0.3,
    "min": 0,
    "max": 1,
-   "n": 8,
+   "n": 10,
    "reps": 3,
-   "repMin": 0.333333,
-   "repMax": 0.5,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "repMin": 0.25,
+   "repMax": 0.333333,
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "modelSeconds": {
-   "mean": 9.72375,
+   "mean": 10.9312,
    "min": 6.161,
-   "max": 16.077,
-   "n": 8,
+   "max": 16.378,
+   "n": 10,
    "reps": 3,
-   "repMin": 7.4665,
-   "repMax": 10.972,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "repMin": 10.437,
+   "repMax": 11.27125,
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "ok": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 8,
+   "n": 10,
    "reps": 3,
    "repMin": 1,
    "repMax": 1,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "schemaValid": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 8,
+   "n": 10,
    "reps": 3,
    "repMin": 1,
    "repMax": 1,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "seconds": {
-   "mean": 11.36125,
+   "mean": 12.584,
    "min": 7.51,
    "max": 19.02,
-   "n": 8,
+   "n": 10,
    "reps": 3,
-   "repMin": 8.44,
-   "repMax": 12.426667,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "repMin": 11.453333,
+   "repMax": 13.6875,
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "slots": {
-   "mean": 28.75,
+   "mean": 32.9,
    "min": 17,
-   "max": 49,
-   "n": 8,
+   "max": 50,
+   "n": 10,
    "reps": 3,
-   "repMin": 22,
-   "repMax": 31,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "repMin": 31,
+   "repMax": 35.75,
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "staleSlots": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 8,
+   "n": 10,
    "reps": 3,
    "repMin": 0,
    "repMax": 0,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "tagOverlap": {
-   "mean": 0.220138,
+   "mean": 0.22943,
    "min": 0.1632,
-   "max": 0.2663,
-   "n": 8,
+   "max": 0.2669,
+   "n": 10,
    "reps": 3,
-   "repMin": 0.2057,
-   "repMax": 0.2258,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "repMin": 0.2241,
+   "repMax": 0.236075,
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "usd": {
-   "mean": 0.023946,
+   "mean": 0.027372,
    "min": 0.01426,
    "max": 0.04288,
-   "n": 8,
+   "n": 10,
    "reps": 3,
-   "repMin": 0.017745,
-   "repMax": 0.026103,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "repMin": 0.025923,
+   "repMax": 0.02954,
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   },
   "validIds": {
-   "mean": 0.953713,
+   "mean": 0.95097,
    "min": 0.8519,
    "max": 1,
-   "n": 8,
+   "n": 10,
    "reps": 3,
-   "repMin": 0.94445,
+   "repMin": 0.942225,
    "repMax": 0.962967,
-   "items": 3,
-   "itemsKey": "98827514d751"
+   "items": 4,
+   "itemsKey": "648a017f42b9"
   }
  },
  "notes": [
   "A model in this run has no list price in the pipeline's table; its dollars are an estimate at the rates of a priced model of the same tier (image models: the library's image model).",
   "A second labeller that is not a Claude model (openai:gpt-6.2-astra) labelled the same 201 slots from the same shortlists without seeing the first labeller's answers. They share at least one acceptable asset (or both accept none) on 95% of slots, the mean Jaccard overlap of their acceptable sets is 0.79, and Cohen's kappa over 1503 accept-or-reject decisions is 0.80. \"Gold agreement\" scores against the first labeller, \"second labeller\" against the second, and \"both labellers\" only counts picks both accept, on slots where they share an acceptable asset.",
-  "Measured in 2 sittings on the same code and library; a later sitting added items and repetitions the earlier ones had not run, and nothing was run twice."
+  "Measured in 3 sittings on the same code and library; a later sitting added items and repetitions the earlier ones had not run, and nothing was run twice."
  ],
  "limits": [
   "Six games: the four hand-written fixtures and two generated specs copied from stored smoke results.",
