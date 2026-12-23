@@ -1,6 +1,7 @@
 import { useInsertionEffect, type ReactElement } from "react";
 import type { GuideView, TodoView } from "@gen/spec";
 import { useHud } from "../../context";
+import { useScreen } from "../../screenText";
 import { TokenText } from "../../TokenText";
 import { formatDistance } from "../../waypoint";
 import { injectStyles } from "../../styles";
@@ -60,13 +61,12 @@ export function useClarityStyles(): void {
 }
 
 export function ClarityHud({ quiet }: { quiet: boolean }): ReactElement | null {
-  const { state, notices } = useHud();
   useClarityStyles();
-  const l = state.open?.tutorial;
-  if (quiet || !l || state.mode !== "playing" || notices.teachingBusy) return null;
+  const l = useScreen().lesson;
+  if (quiet || !l) return null;
   return (
     <div className="gx-chip gx-cl-lesson" role="status" aria-live="polite" key={l.about}>
-      <span className="gx-cl-k">Tip {l.step}/{l.of}</span>
+      <span className="gx-cl-k">{l.of ? `Tip ${l.step}/${l.of}` : "Tip"}</span>
       <span className="gx-cl-t"><TokenText text={l.text} /></span>
     </div>
   );
@@ -74,9 +74,10 @@ export function ClarityHud({ quiet }: { quiet: boolean }): ReactElement | null {
 
 export function StepExtras({ guide, count = true }: { guide: GuideView | null | undefined; count?: boolean }): ReactElement | null {
   useClarityStyles();
+  const t = useScreen().tracker;
   if (!guide) return null;
-  const how = guide.how?.trim();
-  const after = guide.after?.find((x) => x.trim());
+  const how = t ? t.how : guide.how?.trim();
+  const after = t ? (guide.after?.some((x) => x.trim()) ? t.then : "") : guide.after?.find((x) => x.trim());
   const p = count ? guide.progress : undefined;
   if (!how && !after && !p) return null;
   return (

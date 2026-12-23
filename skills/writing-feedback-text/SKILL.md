@@ -1,42 +1,55 @@
 ---
 name: writing-feedback-text
-description: Use when writing toasts, banners, region entry banners, hint actions, sign text and rule text that react to what happens in play. Each one states the effect in game terms.
+description: Use when writing region banners, event banners, toasts, signs and hint actions. A banner is a name, a toast says what changed, a sign says one thing the player can't see from there.
 ---
 
 # Writing feedback text
 
-## Principle
+These lines arrive while the player is steering or being shot at. They get one glance. The next step is already in the tracker, so none of them needs to say where to go.
 
-Feedback text appears for a moment while the player is busy. It must say what just happened and what it means for them, in game terms: what opened, what was saved, what changed, what to do now. "Checkpoint saved. Health restored." "The gate to Beacon Crown is open."
+## Limits
 
-## Hard rules
+A bare game's limit is in brackets. The prompt's own limits win if they differ.
 
-1. **State the effect.** Name what changed using the game's names: "The Crypt door is open.", "You learned Dash.", "Mara's Bridge is fixed. You can cross to Reed Hollow."
-2. **Add the next action when there is one.** "The Bell rang. Go back to Old Bram at the Dock."
-3. **Region banners: the region's name, plus at most one plain line about what is there** (an enemy to watch for, a person to find, the item or the boss): "Cold Caves: the Frost Key is somewhere inside." No mood-only banners.
-4. **Boss and danger banners say what to do:** "The Bone Choir wakes. Break the 3 Bells to stun it."
-5. **Signs give directions or rules:** "East: Mill Town. North: Frost Peak (needs the Frost Key)."
-6. **Very short.** Toasts and banners under about 60 characters; signs under about 120.
-7. **No metaphor instead of the effect.** "The dark drinks the light" is never feedback; "Your lantern went out. Find a Torch." is.
+- Banner: 4 words [4]
+- Toast: 6 words [4]
+- Sign: 10 words, one sentence [6]
+- Hint action: about as long as a toast
 
-## Checklist
+## Rules
 
-- [ ] Does the line say what changed, with exact names?
-- [ ] If the player must act next, does it say what to do and where?
-- [ ] Region banner = name, plus at most one plain line?
-- [ ] Short enough to read in two seconds?
+1. Entering a region shows the region's name and nothing else. Who lives there and what bites is for the player to find.
+2. An event banner is the event: "The dead are out."
+3. A toast says what changed, in the game's names. If the change is on screen already, such as an item flying into the bag, skip the toast. One event gets one toast.
+4. A change the player can't see is worth the most: a lock opened in another room, a star dropped.
+5. A sign was put up by somebody in this world, for the people who live in it. It says one thing the player can't see from where they stand, and never repeats the banner.
+6. A hint action is the one place an instruction is welcome. It names the action, never the button.
+7. No mood in place of the fact. If a lantern went out, the toast is "Lantern out."
+8. Announce only what the rule really does.
 
 ## Before and after
 
-- Before (region banner): "Shelves rot in the fog. Something hops in the wet."
-  After: "Drowned Stacks: watch for Ink Toads in the water."
-- Before (toast): "The dark drinks the light."
-  After: "Your lantern went out. Light a Torch to see."
-- Before (toast after a switch): "Something stirs far away."
-  After: "The gate to Beacon Crown is open."
-- Before (checkpoint banner): "Rest, little flame."
-  After: "Checkpoint saved. Health restored."
-- Before (boss-phase banner): "It grows angry."
-  After: "The Warden is enraged: its slams come faster."
-- Before (sign): "Turn back, traveller."
-  After: "Frost Peak ahead. The Ice Gate needs the Frost Key."
+- Region banner.
+  Before: "Cannery Flats: Bottle Boys throw fire bottles near the Crane Stills."
+  After: "Cannery Flats"
+- Event banner.
+  Before: "Night falls. Get to Varga Workshop and hold your barricades."
+  After: "The dead are out."
+- Toast.
+  Before: "Fenn's Reading Lamp is lit. The water drains. Go to Sunken Shelves."
+  After: "The water is going down."
+- Toast.
+  Before: "The fog hides you. Your wanted level drops by 1."
+  After: "One star lost in the fog."
+- Toast.
+  Before: "The Dining Room Doors are open. Go accuse the thief."
+  After: "Dining Room open."
+- Sign.
+  Before: "Boathouse: north. Old Lighthouse: east. Snow Gulls hit hard, so keep Hot Cocoa ready."
+  After: "Do not feed the gulls."
+- Sign.
+  Before: "Guest Wing is east. It needs the Pass Key from Odile Crane."
+  After: "The Guest Wing is kept locked."
+- Hint action.
+  Before: "Talk to Odile Crane in the Hotel Lobby. She will tell you what was stolen."
+  After: "Ask Odile what was stolen."

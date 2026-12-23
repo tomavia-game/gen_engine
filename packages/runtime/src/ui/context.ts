@@ -3,6 +3,7 @@ import type { BuiltWorld, GameSpec, ResolvedAssets, SimState, UiCommand, View } 
 import type { HudProps, HudStore, InputKind, InputSource, SaveAccess } from "../contracts";
 import type { GameInput } from "../input/dom";
 import type { Notices } from "./notices";
+import type { Director } from "./director";
 
 export interface HudCtx {
   spec: GameSpec;
@@ -13,6 +14,7 @@ export interface HudCtx {
   kind: InputKind;
   view: View;
   notices: Notices;
+  director?: Director;
   relevant: number;
   paused: boolean;
   send(cmd: UiCommand): void;

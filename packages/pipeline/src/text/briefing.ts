@@ -1,7 +1,7 @@
 import type { GameSpec } from "@gen/spec";
 import { isFoe, winNames } from "@gen/verify";
 import { truthOf } from "./comprehension";
-import { directionLine, foeLine, goalTemplate, itemEffect, stepPhrase } from "./templates";
+import { LONG_FORM, directionLine, foeLine, goalTemplate, itemEffect, stepPhrase } from "./templates";
 import { missionGiver } from "./open";
 
 type Spec = GameSpec;
@@ -54,7 +54,7 @@ export function characterBriefing(spec: Spec): string {
 export function openingFacts(spec: Spec): string {
   const t = truthOf(spec);
   return [
-    `Winning requires: ${goalTemplate(spec)} (the goal must name ${winNames(spec).map((n) => `"${n}"`).join(" or ") || "the final objective"}).`,
+    `Winning requires: ${goalTemplate(spec, LONG_FORM)} (the goal must name ${winNames(spec).map((n) => `"${n}"`).join(" or ") || "the final objective"}).`,
     t.firstStep ? `The first step: ${t.firstStep}.${t.startRegion ? ` The player starts in ${t.startRegion}.` : ""}` : "",
     ...spec.quests.filter((q) => q.main).map((q) => `Main quest steps: ${q.stages.map((s, i) => `${i + 1}. ${stepPhrase(spec, s.objective)}`).join("; ")}.`),
     `Places in order: ${spec.regions.map((r) => r.name).join(", ")}.`,

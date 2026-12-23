@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactElement } from "react";
 import type { SimState } from "@gen/spec";
 import { useHud } from "../context";
 import { waypointTarget } from "../objectives";
+import { useDirector } from "../screenText";
 import { dodge, formatDistance, nearFade, pinAnchorY, placeWaypoint, type Rect } from "../waypoint";
 
 const AVOID = ".gx-tl,.gx-tr,.gx-br,.gx-bc>*,.gx-tc>*,.gx-tbtn,.gx-center>*,[data-gx-avoid]";
@@ -17,6 +18,7 @@ function playerOf(s: SimState) {
 
 export function Waypoint(): ReactElement | null {
   const { project, drawnTop, store, view } = useHud();
+  const director = useDirector();
   const ref = useRef<HTMLDivElement>(null);
   const arrowRef = useRef<SVGSVGElement>(null);
   const nameRef = useRef<HTMLSpanElement>(null);
@@ -32,6 +34,7 @@ export function Waypoint(): ReactElement | null {
     let avoid: Rect[] = [];
     let em = 16;
     let last = { name: "", dist: "", mode: "", side: "" };
+    let pulse = false;
     const hide = () => {
       if (last.mode !== "none") {
         el.style.opacity = "0";
@@ -93,6 +96,7 @@ export function Waypoint(): ReactElement | null {
       el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
       el.style.opacity = opacity.toFixed(2);
       const distText = p.mode === "edge" && Number.isFinite(dist) ? formatDistance(dist) : "";
+      if (pulse !== director.pulsing) el.dataset.pulse = (pulse = director.pulsing) ? "1" : "0";
       if (last.mode !== p.mode) el.dataset.mode = p.mode;
       if (last.side !== side) el.dataset.side = side;
       if (last.name !== t.label && nameRef.current) nameRef.current.textContent = t.label;
@@ -101,7 +105,7 @@ export function Waypoint(): ReactElement | null {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [project, drawnTop, store, view]);
+  }, [project, drawnTop, store, view, director]);
 
   if (!project) return null;
   return (

@@ -78,7 +78,7 @@ export function plant(g: Game, seedId: string, cell: number): string {
   d.crops[cell] = clockSeconds(g);
   d.grown = d.grown.filter((c) => c !== cell);
   g.emit({ t: "block", state: "placed", block: crop.id, x: cellX(g, cell), y: cellY(g, cell), progress: 1 / NEEDS.growStages });
-  g.hint("crop", `${crop.name} grows on its own, even while you are away. Harvest it with {interact} once it is grown.`);
+  g.hint("crop", `${crop.name} grows while you are away. Harvest it with {interact}.`);
   return "";
 }
 
