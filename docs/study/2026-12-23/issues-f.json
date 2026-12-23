@@ -79,5 +79,418 @@
     "existing": null,
     "body": "## What the player sees\nHalfway through the build the progress page stops moving and prints \"This request requires a challenge to be completed. Retrying…\" under the work order. There is no challenge to complete on the page.\n\n**Limit of this finding:** seen only in the study's headless browser, whose user agent says it is automated. Whether a person's browser is ever challenged was not checked. If not, this is only a harness limit and a wording fault.\n\n## Evidence\n- `docs/study/2026-12-23/data/rooftop-post/web/log.jsonl`: 14 polls of `/api/jobs/<id>` in a row answered 403 with code `challenge`, over 115 s, until the build had failed. Pharaoh Tiles, built the same day, had 15 over 125 s; the logs of the five other round F games that existed at the time had none.\n- Screenshot `docs/study/2026-12-23/img/rooftop-post-02-challenge-message.webp`.\n- While it lasts the page cannot learn that the build wants screenshots, so a build that reaches its visual check would go without them (reasoned from the flow, not observed here).\n\n## Reproduce\nNot on demand. With a stub: answer the job poll with 403 and `{\"error\":{\"code\":\"challenge\",\"message\":\"This request requires a challenge to be completed.\"}}`.\n\n## Expected\nA plain sentence of the site's own (\"We can't reach the workshop right now; your game is still being made. Reload the page.\"), and a way out.\n\n## Cause (confirmed for the text, guess for the trigger)\n- `apps/web/lib/api.ts`, `errorFromResponse`: shows `error.message` of any JSON error object, also one the hosting layer wrote. `apps/web/components/make/Progress.tsx` (line 139) prints it with \"Retrying…\".\n- Polls go through the site's `/api` rewrite (`apps/web/next.config.ts`), where the host's security checkpoint sits in front of them. Guess: repeated polling from one address trips it.\n\n## Why the build did not catch it\nThe browser flows run on a local site without the host's checkpoint.\n\n## What a fix must show\n- A client test: a 403 with code `challenge` gives the site's sentence, never the host's.\n- A decision by the owner on whether the job poll should pass the checkpoint at all.",
     "number": 295
+  },
+  {
+    "key": "f-pharaoh-tiles-01",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "blocker",
+    "title": "Round F: \"A puzzle game for children\" ships without one puzzle: The Scribe and the Sun lost all 7 puzzle beats, 3 mazes and 5 gates, and its title still says to push blocks",
+    "seen": [
+      "pharaoh-tiles-01"
+    ],
+    "games": [
+      "pharaoh-tiles"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe prompt asks to push stone blocks onto plates, light torches in order and match hieroglyphs. The finished game has no block and no plate. It has one torch, and two glyph switches beside a door that opens by hand. Play is: walk to chests, walk round spikes, use the Sun Disc. The title card still says \"Read ancient signs, push blocks and light torches\", and the intro says \"its doors are locked\".\n\n## Evidence\n- `Job.changes`: \"5 locked ways were opened...\", \"Sand Gate... lost its puzzle and its maze\", \"Hall of Writing... lost its 2 puzzles and its maze\", \"Dark Tombs... lost a treasure, its 2 puzzles and its maze\", \"Hall of the Sun... lost its 2 puzzles and its choice\" (`docs/study/2026-12-23/data/pharaoh-tiles/job.json`, `docs/study/2026-12-23/img/pharaoh-tiles-05-change-list.webp`). So the creator is told, but the game is published as a success.\n- **The puzzles do not look unprovable.** `docs/study/2026-12-23/data/pharaoh-tiles/repro/core.ts` puts one puzzle beat back in each of the four regions of the shipped spec: full verify is `ok: true`, all three playtests won (mid 191 s, 2 deaths; low 294 s, no death). This is not the original draft, whose failure is not known (see below).\n- Title card: `docs/study/2026-12-23/img/pharaoh-tiles-07-title-card.webp`.\n\n## Reproduce\nGame `3vtkf3v6r7q2ia2n`, seed 637136993, job `74pq66mwgcmstp5e`, https://gen-engine-ten.vercel.app/g/3vtkf3v6r7q2ia2n. In Node: `scripts/heavy.sh node_modules/.bin/tsx study-runs/f/pharaoh-tiles/repro/core.ts` (kept in `docs/study/2026-12-23/data/pharaoh-tiles/repro/`).\n\n## Expected\nA game whose request and genre are puzzles keeps at least one working puzzle in most regions, or the build fails honestly. It must never publish \"a puzzle game\" with none.\n\n## Cause\nConfirmed in code.\n- `packages/pipeline/src/stages/core.ts`, `CHALLENGE`: puzzles and mazes are left out on purpose (\"they come and go with gates (openFix), which is a separate promise\"). For `stealth_puzzle` the core is therefore only `[\"hazards\"]`: the spikes are protected and the puzzles are not.\n- `packages/pipeline/src/stages/fixes.ts`, `openFix`: one rung deletes every gate and filters out every `key_door` and `puzzle` beat of every region at once, not only the failing one. `trimFixKeeping` then drops the mazes as optional.\n- `coreLost()` on the result returns `[]` (shown by `repro/core.ts`).\n\nNot known: which check failed first and started the ladder. The timeline shows only \"Adjusting the game (simplify, counts)\" and \"(seed+1)\". The live build record (`\"record\": \"74pq66mwgcmstp5e\"` in the logs request) would say.\n\n## Why the build did not catch it\nThe checklist line \"Push-block and pressure-plate puzzles appear in the pyramid.\" was written with `check: \"manual\"`, and `packages/verify/src/checklist.ts` returns true for every manual line. `structure.core_lost` looks only at `CHALLENGE`. #67 fixed the same rung for locks and #38 for climbing; puzzles were left out of both.\n\n## What a fix must show\n- For a puzzle genre, or a request that names puzzles, `coreOf` holds `puzzle`, and `coreLost` is not empty after `openFix` on this spec (fails today).\n- The rung opens gates and cuts puzzles only where a check failed, then tries another puzzle kind before cutting.\n- A remake of this prompt has a block and plate, a torch order and a glyph match that must be solved to go on.\n- The title, goal and intro never name an action the shipped game lacks.",
+    "number": 296
+  },
+  {
+    "key": "f-pharaoh-tiles-02",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "Round F: \"Each room teaches me one true fact about Egypt\" was never made in The Scribe and the Sun, and the creator is not told",
+    "seen": [
+      "pharaoh-tiles-02"
+    ],
+    "games": [
+      "pharaoh-tiles"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe only thing about Egypt in the whole game is one sign, \"This glyph means water. Pull the switch with the wavy lines.\", and its toast, \"Right glyph! The Glyph Door is open. Water means the river.\" The Sand Gate, Dark Tombs and Hall of the Sun teach nothing. The approved plan said \"Each solved room gives a Scarab and a true fact\", and the page said \"Every room teaches you one true fact about Egypt\" while building. Nothing on the finished page says this was dropped.\n\n## Evidence\n- Every dialogue, sign, toast, banner and item text in `docs/study/2026-12-23/data/pharaoh-tiles/bundle.json` was read: one fact in four regions.\n- **Fact check.** Wavy lines = water: true (the ripple sign). \"Water means the river\": not a fact, and it confuses the lesson just taught. No false fact in the game text. The title card draws a scroll pairing signs that do not match (ibis with lotus, ankh with falcon) beside the words \"Read ancient signs\" (`docs/study/2026-12-23/img/pharaoh-tiles-07-title-card.webp`); a child would take it as a lesson.\n- Torches \"in the right order\" is the same case: one Tomb Torch exists, and the oil lamp's text still says to light the torches in order.\n- `Job.changes` (10 lines) mentions neither.\n\n## Reproduce\nGame `3vtkf3v6r7q2ia2n`, seed 637136993, job `74pq66mwgcmstp5e`, https://gen-engine-ten.vercel.app/g/3vtkf3v6r7q2ia2n. Read the bundle, or play and use every sign and person. `docs/study/2026-12-23/data/pharaoh-tiles/repro/disc.ts` prints what each says.\n\n## Expected\nOne short true fact per region, shown when the room is solved, or a plain line to the creator that the facts were left out.\n\n## Cause\nConfirmed for the silence, guess for the missing writing.\n- The checklist holds `c_manual_6` \"Each solved room shows one true fact about ancient Egypt.\" with `check: \"manual\"`; `packages/verify/src/checklist.ts` passes every manual line, and nothing turns a manual line into a change line.\n- `c_has_ability_light` stands for \"Light torches in the right order\", but only checks that the hero has the light ability.\n- Guess: no stage is told to write the facts. The puzzle beats that would have carried them may also have been cut by the ladder (f-pharaoh-tiles-01).\n\n## Why the build did not catch it\nManual checklist lines are never evaluated and never reported as unchecked.\n\n## What a fix must show\n- A request that promises teaching content per room gets a checked requirement (a fact per region in a sign, toast or line), or a change line naming what is missing.\n- `has_ability light` does not count as proof of an ordered torch puzzle.\n- Facts written by a model pass a truth check before they ship in a learning game.\n- Title-card prompts for learning games avoid drawing made-up answer pairs.",
+    "number": 297
+  },
+  {
+    "key": "f-pharaoh-tiles-03",
+    "owner": "",
+    "area": "assets",
+    "severity": "major",
+    "title": "Round F: an ancient Egyptian pyramid is drawn as an East Asian temple: pagoda roofs, red lanterns, armoured guardian statues, a samurai and a Victorian librarian in The Scribe and the Sun",
+    "seen": [
+      "pharaoh-tiles-03"
+    ],
+    "games": [
+      "pharaoh-tiles"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe title card shows a child scribe in linen with a grey cat before an Egyptian hall. Play then starts with an adult in a long brown coat in a desert camp. The Hall of Writing and Hall of the Sun have green curved pagoda roofs, temple bells, red lanterns and armoured East Asian guardian statues. Tia, an apprentice, is a samurai with a sword. Master Senu is a green gnome. Miu the small grey cat is an orange cat in a shopkeeper's apron. The Golden Scarab is a pink gem, the Blue Paint a burning pot, and the Great Pyramid Door a wooden medieval door standing free beside a stone well. There is no pyramid anywhere.\n\n## Evidence\n- `docs/study/2026-12-23/img/pharaoh-tiles-07-title-card.webp` against `docs/study/2026-12-23/img/pharaoh-tiles-02-hall-of-writing.webp`, `docs/study/2026-12-23/img/pharaoh-tiles-03-spikes-and-pagoda.webp`, `docs/study/2026-12-23/img/pharaoh-tiles-06-hall-of-the-sun-7-of-6.webp`, `docs/study/2026-12-23/img/pharaoh-tiles-01-first-frame.webp`.\n- `docs/study/2026-12-23/data/pharaoh-tiles/repro/art.ts`: the hero's pick is classed `poor` (it does not name the hero's \"scribe\") and the Sun Keeper `wrong_kind`; everything else counts as matched. `themeArtBiome` returns nothing for the `temple` regions.\n- Library characters `crt_tabby_cat` and `crt_black_cat` exist and were not used for the cat.\n\n## Reproduce\nGame `3vtkf3v6r7q2ia2n`, seed 637136993, job `74pq66mwgcmstp5e`, https://gen-engine-ten.vercel.app/g/3vtkf3v6r7q2ia2n. Open the game and walk north from the Sand Gate.\n\n## Expected\nSandstone halls, painted columns, a pyramid at the entrance, a child scribe and a grey cat. At the least, no scenery from another culture.\n\n## Cause\nConfirmed in code.\n- `packages/assets/src/taxonomy/biomes_b.ts` writes the `temple` set as \"tall red temple gate with curved roof\" and pagodas, while the vocabulary the model reads calls `temple` neutrally altars, braziers and carved walls. The model picks `temple` for an Egyptian hall and gets an East Asian one.\n- `packages/pipeline/src/assets/slots.ts`, `THEME_RULES`: no rule for Egypt, pyramid or pharaoh, so nothing redirects the set.\n- The library has desert and sandstone ruin art, a sarcophagus and a small obelisk, but no Egyptian scenery set.\n\n## Why the build did not catch it\n`visualCheck` was `{\"ran\": false, \"skipped\": \"behind\"}`, so no model looked at the game. The offline fit judges one slot at a time and has no notion of culture or period. #55 (open) covers single wrong picks; this one is a whole biome set.\n\n## What a fix must show\n- This spec resolves to scenery with no pagoda, red lantern or East Asian statue: a theme rule sending Egypt to the sandstone and desert art, and ideally a new Egyptian set (added files only, per `library/files.lock`).\n- The vocabulary text of `temple` says what its art is.\n- An animal character gets an animal sprite, and the hero matches the title card or is generated.",
+    "number": 298
+  },
+  {
+    "key": "f-pharaoh-tiles-04",
+    "owner": "",
+    "area": "worldgen",
+    "severity": "major",
+    "title": "Round F: the guide sends the player to a Golden Scarab sealed in blocks they cannot break, in The Scribe and the Sun's opening area",
+    "seen": [
+      "pharaoh-tiles-04"
+    ],
+    "games": [
+      "pharaoh-tiles"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nBeside Senu's Tent stands a 5 by 5 pile of brick squares with a Golden Scarab inside. If the player holds 5 of 6 scarabs in the Sand Gate, the card says \"Pick up a Golden Scarab at the Sand Gate.\" and the marker points into the pile. The hero has no weapon and cannot break it. Pushing, dashing and every key do nothing. The guide does not mention that scarabs in chests elsewhere would also do.\n\n## Evidence\n- Real player, tour from the saved Sand Gate state: stuck twice, \"Pick up a Golden Scarab at the Sand Gate. | 1.9 tiles from the marker | no walkable way to the marker\" (`docs/study/2026-12-23/data/pharaoh-tiles/live-states/`, `docs/study/2026-12-23/img/pharaoh-tiles-04-sealed-scarab-stuck.webp`). In the full run the same instruction came up at 5 of 6; a chest opened on the way saved it.\n- `docs/study/2026-12-23/data/pharaoh-tiles/repro/sealed.ts`: flood fill with breakable tiles as walls marks the pickup at 56,39 `SEALED tile 7`; every other quest item is reachable.\n- `docs/study/2026-12-23/data/pharaoh-tiles/repro/wall.ts`: 18 simulated seconds of pushing at it with every button in turn: hero stops at the edge, 0 pickups, 0 tiles broken.\n- Not a softlock: 8 other scarabs exist and 6 are needed.\n\n## Reproduce\nLoad `area-sand_gate.json` (in `states.tar.gz`) in the live player, or run `node_modules/.bin/tsx study-runs/f/pharaoh-tiles/repro/wall.ts`.\n\n## Expected\nNo breakable screen in a game whose hero cannot break anything, and the guide never targets what the player cannot reach.\n\n## Cause\nConfirmed in code.\n- `packages/worldgen/src/top/overworld.ts`, `hideTrail`: fills a 5 by 5 square with `Tile.Breakable` for every secret, whatever the player's weapon. `dungeon.ts` does the same for secret side rooms.\n- `packages/sim/src/guide/plan.ts`, `acquire`: takes the nearest loose copy by straight distance, with no reach check, and prefers it to any chest.\n- The hero's weapon `reed_pen` is of kind `none`, and only attacks, bombs and pounds break the tile.\n\n## Why the build did not catch it\nThe world check treats breakable tiles as walkable. The progression solver and the bot's path-finder know they are walls for an unarmed hero, but the quest is still winnable with the other scarabs, so nothing is reported. The bot simply takes another one.\n\n## What a fix must show\n- With an unarmed hero, secrets are screened by something passable (behind a generator version, since stored worlds would change) and no item is sealed.\n- The guide skips a copy it cannot reach and names a chest (a guide change needs the replay gate).\n- A check fails when a placed quest item is unreachable for this hero, even if spare copies exist.",
+    "number": 299
+  },
+  {
+    "key": "f-pharaoh-tiles-05",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round F: Tia thanks the player for paint they never brought and tells them to use a Cat Bell they do not have (The Scribe and the Sun): a cut quest leaves its \"done\" line as the first thing said",
+    "seen": [
+      "pharaoh-tiles-05"
+    ],
+    "games": [
+      "pharaoh-tiles"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nFirst meeting: \"Thank you, Meri! Next, head to the Dark Tombs with the Jackal Key. Use the Cat Bell to fetch pickups.\" Nothing was brought and there is no Cat Bell. Her real first lines and her choice can never appear. Blue Paint lies in the same hall with no use.\n\n## Evidence\n- `docs/study/2026-12-23/data/pharaoh-tiles/repro/disc.ts` talks to Tia at first meeting and prints the line.\n- Shipped starts: `[{tia_done, if: []}, {tia_repeat ...}, {tia_first ...}]`.\n- `docs/study/2026-12-23/data/pharaoh-tiles/repro/prune.ts` adds a quest and a start `tia_done if quest done`, cuts the quest with the ladder's own fix, and gets exactly the shipped starts.\n\n## Reproduce\nGame `3vtkf3v6r7q2ia2n`, seed 637136993, job `74pq66mwgcmstp5e`, https://gen-engine-ten.vercel.app/g/3vtkf3v6r7q2ia2n. Hall of Writing: talk to Tia in the east room.\n\n## Expected\nHer first-meeting line, without the paint request.\n\n## Cause\nConfirmed in code: `packages/pipeline/src/compile/prune.ts`, `pruneOnce`. When a condition names a cut quest it removes only the condition, not the start it guards. A start that waited for \"quest done\" becomes unconditional, and as it stands first it hides the others.\n\n## Why the build did not catch it\nVerify reports `dialogue.start_shadowed` for `tia_talk` but only as a warning, and nothing acts on it after the ladder. Related: #245, #96.\n\n## What a fix must show\n- After cutting a quest, a dialogue start that waited on it being done is removed, not freed (unit test on `prune.ts` with the case above).\n- Text checked after the ladder names no item the player cannot get.",
+    "number": 300
+  },
+  {
+    "key": "f-pharaoh-tiles-06",
+    "owner": "",
+    "area": "verify",
+    "severity": "minor",
+    "title": "Round F: falls on spikes make the enemies softer and leave the spikes alone, and the creator is told the enemy was too hard (The Scribe and the Sun, The Lantern Girl)",
+    "seen": [
+      "pharaoh-tiles-06",
+      "museum-night-04"
+    ],
+    "games": [
+      "pharaoh-tiles",
+      "museum-night"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe creator of a relaxed children's game reads: \"Jackal Statue hits softer than written (much less damage each hit): the playtest found it too hard\". The spikes, which cause every fall, are unchanged and never mentioned. All nine bot runs were won, but 6 of 9 fell to spikes or flame jets, up to 3 times a run (Dark Tombs, and Hall of Writing on another seed).\n\n## Evidence\n- `docs/study/2026-12-23/data/pharaoh-tiles/repro/hurt.ts`, page seed, low / mid / high: as written 156 / 143 / 134 damage and 1 death each; shipped (x0.35) 156 / 143 / 131 and 1 death each; **no enemies at all: 156 / 156 / 156 and 1 death each**; no hazards beats: 4 / 0 / 0 and no death.\n- Bots: 11 deaths in 9 runs, all spikes or a flame jet, none by an enemy.\n- Real player: 5 deaths, all at one spike field in the Dark Tombs, 728 of 760 damage from hazards. Part of that is the scripted player at a low frame rate: a free lane two tiles wide runs beside the spikes. A person would fall less often.\n- `docs/study/2026-12-23/img/pharaoh-tiles-03-spikes-and-pagoda.webp`.\n\n## Reproduce\n`scripts/heavy.sh node_modules/.bin/tsx study-runs/f/pharaoh-tiles/repro/hurt.ts`\n\n## Expected\nWhat caused the falls is what gets eased (fewer spike fields or softer spikes for a relaxed game), and the line names it.\n\n## Cause\nConfirmed in code: `packages/verify/src/dynamic/human/stage.ts`, the loop over `run.regions`: a region with too many falls has the damage of all its own enemies multiplied, whatever caused the falls, and the reason given is the fall count.\n\n## Why the build did not catch it\nThe region record counts falls without their source. After easing, nothing checks that the falls went down. Related: #99 (bot and spikes), #172 (hazards named in a no-fighting game).\n\n## What a fix must show\n- Falls are recorded by source; hazard falls ease hazards, and an enemy that hurt nobody keeps its numbers.\n- On this spec the change line names the spikes, and the beginner profile falls less often than before.\n\n---\n\n# Also seen in `museum-night`\n\n## What the player sees\nThe change list says: \"Night Guard\" hits softer than written (much less damage each hit): the playtest found it too hard for the difficulty you chose. The guards were hardly the problem: the test players fell on spikes, which are as sharp as before.\n\n## Evidence\n- Shipped balance: `night_guard.damage` 0.35 (the lowest the rule allows).\n- Bots on the same world without that balance: 3 / 7 / 7 falls at low / mid / high skill, 15 of 17 on spikes and 2 by a guard. With it: 4 / 5 / 5 falls, all on spikes (`docs/study/2026-12-23/data/museum-night/botplay.md`).\n\n## Reproduce\nData: `docs/study/2026-12-23/data/museum-night/` (`bundle.json`, `job.json`, `botplay.md`, `repro/`). Write-up: `docs/study/2026-12-23/museum-night.md`. Game `g27hhkah6dq2dmqn` (The Lantern Girl, `museum-night`), seed 1025527966, balance `{\"night_guard.damage\":0.35}`.\n\nThe scripts in `repro/` import by relative path from `study-runs/f/museum-night/repro/`: copy the data folder there first, then run `node_modules/.bin/tsx study-runs/f/museum-night/repro/<script>.ts` from the repository root.\n\nRun the bots on the bundle with an empty balance and read what each fall was caused by.\n\n## Expected\nOnly damage from enemies eases enemies. Falls on hazards ease the hazards, or are told as such.\n\n## Cause\nConfirmed in code: `balanceRegions` (`packages/verify/src/dynamic/balance.ts`) takes `r.deaths` and `r.damage` of a region whatever caused them and lowers `<enemy>.damage` for every enemy there. #52 (closed) was the same kind of wrong attribution for a boss and its minions. The falls themselves are partly the bot's: see #99.\n\n## Why the build did not catch it\nThis is the balance pass itself; nothing compares what it eases with what did the damage.\n\n## What a fix must show\n- The region record splits deaths and damage by source, and a test where every fall is on spikes leaves the enemies' numbers alone.\n- The change line names what was really too hard.\n- No published number gets harder on a republish.\n",
+    "merged": [
+      "f-museum-night-04"
+    ],
+    "number": 301
+  },
+  {
+    "key": "f-pharaoh-tiles-08",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round F: seven scarabs or six? The Scribe and the Sun's title, goal and win text say 7, Senu and the tracker say 6, the counter ends on 7/6 and the world holds 9",
+    "seen": [
+      "pharaoh-tiles-08"
+    ],
+    "games": [
+      "pharaoh-tiles"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nTitle goal: \"Gather 7 Golden Scarabs\". Senu: \"find 6 Golden Scarabs\". The tracker: 0/6. The counter reads 7/6 near the end (`docs/study/2026-12-23/img/pharaoh-tiles-06-hall-of-the-sun-7-of-6.webp`). The win card says \"You collected 7 Golden Scarabs\" to someone who collected 6. The prompt asked for seven.\n\n## Evidence\n- Quest stage `collect golden_scarab n=6`; tagline, synopsis, goal, win and item text say 7.\n- `docs/study/2026-12-23/data/pharaoh-tiles/repro/count.ts`: the final world has 8 placed and 1 from the torch, 9 in all. Seven would have worked.\n- `Job.changes` does not mention the lowered count.\n\n## Reproduce\nGame `3vtkf3v6r7q2ia2n`, seed 637136993, job `74pq66mwgcmstp5e`, https://gen-engine-ten.vercel.app/g/3vtkf3v6r7q2ia2n. Read the title card, then talk to Senu.\n\n## Expected\nSeven everywhere, as asked.\n\n## Cause\nConfirmed for the text: `packages/pipeline/src/text/final.ts`, `countedPaths` covers dialogue, quest descriptions and the intro, but not tagline, synopsis, goal, win and lose text, item text or stage text. Confirmed for the count: `countFix` in `packages/pipeline/src/stages/fixes.ts` lowers `n` to what an earlier world held, and nothing raises it again when a later rung or the next seed places more.\n\n## Why the build did not catch it\n`fixQuotedCounts` settles only the paths it knows. #284 covers the counter reading over its goal.\n\n## What a fix must show\n- One number in every text of this spec.\n- The asked count is restored when the final world holds enough, or the change is listed for the creator.",
+    "number": 302
+  },
+  {
+    "key": "f-pharaoh-tiles-09",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round F: the Golden Sun Disc can be lit before any scarab is found, and the game then ends in a different place without its last scene (The Scribe and the Sun)",
+    "seen": [
+      "pharaoh-tiles-09"
+    ],
+    "games": [
+      "pharaoh-tiles"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nWith every way opened, the disc works from the start: \"The Golden Sun Disc is lit. Sunlight fills the pyramid.\" with 0 scarabs, and the quest goes on as if nothing happened. When the sixth scarab is found later, the victory card appears at once, wherever the player is.\n\n## Evidence\n`docs/study/2026-12-23/data/pharaoh-tiles/repro/disc.ts`: disc used at stage 2 with no scarabs shows the banner and the guide still says \"Reach Hall of Writing\"; then, with the player in the Sand Gate, 5 of 6 is `playing` and 6 of 6 is `won`. The states were set by injection; the ways between are ungated in the shipped spec, but this walk was not played by hand.\n\n## Reproduce\n`node_modules/.bin/tsx study-runs/f/pharaoh-tiles/repro/disc.ts`\n\n## Expected\nThe disc answers only when the scarabs are found (\"Find 6 Golden Scarabs first\").\n\n## Cause\nConfirmed in code: `openFix` in `packages/pipeline/src/stages/fixes.ts` removes every gate that is not a boss gate, including the one guarding the last objective (\"Sun Gate\" is in the change list). The objective counts an object already used, so the last stage passes the moment it begins.\n\n## Why the build did not catch it\nThe bots follow the quest in order and never try the ending early.\n\n## What a fix must show\n- The gate or a condition on the final objective survives the open rung, or the object is refused until its stage.\n- A check uses the final object at the start and finds it refused.",
+    "number": 303
+  },
+  {
+    "key": "f-pharaoh-tiles-11",
+    "owner": "",
+    "area": "web",
+    "severity": "minor",
+    "title": "Round F: the \"Your game is in the gallery\" note covers the HUD through the whole of the creator's first play (all three published games)",
+    "seen": [
+      "pharaoh-tiles-11",
+      "museum-night-07",
+      "ronin-bridge-09"
+    ],
+    "games": [
+      "pharaoh-tiles",
+      "museum-night",
+      "ronin-bridge"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nAfter the build, the creator's first game is played under a white note at the top centre. It covers the left edge of the goal card and, in the pause menu, the title. It stays through play to the victory card unless the creator presses x.\n\n## Evidence\nAll 54 screenshots of the full run, for example `docs/study/2026-12-23/img/pharaoh-tiles-01-first-frame.webp` and `docs/study/2026-12-23/img/pharaoh-tiles-06-hall-of-the-sun-7-of-6.webp`. The scripted player never pressed x; a person can. Seen at 1280 by 720 only. Players who are not the creator do not see it.\n\n## Reproduce\nFinish a game, press Start on its play page as its creator, do not close the note.\n\n## Expected\nThe note closes itself when play starts, or sits outside the game's frame.\n\n## Cause\nConfirmed in code: `apps/web/components/play/PlayClient.tsx`, the `creatorNote` element: it is laid over the player and stays until closed, by design.\n\n## Why the build did not catch it\nThe browser flows check that the note appears, not what it covers during play.\n\n## What a fix must show\nA flow step: after Start, the note does not overlap the goal card.\n\n---\n\n# Also seen in `museum-night`\n\n## What the player sees\nOn the creator's first visit a banner says \"Your game is in the gallery. Anyone with the link can play it.\" It stays when play starts and lies over the left edge of the quest tracker and the top of the notices until it is closed by hand.\n\n## Evidence\nEvery frame of two live runs of The Lantern Girl at 1280x720, up to 25 minutes in: `docs/study/2026-12-23/img/museum-night-01-first-frame.webp`, `docs/study/2026-12-23/img/museum-night-06-gallery-dead-end-laser.webp`.\n\n## Reproduce\nData: `docs/study/2026-12-23/data/museum-night/` (`bundle.json`, `job.json`, `botplay.md`, `repro/`). Write-up: `docs/study/2026-12-23/museum-night.md`. Game `g27hhkah6dq2dmqn` (The Lantern Girl, `museum-night`), seed 1025527966, balance `{\"night_guard.damage\":0.35}`.\n\nThe scripts in `repro/` import by relative path from `study-runs/f/museum-night/repro/`: copy the data folder there first, then run `node_modules/.bin/tsx study-runs/f/museum-night/repro/<script>.ts` from the repository root.\n\nOpen a game in the browser that made it, for the first time, and start without closing the banner.\n\n## Expected\nThe banner goes when play starts (the bar already has \"In the gallery\"), or sits clear of the HUD.\n\n## Cause\nConfirmed in code: in `apps/web/components/play/PlayClient.tsx` `noteOpen` is set on the first visit and cleared only by the Dismiss button (\"it stays until closed\").\n\n## Why the build did not catch it\nGuess: no browser flow plays on with the banner open and looks at the HUD.\n\n## What a fix must show\nA browser flow step: after the game starts, no page element overlaps the tracker.\n\n\n---\n\n# Also seen in `ronin-bridge`\n\n## What the player sees\nOn a creator's first visit the note covers the top centre of the game, including the hint line and the edge of the objective card, until its close button is pressed. It does not go away when play starts.\n\n## Evidence\n- `docs/study/2026-12-23/img/ronin-bridge-01-first-frame.webp`, 1280x720. It was still there at the end of the 1,343 s live run.\n\n## Reproduce\nRed Maple Pass, https://gen-engine-ten.vercel.app/g/p3ujdcwhd7pjtvrf , seed 1356509552, bundle `docs/study/2026-12-23/bundles/ronin-bridge.json`. Finish a build, open the play page in the creator's browser and press Start.\n\n## Expected\nThe note shows on the title screen and leaves, or moves out of the way, when play begins.\n\n## Cause\nConfirmed in code: `noteOpen` in `apps/web/components/play/PlayClient.tsx` (state at line 49, drawn at line 352) is closed only by its own button.\n\n## Why the build did not catch it\nThe HUD overlap checks look at the player's own boxes, and this one belongs to the page.\n\n## What a fix must show\nA browser flow step: with the note open, start the game and check that nothing covers the hint line or the objective card.",
+    "merged": [
+      "f-museum-night-07",
+      "f-ronin-bridge-09"
+    ],
+    "number": 304
+  },
+  {
+    "key": "f-pharaoh-tiles-12",
+    "owner": "",
+    "area": "runtime",
+    "severity": "polish",
+    "title": "Round F: purple fans of dark lines spread from every small rock and bush in the desert of The Scribe and the Sun",
+    "seen": [
+      "pharaoh-tiles-12"
+    ],
+    "games": [
+      "pharaoh-tiles"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nIn the Sand Gate each clump of palms, rocks or bones sits in a purple blot with straight dark lines fanning out, like a broken shadow.\n\n## Evidence\n`docs/study/2026-12-23/img/pharaoh-tiles-04-sealed-scarab-stuck.webp` (right half), `docs/study/2026-12-23/img/pharaoh-tiles-01-first-frame.webp`.\n\n## Reproduce\nGame `3vtkf3v6r7q2ia2n`, seed 637136993, job `74pq66mwgcmstp5e`, https://gen-engine-ten.vercel.app/g/3vtkf3v6r7q2ia2n. Start and look at any obstacle near Senu's Tent.\n\n## Expected\nA soft edge or contact shadow.\n\n## Cause\nGuess, not tried: `packages/runtime/src/render2d/terrain/top.ts`, `buildNaturalWalls`, strokes each clump's outline three times in the shadow colour, up to 3.5 tiles wide with round joins. On a clump only one or two tiles wide such a stroke is wider than the shape, so its transparent pieces overlap in a fan.\n\n## Why the build did not catch it\n`visualCheck` did not run (\"behind\"), and no check looks at terrain drawing.\n\n## What a fix must show\nA before and after screenshot of this area; large tree lines keep their rim.",
+    "number": 305
+  },
+  {
+    "key": "f-museum-night-01",
+    "owner": "",
+    "area": "verify",
+    "severity": "major",
+    "title": "Round F: in The Lantern Girl, choosing to keep the painting does not end the game; only giving it away does",
+    "seen": [
+      "museum-night-01"
+    ],
+    "games": [
+      "museum-night"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe prompt: \"At the end I choose to keep the painting or give it to the public.\" At the Rope Line, Curator Ines says \"But the choice is yours.\" The player picks \"Keep The Lantern Girl for my family\"; Ines answers \"Take it home. It belongs on your wall tonight.\" Then nothing happens. The tracker goes on saying to choose \"Give The Lantern Girl to Curator Ines\", and talking to Ines asks the same question again. Only the other answer finishes the game.\n\n## Evidence\n- Final stage of `main_heist`: `choice chose_give_painting`. The \"Keep\" option sets `chose_keep_painting` and `painting_choice_made`; the win is `quest main_heist`.\n- `repro/choice.ts`: \"Keep\" four times leaves `mode: playing` and stage 7 active; \"Give\" once gives `mode: won`.\n- In the live player from two states (beside Ines; and the roof entrance, walked from there): `docs/study/2026-12-23/img/museum-night-02-keep-chosen.webp`, `docs/study/2026-12-23/img/museum-night-03-keep-game-goes-on.webp`.\n- `Job.changes`: \"Steal back The Lantern Girl\" lost a step to make the game playable: \"Choose the fate of The Lantern Girl\".\n\n## Reproduce\nData: `docs/study/2026-12-23/data/museum-night/` (`bundle.json`, `job.json`, `botplay.md`, `repro/`). Write-up: `docs/study/2026-12-23/museum-night.md`. Game `g27hhkah6dq2dmqn` (The Lantern Girl, `museum-night`), seed 1025527966, balance `{\"night_guard.damage\":0.35}`.\n\nThe scripts in `repro/` import by relative path from `study-runs/f/museum-night/repro/`: copy the data folder there first, then run `node_modules/.bin/tsx study-runs/f/museum-night/repro/<script>.ts` from the repository root.\n\n1. `repro/choice.ts`, or load `repro/keep-choice.json` in the player and pick \"Keep\".\n2. `repro/check.ts` puts the stage back on `painting_choice_made` and prints the check's error and hint.\n\n## Expected\nBoth answers end the game, each with its own closing line.\n\n## Cause\nConfirmed in code: with the stage on the shared flag, `checkChoices` (`packages/verify/src/choices.ts`) raises the error `choice.decides_nothing`. Its hint reads \"give each wrong option ... a { do: \"lose\" } action and remove its set_flag ..., so only the right option finishes the stage\". That is right for an accusation (#36, where the check comes from) and wrong for a choice with no wrong answer.\n\nInferred, not read in a log: the repair model followed that hint. It fits the change line above and the shipped spec. `packages/pipeline/src/compile/deciding.ts` and `accusation.ts` were read too and look at final choices the same way.\n\n## Why the build did not catch it\nThe changed spec gives no choice issue, and the bots always pick the option that sets the stage's flag, so all playtests won. No check plays the other options. Related: #40 (choices that are never offered or do nothing).\n\n## What a fix must show\n- A check that, for a final `choice` stage, every offered option leads to an end (win or lose) in the sim. It fails on this bundle.\n- The hint for a choice without a wrong answer asks for an ending per option, not for a wrong option.\n- A test with a keep-or-give choice: both options end the game with different text.\n",
+    "number": 306
+  },
+  {
+    "key": "f-museum-night-02",
+    "owner": "",
+    "area": "worldgen",
+    "severity": "major",
+    "title": "Round F: in The Lantern Girl every key card and the stolen painting lie in two places, and the painting sits in a chest outside the vault",
+    "seen": [
+      "museum-night-02"
+    ],
+    "games": [
+      "museum-night"
+    ],
+    "existing": 261,
+    "body": "## What the player sees\nThe heist is about opening the vault to take the painting. A plain chest in an open room outside the vault also holds the painting. Opening it shows \"You have The Lantern Girl. Climb to the Glass Roof.\" while the tracker still says \"Reach the Vault Door\". The Blue, Red and Gold Key Cards are doubled as well, so the statue-and-laser puzzle that guards the Red Key's Lantern Case is never needed, and the guide swaps between two different first steps as the player walks through the galleries.\n\n## Evidence\n`repro/painting.ts` lists the spawns and opens the chest at stage 4 (\"Reach the Vault Door\"):\n\n| Item | Written object | Generated chest |\n|---|---|---|\n| Blue Key Card | `chest_blue_card` 55.5,41.5 | o6 19.5,29.5 |\n| Red Key Card | `chest_red_card` 42.5,20.5 (behind the laser puzzle) | o8 26.5,34.5 |\n| Gold Key Card | `chest_gold_card` 20.5,8.5 (behind the Vault Door that needs it) | o8 9.5,20.5 |\n| The Lantern Girl | `pickup_painting` 30.5,5.5 (in the vault) | **o15 44.5,20.5 (outside the vault)** |\n\nLive run: the guide alternates between \"Push the block onto the Statue Plate\" and \"Use the switch\" (`docs/study/2026-12-23/img/museum-night-06-gallery-dead-end-laser.webp`).\n\n## Reproduce\nData: `docs/study/2026-12-23/data/museum-night/` (`bundle.json`, `job.json`, `botplay.md`, `repro/`). Write-up: `docs/study/2026-12-23/museum-night.md`. Game `g27hhkah6dq2dmqn` (The Lantern Girl, `museum-night`), seed 1025527966, balance `{\"night_guard.damage\":0.35}`.\n\nThe scripts in `repro/` import by relative path from `study-runs/f/museum-night/repro/`: copy the data folder there first, then run `node_modules/.bin/tsx study-runs/f/museum-night/repro/<script>.ts` from the repository root.\n\n`repro/painting.ts`; `repro/map.ts lower_vault` prints the map.\n\n## Expected\nOne copy of each key item, in the place the story names, and reachable before the door it opens.\n\n## Cause\nConfirmed in code. Each region has a `treasure` beat whose `ref` is the item, and the spec also has a written object holding it. `roomBeat` (`packages/worldgen/src/top/beats.ts`, case `treasure`) always builds the beat's chest. The item supply in `packages/pipeline/src/compile/compile.ts` (\"needs n copies to exist\") counts both, adds a missing copy and never removes a surplus.\n\nTake care: here the written Gold Key lies behind its own door, so only the generated copy makes the game solvable. Dropping \"the generated one\" always would break this game.\n\n## Why the build did not catch it\nNothing counts copies of a key or quest item, and a second copy only makes the solver's and the bots' work easier. #261 already asks for the check \"no region has two chests holding the same key item\"; this is the same cause with a worse effect.\n\n## What a fix must show\n- The check from #261 covers keys and the item a quest collects, over chests, pickups and beats, and fails on this bundle.\n- A compile test: a `treasure` beat and an object with the same key item end as one copy, the one reachable before the gate.\n- Stored games build exactly as before (the generator version rule).\n\n\nRelated earlier issue: #261.",
+    "number": 307
+  },
+  {
+    "key": "f-museum-night-03",
+    "owner": "",
+    "area": "sim",
+    "severity": "major",
+    "title": "Round F: The Lantern Girl is a stealth game with nothing to sneak past: guards see behind their backs and never turn, the cameras were cut, the laser is off the path",
+    "seen": [
+      "museum-night-03"
+    ],
+    "games": [
+      "museum-night"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe prompt asks to \"sneak past guards with torches, cameras and laser beams\". The guards stand still, show no light, and come for the player from behind as they do from the front. Being caught costs about 2 of 80 health and nothing else. There are no cameras. The one laser is in a dead end beside the corridor. Pip still says \"Watch each Night Guard's torch. Sprint past when the light turns away\", and the lose text says \"A guard or camera spotted you in the light. Wait for the torch or red beam to pass\". What really hurts is spikes and flame jets.\n\n## Evidence\n`repro/laser.ts`:\n- a guard idle at its post for 30 s changes its facing on 0 ticks; `light` is 0 on every guard;\n- the player standing 4 tiles behind a guard's back: it moves after 3 ticks; 4 tiles in front: after 34;\n- walking the corridor past the laser (39.5,49.5, one tile): 0 damage at three heights.\n\nGuards placed: 3 in the garden, 1 in the galleries, 0 in the vault, 4 on the roof. `Job.changes`: \"You asked for 'Security Cameras sweep beams on a rhythm you must time'; the game has no enemy of that kind\" and \"the Floor Polisher and three other creatures that could hurt you were taken out\". Laser: `docs/study/2026-12-23/img/museum-night-06-gallery-dead-end-laser.webp`, left edge.\n\n## Reproduce\nData: `docs/study/2026-12-23/data/museum-night/` (`bundle.json`, `job.json`, `botplay.md`, `repro/`). Write-up: `docs/study/2026-12-23/museum-night.md`. Game `g27hhkah6dq2dmqn` (The Lantern Girl, `museum-night`), seed 1025527966, balance `{\"night_guard.damage\":0.35}`.\n\nThe scripts in `repro/` import by relative path from `study-runs/f/museum-night/repro/`: copy the data folder there first, then run `node_modules/.bin/tsx study-runs/f/museum-night/repro/<script>.ts` from the repository root.\n\n`repro/laser.ts`; `repro/map.ts grand_galleries`.\n\n## Expected\nIn a stealth game a guard looks in a direction the player can see and can be passed behind; at least one of the things asked for (torch, camera, beam) has to be timed on the way. If the engine cannot do it, no text promises it.\n\n## Cause\nConfirmed in code:\n- `guard` (`packages/sim/src/ai/archetypes/guard.ts`) engages when the player is within a circle of 3 to 6 tiles round its post (`guardZone`) with a clear line; facing is not read and nothing turns it.\n- `calmPeace` (`packages/pipeline/src/stages/calm.ts`) keeps only `guard` in a game without fighting (#127) and removes the `turret` the brief's checklist asks for and the stealth recipe in `packages/design/src/genres.ts` suggests.\n\nNot looked into: why the laser was placed off the corridor.\n\n## Why the build did not catch it\n`uses_archetype guard` is met by any guard standing somewhere. The missing camera is the error `checklist.fail`, and a game with it still ships; the camera in the synopsis is only the warning `text.promise_unkept`. No bot measures whether a guard can be passed unseen.\n\n## What a fix must show\n- A sim test: a player crossing behind a guard's back inside its circle is not noticed, one crossing its view is; the view is drawn. Behind a new simulation version, with the replay gate.\n- Or, as a smaller step: the text pass removes torch, camera and beam instructions the built game does not have, and the brief for a no-fighting game does not promise a `turret`.\n- A stealth game's check that at least one guard's view or beam crosses the way to a story step.\n",
+    "number": 308
+  },
+  {
+    "key": "f-museum-night-06",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round F: The Lantern Girl's museum places are drawn as other things: the swan fountain is a gazebo, the rope line a nightclub, the skylight a hospital wing",
+    "seen": [
+      "museum-night-06"
+    ],
+    "games": [
+      "museum-night"
+    ],
+    "existing": 59,
+    "body": "## What the player sees\n\"Fountain of Swans\" is a gazebo beside windmills. The \"Service Door\" stands in a thatched cottage that is drawn over the player. On the roof, the \"Rope Line\" is a building with a neon arrow. The museum's grounds look like a farm village.\n\n## Evidence\n- `assets.json`: `landmark:fountain_of_swans` = `prop_meadow_gazebo`; `rope_line` = `prop_poi_nightclub`; `skylight_hatch` = `prop_poi_hospital_wing`; `vault_door` = `prop_dungeon_cell_bars`; `lantern_case` = `prop_guest_room_door`; `portrait_hall` = `prop_hotel_reception_desk`; `easel_room` = `prop_dungeon_guard_post`.\n- `docs/study/2026-12-23/img/museum-night-04-swan-fountain-windmills.webp`, `docs/study/2026-12-23/img/museum-night-05-service-door-cottage.webp`, `docs/study/2026-12-23/img/museum-night-03-keep-game-goes-on.webp`.\n\n## Reproduce\nData: `docs/study/2026-12-23/data/museum-night/` (`bundle.json`, `job.json`, `botplay.md`, `repro/`). Write-up: `docs/study/2026-12-23/museum-night.md`. Game `g27hhkah6dq2dmqn` (The Lantern Girl, `museum-night`), seed 1025527966, balance `{\"night_guard.damage\":0.35}`.\n\nThe scripts in `repro/` import by relative path from `study-runs/f/museum-night/repro/`: copy the data folder there first, then run `node_modules/.bin/tsx study-runs/f/museum-night/repro/<script>.ts` from the repository root.\n\nOpen the play page; the first two are in the first two minutes.\n\n## Expected\nThe fountain is a fountain: the library has five. A landmark the library cannot draw gets a made picture or a plain sign, not another building.\n\n## Cause\nConfirmed in code for the fountain: `rank` (`packages/pipeline/src/assets/offline.ts`) looks for the named thing only among props of the region's own biome (a guard added after #59 and #231). Meadow has no fountain, so it falls back to any structure of the biome. `unnamedSight` (`packages/pipeline/src/assets/kind.ts`) can tell the pick is not the thing and is used only to reorder candidates. The other landmarks have no matching picture at all.\n\nWhere the windmills beside the gazebo come from was not looked into.\n\n## Why the build did not catch it\nThe visual plan's \"poor\" list covers characters, enemies and items (2 here), not landmarks.\n\n## What a fix must show\n- A test: \"Fountain of Swans\" in a meadow gets a fountain.\n- A landmark whose best pick fails `unnamedSight` is listed as poor in the visual plan and does not get an unrelated building.\n- The cases of #59 and #231 still pass.\n\n\nRelated earlier issue: #59.",
+    "number": 309
+  },
+  {
+    "key": "f-derelict-nine-01",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "blocker",
+    "title": "Round F: Hollow Orbit (dead space station, side view) cannot be built: a game that promises locked doors never gets the ladder's last resort",
+    "seen": [
+      "derelict-nine-01"
+    ],
+    "games": [
+      "derelict-nine"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe creator approves a five-deck station and reads \"The build stopped\". There is no game.\n\n> We could not make the jumps, hazards, gauntlets and climbs and the locked doors in Docking Ring, Hydro Bay, Cargo Shaft and Med Lab playable, so we stopped instead of giving you a single Reactor Core. Try again, or ask for a shorter or easier game.\n\nThe sentence lists everything the game had to keep and every place it was in, not what failed, so it does not help the creator change the idea.\n\nImage: `docs/study/2026-12-23/img/derelict-nine-01-build-stopped.webp`\n\n## Evidence\n- Job `va5wchijmeyafrfm`, 171 s, $1.43, failed 2026-12-23 18:53:56 UTC. Codes `playtest.unreachable`, `inject.quest_stage`, `structure.core_lost` (`docs/study/2026-12-23/data/derelict-nine/job.json`, `timeline.jsonl`).\n- The live ladder's last note is \"Softening the fights\"; the job failed 5.5 s after it.\n- On an offline reconstruction of the plan, one checklist line decides it. Same spec, same seed, no model calls:\n\n| Spec | Ladder |\n|---|---|\n| `base-s1.json` | ships as `last_resort` in 120.0 s, 5 of 5 regions |\n| `cards-s1.json`: the same plus \"Access cards open the locked doors of the old decks.\" (`has_item_kind key`) | FAILED in 91.6 s, with the live sentence word for word |\n\n- In the second run `open` and `spine` are both \"not played, structure.core_lost (no locked door is left for its keys; no way needs an ability any more)\".\n- It does not fail every time: `cards-s2.json` (seed 2) passes at the `ease` rung in 142.8 s.\n\n## Reproduce\n`scripts/heavy.sh node_modules/.bin/tsx packages/pipeline/scripts/replay.ts docs/study/2026-12-23/data/derelict-nine/repro/specs/cards-s1.json --ladder --wide --budget 300000`, then the same with `base-s1.json`.\n\n## Expected\nA connected game with key doors and new moves gets at least the last resort that the same game without key doors gets.\n\n## Cause (confirmed in code and by the run above; inferred for the live job)\n`verifyAndRepair`, `packages/pipeline/src/stages/repair.ts` line 520: a refused rung is kept as `abilityLast` only when `lost.length === 1 && lost[0] === ABILITIES_GONE`. `openFix` and `spineFix` (`stages/fixes.ts`) remove key gates and ability gates together. When the request also promised locks (`stages/core.ts` lines 182 and 183) the list has two lines, so nothing is kept and the ladder ends.\n\nFor the live job, \"and the locked doors\" in the sentence shows that locks were part of its core. Which rungs were refused, and what first broke the level, is only in the job's build record (`.github/ops/logs-request.json` with `\"record\": \"va5wchijmeyafrfm\"`), which I did not request.\n\nThe last resort is needed only because the levels fail first; f-derelict-nine-02 to -05 are causes of that on the reconstruction. With trial changes for all four, `cards-s1` still fails (267.8 s), so this one needs its own fix.\n\n## Why the build did not catch it\nThe last resort was added for #243, for a game that loses only its ability gates.\n\n## What a fix must show\n- `cards-s1.json` ships, or fails only after a rung that opens the ability gates and keeps a key door has been played.\n- A ladder test with both promises that fails on today's code.\n- The failure sentence names the place and the thing the test player could not do.",
+    "number": 310
+  },
+  {
+    "key": "f-derelict-nine-02",
+    "owner": "",
+    "area": "worldgen",
+    "severity": "major",
+    "title": "Round F: a side-view hub's \"secret\" wall stands in the doorway of the room, and a gun breaks only its lower half (found while rebuilding Hollow Orbit)",
+    "seen": [
+      "derelict-nine-02"
+    ],
+    "games": [
+      "derelict-nine"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nA breakable wall two tiles high blocks the way into a room. The hero of Hollow Orbit carries a plasma cutter, a ranged weapon. Shooting from the floor removes the lower tile and never the upper one, and the hero does not fit through the hole. The way on is to jump and shoot, which nothing says. When the room holds a switch the story needs, that is where a player gets stuck.\n\n**Where this was seen.** Not in the live spec, which was never published and which I could not read. It was found on an offline reconstruction of the approved plan (`docs/study/2026-12-23/data/derelict-nine/repro/recon.ts`, specs in `repro/specs/`); the same geometry is in the stored game tide-knight.\n\n## Evidence\nDocking Ring, `base-s1.json`, seed 1 (part of the map):\n\n```\n 10 #           p                                    p          p      <- the doorway is rows 10 to 12\n 11 #          =====       %                        =======    ===\n 12 #          S###        %         p                o\n 13 ################################ H ############################\n               ^           ^ the breakable wall (%), one tile in front of the doorway\n               the seal's switch (S), on the same spot as a chest\n```\n\n- Standing and shooting for 60 s: the lower tile breaks at 0.25 s, the upper never; the player stays at x 24.35. A shot during a jump can break the upper tile. A melee swing breaks both.\n- The mid bot fails in Docking Ring on all four seeds. The wall is a cause on three:\n\n| Seed | What must be changed for the mid bot to leave Docking Ring |\n|---|---|\n| 1 | the wall (02) and the switch on the chest (05) |\n| 2 | the bot's route map (03) and the switch on the chest (05) |\n| 3 | the wall (02) and the bot's route map (03) |\n| 4 | the wall (02) |\n\n- Over seeds 1 to 40, a secret wall stands in an open doorway in 95 of 120 cases on the reconstruction and 29 of 40 in tide-knight (`docs/study/2026-12-16/bundles/tide-knight.json`, whose hero has a melee weapon).\n\n## Reproduce\nThe `.ts` scripts import by relative path: copy `docs/study/2026-12-23/data/derelict-nine/repro/` to `study-runs/f/derelict-nine/repro/` first. The gun: `node_modules/.bin/tsx study-runs/f/derelict-nine/repro/stack.ts`. The bot: `node_modules/.bin/tsx study-runs/f/derelict-nine/repro/patched.ts study-runs/f/derelict-nine/repro/specs/base-s4.json`, then again with `secret` at the end (walls removed in memory). The counts: `count.ts <spec>`.\n\n## Expected\nThe wall hides a hollow with the secret in it, as the comment in the code says, and never closes a doorway.\n\n## Cause (confirmed in code)\n`fillBeat`, case \"secret\", `packages/worldgen/src/side/hub.ts` lines 555 and 556: the two tiles are set at the chamber's first or last column without checking whether that side has a doorway. Nothing is hollowed out, and the item lies in the open. `breakAhead` (`packages/sim/src/combat/projectiles.ts` line 204) breaks only the tile at the shot's height.\n\n## Why the build did not catch it\n`checkWorld` treats a breakable tile as passable (`packages/worldgen/src/check/side.ts` line 41), so it reports the world as fine. The bot cannot pass, and the build then blames the level.\n\n## What a fix must show\n- 0 walls in doorways in `count.ts` for both specs.\n- The bot leaves Docking Ring on `base-s4`, and a ranged player can enter every room without a jump shot.\n- It changes built worlds, so it goes behind the next `GEN_VERSION`.",
+    "number": 311
+  },
+  {
+    "key": "f-derelict-nine-03",
+    "owner": "",
+    "area": "verify",
+    "severity": "major",
+    "title": "Round F: the test player does not notice a door it opened from across the map, and reports a missing double jump instead (found while rebuilding Hollow Orbit)",
+    "seen": [
+      "derelict-nine-03"
+    ],
+    "games": [
+      "derelict-nine"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nNothing directly; a person walks to the door and it opens. The test player presses the right switch, then gives up, so the build cuts or refuses a level that works.\n\n**Where this was seen.** Not in the live spec, which was never published and which I could not read. It was found on an offline reconstruction of the approved plan (`docs/study/2026-12-23/data/derelict-nine/repro/recon.ts`, specs in `repro/specs/`).\n\n## Evidence\nMid bot, with the other faults of that seed (f-derelict-nine-02, -05) removed in memory:\n\n| Seed | Bot as it is | With each gate's state added to its signature (in memory) |\n|---|---|---|\n| 2 | softlock at 55 s in Docking Ring: \"cannot reach docking_ring 109.5,11.0: blocked by ability double_jump\" | reaches the next deck, Hydro Bay |\n| 3 | softlock at 64.3 s in Docking Ring: \"cannot reach docking_ring 0.5,11.0: blocked by ability double_jump\" | reaches Hydro Bay |\n\nNo double jump is needed on either.\n\n## Reproduce\nThe `.ts` scripts import by relative path: copy `docs/study/2026-12-23/data/derelict-nine/repro/` to `study-runs/f/derelict-nine/repro/` first. Then `node_modules/.bin/tsx study-runs/f/derelict-nine/repro/patched.ts study-runs/f/derelict-nine/repro/specs/base-s3.json secret`, and again with `secret bot`. Seed 2: `node_modules/.bin/tsx study-runs/f/derelict-nine/repro/patched.ts study-runs/f/derelict-nine/repro/specs/base-s2.json secret stack`, and again with `secret bot stack`.\n\n## Expected\nOnce its gate is met, a door counts as open in the bot's route map wherever the bot stands.\n\n## Cause (confirmed in code and by the runs above)\n`refresh` in `packages/verify/src/dynamic/nav-side.ts` (line 119) rebuilds the route map only when `doorSignature()` (`bot.ts` line 320) or the abilities change. The signature reads which cells are solid. The sim updates a door only within 18 by 12 tiles of the player (`packages/sim/src/rooms.ts` line 144, `FEEL.activeRangeX` and `activeRangeY`), so a door opened from further away stays solid and the old map stays in use. The later search for what blocks the way rebuilds the map, finds the route, and credits the ability it was testing. `nav-top.ts` line 57 uses the same signature; I did not test a top-down game.\n\n## Why the build did not catch it\nIt is reported as a level fault, so the ladder changes the level.\n\n## What a fix must show\n- Both runs above reach Hydro Bay.\n- A test with a switch more than 18 tiles from its door that fails on today's code.\n- A replay gate run with each changed line explained: this can affect every regional game with gates.",
+    "number": 312
+  },
+  {
+    "key": "f-derelict-nine-04",
+    "owner": "",
+    "area": "worldgen",
+    "severity": "major",
+    "title": "Round F: \"Simplifying the levels\" turns a hub into one straight stage whose locked doors stand before every way out, so it cannot be finished (Hollow Orbit's Docking Ring, also tide-knight)",
+    "seen": [
+      "derelict-nine-04"
+    ],
+    "games": [
+      "derelict-nine"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nNothing directly. The repair meant to make a stuck level easier makes one that cannot be finished, so the build wastes a step and is more likely to refuse the game. The live job played this step (\"Simplifying the levels\") before it failed.\n\n**Where this was seen.** Not in the live spec, which was never published and which I could not read. It was found on an offline reconstruction of the approved plan (`docs/study/2026-12-23/data/derelict-nine/repro/recon.ts`, specs in `repro/specs/`), and on the pipeline's test spec tide-knight.\n\n## Evidence\nOne hub region flattened with the pipeline's own `regionFix`:\n\n| Spec | `checkWorld` over 40 seeds | Mid bot |\n|---|---|---|\n| Docking Ring (`lin-dock.json`) | not ok on 40 | softlock on 8 of 8 seeds within 30 s: \"blocked by key blue_card, flag docking_ring_seal_10, ability wall_jump\" |\n| tide-knight's village (`lin-tide.json`) | not ok on 40 | softlock on 3 of 3 within 30 s: \"blocked by ability dash, ability swim\" |\n\nIn Docking Ring (seed 7920) the shop's key door (x 185), the seal (x 197) and the wall-jump gate (x 220) stand in a row on the only path, and the free way to Hydro Bay comes after them (x 227).\n\nTrial on a copy of the code: optional key door removed, and each gate placed directly before its own exit with the free exits first. The bot then leaves the region on 3 of 4 seeds of Docking Ring and all 4 of tide-knight. Removing only the door is not enough (0 of 8). The copy also held trial changes for 02, 03 and 05.\n\nA flattened hub can still ship when an earlier rung has opened its gates (`cards-s2` did).\n\n## Reproduce\n`node_modules/.bin/tsx packages/worldgen/scripts/check-spec.ts docs/study/2026-12-23/data/derelict-nine/repro/specs/lin-dock.json 1 2 3`, and the same with `lin-tide.json`. The trial change is `repro/trial-changes.diff`.\n\n## Expected\nIn a flattened hub, a way that is free is reachable without the gates of the other ways, and an optional locked room is beside the path, not across it.\n\n## Cause (confirmed in code)\n`packages/worldgen/src/side/linear.ts` line 162 on: the first loop builds the gates of **all** forward exits one after another on the ground line, and only then places the exits. That is harmless with one forward exit; a hub has several with different gates. An optional `door` object of the spec is also built across the line.\n\n## Why the build did not catch it\nIt does see the failure, but as one more failed attempt: nothing compares the simplified level with the one it replaced.\n\n## What a fix must show\n- `checkWorld` ok on `lin-dock` and `lin-tide` for seeds 1 to 40, and the bot leaves both regions.\n- A worldgen test: a linear region with one free and two gated exits reaches the free one with no ability and no key.\n- It changes built worlds, so it goes behind the next `GEN_VERSION`.",
+    "number": 313
+  },
+  {
+    "key": "f-derelict-nine-05",
+    "owner": "",
+    "area": "worldgen",
+    "severity": "minor",
+    "title": "Round F: the switch that opens a sealed door can stand on the same spot as a chest, so one press too many shuts the door again (found while rebuilding Hollow Orbit)",
+    "seen": [
+      "derelict-nine-05"
+    ],
+    "games": [
+      "derelict-nine"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nA chest and a switch stand on the same spot. The first press of Interact opens the chest, the second turns the switch on, the third turns it off and the door is sealed again.\n\n**Where this was seen.** Not in the live spec, which was never published and which I could not read. It was found on an offline reconstruction of the approved plan (`docs/study/2026-12-23/data/derelict-nine/repro/recon.ts`, specs in `repro/specs/`).\n\n## Evidence\n- `base-s1.json`, seed 1, Docking Ring: a chest and the switch for `docking_ring_seal_10` are both at (11, 13).\n- 15 of 80 seal switches over seeds 1 to 40 stand on a chest's spot (`count.ts`).\n- The mid bot softlocks beside it on seeds 1 (142.2 s) and 2 (125.5 s). With the switch moved 3 tiles, and that seed's other fault removed, it reaches Hydro Bay on both.\n\n## Reproduce\nThe `.ts` scripts import by relative path: copy `docs/study/2026-12-23/data/derelict-nine/repro/` to `study-runs/f/derelict-nine/repro/` first. The presses: `node_modules/.bin/tsx study-runs/f/derelict-nine/repro/stack.ts`. The bot: `node_modules/.bin/tsx study-runs/f/derelict-nine/repro/patched.ts study-runs/f/derelict-nine/repro/specs/base-s1.json secret bot`, and again with `secret bot stack`.\n\n## Expected\nThe switch has its own spot, and a switch that opens a seal stays on.\n\n## Cause (confirmed in code)\n`packages/worldgen/src/side/hub.ts` line 351 puts the switch at the middle of the chamber, which is also where a lone treasure or secret beat puts its chest. The bot waits for the switch to be what Interact would use, while the unopened chest holds that place.\n\n## Why the build did not catch it\n`checkWorld` checks that each object can be reached, not that two share a spot. The bot's softlock is reported as a level fault.\n\n## What a fix must show\n- 0 shared spots in `count.ts`.\n- The bot presses the switch on `base-s1` and `base-s2`.\n- It changes built worlds, so it goes behind the next `GEN_VERSION`.",
+    "number": 314
+  },
+  {
+    "key": "f-ronin-bridge-01",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "Round F: Red Maple Pass never offers the choice to spare the boss: the game ends the moment Kuroda falls",
+    "seen": [
+      "ronin-bridge-01"
+    ],
+    "games": [
+      "ronin-bridge"
+    ],
+    "existing": 40,
+    "body": "## What the player sees\nThe prompt asked to choose at the end whether to spare the bandit lord, and the plan card promised \"Akane chooses: spare Kuroda or defeat him for good\". Kuroda's last line is \"The choice is yours: spare me or end it.\" Then the VICTORY card appears. No choice is shown, and `Job.changes` does not mention it.\n\n## Evidence\n- `docs/study/2026-12-23/img/ronin-bridge-08-end-no-choice.webp`: the end card, right after the last hit.\n- State at the end: mode `won`, dialogue `null`, flags `{met_sato, kuroda_castle_seal_4}`; neither `kuroda_spared` nor `kuroda_slain`.\n- The dialogue `kuroda_fate` with both choices is in the spec. `inspect.md` warns `dialogue.unused kuroda_fate`, `flag.never_set chose_spare`, `rule.never_fires kuroda_spared`.\n- The end was reached from the saved state `boss-kuroda` with the boss's health cut to 5 and the player's kept full, in a local copy of the player. A second run in Node, killing the boss through the simulation, ended the same way.\n\n## Reproduce\nRed Maple Pass, https://gen-engine-ten.vercel.app/g/p3ujdcwhd7pjtvrf , seed 1356509552, bundle `docs/study/2026-12-23/bundles/ronin-bridge.json`. Load `states/boss-kuroda.json` (in `docs/study/2026-12-23/data/ronin-bridge/states.tar.gz`) and beat Kuroda.\n\n## Expected\nKuroda falls, the two choices are shown, and the ending text follows the pick. The game is won only after the choice.\n\n## Cause\nConfirmed in code and in the spec. Three things combine:\n1. Nothing opens `kuroda_fate`. `attachOrphans` (`packages/pipeline/src/compile/orphans.ts`) opens an unused conversation named for an object or a landmark, or whose first node has actions. It has no rule for one named for a **boss**.\n2. The rule tests the flag `chose_spare`, while the dialogue sets `kuroda_spared` / `kuroda_slain`: two model stages chose different names.\n3. The winning quest's last stage is \"defeat Kuroda\", so the win fires in the same tick.\n\n## Why the build did not catch it\n`has_choice` in `packages/verify/src/checklist.ts` counts any dialogue node with two or more choices, reachable or not. The three findings above are warnings only. #40 describes the same fault for open worlds; this is a regional game.\n\n## What a fix must show\n- A test with this bundle's shape (choice dialogue named for the boss, win on defeat): the choice opens after the defeat, each option sets the flag its rule reads, and the win waits for it.\n- `has_choice` fails when no path in the spec opens the dialogue.\n\nRelated earlier issue: #40.",
+    "number": 315
+  },
+  {
+    "key": "f-ronin-bridge-02",
+    "owner": "",
+    "area": "worldgen",
+    "severity": "major",
+    "title": "Round F: the people you must find are drawn behind houses and a fire: Fumi, the smith and Jiro cannot be seen",
+    "seen": [
+      "ronin-bridge-02"
+    ],
+    "games": [
+      "ronin-bridge"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nFumi, who gives the side quest, stands behind a two-storey bakery and is invisible from the lane, marker included. Tomoe the smith stands behind a stall and a house drawn over each other. Jiro is behind a burning brazier with only the feet showing. A player finds them only through the \"Talk to\" prompt when close by.\n\n## Evidence\n- `docs/study/2026-12-23/img/ronin-bridge-06-fumi-hidden.webp`: Akane at (18,31), Fumi at (13.5,31.5), behind the bakery on the left.\n- `docs/study/2026-12-23/img/ronin-bridge-07-jiro-hidden.webp`: Jiro at (81.5,41.5), behind the brazier under the red mark.\n- World data: Tomoe (38.5,21.5) has a `structure` at (39.5,21.5), and `structure` and `landmark:tomoes_forge` both at (38.5,25.8).\n- The pictures were taken in a local copy of the player with the published bundle, with the player placed on walkable tiles.\n\n## Reproduce\nRed Maple Pass, https://gen-engine-ten.vercel.app/g/p3ujdcwhd7pjtvrf , seed 1356509552, bundle `docs/study/2026-12-23/bundles/ronin-bridge.json`. In Kaede Village walk the west lane at y 31; in Maple Pass go to (80,43).\n\n## Expected\nA person with a role in the game is drawn in front of, or beside, the building and props they belong to.\n\n## Cause\nConfirmed in code.\n- **Fumi, Tomoe:** `packages/worldgen/src/top/town.ts`. A house on the south side of a street has its door on its **north** edge (`doorY = y`), and the person stands one tile north of it. The house picture is anchored at the lot's **south** edge and drawn upward, so it covers the door and the person. `hostAtDoor` also draws the landmark at scale 1.6 over the house already drawn for the same lot, and a shop adds a stall about a tile from the shopkeeper.\n- **Jiro:** `packages/worldgen/src/top/kit.ts:124-125` draws two braziers around a checkpoint, here at x 78.5 and 81.5; the second is the tile given to Jiro.\n\n## Why the build did not catch it\nThe world checks look at walkability and reach. None compares a person's place with the pictures drawn over it. The bots read positions, not pixels.\n\n## What a fix must show\n- A world check that fails when a mid-layer picture sorted in front covers most of a person's body.\n- This seed rebuilt with Fumi, Tomoe and Jiro visible.\n- Behind the next `GEN_VERSION`, or proven on every stored game.",
+    "number": 316
+  },
+  {
+    "key": "f-ronin-bridge-05",
+    "owner": "",
+    "area": "assets",
+    "severity": "major",
+    "title": "Round F: feudal Japan is drawn as a European market town: half-timbered houses, tulips, fireplaces and a jack-o'-lantern",
+    "seen": [
+      "ronin-bridge-05"
+    ],
+    "games": [
+      "ronin-bridge"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe title art is a fine Japanese scene. The first frame of play is a half-timbered market stall and a bakery with tulips and cabbages, and Elder Sato looks like a garden gnome in a green hat. Kuroda Castle has European fireplaces and red leather armchairs. The Tribute Shrine, written as a torii, is a manor house, and the Stone Lantern is a carved pumpkin.\n\n## Evidence\n- `docs/study/2026-12-23/img/ronin-bridge-01-first-frame.webp`, `docs/study/2026-12-23/img/ronin-bridge-04-european-castle.webp`; the pumpkin is in `docs/study/2026-12-23/img/ronin-bridge-07-jiro-hidden.webp`.\n- Of 3,214 library pictures I found seven that fit the period: samurai girl, ninja, frog samurai, pagoda, paper lantern and two katanas.\n\n## Reproduce\nRed Maple Pass, https://gen-engine-ten.vercel.app/g/p3ujdcwhd7pjtvrf , seed 1356509552, bundle `docs/study/2026-12-23/bundles/ronin-bridge.json`. Start the game.\n\n## Expected\nThe village and castle read as Japan, or the creator is told that the art library has none.\n\n## Cause\nConfirmed: the library has almost no such art, and `packages/pipeline/src/assets/setting.ts` has no East Asian setting; it maps \"feudal\" and \"castle\" to `medieval`. The pagoda and paper lantern that do exist were not chosen for the shrine or the lantern; why is a guess (landmark choice weighs role over look words).\n\n## Why the build did not catch it\nThe visual check asks whether the scene is clear, not whether it fits the place. `Job.changes` says nothing about art.\n\n## What a fix must show\n- A small set of period buildings, props and interiors in the library, and a setting that prefers them.\n- This prompt remade: the first frame has no half-timbered house.\n- A line to the creator when a setting has no art.",
+    "number": 317
+  },
+  {
+    "key": "f-ronin-bridge-07",
+    "owner": "",
+    "area": "worldgen",
+    "severity": "minor",
+    "title": "Round F: Fumi sends you to Jiro \"at the Second Bridge\", but Jiro stands about 50 tiles away",
+    "seen": [
+      "ronin-bridge-07"
+    ],
+    "games": [
+      "ronin-bridge"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe quest, Fumi's lines and the letter all say Jiro is at the Second Bridge. Nobody is there. Jiro is on the far east side of the map, in a fight area.\n\n## Evidence\n- Built world: Second Bridge at (32.5,30.5), Jiro at (81.5,41.5).\n- The spec has `npc.at` set to the Second Bridge.\n\n## Reproduce\nRed Maple Pass, https://gen-engine-ten.vercel.app/g/p3ujdcwhd7pjtvrf , seed 1356509552, bundle `docs/study/2026-12-23/bundles/ronin-bridge.json`. Go to the Second Bridge and look for Jiro.\n\n## Expected\nA person with an `at` place stands there.\n\n## Cause\nConfirmed in code: `planHosts` (`packages/worldgen/src/hosts.ts`) puts a person at their own `npc` beat and ignores `npc.at` when the landmark has a beat of its own.\n\n## Why the build did not catch it\nNo bot plays the side quest: every winning run ends with 1 of 2 quests done. No check compares `npc.at` with the built place.\n\n## What a fix must show\n- This bundle's spec builds with Jiro beside the Second Bridge.\n- Behind the next `GEN_VERSION`, or fixed at compile by dropping the extra beat.",
+    "number": 318
+  },
+  {
+    "key": "f-ronin-bridge-08",
+    "owner": "",
+    "area": "sim",
+    "severity": "minor",
+    "title": "Round F: the tracker says \"Bring Fumi's Letter to Jiro\" from the first second, before you have the letter or have met Fumi",
+    "seen": [
+      "ronin-bridge-08"
+    ],
+    "games": [
+      "ronin-bridge"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe side task reads \"Bring Fumi's Letter to Jiro in Maple Pass. Take the north exit from Kaede Village.\" The player holds no letter and is told to leave the village where Fumi, who gives it, lives.\n\n## Evidence\n- `docs/study/2026-12-23/img/ronin-bridge-01-first-frame.webp`, second card, with an empty bag. It stayed that way for the whole live run, which never got the letter.\n\n## Reproduce\nRed Maple Pass, https://gen-engine-ten.vercel.app/g/p3ujdcwhd7pjtvrf , seed 1356509552, bundle `docs/study/2026-12-23/bundles/ronin-bridge.json`. Start the game and read the second card.\n\n## Expected\n\"Talk to Fumi in Kaede Village to get Fumi's Letter\" until the letter is held.\n\n## Cause\nConfirmed in code: the `deliver` case in `packages/sim/src/guide/plan.ts` adds the \"get the item first\" step only when `this.guiding` is true. Side-quest lines are built with `new Planner(c, false)` (`packages/sim/src/guide/index.ts:104`).\n\n## Why the build did not catch it\nThe guide-following bot follows the main quest, and the text checks read the spec, not the tracker lines.\n\n## What a fix must show\n- A guide test: a deliver side quest without its item names where to get it.\n- The replay gate, since the guide changes play.",
+    "number": 319
+  },
+  {
+    "key": "f-ronin-bridge-10",
+    "owner": "",
+    "area": "verify",
+    "severity": "minor",
+    "title": "Round F: the village sign says Maple Pass is east, but the exit is north",
+    "seen": [
+      "ronin-bridge-10"
+    ],
+    "games": [
+      "ronin-bridge"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nA sign in Kaede Village says \"East: Maple Pass\". The only exit to it is in the north wall, and the guide says \"Take the north exit\".\n\n## Evidence\n- `tribute_shrine_sign` text in the spec; exit `to_maple_pass` at (28,0) in the built world.\n\n## Reproduce\nRed Maple Pass, https://gen-engine-ten.vercel.app/g/p3ujdcwhd7pjtvrf , seed 1356509552, bundle `docs/study/2026-12-23/bundles/ronin-bridge.json`. Read the sign by the Tribute Shrine.\n\n## Expected\nSigns agree with the map, or give no compass direction.\n\n## Cause\nThe model writes the sign before the map exists. I searched `packages/verify/src` and found no check of compass words against the built world.\n\n## Why the build did not catch it\nThere is no such check.\n\n## What a fix must show\nA check that compares \"<direction>: <region>\" in signs with the exit's side and rewrites the text; this bundle flagged.",
+    "number": 320
   }
 ]
