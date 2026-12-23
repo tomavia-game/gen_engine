@@ -22,6 +22,7 @@ export function tickArms(g: Game, H: Handling): void {
   const p = g.player;
   const away = !p.alive || (p.flags & Flag.Driving) !== 0;
   if (away) settleFeel(g);
+  f.sprintOut = away ? 0 : Math.max(0, f.sprintOut - dt);
   const want =
     !!W.sights && g.held(Button.Secondary) && gunInHand(g) && !g.d.slots[1]!.id && !away && !g.d.state.open?.build &&
     f.stance !== "slide" && f.stance !== "mantle";
@@ -46,7 +47,7 @@ export function spreadNow(g: Game, H: Handling): number {
   const p = g.player;
   const aim = W.sights ? f.aim : 0;
   const hip = W.hip * (1 + ((W.sights ? W.sights.spread : 1) - 1) * aim);
-  const run = Math.min(1, Math.hypot(p.vx, p.vy) / Math.max(0.1, g.moveSpeed));
+  const run = p.flags & Flag.Driving ? 0 : Math.min(1, Math.hypot(p.vx, p.vy) / Math.max(0.1, g.moveSpeed));
   const steady = f.stance === "crouch" ? W.bloom.crouch : 1;
   return (hip + W.bloom.move * run * (1 - FEEL_LIMITS.aimSteady * aim)) * steady + f.bloom + (f.stance === "air" ? W.bloom.air : 0);
 }

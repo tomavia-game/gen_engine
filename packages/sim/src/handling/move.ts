@@ -233,8 +233,7 @@ export function feltMove(g: Game, H: Handling, mx: number, my: number, base: num
   if (sprinting) f.sprintT = Math.min(M.sprint.ramp, f.sprintT + dt);
   else f.sprintT = Math.max(0, f.sprintT - dt * L.sprintFade);
   const sk = M.sprint.ramp > 0 ? f.sprintT / M.sprint.ramp : sprinting ? 1 : 0;
-  if (sprinting && M.sprint.out > 0) f.sprintOut = M.sprint.out;
-  else if (f.sprintOut > 0) f.sprintOut -= dt;
+  if (sprinting && M.sprint.out > 0) f.sprintOut = M.sprint.out + dt;
   P.sprinting = sprinting;
 
   const sights = H.weapons.sights;

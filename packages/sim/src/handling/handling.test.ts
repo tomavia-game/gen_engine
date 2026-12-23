@@ -11,7 +11,9 @@ import { fairShotSpeed } from "../stats";
 import { input, run, stateHash, tap } from "../testing";
 import { city, onRoad, ROAD_Y } from "../open/crime/test-helpers";
 import { crime } from "../open/crime/data";
+import { enterVehicle, spawnVehicle } from "../open/vehicles";
 import { driveFloor, sprintSpeed } from "../open/vehicles/top";
+import { spreadNow } from "./arms";
 import { fl } from "./data";
 
 const AIM = { aimX: 1, aimY: 0 };
@@ -469,6 +471,22 @@ describe("weapons", () => {
     expect(count(ev, "shoot")).toBe(0);
     expect(g.d.pl.sprinting).toBe(false);
     expect(count(run(g, 8, { moveX: 1, ...AIM, buttons: Button.Dash | Button.Attack }), "shoot")).toBe(1);
+  });
+
+  it("a gun fires from a seat right after a sprint to the car, without the spread of running", () => {
+    for (const m of ["heavy", "momentum", "gunslinger"] as const) {
+      const g = armed(model(m));
+      run(g, 90, { moveX: 1, buttons: Button.Dash });
+      expect(fl(g).sprintOut, m).toBeGreaterThan(0);
+      const v = spawnVehicle(g, "sedan", g.player.x + 3, ROAD_Y, { dir: 0, owned: true })!;
+      expect(enterVehicle(g, v, true), m).toBe(true);
+      run(g, 1, { moveX: 1, buttons: Button.Dash });
+      expect(fl(g).sprintOut, m).toBe(0);
+      run(g, 90, { moveX: 1 });
+      expect(Math.hypot(g.player.vx, g.player.vy), m).toBeGreaterThan(g.moveSpeed);
+      expect(spreadNow(g, g.handling!), m).toBeCloseTo(g.handling!.weapons.hip, 5);
+      expect(count(tap(g, Button.Attack, AIM), "shoot"), m).toBe(1);
+    }
   });
 
   it("the gunslinger loads one round at a time and can fire between rounds", () => {
