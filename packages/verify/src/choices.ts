@@ -15,6 +15,7 @@
 import type { Action, DialogueChoice, GameSpec } from "@gen/spec";
 import type { Ctx } from "./context";
 import { flagUses } from "./dialogue";
+import { endingPerOptionHint, optionEnds, type ChoiceKind } from "./choice-ends";
 
 /** Actions that only show or sound: two options differing only in these end the same way. */
 const COSMETIC = new Set<string>(["toast", "banner", "hint", "shake", "set_music", "set_weather", "set_lighting", "slow_time", "mark", "unmark", "call"]);
@@ -59,6 +60,8 @@ export interface StageChoice {
   read: boolean;
   /** The finishing options lead to more than one result (a lose on some, a different quest path...). */
   differs: boolean;
+  kind: ChoiceKind;
+  endsApart: boolean;
 }
 
 /** Quests the win depends on: the win quest and any quest whose completion a rule turns into a win. */
@@ -92,11 +95,24 @@ export function stageChoices(spec: GameSpec): StageChoice[] {
         // An outcome flag read anywhere (a rule, a condition, a gate...) is what makes the options differ later.
         const isRead = finishing.flatMap((o) => o.outcomeFlags).some((f) => read.has(f));
         const differs = new Set(finishing.map((o) => o.result)).size > 1;
-        out.push({ quest: q.id, questIndex: qi, stageIndex: si, flag, dialogue: d.id, dialogueIndex: di, node: n.id, nodeIndex: ni, options, meant, meantFinishing, read: isRead, differs });
+        out.push({ quest: q.id, questIndex: qi, stageIndex: si, flag, dialogue: d.id, dialogueIndex: di, node: n.id, nodeIndex: ni, options, meant, meantFinishing, read: isRead, differs, ...endsOf(spec, qi, flag, di, ni) });
       }));
     });
   });
   return out;
+}
+
+function endsOf(spec: GameSpec, qi: number, flag: string, di: number, ni: number): Pick<StageChoice, "kind" | "endsApart"> {
+  const { kind, endsApart } = optionEnds(spec, qi, flag, di, ni);
+  return { kind, endsApart };
+}
+
+export const isDecidedFate = (c: StageChoice): boolean => c.kind === "fate" && c.endsApart;
+
+export function decidesNothingHint(c: StageChoice): string {
+  if (c.kind === "fate") return endingPerOptionHint(c.quest, c.dialogue, c.node, c.flag);
+  const perOption = c.kind === "unclear" ? ` If the question has no right or wrong answer: ${endingPerOptionHint(c.quest, c.dialogue, c.node, c.flag)}` : "";
+  return `Make the choice decide: give each wrong option in dialogue ${c.dialogue} node ${c.node} a { do: "lose", text: "<what went wrong, then what to try>" } action and remove its set_flag "${c.flag}", so only the right option finishes the stage; or make a rule or condition read the outcome flag.${perOption}`;
 }
 
 function optionInfo(spec: GameSpec, di: number, ni: number, c: DialogueChoice, ci: number, flag: string, read: Set<string>): ChoiceOptionInfo {
@@ -135,7 +151,7 @@ function optionInfo(spec: GameSpec, di: number, ni: number, c: DialogueChoice, c
 
 /** Choice stages whose options were meant to matter and all end the same way. */
 export function idleChoices(spec: GameSpec): StageChoice[] {
-  return stageChoices(spec).filter((c) => c.meantFinishing && !c.read && !c.differs);
+  return stageChoices(spec).filter((c) => c.meantFinishing && !c.read && !c.differs && !isDecidedFate(c));
 }
 
 /** Labels of a meant choice that state the consequence in brackets. */
@@ -154,8 +170,8 @@ export function checkChoices(ctx: Ctx): void {
     const q = spec.quests[c.questIndex]!;
     const labels = c.options.filter((o) => o.finishes).map((o) => `"${o.text}"`).join(", ");
     ctx.add("choice.decides_nothing", `quests[${c.questIndex}].stages[${c.stageIndex}].objective`,
-      `Quest "${q.title}" ends on choice "${c.flag}" (dialogue ${c.dialogue}, node ${c.node}), but every option (${labels}) sets "${c.flag}" and leads to the same result: the flags that tell them apart (${[...new Set(c.options.filter((o) => o.finishes).flatMap((o) => o.outcomeFlags))].join(", ")}) are read by nothing, so every option wins.`,
-      `Make the choice decide: give each wrong option in dialogue ${c.dialogue} node ${c.node} a { do: "lose", text: "<what went wrong, then what to try>" } action and remove its set_flag "${c.flag}", so only the right option finishes the stage; or make a rule or condition read the outcome flag.`);
+      `Quest "${q.title}" ends on choice "${c.flag}" (dialogue ${c.dialogue}, node ${c.node}), but every option (${labels}) sets "${c.flag}" and leads to the same result: the flags that tell them apart (${[...new Set(c.options.filter((o) => o.finishes).flatMap((o) => o.outcomeFlags))].join(", ")}) are read by nothing, so every option wins${c.kind === "fate" ? ` with the same ending; the ending of each option belongs in the rules (rules[${spec.rules.length}] and after)` : ""}.`,
+      decidesNothingHint(c));
   }
   for (const { choice, option } of spoilingLabels(spec)) {
     ctx.add("choice.label_spoils", option.path,

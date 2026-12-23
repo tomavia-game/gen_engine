@@ -21,6 +21,7 @@ export { itemRead, unspentCurrency, unusedItems } from "./uses";
 export { unguarded } from "./waves";
 export { placePhrases, unknownPlaces, sentencesNamingUnknownPlaces } from "./places";
 export { stageChoices, idleChoices, spoilingLabels, winningQuests, LABEL_SPOILER, type StageChoice, type ChoiceOptionInfo } from "./choices";
+export { choiceKind, finalChoices, sharedChoiceFlag, type ChoiceKind, type FinalChoice, type OptionEnd } from "./choice-ends";
 export { Ctx, type StaticOptions, type TextFinder, type TextHit } from "./context";
 export {
   checkText, collectText, plainTextIssues, targetOf, itemPlace, recipientOf, stepsGivenBy, winNames, mentions, startsWithVerb, stageLineFits, stageTargetNames, isFiller,

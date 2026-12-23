@@ -1903,6 +1903,16 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 
 ## Round F: promises
 
+### #306: "Keep the painting" ends nothing; only the other answer finishes the game
+
+- **Seen in:** museum-night ("The Lantern Girl"), round F; severity blocker; area pipeline
+- **Symptom:** the prompt asks to keep the painting or give it away. "Keep" gets its answer line, then the game goes on and Curator Ines asks the same question again, for ever; only "Give" wins.
+- **Root cause:** verify knew one kind of final choice, the accusation of #36. With the last stage on the flag both options set, `choice.decides_nothing` fired and its hint asked for wrong options that lose or no longer set the flag. For a question with no wrong answer that hint is the fault: the shipped stage waits on one option's own flag (that a repair round did this is inferred from `Job.changes` and the shipped spec, not read in a log). Nothing reported the result: the static check looked only at options that set the stage's flag, and the bot picks such an option.
+- **Fix:** stream Promises: `packages/verify/src/choice-ends.ts` (`choiceKind`: a test, a fate on positive evidence only, else unclear; what each option leads to; the error `choice.option_no_end`), `packages/verify/src/choices.ts` and `packages/verify/src/dynamic/choices.ts` (a fate whose options end apart is sound; the hint asks for an ending per option), `packages/pipeline/src/compile/fates.ts` (every build gives each option the shared flag, its own flag and a `quest_done` rule with its own closing line), `packages/pipeline/src/compile/deciding.ts` (a fate's option never loses because the win text names the other one).
+- **Check:** `packages/verify/src/choice-ends.test.ts` ("fails on the stored museum-night game"; the accusation cases of #36 stay errors), `packages/pipeline/src/compile/fates.test.ts` (in the sim "Keep" plays on as stored; mended, both answers win with different text; a rebuild of the stored sections is mended too; a quiz's wrong answer never becomes a win).
+- **Rule:** every option a final choice offers ends the game or says why it does not; only a question with a right answer has wrong options.
+- **Not done:** an answer that only gets a reply counts as a refusal, so a "Keep" that sets nothing is not reported. Open worlds are not covered (their endings are `open.ending_unreachable`, #40). The stored game is unchanged; `mendFinalFate` mends it without a model, and nothing calls it on stored games yet.
+
 ### #300: a cut quest leaves its "done" line as the first thing said
 
 - **Seen in:** round F, "The Scribe and the Sun" (`pharaoh-tiles`); severity minor; area pipeline. The same shape (an unconditional start with others after it) stands in about 48 conversations of the 155 stored games, most of them open worlds that lost a mission.

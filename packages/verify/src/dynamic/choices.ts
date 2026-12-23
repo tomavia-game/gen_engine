@@ -17,7 +17,7 @@
  */
 import type { BuiltWorld, GameSpec, InputFrame, Injection, Issue, SimMode, UiCommand } from "@gen/spec";
 import { createSim } from "@gen/sim";
-import { stageChoices, type StageChoice } from "../choices";
+import { decidesNothingHint, isDecidedFate, stageChoices, type StageChoice } from "../choices";
 import { dyn, issue, timed, worldFor } from "./shared";
 import type { VerifyStage } from "../pipeline";
 
@@ -63,12 +63,12 @@ const outcomeKey = (o: ChoiceOutcome) => (o.mode === "won" || o.mode === "lost" 
 /** One choice played option by option; an issue when every pick took effect and all end the same way. */
 export function judgeChoice(spec: GameSpec, world: BuiltWorld, seed: number, c: StageChoice, at: Injection = {}): { outcomes: ChoiceOutcome[]; issue?: Issue } {
   const outcomes = probeChoice(spec, world, seed, c, at);
-  if (!outcomes.every((o) => tookEffect(o, c.stageIndex)) || new Set(outcomes.map(outcomeKey)).size > 1) return { outcomes };
+  if (isDecidedFate(c) || !outcomes.every((o) => tookEffect(o, c.stageIndex)) || new Set(outcomes.map(outcomeKey)).size > 1) return { outcomes };
   return {
     outcomes,
     issue: issue("choice.decides_nothing", `quests[${c.questIndex}].stages[${c.stageIndex}].objective`,
       `Played every option of the choice in dialogue ${c.dialogue}: all of them end the same way (${outcomeKey(outcomes[0]!)}).`,
-      `Give each wrong option a { do: "lose", text: "<what went wrong, then what to try>" } and remove its set_flag "${c.flag}".`),
+      decidesNothingHint(c)),
   };
 }
 

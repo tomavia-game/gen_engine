@@ -696,6 +696,19 @@ const cases: Case[] = [
     want: [{ code: "choice.decides_nothing", path: "quests[0].stages[4].objective" }, { code: "choice.label_spoils", path: "dialogues[3].nodes[1].choices[0]" }],
   },
   {
+    name: "a final choice with an answer that ends nothing (#306)", fixture: L,
+    mutate: (s) => {
+      s.quests[0]!.stages.at(-1)!.objective = { type: "choice", ref: "letter_given", to: "", n: 1 };
+      const ask = s.dialogues[3]!.nodes[1]!;
+      ask.text = "What will you do with the letter?";
+      ask.choices[0]!.text = "Give the letter back";
+      ask.choices[0]!.do = [{ do: "set_flag", ref: "letter_given", n: 0, at: "", text: "" }];
+      ask.choices[1]!.text = "Keep the letter";
+      ask.choices[1]!.do = [{ do: "set_flag", ref: "letter_kept", n: 0, at: "", text: "" }];
+    },
+    want: [{ code: "choice.option_no_end", path: "dialogues[3].nodes[1].choices[1]" }],
+  },
+  {
     name: "flag read but never set; flag set but never read", fixture: L,
     mutate: (s) => { s.dialogues[1]!.starts[0]!.if[0]!.ref = "fen_happy"; },
     want: [{ code: "flag.never_set", path: "dialogues[1].starts[0].if[0]" }, { code: "flag.unused", path: "dialogues[1].nodes[0].do[0]" }],
