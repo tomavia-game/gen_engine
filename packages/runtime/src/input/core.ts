@@ -11,6 +11,7 @@ export type InputMode = "game" | "menu";
 export interface PromptContext {
   jump: boolean;
   padOptions: number;
+  hop?: boolean;
 }
 
 export interface CoreOptions {
@@ -182,11 +183,15 @@ export class InputCore {
   }
 
   setPromptContext(ctx: PromptContext): void {
-    this.prompt = { jump: ctx.jump, padOptions: Math.max(0, Math.min(2, ctx.padOptions | 0)) };
+    this.prompt = { jump: ctx.jump, padOptions: Math.max(0, Math.min(2, ctx.padOptions | 0)), hop: !!ctx.hop };
   }
 
   get sneaking(): boolean {
     return this.sneakOn;
+  }
+
+  clearSneak(): void {
+    this.sneakOn = false;
   }
 
   private get situation(): Situation {
@@ -198,7 +203,7 @@ export class InputCore {
   }
 
   private keyBit(code: string, map: ButtonMap = this.map): number | undefined {
-    if (map.keyJump.has(code) && this.prompt.jump && !this.driving) return Button.Jump;
+    if (map.keyJump.has(code) && (this.prompt.jump || this.prompt.hop) && !this.driving) return Button.Jump;
     return map.keyButtons[code];
   }
 
@@ -629,6 +634,7 @@ export class InputCore {
         (bit === Button.Dash && jumping.includes(index)) || choosing.some((o) => o.index === index && o.bit === bit)).buttons;
       if (jumping.length) b |= Button.Jump;
     }
+    if (foot && this.prompt.hop && !jumping.length && [...map.padJump].some(has)) b |= Button.Jump;
     for (const o of map.padOptions) {
       if (!pressed(o.index) || !game) continue;
       if (o.bit ? choosing.includes(o) : !this.driving) this.intent(o.n === 1 ? "option:1" : "option:2");

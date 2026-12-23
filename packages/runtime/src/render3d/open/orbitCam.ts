@@ -37,6 +37,8 @@ export class OrbitCam extends Cam3 {
   private t = 0;
   private aspectNow = 16 / 9;
   private baseDist = 17;
+  protected zoomMul = 1;
+  protected leadMul = 1;
 
   constructor() {
     super();
@@ -118,7 +120,7 @@ export class OrbitCam extends Cam3 {
         const off = angleTo(this.yaw, want);
         if (Math.abs(off) < 1.7) this.yaw += off * (1 - Math.exp(-dt * 0.55));
       }
-      const look = Math.min(1.6, sp * 0.22);
+      const look = Math.min(1.6, sp * 0.22) * this.leadMul;
       if (sp > 0.2) (ax = (vx / sp) * look), (ay = (vy / sp) * look);
     }
     const lk = 1 - Math.exp(-dt * 2.4);
@@ -132,7 +134,7 @@ export class OrbitCam extends Cam3 {
     this.trauma = Math.max(0, this.trauma - dt * 1.4);
     const speed = d ? Math.abs(d.speed) : 0;
     this.pitch = PITCH_FOOT + (PITCH_DRIVE - PITCH_FOOT) * this.driveMix;
-    this.dist = this.baseDist + this.driveMix * (4 + Math.min(9, speed * 0.42));
+    this.dist = (this.baseDist + this.driveMix * (4 + Math.min(9, speed * 0.42))) * this.zoomMul;
     this.place();
   }
 

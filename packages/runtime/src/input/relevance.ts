@@ -1,4 +1,5 @@
 import { Button, type GameSpec, type PlayerView } from "@gen/spec";
+import { handlingFor } from "../feel";
 
 const PASSIVE_KINDS = new Set(["none", "orbit", "aura", "auto_shot"]);
 
@@ -25,6 +26,12 @@ export function relevantButtons(
     if ((spec.blocks?.length ?? 0) > 0) bits |= Button.Attack | Button.Secondary;
     if (spec.open.explore) bits |= Button.Jump;
     if (player.abilities.includes("sneak")) bits |= Button.Sneak;
+    const H = handlingFor(spec);
+    if (H) {
+      if (H.move.jump || H.move.mantle) bits |= Button.Jump;
+      if (H.move.crouch) bits |= Button.Sneak;
+      if (H.weapons.sights && spec.open.arsenal && !player.weapons.secondary) bits |= Button.Secondary;
+    }
   }
   return bits;
 }

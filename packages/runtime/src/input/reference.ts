@@ -2,6 +2,7 @@ import { Button, type CameraMode, type GameSpec, type SimState, type View } from
 import type { InputKind } from "../contracts";
 import type { Action } from "./bindings";
 import { controlLabel, type OpenAction } from "./openBindings";
+import { handlingFor } from "../feel";
 import { heldBlockItems } from "./camera";
 
 export interface ControlRow {
@@ -34,7 +35,9 @@ export function openControlGroups(
   if (looking) foot.push(row("camera", "Look and aim"));
   else if (twinStick || kind === "keyboard") foot.push(row(kind === "keyboard" ? "target" : "aim", "Aim"));
   if (has(Button.Attack)) foot.push(row("attack", arsenal ? "Fire" : "Attack"));
-  if (has(Button.Secondary)) foot.push(row("secondary", blocks ? "Secondary, mine" : "Secondary"));
+  const H = handlingFor(spec);
+  const sights = !!H?.weapons.sights && arsenal && !state.player.weapons.secondary;
+  if (has(Button.Secondary)) foot.push(row("secondary", sights ? (blocks ? "Aim down the sights, mine" : "Aim down the sights") : blocks ? "Secondary, mine" : "Secondary"));
   if (has(Button.Special)) foot.push(row("special", "Special"));
   if (has(Button.Dash)) foot.push(row("dash", "Sprint or dodge"));
   foot.push(row("interact", vehicles ? "Talk, use, get in" : "Talk, use"));
@@ -45,12 +48,17 @@ export function openControlGroups(
       foot.push(row("option2", "Third choice at a prompt"));
     }
   }
-  if (has(Button.Jump)) foot.push(row("jump", "Jump, climb"));
-  if (has(Button.Sneak)) foot.push(row("sneak", "Sneak (on or off)"));
+  if (has(Button.Jump)) foot.push(row("jump", H && !spec.open?.explore ? (H.move.jump ? "Jump, climb over" : "Climb over") : "Jump, climb"));
+  if (has(Button.Sneak)) {
+    const sneak = state.player.abilities.includes("sneak");
+    const crouch = H?.move.crouch ? (H.move.slide ? "Crouch, slide from a sprint" : "Crouch") : "";
+    foot.push(row("sneak", crouch ? `${crouch}${sneak ? ", sneak" : ""} (on or off)` : "Sneak (on or off)"));
+  }
   if (has(Button.Item)) foot.push(row("item", "Use item"));
   if (arsenal) {
     foot.push(row("reload", "Reload"));
     foot.push(row("next", "Next weapon"));
+    if (H && H.weapons.quick !== null && kind !== "touch") foot.push(row("prev", "Last weapon, fast"));
     if (kind !== "touch") foot.push(row("wheel", "Weapon wheel"));
     if (kind === "keyboard") foot.push(row("select", "Pick a weapon"));
   }

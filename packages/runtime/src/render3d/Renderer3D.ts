@@ -494,6 +494,7 @@ export class Renderer3D implements Renderer {
     }
     this.cam.trauma = Math.max(this.cam.trauma, this.fx.trauma);
     this.fx.trauma = 0;
+    if (open) rig?.feed(state.feel, events, state.player.entity);
     this.cam.update(dt, pp.x, pp.y, pe?.vx ?? 0, pe?.vy ?? 0, bounds, locked);
     if (open) orderBodies(this.entities.group);
     if (open) {
@@ -555,7 +556,8 @@ export class Renderer3D implements Renderer {
     const drive = this.open?.cam.drive;
     const steer = drive ? Math.max(-1, Math.min(1, ((drive.heading - this.vmSteer + Math.PI * 3) % (Math.PI * 2) - Math.PI) / Math.max(1e-3, dt) / 2.5)) : 0;
     if (drive) this.vmSteer = drive.heading;
-    this.vm.update(dt, state, events, Math.hypot(vx, vy), steer, this.open?.cam.lift ?? 0);
+    const rig = this.open?.cam;
+    this.vm.update(dt, state, events, Math.hypot(vx, vy), steer, rig?.lift ?? 0, rig?.yawSpeed ?? 0, rig?.pitchSpeed ?? 0);
   }
 
   private handArt(id: string): { tex: THREE.Texture; uv: THREE.Vector4; w: number; h: number } | null {

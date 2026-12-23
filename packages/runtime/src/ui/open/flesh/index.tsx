@@ -12,7 +12,7 @@ import { Toasts } from "../../play/NoticeViews";
 
 function SneakBadge({ quiet }: { quiet: boolean }): ReactElement | null {
   const { state, game } = useHud();
-  const on = !!state.open?.stealth?.sneaking || (!!game?.sneaking && !state.open?.vehicle);
+  const on = !!state.open?.stealth?.sneaking || (!!game?.sneaking && !state.open?.vehicle && state.player.abilities.includes("sneak"));
   if (quiet || !on || state.mode !== "playing") return null;
   return <div className="gx-ow-chips"><div className="gx-chip gx-ow-tag is-sneak" role="status">Sneaking</div></div>;
 }

@@ -1,9 +1,11 @@
 import * as THREE from "three";
-import type { GameSpec, SimEvent, SimState } from "@gen/spec";
+import { topWalkSpeed, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 import type { Palette } from "@gen/design";
 import { hex, mix } from "../assets/color";
 import { isStunned } from "../assets/stateLook";
 import { reloadDip, statusEdge } from "./open/feedback";
+import { handlingFor } from "../feel";
+import { FeelHands } from "./feelHands";
 
 export type HeldKind = "fists" | "pistol" | "rifle" | "bow" | "throw" | "blade" | "club" | "bomb" | "pick" | "axe" | "shovel" | "rod" | "wheel" | "bars" | "reins" | "seat";
 
@@ -148,6 +150,8 @@ export class ViewModel {
   private rein: THREE.LineBasicMaterial;
   private restR = { p: new THREE.Vector3(), r: new THREE.Euler() };
   private restL = { p: new THREE.Vector3(), r: new THREE.Euler() };
+  private hands: FeelHands | null = null;
+  private walk0 = 0;
 
   constructor(private spec: GameSpec, palette: Palette, private itemArt: ItemArt = () => null, private mountArt: MountArt = () => null) {
     const m = (c: number) => {
@@ -155,6 +159,9 @@ export class ViewModel {
       this.mats.push(x);
       return x;
     };
+    const handling = handlingFor(spec);
+    this.hands = handling ? new FeelHands(handling) : null;
+    this.walk0 = topWalkSpeed(spec);
     this.skin = m(mix(0xd9a37e, hex(palette.key), 0.15));
     this.sleeve = m(mix(hex(palette.accent), 0x2a2a30, 0.45));
     this.cuff = m(mix(hex(palette.accent), 0x15151a, 0.7));
@@ -452,11 +459,13 @@ export class ViewModel {
     this.eatT = 1;
   }
 
-  update(dt: number, state: SimState, events: readonly SimEvent[], speed: number, steer: number, lift = 0): void {
+  update(dt: number, state: SimState, events: readonly SimEvent[], speed: number, steer: number, lift = 0, yawRate = 0, pitchRate = 0): void {
     this.time += dt;
     const me = state.player.entity;
+    const hands = this.hands;
     for (const ev of events) {
-      if (ev.t === "attack" && ev.id === me) {
+      if (ev.t === "feel") hands?.event(ev, me);
+      else if (ev.t === "attack" && ev.id === me) {
         if (/melee|swing|thrust|spin/.test(ev.kind) || this.kind === "pick" || this.kind === "axe" || this.kind === "shovel" || this.kind === "fists" || this.kind === "blade" || this.kind === "club") this.swingT = 1;
         else this.kickT = 1;
       } else if (ev.t === "block" && ev.state === "hit") {
@@ -482,9 +491,10 @@ export class ViewModel {
     const want = heldKind(this.spec, state, this.lastTool);
     const ref = want === "reins" ? state.open?.vehicle?.ref ?? "" : "";
     const neckLate = want === "reins" && !this.neck && !!ref && !!this.mountArt(ref);
-    if (want !== this.kind || ref !== this.mountRef || neckLate) {
+    const lowering = !!hands && hands.holstering && !!this.kind && !riding(this.kind) && !riding(want);
+    if ((want !== this.kind && !lowering) || ref !== this.mountRef || neckLate) {
       this.mountRef = ref;
-      if (this.kind) this.dipT = 1;
+      if (this.kind && !(hands && !riding(this.kind) && !riding(want))) this.dipT = 1;
       this.build(want);
     }
     const r = dt > 0 ? (lift - this.liftPrev) / dt : 0;
@@ -496,8 +506,14 @@ export class ViewModel {
     this.walk += dt * Math.min(8, speed) * 1.3;
     const bobAmt = riding(this.kind) || pose ? 0 : Math.min(1, speed / 4);
     this.sway += (Math.min(1, speed / 6) - this.sway) * Math.min(1, dt * 4);
-    const bx = Math.sin(this.walk * Math.PI) * 0.018 * bobAmt, by = -Math.abs(Math.cos(this.walk * Math.PI)) * 0.022 * bobAmt;
-    this.swingT = Math.max(0, this.swingT - dt / 0.3);
+    const gun = this.kind === "pistol" || this.kind === "rifle" || this.kind === "bow";
+    const fo = hands && !riding(this.kind) && !pose
+      ? hands.step({ dt, view: state.feel, speed, walk: this.walk0, yawRate, pitchRate, long: this.kind === "rifle" || this.kind === "bow", gun })
+      : null;
+    const bobK = fo ? fo.bob : 1;
+    const bx = Math.sin(this.walk * Math.PI) * 0.018 * bobAmt * bobK, by = -Math.abs(Math.cos(this.walk * Math.PI)) * 0.022 * bobAmt * bobK;
+    this.swingT = Math.max(0, this.swingT - dt / (0.3 * (fo ? fo.swing : 1)));
+    if (fo) this.kickT = 0;
     this.kickT = Math.max(0, this.kickT - dt / 0.16);
     this.dipT = Math.max(0, this.dipT - dt / 0.3);
     this.eatT = Math.max(0, this.eatT - dt / 1.1);
@@ -509,6 +525,14 @@ export class ViewModel {
     const away = pose === "climb" || pose === "zip" ? 1 : 0;
     this.rig.position.set(bx + rl * 0.04, RAISE + by - this.dipT * 0.25 + idle - away * 0.35 - rl * 0.16, this.kickT * (this.kind === "rifle" ? 0.07 : 0.05) + rl * 0.05);
     this.rig.rotation.set(this.kickT * (this.kind === "rifle" ? 0.08 : 0.14) - rl * 0.35, 0, -bx * 1.5 * this.sway + rl * 0.45);
+    if (fo) {
+      this.rig.position.x += fo.x;
+      this.rig.position.y += fo.y;
+      this.rig.position.z += fo.z;
+      this.rig.rotation.x += fo.rx;
+      this.rig.rotation.y += fo.ry;
+      this.rig.rotation.z += fo.rz;
+    }
     this.held.rotation.set(-s * 1.1, s * 0.35, s * 0.4);
     this.held.position.set(-s * 0.08, s * 0.05, -s * 0.1);
     if (this.eatT > 0) this.held.position.y -= 0.35;
@@ -534,11 +558,16 @@ export class ViewModel {
       this.right.position.y -= v * 0.06;
       this.left.position.y -= v * 0.06;
     } else if (this.kind === "fists") {
-      this.right.position.z -= s * 0.22;
+      this.right.position.z -= s * 0.22 * (fo ? 0.6 + 0.4 * fo.lunge : 1);
       this.right.position.y += s * 0.03;
     } else if (s > 0 && this.kind && !twoHanded(this.kind)) {
       this.right.rotation.x -= s * 0.5;
       this.right.position.y += s * 0.04;
+    }
+    if (fo && fo.reach > 0) {
+      this.right.position.z -= fo.reach;
+      this.left.position.z -= fo.reach;
+      this.left.position.x = Math.min(this.left.position.x, -0.14);
     }
     if (this.eatT > 0) {
       const e = 1 - this.eatT;
@@ -559,8 +588,9 @@ export class ViewModel {
       this.neck.rotation.set(nod * 0.05, 0, -steer * 0.05);
     }
     if (this.kind === "reins") this.rig.position.y += nod * 0.012;
-    (this.flash.material as THREE.MeshBasicMaterial).opacity = this.kickT > 0.6 ? 1 : 0;
-    this.flash.scale.setScalar(1 + this.kickT * 1.5);
+    const lit = fo ? fo.flash : this.kickT > 0.6;
+    (this.flash.material as THREE.MeshBasicMaterial).opacity = lit ? 1 : 0;
+    this.flash.scale.setScalar(1 + (fo ? (lit ? 1 : 0) : this.kickT) * 1.5);
     this.flash.rotation.z = this.time * 40;
     const tint = pe ? statusEdge(pe.flags, isStunned(pe), this.time) : null;
     this.edge.visible = !!tint;

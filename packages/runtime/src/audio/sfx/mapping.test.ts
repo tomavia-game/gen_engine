@@ -71,6 +71,7 @@ const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
   busted: { t: "busted", cost: 50 },
   sell: { t: "sell", item: "hide", n: 2, money: 30 },
   lesson: { t: "lesson", about: "move", state: "show" },
+  feel: { t: "feel", fx: "draw", id: 1, x: 10, y: 5, n: 0.4 },
 };
 
 const SILENT = new Set([
