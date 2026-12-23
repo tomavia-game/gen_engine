@@ -131,7 +131,7 @@ const SYNONYMS: Record<string, string[]> = {
 /** Words that end a name without being the thing (a "Cog Toss" is a cog). */
 const ACTIONS = new Set(["toss", "throw", "shot", "shots", "strike", "blast", "volley", "barrage", "rain", "storm", "whirl", "spin", "burst", "fling", "lob", "west", "east", "north", "south", "a", "b", "c", "i", "ii", "iii"]);
 
-const singular = (w: string) => (w.length > 3 && w.endsWith("ies") ? `${w.slice(0, -3)}y` : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
+export const singular = (w: string) => (w.length > 3 && w.endsWith("ies") ? `${w.slice(0, -3)}y` : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
 
 /** The head noun of a name ("Heavy Bookcase" -> bookcase, "Cog Toss" -> cog), with the library's synonyms. */
 export function headNouns(name: string): string[] {

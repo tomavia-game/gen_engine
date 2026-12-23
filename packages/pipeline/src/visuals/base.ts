@@ -14,7 +14,8 @@
  * the offline picker scores them.
  */
 import type { Asset, AssetManifest, GameSpec, ResolvedAssets, VisualBaseCoverage, VisualBaseHow, VisualBaseItem, VisualBaseOutcome } from "@gen/spec";
-import type { SlotNeed } from "../assets/slots";
+import { landmarkNeeds, type SlotNeed } from "../assets/slots";
+import { unnamedSight } from "../assets/kind";
 import { openNeeds } from "../assets/open";
 import { POOR_TEXT_SCORE, entityNeeds, rank } from "../assets/offline";
 import { kindContext, wrongKind, type KindContext } from "./kind";
@@ -141,6 +142,15 @@ export function baseCoverage(spec: GameSpec, resolved: ResolvedAssets, manifest:
     const w = whyNoImage(spec, n, input);
     const what = c.wrong ?? c.trade ?? (c.cardHero ? `the title card refuses it as the hero (${c.cardHero})` : undefined);
     all.push({ ...base, how: c.how, ...(id ? { asset: id } : {}), why: what ? `${what}; ${w.why}` : w.why, outcome: w.outcome });
+  }
+  for (const n of landmarkNeeds(spec)) {
+    const id = slotAsset(n.key);
+    const a = id ? assetOf(id) : undefined;
+    const wrong = a && unnamedSight(n, a);
+    if (!wrong) continue;
+    const name = slotName(spec, n.key);
+    const w = whyNoImage(spec, n, input);
+    all.push({ slot: n.key, look: n.text.slice(0, 120), ...(name ? { name } : {}), need: n, prominence: prominence(spec, n), how: "poor", asset: id!, why: `${wrong}; ${w.why}`, outcome: w.outcome });
   }
   all.sort((a, b) => b.prominence - a.prominence || a.slot.localeCompare(b.slot));
   const count = (h: VisualBaseHow) => all.filter((x) => x.how === h).length;

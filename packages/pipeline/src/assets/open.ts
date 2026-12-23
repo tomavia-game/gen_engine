@@ -14,7 +14,7 @@
  */
 import type { Asset, AssetManifest, GameSpec, Vehicle } from "@gen/spec";
 import { fleshTables, isOpenWorld, openTables, slot } from "@gen/spec";
-import { SETTINGS, onStation, settingOf } from "./setting";
+import { SETTINGS, onStation, otherAges, settingOf } from "./setting";
 import { ARID_FROM, STATION_STREETS, aridWorld, type SlotNeed } from "./slots";
 import { isThrown } from "./shots";
 
@@ -313,7 +313,10 @@ export function refineThrown(spec: GameSpec, needs: SlotNeed[]): SlotNeed[] {
 
 /** Entity needs of open-world games, with preferences for the open-world art. Other games pass through unchanged. */
 export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[] {
-  if (!isOpenWorld(spec)) return needs;
+  if (!isOpenWorld(spec)) {
+    const avoid = otherAges(spec);
+    return avoid.length ? needs.map((n) => (/^(player|npc:|enemy:|boss:)/.test(n.key) ? ({ ...n, avoid } as OpenNeed) : n)) : needs;
+  }
   const city = spec.open!.family === "city" || spec.open!.family === "both";
   const setting = settingOf(spec);
   // People of the game's setting; in a city game with no themed setting, the modern cast as before.
