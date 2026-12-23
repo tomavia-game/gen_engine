@@ -224,11 +224,17 @@ export function storyFailureReason(core: Core, places: number): string | null {
   return `We could not make ${list(parts)} work, so we stopped instead of giving you a walk through ${word(places)} ${places === 1 ? "place" : "places"}. Try again, or ask for ${st.minPeople ? "fewer people" : "a simpler story"}.`;
 }
 
-export function coreFailureReason(core: Core, authored: GameSpec, boss = ""): string {
+export interface FailedAt {
+  place: string;
+  what: string;
+}
+
+export function coreFailureReason(core: Core, authored: GameSpec, boss = "", failed: FailedAt | null = null): string {
   const held = authored.regions.filter((r) => core.regions[r.id]?.length).map((r) => r.name);
   const what = core.beats.length ? `the ${beatNouns(core.beats)}${core.locks ? " and the locked doors" : ""}` : core.locks ? "the locked doors" : "the places";
   const where = held.length ? ` in ${list(held)}` : "";
   const instead = core.minRegions > 1 ? `a single ${authored.regions[authored.regions.length - 1]?.name ?? "room"}` : `a game without ${what}`;
   if (boss) return `The test player could not beat ${boss}, and cutting the game down further would lose ${core.minRegions > 1 ? `${list(held.length ? held : ["its places"])}` : what}, so we stopped instead of giving you ${instead}. Try again, or ask for an easier final fight.`;
+  if (failed) return `We could not make ${failed.place} playable: ${failed.what}, so we stopped instead of giving you ${instead === `a single ${failed.place}` ? "that one place alone" : instead}. Try again, or ask for a shorter or easier game.`;
   return `We could not make ${what}${where} playable, so we stopped instead of giving you ${instead}. Try again, or ask for a shorter or easier game.`;
 }

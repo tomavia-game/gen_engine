@@ -1900,3 +1900,14 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/verify/src/naming.test.ts`; `packages/pipeline/src/compile/hotel-heron-v2.test.ts` (the published version refused as stored, mended without a model, won by both bots, not winnable without the right name).
 - **Rule:** a step that waits on a choice is passed by that choice and by nothing else, and a rule that lets a game be proved around its own goal is an error, not a warning.
 - **Round D:** found in the confirming round (17 Dec); the live game is unchanged until it is re-verified.
+
+## Round F: proving
+
+### #310: A game that promises locked doors and new moves never gets the ladder's last resort
+
+- **Seen in:** derelict-nine (Hollow Orbit), round F; severity blocker; area pipeline (the regional ladder). Related: #243 (the last resort), #67 (locks in the core).
+- **Symptom:** the build stops with a sentence that lists every kind of challenge and every place the game had. The same plan without the checklist line about access cards ships.
+- **Root cause:** `verifyAndRepair` (`packages/pipeline/src/stages/repair.ts`) kept a refused step as the last resort only when the ability gates were all it lost. `openFix` and `spineFix` remove key gates and ability gates together, so with locks also in the core two lines were lost, nothing was kept and the ladder ended. `coreFailureReason` was given the core and the authored game, never the report, so it could not say what failed.
+- **Fix:** when a step loses exactly those two promises, a variant that keeps one of them is built from the same game: `openAbilitiesFix` (`stages/fixes.ts`) opens the ability gates and keeps the key gates away from the places that failed, or one key gate when every lock touches them. It is played as the last resort. A step that loses both is still never played. `whereItFailed` gives the reason the place, and the step the test player was on, from the last game played.
+- **Check:** `packages/pipeline/src/stages/last-resort.test.ts` on the stored `cards-s1.json`: only a game without ability gates passes, and it ships with a key gate and the creator's lines; only a game without both passes, and the job fails naming the place and the step. `replay.ts --ladder --wide --budget 300000` on `cards-s1.json`: FAILED before, now `last_resort`, five of five regions, with the Red Access Card door kept.
+- **Rule:** a last resort gives up one promise, by name, and keeps the others. When a step loses several, the ladder builds the variant that loses the fewest instead of counting the lines. A failure says where and what failed, not what the game was.

@@ -8,7 +8,7 @@ import { buildWorld } from "@gen/worldgen";
 import { promisesPeace, smoothDifficulty } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
 import { deadLocks } from "./locks";
-import { keepCoreBeat, NO_CORE, singleAllowed, type Core } from "./core";
+import { keepCoreBeat, NO_CORE, singleAllowed, type Core, type FailedAt } from "./core";
 
 export type IssueClass = "nav" | "count" | "boss" | "room" | "other";
 
@@ -70,6 +70,36 @@ export function regionOf(spec: GameSpec, i: Issue): string | undefined {
   const r = /region (\w+)/.exec(i.message);
   return r && spec.regions.some((x) => x.id === r[1]) ? r[1] : undefined;
 }
+
+export function whereItFailed(spec: GameSpec, issues: readonly Issue[]): FailedAt | null {
+  const played = (i: Issue) => (i.code.startsWith("playtest.") ? 0 : 1);
+  for (const i of [...issues].sort((a, b) => played(a) - played(b))) {
+    const place = spec.regions.find((r) => r.id === regionOf(spec, i))?.name;
+    const what = FAILED[i.code];
+    if (!place || !what) continue;
+    const byPath = /^quests\[(\d+)\]\.stages\[(\d+)\]/.exec(i.path);
+    const byName = /"(\w+) stage (\d+)\b/.exec(i.message) ?? /while working on: (\w+) stage (\d+)\b/.exec(i.message);
+    const stage = byPath ? spec.quests[Number(byPath[1])]?.stages[Number(byPath[2])] : byName ? spec.quests.find((q) => q.id === byName[1])?.stages[Number(byName[2]) - 1] : undefined;
+    const step = stage?.text.replace(/[.!]+$/, "");
+    return { place, what: step && ON_A_STEP.has(i.code) ? `${what} on the step "${step}"` : what };
+  }
+  return null;
+}
+
+const FAILED: Record<string, string> = {
+  "playtest.unreachable": "the test player got stuck there",
+  "playtest.softlock": "the test player got stuck there",
+  "playtest.objective_stuck": "the test player got stuck there",
+  "playtest.timeout": "the test player ran out of time there",
+  "playtest.lost": "the test player kept losing there",
+  "balance.failed": "the test player kept losing there",
+  "human.run_lost": "the test player kept losing there",
+  "playtest.push_stuck": "a block there can get stuck where no push frees it",
+  "inject.quest_stage": "the test player got stuck there",
+  "inject.gate_open": "the test player could not get through a locked way there, even with what opens it",
+  "inject.gate_leaks": "the test player could get round a locked door there",
+};
+const ON_A_STEP = new Set(["playtest.unreachable", "playtest.softlock", "playtest.objective_stuck", "playtest.timeout", "inject.quest_stage"]);
 
 export interface Fix {
   name: string;
@@ -441,6 +471,35 @@ export const openFix: Fix = {
     return { spec: dead.spec, changes: [...changes, ...dead.changes] };
   },
 };
+
+export function openAbilitiesFix(stuck: string[]): Fix {
+  return {
+    name: "open_abilities",
+    apply(spec) {
+      const s = clone(spec);
+      const at = new Map<string, string[]>();
+      const note = (ref: string, ...places: string[]) => at.set(ref, [...(at.get(ref) ?? []), ...places]);
+      for (const r of s.regions) for (const c of r.connections) if (c.gate?.kind === "key") note(c.gate.ref, r.id, c.to);
+      for (const o of s.objects) if (o.gate?.kind === "key") note(o.gate.ref, o.region);
+      const clear = [...at].filter(([, places]) => !places.some((p) => stuck.includes(p))).map(([ref]) => ref);
+      const kept = new Set(clear.length ? clear : [...at.keys()].slice(-1));
+      const stays = (g: { kind: string; ref: string }) => g.kind === "boss" || (g.kind === "key" && kept.has(g.ref));
+      let gates = 0;
+      for (const x of [...s.regions.flatMap((r) => r.connections), ...s.objects]) if (x.gate && !stays(x.gate)) (delete x.gate, gates++);
+      const doors = new Set(s.objects.filter((o) => o.gate?.kind === "key").map((o) => o.id));
+      let beats = 0;
+      for (const r of s.regions) {
+        const n = r.beats.length;
+        r.beats = r.beats.filter((b) => b.beat !== "puzzle" && (b.beat !== "key_door" || doors.has(b.ref) || kept.has(b.ref)));
+        if (!r.beats.length) r.beats = [{ beat: "intro", ref: "" }];
+        beats += n - r.beats.length;
+      }
+      if (!gates && !beats) return { spec, changes: [] };
+      const dead = deadLocks(finish(s), spec);
+      return { spec: dead.spec, changes: [`${gates} gates opened, the ways that need ${[...kept].join(", ") || "no key"} kept locked`, ...(beats ? [`${beats} lock and puzzle beats cut`] : []), ...dead.changes] };
+    },
+  };
+}
 
 /** Step 3: the simplest layout per region (side hubs and climbs become linear stages, sprawling top layouts dungeons). */
 export const layoutFix: Fix = {

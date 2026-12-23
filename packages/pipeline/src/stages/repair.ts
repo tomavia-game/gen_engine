@@ -15,7 +15,7 @@ import { fullVerifyOptions } from "./verify-options";
 import { PipelineError } from "../errors";
 import { sealFinale, settleFinale } from "../compile/open/seals";
 import { lightPylons } from "../compile/prune";
-import { bareRegionsFix, blocking, bossFirst, bossFix, bossRound, classify, countFix, easeFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, summonFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
+import { bareRegionsFix, blocking, bossFirst, bossFix, bossRound, classify, countFix, easeFix, finalBoss, layoutFix, openAbilitiesFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, summonFix, trimFix, trimFixKeeping, verdict, weaponFix, whereItFailed, type Fix } from "./fixes";
 import { refreshText, notReported } from "../text/stale";
 import { ABILITIES_GONE, coreFailureReason, coreLost, coreOf, hasCore, LOCKS_GONE, STORY_LOSS, storyFailureReason } from "./core";
 import { creatorChanges } from "./changes";
@@ -518,6 +518,14 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       if (lost.length) {
         // The gentlest such rung (the first refused) is kept: it opens ways and cuts the least.
         if (lost.length === 1 && lost[0] === ABILITIES_GONE && !abilityLast) abilityLast = { name: step.fix.name, spec: clean.spec, changes: [...r.changes, ...clean.removed], seeds: step.seeds };
+        else if (!abilityLast && lost.includes(ABILITIES_GONE) && lost.every((l) => l === ABILITIES_GONE || l === LOCKS_GONE)) {
+          const here = blocking(v.report).map((i) => regionOf(cur, i)).filter((x): x is string => !!x);
+          const o = openAbilitiesFix(here).apply(cur);
+          const t = tidyAfterCut(cur, o.spec);
+          const c = await cleanStatic(run, t.spec);
+          const gone = coreLost(core, c.spec);
+          if (o.changes.length && gone.length === 1 && gone[0] === ABILITIES_GONE) abilityLast = { name: "open_abilities", spec: c.spec, changes: [...o.changes, ...t.changes, ...c.removed], seeds: 2 };
+        }
         coreRefused.push(`${step.fix.name.split(":")[0]}: ${lost.join("; ")}`);
         if (lost.some((l) => STORY_LOSS.test(l))) storyPlaces = clean.spec.regions.length;
         ladder.fixes.push(`${step.fix.name}: not played, structure.core_lost (${lost.join("; ")})`);
@@ -568,7 +576,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       const fb = finalBoss(v.spec);
       const bossOnly = left.length > 0 && left.every((i) => classify(i) === "boss");
       const reason = (storyPlaces !== null ? storyFailureReason(core, storyPlaces) : null)
-        ?? coreFailureReason(core, coreBase, bossOnly && fb ? (v.spec.bosses.find((b) => b.id === fb)?.name ?? "") : "");
+        ?? coreFailureReason(core, coreBase, bossOnly && fb ? (v.spec.bosses.find((b) => b.id === fb)?.name ?? "") : "", whereItFailed(v.spec, left));
       const e = new PipelineError(reason);
       e.detail = {
         spec: v.spec, ladder: { ...ladder, codes: [...ladder.codes] }, code: "structure.core_lost", reason, tried: [...ladder.steps],
