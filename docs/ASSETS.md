@@ -8,14 +8,14 @@ Every game draws from one shared library of painted sprites, textures and backdr
 
 ```
 library/
-  manifest.json        the catalogue: one entry per asset (3,049 entries: 396 of them open-world art, 123 from the fleshing-out round, 655 from the feedback round)
+  manifest.json        the catalogue: one entry per asset (3,338 entries: 396 of them open-world art, 123 from the fleshing-out round, 813 from the feedback round, 124 for ancient Egypt and old Japan)
   ledger.jsonl         every image request made while generating the library, with its cost
   _jobs/<job>.json     one record per generation job: attempt used, problems found, assets produced
   _spike/              output of the first image-generation test; not referenced by games, not synced
   backdrop/ boss/ cap/ character/ creature/ effect/ enemy/ item/ projectile/ prop/<biome>/ prop/objects/ texture/ vehicle/ weapon/
 ```
 
-The table below is the library before the feedback round; "Feedback-round art" further down lists what that round added (3,049 assets in all: 1,420 props, 368 items, 292 textures, 227 enemies, 191 characters, 106 creatures, 101 backdrops, 82 weapons, 80 bosses, 64 vehicles, 47 projectiles, 38 effects, 33 caps).
+The table below is the library before the feedback round; "Feedback-round art" further down lists what that round added, and "Art of a culture" what came after it (3,338 assets in all: 1,543 props, 412 items, 294 textures, 256 enemies, 232 characters, 114 creatures, 104 backdrops, 90 bosses, 88 vehicles, 87 weapons, 47 projectiles, 38 effects, 33 caps).
 
 | Kind | Count | Notes |
 |---|---|---|
@@ -168,6 +168,17 @@ Added by stream I of the feedback round; the audit, the decisions, the review no
 
 **Three boss `hurt` frames were dropped** (`bos_clockwork_dragon`, `bos_frost_dragon`, `bos_swamp_hag`: they read as a second wind-up); those bosses flinch with the idle frame and the procedural lean. A review of every enemy and boss frame found no left-facing sprite.
 
+## Art of a culture
+
+Added on 2026-12-23 for the two settings the library lacked (#298, #317). Taxonomy and jobs in `taxonomy/cultures.ts`, appended after every older job; group names start with `cul_egy_` or `cul_jpn_`. Every piece carries its culture as a role, which is what the picker reads ("Culture and age" above).
+
+- **Ancient Egypt** (role `egyptian`, 60 pictures; props list `desert`, tomb pieces also `crypt`): a painted column hall, gates, a pyramid and its door, a sphinx, a glyph wall, shrines and a tomb, columns, an obelisk, statues, palms and papyrus, jars, furniture and lamps; three doors, two chests, a torch, a lever and a checkpoint with both states; a child scribe (hero), an old scholar, a girl painter and a sandstone keeper; a jackal statue, a stone mask and a painted eye as enemies; a cat and an ibis; eight items; one backdrop of three layers.
+- **Old Japan** (role `east_asian`, 64 pictures; props list `temple` plus `village`, `castle` or `autumn_woods`): thatched and tiled houses, a forge, a cellar, a tea stall, a torii shrine, a castle gate, wall, keep and courtyard, three bridges, maples, pines and bamboo, lanterns, a well, room furniture; a chest, a gate door, a lever and a checkpoint with both states; an elder, a smith, a woman in a kimono and a young man; six bandits and guards and a bandit lord (boss); eight items; a castle floor and wall texture. Its backdrops are the older `temple` ones.
+
+Not drawn: Egyptian floor and wall textures, a pickup object for either culture, Japanese backdrops.
+
+A house is drawn about 3.3 tiles tall here, not 5: it is wide, and a wide landmark at 1.6 times its size covers the people beside it, which makes the renderer fade it.
+
 ## What it cost
 
 The library was generated on 2026-12-01 in about one hour (04:36 to 05:37 UTC): 966 image requests, $31.48 in total ($25.43 on `gpt-image-2.6-sunburst` for characters, creatures, props and sheets; $6.05 on `gpt-image-2.6-flare` for textures and icons), against an owner budget of about $120. A medium-quality 1024 image costs about $0.045. The ledger records 136 requests that did not return a usable image.
@@ -177,6 +188,8 @@ The open-world art (A1) was added the same day (10:22 to 10:57 UTC): 238 request
 The fleshing-out art (A2) was added on 2026-12-03: 14 requests, $0.54, every sheet accepted on its first attempt (ledger total $40.73 before, $41.27 after).
 
 The feedback round's art (2026-12-14) took 605 requests and $22.94 (ledger $41.27 before, $64.21 after) for 655 assets, review redos included; five requests returned no usable image. Two redo requests (a sheet of thrown weapons and a sheet of slings) were declined by the image provider and were not sent again.
+
+The art of ancient Egypt and old Japan (2026-12-23) took 66 requests and $2.39 (ledger $69.44 before, $71.83 after) for 124 assets, redraws included.
 
 ## Known issues
 

@@ -1,0 +1,145 @@
+{
+ "job": "cul_jpn_places_2",
+ "group": "cul_jpn_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_jpn_open_forge",
+   "kind": "prop",
+   "name": "Open Forge",
+   "tags": [
+    "open",
+    "forge",
+    "japan",
+    "japanese",
+    "structure",
+    "building",
+    "village",
+    "smithy",
+    "glowing",
+    "fronted"
+   ],
+   "desc": "A Japanese village smithy, an open-fronted timber shed with a tiled roof, a glowing clay forge, an anvil block, a water trough and hanging tools.",
+   "biomes": [
+    "temple",
+    "village"
+   ],
+   "file": "prop/prop_jpn_open_forge.webp",
+   "w": 640,
+   "h": 496,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 496,
+      "px": 320,
+      "py": 496
+     }
+    ]
+   },
+   "tiles": 4.6,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.757,
+   "colors": [
+    "#573829",
+    "#b77747",
+    "#885738",
+    "#2a1b14",
+    "#595558"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building",
+    "forge",
+    "smithy",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_places_2#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_stone_cellar",
+   "kind": "prop",
+   "name": "Stone Cellar",
+   "tags": [
+    "stone",
+    "cellar",
+    "japan",
+    "japanese",
+    "structure",
+    "building",
+    "castle",
+    "storehouse",
+    "white",
+    "grey",
+    "dark",
+    "low",
+    "thick"
+   ],
+   "desc": "A low Japanese storehouse with thick white plaster walls on a fitted stone base, a grey tile roof and a heavy half-open dark cellar door with steps leading down.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_stone_cellar.webp",
+   "w": 591,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 591,
+      "h": 640,
+      "px": 296,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 4.2,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.667,
+   "colors": [
+    "#f8e3c9",
+    "#382519",
+    "#685549",
+    "#a68868",
+    "#b9a598"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building",
+    "cellar",
+    "storehouse",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_places_2#0",
+    "batch": "cul_jpn_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:02:56.476Z"
+}

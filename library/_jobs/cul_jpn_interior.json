@@ -1,0 +1,510 @@
+{
+ "job": "cul_jpn_interior",
+ "group": "cul_jpn_props",
+ "attempt": 3,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_jpn_low_tea_table",
+   "kind": "prop",
+   "name": "Low Tea Table",
+   "tags": [
+    "low",
+    "tea",
+    "table",
+    "japan",
+    "japanese",
+    "furniture",
+    "castle",
+    "dark",
+    "lacquered",
+    "clay"
+   ],
+   "desc": "A low dark lacquered table with a clay teapot, two cups and a flat cushion on each side.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_low_tea_table.webp",
+   "w": 358,
+   "h": 314,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 358,
+      "h": 314,
+      "px": 179,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 0.9,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.935,
+   "colors": [
+    "#473628",
+    "#b65936",
+    "#251c15",
+    "#773923",
+    "#d78756"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "furniture",
+    "table",
+    "tea",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_interior#3",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_folding_screen",
+   "kind": "prop",
+   "name": "Folding Screen",
+   "tags": [
+    "folding",
+    "screen",
+    "japan",
+    "japanese",
+    "furniture",
+    "castle",
+    "gold",
+    "wide",
+    "six",
+    "panel"
+   ],
+   "desc": "A wide six-panel gold folding screen painted with a pine branch and cranes.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_folding_screen.webp",
+   "w": 389,
+   "h": 309,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 389,
+      "h": 309,
+      "px": 195,
+      "py": 309
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.907,
+   "colors": [
+    "#e6aa46",
+    "#c78a34",
+    "#58361a",
+    "#87562a",
+    "#575a34"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "furniture",
+    "screen",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_interior#3",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_tatami_seat",
+   "kind": "prop",
+   "name": "Tatami Seat",
+   "tags": [
+    "tatami",
+    "seat",
+    "japan",
+    "japanese",
+    "furniture",
+    "castle",
+    "red",
+    "green",
+    "dark",
+    "raised",
+    "square",
+    "straw"
+   ],
+   "desc": "A raised square of two green straw tatami mats with a dark red cushion and an armrest.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_tatami_seat.webp",
+   "w": 376,
+   "h": 240,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 376,
+      "h": 240,
+      "px": 188,
+      "py": 240
+     }
+    ]
+   },
+   "tiles": 0.9,
+   "facing": "front",
+   "hue": 38,
+   "hueShare": 0.801,
+   "colors": [
+    "#a89956",
+    "#5a3922",
+    "#99453b",
+    "#281709",
+    "#c3b26c"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "furniture",
+    "tatami",
+    "seat",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_interior#3",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_sunken_hearth",
+   "kind": "prop",
+   "name": "Sunken Hearth",
+   "tags": [
+    "sunken",
+    "hearth",
+    "japan",
+    "japanese",
+    "furniture",
+    "village",
+    "kettle",
+    "glowing",
+    "square",
+    "wooden",
+    "floor"
+   ],
+   "desc": "A square wooden floor hearth with glowing embers and an iron kettle hanging from a bamboo hook.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_sunken_hearth.webp",
+   "w": 340,
+   "h": 414,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 340,
+      "h": 414,
+      "px": 170,
+      "py": 414
+     }
+    ]
+   },
+   "tiles": 1.7,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.967,
+   "colors": [
+    "#593823",
+    "#98653a",
+    "#685548",
+    "#291609",
+    "#c4883c"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "furniture",
+    "hearth",
+    "kettle",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_interior#3",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_hanging_scroll",
+   "kind": "prop",
+   "name": "Hanging Scroll",
+   "tags": [
+    "hanging",
+    "scroll",
+    "japan",
+    "japanese",
+    "wall",
+    "castle",
+    "picture",
+    "tall",
+    "narrow"
+   ],
+   "desc": "A tall narrow hanging wall scroll with an ink painting of a misty mountain and a pine, no writing.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_hanging_scroll.webp",
+   "w": 210,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 448,
+      "px": 105,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.7,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.758,
+   "colors": [
+    "#ebd4b5",
+    "#686857",
+    "#b9a589",
+    "#998973",
+    "#56493a"
+   ],
+   "roles": [
+    "wall",
+    "scroll",
+    "picture",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_interior#3",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_wall_sword_rack",
+   "kind": "prop",
+   "name": "Wall Sword Rack",
+   "tags": [
+    "wall",
+    "sword",
+    "rack",
+    "japan",
+    "japanese",
+    "castle",
+    "dark",
+    "wooden",
+    "holding"
+   ],
+   "desc": "A dark wooden wall rack holding two sheathed curved swords, one above the other.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_wall_sword_rack.webp",
+   "w": 446,
+   "h": 388,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 446,
+      "h": 388,
+      "px": 223,
+      "py": 388
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.894,
+   "colors": [
+    "#593924",
+    "#29160a",
+    "#873928",
+    "#d69739",
+    "#675749"
+   ],
+   "roles": [
+    "wall",
+    "rack",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_interior#3",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_village_well",
+   "kind": "prop",
+   "name": "Village Well",
+   "tags": [
+    "village",
+    "well",
+    "japan",
+    "japanese",
+    "water",
+    "round",
+    "stone",
+    "wooden",
+    "roof"
+   ],
+   "desc": "A round stone well with a small wooden roof, a rope and a wooden bucket.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_village_well.webp",
+   "w": 375,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 448,
+      "px": 188,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.942,
+   "colors": [
+    "#a87747",
+    "#684527",
+    "#291709",
+    "#875b34",
+    "#c79966"
+   ],
+   "roles": [
+    "water",
+    "well",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_interior#3",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_picture_signboard",
+   "kind": "prop",
+   "name": "Picture Signboard",
+   "tags": [
+    "picture",
+    "signboard",
+    "japan",
+    "japanese",
+    "sign",
+    "village",
+    "board",
+    "red",
+    "wooden",
+    "roof",
+    "post",
+    "painted"
+   ],
+   "desc": "A small wooden signboard with a little roof on a post, painted with a simple red torii gate picture, no writing.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle",
+    "autumn_woods",
+    "mountain",
+    "forest"
+   ],
+   "file": "prop/prop_jpn_picture_signboard.webp",
+   "w": 310,
+   "h": 425,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 310,
+      "h": 425,
+      "px": 155,
+      "py": 425
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.982,
+   "colors": [
+    "#eac796",
+    "#a97746",
+    "#c65737",
+    "#d8ac74",
+    "#875b36"
+   ],
+   "roles": [
+    "sign",
+    "board",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_interior#3",
+    "batch": "cul_jpn_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:07:03.645Z"
+}

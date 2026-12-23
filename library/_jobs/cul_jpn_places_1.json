@@ -1,0 +1,140 @@
+{
+ "job": "cul_jpn_places_1",
+ "group": "cul_jpn_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_jpn_thatched_house",
+   "kind": "prop",
+   "name": "Thatched House",
+   "tags": [
+    "thatched",
+    "house",
+    "japan",
+    "japanese",
+    "structure",
+    "building",
+    "village",
+    "white",
+    "dark",
+    "old",
+    "farmhouse",
+    "steep",
+    "thick"
+   ],
+   "desc": "An old Japanese farmhouse with a steep thick thatched roof, dark timber walls, white paper sliding doors and a raised wooden porch.",
+   "biomes": [
+    "temple",
+    "village"
+   ],
+   "file": "prop/prop_jpn_thatched_house.webp",
+   "w": 640,
+   "h": 593,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 593,
+      "px": 320,
+      "py": 593
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.937,
+   "colors": [
+    "#d79858",
+    "#885636",
+    "#b77947",
+    "#472818",
+    "#f8e7d5"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building",
+    "house",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_places_1#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_tiled_house",
+   "kind": "prop",
+   "name": "Tiled House",
+   "tags": [
+    "tiled",
+    "house",
+    "japan",
+    "japanese",
+    "structure",
+    "building",
+    "village",
+    "white",
+    "grey",
+    "dark",
+    "town",
+    "curved"
+   ],
+   "desc": "A small Japanese town house with a grey curved tile roof, white plaster and dark timber walls, a slatted wooden window and a plain indigo cloth over the doorway.",
+   "biomes": [
+    "temple",
+    "village"
+   ],
+   "file": "prop/prop_jpn_tiled_house.webp",
+   "w": 637,
+   "h": 536,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 637,
+      "h": 536,
+      "px": 319,
+      "py": 536
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.649,
+   "colors": [
+    "#87573a",
+    "#583728",
+    "#675957",
+    "#877a76",
+    "#37190a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building",
+    "house",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_places_1#0",
+    "batch": "cul_jpn_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:37:23.581Z"
+}

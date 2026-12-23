@@ -1,0 +1,122 @@
+{
+ "job": "cul_jpn_kimono_woman",
+ "group": "cul_jpn_people",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_jpn_kimono_woman",
+   "kind": "character",
+   "name": "Woman in a Lavender Kimono",
+   "tags": [
+    "woman",
+    "lavender",
+    "kimono",
+    "npc",
+    "chibi",
+    "japan",
+    "japanese",
+    "letter",
+    "village",
+    "humanoid",
+    "purple",
+    "grey",
+    "older",
+    "old"
+   ],
+   "desc": "NPC: a small older woman of old Japan with grey-streaked hair in a bun, a lavender kimono with a purple sash and a folded paper letter in her hands.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle",
+    "autumn_woods",
+    "mountain"
+   ],
+   "file": "character/npc_jpn_kimono_woman.webp",
+   "w": 1202,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 181,
+      "h": 320,
+      "px": 97,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 183,
+      "y": 1,
+      "w": 188,
+      "h": 319,
+      "px": 97,
+      "py": 319
+     },
+     {
+      "x": 373,
+      "y": 3,
+      "w": 186,
+      "h": 317,
+      "px": 91,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 561,
+      "y": 18,
+      "w": 192,
+      "h": 302,
+      "px": 78,
+      "py": 302
+     }
+    ],
+    "cast": [
+     {
+      "x": 755,
+      "y": 1,
+      "w": 215,
+      "h": 319,
+      "px": 99,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 972,
+      "y": 4,
+      "w": 230,
+      "h": 316,
+      "px": 170,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.705,
+   "colors": [
+    "#f6c38c",
+    "#452818",
+    "#856859",
+    "#b58c97",
+    "#674a44"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_kimono_woman#0",
+    "batch": "cul_jpn_people"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:03:41.369Z"
+}

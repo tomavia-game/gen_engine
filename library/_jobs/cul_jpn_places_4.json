@@ -1,0 +1,137 @@
+{
+ "job": "cul_jpn_places_4",
+ "group": "cul_jpn_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_jpn_castle_gate",
+   "kind": "prop",
+   "name": "Castle Gate",
+   "tags": [
+    "castle",
+    "gate",
+    "japan",
+    "japanese",
+    "structure",
+    "building",
+    "black",
+    "grey",
+    "massive",
+    "closed"
+   ],
+   "desc": "A massive closed Japanese castle gate of black timber with iron studs and bands under a grey tile roof, set between short fitted stone walls.",
+   "biomes": [
+    "temple",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_castle_gate.webp",
+   "w": 640,
+   "h": 446,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 446,
+      "px": 320,
+      "py": 446
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.571,
+   "colors": [
+    "#483b36",
+    "#261b17",
+    "#595657",
+    "#787677",
+    "#a79787"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building",
+    "gate",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_places_4#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_castle_keep",
+   "kind": "prop",
+   "name": "Castle Keep",
+   "tags": [
+    "castle",
+    "keep",
+    "japan",
+    "japanese",
+    "structure",
+    "building",
+    "tower",
+    "white",
+    "grey",
+    "dark",
+    "storey"
+   ],
+   "desc": "A three-storey Japanese castle keep with white walls, dark timber and layered grey curved tile roofs on a sloping fitted stone base.",
+   "biomes": [
+    "temple",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_castle_keep.webp",
+   "w": 511,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 511,
+      "h": 640,
+      "px": 256,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 6,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.592,
+   "colors": [
+    "#f4e6d5",
+    "#594539",
+    "#887867",
+    "#472a16",
+    "#a89886"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building",
+    "keep",
+    "tower",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_places_4#0",
+    "batch": "cul_jpn_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:03:00.872Z"
+}

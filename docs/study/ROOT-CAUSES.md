@@ -1903,15 +1903,15 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 
 ## Round F: world
 
-### #298, #317: ancient Egypt drawn as an East Asian temple, feudal Japan as a European market town (picker part)
+### #298, #317: ancient Egypt drawn as an East Asian temple, feudal Japan as a European market town
 
 - **Seen in:** `pharaoh-tiles`, `ronin-bridge` (`docs/study/2026-12-23/`).
 - **Symptom:** pagodas and red lanterns inside the Great Pyramid, a samurai as the Egyptian apprentice, a shopkeeper in an apron as the cat Miu; half-timbered houses, a manor for the torii shrine and a carved pumpkin for the Stone Lantern in Kaede Village.
 - **Root cause:** nothing in the picker knew a culture. The `temple` set is East Asian and no theme rule sent Egypt elsewhere; "castle" and "feudal" made Japan `medieval`; characters were searched among `character` art only, so an animal could not be an animal.
-- **Fix:** `packages/pipeline/src/assets/culture.ts` (a game's culture, a picture's origin, and the filter used by `rankPool`), `CULTURE_ART` and `plainAnimal` in `slots.ts`; the creator's line `thinArtNote`.
-- **Check:** `packages/pipeline/src/assets/study-f-culture.test.ts`, on the stored specs.
+- **Fix:** `packages/pipeline/src/assets/culture.ts` (a game's culture, a picture's origin, and the filter used by `rankPool`), `CULTURE_ART` and `plainAnimal` in `slots.ts`; the creator's line `thinArtNote`. The art itself: 124 pictures with the role `egyptian` or `east_asian` (`packages/assets/src/taxonomy/cultures.ts`), closed to games of no culture by `ofSetting`; the title card's hero is matched in the game's culture too (`resolve.ts`).
+- **Check:** `packages/pipeline/src/assets/study-f-culture.test.ts` and `study-f-art.test.ts`, on the stored specs; `titlehero.test.ts` for the card. Of 159 stored and fixture games resolved before and after the art, only these two changed.
 - **Rule:** a picture of another culture is chosen only when no neutral or fitting one exists, and where a picture belongs is decided in one file.
-- **Not covered:** the library has little Egyptian or Japanese art; most stand-ins are neutral, not right.
+- **Not covered:** Egypt still walks on the plain desert floor and wall textures, a pickup object is the wooden one in both games, and Japan keeps the `temple` backdrops. The two stored games keep the pictures they were published with until they are made again.
 
 ### #55: a katana lord drawn as a Wild West gunslinger
 

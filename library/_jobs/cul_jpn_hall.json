@@ -1,0 +1,322 @@
+{
+ "job": "cul_jpn_hall",
+ "group": "cul_jpn_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_jpn_cypress_pillar",
+   "kind": "prop",
+   "name": "Cypress Pillar",
+   "tags": [
+    "cypress",
+    "pillar",
+    "japan",
+    "japanese",
+    "tall",
+    "castle",
+    "timber",
+    "black",
+    "dark",
+    "square"
+   ],
+   "desc": "A tall square dark timber pillar with black iron fittings on a round stone foot.",
+   "biomes": [
+    "temple",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_cypress_pillar.webp",
+   "w": 111,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 111,
+      "h": 448,
+      "px": 56,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.925,
+   "colors": [
+    "#77462c",
+    "#462c23",
+    "#796556",
+    "#a76a43",
+    "#a68769"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar",
+    "timber",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_hall#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_armour_stand",
+   "kind": "prop",
+   "name": "Armour Stand",
+   "tags": [
+    "armour",
+    "stand",
+    "japan",
+    "japanese",
+    "tall",
+    "castle",
+    "red",
+    "black",
+    "suit",
+    "lacquered"
+   ],
+   "desc": "A suit of black lacquered Japanese armour with red cords and a plain helmet on a wooden stand.",
+   "biomes": [
+    "temple",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_armour_stand.webp",
+   "w": 173,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 173,
+      "h": 448,
+      "px": 87,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 2.2,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.641,
+   "colors": [
+    "#2a2525",
+    "#57453a",
+    "#140d0a",
+    "#745b4a",
+    "#56281a"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "armour_stand",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_hall#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_spear_rack",
+   "kind": "prop",
+   "name": "Spear Rack",
+   "tags": [
+    "spear",
+    "rack",
+    "japan",
+    "japanese",
+    "tall",
+    "castle",
+    "upright",
+    "wooden",
+    "holding",
+    "long"
+   ],
+   "desc": "An upright wooden rack holding four long spears with leather blade covers.",
+   "biomes": [
+    "temple",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_spear_rack.webp",
+   "w": 173,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 173,
+      "h": 448,
+      "px": 87,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.992,
+   "colors": [
+    "#784528",
+    "#482919",
+    "#a5643b",
+    "#c58657",
+    "#1b0c05"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "rack",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_hall#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_tall_candle_stand",
+   "kind": "prop",
+   "name": "Tall Candle Stand",
+   "tags": [
+    "tall",
+    "candle",
+    "stand",
+    "japan",
+    "japanese",
+    "light",
+    "castle",
+    "black",
+    "slim",
+    "iron"
+   ],
+   "desc": "A slim black iron candle stand with one thick lit candle and a paper wind shade.",
+   "biomes": [
+    "temple",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_tall_candle_stand.webp",
+   "w": 113,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 113,
+      "h": 448,
+      "px": 57,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.938,
+   "colors": [
+    "#f6c789",
+    "#362b26",
+    "#594438",
+    "#d9a778",
+    "#a9856a"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "roles": [
+    "light",
+    "candle",
+    "stand",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_hall#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_maple_banner",
+   "kind": "prop",
+   "name": "Maple Banner",
+   "tags": [
+    "maple",
+    "banner",
+    "japan",
+    "japanese",
+    "tall",
+    "castle",
+    "blue",
+    "white",
+    "dark",
+    "narrow",
+    "cloth"
+   ],
+   "desc": "A tall narrow dark blue cloth banner with one white maple leaf crest on a bamboo pole in a wooden foot.",
+   "biomes": [
+    "temple",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_maple_banner.webp",
+   "w": 133,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 133,
+      "h": 448,
+      "px": 67,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "front",
+   "hue": 228,
+   "hueShare": 0.659,
+   "colors": [
+    "#353b54",
+    "#673b24",
+    "#dcc4a8",
+    "#895327",
+    "#292428"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "banner",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_hall#0",
+    "batch": "cul_jpn_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:03:18.277Z"
+}
