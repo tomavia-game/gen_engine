@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { PlayClient } from "../../../components/play/PlayClient";
-import { getGameRecord } from "../../../lib/server/data";
+import { getGameRecord, listVariantSets } from "../../../lib/server/data";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -48,5 +48,7 @@ export default async function PlayPage({ params }: Props) {
   const { id } = await params;
   const game = await getGameRecord(id);
   if (!game) notFound();
-  return <PlayClient initial={game} />;
+  const set = game.variant ? (await listVariantSets()).sets.find((s) => s.set === game.variant!.set) : undefined;
+  const siblings = set?.games.map((g) => ({ id: g.id, key: g.variant!.key, label: g.variant!.label }));
+  return <PlayClient initial={game} {...(siblings ? { siblings } : {})} />;
 }

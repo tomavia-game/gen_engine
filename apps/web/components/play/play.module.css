@@ -226,6 +226,45 @@
   text-overflow: ellipsis;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
 }
+.variantNav {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.variantTag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(216, 177, 105, 0.92);
+  color: #1a1408;
+  text-decoration: none;
+}
+.variantKey {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(236, 208, 143, 0.35);
+  color: var(--parchment-200);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.variantKey[aria-current] {
+  background: rgba(236, 208, 143, 0.9);
+  border-color: transparent;
+  color: #1a1408;
+}
+a.variantKey:hover {
+  border-color: var(--brass-300);
+}
+
 .privateTag {
   flex: none;
   font-size: 0.66rem;

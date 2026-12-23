@@ -60,6 +60,20 @@ function snapshot(fs: { files: Map<string, string> }): Record<string, unknown> {
 }
 
 describe("runExport", () => {
+  it("keeps a game the host does not pool out of the lessons and the calibration, and still writes its own file", async () => {
+    const all = memoryFs();
+    await runExport({ source: sourceOf(DATA), dir: DIR, now: END, fs: all });
+    const fs = memoryFs();
+    const r = await runExport({ source: sourceOf(DATA), dir: DIR, now: END, fs, pooled: async (game) => game !== "citygame7" });
+    expect(r.games).toEqual(["citygame7", "gamealpha1"]);
+    expect(fs.files.get("/t/games/citygame7.json")).toBe(all.files.get("/t/games/citygame7.json"));
+    expect(parseLessons(JSON.parse(all.files.get("/t/lessons.json")!)).games).toBe(2);
+    expect(parseLessons(JSON.parse(fs.files.get("/t/lessons.json")!)).games).toBe(1);
+    for (const f of ["lessons.json", "LESSONS.md", "calibration.json"]) expect(fs.files.get(`/t/${f}`)!, f).not.toContain("citygame7");
+    expect(all.files.get("/t/calibration.json")).not.toBe(fs.files.get("/t/calibration.json"));
+    expect(parseTelemetryIndex(JSON.parse(fs.files.get("/t/index.json")!)).sessions).toBe(50);
+  });
+
   it("folds every batch once and writes all files, state last", async () => {
     const fs = memoryFs();
     const order: string[] = [];

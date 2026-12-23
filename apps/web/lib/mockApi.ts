@@ -562,6 +562,8 @@ export async function handleMockApi(req: Request): Promise<Response> {
     return json(health);
   }
 
+  if (parts[0] === "variants" && parts.length === 1 && method === "GET") return json({ sets: [] });
+
   if (parts[0] === "jobs") {
     if (parts.length === 1 && method === "POST") {
       const { prompt, accessCode, model } = await body<{ prompt: string; accessCode: string; model: ModelChoice }>(req);
