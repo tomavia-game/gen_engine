@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { useHud, type HudCtx } from "../context";
-import { introLines } from "../objectives";
+import { directorFor } from "../screenText";
 import { KIND_LABEL, rewardParts } from "../open/missions";
 
 const CAPTION_MS = 3400;
 
-export function useKitFlow(ctx: Pick<HudCtx, "state" | "spec" | "send" | "sound" | "notices" | "kit">): { captions: string[]; skipIntro: boolean; skipOffer: boolean } {
+export function useKitFlow(ctx: Pick<HudCtx, "state" | "spec" | "send" | "sound" | "notices" | "kit" | "director">): { captions: string[]; skipIntro: boolean; skipOffer: boolean } {
   const { state, spec, send, sound, notices, kit } = ctx;
+  const director = directorFor(notices, spec, ctx.director);
   const captionsOn = kit?.def.flow.intro === "captions";
   const instant = kit?.def.screens.offer === "stinger" && kit.hud.offers !== "ask";
   const [captions, setCaptions] = useState<string[]>([]);
@@ -18,9 +19,9 @@ export function useKitFlow(ctx: Pick<HudCtx, "state" | "spec" | "send" | "sound"
     }
     if (!captionsOn || introSent.current) return;
     introSent.current = true;
-    setCaptions(introLines(spec));
+    setCaptions(director.screen(state).intro);
     send({ type: "start" });
-  }, [state.mode, captionsOn, send, spec]);
+  }, [state.mode, captionsOn, send, director]);
   useEffect(() => {
     if (state.mode === "title") setCaptions([]);
   }, [state.mode]);
@@ -36,7 +37,7 @@ export function useKitFlow(ctx: Pick<HudCtx, "state" | "spec" | "send" | "sound"
     taken.current = offer.quest;
     const rewards = rewardParts(spec, offer);
     notices.push("major", {
-      key: `mission-start:${offer.quest}`, replace: true, title: offer.title,
+      key: `mission:start:${offer.quest}`, replace: true, title: offer.title,
       sub: offer.giver ? `${KIND_LABEL[offer.kind]} from ${offer.giver}` : KIND_LABEL[offer.kind],
       body: rewards.length ? `Reward: ${rewards.join(", ")}` : undefined, ms: 3200,
     });

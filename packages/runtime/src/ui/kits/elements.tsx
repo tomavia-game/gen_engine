@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
-import type { QuestView } from "@gen/spec";
 import { useHud } from "../context";
 import { Icon } from "../icons";
 import { formatTime } from "../labels";
-import { nextStep, questLine } from "../objectives";
+import type { TrackerText } from "../director";
+import { useDirector, useScreen } from "../screenText";
 import { formatDistance } from "../waypoint";
 import { UI_ATTR } from "../../input/dom";
 import { touchLayout } from "../../input/touch";
 import { HP_PER_HEART, ItemIcon, heartFills } from "../play/Status";
-import { pickQuests } from "../play/Widgets";
 import { Minimap, type RouteInfo } from "../open/Minimap";
 import { OwIcon } from "../open/icons";
 import { mapView } from "../open/geo";
@@ -19,7 +18,6 @@ import { WeaponIcon, useMenuActions } from "../open/common";
 import { ammoLine, ammoWords } from "../open/ammo";
 import { StepExtras } from "../open/flesh/ClarityHud";
 import type { ElementId } from "./types";
-import { screenWords, trackerFor } from "./words";
 
 const uiAttr = { [UI_ATTR]: "" };
 const IDLE_MS = 4200;
@@ -33,9 +31,9 @@ export function useIdle(key: string | number, on: boolean, ms = IDLE_MS): boolea
   return on && performance.now() - seen.current.at > ms;
 }
 
-export function El({ id, form, idle, tone, style, children }: { id: ElementId; form?: string; idle?: boolean; tone?: string; style?: CSSProperties; children: ReactNode }): ReactElement {
+export function El({ id, form, idle, tone, pulse, style, children }: { id: ElementId; form?: string; idle?: boolean; tone?: string; pulse?: boolean; style?: CSSProperties; children: ReactNode }): ReactElement {
   return (
-    <div className={`gk-el gk-${id}${idle ? " is-idle" : ""}${tone ? ` is-${tone}` : ""}`} data-el={id} data-form={form} data-gx-avoid="" style={style}>
+    <div className={`gk-el gk-${id}${idle ? " is-idle" : ""}${tone ? ` is-${tone}` : ""}${pulse ? " is-pulse" : ""}`} data-el={id} data-form={form} data-gx-avoid="" style={style}>
       {children}
     </div>
   );
@@ -112,23 +110,29 @@ function Meter({ n, of, text }: { n: number; of: number; text: string }): ReactE
   );
 }
 
+function Words({ t, line, dist }: { t: TrackerText | null; line: string; dist: string | null }): ReactElement {
+  return (
+    <>
+      {line ? <div className="gk-obj-line" key={line}><span>{line}</span>{dist ? <b className="gk-num gk-obj-dist">{dist}</b> : null}</div> : null}
+      {t?.next ? <div className="gk-obj-why gk-obj-next"><span className="gk-k">Next</span> {t.next}</div> : null}
+      {t?.why ? <div className="gk-obj-why">{t.why}</div> : null}
+    </>
+  );
+}
+
 function OpenObjective({ form, change }: { form: string; change: boolean }): ReactElement {
-  const ctx = useHud();
-  const { spec, state } = ctx;
-  const q = activeMission(state) ?? state.quests.find((x) => x.state === "active" && x.main) ?? null;
-  const step = nextStep(state, q);
+  const { spec, state } = useHud();
+  const scr = useScreen();
+  const t = scr.tracker;
+  const q = t?.quest ? state.quests.find((x) => x.id === t.quest) ?? null : null;
   const dist = distanceTo(state);
-  const t = trackerFor(screenWords(ctx), q?.id ?? "");
-  const line = t?.line || (q ? (step?.detour ? step.instruction : questLine(q)) : step?.instruction || "Find a job: mission markers are on the map.");
-  const why = t ? t.why : step && (!q || step.detour) ? step.reason : "";
-  const next = t?.next ? <div className="gk-obj-why gk-obj-next"><span className="gk-k">Next</span> {t.next}</div> : null;
-  const idle = useIdle(`${q?.id ?? ""}|${line}|${q?.progress ?? 0}`, change && !(q?.timeLeft !== undefined && q.timeLeft >= 0), 7000);
-  if (!q) {
+  const line = t?.line || (scr.density === "full" ? "Find a job: mission markers are on the map." : "Find a job");
+  const idle = useIdle(`${q?.id ?? ""}|${line}|${q?.progress ?? 0}`, change && scr.stall === 0 && !(q?.timeLeft !== undefined && q.timeLeft >= 0), 7000);
+  if (!t || !q) {
     return (
-      <El id="objective" form={form} idle={idle}>
+      <El id="objective" form={form} idle={idle} pulse={scr.pulse}>
         <div className="gk-obj-head"><span className="gk-k gk-obj-kind">Next</span></div>
-        <div className="gk-obj-line" key={line}><span>{line}</span>{dist ? <b className="gk-num gk-obj-dist">{dist}</b> : null}</div>
-        {why ? <div className="gk-obj-why">{why}</div> : null}
+        <Words t={t} line={line} dist={dist} />
         <div className="gk-obj-more"><StepExtras guide={state.guide} /></div>
       </El>
     );
@@ -139,50 +143,39 @@ function OpenObjective({ form, change }: { form: string; change: boolean }): Rea
   const race = raceText(spec, q);
   const steps = stepText(spec, q);
   return (
-    <El id="objective" form={form} idle={idle} tone={`kind-${kind}`}>
+    <El id="objective" form={form} idle={idle} tone={`kind-${kind}`} pulse={scr.pulse}>
       <div className="gk-obj-head" role="region" aria-label={`${KIND_LABEL[kind]}: ${q.title}`}>
-        {!t || t.title ? <span className="gk-k gk-obj-kind">{KIND_LABEL[kind]}</span> : null}
-        {steps && (!t || t.title) ? <span className="gk-k gk-obj-step">{steps}</span> : null}
-        {!t || t.title ? <span className="gk-obj-title gx-display">{t?.title || q.title}</span> : null}
+        {t.title ? <span className="gk-k gk-obj-kind">{KIND_LABEL[kind]}</span> : null}
+        {t.title && steps ? <span className="gk-k gk-obj-step">{steps}</span> : null}
+        {t.title ? <span className="gk-obj-title gx-display">{t.title}</span> : null}
         {timer ? <span className={`gk-num gk-obj-timer${low ? " is-low" : ""}`} role="timer" aria-label={timer}>{timer}</span> : null}
       </div>
-      <div className="gk-obj-line" key={line}><span>{line}</span>{dist ? <b className="gk-num gk-obj-dist">{dist}</b> : null}</div>
-      {why ? <div className="gk-obj-why">{why}</div> : null}
-      {next}
+      <Words t={t} line={line} dist={dist} />
       {race ? <Meter n={q.progress} of={Math.max(1, q.goal)} text={race} /> : q.goal > 1 ? <Meter n={Math.min(q.progress, q.goal)} of={q.goal} text={`${Math.min(q.progress, q.goal)}/${q.goal}`} /> : null}
-      {q.fails?.length ? <ul className="gk-obj-fails" aria-label="The mission fails if you break these">{q.fails.map((f) => <li key={f}>{f}</li>)}</ul> : null}
-      <div className="gk-obj-more"><StepExtras guide={step?.detour && state.guide ? { ...state.guide, after: [] } : state.guide} count={!race && q.goal <= 1} /></div>
+      {t.fails.length ? <ul className="gk-obj-fails" aria-label="The mission fails if you break these">{t.fails.map((f) => <li key={f}>{f}</li>)}</ul> : null}
+      <div className="gk-obj-more"><StepExtras guide={t.detour && state.guide ? { ...state.guide, after: [] } : state.guide} count={!race && q.goal <= 1} /></div>
     </El>
   );
 }
 
 function FlatObjective({ form, change }: { form: string; change: boolean }): ReactElement | null {
-  const ctx = useHud();
-  const { state, notices } = ctx;
-  const words = screenWords(ctx);
-  const shown = pickQuests(state.quests, notices.questFlash);
-  const step = nextStep(state);
-  const main = shown.find((q) => q.main) ?? null;
-  const sides = shown.filter((q) => !q.main).filter((q) => !words || words.side.some((x) => x.quest === q.id));
-  const t = trackerFor(words, main?.id ?? "");
-  const line = t?.line || (main ? (step?.detour ? step.instruction : questLine(main)) : step?.instruction ?? "");
-  const why = t ? t.why : step?.reason && (!main || step.detour) ? step.reason : "";
+  const { state } = useHud();
+  const scr = useScreen();
+  const t = scr.tracker;
   const dist = distanceTo(state);
-  const idle = useIdle(`${main?.id ?? ""}|${line}|${main?.progress ?? 0}|${sides.length}`, change, 7000);
-  if (!shown.length && !step) return null;
+  const idle = useIdle(`${t?.quest ?? ""}|${t?.line ?? ""}|${t?.progress?.n ?? 0}|${scr.side.length}`, change && scr.stall === 0, 7000);
+  if (!t && !scr.side.length) return null;
   return (
-    <El id="objective" form={form} idle={idle}>
+    <El id="objective" form={form} idle={idle} pulse={scr.pulse}>
       <div className="gk-obj-head" role="region" aria-label="Objectives">
-        {!t || t.title ? <span className="gk-k gk-obj-kind">{main ? "Goal" : "Next"}</span> : null}
-        {main && (!t || t.title) ? <span className="gk-obj-title gx-display">{t?.title || main.title}</span> : null}
+        {t?.title ? <span className="gk-k gk-obj-kind">Goal</span> : t && !t.quest ? <span className="gk-k gk-obj-kind">Next</span> : null}
+        {t?.title ? <span className="gk-obj-title gx-display">{t.title}</span> : null}
       </div>
-      {line ? <div className="gk-obj-line" key={line}><span>{line}</span>{dist ? <b className="gk-num gk-obj-dist">{dist}</b> : null}</div> : null}
-      {why ? <div className="gk-obj-why">{why}</div> : null}
-      {t?.next ? <div className="gk-obj-why gk-obj-next"><span className="gk-k">Next</span> {t.next}</div> : null}
-      {main && main.goal > 1 ? <Meter n={Math.min(main.progress, main.goal)} of={main.goal} text={`${Math.min(main.progress, main.goal)}/${main.goal}`} /> : null}
-      {sides.length ? (
+      <Words t={t} line={t?.line ?? ""} dist={dist} />
+      {t?.progress ? <Meter n={t.progress.n} of={t.progress.of} text={`${t.progress.n}/${t.progress.of}`} /> : null}
+      {scr.side.length ? (
         <ul className="gk-obj-sides">
-          {sides.map((q: QuestView) => <li key={q.id}><span>{words?.side.find((x) => x.quest === q.id)?.line || questLine(q)}</span>{q.goal > 1 ? <b className="gk-num">{Math.min(q.progress, q.goal)}/{q.goal}</b> : null}</li>)}
+          {scr.side.map((x) => <li key={x.quest}><span>{x.line}</span>{x.progress ? <b className="gk-num">{x.progress.n}/{x.progress.of}</b> : null}</li>)}
         </ul>
       ) : null}
     </El>
@@ -196,6 +189,7 @@ export function KitObjective(p: { form: string; change: boolean }): ReactElement
 
 export function KitMap({ form }: { form: string }): ReactElement | null {
   const { state, spec, world } = useHud();
+  const pulse = useDirector().pulsing;
   const [route, setRoute] = useState<RouteInfo | null>(null);
   const o = state.open;
   if (!o) return null;
@@ -203,7 +197,7 @@ export function KitMap({ form }: { form: string }): ReactElement | null {
   const district = spec.regions.find((r) => r.id === o.region)?.name ?? "";
   const place = district || inside ? placeLabel(inside, district) : null;
   return (
-    <El id="map" form={form}>
+    <El id="map" form={form} pulse={pulse}>
       <div className="gk-mini" role="img" aria-label={`Minimap${district ? `, ${district}` : ""}${route ? `. Route to ${route.label}, ${formatDistance(route.dist)}` : ""}`}>
         {world ? <Minimap onRoute={setRoute} shape={form === "round" ? "round" : "square"} /> : null}
       </div>
@@ -219,6 +213,7 @@ const SPAN = 150;
 
 export function KitCompass({ form }: { form: string }): ReactElement | null {
   const { state, spec, store, camera } = useHud();
+  const pulse = useDirector().pulsing;
   const track = useRef<HTMLDivElement>(null);
   const mark = useRef<HTMLElement>(null);
   const read = useRef<HTMLSpanElement>(null);
@@ -271,7 +266,7 @@ export function KitCompass({ form }: { form: string }): ReactElement | null {
     }
   }
   return (
-    <El id="compass" form={form}>
+    <El id="compass" form={form} pulse={pulse}>
       <div className="gk-compass" role="img" aria-label={`Compass${district ? `, ${district}` : ""}`}>
         <div className="gk-compass-window">
           <div className="gk-compass-track" ref={track} style={{ width: `${(720 / SPAN) * 100}%`, marginLeft: "50%" }}>{ticks}</div>

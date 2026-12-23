@@ -217,10 +217,12 @@ export const BASE_CSS = css`
 @keyframes gk-in-focus{0%{opacity:0;filter:blur(.5em)}}
 @keyframes gk-in-settle{0%{opacity:0;transform:translateY(-.7em) rotate(-2.5deg)}}
 @keyframes gk-blink{0%,69%{opacity:1}70%,100%{opacity:0}}
+@keyframes gk-pulse{0%,100%{filter:none}50%{filter:brightness(1.7) drop-shadow(0 0 .45em currentColor)}}
+& .gk-el.is-pulse .gk-compass-mark,& .gk-el.is-pulse .gk-route b,& .gk-el.is-pulse .gk-obj-dist{animation:gk-pulse .7s ease-in-out infinite}
 @keyframes gk-slam{0%{transform:scale(2.6) rotate(-7deg);opacity:0}55%{transform:scale(.92) rotate(-4deg);opacity:1}100%{transform:scale(1) rotate(-4deg)}}
 
 @media (prefers-reduced-motion:reduce){
-  & .gk-el,& .gk-veil,& .gk-caption,& .gk-rise,& .gk-mark,& .gx-banner,& .gk-r .gx-toast,& .gk-r .gx-hint,& .gk-r .gk-obj-line,& .gx-dead-title,& .gx-prompt,& .gx-prompt>span{animation:none!important;transition:none!important}
+  & .gk-el,& .gk-compass-mark,& .gk-route b,& .gk-obj-dist,& .gk-veil,& .gk-caption,& .gk-rise,& .gk-mark,& .gx-banner,& .gk-r .gx-toast,& .gk-r .gx-hint,& .gk-r .gk-obj-line,& .gx-dead-title,& .gx-prompt,& .gx-prompt>span{animation:none!important;transition:none!important}
 }
 & .gx-prompt .gx-key{background:transparent;color:inherit;border-color:currentColor}
 & .gx-ui[data-now="dialogue"] .gk-bl,& .gx-ui[data-now="dialogue"] .gk-bc,& .gx-ui[data-now="dialogue"] .gk-br{opacity:0}

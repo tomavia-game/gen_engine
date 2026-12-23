@@ -1,15 +1,17 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { HUD_AUTO_KITS, type GameSpec, type HudKitId, type OpenView, type QuestView, type SimState } from "@gen/spec";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { HudContext, type HudCtx } from "../context";
+import { Director } from "../director";
 import { Notices } from "../notices";
 import type { InputKind, InputSource } from "../../contracts";
 import { KitHud } from "./KitHud";
 import { kitRuntime } from "./runtime";
 import { REGIONS, regionOf, type ElementId } from "./types";
-import { screenWords, trackerFor } from "./words";
 
 const AUTO = HUD_AUTO_KITS as readonly HudKitId[];
 const city = OPEN_FIXTURES.open_saltmarrow as GameSpec;
@@ -89,23 +91,44 @@ describe("a kit draws a game's HUD", () => {
     }
   });
 
-  it("shows only the objective line when the message director gives no title", () => {
-    const tracker = { quest: mission.id, title: "", line: "To the garage", next: "", why: "" };
-    const director = { screen: () => ({ tracker, side: [] }) };
+  it("draws the short line and no title when the director's density is lean, and the whole tracker when it is full", () => {
+    const fails = ["Finish before the time runs out", "Do not lose the van"];
+    const q = quest(city, mission.id, { instruction: "Drive the van to the garage.", brief: "To the garage", fails });
+    const s = state({ quests: [q], open: openView });
     for (const id of AUTO) {
-      const html = render(ctx(city, cityState, id, "keyboard", { director }));
-      expect(html, id).toContain("To the garage");
-      expect(html, id).not.toContain("Drive the van to the garage.");
-      expect(html, id).not.toContain("gk-obj-title");
-      expect(html, id).toContain(`aria-label="Story mission: ${mission.title}"`);
+      const lean = render(ctx(city, s, id, "keyboard", { director: new Director({ spec: city, now: () => 0, density: "lean" }) }));
+      expect(lean, id).toContain("To the garage");
+      expect(lean, id).not.toContain("Drive the van to the garage.");
+      expect(lean, id).not.toContain("gk-obj-title");
+      expect(lean, id).toContain(`aria-label="Story mission: ${q.title}"`);
+      expect(lean, id).toContain("Do not lose the van");
+      expect(lean, id).not.toContain("Finish before the time runs out");
+      const full = render(ctx(city, s, id, "keyboard", { director: new Director({ spec: city, now: () => 0, density: "full" }) }));
+      expect(full, id).toContain("Drive the van to the garage.");
+      expect(full, id).toContain("gk-obj-title");
+      expect(full, id).toContain("Finish before the time runs out");
     }
   });
 
-  it("takes the director's words only for the quest they are about", () => {
-    const tracker = { quest: "q1", title: "", line: "Find Rook", next: "", why: "" };
-    const c = { state: cityState, director: { screen: () => ({ tracker, side: [] }) } } as unknown as HudCtx;
-    expect(trackerFor(screenWords(c), "q1")).toBe(tracker);
-    expect(trackerFor(screenWords(c), "q2")).toBeNull();
-    expect(screenWords({ state: cityState } as unknown as HudCtx)).toBeNull();
+  it("draws a 2D game's side quests as the director lists them", () => {
+    const goal = quest(side, side.quests.find((x) => x.main)!.id, { brief: "Reach the forge" });
+    const extra = side.quests.filter((x) => !x.main).slice(0, 2).map((x) => quest(side, x.id, { brief: `Side ${x.id}`, goal: 3, progress: 1 }));
+    const s = state({ areaId: side.regions[0]!.id, quests: [goal, ...extra] });
+    for (const id of AUTO) {
+      const director = new Director({ spec: side, now: () => 0, density: "lean" });
+      const html = render(ctx(side, s, id, "keyboard", { director }));
+      const shown = director.screen(s).side;
+      expect(shown.length, id).toBe(Math.min(extra.length, director.policy.tracker.side));
+      expect(html, id).toContain("Reach the forge");
+      for (const x of extra) expect(html.includes(`Side ${x.id}`), `${id} ${x.id}`).toBe(shown.some((t) => t.quest === x.id));
+    }
+  });
+
+  it("reads no instruction, tutorial or event text for itself: the words come from the director", () => {
+    const banned = /\b(nextStep|questLine|introLines|goalText)\b|guide\??\.how|open\??\.tutorial|event\??\.text|\bq\??\.fails\b/;
+    for (const f of readdirSync(__dirname).filter((x) => /\.tsx?$/.test(x) && !x.endsWith(".test.ts"))) {
+      const hit = readFileSync(join(__dirname, f), "utf8").split("\n").find((l) => banned.test(l));
+      expect(hit, f).toBeUndefined();
+    }
   });
 });

@@ -43,8 +43,8 @@ Each kit has four layouts: open world and 2D, each for a keyboard or pad and for
 
 The kits other than `classic` cut what stops play (`packages/runtime/src/ui/kits/flow.tsx`):
 
-- The title screen starts the game with one press. The intro lines play as captions over the first seconds of play instead of pages to click through.
-- A mission offer is accepted at once and announced by a short banner over the game; `offers: "ask"` restores the card.
+- The title screen starts the game with one press. The intro lines the director allows (`screen.intro`) play as captions over the first seconds of play instead of pages to click through.
+- A mission offer is accepted at once and announced by a short banner over the game, which passes the director as a mission message; `offers: "ask"` restores the card.
 - After death the retry button takes focus and accepts a press after 350 ms.
 - A failed mission is a bar at the bottom with Retry focused, not a panel over the middle.
 - Pause, map, bag and the weapon picker open in 90 ms. Bottom rows hide while a dialogue line is up.
@@ -58,10 +58,9 @@ The kits other than `classic` cut what stops play (`packages/runtime/src/ui/kits
 | `packages/pipeline/src/compile/hud.ts` | `settleHud`, `keepHud`. |
 | `packages/runtime/src/ui/kits/defs.ts` | One `KitDef` per kit: the four layouts (which element in which region), the form of each element, what hides until it changes, type, fonts, panel shape, motion, the variant of each screen, flow. |
 | `packages/runtime/src/ui/kits/runtime.ts` | `kitRuntime(spec, { touch, force })`: the kit, layout and forms one game uses. |
-| `packages/runtime/src/ui/kits/KitHud.tsx`, `elements.tsx` | Regions and elements. An element draws what the notices, the objectives and the simulation state say; it holds no rule about which message exists. |
-| `packages/runtime/src/ui/kits/words.ts` | The objective's title, line, reason and next step come from the message director when the HUD context holds one, else from `ui/objectives.ts`. |
+| `packages/runtime/src/ui/kits/KitHud.tsx`, `elements.tsx` | Regions and elements. An element holds no rule about which message exists or how it is worded: the objective draws the tracker and the side quests of `director.screen(state)` (`ui/director.ts`: title, line, next step, reason, fail conditions, progress, each empty when it is not to be drawn), cards, toasts, hints and barks come from the notice lanes the director fills, and numbers come from the simulation state. |
 | `packages/runtime/src/ui/kits/css/` | `base.ts` (regions, elements, touch grid, motion), `screens.ts` (every screen variant), one skin per kit. `&` stands for the kit's root selector. Each skin also shapes the crosshair and the hit marks (`ui/camera/Crosshair.tsx`, a sibling of the root), and the base moves the "Click to look around" line below the middle of the screen. |
-| `packages/runtime/fonts/` | The typefaces (OFL 1.1, each with its licence) and `scripts/build-fonts.mjs`, which writes the modules the player loads for the kit in use. |
+| `packages/runtime/fonts/` | The typefaces (OFL 1.1, each with its licence) and `packages/runtime/scripts/build-fonts.mjs`, which writes the modules the player loads for the kit in use. |
 
 The root element carries `class="gx-root gk"`, `data-kit` and `data-enter` (the kit's entry motion); `.gx-ui` carries the variant of each screen (`data-title`, `data-pause`, `data-map`, `data-dead`, `data-talk`, `data-wheel`) and `data-now`, the live mode. Regions are `.gk-r.gk-<region>`, elements `.gk-el.gk-<id>[data-form]`. The screens keep their `gx-*` classes, which the browser flows use.
 
@@ -70,7 +69,7 @@ The root element carries `class="gx-root gk"`, `data-kit` and `data-enter` (the 
 1. Add the id with a label and one line to `HUD_KITS` in `packages/spec/src/hud.ts`.
 2. Write its `KitDef` in `packages/runtime/src/ui/kits/defs.ts`. Start from where things sit, not from colours: `kits.test.ts` fails a kit that shares too many placements, forms or screen variants with another, or a typeface, type scale, panel shape or entry motion with any.
 3. Add a skin in `css/` and register it in `styles.ts`. A new form or screen variant needs its rules in `css/base.ts` or `css/screens.ts`.
-4. A new typeface goes under `packages/runtime/fonts/<id>/` with its licence; add it to `scripts/build-fonts.mjs` and run it.
+4. A new typeface goes under `packages/runtime/fonts/<id>/` with its licence; add it to `packages/runtime/scripts/build-fonts.mjs` and run it.
 5. Give it weights in `GENRE_HUD`, `THEME_HUD` and `TONE_HUD` (`packages/design/src/hud.ts`).
 6. Look at it. Both commands write one sheet per scene with every kit side by side:
 
@@ -85,7 +84,7 @@ scripts/heavy.sh --browser node packages/runtime/scripts/hud-real.mjs --out <dir
 | Test | Holds |
 |---|---|
 | `packages/runtime/src/ui/kits/kits.test.ts` | Any two kits differ in where elements sit (all four layouts), in forms, in screens, in type, shape and motion; every kit places what a game needs once; nothing sits on the touch controls. |
-| `packages/runtime/src/ui/kits/render.test.ts` | Every kit draws an open world and a 2D game for a keyboard and for a touch screen, each element inside the region its layout names; the objective takes the director's words when there is one. |
+| `packages/runtime/src/ui/kits/render.test.ts` | Every kit draws an open world and a 2D game for a keyboard and for a touch screen, each element inside the region its layout names; the objective draws the short line without a title at lean density and the whole tracker at full; no file of the kits reads an instruction, a tutorial step or an event's text for itself. |
 | `packages/design/src/hud.test.ts` | Selection is deterministic, never picks `classic`, and spreads the games of one genre over more than one kit. |
 | `packages/pipeline/src/compile/hud.test.ts` | Compile writes the kit; the design sheet's answer reaches compile and no prompt; a stored game rebuilds as stored; a revision keeps the kit that was showing. |
 | `packages/pipeline/src/elements/identity.test.ts` | The compiled spec of a default game is the recorded one apart from `meta.hud`, which holds the kit and nothing else. |

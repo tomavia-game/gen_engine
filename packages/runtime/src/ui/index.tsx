@@ -243,7 +243,7 @@ export function Hud(props: HudProps): ReactElement {
     if (!classic) injectKitStyles();
   }, [classic]);
   useEffect(() => void loadFonts(kit.def.fonts), [kit.def]);
-  const flow = useKitFlow({ state, spec, send, sound, notices, kit });
+  const flow = useKitFlow({ state, spec, send, sound, notices, kit, director });
 
   const ctx: HudCtx = {
     kit,
