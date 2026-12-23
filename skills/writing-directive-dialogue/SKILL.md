@@ -22,7 +22,7 @@ A bare game's limit is in brackets. The prompt's own limits win if they differ.
 ## Who says what
 
 - A quest-giver wants something. Say why, or what it pays, or what happens otherwise. They may name one thing. They promise only the reward the mission gives.
-- On a repeat visit they are still waiting, and one line shows it.
+- On a repeat visit, one line says what the delay is costing them.
 - A seller never lists goods. They talk about money, or about you.
 - A passer-by says one thing about the town. A bark can react to what the player did.
 - An enemy threatens in the first person and never coaches. A boss who brags may give away how they fight.
@@ -30,7 +30,7 @@ A bare game's limit is in brackets. The prompt's own limits win if they differ.
 - Someone who can join you offers, and says what they're good for.
 - A choice names the act, and no two read alike. What follows is shown after the pick.
 
-Nobody talks about themselves by name or sends the player to themselves. If only this line can carry a danger or a deadline, say it straight.
+No speaker opens two lines the same way, and no opening turns up three times in one game. Nobody talks about themselves by name or sends the player to themselves. If only this line can carry a danger or a deadline, say it straight.
 
 ## Before and after
 

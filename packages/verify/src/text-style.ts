@@ -15,7 +15,7 @@ export interface KindedText {
   speaker?: string;
 }
 
-const ACTION_KIND: Record<string, TextKind> = { toast: "toast", banner: "banner", call: "call", hint: "sign" };
+const ACTION_KIND: Record<string, TextKind> = { toast: "toast", banner: "banner", call: "call", hint: "sign", win: "ending", lose: "ending" };
 
 export function textKinds(spec: Spec): KindedText[] {
   const out: KindedText[] = [];
@@ -219,6 +219,13 @@ export function styleIssues(spec: Spec): PlainIssue[] {
       out.push({ code: "text.recites", path: s.path, message: `"${s.text}" names ${said.length} things of the game; a spoken line names at most ${limits.anchors}.`, hint: "Keep the one that matters. The tracker and the marker show the rest." });
     }
   }
+  for (const s of sameOpenings(textKinds(spec))) {
+    out.push({
+      code: "text.same_shape", path: s.path,
+      message: `"${s.text}" opens with "${s.opening}" like ${s.by === "speaker" ? "another line of the same speaker" : "two other lines in the game"}.`,
+      hint: "Start from a different word, or cut the line.",
+    });
+  }
   spec.dialogues.forEach((d, i) => {
     const turn = longestTurn(d);
     if (turn > limits.turns) {
@@ -226,6 +233,41 @@ export function styleIssues(spec: Spec): PlainIssue[] {
       out.push({ code: "text.long_talk", path: `dialogues[${i}]`, message: `${who} says ${count(turn, "line")} in a row before the player can answer or leave; the limit is ${limits.turns}.`, hint: "End the conversation sooner." });
     }
   });
+  return out;
+}
+
+const opener = (text: string, n: number): string => {
+  const words = straight(text).toLowerCase().replace(/[^a-z0-9' ]+/g, " ").split(/\s+/).filter(Boolean);
+  return words.length > n ? words.slice(0, n).join(" ") : "";
+};
+
+export function sameOpenings(lines: readonly KindedText[]): { path: string; text: string; opening: string; by: "speaker" | "game" }[] {
+  const out: { path: string; text: string; opening: string; by: "speaker" | "game" }[] = [];
+  const hit = new Set<string>();
+  const spoken = lines.filter((l) => l.spoken && l.kind !== "choice");
+  const mine = new Map<string, number>();
+  for (const l of spoken) {
+    const two = opener(l.text, 2);
+    if (!two || !l.speaker) continue;
+    const key = `${l.speaker}|${two}`;
+    const n = (mine.get(key) ?? 0) + 1;
+    mine.set(key, n);
+    if (n >= 2 && !hit.has(l.path)) {
+      hit.add(l.path);
+      out.push({ path: l.path, text: l.text, opening: two, by: "speaker" });
+    }
+  }
+  const all = new Map<string, number>();
+  for (const l of spoken) {
+    const three = opener(l.text, 3);
+    if (!three) continue;
+    const n = (all.get(three) ?? 0) + 1;
+    all.set(three, n);
+    if (n >= 3 && !hit.has(l.path)) {
+      hit.add(l.path);
+      out.push({ path: l.path, text: l.text, opening: three, by: "game" });
+    }
+  }
   return out;
 }
 

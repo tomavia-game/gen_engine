@@ -117,6 +117,7 @@ export const CODES = {
   "text.tell": { severity: "warn", desc: "A string of a game with a written text style reads as machine-written (must, stock phrases, lists of three, screen words, labels, dashes)." },
   "text.recites": { severity: "warn", desc: "A spoken line names more of the game's things than its text style allows, or reads out a mission title." },
   "text.long_talk": { severity: "warn", desc: "A character says more lines in a row than the text style allows before the player can answer or leave." },
+  "text.same_shape": { severity: "warn", desc: "Spoken lines of a game with a written text style open the same way: one speaker twice, or three lines across the game." },
   "text.small_talk": { severity: "warn", desc: "A bark or bystander line gives an instruction; small talk is never where a step is told." },
   "text.no_such_move": { severity: "warn", desc: "Boss, hint, sign or dialogue text tells the player to jump in a top-view game that has no jump (the dodge is a roll)." },
   "text.sign_repeats_banner": { severity: "warn", desc: "A sign says a sentence of its region's entry banner again, word for word." },

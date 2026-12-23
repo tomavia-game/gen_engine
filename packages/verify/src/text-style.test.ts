@@ -101,6 +101,22 @@ describe("the written-style checks", () => {
     expect(at(s, "text.recites")).toContain(path);
   });
 
+  it("text.same_shape: one speaker opening twice the same way, or three lines across the game", () => {
+    const s = city();
+    for (const d of s.dialogues) for (const n of d.nodes) n.text = "";
+    for (const n of s.npcs) n.barks = [];
+    s.peds = [];
+    const [a, b, c] = s.npcs;
+    a!.barks = [{ if: [], text: "I can pay you Friday." }, { if: [], text: "I can wait a day." }, { if: [], text: "Rent is due." }];
+    expect(at(s, "text.same_shape")).toEqual(["npcs[0].barks[1].text"]);
+    a!.barks = [{ if: [], text: "The van is late again." }];
+    b!.barks = [{ if: [], text: "The van is not mine." }];
+    c!.barks = [{ if: [], text: "The van is full." }, { if: [], text: "Nobody asked me." }];
+    expect(at(s, "text.same_shape")).toEqual(["npcs[2].barks[0].text"]);
+    s.meta.text = { voice: "plain", density: "full" };
+    expect(at(s, "text.same_shape")).toEqual([]);
+  });
+
   it("text.long_talk: lines in a row before a choice or the end", () => {
     const s = city();
     const d = s.dialogues[0]!;

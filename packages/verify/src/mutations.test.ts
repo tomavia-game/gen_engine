@@ -785,11 +785,12 @@ const cases: Case[] = [
       s.meta.text = { voice: "plain", density: "lean" };
       s.text.intro = ["You must find the ancient key.", "The post office shut last week."];
       const d = s.dialogues[0]!;
-      d.nodes = ["a", "b", "c"].map((id, i) => ({ ...d.nodes[0]!, id, text: `Line ${i} is about rent.`, choices: [], do: [], next: ["b", "c", "end"][i]! }));
+      d.nodes = ["a", "b", "c"].map((id, i) => ({ ...d.nodes[0]!, id, text: `The rent is ${["low", "due Friday", "up again"][i]}.`, choices: [], do: [], next: ["b", "c", "end"][i]! }));
       d.starts = [{ node: "a", if: [] }];
       d.nodes[0]!.text = `Ask ${s.regions[0]!.name}, ${s.regions[1]!.name} and ${s.regions[2]!.name}.`;
     },
     want: [
+      { code: "text.same_shape", path: "dialogues[0].nodes[2].text", severity: "warn" },
       { code: "text.over_limit", path: "text.intro", severity: "warn" },
       { code: "text.tell", path: "text.intro[0]", severity: "warn" },
       { code: "text.recites", path: "dialogues[0].nodes[0].text", severity: "warn" },
