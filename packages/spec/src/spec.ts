@@ -869,6 +869,8 @@ export const GEN_SIEGE = 2;
 export const GEN_SECRET_HOLLOW = 3;
 export const GEN_OWN_GATES = 3;
 export const GEN_OWN_SPOT = 3;
+export const GEN_SHUT_ROOMS = 3;
+export const GEN_OWN_SHAFT = 3;
 
 /**
  * The current simulation version (meta.sim), the twin of GEN_VERSION for the rules a game is played by.
@@ -881,7 +883,7 @@ export const GEN_OWN_SPOT = 3;
  * vehicle parks clear of doorways (SIM_DOOR_CLEAR), and an open-world escape is passed only alive and free
  * (SIM_ESCAPE_ALIVE).
  */
-export const SIM_VERSION = 3;
+export const SIM_VERSION = 4;
 /** The first simulation version whose boss body hurts only while a body attack strikes (@gen/sim boss/helpers.ts bodyRule). */
 export const SIM_BOSS_BODY = 2;
 /**
@@ -921,6 +923,7 @@ export const SIM_DEFEND = 3;
  * an older version never gets it (#221: a roguelite's choice of upgrades after every cleared room).
  */
 export const SIM_ROOM_CLEARED = 3;
+export const SIM_BOSS_ROOM = 4;
 
 export const GameSpec = z.object({
   version: z.literal(SPEC_VERSION),

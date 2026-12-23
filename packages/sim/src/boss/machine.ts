@@ -14,7 +14,7 @@
  * - The arena (the boss's room, else a box around it) locks the camera and
  *   keeps the player inside while the fight runs.
  */
-import { ENEMY_SPEED, FAIR, Flag, SIM_BOSS_CALM, t5, type BossAttack } from "@gen/spec";
+import { ENEMY_SPEED, FAIR, Flag, SIM_BOSS_CALM, SIM_BOSS_ROOM, t5, type BossAttack } from "@gen/spec";
 import type { Entity } from "../entity";
 import { setAnim, setFlag, Team } from "../entity";
 import { FEEL } from "../feel";
@@ -184,7 +184,8 @@ export function updateBoss(g: Game, e: Entity): void {
       e.dmg = 0;
       setAnim(e, "idle");
       const p = g.player;
-      const near = Math.hypot(p.x - e.x, p.y - e.y) < FEEL.bossWakeRange;
+      const ownRoom = g.side && e.room !== "" && (g.spec.meta.sim ?? 1) >= SIM_BOSS_ROOM;
+      const near = !ownRoom && Math.hypot(p.x - e.x, p.y - e.y) < FEEL.bossWakeRange;
       if (p.alive && (near || (e.room !== "" && e.room === g.d.state.roomId))) startFight(g, e);
       break;
     }

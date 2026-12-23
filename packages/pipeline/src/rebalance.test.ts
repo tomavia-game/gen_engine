@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { GameBundle, GameSpec } from "@gen/spec";
 import { atCurrentSim, rebalanceBundle, reverify, sameHuman, SIM_CHANGES, simChangesOf } from "./rebalance";
-import { SIM_VERSION } from "@gen/spec";
+import { SIM_BOSS_ROOM, SIM_VERSION } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 
 // The Bit Bounce bundle as it shipped (game z3kzksdssb3vbgi4 v1), without its assets.
@@ -85,6 +85,17 @@ describe("reverify at the current simulation version (named games only)", () => 
     expect(cityLines.some((l) => l.includes("defend step"))).toBe(false);
     // From version 2 only what version 3 added.
     expect(atCurrentSim({ ...city, meta: { ...city.meta, sim: 2 } }).lines).toEqual(cityLines.slice(1));
+  });
+
+  it("tells only a side-view game whose boss lives in a hub or a climb about the boss's room (SIM_BOSS_ROOM)", () => {
+    const spec = structuredClone(shipped().spec);
+    const home = spec.regions.find((r) => r.boss)!;
+    const lines = (layout: string) => {
+      home.layout = layout as typeof home.layout;
+      return atCurrentSim({ ...spec, meta: { ...spec.meta, sim: 3 } }).lines;
+    };
+    expect(lines("side_hub")).toEqual(simChangesOf(SIM_BOSS_ROOM));
+    expect(lines("side_linear")).toEqual([]);
   });
 
   it("every line fits the republish report, which keeps four lines of 200 characters", () => {
