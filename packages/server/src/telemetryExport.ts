@@ -67,6 +67,20 @@ export function epochsFromStorage(storage: Pick<Storage, "getGame">): (game: str
   };
 }
 
+export async function publishedGameIds(storage: Pick<Storage, "listPublishedGames">, pageSize = 200): Promise<string[]> {
+  const ids = new Set<string>();
+  let before: number | undefined;
+  for (;;) {
+    const page = await storage.listPublishedGames(pageSize, before);
+    const known = ids.size;
+    for (const g of page) ids.add(g.id);
+    const last = page[page.length - 1];
+    if (page.length < pageSize || !last) return [...ids].sort();
+    const at = last.publishedAt ?? last.createdAt;
+    before = ids.size > known ? at + 1 : at;
+  }
+}
+
 export type BaselineLike = { stages: Record<string, number>; bosses: Record<string, { attempts: number; seconds: number }> };
 
 export function baselinesFromStorage(storage: Pick<Storage, "getFile">): (game: string, version: number) => Promise<BaselineLike | null> {
@@ -160,7 +174,6 @@ export interface ExportFsLike {
 
 export interface PendingStoreLike<A> {
   load(game: string): Promise<A | null>;
-  save(game: string, acc: A): Promise<void>;
   remove(game: string): Promise<void>;
 }
 
@@ -172,7 +185,6 @@ export function dryRunPending<A>(storage: Pick<Storage, "getTelemetryPending">, 
       if (text !== null) return JSON.parse(text) as A | null;
       return (await storage.getTelemetryPending(game)) as A | null;
     },
-    save: (game, acc) => fs.write(path(game), JSON.stringify(acc)),
     remove: (game) => fs.write(path(game), "null"),
   };
 }

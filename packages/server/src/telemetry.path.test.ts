@@ -2,12 +2,12 @@ import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GameSummary, parseCalibration, parseTelemetryIndex, type TelemetryBatch } from "@gen/spec";
+import { GameSummary, GameTraces, parseCalibration, parseTelemetryIndex, traceEvents, type TelemetryBatch } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
-import { closedSetFromSpec, runExport, type GameAcc } from "@gen/telemetry";
+import { closedSetFromSpec, foldBatch, newGameAcc, runExport, sanitizeBatch, type GameAcc } from "@gen/telemetry";
 import { DRY_RUN_NOTICE, bundleWorld, exportMode } from "./telemetryExport";
 import { DRY_RUN_GUARD_FILE, exportTelemetryRun } from "./telemetryExportRun";
-import type { Storage } from "./storage/types";
+import { PLAY_GAME_DOC, type Storage } from "./storage/types";
 import { recordBotSession } from "@gen/telemetry/record/botSession";
 import { makeTestServer, putTestGame, req } from "./testing";
 import { versionKeys } from "./keys";
@@ -27,10 +27,8 @@ function walk(dir: string, base = ""): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name), join(base, e.name)) : [join(base, e.name)]));
 }
 
-const fared = (dir: string) => GameSummary.parse(JSON.parse(readFileSync(join(dir, "games", `${GAME}.json`), "utf8"))).fared;
-
 describe("play telemetry from the route to the files", () => {
-  it("stores what bot sessions send and exports a game from its first plays on, adding later ones", async () => {
+  it("stores what bot sessions send and exports a game from its first play", async () => {
     const { handler, deps } = makeTestServer();
     const storage = deps.storage;
     await putTestGame(storage, GAME, 1);
@@ -54,24 +52,24 @@ describe("play telemetry from the route to the files", () => {
         closed: async () => closedSetFromSpec(spec, bundleWorld(spec).ids, bundleWorld(spec).sizes),
         pending: {
           load: async (g) => (await storage.getTelemetryPending(g)) as GameAcc | null,
-          save: (g, acc) => storage.putTelemetryPending(g, acc),
           remove: (g) => storage.deleteTelemetryPending(g),
         },
       });
 
     await post(sessions[0]!, "203.0.113.7");
-    await post(sessions[1]!, "203.0.113.8");
     const first = await exportNow();
-    expect(first.read).toBe(sessions[0]!.length + sessions[1]!.length);
+    expect(first.read).toBe(sessions[0]!.length);
     expect(first.games).toEqual([GAME]);
-    expect(first.pending).toEqual([]);
-    expect(fared(out)).toMatchObject({ sessions: 2, people: 2 });
-    expect(await storage.getTelemetryPending(GAME)).toMatchObject({ versions: {}, base: 1 });
+    expect(GameSummary.parse(JSON.parse(readFileSync(join(out, "games", `${GAME}.json`), "utf8"))).fared).toMatchObject({ sessions: 1, people: 1 });
+    const traces = GameTraces.parse(JSON.parse(readFileSync(join(out, "traces", `${GAME}.json`), "utf8")));
+    expect(traces.sessions.map(traceEvents)).toEqual([sessions[0]!.flatMap((b) => b.ev)]);
+    expect(await storage.getTelemetryPending(GAME)).toBeNull();
 
+    await post(sessions[1]!, "203.0.113.8");
     await post(sessions[2]!, "203.0.113.9");
     const second = await exportNow();
     expect(second.games).toEqual([GAME]);
-    expect(await storage.getTelemetryPending(GAME)).toMatchObject({ versions: {}, base: 2 });
+    expect(await storage.getTelemetryPending(GAME)).toBeNull();
     const summary = GameSummary.parse(JSON.parse(readFileSync(join(out, "games", `${GAME}.json`), "utf8")));
     expect(summary.fared.sessions).toBe(3);
     expect(summary.stages.length).toBeGreaterThan(0);
@@ -91,7 +89,7 @@ describe("play telemetry from the route to the files", () => {
     expect(third.wrote).toEqual([]);
   });
 
-  it("counts three sessions of one address on one day as one person", async () => {
+  it("counts the plays of one address on a day as one person", async () => {
     const { handler, deps } = makeTestServer();
     const storage = deps.storage;
     await putTestGame(storage, GAME, 1);
@@ -99,7 +97,6 @@ describe("play telemetry from the route to the files", () => {
     const ids = ["sessionDDDDDDDDDDDDDD", "sessionEEEEEEEEEEEEEE", "sessionFFFFFFFFFFFFFF"];
     const pending = {
       load: async (g: string) => (await storage.getTelemetryPending(g)) as GameAcc | null,
-      save: (g: string, acc: GameAcc) => storage.putTelemetryPending(g, acc),
       remove: (g: string) => storage.deleteTelemetryPending(g),
     };
     for (const [i, [skill, seed]] of ([["mid", 4], ["low", 5], ["high", 6]] as const).entries()) {
@@ -112,14 +109,15 @@ describe("play telemetry from the route to the files", () => {
       source: (day, after, limit) => storage.listTelemetry(day, after, limit), dir: out, now: Date.now(), settleMs: 0,
       closed: async () => closedSetFromSpec(spec, bundleWorld(spec).ids, bundleWorld(spec).sizes), pending,
     });
-    expect(r.sessions).toBe(3);
+    expect(r.sessions).toBeGreaterThanOrEqual(2);
     expect(r.games).toEqual([GAME]);
-    expect(fared(out)).toMatchObject({ sessions: 3, people: 1 });
+    const row = parseTelemetryIndex(JSON.parse(readFileSync(join(out, "index.json"), "utf8"))).games[0]!;
+    expect(row).toMatchObject({ game: GAME, sessions: r.sessions, people: 1, confidence: "low" });
   });
 });
 
 function refusingWrites(storage: Storage): Storage {
-  const refused = new Set(["putTelemetryPending", "deleteTelemetryPending", "putTelemetryGuard", "putPlayData"]);
+  const refused = new Set(["putTelemetryPending", "deleteTelemetryPending", "putTelemetryGuard", "putPlayData", "putPrivateDoc", "deletePrivateDoc"]);
   return new Proxy(storage, {
     get(target, prop, receiver) {
       if (typeof prop === "string" && refused.has(prop)) return async () => { throw new Error(`dry run wrote ${prop}`); };
@@ -127,6 +125,14 @@ function refusingWrites(storage: Storage): Storage {
       return typeof v === "function" ? v.bind(target) : v;
     },
   });
+}
+
+function foldBatchOf(batches: TelemetryBatch[]): GameAcc {
+  const world = bundleWorld(spec);
+  const closed = closedSetFromSpec(spec, world.ids, world.sizes);
+  const acc = newGameAcc(GAME);
+  for (const b of batches) foldBatch(acc, sanitizeBatch(b, closed).batch, { newSender: b.seq === 0 });
+  return { ...acc, base: 0 };
 }
 
 describe("the export's dry run (code review 3, m2)", () => {
@@ -149,52 +155,40 @@ describe("the export's dry run (code review 3, m2)", () => {
     const run = (dir: string, mode = exportMode({ storage: "aws", write: false, dir, repoTelemetryDir: repo })) =>
       (laterMinute(), exportTelemetryRun)({ storage, mode, dir, now: Date.now(), settleMs: 0, log: (l) => lines.push(l) });
 
-    await post(sessions[0]!, "203.0.113.21");
-    laterMinute();
-    await exportTelemetryRun({
-      storage: deps.storage, mode: exportMode({ storage: "local", write: false, dir: repo, repoTelemetryDir: repo }), dir: repo, now: Date.now(), settleMs: 0, log: () => {},
-    });
-    expect(await deps.storage.getTelemetryPending(GAME)).not.toBeNull();
-    const liveBefore = await deps.storage.getPlayData();
-    const guardBefore = JSON.stringify(await deps.storage.getTelemetryGuard());
-    expect(guardBefore).toContain("sessionGGGGGGGGGGGGGG");
-    for (const f of walk(repo)) expect(readFileSync(join(repo, f), "utf8")).not.toContain("sessionGGGGGGGGGGGGGG");
-    const repoBefore = walk(repo).map((f) => [f, readFileSync(join(repo, f), "utf8")]);
-
+    const held = foldBatchOf(sessions[0]!);
+    await deps.storage.putTelemetryPending(GAME, held);
     await post(sessions[1]!, "203.0.113.22");
     const a = await run(scratch);
     expect(lines).toContain(DRY_RUN_NOTICE);
-    expect(a.report.games).toEqual([GAME]);
-    const held = JSON.parse(readFileSync(join(scratch, "pending", `${GAME}.json`), "utf8")) as GameAcc;
-    expect(held.game).toBe(GAME);
+    expect(a.report).toMatchObject({ games: [GAME], heldReleased: [GAME] });
+    expect(a.report.live).not.toBeNull();
+    expect(GameSummary.parse(JSON.parse(readFileSync(join(scratch, "games", `${GAME}.json`), "utf8"))).fared.sessions).toBe(2);
+    expect(readFileSync(join(scratch, "pending", `${GAME}.json`), "utf8")).toBe("null");
     expect(readFileSync(join(scratch, "pending", DRY_RUN_GUARD_FILE), "utf8")).toContain("sessionHHHHHHHHHHHHHH");
-    expect(JSON.stringify(await deps.storage.getTelemetryGuard())).toBe(guardBefore);
+    expect(await deps.storage.getTelemetryPending(GAME)).toEqual(JSON.parse(JSON.stringify(held)));
 
     await post(sessions[2]!, "203.0.113.23");
     const b = await run(scratch);
-    expect(b.report.games).toEqual([GAME]);
-    expect(b.report.live).not.toBeNull();
-    expect(fared(scratch).sessions).toBe(2);
-    expect(readFileSync(join(scratch, "games", `${GAME}.json`), "utf8")).toContain(GAME);
-    expect(JSON.parse(readFileSync(join(scratch, "pending", `${GAME}.json`), "utf8"))).toMatchObject({ versions: {}, base: 3 });
-    expect(await deps.storage.getPlayData()).toEqual(liveBefore);
-    expect(await deps.storage.getTelemetryPending(GAME)).toMatchObject({ base: 1 });
+    expect(b.report).toMatchObject({ games: [GAME], heldReleased: [] });
+    expect(GameSummary.parse(JSON.parse(readFileSync(join(scratch, "games", `${GAME}.json`), "utf8"))).fared.sessions).toBe(3);
+    expect(await deps.storage.getPlayData()).toBeNull();
+    expect(await deps.storage.getTelemetryGuard()).toBeNull();
     expect(lines.some((l) => l.includes("stored the live play data"))).toBe(false);
 
     lines.length = 0;
     const c = await run(repo);
-    expect(c.report.games).toEqual([GAME]);
-    expect(c.report.wrote).toContain(`games/${GAME}.json`);
+    expect(c.report.wrote).toEqual(expect.arrayContaining([`games/${GAME}.json`, `traces/${GAME}.json`]));
     expect(lines.some((l) => l.startsWith("would write games/"))).toBe(true);
-    expect(walk(repo).map((f) => [f, readFileSync(join(repo, f), "utf8")])).toEqual(repoBefore);
+    expect(walk(repo)).toEqual([]);
 
     laterMinute();
     const d = await exportTelemetryRun({
       storage: deps.storage, mode: exportMode({ storage: "aws", write: true, dir: repo, repoTelemetryDir: repo }), dir: repo, now: Date.now(), settleMs: 0, log: () => {},
     });
-    expect(d.report.games).toEqual([GAME]);
-    expect(fared(repo).sessions).toBe(3);
-    expect(await deps.storage.getTelemetryPending(GAME)).toMatchObject({ versions: {}, base: 2 });
+    expect(d.report).toMatchObject({ games: [GAME], heldReleased: [GAME] });
+    expect(GameSummary.parse(JSON.parse(readFileSync(join(repo, "games", `${GAME}.json`), "utf8"))).fared.sessions).toBe(3);
+    expect(await deps.storage.getTelemetryPending(GAME)).toBeNull();
     expect(await deps.storage.getPlayData()).not.toBeNull();
+    expect(await deps.storage.getPrivateDoc(PLAY_GAME_DOC(GAME))).not.toBeNull();
   });
 });

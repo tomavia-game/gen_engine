@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { TelemetryBatch } from "@gen/spec";
-import type { Storage } from "./storage/types";
+import { PLAY_GAME_DOC, PLAY_INDEX_DOC, PLAY_PROBE_DOC, type Storage } from "./storage/types";
 import { exportMaxRows, exportMode, exportResume, outboxPathProblem, safeErrorText } from "./telemetryExport";
 import { PRIVATE_CURSOR_ID, PROBE_ID, automatedLine, exportTelemetryRun, probeExportPermissions } from "./telemetryExportRun";
 import { LEGACY_GUARD_PENDING_ID, applyOutbox, isGuardState, parseOutbox, sameCursor, stateCursor, type PrivateOp } from "./telemetryOutbox";
@@ -14,6 +14,8 @@ import { makeTestServer, putTestGame, req, sampleTelemetryBatch } from "./testin
 import { versionKeys } from "./keys";
 
 const GAME = "outboxgame0001";
+const OPS = ["guard.put", "live.put", `doc.put:${PLAY_GAME_DOC(GAME)}`, `doc.put:${PLAY_INDEX_DOC}`];
+const named = (o: PrivateOp) => ("name" in o ? `${o.op}:${o.name}` : "game" in o ? `${o.op}:${o.game}` : o.op);
 const spec = FIXTURES.top_lanternfox!;
 const serverDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const tsx = resolve(serverDir, "../../node_modules/.bin/tsx");
@@ -28,10 +30,12 @@ const laterMinute = () => vi.setSystemTime(Date.now() + 60_000);
 
 function recording(storage: Storage, log: PrivateOp[], direct: string[] = []): Storage {
   const wrap: Record<string, (...a: any[]) => PrivateOp> = {
-    putTelemetryPending: (game, value) => ({ op: "pending.put", game, value }),
+    putTelemetryPending: (game) => { throw new Error(`the export held play of ${game} back`); },
     deleteTelemetryPending: (game) => ({ op: "pending.delete", game }),
     putTelemetryGuard: (value) => ({ op: "guard.put", value }),
     putPlayData: (data) => ({ op: "live.put", data }),
+    putPrivateDoc: (name, value) => ({ op: "doc.put", name, value }),
+    deletePrivateDoc: (name) => ({ op: "doc.delete", name }),
   };
   return new Proxy(storage, {
     get(target, prop, receiver) {
@@ -90,6 +94,8 @@ async function world() {
     pending: await deps.storage.getTelemetryPending(GAME),
     guard: await deps.storage.getTelemetryGuard(),
     live: await deps.storage.getPlayData(),
+    game: await deps.storage.getPrivateDoc(PLAY_GAME_DOC(GAME)),
+    index: await deps.storage.getPrivateDoc(PLAY_INDEX_DOC),
   });
   return { deps, play, post, dir, outboxPath, writes, direct, storage, exportNow, commit, privateState };
 }
@@ -103,8 +109,8 @@ describe("the export's outbox (code review 5, finding 4)", () => {
     expect(w.writes).toEqual([]);
     expect(w.direct).toEqual([`deleteTelemetryPending:${PROBE_ID}`, `putTelemetryPending:${PRIVATE_CURSOR_ID}`]);
     expect(await w.deps.storage.getTelemetryPending(PRIVATE_CURSOR_ID)).toMatchObject({ v: 1, exports: 1, prev: null });
-    expect(a.report.pending).toEqual([GAME]);
-    expect(a.outbox!.ops.map((o) => o.op)).toEqual(["pending.put", "guard.put"]);
+    expect(a.report.games).toEqual([GAME]);
+    expect(a.outbox!.ops.map(named)).toEqual(OPS);
     const onDisk = parseOutbox(readFileSync(w.outboxPath, "utf8"));
     expect(onDisk).toEqual(JSON.parse(JSON.stringify(a.outbox)));
     expect(onDisk.cursor).toEqual(stateCursor(readFileSync(join(w.dir, "state.json"), "utf8")));
@@ -114,11 +120,12 @@ describe("the export's outbox (code review 5, finding 4)", () => {
     await applyOutbox(w.storage, onDisk, () => {});
     expect(w.writes).toEqual(onDisk.ops);
     const once = await w.privateState();
-    expect(once.pending).not.toBeNull();
+    expect(once.pending).toBeNull();
+    expect(once.live).not.toBeNull();
     expect(JSON.stringify(once.guard)).toContain("outboxsession00000001");
     const again = w.commit();
     expect(again.code).toBe(0);
-    expect(again.out).toContain("notice: applied 2 of 2 private writes");
+    expect(again.out).toContain("notice: applied 4 of 4 private writes");
     expect(await w.privateState()).toEqual(once);
     expect(existsSync(w.outboxPath)).toBe(false);
 
@@ -127,10 +134,10 @@ describe("the export's outbox (code review 5, finding 4)", () => {
     const b = await w.exportNow();
     expect(b.report.games).toEqual([GAME]);
     expect(w.writes).toEqual([]);
-    expect(b.outbox!.ops.map((o) => o.op)).toEqual(["pending.put", "guard.put", "live.put"]);
+    expect(b.outbox!.ops.map((o) => o.op)).toEqual(["guard.put", "live.put", "doc.put", "doc.put"]);
     expect(w.commit().code).toBe(0);
     const after = await w.privateState();
-    expect(after.pending).toMatchObject({ game: GAME, versions: {}, base: 1 });
+    expect(after.pending).toBeNull();
     expect(after.live).not.toBeNull();
     expect(JSON.stringify(after.guard)).toContain("outboxsession00000003");
   }, 60_000);
@@ -147,12 +154,13 @@ describe("the export's outbox (code review 5, finding 4)", () => {
     const stale = w.commit();
     expect(stale.code).toBe(1);
     expect(stale.out).toContain("was not applied");
-    expect(await w.privateState()).toEqual({ pending: null, guard: null, live: null });
+    expect(await w.privateState()).toEqual({ pending: null, guard: null, live: null, game: null, index: null });
     const b = await w.exportNow();
-    expect(b.outbox!.ops).toEqual(a.outbox!.ops);
+    const timeless = (ops: PrivateOp[]) => JSON.parse(JSON.stringify(ops, (k, v) => (k === "at" && v >= Date.now() - 120_000 ? 0 : v))) as unknown;
+    expect(timeless(b.outbox!.ops)).toEqual(timeless(a.outbox!.ops));
     expect(b.report.read).toBe(a.report.read);
     expect(w.commit().code).toBe(0);
-    expect(await w.privateState()).toMatchObject({ pending: { game: GAME } });
+    expect(await w.privateState()).toMatchObject({ pending: null, game: { v: 1 }, index: { v: 1 } });
   }, 60_000);
 
   it("writes no outbox in a dry run, and applies directly without one", async () => {
@@ -163,7 +171,7 @@ describe("the export's outbox (code review 5, finding 4)", () => {
     expect(existsSync(w.outboxPath)).toBe(false);
     expect(w.writes).toEqual([]);
     const direct = await w.exportNow({});
-    expect(direct.outbox!.ops.length).toBe(2);
+    expect(direct.outbox!.ops.map(named)).toEqual(OPS);
     expect(w.writes).toEqual(JSON.parse(JSON.stringify(direct.outbox!.ops)));
     expect(existsSync(w.outboxPath)).toBe(false);
   }, 60_000);
@@ -174,11 +182,50 @@ describe("the export's outbox (code review 5, finding 4)", () => {
     await w.deps.storage.putTelemetryPending(LEGACY_GUARD_PENDING_ID, legacy);
     await w.play(1);
     const r = await w.exportNow({});
-    expect(r.outbox!.ops.map((o) => o.op === "pending.delete" ? `${o.op}:${o.game}` : o.op)).toEqual(["pending.put", "guard.put", `pending.delete:${LEGACY_GUARD_PENDING_ID}`]);
+    expect(r.outbox!.ops.map(named)).toEqual(["guard.put", `pending.delete:${LEGACY_GUARD_PENDING_ID}`, ...OPS.slice(1)]);
     expect(JSON.stringify(await w.deps.storage.getTelemetryGuard())).toContain("legacysession000000001");
     expect(await w.deps.storage.getTelemetryPending(LEGACY_GUARD_PENDING_ID)).toBeNull();
     expect(isGuardState(legacy)).toBe(true);
     expect(isGuardState({ v: 1, game: LEGACY_GUARD_PENDING_ID, versions: {}, s: {} })).toBe(false);
+  }, 60_000);
+
+  it("records the owner's documents: the game's summary without its accumulator, its traces and a row per game that still exists", async () => {
+    const w = await world();
+    await w.play(1);
+    await w.exportNow({});
+    const doc = (await w.deps.storage.getPrivateDoc(PLAY_GAME_DOC(GAME))) as { summary: Record<string, unknown>; traces: { sessions: { b: unknown[] }[] } };
+    expect(doc).toMatchObject({ v: 1, at: Date.now(), brief: null, briefMarkdown: null, summary: { game: GAME, fared: { sessions: 1 } } });
+    expect("acc" in doc.summary).toBe(false);
+    expect(doc.traces.sessions).toHaveLength(1);
+    expect(JSON.stringify(doc)).not.toContain("outboxsession00000001");
+    const row = { id: GAME, title: "Test Game", thumbUrl: "", version: 1, sessions: 1, people: 1, automated: 0, findings: 0, serious: 0, worst: null, updated: "2026-12-14" };
+    expect(await w.deps.storage.getPrivateDoc(PLAY_INDEX_DOC)).toMatchObject({ v: 1, at: Date.now(), games: [row], index: null });
+    expect(await w.deps.storage.getPrivateDoc(PLAY_PROBE_DOC)).toBeNull();
+
+    const probe = sampleTelemetryBatch({ g: GAME, s: "outboxprobe0000000001", seq: 0, auto: true, probe: true });
+    await w.deps.storage.putTelemetry(probe, Date.now());
+    const r = await w.exportNow({});
+    expect(r.report).toMatchObject({ read: 0, probes: 1, games: [], wrote: ["probe.json", "state.json"] });
+    expect(r.outbox!.ops.map(named)).toEqual(["guard.put", `doc.put:${PLAY_PROBE_DOC}`]);
+    expect(await w.deps.storage.getPrivateDoc(PLAY_PROBE_DOC)).toMatchObject({ v: 1, probe: { sessions: [{ game: GAME, probe: true }] } });
+  }, 60_000);
+
+  it("leaves a game that no longer exists out of the index document and removes its own", async () => {
+    const w = await world();
+    await w.play(1);
+    const gone = new Proxy(w.storage, {
+      get(target, prop, receiver) {
+        if (prop === "getGame") return async () => null;
+        const v = Reflect.get(target, prop, receiver);
+        return typeof v === "function" ? v.bind(target) : v;
+      },
+    });
+    laterMinute();
+    const r = await exportTelemetryRun({
+      storage: gone, mode: exportMode({ storage: "local", write: true, dir: w.dir, repoTelemetryDir: w.dir }), dir: w.dir, now: Date.now(), settleMs: 0, log: () => {},
+    });
+    expect(r.outbox!.ops.map(named)).toContain(`doc.delete:${PLAY_GAME_DOC(GAME)}`);
+    expect(await w.deps.storage.getPrivateDoc(PLAY_INDEX_DOC)).toMatchObject({ games: [] });
   }, 60_000);
 
   it("refuses an outbox of another run of the same day by its export number", async () => {
@@ -290,8 +337,14 @@ describe("the export's outbox (code review 5, finding 4)", () => {
   it("refuses an outbox it cannot read rather than apply part of it", () => {
     expect(() => parseOutbox("nope")).toThrow(/not JSON/);
     expect(() => parseOutbox(JSON.stringify({ v: 2, madeAt: 1, cursor: null, ops: [] }))).toThrow(/not an export outbox/);
-    expect(() => parseOutbox(JSON.stringify({ v: 1, madeAt: 1, cursor: null, ops: [{ op: "pending.put", game: "../x", value: 1 }] }))).toThrow(/unknown write/);
+    expect(() => parseOutbox(JSON.stringify({ v: 1, madeAt: 1, cursor: null, ops: [{ op: "pending.delete", game: "../x" }] }))).toThrow(/unknown write/);
     expect(() => parseOutbox(JSON.stringify({ v: 1, madeAt: 1, cursor: null, ops: [{ op: "drop.table" }] }))).toThrow(/unknown write/);
+    const doc = (op: string, name: unknown) => JSON.stringify({ v: 1, madeAt: 1, cursor: null, ops: [{ op, name, value: 1 }] });
+    for (const name of ["../x", "A", "", 7, undefined, "a".repeat(65)]) {
+      expect(() => parseOutbox(doc("doc.put", name))).toThrow(/unknown write/);
+      expect(() => parseOutbox(doc("doc.delete", name))).toThrow(/unknown write/);
+    }
+    expect(parseOutbox(doc("doc.put", PLAY_GAME_DOC(GAME))).ops).toHaveLength(1);
     expect(sameCursor(null, null)).toBe(true);
     expect(sameCursor({ day: "2026-12-14", key: "a" }, null)).toBe(false);
     expect(sameCursor({ day: "2026-12-14", key: "a" }, { day: "2026-12-14", key: "a" })).toBe(true);
