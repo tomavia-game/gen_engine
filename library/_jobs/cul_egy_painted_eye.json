@@ -1,0 +1,124 @@
+{
+ "job": "cul_egy_painted_eye",
+ "group": "cul_egy_foes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_egy_painted_eye",
+   "kind": "enemy",
+   "name": "Painted Eye",
+   "tags": [
+    "painted",
+    "eye",
+    "enemy",
+    "egypt",
+    "egyptian",
+    "sniper",
+    "turret",
+    "gold",
+    "blue",
+    "black",
+    "low",
+    "rounded",
+    "sandstone",
+    "slab",
+    "large"
+   ],
+   "desc": "An enemy, a low rounded sandstone slab with one large painted ancient Egyptian eye on it, thick blue and black outline, a gold rim and a small curled line under the eye, only the slab and its eye, without arms, legs, mouth or a body; suits the sniper, turret archetypes.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple",
+    "crypt"
+   ],
+   "file": "enemy/enm_egy_painted_eye.webp",
+   "w": 1919,
+   "h": 627,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 378,
+      "h": 300,
+      "px": 185,
+      "py": 300
+     }
+    ],
+    "walk": [
+     {
+      "x": 380,
+      "y": 0,
+      "w": 371,
+      "h": 304,
+      "px": 138,
+      "py": 304
+     },
+     {
+      "x": 753,
+      "y": 1,
+      "w": 374,
+      "h": 303,
+      "px": 125,
+      "py": 303
+     }
+    ],
+    "tell": [
+     {
+      "x": 1129,
+      "y": 36,
+      "w": 390,
+      "h": 268,
+      "px": 191,
+      "py": 268
+     }
+    ],
+    "attack": [
+     {
+      "x": 1521,
+      "y": 6,
+      "w": 398,
+      "h": 298,
+      "px": 114,
+      "py": 298
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 306,
+      "w": 384,
+      "h": 321,
+      "px": 123,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.887,
+   "colors": [
+    "#d89855",
+    "#985636",
+    "#47230d",
+    "#ba7745",
+    "#454b57"
+   ],
+   "roles": [
+    "construct",
+    "statue",
+    "sniper",
+    "turret",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_painted_eye#0",
+    "batch": "cul_egy_foes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:21:30.682Z"
+}

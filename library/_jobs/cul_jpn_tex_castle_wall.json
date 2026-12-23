@@ -1,0 +1,67 @@
+{
+ "job": "cul_jpn_tex_castle_wall",
+ "group": "cul_jpn_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_jpn_castle_wall",
+   "kind": "texture",
+   "name": "Japanese Castle Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "castle",
+    "japan",
+    "japanese",
+    "grey",
+    "dark",
+    "fitted",
+    "stones"
+   ],
+   "desc": "Seamless wall texture for an old Japanese castle: fitted dark grey castle stones of uneven sizes, closely joined without mortar.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "texture/castle/tex_jpn_castle_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 0,
+   "hueShare": 0,
+   "colors": [
+    "#575657",
+    "#383839",
+    "#777674",
+    "#94918d",
+    "#1f1e1f"
+   ],
+   "roles": [
+    "wall",
+    "terrain",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "cul_jpn_tex_castle_wall#0",
+    "batch": "cul_jpn_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-23T22:03:59.593Z"
+}

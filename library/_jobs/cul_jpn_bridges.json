@@ -1,0 +1,201 @@
+{
+ "job": "cul_jpn_bridges",
+ "group": "cul_jpn_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_jpn_plank_bridge",
+   "kind": "prop",
+   "name": "Plank Bridge",
+   "tags": [
+    "plank",
+    "bridge",
+    "japan",
+    "japanese",
+    "structure",
+    "rope",
+    "red",
+    "narrow",
+    "wooden",
+    "thin"
+   ],
+   "desc": "A narrow wooden plank bridge with thin posts and red rope rails, seen from the side.",
+   "biomes": [
+    "autumn_woods",
+    "mountain",
+    "forest"
+   ],
+   "file": "prop/prop_jpn_plank_bridge.webp",
+   "w": 640,
+   "h": 87,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 87,
+      "px": 320,
+      "py": 87
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.996,
+   "colors": [
+    "#77472a",
+    "#482815",
+    "#dba677",
+    "#872714",
+    "#c5875a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "bridge",
+    "plank",
+    "rope",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_bridges#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_arched_bridge",
+   "kind": "prop",
+   "name": "Arched Bridge",
+   "tags": [
+    "arched",
+    "bridge",
+    "japan",
+    "japanese",
+    "structure",
+    "timber",
+    "high",
+    "footbridge",
+    "mossy"
+   ],
+   "desc": "A high arched timber footbridge with mossy posts and railings, seen from the side.",
+   "biomes": [
+    "autumn_woods",
+    "mountain",
+    "forest"
+   ],
+   "file": "prop/prop_jpn_arched_bridge.webp",
+   "w": 640,
+   "h": 161,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 161,
+      "px": 320,
+      "py": 161
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.894,
+   "colors": [
+    "#895834",
+    "#482915",
+    "#a97546",
+    "#675818",
+    "#cb9566"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "bridge",
+    "arched",
+    "timber",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_bridges#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_rope_bridge",
+   "kind": "prop",
+   "name": "Rope Bridge",
+   "tags": [
+    "rope",
+    "bridge",
+    "japan",
+    "japanese",
+    "structure",
+    "plank",
+    "long",
+    "sagging"
+   ],
+   "desc": "A long sagging rope and plank bridge hung between two pairs of thick wooden posts, seen from the side.",
+   "biomes": [
+    "autumn_woods",
+    "mountain",
+    "forest"
+   ],
+   "file": "prop/prop_jpn_rope_bridge.webp",
+   "w": 640,
+   "h": 121,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 121,
+      "px": 320,
+      "py": 121
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 1,
+   "colors": [
+    "#774928",
+    "#492914",
+    "#996636",
+    "#c58a59",
+    "#d9a676"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "bridge",
+    "rope",
+    "plank",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_bridges#0",
+    "batch": "cul_jpn_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:02:59.933Z"
+}

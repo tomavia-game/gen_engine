@@ -1,0 +1,410 @@
+import type { AnimName, AssetKind } from "@gen/spec";
+import type { PivotMode } from "../process";
+import { BOSS_POSES, ENEMY_POSES, backdropPrompt, posePrompt, sheetPrompt, statePrompt } from "../style";
+import type { CharacterDef } from "./characters";
+import { characterJob, type Entry, type Job } from "./jobs";
+import { ANIM_BOSS, ANIM_ENEMY, FLARE, SUN, textureJob, type Uid } from "./jobs_ow";
+import { colorsIn, makeTags, slug, splitEntry, title, words } from "./tags";
+
+interface CultureDef {
+  code: string;
+  role: string;
+  words: string[];
+  people: string;
+}
+
+const EGYPT: CultureDef = { code: "egy", role: "egyptian", words: ["egypt", "egyptian"], people: "ancient Egyptian" };
+const JAPAN: CultureDef = { code: "jpn", role: "east_asian", words: ["japan", "japanese"], people: "feudal Japanese" };
+
+type PropRow = [entry: string, roles: string, tiles: number, biomes: string];
+
+const csv = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
+const sentence = (d: string) => `${d.charAt(0).toUpperCase()}${d.slice(1)}.`;
+
+const HALL = "desert";
+const TOMB = "desert,crypt";
+
+const EGYPT_HALLS: PropRow[][] = [
+  [
+    ["painted column hall: the front of a sandstone temple hall, four fat round columns painted with red, blue and green bands and lotus-bud tops under a flat stone roof beam with a winged sun disc, a dark doorway in the middle", "structure,building,temple,hall", 5, HALL],
+    ["sun gate: a tall sandstone gateway with sloping sides and two closed golden doors carved with sun rays, a round gold sun above the lintel", "structure,building,temple,gate", 5, HALL],
+  ],
+  [
+    ["glyph wall: a wide free-standing sandstone wall section covered in rows of simple painted picture carvings, a sun, a bird, wavy water lines, an eye and a reed boat", "structure,wall_piece,temple,wall,hieroglyph", 3.2, TOMB],
+    ["resting sphinx: a sandstone sphinx lying on a low plinth, a calm human face with a blue and gold striped headcloth and a lion body with its front paws stretched out", "structure,temple,sphinx,statue", 3.6, HALL],
+  ],
+  [
+    ["pyramid door: a huge carved sandstone door set into the sloping block face of a pyramid, a gold sun above it, blue painted trim and two small stone steps", "structure,building,entrance,pyramid", 5, HALL],
+    ["small pyramid: a complete small sandstone pyramid of stepped blocks with a pale capstone and a dark square entrance at the foot", "structure,building,pyramid", 6, HALL],
+  ],
+  [
+    ["sun disc: a big round polished gold disc with rays engraved round its rim, standing upright on a sandstone altar block", "structure,altar,temple,disc", 2.4, HALL],
+    ["wall painting: a wide sandstone wall panel with a half-finished painting of a blue river, two reed boats and papyrus plants, one corner still bare stone, paint pots at its foot", "structure,temple,painting", 2.8, TOMB],
+    ["lamp shrine: a small open stone shrine carved with lotus flowers, a lit clay oil lamp burning on its altar", "structure,light_piece,shrine,altar_piece,lamp", 2.8, TOMB],
+    ["cat tomb: a painted stone tomb chest with a sitting golden cat statue with green eyes on top", "structure,tomb,cat_statue", 2.8, TOMB],
+  ],
+];
+
+const EGYPT_TALL: PropRow[] = [
+  ["lotus column: a tall round sandstone column painted with red, blue and green bands and an open lotus flower top", "tall,pillar,temple,column", 3.6, TOMB],
+  ["papyrus column: a tall column carved like a bundle of papyrus stems, ochre and green with a closed bud top", "tall,pillar,temple,column", 3.6, TOMB],
+  ["obelisk: a tall slim four-sided pale stone obelisk with a small gold pyramid tip and a few simple carved pictures of birds, suns and waves", "tall,pillar,obelisk", 4, HALL],
+  ["standing king statue: a tall sandstone statue of a standing king with a striped headcloth, a pleated kilt and folded arms on a square base", "tall,pillar,temple,statue", 3.6, TOMB],
+  ["date palm pair: two tall date palms growing from one clump with hanging bunches of dates", "tall,tree,palm", 4, HALL],
+];
+
+const EGYPT_GROUND: PropRow[] = [
+  ["papyrus clump: a thick clump of green papyrus reeds with feathery round heads", "bush,foliage,reeds", 1.4, HALL],
+  ["potted lotus: a wide painted clay bowl of blue and white lotus flowers with round green leaves", "bush,foliage,temple,lotus", 1.1, HALL],
+  ["sandstone blocks: two cut sandstone building blocks with a third resting on top", "rock,blocks", 1.2, HALL],
+  ["fallen column drum: a broken round piece of a painted column lying on its side", "rock,temple,column_piece", 1.1, TOMB],
+  ["fallen stone head: a big worn stone head of a king with a striped headcloth, half sunk and tilted", "rock,temple,statue_piece", 1.4, TOMB],
+  ["tall clay jars: three tall brown clay storage jars with pointed bases in a wooden rack", "container,jars,clay", 1.1, TOMB],
+  ["painted jars: a pair of round white clay jars painted with blue lotus petals and lids", "container,jars,temple", 1, TOMB],
+  ["scroll basket: a woven reed basket holding rolled papyrus scrolls", "container,temple,scrolls,papyrus", 0.9, TOMB],
+  ["broken pottery: a few painted pottery shards and a small oil jug on the ground", "small,detail,pottery", 0.6, TOMB],
+];
+
+const EGYPT_INTERIOR: PropRow[] = [
+  ["scribe table: a low wooden writing table with an open blank papyrus sheet, reed pens and red and black ink cakes", "furniture,temple,table,papyrus", 1.1, HALL],
+  ["lion-foot chair: a wooden chair with carved lion feet, gold trim and a blue cushion", "furniture,temple,chair", 1.3, HALL],
+  ["painted wall panel: a flat square wall panel painted with a border of blue and gold lotus flowers round a red sun", "wall,temple,panel", 1.6, TOMB],
+  ["woven reed hanging: a flat wall hanging of woven reeds with a zigzag band in red and blue", "wall,temple,mat", 1.6, HALL],
+  ["bronze fire stand: a bronze three-legged stand with a wide bowl of glowing coals and low orange flames", "light,temple,brazier", 1.8, TOMB],
+  ["tall oil lamp: a slim lotus-shaped limestone lamp stand with a small warm flame", "light,temple,lamp", 1.7, TOMB],
+  ["lotus pool: a small rectangular stone-edged pool of blue water with floating lotus flowers and leaves", "water,temple,pool", 1.2, HALL],
+  ["picture tablet: a rounded-top standing stone tablet with a simple carved sun, a bird and wavy water lines", "sign,temple,tablet,stone", 1.4, TOMB],
+];
+
+const VILLAGE = "temple,village";
+const CASTLE = "temple,castle";
+const HOME = "temple,village,castle";
+const PASS = "autumn_woods,mountain,forest";
+
+const JAPAN_PLACES: PropRow[][] = [
+  [
+    ["thatched house: an old Japanese farmhouse with a steep thick thatched roof, dark timber walls, white paper sliding doors and a raised wooden porch", "structure,building,village,house", 3.4, VILLAGE],
+    ["tiled house: a small Japanese town house with a grey curved tile roof, white plaster and dark timber walls, a slatted wooden window and a plain indigo cloth over the doorway", "structure,building,village,house", 3.2, VILLAGE],
+  ],
+  [
+    ["open forge: a Japanese village smithy, an open-fronted timber shed with a tiled roof, a glowing clay forge, an anvil block, a water trough and hanging tools", "structure,building,village,forge,smithy", 4.6, VILLAGE],
+    ["stone cellar: a low Japanese storehouse with thick white plaster walls on a fitted stone base, a grey tile roof and a heavy half-open dark cellar door with steps leading down", "structure,building,castle,cellar,storehouse", 4.2, HOME],
+  ],
+  [
+    ["torii shrine: a red wooden torii gate in front of a tiny wooden shrine with a mossy roof, two small stone fox statues and a straw rope", "structure,building,village,shrine,torii", 4.4, HOME],
+    ["tea stall: a small open Japanese roadside tea stall with a straw roof, a red cloth bench, a steaming kettle and a paper lantern", "structure,building,village,stall,tea", 3.6, VILLAGE],
+  ],
+  [
+    ["castle gate: a massive closed Japanese castle gate of black timber with iron studs and bands under a grey tile roof, set between short fitted stone walls", "structure,building,castle,gate", 5, CASTLE],
+    ["castle keep: a three-storey Japanese castle keep with white walls, dark timber and layered grey curved tile roofs on a sloping fitted stone base", "structure,building,castle,keep,tower", 6, CASTLE],
+  ],
+  [
+    ["gravel courtyard: a small raked gravel garden courtyard with three dark rocks, a bare red maple and a low bamboo fence behind", "structure,castle,courtyard,garden", 3.4, CASTLE],
+    ["castle wall: a section of Japanese castle wall, white plaster with a small tile roof along the top on a base of fitted grey stones", "structure,castle,wall_piece", 3, CASTLE],
+  ],
+];
+
+const JAPAN_BRIDGES: PropRow[] = [
+  ["plank bridge: a narrow wooden plank bridge with thin posts and red rope rails, seen from the side", "structure,bridge,plank,rope", 1.8, PASS],
+  ["arched bridge: a high arched timber footbridge with mossy posts and railings, seen from the side", "structure,bridge,arched,timber", 2.4, PASS],
+  ["rope bridge: a long sagging rope and plank bridge hung between two pairs of thick wooden posts, seen from the side", "structure,bridge,rope,plank", 2, PASS],
+];
+
+const JAPAN_TREES: PropRow[] = [
+  ["japanese red maple: a graceful red maple tree with a slim twisting trunk and layered crimson leaves", "tall,tree,village,maple", 4, `${VILLAGE},${PASS}`],
+  ["black pine: an old Japanese pine with a leaning crooked trunk and flat cloud-like pads of dark green needles", "tall,tree,village,pine", 4, `${VILLAGE},${PASS}`],
+  ["bamboo grove: a tight clump of tall green bamboo stems with narrow leaves", "tall,tree,village,bamboo", 4, `${VILLAGE},${PASS}`],
+  ["lantern post: a tall wooden post with a hanging white paper lantern glowing softly", "light,village,lantern,post", 2.6, `${VILLAGE},${PASS}`],
+];
+
+const JAPAN_HALL: PropRow[] = [
+  ["cypress pillar: a tall square dark timber pillar with black iron fittings on a round stone foot", "tall,pillar,castle,timber", 3.4, CASTLE],
+  ["armour stand: a suit of black lacquered Japanese armour with red cords and a plain helmet on a wooden stand", "tall,castle,armour_stand", 2.2, CASTLE],
+  ["spear rack: an upright wooden rack holding four long spears with leather blade covers", "tall,castle,rack", 2.6, CASTLE],
+  ["tall candle stand: a slim black iron candle stand with one thick lit candle and a paper wind shade", "light,castle,candle,stand", 2, CASTLE],
+  ["maple banner: a tall narrow dark blue cloth banner with one white maple leaf crest on a bamboo pole in a wooden foot", "tall,castle,banner", 3.2, CASTLE],
+];
+
+const JAPAN_GROUND: PropRow[] = [
+  ["azalea bush: a round clipped azalea bush with pink flowers", "bush,foliage,village,azalea", 1.2, `${VILLAGE},${PASS}`],
+  ["maple sapling: a small young maple bush with bright red leaves", "bush,foliage,village,maple", 1.4, `${VILLAGE},${PASS}`],
+  ["garden rocks: three mossy grey garden rocks of different heights", "rock,village,stones", 1.2, `${HOME},${PASS}`],
+  ["maple leaf drift: a low scattered heap of fallen red and gold maple leaves", "small,detail,village,leaves", 0.5, `${HOME},${PASS}`],
+  ["straw rice bales: three round straw rice bales tied with rope and stacked in a small pile", "container,village,rice,bales", 1.2, HOME],
+  ["straw-wrapped barrels: two wooden barrels wrapped in woven straw and rope, plain and unmarked", "container,castle,barrels", 1.2, HOME],
+  ["bucket and ladle: a small wooden water bucket with a bamboo ladle resting on it", "small,detail,village,bucket", 0.7, HOME],
+  ["stone garden lantern: a grey stone garden lantern with a wide curved cap and a warm light glowing inside", "light,village,lantern,stone", 1.8, `${HOME},${PASS}`],
+  ["paper floor lantern: a square floor lantern of white paper in a black wooden frame glowing softly", "light,castle,lantern,paper", 1.3, HOME],
+];
+
+const JAPAN_INTERIOR: PropRow[] = [
+  ["low tea table: a low dark lacquered table with a clay teapot, two cups and a flat cushion on each side", "furniture,castle,table,tea", 0.9, HOME],
+  ["folding screen: a wide six-panel gold folding screen painted with a pine branch and cranes", "furniture,castle,screen", 1.8, HOME],
+  ["tatami seat: a raised square of two green straw tatami mats with a dark red cushion and an armrest", "furniture,castle,tatami,seat", 0.9, HOME],
+  ["sunken hearth: a square wooden floor hearth with glowing embers and an iron kettle hanging from a bamboo hook", "furniture,village,hearth,kettle", 1.7, HOME],
+  ["hanging scroll: a tall narrow hanging wall scroll with an ink painting of a misty mountain and a pine, no writing", "wall,castle,scroll,picture", 1.7, HOME],
+  ["wall sword rack: a dark wooden wall rack holding two sheathed curved swords, one above the other", "wall,castle,rack", 1.2, HOME],
+  ["village well: a round stone well with a small wooden roof, a rope and a wooden bucket", "water,village,well", 2, HOME],
+  ["picture signboard: a small wooden signboard with a little roof on a post, painted with a simple red torii gate picture, no writing", "sign,village,board", 1.5, `${HOME},${PASS}`],
+];
+
+const LIT = /flame|glow|\blit\b|lantern|ember|candle/;
+
+function propEntry(uid: Uid, c: CultureDef, [entry, r, tiles, biomes]: PropRow): Entry {
+  const { name, desc } = splitEntry(entry);
+  const own = csv(r).filter((x) => x !== "wall_piece" && !x.endsWith("_piece"));
+  const roles = own.filter((x) => !["village", "castle", "temple"].includes(x));
+  const lit = roles.includes("light") || LIT.test(desc);
+  const solid = roles.includes("structure") ? { w: 0.85, h: 0.5 } : roles.includes("tall") ? { w: 0.3, h: 0.15 } : /rock|container|furniture/.test(r) ? { w: 0.8, h: 0.55 } : undefined;
+  return {
+    id: uid(`prop_${c.code}_${slug(name)}`), kind: "prop", name: title(name), desc: sentence(desc),
+    tags: makeTags([[...words(name)], c.words, own.filter((x) => !x.includes("_")), colorsIn(desc), words(desc).slice(0, 5)]),
+    biomes: [...new Set(csv(biomes))], roles: [...new Set([...roles, c.role])], tiles, facing: "front",
+    ...(lit ? { light: { r: roles.includes("light") ? 3 : 2, color: "#ffd27a" } } : {}),
+    ...(solid ? { solid } : {}), maxSize: roles.includes("structure") ? 640 : 448,
+  };
+}
+
+const PLAIN = "Every carving is a simple picture; no letters, no writing, no numbers, no logos. No people.";
+const LARGE = "Each is a set piece drawn complete and no wider than two fifths of the image, seen from the front with a slight downward tilt, with a broad empty transparent gap between them and an empty margin at every image edge.";
+
+function props(uid: Uid, c: CultureDef, id: string, rows: PropRow[], cols: number, nrows: number, extra = ""): Job {
+  return {
+    id: `cul_${c.code}_${id}`, group: `cul_${c.code}_props`, slice: false, type: "sheet", model: SUN, size: "1536x1024", quality: "medium", cols, rows: nrows,
+    prompt: sheetPrompt({ what: `${c.people} game set pieces`, cols, rows: nrows, items: rows.map((x) => splitEntry(x[0]).desc), extra: `${extra} ${PLAIN}`.trim() }),
+    entries: rows.map((x) => propEntry(uid, c, x)),
+  };
+}
+
+interface Stateful {
+  type: string;
+  name: string;
+  states: [AnimName, AnimName];
+  a: string;
+  b: string;
+  tiles: number;
+  light?: string;
+  pivot?: PivotMode;
+}
+
+const EGYPT_DOORS: Stateful[] = [
+  { type: "door", name: "sandstone sun door", states: ["closed", "open"], tiles: 2, a: "a closed door of pale carved sandstone in a sandstone frame with a gold sun and blue trim", b: "the same sandstone frame with the stone door slid up out of sight, showing a dark passage" },
+  { type: "door", name: "black jackal door", states: ["closed", "open"], tiles: 2, a: "a closed door of polished black stone with a gold jackal head carved on it, in a black and gold frame", b: "the same black and gold frame with the door slid up out of sight, showing a dark passage" },
+  { type: "door", name: "golden sun gate door", states: ["closed", "open"], tiles: 2.2, a: "a closed tall double door of gold with sun rays carved across both leaves in a sandstone frame", b: "the same frame with both golden leaves swung wide open and warm light inside" },
+  { type: "chest", name: "scarab chest", states: ["closed", "open"], tiles: 1, a: "a closed small wooden chest with gold bands and a blue scarab beetle on the lid", b: "the same wooden scarab chest with its lid wide open and gold shining inside" },
+];
+const EGYPT_THINGS: Stateful[] = [
+  { type: "chest", name: "jackal chest", states: ["closed", "open"], tiles: 1, a: "a closed dark stone chest with a black and gold jackal head on the lid", b: "the same dark stone chest with its lid tipped open and gold shining inside" },
+  { type: "torch", name: "bronze tomb torch", states: ["off", "on"], tiles: 1.6, light: "#ffb050", a: "an unlit torch in a tall bronze floor holder shaped like a lotus stem", b: "the same bronze holder with the torch burning bright orange" },
+  { type: "switch", name: "carved stone lever", states: ["off", "on"], tiles: 1, a: "a stone lever on a carved sandstone block with a painted wave picture, tilted left", b: "the same lever on the same block tilted right, the wave picture shining blue" },
+  { type: "checkpoint", name: "sun shrine checkpoint", states: ["off", "on"], tiles: 1.8, light: "#ffd070", a: "a small sandstone pillar shrine holding a dull grey sun disc", b: "the same small pillar shrine with its sun disc shining gold" },
+];
+const JAPAN_THINGS: Stateful[] = [
+  { type: "chest", name: "lacquered chest", states: ["closed", "open"], tiles: 1, a: "a closed dark lacquered Japanese wooden chest with iron bands and a red cord", b: "the same lacquered chest with its lid open and gold coins inside" },
+  { type: "door", name: "castle gate door", states: ["closed", "open"], tiles: 2.2, a: "a closed black timber double gate with iron studs and one plain round red disc crest in a dark timber frame with a small tile roof", b: "the same frame with both black gate leaves swung wide open, showing a dark passage" },
+  { type: "checkpoint", name: "stone lantern checkpoint", states: ["off", "on"], tiles: 1.8, light: "#ffd070", a: "an unlit grey stone garden lantern with a curved cap and a dark window", b: "the same grey stone lantern lit, warm golden light in its window" },
+  { type: "switch", name: "timber gate lever", states: ["off", "on"], tiles: 1, a: "a dark timber lever with a red cord on a fitted stone block, tilted left", b: "the same lever on the same block tilted right" },
+];
+
+function objects(c: CultureDef, id: string, rows: Stateful[], biomes: string[]): Job {
+  return {
+    id: `cul_${c.code}_${id}`, group: `cul_${c.code}_objects`, slice: false, type: "states", model: SUN, size: "1536x1024", quality: "medium", cols: rows.length, rows: 2,
+    prompt: `${statePrompt({ what: `${c.people} game objects`, items: rows.map((o) => ({ a: o.a, b: o.b })) })} ${PLAIN}`,
+    entries: rows.map((o): Entry => ({
+      id: `obj_${o.type}_${c.code}_${slug(o.name)}`, kind: "prop", name: title(o.name), desc: sentence(o.a),
+      tags: makeTags([[...words(o.name)], c.words, [o.type, "object", "interactive"], colorsIn(o.a), words(o.a).slice(0, 5), o.states]),
+      biomes, roles: ["object", o.type, c.role], tiles: o.tiles, facing: "front", states: o.states, pivot: o.pivot ?? "bottom",
+      ...(o.light ? { light: { r: 3, color: o.light } } : {}), ...(/door|chest/.test(o.type) ? { solid: { w: 0.9, h: 0.8 } } : {}),
+    })),
+  };
+}
+
+const EGYPT_PEOPLE: [CharacterDef, boolean][] = [
+  [{ id: "chr_egy_child_scribe", name: "Child Scribe", subject: "a child scribe of ancient Egypt with warm brown skin, a straight black chin-length bob, a blue headband, a white linen tunic with a blue sash and sandals, holding a reed pen in one hand and a rolled papyrus scroll in the other", themes: ["egyptian", "young", "scribe", "papyrus", "linen"], roles: ["humanoid", "child"] }, false],
+  [{ id: "npc_egy_old_scholar", name: "Old Scholar", subject: "an old man scholar of ancient Egypt with brown skin, a short grey beard, a long pleated white linen robe, a wide blue bead collar, a wooden staff and papyrus scrolls under one arm", themes: ["egyptian", "scholar", "teacher", "linen"], roles: ["humanoid"] }, true],
+  [{ id: "npc_egy_girl_painter", name: "Girl Painter", subject: "a young girl painter of ancient Egypt with brown skin, short black hair, a plain ochre linen dress, blue paint on her hands and a paintbrush in one hand", themes: ["egyptian", "painter", "apprentice", "ochre"], roles: ["humanoid", "child"] }, true],
+  [{ id: "npc_egy_statue_keeper", name: "Sandstone Keeper", subject: "a tall living statue of ancient Egypt cut entirely from one block of pale cracked sandstone, bare stone all over with visible chisel marks, a calm carved king face, a carved headcloth, a flat golden sun disc as a crown, a carved pleated robe, folded arms and softly shining amber eyes", themes: ["egyptian", "statue", "stone", "sun", "keeper"], roles: ["construct"] }, true],
+];
+const JAPAN_PEOPLE: [CharacterDef, boolean][] = [
+  [{ id: "npc_jpn_elder", name: "Village Elder in Indigo", subject: "an elderly man of old Japan with a grey topknot, a thin grey beard, a faded indigo robe, straw sandals and a wooden cane, stooping a little, both dark eyes open and friendly in every pose", themes: ["japanese", "elder", "topknot", "indigo", "village"], roles: ["humanoid"] }, true],
+  [{ id: "npc_jpn_smith", name: "Woman Blacksmith", subject: "a broad strong woman blacksmith of old Japan with a cloth tied round her hair, rolled-up sleeves, a soot-stained leather apron over a dark work kimono and a hammer in one hand", themes: ["japanese", "smith", "blacksmith", "forge", "village"], roles: ["humanoid", "merchant"] }, true],
+  [{ id: "npc_jpn_kimono_woman", name: "Woman in a Lavender Kimono", subject: "a small older woman of old Japan with grey-streaked hair in a bun, a lavender kimono with a purple sash and a folded paper letter in her hands", themes: ["japanese", "kimono", "lavender", "letter", "village"], roles: ["humanoid"] }, true],
+  [{ id: "npc_jpn_young_man", name: "Young Man in a Red Headband", subject: "a lean young man of old Japan with messy black hair, a red headband, a torn brown jacket over grey trousers and a short sheathed sword at his belt", themes: ["japanese", "ragged", "headband", "bandit"], roles: ["humanoid"] }, true],
+];
+
+const EGYPT_BIOMES = ["desert", "ruins", "temple", "crypt"];
+const JAPAN_BIOMES = ["temple", "village", "castle", "autumn_woods", "mountain"];
+
+function person(uid: Uid, c: CultureDef, def: CharacterDef, npc: boolean): Job {
+  const job = characterJob({ ...def, id: uid(def.id) }, npc);
+  const e = job.entries[0]!;
+  return {
+    ...job, id: `cul_${def.id.replace(/^(chr|npc)_/, "")}`, group: `cul_${c.code}_people`,
+    entries: [{ ...e, tags: makeTags([[...words(def.name)], [npc ? "npc" : "hero", "chibi"], c.words, def.themes, def.roles, colorsIn(def.subject), words(def.subject).slice(0, 5)]), biomes: c === EGYPT ? EGYPT_BIOMES : JAPAN_BIOMES, roles: [...e.roles, c.role] }],
+  };
+}
+
+interface Foe {
+  id: string;
+  name: string;
+  subject: string;
+  archetypes: string[];
+  roles: string[];
+  tiles: number;
+}
+
+const EGYPT_FOES: Foe[] = [
+  { id: "stone_jackal", name: "Jackal Statue", subject: "a living black stone jackal statue with gold trim, tall pointed ears, a gold collar and faintly shining amber eyes, on four legs", archetypes: ["guard", "charger"], roles: ["construct", "statue"], tiles: 1.4 },
+  { id: "wall_mask", name: "Stone Mask", subject: "a plain upright sandstone wall slab with the big carved face of an ancient Egyptian king on it, striped blue and gold headcloth, wide painted eyes and a round open mouth, only the slab and its face, without arms, legs or a body", archetypes: ["turret", "shooter"], roles: ["construct", "statue"], tiles: 1.2 },
+  { id: "painted_eye", name: "Painted Eye", subject: "a low rounded sandstone slab with one large painted ancient Egyptian eye on it, thick blue and black outline, a gold rim and a small curled line under the eye, only the slab and its eye, without arms, legs, mouth or a body", archetypes: ["sniper", "turret"], roles: ["construct", "statue"], tiles: 1.2 },
+];
+const JAPAN_FOES: Foe[] = [
+  { id: "bandit_swordsman", name: "Bandit Swordsman", subject: "a ragged unshaven man bandit of old Japan in torn brown robes with a grey headband, straw sandals and a short curved sword", archetypes: ["chaser", "ambusher", "walker"], roles: ["humanoid", "melee"], tiles: 1.4 },
+  { id: "bandit_archer", name: "Bandit Longbowman", subject: "a lean man bandit archer of old Japan in a dark green cloak with a cloth over his mouth, a tall longbow and a quiver on his back, crisp clean edges on an empty background", archetypes: ["shooter", "sniper"], roles: ["humanoid", "ranged"], tiles: 1.4 },
+  { id: "bandit_spearman", name: "Bandit Spearman", subject: "a man bandit of old Japan in simple grey plate armour over dark robes with a black cone hat, straw sandals and a long spear with a red tassel", archetypes: ["charger", "chaser"], roles: ["humanoid", "melee"], tiles: 1.4 },
+  { id: "armoured_captain", name: "Armoured Captain", subject: "a broad man warrior of old Japan in dark red lacquered plate armour with a horned helmet, a red sash and a heavy curved sword held in both hands", archetypes: ["guard", "shielded", "brute"], roles: ["humanoid", "melee"], tiles: 1.6 },
+  { id: "shield_guard", name: "Shield Guard", subject: "a stocky man castle guard of old Japan in dark plate armour and a round iron helmet, a large flat wooden standing shield with one plain black disc on it held in front of him and a short spear", archetypes: ["shielded", "guard"], roles: ["humanoid", "melee"], tiles: 1.4 },
+  { id: "pot_thrower", name: "Clay Pot Thrower", subject: "a man bandit of old Japan in a patched dark blue work jacket with an orange scarf, soot on his cheeks, a cloth sack on his back and a small round clay pot in his raised hand", archetypes: ["lobber"], roles: ["humanoid", "ranged"], tiles: 1.4 },
+];
+
+function foe(uid: Uid, c: CultureDef, f: Foe): Job {
+  const human = f.roles.includes("humanoid");
+  return {
+    id: `cul_${c.code}_${f.id}`, group: `cul_${c.code}_foes`, slice: false, type: "poses", model: SUN, size: "1536x1024", quality: "medium", cols: 3, rows: 2,
+    prompt: posePrompt({ subject: `${f.subject}, a game enemy, ${human ? "stern but not scary, plain period clothes" : "eerie but storybook-friendly"}, no lettering`, cols: 3, rows: 2, poses: ENEMY_POSES, scale: human ? undefined : "compact chunky proportions" }),
+    anims: ANIM_ENEMY, height: 300,
+    entries: [{
+      id: uid(`enm_${c.code}_${f.id}`), kind: "enemy", name: f.name, desc: `An enemy, ${f.subject}; suits the ${f.archetypes.join(", ")} archetypes.`,
+      tags: makeTags([[...words(f.name)], ["enemy"], c.words, f.archetypes, colorsIn(f.subject), words(f.subject).slice(0, 6)]),
+      biomes: c === EGYPT ? EGYPT_BIOMES : JAPAN_BIOMES, roles: [...f.roles, ...f.archetypes, c.role], tiles: f.tiles, facing: "right",
+    }],
+  };
+}
+
+const LORD = "a tall man bandit lord of old Japan with a grey beard and a topknot, black lacquered plate armour with a red maple leaf crest on the chest, a long worn dark cloak and a long curved katana held in his right hand";
+const LORD_PATTERNS = ["dash_combo", "sweep_melee", "charge", "teleport_strike"];
+
+function lordJob(uid: Uid): Job {
+  return {
+    id: "cul_jpn_bandit_lord", group: "cul_jpn_foes", slice: false, type: "poses", model: SUN, size: "1536x1024", quality: "high", cols: 2, rows: 2,
+    prompt: posePrompt({ subject: `${LORD}, a huge imposing boss with a striking silhouette, no lettering`, cols: 2, rows: 2, poses: BOSS_POSES, scale: "massive heavy proportions, menacing but storybook-friendly" }),
+    anims: ANIM_BOSS, height: 600,
+    entries: [{
+      id: uid("bos_jpn_bandit_lord"), kind: "boss", name: "Katana Bandit Lord", desc: `A boss, ${LORD}; suits ${LORD_PATTERNS.join(", ")} attack patterns.`,
+      tags: makeTags([[...words("Katana Bandit Lord")], ["boss"], JAPAN.words, ["samurai", "armour", "beard", "cloak"], LORD_PATTERNS, colorsIn(LORD)]),
+      biomes: JAPAN_BIOMES, roles: ["boss", "humanoid", "melee", ...LORD_PATTERNS, JAPAN.role], tiles: 3.2, facing: "right",
+    }],
+  };
+}
+
+const EGYPT_ITEMS: [string, string][] = [
+  ["golden scarab: a golden scarab beetle amulet with spread shiny wings and tiny blue gem eyes", "collectible,quest,amulet"],
+  ["clay oil lamp: a small clay oil lamp with a curved spout, a bronze handle and a warm yellow flame", "ability,light,lamp"],
+  ["cat bell: a small gold bell on a red cord with an engraved cat face", "ability,bell"],
+  ["blue paint pot: a small clay pot of bright blue paint with a brush resting across it and blue drips", "quest,paint,pot"],
+  ["jackal key: a bronze key with a jackal head as its handle and green patina", "key,jackal"],
+  ["dates on linen: three brown dates on a small folded linen cloth", "heal,food,dates"],
+  ["papyrus scroll: a rolled papyrus scroll tied with a blue ribbon", "quest,note,scroll"],
+  ["sun amulet: a round gold sun amulet with short rays on a string of blue beads", "upgrade,collectible,amulet"],
+];
+const JAPAN_ITEMS: [string, string][] = [
+  ["string of square-holed coins: a loop of cord strung with small round copper coins with square holes", "currency,coins,money"],
+  ["bridge seal: a red wax seal stamped with a maple leaf on a small wooden tag with a cord", "quest,seal,maple"],
+  ["lacquered bracer: a black lacquered forearm guard with a red maple leaf pattern and cords", "ability,bracer,armour"],
+  ["corded chest armour: a dark iron chest plate made of rows of small plates joined by red cord", "upgrade,armor,armour"],
+  ["small stone lantern: a small carved grey stone lantern with a warm yellow light in its window", "ability,quest,lantern"],
+  ["tied paper letter: a folded cream paper letter tied with a thin red string, no writing", "quest,note,letter"],
+  ["silk charm bag: a small red silk charm bag with a gold knot, no writing", "upgrade,collectible,charm"],
+  ["maple candy: a piece of clear amber candy shaped like a maple leaf", "heal,food,candy"],
+];
+
+function icons(uid: Uid, c: CultureDef, rows: [string, string][]): Job {
+  return {
+    id: `cul_${c.code}_icons`, group: `cul_${c.code}_items`, slice: false, type: "sheet", model: FLARE, size: "1024x1024", quality: "medium", cols: 4, rows: 2,
+    prompt: sheetPrompt({ what: "game item icons", cols: 4, rows: 2, items: rows.map((x) => splitEntry(x[0]).desc), view: "Each a single clear icon object, centered in its cell, consistent scale and style, slight three-quarter view. No lettering, no numbers, no logos." }),
+    entries: rows.map(([entry, r]): Entry => {
+      const { name, desc } = splitEntry(entry);
+      const rs = csv(r);
+      return {
+        id: uid(`itm_${c.code}_${slug(name)}`), kind: "item", name: title(name), desc: `${sentence(desc).slice(0, -1)}, an item icon for a ${rs[0]} item.`,
+        tags: makeTags([[...words(name)], ["item", "icon"], rs, c.words, colorsIn(desc), words(desc).slice(0, 5)]),
+        biomes: [], roles: [...new Set([rs[0]!, "item", ...rs.slice(1), c.role])], tiles: 0.6, facing: "none",
+        ...(LIT.test(desc) ? { light: { r: 1, color: "#ffd27a" } } : {}),
+      };
+    }),
+  };
+}
+
+const EGYPT_ANIMALS: [string, string, string[], number][] = [
+  ["temple cat", "a small slim grey cat with green eyes, a white chest, a thin plain gold collar and a curled tail", ["pet", "cat", "mammal"], 0.8],
+  ["sacred ibis", "a white ibis bird with a black head, a long curved black beak and thin black legs", ["prey", "bird", "ibis"], 0.9],
+];
+
+function animals(uid: Uid): Job {
+  return {
+    id: "cul_egy_animals", group: "cul_egy_animals", slice: false, type: "sheet", model: SUN, size: "1024x1024", quality: "medium", cols: 2, rows: 1,
+    prompt: sheetPrompt({ what: "animals", cols: 2, rows: 1, items: EGYPT_ANIMALS.map((x) => x[1]), view: "Each a single whole animal from nose to tail, in a plain side view facing right, standing calmly, gentle and storybook-friendly, drawn at a similar size, consistent style.", extra: "No ground, no lettering." }),
+    entries: EGYPT_ANIMALS.map(([name, subject, rs, tiles]): Entry => ({
+      id: uid(`crt_egy_${slug(name)}`), kind: "creature" as AssetKind, name: title(name), desc: `Animal: ${subject}, side view facing right.`,
+      tags: makeTags([[...words(name)], ["animal", "creature"], rs, EGYPT.words, colorsIn(subject), words(subject).slice(0, 5)]),
+      biomes: EGYPT_BIOMES, roles: ["animal", "creature", ...rs, EGYPT.role], tiles, facing: "right",
+    })),
+  };
+}
+
+const EGYPT_BACKDROPS: Record<"far" | "mid" | "near", string> = {
+  far: "three distant pale pyramids grouped in the middle behind low sand dunes and a thin line of palms, only low dunes at the left and right edges",
+  mid: "one sandstone temple gateway with sloping sides in the middle, rows of lotus columns and two obelisks, only a low plain sandstone wall at the left and right edges, crisp clean edges against the empty background",
+  near: "two painted sandstone columns near the middle, papyrus reeds and broken stone blocks, only low reeds and stones at the left and right edges",
+};
+
+function backdrops(): Job[] {
+  return (["far", "mid", "near"] as const).map((depth): Job => ({
+    id: `cul_egy_bg_${depth}`, group: "cul_egy_backdrops", slice: false, type: "backdrop", model: SUN, size: "1536x1024", quality: "medium", cols: 1, rows: 1,
+    prompt: backdropPrompt(EGYPT_BACKDROPS[depth], depth),
+    entries: [{
+      id: `bg_egy_${depth}`, kind: "backdrop", name: title(`egyptian ${depth} layer`), desc: `${title(depth)} parallax layer of ancient Egypt: ${EGYPT_BACKDROPS[depth]}.`,
+      tags: makeTags([["backdrop", "parallax", depth], EGYPT.words, words(EGYPT_BACKDROPS[depth]).slice(0, 6), ["silhouette"]]),
+      biomes: ["desert"], roles: [depth, "backdrop", EGYPT.role], tiles: depth === "far" ? 8 : depth === "mid" ? 7 : 6, facing: "none",
+    }],
+  }));
+}
+
+const CASTLE_TEX: ["floor" | "wall", string, "top" | "front"][] = [
+  ["floor", "polished dark brown wooden floor boards laid in long straight rows with thin joints", "top"],
+  ["wall", "fitted dark grey castle stones of uneven sizes, closely joined without mortar", "front"],
+];
+
+const textures = (): Job[] => CASTLE_TEX.map(([part, subject, view]) => textureJob(`cul_jpn_tex_castle_${part}`, "cul_jpn_textures", {
+  id: `tex_jpn_castle_${part}`, kind: "texture", name: title(`japanese castle ${part}`), desc: `Seamless ${part} texture for an old Japanese castle: ${subject}.`,
+  tags: makeTags([[part, "texture", "seamless", "castle"], JAPAN.words, colorsIn(subject), words(subject).slice(0, 5)]),
+  biomes: ["castle"], roles: [part, "terrain", JAPAN.role], tiles: 1, facing: "none",
+}, subject, view));
+
+export function cultureJobs(uid: Uid): Job[] {
+  return [
+    ...EGYPT_HALLS.map((rows, i) => props(uid, EGYPT, `halls_${i + 1}`, rows, 2, rows.length / 2, LARGE)),
+    props(uid, EGYPT, "tall", EGYPT_TALL, 5, 1, "The tall objects fill most of the image height."),
+    props(uid, EGYPT, "ground", EGYPT_GROUND, 3, 3),
+    props(uid, EGYPT, "interior", EGYPT_INTERIOR, 4, 2),
+    objects(EGYPT, "doors", EGYPT_DOORS, ["desert", "crypt", "temple"]),
+    objects(EGYPT, "things", EGYPT_THINGS, ["desert", "crypt", "temple"]),
+    ...EGYPT_PEOPLE.map(([d, npc]) => person(uid, EGYPT, d, npc)),
+    ...EGYPT_FOES.map((f) => foe(uid, EGYPT, f)),
+    icons(uid, EGYPT, EGYPT_ITEMS),
+    animals(uid),
+    ...backdrops(),
+    ...JAPAN_PLACES.map((rows, i) => props(uid, JAPAN, `places_${i + 1}`, rows, 2, 1, LARGE)),
+    props(uid, JAPAN, "bridges", JAPAN_BRIDGES, 1, 3, "Each bridge is drawn whole, long and low, across most of the image width, with clear space above and below it. No water, no cliffs, no ground."),
+    props(uid, JAPAN, "trees", JAPAN_TREES, 4, 1, "The tall objects fill most of the image height."),
+    props(uid, JAPAN, "hall", JAPAN_HALL, 5, 1, "The tall objects fill most of the image height."),
+    props(uid, JAPAN, "ground", JAPAN_GROUND, 3, 3),
+    props(uid, JAPAN, "interior", JAPAN_INTERIOR, 4, 2),
+    objects(JAPAN, "things", JAPAN_THINGS, ["temple", "village", "castle", "autumn_woods", "mountain", "forest"]),
+    ...JAPAN_PEOPLE.map(([d, npc]) => person(uid, JAPAN, d, npc)),
+    ...JAPAN_FOES.map((f) => foe(uid, JAPAN, f)),
+    lordJob(uid),
+    icons(uid, JAPAN, JAPAN_ITEMS),
+    ...textures(),
+  ];
+}

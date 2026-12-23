@@ -1,0 +1,276 @@
+{
+ "job": "cul_jpn_trees",
+ "group": "cul_jpn_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_jpn_japanese_red_maple",
+   "kind": "prop",
+   "name": "Japanese Red Maple",
+   "tags": [
+    "japanese",
+    "red",
+    "maple",
+    "japan",
+    "tall",
+    "tree",
+    "village",
+    "crimson",
+    "graceful",
+    "slim"
+   ],
+   "desc": "A graceful red maple tree with a slim twisting trunk and layered crimson leaves.",
+   "biomes": [
+    "temple",
+    "village",
+    "autumn_woods",
+    "mountain",
+    "forest"
+   ],
+   "file": "prop/prop_jpn_japanese_red_maple.webp",
+   "w": 207,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 207,
+      "h": 448,
+      "px": 104,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 12,
+   "hueShare": 0.976,
+   "colors": [
+    "#a83527",
+    "#d85637",
+    "#79241a",
+    "#ec734c",
+    "#86562b"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree",
+    "maple",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_trees#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_black_pine",
+   "kind": "prop",
+   "name": "Black Pine",
+   "tags": [
+    "black",
+    "pine",
+    "japan",
+    "japanese",
+    "tall",
+    "tree",
+    "village",
+    "green",
+    "dark",
+    "old",
+    "leaning",
+    "crooked"
+   ],
+   "desc": "An old Japanese pine with a leaning crooked trunk and flat cloud-like pads of dark green needles.",
+   "biomes": [
+    "temple",
+    "village",
+    "autumn_woods",
+    "mountain",
+    "forest"
+   ],
+   "file": "prop/prop_jpn_black_pine.webp",
+   "w": 237,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 237,
+      "h": 448,
+      "px": 119,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.491,
+   "colors": [
+    "#374825",
+    "#674728",
+    "#67772b",
+    "#899437",
+    "#36240d"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree",
+    "pine",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_trees#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_bamboo_grove",
+   "kind": "prop",
+   "name": "Bamboo Grove",
+   "tags": [
+    "bamboo",
+    "grove",
+    "japan",
+    "japanese",
+    "tall",
+    "tree",
+    "village",
+    "green",
+    "tight",
+    "clump"
+   ],
+   "desc": "A tight clump of tall green bamboo stems with narrow leaves.",
+   "biomes": [
+    "temple",
+    "village",
+    "autumn_woods",
+    "mountain",
+    "forest"
+   ],
+   "file": "prop/prop_jpn_bamboo_grove.webp",
+   "w": 180,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 180,
+      "h": 448,
+      "px": 90,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 67,
+   "hueShare": 0.978,
+   "colors": [
+    "#576726",
+    "#3a4617",
+    "#878828",
+    "#a9a536",
+    "#c5b757"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree",
+    "bamboo",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_trees#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_lantern_post",
+   "kind": "prop",
+   "name": "Lantern Post",
+   "tags": [
+    "lantern",
+    "post",
+    "japan",
+    "japanese",
+    "light",
+    "village",
+    "white",
+    "glowing",
+    "tall",
+    "wooden",
+    "hanging"
+   ],
+   "desc": "A tall wooden post with a hanging white paper lantern glowing softly.",
+   "biomes": [
+    "temple",
+    "village",
+    "autumn_woods",
+    "mountain",
+    "forest"
+   ],
+   "file": "prop/prop_jpn_lantern_post.webp",
+   "w": 163,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 163,
+      "h": 448,
+      "px": 82,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.978,
+   "colors": [
+    "#a76735",
+    "#482915",
+    "#774827",
+    "#f9d798",
+    "#e9b777"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "roles": [
+    "light",
+    "lantern",
+    "post",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_trees#0",
+    "batch": "cul_jpn_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:03:04.242Z"
+}

@@ -15,7 +15,7 @@ Tooling for the painted art library in `library/`: image generation with a spend
 | `manifest.ts` | Builds and validates `library/manifest.json` from the job records |
 | `search.ts` | Tag search over the manifest, used by the pipeline's asset stage |
 | `contact.ts` | Contact sheets for review |
-| `taxonomy/` | What the library contains: biomes, characters, enemies, items, objects, and the job list (`jobs.ts`); open-world art in `vehicles.ts`, `modern.ts`, `openworld.ts`, `biomes_e.ts`, with its jobs in `jobs_ow.ts`; food, seed, armour, note and collectible icons, crops and animals in `flesh.ts`, with their jobs in `jobs_flesh.ts`; the feedback round's art (state visuals, points of interest and street sets, casts and vehicles for new settings, regional gaps, survival blocks, animals, a dark forest set) in `fb_*.ts`, with its jobs in `jobs_fb.ts` |
+| `taxonomy/` | What the library contains: biomes, characters, enemies, items, objects, and the job list (`jobs.ts`); open-world art in `vehicles.ts`, `modern.ts`, `openworld.ts`, `biomes_e.ts`, with its jobs in `jobs_ow.ts`; food, seed, armour, note and collectible icons, crops and animals in `flesh.ts`, with their jobs in `jobs_flesh.ts`; the feedback round's art (state visuals, points of interest and street sets, casts and vehicles for new settings, regional gaps, survival blocks, animals, a dark forest set) in `fb_*.ts`, with its jobs in `jobs_fb.ts`; the art of ancient Egypt and old Japan, with its jobs, in `cultures.ts` |
 
 ## Commands
 

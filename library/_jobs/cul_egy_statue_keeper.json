@@ -1,0 +1,122 @@
+{
+ "job": "cul_egy_statue_keeper",
+ "group": "cul_egy_people",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_egy_statue_keeper",
+   "kind": "character",
+   "name": "Sandstone Keeper",
+   "tags": [
+    "sandstone",
+    "keeper",
+    "npc",
+    "chibi",
+    "egypt",
+    "egyptian",
+    "statue",
+    "stone",
+    "sun",
+    "construct",
+    "gold",
+    "pale",
+    "amber",
+    "tall",
+    "living"
+   ],
+   "desc": "NPC: a tall living statue of ancient Egypt cut entirely from one block of pale cracked sandstone, bare stone all over with visible chisel marks, a calm carved king face, a carved headcloth, a flat golden sun disc as a crown, a carved pleated robe, folded arms and softly shining amber eyes.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple",
+    "crypt"
+   ],
+   "file": "character/npc_egy_statue_keeper.webp",
+   "w": 1148,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 164,
+      "h": 320,
+      "px": 101,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 166,
+      "y": 9,
+      "w": 186,
+      "h": 319,
+      "px": 104,
+      "py": 319
+     },
+     {
+      "x": 354,
+      "y": 9,
+      "w": 186,
+      "h": 319,
+      "px": 103,
+      "py": 319
+     }
+    ],
+    "jump": [
+     {
+      "x": 542,
+      "y": 11,
+      "w": 179,
+      "h": 317,
+      "px": 83,
+      "py": 317
+     }
+    ],
+    "cast": [
+     {
+      "x": 723,
+      "y": 0,
+      "w": 216,
+      "h": 328,
+      "px": 106,
+      "py": 328
+     }
+    ],
+    "hurt": [
+     {
+      "x": 941,
+      "y": 14,
+      "w": 207,
+      "h": 314,
+      "px": 139,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.999,
+   "colors": [
+    "#e6b888",
+    "#b88966",
+    "#492714",
+    "#976848",
+    "#f5d3a9"
+   ],
+   "roles": [
+    "npc",
+    "construct",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_statue_keeper#1",
+    "batch": "cul_egy_people"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:05:47.421Z"
+}

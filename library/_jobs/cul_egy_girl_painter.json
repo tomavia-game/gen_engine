@@ -1,0 +1,123 @@
+{
+ "job": "cul_egy_girl_painter",
+ "group": "cul_egy_people",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_egy_girl_painter",
+   "kind": "character",
+   "name": "Girl Painter",
+   "tags": [
+    "girl",
+    "painter",
+    "npc",
+    "chibi",
+    "egypt",
+    "egyptian",
+    "apprentice",
+    "ochre",
+    "humanoid",
+    "child",
+    "blue",
+    "black",
+    "brown",
+    "young",
+    "ancient"
+   ],
+   "desc": "NPC: a young girl painter of ancient Egypt with brown skin, short black hair, a plain ochre linen dress, blue paint on her hands and a paintbrush in one hand.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple",
+    "crypt"
+   ],
+   "file": "character/npc_egy_girl_painter.webp",
+   "w": 1163,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 170,
+      "h": 320,
+      "px": 89,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 172,
+      "y": 3,
+      "w": 181,
+      "h": 317,
+      "px": 96,
+      "py": 317
+     },
+     {
+      "x": 355,
+      "y": 2,
+      "w": 185,
+      "h": 318,
+      "px": 97,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 542,
+      "y": 21,
+      "w": 191,
+      "h": 299,
+      "px": 86,
+      "py": 299
+     }
+    ],
+    "cast": [
+     {
+      "x": 735,
+      "y": 1,
+      "w": 203,
+      "h": 319,
+      "px": 91,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 940,
+      "y": 10,
+      "w": 223,
+      "h": 310,
+      "px": 138,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.759,
+   "colors": [
+    "#cb8446",
+    "#39332c",
+    "#e5bc75",
+    "#27160b",
+    "#975729"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "child",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_girl_painter#1",
+    "batch": "cul_egy_people"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:02:33.473Z"
+}

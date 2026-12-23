@@ -21,6 +21,7 @@ import { clamp, slug } from "../util/text";
 import { timed, type Run } from "../stages/context";
 import { personScale, type SlotNeed } from "./slots";
 import { allNeeds, entityNeeds, judgePick, referencedAssets, resolveNeeds, type Candidate, type OfflinePick } from "./offline";
+import { cultureIn, type Culture } from "./culture";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
 import { fitsKind, kindOf } from "./kind";
 import { resolveStateSlots } from "./states";
@@ -210,7 +211,7 @@ export class AssetJob {
         // The title card draws the hero the game will show: the library character the hero's look tags pick
         // (held for the hero slot below), described as the library describes it (issue #7).
         await this.loadLibrary();
-        const hero = this.titleHeroFor(brief.player?.lookTags ?? "");
+        const hero = this.titleHeroFor(brief.player?.lookTags ?? "", cultureIn([brief.title, brief.tagline, brief.fantasy, brief.player?.lookTags, ...(brief.regions ?? []).map((r) => r.name)]));
         const prompt = [
           `Title card illustration for a 2D video game, wide cinematic composition. ${brief.titleCard || `${brief.fantasy} Set in ${brief.regions?.[brief.regions.length - 1]?.name ?? "its world"}: ${brief.regions?.[brief.regions.length - 1]?.purpose ?? ""} ${brief.twist}`}`,
           `The hero: ${brief.player?.lookTags ?? ""}.`,
@@ -240,9 +241,9 @@ export class AssetJob {
    * The library hero for the title card: the offline pick for the hero's look tags, when it is a good one.
    * Remembered so the hero slot keeps it (the title card and the game show one character).
    */
-  private titleHeroFor(tags: string): Asset | undefined {
+  private titleHeroFor(tags: string, culture?: Culture): Asset | undefined {
     if (!tags.trim() || !this.manifest.assets.length) return undefined;
-    const need: SlotNeed = { key: "player", kind: "character", text: tags, prefer: ["hero"], world: false, genPriority: 100 };
+    const need: SlotNeed = { key: "player", kind: "character", text: tags, prefer: ["hero"], world: false, genPriority: 100, ...(culture ? { culture } : {}) };
     const pick = resolveNeeds(this.manifest, [need]).get("player");
     if (!pick?.slot.asset || pick.poor) return undefined;
     const hero = pick.candidates.find((c) => c.asset.id === pick.slot.asset)?.asset;

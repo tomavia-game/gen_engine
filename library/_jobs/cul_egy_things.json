@@ -1,0 +1,347 @@
+{
+ "job": "cul_egy_things",
+ "group": "cul_egy_objects",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "obj_chest_egy_jackal_chest",
+   "kind": "prop",
+   "name": "Jackal Chest",
+   "tags": [
+    "jackal",
+    "chest",
+    "egypt",
+    "egyptian",
+    "object",
+    "interactive",
+    "gold",
+    "black",
+    "dark",
+    "closed",
+    "stone",
+    "open"
+   ],
+   "desc": "A closed dark stone chest with a black and gold jackal head on the lid.",
+   "biomes": [
+    "desert",
+    "crypt",
+    "temple"
+   ],
+   "file": "prop/objects/obj_chest_egy_jackal_chest.webp",
+   "w": 578,
+   "h": 342,
+   "frames": {
+    "closed": [
+     {
+      "x": 0,
+      "y": 22,
+      "w": 289,
+      "h": 320,
+      "px": 145,
+      "py": 320
+     }
+    ],
+    "open": [
+     {
+      "x": 291,
+      "y": 0,
+      "w": 287,
+      "h": 342,
+      "px": 144,
+      "py": 342
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 22,
+      "w": 289,
+      "h": 320,
+      "px": 145,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.88,
+   "colors": [
+    "#59433a",
+    "#d58927",
+    "#382b25",
+    "#794515",
+    "#f6b748"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.8
+   },
+   "roles": [
+    "object",
+    "chest",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_things#0",
+    "batch": "cul_egy_objects"
+   }
+  },
+  {
+   "id": "obj_torch_egy_bronze_tomb_torch",
+   "kind": "prop",
+   "name": "Bronze Tomb Torch",
+   "tags": [
+    "bronze",
+    "tomb",
+    "torch",
+    "egypt",
+    "egyptian",
+    "object",
+    "interactive",
+    "unlit",
+    "tall",
+    "floor",
+    "off",
+    "on"
+   ],
+   "desc": "An unlit torch in a tall bronze floor holder shaped like a lotus stem.",
+   "biomes": [
+    "desert",
+    "crypt",
+    "temple"
+   ],
+   "file": "prop/objects/obj_torch_egy_bronze_tomb_torch.webp",
+   "w": 280,
+   "h": 363,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 43,
+      "w": 139,
+      "h": 320,
+      "px": 70,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 141,
+      "y": 0,
+      "w": 139,
+      "h": 363,
+      "px": 70,
+      "py": 363
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 43,
+      "w": 139,
+      "h": 320,
+      "px": 70,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.804,
+   "colors": [
+    "#48280b",
+    "#97581a",
+    "#b97526",
+    "#485648",
+    "#f99707"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "object",
+    "torch",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_things#0",
+    "batch": "cul_egy_objects"
+   }
+  },
+  {
+   "id": "obj_switch_egy_carved_stone_lever",
+   "kind": "prop",
+   "name": "Carved Stone Lever",
+   "tags": [
+    "carved",
+    "stone",
+    "lever",
+    "egypt",
+    "egyptian",
+    "switch",
+    "object",
+    "interactive",
+    "sandstone",
+    "block",
+    "off",
+    "on"
+   ],
+   "desc": "A stone lever on a carved sandstone block with a painted wave picture, tilted left.",
+   "biomes": [
+    "desert",
+    "crypt",
+    "temple"
+   ],
+   "file": "prop/objects/obj_switch_egy_carved_stone_lever.webp",
+   "w": 576,
+   "h": 331,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 11,
+      "w": 288,
+      "h": 320,
+      "px": 144,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 290,
+      "y": 0,
+      "w": 286,
+      "h": 331,
+      "px": 143,
+      "py": 331
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 11,
+      "w": 288,
+      "h": 320,
+      "px": 144,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.848,
+   "colors": [
+    "#d89a54",
+    "#b97837",
+    "#49270b",
+    "#774519",
+    "#ebb876"
+   ],
+   "roles": [
+    "object",
+    "switch",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_things#0",
+    "batch": "cul_egy_objects"
+   }
+  },
+  {
+   "id": "obj_checkpoint_egy_sun_shrine_checkpoint",
+   "kind": "prop",
+   "name": "Sun Shrine Checkpoint",
+   "tags": [
+    "sun",
+    "shrine",
+    "checkpoint",
+    "egypt",
+    "egyptian",
+    "object",
+    "interactive",
+    "grey",
+    "sandstone",
+    "pillar",
+    "holding",
+    "dull",
+    "off",
+    "on"
+   ],
+   "desc": "A small sandstone pillar shrine holding a dull grey sun disc.",
+   "biomes": [
+    "desert",
+    "crypt",
+    "temple"
+   ],
+   "file": "prop/objects/obj_checkpoint_egy_sun_shrine_checkpoint.webp",
+   "w": 506,
+   "h": 321,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 252,
+      "h": 320,
+      "px": 126,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 254,
+      "y": 0,
+      "w": 252,
+      "h": 321,
+      "px": 126,
+      "py": 321
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 252,
+      "h": 320,
+      "px": 126,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.944,
+   "colors": [
+    "#d5944b",
+    "#49270b",
+    "#b97837",
+    "#975a26",
+    "#eab36a"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd070"
+   },
+   "roles": [
+    "object",
+    "checkpoint",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_things#0",
+    "batch": "cul_egy_objects"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:21:44.407Z"
+}

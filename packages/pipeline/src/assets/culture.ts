@@ -18,7 +18,11 @@ const LATER = /\b(modern|present[- ]day|neon|cyber\w*|sci-?fi|science fiction|fu
 export const CULTURE_NAME: Record<Culture, string> = { egyptian: "ancient Egypt", east_asian: "old Japan and East Asia" };
 
 export function cultureOf(spec: GameSpec): Culture | undefined {
-  const words = [spec.meta.title, spec.meta.tagline, spec.meta.synopsis, spec.player.look.tags, ...spec.regions.map((r) => r.name)].join(" ").toLowerCase();
+  return cultureIn([spec.meta.title, spec.meta.tagline, spec.meta.synopsis, spec.player.look.tags, ...spec.regions.map((r) => r.name)]);
+}
+
+export function cultureIn(texts: (string | undefined)[]): Culture | undefined {
+  const words = texts.join(" ").toLowerCase();
   if (LATER.test(words)) return undefined;
   const score = (c: Culture) => 2 * new Set(words.match(GAME_WORDS[c].sure) ?? []).size + new Set(words.match(GAME_WORDS[c].hint) ?? []).size;
   const egyptian = score("egyptian"), eastAsian = score("east_asian");
@@ -78,6 +82,13 @@ export function withoutForeign(pool: Asset[], need: { culture?: Culture; text: s
   if (!need.culture) return pool;
   const kept = pool.filter((a) => standing(a, need) !== "foreign");
   return kept.length ? kept : pool;
+}
+
+export function ofSetting(manifest: AssetManifest, need: { culture?: Culture; text: string }): AssetManifest {
+  if (need.culture) return manifest;
+  const look = need.text.toLowerCase();
+  const closed: string[] = (Object.keys(GAME_WORDS) as Culture[]).filter((c) => !look.match(GAME_WORDS[c].sure));
+  return { ...manifest, assets: manifest.assets.filter((a) => !a.roles.some((r) => closed.includes(r))) };
 }
 
 const JUDGED = /^(player|npc|enemy|boss|item|weapon|object|landmark|prop|backdrop):?/;

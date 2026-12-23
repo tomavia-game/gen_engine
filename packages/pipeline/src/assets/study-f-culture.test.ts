@@ -21,7 +21,7 @@ const draw = (spec: GameSpec) => {
   };
 };
 const egypt = draw(specs.egypt), japan = draw(specs.japan), museum = draw(specs.museum);
-const EUROPEAN = /half-timbered|timber-frame|tavern|cottage|manor|pumpkin|fireplace|castle|knight/i;
+const EUROPEAN = /half-timbered|timber-frame|tavern|cottage|manor|pumpkin|fireplace|knight/i;
 
 describe("the culture of a game and of a picture", () => {
   it("is read from the game's own words", () => {
@@ -55,12 +55,13 @@ describe("the culture of a game and of a picture", () => {
 describe("no picture of another culture while a neutral or fitting one exists", () => {
   for (const [name, game, spec] of [["Egypt", egypt, specs.egypt], ["Japan", japan, specs.japan]] as const) {
     it(name, () => {
+      const alone = (n: { role?: string; artBiome?: string; biome?: string }) => library.assets.filter((a) => a.kind === "backdrop" && a.roles.includes(n.role!) && a.biomes.includes((n.artBiome ?? n.biome!) as Asset["biomes"][number])).length < 2;
       const wrong = allNeeds(spec).needs.filter((n) => !n.sameAs && game.picks.get(n.key)?.slot.asset).flatMap((n) => {
-        if (n.key.startsWith("backdrop:") && library.assets.filter((a) => a.kind === "backdrop" && a.roles.includes(n.role!) && a.biomes.includes(n.artBiome ?? n.biome!)).length > 1) throw new Error(`${n.key} has a choice now`);
+        if (n.key.startsWith("backdrop:") && alone(n)) return [];
         const hit = game.seen(n.key).find((a) => standing(a, n) === "foreign");
         return hit ? [`${n.key}: ${hit.id}`] : [];
       });
-      expect(wrong.filter((w) => !w.startsWith("backdrop:"))).toEqual([]);
+      expect(wrong).toEqual([]);
     });
   }
 
@@ -80,6 +81,7 @@ describe("ancient Egypt (#298)", () => {
       for (const a of egypt.seen(key)) expect(`${a.name} ${a.desc}`.toLowerCase(), key).not.toMatch(/pagoda|red paper lantern|guardian|curved roof|silk banner/);
     }
     expect(egypt.one("prop:temple:structure").biomes).toContain("desert");
+    expect(egypt.one("prop:temple:structure").roles).toContain("egyptian");
   });
 
   it("draws a cat as a cat and the apprentice as no samurai", () => {
@@ -102,7 +104,7 @@ describe("feudal Japan (#317, #55)", () => {
       const key = `prop:${biome}:${part}`;
       if (!japan.picks.has(key)) continue;
       for (const a of japan.seen(key)) expect(`${a.name} ${a.desc}`, key).not.toMatch(EUROPEAN);
-      expect(originsOf(japan.one(key)), key).toContain("east_asian");
+      for (const a of japan.seen(key)) expect(originsOf(a), `${key} ${a.id}`).toContain("east_asian");
     }
     expect(japan.seen("prop:village:light").some((a) => a.tags.includes("paper"))).toBe(true);
     expect(japan.one("item:stone_lantern").tags).not.toContain("pumpkin");
@@ -145,12 +147,14 @@ describe("the age of a regional game", () => {
 
 describe("the creator's line", () => {
   it("says when the library has little art of the game's culture", () => {
-    expect(thinArtNote(specs.egypt, resolveAssetsOffline(specs.egypt, library, "/"), library)).toMatch(/few pictures of ancient Egypt/);
+    const plain = { ...library, assets: library.assets.filter((a) => !a.roles.includes("egyptian")) };
+    expect(thinArtNote(specs.egypt, resolveAssetsOffline(specs.egypt, plain, "/"), plain)).toMatch(/few pictures of ancient Egypt/);
     expect(thinArtNote(specs.museum, resolveAssetsOffline(specs.museum, library, "/"), library)).toBeUndefined();
   });
 
   it("falls silent once most of what is drawn is of that culture", () => {
     const resolved = resolveAssetsOffline(specs.egypt, library, "/");
+    expect(thinArtNote(specs.egypt, resolved, library)).toBeUndefined();
     const own = { ...library, assets: library.assets.map((a) => ({ ...a, roles: [...a.roles, "egyptian"] })) };
     expect(thinArtNote(specs.egypt, { ...resolved, assets: referencedAssets(own, resolved.slots) }, own)).toBeUndefined();
   });

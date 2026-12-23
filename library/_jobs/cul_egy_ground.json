@@ -1,0 +1,558 @@
+{
+ "job": "cul_egy_ground",
+ "group": "cul_egy_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_egy_papyrus_clump",
+   "kind": "prop",
+   "name": "Papyrus Clump",
+   "tags": [
+    "papyrus",
+    "clump",
+    "egypt",
+    "egyptian",
+    "bush",
+    "foliage",
+    "reeds",
+    "green",
+    "thick"
+   ],
+   "desc": "A thick clump of green papyrus reeds with feathery round heads.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_egy_papyrus_clump.webp",
+   "w": 391,
+   "h": 334,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 391,
+      "h": 334,
+      "px": 196,
+      "py": 334
+     }
+    ]
+   },
+   "tiles": 1.4,
+   "facing": "front",
+   "hue": 66,
+   "hueShare": 0.888,
+   "colors": [
+    "#778729",
+    "#58671a",
+    "#98a439",
+    "#38390b",
+    "#b5ba57"
+   ],
+   "roles": [
+    "bush",
+    "foliage",
+    "reeds",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_ground#0",
+    "batch": "cul_egy_props"
+   }
+  },
+  {
+   "id": "prop_egy_potted_lotus",
+   "kind": "prop",
+   "name": "Potted Lotus",
+   "tags": [
+    "potted",
+    "lotus",
+    "egypt",
+    "egyptian",
+    "bush",
+    "foliage",
+    "temple",
+    "green",
+    "blue",
+    "white",
+    "wide",
+    "painted",
+    "clay",
+    "bowl"
+   ],
+   "desc": "A wide painted clay bowl of blue and white lotus flowers with round green leaves.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_egy_potted_lotus.webp",
+   "w": 448,
+   "h": 310,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 310,
+      "px": 224,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.455,
+   "colors": [
+    "#667928",
+    "#869838",
+    "#e7c897",
+    "#474817",
+    "#884725"
+   ],
+   "roles": [
+    "bush",
+    "foliage",
+    "lotus",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_ground#0",
+    "batch": "cul_egy_props"
+   }
+  },
+  {
+   "id": "prop_egy_sandstone_blocks",
+   "kind": "prop",
+   "name": "Sandstone Blocks",
+   "tags": [
+    "sandstone",
+    "blocks",
+    "egypt",
+    "egyptian",
+    "rock",
+    "cut",
+    "building",
+    "third"
+   ],
+   "desc": "Two cut sandstone building blocks with a third resting on top.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_egy_sandstone_blocks.webp",
+   "w": 448,
+   "h": 269,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 269,
+      "px": 224,
+      "py": 269
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.999,
+   "colors": [
+    "#d9a659",
+    "#ecc686",
+    "#976a38",
+    "#b88747",
+    "#583715"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "rock",
+    "blocks",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_ground#0",
+    "batch": "cul_egy_props"
+   }
+  },
+  {
+   "id": "prop_egy_fallen_column_drum",
+   "kind": "prop",
+   "name": "Fallen Column Drum",
+   "tags": [
+    "fallen",
+    "column",
+    "drum",
+    "egypt",
+    "egyptian",
+    "rock",
+    "temple",
+    "broken",
+    "round",
+    "piece",
+    "painted"
+   ],
+   "desc": "A broken round piece of a painted column lying on its side.",
+   "biomes": [
+    "desert",
+    "crypt"
+   ],
+   "file": "prop/prop_egy_fallen_column_drum.webp",
+   "w": 443,
+   "h": 275,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 443,
+      "h": 275,
+      "px": 222,
+      "py": 275
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.901,
+   "colors": [
+    "#a67949",
+    "#eac897",
+    "#d6a769",
+    "#795836",
+    "#57371a"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "rock",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_ground#0",
+    "batch": "cul_egy_props"
+   }
+  },
+  {
+   "id": "prop_egy_fallen_stone_head",
+   "kind": "prop",
+   "name": "Fallen Stone Head",
+   "tags": [
+    "fallen",
+    "stone",
+    "head",
+    "egypt",
+    "egyptian",
+    "rock",
+    "temple",
+    "worn",
+    "king",
+    "striped"
+   ],
+   "desc": "A big worn stone head of a king with a striped headcloth, half sunk and tilted.",
+   "biomes": [
+    "desert",
+    "crypt"
+   ],
+   "file": "prop/prop_egy_fallen_stone_head.webp",
+   "w": 448,
+   "h": 293,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 293,
+      "px": 224,
+      "py": 293
+     }
+    ]
+   },
+   "tiles": 1.4,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.906,
+   "colors": [
+    "#e5ba77",
+    "#c89758",
+    "#976936",
+    "#583717",
+    "#f4d399"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "rock",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_ground#0",
+    "batch": "cul_egy_props"
+   }
+  },
+  {
+   "id": "prop_egy_tall_clay_jars",
+   "kind": "prop",
+   "name": "Tall Clay Jars",
+   "tags": [
+    "tall",
+    "clay",
+    "jars",
+    "egypt",
+    "egyptian",
+    "container",
+    "brown",
+    "storage"
+   ],
+   "desc": "Three tall brown clay storage jars with pointed bases in a wooden rack.",
+   "biomes": [
+    "desert",
+    "crypt"
+   ],
+   "file": "prop/prop_egy_tall_clay_jars.webp",
+   "w": 448,
+   "h": 302,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 302,
+      "px": 224,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.956,
+   "colors": [
+    "#a97745",
+    "#774826",
+    "#492a12",
+    "#a5582c",
+    "#d8a569"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "container",
+    "jars",
+    "clay",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_ground#0",
+    "batch": "cul_egy_props"
+   }
+  },
+  {
+   "id": "prop_egy_painted_jars",
+   "kind": "prop",
+   "name": "Painted Jars",
+   "tags": [
+    "painted",
+    "jars",
+    "egypt",
+    "egyptian",
+    "container",
+    "temple",
+    "blue",
+    "white",
+    "pair",
+    "round",
+    "clay"
+   ],
+   "desc": "A pair of round white clay jars painted with blue lotus petals and lids.",
+   "biomes": [
+    "desert",
+    "crypt"
+   ],
+   "file": "prop/prop_egy_painted_jars.webp",
+   "w": 445,
+   "h": 289,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 445,
+      "h": 289,
+      "px": 223,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.679,
+   "colors": [
+    "#f7e5c7",
+    "#a98559",
+    "#e6c699",
+    "#c9a677",
+    "#452b15"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "container",
+    "jars",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_ground#0",
+    "batch": "cul_egy_props"
+   }
+  },
+  {
+   "id": "prop_egy_scroll_basket",
+   "kind": "prop",
+   "name": "Scroll Basket",
+   "tags": [
+    "scroll",
+    "basket",
+    "egypt",
+    "egyptian",
+    "container",
+    "temple",
+    "scrolls",
+    "papyrus",
+    "woven",
+    "reed",
+    "holding",
+    "rolled"
+   ],
+   "desc": "A woven reed basket holding rolled papyrus scrolls.",
+   "biomes": [
+    "desert",
+    "crypt"
+   ],
+   "file": "prop/prop_egy_scroll_basket.webp",
+   "w": 390,
+   "h": 293,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 293,
+      "px": 195,
+      "py": 293
+     }
+    ]
+   },
+   "tiles": 0.9,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.952,
+   "colors": [
+    "#e8b768",
+    "#996428",
+    "#c78937",
+    "#774819",
+    "#f7d597"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "container",
+    "scrolls",
+    "papyrus",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_ground#0",
+    "batch": "cul_egy_props"
+   }
+  },
+  {
+   "id": "prop_egy_broken_pottery",
+   "kind": "prop",
+   "name": "Broken Pottery",
+   "tags": [
+    "broken",
+    "pottery",
+    "egypt",
+    "egyptian",
+    "small",
+    "detail",
+    "painted",
+    "shards",
+    "oil",
+    "jug"
+   ],
+   "desc": "A few painted pottery shards and a small oil jug on the ground.",
+   "biomes": [
+    "desert",
+    "crypt"
+   ],
+   "file": "prop/prop_egy_broken_pottery.webp",
+   "w": 448,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 259,
+      "px": 224,
+      "py": 259
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.857,
+   "colors": [
+    "#884825",
+    "#e9c897",
+    "#c77946",
+    "#583518",
+    "#d6ab76"
+   ],
+   "roles": [
+    "small",
+    "detail",
+    "pottery",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_ground#0",
+    "batch": "cul_egy_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:01:50.626Z"
+}

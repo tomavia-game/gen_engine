@@ -57,8 +57,10 @@ describe("landmarks keep a picture of their own kind", () => {
   });
 
   it("an old Japanese house, forge and cellar are buildings of their own culture, not plaques", () => {
-    for (const id of ["elders_house", "tomoes_forge", "dark_cellars"]) for (const a of seen("docs/study/2026-12-23/bundles/ronin-bridge.json", id)) {
-      expect(a.biomes, id).toEqual(["temple"]);
+    for (const [id, kind] of [["elders_house", /house$/i], ["tomoes_forge", /forge$/i], ["dark_cellars", /cellar$/i]] as const) for (const a of seen("docs/study/2026-12-23/bundles/ronin-bridge.json", id)) {
+      expect(a.biomes, id).toContain("temple");
+      expect(a.roles, id).toContain("east_asian");
+      expect(a.name, id).toMatch(kind);
       expect(a.roles, id).toContain("building");
     }
   });

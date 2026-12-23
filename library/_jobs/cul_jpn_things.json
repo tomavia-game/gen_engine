@@ -1,0 +1,360 @@
+{
+ "job": "cul_jpn_things",
+ "group": "cul_jpn_objects",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "obj_chest_jpn_lacquered_chest",
+   "kind": "prop",
+   "name": "Lacquered Chest",
+   "tags": [
+    "lacquered",
+    "chest",
+    "japan",
+    "japanese",
+    "object",
+    "interactive",
+    "red",
+    "dark",
+    "closed",
+    "wooden",
+    "open"
+   ],
+   "desc": "A closed dark lacquered Japanese wooden chest with iron bands and a red cord.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle",
+    "autumn_woods",
+    "mountain",
+    "forest"
+   ],
+   "file": "prop/objects/obj_chest_jpn_lacquered_chest.webp",
+   "w": 719,
+   "h": 411,
+   "frames": {
+    "closed": [
+     {
+      "x": 0,
+      "y": 92,
+      "w": 364,
+      "h": 319,
+      "px": 182,
+      "py": 319
+     }
+    ],
+    "open": [
+     {
+      "x": 366,
+      "y": 0,
+      "w": 353,
+      "h": 411,
+      "px": 177,
+      "py": 411
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 92,
+      "w": 364,
+      "h": 319,
+      "px": 182,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 14,
+   "hueShare": 0.72,
+   "colors": [
+    "#281a15",
+    "#58251a",
+    "#453c37",
+    "#872819",
+    "#b77a45"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.8
+   },
+   "roles": [
+    "object",
+    "chest",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_things#1",
+    "batch": "cul_jpn_objects"
+   }
+  },
+  {
+   "id": "obj_door_jpn_castle_gate_door",
+   "kind": "prop",
+   "name": "Castle Gate Door",
+   "tags": [
+    "castle",
+    "gate",
+    "door",
+    "japan",
+    "japanese",
+    "object",
+    "interactive",
+    "red",
+    "black",
+    "dark",
+    "closed",
+    "timber",
+    "double",
+    "open"
+   ],
+   "desc": "A closed black timber double gate with iron studs and one plain round red disc crest in a dark timber frame with a small tile roof.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle",
+    "autumn_woods",
+    "mountain",
+    "forest"
+   ],
+   "file": "prop/objects/obj_door_jpn_castle_gate_door.webp",
+   "w": 967,
+   "h": 455,
+   "frames": {
+    "closed": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 482,
+      "h": 448,
+      "px": 241,
+      "py": 448
+     }
+    ],
+    "open": [
+     {
+      "x": 484,
+      "y": 0,
+      "w": 483,
+      "h": 455,
+      "px": 242,
+      "py": 455
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 482,
+      "h": 448,
+      "px": 241,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 2.2,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.39,
+   "colors": [
+    "#342c29",
+    "#191514",
+    "#494646",
+    "#68432c",
+    "#696566"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.8
+   },
+   "roles": [
+    "object",
+    "door",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_things#1",
+    "batch": "cul_jpn_objects"
+   }
+  },
+  {
+   "id": "obj_checkpoint_jpn_stone_lantern_checkpoint",
+   "kind": "prop",
+   "name": "Stone Lantern Checkpoint",
+   "tags": [
+    "stone",
+    "lantern",
+    "checkpoint",
+    "japan",
+    "japanese",
+    "object",
+    "interactive",
+    "grey",
+    "dark",
+    "unlit",
+    "garden",
+    "off",
+    "on"
+   ],
+   "desc": "An unlit grey stone garden lantern with a curved cap and a dark window.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle",
+    "autumn_woods",
+    "mountain",
+    "forest"
+   ],
+   "file": "prop/objects/obj_checkpoint_jpn_stone_lantern_checkpoint.webp",
+   "w": 368,
+   "h": 320,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 183,
+      "h": 320,
+      "px": 92,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 185,
+      "y": 1,
+      "w": 183,
+      "h": 319,
+      "px": 92,
+      "py": 319
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 183,
+      "h": 320,
+      "px": 92,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.919,
+   "colors": [
+    "#796956",
+    "#b8a38b",
+    "#574839",
+    "#98836a",
+    "#382716"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd070"
+   },
+   "roles": [
+    "object",
+    "checkpoint",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_things#1",
+    "batch": "cul_jpn_objects"
+   }
+  },
+  {
+   "id": "obj_switch_jpn_timber_gate_lever",
+   "kind": "prop",
+   "name": "Timber Gate Lever",
+   "tags": [
+    "timber",
+    "gate",
+    "lever",
+    "japan",
+    "japanese",
+    "switch",
+    "object",
+    "interactive",
+    "red",
+    "dark",
+    "cord",
+    "off",
+    "on"
+   ],
+   "desc": "A dark timber lever with a red cord on a fitted stone block, tilted left.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle",
+    "autumn_woods",
+    "mountain",
+    "forest"
+   ],
+   "file": "prop/objects/obj_switch_jpn_timber_gate_lever.webp",
+   "w": 592,
+   "h": 329,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 300,
+      "h": 320,
+      "px": 150,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 302,
+      "y": 0,
+      "w": 290,
+      "h": 329,
+      "px": 145,
+      "py": 329
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 300,
+      "h": 320,
+      "px": 150,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.862,
+   "colors": [
+    "#887765",
+    "#493427",
+    "#291709",
+    "#685949",
+    "#baa48a"
+   ],
+   "roles": [
+    "object",
+    "switch",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_things#1",
+    "batch": "cul_jpn_objects"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:21:44.582Z"
+}
