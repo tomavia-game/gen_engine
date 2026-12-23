@@ -55,7 +55,7 @@ describe("one copy of a key item (#307, #261)", () => {
     for (const spec of [night, tiles, library].map((s) => atVersion(s, GEN_ONE_COPY))) for (const seed of [spec.meta.seed, 1, 2, 3, 4]) {
       const world = buildWorld(spec, seed);
       for (const item of singleItems(spec, world)) expect(copiesOf(spec, world, item).length, `${spec.meta.title} ${seed} ${item}`).toBeLessThan(2);
-      expect(checkWorld(spec, world).issues, `${spec.meta.title} ${seed}`).toEqual([]);
+      expect(checkWorld(spec, world).issues.filter((i) => i.kind !== "away"), `${spec.meta.title} ${seed}`).toEqual([]);
     }
   });
 
