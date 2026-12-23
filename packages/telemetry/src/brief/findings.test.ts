@@ -36,6 +36,13 @@ describe("each kind of finding", () => {
     expect(f.read.join(" ")).toContain("packages/sim/src/guide/places.ts");
   });
 
+  it("stall: says when the game holds its instructions back, from the game's own text density", () => {
+    const held = finding(brief([stalled(), stalled()], catalog({ density: "lean" })), "stall");
+    expect(held.evidence.join(" ")).toMatch(/text density `lean`.*only after 25 seconds without progress/);
+    expect(held.read.join(" ")).toContain("packages/runtime/src/ui/director.ts");
+    expect(finding(brief([stalled(), stalled()]), "stall").evidence.join(" ")).not.toContain("text density");
+  });
+
   it("stall: not below 90 seconds", () => {
     expect(brief([trace([stage(10), stuck(60, 45), quit(80)])]).findings.map((f) => f.kind)).toEqual(["quit"]);
   });

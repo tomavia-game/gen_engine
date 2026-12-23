@@ -1,4 +1,4 @@
-import { FINDING_KINDS, type BriefFinding, type BriefPlace, type FaultWord, type FindingKind } from "@gen/spec";
+import { FINDING_KINDS, MESSAGE_POLICY, type BriefFinding, type BriefPlace, type FaultWord, type FindingKind } from "@gen/spec";
 import { dict, getOwn } from "../aggregate/util";
 import type { BriefCatalog, CatalogSource, CatalogStage } from "./catalog";
 import { NO_SIGNALS, causeOf, type Signals } from "./causes";
@@ -246,7 +246,7 @@ export class FindingBuilder {
       evidence.push(`The guide pointed at tile ${g.gx},${g.gy} in ${this.areaName(g.ga ?? g.a)} in ${same} of ${spells.length} spells${distance !== null ? `; the guide's target was ${num(distance)} tiles from the player (median)` : ""}${elsewhere ? `; in ${elsewhere} it was in another area` : ""}.`);
     } else evidence.push("The guide gave no place during these spells.");
     if (outside) evidence.push(`In ${outside} of ${spells.length} spells the guide's target lay outside the area's grid, where nobody can go; the tile given is the nearest one inside.`);
-    evidence.push(this.after(hits));
+    evidence.push(...this.wordsHeld(), this.after(hits));
     const place = this.place(o, { area, x: at.x, y: at.y });
     if (g) place.guide = { x: g.gx!, y: g.gy!, area: g.ga ?? g.a };
     return {
@@ -256,6 +256,13 @@ export class FindingBuilder {
         guideOutside: guided.length ? outside / guided.length : 0,
       },
     };
+  }
+
+  private wordsHeld(): string[] {
+    const density = this.catalog?.density;
+    if (!density || density === "full") return [];
+    const wait = MESSAGE_POLICY[density].stall.line;
+    return [`This game shows few words (text density \`${density}\`): the line that says where to go and the how-to line come up only after ${wait} seconds without progress. A trace holds the guide's target, not the words that were on the screen.`];
   }
 
   private range(hits: Hit[], area: string): string | null {
@@ -437,7 +444,7 @@ export class FindingBuilder {
     const took = median(hits.map((h) => h.o.seconds!));
     return {
       ...this.base("slow", hits, of), problem: `took ${BRIEF.slowRatio} times the bot's time or more for ${this.stageName(o)}`,
-      evidence: [`These people needed ${secondsText(took)} (median); the bot needed ${secondsText(bot)}, so ${num(took / bot)} times as long.`],
+      evidence: [`These people needed ${secondsText(took)} (median); the bot needed ${secondsText(bot)}, so ${num(took / bot)} times as long.`, ...this.wordsHeld()],
       place: this.place(o, this.commonPlace(hits)),
     };
   }
@@ -446,7 +453,7 @@ export class FindingBuilder {
     const o = hits[0]!.o;
     return {
       ...this.base("lost", hits, of), problem: `opened help or the map ${BRIEF.lostOpens} times or more on ${this.stageName(o)}`,
-      evidence: [`Per session (median): help opened ${plural(median(hits.map((h) => h.o.help)), "time")}, the map ${plural(median(hits.map((h) => h.o.map)), "time")}.`, this.after(hits)],
+      evidence: [`Per session (median): help opened ${plural(median(hits.map((h) => h.o.help)), "time")}, the map ${plural(median(hits.map((h) => h.o.map)), "time")}.`, ...this.wordsHeld(), this.after(hits)],
       place: this.place(o, this.commonPlace(hits)),
     };
   }

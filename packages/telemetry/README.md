@@ -50,11 +50,11 @@ Nothing a client sent reaches a committed file or a prompt unless it is a member
 
 1. Reads `state.json` and the private position, and decides where to read from. A private position one ahead of `state.json` means the last run's files never landed: that run is made again from its start.
 2. Walks the days from there, pages the source, sanitizes each batch, passes it through the per-play guard (`session.ts`: each first reach, first finish and boss attempt counts once per play) and folds it into its game's accumulator and trace. It stops at the first batch younger than the settle window and at the row budget.
-3. Writes every game that got a batch: `games/<id>.json` (`summarizeGame`) and `traces/<id>.json` (`mergeGameTraces`: the newest 60 plays of people and 12 scripted ones; a long play keeps its first 100 and last 500 events and says how many were cut). Probe batches go only to `probe.json` (`mergeProbes`).
+3. Writes every game that got a batch: `games/<id>.json` (`summarizeGame`) and `traces/<id>.json` (`mergeGameTraces`: the newest 60 plays of people and 12 scripted ones; a long play keeps its first 100 and last 500 events and says how many were cut). Probe batches go only to the probe file (`mergeProbes`).
 4. Rebuilds `index.json`, `lessons.json`, `LESSONS.md` and `calibration.json` from every game's file, and writes `state.json` last.
 5. With nothing new it writes nothing.
 
-`writeBriefs({ fs, dir, catalog })` (`brief/write.ts`) then writes `briefs/<id>.json` and `.md` for every game with findings, `briefs/index.json` and `BRIEFS.md`, and removes the brief of a game that has none left. The server calls both (`packages/server/src/telemetryExportRun.ts`) and holds every private write in an outbox until the files are pushed.
+`writeBriefs({ fs, dir, catalog })` (`brief/write.ts`) then writes `briefs/<id>.json` and `.md` for every game with findings, the index across games (`briefs/index.json` and its readable twin), and removes the brief of a game that has none left. The server calls both (`packages/server/src/telemetryExportRun.ts`) and holds every private write in an outbox until the files are pushed.
 
 The accumulator at the end of a game's file (`acc`) is the export's only memory of the game once raw batches expire. The fold is additive and order-free: counts, integer sums, log-spaced histograms and sparse grids, so batches in any order give the same file.
 

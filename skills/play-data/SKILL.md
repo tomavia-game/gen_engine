@@ -28,7 +28,7 @@ Take the first serious finding. A `quit` that names another finding is a result 
 **Reading a trace.** The finding lists the ids of its plays. In a play, `b[].ev` are the events in order and `t` is seconds since the page began, without time in the background:
 
 - `stage` and `stage_done`: an objective began or ended (`q` quest, `i` stage from 0, `k` type, `dt` seconds taken).
-- `stuck`: `dt` seconds without progress at tile `x,y` of area `a`; the guide pointed at `gx,gy` (in area `ga` when it is another one); `how` people moved, `mv` percent of the time they held a direction, `p` the buttons they pressed.
+- `stuck`: `dt` seconds without progress at tile `x,y` of area `a`; the guide's target was `gx,gy` (in area `ga` when it is another one; `gout` when it lay outside the area's grid). That is the simulation's target, where the marker goes. A trace never holds the words on the screen: the message director (`packages/runtime/src/ui/director.ts`) decides which show, and a game of text density `lean` or `bare` holds the where-line back until the player has stalled; `how` people moved, `mv` percent of the time they held a direction, `p` the buttons they pressed.
 - `fall`: a knock-down, `by` what. `boss`: one attempt, with the health (`hp`, percent) and `phase` it reached.
 - `help`, `ui`, `quit`, `end`, `fault`: panels opened, how the play ended, what broke.
 - `path` holds time, x, y in threes; `dmg` the health lost per source.

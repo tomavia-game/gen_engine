@@ -40,7 +40,7 @@ export function catalog(over: Partial<BriefCatalog> = {}): BriefCatalog {
   const reach = { ...talk, objective: "reach", ref: "fen", target: "fen", targetName: "Sedge Fen", targetPath: "regions[2]", text: "Reach the fen", path: "quests[3].stages[0]" };
   const fight = { ...talk, objective: "defeat", ref: "warden", target: "warden", targetName: "The Warden", targetPath: "bosses[0]", text: "Defeat the Warden", path: "quests[3].stages[2]" };
   return {
-    game: "gameabcd0001", version: 1, title: "The Fen Letters", view: "top", render: "2d", kind: "top", open: false, camera: "", difficulty: "standard", gen: 1, sim: 1,
+    game: "gameabcd0001", version: 1, title: "The Fen Letters", view: "top", render: "2d", kind: "top", open: false, camera: "", difficulty: "standard", density: "full", gen: 1, sim: 1,
     quests: { letters: { title: "Carry the letters", main: true, mission: "", path: "quests[3]", stages: [reach, talk, fight] } },
     regions: { fen: { name: "Sedge Fen", path: "regions[2]", difficulty: 2, layout: "top_overworld" }, keep: { name: "The Keep", path: "regions[4]", difficulty: 6, layout: "top_dungeon" } },
     areas: { fen: { region: "fen", w: 120, h: 80 }, keep: { region: "keep", w: 60, h: 60 } },

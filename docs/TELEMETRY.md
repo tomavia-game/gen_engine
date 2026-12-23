@@ -23,7 +23,7 @@ play page (packages/runtime/src/telemetry: collector, queue, transport)
 3. **Play data is a closed set.** Objective kinds and action names are checked against the vocabulary at the route. At the export every id is checked against the game version's own bundle (`sanitizeBatch`); what the game does not have is dropped. Briefs, issue bodies and lessons are written by code from those ids, fixed words and numbers. `packages/telemetry/src/aggregate/hostile.test.ts` proves it for every committed byte.
 4. **A count of people is a count of address-days.** The route marks a sender address's first play of a game on a UTC day; the files add those marks up. One person on three days counts three times. Every place that shows the number says so. The address itself is kept nowhere: only a counter under a keyed hash that changes every day and expires after two.
 5. **Scripted play is not people.** A browser driven by automation marks its batches `auto`. They have their own section in a game's file, are marked in traces and never count toward people, lessons or calibration.
-6. **Probe plays prove the path and count nowhere.** A batch marked `probe` goes only to `telemetry/probe.json`.
+6. **Probe plays prove the path and count nowhere.** A batch marked `probe` goes only to the probe file, never into a game's files.
 7. **A game's own data starts with its first play; what feeds prompts keeps its floors.** See "The floors".
 8. **Raw data is private and expires.** Raw batches live in the private table for 90 days. The committed files are the lasting record.
 9. **Play data belongs to a content epoch**: the versions of a game since its last publish that was not a controls save.
@@ -31,13 +31,15 @@ play page (packages/runtime/src/telemetry: collector, queue, transport)
 
 ## What is recorded
 
+The recorder reads the simulation: its state, its events, its guide's target and the player's inputs. It records no text. Which words reach the screen is the message director's decision (`packages/runtime/src/ui/director.ts`); a brief says from the game's own text density when the where-line is held back.
+
 Events, in order, with `t` in seconds since the page began (time in the background left out):
 
 | Event | What it says |
 |---|---|
 | `begin`, `end`, `quit`, `resume` | Play began; won or lost; the page was hidden or closed (`how`: `hidden`, `closed`) with the place, the objective and the seconds played; the player came back |
 | `stage`, `stage_done`, `quest_done`, `again`, `restart` | An objective became current, was finished (seconds taken, knock-downs, reading time); a quest was finished; an area or a mission was started again; the game was restarted |
-| `stuck` | A spell without progress: the tile, the objective, where the guide pointed (`gx`, `gy`, `ga`; the export marks a target outside the area's grid with `gout` and keeps the nearest tile inside), how the player moved (`idle`, `pushing`, `circling`, `far`, `wander`), the share of the time a direction was held (`mv`) and the buttons pressed most (`p`). The first after 45 seconds of play, then at doubling intervals; the open part of a spell is sent when the player leaves |
+| `stuck` | A spell without progress: the tile, the objective, the simulation's guide target, where the marker goes (`gx`, `gy`, `ga`; the export marks a target outside the area's grid with `gout` and keeps the nearest tile inside), how the player moved (`idle`, `pushing`, `circling`, `far`, `wander`), the share of the time a direction was held (`mv`) and the buttons pressed most (`p`). The first after 45 seconds of play, then at doubling intervals; the open part of a spell is sent when the player leaves |
 | `fall` | A knock-down: what caused it (`by`, an id from the game), the place and the objective |
 | `boss` | One attempt at a boss: how it ended, the health and phase reached |
 | `mission`, `help` | An open-world mission offered, started, passed, failed or given up, with the stage; the help panel opened |
@@ -78,16 +80,24 @@ The sender is the leftmost `X-Forwarded-For` entry, so a caller who talks to the
 `telemetry-export` runs every four hours, on a dated line pushed to `telemetry/export-request`, and by hand. One run:
 
 1. **Sends today's probe play through the site** (once a day; `telemetry:probe send`).
-2. **Exports.** Reads the batches that arrived since the last run and are older than the settle window (three minutes), checks each against its game's closed set, and writes:
-   - `telemetry/games/<id>.json`: the game's pooled numbers, from its first play;
-   - `telemetry/traces/<id>.json`: the newest 60 plays of people and 12 scripted ones, each with its events in order, its path, its totals, which batches are missing and how it ended;
-   - `telemetry/probe.json`: probe plays only;
-   - `telemetry/briefs/<id>.md` and `.json` for every game with findings, `telemetry/briefs/index.json` and `telemetry/BRIEFS.md` across games;
-   - `index.json`, `lessons.json`, `LESSONS.md`, `calibration.json` and `state.json`.
+2. **Exports.** Reads the batches that arrived since the last run and are older than the settle window (three minutes), checks each against its game's closed set, and writes the files below.
 3. **Commits `telemetry/`** in one commit.
 4. **Applies the private state** (the session guard, the live copy the servers read, the owner's documents) from an outbox, only after the commit is pushed. A run that fails before the push changes nothing private, so the next run reads the same batches again. A run that fails after it is repeated safely: the outbox is applied again in full.
 5. **Opens or updates issues** (`pnpm --filter @gen/telemetry issues`): one issue per game with a serious finding, found again by a marker in its body and never duplicated, its body the brief, labelled `play-data`; closed when the finding is gone.
-6. **Checks the probes** (`telemetry:probe check`): every probe play sent on an earlier day must be in `probe.json`. If one is missing, or today's could not be sent, the run fails.
+6. **Checks the probes** (`telemetry:probe check`): every probe play sent on an earlier day must be in the probe file. If one is missing, or today's could not be sent, the run fails.
+
+```
+telemetry/
+  games/<id>.json     one game's pooled numbers, from its first play
+  traces/<id>.json    the newest 60 plays of people and 12 scripted ones: each with its events in order,
+                      its path, its totals, which batches are missing and how it ended
+  briefs/<id>.md      what is wrong in the game, worst first; with <id>.json, only for games with findings
+  briefs/index.json   the worst finding of each game and trouble seen in several games
+  BRIEFS.md           the same index to read
+  probe.json          probe plays only
+  probe-sent.json     the probe plays the workflow sent, by day
+  index.json  lessons.json  LESSONS.md  calibration.json  state.json
+```
 
 The committed files name the day the export read to; the exact position is private. `state.json` and the private position are compared at the start of every run; a mismatch stops the run before it reads anything, and the workflow's `resume` input decides how to go on (`docs/OPERATIONS.md`).
 
@@ -130,8 +140,8 @@ After a release, in this order:
 
 1. `GET /api/health` answers `"telemetry": true` and has `telemetryCounts`.
 2. Push a dated line to `telemetry/export-request` on `main`, in a push of its own. The run sends a probe play through the site: its annotations say `batch 0: stored`, `repeat: batch 1 sent twice was recognised as a duplicate` and `counts: health counted the batches`.
-3. Wait five minutes and push another dated line. This run's export reads the probe: `telemetry/probe.json` holds a play with today's date, and the annotation says `today's probe <id> is in the export`.
-4. Open a published game with `?probe=1` added to its address, play for a minute and close the tab. After the next export the play is in `probe.json` and in no game's file. Without `?probe=1` the same play is in `telemetry/traces/<id>.json` and on `/play-data`.
+3. Wait five minutes and push another dated line. This run's export reads the probe: the probe file in `telemetry/` holds a play with today's date, and the annotation says `today's probe <id> is in the export`.
+4. Open a published game with `?probe=1` added to its address, play for a minute and close the tab. After the next export the play is in the probe file and in no game's file. Without `?probe=1` the same play is in the game's traces file and on `/play-data`.
 
 From then on the workflow fails loudly when a probe play sent on an earlier day never arrived.
 

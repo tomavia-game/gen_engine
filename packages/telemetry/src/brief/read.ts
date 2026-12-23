@@ -61,6 +61,7 @@ export const LAYOUT_READ: Record<string, string> = {
 const HOW = at(`${G}/how.ts`, "the how-to line under the instruction");
 const GUIDE = at(`${G}/index.ts`, "how the guide picks the step and its target (`computeGuide`, `stageTarget`)");
 const PLACES = at(`${G}/places.ts`, "where the guide finds things, the way between areas and the target it shows on the way (`Ctx`)");
+const WORDS = at("packages/runtime/src/ui/director.ts", "which words reach the screen and when (`Director`; the waits are `MESSAGE_POLICY` in `packages/spec/src/textStyle.ts`)");
 const STAGES = at(`${V}/dynamic/inject.ts`, "the check that plays each main stage from where it begins (`checkStages`)");
 const OPEN_PLAY = at(`${V}/dynamic/open/playtest.ts`, "the check that plays each mission (`playMission`)");
 const REACH = at("packages/worldgen/src/check/index.ts", "the check that everything placed in the world can be reached");
@@ -68,7 +69,7 @@ const TUNING = at("packages/spec/src/tuning.ts", "what a tier means in health, d
 const TELEMETRY_PAGE = at("packages/runtime/src/telemetry", "how the page records and sends a play");
 
 export const KIND_READ: Record<FindingKind, { all: readonly ReadEntry[]; regional: readonly ReadEntry[]; open: readonly ReadEntry[] }> = {
-  stall: { all: [GUIDE, PLACES, HOW, REACH], regional: [STAGES], open: [at(`${O}/missions/stages.ts`, "how a mission stage begins and what it puts in the world"), OPEN_PLAY] },
+  stall: { all: [GUIDE, PLACES, HOW, WORDS, REACH], regional: [STAGES], open: [at(`${O}/missions/stages.ts`, "how a mission stage begins and what it puts in the world"), OPEN_PLAY] },
   deaths: {
     all: [TUNING, at("packages/sim/src/combat/damage.ts", "how a hit becomes damage"), at("packages/sim/src/ai", "how enemies move and attack")],
     regional: [at(`${V}/dynamic/balance.ts`, "the balance pass that scales damage"), at(`${V}/fairness.ts`, "the static fairness checks")],
@@ -81,8 +82,8 @@ export const KIND_READ: Record<FindingKind, { all: readonly ReadEntry[]; regiona
   },
   mission: { all: [at(`${O}/missions/fails.ts`, "what fails a stage, and its timer"), at(`${O}/missions/stages.ts`, "how a stage begins, fails and is tried again")], regional: [], open: [OPEN_PLAY] },
   quit: { all: [GUIDE, PLACES, HOW], regional: [STAGES], open: [OPEN_PLAY] },
-  slow: { all: [GUIDE, PLACES, HOW], regional: [STAGES], open: [OPEN_PLAY] },
-  lost: { all: [GUIDE, HOW, at("packages/runtime/src/ui/objectives.ts", "how the target is shown on the screen")], regional: [], open: [at("packages/runtime/src/ui/open/Minimap.tsx", "the map's marker")] },
+  slow: { all: [GUIDE, PLACES, HOW, WORDS], regional: [STAGES], open: [OPEN_PLAY] },
+  lost: { all: [GUIDE, HOW, WORDS, at("packages/runtime/src/ui/objectives.ts", "how the target is shown on the screen")], regional: [], open: [at("packages/runtime/src/ui/open/Minimap.tsx", "the map's marker")] },
   first_minute: {
     all: [at("packages/runtime/src/player/controller.ts", "loading, starting and the renderer choice"), at("packages/runtime/src/ui/screens", "the title and intro screens"), at(`${V}/dynamic/opening.ts`, "the check of a game's opening")],
     regional: [], open: [],

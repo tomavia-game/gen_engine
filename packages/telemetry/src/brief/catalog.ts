@@ -1,5 +1,5 @@
 import {
-  Button, controlActions, controlKind, telemetryKindOf, type GameSpec, type TelemetryKind,
+  Button, controlActions, controlKind, telemetryKindOf, textStyleOf, type GameSpec, type TelemetryKind, type TextDensity,
 } from "@gen/spec";
 import { dict, getOwn } from "../aggregate/util";
 import { safeId } from "./text";
@@ -58,6 +58,7 @@ export interface BriefCatalog {
   open: boolean;
   camera: string;
   difficulty: "relaxed" | "standard" | "tough";
+  density: TextDensity;
   gen: number;
   sim: number;
   quests: Record<string, CatalogQuest>;
@@ -188,7 +189,7 @@ export function briefCatalog(spec: GameSpec, extra: CatalogExtra): BriefCatalog 
   return {
     game: extra.game, version: extra.version, title: spec.meta.title, view: spec.meta.view, render: spec.meta.render,
     kind: telemetryKindOf(spec), open: !!spec.open, camera: spec.meta.camera ?? (spec.open ? "overhead" : ""),
-    difficulty: spec.meta.difficulty, gen: spec.meta.gen ?? 1, sim: spec.meta.sim ?? 1,
+    difficulty: spec.meta.difficulty, density: textStyleOf(spec).density, gen: spec.meta.gen ?? 1, sim: spec.meta.sim ?? 1,
     quests: questsOf(spec, things), regions, areas, sources: sourcesOf(spec), weapons: playerWeapons(spec), vehicles,
     actions: actionsOf(spec), bot: extra.bot ?? null,
   };
