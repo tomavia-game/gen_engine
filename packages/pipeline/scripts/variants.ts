@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AssetManifest } from "@gen/spec";
 import { buildSet } from "../src/variants/build";
-import { listSets, REPO_ROOT, repoFiles } from "../src/variants/files";
-import { loadSet, SetError, variantGameId } from "../src/variants/set";
+import { REPO_ROOT, repoFiles } from "../src/variants/files";
+import { listSets, loadSet, SetError, variantGameId } from "../src/variants/set";
 
 const args = process.argv.slice(2);
 const option = (name: string): string | undefined => {

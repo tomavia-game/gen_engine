@@ -262,3 +262,17 @@ export function readBuilt(set: VariantSet, key: string, read: ReadRepo): { built
   const bundle: GameBundle = { spec: parseSpec(built.spec), assets: JSON.parse(assetsText) as ResolvedAssets, balance: built.balance, ...(built.human ? { human: built.human } : {}) };
   return { built, bundle };
 }
+
+export interface SetFolder {
+  read: ReadRepo;
+  list(dir: string): string[];
+}
+
+export function listSets(files: SetFolder): string[] {
+  return files.list("variants").filter((name) => SET_ID.test(name) && files.read(`${setDir(name)}/set.json`) !== null);
+}
+
+export function setsNamed(names: string[] | "all", files: SetFolder): VariantSet[] {
+  if (names === "all") return listSets(files).map((id) => loadSet(id, files.read)).filter((s) => !s.example);
+  return [...new Set(names)].map((id) => loadSet(id, files.read));
+}

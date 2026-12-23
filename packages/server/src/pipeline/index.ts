@@ -3,6 +3,8 @@ import type { CheckNotes, GameBundle, ReferenceCard, RunIntake, RunPipeline, Run
 import type { Config } from "../config";
 import { fakeBuildReference, fakeReverify, fakeCheckNotes, fakeRunIntake, fakeRunPipeline, fakeRunPlan, fakeRunRevision } from "./fake";
 
+export { variantSets } from "@gen/pipeline";
+
 export interface PipelineImpl {
   name: "real" | "fake";
   runIntake: RunIntake;

@@ -1,6 +1,8 @@
-import { repoFiles, setsNamed } from "@gen/pipeline/variants/files";
-import { SET_ID, SetError } from "@gen/pipeline/variants/set";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { loadConfig } from "../src/config";
+import { variantSets } from "../src/pipeline";
 import { createStorage } from "../src/storage";
 import { publishVariants, unpublishVariants, type VariantOutcome } from "../src/variants/publish";
 
@@ -18,7 +20,12 @@ const flag = (name: string): boolean => {
 };
 const apply = flag("--apply");
 const examples = flag("--examples");
-const files = repoFiles(option("--root"));
+const { SET_ID, SetError, setsNamed } = variantSets;
+const root = option("--root") ?? resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+const files: variantSets.SetFolder = {
+  read: (p) => (existsSync(join(root, p)) ? readFileSync(join(root, p), "utf8") : null),
+  list: (dir) => (existsSync(join(root, dir)) ? readdirSync(join(root, dir)).sort() : []),
+};
 const [command, ...names] = args;
 
 if ((command !== "publish" && command !== "unpublish") || !names.length || names.some((n) => n !== "all" && !SET_ID.test(n)) || (command === "unpublish" && names.includes("all"))) {

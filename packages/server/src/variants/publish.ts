@@ -1,7 +1,7 @@
 import type { GameBundle, VariantMark } from "@gen/spec";
-import { markOf, readBuilt, reportPath, SetError, variantGameId, variantInput, variantTitle, type BuildReport, type ReadRepo, type VariantSet } from "@gen/pipeline/variants/set";
 import { updateGame } from "../games";
 import { assetKey, versionKeys } from "../keys";
+import { variantSets } from "../pipeline";
 import { publishVersion } from "../publish";
 import type { Storage, StoredGame } from "../storage/types";
 import { variantGames } from "./list";
@@ -18,6 +18,9 @@ export interface VariantOutcome {
 }
 
 type Deps = { storage: Storage };
+type VariantSet = variantSets.VariantSet;
+type ReadRepo = variantSets.ReadRepo;
+const { markOf, readBuilt, reportPath, SetError, variantGameId, variantInput, variantTitle } = variantSets;
 
 function comparable(bundle: GameBundle): string {
   const human = bundle.human ? { ...(bundle.human as unknown as Record<string, unknown>) } : undefined;
@@ -29,7 +32,7 @@ const sameMark = (a: VariantMark | undefined, b: VariantMark) => JSON.stringify(
 
 function whyNotBuilt(set: VariantSet, key: string, read: ReadRepo): string {
   try {
-    const report = JSON.parse(read(reportPath(set.id)) ?? "null") as BuildReport | null;
+    const report = JSON.parse(read(reportPath(set.id)) ?? "null") as variantSets.BuildReport | null;
     const row = report?.rows?.find((r) => r.key === key);
     if (row && row.outcome !== "proved") return `the build did not prove it${row.codes?.length ? ` [${row.codes.join(", ")}]` : ""}${row.notes[0] ? `: ${row.notes[0].slice(0, 160)}` : ""}`;
   } catch {

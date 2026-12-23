@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { AssetManifest, GameBundle } from "@gen/spec";
 import { buildSet, UNJUDGED, withArt } from "./build";
-import { REPO_ROOT, listSets, setsNamed } from "./files";
-import { assetsPath, builtPath, parseSet, readBuilt, reportPath, variantGameId, variantInput, type BuildReport, type BuiltVariant } from "./set";
+import { REPO_ROOT } from "./files";
+import { assetsPath, builtPath, listSets, parseSet, readBuilt, reportPath, setsNamed, variantGameId, variantInput, type BuildReport, type BuiltVariant } from "./set";
 import { memoryFiles, passingVerify } from "./testing";
 
 const manifest = JSON.parse(readFileSync(join(REPO_ROOT, "library/manifest.json"), "utf8")) as AssetManifest;
