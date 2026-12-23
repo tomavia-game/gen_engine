@@ -27,7 +27,7 @@
  * stored `<boss>.hp|damage` is not measured twice: the fresh numbers are unbiased, the
  * bias goes back on after, and a second re-balance gives the same balance.
  */
-import { parseSpec, SIM_BOSS_BODY, SIM_DEFEND, SIM_DRIVE_FLOOR, SIM_ESCAPE_ALIVE, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
+import { parseSpec, SIM_BOSS_BODY, SIM_DEFEND, SIM_DRIVE_FLOOR, SIM_ESCAPE_ALIVE, SIM_GUARD_VIEW, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
 import { runVerify } from "./adapters/verify";
 import { playCalibration } from "./calibration";
 import { budgetOf } from "./util/budget";
@@ -268,6 +268,7 @@ export const SIM_CHANGES: SimChange[] = [
   { v: SIM_DRIVE_FLOOR, for: drivesOnLand, line: "Every land vehicle you drive is now faster than running, and the vehicle your next step names is the one the Interact key takes." },
   { v: SIM_ESCAPE_ALIVE, for: (spec) => !!spec.open?.wanted, line: "Getting knocked out or arrested while losing the law no longer counts as getting away: the step starts again with the stars you had." },
   { v: SIM_DEFEND, for: hasDefendStep, line: "What a defend step has you guard is now sturdier, and attackers head for it until you come close." },
+  { v: SIM_GUARD_VIEW, for: (spec) => !spec.open && spec.enemies.some((e) => e.archetype === "guard"), line: "Guards now see only where they look, and turn: the light on the floor shows their view, and you can pass behind them." },
 ];
 
 /** The lines of one version, for a report or a test. */

@@ -1967,3 +1967,13 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** generator version 3 (`GEN_PEOPLE_AT`): the person joins the landmark's beat, unless a key door, a gated door, a puzzle or a boss lies on the way there. The beat left empty stays a calm place.
 - **Check:** `people.test.ts` (over 40 tiles as published, under 4 at version 3; a key door, a puzzle or a boss between keeps the person before it); `packages/pipeline/src/compile/hotel-w4-c.test.ts` (the bot could not reach a person moved past a puzzle); `away` in `checkWorld`, reported as the warning `world.check`.
 - **Rule:** where the spec names a place for a person, the world puts them there; where it cannot, the check says so.
+
+### #308: a stealth game with nothing to sneak past
+
+- **Seen in:** The Lantern Girl (`docs/study/2026-12-23/museum-night.md`). Fixed here for guards only; see "Not fixed here".
+- **Symptom:** the game asks the player to slip past guards, but a guard never turned, showed nothing of what it saw, and noticed a thief behind its back sooner than one in front of it.
+- **Root cause:** `guard` (`packages/sim/src/ai/archetypes/guard.ts`) noticed anyone in a circle round its post with a clear line. Facing was never read, and nothing turned an idle guard, so there was no moment and no side to choose.
+- **Fix:** simulation version 4 (`SIM_GUARD_VIEW`), regional games: a guard sees in a cone cut by walls, hears within a small radius, and turns between the open ways round its post on a fixed rhythm (`ai/looks.ts`, `ai/sight.ts`, numbers in `GUARD_VIEW`). `EntityView.sight` carries the view and both renderers draw it on the floor. Stored games keep the circle.
+- **Check:** `packages/sim/src/ai/sight.test.ts` (behind the back, across the view, the turning rhythm, and the recorded state of two stored games at version 3 and without one); `stealth.nothing_to_pass` in `packages/verify/src/stealth.ts`, a warning when no guard's turning view reaches the way between story steps. It does not fire on The Lantern Girl: two garden guards and the gallery guard reach the way. No guard on the roof does, and the vault has none.
+- **Not fixed here:** the calm pass cuts the cameras (`turret`) from a game without fighting, and the text goes on promising cameras, torches and beams; both belong to other streams. The one laser still stands beside its corridor: `planHosts` (`packages/worldgen/src/hosts.ts`) sets only a gated door across a way, and any other object on free floor near its host.
+- **Rule:** an enemy the player is asked to avoid must have a side it does not see, a moment it looks away, and a view the player can read.

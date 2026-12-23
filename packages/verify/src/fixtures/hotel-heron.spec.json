@@ -12,7 +12,7 @@
   "minutes": 15,
   "difficulty": "relaxed",
   "gen": 3,
-  "sim": 3
+  "sim": 4
  },
  "brief": {
   "loop": "Search rooms for clues, sneak past watchful staff and hazards, then show each clue to the guest it exposes and hear the truth.",

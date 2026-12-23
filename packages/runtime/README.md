@@ -12,7 +12,7 @@ The browser player. `GamePlayer` takes a spec, resolved assets and balance multi
 | Folder | Holds |
 |---|---|
 | `src/player/` | Shell and loop (`controller.ts`, `loop.ts` fixed step with interpolation), HUD store, screenshots |
-| `src/render2d/` | PixiJS renderer: terrain contours and surfaces, sky and parallax, lighting, entities, telegraphs, particles, weather, post-process treatments, decor planning |
+| `src/render2d/` | PixiJS renderer: terrain contours and surfaces, sky and parallax, lighting, entities, telegraphs, a guard's view on the floor (`sight.ts`; `EntityView.sight`, amber when calm, red when it has noticed you; the 3D renderer's twin is `src/render3d/sight.ts`, the shared shape `src/presentation/sight.ts`), particles, weather, post-process treatments, decor planning |
 | `src/assets/` | Slot resolution, texture loading, hue recolouring, placeholders, biome fallbacks |
 | `src/ui/` | HUD, menus, dialogue, touch controls, six themes |
 | `src/input/` | Keyboard and mouse, gamepad, touch stick, bindings |

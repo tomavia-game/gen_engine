@@ -34,6 +34,7 @@ import { runStatic } from "../static";
 import { sparseAreas } from "../ramp";
 import { mechanicMessage, worldEnemyHits } from "../mechanics";
 import { forEachActionList } from "../view";
+import { stealthIssue } from "../stealth";
 
 /** A shortfall is fixed by lowering the count only when at least this share of the need exists at that point. */
 export const LOWER_MIN_SHARE = 0.5;
@@ -196,6 +197,8 @@ export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix:
     const m = mechanicMessage(h);
     issues.push(issue("text.promise_unkept", h.path, `${tag}${m.message}`, m.hint));
   }
+  const pass = stealthIssue(spec, world);
+  if (pass) issues.push(issue("stealth.nothing_to_pass", "regions", `${tag}${pass.message}`, pass.hint));
   // Combat regions that are nearly empty for their size (#19).
   for (const sp of sparseAreas(spec, world)) {
     issues.push(issue("world.sparse_region", `regions[${sp.region}]`,
