@@ -304,7 +304,7 @@ export class Planner {
       const r = ex.rect;
       if (sp.x < r.x - 1 || sp.x > r.x + r.w + 1 || sp.y < r.y - 1 || sp.y > r.y + r.h + 1) continue;
       const mem = this.g.d.areas[area]?.objs[sp.uid];
-      if (mem?.unlocked || mem?.open || gateOpen(this.g, gate)) continue;
+      if (mem?.unlocked || mem?.open || this.c.gateOpen(gate)) continue;
       return gate;
     }
     return null;
@@ -486,7 +486,7 @@ export class Planner {
     const label = definite(name);
     if (this.guiding) {
       const gate = (e?.obj?.gate as GateSpec | null | undefined) ?? this.k.gateOf(p.spawn);
-      if (gate && gate.kind !== "clear" && !gateOpen(this.g, gate, e)) {
+      if (gate && gate.kind !== "clear" && !this.c.gateOpen(gate, e)) {
         const fix = this.need(gate, label);
         if (fix) return fix;
       }
@@ -560,6 +560,18 @@ export class Planner {
     return this.go({ text: sentence(`Reach ${name} ${where}`), reason: "", spot: { area: lm.area, x: lm.x, y, label: name } });
   }
 
+  private copies(item: string): { loose: Entity[]; spots: Placement[] } {
+    const c = this.c;
+    const alive = (this.k.itemSpots.get(item) ?? []).filter((p) => c.alive(p));
+    const lying = (this.g.d.state.entities as Entity[]).filter((e) => e.kind === "pickup" && e.ref === item && !e.gone && e.alive);
+    const within = (later: boolean) => ({
+      loose: lying.filter((e) => c.canGet(c.area, { x: e.x, y: this.g.side ? e.y - e.h / 2 : e.y }, "pickup", later)),
+      spots: alive.filter((p) => c.canGet(p.area, c.pos(p), p.type, later)),
+    });
+    const now = within(false);
+    return now.loose.length || now.spots.length ? now : within(true);
+  }
+
   /** Get n of an item (counting what is held): pickups and containers first, then people, shops, quests, foes and rules. */
   acquire(item: string, n: number): Plan | null {
     const k = this.k;
@@ -569,15 +581,14 @@ export class Planner {
     // Loose copies lying here (drops included).
     let loose: { id: number; x: number; y: number } | undefined;
     let ld = Infinity;
-    for (const e of this.g.d.state.entities as Entity[]) {
-      if (e.kind !== "pickup" || e.ref !== item || e.gone || !e.alive) continue;
+    const { loose: lying, spots } = this.copies(item);
+    for (const e of lying) {
       const d = Math.hypot(e.x - c.px, e.y - c.py);
       if (d < ld) {
         ld = d;
         loose = { id: e.id, x: e.x, y: this.g.side ? e.y - e.h / 2 : e.y };
       }
     }
-    const spots = (k.itemSpots.get(item) ?? []).filter((p) => c.alive(p));
     const p = loose ? undefined : c.nearest(spots);
     if (loose || (p && (p.type === "pickup" || p.spawn.kind === "pickup"))) {
       const area = loose ? c.area : p!.area;
@@ -585,7 +596,7 @@ export class Planner {
       const region = c.regionAt(area, at);
       // Copies in the same region: live ones here (drops included), spawns in its other areas.
       let sameRegion = spots.filter((q) => q.area !== c.area && c.regionOfPlacement(q) === region).length;
-      if (region === c.region) for (const e of this.g.d.state.entities as Entity[]) if (e.kind === "pickup" && e.ref === item && e.alive && !e.gone && c.regionAt(c.area, e) === region) sameRegion++;
+      if (region === c.region) for (const e of lying) if (c.regionAt(c.area, e) === region) sameRegion++;
       const there = c.where(area, at);
       const text = need === 1 ? `Pick up ${one} ${there}` : sameRegion >= need ? `Collect ${need} more ${itemPlural(k, item)} ${there}` : `Collect ${need} more ${itemPlural(k, item)}. ${thereAre(sameRegion)} ${there}`;
       const spot: Spot = loose ? { area, x: loose.x, y: loose.y, entity: loose.id, label: one } : this.spot(p!, one);
@@ -598,7 +609,7 @@ export class Planner {
       const name = k.objectName(p);
       if (this.guiding) {
         const gate = (e?.obj?.gate as GateSpec | null | undefined) ?? k.gateOf(p.spawn);
-        if (gate && gate.kind !== "clear" && !gateOpen(this.g, gate, e)) {
+        if (gate && gate.kind !== "clear" && !c.gateOpen(gate, e)) {
           const fix = this.need(gate, definite(name));
           if (fix) return fix;
         }
@@ -683,12 +694,13 @@ export class Planner {
   }
 
   setFlag(flag: string): Plan | null {
-    if (this.g.d.state.flags[flag]) return null;
+    if (this.g.d.state.flags[flag] && !this.c.loose(flag)) return null;
     const k = this.k;
     const spots = (k.flagSpots.get(flag) ?? []).filter((p) => this.c.alive(p));
     const p = this.c.nearest(spots);
     if (p) {
       const name = definite(k.objectName(p));
+      if (p.type === "pressure_plate" && this.c.plateRule) return this.holdPlate(p, name);
       let text: string;
       if (p.type === "pressure_plate") {
         const block = (this.g.world.areas[p.area]?.spawns ?? []).some((s) => k.typeOf(s) === "push_block");
@@ -717,6 +729,21 @@ export class Planner {
       if (plan) return plan;
     }
     return null;
+  }
+
+  private holdPlate(plate: Placement, name: string): Plan | null {
+    const c = this.c;
+    const at = c.pos(plate);
+    const block = c.blockFor(plate);
+    if (!block) return this.go(this.withHow({ text: sentence(`Stand on ${name} ${c.where(plate.area, at)}`), reason: "", spot: this.spot(plate, name) }, "step:stand", name));
+    const what = this.g.spec.open ? "the block" : definite(this.k.objectName(block));
+    const from = c.pos(block);
+    const dx = Math.floor(at.x) - Math.floor(from.x);
+    const dy = this.g.side ? 0 : Math.floor(at.y) - Math.floor(from.y);
+    const ways = this.g.side ? [dx < 0 ? "left" : dx > 0 ? "right" : ""] : [dy < 0 ? "north" : dy > 0 ? "south" : "", dx < 0 ? "west" : dx > 0 ? "east" : ""];
+    const way = c.entity(block) && !this.g.spec.open ? ways.join("") : "";
+    const text = sentence(`Push ${what} ${way ? `${way} ` : ""}onto ${name} ${c.where(plate.area, at)}`);
+    return this.go(this.withHow({ text, reason: "", spot: this.spot(block, what) }, "step:push", what));
   }
 
   /** Finish a quest: its current stage when active, else whatever starts it. */
@@ -924,7 +951,7 @@ export class Planner {
     const k = this.k;
     const c = this.c;
     const left = Math.max(1, o.n - progress);
-    const spots = (k.itemSpots.get(o.ref) ?? []).filter((p) => c.alive(p));
+    const { spots } = this.copies(o.ref);
     const byRegion = new Map<string, number>();
     for (const p of spots) byRegion.set(c.regionOfPlacement(p), (byRegion.get(c.regionOfPlacement(p)) ?? 0) + 1);
     const nearest = c.nearest(spots);

@@ -47,6 +47,7 @@ export class Knowledge {
 
   /** Spawns by ref (npc, enemy, boss and item ids, spec object ids, and object types for generated objects). */
   readonly byRef = new Map<string, Placement[]>();
+  readonly pushBlocks = new Map<string, Placement[]>();
   /** Spawns that hand out an item: pickups, chests, breakables. */
   readonly itemSpots = new Map<string, Placement[]>();
   /** Objects that set a flag: switches, plates, torches. */
@@ -90,6 +91,7 @@ export class Knowledge {
         const type = this.typeOf(s);
         const p: Placement = { area: id, spawn: s, type };
         push(this.byRef, s.ref, p);
+        if (type === "push_block") push(this.pushBlocks, id, p);
         if (s.objectType && s.objectType !== s.ref) push(this.byRef, s.objectType, p);
         if (s.kind === "pickup") push(this.itemSpots, s.ref, p);
         else if (s.kind === "object") {

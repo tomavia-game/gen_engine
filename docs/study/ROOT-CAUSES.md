@@ -1941,11 +1941,21 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Rule:** what a game needs once lies in one place, and that place is reached before the gate it opens.
 - **Not covered:** on the study's seed the version 3 build is not won by the bots: they solve the statue puzzle, then die six times in the spike room on the only way to the card (the stored build loses four lives there and gets through). With that room's spikes removed the same build is won, so the placement is sound and the room is too hard for them.
 
-### #299: a Golden Scarab sealed behind blocks an unarmed hero cannot break (world part)
+### #299: a Golden Scarab sealed behind blocks an unarmed hero cannot break
 
 - **Seen in:** The Scribe and the Sun (`docs/study/2026-12-23/bundles/pharaoh-tiles.json`), the scarab at 56,39 in the first region; area world generation
 - **Symptom:** a quest item lies inside a square of blocks; the hero's reed pen is no weapon and nothing in the game breaks them.
-- **Root cause:** `hideTrail` (`top/overworld.ts`) and the secret side rooms (`top/dungeon.ts`) sealed every secret with `Tile.Breakable` whatever the hero holds, and the world check walks through breakable tiles. Spare scarabs elsewhere kept the count right, so no count check spoke.
-- **Fix:** `opensSecrets` (`packages/worldgen/src/breaking.ts`), from generator version 3 (`GEN_OPEN_SECRETS`): a hero whose starting kit breaks nothing gets a passable screen of bushes or hangings.
-- **Check:** `world.item_sealed` (`packages/verify/src/placement.ts`; `placement.test.ts`), `packages/worldgen/src/single.test.ts`.
-- **Rule:** a barrier is only a secret for a hero who can open it; reach is asked for this hero, not for heroes in general.
+- **Root cause:** `hideTrail` (`top/overworld.ts`) and the secret side rooms (`top/dungeon.ts`) sealed every secret with `Tile.Breakable` whatever the hero holds, and the world check walks through breakable tiles. Spare scarabs elsewhere kept the count right, so no count check spoke. The guide (`acquire` in `packages/sim/src/guide/plan.ts`) then took the nearest loose copy by straight distance, without asking whether the player can get to it, and before any chest.
+- **Fix:** `opensSecrets` (`packages/worldgen/src/breaking.ts`), from generator version 3 (`GEN_OPEN_SECRETS`): a hero whose starting kit breaks nothing gets a passable screen of bushes or hangings. For worlds that hold a sealed copy, from simulation version 4 (`SIM_GUIDE_REACH`): `Planner.copies` drops the copies this hero cannot reach now (`guide/reach.ts`; blocks are walls unless `playerBreaks` in `combat/weapons.ts` says a weapon in hand breaks them), so the guide names the nearest chest instead.
+- **Check:** `world.item_sealed` (`packages/verify/src/placement.ts`; `placement.test.ts`), `packages/worldgen/src/single.test.ts`; for the guide `packages/sim/src/guide/reach.test.ts` (which also fires every weapon kind at a block and compares it with `playerBreaks`) and the stored Sand Gate in `packages/verify/src/guide-stored.test.ts`.
+- **Rule:** a barrier is only a secret for a hero who can open it; reach is asked for this hero, not for heroes in general. The guide marks only what the player can get to now.
+
+### #181: the guide marks the plate, not the block, and moves on while the player stands on it
+
+- **Seen in:** `drowned-archive` (round B, the Upper Stacks), `museum-night` (round F, the Lower Vault: plate 23.5,17.5, block 28.5,21.5); the guide
+- **Symptom:** "Push the block onto the pressure plate" with the marker on the plate. Standing there opens the door and shows the next step; walking off to it shuts the door and brings the first step back, without end.
+- **Root cause:** `setFlag` in `packages/sim/src/guide/plan.ts` wrote the words for the block but took the plate as the spot, and the plate's flag as the end of the step. The flag is set while anything stands on the plate, the player included.
+- **Fix:** from simulation version 4 (`SIM_PLATE_BLOCK`): the block that can be pushed to that plate is the target, the line says which way ("Push the block northwest onto ..."), and for the guide the flag counts only once a block lies on the plate (`blockFor` and `loose` in `guide/places.ts`). The plate and its door play as before.
+- **Check:** `packages/sim/src/guide/plate-block.test.ts`; both stored games in `packages/verify/src/guide-stored.test.ts`, which also holds what the guide of three stored games says below version 4 to recorded hashes.
+- **Rule:** a step is done when its effect lasts without the player, and the marker is on the thing the player has to act on.
+- **Not covered:** a plate no block can reach still sends the guide back and forth, because the door really does shut behind the player.

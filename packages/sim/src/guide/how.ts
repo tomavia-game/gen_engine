@@ -44,6 +44,8 @@ const STEPS: Record<string, HowGuide> = {
   "step:open": () => "Stand next to it and press {interact} to open it.",
   "step:break": ({ g }) => `${attackWords(g)} until it breaks.`,
   "step:use": () => "Stand next to it and press {interact}.",
+  "step:push": () => "Walk up against it and keep walking to push it one step at a time.",
+  "step:stand": () => "Walk onto it and stand there.",
   "step:fight": fight,
   "step:mine": () => "Stand next to it and hit it with {attack}. The best tool you carry is used for you.",
   "step:craft": ({ name }) => `Press {craft} to open crafting, pick ${name || "the recipe"} and make it.`,

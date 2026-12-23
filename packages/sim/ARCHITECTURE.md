@@ -964,6 +964,30 @@ and no spec id ever reaches a sentence.
   names the wave region and points at the wave room until a wave runs. When a
   shut way cannot be opened the step is dropped and the next source is tried; with nothing at
   all the guide falls back to the stage's own instruction.
+- **Plates and blocks** (from simulation version 4, `SIM_PLATE_BLOCK`). A plate's
+  flag is set while anything stands on it, so the flag alone does not say the
+  way will stay open. `Ctx.blockFor` (`guide/places.ts`) picks the nearest block
+  that pushes can bring to the plate and that does not lie on another plate
+  (`blockReaches` in `objects/index.ts`, the same search that sends a stuck block
+  home). While there is one, the step is "Push the block northwest onto ..."
+  with the marker on the block, and a flag held down without a block counts as
+  not set for the guide (`Ctx.loose`, read by `Ctx.gateOpen`, `doorState` and
+  `setFlag`). The plate and the door themselves work as before. A plate no block
+  can reach is "Stand on ...", marked itself, and done when its flag is set; its
+  door shuts behind the player who steps off, so the guide can go back and forth
+  there: such a plate must not be the only way to anything.
+- **What can be got** (from simulation version 4, `SIM_GUIDE_REACH`; regional
+  games). `Planner.copies` keeps only the loose copies, chests and crates the
+  player can get to now: `guide/reach.ts` floods the area from the player (another
+  area from where they arrive) through doors, locked ones included, since the
+  planner works back through those. Blocks are walls unless
+  `playerBreaks` (`combat/weapons.ts`: each weapon kind says what it `leaves`)
+  says otherwise, water and pits unless the player swims or dashes, and a pickup
+  counts as reached from as far as it flies to the player (`pickupPull`). When
+  nothing is left the search runs again with water and pits open, because an
+  ability may still come; an item walled in by blocks is never marked, and the
+  item's other sources follow. The flood is kept per area and redone when a tile
+  breaks, the player's means change or they stand outside what it reached.
 - **Refresh** (`guide/index.ts`): `refreshGuide` runs at the end of every step.
   Per tick it only moves entity targets and counts the no-progress timer. It
   recomputes instructions, quest targets and the guide when `d.guideDirty` is
