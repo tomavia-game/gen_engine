@@ -70,6 +70,13 @@ for (const size of sizes) {
       await page.goto(`${page0}?${SCENES[scene] ?? scene}&hud=${kit}&bare=1${size === "phone" ? "&kind=touch" : ""}`);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(1100);
+      await page.evaluate(() => {
+        for (const a of document.getAnimations()) {
+          if (a.effect?.getComputedTiming().iterations !== Infinity) continue;
+          a.currentTime = 0;
+          a.pause();
+        }
+      });
       const file = join(out, "shots", `${scene}_${size}_${kit}.png`);
       await page.screenshot({ path: file });
       tiles.push({ kit, file });
