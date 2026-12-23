@@ -73,6 +73,7 @@ export class Notices {
   rules: Record<Lane, LaneRule> = LANES;
   gate: ((lane: Lane, input: NoticeInput) => NoticeInput | null) | null = null;
   briefing = true;
+  settleOnHold = false;
   private lastMode: SimState["mode"] | null = null;
   private briefedAt = -Infinity;
   version = 0;
@@ -121,6 +122,7 @@ export class Notices {
     const at = this.holds[lane];
     if (held && at === undefined) {
       this.holds[lane] = t;
+      if (this.settleOnHold) this.settle(lane, t);
     } else if (!held && at !== undefined) {
       const d = t - at;
       delete this.holds[lane];
@@ -131,6 +133,20 @@ export class Notices {
       this.promote(lane);
       this.changed();
     }
+  }
+
+  private settle(lane: Lane, t: number): void {
+    const rule = this.rules[lane];
+    const stay: Notice[] = [];
+    const back: Notice[] = [];
+    for (const n of this.shown[lane]) {
+      if (n.kind === "briefing") stay.push(n);
+      else if (t - n.shownAt < (n.minMs ?? rule.min)) back.push(n);
+    }
+    if (stay.length === this.shown[lane].length) return;
+    this.shown[lane] = stay;
+    this.queued[lane].unshift(...back);
+    this.changed();
   }
 
   private syncHintHold(): void {

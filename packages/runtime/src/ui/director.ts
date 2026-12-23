@@ -167,6 +167,7 @@ export class Director {
     if (!init.notices) this.notices.cardsHoldHints = !!init.spec.open || !this.full;
     if (!this.full) {
       this.notices.briefing = this.policy.briefing;
+      this.notices.settleOnHold = true;
       this.notices.rules = { ...LANES, minor: { ...LANES.minor, visible: this.policy.toasts } };
       this.notices.gate = (lane, input) => this.admit(lane, input);
     }
@@ -194,6 +195,10 @@ export class Director {
     }
     const rank = rankOf(lane, input, key);
     if (rank === "ambient" && !this.policy.ambient) return this.drop("ambient");
+    if (lane === "bark") {
+      this.stats.shown++;
+      return input;
+    }
     const counts = rank === "feedback" && input.format !== "pickup" && !key.startsWith("race:") && key !== "checkpoint";
     const repeatKey = `${lane}:${norm(input.title)}`;
     if (counts && (this.seen.get(repeatKey) ?? 0) >= this.policy.repeat) return this.drop("repeat");
@@ -271,6 +276,7 @@ export class Director {
         out.push({ ...e, sub: "" });
         continue;
       }
+      if (e.t === "hint" && e.about === "guide") continue;
       if (e.t === "hint" && isLesson(e.about)) {
         this.hold(e.about, e.text, t);
         continue;

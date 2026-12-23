@@ -28,6 +28,12 @@ describe("brief tracker lines", () => {
     expect(briefLine(fox, "")).toBe("");
   });
 
+  it("drops a countdown the timer already shows", () => {
+    expect(briefLine(fox, "Drive the fare to the marked stop before 41 seconds run out.")).toBe("Drive the fare to the marked stop");
+    expect(briefLine(fox, "Get back on the Scooter within 9 seconds.")).toBe("Get back on the Scooter");
+    expect(briefLine(fox, "Survive for 60 seconds.")).toBe("Survive for 60 seconds");
+  });
+
   it("does not cut a place name out of an item's or a person's name", () => {
     const spec = FIXTURES.top_lanternfox!;
     const region = spec.regions[0]!.name;

@@ -131,6 +131,29 @@ describe("director: budget", () => {
     expect(r.d.stats.dropped.budget).toBe(12 - MESSAGE_POLICY.lean.burst);
   });
 
+  it("a boss's line costs nothing in lean and is not shown in bare", () => {
+    const boss = top.bosses[0]!;
+    const phase: SimEvent = { t: "boss", ref: boss.id, state: "phase", phase: 1, bark: "Mind the left hand." } as SimEvent;
+    const lean = rig(top, "lean");
+    lean.run(0, Array.from({ length: 12 }, (_, i) => toast(`Thing ${i}`)));
+    const spent = lean.d.stats.dropped.budget;
+    lean.run(0, [phase]);
+    expect(lean.titles("bark")).toEqual(["Mind the left hand."]);
+    expect(lean.d.stats.dropped.budget).toBe(spent);
+    const bare = rig(top, "bare");
+    bare.run(0, [phase]);
+    expect(bare.titles("bark")).toEqual([]);
+  });
+
+  it("drops the simulation's own restated guide line: the stall line is the director's", () => {
+    for (const density of ["lean", "bare"] as const) {
+      const r = rig(top, density);
+      r.run(1, [{ t: "hint", about: "guide", text: "Talk to Sedge on the Marsh Road. Take the east exit from Lowmarsh Village." }]);
+      expect(r.titles("hint")).toEqual([]);
+      expect(r.screen().hint).toBeNull();
+    }
+  });
+
   it("shows fewer toasts at once as the density drops", () => {
     for (const density of ["full", "lean", "bare"] as const) {
       const r = rig(top, density);
@@ -198,6 +221,50 @@ describe("director: cards", () => {
     const full = rig(top, "full");
     full.run(0, [ev]);
     expect(full.d.notices.visible("major")[0]!.sub).toBe(`${name}: watch for bats.`);
+  });
+});
+
+describe("director: a card and a conversation", () => {
+  const passed = (title: string): SimEvent => ({ t: "mission", quest: city.quests[0]!.id, state: "passed", title, text: "", reward: 100 });
+
+  it("a card cut off as it appears is shown once, after the talk, not before and again after", () => {
+    const r = rig(city, "lean");
+    r.run(0, [passed("Dock Run")]);
+    expect(r.screen().card?.title).toBe("Dock Run");
+    r.w.mode = "dialogue";
+    r.d.notices.observe(stateOf(r.w));
+    expect(r.d.notices.visible("major")).toEqual([]);
+    r.run(8);
+    expect(r.screen().card).toBeNull();
+    r.w.mode = "playing";
+    r.d.notices.observe(stateOf(r.w));
+    r.run(0.2);
+    expect(r.screen().card?.title).toBe("Dock Run");
+  });
+
+  it("a card the player has had time to read does not come back after the talk", () => {
+    const r = rig(city, "lean");
+    r.run(3, [passed("Dock Run")]);
+    expect(r.screen().card?.title).toBe("Dock Run");
+    r.w.mode = "dialogue";
+    r.d.notices.observe(stateOf(r.w));
+    r.run(8);
+    r.w.mode = "playing";
+    r.d.notices.observe(stateOf(r.w));
+    r.run(0.2);
+    expect(r.screen().card).toBeNull();
+  });
+
+  it("full density keeps today's flow: the card waits out the talk and returns for the rest of its time", () => {
+    const r = rig(city, "full");
+    r.run(1, [passed("Dock Run")]);
+    r.w.mode = "dialogue";
+    r.d.notices.observe(stateOf(r.w));
+    r.run(8);
+    r.w.mode = "playing";
+    r.d.notices.observe(stateOf(r.w));
+    r.run(0.2);
+    expect(r.screen().card?.title).toBe("Dock Run");
   });
 });
 

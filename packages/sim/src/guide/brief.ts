@@ -53,6 +53,7 @@ export function briefLine(k: Knowledge, text: string): string {
   }
   t = t.split(/(?<=[.!?])\s+/)[0] ?? t;
   t = t.split(": ")[0] ?? t;
+  t = t.replace(/\s+(?:before [^.]*? runs? out|within \d+ (?:seconds?|minutes?))(?=[.\s]|$)/g, "");
   t = t.replace(/\s*\(\d+ (?:of \d+|left)\)/g, "").replace(/\s+/g, " ").replace(/\s+([.,])/g, "$1").replace(/[.\s]+$/, "");
   p.masks.forEach((m, i) => {
     t = t.split(`\u0001${i}\u0001`).join(m);
