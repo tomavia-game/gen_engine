@@ -1969,3 +1969,23 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/worldgen/src/side/hub.test.ts` ("everything the player uses has a spot of its own"): seeds 1 to 40 of the reconstruction, where the old generator puts 15 of 80 seal switches on a chest, and the linear stages of two games.
 - **Rule:** a generator never writes a fixed position for something the player uses; it asks for a free one.
 - **Not covered:** a switch that opens a seal can still be turned off again by a second press; that is a rule of the simulation. A plain linear game gets no generator version, so its host spots stay as they were.
+
+### #292: a bounce pad on the route trapped the test player for good
+
+- **Seen in:** the rebuilt `rooftop-post` and two working games with one pad added, round F; severity major; area verify
+- **Symptom:** "no progress for 90s" with the bot going straight up and down on the pad (six of nine runs), so a good level read as a softlock and the ladder began to cut it. A person holds a direction and is off it.
+- **Root cause:** over no known ledge `SideNav.drive` lets physics settle and holds no direction in the air. That is right for every fall that ends on ground, but a pad throws the player up again on every touch, so the fall never ends. The navigator did not know the pad exists.
+- **Fix:** `leavePad` in `packages/verify/src/dynamic/nav-side.ts`: in the air above a pad, no higher than it throws, the bot tests holding on the way it was going, then the other way, with the sim as the forward model, and keeps the first that lands on known ground without a death or a hazard's return. Every other fall is steered as before, so a game without a pad is played exactly as before. The bot does not plan hops that use a pad: worldgen never needs one.
+- **Check:** `packages/verify/src/dynamic/bounce-pad.test.ts` (a pad in `side_emberwake`'s Pinewood, two world seeds: a softlock before, won now). The nine runs of `docs/study/2026-12-23/data/rooftop-post/repro/pad.ts` have no softlock.
+- **Rule:** an object that moves the player by itself needs an answer in the bot before levels may hold it; "let physics settle" is only an answer where physics settles.
+- **Not covered:** the rebuilt Rooftop Post with loose objects now passes the pad and is stuck further on, in Washline Row, by a loose `moving_platform` laid at floor level: it does so without the pad too, and without that platform all four seeds are won. The bot counts itself as riding the platform while it stands on the floor the platform slides over, and paces between the two.
+
+### #312: the test player did not notice a door it had opened from across the map
+
+- **Seen in:** the offline rebuild of `derelict-nine` (Hollow Orbit), world seeds 2 and 3, round F; severity major; area verify
+- **Symptom:** the bot pressed the right switch, then gave up with "blocked by ability double_jump" on a level that needs no double jump.
+- **Root cause:** two. The side-view route map treats a door whose gate is met as open, but it was drawn again only when a solid cell or the player's abilities changed. The sim moves a door only within about 18 by 12 tiles of the player, so a switch further away changed no cell and the old map stayed. Then the search for a missing ability drew a fresh map for each ability it tried; the fresh map had the door open, a route was found, and the first ability tried got the credit.
+- **Fix:** `SideNav.refresh` also reads the state of every gate in the area (`gateSignature` in `packages/verify/src/dynamic/bot.ts`). `abilityBlockers` in `nav-side.ts` first draws the map with no added ability: if that alone opens a route, nothing is blamed and the map is drawn again.
+- **Check:** `packages/verify/src/dynamic/far-door.test.ts`: the two rebuilt worlds reach Hydro Bay; a map left out of date on purpose is drawn again; a door out of the sim's reach is on the route as soon as its flag is set. The top-view case passes on the old code too: `TopNav` reads the gates while it plans, so it never had the fault.
+- **Rule:** a cached map is keyed on everything it was drawn from; and a search that asks "what would help" first asks whether anything is needed.
+- **Not covered:** in Hydro Bay the bot then stands still on the floor below the Root Warden until the softlock limit, on both seeds. That is one of the stalls the study left unexplained and was not looked into.
