@@ -1,22 +1,25 @@
 # Play data
 
-How people play the games made with gen_engine, as anonymous aggregates. The files here are written by the `telemetry-export` workflow from raw play events kept privately in AWS for 90 days; nobody edits them by hand. The design is in `docs/feedback/streams/h-telemetry.md`, the formats in `packages/spec/src/telemetry.ts`, and what is and is not collected in `docs/OPERATIONS.md`.
+How people play the games made with gen_engine, without names. The `telemetry-export` workflow writes these files from raw play reports that are kept privately in AWS for 90 days; nobody edits them by hand. How it works is in `docs/TELEMETRY.md`, the formats are in `packages/spec/src/telemetry.ts`.
 
 | File | What |
 |---|---|
-| `index.json` | Every game with people's play data (3 sessions or more in its latest content epoch): sessions, wins, time, where people stop |
-| `games/<id>.json` | One game (only from 3 sessions that began play): per stage how many reached and finished it and how long it took, falls, retries, stuck hotspots, a heat grid per area, boss fights by attempt, where people quit; automated sessions (the study's harness, scripted proofs) in their own `automated` section |
+| `games/<id>.json` | One game, from its first play: per stage how many reached and finished it and how long it took, falls, retries, where players got stuck, a heat grid per area, boss fights by attempt, missions, where people quit, faults, panels opened, time hidden, idle and in menus, what was driven, used and hurt by. Scripted play is in its own `automated` section |
+| `traces/<id>.json` | The same game play by play: each play's events in order with the seconds since it began, its coarse path, its totals and how it ended. The newest 60 plays of people and 12 scripted ones, marked `auto` |
+| `index.json` | Every game a person has played: sessions, wins, time, where people stop |
 | `lessons.json`, `LESSONS.md` | Findings across games, each with its numbers and sample size |
-| `calibration.json` | People against the bot (`baseline` says which: the proving profile or a bot session) per kind of step and per boss fight, pooled and per difficulty, read by verification; the blocks G acts on only from 10 sessions in 3 games |
-| `baselines/` | The bot's own times on games with play data |
+| `calibration.json` | People against the test player, per kind of step and per boss fight; verification reads it |
+| `probe.json` | Scripted plays that prove the path from a page to these files. They are counted nowhere else |
 | `state.json` | The day the export has read to and how many exports there were (the exact position is kept privately) |
 
-A game's file changes only in groups: a version of the game is updated when at least 3 new "people" have played that version since it was last written (`releases` counts these updates); until then new play waits in private storage. A "person" here is an address on a day, so a group is at least three address-days: one person on three days or three networks makes a group alone (`docs/TELEMETRY.md`).
+**Floors.** A game's own files start with one play. Lessons and calibration use a game only from 10 sessions by 5 people, and a number that prompts or verification act on needs several such games. `confidence` in each file says which side of that a game is on: only `"ok"` rows may be used across games.
 
-Scripted play (a browser driven by automation: the study's players, flow checks) feeds no number in `index.json`, `lessons.json`, `LESSONS.md` or `calibration.json`. When there is any, each of those files says how much was left out (`automatedLeftOut`: sessions and games; a sentence in `LESSONS.md`), so a file with few or no people's sessions is not read as resting on it.
+**People.** A "person" is an address on a day, not a human being: one person on three days counts three times. A trace has a hash for an id; it names no person and no address, and nothing says which plays are the same person's.
 
-Each game file ends with the export's accumulator (`acc`): raw events expire, so it is the only memory of the game's play; `packages/telemetry/README.md` explains it.
+**What the strings are.** Every string is an id from the game's own stored bundle, a word from a fixed list, or text written by code. The export checks each report against that closed set before it counts anything.
 
-Every string in these files is an id from the game's own stored bundle, a vocabulary id, or text written by code: the export checks each batch against the game's closed set before counting it, and skips unpublished drafts. A game's numbers cover its latest content epoch (the versions since its last publish that was not a controls save).
+**Reading a trace.** `cut`, `missing` and `lost` say what a trace lacks: events left out of a very long play, batches that never arrived, batches the page gave up on. `rotated` counts older plays removed from the file. The `notes` in each file repeat this.
 
-An empty file means no data yet; every reader treats it as such.
+**Memory.** Raw reports expire, so these files are the only lasting record. A game file ends with the export's accumulator (`acc`), which the next export adds to.
+
+A file with no games or an empty list means no data yet; every reader treats it as such.
