@@ -27,7 +27,7 @@
  * stored `<boss>.hp|damage` is not measured twice: the fresh numbers are unbiased, the
  * bias goes back on after, and a second re-balance gives the same balance.
  */
-import { parseSpec, SIM_BOSS_BODY, SIM_DEFEND, SIM_DRIVE_FLOOR, SIM_ESCAPE_ALIVE, SIM_GUARD_VIEW, SIM_GUIDE_REACH, SIM_PLATE_BLOCK, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
+import { parseSpec, SIM_BOSS_BODY, SIM_BOSS_ROOM, SIM_DEFEND, SIM_DRIVE_FLOOR, SIM_ESCAPE_ALIVE, SIM_GUARD_VIEW, SIM_GUIDE_REACH, SIM_PLATE_BLOCK, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
 import { runVerify } from "./adapters/verify";
 import { playCalibration } from "./calibration";
 import { budgetOf } from "./util/budget";
@@ -255,6 +255,7 @@ export interface SimChange {
 }
 
 const drivesOnLand = (spec: GameSpec): boolean => !!spec.open && (spec.vehicles ?? []).length > 0;
+const bossOnFloors = (spec: GameSpec): boolean => spec.regions.some((r) => !!r.boss && (r.layout === "side_hub" || r.layout === "side_vertical"));
 const hasDefendStep = (spec: GameSpec): boolean => spec.quests.some((q) => q.stages.some((st) => st.objective.type === "defend"));
 
 const hasPushBlock = (spec: GameSpec): boolean => spec.objects.some((o) => o.type === "push_block") || (!spec.open && spec.meta.view === "top" && spec.regions.some((r) => r.beats.some((b) => b.beat === "puzzle")));
@@ -274,6 +275,7 @@ export const SIM_CHANGES: SimChange[] = [
   { v: SIM_GUARD_VIEW, for: (spec) => !spec.open && spec.enemies.some((e) => e.archetype === "guard"), line: "Guards now see only where they look, and turn: the light on the floor shows their view, and you can pass behind them." },
   { v: SIM_PLATE_BLOCK, for: hasPushBlock, line: "When a block has to hold a pressure plate, the marker is on the block until it lies on the plate, and the step says which way to push it." },
   { v: SIM_GUIDE_REACH, for: hasLooseItems, line: "The marker no longer points at an item walled in by blocks you cannot break: it shows the nearest one you can get." },
+  { v: SIM_BOSS_ROOM, for: bossOnFloors, line: "A boss with a room of its own now wakes when you walk into that room, not when you pass above or below it." },
 ];
 
 /** The lines of one version, for a report or a test. */

@@ -10,7 +10,7 @@
  * Horizontal neighbours share a doorway at floor level; vertical neighbours a
  * ladder through the slab (inside a closet with a door when that edge is gated).
  */
-import { GEN_OWN_GATES, GEN_SECRET_HOLLOW, Tile, type Area, type BeatRef } from "@gen/spec";
+import { GEN_OWN_GATES, GEN_OWN_SHAFT, GEN_SECRET_HOLLOW, GEN_SHUT_ROOMS, Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
 import { INDOOR, SIZE_MUL } from "../content";
 import { planHosts, placeHosts, type HostSet } from "../hosts";
@@ -113,6 +113,7 @@ interface Edge {
   switchUid?: string;
   wx?: number;
   fl?: number;
+  hx?: number;
 }
 
 export function buildSideHub(ctx: LayoutCtx): Area {
@@ -284,12 +285,14 @@ export function buildSideHub(ctx: LayoutCtx): Area {
   for (const c of cells) { const r = box(c); b.fill(r.x0, r.top, r.x1 - r.x0, r.floor - r.top, Tile.Empty, 0); }
   const keepClear: { x0: number; x1: number; y0: number; y1: number }[] = [];
   const sideOpen = (cell: Cell, d: number) => edges.some((e) => (e.a === cell.id || e.b === cell.id) && cells[e.a === cell.id ? e.b : e.a]!.j === cell.j && cells[e.a === cell.id ? e.b : e.a]!.i === cell.i + d) || (cell === entry && (cell.i === 0 ? -1 : 1) === d) || (cell === goal && (goal.i === 0 ? -1 : goal.i === C - 1 ? 1 : 0) === d);
+  const shuts = (spec.meta.gen ?? 1) >= GEN_SHUT_ROOMS;
   for (const e of edges) carveEdge(kit, cells[e.a]!, cells[e.b]!, e, box, keepClear, spec, sideOpen);
   // Some open neighbours merge into wide halls: the shared wall becomes a
   // lintel, so chamber sizes vary.
   for (const e of edges) {
     const a = cells[e.a]!, c = cells[e.b]!;
     if (e.kind !== "open" || a.j !== c.j || !rng.chance(0.35)) continue;
+    if (shuts && [a, c].some((x) => x.beats.some((m) => FIGHTS.has(m.beat.beat)))) continue;
     const l = a.i < c.i ? box(a) : box(c);
     b.fill(l.x1, l.top + 2, 2, l.floor - l.top - 2, Tile.Empty, 0);
   }
@@ -322,7 +325,8 @@ export function buildSideHub(ctx: LayoutCtx): Area {
     // exits share a rect (the sim takes the first exit whose rect holds the player).
     const exitSide = goalSide !== "T" && k > 0 ? "T" : goalSide;
     if (exitSide === "T") {
-      const hx = gb.x0 + 4 + (goalSide === "T" ? k : k - 1) * 5;
+      const want = gb.x0 + 4 + (goalSide === "T" ? k : k - 1) * 5;
+      const hx = (spec.meta.gen ?? 1) >= GEN_OWN_SHAFT ? ownShaft(kit, gb, want) : want;
       b.fill(hx, 0, 3, gb.top, Tile.Empty, 0);
       for (let y = 0; y < gb.floor; y++) b.set(hx + 1, y, Tile.Ladder);
       rect = { x: hx, y: 0, w: 3, h: 1 };
@@ -395,6 +399,7 @@ export function buildSideHub(ctx: LayoutCtx): Area {
     }
     kit.zone({ x0: r.x0, x1: r.x1, y0: r.top, y1: r.floor, beat: c.beats[0]?.beat.beat ?? "room", mood: c.beats.some((m) => ["rest", "npc", "shop", "intro"].includes(m.beat.beat)) ? "calm" : "tense" });
   }
+  if (shuts) shutRooms(kit, cells, edges, goal, box);
   // Route: the main path, cell by cell along the floors.
   for (const c of path) { const r = box(c); b.waypoint((r.x0 + r.x1) / 2, r.floor); }
   fixShortcutLevers(kit, edges);
@@ -457,6 +462,7 @@ function carveEdge(kit: SideKit, a: Cell, c: Cell, e: Edge, box: (c: Cell) => Bo
     void hostCell;
     const hx = door ? (dir < 0 ? host.x0 + 1 : host.x1 - 2) : Math.floor((up.x0 + up.x1) / 2) + kit.rng.int(-4, 4);
     b.fill(hx - 1, up.floor, 3, down.top - up.floor, Tile.Empty, 0);
+    e.hx = hx;
     if (!shaft) for (let y = up.floor; y < down.floor; y++) b.set(hx, y, Tile.Ladder);
     keep.push({ x0: hx - 4, x1: hx + 5, y0: up.top, y1: down.floor });
     if (shaft) {
@@ -522,6 +528,46 @@ interface Hollow {
 }
 
 const FIGHTS = new Set(["boss", "miniboss", "waves", "ambush", "combat_room"]);
+
+function shutRooms(kit: SideKit, all: Cell[], edges: Edge[], goal: Cell, box: (c: Cell) => Box) {
+  const b = kit.b;
+  const doorway = (room: string, x: number, floor: number) => {
+    if (b.spawns.some((s) => s.props?.h === 3 && Math.abs(s.x - x) < 2 && s.y === floor)) return;
+    for (let y = floor - 3; y < floor; y++) if (b.get(Math.floor(x), y) !== Tile.Empty) return;
+    kit.door(x, floor, undefined, { room });
+  };
+  const hatch = (room: string, x: number, row: number) => {
+    if (b.spawns.some((s) => s.props?.w === 3 && s.props.h === 1 && Math.abs(s.x - x) < 3 && Math.abs(s.y - row - 1) < 2)) return;
+    kit.object("door", x, row + 1, { w: 3, h: 1 }, { room });
+  };
+  for (const c of all) {
+    const r = box(c);
+    const room = b.rooms.find((m) => m.seal && m.rect.x === r.x0 && m.rect.y === r.top)?.id;
+    if (!room) continue;
+    for (const e of edges) {
+      if (e.a !== c.id && e.b !== c.id) continue;
+      const o = all[e.a === c.id ? e.b : e.a]!;
+      if (o.j === c.j) doorway(room, o.i < c.i ? r.x0 - 0.5 : r.x1 + 0.5, r.floor);
+      else hatch(room, e.hx! + 0.5, o.j > c.j ? r.floor : r.top - 1);
+    }
+    if (c !== goal) continue;
+    for (const x of b.exits.filter((x) => kit.plan.exits.some((p) => !p.back && p.to === x.toArea))) {
+      if (x.rect.y === 0 && x.rect.h === 1) hatch(room, x.rect.x + 1.5, r.top - 1);
+      else doorway(room, x.rect.x === 0 ? r.x0 - 0.5 : r.x1 + 0.5, r.floor);
+    }
+  }
+}
+
+function ownShaft(kit: SideKit, r: Box, want: number): number {
+  const b = kit.b;
+  const fits = (hx: number) => {
+    for (let x = hx - 1; x <= hx + 3; x++) if (b.get(x, r.floor) !== Tile.Solid || b.get(x, r.top - 1) !== Tile.Solid || kit.reserved.some((k) => x >= k.x0 && x < k.x1 && r.floor > k.y0 && r.top < k.y1)) return false;
+    return true;
+  };
+  for (let d = 0; d < r.x1 - r.x0; d++) for (const hx of [want + d, want - d]) if (hx > r.x0 + 1 && hx + 4 < r.x1 && fits(hx)) return hx;
+  return want;
+}
+
 const HOLLOW = { deep: 1, face: 1, gap: 2, step: 2 };
 const HOLLOW_W = HOLLOW.deep + HOLLOW.face + HOLLOW.gap + HOLLOW.step;
 

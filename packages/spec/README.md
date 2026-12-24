@@ -52,6 +52,8 @@ The rule: a change in `@gen/worldgen` or `@gen/sim` that would alter a stored ga
 | 3 | `GEN_SECRET_HOLLOW` | A `side_hub` secret is a hollow behind a breakable wall on a side of a chamber that has no doorway, with a step in front so a level shot reaches both halves (#311) | `packages/worldgen/src/side/hub.ts` |
 | 3 | `GEN_OWN_GATES` | In side view a gate stands only before the exit it belongs to: the free ways out of a stage or a hub's goal room come without passing another way's gate, and a locked door the player cannot open yet stands beside the path (#313) | `packages/worldgen/src/side/linear.ts`, `packages/worldgen/src/side/hub.ts` (exits) |
 | 3 | `GEN_OWN_SPOT` | What a hub or a linear stage places for the player to use (switches, chests, checkpoints, signs, people, spec objects) stands out of reach of every other such thing (#314) | `packages/worldgen/src/side/kit.ts` (`ownSpots`), read by `hub.ts` and `linear.ts` |
+| 3 | `GEN_SHUT_ROOMS` | A hub room that seals (boss, waves, ambush) has a door of its own in every doorway and a hatch over every ladder, open until the fight starts | `packages/worldgen/src/side/hub.ts` (`shutRooms`) |
+| 3 | `GEN_OWN_SHAFT` | The ladder to a hub's roof exit stands on floor with no other ladder shaft beside it | `packages/worldgen/src/side/hub.ts` (`ownShaft`) |
 
 `GEN_VERSION` is the newest number. Who writes the field:
 
@@ -74,6 +76,7 @@ To add a version: raise `GEN_VERSION`, add a named constant for the feature, rea
 | 4 | `SIM_GUARD_VIEW` | A `guard` of a regional game notices the player only inside the cone it looks along (`GUARD_VIEW.half` each side, clear line, inside its zone) or within `GUARD_VIEW.near`, turns between the open ways round its post, and shows its view as `EntityView.sight` (#308). Not for a guard in a wave, one driven by a custom behaviour, or open worlds | `packages/sim/src/ai/looks.ts` (`guardsLook`), read by `ai/sight.ts` and `ai/archetypes/guard.ts`; drawn by `render2d/sight.ts` and `render3d/sight.ts` in `packages/runtime`; `stealth.nothing_to_pass` in `packages/verify/src/stealth.ts` |
 | 4 | `SIM_PLATE_BLOCK` | When a block has to hold a pressure plate, the guide marks the block, says which way to push it, and stays on that step until the block lies on the plate; the player's own weight does not count (#181) | `packages/sim/src/guide/places.ts` (`blockFor`, `loose`), `guide/plan.ts` (`holdPlate`) |
 | 4 | `SIM_GUIDE_REACH` | In a regional game the guide marks only a copy of an item the player can get to now, with blocks as walls for a hero who cannot break them; otherwise the nearest other source (#299) | `packages/sim/src/guide/reach.ts`, `guide/plan.ts` (`copies`) |
+| 4 | `SIM_BOSS_ROOM` | A side-view boss that has a room wakes when the player enters it, not at a distance through a floor or a wall | `packages/sim/src/boss/machine.ts` (the dormant state) |
 
 `SIM_VERSION` is the newest number. Who writes the field:
 

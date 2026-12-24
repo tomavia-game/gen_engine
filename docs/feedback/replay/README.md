@@ -207,3 +207,7 @@ The low, mid and high bots also played the 15 stored regional top-view games (th
 ## Round F, the World stream: no changed line
 
 Run on `4c61a8c` (the picker, one copy of a key item, open secrets, people in sight, the guard's view and the two guide rules merged) against the same run on the stream's base `118e7e9`: 55 lines, 25 pass and 30 fail both times, 55 unchanged, nothing broken (`f-world-4c61a8c.tsv`). Every rule that moves a world sits behind generator version 3 and every rule that moves play behind simulation version 4, and no stored game holds either. The art and the page work merged after the run touch no code the gate reads; the size table of the people check (`DECOR_SIZE`) was brought up to the new pictures after it and is read at generator version 3 only.
+
+## Round F, proving, stream F (side-view bot, hub rooms, `SIM_BOSS_ROOM`; against stream D's run on `a3a1412`): 55 unchanged, 0 fixed, 0 broken
+
+The change: the side-view bot counts ground before a platform, stays with the foes that shut a room, finishes long climbs and slides, and opens the way to a foe it hunts; hubs from generator version 3 have doors in their sealed rooms; from simulation version 4 a side-view boss with a room wakes when the player enters it. The versions do not touch a stored game. The bot changes can move how it plays one, and no stored verdict or code moved. The result is not kept as a baseline.

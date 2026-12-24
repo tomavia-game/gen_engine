@@ -698,6 +698,9 @@ the dodge or move what the bots plan with are `it.todo`s that state the measured
   the charge and dash_combo warnings show the harm band; nothing shows the harmful width yet.
 - Side-view `bomb_lob` marks only spots an arc under the shot-speed cap reaches (`lobReachX`), so every bomb
   lands on its mark (`boss/bomb-marks.test.ts`).
+- A side-view boss with a room of its own sleeps until the player enters that room, from simulation
+  version 4 (`SIM_BOSS_ROOM`). Before that, and for a boss without a room, coming within
+  `FEEL.bossWakeRange` wakes it, also through a floor.
 - A boss's body is not an attack (the boss body rule, simulation version 2: a game whose
   `spec.meta.sim >= SIM_BOSS_BODY`, read by `bodyRule(g)` in `boss/helpers.ts`; a stored game has no
   `meta.sim` and keeps the old rule, and nothing global switches it; the pipeline writes `SIM_VERSION`
