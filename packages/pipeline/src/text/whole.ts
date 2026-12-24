@@ -1,5 +1,5 @@
 import { bossIsPerson, wholeSentences, wordCount, type GameSpec, type Item, type TextKind } from "@gen/spec";
-import { dropName, forEachActionList, gameNames, isFiller, namedAgain, namesPhrase, restatesName, retoldLines, signsFor, textKinds, writtenLimits, type KindedText } from "@gen/verify";
+import { cannotSpeak, dropName, forEachActionList, gameNames, isFiller, namedAgain, namesPhrase, restatesName, retoldLines, signsFor, textKinds, writtenLimits, type KindedText } from "@gen/verify";
 import { setText } from "./keys";
 
 type Spec = GameSpec;
@@ -165,6 +165,24 @@ export function dropEmptyText(spec: Spec): void {
   spec.rules = spec.rules.filter((r) => r.do.length);
 }
 
+const ASIDE_IN_CHOICE = /\s*\([^)]*\)\s*$/;
+
+function hush(spec: Spec): void {
+  for (const b of spec.bosses) {
+    if (!cannotSpeak(spec, b)) continue;
+    b.intro = "";
+    b.defeat = "";
+    for (const ph of b.phases) ph.bark = "";
+  }
+}
+
+function plainChoices(spec: Spec): void {
+  for (const d of spec.dialogues) for (const n of d.nodes) {
+    const plain = n.choices.map((c) => c.text.replace(ASIDE_IN_CHOICE, "").trim());
+    if (new Set(plain).size === plain.length && plain.every((t) => wordCount(t) > 0)) n.choices.forEach((c, i) => { c.text = plain[i]!; });
+  }
+}
+
 export const OPENING_STEP = /^(?:your goal|first\b|the first step|you start|start in|talk to|go to|head to|defeat|collect|find|reach)\b/i;
 
 function straighten(spec: Spec): void {
@@ -182,6 +200,8 @@ export function settleWhole(spec: Spec): string[] {
     if (before !== text && setText(spec, path, text)) out.push(`${path}: ${why}`);
   };
   straighten(spec);
+  hush(spec);
+  plainChoices(spec);
   const intro = spec.text.intro.filter((l) => l.trim() && !OPENING_STEP.test(l)).slice(0, limits.introLines);
   if (intro.length !== spec.text.intro.length) out.push(`text.intro: ${spec.text.intro.length} lines, ${intro.length} kept`);
   spec.text.intro = intro;

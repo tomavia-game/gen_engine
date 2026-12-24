@@ -36,6 +36,7 @@ export async function rewriteText(models: Models, base: GameSpec, o: RewriteOpti
   const call: EditorCall = { models, timeoutMs: o.timeoutMs ?? 240_000, about: o.about ?? premiseOf(base), ...(o.log ? { log: o.log } : {}) };
   if (limitsOf(spec.meta.text)?.introLines) spec.text.intro = [spec.text.intro.find((l) => l.trim() && !OPENING_STEP.test(l)) ?? spec.meta.synopsis];
   const lines = { rewritten: 0, again: 0, edited: 0, slots: spareSlots(spec) };
+  settleWhole(spec);
   const { text: people, tips } = await castNotes(call, spec, o.seed);
   const put = (fixes: Record<string, string>): number => {
     const n = applyTextFixes(spec, fixes);

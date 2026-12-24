@@ -16,6 +16,14 @@ export function foeKind(b: { name: string; title?: string; looks?: string }): Fo
   return HELPLESS.test(looks) && HARMLESS.test(looks) ? "innocent" : "foe";
 }
 
+const BEAST = /\b(?:bear|wolf|wolves|boar|shark|whale|snake|serpent|spider|scorpion|lion|tiger|panther|hound|dog|bull|ram|stag|moose|rat|bat|crow|raven|hawk|eagle|owl|gull|crab|lobster|eel|squid|octopus|toad|frog|lizard|crocodile|alligator|gator|worm|wasp|hornet|beetle|ape|gorilla|horse|goat|fox|mouse|cat|rabbit|badger|otter|hedgehog)\b/i;
+
+export function cannotSpeak(spec: Pick<GameSpec, "npcs" | "player">, b: { id: string; name: string; title?: string }): boolean {
+  if (spec.npcs.some((n) => n.id === b.id || n.name === b.name)) return false;
+  if (foeKind(b) === "machine") return true;
+  return BEAST.test(b.name) && !BEAST.test(`${spec.player.name} ${spec.player.look.tags}`);
+}
+
 export const GOAL_VERB: Record<FoeKind, string> = { foe: "Defeat", machine: "Stop", innocent: "Catch" };
 
 const KILLS = /\b(?:defeat|kill|beat|destroy|slay|fight)\b/i;

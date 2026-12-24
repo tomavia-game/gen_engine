@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { foeKind } from "./foes";
+import { cannotSpeak, foeKind } from "./foes";
 import { opensWithMyself, paperTalk, reasonTails, repeatsSelf, sharedFrames, teachesFight } from "./habits";
 
 const people = [
@@ -49,5 +49,13 @@ describe("what a boss is", () => {
     expect(foeKind({ name: "The Undead Horse" })).toBe("foe");
     expect(foeKind({ name: "The Two O'Clock Train" })).toBe("machine");
     expect(foeKind({ name: "Cornelius Vane", title: "Land Baron", looks: "a man on a black horse" })).toBe("foe");
+  });
+
+  it("lets no bear or engine talk, unless the player is an animal too", () => {
+    const world = (tags: string) => ({ npcs: [], player: { name: "Ines", look: { tags } } }) as unknown as Parameters<typeof cannotSpeak>[0];
+    expect(cannotSpeak(world("polar researcher in a red coat"), { id: "b", name: "Night Bear" })).toBe(true);
+    expect(cannotSpeak(world("hermit crab knight"), { id: "b", name: "Tangle Eel" })).toBe(false);
+    expect(cannotSpeak(world("a guard"), { id: "b", name: "The Rail Engine" })).toBe(true);
+    expect(cannotSpeak(world("a guard"), { id: "b", name: "Cornelius Vane" })).toBe(false);
   });
 });
