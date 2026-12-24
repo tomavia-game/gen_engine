@@ -1,4 +1,7 @@
-import { Button, Flag, SIDE, SIM_BOSS_BODY, TOP, sideEnvelope, t5, topWalkSpeed, type EntityView, type InputFrame, type Telegraph } from "@gen/spec";
+import {
+  Button, Flag, SIDE, SIDE_DASH_DISTANCE, SIM_BOSS_BODY, TOP, TOP_DASH_DISTANCE, flatHandlingOf, sideEnvelope, sideHandlingOf, t5, topWalkSpeed,
+  type EntityView, type InputFrame, type Telegraph,
+} from "@gen/spec";
 import type { Bot } from "./bot";
 import { PlainDodge } from "./human/plain";
 
@@ -156,14 +159,28 @@ export class Combat {
     return bot.side ? t5(SIDE.runSpeed, bot.spec.player.speed) : topWalkSpeed(bot.spec);
   }
 
+  private slide(me: EntityView, dx: number, dy: number, dist: number): number {
+    const feel = flatHandlingOf(this.bot.spec);
+    if (!feel) return 0;
+    const closing = Math.max(0, this.bot.side ? me.vx * Math.sign(dx) : (me.vx * dx + me.vy * dy) / (dist || 1));
+    return (closing * closing * feel.move.stop) / (2 * this.speed());
+  }
+
+  private hold(ticks: number): number {
+    const side = sideHandlingOf(this.bot.spec);
+    return side ? Math.max(1, Math.round(ticks * side.move.tempo)) : ticks;
+  }
+
   private danger(o: Option, tells: Tell[], shots: EntityView[], bodies: EntityView[] = []): number {
     const bot = this.bot;
     const me = bot.me();
     const v = this.speed();
     const side = bot.side;
     const env = side ? this.envelope() : null;
-    const dashV = side ? SIDE.dashSpeed : TOP.dashSpeed;
-    const dashT = side ? SIDE.dashTime : TOP.dashTime;
+    const feel = flatHandlingOf(bot.spec);
+    const tempo = side ? (sideHandlingOf(bot.spec)?.move.tempo ?? 1) : 1;
+    const dashT = feel ? feel.move.dash.time : side ? SIDE.dashTime : TOP.dashTime;
+    const dashV = feel ? (side ? SIDE_DASH_DISTANCE : TOP_DASH_DISTANCE) / dashT : side ? SIDE.dashSpeed : TOP.dashSpeed;
     let x = me.x;
     let y = side ? me.y - me.h / 2 : me.y;
     const n = Math.hypot(o.x, o.y) || 1;
@@ -174,18 +191,42 @@ export class Combat {
     const hitTell = new Set<number>();
     const hitBody = new Set<number>();
     const d0 = o.delay ?? 0;
+    let cvx = me.vx;
+    let cvy = side ? 0 : me.vy;
     for (let t = DT; t <= H + 1e-6; t += DT) {
       const dashing = o.dash && t > d0 && t <= d0 + dashT + 1e-6;
       const moving = !o.dash || t > d0;
       const sp = dashing ? dashV : moving ? v * (o.x || o.y ? 1 : 0) : 0;
-      const nx = x + ux * sp * DT;
-      const ny = side ? y : y + uy * sp * DT;
+      let stepX = ux * sp * DT;
+      let stepY = uy * sp * DT;
+      if (feel && dashing) {
+        cvx = ux * v * feel.move.dash.carry;
+        cvy = side ? 0 : uy * v * feel.move.dash.carry;
+      } else if (feel) {
+        const tx = ux * sp;
+        const ty = side ? 0 : uy * sp;
+        const dx = tx - cvx;
+        const dy = ty - cvy;
+        const far = Math.hypot(dx, dy);
+        const gain = (sp > 0 && cvx * tx + cvy * ty >= 0 ? v / feel.move.start : v / feel.move.stop) * DT;
+        if (far <= gain) {
+          cvx = tx;
+          cvy = ty;
+        } else {
+          cvx += (dx / far) * gain;
+          cvy += (dy / far) * gain;
+        }
+        stepX = cvx * DT;
+        stepY = cvy * DT;
+      }
+      const nx = x + stepX;
+      const ny = side ? y : y + stepY;
       if (!this.blockedAt(nx, ny)) {
         x = nx;
         y = ny;
       }
       let jy = 0;
-      if (side && o.jump && env) jy = Math.max(0, env.jumpSpeed * t - 0.5 * env.gravity * t * t);
+      if (side && o.jump && env) jy = feel ? Math.max(0, (env.jumpSpeed / tempo) * t - (0.5 * env.gravity * t * t) / (tempo * tempo)) : Math.max(0, env.jumpSpeed * t - 0.5 * env.gravity * t * t);
       const py = y - jy;
       if (dashing) continue;
       for (const b of bodies) {
@@ -365,6 +406,7 @@ export class Combat {
         const gunKeep = Math.min(7, Math.max(3, reach * 0.65));
         const keep = gun ? gunKeep : invuln ? 2.8 : isBoss ? (open ? reach * 0.75 : Math.max(2.4, reach + 0.8)) : Math.max(0.35, reach * 0.75);
         const tooClose = gun ? keep - 1.5 : isBoss ? (open ? 0.5 : keep - 0.6) : keep * 0.5;
+        const slide = this.slide(me, dx, dy, dist);
         if (hpFrac < sk.healAt * 0.8 && !st.player.quickItem && !isBoss && dist < 3) want = { x: -dx, y: side ? 0 : -dy };
         else if (isBoss && t < this.backoff) want = { x: -dx, y: side ? 0 : -dy };
         else if (arch === "shielded" && !side && dist < 3) {
@@ -372,16 +414,16 @@ export class Combat {
           const fy = Math.sin(target.dir);
           want = { x: tx - fx * 1.4 - px, y: ty - fy * 1.4 - py };
         } else if (arch === "shielded" && side && dist < 1.5 && Math.sign(-dx) === Math.sign(target.facing) && me.flags & Flag.Grounded && t >= this.jumpUntil) {
-          this.jumpUntil = t + 24;
+          this.jumpUntil = t + this.hold(24);
           want = { x: dx, y: 0 };
-        } else if (dist > keep || (!side && !bot.spec.open && reach > 2 && !this.lineClear(px, py, tx, ty))) {
+        } else if (dist - slide > keep || (!side && !bot.spec.open && reach > 2 && !this.lineClear(px, py, tx, ty))) {
           want = { x: dx, y: side ? 0 : dy };
           if (isBoss && !side && !bot.spec.open && !this.lineClear(px, py, tx, ty)) out.detour = true;
         }
-        else if (dist < tooClose) want = { x: -dx, y: side ? 0 : -dy };
+        else if (dist - slide < tooClose) want = { x: -dx, y: side ? 0 : -dy };
         else want = { x: 0, y: 0 };
         if (opts.holdGround && !isBoss) want = { x: 0, y: 0 };
-        if (side && dy < -1.6 && Math.abs(dx) < 3 && me.flags & Flag.Grounded && t >= this.jumpUntil && !busy) this.jumpUntil = t + 20;
+        if (side && dy < -1.6 && Math.abs(dx) < 3 && me.flags & Flag.Grounded && t >= this.jumpUntil && !busy) this.jumpUntil = t + this.hold(20);
       }
     }
 
@@ -514,7 +556,7 @@ export class Combat {
           out.move = { x: best.x, y: best.y };
           out.engaged = true;
           out.dodging = true;
-          if (best.jump && me.flags & Flag.Grounded) this.jumpUntil = t + 26;
+          if (best.jump && me.flags & Flag.Grounded) this.jumpUntil = t + this.hold(26);
           if (best.dash) out.buttons |= Button.Dash;
           this.lastDodge = best;
           this.dodgeUntil = t + 6;
@@ -556,7 +598,7 @@ export class Combat {
       out.move = m.move;
       out.engaged = true;
       out.dodging = true;
-      if (m.jump && me.flags & Flag.Grounded) this.jumpUntil = t + 26;
+      if (m.jump && me.flags & Flag.Grounded) this.jumpUntil = t + this.hold(26);
     }
     if (t < this.jumpUntil) out.jump = true;
     if (!m && out.engaged && want) out.move = side ? { x: Math.abs(want.x) < 0.2 ? 0 : Math.sign(want.x), y: 0 } : want;
