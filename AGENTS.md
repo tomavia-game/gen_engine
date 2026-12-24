@@ -139,12 +139,12 @@ Deploys run only in GitHub Actions. A push to `main` that touches `packages/`, `
 3. For a variant set that is new or built again (on the released tree, `built/` committed): push `infra/ops-request.json` with `"publishVariants"`, first as a dry run, then with `"publishVariantsApply": true`.
 4. Only then deploy the site, and prove the play-data path (`docs/TELEMETRY.md`, "Proving the live path").
 
-**Request files** start a workflow when a push changes them: `infra/deploy-request`, `infra/ops-request.json`, `.github/ops/logs-request.json`, `telemetry/export-request`, `packages/pipeline/smoke-request`, `evals/request`. What each does is in `docs/OPERATIONS.md`, "Workflows".
+**Request files** start a workflow when a push changes them: `infra/deploy-request`, `infra/ops-request.json`, `.github/ops/logs-request.json`, `telemetry/export-request`, `packages/pipeline/smoke-request`, `evals/request`, `variants/text-request`. What each does is in `docs/OPERATIONS.md`, "Workflows".
 
 - Push each in a small push of its own: a path filter reads only the first 300 changed files of a push.
-- `evals/request` and the smoke request spend money. They run only on the branch their `@branch <name>` line names. Comment the run lines out again in the commit that records the results, because the file travels with merges.
+- `evals/request`, the smoke request and `variants/text-request` spend money. They run only on the branch their `@branch <name>` line names. Comment the run lines out again in the commit that records the results (for the text request, the commit that holds the rebuilt set), because the file travels with merges.
 - A round of eval runs is made on one `packages/` tree: land the code, then change nothing under `packages/` or in the library manifest until the last run is in, because a clean run on newer code leaves every earlier row unranked. The workflow does not commit `evals/index.json`; rebuild it with `pnpm --filter @gen/evals index`.
-- Before merging, check that no request file holds a request you did not mean to start on the target branch.
+- Before merging, check that none of these files holds a request you did not mean to start on the target branch.
 
 **Before a push to `main`:**
 
@@ -199,7 +199,7 @@ A job id is also its check-run id. The deploy, ops, export and smoke workflows w
 - [ ] A change to `apps/web`, `packages/runtime` or `packages/server` passes `scripts/flows.sh`.
 - [ ] Every enabled vocabulary id is still implemented; no raw numbers in prompts or schemas; no `Math.random` or clock reads in sim or worldgen.
 - [ ] New player-facing text is plain and actionable, with no existing game names; a HUD element takes its words from the director; a new objective type, gate or item source has its instruction and target in the guide.
-- [ ] No file in `library/files.lock` was changed or removed, and no request file holds a request you did not mean to start.
+- [ ] No file in `library/files.lock` was changed or removed, and none of the request files listed under Releasing holds a request you did not mean to start.
 - [ ] No secrets, account ids or personal details in code, docs or commit messages.
 - [ ] The one page that describes what you changed is updated.
 - [ ] Work is committed in logical stages on your branch; nothing is pushed from a feature worktree.

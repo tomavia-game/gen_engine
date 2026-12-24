@@ -28,13 +28,14 @@ Everything is in `us-east-2`: an organization policy denies the stack's services
 | `telemetry-export.yml` | Every four hours; a push to `main` that changes `telemetry/export-request`; manual dispatch | Sends a probe play through the site, folds raw play events into the files under `telemetry/` and commits them, opens or updates one `play-data` issue per game with a serious finding, and fails when a probe sent on an earlier day never arrived |
 | `pipeline-smoke.yml` | A push that changes `packages/pipeline/smoke-request` on a branch the workflow lists; manual dispatch | Runs the real pipeline with Claude and commits the results |
 | `evals.yml` | A push that changes `evals/request`; manual dispatch | Runs each requested eval with the repository's model keys and commits the run files, not `evals/index.json`. A run is cut at 60 minutes |
+| `text-variants.yml` | A push that changes `variants/text-request`, on the branch the file names | Has the default models rewrite a variant set's text in the styles the file lists and commits the specs to the same branch |
 | `verify-secrets.yml` | Manual dispatch; a push that changes the workflow | Checks that the secrets exist and work, without printing them |
 | `deploy-request.yml` | A push to `v1` that changes `infra/deploy-request` | Kept for the history branch; not used for `main` |
 
 **Request files.** A push that changes one of these files starts a workflow. Three rules:
 
 - Push each in a small push of its own. A path filter reads only the first 300 changed files of a push, so a request inside a large push may not start.
-- `evals/request` and `packages/pipeline/smoke-request` run only on the branch their `@branch <name>` line names. Comment the run lines out again in the commit that records the results: the file travels with merges, and a run costs money.
+- `evals/request`, `packages/pipeline/smoke-request` and `variants/text-request` run only on the branch their `@branch <name>` line names. Comment the run lines out again in the commit that records the results (for the text request, the commit that holds the rebuilt set): the file travels with merges, and a run costs money.
 - A round of eval runs is made on one `packages/` tree: land the code, then change nothing under `packages/` or in the library manifest until the last run is in. A clean run on newer code leaves every earlier row unranked. A request line takes `--extend` to go on with an unfinished run; the file takes `@parallel N` and `@minutes M` (the header of `evals/request` has the format). After merging results, rebuild the index with `pnpm --filter @gen/evals index`.
 - `infra/ops-request.json` acts only on what changed in the file (`infra/ops-plan.mjs`). A key left in the file does nothing on a later push; to repeat a request, first push the file without it.
 
@@ -44,6 +45,7 @@ Everything is in `us-east-2`: an organization policy denies the stack's services
 | `infra/ops-request.json` | `deleteGames` removes games and their reference cards. `publishDrafts` lists or publishes old private drafts. `republish` re-verifies the listed games (`"all"`: every published game, a check that never publishes); `republishApply` publishes what is proved; `republishMark` records the verdict for the creator; `republishSim` (named games only) brings each to the current simulation version. `publishVariants` (a list of sets, or `"all"`) says what publishing the built variants would do, and does it with `"publishVariantsApply": true`; `unpublishVariants` with `"unpublishVariantsApply": true` takes sets out of the gallery and keeps their records and files |
 | `.github/ops/logs-request.json` | `group` (`worker` or `api`), `pattern` and `minutes` choose the lines; `"record": "<job id>"` adds that job's build record. Set it to `{ "note": "...", "skip": true }` when read |
 | `telemetry/export-request` | A dated line runs the play-data export now |
+| `variants/text-request` | One line per set: the set, the base bundle, the variant keys and a voice and density for each. The default models write each variant's text (`packages/pipeline/scripts/text-variants.ts`) and the run commits the replacement specs; its annotations name the models, the cost and each variant's word count. `@cap <dollars>` stops a set before the next style once its spend reaches the cap. Then fetch, build the set again and publish it ([`variants/README.md`](../variants/README.md)) |
 
 ## Secrets and settings
 
