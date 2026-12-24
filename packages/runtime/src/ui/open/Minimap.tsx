@@ -6,7 +6,7 @@ import { chunkCanvases, drawGround, drawLabel, drawMarker, drawPlayer, drawRoute
 import { markerStyle } from "./markers";
 import { lockMarkers } from "./locks";
 import { fleshMarkers, restyleMarkers } from "./fleshMarkers";
-import { formatDistance } from "../waypoint";
+import { formatDistance, labelText } from "../waypoint";
 
 const REACH_FOOT = 30;
 const REACH_DRIVE = 62;
@@ -222,7 +222,7 @@ function drawRoom(ctx: CanvasRenderingContext2D, room: Area, s: SimState, w: num
   if (!out && target && me) {
     const p = toScreen(cam, target.x, target.y);
     drawMarker(ctx, markerStyle("target"), p.x, p.y, 7.5, true);
-    best = { label: target.label || "Target", dist: Math.hypot(target.x - me.x, target.y - me.y) };
+    best = { label: labelText(target.label || "Target"), dist: Math.hypot(target.x - me.x, target.y - me.y) };
   }
   if (me) {
     const p = toScreen(cam, me.x, me.y);

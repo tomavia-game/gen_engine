@@ -71,6 +71,8 @@ export interface Extent {
 
 const DODGE_TRIES = 96;
 
+export const labelText = (label: string): string => label.charAt(0).toUpperCase() + label.slice(1);
+
 export function hitOf(q: Point, ext: Extent, avoid: readonly Rect[], pad = 0): Rect | undefined {
   return avoid.find((r) =>
     q.x + ext.right > r.left - pad && q.x - ext.left < r.right + pad && q.y + ext.down > r.top - pad && q.y - ext.up < r.bottom + pad);

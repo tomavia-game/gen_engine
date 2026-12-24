@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { Flag, type QuestView, type SimEvent, type SimState } from "@gen/spec";
 import { controlWord, parseTokens, plainText } from "./tokens";
-import { dodge, formatDistance, hitOf, nearFade, placeWaypoint } from "./waypoint";
+import { dodge, formatDistance, hitOf, labelText, nearFade, placeWaypoint } from "./waypoint";
 import { BRIEFING_MS, LANES, Notices } from "./notices";
 import { activeQuests, goalText, nextStep, questLine, waypointTarget } from "./objectives";
 import { interactTarget } from "./labels";
@@ -119,6 +119,11 @@ describe("waypoint geometry", () => {
     expect(hitOf({ x: 250, y: 110 }, name, [card])).toBe(card);
     expect(hitOf({ x: 250, y: 135 }, name, [card])).toBeUndefined();
     expect(hitOf({ x: 320, y: 110 }, name, [card])).toBeUndefined();
+  });
+
+  it("a target's name starts with a capital", () => {
+    expect(labelText("the way to Beacon Summit")).toBe("The way to Beacon Summit");
+    expect(labelText("Fen")).toBe("Fen");
   });
 
   it("leaves an arrow alone when nothing is in the way", () => {

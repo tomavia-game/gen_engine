@@ -33,6 +33,7 @@ const core = css`
   font-family:${DISPLAY}!important;text-transform:var(--gx-t-display-case);letter-spacing:var(--gx-t-display-track);font-weight:600;
   transition:transform .12s ease,background .12s ease,color .12s ease,box-shadow .12s ease;outline:none;position:relative;text-align:center;line-height:1.15}
 .gx-btn:focus,.gx-btn:hover,.gx-btn[data-on]{background:var(--gx-btn-on-bg)!important;color:var(--gx-btn-on-ink)!important;box-shadow:0 0 0 3px var(--gx-accent-soft)}
+.gx-btn:focus .gx-key,.gx-btn:hover .gx-key,.gx-btn[data-on] .gx-key{background:transparent;color:inherit;border-color:currentColor}
 .gx-btn:active{transform:scale(.97)}
 .gx-btn[aria-disabled="true"]{opacity:.45;cursor:default}
 .gx-btn[aria-disabled="true"]:hover{background:var(--gx-btn-bg)!important;color:var(--gx-btn-ink)!important;box-shadow:none}

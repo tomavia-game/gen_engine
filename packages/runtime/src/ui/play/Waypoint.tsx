@@ -3,7 +3,7 @@ import type { SimState } from "@gen/spec";
 import { useHud } from "../context";
 import { waypointTarget } from "../objectives";
 import { useDirector } from "../screenText";
-import { dodge, formatDistance, hitOf, nearFade, pinAnchorY, placeWaypoint, type Rect } from "../waypoint";
+import { dodge, formatDistance, hitOf, labelText, nearFade, pinAnchorY, placeWaypoint, type Rect } from "../waypoint";
 
 const AVOID = ".gx-tl,.gx-tr,.gx-br,.gx-bc>*,.gx-tc>*,.gx-tbtn,.gx-center>*,.gk-r:not(.gk-fx,.gk-aim,.gk-hero)>.gk-el:not(:empty),.gk-caption,[data-gx-avoid]";
 
@@ -105,7 +105,7 @@ export function Waypoint(): ReactElement | null {
       if (pulse !== director.pulsing) el.dataset.pulse = (pulse = director.pulsing) ? "1" : "0";
       if (last.mode !== p.mode) el.dataset.mode = p.mode;
       if (last.side !== side) el.dataset.side = side;
-      if (last.name !== t.label && nameRef.current) nameRef.current.textContent = t.label;
+      if (last.name !== t.label && nameRef.current) nameRef.current.textContent = labelText(t.label);
       if (last.dist !== distText && distRef.current) distRef.current.textContent = distText;
       last = { name: t.label, dist: distText, mode: p.mode, side };
     };
