@@ -476,7 +476,7 @@
      "bark": ""
     }
    ],
-   "intro": "I stood and watched my guards run your horse down.",
+   "intro": "You burned three of my wagons to get here, Cutter.",
    "defeat": "",
    "drops": [
     {
@@ -913,7 +913,7 @@
     "tags": "folded paper note",
     "asset": "itm_map_scrap"
    },
-   "desc": "Mum's gone to the camp. Rattlers watch Echo Pass, so I'm going round past the Bone Arch.",
+   "desc": "Cass swears Echo Pass is clear. Send somebody else first.",
    "ref": "read_bandit_map",
    "n": 0
   }
@@ -2849,7 +2849,7 @@
     {
      "id": "visit_witness_ride",
      "who": "mabel_hatch",
-     "text": "Get me out of here alive. I'll follow you.",
+     "text": "Stay close to me until this is over.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
@@ -2869,7 +2869,7 @@
     {
      "id": "first",
      "who": "otis_pike",
-     "text": "Look around if you like, but the rifles stay on the wall.",
+     "text": "I sell to anybody with silver. Even you.",
      "emote": "angry",
      "next": "end",
      "choices": [],
@@ -3018,7 +3018,7 @@
     {
      "id": "first",
      "who": "jody_reed",
-     "text": "The Rattlers keep the ledger at their camp. Pay me before anyone learns I talked.",
+     "text": "The Rattlers took the ledger to their camp. Don't tell them I said so.",
      "emote": "worried",
      "next": "end",
      "choices": [],
@@ -3069,7 +3069,7 @@
     {
      "id": "first",
      "who": "sam_tully",
-     "text": "What do you want from me?",
+     "text": "I just look after the horses.",
      "emote": "happy",
      "next": "end",
      "choices": [],

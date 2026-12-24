@@ -817,7 +817,7 @@
     "tags": "long rifle, dark walnut stock, brass barrel bands, blue spark glow",
     "asset": "wpn_sniper_rifle"
    },
-   "desc": "It fires one charged shot, and it takes a while to load.",
+   "desc": "The longer you hold the trigger, the harder the shot hits.",
    "ref": "thunder_rifle",
    "n": 0
   },
@@ -994,7 +994,7 @@
    "at": "echo_pass",
    "item": "",
    "flag": "",
-   "text": "Hide in the narrow passes to lose the posse. Hold sneak to stay hidden.",
+   "text": "Hide in the narrow passes to lose the posse, and sneak to stay hidden.",
    "hidden": false
   },
   {
@@ -2127,7 +2127,7 @@
   {
    "id": "a_roof_of_your_own",
    "title": "A Stable for Wade",
-   "desc": "Nobody searches a stable the wanted man owns.",
+   "desc": "The Posse can't follow you into a stable you own.",
    "main": true,
    "auto": false,
    "stages": [
@@ -2853,7 +2853,7 @@
     {
      "id": "visit_witness_ride",
      "who": "mabel_hatch",
-     "text": "Two of Vane's men were at the door an hour ago. We go now.",
+     "text": "Two of Vane's men were at my door this morning, and I'd sooner not meet them alone.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
@@ -2910,7 +2910,7 @@
     {
      "id": "first",
      "who": "otis_pike",
-     "text": "Haul my powder to Lu Fenn at the corral and I'll sell you a Leather Vest.",
+     "text": "I have powder to haul to Lu Fenn at the corral. Whoever drives it there gets a Leather Vest.",
      "emote": "angry",
      "next": "tip",
      "choices": [],
@@ -2947,6 +2947,28 @@
   {
    "id": "sheriff_amos_brand_talk",
    "starts": [
+    {
+     "node": "done_brand",
+     "if": [
+      {
+       "test": "flag",
+       "ref": "chose_give_brand",
+       "op": "is",
+       "n": 0
+      }
+     ]
+    },
+    {
+     "node": "done_rosa",
+     "if": [
+      {
+       "test": "flag",
+       "ref": "chose_give_rosa",
+       "op": "is",
+       "n": 0
+      }
+     ]
+    },
     {
      "node": "choose",
      "if": [
@@ -3010,6 +3032,24 @@
       }
      ],
      "do": []
+    },
+    {
+     "id": "done_brand",
+     "who": "sheriff_amos_brand",
+     "text": "I have the Rail Ledger now. Stop Vane and I'll tear up your bounty.",
+     "emote": "neutral",
+     "next": "end",
+     "choices": [],
+     "do": []
+    },
+    {
+     "id": "done_rosa",
+     "who": "sheriff_amos_brand",
+     "text": "You gave Rosa the Rail Ledger, so the bounty stays. I still want Vane stopped.",
+     "emote": "neutral",
+     "next": "end",
+     "choices": [],
+     "do": []
     }
    ]
   },
@@ -3036,7 +3076,7 @@
     {
      "id": "first",
      "who": "cornelius_vane",
-     "text": "This drifter refused me once. He will not get the chance again.",
+     "text": "You refused me once, so I won't be asking again.",
      "emote": "smug",
      "next": "end",
      "choices": [],
@@ -3065,7 +3105,7 @@
     {
      "id": "first",
      "who": "jody_reed",
-     "text": "They killed two couriers on the Mesa road. I saw it from up here.",
+     "text": "Vane's men killed two couriers on the Mesa road. I saw it from up here.",
      "emote": "worried",
      "next": "end",
      "choices": [],
@@ -3085,7 +3125,7 @@
     {
      "id": "first",
      "who": "lu_fenn",
-     "text": "Best rider in the Mesa Ranches. I'll tell everyone so.",
+     "text": "I run a race from here to Windmill Lookout. Win it and I'll pay you.",
      "emote": "happy",
      "next": "end",
      "choices": [],
@@ -3116,7 +3156,7 @@
     {
      "id": "first",
      "who": "sam_tully",
-     "text": "I'd like to get back to my horses.",
+     "text": "The horses get restless whenever Vane's men come by.",
      "emote": "happy",
      "next": "end",
      "choices": [],
@@ -3125,7 +3165,7 @@
     {
      "id": "visit_get_sam_out",
      "who": "sam_tully",
-     "text": "Hank Moss's men saw you come in, so we should not stay.",
+     "text": "Moss's men are sure to look for me here first.",
      "emote": "neutral",
      "next": "end",
      "choices": [],

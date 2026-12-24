@@ -3,7 +3,7 @@
  "meta": {
   "title": "The Last Lantern Route",
   "tagline": "You are the last courier in Lowmarsh, and something is taking the village lamps.",
-  "synopsis": "Wren is the last courier on the Lantern Route. The lamps are going out one by one, and the final letter is addressed to something under the old mill.",
+  "synopsis": "Wren is the last courier on the Lantern Route. The lamps are going out one by one, and the last letter in the bag has no address.",
   "seed": 4481,
   "view": "top",
   "render": "2d",
@@ -919,6 +919,17 @@
    "id": "ode_talk",
    "starts": [
     {
+     "node": "later_brief",
+     "if": [
+      {
+       "test": "flag",
+       "ref": "got_mail",
+       "op": "is",
+       "n": 0
+      }
+     ]
+    },
+    {
      "node": "brief",
      "if": []
     }
@@ -970,6 +981,15 @@
        "text": ""
       }
      ]
+    },
+    {
+     "id": "later_brief",
+     "who": "postmaster_ode",
+     "text": "I've only a candle to work by until the lamps are back.",
+     "emote": "neutral",
+     "next": "end",
+     "choices": [],
+     "do": []
     }
    ]
   },
@@ -1104,7 +1124,7 @@
      "next": "end",
      "choices": [
       {
-       "text": "Please take it down to the mill.",
+       "text": "I have to deliver it.",
        "next": "key",
        "if": [],
        "do": []
@@ -1184,6 +1204,17 @@
    "id": "miller_talk",
    "starts": [
     {
+     "node": "later_first",
+     "if": [
+      {
+       "test": "flag",
+       "ref": "miller_delivered",
+       "op": "is",
+       "n": 0
+      }
+     ]
+    },
+    {
      "node": "first",
      "if": [
       {
@@ -1212,12 +1243,12 @@
     {
      "id": "ask",
      "who": "miller_ghost",
-     "text": "Will you give it to me, or read it first?",
+     "text": "I was too ashamed to send it, but you could read it to me.",
      "emote": "neutral",
      "next": "end",
      "choices": [
       {
-       "text": "Yes, it was always meant for you.",
+       "text": "You should keep it.",
        "next": "given",
        "if": [],
        "do": [
@@ -1231,7 +1262,7 @@
        ]
       },
       {
-       "text": "Read it aloud first.",
+       "text": "I'll read it to you.",
        "next": "read",
        "if": [
         {
@@ -1264,7 +1295,7 @@
     {
      "id": "given",
      "who": "miller_ghost",
-     "text": "Then the rest of them deserve a reader too.",
+     "text": "Thank you. The Unread is further in, so go carefully.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
@@ -1273,7 +1304,7 @@
     {
      "id": "read",
      "who": "narrator",
-     "text": "The seal cracks, and you read it aloud to the empty room.",
+     "text": "You break the seal and read the letter to the Miller.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
@@ -1291,6 +1322,15 @@
      "id": "before_first",
      "who": "miller_ghost",
      "text": "Somebody must have written to me by now.",
+     "emote": "neutral",
+     "next": "end",
+     "choices": [],
+     "do": []
+    },
+    {
+     "id": "later_first",
+     "who": "miller_ghost",
+     "text": "The Unread is at the far end of these cellars, where I never go.",
      "emote": "neutral",
      "next": "end",
      "choices": [],

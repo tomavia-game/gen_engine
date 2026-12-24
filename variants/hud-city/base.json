@@ -3,7 +3,7 @@
  "meta": {
   "title": "Saltmarrow After Dark",
   "tagline": "Juno Vale owes a crime syndicate more than she can earn, and its collectors know where she sleeps.",
-  "synopsis": "Rook, her oldest friend, has ten jobs that will take the Nightjar Syndicate apart, down to Madame Orrin at the top of her tower.",
+  "synopsis": "Rook, her oldest friend, has a plan to take the Nightjar Syndicate apart job by job, up to Madame Orrin at the top of her tower.",
   "seed": 7307,
   "view": "top",
   "render": "3d",
@@ -1608,8 +1608,8 @@
   },
   {
    "id": "m2b_loft",
-   "title": "Rent a Loft on the Quay",
-   "desc": "Orrin's Thugs came to your loft whenever a parcel ran late.",
+   "title": "Buy a Loft on the Quay",
+   "desc": "Orrin's Thugs know where your loft is, and they come whenever a parcel runs late.",
    "main": true,
    "auto": false,
    "stages": [
@@ -1698,7 +1698,7 @@
        "ref": "vesper_kade",
        "n": 0,
        "at": "",
-       "text": "You stole from me, courier. Do you think the Thugs will forget that?"
+       "text": "I hear you've been asking about my runner, courier. The Thugs know where you live."
       }
      ],
      "fail": [
@@ -1878,7 +1878,7 @@
   {
    "id": "m4_witness",
    "title": "The Witness",
-   "desc": "Ines Larkspur saw a dead dockhand loaded onto a Syndicate Runner.",
+   "desc": "Ines Larkspur saw the Syndicate load a dead dockhand into a car.",
    "main": true,
    "auto": false,
    "stages": [
@@ -2424,7 +2424,7 @@
     {
      "id": "gulls",
      "who": "captain_marrow",
-     "text": "Then the harbor will owe you. Vesper will send Shooters for it. Meet them at Pier Four.",
+     "text": "Then the harbor will owe you. Vesper will send Shooters for it. Follow her car and find them first.",
      "emote": "happy",
      "next": "end",
      "choices": [],
@@ -2490,7 +2490,7 @@
     {
      "id": "hello",
      "who": "rook_tamsin",
-     "text": "You look terrible, Juno. Good. Sit down and listen.",
+     "text": "You look terrible, Juno. Sit down and listen.",
      "emote": "neutral",
      "next": "tip",
      "choices": [],
@@ -2516,7 +2516,7 @@
     {
      "id": "later_hello",
      "who": "rook_tamsin",
-     "text": "Dix sells guns two doors down, and you'll want one before the tower.",
+     "text": "Dix sells guns down the street. You'll want something better than a pistol before the tower.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
@@ -3101,7 +3101,7 @@
     {
      "id": "gulls",
      "title": "Queen of the Docks",
-     "text": "Captain Marrow has set a chair for Juno at her table in Gull Hall.",
+     "text": "Captain Marrow has set a chair for Juno at the big table in Gull Hall.",
      "if": [
       {
        "test": "flag",
@@ -3148,7 +3148,7 @@
  "lose": {
   "death": "respawn",
   "timeLimit": 0,
-  "text": "You wake up in the clinic with your pockets empty."
+  "text": "Juno lost the fight at the top of the tower."
  },
  "text": {
   "goal": "Defeat Madame Orrin in the Nightjar Tower and end the Syndicate's hold on Saltmarrow.",

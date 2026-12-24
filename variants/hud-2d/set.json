@@ -5,10 +5,10 @@
   "base": { "path": "variants/hud-2d/base.json" },
   "title": "Emberwake",
   "variants": [
-    { "key": "A", "label": "Today's HUD", "note": "The HUD every game has worn until now, kept to compare against.", "patch": { "meta": { "hud": { "kit": "classic" } } } },
-    { "key": "B", "label": "Storybook", "note": "Hearts top left, the goal on a pinned paper note, hand lettering.", "patch": { "meta": { "hud": { "kit": "storybook" } } } },
-    { "key": "C", "label": "Pixel", "note": "A status bar along the bottom with pixel hearts, the goal in a boxed window.", "patch": { "meta": { "hud": { "kit": "pixel" } } } },
-    { "key": "D", "label": "Arcade", "note": "A striped health slab, the goal on a slanted banner, loud pop-ups.", "patch": { "meta": { "hud": { "kit": "arcade" } } } },
-    { "key": "E", "label": "Ghost", "note": "One line of goal text at the top, health as five dots at the bottom, nothing else until it changes.", "patch": { "meta": { "hud": { "kit": "ghost" } } } }
+    { "key": "A", "label": "The first HUD", "note": "Every game wore this HUD before the other four were made. It is here to compare against.", "patch": { "meta": { "hud": { "kit": "classic" } } } },
+    { "key": "B", "label": "Storybook", "note": "Health is a row of hearts in the top left, the goal is on a pinned paper note, and the lettering looks handwritten.", "patch": { "meta": { "hud": { "kit": "storybook" } } } },
+    { "key": "C", "label": "Pixel", "note": "A status bar along the bottom holds pixel hearts, and the goal is in a boxed window.", "patch": { "meta": { "hud": { "kit": "pixel" } } } },
+    { "key": "D", "label": "Arcade", "note": "Health is a striped slab, the goal is on a slanted banner, and messages pop up large.", "patch": { "meta": { "hud": { "kit": "arcade" } } } },
+    { "key": "E", "label": "Ghost", "note": "The goal is one line of text at the top and health is a row of dots at the bottom. Both fade until they change.", "patch": { "meta": { "hud": { "kit": "ghost" } } } }
   ]
 }
