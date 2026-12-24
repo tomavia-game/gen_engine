@@ -1,6 +1,6 @@
 # @gen/spec
 
-The contracts every other package shares. No logic beyond zod parsing and small pure helpers; depends only on `zod`. The game spec itself is explained in [docs/SPEC.md](../../docs/SPEC.md).
+The contracts every other package shares: zod parsing and small pure helpers, nothing else. The game spec is explained in [docs/SPEC.md](../../docs/SPEC.md).
 
 ## Rules
 
@@ -34,9 +34,9 @@ The contracts every other package shares. No logic beyond zod parsing and small 
 | `src/runs.ts` | Run worlds of a one-life game: `runSeed(seed, r)` |
 | `src/content.ts` | `CONTENT_LIMITS`: the four limits every game keeps |
 | `src/feedback.ts` | The play page's feedback form types and limits |
-| `src/textStyle.ts` | `TextStyle` (the optional `spec.meta.text`: voice and density), `TEXT_RULES` and `SENTENCE_LIMITS` (new games), `TEXT_LIMITS` (games without `rules`), `MESSAGE_POLICY` per density, `TEXT_TELLS` and `textTells`, `textStyleOf`, `writtenTextStyle` |
-| `src/feel2d.ts` | Handling models for side-view and top-view regional games: `SIDE_FEEL_MODELS`, `TOP_FEEL_MODELS`, their tables, `flatHandlingOf`, `feelFitsGame` ([docs/FEEL.md](../../docs/FEEL.md)) |
-| `src/feel.ts` | Handling models for open worlds ([docs/FEEL.md](../../docs/FEEL.md)): `FEEL_MODELS`, `FeelSpec` (the optional `spec.feel`), one table per axis (`FEEL_MOVE`, `FEEL_CAMERA`, `FEEL_WEAPONS`, `FEEL_IMPACT`), `resolveFeel`, `handlingOf`, `FeelView` |
+| `src/textStyle.ts` | `TextStyle` (the optional `spec.meta.text`: voice, density, rules), `limitsOf` (`SENTENCE_LIMITS` for new games, `TEXT_LIMITS` for games without `rules`), `MESSAGE_POLICY` per density, `textTells`, `textStyleOf`, `writtenTextStyle` |
+| `src/feel.ts` | `FeelSpec` (the optional `spec.feel`) and the open-world handling models ([docs/FEEL.md](../../docs/FEEL.md)): `FEEL_MODELS`, one table per axis, `resolveFeel`, `handlingOf`, `FeelView` |
+| `src/feel2d.ts` | The side-view and top-view handling models: `SIDE_FEEL_MODELS`, `TOP_FEEL_MODELS`, their tables, `flatHandlingOf`, `feelFitsGame` |
 | `src/hud.ts` | `HUD_KITS`, `HUD_AUTO_KITS`, `HudSpec` (the optional `spec.meta.hud`: kit, accent, nav, density, offers), `isHudKit` ([docs/HUD.md](../../docs/HUD.md)) |
 
 ## Conventions the types do not show

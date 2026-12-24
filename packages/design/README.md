@@ -9,9 +9,8 @@ Curated creative data that shapes every game. Used by the pipeline (prompts, def
 | `onboarding.ts` | The design axes and what each answer implies, the design sheet (`designSheet`), the difficulty question (`DIFFICULTY_SHEET`) |
 | `voices.ts` | The voices a game's text can be written in (`VOICE_CARDS`), `pickTextStyle` (voice and density from genre, tone and amount of story), the sheet's two questions on words, `voiceBlock` for prompts |
 | `variety.ts` | The names and habits dealt to each job (`dealVariety`, `varietyBlock`), so that games do not share a cast |
-| `feel2d.ts` | `chooseFlatFeel`: the handling model of a side-view or top-view regional game ([docs/FEEL.md](../../docs/FEEL.md)) |
-| `feel.ts` | `chooseFeel`: an open world's handling model from its family, words, weapons and systems (`FEEL_PRIOR`, `FEEL_WORDS`), the same for the same game ([docs/FEEL.md](../../docs/FEEL.md)) |
-| `hud.ts` | HUD kits ([docs/HUD.md](../../docs/HUD.md)): `chooseHud` picks one of the six automatic kits from genre, look, tone, camera and the mature flag, the same way every time; `hudOf` is what a stored game shows; `HUD_SHEET` is the sheet's "How should the screen look?" question |
+| `feel.ts`, `feel2d.ts` | `chooseFeel`: a game's handling model from its words, weapons and systems, the same for the same game; `feel2d.ts` holds the part for side view and top view ([docs/FEEL.md](../../docs/FEEL.md)) |
+| `hud.ts` | `chooseHud`: one of the six automatic HUD kits from genre, look, tone, camera and the mature flag, the same for the same game; `hudOf` is what a stored game shows; `HUD_SHEET` is the sheet's question ([docs/HUD.md](../../docs/HUD.md)) |
 | `patterns.ts`, `cards/` | Pattern cards and their selection: `selectPatternCards`, `cardsForPrompt` |
 | `names.ts` | Protected names of existing games, characters and franchises: `findProtectedNames`, `isNameClean` |
 | `sandbox_refs.ts` | `namedSandbox`: maps a request that names a sandbox game to an open-world family |

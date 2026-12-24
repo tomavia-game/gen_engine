@@ -39,7 +39,7 @@ With plan review on, `runPlan` (`plan.ts`) writes the brief (and for an open wor
 
 **Schema size.** Every structured call first asks for strict JSON-schema output. Strict decoding rejects large schemas, which is why the skeleton is four parts, the brief is core plus extras and missions are one call per act. Keep a schema under about 60 nodes (`packages/pipeline/scripts/schema-probe.ts` measures). On a rejection the router (`providers/router.ts`) retries with large enums as described strings, then with instructed JSON validated against the schema and one corrective retry.
 
-**Never put numbers in a prompt or schema.** Models write tiers and vocabulary ids; balance lives in `packages/spec/src/tuning.ts`.
+**Never put balance numbers in a prompt or schema.** Models write tiers and vocabulary ids.
 
 ## Models and environment
 
@@ -63,7 +63,7 @@ The pipeline reads configuration from `host.env`: Lambda environment variables o
 | `PIPELINE_REFERENCES` | `off`, `art` (default) or `all` ([REFERENCES.md](REFERENCES.md)). |
 | `PIPELINE_TELEMETRY` | `0` ignores the play data the host offers. |
 
-**The default models' path does not change by accident.** `elements/identity.test.ts` holds the prompts, schemas and compiled spec of two default games to recorded hashes. Re-record them only for a deliberate prompt change. A feature that is off must add nothing to any request.
+**The default models' path does not change by accident.** `elements/identity.test.ts` holds the prompts, schemas and compiled spec of two default games to recorded hashes. Re-record them only for a deliberate change to a prompt or to the design sheet's words. A feature that is off must add nothing to any request.
 
 **SubQ Savant** speaks the Responses API, so it is the OpenAI client on SubQ's base URL with one provider profile, `SUBQ_PROFILE` in `providers/subq.ts`. That profile is the only place Savant differs:
 
@@ -135,7 +135,7 @@ It first takes away the slots a game does better without (`spareSlots` in `text/
 2. **Full verification**: static, world counts, bot playthroughs, injection, balance. Passing means no blocking error and a won playthrough.
 3. **Code rung**: another world seed, a stubborn region made linear, counts lowered to what the world holds, softer bosses.
 4. **Model rung**: one `mid` repair with verify's hints, kept only if it is no worse.
-5. **The ladder** (`stages/fixes.ts`), each step built on the last and played: trim optional content, open the gates of the regions the bot was stuck in, open every gate, simpler layouts, softer bosses and counts, bare regions, the spine (start region, final region and boss), then the final region alone. Regions are cut only in the last two steps. The ladder may run a bounded grace past the deadline.
+5. **The ladder** (`stages/fixes.ts`). A new regional game is first played with the standard handling (`plainHandlingFix`); if that passes it ships so, and the creator is told. Otherwise it keeps its model, and each step is built on the last and played: trim optional content, open the gates of the regions the bot was stuck in, open every gate, simpler layouts, softer bosses and counts, bare regions, the spine (start region, final region and boss), then the final region alone. Regions are cut only in the last two steps. The ladder may run a bounded grace past the deadline.
 6. **Text after repair**, then a tidy pass (`stages/tidy.ts`).
 
 A game with a blocking error never ships.
@@ -177,27 +177,19 @@ Before a game ships the pipeline lists which visual states its mechanics can rea
 
 ## The handling model
 
-For an open world, compile writes `spec.feel` (`settleFeel` in `compile/feel.ts`): the design sheet's answer when the creator chose a model, else `chooseFeel` in `packages/design/src/feel.ts`, which scores the models against the game's family, words, weapons and systems and lets the seed pick among the close ones, so the same job always gets the same model. No model sees the answer. Editing, re-verifying and republishing pass the stored value through, and a game stored without the field stays without it. `PIPELINE_FEEL=0` switches the step off for new games ([FEEL.md](FEEL.md)).
+Compile writes `spec.feel` into every new game (`settleFeel` in `compile/feel.ts`): the design sheet's answer when the creator chose a model, else `chooseFeel` in `@gen/design`, which scores the models of the game's own kind against its content and lets the seed pick among the close ones, so the same job always gets the same model. No model sees the answer. An edit, a re-verification and a republish pass the stored value through, and a game stored without the field stays without it. `PIPELINE_FEEL=0` switches the step off for new games ([FEEL.md](FEEL.md)).
 
 ## The HUD kit
 
-Compile's last step writes `spec.meta.hud = { kit }` (`settleHud` in `compile/hud.ts`): the design sheet's answer when the creator chose one, else `chooseHud` in `packages/design/src/hud.ts`, which picks from the game's genre, look, tone and camera, the same way every time. No model sees the answer or the kit. A revision keeps the kit players saw (`keepHud`); re-verifying and republishing do not touch `meta` ([HUD.md](HUD.md)).
+Compile's last step writes `spec.meta.hud = { kit }` (`settleHud` in `compile/hud.ts`): the design sheet's answer, else the pick of `chooseHud` in `@gen/design`, the same one every time. No model sees either. A revision keeps the kit players saw (`keepHud`), and re-verifying and republishing do not touch `meta` ([HUD.md](HUD.md)).
 
 ## Variant sets
 
-`variants/` (`src/variants/`, [`variants/README.md`](../variants/README.md)) builds a set of variations of one base game for the owner to compare: each variant is the base with a JSON merge patch, or a whole replacement spec. `buildSet` parses it, resolves its art and proves it the way a stored game is proved for a republish (`reverify`: static checks, bots, balance, the test player; no model call), and writes only what is proved to the set's `built/` folder. The server publishes the built files as separate games.
-
-```bash
-pnpm --filter @gen/pipeline variants list
-pnpm --filter @gen/pipeline variants check <set>                    # parse and static checks, seconds
-scripts/heavy.sh pnpm --filter @gen/pipeline variants build <set>   # on a quiet machine: the playtests have wall-clock budgets
-```
-
-A built file does not notice a change to the simulation or the checks, so every set is built again on the tree that is released.
+`src/variants/` builds a set of variations of one base game for the owner to compare. `buildSet` parses each variant, resolves its art and proves it the way a stored game is proved for a republish (`reverify`: static checks, bots, balance, the test player; no model call), and writes only what is proved to the set's `built/` folder. The server publishes the built files as separate games. The format and the commands are in [`variants/README.md`](../variants/README.md).
 
 ## Play data
 
-`PipelineHost.playData()` returns the telemetry export's latest lessons, calibration and index. `lessons.ts` checks each lesson again (a known subject, enough sessions and games, plain text) before a few of them join the design context of the brief and skeleton; `calibration.ts` feeds the human stage. A host without `playData`, or `PIPELINE_TELEMETRY=0`, gives byte-identical requests ([TELEMETRY.md](TELEMETRY.md)). A game's own file, traces and brief start with its first play, but nothing reaches a prompt or the human stage below the floors in `TELEMETRY_LIMITS`, and a variant game is never pooled.
+`PipelineHost.playData()` returns the telemetry export's latest lessons, calibration and index. `lessons.ts` checks each lesson again (a known subject, enough sessions and games, plain text) before a few of them join the design context of the brief and skeleton; `calibration.ts` feeds the human stage. A host without `playData`, or `PIPELINE_TELEMETRY=0`, gives byte-identical requests ([TELEMETRY.md](TELEMETRY.md)). Nothing reaches a prompt or the human stage below the floors in `TELEMETRY_LIMITS`, and a variant game is never pooled.
 
 ## Revising a game
 
@@ -210,7 +202,7 @@ A built file does not notice a change to the simulation or the checks, so every 
 5. **Guards.** An edit never makes a fight harder unasked (`revise/never-harder.ts`), never cuts a gate of the published game unasked, and is not published when its new text promises a rule the game lacks (`revise/truth.ts`).
 6. **Asked against made** (`revise/asked.ts`). The request is split into parts and each is judged against the built change, by code where code can know. A part not made is the first line of the change list.
 
-Any ending but a proved new version leaves the published game untouched. A revised game keeps its HUD kit and its text style; one without a text style keeps the text rules it was written under. Limits and counters are the server's (`packages/server/README.md`).
+Any ending but a proved new version leaves the published game untouched. A revised game keeps its HUD kit and its text style; one without a text style keeps the text rules it was written under. Limits and counters are the server's ([OPERATIONS.md](OPERATIONS.md#revisions)).
 
 ## Running
 
@@ -231,6 +223,6 @@ It writes the intake, bundle, report and debug record to `packages/pipeline/out/
 
 1. Change a vocabulary description in `packages/spec/src/vocab.ts`, not by restating it in a prompt.
 2. Keep each schema small; split it when strict decoding rejects it.
-3. Run `pnpm vitest run packages/pipeline`. `run.test.ts` drives the whole pipeline with fake models on a virtual clock. `elements/identity.test.ts` holds a default game's requests and compiled spec to recorded hashes (the spec apart from `meta.hud`); re-record them only for a deliberate prompt change.
+3. Run `pnpm vitest run packages/pipeline`. `run.test.ts` drives the whole pipeline with fake models on a virtual clock. `elements/identity.test.ts` holds a default game's requests and compiled spec to recorded hashes (the spec apart from `meta.hud` and `feel`).
 4. Dump a game's text with `packages/pipeline/scripts/text-dump.ts` and read it as a first-time player.
 5. Run the same smoke prompts before and after, and play a result.

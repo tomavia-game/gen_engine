@@ -1,6 +1,6 @@
 # Handling models
 
-How a game handles (how the player moves, how the camera behaves, how weapons come up, kick and reload, how a hit lands) is data in the spec. A game carries one optional field, `spec.feel`, that names a handling model. The simulation and the player both read it. A game without the field handles exactly as every game did before the field existed, which is how stored and published games keep playing as the bots proved them.
+How a game handles (how the player moves, how the camera behaves, how weapons come up, kick and reload, how a hit lands) is data in the spec. A game carries one optional field, `spec.feel`, that names a handling model. The simulation and the player both read it. A game without the field handles exactly as before the field existed, so stored games keep playing as the bots proved them.
 
 There are three sets of models, and a game can hold one from its own set only (`feelFitsGame`); a model of another set reads as no field at all:
 
@@ -10,7 +10,7 @@ There are three sets of models, and a game can hold one from its own set only (`
 | Regional game in side view | `SIDE_FEEL_MODELS`, five | `packages/spec/src/feel2d.ts` | `sideHandlingOf` |
 | Regional game in top view | `TOP_FEEL_MODELS`, five | `packages/spec/src/feel2d.ts` | `topHandlingOf` |
 
-The sections up to "Side view and top view" describe the open-world set; that section describes the other two. How a game gets its model is the same for all three.
+The sections up to "Side view and top view" describe the open-world set, and that section the other two.
 
 ## The field
 
@@ -58,7 +58,7 @@ What each axis holds:
 | Hit freeze and shake | `Game.hitstop` and `Game.shake` |
 | Walking and sprint speed that other rules build on | `topWalkSpeed` and `topSprintMul` in `packages/spec/src/feel.ts` (the fair projectile speed, mission and job timers, the driving floor, the bots' speed estimate) |
 
-The state is saved with the game (`g.d.fl`), uses the game's seeded generator for spread and recoil, and is published each tick as `state.feel` (`FeelView`: stance, sprinting, how far the sights are up, the spread in degrees, recoil, how far a weapon change has got, height off the ground, landing). Moments are sent as `feel` events (`crouch`, `stand`, `slide`, `slide_end`, `mantle`, `hard_land`, `aim`, `unaim`, `holster`, `draw`, `round`, `kick`). For the HUD, `feelCue` in `packages/runtime/src/feel.ts` turns the spec and the state into one `FeelCue` (`packages/runtime/src/contracts.ts`): the spread in degrees and the model's spread at rest for a crosshair that opens, how far the sights are up and whether the model has any, how far a weapon change has got and whether the weapon is ready, the stance and the sprint. Hit markers need nothing new: the `hit` event carries its source, whether it was critical and whether it killed, and the `feel` event `kick` marks each shot.
+The state is saved with the game (`g.d.fl`), uses the game's seeded generator for spread and recoil, and is published each tick as `state.feel` (`FeelView`: stance, sprinting, how far the sights are up, the spread in degrees, recoil, how far a weapon change has got, height off the ground, landing). Moments are sent as `feel` events (`crouch`, `stand`, `slide`, `slide_end`, `mantle`, `hard_land`, `aim`, `unaim`, `holster`, `draw`, `round`, `kick`). For the HUD, `feelCue` in `packages/runtime/src/feel.ts` turns the spec and the state into one `FeelCue` (`packages/runtime/src/contracts.ts`), which every kit's crosshair and weapon element draws.
 
 No new buttons exist. Aiming down sights is the Secondary button when the model has sights, a gun is in hand and the game gives no second weapon. Crouch and slide are the Sneak button. The quick swap is Previous weapon. Jump hops; where Jump and Sprint share one press (a gamepad), a tap hops and a hold sprints, and a dodge ability keeps the press.
 
@@ -103,11 +103,11 @@ A regional game's field is `{ "model": "side_heavy", "camera": "side_slick", "we
 | Camera look-ahead, dead zone, smoothing, landing drop, shake and tilt | `packages/runtime/src/render2d/camera.ts` |
 | Squash, dust, skid marks, speed streaks, dash trail | `packages/runtime/src/render2d/entities.ts`, `packages/runtime/src/render2d/fx.ts` |
 
-The bots allow for the slide to a stop, for the time in the air and for the dash of the game's model (`packages/verify/src/dynamic/combat.ts`, `nav-side.ts`, `push.ts` in the same folder). With an invulnerable player (the check that a boss phase can be won) the bot in a side-view game with the field does not dodge. In a game without the field the bots decide exactly as before.
+The bots allow for the slide to a stop, for the time in the air and for the dash of the game's model (`packages/verify/src/dynamic/combat.ts`, `nav-side.ts`, `push.ts` in the same folder). With an invulnerable player (the check that a boss phase can be won) the bot in a side-view game with the field does not dodge.
 
-`chooseFlatFeel` in `packages/design/src/feel2d.ts` makes the automatic choice from the game's words, abilities, weapons, layouts and speed, with the same rules as for an open world: a seeded pick among the close models, a second model that can take the camera or the impact axis, and tiers from 2 to 4. The design sheet asks the question when the genre has one view.
+`chooseFlatFeel` in `packages/design/src/feel2d.ts` makes the automatic choice from the game's words, abilities, weapons, layouts and speed, with the same rules as for an open world: a seeded pick among the close models, a second model that can take the camera or the impact axis, and tiers from 2 to 4.
 
-When a new regional game fails its proof under its model, the repair ladder first plays the same game without the field (`plainHandlingFix` in `packages/pipeline/src/stages/fixes.ts`), before it cuts anything. If that game passes it ships and the creator is told; if it fails too, the handling was not the fault and the game keeps its model for the rest of the ladder. An edited or stored game keeps what it holds.
+When a new regional game fails its proof under its model, the repair ladder first plays the same game without the field (`plainHandlingFix` in `packages/pipeline/src/stages/fixes.ts`), before it cuts anything. If that game passes it ships and the creator is told; if it fails too, the game keeps its model for the rest of the ladder.
 
 ## How a game gets its model
 
@@ -119,7 +119,7 @@ Compile writes `spec.feel` into every new game (`settleFeel` in `packages/pipeli
 4. When a second model also has real signals and scores at least 60% of the chosen one, it takes the camera or the impact axis.
 5. `weight` goes up or down one tier for words about a heavy or a light body, `kick` for hard-kicking or soft weapons. Compile writes tiers 2 to 4 only.
 
-A creator can choose instead: the design sheet asks "How should it handle?" under More options (`handling` in `packages/design/src/onboarding.ts`), with "Choose for me" as the default. The answer travels as `axes.handling` and wins over the automatic choice.
+A creator can choose instead: the design sheet asks "How should the controls feel?" under More options (`handling` in `packages/design/src/onboarding.ts`), with "Choose for me" as the default. It asks for an open world, and for another game when its genre has one view. The answer travels as `axes.handling` and wins over the automatic choice.
 
 A stored game keeps what it holds. Editing a game after generation, re-verifying and republishing pass the stored value through (`feel` on the pipeline's `Sections`); a game stored without the field stays without it. `PIPELINE_FEEL=0` switches the step off for new games.
 
@@ -141,7 +141,7 @@ A stored game keeps what it holds. Editing a game after generation, re-verifying
 | Side and top view as variant sets | `variants/feel-side/set.json`, `variants/feel-top/set.json` |
 | The same first-person moment under each model, as pictures and a table | `node --import tsx packages/runtime/scripts/build-open3d.ts open_saltmarrow`, then `scripts/heavy.sh --browser node packages/runtime/scripts/feel-shots.mjs --out <folder>` |
 
-The open-world bot aims down sights after a shot when the model has them (`packages/verify/src/dynamic/open/steady.ts`). It does not hop, slide or climb over on purpose, which is why no mission may need those moves. In a game that carries the field it also keeps the route it follows on foot against a longer fresh plan and plans no leg across water it cannot swim (`packages/verify/src/dynamic/open/nav.ts`, `packages/verify/src/dynamic/open/roads.ts`), turns round when the car it tails comes head-on (`packages/verify/src/dynamic/open/tail.ts`) and never takes that car as its ride (`packages/verify/src/dynamic/open/drive.ts`). In a game without the field the bot decides exactly as before, so a stored game's proof does not move. Only a new game carries the field, and a new game is compiled with the current `SIM_VERSION`, so that is the version the handling proof runs under.
+The open-world bot aims down sights after a shot when the model has them (`packages/verify/src/dynamic/open/steady.ts`). It does not hop, slide or climb over on purpose, which is why no mission may need those moves. In a game that carries the field it also keeps the route it follows on foot against a longer fresh plan and plans no leg across water it cannot swim (`packages/verify/src/dynamic/open/nav.ts`, `packages/verify/src/dynamic/open/roads.ts`), turns round when the car it tails comes head-on (`packages/verify/src/dynamic/open/tail.ts`) and never takes that car as its ride (`packages/verify/src/dynamic/open/drive.ts`). In a game without the field the bot decides exactly as before, so a stored game's proof does not move. New games are compiled with the current `SIM_VERSION`, so the handling proof runs under that version.
 
 To try a model on a game by hand: `node --import tsx packages/verify/scripts/open-playtest.ts open_saltmarrow 1 all --feel=momentum`, or the dev harness with `harnessOpen.html?game=open_saltmarrow&sim=1&camera=first&feel=momentum`.
 
