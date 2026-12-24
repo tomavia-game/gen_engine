@@ -1351,7 +1351,7 @@ export class OpenBot {
     // On foot along a road route that loops far round a wall (a large world: the way from home to the vault
     // door ran 600 tiles for 100 as the crow flies), the straight distance does not shrink for over a minute.
     // A new least of the tiles left along the route is headway too; pacing never makes one.
-    const left = this.driving() ? null : this.nav().routeLeft;
+    const left = this.driving() ? this.driver.detourLeft : this.nav().routeLeft;
     if (left !== null && left < this.best.left - 3) {
       if (this.best.left !== Infinity) {
         this.best.t = this.tick;
@@ -1397,13 +1397,15 @@ export class OpenBot {
       return this.travelFailed(`${why}: no headway for 20s at ${p.x.toFixed(1)},${p.y.toFixed(1)}`, true);
     }
     const keep = g.kind === "go" && !!g.drive && this.driving();
+    const wide = g.kind === "go" && g.drive ? this.driver.tooWide(x, y) : null;
+    if (wide) this.failNote = wide;
     if (keep) {
       if (Math.hypot(p.x - x, p.y - y) <= r) {
         this.driver.coast();
         this.step(g.brake ? this.driver.brakeInput() : NO_INPUT);
         return null;
       }
-      if (this.driver.driveTo(x, y, r) === null) return null;
+      if (this.driver.driveTo(x, y, r, { mustDrive: true }) === null) return null;
     } else if (g.kind === "go" && g.drive && !this.driving() && this.driver.candidate({ mustDrive: true })) {
       // The vehicle itself must arrive: get (back) into one rather than walk there.
       if (this.driver.driveTo(x, y, r, { mustDrive: true }) === null) return null;
