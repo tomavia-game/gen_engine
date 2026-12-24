@@ -321,3 +321,9 @@ Verification gained one code, `open.source_loop` (an error, `packages/verify/src
 **Shape: additive.** `verify.ts`: `EngineCrash` and `VerifyReport.crashes?`, present only when a playtest or a verification stage threw. `pipeline.ts`: `BuildRecord.crashes?`. `api.ts`: `JobFailure.kind` may be `"engine"` (the test player or the simulation crashed, so the game was never judged). A site that does not know the kind shows the server's own sentence. No stored game holds any of these.
 
 **Facts to teach (#297, additive).** `spec.ts`: the checklist check `fact_per_region`; the brief's authoring schema does not offer it, code adds it. `tuning.ts`: `FACTS.startSecond`. No stored game holds the check and none plays differently. The player reads a stored game without parsing it, so an older site plays such a game and shows its facts; what parses a spec (edits, the republish check, the telemetry export) refuses it on an older build, because the list of checks is closed.
+
+## Round F: a giver's openings and the ending a choice picks (24 December 2026, issues #138 and #40)
+
+**Shape: nothing in `@gen/spec` changed.** `OPEN_CAPS.starts` in `packages/pipeline/src/compile/compile.ts`, the number of conditional openings compile keeps per conversation, went from 6 to 40 and now holds for regional games too (they had 4). No stored record holds the number, and the spec sets no limit on `Dialogue.starts`, so an older player reads a new game's conversations. A stored game changes only when it is edited: openings compile added itself are no longer cut again on the way.
+
+Verification gained the error `open.ending_overridden`. Stored games may have it (`STORED_SETTLES` in `packages/pipeline/src/stages/repair.ts`): an edit or a republish check removes the `set_ending`, and the creator reads "The choice you make in the story now decides which ending you see." Until then a stored game plays as before; the simulation did not change.

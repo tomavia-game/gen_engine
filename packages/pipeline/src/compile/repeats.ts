@@ -54,7 +54,7 @@ export function followingRepeats(spec: GameSpec, fix: (msg: string) => void): vo
       if (!d.nodes.some((n) => n.id === id)) d.nodes.push({ id, who: npc.id, text: "Thank you. You did everything I asked.", emote: "happy", next: "end", choices: [], do: [] } as unknown as Node);
       head.push({ node: id, if: [{ test: "quest", ref: q.id, op: "done", n: 0 }] } as Start);
     }
-    d.starts = [...(doneStart ? [doneStart] : head), ...added, ...d.starts.filter((s) => s !== doneStart)];
+    d.starts = [...(doneStart ? [doneStart] : head), ...added, ...d.starts.filter((s) => s !== doneStart && !added.some((a) => a.node === s.node))];
     fix(`dialogue ${d.id}: ${npc.id}'s repeat line follows ${q.id} through ${added.length} later stages`);
   }
 }

@@ -2337,6 +2337,16 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Rule:** every boss in the game is either measured or named as not measured.
 - **Not covered:** the mid bot's balance of an open world still stops by the clock, so a slow machine can find other numbers than a fast one. A boss no run met is not fought from an injected situation, as a regional game's is.
 
+### #138, added cases: a giver's lines for the first missions were cut
+
+- **Seen in:** Engine Nine (`f-engine-nine-03`) and Raft Home (`f-palm-castaway-04`); severity major; area pipeline
+- **Symptom:** Captain Rosa offered the second mission with the first one's words. In Engine Nine her first words then sent the player to the second mission's place.
+- **Root cause:** two steps. `normDialogue` in `packages/pipeline/src/compile/compile.ts` kept the first six conditional openings and dropped the rest without a note. Later missions are listed first, so the cut fell on the first missions. The per-mission text repair then found the second mission showing the first one's line, and rewrote that line for the second.
+- **Fix:** the cap is 40, the number of lines one conversation can hold. Past it, `fittingOpenings` (`packages/pipeline/src/compile/openings.ts`) keeps openings that do something, then each story mission's offer in story order, then repeats, then small talk. Lines lost to a cap are in the creator's list of changes. `withMissionCandidates` (`packages/pipeline/src/text/comprehension.ts`) no longer offers a line that two missions show; the offer card is still rewritten.
+- **Check:** `packages/pipeline/src/compile/openings.test.ts`, on the stored sections of both games.
+- **Rule:** a cap that cuts written story content chooses by what the story needs and says what it cut. A repair for one mission never rewrites what another mission shows.
+- **Not covered:** a mission still misunderstood after the last text repair gets its first step on the offer card; the giver's line stays as written.
+
 ### #40, added case: the finale named the ending whatever the player chose
 
 - **Seen in:** Raft Home (`f-palm-castaway-03`); the check also finds it in Engine Nine, Fog and Rye and three older smoke results; severity major; area pipeline
