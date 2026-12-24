@@ -18,7 +18,7 @@ export { calibrate, fromTelemetry, hasPlayData, calibrationShift, paceFactor, ty
 export { CODES, type IssueCode } from "./codes";
 export { runPromiseSentences, draftPromiseSentences, draftTruth, upgradeNoun, offersAfterBoss, offersAfterRoom } from "./loop-promises";
 export { itemRead, unspentCurrency, unusedItems } from "./uses";
-export { unguarded } from "./waves";
+export { unguarded, waveGifts } from "./waves";
 export { placePhrases, unknownPlaces, sentencesNamingUnknownPlaces } from "./places";
 export { stageChoices, idleChoices, spoilingLabels, winningQuests, LABEL_SPOILER, type StageChoice, type ChoiceOptionInfo } from "./choices";
 export { choiceKind, finalChoices, sharedChoiceFlag, type ChoiceKind, type FinalChoice, type OptionEnd } from "./choice-ends";

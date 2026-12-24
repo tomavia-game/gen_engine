@@ -64,6 +64,7 @@ import { adoptAccusation } from "./adopt";
 import { questionBeforeAccusing } from "./questioning";
 import { calmPeace } from "../stages/calm";
 import { promisesPeace } from "@gen/verify/peace";
+import { settleWaveRewards } from "./wave-rewards";
 import { fillEmptyChests } from "./chests";
 import { SOLITARY_CHECK } from "../stages/solitary";
 import { gateStoryDoors } from "./storydoors";
@@ -1048,15 +1049,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
 
   /* ------------------------------------------------ wave rewards (#109) */
 
-  // An item a wave_cleared rule gives is that wave's reward: a treasure beat of it as well puts it in a chest by the start.
-  {
-    const waveGifts = new Set(rules.filter((r) => r.on === "wave_cleared").flatMap((r) => r.do).filter((x) => x.do === "give_item" && x.ref).map((x) => x.ref));
-    if (!oc && waveGifts.size) for (const r of regions) {
-      const before = r.beats.length;
-      r.beats = r.beats.filter((b) => !(b.beat === "treasure" && waveGifts.has(b.ref)));
-      if (r.beats.length < before) fix(`region ${r.id}: ${before - r.beats.length} treasure of wave rewards removed; a wave_cleared rule gives them`);
-    }
-  }
+  if (!oc) settleWaveRewards(draftSpec(), fix);
 
   /* -------------------------------------------------- item count supply */
 

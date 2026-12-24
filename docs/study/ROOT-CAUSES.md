@@ -2327,3 +2327,13 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** `wavesOf`, `objectiveCount` and `itemKindCount` in `packages/verify/src/checklist.ts` count the things. `instead` in `packages/pipeline/src/stages/promises.ts` says how many the game has, also for shops, upgrades and choices.
 - **Check:** `packages/verify/src/checklist.test.ts` (one region with 10 waves passes 10 and fails 11), `packages/pipeline/src/stages/promises.test.ts`. The stored sections verified again: no failed line, 0 model rounds instead of 1.
 - **Rule:** a promise with a number is checked in the unit the promise names, and "none" is said only when there is none.
+
+### #330: a wave's reward lay in a chest by the start
+
+- **Seen in:** white-cell (round F); severity minor; area compile, verify
+- **Symptom:** the Enzyme Ring, the reward for wave 5, could be had from a chest before the first wave.
+- **Root cause:** the rule of #109 knew a reward only by `give_item`; this one is put down by `spawn_item`. The check `item.wave_and_chest` had the same gap.
+- **Fix:** `waveGifts` (`packages/verify/src/waves.ts`) is the one list for both: items a `wave_cleared` rule gives, spawns (heals, ammo, money and other supplies aside) or reveals. `settleWaveRewards` (`packages/pipeline/src/compile/wave-rewards.ts`) takes them out of treasure beats and open chests, and removes a hidden chest nothing reveals when its item is had another way.
+- **Check:** `packages/pipeline/src/compile/waves.test.ts`, `packages/verify/src/waves-study.test.ts`: compile leaves the ring only in its wave rule, and the check reports the stored spec.
+- **Rule:** a check and the repair for it read the same list.
+- **Not covered:** the Signal Scent stays a treasure near the start: no wave rule gives it.
