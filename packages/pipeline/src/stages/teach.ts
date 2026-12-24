@@ -72,5 +72,6 @@ Also write facts: one for each of these regions, shown to the player there: ${re
 - Say only what holds without exceptions: "many", "often" or "most" where it was not always so.
 - Pick a fact that suits what the region shows when a well-known one does; otherwise any well-known fact about ${subject}. Every region has a different one.
 - Never mention this game's people, things or steps. No "you", no question, no instruction, no hint for a puzzle.
+- The word limits for other text do not apply to a fact; the length above does.
 - Keep the facts out of the rules: a rule never teaches.`;
 }

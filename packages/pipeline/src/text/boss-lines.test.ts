@@ -10,7 +10,7 @@ import { refreshText } from "./stale";
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const round = read("../../smoke-results/round-f/science_fiction_horror_on_a_dead_space_station_i.json") as { sections: Sections; axes: Run["axes"]; spec: GameSpec };
-const hollow = (): GameSpec => build({ seed: round.spec.meta.seed, axes: round.axes }, structuredClone(round.sections)).spec;
+const hollow = (): GameSpec => build({ seed: round.spec.meta.seed, axes: round.axes }, { ...structuredClone(round.sections), text: null }).spec;
 const texts = (s: GameSpec) => [...limits(s).keys()].filter((p) => !p.startsWith("brief.")).map((p) => getText(s, p) ?? "").join("\n");
 const heart = (s: GameSpec) => s.bosses.find((b) => b.id === "hive_heart")!;
 

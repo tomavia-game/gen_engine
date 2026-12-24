@@ -3,6 +3,8 @@ import {
   type GameSpec, type TellHit, type TextKind, type TextLimit, type TextLimits, type TextTell,
 } from "@gen/spec";
 import { GENERIC_WORDS, namedEntities, type PlainIssue } from "./text";
+import { isFactRule } from "./facts";
+import { isReadRule } from "./reading";
 import { forEachActionList } from "./view";
 
 type Spec = GameSpec;
@@ -74,7 +76,17 @@ export function textKinds(spec: Spec): KindedText[] {
   spec.behaviors.forEach((b, bi) => b.states.forEach((s, si) => [...s.enter, ...s.tick].forEach((st, i) => {
     if (st.do === "say") said(`behaviors[${bi}].states[${si}].steps[${i}].text`, st.text, "bark");
   })));
-  return out;
+  const asked = askedText(spec);
+  return asked.length ? out.filter((s) => !asked.some((p) => s.path.startsWith(p))) : out;
+}
+
+function askedText(spec: Spec): string[] {
+  return spec.rules.flatMap((r, i) => {
+    if (isFactRule(spec, r)) return [`rules[${i}].`];
+    if (!isReadRule(spec, r)) return [];
+    const di = spec.dialogues.findIndex((d) => d.id === r.id);
+    return di < 0 ? [] : [`dialogues[${di}].`];
+  });
 }
 
 const bare = (name: string) => name.trim().replace(/^the\s+/i, "");

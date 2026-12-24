@@ -40,8 +40,8 @@
   "hash": "e119d60fda369183"
  },
  "2026-12-14/sky-shepherd.json": {
-  "count": 2,
-  "hash": "8eb33c021490293a"
+  "count": 3,
+  "hash": "ba535e63577d6fec"
  },
  "2026-12-14-b/cannery-row.json": {
   "count": 6,
@@ -108,6 +108,46 @@
   "hash": "e215a7395cf8708f"
  },
  "2026-12-17/last-ferry.json": {
+  "count": 0,
+  "hash": "4f53cda18c2baa0c"
+ },
+ "2026-12-23/derelict-nine.json": {
+  "count": 0,
+  "hash": "4f53cda18c2baa0c"
+ },
+ "2026-12-23/engine-nine.json": {
+  "count": 1,
+  "hash": "06fe62c098937dc7"
+ },
+ "2026-12-23/museum-night.json": {
+  "count": 0,
+  "hash": "4f53cda18c2baa0c"
+ },
+ "2026-12-23/palm-castaway.json": {
+  "count": 0,
+  "hash": "4f53cda18c2baa0c"
+ },
+ "2026-12-23/pharaoh-tiles.json": {
+  "count": 0,
+  "hash": "4f53cda18c2baa0c"
+ },
+ "2026-12-23/ramen-run.json": {
+  "count": 1,
+  "hash": "36f62b94dc71cfa1"
+ },
+ "2026-12-23/ronin-bridge.json": {
+  "count": 0,
+  "hash": "4f53cda18c2baa0c"
+ },
+ "2026-12-23/rooftop-post.json": {
+  "count": 0,
+  "hash": "4f53cda18c2baa0c"
+ },
+ "2026-12-23/savanna-lens.json": {
+  "count": 0,
+  "hash": "4f53cda18c2baa0c"
+ },
+ "2026-12-23/white-cell.json": {
   "count": 0,
   "hash": "4f53cda18c2baa0c"
  }

@@ -8,8 +8,13 @@ const here = fileURLToPath(new URL(".", import.meta.url));
 const files = (readdirSync(here, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f));
 const css = files.map((f) => readFileSync(join(here, f), "utf8")).join("\n").replace(/\$\{[^}]*\}/g, "");
 
-const sized = (cls: string): boolean =>
-  [...css.matchAll(/([^{}\n]*\.gx-img[^{}\n]*)\{([^}]*)\}/g)].some(([, sel, body]) => sel!.split(",").some((x) => new RegExp(`\\.${cls}(?![\\w-])[^,]*\\.gx-img\\s*$`).test(x)) && /width:/.test(body!) && /height:/.test(body!));
+const rules = css.split("}").flatMap((block) => {
+  const at = block.lastIndexOf("{");
+  if (at < 0 || !/width:/.test(block.slice(at)) || !/height:/.test(block.slice(at))) return [];
+  return block.slice(0, at).split(/[{\n]/).at(-1)!.split(",").map((s) => s.trim());
+});
+const sized = (cls: string): boolean => rules.some((s) => s.endsWith(".gx-img") && new RegExp(`\\.${cls}(?![\\w-])`).test(s));
+const boxed = (cls: string): boolean => rules.some((s) => s.endsWith(`.${cls}`)) && rules.some((s) => s.endsWith(`.${cls}>*`));
 
 const HANDED_ON: Record<string, string> = {
   "TouchControls.tsx": "gx-tbtn",
@@ -30,7 +35,7 @@ describe("#350: every item picture in the HUD has a size", () => {
           for (let p: ts.Node = n.parent; p && !ok; p = p.parent) {
             if (!ts.isJsxElement(p)) continue;
             const attrs = p.openingElement.attributes.getText();
-            ok = [...attrs.matchAll(/\bgx-[a-z0-9-]+/g)].some(([c]) => sized(c)) || /style=\{\{[^}]*width:[^}]*height:/.test(attrs);
+            ok = [...attrs.matchAll(/\bgx-[a-z0-9-]+/g)].some(([c]) => sized(c)) || [...attrs.matchAll(/\bgk-[a-z0-9-]+/g)].some(([c]) => boxed(c)) || /style=\{\{[^}]*width:[^}]*height:/.test(attrs);
           }
           const via = HANDED_ON[f];
           if (!ok && via !== undefined) ok = via === "" || sized(via);

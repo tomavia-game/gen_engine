@@ -17,6 +17,8 @@ Code reads these from the prompt's words, then from the creator's note. Each one
 
 `stages/unsupported.ts` holds what the engine cannot make (a kind of game, a move). The design sheet says it before anything is spent, with the closest thing the engine has.
 
+The word limits of a text style do not cut taught facts or readable texts (`textKinds` in `@gen/verify`): they are what was asked for, and have their own length rule.
+
 A `manual` checklist line is one no check covers. It never fails a job, and the creator reads all of them in one line at the end of `Job.changes`.
 
 ## A choice must end something

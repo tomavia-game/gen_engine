@@ -44,6 +44,7 @@ Also write readings: for each of these items, one text per copy, in the order th
 - Each text is what is written there, in the words of the person who wrote it: one to three short, plain sentences, at least 40 and under 220 characters.
 - Each one says something new, and together they tell what happened before the game begins. The first can be read alone; the last makes the rest clear.
 - Say nothing that the game so far contradicts, and name only its own people and places. Never tell where a key, a chest or a switch is, how a fight goes, or what the player can do: the text is a story, not a hint.
+- The word limits for other text do not apply to these texts; the length above does.
 - Do not number them or begin with the item's name; the engine does both.
 - Keep them out of the rules: a rule never shows such a text.`;
 }

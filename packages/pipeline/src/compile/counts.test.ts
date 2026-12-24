@@ -58,6 +58,7 @@ describe("one number for the thing the game asks for (#302)", () => {
 
   it("five deliveries of one letter are five letters: the texts as written stay", () => {
     const s = compile(rooftopAuthored()).spec;
+    delete s.meta.text;
     const written = rooftopTexts(s);
     expect(written.length).toBeGreaterThan(8);
     expect(quotedCountHits(s)).toEqual([]);

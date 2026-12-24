@@ -23,8 +23,8 @@ async function fingerprint(spec: GameSpec, env: Record<string, string>) {
 }
 
 const BEFORE: Record<string, { requests: string; spec: string }> = {
-  side_emberwake: { requests: "250040871b36ed14", spec: "52ea7d3a8784d263" },
-  top_lanternfox: { requests: "58e8d2b2cbbcb1a5", spec: "fdaa3d3e4d2013a8" },
+  side_emberwake: { requests: "dfe206e3cd4abf11", spec: "0e3b4ad45c1a1d5d" },
+  top_lanternfox: { requests: "e6146ffa35abb203", spec: "a9b7636d55930a1f" },
 };
 
 describe("elements switched off leave the pipeline unchanged", () => {
