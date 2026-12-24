@@ -42,7 +42,9 @@ describe("what caused the falls is what gets eased (#301)", () => {
   });
 
   it.each([["pharaoh-tiles", "jackal_statue"], ["museum-night", "night_guard"]])("%s: its falls are on spikes, so %s keeps its number", async (slug, enemy) => {
-    const { report } = await verify(study(slug));
+    const spec = study(slug);
+    for (const c of spec.dialogues.flatMap((d) => d.nodes.flatMap((n) => n.choices))) if (c.next === "ines_keep") c.do.push({ do: "win", ref: "", n: 0, at: "", text: "You kept the painting." });
+    const { report } = await verify(spec);
     expect(report.balance[`${enemy}.damage`] ?? 1).toBeGreaterThanOrEqual(1);
     for (const r of report.human!.regions) if (r.verdict === "hard") expect(Object.values(r.hazards ?? {}).reduce((x, y) => x + y, 0), r.id).toBe(r.falls);
     for (const i of report.issues) if (i.code === "human.region_hard") expect(i.message).toContain("its enemies keep their numbers");
