@@ -4,6 +4,7 @@
  * layer, and handy for turning a hand-written spec into repair-prompt context.
  */
 import type { GameSpec, Gate } from "@gen/spec";
+import { factLines, isFactRule, promisesFacts } from "@gen/verify";
 import { defaultAxes, type Axes } from "../authoring/axes";
 import type { OpenSections } from "../authoring/open";
 import type { BarkOut, BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
@@ -74,7 +75,8 @@ export function decompile(spec: GameSpec): {
     start: spec.start,
     // Open worlds: missions live in their own section.
     quests: spec.quests.filter((q) => !q.mission).map((q) => ({ ...q })),
-    rules: spec.rules.map((r) => ({ ...r })),
+    rules: spec.rules.filter((r) => !isFactRule(spec, r)).map((r) => ({ ...r })),
+    ...(promisesFacts(spec) ? { facts: [...factLines(spec)].map(([region, fact]) => ({ region, fact })) } : {}),
     progression: spec.progression,
     win: { kind: spec.win.kind, ref: spec.win.ref, n: spec.win.n },
     lose: { death: spec.lose.death, timeLimit: spec.lose.timeLimit },

@@ -63,6 +63,10 @@ export function pick(schema: JsonSchema, keys: string[]): JsonSchema {
   };
 }
 
+export function join(a: JsonSchema, b: JsonSchema): JsonSchema {
+  return { type: "object", properties: { ...a.properties, ...b.properties }, required: [...(a.required ?? []), ...(b.required ?? [])], additionalProperties: false };
+}
+
 /**
  * Light structural validation used for the instructed-JSON fallback (where the
  * provider does not enforce the schema). Returns human-readable problems; an

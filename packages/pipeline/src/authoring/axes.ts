@@ -59,6 +59,7 @@ export interface Axes {
   decided?: SheetId[];
   /** The prompt says the player is alone (stages/solitary.ts, #102): compile adds the checklist line. */
   solitary?: boolean;
+  facts?: string;
   /**
    * Keep permadeath: set by decompile for a game that already has it (its creator chose it).
    * New games get permadeath only from the "Short runs" structure or a roguelite genre (compile deathRule).

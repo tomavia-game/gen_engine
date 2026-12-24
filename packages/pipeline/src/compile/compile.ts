@@ -72,6 +72,7 @@ import { gateFinale } from "./finale";
 import { buildClueShowing } from "./clues";
 import { honestRescues } from "./rescue";
 import { stripBannerNames } from "./banners";
+import { placeFacts } from "./facts";
 import { decideChoices } from "./deciding";
 import { endEveryOption } from "./fates";
 import { settleEndingChoices } from "./open/endings";
@@ -676,12 +677,13 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
 
   const rules: Rule[] = [];
   const ruleIds = new Set<string>();
+  const teaches = list(brief.checklist).some((c) => c.check === "fact_per_region");
   for (const r of list(sk.rules).slice(0, 24)) {
     const trig = normTrigger(r.on, r.ref, r.n, ctx);
     if (!trig) continue;
     const doActs = normActions(r.do, ctx, 6, { winText });
     if (!doActs.length) continue;
-    const id = uniqueSlug(slug(r.id, `rule_${rules.length + 1}`), ruleIds);
+    const id = uniqueSlug(slug(teaches ? str(r.id).replace(/^fact_/i, "rule_") : r.id, `rule_${rules.length + 1}`), ruleIds);
     const conds = normConds(r.if, ctx);
     // A rule that sets flag F while requiring F to be set can never fire: that is a once-guard written backwards.
     for (const c of conds) {
@@ -1334,6 +1336,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // A game of runs offers its choice of upgrades after every cleared room, from SIM_ROOM_CLEARED on (#221).
   if (!ow) offerUpgradeAfterRooms(spec as unknown as GameSpec, a.axes, fix);
   if (!ow && a.sim === undefined) gateFinale(spec as unknown as GameSpec, fix);
+  placeFacts(spec as unknown as GameSpec, list(sk.facts).map((x) => ({ region: t.region.resolve(x.region), fact: str(x.fact) })), fix);
   return { spec: parseSpec(spec), repairs: ctx.repairs };
 }
 

@@ -8,6 +8,7 @@ import { OBJECTIVES, VEHICLE_WORDS, bossIsPerson, endsCutOff, plural, splitSente
 import type { Ctx, TextFinder } from "./context";
 import { BASIC_MECHANICS } from "./refs";
 import { forEachActionList } from "./view";
+import { isFactRule } from "./facts";
 
 export interface TextString {
   path: string;
@@ -880,7 +881,8 @@ export function namesPhrase(text: string, name: string): boolean {
 
 /** Player-facing strings read in play (not names, looks, design notes or character bibles). */
 export function readableText(spec: Spec): TextString[] {
-  return collectText(spec).filter((s) => s.text && !/\.(name|tags)$|^meta\.(title|tone)$|^brief\.|\.bible\.|\.role$/.test(s.path));
+  const facts = spec.rules.flatMap((r, i) => (isFactRule(spec, r) ? [`rules[${i}].`] : []));
+  return collectText(spec).filter((s) => s.text && !/\.(name|tags)$|^meta\.(title|tone)$|^brief\.|\.bible\.|\.role$/.test(s.path) && !facts.some((f) => s.path.startsWith(f)));
 }
 
 /**

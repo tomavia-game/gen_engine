@@ -1306,3 +1306,5 @@ export function blockHits(hardness: number, blockTier: number, toolTier: number,
  * The one list for the simulation (open/crime/arsenal.ts) and the HUD's ammo line (runtime ui/open/ammo.ts).
  */
 export const THROWN_WEAPON_KINDS: readonly string[] = ["thrown_bomb", "boomerang"];
+
+export const FACTS = { startSecond: 12 } as const;

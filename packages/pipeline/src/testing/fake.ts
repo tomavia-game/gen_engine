@@ -87,7 +87,7 @@ export class FakeModels implements Models {
       skeleton_people: d.skeleton,
       skeleton_regions: d.skeleton,
       skeleton_logic: d.skeleton,
-      rules: { rules: d.skeleton.rules },
+      rules: { rules: d.skeleton.rules, ...(d.skeleton.facts ? { facts: d.skeleton.facts } : {}) },
       narrative: d.narrative,
       encounters: d.encounters,
       tables: d.tables,

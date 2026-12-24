@@ -9,7 +9,7 @@
  * A key whose element no longer exists is skipped.
  */
 import type { GameSpec } from "@gen/spec";
-import { collectText } from "@gen/verify";
+import { collectText, isFactRule } from "@gen/verify";
 import { clip } from "../util/text";
 
 type Rec = Record<string, unknown>;
@@ -103,10 +103,11 @@ export function limits(spec: GameSpec): Map<string, number> {
 export function applyTextFixes(spec: GameSpec, fixes: Record<string, string> | undefined): number {
   if (!fixes) return 0;
   const max = limits(spec);
+  const facts = spec.rules.flatMap((r, i) => (isFactRule(spec, r) ? [`rules[${i}].`] : []));
   let n = 0;
   for (const [key, text] of Object.entries(fixes)) {
     const p = pathForKey(spec, key);
-    if (!p || !text.trim()) continue;
+    if (!p || !text.trim() || facts.some((x) => p.startsWith(x))) continue;
     if (setText(spec, p, clip(text, max.get(p) ?? 240))) n++;
   }
   return n;

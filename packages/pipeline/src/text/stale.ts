@@ -11,8 +11,9 @@
  */
 import { inPlace, splitSentences, type GameSpec, type Issue } from "@gen/spec";
 import { finalBoss } from "../stages/fixes";
-import { abilityPhrase, goneNames, hasSource, livingSpec, namesPhrase, obtainableAbilities, staleNameIssues, stepsGivenBy, unkeptNames, unkeptOpenings } from "@gen/verify";
+import { abilityPhrase, factLines, goneNames, hasSource, livingSpec, namesPhrase, obtainableAbilities, staleNameIssues, stepsGivenBy, unkeptNames, unkeptOpenings } from "@gen/verify";
 import { clip } from "../util/text";
+import { restoreFacts } from "./facts";
 import { getText, limits, setText } from "./keys";
 import { finalText, questSummary } from "./final";
 import { directionsLeft, fixDirections } from "./directions";
@@ -143,6 +144,7 @@ export interface StaleResult {
  * the plain-text rules again. Mutates `spec`.
  */
 export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: boolean } = {}): StaleResult {
+  const facts = factLines(spec);
   const gone = goneNames(authored, spec);
   const unkept = [...new Set([...lostNames(authored, spec), ...unkeptNames(spec)])].filter((n) => !gone.includes(n));
   const stale = [...gone, ...unkept];
@@ -194,6 +196,7 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
   rewrites.push(...dropUnkeptPromises(spec));
   rewrites.push(...fixDirections(spec));
   rewrites.push(...enforcePlainText(spec).rewrites);
+  restoreFacts(spec, facts);
   // A line still naming something unkept is a warning: the game is sound, the line is only wrong.
   const left = [
     ...staleNameIssues(spec, gone),

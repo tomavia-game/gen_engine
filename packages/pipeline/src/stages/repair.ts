@@ -73,7 +73,7 @@ import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFin
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
 import { codeConsistency, consistencyFix, raceWords, settleConsistency, toolTiers } from "./consistency";
 import { textRepair } from "../text/pass";
-import { brokenPromises, coreFailureMessage, coreFailures, keepAbilities, peaceBase, peaceFix, promisedNoFighting, restructured, uncheckedLines } from "./promises";
+import { brokenPromises, coreFailureMessage, coreFailures, factsLine, keepAbilities, peaceBase, peaceFix, promisedNoFighting, restructured, uncheckedLines } from "./promises";
 
 type Stage = "skeleton" | "narrative" | "encounters" | "tables";
 type Target = { stage: Stage; key: string };
@@ -1299,7 +1299,7 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   // A game well under the length asked is said, not shipped silently (#94).
   const pace = paceShort(v.spec, report.playtests, report.human?.minutes);
   if (pace) (report.issues.push(pace.issue), changes.push(pace.line));
-  changes.push(...uncheckedLines(v.spec));
+  changes.push(...uncheckedLines(v.spec), ...factsLine(v.spec));
   if (changes.length) run.notes.push(...changes.map((c) => `changed: ${c}`));
   for (const r of fresh.rewrites) report.issues.push({ code: "text.rewrite", severity: "info", path: "", message: r, fixed: true });
   // One line per finding: verification already reported a promise the text pass could not mend (the static stage,

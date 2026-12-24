@@ -13,6 +13,7 @@ import { PALETTE_IDS, vocabFor } from "@gen/design";
 import { S, type Infer } from "../schema/builder";
 
 export const CHECK_KINDS = ChecklistItem.shape.check.options;
+export const BRIEF_CHECK_KINDS: ChecklistItem["check"][] = CHECK_KINDS.filter((k) => k !== "fact_per_region");
 export const OPS = ["is", "not", "eq", "ne", "lt", "le", "gt", "ge", "inactive", "active", "done"] as const;
 const BEHAVIOR_DOS = BehaviorStep.shape.do.options;
 const BEHAVIOR_WHENS = BehaviorTransition.shape.when.options;
@@ -84,7 +85,7 @@ export const briefSchema = (view: View, open = false) =>
     choice: S.str("A meaningful dialogue choice and its consequence in play, or \"\" if the game has no choices."),
     checklist: S.arr(S.obj({
       text: S.str("A requirement in plain words."),
-      check: S.en(CHECK_KINDS),
+      check: S.en(BRIEF_CHECK_KINDS),
       ref: S.str("The id-like value the check needs (ability, archetype, layout, weapon kind, item kind, objective type), the boss name for boss_min_phases, or \"\"."),
       n: S.int("Count the check needs, or 0."),
     }), "5-7 requirements that make this game what the prompt asked for."),
@@ -210,7 +211,13 @@ export const skeletonSchema = (view: View, open = false) =>
     win: S.obj({ kind: S.en(["quest", "boss", "flag", "survive"]), ref: S.str(), n: S.num() }),
     lose: S.obj({ death: S.en(["respawn", "permadeath"]), timeLimit: S.int("seconds, 0 = none") }),
   });
-export type SkeletonOut = Infer<ReturnType<typeof skeletonSchema>>;
+export type SkeletonOut = Infer<ReturnType<typeof skeletonSchema>> & { facts?: FactsOut["facts"] };
+
+export const factsSchema = () =>
+  S.obj({
+    facts: S.arr(S.obj({ region: S.str("region id"), fact: S.str("One true, well-known statement under 90 characters, or \"\"") }), "One entry per region listed under Facts to teach."),
+  });
+export type FactsOut = Infer<ReturnType<typeof factsSchema>>;
 
 /**
  * The skeleton is written by parallel calls, each schema small enough for

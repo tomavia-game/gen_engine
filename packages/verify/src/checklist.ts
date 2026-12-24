@@ -7,6 +7,7 @@ import { usedEnemies } from "./structure";
 import { scatteredItems, staticSupply } from "./supply";
 import { fightsIn, playerWeaponIds } from "./peace";
 import { choiceNodes } from "./opened";
+import { regionsWithoutFact } from "./facts";
 
 export type ChecklistResult = VerifyReport["checklist"][number];
 
@@ -88,6 +89,10 @@ export function evaluateItem(spec: GameSpec, c: ChecklistItem): ChecklistResult 
     case "has_waves": {
       const n = spec.regions.filter((r) => r.waves && r.beats.some((b) => b.beat === "waves")).length;
       return atLeast(n, "region with waves");
+    }
+    case "fact_per_region": {
+      const none = regionsWithoutFact(spec);
+      return res(!none.length, none.length ? `no fact is shown in ${none.map((r) => r.name).join(", ")}` : `a fact is shown in each of ${plural(spec.regions.length, "region")}`);
     }
     case "manual": return { ...res(true, "manual check: not machine-verified"), unchecked: true };
   }

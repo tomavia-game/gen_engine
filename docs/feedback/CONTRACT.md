@@ -319,3 +319,5 @@ Verification gained one code, `open.source_loop` (an error, `packages/verify/src
 ## Round F: crashes of our own test player (23 December 2026, issue #293)
 
 **Shape: additive.** `verify.ts`: `EngineCrash` and `VerifyReport.crashes?`, present only when a playtest or a verification stage threw. `pipeline.ts`: `BuildRecord.crashes?`. `api.ts`: `JobFailure.kind` may be `"engine"` (the test player or the simulation crashed, so the game was never judged). A site that does not know the kind shows the server's own sentence. No stored game holds any of these.
+
+**Facts to teach (#297, additive).** `spec.ts`: the checklist check `fact_per_region`; the brief's authoring schema does not offer it, code adds it. `tuning.ts`: `FACTS.startSecond`. No stored game holds the check and none plays differently. The player reads a stored game without parsing it, so an older site plays such a game and shows its facts; what parses a spec (edits, the republish check, the telemetry export) refuses it on an older build, because the list of checks is closed.
