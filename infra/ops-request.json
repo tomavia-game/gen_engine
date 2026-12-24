@@ -1,5 +1,5 @@
 {
-  "note": "2026-12-24 clear the previous check so it can be asked again after the round F release",
+  "note": "2026-12-24 round F release: check every published game on the new build, nothing is published",
   "deleteGames": [
     "8tbip5hc2yvqnfwm"
   ],
@@ -9,5 +9,7 @@
     "hud-2d",
     "feel-city"
   ],
-  "publishVariantsApply": true
+  "publishVariantsApply": true,
+  "republish": "all",
+  "republishMark": false
 }
