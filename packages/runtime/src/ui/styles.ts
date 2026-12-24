@@ -478,7 +478,7 @@ const guidance = css`
 
 const touch = css`
 /* ---------------------------------------------------------------- touch */
-.gx-touch{position:absolute;inset:0;pointer-events:none}
+.gx-touch{position:absolute;inset:0;pointer-events:none;font-size:min(1em,calc(100cqw / 35.2),calc(100cqh / 33))}
 .gx-tzone{position:absolute;bottom:0;top:22cqh;pointer-events:auto;touch-action:none}
 .gx-tzone.is-left{left:0;width:50%}
 .gx-tzone.is-right{right:0;width:50%}
@@ -540,6 +540,19 @@ const responsive = css`
   .gx-summary{gap:.45em}
   .gx-tc{left:41cqw;width:min(30em,42cqw)}
   .gx-center{right:16cqw}
+}
+@container (max-aspect-ratio:3/4){
+  .gx-ui[data-kind="touch"] .gx-tc:not(.has-boss){top:auto;bottom:calc(var(--gx-eb) + min(47cqw,18em));left:50%;width:92cqw}
+  .gx-ui[data-kind="touch"] .gx-tc:not(.has-boss) .gx-hint{margin-top:0}
+  .gx-ui[data-kind="touch"] .gx-tl{max-width:34cqw}
+  .gx-ui[data-kind="touch"] .gx-tr{max-width:62cqw}
+  .gx-ui[data-kind="touch"] .gx-tr .gx-quests{max-width:44cqw}
+  .gx-ui[data-kind="touch"] .gx-hp .gx-bar{width:8em}
+  .gx-ui[data-kind="touch"] .gx-tc.has-boss{top:38cqh;left:50%;width:80cqw}
+  .gx-ui[data-kind="touch"] .gx-center{top:44cqh;left:4cqw;right:4cqw}
+  .gx-ui[data-kind="touch"] .gx-center>*{max-width:92cqw}
+  .gx-ui[data-kind="touch"] .gx-banner{padding-inline:1em}
+  .gx-ui[data-kind="touch"] .gx-banner-title{font-size:1.8em}
 }
 @container (max-width:640px){
   .gx-cards{grid-template-columns:1fr}

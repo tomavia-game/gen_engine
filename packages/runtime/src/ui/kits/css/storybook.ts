@@ -14,7 +14,7 @@ export const STORYBOOK_CSS = css`
 & .gx-ui{--gk-display:"Gochi Hand","Segoe Print","Bradley Hand","Comic Sans MS",cursive;--gk-body:"Patrick Hand","Segoe Print","Bradley Hand","Comic Sans MS",cursive;
   --gk-numf:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;
   --gk-ink:#4a341c;--gk-dim:#806446;--gk-label:.84em;--gk-value:1.5em;--gk-track:.01em;--gk-caps:none;--gk-fade:.3s;--gk-back:rgba(74,52,28,.25);
-  --gk-accent:#b5432e;--gk-hp:#e0483a;--gk-good:#3f8a4c;--gk-bad:#b5432e;--gk-warn:#b8741a;--gk-map:10em;--gk-fl-top:8.5em;
+  --gk-card-l:22cqw;--gk-card-r:42cqw;--gk-accent:#b5432e;--gk-hp:#e0483a;--gk-good:#3f8a4c;--gk-bad:#b5432e;--gk-warn:#b8741a;--gk-map:10em;--gk-fl-top:8.5em;
   --gk-unit-mask:var(--gk-heart);--gk-mark-mask:var(--gk-star);font-size:clamp(13px,2.45cqmin,23px);line-height:1.2}
 & .gk-health{background:var(--gk-paper);border:.14em solid var(--gk-inkd);border-radius:${WOBBLE2};padding:.3em .8em .25em;box-shadow:.25em .3em 0 rgba(40,26,10,.3);transform:rotate(-1.5deg)}
 & .gk-unit{width:1.35em;height:1.25em;background:linear-gradient(90deg,var(--gk-hp) calc(var(--gk-f)*100%),rgba(74,52,28,.25) 0);filter:none}

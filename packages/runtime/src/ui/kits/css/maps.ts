@@ -156,7 +156,7 @@ ${M("stage")} .gm-pad .gx-ow-zbtn{border-radius:.35em!important}
 ${M("stage")} .gm-keycard{position:absolute;left:.6em;top:.6em;display:flex;flex-direction:column;gap:.3em;max-height:calc(100% - 1.2em);overflow:auto;padding:.6em .8em;background:#17171d;border:.18em solid #0b0b0e;
   border-radius:.35em;box-shadow:.25em .25em 0 rgba(0,0,0,.55);font-size:.78em;font-weight:700;transform:rotate(-1deg)}
 ${M("stage")} .gm-how{position:absolute;left:.8em;bottom:.6em;right:4em;color:#fff;font-weight:700;font-style:italic;text-shadow:0 1px 0 #000,0 0 .4em #000}
-${M("stage")} .gm-ribbon{display:flex;flex-direction:row;align-items:stretch;gap:.7em;overflow-x:auto;overflow-y:hidden;margin:0;padding:.5em .5em .6em .2em;touch-action:pan-x;scroll-snap-type:x proximity;flex:none}
+${M("stage")} .gm-ribbon{display:flex;flex-direction:row;align-items:stretch;gap:.7em;overflow-x:auto;overflow-y:hidden;margin:0;padding:1.1em .5em .6em .2em;touch-action:pan-x;scroll-snap-type:x proximity;flex:none}
 ${M("stage")} .gm-card{flex:none;display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center!important;gap:.1em .55em!important;width:13em;min-height:4.6em!important;
   padding:.5em .7em!important;text-align:left;scroll-snap-align:start;transform:skewX(-4deg)}
 ${M("stage")} .gm-card .gx-ow-badge{grid-row:1 / 3}
@@ -176,15 +176,16 @@ ${M("stage")} .gm-jobs .gx-cl-tx{display:none}
   ${M("stage")} .gx-ow-map{gap:.45em!important;padding-top:max(var(--gx-et),.5em)!important;padding-bottom:max(var(--gx-eb),.3em)!important}
   ${M("stage")} .gm-word{font-size:2em}
   ${M("stage")} .gm-card{min-height:3.5em!important;width:11.5em}
-  ${M("stage")} .gm-ribbon{padding-top:.7em}
+  ${M("stage")} .gm-ribbon{padding-top:1em}
 }
 @container (max-width:520px){
   ${M("stage")} .gm-marquee{flex-wrap:wrap;gap:.5em .6em}
   ${M("stage")} .gm-word{font-size:2em}
   ${M("stage")} .gm-district{font-size:.95em;max-width:60cqw}
-  ${M("stage")} .gx-ow-tabs{margin-left:0;order:3}
+  ${M("stage")} .gx-ow-tabs{margin-left:0}
+  ${M("stage")} .gm-marquee .gx-ow-tabs{order:3}
   ${M("stage")} .gm-keybtn{order:4}
-  ${M("stage")} .gx-ow-close{margin-left:auto;order:2}
+  ${M("stage")} .gm-marquee .gx-ow-close{margin-left:auto;order:2}
   ${M("stage")} .gm-how{display:none}
 }
 `;
@@ -197,8 +198,8 @@ ${M("device")} .gx-ow-map{display:grid;grid-template-columns:minmax(0,1fr);grid-
   box-shadow:0 0 0 .5em rgba(0,0,0,.5),0 0 0 calc(.5em + 1px) rgba(255,255,255,.14),0 1.6em 4em rgba(0,0,0,.6);transform:rotate(1.2deg);animation:gk-up .2s ease both}
 ${M("device")} .gm-status{grid-area:status;display:flex;align-items:center;gap:.7em;padding:.75em 1em .5em 1.4em;font-size:.8em;font-weight:600;min-width:0}
 ${M("device")} .gm-status-where{flex:1;min-width:0;display:inline-flex;align-items:center;gap:.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--gx-ink-dim)}
-${M("device")} .gx-ow-close{width:2.4em;min-height:2.4em!important;padding:0!important;border-radius:50%!important;font-size:1em}
-${M("device")} .gx-ow-close .gx-glyph:not(:last-child){display:none}
+${M("device")} .gx-ow-map .gx-ow-close{width:2.4em;min-height:2.4em!important;padding:0!important;border-radius:50%!important;font-size:1em}
+${M("device")} .gx-ow-map .gx-ow-close .gx-glyph:not(:last-child){display:none}
 ${M("device")} .gm-glass{grid-area:glass;position:relative;min-height:0;min-width:0}
 ${M("device")} .gm-zoom{position:absolute;right:.7em;top:.7em;display:flex;flex-direction:column;border-radius:.8em;overflow:hidden;background:rgba(10,14,20,.78);border:1px solid rgba(255,255,255,.2);
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}

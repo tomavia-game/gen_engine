@@ -5,7 +5,7 @@ import { waypointTarget } from "../objectives";
 import { useDirector } from "../screenText";
 import { dodge, formatDistance, nearFade, pinAnchorY, placeWaypoint, type Rect } from "../waypoint";
 
-const AVOID = ".gx-tl,.gx-tr,.gx-br,.gx-bc>*,.gx-tc>*,.gx-tbtn,.gx-center>*,[data-gx-avoid]";
+const AVOID = ".gx-tl,.gx-tr,.gx-br,.gx-bc>*,.gx-tc>*,.gx-tbtn,.gx-center>*,.gk-r:not(.gk-fx,.gk-aim,.gk-hero)>.gk-el:not(:empty),.gk-caption,[data-gx-avoid]";
 
 function rectOf(el: Element, origin: DOMRect): Rect {
   const r = el.getBoundingClientRect();
@@ -77,9 +77,9 @@ export function Waypoint(): ReactElement | null {
       if (p.mode === "on") {
         if (o && Math.abs(o.x - x) < 2.4 * em && Math.abs(o.y - y) < 2.4 * em) opacity = Math.min(opacity, 0.3);
         if (s.open) {
-          const lw = labelRef.current?.offsetWidth ?? 0;
-          const ext = { left: Math.max(1.2 * em, lw / 2), right: Math.max(1.2 * em, lw / 2), up: 3.4 * em, down: 0.4 * em };
-          ({ x, y } = dodge({ x, y }, ext, avoid, { left: inset, top: inset, right: w - inset, bottom: h - inset }, 0.5 * em));
+          const lw = labelRef.current?.offsetWidth ?? 0, lh = labelRef.current?.offsetHeight ?? 0;
+          const ext = { left: Math.max(1.2 * em, lw / 2), right: Math.max(1.2 * em, lw / 2), up: 3.3 * em + lh, down: 0.4 * em };
+          ({ x, y } = dodge({ x, y }, ext, avoid, { left: Math.max(inset, ext.left), top: Math.max(inset, ext.up), right: w - Math.max(inset, ext.right), bottom: h - inset }, 0.5 * em));
         }
       } else {
         const c = Math.cos(p.angle), sn = Math.sin(p.angle);
@@ -90,7 +90,9 @@ export function Waypoint(): ReactElement | null {
           : side === "left" ? { left: r, right: reach + lw, up: r, down: r }
           : side === "top" ? { left: Math.max(r, lw / 2), right: Math.max(r, lw / 2), up: r, down: reach + lh }
           : { left: Math.max(r, lw / 2), right: Math.max(r, lw / 2), up: reach + lh, down: r };
-        ({ x, y } = dodge({ x, y }, ext, avoid, { left: inset, top: inset, right: w - inset, bottom: h - inset }, 0.5 * em));
+        const across = side === "top" || side === "bottom" ? Math.min(w / 2, Math.max(inset, lw / 2 + 0.4 * em)) : inset;
+        x = Math.max(across, Math.min(w - across, x));
+        ({ x, y } = dodge({ x, y }, ext, avoid, { left: across, top: inset, right: w - across, bottom: h - inset }, 0.5 * em));
         if (arrowRef.current) arrowRef.current.style.transform = `rotate(${p.angle}rad)`;
       }
       el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;

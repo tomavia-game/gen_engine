@@ -8,7 +8,7 @@ export const ARCADE_CSS = css`
   --gx-t-display-weight:900;--gx-t-display-track:0em;--gx-t-display-case:uppercase;--gx-t-body-weight:500;--gx-scrim:rgba(10,10,14,.76)}
 & .gx-ui{--gk-display:"Kanit","Arial Black",Impact,system-ui,sans-serif;--gk-body:"Kanit","Trebuchet MS",system-ui,sans-serif;--gk-numf:"Kanit","Arial Black",Impact,system-ui,sans-serif;
   --gk-ink:#fff;--gk-dim:rgba(255,255,255,.78);--gk-label:.78em;--gk-value:2.6em;--gk-track:.04em;--gk-fade:.15s;--gk-back:#0b0b0e;
-  --gk-accent:var(--gk-game);--gk-accent:color-mix(in srgb,var(--gk-game) 82%,#fff);--gk-hp:var(--gk-accent);--gk-map:11em;--gk-fl-top:9.5em;
+  --gk-card-l:31cqw;--gk-card-r:36cqw;--gk-accent:var(--gk-game);--gk-accent:color-mix(in srgb,var(--gk-game) 82%,#fff);--gk-hp:var(--gk-accent);--gk-map:11em;--gk-fl-top:9.5em;
   --gk-thin:-1px -1px 0 #0b0b0e,1px -1px 0 #0b0b0e,-1px 1px 0 #0b0b0e,1px 1px 0 #0b0b0e,0 2px 0 #0b0b0e;
   --gk-out:-.06em -.06em 0 #0b0b0e,.06em -.06em 0 #0b0b0e,-.06em .06em 0 #0b0b0e,.06em .06em 0 #0b0b0e,.14em .14em 0 #0b0b0e}
 & .gk-display,& .gx-display{font-style:italic}

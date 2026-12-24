@@ -1,6 +1,7 @@
 import type { HudKitId } from "@gen/spec";
 import { BASE_CSS, HEART_MASK, PIXEL_HEART_MASK, STAR_MASK } from "./css/base";
 import { SCREENS_CSS } from "./css/screens";
+import { SMALL_CSS } from "./css/small";
 import { GHOST_CSS } from "./css/ghost";
 import { TACTICAL_CSS } from "./css/tactical";
 import { ARCADE_CSS } from "./css/arcade";
@@ -18,7 +19,8 @@ const scoped = (text: string, prefix: string) => text.replaceAll("&", prefix);
 export const KIT_CSS =
   `${ROOT}{--gk-star:${STAR_MASK};--gk-heart:${HEART_MASK};--gk-pheart:${PIXEL_HEART_MASK};--gk-unit-mask:var(--gk-heart);--gk-mark-mask:var(--gk-star)}\n` +
   scoped(BASE_CSS + SCREENS_CSS, ROOT) +
-  Object.entries(SKINS).map(([id, text]) => scoped(text, `${ROOT}[data-kit="${id}"]`)).join("\n");
+  Object.entries(SKINS).map(([id, text]) => scoped(text, `${ROOT}[data-kit="${id}"]`)).join("\n") +
+  scoped(SMALL_CSS, `${ROOT}[data-kit]`);
 
 const STYLE_ID = "gx-kit-styles";
 

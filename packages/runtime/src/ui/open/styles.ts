@@ -268,7 +268,7 @@ const OPEN_CSS = css`
 .gx-ow-wheel-mid small{font-size:.75em;opacity:.85;display:inline-flex;align-items:center;gap:.25em;flex-wrap:wrap;justify-content:center}
 
 /* title */
-.gx-ow-titlemenu{display:flex;flex-direction:column;gap:.5em;width:min(28em,90cqw);margin-top:.6em;animation:gx-rise .5s ease both;text-shadow:none}
+.gx-ow-titlemenu{display:flex;flex-direction:column;gap:.5em;width:min(28em,90cqw);max-width:100%;margin-top:.6em;animation:gx-rise .5s ease both;text-shadow:none}
 .gx-ow-tbtn{min-height:3em!important;padding:.45em 1em!important;width:100%}
 .gx-ow-titlenote{font-size:.95em;font-weight:600;line-height:1.35;padding:.45em .8em;border-radius:.5em;background:rgba(0,0,0,.5);text-shadow:none}
 
@@ -315,6 +315,33 @@ const OPEN_CSS = css`
      chip moves down so the card never runs under it. */
   .gx-ow-tipline{display:none}
   .gx-ow[data-kind="touch"] .gx-ow-right{top:36cqh}
+}
+.gx-ow-bag .gx-ow-close{margin-left:auto}
+@container (max-width:480px){
+  .gx-ow-bag{height:auto;max-height:94cqh}
+  .gx-ow-items{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,auto) auto}
+  .gx-ow-detail{align-self:stretch}
+}
+@container (max-aspect-ratio:3/4){
+  .gx-ow[data-kind="touch"] .gx-ow-build{top:auto;bottom:calc(var(--gx-eb) + min(47cqw,18em));max-width:92cqw}
+  .gx-ui:has(.gx-ow[data-kind="touch"]) .gx-center{left:4cqw;right:4cqw;top:54cqh}
+}
+@container (max-height:400px){
+  .gx-ow-bag{height:auto;max-height:94cqh}
+  .gx-ow[data-kind="touch"] .gx-ow-build{top:calc(var(--gx-et) + 5.6em)}
+  .gx-ui:has(.gx-ow[data-kind="touch"]) .gx-center{left:26cqw;right:26cqw;top:33cqh}
+  .gx-ui:has(.gx-ow[data-kind="touch"]) .gx-banner{padding-inline:.6em}
+  .gx-ui:has(.gx-ow[data-kind="touch"]) .gx-banner-title{font-size:1.5em}
+  .gx-ow[data-kind="touch"] .gx-ow-cluster{font-size:.86em}
+  .gx-ow[data-kind="touch"] .gx-ow-wanted-tip,.gx-ow[data-kind="touch"] .gx-ow-clock{display:none}
+  .gx-ow[data-kind="touch"] .gx-ow-right{top:27cqh;flex-direction:row-reverse;font-size:.86em}
+  .gx-ui:has(.gx-ow[data-kind="touch"]) .gx-tc .gx-hint{margin-top:7.4em}
+  .gx-ow[data-kind="touch"] .gx-fl-top{right:44cqw}
+}
+@container (max-aspect-ratio:3/4){
+  .gx-ow[data-kind="touch"] .gx-ow-panel{top:calc(var(--gx-et) + 2.2em);width:min(21em,46cqw)}
+  .gx-ow[data-kind="touch"] .gx-ow-right{top:max(30cqh,16em)}
+  .gx-ow[data-kind="touch"] .gx-ow-wanted-tip{display:none}
 }
 @container (max-width:700px){
   .gx-ow-mapbody{grid-template-columns:minmax(0,1fr) 12.5em}
