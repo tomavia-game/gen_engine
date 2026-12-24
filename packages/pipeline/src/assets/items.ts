@@ -101,8 +101,8 @@ export function itemRank(need: ItemWords, a: Asset): number {
   const { named, looks } = wanted(need);
   const last = lastWord(a);
   if (named.includes(last) && AMOUNTS.has(last) && strangeWords(need, a) >= 1.5) return 1;
-  if (named.includes(last)) return VAGUE.has(last) ? 3 : 4;
   const { name: words, tags } = shows(a);
+  if (named.includes(last)) return VAGUE.has(last) && !(words.length > 1 && words.every((w) => said(need.name ?? "").includes(w))) ? 3 : 4;
   const held = HOLDERS.has(last) || VAGUE.has(last);
   if (held && named.some((n) => words.includes(n))) return 4;
   if (looks.includes(last) || (held && looks.some((n) => words.includes(n)))) return 3;

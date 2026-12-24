@@ -24,6 +24,8 @@ const pick = (need: SlotNeed) => resolveNeeds(library, [need]).get(need.key)!;
 describe("Lantern Broth: the people", () => {
   it("gives nobody a weapon their look does not name", () => {
     expect(id("npc:grandpa_taro")).toBe("npc_jpn_elder");
+    expect(id("npc:mabel")).toBe("npc_jpn_market_woman");
+    expect(id("portrait:mabel")).toBe("npc_jpn_market_woman");
     for (const n of needs.filter(mustBeUnarmed)) expect(carriesWeapon(art(n.key)), n.key).toBe(false);
   });
 
@@ -42,26 +44,53 @@ describe("Lantern Broth: the people", () => {
 describe("Lantern Broth: the items", () => {
   it("draws the thing the name says, whatever its game kind", () => {
     expect(id("item:fresh_noodles")).toBe("itm_noodle_box");
-    expect(id("item:farm_egg")).toBe("itm_eggs");
-    expect(id("item:sea_kelp")).toBe("prop_beach_seaweed");
-    expect(id("item:iron_stove")).toBe("prop_snow_stove");
-    expect(art("item:big_basket").name).toMatch(/basket/i);
+    expect(id("item:farm_egg")).toBe("itm_brown_egg");
+    expect(id("item:sea_kelp")).toBe("itm_green_kelp");
+    expect(id("item:iron_stove")).toBe("itm_iron_stove");
+    expect(id("item:big_basket")).toBe("itm_wicker_basket");
+    expect(id("item:paper_lantern")).toBe("itm_paper_lantern");
+    expect(id("item:lantern_charm")).toBe("itm_lantern_charm");
     expect(id("item:swim_ring")).toBe("prop_harbor_life_ring");
   });
 
   it("draws a ground prop at the size of an item", () => {
-    for (const key of ["item:sea_kelp", "item:iron_stove", "item:big_basket"]) expect(art(key).tiles * (picks.get(key)!.slot.scale ?? 1), key).toBeLessThan(0.8);
+    expect(art("item:swim_ring").kind).toBe("prop");
+    expect(art("item:swim_ring").tiles * (picks.get("item:swim_ring")!.slot.scale ?? 1)).toBeLessThan(0.8);
   });
 
   it("draws a plain parcel, listed as the wrong kind, when no picture shows the thing", () => {
-    const watch = item("Pocket Watch", "round silver pocket watch, chain, cracked glass face");
-    const p = pick(watch);
+    const p = pick(item("Door Hinge", "small brass hinge, two plates"));
     expect(p.slot.asset).toBe("itm_hidden_package");
     expect(p.poor).toBe(true);
-    expect(p.kindMismatch).toBe("a watch drawn by Hidden Package");
-    const oars = pick(item("Ferry Oars", "pair of long wooden oars, brass tips", "key"));
-    expect(byId.get(oars.slot.asset)!.roles).not.toContain("key");
-    expect(oars.kindMismatch).toMatch(/^an oar drawn by/);
+    expect(p.kindMismatch).toBe("a hinge drawn by Hidden Package");
+    const hinge = pick(item("Ferry Hinge", "small brass hinge, two plates", "key"));
+    expect(byId.get(hinge.slot.asset)!.roles).not.toContain("key");
+    expect(hinge.kindMismatch).toMatch(/^a hinge drawn by/);
+  });
+
+  it("draws the things that were a plain parcel by their own picture", () => {
+    const shows: [string, string, string][] = [
+      ["Pocket Watch", "round silver pocket watch, chain, cracked glass face", "itm_pocket_watch"],
+      ["Ferry Oars", "pair of long wooden oars, brass tips", "itm_pair_of_oars"],
+      ["Lost Spectacles", "small round wire glasses, cracked left lens", "itm_spectacles"],
+      ["Reading Glasses", "thin gold reading glasses", "itm_spectacles"],
+      ["Hare Pelt", "hare pelt", "itm_animal_pelt"],
+      ["Sand Pile", "small pile of yellow sand", "itm_yellow_sand"],
+      ["Bowl of Ramen", "steaming ramen bowl, noodles, egg", "itm_ramen_bowl"],
+      ["Cooking Pot", "black iron cooking pot, lid", "itm_cooking_pot"],
+      ["Fishing Net", "folded rope fishing net", "itm_fishing_net"],
+      ["Ladle", "long steel ladle", "itm_soup_ladle"],
+    ];
+    for (const [name, look, want] of shows) {
+      const p = pick(item(name, look));
+      expect([p.slot.asset, p.kindMismatch], name).toEqual([want, undefined]);
+    }
+  });
+
+  it("keeps those pictures to the things they show", () => {
+    expect(pick(item("Storm Lantern", "dented black lantern, warm yellow glow, wire handle")).slot.asset).not.toBe("itm_paper_lantern");
+    expect(pick(item("Sling Stones", "small pile of smooth grey stones")).slot.asset).not.toBe("itm_yellow_sand");
+    expect(pick(item("Soup", "steaming bowl of soup", "heal")).slot.asset).toBe("itm_soup_bowl");
   });
 
   it("names such an item to the creator", () => {
@@ -103,7 +132,15 @@ describe("Lantern Broth: the place", () => {
   });
 
   it("hangs paper lanterns where the festival lanterns stand", () => {
-    for (const key of ["object:lantern_one", "object:lantern_two", "object:lantern_three"]) expect(id(key)).toBe("prop_temple_paper_lantern");
+    for (const key of ["object:lantern_one", "object:lantern_two", "object:lantern_three"]) expect(id(key)).toBe("obj_torch_jpn_paper_lantern");
+    expect(Object.keys(byId.get("obj_torch_jpn_paper_lantern")!.frames)).toEqual(Object.keys(byId.get("obj_torch_wood")!.frames));
+  });
+
+  it("draws the stall, the stage and the boat by their own pictures only", () => {
+    for (const [key, want] of [["landmark:ramen_stall", "prop_jpn_ramen_stall"], ["landmark:festival_stage", "prop_jpn_festival_stage"], ["landmark:wrens_boat", "prop_fishing_boat"]] as const) {
+      expect(all(key), key).toEqual([want]);
+      expect([picks.get(key)!.poor, picks.get(key)!.kindMismatch], key).toEqual([false, undefined]);
+    }
   });
 
   it("gives two stalls two pictures and keeps both out of the scenery", () => {
@@ -131,6 +168,23 @@ describe("a landmark without a picture of its own", () => {
     expect(pick(sight("Summit Campfire", "small stone ring campfire, warm orange flames", "mountain", ["campfire"])).slot.asset).toMatch(/fire|brazier/);
   });
   it("still ends in a sign when nothing is of its kind", () => {
-    expect(art("landmark:festival_stage").roles).toContain("sign");
+    expect(pick(sight("Duchess Stage", "raised honeycomb stage, gold curtain", "farm", ["stage"])).slot.asset).toMatch(/sign/);
+  });
+  it("gives a throne of ice, roots or coral to a place or a look that has it, and the plain throne to the rest", () => {
+    const throne = (look: string, biome: string) => pick(sight("Old Throne", look, biome, ["throne"])).slot.asset;
+    expect(throne("seat of jagged blue ice", "snow")).toBe("prop_ice_throne");
+    expect(throne("seat of jagged blue ice", "mountain")).toBe("prop_ice_throne");
+    expect(throne("knotted roots, green moss", "haunted")).toBe("prop_root_throne");
+    expect(throne("pink coral, shells", "underwater")).toBe("prop_coral_throne");
+    expect(throne("black basalt, lava cracks", "volcano")).toBe("prop_castle_throne");
+    expect(throne("grey stone, banners", "mountain")).toBe("prop_castle_throne");
+  });
+  it("draws a wreck only for a wreck", () => {
+    expect(pick(sight("Sam's Boat", "small blue boat, white sail", "beach", ["boat"])).slot.asset).toBe("prop_fishing_boat");
+    expect(pick(sight("The Wrecked Boat", "broken hull in the sand", "beach", ["boat"])).slot.asset).toBe("prop_beach_wrecked_boat");
+  });
+  it("keeps the ramen stall out of a village elsewhere", () => {
+    const stall = pick(sight("Tilly's Ramen Stall", "wooden stall, red awning", "village", ["stall"]));
+    expect([stall.slot.asset, ...(stall.slot.alts ?? [])].join(" ")).not.toContain("_jpn_");
   });
 });
