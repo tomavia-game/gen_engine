@@ -1,0 +1,17 @@
+{
+  "name": "First-person city HUD",
+  "tag": "HUD",
+  "question": "Which HUD do you want on a first-person city game? Say the letters you like and what you would change.",
+  "base": { "fixture": "open_saltmarrow" },
+  "title": "Saltmarrow",
+  "patch": { "meta": { "camera": "first" } },
+  "variants": [
+    { "key": "A", "label": "Today's HUD", "note": "The HUD every game has worn until now, kept to compare against.", "patch": { "meta": { "hud": { "kit": "classic" } } } },
+    { "key": "B", "label": "Ghost", "note": "Almost nothing on screen. Health, ammo and money show when they change, then fade.", "patch": { "meta": { "hud": { "kit": "ghost" } } } },
+    { "key": "C", "label": "Tactical", "note": "A compass strip across the top, a square map, thin frames, ammo and health as readouts.", "patch": { "meta": { "hud": { "kit": "tactical" } } } },
+    { "key": "D", "label": "In the world", "note": "No health bar: the screen reddens when you are hurt. Ammo sits by the crosshair, police lights rim the screen.", "patch": { "meta": { "hud": { "kit": "diegetic" } } } },
+    { "key": "E", "label": "Arcade", "note": "Big slanted numbers, a striped health slab, money that pops when you earn it.", "patch": { "meta": { "hud": { "kit": "arcade" } } } },
+    { "key": "F", "label": "Storybook", "note": "Hearts, paper notes pinned to the screen and hand lettering.", "patch": { "meta": { "hud": { "kit": "storybook" } } } },
+    { "key": "G", "label": "Pixel", "note": "A status bar along the bottom, pixel hearts, boxed menus and bitmap type.", "patch": { "meta": { "hud": { "kit": "pixel" } } } }
+  ]
+}

@@ -18,6 +18,7 @@ export * from "./human";
 export * from "./reference";
 export * from "./visuals";
 export * from "./controls";
+export * from "./hud";
 export * from "./telemetry";
 export * from "./vehicle-words";
 export * from "./feedback";

@@ -22,6 +22,11 @@ import { HelpPanel } from "./screens/Help";
 import { HELP_PAD_BUTTON, HELP_PAD_HOLD_BUTTON, isHelpKey } from "./HelpGlyph";
 import { BACK_HOLD_MS } from "../input/openBindings";
 import { OpenScreen, OpenTitle, OpenTouch } from "./open";
+import { KitHud } from "./kits/KitHud";
+import { useKitFlow } from "./kits/flow";
+import { forcedKit, kitRuntime } from "./kits/runtime";
+import { injectKitStyles } from "./kits/styles";
+import { loadFonts } from "./kits/fonts/load";
 
 export { TouchControls } from "./TouchControls";
 export { Notices } from "./notices";
@@ -232,7 +237,16 @@ export function Hud(props: HudProps): ReactElement {
   useHelpControls(rootRef, notices, { open: openHelp, close: closeHelp, live }, spec);
   useControlsVersion(props.controls);
 
+  const kit = useMemo(() => kitRuntime(spec, { touch: kind === "touch", force: forcedKit() }), [spec, kind]);
+  const classic = kit.def.id === "classic";
+  useInsertionEffect(() => {
+    if (!classic) injectKitStyles();
+  }, [classic]);
+  useEffect(() => void loadFonts(kit.def.fonts), [kit.def]);
+  const flow = useKitFlow({ state, spec, send, sound, notices, kit, director });
+
   const ctx: HudCtx = {
+    kit,
     spec, assets, state, input, game, kind, view: spec.meta.view, notices, director, relevant, send, paused,
     sound, store, project: props.project, drawnTop: props.drawnTop, openHelp, world: props.world, camera: props.view, saves: props.saves, graphics: props.graphics,
     cameraChoice: props.camera,
@@ -243,31 +257,34 @@ export function Hud(props: HudProps): ReactElement {
   const openPause = () => {
     if (!paused) onPauseToggle();
   };
+  const hud = (quiet?: boolean) => classic
+    ? <PlayHud quiet={quiet} onPause={onPauseToggle} />
+    : <KitHud quiet={quiet} onPause={onPauseToggle} captions={flow.captions} />;
   let screen: ReactElement | null = null;
   switch (state.mode) {
     case "title":
       screen = spec.open && props.saves ? <OpenTitle active={active} /> : <TitleScreen active={active} />;
       break;
     case "intro":
-      screen = <IntroScreen active={active} />;
+      screen = flow.skipIntro ? null : <IntroScreen active={active} />;
       break;
     case "playing":
     case "transition":
       screen = (
         <>
           {kind === "touch" && !paused && state.mode === "playing" ? (state.open ? <OpenTouch /> : <TouchControls />) : null}
-          <PlayHud onPause={onPauseToggle} />
+          {hud()}
         </>
       );
       break;
     case "dialogue":
-      screen = <><PlayHud quiet onPause={onPauseToggle} /><DialogueScreen active={active} onPause={openPause} /></>;
+      screen = <>{hud(true)}<DialogueScreen active={active} onPause={openPause} /></>;
       break;
     case "shop":
-      screen = <><PlayHud quiet onPause={onPauseToggle} /><ShopScreen active={active} /></>;
+      screen = <>{hud(true)}<ShopScreen active={active} /></>;
       break;
     case "levelup":
-      screen = <><PlayHud quiet onPause={onPauseToggle} /><LevelUpScreen active={active} onPause={openPause} /></>;
+      screen = <>{hud(true)}<LevelUpScreen active={active} onPause={openPause} /></>;
       break;
     case "dead":
       screen = modalStack(state.mode, paused, help).includes("dead") ? <DeadScreen active={active} /> : null;
@@ -276,7 +293,7 @@ export function Hud(props: HudProps): ReactElement {
     case "offer":
     case "failed":
     case "sleep":
-      screen = <><PlayHud quiet onPause={onPauseToggle} /><OpenScreen active={active} /></>;
+      screen = <>{hud(true)}{state.mode === "offer" && flow.skipOffer ? null : <OpenScreen active={active} />}</>;
       break;
     case "won":
     case "lost":
@@ -287,8 +304,10 @@ export function Hud(props: HudProps): ReactElement {
   return (
     <HudContext.Provider value={ctx}>
       <NavProvider input={input} registry={registry}>
-        <div className="gx-root" data-theme={spec.look.uiTheme} ref={rootRef}>
-          <div className="gx-ui" data-kind={kind} data-mode={state.mode} data-view={spec.meta.view}>
+        <div className={classic ? "gx-root" : "gx-root gk"} data-theme={spec.look.uiTheme} data-kit={kit.def.id} data-enter={classic ? undefined : kit.def.motion.enter} ref={rootRef}
+          style={classic ? undefined : ({ ["--gk-game" as string]: kit.hud.accent ?? "#ffd23f", ["--gk-ms" as string]: `${kit.def.motion.ms}ms` })}>
+          <div className="gx-ui" data-kind={kind} data-mode={state.mode} data-view={spec.meta.view}
+            {...(classic ? {} : { "data-title": kit.def.screens.title, "data-pause": kit.def.screens.pause, "data-map": kit.def.screens.map, "data-dead": kit.def.screens.dead, "data-talk": kit.def.screens.talk, "data-wheel": kit.def.screens.wheel, "data-now": state.mode })}>
             {screen}
             {paused && help ? <HelpPanel onClose={closeHelp} /> : null}
             {paused && !help ? <PauseMenu onResume={onPauseToggle} onRestart={onRestart} onVolume={onVolume} telemetry={props.telemetry} /> : null}

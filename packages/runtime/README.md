@@ -15,7 +15,7 @@ The browser player. `GamePlayer` takes a spec, resolved assets and balance multi
 | `render2d/` | PixiJS renderer: terrain, sky, lighting, entities, telegraphs, particles, weather, decor planning; `render2d/open/` for open worlds |
 | `render3d/` | three.js renderers: the regional diorama and the open world (`render3d/open/`, with the camera rig and the `flesh/` layers) |
 | `assets/` | Slot resolution, texture loading, hue recolouring, placeholders, retired library files |
-| `ui/` | HUD, menus, dialogue, touch controls, themes; `ui/open/` for open worlds |
+| `ui/` | HUD, menus, dialogue, touch controls, themes; `ui/open/` for open worlds; `ui/kits/` for the HUD kits |
 | `input/` | Keyboard and mouse, gamepad, touch; bindings compiled from the controls table |
 | `audio/` | Sound effects by event and a generative music engine; no audio files |
 | `presentation/` | The coverage table: every sim event, flag and visual state against each presenter |
@@ -24,6 +24,7 @@ The browser player. `GamePlayer` takes a spec, resolved assets and balance multi
 ## Invariants
 
 - **The sim writes the words, the HUD places them.** Instructions, targets, the next step, hints, death text and offer cards come from `SimState`. The HUD never composes an instruction.
+- **Every game wears a HUD kit** (`ui/kits/`, [docs/HUD.md](../../docs/HUD.md)): where each element sits in four layouts (open world and 2D, keyboard and touch), its form, what hides until it changes, the typefaces, the panel shape, the motion and the variant of each screen. `kitRuntime` reads `spec.meta.hud`, or chooses from the stored spec with `hudOf` when the field is absent; `?hud=<kit>` forces one. `classic` is the first HUD (`ui/play/PlayHud.tsx`, `ui/open/OpenHud.tsx`) and is never chosen automatically; the scripts that measure its positions load it with `hud=classic`. A kit decides where and how a message is drawn, never which message exists: its elements draw `director.screen(state)` and the notice lanes. `ui/kits/kits.test.ts` fails when two kits stop differing in structure.
 - **Control tokens** such as `{jump}` become the key, pad button or touch button of the device in use (`ui/tokens.ts`).
 - **One modal at a time** (`ui/screens/modal.ts`): each mode shows at most one card of its own; the pause menu or What now? sits on top.
 - **Cards queue in one lane** (`ui/notices.ts`) and wait while a dialogue, shop or call has the screen.
@@ -33,7 +34,7 @@ The browser player. `GamePlayer` takes a spec, resolved assets and balance multi
 - **Bindings are data.** `input/compiled.ts` compiles the controls in force into the tables the input layer acts on; compiling the defaults gives the static tables exactly, so a game without `spec.controls` plays as before. An open world compiles one button map per situation (on foot, in a vehicle, building). A player's own changes stay in their browser (`player/controls.ts`), layered on the game's.
 - **Open worlds read one prompt stack** (`input/prompts.ts`): the input layer and the HUD read the same ordered list of what can be done here.
 - **Movement is camera-relative in 3D**: the input layer rotates it by the renderer's yaw before it reaches the sim.
-- **Saves** (`player/saves.ts`): written on the sim's `save` event with a backup. A save whose spec hash or seed differs is never loaded. The hash ignores `controls`, so a controls save keeps players' saves.
+- **Saves** (`player/saves.ts`): written on the sim's `save` event with a backup. A save whose spec hash or seed differs is never loaded. The hash ignores `controls` and `meta.hud`, so a controls save or a change of kit keeps players' saves.
 - **Play data** (`telemetry/`): off with `onShots`, without a game id, when the player switched it off, or when the browser sends Do Not Track or Global Privacy Control. Any exception in it switches it off for the session; the game never sees it. Rules: [docs/TELEMETRY.md](../../docs/TELEMETRY.md).
 - Library code in `src/` must not import `@gen/pipeline` or `@gen/assets`: they are dev dependencies of the harness only.
 
@@ -48,6 +49,9 @@ pnpm --filter @gen/runtime exec tsx scripts/build-games.ts   # bundles for the h
 scripts/heavy.sh --browser pnpm --filter @gen/runtime shots          # screenshots of harness scenes
 scripts/heavy.sh --browser pnpm --filter @gen/runtime player-check   # GamePlayer in headless Chromium
 node packages/runtime/dev-ui/build.mjs      # the HUD dev page: packages/runtime/dev-ui/index.html?state=<scenario>
+scripts/heavy.sh --browser node packages/runtime/scripts/hud-sheets.mjs --out /tmp/hud-sheets --sizes desktop,phone   # every kit side by side on each dev page scene
+scripts/heavy.sh --browser node packages/runtime/scripts/hud-real.mjs --out /tmp/hud-real   # every kit on the real player: first person, chase camera, side view, top view
+node packages/runtime/scripts/build-fonts.mjs   # the kits' typefaces as modules, after a change under fonts/
 node packages/runtime/dev-audio/render.mjs /tmp/audio   # offline audio render and loudness checks
 ```
 

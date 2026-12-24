@@ -2,7 +2,7 @@ import {
   ABILITIES, BEATS, BOSS_MOVEMENT, BOSS_PATTERNS, ELEMENTS, EMOTES, ITEM_KINDS, LIGHTING, MUSIC_MOODS, SFX_KITS, TREATMENTS,
   UI_THEMES, UPGRADE_STATS, WEAPON_KINDS, WEATHER, ENEMY_ARCHETYPES, LAYOUTS, OBJECTIVES, available, parseSpec,
   type Behavior, type Boss, type BossAttack, type ChecklistItem, type Dialogue, type DialogueNode, type Enemy, type GameSpec,
-  type Item, type Npc, type Quest, type Region, type Rule, type Upgrade, type View, type Weapon, type WorldObject, type Look,
+  type HudSpec, type Item, type Npc, type Quest, type Region, type Rule, type Upgrade, type View, type Weapon, type WorldObject, type Look,
 } from "@gen/spec";
 import { settleBoughtVehicles } from "./open/bought";
 import { settleGivingAltars } from "./open/altars";
@@ -37,6 +37,7 @@ import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
 import { settleUnspentCurrency } from "./currency";
 import { settleGenVersion } from "./gen";
+import { settleHud } from "./hud";
 import { attachOrphans, dropHollowChoices, sourceNeededItems } from "./orphans";
 import { guardPylons } from "./guard";
 import { oneBossPerArena } from "./bossarena";
@@ -90,6 +91,7 @@ export interface Authoring {
   elements?: boolean;
   sim?: number;
   runs?: number;
+  hud?: HudSpec | null;
   text?: TextStyle | null;
 }
 
@@ -1089,6 +1091,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   settleSimVersion(spec as unknown as GameSpec, a.sim);
   settleTextStyle(spec as unknown as GameSpec, a.text, a.axes);
   if (!ow) offerUpgradeAfterRooms(spec as unknown as GameSpec, a.axes, fix);
+  settleHud(spec as unknown as GameSpec, { genre: a.axes.genre, mature: a.axes.mature, kit: a.axes.hud, stored: a.hud });
   return { spec: parseSpec(spec), repairs: ctx.repairs };
 }
 

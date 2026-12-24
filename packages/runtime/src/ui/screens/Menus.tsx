@@ -139,16 +139,17 @@ export const PERMADEATH_DOWN = "You had one life. The run ends here.";
 export const RUNS_DOWN = "You had one life. The run ends here; the next one starts in rebuilt rooms.";
 
 export function DeadScreen({ active }: { active: boolean }): ReactElement {
-  const { spec, state, send, sound } = useHud();
+  const { spec, state, send, sound, kit } = useHud();
   const ref = useRef<HTMLDivElement>(null);
   const sent = useRef(false);
+  const fast = !!kit && kit.def.id !== "classic";
   const respawn = () => {
     if (sent.current) return;
     sent.current = true;
     sound("ui_select");
     send({ type: "respawn" });
   };
-  useMenu(ref, { active, guardMs: 600 });
+  useMenu(ref, { active, guardMs: kit?.def.flow.deadGuardMs ?? 600 });
   const title = deathScreenTitle(state);
   const line = deathScreenText(spec, state);
   const down = timesDownText(state.stats.deaths);
@@ -159,7 +160,7 @@ export function DeadScreen({ active }: { active: boolean }): ReactElement {
       {spec.lose.death === "permadeath" ? (
         <p className="gx-dead-sub" data-gx-permadeath-down="">{spec.meta.runs ? RUNS_DOWN : PERMADEATH_DOWN}</p>
       ) : (
-        <button type="button" className="gx-btn" {...navAttr} onClick={respawn} style={{ minWidth: "12em" }}>
+        <button type="button" className="gx-btn" {...navAttr} {...(fast ? { "data-gx-autofocus": "" } : {})} onClick={respawn} style={{ minWidth: "12em" }}>
           <Icon name="restart" /> Try again
         </button>
       )}

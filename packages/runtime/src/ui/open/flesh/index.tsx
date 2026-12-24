@@ -59,7 +59,7 @@ function useTouchAnchors(on: boolean): void {
   }, [on]);
 }
 
-export function FleshHud({ quiet }: { quiet: boolean }): ReactElement {
+export function FleshHud({ quiet, toasts = true }: { quiet: boolean; toasts?: boolean }): ReactElement {
   useInsertionEffect(() => injectFleshStyles(), []);
   const { kind } = useHud();
   useTouchAnchors(kind === "touch");
@@ -70,7 +70,7 @@ export function FleshHud({ quiet }: { quiet: boolean }): ReactElement {
       <div className="gx-fl-top">
         <StoryCall quiet={quiet} />
         <LifeHud quiet={quiet} />
-        {!quiet && kind === "touch" ? <Toasts /> : null}
+        {toasts && !quiet && kind === "touch" ? <Toasts /> : null}
       </div>
       <div className="gx-fl-bottom">
         <PromptStack quiet={quiet} />
@@ -78,7 +78,7 @@ export function FleshHud({ quiet }: { quiet: boolean }): ReactElement {
         <ClarityHud quiet={quiet} />
       </div>
       <div className="gx-fl-col">
-        {!quiet && kind !== "touch" ? <Toasts /> : null}
+        {toasts && !quiet && kind !== "touch" ? <Toasts /> : null}
         <WildHud quiet={quiet} />
         <ExploreHud quiet={quiet} />
         <SneakBadge quiet={quiet} />
