@@ -18,12 +18,12 @@ export const storySchema = () =>
       role: S.str("giver, shopkeeper, rival, ally, informant, boss's lieutenant, family..."),
       wants: S.str("What they want from the player or the world, in one sentence."),
       relation: S.str("How they relate to the player and to one other named character, in one sentence."),
-      voice: S.str("How they talk, in a few words."),
+      voice: S.str("What they notice, worry about and talk about, in a few words."),
       region: S.str("Region name from the brief where they stand."),
     }), "8-12 named characters, the brief's cast first, including the rival and every mission giver."),
     acts: S.arr(S.obj({
       title: S.str("Under 40 chars."),
-      intro: S.str("One short sentence shown when the act begins: what changed."),
+      intro: S.str("One ordinary sentence of news shown when the act begins, or \"\"."),
       turn: S.str("The turning point that ends the act, in one sentence."),
       missions: S.arr(S.obj({
         title: S.str("Story mission title, under 40 chars."),
@@ -46,7 +46,7 @@ export const storySchema = () =>
     endings: S.arr(S.obj({
       id: S.str("lower_snake_case id that set_ending actions name (free_and_clear)."),
       title: S.str("Under 50 chars."),
-      text: S.str("What happened, in one or two short sentences (the writing-endings skill)."),
+      text: S.str("What happened next to somebody the player met, in one or two whole sentences (the writing-endings skill)."),
       flag: S.str("The choice flag this ending needs, or \"\" for the ending shown otherwise."),
       set: S.bool("true: needs the flag set; false: needs it unset."),
     }), "2-3 endings; the last one has flag \"\" and always applies."),
