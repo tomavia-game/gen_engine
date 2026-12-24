@@ -19,7 +19,7 @@ export {
   TIC, OBJECTIVE_VERBS, canJump, saysJump, xpPromiseSentences, XP_PROMISE, accusingSentences, holdsAccusation, maskNames, DODGE_CONTEXT, CROSSING, bannerSentences, signRepeatsBanner, doubleToasts, selfNamedSentences, foeDirections, isFoe, PLAIN_LIMITS, namedEntities, goneNames, namesPhrase, readableText, staleNameIssues, type NamedEntity, type TextString, type Target, type QuestStep, type PlainIssue, type PlainCode,
 } from "./text";
 export {
-  textKinds, gameNames, questTitles, nameCounter, recitedTitle, tellsFor, writtenLimits, longestTurn, styleIssues, callsByName, dropName, namedAgain, sameOpenings, type KindedText, type NameCounter,
+  textKinds, gameNames, questTitles, nameCounter, recitedTitle, tellsFor, signsFor, writtenLimits, longestTurn, styleIssues, callsByName, dropName, namedAgain, sameOpenings, type KindedText, type NameCounter,
 } from "./text-style";
 export { evaluateChecklist, evaluateItem, obtainableAbilities, type ChecklistResult } from "./checklist";
 export { staticSupply, scatteredItems, type Supply } from "./supply";
@@ -52,6 +52,7 @@ export { humanFight, humanAttempt, type HumanFight, type HumanAttempt } from "./
 export { judgeBoss, triesToMeasure, humanLine } from "./dynamic/human/stage";
 export { Human } from "./dynamic/human/human";
 export {
-  SIGNS, SIGN_MEANS, RHYTHM, signsIn, signsMessage, signsHint, overusedName, overusedTitle, restatesName, rhythmOf, beyondRhythm,
+  SIGNS, SIGN_MEANS, RHYTHM, signsIn, signsMessage, signsHint, overusedName, overusedTitle, restatesName, rhythmOf, beyondRhythm, repeatedPhrases,
   type Sign, type SignHit, type SignOptions, type Rhythm,
 } from "./signs";
+export { forEachActionList } from "./view";
