@@ -407,6 +407,7 @@ export class Combat {
         const keep = gun ? gunKeep : invuln ? 2.8 : isBoss ? (open ? reach * 0.75 : Math.max(2.4, reach + 0.8)) : Math.max(0.35, reach * 0.75);
         const tooClose = gun ? keep - 1.5 : isBoss ? (open ? 0.5 : keep - 0.6) : keep * 0.5;
         const slide = this.slide(me, dx, dy, dist);
+        if (bot.opts.fearless && sideHandlingOf(bot.spec) && me.flags & Flag.Grounded && dy > 1.3 + target.h / 2) out.detour = true;
         if (hpFrac < sk.healAt * 0.8 && !st.player.quickItem && !isBoss && dist < 3) want = { x: -dx, y: side ? 0 : -dy };
         else if (isBoss && t < this.backoff) want = { x: -dx, y: side ? 0 : -dy };
         else if (arch === "shielded" && !side && dist < 3) {
@@ -435,6 +436,12 @@ export class Combat {
     }
 
     if (human?.plain) return this.plainStep(out, want, tells, shots, me, px, py, t);
+
+    if (bot.opts.fearless && sideHandlingOf(bot.spec)) {
+      if (t < this.jumpUntil) out.jump = true;
+      if (out.engaged && want) out.move = { x: Math.abs(want.x) < 0.2 ? 0 : Math.sign(want.x), y: 0 };
+      return out;
+    }
 
     if (!side) {
       for (const d of tells) {

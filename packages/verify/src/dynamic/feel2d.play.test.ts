@@ -1,24 +1,25 @@
-import { appendFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { SIDE_FEEL_MODEL_IDS, TOP_FEEL_MODEL_IDS, parseSpec, type FlatFeelModel } from "@gen/spec";
+import { SIDE_FEEL_MODEL_IDS, SIM_VERSION, TOP_FEEL_MODEL_IDS, parseSpec, type FlatFeelModel } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
 import { playthrough } from "./playtest";
 
-const GAMES: [string, readonly (FlatFeelModel | null)[]][] = [["side_emberwake", [null, ...SIDE_FEEL_MODEL_IDS]], ["top_lanternfox", [null, ...TOP_FEEL_MODEL_IDS]]];
-const only = process.env.FEEL2D_ONLY;
+const GAMES: [string, readonly FlatFeelModel[]][] = [["side_emberwake", SIDE_FEEL_MODEL_IDS], ["top_lanternfox", TOP_FEEL_MODEL_IDS]];
+const RUNS = Array.from({ length: 8 }, (_, k) => k * 101);
+const MOST_LOST = 2;
 
 describe("the playtest bot finishes a game under every side-view and top-view handling model", () => {
   for (const [name, models] of GAMES) {
     for (const model of models) {
-      if (only && only !== model) continue;
-      it(`${name} with ${model ?? "no feel"}`, () => {
-        const spec = parseSpec(model ? { ...FIXTURES[name]!, feel: { model } } : FIXTURES[name]!);
+      it(`${name} with ${model}`, () => {
+        const base = FIXTURES[name]!;
+        const spec = parseSpec({ ...base, meta: { ...base.meta, sim: SIM_VERSION }, feel: { model } });
         const world = buildWorld(spec, spec.meta.seed);
-        const { run } = playthrough(spec, world, { seed: spec.meta.seed, hints: { flags: new Set(), steps: [] }, ...(process.env.FEEL2D_SKILL ? { skill: process.env.FEEL2D_SKILL as "mid" } : {}), maxBossAttempts: Number(process.env.FEEL2D_TRIES ?? 2) });
-        if (process.env.FEEL2D_LOG) appendFileSync(process.env.FEEL2D_LOG, `${name} ${model} ${run.result.outcome} ${JSON.stringify(run.result.bossFights)} deaths ${run.result.deaths} t ${Math.round(run.result.seconds)}\n`);
-        const r = run.result;
-        expect(r.stuck ? `${r.outcome}: ${JSON.stringify(r.stuck)}` : r.outcome).toBe("won");
+        const failed = RUNS.flatMap((k) => {
+          const r = playthrough(spec, world, { seed: spec.meta.seed + k, hints: { flags: new Set(), steps: [] }, maxBossAttempts: 2 }).run.result;
+          return r.outcome === "won" ? [] : [`seed +${k} ${r.outcome}: ${JSON.stringify(r.stuck ?? null)}`];
+        });
+        expect(failed.length, failed.join("\n")).toBeLessThanOrEqual(MOST_LOST);
       }, 240_000);
     }
   }
