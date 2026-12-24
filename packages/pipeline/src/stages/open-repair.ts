@@ -119,6 +119,7 @@ export const SETTLED_ELSEWHERE: Readonly<Record<string, string>> = {
   "open.district_waves": "compile/open/waves.ts (settleDistrictWaves removes a district's waves); wavesFix in stages/repair.ts",
   "open.key_early": "compile/open/keysource.ts (settleKeySources shuts an object holding a story key until the mission that gives it; shops and drops stop offering it); keySourceFix in stages/repair.ts",
   "open.ending_unreachable": "compile/open/endings.ts (settleEndingChoices puts the choice an ending reads into a story mission before the end); endingFix in stages/repair.ts, which drops an ending no mission has room for and tells the creator",
+  "open.ending_overridden": "compile/open/endings.ts (settleForcedEndings removes a set_ending that runs in every playthrough when a choice decides the ending); endingOrderFix in stages/repair.ts",
   "open.story_ending": "compile/open/story.ts (endings, the last unconditional, set_ending)",
   "open.story_no_sneak": "compile/open/flesh/settle.ts (the player starts able to sneak)",
   "open.explore_ref": "compile/open/flesh/settle.ts (collectible, loot, notes, entered_building)",

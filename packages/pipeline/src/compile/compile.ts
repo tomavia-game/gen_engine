@@ -76,7 +76,8 @@ import { stripBannerNames } from "./banners";
 import { placeFacts } from "./facts";
 import { decideChoices } from "./deciding";
 import { endEveryOption } from "./fates";
-import { settleEndingChoices } from "./open/endings";
+import { fittingOpenings, openingsLine } from "./openings";
+import { settleEndingChoices, settleForcedEndings } from "./open/endings";
 import { settleChoiceEffects } from "./open/choicefx";
 import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
@@ -93,7 +94,7 @@ import { settleKeySources } from "./open/keysource";
 import { settleSources } from "./open/sources";
 import { regionOrder, solve } from "./solver";
 import { SHOP_MAX_OPEN } from "./open/closure";
-import { abilityFor, aimFor, archetypeFor, beatFor, biomeFor, elementFor, inOpenMode, isIn, layoutFor, objectTypeFor, vocab, withOpenVocab } from "./view";
+import { abilityFor, aimFor, archetypeFor, beatFor, biomeFor, elementFor, isIn, layoutFor, objectTypeFor, vocab, withOpenVocab } from "./view";
 
 export interface Authoring {
   seed: number;
@@ -142,7 +143,7 @@ const MAX_BEATS = 16;
  * Open worlds' table caps (docs/FLESHOUT.md, P1): a story in three acts has nine or ten
  * story missions, a finale and four to six side missions and activities, a cast of eight
  * to twelve named characters, and conversations that follow the story through more
- * conditional openings. Regional games keep their caps.
+ * conditional openings. Regional games keep their caps, except `starts`, which holds for every game.
  */
 /**
  * Stages a model may write for one quest: more are cut here, as before. `QUEST_STAGES_MAX` in @gen/spec is
@@ -150,7 +151,7 @@ const MAX_BEATS = 16;
  */
 export const AUTHORED_STAGES_MAX = 8;
 
-export const OPEN_CAPS = { quests: 24, dialogues: 28, npcs: 16, items: 40, objects: 40, starts: 6 } as const;
+export const OPEN_CAPS = { quests: 24, dialogues: 28, npcs: 16, items: 40, objects: 40, starts: 40 } as const;
 
 export function compile(a: Authoring): CompileResult {
   const oc = openContext(a.open, a.axes);
@@ -611,7 +612,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   /** Who each conversation was written for, as authored ("bea_and_kit" for a pair). */
   const writtenFor = new Map<string, string>();
   rawDialogues.forEach((d, i) => {
-    const dlg = normDialogue(d, dialogueIds[i]!, ctx, winText);
+    const dlg = normDialogue(d, dialogueIds[i]!, ctx, winText, quests, npcs);
     if (!dlg) return fix(`dialogue ${dialogueIds[i]}: no usable nodes; dropped`);
     const owner = t.npc.resolve(d.npc) || t.npc.resolve(dlg.nodes.find((x) => t.npc.has(x.who))?.who);
     dialogues.push(dlg);
@@ -923,6 +924,11 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (story?.endings.length) settleEndingChoices({ quests, npcs, dialogues, rules, regions, objects, enemies, bosses, open } as unknown as Parameters<typeof settleEndingChoices>[0], fix);
     // A rule reading a choice flag nothing sets runs on the option that names it; an option gives an item once (#40).
     settleChoiceEffects({ quests, npcs, dialogues, rules, objects }, fix);
+    if (story?.endings.length) {
+      const shape = { quests, npcs, dialogues, rules, regions, objects, enemies, bosses, open } as unknown as Parameters<typeof settleForcedEndings>[0];
+      settleForcedEndings(shape, fix);
+      rules.splice(0, rules.length, ...shape.rules);
+    }
     buildBarks(narr.barks, ctx, npcs, quests, fix, open.story?.acts.length ?? 0);
     return { vehicles, factions, peds, blocks, recipes, open, ...flesh };
   }
@@ -1632,7 +1638,7 @@ function pageChoices(nodes: DialogueNode[], extra: Map<string, DialogueNode["cho
   }
 }
 
-function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string): Dialogue | null {
+function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string, quests: Quest[], npcs: Npc[]): Dialogue | null {
   const rawNodes = list(d.nodes).slice(0, 40);
   const ids: string[] = [];
   const alias = new Map<string, string>();
@@ -1675,7 +1681,8 @@ function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string): Dialogue |
   // their written order) and one unconditional entry last. Written the other way round, an unconditional
   // "thank you" line listed first would play every time and the conditional ones never.
   const open = starts.find((s) => !s.if.length);
-  const kept = [...starts.filter((s) => s.if.length).slice(0, inOpenMode() ? OPEN_CAPS.starts : 4), { node: open?.node ?? ids[0]!, if: [] as ReturnType<typeof normConds> }];
+  const written = starts.filter((s) => s.if.length);
+  const kept = [...fittingOpenings(written, nodes, quests, OPEN_CAPS.starts), { node: open?.node ?? ids[0]!, if: [] as ReturnType<typeof normConds> }];
   if (open && starts.indexOf(open) < starts.length - 1 && starts.some((s, i) => i > starts.indexOf(open) && s.if.length)) ctx.repairs.push(`dialogue ${id}: conditional starts moved ahead of the unconditional one`);
   // A first-meeting node nothing starts at: open with it until the player has heard it once.
   const reach = new Set(kept.map((s) => s.node));
@@ -1690,6 +1697,9 @@ function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string): Dialogue |
     ctx.flagsSet.add(flag);
     ctx.repairs.push(`dialogue ${id}: first-meeting node ${nodes[0]!.id} was unreachable; it now opens the first conversation`);
   }
+  const unheard = [...new Set(written.map((s) => s.node))].filter((n) => !reach.has(n) && !kept.some((s) => s.node === n)).length;
+  const lost = unheard + Math.max(0, list(d.nodes).length - rawNodes.length);
+  if (lost) ctx.repairs.push(openingsLine(npcs.find((n) => n.id === owner)?.name ?? "A character", lost));
   return { id, starts: kept, nodes };
 }
 

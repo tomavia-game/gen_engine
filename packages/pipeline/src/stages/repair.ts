@@ -50,7 +50,7 @@ import { QUESTION_LINE } from "../compile/questioning";
 
 /** Openings of compile repairs' creator lines (a repair that changes what the player can do says so in Job.changes). */
 /** Code repairs the creator is told in their own plain sentence: a line of the build that opens with one of these is shown. */
-export const CREATOR_LINES = [ACCUSATION_LINE, ADOPT_LINE, QUESTION_LINE, DECIDING_LINE, STORY_DOOR_LINE, CLUE_LINE, CALM_LINE, BOAT_LINE, COUNT_LINE];
+export const CREATOR_LINES = [ACCUSATION_LINE, ADOPT_LINE, QUESTION_LINE, DECIDING_LINE, STORY_DOOR_LINE, CLUE_LINE, CALM_LINE, BOAT_LINE, COUNT_LINE, OPENINGS_LINE];
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
 import { applyTextFixes } from "../text/keys";
@@ -63,7 +63,8 @@ import { digest, timed, type Run, type Sections } from "./context";
 import { openRepair } from "./open-repair";
 import { finaleBlocked, finaleHome, finaleStuckOnWay, missionFaults, OPEN_UNPROVEN, openFailureReason, openStep, openVerdict, openWayStep, PLAIN, provenMissions, stageStep, stripStep, stuckOnWorld, surePath } from "./open-ladder";
 import { settleSources } from "../compile/open/sources";
-import { dropUnreachableEndings, settleEndingChoices } from "../compile/open/endings";
+import { dropUnreachableEndings, settleEndingChoices, settleForcedEndings } from "../compile/open/endings";
+import { OPENINGS_LINE } from "../compile/openings";
 import { settleChoiceEffects } from "../compile/open/choicefx";
 import { settleCompanionTiming, settleFactionMembers } from "../compile/open/flesh/cast";
 import { settleKeySources } from "../compile/open/keysource";
@@ -1193,6 +1194,7 @@ export const endingFix: Fix = settleFix("endings", (s, fix) => {
   for (const m of dropUnreachableEndings(s)) fix(m);
   settleChoiceEffects(s, fix);
 });
+export const endingOrderFix: Fix = settleFix("ending-order", (s, fix) => void settleForcedEndings(s, fix));
 /** open.companion_early: a companion joins once the story has met them (compile/open/flesh/cast.ts). */
 export const companionFix: Fix = settleFix("companions", settleCompanionTiming);
 /** open.faction_shared_member: one enemy kind belongs to one faction (compile/open/flesh/cast.ts). */
@@ -1228,6 +1230,7 @@ export const sealedTeleportFix: Fix = settleFix("sealed-teleport", settleSealedT
 /** Codes a compile settle answers, and its Fix: staticCodeFix applies them, the open ladder's clean rung too. */
 const SETTLE_FIXES: [string, Fix][] = [
   ["open.ending_unreachable", endingFix],
+  ["open.ending_overridden", endingOrderFix],
   ["open.companion_early", companionFix],
   ["open.faction_shared_member", factionFix],
   ["open.law_foe", factionFix],
@@ -1559,6 +1562,7 @@ export function degrade(spec: GameSpec, report: VerifyReport): { spec: GameSpec;
  */
 export const STORED_SETTLES: readonly { code: string; fix: Fix; line: string }[] = [
   { code: "open.ending_unreachable", fix: endingFix, line: "The choice that decides the ending is now a step of a story mission, so every ending can be reached." },
+  { code: "open.ending_overridden", fix: endingOrderFix, line: "The choice you make in the story now decides which ending you see." },
   { code: "open.companion_early", fix: companionFix, line: "A companion now joins after the mission in which you meet them." },
   { code: "open.faction_shared_member", fix: factionFix, line: "Fighters that two groups shared now belong to one group only." },
   { code: "open.law_foe", fix: factionFix, line: "Fighters a mission asks you to beat no longer belong to the law, so beating them is no crime." },
@@ -1584,7 +1588,7 @@ export const KNOWN_IN_STORED: ReadonlySet<string> = new Set(STORED_SETTLES.map((
  * tiers), then sources.
  * Each is a no-op on a game that does not need it.
  */
-export const STORED_FIXES: readonly Fix[] = [gateFix, winFix, pylonFix, endingFix, companionFix, factionFix, wavesFix, keySourceFix, jobRefFix, raceWordsFix, runsDryFix, sealedTeleportFix, toolTierFix, sourceFix];
+export const STORED_FIXES: readonly Fix[] = [gateFix, winFix, pylonFix, endingFix, endingOrderFix, companionFix, factionFix, wavesFix, keySourceFix, jobRefFix, raceWordsFix, runsDryFix, sealedTeleportFix, toolTierFix, sourceFix];
 
 export const fateFix: Fix = { name: "fate", apply: mendFinalFate };
 

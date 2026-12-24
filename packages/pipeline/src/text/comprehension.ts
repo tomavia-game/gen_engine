@@ -399,6 +399,7 @@ export function withMissionCandidates<C extends { path: string; text: string; pr
     if (!l) continue;
     const problem = missionProblem(j, l.title);
     l.paths.forEach((path, k) => {
+      if (looks.some((x) => x !== l && x.paths.includes(path))) return;
       const text = getText(spec, path);
       if (text === undefined) return;
       const c = out.get(path) ?? ({ path, text, problems: [] } as unknown as C);

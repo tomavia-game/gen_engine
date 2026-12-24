@@ -2395,3 +2395,23 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/pipeline/src/compile/open/blinds.test.ts` (the three missions played, no stage unplayed), `packages/sim/src/open/missions/activate.test.ts` (both rules), `packages/verify/src/dynamic/open/unplayed.test.ts`, `packages/pipeline/src/stages/open-ladder.test.ts`.
 - **Rule:** a step asks for something the player can still do. What can be used once is asked for once.
 - **Not covered:** a switch or torch the player used on their own before a stage asks for it, and a last stage of another kind than `activate`, which the ladder still drops.
+
+### #138, added cases: a giver's lines for the first missions were cut
+
+- **Seen in:** Engine Nine (`f-engine-nine-03`) and Raft Home (`f-palm-castaway-04`); severity major; area pipeline
+- **Symptom:** Captain Rosa offered the second mission with the first one's words. In Engine Nine her first words then sent the player to the second mission's place.
+- **Root cause:** two steps. `normDialogue` in `packages/pipeline/src/compile/compile.ts` kept the first six conditional openings and dropped the rest without a note. Later missions are listed first, so the cut fell on the first missions. The per-mission text repair then found the second mission showing the first one's line, and rewrote that line for the second.
+- **Fix:** the cap is 40, the number of lines one conversation can hold. Past it, `fittingOpenings` (`packages/pipeline/src/compile/openings.ts`) keeps openings that do something, then each story mission's offer in story order, then repeats, then small talk. Lines lost to a cap are in the creator's list of changes. `withMissionCandidates` (`packages/pipeline/src/text/comprehension.ts`) no longer offers a line that two missions show; the offer card is still rewritten.
+- **Check:** `packages/pipeline/src/compile/openings.test.ts`, on the stored sections of both games.
+- **Rule:** a cap that cuts written story content chooses by what the story needs and says what it cut. A repair for one mission never rewrites what another mission shows.
+- **Not covered:** a mission still misunderstood after the last text repair gets its first step on the offer card; the giver's line stays as written.
+
+### #40, added case: the finale named the ending whatever the player chose
+
+- **Seen in:** Raft Home (`f-palm-castaway-03`); the check also finds it in Engine Nine, Fog and Rye and three older smoke results; severity major; area pipeline
+- **Symptom:** whoever took Tamo on the raft read that he waves goodbye from the beach. The other ending could never be seen.
+- **Root cause:** the model wrote `set_ending` with the default ending into the finale's rewards or its last stage. An ending chosen by `set_ending` beats every ending's conditions (`pickEnding` in `packages/sim/src/open/story/endings.ts`), and nothing compared the two.
+- **Fix:** `forcedEndings` (`packages/verify/src/open/endings.ts`) finds each `set_ending` that every playthrough runs: in the story's missions, in a rule they always fire, in a conversation they always open. When a choice decides the ending, `settleForcedEndings` (`packages/pipeline/src/compile/open/endings.ts`) removes it, in compile and for stored games in an edit or a republish check. A `set_ending` in a choice's option, in a rule that reads the choice or in a side mission stays.
+- **Check:** the error `open.ending_overridden`: three cases in `packages/verify/src/open/story.cases.ts`, and `packages/pipeline/src/compile/open/endings.test.ts` on both games.
+- **Rule:** when the player's choice decides the ending, nothing that always runs may name one.
+- **Not covered:** a side mission that names an ending still beats the choice when the player does it.
