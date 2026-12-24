@@ -921,7 +921,8 @@ phase 1 when the fight starts.
   (not a boss fight), `SimState.sealFoes` lists the foes keeping them there
   (`rooms.ts`), for the HUD's last-foes markers.
 - Death and time-up text (`guide/death.ts`): a fall sets `SimState.deathText`
-  (`deathLine`: what knocked the player down, where, and what to try; the
+  (`deathLine`: what knocked the player down, where, and what to try, naming a
+  dash or a fight only to a player who has it now; the
   game's lose text only for a fall in the region of the boss it names, or of
   the final boss when it names none, or to that boss), cleared on respawn. A
   run lost to `lose.timeLimit` ends with `timeUpLine`: the lose text when it

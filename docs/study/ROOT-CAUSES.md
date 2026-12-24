@@ -2143,6 +2143,15 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `terrain/rim.test.ts` triangulates what is drawn: no point off the mass, and no layer larger than the mass (all seven drawing cases fail with the strokes).
 - **Rule:** shade inside a shape is a fill of a part of that shape, never a stroke that may be wider than it.
 
+### #325: the knock-down card told a hero with no dash to dash
+
+- **Seen in:** `ramen-run`, round F, Tide Caves; area sim, engine text
+- **Symptom:** "Go around the spikes, or dash over them." in a game where nothing gives a dash.
+- **Root cause:** the tips in `packages/sim/src/guide/death.ts` were fixed sentences that never asked what the player can do. The same file told an unarmed hero to strike, and a top-view hero who fell into a pit to look before they jump.
+- **Fix:** a tip names a dash only when the player has it now, and a fight only when they can fight (`playerCanFight`); the pit of a top view has its own tip. Text only: nothing but the down card, the end card and the HUD reads the line, so it needs no version.
+- **Check:** `packages/sim/src/guide/death.test.ts` ("names a dash only to a hero who has one, and a fight only to one who can fight", and the pit).
+- **Rule:** an engine line that names an action asks the player's abilities and weapons first.
+
 ## Round F: proving
 
 ### #291: a side-view hero who starts with no moves crashed the test player at 0 s

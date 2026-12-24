@@ -11,6 +11,7 @@ import { districtAt, Tile, type GameSpec } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import type { HitOpts } from "../combat/damage";
+import { playerCanFight } from "../rooms";
 import { capitalize, indefinite, inPlace, proper } from "./words";
 
 /** The death line for a fall dealt by `o` (null when the cause is unknown). */
@@ -40,15 +41,16 @@ export function deathCard(g: Game, o: HitOpts | null): { title: string; line: st
 function cause(g: Game, o: HitOpts | null, k: Entity | undefined): { what: string; tip: string; fell?: boolean } {
   const p = g.player;
   const kind = o?.kind;
+  const fights = playerCanFight(g);
   if (k?.kind === "boss") {
     const name = proper(g.spec.bosses.find((b) => b.id === k.ref)?.name || "the boss");
-    return { what: `${name} knocked you down`, tip: `Watch for its warning before each attack, dodge it, then hit ${name} while it recovers.` };
+    return { what: `${name} knocked you down`, tip: fights ? `Watch for its warning before each attack, dodge it, then hit ${name} while it recovers.` : "Watch for its warning before each attack and step out of the way." };
   }
   if (k?.kind === "enemy") {
     const name = indefinite(g.spec.enemies.find((e) => e.id === k.ref)?.name || "an enemy");
-    if (kind === "shot") return { what: `${name} shot you down`, tip: "Watch for its aim line, step aside before it fires, then close in and strike." };
+    if (kind === "shot") return { what: `${name} shot you down`, tip: fights ? "Watch for its aim line, step aside before it fires, then close in and strike." : "Watch for its aim line and step aside before it fires." };
     if (kind === "area") return { what: `${name} caught you in a blast`, tip: "Step out of the marked ground before it goes off." };
-    return { what: `${name} knocked you down`, tip: "Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can." };
+    return { what: `${name} knocked you down`, tip: fights ? "Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can." : "Keep out of its reach and go around it." };
   }
   if (k?.kind === "vehicle") {
     const name = indefinite(g.spec.vehicles?.find((v) => v.id === k.ref)?.name || "vehicle");
@@ -56,24 +58,25 @@ function cause(g: Game, o: HitOpts | null, k: Entity | undefined): { what: strin
   }
   if (k?.kind === "creature") {
     const name = indefinite(g.spec.creatures?.find((c) => c.id === k.ref)?.name || "wild animal");
-    return { what: `${name} knocked you down`, tip: "Keep your distance from wild animals, or fight them with full health." };
+    return { what: `${name} knocked you down`, tip: fights ? "Keep your distance from wild animals, or fight them with full health." : "Keep your distance from wild animals." };
   }
-  if (k?.kind === "ped") return { what: "A passer-by knocked you down", tip: "Leave people alone, or be ready to fight back." };
+  if (k?.kind === "ped") return { what: "A passer-by knocked you down", tip: fights ? "Leave people alone, or be ready to fight back." : "Leave people alone." };
   if (k?.kind === "object") {
     const name = indefinite(g.spec.objects.find((x) => x.id === k.ref)?.name || (k.variant || "trap").replace(/_/g, " "));
     return { what: `${name} knocked you down`, tip: "Watch its rhythm and pass while it is off." };
   }
   if (kind === "hazard") {
     const pit = !g.side && g.grid.atf(p.x, p.y) === Tile.Pit;
-    if (pit || (g.side && p.y > g.grid.h)) return { what: "You fell", tip: "Look before you jump, and land on solid ground.", fell: true };
+    if (pit) return { what: "You fell", tip: g.has("dash") ? "Keep away from the edge, or dash across." : "Keep away from the edge.", fell: true };
+    if (g.side && p.y > g.grid.h) return { what: "You fell", tip: "Look before you jump, and land on solid ground.", fell: true };
     if (g.spec.open) return { what: "The fall knocked you down", tip: "Climb down where it is low instead of jumping.", fell: true };
-    return { what: "The spikes knocked you down", tip: "Go around the spikes, or dash over them." };
+    return { what: "The spikes knocked you down", tip: g.has("dash") ? "Go around the spikes, or dash over them." : "Go around the spikes." };
   }
   if (kind === "status") {
     const what = p.burnT > 0 ? "The flames burned you down" : p.poisonT > 0 ? "The poison wore you down" : "Your wounds wore you down";
     return { what, tip: "Heal before you go on, and keep away from what hurt you." };
   }
-  return { what: "You went down", tip: "Heal up before the next fight and try again." };
+  return { what: "You went down", tip: fights ? "Heal up before the next fight and try again." : "Keep away from what hurt you and try again." };
 }
 
 /** The lose text, when the fall is in the region of the boss it names (or to that boss). */
