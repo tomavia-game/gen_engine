@@ -16,7 +16,9 @@ import {
   EMPTY_MANIFEST,
   PRIVATE_DOC_NAME,
   PLAY_DATA_PARTS,
+  listedBy,
   type PlayData,
+  type PublishedFilter,
   TELEMETRY_DAY_RE,
   telemetryKey,
   telemetryMinute,
@@ -57,6 +59,7 @@ export function asciiJson(value: unknown): string {
 
 const chunkSk = (part: string, i: number) => `${part}#${String(i).padStart(3, "0")}`;
 const SHOTS_STARTED = "~started";
+const FILTERED_READ = 50;
 
 export class AwsStorage implements Storage {
   readonly kind = "aws" as const;
@@ -184,7 +187,9 @@ export class AwsStorage implements Storage {
     return cards;
   }
 
-  async listPublishedGames(limit: number, before?: number): Promise<StoredGame[]> {
+  async listPublishedGames(limit: number, before?: number, only?: PublishedFilter): Promise<StoredGame[]> {
+    const listed = listedBy(only);
+    const read = (left: number) => (only?.variants === false ? Math.max(left, FILTERED_READ) : left);
     const games: StoredGame[] = [];
     let start: Record<string, unknown> | undefined;
     do {
@@ -195,11 +200,14 @@ export class AwsStorage implements Storage {
           KeyConditionExpression: before === undefined ? "gsi1pk = :p" : "gsi1pk = :p AND gsi1sk < :b",
           ExpressionAttributeValues: { ":p": "published", ...(before === undefined ? {} : { ":b": before }) },
           ScanIndexForward: false,
-          Limit: limit - games.length,
+          Limit: read(limit - games.length),
           ExclusiveStartKey: start,
         }),
       );
-      for (const it of res.Items ?? []) games.push(JSON.parse(it.doc as string) as StoredGame);
+      for (const it of res.Items ?? []) {
+        const game = JSON.parse(it.doc as string) as StoredGame;
+        if (listed(game)) games.push(game);
+      }
       start = res.LastEvaluatedKey;
     } while (start && games.length < limit);
     return games.slice(0, limit);

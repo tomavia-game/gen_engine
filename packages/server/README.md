@@ -41,7 +41,7 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 | `POST /api/jobs/:id/start` | Answers, notes, `mature`, `review`, `controls`. Returns the edit token, once |
 | `POST /api/jobs/:id/approve` | Builds the reviewed plan, or revises it from a change request |
 | `POST /api/jobs/:id/shots`, `/shots/started` | Screenshots from the creator's browser for the visual check |
-| `GET /api/games`, `GET /api/games/:id` | The gallery and one game. With the edit token, also its revisions |
+| `GET /api/games`, `GET /api/games/:id` | The published games, newest first, in pages (`limit`, `before`; `variants=0` leaves variant games out, which is what the gallery asks for), and one game. With the edit token, also its revisions |
 | `POST /api/games/:id/revise` | A creator's change in their own words |
 | `POST /api/games/:id/controls` | A creator's bindings as the game's own. The token is read from the `x-edit-token` header only |
 | `POST /api/games/:id/publish` | Publishes an old private draft |
