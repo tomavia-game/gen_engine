@@ -276,7 +276,7 @@ try {
   check(kinds.begin === SESSIONS, "one begin per session");
   check((kinds.stage ?? 0) >= SESSIONS, "the quest stage in play was recorded");
   check((kinds.quit ?? 0) >= SESSIONS, "hiding the tab sent a last batch with a quit");
-  check((kinds.help ?? 0) >= 1, "opening What now? was recorded");
+  check((kinds.help ?? 0) >= 1, "opening Help was recorded");
   if (FULL) check((kinds.stuck ?? 0) >= 1, "a spell without progress was recorded as stuck");
   check(batches.some((b) => b.grid?.length), "where the player went was recorded as counts on a coarse grid");
   check(batches.some((b) => b.acts && Object.keys(b.acts).length), "presses per action were recorded");

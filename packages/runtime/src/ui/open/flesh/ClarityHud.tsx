@@ -102,7 +102,7 @@ export function TodoList({ max = 6, heading = true }: { max?: number; heading?: 
   };
   return (
     <div className="gx-cl-todo-wrap" {...uiAttr}>
-      {heading ? <div className="gx-cl-todo-h">Also on offer</div> : null}
+      {heading ? <div className="gx-cl-todo-h">Things to do</div> : null}
       <ul className="gx-cl-todo" aria-label="Things to do">
         {list.map((t) => (
           <li key={t.id} className={t.tracked ? "is-tracked" : ""}>

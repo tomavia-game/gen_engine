@@ -382,7 +382,7 @@ export class Notices {
           break;
         }
         case "wave":
-          if (e.state === "start") this.push("major", { title: e.of ? `Wave ${e.n} of ${e.of}` : `Wave ${e.n}`, sub: "Incoming", tone: "wave" });
+          if (e.state === "start") this.push("major", { title: e.of ? `Wave ${e.n} of ${e.of}` : `Wave ${e.n}`, tone: "wave" });
           else this.push("minor", { title: `Wave ${e.n} cleared`, tone: "good" });
           break;
         case "checkpoint":

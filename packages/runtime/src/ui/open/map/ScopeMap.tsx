@@ -47,7 +47,7 @@ export function ScopeMap({ active, ink }: MapViewProps): ReactElement {
         <header className="gm-console"><MenuTabs current="map" /><CloseButton m={m} bare /></header>
         <section className="gm-contacts">
           <div className="gm-table" role="table" aria-label="Places" {...{ [SCROLL_ATTR]: "" }}>
-            <div className="gm-tr gm-th" role="row"><span role="columnheader">No.</span><span role="columnheader">Place</span><span role="columnheader">Range</span><span role="columnheader">Bearing</span></div>
+            <div className="gm-tr gm-th" role="row"><span role="columnheader">No.</span><span role="columnheader">Place</span><span role="columnheader">Distance</span><span role="columnheader">Direction</span></div>
             <ClearWaypoint m={m} className="gx-btn gm-tr gm-clear"><span /><span>Clear your waypoint</span></ClearWaypoint>
             {m.items.map((e, i) => (
               <button key={e.key} type="button" role="row" className={`gx-btn gm-tr gx-ow-entry${e.follow ? " is-goal" : ""}${i === at ? " is-at" : ""}`} {...navAttr}
@@ -58,7 +58,7 @@ export function ScopeMap({ active, ink }: MapViewProps): ReactElement {
                 <span className="gk-num" role="cell">{bearingText(e.bearing)}</span>
               </button>
             ))}
-            {!m.items.length ? <p className="gx-ow-empty">Nothing marked yet. Explore to find places and people with jobs.</p> : null}
+            {!m.items.length ? <p className="gx-ow-empty">Nothing is marked yet. Explore to find places and people with jobs.</p> : null}
             <TodoList max={4} />
           </div>
         </section>

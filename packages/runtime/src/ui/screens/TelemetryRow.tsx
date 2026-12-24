@@ -9,8 +9,8 @@ export function TelemetryRow({ choice }: { choice: TelemetryChoice }): ReactElem
   const blocked = choice.blocked();
   const [on, setOn] = useState(() => choice.enabled());
   const note = blocked && !on
-    ? "Off because your browser asks sites not to track you."
-    : "Helps improve future games. No account, name or anything you type is sent.";
+    ? "This is off because your browser asks sites not to track you."
+    : "This helps improve future games. Your account, your name and anything you type are not sent.";
   return (
     <div data-gx-telemetry={on ? "on" : "off"} style={{ display: "flex", flexDirection: "column", gap: ".25em" }}>
       <button

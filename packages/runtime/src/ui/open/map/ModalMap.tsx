@@ -20,10 +20,10 @@ export function ModalMap({ active, ink }: MapViewProps): ReactElement {
     return false;
   }, active);
   const howTo = m.kind === "touch"
-    ? "Drag to move the map, pinch to zoom, tap a spot to set a waypoint."
+    ? "Drag to move the map and pinch to zoom. Tap a spot to set a waypoint."
     : m.kind === "gamepad"
-      ? "Up and down choose a place, A sets a waypoint there, left and right zoom."
-      : "Drag to move, scroll or left and right to zoom, click a spot to set a waypoint.";
+      ? "Up and down choose a place, and left and right zoom. Press A to set a waypoint."
+      : "Drag to move the map and scroll to zoom. Click a spot to set a waypoint.";
   return (
     <div className="gx-screen gx-scrim gx-ow-mapwrap" {...uiAttr}>
       <div className="gx-panel gx-modal gx-ow-map" ref={panelRef} role="dialog" aria-label="Map">
@@ -53,7 +53,7 @@ export function ModalMap({ active, ink }: MapViewProps): ReactElement {
                   <span><b>{e.title}</b><small>{e.sub}</small></span>
                 </button>
               ))}
-              {!m.items.length ? <p className="gx-ow-empty">Nothing marked yet. Explore to find places and people with jobs.</p> : null}
+              {!m.items.length ? <p className="gx-ow-empty">Nothing is marked yet. Explore to find places and people with jobs.</p> : null}
               <TodoList max={4} />
             </div>
             <LegendRows m={m} />

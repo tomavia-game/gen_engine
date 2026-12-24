@@ -102,8 +102,8 @@ export function GridMap({ active, ink, start = "" }: MapViewProps & { start?: Pa
   const how = m.kind === "touch"
     ? "Tap the map to move the cursor."
     : m.kind === "gamepad"
-      ? "Move the cursor. A opens the menu."
-      : "Arrows move the cursor. Enter opens the menu.";
+      ? "Press A to open the menu."
+      : "The arrow keys move the cursor and Enter opens the menu.";
 
   return (
     <div className="gx-screen gx-ow-mapwrap" {...uiAttr}>
@@ -120,14 +120,14 @@ export function GridMap({ active, ink, start = "" }: MapViewProps & { start?: Pa
             <div className="gm-cmd" ref={win} role="menu" {...{ [SCROLL_ATTR]: "" }}>
               {pane === "menu" ? (
                 <>
-                  {under?.follow ? null : row("Waypoint here", () => { if (at) m.setWaypoint(under?.at ?? at); setPane(""); }, true)}
+                  {under?.follow ? null : row("Set waypoint", () => { if (at) m.setWaypoint(under?.at ?? at); setPane(""); }, true)}
                   {m.open.waypoint ? row("Clear waypoint", () => { m.clearWaypoint(); setPane(""); }, !!under?.follow) : null}
                   {row("Places", () => setPane("places"), !!under?.follow && !m.open.waypoint)}
                   {row("Zoom in", () => m.zoom(1.35))}
                   {row("Zoom out", () => m.zoom(1 / 1.35))}
                   {me ? row("Find me", () => { setCur(me); m.centre(me); setPane(""); }) : null}
                   {row("Key", () => setPane("key"))}
-                  {row("Items", () => open("inventory"))}
+                  {row("Bag", () => open("inventory"))}
                   {spec.recipes?.length ? row("Crafting", () => open("craft")) : null}
                   {row("Close map", m.close)}
                 </>
@@ -139,7 +139,7 @@ export function GridMap({ active, ink, start = "" }: MapViewProps & { start?: Pa
                       <MarkerBadge icon={e.icon} /><span>{e.title}</span><i className="gk-num">{distanceOf(e)}</i>
                     </button>
                   ))}
-                  {!m.items.length ? <p className="gx-ow-empty">Nothing marked yet. Explore to find places and people with jobs.</p> : null}
+                  {!m.items.length ? <p className="gx-ow-empty">Nothing is marked yet. Explore to find places and people with jobs.</p> : null}
                   <TodoList max={4} />
                   {row("Back", () => setPane("menu"))}
                 </div>

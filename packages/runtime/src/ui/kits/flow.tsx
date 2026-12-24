@@ -37,7 +37,7 @@ export function offerStep(offer: Pick<MissionOfferView, "quest"> | null, instant
 }
 
 export function offerBanner(spec: GameSpec, offer: MissionOfferView): { key: string; replace: true; title: string; sub: string; body: string | undefined; ms: number } {
-  const rewards = rewardParts(spec, offer);
+  const rewards = rewardParts(spec, offer).map((r, i) => (i ? r.replace(/^(?:An?|The|Your)\b/, (w) => w.toLowerCase()) : r));
   return {
     key: `mission:start:${offer.quest}`, replace: true, title: offer.title,
     sub: offer.giver ? `${KIND_LABEL[offer.kind]} from ${offer.giver}` : KIND_LABEL[offer.kind],

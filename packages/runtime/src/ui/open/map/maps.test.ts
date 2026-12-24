@@ -74,7 +74,7 @@ for (const [name, spec] of Object.entries(OPEN_FIXTURES)) {
         expect(h.includes("Zoom out"), `${id}: zoom out`).toBe(true);
         expect(/aria-label="Legend"/.test(h) || />Key</.test(h), `${id}: the key`).toBe(true);
         expect(/Clear (your )?waypoint/.test(h), `${id}: clear the waypoint`).toBe(true);
-        expect(/gx-ow-entry|Waypoint here|Next place/.test(h), `${id}: a place to pick`).toBe(true);
+        expect(/gx-ow-entry|Set waypoint|Next place/.test(h), `${id}: a place to pick`).toBe(true);
       }
     });
 

@@ -121,7 +121,7 @@ function MenuButtons(): ReactElement {
   return (
     <div className="gx-ow-mbtns">
       {btn("map", "map", "Map")}
-      {btn("bag", hasBag ? "hammer" : "bag", hasBag ? "Crafting" : "Items")}
+      {btn("bag", hasBag ? "hammer" : "bag", hasBag ? "Crafting" : "Bag")}
       {spec.open?.arsenal && kind === "touch" ? btn("wheel", "wheel", "Weapons") : null}
       {spec.blocks?.some((b) => b.item) ? btn("build", "block", "Build") : null}
     </div>
@@ -202,7 +202,7 @@ function MissionCard({ q }: { q: QuestView }): ReactElement {
         </div>
       ) : null}
       {t?.fails.length ? (
-        <ul className="gx-ow-fails" aria-label="The mission fails if you break these">
+        <ul className="gx-ow-fails" aria-label="Mission rules">
           {t.fails.map((f) => <li key={f}><OwIcon name="warn" />{f}</li>)}
         </ul>
       ) : null}
@@ -224,7 +224,7 @@ function WayOut(): ReactElement | null {
   const t = state.guide?.target;
   const scr = useScreen();
   if (!inside || (t && t.area === state.areaId) || (scr.density !== "full" && !scr.pulse)) return null;
-  return <div className="gx-chip gx-ow-wayout"><OwIcon name="pin" /><span>You are inside {inside}. The way out is the gold door on the minimap.</span></div>;
+  return <div className="gx-chip gx-ow-wayout"><OwIcon name="pin" /><span>The way out is the gold door on the minimap.</span></div>;
 }
 
 function MissionPanel(): ReactElement | null {
@@ -239,7 +239,7 @@ function MissionPanel(): ReactElement | null {
     <div className="gx-ow-panel" data-gx-avoid="">
       <div className="gx-chip gx-quest is-main gx-ow-mission">
         <div className="gx-quest-title"><Icon name="flag" /><span>Next</span></div>
-        <div className="gx-quest-text gx-ow-instr">{scr.tracker?.line || (lean ? "Find a job" : "Find a job: mission markers are on the map.")}</div>
+        <div className="gx-quest-text gx-ow-instr">{scr.tracker?.line || "Find a job"}</div>
         {scr.tracker?.why ? <div className="gx-next-why">{scr.tracker.why}</div> : null}
         <StepExtras />
         {hasMarkers ? (
@@ -310,7 +310,7 @@ export function BuildBar(): ReactElement | null {
   return (
     <div className="gx-ow-build" data-gx-avoid="" {...uiAttr}>
       <div className={`gx-chip gx-ow-build-status${b.ok ? " is-ok" : " is-bad"}`} role="status">
-        {b.ok ? <><OwIcon name="block" />Place the {name}: <TokenText text="{attack}" /> places, <TokenText text="{secondary}" /> mines</>
+        {b.ok ? <><OwIcon name="block" />{name}: <TokenText text="{attack}" /> to place, <TokenText text="{secondary}" /> to mine</>
           : <><OwIcon name="warn" />Can't place here: {b.why || "something is in the way"}</>}
       </div>
       <div className="gx-ow-hotbar">

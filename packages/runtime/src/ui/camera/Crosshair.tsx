@@ -140,7 +140,7 @@ export function Crosshair({ status }: { status: () => CrosshairStatus }): ReactE
         <div key={i} ref={(el) => { marks.current[i] = el; }} style={{ ...tick(45 + i * 90), opacity: 0 }} {...part("tick")} />
       ))}
       <div style={meter} {...part("meter")} />
-      <div ref={hint} style={{ ...hintStyle, display: "none" }} {...part("hint")}>Click to look around. Esc frees the mouse.</div>
+      <div ref={hint} style={{ ...hintStyle, display: "none" }} {...part("hint")}>Click to look around. Press Esc to free the mouse.</div>
     </div>
   );
 }

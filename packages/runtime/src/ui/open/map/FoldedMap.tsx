@@ -69,10 +69,10 @@ export function FoldedMap({ active, ink }: MapViewProps): ReactElement {
   );
   const scroll = { [SCROLL_ATTR]: "", onScroll: () => bump((n) => n + 1) };
   const how = m.kind === "touch"
-    ? "Drag the map, pinch to zoom, tap a spot or a note to set a waypoint."
+    ? "Drag to move the map and pinch to zoom. Tap a spot or a note to set a waypoint."
     : m.kind === "gamepad"
-      ? "Up and down go through the notes, left and right change side, A sets a waypoint."
-      : "Drag to move, scroll to zoom, click a spot or a note to set a waypoint.";
+      ? "Up and down go through the notes, and left and right change side. Press A to set a waypoint."
+      : "Drag to move the map and scroll to zoom. Click a spot or a note to set a waypoint.";
 
   return (
     <div className="gx-screen gx-ow-mapwrap" {...uiAttr}>
@@ -85,7 +85,7 @@ export function FoldedMap({ active, ink }: MapViewProps): ReactElement {
         <aside className="gm-margin is-left gx-ow-list" data-gm-col="0" {...scroll}>
           <ClearWaypoint m={m} className="gx-btn gm-note gm-clear"><MarkerBadge icon="waypoint" /><span><b>Clear your waypoint</b></span></ClearWaypoint>
           {jobs.map((e, i) => note(e, i, false))}
-          {!m.items.length ? <p className="gx-ow-empty">Nothing marked yet. Explore to find places and people with jobs.</p> : null}
+          {!m.items.length ? <p className="gx-ow-empty">Nothing is marked yet. Explore to find places and people with jobs.</p> : null}
           <TodoList max={4} />
         </aside>
         <div className="gm-paper" data-gm-col="1">

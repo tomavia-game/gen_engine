@@ -59,7 +59,7 @@ export function DeviceMap({ active, ink }: MapViewProps): ReactElement {
           <div className="gm-segs" role="group">
             {tab("place", "Places")}
             {tab("key", "Key")}
-            {jobs ? tab("jobs", "Also on offer") : null}
+            {jobs ? tab("jobs", "Things to do") : null}
           </div>
           {pane === "place" ? (
             item ? (
@@ -74,7 +74,7 @@ export function DeviceMap({ active, ink }: MapViewProps): ReactElement {
                 <button type="button" className={`gx-btn gm-go gx-ow-entry${item.follow ? " is-goal" : ""}`} {...navAttr} data-gx-autofocus="" onClick={() => m.choose(item)}>{itemAction(m, item)}</button>
                 {item.follow ? null : <ClearWaypoint m={m} className="gx-btn gm-clear">Clear your waypoint</ClearWaypoint>}
               </div>
-            ) : <p className="gx-ow-empty">Nothing marked yet. Explore to find places and people with jobs.</p>
+            ) : <p className="gx-ow-empty">Nothing is marked yet. Explore to find places and people with jobs.</p>
           ) : null}
           {pane === "key" ? <LegendRows m={m} className="gm-key" /> : null}
           {pane === "jobs" ? <TodoList max={4} heading={false} /> : null}

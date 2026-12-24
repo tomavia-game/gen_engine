@@ -73,7 +73,7 @@ export function KitHealth({ form, change }: { form: string; change: boolean }): 
     const lit = frac * CELLS;
     return (
       <El id="health" form="cells" idle={idle} tone={tone}>
-        <span className="gk-k">Vitals</span>
+        <span className="gk-k">Health</span>
         <div className="gk-cells" role="img" aria-label={label}>
           {Array.from({ length: CELLS }, (_, i) => <i key={i} className={`gk-cell${i < Math.ceil(lit - 1e-6) ? " is-on" : ""}`} />)}
         </div>
@@ -127,7 +127,7 @@ function OpenObjective({ form, change }: { form: string; change: boolean }): Rea
   const t = scr.tracker;
   const q = t?.quest ? state.quests.find((x) => x.id === t.quest) ?? null : null;
   const dist = distanceTo(state);
-  const line = t?.line || (scr.density === "full" ? "Find a job: mission markers are on the map." : "Find a job");
+  const line = t?.line || (scr.density === "full" ? "Find a job. The map shows where missions start." : "Find a job");
   const idle = useIdle(`${q?.id ?? ""}|${line}|${q?.progress ?? 0}`, change && scr.stall === 0 && !(q?.timeLeft !== undefined && q.timeLeft >= 0), 7000);
   if (!t || !q) {
     return (
@@ -153,7 +153,7 @@ function OpenObjective({ form, change }: { form: string; change: boolean }): Rea
       </div>
       <Words t={t} line={line} dist={dist} />
       {race ? <Meter n={q.progress} of={Math.max(1, q.goal)} text={race} /> : q.goal > 1 ? <Meter n={Math.min(q.progress, q.goal)} of={q.goal} text={`${Math.min(q.progress, q.goal)}/${q.goal}`} /> : null}
-      {t.fails.length ? <ul className="gk-obj-fails" aria-label="The mission fails if you break these">{t.fails.map((f) => <li key={f}>{f}</li>)}</ul> : null}
+      {t.fails.length ? <ul className="gk-obj-fails" aria-label="Mission rules">{t.fails.map((f) => <li key={f}>{f}</li>)}</ul> : null}
       <div className="gk-obj-more"><StepExtras then={!t.detour} count={!race && q.goal <= 1} /></div>
     </El>
   );
@@ -402,7 +402,7 @@ export function KitButtons({ onPause }: { onPause(): void }): ReactElement {
   return (
     <El id="buttons">
       <button type="button" className="gk-ibtn gx-pausebtn" {...uiAttr} aria-label="Pause" onClick={onPause}><Icon name="pause" /></button>
-      <button type="button" className="gk-ibtn gx-helpbtn" {...uiAttr} aria-label="What now?" title="What now?" onClick={openHelp}><Icon name="help" /></button>
+      <button type="button" className="gk-ibtn gx-helpbtn" {...uiAttr} aria-label="Help" title="Help" onClick={openHelp}><Icon name="help" /></button>
     </El>
   );
 }
@@ -422,7 +422,7 @@ export function KitMenu({ onPause }: { onPause(): void }): ReactElement {
         </button>
       ))}
       {wheel ? <button type="button" className="gk-ibtn gx-ow-mbtn" {...uiAttr} aria-label="Weapons" onClick={() => act("wheel")}><OwIcon name="wheel" /></button> : null}
-      <button type="button" className="gk-ibtn gx-helpbtn" {...uiAttr} aria-label="What now?" onClick={openHelp}><Icon name="help" /></button>
+      <button type="button" className="gk-ibtn gx-helpbtn" {...uiAttr} aria-label="Help" onClick={openHelp}><Icon name="help" /></button>
       <button type="button" className="gk-ibtn gx-pausebtn" {...uiAttr} aria-label="Pause" onClick={onPause}><Icon name="pause" /></button>
     </El>
   );
