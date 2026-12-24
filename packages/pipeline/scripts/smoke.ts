@@ -20,6 +20,7 @@
  * "[review] <prompt>" takes the path the web app takes with "review the plan first": the plan phase
  * (`runPlan`), then the build from the approved plan. "[review: make the rival a woman] <prompt>" also
  * asks for that change before approving. The plan shown to the creator is recorded as `plan`.
+ * "[bundle <name>] <prompt>" also writes the finished bundle to <results dir>/<name>.bundle.json, for the player.
  *
  * Every prompt also emits a GitHub annotation (notice or error) with its
  * headline numbers, so a run can be read from the check-run annotations.
@@ -50,6 +51,7 @@ interface Job {
   answers?: Record<string, string>;
   /** "[review]" or "[review: change request]": plan first, an optional change, then the build from the plan. */
   review?: { change?: string };
+  bundle?: string;
   env: Record<string, string>;
   /** Sub-folder of the results dir ("@out <name>" line), so before-and-after batches do not overwrite each other. */
   out?: string;
@@ -104,12 +106,13 @@ function parseRequest(text: string): Job[] {
       jobs.push({ prompt: ex[2]!.trim(), images: true, example: ex[1]!, env: { ...env }, out });
       continue;
     }
-    if (line.startsWith("[mature]") || line.startsWith("[answers ") || line.startsWith("[review")) {
+    if (line.startsWith("[mature]") || line.startsWith("[answers ") || line.startsWith("[review") || line.startsWith("[bundle ")) {
       // Prefixes in any order: "[mature]", "[answers k=v k=v]" and "[review]" or "[review: change]".
       let rest = line;
       let mature = false;
       let answers: Record<string, string> | undefined;
       let review: { change?: string } | undefined;
+      let bundle: string | undefined;
       for (;;) {
         if (rest.startsWith("[mature]")) {
           mature = true;
@@ -119,13 +122,17 @@ function parseRequest(text: string): Job[] {
           const change = rest.slice(8, end).trim();
           review = change ? { change } : {};
           rest = rest.slice(end + 1).trim();
+        } else if (rest.startsWith("[bundle ")) {
+          const end = rest.indexOf("]");
+          bundle = slug(rest.slice(8, end).trim());
+          rest = rest.slice(end + 1).trim();
         } else if (rest.startsWith("[answers ")) {
           const end = rest.indexOf("]");
           answers = Object.fromEntries(rest.slice(9, end).trim().split(/\s+/).map((kv) => kv.split("=") as [string, string]).filter(([k, v]) => k && v));
           rest = rest.slice(end + 1).trim();
         } else break;
       }
-      jobs.push({ prompt: rest, images: false, ...(mature ? { mature } : {}), ...(answers ? { answers } : {}), ...(review ? { review } : {}), env: { ...env }, out });
+      jobs.push({ prompt: rest, images: false, ...(mature ? { mature } : {}), ...(answers ? { answers } : {}), ...(review ? { review } : {}), ...(bundle ? { bundle } : {}), env: { ...env }, out });
       continue;
     }
     if (line.startsWith("[intake]")) {
@@ -236,6 +243,12 @@ async function runOne(job: Job, outDir: string) {
       result.spec = s;
       // The authoring sections (before the ladder changed anything), for scripts/replay.ts.
       result.sections = debug.sections;
+      if (job.bundle) {
+        const dir = job.out ? path.join(outDir, job.out) : outDir;
+        await mkdir(dir, { recursive: true });
+        await writeFile(path.join(dir, `${job.bundle}.bundle.json`), JSON.stringify(output.bundle, null, 1) + "\n");
+        result.bundle = `${job.bundle}.bundle.json`;
+      }
       result.slots = { resolved: Object.keys(output.bundle.assets.slots).length, generated: Object.values(output.bundle.assets.slots).filter((x) => x.url).length };
       if (job.example) {
         const dir = path.resolve(here, "../examples", job.example);
