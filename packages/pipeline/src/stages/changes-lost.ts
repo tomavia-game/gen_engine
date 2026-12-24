@@ -9,6 +9,7 @@
  * Each line is one plain sentence naming the thing in quotes, saying what went and why in play terms.
  */
 import type { GameSpec, Gate } from "@gen/spec";
+import { bossLosses, calls, shields } from "../text/boss-lines";
 
 type Spec = GameSpec;
 type Quest = Spec["quests"][number];
@@ -241,6 +242,7 @@ export function castLines(authored: Spec, spec: Spec): string[] {
 /** Bosses made easier, enemies that lost their own moves, a weapon added to a game written without fighting. */
 export function fightLines(authored: Spec, spec: Spec): string[] {
   const out: string[] = [];
+  const losses = bossLosses(authored, spec);
   for (const b of authored.bosses) {
     const now = spec.bosses.find((x) => x.id === b.id);
     if (!now) continue;
@@ -248,6 +250,9 @@ export function fightLines(authored: Spec, spec: Spec): string[] {
     const parts: string[] = [];
     if (now.toughness < b.toughness) parts.push("it has less health");
     if (power(now) < power(b)) parts.push("its attacks are softer");
+    const loss = losses.find((l) => l.boss.id === b.id);
+    if (loss?.helpers) parts.push(now.phases.some(calls) ? "it calls helpers less often" : "it no longer calls helpers");
+    if (loss?.shield) parts.push(now.phases.some(shields) ? "it hides behind a shield less often" : "it no longer hides behind a shield");
     if (now.phases.length < b.phases.length) parts.push(`the fight has ${now.phases.length} stages instead of ${b.phases.length}`);
     if (parts.length) out.push(`The boss ${q(b.name)} was made easier ${WHY}: ${list(parts)}.`);
   }

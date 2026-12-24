@@ -2365,3 +2365,13 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/pipeline/src/compile/waves.test.ts`, `packages/verify/src/waves-study.test.ts`: compile leaves the ring only in its wave rule, and the check reports the stored spec.
 - **Rule:** a check and the repair for it read the same list.
 - **Not covered:** the Signal Scent stays a treasure near the start: no wave rule gives it.
+
+### #72, added case: a boss speaks of a shield and helpers the repair took out
+
+- **Seen in:** Hollow Orbit (`f-derelict-nine-09`); the same fault is in the stored Fox Fold and Saltbound; severity minor; area pipeline
+- **Symptom:** "I am shielded. Destroy my Drifters", a banner "Dodge the lasers and wait", and Dr. Hale's "can no longer summon helpers", in a fight with no shield and no helpers. Who waits is shot at for nothing.
+- **Root cause:** `summonFix` takes the `summon` and `shield_phase` attacks out of a phase. The text pass compares names and stages only, so no line about an attack was ever looked at. The creator was not told either.
+- **Fix:** `packages/pipeline/src/text/boss-lines.ts`, run by `refreshText`: where a boss lost its shield or helpers against the written game, each sentence that claims them goes, with a next sentence that hangs on it ("wait", "then hit me"). A phase's bark and banner are read against that phase, all other text against the whole fight. An emptied banner or toast is removed. `fightLines` tells the creator "it no longer calls helpers" and "it no longer hides behind a shield".
+- **Check:** `packages/pipeline/src/text/boss-lines.test.ts` (Hollow Orbit built from its stored sections, and Fox Fold).
+- **Rule:** a repair that removes an attack removes the words about it.
+- **Not covered:** helpers a line calls by a word that is neither their name nor "helpers", "minions", "guards" and the like ("Boys, cover me!"). A quest that asks to break pylons by name keeps its stage; only its description is rebuilt.

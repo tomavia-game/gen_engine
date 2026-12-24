@@ -17,6 +17,7 @@ import { restoreFacts } from "./facts";
 import { getText, limits, setText } from "./keys";
 import { finalText, questSummary } from "./final";
 import { directionsLeft, fixDirections } from "./directions";
+import { dropLostFight } from "./boss-lines";
 import { keepMechanicPromises, MECHANIC_REPAIR, mechanicLeft, shippedWorld } from "./mechanics";
 import { SMALL_TALK, bossSay, directionLine, enforcePlainText, goalTemplate, itemEffect, questTitleTemplate, shopLine, stepLine, stepPhrase, storyTemplate } from "./templates";
 
@@ -188,6 +189,7 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
   if (dedupeIntro(spec)) rewrites.push("text.intro: lines repeating the goal or each other dropped");
   // Mission text, quoted counts and asks against the final stages (text/final.ts).
   rewrites.push(...finalText(spec, authored));
+  rewrites.push(...dropLostFight(spec, authored, fallback));
   // #50: promises about mechanics (who gives what, who is fought, what can be lost, what an item does), made true or dropped.
   const world = shippedWorld(spec);
   // Only certain hits, and only of the detectors switched on after their hits were judged (MECHANIC_REPAIR.kinds,
