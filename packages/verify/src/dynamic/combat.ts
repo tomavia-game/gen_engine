@@ -59,6 +59,8 @@ export function rearStart(tg: Telegraph, e: EntityView, ey: number): { from: { x
   return { from: { x: tg.x + c * along, y: tg.y + s * along }, runMax: Math.max(0, tg.r - 2 * along) };
 }
 
+const STANDOFF_TICKS = 10 * 60;
+
 export class Combat {
   private noticed = new Map<string, Noticed>();
   familiar = 0;
@@ -85,6 +87,7 @@ export class Combat {
   target: EntityView | null = null;
   private headway = new Map<number, { hp: number; t: number; since: number }>();
   private ignored = new Map<number, number>();
+  private standoff = { id: -1, foeHp: 0, hp: 0, since: 0, seen: -999 };
   note = "";
 
   constructor(readonly bot: Bot) {}
@@ -107,6 +110,13 @@ export class Combat {
 
   gaveUpOn(id: number): boolean {
     return (this.ignored.get(id) ?? -1) > this.bot.tick;
+  }
+
+  private waitedOut(foe: EntityView, hp: number, t: number): boolean {
+    const w = this.standoff;
+    if (w.id !== foe.id || w.foeHp !== foe.hp || w.hp !== hp || t - w.seen > 120) this.standoff = { id: foe.id, foeHp: foe.hp, hp, since: t, seen: t };
+    else w.seen = t;
+    return t - this.standoff.since > STANDOFF_TICKS;
   }
 
   private bodyY(e: EntityView): number {
@@ -402,7 +412,8 @@ export class Combat {
         const tooClose = gun ? keep - 1.5 : isBoss ? (open ? 0.5 : keep - 0.6) : keep * 0.5;
         const slide = this.slide(me, dx, dy, dist);
         if (bot.opts.fearless && sideHandlingOf(bot.spec) && me.flags & Flag.Grounded && dy > 1.3 + target.h / 2) out.detour = true;
-        if (hpFrac < sk.healAt * 0.8 && !st.player.quickItem && !isBoss && dist < 3) want = { x: -dx, y: side ? 0 : -dy };
+        const afraid = hpFrac < sk.healAt * 0.8 && !st.player.quickItem && !isBoss && dist < 4;
+        if (afraid && dist < 3 && !this.waitedOut(target, st.player.hp, t)) want = { x: -dx, y: side ? 0 : -dy };
         else if (isBoss && t < this.backoff) want = { x: -dx, y: side ? 0 : -dy };
         else if (arch === "shielded" && !side && dist < 3) {
           const fx = Math.cos(target.dir);
