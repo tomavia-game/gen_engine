@@ -52,7 +52,7 @@ export { humanFight, humanAttempt, type HumanFight, type HumanAttempt } from "./
 export { judgeBoss, triesToMeasure, humanLine } from "./dynamic/human/stage";
 export { Human } from "./dynamic/human/human";
 export {
-  SIGNS, SIGN_MEANS, RHYTHM, signsIn, signsMessage, signsHint, overusedName, overusedTitle, restatesName, rhythmOf, beyondRhythm, repeatedPhrases,
+  SIGNS, SIGN_MEANS, RHYTHM, signsIn, signsMessage, signsHint, overusedName, overusedTitle, restatesName, rhythmOf, beyondRhythm, repeatedPhrases, tooEven, retoldLines,
   type Sign, type SignHit, type SignOptions, type Rhythm,
 } from "./signs";
 export { forEachActionList } from "./view";
