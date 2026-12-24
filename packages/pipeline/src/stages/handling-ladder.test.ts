@@ -63,6 +63,15 @@ describe("a game that fails only under its handling model", () => {
     expect(r.changes).toContain('The game has the standard handling: the test player could not finish it with "Heavy and grounded".');
   }, 60_000);
 
+  it("a game that fails with the standard handling too keeps its model through the rest of the ladder", async () => {
+    wins = (s) => s.regions.length === 2;
+    const r = await verifyAndRepair(run(), sections());
+    expect(played).toContain(null);
+    expect(r.spec.feel?.model).toBe("side_heavy");
+    expect(r.ladder.steps).not.toContain("handling");
+    expect(r.changes.some((c) => /standard handling/.test(c))).toBe(false);
+  }, 60_000);
+
   it("an edited game keeps the model it holds", async () => {
     wins = () => false;
     const err = await verifyAndRepair(run(), sections({ model: "side_heavy" } as Sections["feel"])).then(() => null, (e: unknown) => e);

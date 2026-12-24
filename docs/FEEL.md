@@ -107,7 +107,7 @@ The bots allow for the slide to a stop, for the time in the air and for the dash
 
 `chooseFlatFeel` in `packages/design/src/feel2d.ts` makes the automatic choice from the game's words, abilities, weapons, layouts and speed, with the same rules as for an open world: a seeded pick among the close models, a second model that can take the camera or the impact axis, and tiers from 2 to 4. The design sheet asks the question when the genre has one view.
 
-When a new regional game fails its proof under its model, the repair ladder first plays the same game without the field (`plainHandlingFix` in `packages/pipeline/src/stages/fixes.ts`), before it cuts anything, and tells the creator. An edited or stored game keeps what it holds.
+When a new regional game fails its proof under its model, the repair ladder first plays the same game without the field (`plainHandlingFix` in `packages/pipeline/src/stages/fixes.ts`), before it cuts anything. If that game passes it ships and the creator is told; if it fails too, the handling was not the fault and the game keeps its model for the rest of the ladder. An edited or stored game keeps what it holds.
 
 ## How a game gets its model
 

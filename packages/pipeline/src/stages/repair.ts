@@ -406,8 +406,20 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     ];
     let cur = spec;
     let done = false;
-    const plain = { fix: plainHandlingFix, seeds: 1, note: "Trying the plain handling" };
-    for (const step of [...(sections.feel === undefined ? [plain] : []), ...bossFirst(steps, blocking(v.report))]) {
+    const plain = sections.feel === undefined && run.deadline.has(1) ? plainHandlingFix.apply(spec) : { spec, changes: [] };
+    if (plain.changes.length) {
+      await run.progress("repair", "running", 92, { note: "Trying the standard handling" });
+      const w = await verifyFull(run, plain.spec, ladder, "handling");
+      ladder.fixes.push(`handling: ${verdict(w.report).pass ? plain.changes.join("; ") : "the game fails with the standard handling too, so it keeps its model"}`);
+      if (verdict(w.report).pass) {
+        v = w;
+        done = true;
+        ladder.steps.push("handling");
+        ladder.cut.push(...plain.changes);
+        ladder.path = "simplified";
+      }
+    }
+    for (const step of done ? [] : bossFirst(steps, blocking(v.report))) {
       if (done) break;
       const final = step.fix.name === "spine" || step.fix.name === "single";
       if (!final && !run.deadline.has(1)) continue;
