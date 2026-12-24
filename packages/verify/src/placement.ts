@@ -1,5 +1,5 @@
 import { GEN_ONE_COPY, GEN_OPEN_SECRETS, Tile, type BuiltWorld, type GameSpec, type Issue } from "@gen/spec";
-import { copiesOf, everBreaksBlocks, neededItems, progress, singleItems, type PlacedCopy } from "@gen/worldgen";
+import { copiesOf, everBreaksBlocks, neededItems, progress, puzzlesOf, singleItems, type PlacedCopy } from "@gen/worldgen";
 import { issue } from "./dynamic/shared";
 
 export interface DoubledItem { item: string; copies: PlacedCopy[] }
@@ -22,6 +22,16 @@ export function sealedItems(spec: GameSpec, world: BuiltWorld): SealedItem[] {
     .map((copy) => ({ item, copy })));
 }
 
+export interface MissingPuzzles { region: number; area: string; asked: number; built: number }
+
+export function missingPuzzles(spec: GameSpec, world: BuiltWorld): MissingPuzzles[] {
+  if (!applies(spec) || !spec.regions.some((r) => r.beats.some((b) => b.beat === "puzzle"))) return [];
+  const built = puzzlesOf(spec, world);
+  return spec.regions
+    .map((r, region) => ({ region, area: r.id, asked: r.beats.filter((b) => b.beat === "puzzle").length, built: built.get(r.id) ?? 0 }))
+    .filter((p) => world.areas[p.area] && p.built < p.asked);
+}
+
 const at = (c: PlacedCopy) => `${c.spawn.ref} in ${c.area} at ${c.spawn.x},${c.spawn.y}`;
 
 function pathOf(spec: GameSpec, copy: PlacedCopy): string {
@@ -40,5 +50,8 @@ export function placementIssues(spec: GameSpec, world: BuiltWorld, tag = ""): Is
     ...sealedItems(spec, world).map(({ item, copy }) => issue("world.item_sealed", pathOf(spec, copy),
       `${tag}${item} (${at(copy)}) lies behind blocks that only an attack breaks, and the player never has one.`,
       `Give the player a weapon that breaks blocks, or place ${item} where the player can walk.`, severity(GEN_OPEN_SECRETS))),
+    ...missingPuzzles(spec, world).map((p) => issue("world.puzzle_missing", `regions[${p.region}].beats`,
+      `${tag}${p.area} asks for ${p.asked} puzzle${p.asked === 1 ? "" : "s"}, but the built world holds ${p.built} that the player can solve and that open${p.built === 1 ? "s" : ""} something.`,
+      `Drop the puzzle beat of ${p.area}, or give the region a larger size or the layout top_dungeon.`, "warn")),
   ];
 }

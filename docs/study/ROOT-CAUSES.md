@@ -2143,6 +2143,16 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `terrain/rim.test.ts` triangulates what is drawn: no point off the mass, and no layer larger than the mass (all seven drawing cases fail with the strokes).
 - **Rule:** shade inside a shape is a fill of a part of that shape, never a stroke that may be wider than it.
 
+### #326: a puzzle on open ground or in a town was only a sign
+
+- **Seen in:** `ramen-run` (Lantern Broth, Clover Farm), `museum-night` (Sculpture Garden, Glass Roof), `hotel-heron` of 17 December (dining room), and two smoke results; severity major; area worldgen.
+- **Symptom:** "The way on answers to something in this room." in an open field, with no room, block, plate, switch or shut door.
+- **Root cause:** the `puzzle` case of `packages/worldgen/src/top/beats.ts` places the sign and leaves the mechanism to the layout. Only `dungeon.ts` and `chambers.ts` build one; `overworld.ts`, `town.ts` and `arena.ts` never did.
+- **Fix:** generator version 3 (`GEN_PUZZLE_OUTSIDE`, `packages/worldgen/src/top/pen.ts`): a fenced pen with a chest, whose gate opens by a block pushed onto a plate before it. The sign says so. Without free ground, and in an arena, neither pen nor sign.
+- **Check:** `packages/worldgen/src/top/pen.test.ts` (the three stored games, 36 seeds of each layout, stored worlds byte for byte as before); `packages/verify/src/dynamic/pen.test.ts` (the block pushed in the simulation, the gate walked through, the chest opened, the lever inside). Verify warns with `world.puzzle_missing` when a region has fewer working puzzles than puzzle beats.
+- **Rule:** the code that puts up a sign also builds what the sign speaks of, and what a spec asks for is counted in the built world.
+- **Not covered:** the pen is optional, so an outdoor puzzle never stands in the way of the story. The puzzle signs of dungeons and chambers keep their vague fallback line (#262). The warning is in the verify report; no line for the creator is written from it yet.
+
 ## Round F: proving
 
 ### #291: a side-view hero who starts with no moves crashed the test player at 0 s
