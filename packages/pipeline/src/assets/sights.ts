@@ -19,6 +19,12 @@ const HARBOUR = /\b(harbou?rs?|port|ports|quays?|quayside|docks?|dockside|piers?
 export const isHarbourName = (name: string): boolean => HARBOUR.test(name.toLowerCase());
 export const HARBOUR_SCENERY = /\b(nets?|ropes?|barrels?|fish crates?|life ring|anchor|gull|dock bench|lantern hook)\b/;
 
+const THRONES: Record<string, RegExp> = { ice: /\b(ice|icy|icicles?|frozen|frost\w*)\b/, roots: /\b(roots?\w*|moss\w*|vines?|tree trunk)\b/, coral: /\bcorals?\b/ };
+export const throneOf = (a: Asset): RegExp | undefined => (a.roles.includes("throne") ? THRONES[a.roles.find((r) => r in THRONES) ?? ""] : undefined);
+
+const WRECKED = /\b(ship)?wreck(s|ed|age)?\b|\b(broken|sunken|stranded|smashed|half[- ]buried)\b/;
+export const isStrayWreck = (a: Asset, look: string): boolean => /\bwreck(ed)?\b/.test(a.name.toLowerCase()) && !WRECKED.test(look.toLowerCase());
+
 const CAVE: SightKind = { named: list("den nest burrow chamber nook lair"), drawn: list("mouth"), places: list("cave crystal_cave") };
 
 const SIGHT_KINDS: SightKind[] = [

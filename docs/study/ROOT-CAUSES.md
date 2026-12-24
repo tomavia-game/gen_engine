@@ -2226,6 +2226,16 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Rule:** when a model picks the wrong id, first check that it was offered the right one.
 - **Not covered:** the water itself. Offering `harbor` to regional games changes every regional prompt (recorded hashes) and needs a waterfront in the layout.
 
+### #55: common things had no picture, and a landmark was also drawn by its near misses
+
+- **Seen in:** `ramen-run` (stall, stage, boat, stove, basket, kelp, egg, Mabel); stored games since round B with oars, a watch, spectacles, pelts, sand and thrones that are not red and gold; severity minor; area art, picker.
+- **Symptom:** a plain parcel for oars and a pocket watch; a snowy stove in a harbour town; a wreck for a whole boat; a market woman with a hammer; one castle throne for every throne.
+- **Root cause:** the library had no such pictures. Beside that, a landmark draws one of its alternates by its position, and the alternates held everything that shared one word of the name (a desk's were a desk lamp, a ramen stall's the tea stall).
+- **Fix:** 22 pictures (docs/ASSETS.md, "Art of a culture"). In `packages/pipeline/src/assets`: a landmark's alternates share as many words of its name as the pick does; a wreck stands only for a wreck (`isStrayWreck`), a throne of ice, roots or coral only in its own place or for a look that names the stuff (`throneOf`); a paper lantern that is a torch takes the torch picture with both states.
+- **Check:** `packages/pipeline/src/assets/study-f-ramen.test.ts`.
+- **Rule:** a picture made of one stuff is offered only where that stuff is named or at home; what may be drawn as an alternate is judged like the pick.
+- **Not covered:** a look with a "paper lantern" in a game without a culture still gets a neutral lantern (culture art stays closed there); an open world's harbour boat landmark is still drawn by a building.
+
 ## Round F: proving
 
 ### #291: a side-view hero who starts with no moves crashed the test player at 0 s

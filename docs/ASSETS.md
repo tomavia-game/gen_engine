@@ -8,14 +8,14 @@ Every game draws from one shared library of painted sprites, textures and backdr
 
 ```
 library/
-  manifest.json        the catalogue: one entry per asset (3,338 entries: 396 of them open-world art, 123 from the fleshing-out round, 813 from the feedback round, 124 for ancient Egypt and old Japan)
+  manifest.json        the catalogue: one entry per asset (3,360 entries: 396 of them open-world art, 123 from the fleshing-out round, 813 from the feedback round, 124 for ancient Egypt and old Japan, 22 for everyday Japan and common things)
   ledger.jsonl         every image request made while generating the library, with its cost
   _jobs/<job>.json     one record per generation job: attempt used, problems found, assets produced
   _spike/              output of the first image-generation test; not referenced by games, not synced
   backdrop/ boss/ cap/ character/ creature/ effect/ enemy/ item/ projectile/ prop/<biome>/ prop/objects/ texture/ vehicle/ weapon/
 ```
 
-The table below is the library before the feedback round; "Feedback-round art" further down lists what that round added, and "Art of a culture" what came after it (3,338 assets in all: 1,543 props, 412 items, 294 textures, 256 enemies, 232 characters, 114 creatures, 104 backdrops, 90 bosses, 88 vehicles, 87 weapons, 47 projectiles, 38 effects, 33 caps).
+The table below is the library before the feedback round; "Feedback-round art" further down lists what that round added, and "Art of a culture" what came after it (3,360 assets in all: 1,550 props, 425 items, 294 textures, 256 enemies, 234 characters, 114 creatures, 104 backdrops, 90 bosses, 88 vehicles, 87 weapons, 47 projectiles, 38 effects, 33 caps).
 
 | Kind | Count | Notes |
 |---|---|---|
@@ -67,7 +67,7 @@ The `Asset` type is in `packages/spec/src/assets.ts`. The fields that matter whe
    - **Everyday Japan** (#55). In such a game the slots carry `daily`: houses, lanterns, tables and clothes are its own, while castle, shrine, armour and weapon art is foreign unless the look asks for it, and present-day art is neutral. Its village keeps the village set and draws the Japanese pieces of that set, not the temple's.
    - **No weapon the look does not name** (`armed.ts`, #55). A named character, and the hero of a game that promises no fighting, is not drawn with a bow, blade, gun or armour unless the look or the calling (guard, ranger, diver) says so, while an unarmed picture of the same kind exists; one of the same age goes first.
    - **Items are what they are called** (`items.ts`, #317). For the plain item kinds (key, quest, heal, currency and the like) the noun of the name decides, then the noun of the look, then tags; the game kind only breaks ties. Without an item picture of the thing, a small ground prop that is the thing stands in at item size (slot `scale`). Without that, a picture that shares a word of the name, and last a plain parcel (`NO_PICTURE`); a thing that is not shown is flagged as the wrong kind ("a watch drawn by Hidden Package").
-   - **Landmarks.** The order is: art named for the thing; a building of the game's culture; the place's own piece that shares a word of the name; the same thing or the same broad kind (`SIGHT_KINDS`: building, stall, boat, pier, well, pool, fire, door) from other plain sets, never of another culture or age (`widerSights`); related art of the place; a sign. Two landmarks take two pictures when a second one of the kind exists, and a landmark's picture leaves the scenery of its biome while other pieces remain (plain houses may repeat).
+   - **Landmarks.** The order is: art named for the thing; a building of the game's culture; the place's own piece that shares a word of the name; the same thing or the same broad kind (`SIGHT_KINDS`: building, stall, boat, pier, well, pool, fire, door) from other plain sets, never of another culture or age (`widerSights`); related art of the place; a sign. Two landmarks take two pictures when a second one of the kind exists, and a landmark's picture leaves the scenery of its biome while other pieces remain (plain houses may repeat). A landmark keeps as alternates only the pieces that share as many words of its name as the pick does (a ramen stall is never drawn as the tea stall). A wreck is drawn only for a look that says so, and a throne of ice, roots or coral only in its own place or for a look that names the stuff (`throneOf`).
    - **A harbour drawn as a village.** Regional games cannot name the biome `harbor`. A village, city or beach whose regions are all named for a harbour, port or pier also draws nets, ropes, barrels, anchors and benches of the harbour set as scenery.
    - **Animals.** A named character whose look is a plain animal (no clothes, tools or shop) is drawn from the `creature` art of its species before a dressed animal person.
 3. **Model refinement** (`packages/pipeline/src/assets/resolve.ts`). The small model chooses among each entity slot's shortlist in one call and may set hue rotations. A choice is refused when it scores under 60% of the offline pick (`MODEL_MARGIN`), when it is another kind than the look names while the offline pick is of it, and, for the hero, a named character or a boss, when it is another species or sex than the look tags say or, for a character, an asset another named character already has (issue #56); portraits follow their character. The model's fit never clears an offline flag: what is drawn is judged again from the look, and a pick of the wrong kind has fit `wrong_kind` (with the `kindMismatch` reason), which, like `poor`, marks a priority slot for a custom sprite. The hero is first pinned to the character the title card drew while that character still fits the hero's look tags (`pinTitleHero`); a named character that held that asset moves to its next candidate that fits its own look and no other character has (`handOver`), and if it has none the hero stays as picked. If the model fails or time is short, the offline picks stand.
@@ -175,10 +175,12 @@ Added by stream I of the feedback round; the audit, the decisions, the review no
 
 ## Art of a culture
 
-Added on 2026-12-23 for the two settings the library lacked (#298, #317). Taxonomy and jobs in `taxonomy/cultures.ts`, appended after every older job; group names start with `cul_egy_` or `cul_jpn_`. Every piece carries its culture as a role, which is what the picker reads ("Culture and age" above).
+Added on 2026-12-23 for the two settings the library lacked (#298, #317). Taxonomy and jobs in `taxonomy/cultures.ts`, appended after every older job; group names start with `cul_egy_`, `cul_jpn_` or `cul_any_` (no culture). Every piece of a culture carries it as a role, which is what the picker reads ("Culture and age" above).
 
 - **Ancient Egypt** (role `egyptian`, 60 pictures; props list `desert`, tomb pieces also `crypt`): a painted column hall, gates, a pyramid and its door, a sphinx, a glyph wall, shrines and a tomb, columns, an obelisk, statues, palms and papyrus, jars, furniture and lamps; three doors, two chests, a torch, a lever and a checkpoint with both states; a child scribe (hero), an old scholar, a girl painter and a sandstone keeper; a jackal statue, a stone mask and a painted eye as enemies; a cat and an ibis; eight items; one backdrop of three layers.
 - **Old Japan** (role `east_asian`, 64 pictures; props list `temple` plus `village`, `castle` or `autumn_woods`): thatched and tiled houses, a forge, a cellar, a tea stall, a torii shrine, a castle gate, wall, keep and courtyard, three bridges, maples, pines and bamboo, lanterns, a well, room furniture; a chest, a gate door, a lever and a checkpoint with both states; an elder, a smith, a woman in a kimono and a young man; six bandits and guards and a bandit lord (boss); eight items; a castle floor and wall texture. Its backdrops are the older `temple` ones.
+
+- **Everyday Japan and common things** (2026-12-24, #55, 22 pictures; jobs at the end of the same file). Role `east_asian`, timeless, so everyday and old Japan both draw them: a ramen stall, a festival stage, a paper lantern as a torch with both states, a market woman and an old noodle cook (both unarmed), a held paper lantern. Without a culture, for every game: a whole fishing boat, thrones of ice, roots and coral, and twelve item icons (wicker basket, iron stove, kelp, one brown egg, oars, pocket watch, spectacles, pelt, sand, ramen bowl, cooking pot, folded net). The stage, the boat and the thrones carry no scenery role: they are drawn only as a landmark that is that thing. The ramen bowl and the egg are not `food`, so open worlds keep their own food icons.
 
 Not drawn: Egyptian floor and wall textures, a pickup object for either culture, Japanese backdrops.
 
@@ -195,6 +197,8 @@ The fleshing-out art (A2) was added on 2026-12-03: 14 requests, $0.54, every she
 The feedback round's art (2026-12-14) took 605 requests and $22.94 (ledger $41.27 before, $64.21 after) for 655 assets, review redos included; five requests returned no usable image. Two redo requests (a sheet of thrown weapons and a sheet of slings) were declined by the image provider and were not sent again.
 
 The art of ancient Egypt and old Japan (2026-12-23) took 66 requests and $2.39 (ledger $69.44 before, $71.83 after) for 124 assets, redraws included.
+
+Everyday Japan and the common things (2026-12-24) took 7 requests and $0.26 (ledger $71.83 before, $72.09 after) for 22 assets, each accepted on its first attempt.
 
 ## Known issues
 
