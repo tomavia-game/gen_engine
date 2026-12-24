@@ -19,7 +19,7 @@ import { biomeLook } from "../assets/biomes";
 import { hex, mix } from "../assets/color";
 import { glowCanvas, particleCanvas } from "../assets/procedural";
 import { areaSlotKeys } from "../render2d/Renderer2D";
-import { CardCollector, makeShared, type SharedUniforms } from "./billboard";
+import { CardCollector, SEE_PERSON_R, makeShared, personToShow, type SharedUniforms } from "./billboard";
 import { BlobLayer } from "./blobs";
 import { Cam3 } from "./camera";
 import { makeCtx, type Ctx3, type StaticLight } from "./context";
@@ -597,6 +597,15 @@ export class Renderer3D implements Renderer {
       this.shared.uSeeThru.value.set((this.tmpV.x * 0.5 + 0.5) * bw, (this.tmpV.y * 0.5 + 0.5) * bh, -depth, bh * 0.17);
       this.post.mat.uniforms.uFocusY!.value = this.tmpV.y * 0.5 + 0.5;
     } else this.shared.uSeeThru.value.w = 0;
+    const who = this.cur.area.parent === "open" && !open ? personToShow(state.entities, pp) : undefined;
+    const at = who && this.entities.pos(who.id, alpha);
+    if (at) {
+      const h = (this.entities.footZ(who.id) ?? 0) + 0.8;
+      const depth = -this.tmpV.set(at.x, h, at.y).applyMatrix4(c.matrixWorldInverse).z;
+      this.tmpV.set(at.x, h, at.y).project(c);
+      const bw = this.r.domElement.width, bh = this.r.domElement.height;
+      this.shared.uSeePerson.value.set((this.tmpV.x * 0.5 + 0.5) * bw, (this.tmpV.y * 0.5 + 0.5) * bh, depth, bh * SEE_PERSON_R);
+    } else this.shared.uSeePerson.value.w = 0;
 
     // Lights: the player's lantern first, then props, terrain glow and flashes.
     const preset = this.lighting.preset;

@@ -25,6 +25,7 @@ export interface SharedUniforms {
   uTime: { value: number };
   /** Player position on screen in pixels (drawing buffer) and its view depth; radius in pixels. */
   uSeeThru: { value: THREE.Vector4 };
+  uSeePerson: { value: THREE.Vector4 };
   /**
    * F1 fade band (docs/FLESHOUT.md principle 7): the player's ground position (x, sim y),
    * and the distances where moving cards start to fade and are gone. w = 0 turns it off
@@ -40,6 +41,7 @@ export function makeShared(): SharedUniforms {
     uCamBack: { value: new THREE.Vector3(0, 0, 1) },
     uTime: { value: 0 },
     uSeeThru: { value: new THREE.Vector4(-1e4, -1e4, 0, 0) },
+    uSeePerson: { value: new THREE.Vector4(-1e4, -1e4, 0, 0) },
     uFade: { value: new THREE.Vector4(0, 0, 0, 0) },
   };
 }
@@ -139,6 +141,30 @@ void seeThru(float viewDepth) {
   if (hole * 0.97 > bayer4(gl_FragCoord.xy)) discard;
 }
 `;
+
+export const SEE_PERSON_GLSL = /* glsl */ `
+uniform vec4 uSeePerson;
+void seePerson(float viewDepth) {
+  if (uSeePerson.w <= 0.0) return;
+  float nearer = smoothstep(0.02, 0.2, uSeePerson.z - viewDepth);
+  vec2 d = gl_FragCoord.xy - uSeePerson.xy;
+  d.y *= 0.8;
+  float hole = (1.0 - smoothstep(0.6, 1.0, length(d) / uSeePerson.w)) * nearer;
+  if (hole * 0.97 > bayer4(gl_FragCoord.xy)) discard;
+}
+`;
+
+export const SEE_PERSON_R = 0.085;
+
+export function personToShow<E extends { id: number; kind: string; x: number; y: number }>(entities: readonly E[], from: { x: number; y: number }): E | undefined {
+  let best: E | undefined, bd = Infinity;
+  for (const e of entities) {
+    if (e.kind !== "npc") continue;
+    const d = Math.hypot(e.x - from.x, e.y - from.y);
+    if (d < bd) (bd = d), (best = e);
+  }
+  return best;
+}
 
 const BB_HEAD = /* glsl */ `
 uniform vec3 uCamRight;
@@ -276,9 +302,9 @@ export function makeBillboardMaterial(o: BillboardOptions): { mat: THREE.Materia
     Object.assign(sh.uniforms, o.shared, u);
     sh.vertexShader = patchVertex(sh.vertexShader);
     sh.fragmentShader =
-      `uniform float uFlash;\nuniform vec3 uFlashColor;\nuniform float uEmissive;\nvarying float vViewDepth;\n${o.seeThru ? SEE_THRU_GLSL : ""}\n${o.fade ? FADE_GLSL : ""}\n${o.nearFade ? nearCardGlsl(o.nearFade) : ""}\n` +
+      `uniform float uFlash;\nuniform vec3 uFlashColor;\nuniform float uEmissive;\nvarying float vViewDepth;\n${o.seeThru ? SEE_THRU_GLSL + SEE_PERSON_GLSL : ""}\n${o.fade ? FADE_GLSL : ""}\n${o.nearFade ? nearCardGlsl(o.nearFade) : ""}\n` +
       sh.fragmentShader
-        .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>\n${o.seeThru ? "seeThru(vViewDepth);" : ""}${o.fade ? "fadeBand();" : ""}${o.nearFade ? "nearCard();" : ""}`)
+        .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>\n${o.seeThru ? "seeThru(vViewDepth);seePerson(vViewDepth);" : ""}${o.fade ? "fadeBand();" : ""}${o.nearFade ? "nearCard();" : ""}`)
         .replace(
           "#include <opaque_fragment>",
           // Hurt flash and self-light are applied after lighting so they read in the dark too.
