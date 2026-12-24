@@ -1,4 +1,4 @@
-import { overLimit, wordCount, writtenTextStyle, type GameSpec } from "@gen/spec";
+import { overLimit, wholeSentences, wordCount, writtenTextStyle, type GameSpec } from "@gen/spec";
 import { voiceBlock } from "@gen/design";
 import { plainTextIssues, stepsGivenBy, textKinds, writtenLimits, type PlainIssue } from "@gen/verify";
 import { S } from "../schema/builder";
@@ -8,6 +8,7 @@ import { keepStrongLanguage } from "./language";
 import { timed, type Run, type Sections } from "../stages/context";
 import { COMPREHENSION_SYSTEM, comprehensionProblems, comprehensionSchema, firstLook, judge, renderFirstLook, truthOf, writtenProblems, type ComprehensionAnswer, type Judgement } from "./comprehension";
 import { comprehendMissions, missionFallbackFixes, missionNote, missionsFailed, withMissionCandidates } from "./comprehension";
+import { editText, problemsOf } from "./editor";
 import { getText, keyForPath } from "./keys";
 import { LONG_FORM, goalTemplate, stepPhrase } from "./templates";
 import { budgetOf } from "../util/budget";
@@ -150,6 +151,30 @@ function keepsToStyle(spec: GameSpec): (path: string, text: string) => boolean {
 const REWRITE = "Rewrite the lines that have problems, and any other listed line that needs to change so the conversation reads well. Keep each speaker's voice in a short final clause at most. Return only the lines you change, with their paths exactly as listed.";
 const CUT = "Fix the lines that have problems by cutting. Every fix is a cut: a rewritten line never has more words than the line it replaces, and it stays inside the limit for its kind. Do not add a place, a name or an instruction: the tracker and the marker show those. Hold the game's voice in spoken lines. Return only the lines you change, with their paths exactly as listed.";
 
+function castOf(run: Run): string {
+  const cast = run.story?.cast ?? [];
+  return cast.length ? `# Who the people are\n${cast.map((c) => `- ${c.name}: ${c.wants} ${c.relation} Goes on about: ${c.voice}`).join("\n")}` : "";
+}
+
+async function secondLook(run: Run, sections: Sections, first: ReadonlyMap<string, readonly string[]>): Promise<{ sections: Sections; edited: number; again: number }> {
+  const people = castOf(run);
+  const about = run.story?.premise ?? "";
+  const call = () => ({ models: run.models, timeoutMs: run.deadline.callTimeout(budgetOf(run).textRepairMs), log: run.log, ...(about ? { about } : {}) });
+  const keep = (from: Sections, fixes: Record<string, string>): Sections => ({ ...from, textFixes: { ...(from.textFixes ?? {}), ...fixes } });
+  let next = sections;
+  if (first.size) next = keep(next, await timed(run, "text_repair", () => editText(call(), build(run, next, { enforce: false }).spec, "rewrite", { label: "text_repair", people, problems: first })));
+  const edits = await timed(run, "text_editor", () => editText(call(), build(run, next, { enforce: false }).spec, "edit", { label: "text_editor", people }));
+  next = keep(next, edits);
+  let again = 0;
+  const left = problemsOf(build(run, next, { enforce: false }).spec);
+  if (left.size && run.deadline.has(budgetOf(run).textRepairMinMs)) {
+    const fixes = await timed(run, "text_again", () => editText(call(), build(run, next, { enforce: false }).spec, "rewrite", { label: "text_again", people, problems: left }));
+    again = Object.keys(fixes).length;
+    next = keep(next, fixes);
+  }
+  return { sections: next, edited: Object.keys(edits).length, again };
+}
+
 export async function textRepair(run: Run, spec: GameSpec, cands: Candidate[]): Promise<Record<string, string>> {
   if (!cands.length) return {};
   const style = writtenTextStyle(spec);
@@ -214,7 +239,17 @@ export async function textPass(run: Run, initial: Sections): Promise<TextPassRes
 
   if (!measure) {
     const paid = paidIssues(before, raw);
-    if ((paid.length || (first && !first.pass) || missionsBad || promises) && run.deadline.has(MIN_MS_FOR_REPAIR)) {
+    if (wholeSentences(raw.meta.text) && run.deadline.has(MIN_MS_FOR_REPAIR)) {
+      try {
+        const listed = withPromiseCandidates(raw, withMissionCandidates(raw, candidates(raw, [], first), missions?.looks ?? [], missions?.judged ?? null));
+        const look = await secondLook(run, sections, new Map(listed.filter((c) => c.problems.length).map((c) => [c.path, c.problems])));
+        res.rewritten = look.edited + look.again;
+        sections = look.sections;
+        run.notes.push(`text editor: ${look.edited} lines rewritten or left out, ${look.again} written once more`);
+      } catch (err) {
+        run.log(`[text_editor] failed: ${String((err as Error).message).slice(0, 200)}`);
+      }
+    } else if ((paid.length || (first && !first.pass) || missionsBad || promises) && run.deadline.has(MIN_MS_FOR_REPAIR)) {
       try {
         const fixes = await textRepair(run, raw, withPromiseCandidates(raw, withMissionCandidates(raw, candidates(raw, paid, first), missions?.looks ?? [], missions?.judged ?? null)));
         res.rewritten = Object.keys(fixes).length;

@@ -1,5 +1,6 @@
-import type { GameSpec } from "@gen/spec";
-import { collectText } from "@gen/verify";
+import { wholeSentences, type GameSpec } from "@gen/spec";
+import { collectText, textKinds } from "@gen/verify";
+import { canLeaveOut } from "./whole";
 import { clip } from "../util/text";
 
 type Rec = Record<string, unknown>;
@@ -85,13 +86,18 @@ export function limits(spec: GameSpec): Map<string, number> {
   return new Map(collectText(spec).map((s) => [s.path, s.max]));
 }
 
+function droppable(spec: GameSpec): Set<string> {
+  return wholeSentences(spec.meta.text) ? new Set(textKinds(spec).filter((l) => canLeaveOut(spec, l)).map((l) => l.path)) : new Set();
+}
+
 export function applyTextFixes(spec: GameSpec, fixes: Record<string, string> | undefined): number {
   if (!fixes) return 0;
+  const may = droppable(spec);
   const max = limits(spec);
   let n = 0;
   for (const [key, text] of Object.entries(fixes)) {
     const p = pathForKey(spec, key);
-    if (!p || !text.trim()) continue;
+    if (!p || (!text.trim() && !may.has(p))) continue;
     if (setText(spec, p, clip(text, max.get(p) ?? 240))) n++;
   }
   return n;
