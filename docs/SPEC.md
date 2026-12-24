@@ -57,6 +57,7 @@ Models never write this shape. They fill flat authoring sections that `compile` 
 | `win` | `quest` (main chain done), `boss` (ref defeated), `flag` (ref set) or `survive` (n seconds), with closing text. |
 | `lose` | `respawn` or `permadeath`, an optional time limit, text. Compile keeps `permadeath` only for a game of runs; open worlds always respawn. The death screen shows the engine's own line (`SimState.deathText`), not this text. |
 | `text` | `goal` (one plain sentence: what to achieve), up to four intro lines, tutorial hints keyed by what they teach. |
+| `feel` | An open world's handling model (below). |
 | `controls` | The creator's bindings where they differ from the defaults (`packages/spec/src/controls.ts`). A value that does not parse reads as absent, so it can never stop a game loading. |
 | `open`, `vehicles`, `factions`, `peds`, `blocks`, `recipes`, `jobs`, `properties`, `creatures` | Open worlds only (below). |
 
@@ -82,16 +83,20 @@ Every id a model may write is declared in `vocab.ts` with a one-line description
 
 `behaviors` is the escape hatch for what the archetypes do not cover: a state machine of up to eight states layered over an enemy's archetype. Each state has `enter` steps, `tick` steps run every `every` seconds, and transitions on conditions such as `player_near` or `hp_below`. Steps come from a fixed list. The sim interprets them with a step and hop budget (`packages/sim/src/logic/behaviors.ts`); any error disables the behaviour and the archetype takes over.
 
-## How a game looks and reads
+## How a game looks, reads and handles
 
-Two optional fields in `meta` say how a game is presented. Compile writes both into every new game; a stored game without them keeps loading and is given defaults at load, never rewritten.
+Two optional fields in `meta` say how a game is presented, and one beside it how an open world handles. Compile writes `meta.hud` and `meta.text` into every new game and `feel` into every new open world; a stored game without them keeps loading and is never rewritten.
 
 | Field | Holds | Absent means |
 |---|---|---|
 | `meta.hud` (`HudSpec` in `packages/spec/src/hud.ts`) | The HUD kit (`HUD_KITS`), and optionally an accent colour, the navigation aid, a density and whether a mission offer asks first. Presentation only: the simulation never reads it and the save hash ignores it. A value that does not parse reads as absent. [HUD.md](HUD.md) | The player chooses a kit from the stored spec with `hudOf`, the same one every time |
 | `meta.text` (`TextStyle` in `packages/spec/src/textStyle.ts`) | A voice (`TEXT_VOICES`) and a density (`TEXT_DENSITIES`: `lean` or `bare` for a written game; `full` shows a game as before the field existed). The density picks the limits model-written text is held to (`TEXT_LIMITS`, in words and sentences per kind of text) and the message director's policy (`MESSAGE_POLICY`). | The text is checked and repaired by the rules it was written under, and shown at `lean` (`textStyleOf`, `writtenTextStyle`) |
 
-The same file holds the patterns the text checks look for (`TEXT_TELLS`) and `VOICE_SENTENCE_WORDS`. `QuestView.brief` and `GuideView.brief` in `packages/spec/src/sim.ts` are the short tracker lines (verb and target) the simulation writes beside the full `instruction`; the bots read `instruction`, the screen shows `brief` below `full` density.
+| `feel` (`FeelSpec` in `packages/spec/src/feel.ts`) | A handling model (`FEEL_MODELS`), optionally another model's row for one axis (`move`, `camera`, `weapons`, `impact`) and `weight` and `kick` tiers. Names and tiers only: the numbers are the tables in the same file, turned into one `Handling` record by `resolveFeel`. Read for open worlds only (`handlingOf`). A value that does not parse reads as absent. [FEEL.md](FEEL.md) | The game moves, aims and hits exactly as before the field existed |
+
+With `feel`, the simulation publishes `SimState.feel` (`FeelView`: stance, sprint, sights, spread, recoil, weapon change) each tick and sends a `feel` event for each moment (`FeelFx`: a crouch, a slide, a draw, a round loaded).
+
+The text-style file also holds the patterns the text checks look for (`TEXT_TELLS`) and `VOICE_SENTENCE_WORDS`. `QuestView.brief` and `GuideView.brief` in `packages/spec/src/sim.ts` are the short tracker lines (verb and target) the simulation writes beside the full `instruction`; the bots read `instruction`, the screen shows `brief` below `full` density.
 
 ## Contracts beside the spec
 

@@ -20,7 +20,7 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 | `src/stages/` | Intake, design (brief, skeleton), fill, repair and the ladder steps (`fixes.ts`), promises, the tidy pass, the creator's list of changes, content review, visual check; open-world stages, repair mapping and ladder (`open*.ts`), story, flesh, consistency |
 | `src/prompts/`, `src/skills/` | System prompts per stage, vocabulary rendering, which skills a stage loads, the mature-content blocks, the voice block (`voice.ts`); the bundled skills |
 | `src/authoring/` | Authoring schemas, design axes and answer handling |
-| `src/compile/` | `compile`, `decompile`, defaults, id and reference repair, the lock-and-key solver, pruning, versions (`gen.ts`, `sim.ts`), controls, the text style (`text.ts`), the HUD kit (`hud.ts`); `compile/open/` for open worlds |
+| `src/compile/` | `compile`, `decompile`, defaults, id and reference repair, the lock-and-key solver, pruning, versions (`gen.ts`, `sim.ts`), controls, the text style (`text.ts`), the HUD kit (`hud.ts`), an open world's handling model (`feel.ts`); `compile/open/` for open worlds |
 | `src/text/` | The text pass: comprehension check, stable text keys, templates, briefings, the cut to a text style's limits (`cut.ts`), text made true of the final game |
 | `src/assets/` | The offline resolver, model matching, title card and custom sprites, what kind of thing a look names (`kind.ts`, `trade.ts`), reuse from a reference pack |
 | `src/visuals/` | The visual plan: reach, coverage, the judge of generated images, acting on the plan |

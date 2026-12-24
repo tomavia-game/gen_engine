@@ -50,6 +50,7 @@ The dynamic stages are skipped with `staticOnly`. A stage that throws becomes a 
 - **The paced search** follows the mission chain one mission at a time, as a player takes them, and gives the mission plan (`open/plan.ts`): for each mission on the winning path, the state at its start as a ready `Injection`.
 - **Playtests** (`dynamic/open/playtest.ts`): each story mission and the finale is played from its planned start; a survival game also runs its tool ladder from a fresh start. A stage the bot never saw active is reported as unplayed.
 - **Bot skills** (`dynamic/open/`): roads and driving, escaping pursuit, gathering, crafting, building, stealth, tails, nights, exploration, animals, side jobs, and the retry drill.
+- **Handling** ([docs/FEEL.md](../../docs/FEEL.md)): in a game with `spec.feel` the bot aims down sights after a shot and uses a few safer habits on routes and tails; in a game without it the bot decides exactly as before (`dynamic/open/feel.identity.test.ts`). It never hops, slides or climbs over on purpose.
 - **Bosses** are balanced inside the playtest stage from their per-mission runs (`dynamic/open/balance.ts`).
 
 Every path is behind `spec.open`: a game without it gets exactly the issues it got before.
@@ -78,4 +79,5 @@ pnpm --filter @gen/verify playtest path/to/spec.json --verify            # the w
 pnpm --filter @gen/verify exec tsx scripts/acceptance.ts side_emberwake 1,2,3
 pnpm --filter @gen/verify exec tsx scripts/text-measure.ts side_emberwake --density full,lean,bare --human --seconds 300 --out DIR   # words read, messages a minute, text on screen at once
 GEN_OPEN_ACCEPTANCE=1 scripts/heavy.sh pnpm vitest run packages/verify/src/dynamic/open/open.acceptance.test.ts
+GEN_OPEN_ACCEPTANCE=1 GEN_ACCEPT_FEEL=1 scripts/heavy.sh pnpm vitest run packages/verify/src/dynamic/open/open.acceptance.test.ts   # also every handling model
 ```
