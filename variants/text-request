@@ -5,7 +5,7 @@
 # One line per set: <set> <base bundle> <variant spec keys> <voice/density for each key>
 # Comment the lines out again in the commit that holds the rebuilt set.
 #
-# The lines below run the text rules as merged after the judges' sixteen faults.
+# The lines below run the text rules with the facts read, which checks every line against the game.
 @branch claude/kind-brown-w3409o
 @cap 3
 text-gulch docs/study/2026-12-16/bundles/dry-gulch.json c,d,e,f plain/lean,plain/bare,gruff/lean,dry/lean
