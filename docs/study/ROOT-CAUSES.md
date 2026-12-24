@@ -2656,3 +2656,13 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/pipeline/src/compile/refs.test.ts` (the old code gives `root_warden`, `bloom_brute`, then an added `the_bloom` step), `packages/sim/src/logic/foes-left.test.ts`, and `packages/verify/src/dynamic/foes-left.test.ts` on world seed 23758: version 3 stays on the step, version 4 passes it.
 - **Rule:** a name that is exactly one thing's own is never read as another's; a step never asks for more than the world still holds.
 - **Not covered:** where a conversation can send the same foe, the stage still counts only new kills, so it can still wait. Open worlds are unchanged.
+
+### (no issue yet): passes of compile, the text pass and the checks searched once per item
+
+- **Seen in:** the stored games compiled again (`sky-shepherd`, `rooftop-post`, `clockwork-mouse`, `flesh-c/make_minecraft`); severity minor; area pipeline, verify
+- **Symptom:** the player sees nothing. A compile took 2 to 5 s where most take 11 ms, the final text pass up to 7 s, and bringing a stored open world forward up to 19 s before its own check began.
+- **Root cause:** each pass asked its question alone. New places to find ran one full progress search per discover stage and per mission before it; gifts ran one per gift; the finale's seal searched every state although one region was asked about; the final text pass built the same world three times; a peaceful regional game built a world to read text the spec alone decides; the enemy words check looked up every name again for every sentence.
+- **Fix:** stream Promises. `packages/verify/src/open/newplaces.ts` (`PlaceReach`), `packages/verify/src/gifts.ts`, `packages/verify/src/mechanics.ts`, `packages/verify/src/solver/search.ts` (`until`), `packages/pipeline/src/compile/gifts.ts`, `packages/pipeline/src/compile/open/seals.ts`, `packages/pipeline/src/stages/calm.ts`, `packages/pipeline/src/text/stale.ts` and `text/directions.ts`.
+- **Check:** the `*.cost.test.ts` files named in `docs/PIPELINE.md` ("A compile pass is bounded"); they count searches, states, worlds and lookups.
+- **Rule:** a pass asks the progress search a bounded number of times whatever the game holds, stops it once the question is answered, and builds a world at most once.
+- **Not covered:** the static check of a large open world still runs two or three searches of 20,000 states (`checkProgress`, `planFor`), up to about 30 s on the largest stored survival worlds.

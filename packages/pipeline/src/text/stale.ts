@@ -199,17 +199,18 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
   // empty by default: the review of c864fda6 showed a false hit deleting true instructions). The rest stay warnings.
   if (MECHANIC_REPAIR.kinds.size) rewrites.push(...keepMechanicPromises(spec, fallback, world));
   rewrites.push(...dropUnkeptPromises(spec));
-  rewrites.push(...fixDirections(spec));
+  rewrites.push(...fixDirections(spec, world));
   rewrites.push(...enforcePlainText(spec).rewrites);
   restoreFacts(spec, facts);
   restoreReadings(spec, read);
-  for (const id of dropReadings(spec, (x) => (read.get(x) ?? "").length < READ_MIN)) rewrites.push(`dialogues{${id}}: a text about removed things left out`);
+  const unread = dropReadings(spec, (x) => (read.get(x) ?? "").length < READ_MIN);
+  for (const id of unread) rewrites.push(`dialogues{${id}}: a text about removed things left out`);
   // A line still naming something unkept is a warning: the game is sound, the line is only wrong.
   const left = [
     ...staleNameIssues(spec, gone),
     ...staleNameIssues(spec, unkept).filter((i) => !own(spec, unkept).has(i.path)).map((i): Issue => ({ ...i, code: "text.promise_unkept", severity: "warn" })),
     ...mechanicLeft(spec, world),
-    ...directionsLeft(spec),
+    ...directionsLeft(spec, unread.length ? undefined : world),
   ];
   return { gone, unkept, rewrites, left };
 }

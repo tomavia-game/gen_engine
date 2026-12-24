@@ -146,7 +146,7 @@ function residual(sentence: string, h: MechanicHit): string {
 export function repairMechanicPromises(
   spec: Spec,
   fallback: (spec: Spec, path: string) => string,
-  world: BuiltWorld | undefined = shippedWorld(spec),
+  world: BuiltWorld | null | undefined = shippedWorld(spec),
   kinds: ReadonlySet<MechanicKind> = MECHANIC_REPAIR.kinds,
 ): { rewrites: string[]; actions: MechanicAction[] } {
   const rewrites: string[] = [];
@@ -157,7 +157,7 @@ export function repairMechanicPromises(
   const key = (h: { path: string; sentence: string }) => `${h.path}\u0000${h.sentence}`;
   // A replacement can make a line that names something else false; two rounds settle it.
   for (let round = 0; round < 2; round++) {
-    const all = mechanicPromiseHits(spec, world);
+    const all = mechanicPromiseHits(spec, world ?? undefined);
     if (round === 0) for (const h of all) if (!h.certain || !kinds.has(h.kind)) actions.push({ kind: h.kind, path: h.path, sentence: h.sentence, certain: h.certain, action: "none", detail: h.certain ? "detector not switched on" : "not certain" });
     const hits = all.filter((h) => h.certain && kinds.has(h.kind) && !refused.has(key(h)));
     if (!hits.length) break;
