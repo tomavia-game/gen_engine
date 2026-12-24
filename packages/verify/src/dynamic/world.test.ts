@@ -310,6 +310,17 @@ describe("world stage: count logic on controlled specs", () => {
     }
   });
 
+  it("a payer behind a door that needs its payment is an error at version 3 (#307)", () => {
+    const bundle = join(dirname(fileURLToPath(import.meta.url)), "../../../../docs/study/2026-12-23/bundles/rooftop-post.json");
+    const s = parseSpec(JSON.parse(readFileSync(bundle, "utf8")).spec);
+    for (const r of s.regions) r.beats = r.beats.filter((b) => b.ref !== "sail_jacket");
+    s.objects.push({ ...structuredClone(s.objects.find((o) => o.id === "door_market")!), id: "door_lanes", region: "laundry_lanes", gate: { kind: "ability", ref: "glide", n: 1 } });
+    const beats = s.regions.find((r) => r.id === "laundry_lanes")!.beats;
+    beats.splice(beats.findIndex((b) => b.ref === "washline_mailbox"), 0, { beat: "key_door", ref: "door_lanes" });
+    const found = codes(note(checkWorldCounts(s, buildWorld(s), { fix: false }).issues), "world.payer_behind_payment");
+    expect(found.map((i) => i.severity)).toEqual(["error"]);
+  });
+
   it("covers every world code", () => {
     const missing = Object.keys(CODES).filter((k) => k.startsWith("world.") && !seen.has(k));
     expect(missing).toEqual([]);
