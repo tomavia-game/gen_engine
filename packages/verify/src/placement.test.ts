@@ -20,6 +20,14 @@ describe("a key item lies in one place (#307, #261)", () => {
   });
 });
 
+describe("a key item lies in one place in side view too (#307)", () => {
+  it("names the doubles of Hollow Orbit in a version 2 world, and nothing in the new build", () => {
+    const orbit = stored("derelict-nine");
+    expect(doubledItems(orbit, buildWorld(atVersion(orbit, 2))).map((d) => d.item).sort()).toEqual(["blue_access_card", "jetpack", "red_access_card"]);
+    expect(placementIssues(orbit, buildWorld(orbit))).toEqual([]);
+  });
+});
+
 describe("no needed item is sealed (#299)", () => {
   it("names the scarab by Senu's Tent as stored, spare copies or not, and nothing in the new build", () => {
     expect(sealedItems(tiles, buildWorld(tiles)).map((s) => [s.item, s.copy.area, Math.floor(s.copy.spawn.x), Math.floor(s.copy.spawn.y)])).toEqual([["golden_scarab", "sand_gate", 56, 39]]);

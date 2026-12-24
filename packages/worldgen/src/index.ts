@@ -18,4 +18,4 @@ export { skyChannels } from "./open/islands";
 export { specialDoorWays, portalWays, type SpecialDoorWay, type PortalWay } from "./open/ways";
 export { startBreaksBlocks, everBreaksBlocks, screensSecrets } from "./breaking";
 export { puzzlesOf } from "./top/pen";
-export { copiesOf, mayDouble, neededItems, singleItems, type PlacedCopy } from "./single";
+export { copiesOf, mayDouble, neededItems, oneCopySince, singleItems, type PlacedCopy } from "./single";

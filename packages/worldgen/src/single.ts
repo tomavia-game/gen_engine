@@ -1,4 +1,4 @@
-import { GEN_ONE_COPY, type BuiltWorld, type GameSpec, type Item, type Spawn } from "@gen/spec";
+import { GEN_ONE_COPY, GEN_ONE_COPY_SIDE, type BuiltWorld, type GameSpec, type Item, type Spawn } from "@gen/spec";
 import { progress } from "./check";
 
 const SINGLE_KINDS = new Set<Item["kind"]>(["key", "quest", "ability", "weapon"]);
@@ -10,7 +10,9 @@ export interface PlacedCopy {
   written: boolean;
 }
 
-export const hasOneCopyRule = (spec: GameSpec): boolean => !spec.open && spec.meta.view === "top" && (spec.meta.gen ?? 1) >= GEN_ONE_COPY;
+export const oneCopySince = (spec: GameSpec): number => (spec.meta.view === "side" ? GEN_ONE_COPY_SIDE : GEN_ONE_COPY);
+
+export const hasOneCopyRule = (spec: GameSpec): boolean => !spec.open && (spec.meta.gen ?? 1) >= oneCopySince(spec);
 
 export function neededItems(spec: GameSpec): Set<string> {
   const out = new Set<string>();
@@ -24,7 +26,7 @@ export function neededItems(spec: GameSpec): Set<string> {
 }
 
 export function mayDouble(spec: GameSpec): boolean {
-  if (spec.open || spec.meta.view !== "top") return false;
+  if (spec.open) return false;
   const needed = neededItems(spec);
   return spec.items.some((i) => {
     if (!SINGLE_KINDS.has(i.kind) || !needed.has(i.id)) return false;
@@ -85,7 +87,7 @@ export function keepOneCopy(spec: GameSpec, world: BuiltWorld): void {
     const copies = copiesOf(spec, world, item);
     if (copies.length < 2) continue;
     const inTime = () => {
-      const got = progress(spec, world, { without: item, provenPlates: true }).collected;
+      const got = progress(spec, world, { without: item, provenPlates: true, gatedFlags: true }).collected;
       return (c: PlacedCopy) => got.has(`${c.area}/${c.spawn.uid}`);
     };
     const reached = inTime();

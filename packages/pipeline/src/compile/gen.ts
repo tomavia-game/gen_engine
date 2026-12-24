@@ -3,8 +3,8 @@
  * things in a stored game are switched on by it; compile writes it only when such a feature applies,
  * so every other compiled spec (and the identity hashes) stays as it was.
  */
-import { GEN_ARENA_PYLONS, GEN_FIGHT_PLACES, GEN_ONE_COPY, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_OWN_STAIRS, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_PUZZLE_OUTSIDE, GEN_SECRET_HOLLOW, GEN_SIEGE, type GameSpec } from "@gen/spec";
-import { fightPlaces, mayDouble, planWorld, screensSecrets } from "@gen/worldgen";
+import { GEN_ARENA_PYLONS, GEN_FIGHT_PLACES, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_OWN_STAIRS, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_PUZZLE_OUTSIDE, GEN_SECRET_HOLLOW, GEN_SIEGE, type GameSpec } from "@gen/spec";
+import { fightPlaces, mayDouble, oneCopySince, planWorld, screensSecrets } from "@gen/worldgen";
 
 /** Whether a top arena has a pylon a defend stage names (#69 d: worldgen places it in the arena). */
 export function hasDefendedArenaPylon(spec: GameSpec): boolean {
@@ -52,7 +52,7 @@ export function settleGenVersion(spec: GameSpec, isNew = false): void {
   const need = Math.max(
     hasDefendedArenaPylon(spec) ? GEN_ARENA_PYLONS : 1,
     hasDefendedObject(spec) ? GEN_SIEGE : 1,
-    mayDouble(spec) ? GEN_ONE_COPY : 1,
+    mayDouble(spec) ? oneCopySince(spec) : 1,
     screensSecrets(spec) ? GEN_OPEN_SECRETS : 1,
     hasSideHub(spec) ? GEN_SECRET_HOLLOW : 1,
     hasGatedChoice(spec) ? GEN_OWN_GATES : 1,

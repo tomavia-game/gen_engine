@@ -62,6 +62,7 @@ export interface ProgressOptions {
   without?: string;
   provenPlates?: boolean;
   blocksHold?: boolean;
+  gatedFlags?: boolean;
 }
 
 export function checkWorld(spec: GameSpec, world: BuiltWorld): CheckReport {
@@ -181,7 +182,7 @@ export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOption
 
   // Flags that something in the world can set; a gate on a flag nothing sets is a spec fault, not geometry.
   const flagSources = new Set<string>();
-  for (const a of Object.values(world.areas)) for (const s of a.spawns) if (s.props?.flag && !s.props.gate) flagSources.add(s.props.flag);
+  for (const a of Object.values(world.areas)) for (const s of a.spawns) if (s.props?.flag && (!s.props.gate || opts.gatedFlags)) flagSources.add(s.props.flag);
   for (const d of spec.dialogues) for (const n of d.nodes) for (const a of [...n.do, ...n.choices.flatMap((c) => c.do)]) if (a.do === "set_flag") flagSources.add(a.ref);
   for (const a of [...spec.rules.flatMap((r) => r.do), ...spec.quests.flatMap((q) => [...q.rewards, ...q.stages.flatMap((s) => s.then)])]) if (a.do === "set_flag") flagSources.add(a.ref);
   const bossSpawned = new Set(Object.values(world.areas).flatMap((a) => a.spawns.filter((s) => s.kind === "boss").map((s) => s.ref)));
@@ -235,7 +236,7 @@ export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOption
         const giver = s.kind === "pickup" || (s.kind === "object" && (s.objectType === "chest" || s.objectType === "breakable" || s.objectType === "pickup" || ["chest", "breakable", "pickup"].includes(spec.objects.find((o) => o.id === s.ref)?.type ?? "")));
         const item = s.kind === "pickup" ? s.ref : giver ? s.props?.item : undefined;
         if (item) gain(item);
-        if (s.props?.flag && !s.props.gate && !heldPlates.has(key)) flags.add(s.props.flag);
+        if (s.props?.flag && (!s.props.gate || opts.gatedFlags) && !heldPlates.has(key)) flags.add(s.props.flag);
         if (s.kind === "boss") {
           bosses.add(s.ref);
           for (const d of spec.bosses.find((b) => b.id === s.ref)?.drops ?? []) gain(d.item);

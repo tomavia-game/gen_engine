@@ -299,11 +299,11 @@ describe("world stage: count logic on controlled specs", () => {
     expect(sparse[0]!.message).toMatch(/marsh_road holds 1 enemy in \d+ walkable tiles/);
   });
 
-  it("a key item lying twice and an item sealed from an unarmed hero are warnings on a stored game, errors at version 3 (#307, #299)", () => {
-    for (const [slug, code] of [["museum-night", "world.item_doubled"], ["pharaoh-tiles", "world.item_sealed"]] as const) {
+  it("a key item lying twice, an item sealed from an unarmed hero and a fight's place outside the fight are warnings on a stored game, errors at version 3 (#307, #299, #328)", () => {
+    for (const [slug, code] of [["museum-night", "world.item_doubled"], ["pharaoh-tiles", "world.item_sealed"], ["white-cell", "world.fight_place_outside"]] as const) {
       const bundle = join(dirname(fileURLToPath(import.meta.url)), "../../../../docs/study/2026-12-23/bundles", `${slug}.json`);
       const s = parseSpec(JSON.parse(readFileSync(bundle, "utf8")).spec);
-      const world = buildWorld(s);
+      const world = buildWorld({ ...s, meta: { ...s.meta, gen: undefined } });
       const severity = (gen?: number) => new Set(codes(note(checkWorldCounts({ ...s, meta: { ...s.meta, gen } }, world, { fix: false }).issues), code).map((i) => i.severity));
       expect(severity(), slug).toEqual(new Set(["warn"]));
       expect(severity(3), slug).toEqual(new Set(["error"]));

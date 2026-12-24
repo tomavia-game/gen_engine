@@ -2459,3 +2459,13 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `world.fight_place_outside` (`packages/verify/src/placement.ts`); `packages/worldgen/src/fight.test.ts`, `packages/sim/src/logic/sent.test.ts` (both show the old behaviour below the version). On the bundle at versions 3 and 4 the bots win on every run tried, at most 12 of the timer's foes are alive, and 3 to 4 foes are on screen on average instead of 1.4.
 - **Rule:** what a fight's rule brings, it brings into the fight; a rule that repeats has a bound.
 - **Not covered:** open worlds (their own placement in `open/missions/spawns.ts`, and no bound). A once-only rule with no door shut still posts its foes where it says, behind a locked door too: they wait there for the player. Places in other layouts stay where they are and rely on the sim's rule.
+
+### #307, side view: the access cards of Hollow Orbit lay in two places
+
+- **Seen in:** Hollow Orbit (`derelict-nine`), and in 14 stored side-view games besides; area world generation
+- **Symptom:** the Blue Access Card lay in the first deck as well as behind the Vine Warden, so its door opened before the boss that should stand in front of it.
+- **Root cause:** that of #307 above; the rule and its check asked for a top view.
+- **Fix:** `GEN_ONE_COPY_SIDE`, generator version 3 (`oneCopySince` in `packages/worldgen/src/single.ts`). A flag that only a gated altar sets now counts as unset until that altar can be used, so a written chest behind it is not taken for reached.
+- **Check:** `world.item_doubled` covers side view; `packages/worldgen/src/single.test.ts`, `packages/verify/src/placement.test.ts`.
+- **Rule:** a rule about what lies where holds in both views unless its reason is a view.
+- **Not covered:** an ability that no gate and no stage names is not "needed" and may still lie twice: the Jetpack Fins do. The written chest is off the way and nothing sends the player to it, while the Reactor Core is planned with the glide, so the copy on the way has to stay. In Rooftop Express no item lay twice by this rule (an altar's item is what it takes); its double gifts come from the stages and are settled in compile.

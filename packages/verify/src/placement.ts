@@ -1,5 +1,5 @@
-import { GEN_FIGHT_PLACES, GEN_ONE_COPY, GEN_OPEN_SECRETS, Tile, type BuiltWorld, type GameSpec, type Issue } from "@gen/spec";
-import { copiesOf, everBreaksBlocks, fightPlaces, neededItems, progress, puzzlesOf, singleItems, type PlacedCopy } from "@gen/worldgen";
+import { GEN_FIGHT_PLACES, GEN_OPEN_SECRETS, Tile, type BuiltWorld, type GameSpec, type Issue } from "@gen/spec";
+import { copiesOf, everBreaksBlocks, fightPlaces, neededItems, oneCopySince, progress, puzzlesOf, singleItems, type PlacedCopy } from "@gen/worldgen";
 import { issue } from "./dynamic/shared";
 
 export interface DoubledItem { item: string; copies: PlacedCopy[] }
@@ -8,7 +8,7 @@ export interface SealedItem { item: string; copy: PlacedCopy }
 const applies = (spec: GameSpec) => !spec.open && spec.meta.view === "top";
 
 export function doubledItems(spec: GameSpec, world: BuiltWorld): DoubledItem[] {
-  if (!applies(spec)) return [];
+  if (spec.open) return [];
   return [...singleItems(spec, world)].map((item) => ({ item, copies: copiesOf(spec, world, item) })).filter((d) => d.copies.length > 1);
 }
 
@@ -62,7 +62,7 @@ export function placementIssues(spec: GameSpec, world: BuiltWorld, tag = ""): Is
   return [
     ...doubledItems(spec, world).map(({ item, copies }) => issue("world.item_doubled", pathOf(spec, copies.find((c) => c.written) ?? copies[0]!),
       `${tag}The game needs ${item} once, but the built world holds ${copies.length}: ${copies.map(at).join("; ")}.`,
-      `Keep one source of ${item}: one object or one treasure beat, in a place the player reaches before the gate it opens.`, severity(GEN_ONE_COPY))),
+      `Keep one source of ${item}: one object or one treasure beat, in a place the player reaches before the gate it opens.`, severity(oneCopySince(spec)))),
     ...sealedItems(spec, world).map(({ item, copy }) => issue("world.item_sealed", pathOf(spec, copy),
       `${tag}${item} (${at(copy)}) lies behind blocks that only an attack breaks, and the player never has one.`,
       `Give the player a weapon that breaks blocks, or place ${item} where the player can walk.`, severity(GEN_OPEN_SECRETS))),

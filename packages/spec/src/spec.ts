@@ -878,6 +878,7 @@ export const GEN_OWN_SHAFT = 3;
 export const GEN_PUZZLE_OUTSIDE = 3;
 export const GEN_OWN_STAIRS = 3;
 export const GEN_FIGHT_PLACES = 3;
+export const GEN_ONE_COPY_SIDE = 3;
 
 /**
  * The current simulation version (meta.sim), the twin of GEN_VERSION for the rules a game is played by.
