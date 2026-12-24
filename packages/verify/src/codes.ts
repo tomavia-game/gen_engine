@@ -254,6 +254,7 @@ export const CODES = {
   "open.story_act_order": { severity: "error", desc: "A mission requires a mission of a later act, so neither is ever offered." },
   "open.story_ending": { severity: "error", desc: "Endings with the same id, a last ending with conditions, or set_ending naming no ending." },
   "open.ending_unreachable": { severity: "error", desc: "An ending waits on a flag only a dialogue choice sets, and no story mission makes the player meet that choice before the finale's last stage (issue #40)." },
+  "open.ending_overridden": { severity: "error", desc: "A set_ending that runs in every playthrough beats the ending the player's choice picks (issue #40)." },
   "open.companion_early": { severity: "error", desc: "A companion can join before the first story mission that meets them (one they give, or that talks to or escorts them) (issue #80)." },
   "open.faction_shared_member": { severity: "error", desc: "Two factions list the same enemy kind as a member (issue #80)." },
   "open.district_waves": { severity: "error", desc: "A district of an open world has region waves, so every building in it (and the open world, from the start district) becomes a wave fight (issue #212)." },

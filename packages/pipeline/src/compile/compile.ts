@@ -75,7 +75,7 @@ import { stripBannerNames } from "./banners";
 import { placeFacts } from "./facts";
 import { decideChoices } from "./deciding";
 import { endEveryOption } from "./fates";
-import { settleEndingChoices } from "./open/endings";
+import { settleEndingChoices, settleForcedEndings } from "./open/endings";
 import { settleChoiceEffects } from "./open/choicefx";
 import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
@@ -922,6 +922,11 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (story?.endings.length) settleEndingChoices({ quests, npcs, dialogues, rules, regions, objects, enemies, bosses, open } as unknown as Parameters<typeof settleEndingChoices>[0], fix);
     // A rule reading a choice flag nothing sets runs on the option that names it; an option gives an item once (#40).
     settleChoiceEffects({ quests, npcs, dialogues, rules, objects }, fix);
+    if (story?.endings.length) {
+      const shape = { quests, npcs, dialogues, rules, regions, objects, enemies, bosses, open } as unknown as Parameters<typeof settleForcedEndings>[0];
+      settleForcedEndings(shape, fix);
+      rules.splice(0, rules.length, ...shape.rules);
+    }
     buildBarks(narr.barks, ctx, npcs, quests, fix, open.story?.acts.length ?? 0);
     return { vehicles, factions, peds, blocks, recipes, open, ...flesh };
   }

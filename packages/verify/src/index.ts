@@ -54,7 +54,7 @@ export {
   openingDistricts, sealedDistricts, dropUnkeptOpenings, unkeptOpenings, type UnkeptOpening,
   finaleSeal, finaleRegion, idleKeys, type FinaleSeal, winDisagrees,
   earlyKeys, type EarlyKey, strayPlaces, type PlaceHit,
-  unreachableEndings, metChoiceNodes, choiceSetters, type EndingReach, type ChoiceSite,
+  forcedEndings, unreachableEndings, metChoiceNodes, choiceSetters, type EndingReach, type ForcedEnding, type ChoiceSite,
   skippedTiers, type SkippedTier, givenAt, reachAt, questsBefore, sourceLoops, MAX_HANDED, unmineableStages, stageBlocks, byHand, type UnmineableStage, type HeldSpec, type StoryPoint, type SourceLoop,
   type MissionPlan, type MissionStart, type SupplyRow, type LimitHit, type OpenNotes, type ConsistencyFinding, type SpecFix,
 } from "./open";

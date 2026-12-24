@@ -2336,3 +2336,13 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/verify/src/dynamic/open/unmet.test.ts`.
 - **Rule:** every boss in the game is either measured or named as not measured.
 - **Not covered:** the mid bot's balance of an open world still stops by the clock, so a slow machine can find other numbers than a fast one. A boss no run met is not fought from an injected situation, as a regional game's is.
+
+### #40, added case: the finale named the ending whatever the player chose
+
+- **Seen in:** Raft Home (`f-palm-castaway-03`); the check also finds it in Engine Nine, Fog and Rye and three older smoke results; severity major; area pipeline
+- **Symptom:** whoever took Tamo on the raft read that he waves goodbye from the beach. The other ending could never be seen.
+- **Root cause:** the model wrote `set_ending` with the default ending into the finale's rewards or its last stage. An ending chosen by `set_ending` beats every ending's conditions (`pickEnding` in `packages/sim/src/open/story/endings.ts`), and nothing compared the two.
+- **Fix:** `forcedEndings` (`packages/verify/src/open/endings.ts`) finds each `set_ending` that every playthrough runs: in the story's missions, in a rule they always fire, in a conversation they always open. When a choice decides the ending, `settleForcedEndings` (`packages/pipeline/src/compile/open/endings.ts`) removes it, in compile and for stored games in an edit or a republish check. A `set_ending` in a choice's option, in a rule that reads the choice or in a side mission stays.
+- **Check:** the error `open.ending_overridden`: three cases in `packages/verify/src/open/story.cases.ts`, and `packages/pipeline/src/compile/open/endings.test.ts` on both games.
+- **Rule:** when the player's choice decides the ending, nothing that always runs may name one.
+- **Not covered:** a side mission that names an ending still beats the choice when the player does it.
