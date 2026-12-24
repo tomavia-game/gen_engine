@@ -1,0 +1,137 @@
+{
+  "v": 1,
+  "game": "g27hhkah6dq2dmqn",
+  "generatedAt": "2026-12-24",
+  "epoch": 1,
+  "version": 1,
+  "kind": "top",
+  "difficulty": "standard",
+  "sessions": [
+    {
+      "id": "a9ddaabfa864",
+      "day": "2026-12-23",
+      "gv": 1,
+      "auto": true,
+      "dev": "desktop",
+      "inp": ["keyboard"],
+      "r": ["2d"],
+      "fps": [673, 442, 160, 0, 2],
+      "played": 1152.4,
+      "wall": 1340.1,
+      "hidden": 0,
+      "idle": 0,
+      "menu": 0,
+      "seqs": "0-5,7-18,21-30,32-44,46-50",
+      "missing": 5,
+      "lost": 0,
+      "began": true,
+      "end": "quit",
+      "acts": { "attack": 19, "interact": 75, "jump": 2 },
+      "rebound": [],
+      "b": [
+        {
+          "q": 0,
+          "ev": [
+            { "e": "begin", "t": 9 },
+            { "e": "stage", "t": 9, "q": "main_heist", "i": 0, "k": "collect", "n": 1, "main": true },
+            { "e": "stage", "t": 9, "q": "side_watch", "i": 0, "k": "collect", "n": 1 }
+          ]
+        },
+        {
+          "q": 1,
+          "ev": [
+            { "e": "help", "t": 28, "a": "sculpture_garden", "q": "main_heist", "i": 0, "k": "collect" },
+            { "e": "stage_done", "t": 42, "q": "main_heist", "i": 0, "k": "collect", "dt": 26, "falls": 0, "n": 1, "read": 8.6 },
+            { "e": "stage", "t": 42, "q": "main_heist", "i": 1, "k": "talk", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 2,
+          "ev": [
+            { "e": "stage_done", "t": 57, "q": "main_heist", "i": 1, "k": "talk", "dt": 13.5, "falls": 0, "n": 1, "read": 2.5 },
+            { "e": "stage", "t": 57, "q": "main_heist", "i": 2, "k": "collect", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 5,
+          "ev": [
+            { "e": "fall", "t": 157, "a": "grand_galleries", "x": 12, "y": 49, "by": "unknown", "q": "main_heist", "i": 2, "k": "collect" }
+          ]
+        },
+        {
+          "q": 7,
+          "ev": [
+            { "e": "fall", "t": 220, "a": "grand_galleries", "x": 11, "y": 48, "by": "unknown", "q": "main_heist", "i": 2, "k": "collect" }
+          ]
+        },
+        {
+          "q": 8,
+          "ev": [
+            { "e": "fall", "t": 254, "a": "grand_galleries", "x": 12, "y": 49, "by": "unknown", "q": "main_heist", "i": 2, "k": "collect" }
+          ]
+        },
+        {
+          "q": 9,
+          "ev": [
+            { "e": "fall", "t": 286, "a": "grand_galleries", "x": 13, "y": 46, "by": "unknown", "q": "main_heist", "i": 2, "k": "collect" }
+          ]
+        },
+        {
+          "q": 11,
+          "ev": [
+            { "e": "fall", "t": 323, "a": "grand_galleries", "x": 13, "y": 47, "by": "unknown", "q": "main_heist", "i": 2, "k": "collect" }
+          ]
+        },
+        {
+          "q": 12,
+          "ev": [
+            { "e": "fall", "t": 355, "a": "grand_galleries", "x": 13, "y": 46, "by": "unknown", "q": "main_heist", "i": 2, "k": "collect" }
+          ]
+        },
+        {
+          "q": 13,
+          "ev": [
+            { "e": "stage_done", "t": 396, "q": "main_heist", "i": 2, "k": "collect", "dt": 287.8, "falls": 7, "n": 1, "read": 1.1 },
+            { "e": "stage", "t": 396, "q": "main_heist", "i": 3, "k": "talk", "n": 1, "main": true },
+            { "e": "stage_done", "t": 405, "q": "main_heist", "i": 3, "k": "talk", "dt": 8.2, "falls": 0, "n": 1, "read": 2.4 },
+            { "e": "stage", "t": 405, "q": "main_heist", "i": 4, "k": "reach", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 15,
+          "ev": [
+            { "e": "fall", "t": 454, "a": "lower_vault", "x": 60, "y": 37, "by": "unknown", "q": "main_heist", "i": 4, "k": "reach" }
+          ]
+        },
+        {
+          "q": 16,
+          "ev": [
+            { "e": "fall", "t": 478, "a": "lower_vault", "x": 60, "y": 37, "by": "unknown", "q": "main_heist", "i": 4, "k": "reach" }
+          ]
+        },
+        {
+          "q": 17,
+          "ev": [
+            { "e": "fall", "t": 502, "a": "lower_vault", "x": 60, "y": 37, "by": "unknown", "q": "main_heist", "i": 4, "k": "reach" }
+          ]
+        },
+        {
+          "q": 18,
+          "ev": [
+            { "e": "fall", "t": 531, "a": "lower_vault", "x": 61, "y": 37, "by": "unknown", "q": "main_heist", "i": 4, "k": "reach" }
+          ]
+        },
+        {
+          "q": 50,
+          "ev": [
+            { "e": "quit", "t": 1490, "a": "lower_vault", "played": 1290.4, "q": "main_heist", "i": 4, "k": "reach" }
+          ]
+        }
+      ],
+      "path": [],
+      "cut": 0
+    }
+  ],
+  "rotated": 0,
+  "notes": ["Each entry is one play: its checked events in order, with the seconds since the play began, and its totals. An id is a hash made by the export; it leads to no person and no address.", "Nothing here says which plays are the same person's. The people counts in the game's summary count addresses per day, not persons.", "A play marked auto was made by a script (the study's players, flow checks), not by a person.", "cut counts the events left out of a long play: the first 100 and the newest are kept, 600 in all.", "missing counts the batches of a play that never arrived, so events can be absent there; lost counts the batches the page itself gave up on.", "rotated counts the plays removed to keep the newest 60 of people and 12 automated ones; plays of versions before the current content go first."]
+}

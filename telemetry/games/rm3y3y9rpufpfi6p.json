@@ -1,7 +1,7 @@
 {
   "v": 1,
   "game": "rm3y3y9rpufpfi6p",
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-24",
   "confidence": "none",
   "fared": {
     "game": "rm3y3y9rpufpfi6p",
@@ -36,7 +36,6 @@
     "Stuck counts are reports, not spells: someone stuck for long sends one after 45 seconds and more at doubling intervals.",
     "Finished counts finishes up to the number who reached a stage, so a stage played again after finishing it can count once too often.",
     "Each session counts its first finish of a stage, also when it came only after failing the stage; its time, and its reading time, are those of the attempt that finished it, not the total over every attempt.",
-    "Positions are left out under 3 sessions.",
     "Mission counts (offered, started, passed, failed, retried, abandoned) count events, not sessions: a mission offered or failed several times in one session counts each time, and a mission given up after a fail counts as both failed and abandoned."
   ],
   "stages": [],
@@ -622,8 +621,8 @@
     "actions": {},
     "rebound": {}
   },
-  "cursor": { "day": "2026-12-16", "key": "" },
-  "releases": 1,
+  "cursor": { "day": "2026-12-24", "key": "" },
+  "releases": 2,
   "automated": {
     "sessions": 3,
     "wins": 0,
@@ -1408,6 +1407,190 @@
   },
   "acc": {
     "auto": {
+      "1": {
+        "acts": { "dash": 284, "interact": 182, "jump": 1, "next": 1 },
+        "again": {
+          "area:int_b149": { "n": 3, "s": 1 },
+          "area:int_b61": { "n": 10, "s": 1 },
+          "area:int_rosas_saloon": { "n": 12, "s": 1 },
+          "mission:borrowed_horse": { "n": 12, "s": 1 }
+        },
+        "batches": 74,
+        "began": 1,
+        "bosses": {},
+        "cam": { "first": 1 },
+        "dev": { "desktop": 1 },
+        "diff": { "standard": 1 },
+        "endLost": {},
+        "endWon": {},
+        "fallArea": {},
+        "fallBy": {},
+        "falls": 0,
+        "fallsBoss": 0,
+        "fps": [1359, 169, 29, 0, 176],
+        "grid": {
+          "int_b149": {
+            "c": { "21": 20 },
+            "cs": 2,
+            "h": 5,
+            "n": 4,
+            "w": 6
+          },
+          "int_b61": {
+            "c": { "21": 36 },
+            "cs": 2,
+            "h": 5,
+            "n": 13,
+            "w": 6
+          },
+          "int_rosas_saloon": {
+            "c": { "8": 1, "16": 101, "23": 23, "24": 18, "30": 1, "31": 85 },
+            "cs": 2,
+            "h": 5,
+            "n": 48,
+            "w": 7
+          },
+          "open": {
+            "c": {
+              "125": 3,
+              "126": 2,
+              "127": 7,
+              "168": 3,
+              "169": 2,
+              "208": 1,
+              "210": 1,
+              "211": 7,
+              "212": 10,
+              "213": 17,
+              "251": 5,
+              "252": 1,
+              "254": 5,
+              "255": 7,
+              "256": 7,
+              "291": 1,
+              "292": 1,
+              "293": 1,
+              "294": 4,
+              "295": 1,
+              "296": 12,
+              "297": 2,
+              "298": 2,
+              "333": 1,
+              "334": 1,
+              "376": 1,
+              "377": 3,
+              "378": 1,
+              "419": 2,
+              "420": 3,
+              "421": 1,
+              "462": 237,
+              "463": 219,
+              "464": 42,
+              "505": 79,
+              "506": 258,
+              "507": 114,
+              "508": 116,
+              "549": 1,
+              "550": 2
+            },
+            "cs": 6,
+            "h": 43,
+            "n": 74,
+            "w": 43
+          }
+        },
+        "gridDrop": 0,
+        "help": 1,
+        "helpEarly": 1,
+        "hot": {
+          "open": {
+            "27,4": {
+              "dt10": 451,
+              "g": {},
+              "how": { "wander": 1 },
+              "n": 1
+            }
+          }
+        },
+        "inp": { "keyboard": 1 },
+        "kind": { "open_city": 1 },
+        "lost": 0,
+        "page": {
+          "dmg": {},
+          "faults": {},
+          "hid10": 0,
+          "idle10": 0,
+          "load": {},
+          "lost": 0,
+          "menu10": 0,
+          "panels": {},
+          "scr": {},
+          "veh10": {},
+          "wpn": {}
+        },
+        "people": 0,
+        "played10": 17934,
+        "posHeld": 0,
+        "quests": {
+          "borrowed_horse": {
+            "done": 0,
+            "dt": {},
+            "mk": "story",
+            "ms": { "abandoned": 1, "failed": 4, "offered": 2, "retry": 3, "started": 2 }
+          }
+        },
+        "quitHist": { "45": 1 },
+        "quits": 1,
+        "r": { "3d": 1 },
+        "rebound": {},
+        "restarts": 0,
+        "resumes": 0,
+        "resumesBare": 0,
+        "ses": 1,
+        "stages": {
+          "borrowed_horse#0": {
+            "abandon": 1,
+            "done": 1,
+            "dones": 1,
+            "dt": { "24": 1 },
+            "fail": 4,
+            "falls": 0,
+            "help": 0,
+            "k": "steal",
+            "main": true,
+            "quits": 0,
+            "reach": 1,
+            "read": { "8": 1 },
+            "restarts": 0,
+            "retry": 3,
+            "starts": 4,
+            "stuck": {},
+            "tDone": { "46": 1 }
+          },
+          "borrowed_horse#1": {
+            "abandon": 0,
+            "done": 0,
+            "dones": 0,
+            "dt": {},
+            "fail": 0,
+            "falls": 0,
+            "help": 0,
+            "k": "escape",
+            "main": true,
+            "quits": 1,
+            "reach": 1,
+            "restarts": 0,
+            "retry": 0,
+            "starts": 1,
+            "stuck": { "wander": 1 },
+            "tDone": {}
+          }
+        },
+        "stuck": 1,
+        "stuckBy": { "wander": 1 },
+        "wall10": 22074,
+        "won": 0
+      },
       "2": {
         "acts": { "attack": 8, "dash": 127, "interact": 102, "jump": 4, "next": 2 },
         "again": {

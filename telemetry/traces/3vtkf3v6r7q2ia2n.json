@@ -1,0 +1,225 @@
+{
+  "v": 1,
+  "game": "3vtkf3v6r7q2ia2n",
+  "generatedAt": "2026-12-24",
+  "epoch": 1,
+  "version": 1,
+  "kind": "top",
+  "difficulty": "relaxed",
+  "sessions": [
+    {
+      "id": "32552f9125c6",
+      "day": "2026-12-23",
+      "gv": 1,
+      "auto": true,
+      "dev": "desktop",
+      "inp": ["keyboard"],
+      "r": ["2d"],
+      "fps": [191, 144, 74, 0, 4],
+      "played": 398.7,
+      "wall": 457.9,
+      "hidden": 0,
+      "idle": 0,
+      "menu": 0,
+      "seqs": "0-6,8-13,15-17",
+      "missing": 2,
+      "lost": 0,
+      "began": true,
+      "end": "won",
+      "acts": { "attack": 35, "interact": 18 },
+      "rebound": [],
+      "b": [
+        {
+          "q": 0,
+          "ev": [
+            { "e": "begin", "t": 10 },
+            { "e": "stage", "t": 10, "q": "find_scarabs", "i": 0, "k": "talk", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 1,
+          "ev": [
+            { "e": "help", "t": 30, "a": "sand_gate", "q": "find_scarabs", "i": 0, "k": "talk" },
+            { "e": "stage_done", "t": 36, "q": "find_scarabs", "i": 0, "k": "talk", "dt": 19.3, "falls": 0, "n": 1, "read": 6.5 },
+            { "e": "stage", "t": 36, "q": "find_scarabs", "i": 1, "k": "reach", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 2,
+          "ev": [
+            { "e": "stage_done", "t": 68, "q": "find_scarabs", "i": 1, "k": "reach", "dt": 23.1, "falls": 0, "n": 1, "read": 1.1 },
+            { "e": "stage", "t": 68, "q": "find_scarabs", "i": 2, "k": "collect", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 3,
+          "ev": [
+            { "e": "stage_done", "t": 83, "q": "find_scarabs", "i": 2, "k": "collect", "dt": 14, "falls": 0, "n": 1, "read": 0.1 },
+            { "e": "stage", "t": 83, "q": "find_scarabs", "i": 3, "k": "collect", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 4,
+          "ev": [
+            { "e": "stage_done", "t": 114, "q": "find_scarabs", "i": 3, "k": "collect", "dt": 26.3, "falls": 0, "n": 1, "read": 2.7 },
+            { "e": "stage", "t": 114, "q": "find_scarabs", "i": 4, "k": "collect", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 6,
+          "ev": [
+            { "e": "fall", "t": 168, "a": "dark_tombs", "x": 57, "y": 34, "by": "unknown", "q": "find_scarabs", "i": 4, "k": "collect" },
+            { "e": "fall", "t": 192, "a": "dark_tombs", "x": 56, "y": 35, "by": "unknown", "q": "find_scarabs", "i": 4, "k": "collect" }
+          ]
+        },
+        {
+          "q": 8,
+          "ev": [
+            { "e": "fall", "t": 249, "a": "dark_tombs", "x": 56, "y": 35, "by": "unknown", "q": "find_scarabs", "i": 4, "k": "collect" }
+          ]
+        },
+        {
+          "q": 9,
+          "ev": [
+            { "e": "fall", "t": 282, "a": "dark_tombs", "x": 56, "y": 35, "by": "unknown", "q": "find_scarabs", "i": 4, "k": "collect" }
+          ]
+        },
+        {
+          "q": 12,
+          "ev": [
+            { "e": "again", "t": 366, "what": "area", "id": "hall_of_writing", "n": 2 }
+          ]
+        },
+        {
+          "q": 15,
+          "ev": [
+            { "e": "again", "t": 452, "what": "area", "id": "hall_of_writing", "n": 3 }
+          ]
+        },
+        {
+          "q": 16,
+          "ev": [
+            { "e": "again", "t": 475, "what": "area", "id": "dark_tombs", "n": 2 }
+          ]
+        },
+        {
+          "q": 17,
+          "ev": [
+            { "e": "stage_done", "t": 513, "q": "find_scarabs", "i": 5, "k": "activate", "dt": 76.1, "falls": 0, "n": 1, "read": 0 },
+            { "e": "quest_done", "t": 513, "q": "find_scarabs", "dt": 451.1, "main": true },
+            { "e": "end", "t": 513, "r": "won", "played": 451.1, "falls": 5 }
+          ]
+        }
+      ],
+      "path": [],
+      "cut": 0
+    },
+    {
+      "id": "ac9d0cf4e90c",
+      "day": "2026-12-23",
+      "gv": 1,
+      "auto": true,
+      "dev": "desktop",
+      "inp": ["keyboard"],
+      "r": ["2d"],
+      "fps": [173, 125, 64, 0, 6],
+      "played": 335.3,
+      "wall": 385.2,
+      "hidden": 0,
+      "idle": 0,
+      "menu": 0,
+      "seqs": "0,2-7,9-14",
+      "missing": 2,
+      "lost": 0,
+      "began": true,
+      "end": "won",
+      "acts": { "attack": 53, "interact": 14, "jump": 2 },
+      "rebound": [],
+      "b": [
+        {
+          "q": 0,
+          "ev": [
+            { "e": "begin", "t": 8 },
+            { "e": "stage", "t": 8, "q": "find_scarabs", "i": 0, "k": "talk", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 2,
+          "ev": [
+            { "e": "stage_done", "t": 66, "q": "find_scarabs", "i": 2, "k": "collect", "dt": 11.5, "falls": 0, "n": 1, "read": 6.5 },
+            { "e": "stage", "t": 66, "q": "find_scarabs", "i": 3, "k": "collect", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 3,
+          "ev": [
+            { "e": "stage_done", "t": 95, "q": "find_scarabs", "i": 3, "k": "collect", "dt": 23, "falls": 0, "n": 1, "read": 2.3 },
+            { "e": "stage", "t": 95, "q": "find_scarabs", "i": 4, "k": "collect", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 4,
+          "ev": [
+            { "e": "again", "t": 125, "what": "area", "id": "hall_of_writing", "n": 2 },
+            { "e": "stage", "t": 127, "q": "find_scarabs", "i": 2, "k": "collect", "n": 2, "main": true },
+            { "e": "stage_done", "t": 133, "q": "find_scarabs", "i": 2, "k": "collect", "dt": 5.6, "falls": 0, "n": 2, "read": 1.2 },
+            { "e": "stage", "t": 133, "q": "find_scarabs", "i": 3, "k": "collect", "n": 2, "main": true }
+          ]
+        },
+        {
+          "q": 5,
+          "ev": [
+            { "e": "again", "t": 147, "what": "area", "id": "dark_tombs", "n": 2 },
+            { "e": "stage_done", "t": 152, "q": "find_scarabs", "i": 3, "k": "collect", "dt": 18.2, "falls": 0, "n": 2, "read": 2.2 },
+            { "e": "stage", "t": 152, "q": "find_scarabs", "i": 4, "k": "collect", "n": 2, "main": true }
+          ]
+        },
+        {
+          "q": 6,
+          "ev": [
+            { "e": "fall", "t": 186, "a": "dark_tombs", "x": 57, "y": 33, "by": "unknown", "q": "find_scarabs", "i": 4, "k": "collect" }
+          ]
+        },
+        {
+          "q": 7,
+          "ev": [
+            { "e": "stage", "t": 226, "q": "find_scarabs", "i": 3, "k": "collect", "n": 3, "main": true }
+          ]
+        },
+        {
+          "q": 10,
+          "ev": [
+            { "e": "again", "t": 309, "what": "area", "id": "hall_of_writing", "n": 3 },
+            { "e": "again", "t": 321, "what": "area", "id": "sand_gate", "n": 2 }
+          ]
+        },
+        {
+          "q": 12,
+          "ev": [
+            { "e": "stuck", "t": 377, "a": "sand_gate", "x": 56, "y": 37, "gx": 56, "gy": 39, "how": "wander", "dt": 46, "q": "find_scarabs", "i": 4, "k": "collect" }
+          ]
+        },
+        {
+          "q": 13,
+          "ev": [
+            { "e": "stage_done", "t": 402, "q": "find_scarabs", "i": 4, "k": "collect", "dt": 152.6, "falls": 0, "n": 3, "read": 2.4 },
+            { "e": "stage", "t": 402, "q": "find_scarabs", "i": 5, "k": "activate", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 14,
+          "ev": [
+            { "e": "again", "t": 424, "what": "area", "id": "hall_of_writing", "n": 4 },
+            { "e": "stage_done", "t": 439, "q": "find_scarabs", "i": 5, "k": "activate", "dt": 34.3, "falls": 0, "n": 1, "read": 4.3 },
+            { "e": "quest_done", "t": 439, "q": "find_scarabs", "dt": 385.8, "main": true },
+            { "e": "end", "t": 439, "r": "won", "played": 385.8, "falls": 1 }
+          ]
+        }
+      ],
+      "path": [],
+      "cut": 0
+    }
+  ],
+  "rotated": 0,
+  "notes": ["Each entry is one play: its checked events in order, with the seconds since the play began, and its totals. An id is a hash made by the export; it leads to no person and no address.", "Nothing here says which plays are the same person's. The people counts in the game's summary count addresses per day, not persons.", "A play marked auto was made by a script (the study's players, flow checks), not by a person.", "cut counts the events left out of a long play: the first 100 and the newest are kept, 600 in all.", "missing counts the batches of a play that never arrived, so events can be absent there; lost counts the batches the page itself gave up on.", "rotated counts the plays removed to keep the newest 60 of people and 12 automated ones; plays of versions before the current content go first."]
+}

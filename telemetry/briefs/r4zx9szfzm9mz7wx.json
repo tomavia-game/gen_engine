@@ -1,0 +1,46 @@
+{
+  "v": 1,
+  "game": "r4zx9szfzm9mz7wx",
+  "title": "Last Ferry Out",
+  "version": 2,
+  "kind": "open_city",
+  "generatedAt": "2026-12-24",
+  "sessions": 1,
+  "people": 1,
+  "automated": 0,
+  "wins": 0,
+  "findings": [
+    {
+      "id": "first_minute",
+      "kind": "first_minute",
+      "serious": false,
+      "hurt": 1,
+      "of": 1,
+      "title": "1 of 1 session ended in the first minute of play, or never began",
+      "evidence": [
+        "0 never began play; 1 left within 60 seconds of play.",
+        "Loading: not recorded 1. Device: desktop 1."
+      ],
+      "place": {},
+      "cause": {
+        "where": "unclear",
+        "why": ["The numbers alone do not say why."]
+      },
+      "read": [
+        "packages/runtime/src/player/controller.ts: loading, starting and the renderer choice",
+        "packages/runtime/src/ui/screens: the title and intro screens",
+        "packages/verify/src/dynamic/opening.ts: the check of a game's opening"
+      ],
+      "repro": ["pnpm --filter @gen/telemetry repro r4zx9szfzm9mz7wx"],
+      "prove": [
+        "The game opens from the play page to its first objective in a browser, on the device class named in the evidence.",
+        "A test next to the fix fails on the old behaviour and passes on the new one.",
+        "`scripts/flows.sh` passes after a change to the site or the player (`CLAUDE.md`)."
+      ],
+      "sessions": ["3975589bd864"]
+    }
+  ],
+  "quality": [
+    "1 session came from a page without the newer measures (damage by source, vehicles, weapons, loading)."
+  ]
+}

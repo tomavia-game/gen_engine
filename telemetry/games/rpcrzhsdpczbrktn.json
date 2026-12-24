@@ -1,0 +1,1540 @@
+{
+  "v": 1,
+  "game": "rpcrzhsdpczbrktn",
+  "generatedAt": "2026-12-24",
+  "confidence": "none",
+  "fared": {
+    "game": "rpcrzhsdpczbrktn",
+    "version": 1,
+    "epoch": 1,
+    "kind": "open_city",
+    "difficulty": "tough",
+    "sessions": 0,
+    "wins": 0,
+    "winRate": 0,
+    "minutes": 0,
+    "minutesToWin": null,
+    "fallsPer": 0,
+    "stuckPer": 0,
+    "helpPer": 0,
+    "pastFirst": 0,
+    "quitAt": null,
+    "quitShare": 0,
+    "people": 0,
+    "confidence": "none"
+  },
+  "all": {
+    "versions": [],
+    "sessions": 0,
+    "wins": 0,
+    "minutes": 0
+  },
+  "notes": [
+    "Sessions, wins, how many reached and finished each stage, falls, stuck events, help opens and boss attempts are exact counts of what arrived.",
+    "Median times come from histograms with buckets a fifth apart, so they are within about a tenth of the true median.",
+    "Minutes per session is the median time played when each session ended, or else at its last quit; a session whose last batch never arrived is missing from it, and one that restarted after a loss counts at both.",
+    "Stuck counts are reports, not spells: someone stuck for long sends one after 45 seconds and more at doubling intervals.",
+    "Finished counts finishes up to the number who reached a stage, so a stage played again after finishing it can count once too often.",
+    "Each session counts its first finish of a stage, also when it came only after failing the stage; its time, and its reading time, are those of the attempt that finished it, not the total over every attempt.",
+    "Mission counts (offered, started, passed, failed, retried, abandoned) count events, not sessions: a mission offered or failed several times in one session counts each time, and a mission given up after a fail counts as both failed and abandoned."
+  ],
+  "stages": [],
+  "bosses": [],
+  "quits": [],
+  "missions": [
+    {
+      "quest": "borrowed_truck",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "steal",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "escape",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "rye_to_pier_six",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "collect",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "escape",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "the_foghorn_tower",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "a1_bottle_cap_hunt",
+      "kind": "activity",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "discover",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "deliver",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "pier_six_shootout",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "the_captains_price",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "runner_on_bank_hill",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "chase",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 3,
+          "objective": "escape",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "harlan_warehouse",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "buy",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "a2_bounty_board",
+      "kind": "activity",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "tail_the_bookkeeper",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "tail",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 3,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 4,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "burn_the_stills",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "destroy",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "a3_crane_payroll",
+      "kind": "activity",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "steal",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "escape",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "king_of_the_cannery",
+      "kind": "finale",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "clear",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    }
+  ],
+  "replayed": [],
+  "hotspots": [],
+  "heat": [],
+  "devices": {
+    "device": {},
+    "input": {},
+    "renderer": {},
+    "camera": {},
+    "fps": {},
+    "actions": {},
+    "rebound": {}
+  },
+  "cursor": { "day": "2026-12-24", "key": "" },
+  "releases": 1,
+  "automated": {
+    "sessions": 1,
+    "wins": 0,
+    "stages": [
+      {
+        "quest": "borrowed_truck",
+        "stage": 0,
+        "objective": "steal",
+        "main": true,
+        "reached": 1,
+        "finished": 1,
+        "medianS": 36.3,
+        "falls": 0,
+        "retries": 0,
+        "abandons": 0,
+        "fails": 0,
+        "stuck": 0,
+        "stuckBy": {},
+        "help": 1,
+        "quits": 0
+      },
+      {
+        "quest": "borrowed_truck",
+        "stage": 1,
+        "objective": "escape",
+        "main": true,
+        "reached": 1,
+        "finished": 1,
+        "medianS": 12.2,
+        "falls": 0,
+        "retries": 0,
+        "abandons": 0,
+        "fails": 0,
+        "stuck": 0,
+        "stuckBy": {},
+        "help": 0,
+        "quits": 0
+      },
+      {
+        "quest": "borrowed_truck",
+        "stage": 2,
+        "objective": "talk",
+        "main": true,
+        "reached": 1,
+        "finished": 1,
+        "medianS": 52.3,
+        "falls": 0,
+        "retries": 0,
+        "abandons": 0,
+        "fails": 0,
+        "stuck": 0,
+        "stuckBy": {},
+        "help": 0,
+        "quits": 0
+      },
+      {
+        "quest": "rye_to_pier_six",
+        "stage": 0,
+        "objective": "collect",
+        "main": true,
+        "reached": 1,
+        "finished": 1,
+        "medianS": 5.86,
+        "falls": 0,
+        "retries": 0,
+        "abandons": 0,
+        "fails": 0,
+        "stuck": 0,
+        "stuckBy": {},
+        "help": 0,
+        "quits": 0
+      },
+      {
+        "quest": "rye_to_pier_six",
+        "stage": 1,
+        "objective": "defeat",
+        "main": true,
+        "reached": 1,
+        "finished": 1,
+        "medianS": 225,
+        "falls": 3,
+        "retries": 0,
+        "abandons": 0,
+        "fails": 0,
+        "stuck": 2,
+        "stuckBy": { "far": 1, "wander": 1 },
+        "help": 0,
+        "quits": 0
+      },
+      {
+        "quest": "rye_to_pier_six",
+        "stage": 2,
+        "objective": "escape",
+        "main": true,
+        "reached": 1,
+        "finished": 1,
+        "medianS": 12.2,
+        "falls": 0,
+        "retries": 0,
+        "abandons": 0,
+        "fails": 0,
+        "stuck": 0,
+        "stuckBy": {},
+        "help": 0,
+        "quits": 0
+      }
+    ],
+    "bosses": [],
+    "quits": [],
+    "missions": [
+      {
+        "quest": "borrowed_truck",
+        "kind": "story",
+        "offered": 1,
+        "started": 1,
+        "passed": 1,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "steal",
+            "reached": 1,
+            "finished": 1,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": 36.3
+          },
+          {
+            "stage": 1,
+            "objective": "escape",
+            "reached": 1,
+            "finished": 1,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": 12.2
+          },
+          {
+            "stage": 2,
+            "objective": "talk",
+            "reached": 1,
+            "finished": 1,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": 52.3
+          }
+        ]
+      },
+      {
+        "quest": "rye_to_pier_six",
+        "kind": "story",
+        "offered": 1,
+        "started": 1,
+        "passed": 1,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "collect",
+            "reached": 1,
+            "finished": 1,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": 5.86
+          },
+          {
+            "stage": 1,
+            "objective": "defeat",
+            "reached": 1,
+            "finished": 1,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 2,
+            "medianS": 225
+          },
+          {
+            "stage": 2,
+            "objective": "escape",
+            "reached": 1,
+            "finished": 1,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": 12.2
+          }
+        ]
+      },
+      {
+        "quest": "the_foghorn_tower",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "reach",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "defeat",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "a1_bottle_cap_hunt",
+        "kind": "activity",
+        "offered": 0,
+        "started": 0,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "discover",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "deliver",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "pier_six_shootout",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "defeat",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "defeat",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "the_captains_price",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "reach",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "runner_on_bank_hill",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "reach",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "chase",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "defeat",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 3,
+            "objective": "escape",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "harlan_warehouse",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "reach",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "buy",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "a2_bounty_board",
+        "kind": "activity",
+        "offered": 0,
+        "started": 0,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "defeat",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "tail_the_bookkeeper",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "reach",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "tail",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "defeat",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 3,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 4,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "burn_the_stills",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "reach",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "defeat",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "destroy",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "a3_crane_payroll",
+        "kind": "activity",
+        "offered": 0,
+        "started": 0,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "steal",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "escape",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "king_of_the_cannery",
+        "kind": "finale",
+        "offered": 0,
+        "started": 0,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "clear",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "defeat",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      }
+    ]
+  },
+  "acc": {
+    "auto": {
+      "1": {
+        "acts": { "attack": 17, "dash": 25, "interact": 89, "next": 1, "special": 3 },
+        "again": {
+          "area:gull_wharf": { "n": 5, "s": 1 },
+          "area:int_lamp_tavern": { "n": 2, "s": 1 },
+          "area:tallow_row": { "n": 5, "s": 1 }
+        },
+        "batches": 118,
+        "began": 1,
+        "bosses": {},
+        "cam": { "overhead": 1 },
+        "dev": { "desktop": 1 },
+        "diff": { "tough": 1 },
+        "endLost": {},
+        "endWon": {},
+        "fallArea": { "open": 4 },
+        "fallBy": { "crane_torpedo": 4 },
+        "falls": 4,
+        "fallsBoss": 0,
+        "fps": [2930, 0, 0, 0, 0],
+        "grid": {
+          "int_harlan_warehouse": {
+            "c": { "12": 4, "19": 2, "24": 4, "25": 1, "26": 1, "31": 1 },
+            "cs": 2,
+            "h": 5,
+            "n": 3,
+            "w": 7
+          },
+          "int_lamp_tavern": {
+            "c": { "0": 1, "7": 2, "8": 1, "9": 1, "16": 6, "17": 1, "21": 1, "23": 1, "24": 6, "26": 2 },
+            "cs": 2,
+            "h": 5,
+            "n": 7,
+            "w": 7
+          },
+          "open": {
+            "c": {
+              "630": 5,
+              "677": 1,
+              "678": 43,
+              "679": 1,
+              "680": 1,
+              "725": 1,
+              "726": 1,
+              "727": 6,
+              "728": 3,
+              "729": 1,
+              "730": 1,
+              "774": 2,
+              "775": 3,
+              "777": 1,
+              "778": 2,
+              "824": 1,
+              "825": 1,
+              "871": 1,
+              "872": 2,
+              "873": 1,
+              "919": 1,
+              "921": 1,
+              "966": 1,
+              "967": 1,
+              "968": 5,
+              "969": 3,
+              "970": 4,
+              "971": 1,
+              "972": 4,
+              "1014": 1,
+              "1015": 4,
+              "1016": 9,
+              "1017": 17,
+              "1018": 6,
+              "1019": 3,
+              "1020": 2,
+              "1063": 6,
+              "1064": 16,
+              "1065": 4,
+              "1066": 5,
+              "1067": 2,
+              "1069": 4,
+              "1070": 1,
+              "1111": 2,
+              "1112": 3,
+              "1113": 3,
+              "1114": 1,
+              "1115": 2,
+              "1116": 1,
+              "1117": 4,
+              "1118": 1,
+              "1162": 2,
+              "1163": 5,
+              "1165": 2,
+              "1213": 2,
+              "1258": 1,
+              "1260": 4,
+              "1261": 1,
+              "1262": 1,
+              "1308": 1,
+              "1309": 4,
+              "1310": 3,
+              "1356": 3,
+              "1357": 3,
+              "1402": 1,
+              "1405": 2,
+              "1406": 1,
+              "1452": 2,
+              "1453": 2,
+              "1500": 1,
+              "1501": 5,
+              "1502": 1,
+              "1503": 2,
+              "1548": 1,
+              "1549": 1,
+              "1550": 1,
+              "1551": 8,
+              "1552": 4,
+              "1553": 2,
+              "1554": 1,
+              "1597": 3,
+              "1600": 1,
+              "1601": 1,
+              "1633": 1,
+              "1634": 4,
+              "1635": 1,
+              "1636": 5,
+              "1638": 2,
+              "1640": 1,
+              "1641": 1,
+              "1643": 1,
+              "1644": 1,
+              "1645": 1,
+              "1646": 1,
+              "1647": 4,
+              "1648": 1,
+              "1649": 4,
+              "1650": 2,
+              "1683": 3,
+              "1684": 3,
+              "1690": 1,
+              "1692": 1,
+              "1693": 2,
+              "1694": 5,
+              "1695": 9,
+              "1696": 15,
+              "1697": 48,
+              "1698": 1,
+              "1746": 5,
+              "1794": 1
+            },
+            "cs": 4,
+            "h": 48,
+            "n": 114,
+            "w": 48
+          }
+        },
+        "gridDrop": 0,
+        "help": 1,
+        "helpEarly": 0,
+        "hot": {
+          "open": {
+            "4,11": {
+              "dt10": 459,
+              "g": { "4,10": 1 },
+              "how": { "wander": 1 },
+              "n": 1
+            },
+            "5,11": {
+              "dt10": 455,
+              "g": { "3,7": 1 },
+              "how": { "far": 1 },
+              "n": 1
+            }
+          }
+        },
+        "inp": { "keyboard": 1 },
+        "kind": { "open_city": 1 },
+        "lost": 0,
+        "page": {
+          "dmg": {},
+          "faults": {},
+          "hid10": 0,
+          "idle10": 0,
+          "load": {},
+          "lost": 0,
+          "menu10": 0,
+          "panels": {},
+          "scr": {},
+          "veh10": {},
+          "wpn": {}
+        },
+        "people": 0,
+        "played10": 5039,
+        "posHeld": 0,
+        "quests": {
+          "borrowed_truck": {
+            "done": 1,
+            "dt": { "30": 1 },
+            "mk": "story",
+            "ms": { "offered": 1, "passed": 1, "started": 1 }
+          },
+          "rye_to_pier_six": {
+            "done": 1,
+            "dt": { "34": 1 },
+            "mk": "story",
+            "ms": { "offered": 1, "passed": 1, "started": 1 }
+          }
+        },
+        "quitHist": { "38": 1 },
+        "quits": 1,
+        "r": { "3d": 1 },
+        "rebound": {},
+        "restarts": 0,
+        "resumes": 0,
+        "resumesBare": 0,
+        "ses": 1,
+        "stages": {
+          "borrowed_truck#0": {
+            "abandon": 0,
+            "done": 1,
+            "dones": 1,
+            "dt": { "24": 1 },
+            "fail": 0,
+            "falls": 0,
+            "help": 1,
+            "k": "steal",
+            "main": true,
+            "quits": 0,
+            "reach": 1,
+            "restarts": 0,
+            "retry": 0,
+            "starts": 1,
+            "stuck": {},
+            "tDone": { "38": 1 }
+          },
+          "borrowed_truck#1": {
+            "abandon": 0,
+            "done": 1,
+            "dones": 1,
+            "dt": { "18": 1 },
+            "fail": 0,
+            "falls": 0,
+            "help": 0,
+            "k": "escape",
+            "main": true,
+            "quits": 0,
+            "reach": 1,
+            "restarts": 0,
+            "retry": 0,
+            "starts": 1,
+            "stuck": {},
+            "tDone": { "39": 1 }
+          },
+          "borrowed_truck#2": {
+            "abandon": 0,
+            "done": 1,
+            "dones": 1,
+            "dt": { "26": 1 },
+            "fail": 0,
+            "falls": 0,
+            "help": 0,
+            "k": "talk",
+            "main": true,
+            "quits": 0,
+            "reach": 1,
+            "restarts": 0,
+            "retry": 0,
+            "starts": 1,
+            "stuck": {},
+            "tDone": { "42": 1 }
+          },
+          "rye_to_pier_six#0": {
+            "abandon": 0,
+            "done": 1,
+            "dones": 1,
+            "dt": { "14": 1 },
+            "fail": 0,
+            "falls": 0,
+            "help": 0,
+            "k": "collect",
+            "main": true,
+            "quits": 0,
+            "reach": 1,
+            "restarts": 0,
+            "retry": 0,
+            "starts": 1,
+            "stuck": {},
+            "tDone": { "43": 1 }
+          },
+          "rye_to_pier_six#1": {
+            "abandon": 0,
+            "done": 1,
+            "dones": 1,
+            "dt": { "34": 1 },
+            "fail": 0,
+            "falls": 3,
+            "help": 0,
+            "k": "defeat",
+            "main": true,
+            "quits": 0,
+            "reach": 1,
+            "restarts": 0,
+            "retry": 0,
+            "starts": 1,
+            "stuck": { "far": 1, "wander": 1 },
+            "tDone": { "47": 1 }
+          },
+          "rye_to_pier_six#2": {
+            "abandon": 0,
+            "done": 1,
+            "dones": 1,
+            "dt": { "18": 1 },
+            "fail": 0,
+            "falls": 0,
+            "help": 0,
+            "k": "escape",
+            "main": true,
+            "quits": 0,
+            "reach": 1,
+            "restarts": 0,
+            "retry": 0,
+            "starts": 1,
+            "stuck": {},
+            "tDone": { "47": 1 }
+          }
+        },
+        "stuck": 2,
+        "stuckBy": { "far": 1, "wander": 1 },
+        "wall10": 34147,
+        "won": 0
+      }
+    },
+    "game": "rpcrzhsdpczbrktn",
+    "v": 1,
+    "versions": {}
+  }
+}
