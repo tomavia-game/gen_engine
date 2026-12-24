@@ -74,7 +74,7 @@ describe("a game that promises locked doors and new moves (#310)", () => {
     expect(e).toBeInstanceOf(PipelineError);
     expect(e.detail?.code).toBe("structure.core_lost");
     expect(played.some((s) => abilityGates(s) === 0 && keyGates(s) > 0)).toBe(true);
-    expect(e.message).toBe('We could not make Med Lab playable: the test player got stuck there on the step "Defeat The Bloom", so we stopped instead of giving you a single Reactor Core. Try again, or ask for a shorter or easier game.');
+    expect(e.message).toBe('We could not make Med Lab playable: the test player got stuck there on the step "Defeat the Bloom", so we stopped instead of giving you a single Reactor Core. Try again, or ask for a shorter or easier game.');
   }, 120_000);
 
   it("keeps the locks away from the places that failed, and one lock when every lock touches them", () => {

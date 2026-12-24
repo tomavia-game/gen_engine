@@ -92,6 +92,7 @@ export function actTask(plan: MissionPlan, act: number, story: StoryOut): string
     prev ? `The first story mission of this act requires ${prev}; each later one requires the one before it. Side missions and activities require a story mission of this act.` : "Each story mission requires the one before it. Side missions and activities require the first story mission.",
     "Each mission has 3-5 stages. Across the act, mix objective types: no type more than twice in a row, at least one stage of talking or choosing among the loud ones, and a quiet mission after a hard one.",
     `Objective types this engine plays: ${objectives.join(", ")}.`,
+    "Objects are written at the same time by another designer, and their ids follow one rule: the landmark id, then what it is (old_mill_lever stands at old_mill). An activate stage names in ref the object at the very place its text names, by that rule, and that landmark id in to. Every other ref and to is an id of the plan above, for the same place or person the text names.",
     choices.length ? `Choices in this act (the dialogue designer offers them in conversation; a stage of type choice waits for the flag): ${choices.map((c) => `${c.flag} from ${c.who}: ${c.question}`).join(" | ")}` : "",
     "Other acts are written at the same time by other designers from the same plan: never write their missions.",
   ].filter(Boolean).join("\n");

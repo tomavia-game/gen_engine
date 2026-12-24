@@ -2127,6 +2127,106 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** none needed; a test on this game was added.
 - **Check:** `packages/pipeline/src/text/rooftop.test.ts`: built from the written sections or from the stored game, no line the player reads names one of the five.
 - **Not covered:** Nana Bun's "It was a gull gang" stays: it tells who took the bike and names no creature of the game. Two people's notes for the writer (`bible.personality`, `bible.wants`) still name Sprinkler Spouts and Bell Gulls; they are not shown in this game, but later prompts read them. The published game changes only when it is built again.
+### #338: a wildlife safari with no wildlife
+
+- **Seen in:** round F, "Golden Hour Safari" (`savanna-lens`); severity blocker; area pipeline, verify.
+- **Symptom:** the prompt asks to find and photograph lions, elephants, giraffes, rare birds and the white rhino. The world holds no animal at all, and nothing says so.
+- **Root cause:** three. The systems a family cannot have were filtered out without a word (`effectiveFeatures`), and a city could not have animals. The animals named in the prompt were never compared with `spec.creatures`: no check knew them. The wild section was asked for prey, meat and a steed, also in a game without weapons, and a tamable animal without food was dropped at compile.
+- **Fix:** stream Promises.
+  - Told: `animalsNotice` (`packages/pipeline/src/stages/animals.ts`) on the sheet says where the animals live and that a photograph is a photo spot; the same line is in the list of changes, and `animalsLine` names what is missing at the end.
+  - Made: every open family may have animals (`packages/design/src/onboarding.ts`). `askedAnimals` reads the animals the player goes to see; the brief, the wild section and the missions are told them. `settleAnimals` (`packages/pipeline/src/compile/open/animals.ts`) adds each one nobody wrote as a calm herd animal, in the district its missions or landmarks name, and takes an animal written as an enemy out of a peaceful game.
+  - Checked: the check kind `has_animals` (`packages/verify/src/animals.ts`; additive in `@gen/spec`).
+- **Check:** `packages/pipeline/src/stages/animals.test.ts` (the stored game holds none of the five; its sections compiled again hold all five).
+- **Rule:** what the prompt names as the thing to see is a promise with a check, like a verb it names.
+- **Not covered:** an animal lives in a district and appears around the player some thirty tiles off; it does not stand at the photo spot, and it cannot live in a special region (the finale's valley). The game does not know what is in a picture. Only animals to watch are read (photograph, spot, watch, or any animal in a safari or wildlife prompt), in English and from a fixed list. The library has no lion, elephant, giraffe or rhino picture.
+
+### #339: a peaceful safari offered as a city of crime
+
+- **Seen in:** round F, "Golden Hour Safari" (`savanna-lens`); severity major; area pipeline, design.
+- **Symptom:** the sheet preselects "City of crime" for a safari without weapons. Leaving it so also drops the chase camera and the animals, and the plan promises guns, police and gangs.
+- **Root cause:** three. Intake answered an open world with a regional kind (`cozy_exploration`); the kind question of an open world lists only the three open kinds, so its default fell to the first one. The words of the prompt were read only when intake's model gave no answer. The sheet's answers were taken for untouched when they equalled a default, and a change of kind threw untouched ones away. The plan's list of systems was fixed per family.
+- **Fix:** stream Promises. `openKindOf` (`packages/pipeline/src/authoring/axes.ts`) picks the open kind from the prompt's words, a city only for city words; the sheet's own fallback follows the family (`designSheet`). `designChoices` keeps every camera and system that was sent, adds the new kind's own systems to a list left as shown, and puts what the new kind cannot have into `dropped`, which reaches the plan's caveats and the list of changes. `gamePlanOf` has its own lines for a game without fighting.
+- **Check:** `packages/pipeline/src/authoring/axes.openkind.test.ts` (every regional kind beside an open world; the study's answers; the plan of each family).
+- **Rule:** an answer is kept or its loss is said; a default is never the first item of a list.
+- **Not covered:** the sheet itself does not change while the creator picks another kind: what is left out is said in the plan and the list of changes, not next to the tick.
+
+### #340: a photo step that sends the player to the wrong place
+
+- **Seen in:** round F, "Golden Hour Safari" (`savanna-lens`); severity major; area pipeline.
+- **Symptom:** four of six photo steps point at the wrong blind: the giraffes at Tall Grove are photographed at Lion Rock, and so is the white rhino.
+- **Root cause:** the objects and the acts are written at the same time, so no act writer knows an object's id. A guessed id was matched loosely and a tie went to the first object. The wrong id then counted as the truth: the text pass rewrote the right words to fit it.
+- **Fix:** stream Promises. Both writers get one naming rule: an object a mission uses is `<landmark id>_<what it is>` (`OPEN_LOGIC_TEXT` in `prompts/stages.ts`, `actTask` in `prompts/story.ts`). `objectiveBySay` (`packages/pipeline/src/compile/open/stagewords.ts`) runs before a mission stage is built: when its words name exactly one landmark and its object stands at another, the stage uses the object at the named landmark, or a new one there. A loose match that ties goes to the object at the landmark the stage or its mission names. A reach or a drive whose line says "to" one other landmark goes there; a steal line names where the vehicle stands, so it is left alone, and so are escorts and tails. The text pass reads the settled stage.
+- **Check:** `packages/pipeline/src/compile/open/stagewords.test.ts` (the stored sections compiled again: each photo step ends where its words say, at four different blinds for the lions, the giraffes, the bird and the rhino).
+- **Rule:** when an id and the words beside it disagree and the words name one thing that exists, the words win.
+- **Not covered:** a line that names two landmarks, or the object by its full name, keeps its id; `text.stray_place` still reports what is left. People are not moved: a talk stage that names the wrong place is a text repair as before.
+
+### #338, second cause: "Drive the Old Jeep" with no jeep there
+
+- **Seen in:** round F, "Golden Hour Safari" (`savanna-lens`) rebuilt from its stored sections; severity major; area pipeline.
+- **Symptom:** with the named animals two jeep missions stick on seed 1 (The Tracker's Rope, Photograph the Crowned Eagle); without them the same missions stick on seeds 3, 4 and 5.
+- **Root cause:** the two builds differ only in `creatures`. Animals change the time an earlier mission takes, and so the traffic near the player; they block nothing. The line names the Old Jeep, which exists once and stands where the player left it, over 100 tiles away. On seed 1 the test player took a passing truck and wedged it at the water's edge. The next mission then started afresh, with no vehicle near. `settleRides` left alone every world that has a starting ride.
+- **Fix:** stream Promises. `settleRides` (`packages/pipeline/src/compile/open/rides.ts`): a mission's first drive stage whose line names the starting vehicle brings it beside the player when no traffic carries that vehicle. An opening mission taken at home is left alone. A drive that names no vehicle gets it too when the district the stage begins in parks no ride: with the blinds put right (#340) the player walked to Tall Grove another way, the jeep stayed at the camp, and Owls at Night Camp asked for a vehicle where none passes.
+- **Check:** `packages/pipeline/src/compile/open/rides.test.ts` ("a drive that names the game's own vehicle has it at hand"): the bot plays both missions on their own, with the animals and without.
+- **Rule:** a stage that names a vehicle there is only one of, or begins where no ride is parked, puts one within reach.
+- **Not covered:** the test player still wedges the jeep against solid tiles on seeds 3 and 5, with the animals and without. Birds from the Lookout stuck for another reason: see the third cause.
+
+### #338, third cause: a discover step counted places behind its own mission
+
+- **Seen in:** round F, "Golden Hour Safari" (`savanna-lens`) rebuilt from its stored sections; severity blocker; area pipeline, verify.
+- **Symptom:** "Find 2 new places on the map near Acacia Forest" in Birds from the Lookout never finishes for a player who has already found the open places. The rest lie in Riverbend Marsh and beyond, and the crossing to the marsh opens when this mission is done.
+- **Root cause:** `settleStages` (`packages/pipeline/src/compile/open/flesh/settle.ts`, case `discover`) compared the count with every landmark in the world. The simulation forgives a shortfall only when the whole world has too few places left, and it counts places behind a shut crossing as left.
+- **Fix:** stream Promises. `newPlacesAt` (`packages/verify/src/open/newplaces.ts`) plays the progress search with only the missions the stage requires, and takes the districts the newest opening added, less the places the chain visits and those earlier discover steps ask for. `settleNewPlaces` (`packages/pipeline/src/compile/open/newplaces.ts`) lowers the count to that and rewrites the line; at zero the stage is dropped, or becomes a talk with the giver when it is the mission's only stage. A stage is left alone when no place it counts is shut.
+- **Check:** `packages/pipeline/src/compile/open/newplaces.test.ts` (the stored sections; a bot that has found every open place finishes the mission on seeds 1 to 3 and sticks on the stage as written); the static warning `open.discover_shut` (`packages/verify/src/open/explore.test.ts`).
+- **Rule:** a step that counts new things counts only what the story has opened by the time the step begins.
+- **Not covered:** a player who explores the newest district fully between its opening and the mission can still run out of places while another district is shut. Hidden stashes and the collectible are counted over the whole world as before.
+
+### #321: a cooking game with no cooking
+
+- **Seen in:** round F, "Lantern Broth" (`ramen-run`); severity major; area pipeline
+- **Symptom:** the player finds eggs, kelp and a fish, talks to the critic and reads "You cooked the festival bowl". Nothing takes the ingredients, there is no bowl, and neither the sheet nor the finished page says so.
+- **Root cause:** recipes and stations exist only behind `spec.open`, and no stage was told that a regional game can make something out of deliveries (`deliver` takes items at an altar or a person, a stage's `then` gives one). Nothing compared the verb of the prompt with what the player does: "You serve bowl orders as quests" was checked by `min_quests 3`, which counts quests, and `partialNotice` knew only mysteries.
+- **Fix:** stream Promises.
+  - Told: `makingNotice` (`packages/pipeline/src/stages/making.ts`) on the sheet, and `makingLine` at the end when the check fails (one line in `stages/repair.ts`).
+  - Made: `makeRequest` reads the verb and the thing from the prompt; the brief and the quest part of the skeleton are told the shape; `settleMaking` (`packages/pipeline/src/compile/making.ts`) turns the main quest's ingredients into deliveries to a work place, gives the finished item there and has it brought to the person who asked.
+  - Checked: the check kind `makes_item` (`packages/verify/src/making.ts`; additive in `@gen/spec`).
+- **Check:** `packages/verify/src/making.test.ts` (the stored game makes nothing), `packages/pipeline/src/compile/making.test.ts` (its rebuild passes, the bot wins it, and without the fish it cannot be won), `packages/pipeline/src/stages/making.test.ts` (which prompts ask for it, over every stored study prompt).
+- **Rule:** when the main verb of a prompt has a mechanic in this kind of game, the game uses it; when it has none or only part of one, the creator is told before paying and at the end.
+- **Not covered:** the thing is made once: no customers who order, no days, no pay per bowl, no choice of recipe. "Build a raft" and other large things are not read as a request, and a verb outside the list in `making.ts` (sew, paint, repair) is not either. Lines the model writes about earlier bowls ("You served a bowl" for handing over noodles) are not compared with the steps.
+
+### #336: crew logs with nothing to read
+
+- **Seen in:** round F, "Hollow Orbit" (`derelict-nine`); severity major; area pipeline
+- **Symptom:** the prompt asks the player to read crew logs. The game counts data chips; no log says anything, and the creator is not told. The world also scatters 11 to 12 of them where five were written.
+- **Root cause:** a regional item is a picture and a count. No stage was asked for the words of an item, and "the player reads the logs" was a `manual` line nobody checks. The kind `collectible` makes the generator add copies.
+- **Fix:** stream Promises, on the pattern of the taught facts (#297).
+  - `readRequest` (`packages/pipeline/src/stages/reading.ts`) reads the thing from the prompt; the rules stage then writes one text per copy (`readings`), and only then.
+  - `placeReadings` (`compile/reading.ts`) gives each copy a rule `read_<item>_<k>` that opens the text as a narrator's page when that copy is found. The item is of kind `quest`, so only the written copies exist.
+  - The check kind `text_per_item` (`packages/verify/src/reading.ts`, additive) wants a text of its own for every copy; `readingLine` tells the creator how many have none.
+- **Check:** `packages/verify/src/reading.test.ts` (the stored game fails, five texts pass, the simulation shows each once in order), `compile/reading.test.ts` and `stages/reading.test.ts` in `packages/pipeline/src`.
+- **Rule:** a thing the prompt says is read carries words the player sees.
+- **Not covered:** a text is shown once and cannot be opened again; of two copies given in the same moment only the last is shown; nobody checks that the texts agree with the story; in an open world the planner is told to use notes and the check runs, but no stage writes missing texts.
+
+### #321 (seen again, Engine Nine): a fire department without fires, falls or rescues
+
+- **Seen in:** round F, "Engine Nine" (`engine-nine`, open world); severity major; area pipeline
+- **Symptom:** fires are creatures, no roof falls, nobody is carried, and the creator is not told. "Carry the kids to the Corner Diner" is a walk with Milo.
+- **Root cause:** the notice on the sheet knew cooking and movement only. An escort line had no target to name (`stageTargetNames` returned nothing), so any people could stand in it.
+- **Fix:** stream Promises. `packages/pipeline/src/stages/verbs.ts` is one table of verbs the engine lacks or runs in a simpler form: put out fires, rescue or carry people, a collapse, repair, and in regional games plant, fish, race and tame. Each row has its request words, the true form, a test of the finished spec and a line for the creator. `verbsNotice` joins the sheet's notice, `verbsPreference` the planner's preferences, `verbLines` the finished game's changes. An escort line now names the person who walks along and never says "carry" (`verify/src/text.ts`, `text/templates.ts`).
+- **Check:** `packages/pipeline/src/stages/verbs.test.ts` (which stored prompts ask for what; stored games with and without the steps), `compile/open/deeds.test.ts`.
+- **Rule:** a new stand-in for something people ask for gets a row in the table.
+- **Not covered:** nothing burns, falls or is carried: the game is described truthfully, not extended. A verb outside the table is still not noticed ("build a raft", "match hieroglyphs"); photographs are #338. When the stand-in is in the game, the finished page says nothing more: the sheet said it. A mission's description may still say "carry".
+
+### #76, #128, #198, #50 (seen again, round F): small untruths of open-world stages
+
+- **Seen in:** `engine-nine` (#76, #128) and `palm-castaway` (#198, #50); severity minor; area pipeline
+- **Symptom and cause:**
+  - #76: "Defeat the Blaze Nest in Lantern Row" for a nest at the diner in Maple Heights. "Soak" was no known verb, so the engine wrote the line and took the first district that lists the enemy.
+  - #128: a badge hunt in a world that hides no badges counted any stash; a note collected in one mission was asked for again in a later one.
+  - #198: "Survive the night" ran before noon: nothing tied the line to the clock.
+  - #50: "Cooked Fish or cooked meat" where only the fish counts.
+- **Fix:** stream Promises. `targetOf` (`packages/verify/src/text.ts`) uses the place of the stage's own `spawn_enemy`, and soak and douse are verbs. In a new game `settleCollectibleHunts` hides what the hunt names; in a game compiled before, the line says hidden stashes. `compile/open/again.ts` drops a collect of a note an earlier required mission already asked for. `compile/open/nights.ts` starts a stage that names the night at nightfall. A collect line with a second choice that does not count gets the engine's phrase.
+- **Check:** `packages/pipeline/src/compile/open/deeds.test.ts`, on both stored games.
+- **Not covered:** #76: when the enemy comes from no begin action, the first district that lists it is still named. #128: "Collect 4 Water Tanks" with three in hand (ammunition can be used up, so the stage stays); the third Raft Part of `palm-castaway` is asked for as "1" while two are held, so that step still passes at once. #198: a stage that begins at 21:00 or later moves the clock almost a day on; "until morning" still ends after its seconds. #50: a breaking of a seal written as `reach`, and tools to be crafted that the hero already holds, are open.
 
 ## Round F: world
 
@@ -2408,17 +2508,151 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** `packages/verify/src/dynamic/`: `bot.ts` reads `SimState.sealFoes`, tries each foe in the room, and climbs to the ledge nearest a flyer (`perchUnder` in `nav-side.ts`) and jumps and strikes from there (not in `side_linear` regions: it made the stored `oasis-keepers` easier to reach its boss in, and the balance pass then eased that boss less than published); a trial goes on while the body climbs or falls; `brain.ts` puts every hunt through `ensure`.
 - **Check:** `packages/verify/src/dynamic/sealed-room.test.ts`: on world seeds 1 to 4 the mid bot now gets from the start to the last region, where the old code stops in Hydro Bay on all four; one case each for the long ladder, the hanging foe and the hunt.
 - **Rule:** a time limit on a trial ends a hop that has stopped, not one that is still on its way.
-- **Not covered:** (1) a `defeat` stage counts only kills made after it begins, and enemies do not come back. On world seed 23758 the player kills both Bloom Brutes on the way to the Grav Boots, then is asked to defeat one, and the guide has no target. A person is stuck there too. (2) A flyer can hover out of reach of a hero whose aim is `facing` (shots go level). In the ladder's first run of this game the last Welder Drone of Cargo Shaft's ambush hangs 4 to 5 tiles above the highest ledge, at the edge of the hero's jump, and the room stays shut. (3) On world seed 7920 the bot and the Shield Drones of Med Lab hold each other off at a two-tile step, three tiles apart, until the softlock limit.
+- **Not covered:** (1) a `defeat` stage counts only kills made after it begins, and enemies do not come back. On world seed 23758 the player kills both Bloom Brutes on the way to the Grav Boots, then is asked to defeat one, and the guide has no target. A person is stuck there too (since fixed: "a step asked for foes that were already dead" below). (2) A flyer can hover out of reach of a hero whose aim is `facing` (shots go level). In the ladder's first run of this game the last Welder Drone of Cargo Shaft's ambush hangs 4 to 5 tiles above the highest ledge, at the edge of the hero's jump, and the room stays shut. (3) On world seed 7920 the bot and the Shield Drones of Med Lab hold each other off at a two-tile step, three tiles apart, until the softlock limit.
 
-### #321: a cooking game with no cooking
+### #335: the test player could not climb a ladder through a door it holds the card for
 
-- **Seen in:** round F, "Lantern Broth" (`ramen-run`); severity major; area pipeline
-- **Symptom:** the player finds eggs, kelp and a fish, talks to the critic and reads "You cooked the festival bowl". Nothing takes the ingredients, there is no bowl, and neither the sheet nor the finished page says so.
-- **Root cause:** recipes and stations exist only behind `spec.open`, and no stage was told that a regional game can make something out of deliveries (`deliver` takes items at an altar or a person, a stage's `then` gives one). Nothing compared the verb of the prompt with what the player does: "You serve bowl orders as quests" was checked by `min_quests 3`, which counts quests, and `partialNotice` knew only mysteries.
-- **Fix:** stream Promises.
-  - Told: `makingNotice` (`packages/pipeline/src/stages/making.ts`) on the sheet, and `makingLine` at the end when the check fails (one line in `stages/repair.ts`).
-  - Made: `makeRequest` reads the verb and the thing from the prompt; the brief and the quest part of the skeleton are told the shape; `settleMaking` (`packages/pipeline/src/compile/making.ts`) turns the main quest's ingredients into deliveries to a work place, gives the finished item there and has it brought to the person who asked.
-  - Checked: the check kind `makes_item` (`packages/verify/src/making.ts`; additive in `@gen/spec`).
-- **Check:** `packages/verify/src/making.test.ts` (the stored game makes nothing), `packages/pipeline/src/compile/making.test.ts` (its rebuild passes, the bot wins it, and without the fish it cannot be won), `packages/pipeline/src/stages/making.test.ts` (which prompts ask for it, over every stored study prompt).
-- **Rule:** when the main verb of a prompt has a mechanic in this kind of game, the game uses it; when it has none or only part of one, the creator is told before paying and at the end.
-- **Not covered:** the thing is made once: no customers who order, no days, no pay per bowl, no choice of recipe. "Build a raft" and other large things are not read as a request, and a verb outside the list in `making.ts` (sew, paint, repair) is not either. Lines the model writes about earlier bowls ("You served a bowl" for handing over noodles) are not compared with the steps.
+- **Seen in:** Hollow Orbit (`f-derelict-nine-07`); severity major; area verify
+- **Symptom:** the bot stood under the Blue Door's ladder with the Blue Access Card until its time was up, and the build read that as a dead end.
+- **Root cause:** `build` in `packages/verify/src/dynamic/nav-side.ts` drew a door the player can open as an empty cell, also where a ladder lies under it. The ladder became two pieces and no route led up it. A lucky hop sometimes hid this.
+- **Fix:** such a cell is drawn as the ladder it is. `doorBlockers` names a shut door that lies on the ladder to an exit, and puts the bot's own list of ladders back after it has planned with every door open.
+- **Check:** `packages/verify/src/dynamic/ladder-door.test.ts`: with the card the bot climbs through without a jump, without it the bot reports the door and stays on the floor; the mid bot reaches the Cargo Shaft with the test player's boss numbers.
+- **Rule:** an opened door shows what lies under it.
+
+### #334: the line said two bosses were made easier, and the game shipped them as written
+
+- **Seen in:** Hollow Orbit (`f-derelict-nine-06`); severity major; area verify
+- **Symptom:** the creator read that Vine Warden and Hive Heart were made easier. The game shipped both at the numbers our test player lost to on every seed.
+- **Root cause:** the last step of `stepBack` (`packages/verify/src/dynamic/balance.ts`) went back to the numbers of the main run, easings included. It was written for fights that had been made harder; here nothing had, and the run was lost to #335. `humanLine` was then written from the records made before the step back.
+- **Fix:** a step back only takes back what was raised. The main run won with harder numbers, so it confirms the easier ones. The line calls a boss easier only when its health or damage multiplier that ships is below 1, and says when a boss was tested at harder numbers than it ships with.
+- **Check:** `packages/verify/src/dynamic/human/stepback-eased.test.ts` (the whole check of Hollow Orbit with both confirming runs stuck) and `packages/verify/src/dynamic/stepback.test.ts`.
+- **Rule:** an easing is never undone, and what the creator reads is written from what ships.
+
+### #54, added case: open-world bosses nobody measured
+
+- **Seen in:** Engine Nine (Vex) and, by the same gap, any open world with a boss outside its missions or with two bosses; severity major; area verify
+- **Symptom:** the study's second check of Engine Nine said Vex ships untested, while the creator's line said our test player beat Vex on try 2.
+- **Root cause:** two checks, two answers. The shipped numbers (health x0.72, damage x0.1) were tested: 2 of 3 seeds won, and the check repeated on an idle machine gives the same line. On a slow machine the mid bot's own balance is cut by the clock, the test player's search then starts from the numbers as written, and it stopped after four rounds with fighting time left, untested. Two real silences were found on the way: the open-world line spoke of the last boss only, and a boss no mission run met got no measurement, no issue and no word.
+- **Fix:** a search that found only too-hard numbers goes on for as many rounds again while fighting time is left (`pressOn`, open worlds only). A boss no run met is `human.boss_unmet`, unproven, no harder than written, and named in the line, as is every earlier boss that was not tested. When the human pass does not run, no boss ships harder than written.
+- **Check:** `packages/verify/src/dynamic/open/unmet.test.ts`.
+- **Rule:** every boss in the game is either measured or named as not measured.
+- **Not covered:** the mid bot's balance of an open world still stops by the clock, so a slow machine can find other numbers than a fast one. A boss no run met is not fought from an injected situation, as a regional game's is.
+
+### #346: the repair removed the altar the finale needs
+
+- **Seen in:** palm-castaway (round F, open world, seed 1234); severity major; area repair, sim
+- **Symptom:** "build a raft to sail home" ended in a talk with Dax. The goal and a banner still sent the player to the Raft Dock, where there was nothing to use.
+- **Root cause:** two faults, the second hidden by the first. (1) The ladder's clean step ran `degrade` on every `world.*` issue before `settleCounts`. `degrade` removed any object an issue named, whatever needed it, and `pruneDangling` then cut the two stages that deliver to it. (2) With the gate opened instead, an early hand-in uses the altar up. The altar still takes later deliveries, but the guide's `alive` called a used altar gone, so the finale's last step had no target and the bot stopped there.
+- **Fix:** `settleThenDegrade` (`packages/pipeline/src/stages/repair.ts`) settles counts first, and an issue settled that way removes nothing. `degrade` asks `neededFor` (`stages/needed.ts`) before it removes an object: one a story stage, the finale or a checklist promise needs loses its gate or its item and stays. A side quest or rule the story needs loses only its faulty stage, condition or action. `tidy.ts` and `locks.ts` keep what a stage names. `endingCut` (`changes.ts`) tells the creator when the last step was cut all the same, and the goal, intro and win text are then rebuilt. From simulation version 4 (`SIM_ALTAR_AGAIN`) the guide points at a used altar while an active quest wants more delivered to it.
+- **Check:** `packages/pipeline/src/stages/needed.test.ts`; `packages/sim/src/guide/altar-again.test.ts`. The stored sections run through the whole ladder again keep the altar, all 13 playtests are won, and the last step is "Bring 3 Raft Parts to Raft Dock".
+- **Rule:** no repair removes an object that a story stage, the finale or the prompt's own promise needs; it loosens the gate or the count first.
+- **Not covered:** the last resort `spine` writes a new main quest and may drop such an object; the creator is then told by the ending line.
+
+### #329: a checklist line counted places, not waves
+
+- **Seen in:** white-cell (round F); severity major; area verify
+- **Symptom:** the creator read "the game has no waves of enemies" of a game with ten waves, and a model repair was spent on it.
+- **Root cause:** `has_waves` counted regions that run waves and compared that with the number of waves asked for (1 against 10). `promises.ts` then had one sentence for every miss: none at all. `has_objective` (stages, not things asked for) and `has_item_kind` (definitions, not copies) made the same mistake.
+- **Fix:** `wavesOf`, `objectiveCount` and `itemKindCount` in `packages/verify/src/checklist.ts` count the things. `instead` in `packages/pipeline/src/stages/promises.ts` says how many the game has, also for shops, upgrades and choices.
+- **Check:** `packages/verify/src/checklist.test.ts` (one region with 10 waves passes 10 and fails 11), `packages/pipeline/src/stages/promises.test.ts`. The stored sections verified again: no failed line, 0 model rounds instead of 1.
+- **Rule:** a promise with a number is checked in the unit the promise names, and "none" is said only when there is none.
+
+### #330: a wave's reward lay in a chest by the start
+
+- **Seen in:** white-cell (round F); severity minor; area compile, verify
+- **Symptom:** the Enzyme Ring, the reward for wave 5, could be had from a chest before the first wave.
+- **Root cause:** the rule of #109 knew a reward only by `give_item`; this one is put down by `spawn_item`. The check `item.wave_and_chest` had the same gap.
+- **Fix:** `waveGifts` (`packages/verify/src/waves.ts`) is the one list for both: items a `wave_cleared` rule gives, spawns (heals, ammo, money and other supplies aside) or reveals. `settleWaveRewards` (`packages/pipeline/src/compile/wave-rewards.ts`) takes them out of treasure beats and open chests, and removes a hidden chest nothing reveals when its item is had another way.
+- **Check:** `packages/pipeline/src/compile/waves.test.ts`, `packages/verify/src/waves-study.test.ts`: compile leaves the ring only in its wave rule, and the check reports the stored spec.
+- **Rule:** a check and the repair for it read the same list.
+- **Not covered:** the Signal Scent stays a treasure near the start: no wave rule gives it.
+
+### #332: putting out fires earned the player stars, because the fires were police (#241 again)
+
+- **Seen in:** `engine-nine` (Engine Nine), round F; severity major; area pipeline. The same fault, with real officers, in 12 more stored crime cities (15 with a mission the check names, `open.law_foe`).
+- **Symptom:** "Defeat 4 Ember Imps" and the fight ends with the police after the player.
+- **Root cause:** two. (1) The writer listed a flame creature and a hooded crew under the police, because the law must have members, and `settleFactionSides` moved a member only when its name named a rival group. Any hit on a law member is a crime, also in a fight a stage asks for. (2) The simulation asks `enemy.faction`, and the settles of #219 and #241 changed only the groups' member lists, so a moved fighter still counted as an officer in play.
+- **Fix:** `settleLawFoes` in `packages/pipeline/src/compile/open/flesh/cast.ts`: a law member a story stage asks the player to beat, or whose look is not a person (and which carries no police word, as a patrol drone does), leaves the law. Its rank sends the rank below. When nobody is left, or the weakest left is stronger than the one the first star sent, code makes an officer. Districts that posted a real officer post the stand-in; an escape after the fight gets the star the fight used to give. Every settle that moves a member now writes `enemy.faction` too.
+- **Check:** `open.law_foe` (error; a known condition in a stored game), `packages/verify/src/open/mutations.test.ts`; `packages/pipeline/src/compile/open/flesh/cast.test.ts` compiles the stored spec again and plays Bakery Blaze: 1 star before, 0 after.
+- **Rule:** what a mission tells the player to do is never a crime. A settle that changes who belongs to a group changes the field the simulation reads.
+- **Not covered:** officers a boss calls into his fight. A stored game whose law would need a new officer keeps the condition in a republish check, which draws no pictures; an edit that compiles the game again repairs it.
+
+### #341: a Photo Blind took a photo instead of giving one
+
+- **Seen in:** `savanna-lens` (Golden Hour Safari), round F, all five blinds; severity major; area pipeline.
+- **Symptom:** "The Tall Grove Photo Blind needs a Wildlife Photo". The player finds a photo in a chest, uses the blind, and has one photo less.
+- **Root cause:** an altar takes its item. `settleGivingAltars` read an altar as a giver only when nothing else gave the item (#169), and here chests did. The one rule meant to give the photo could not fire either: it asked that the altar's own flag is not set, and the altar sets that flag before the rule is asked.
+- **Fix:** `packages/pipeline/src/compile/open/altars.ts`: an altar whose own `interact` rule gives the item it takes is a giver, whatever else gives it, and so are the altars of its kind (same item, same ending of the name). It asks for nothing, its rule no longer asks for its own flag, and one without a rule gets one that gives the item and says where. `settleMissionItems` (`compile/open/missions.ts`) counts what such rules give, so a second compile no longer puts down photos the blinds already give.
+- **Check:** `packages/pipeline/src/compile/open/blinds.test.ts`: the five blinds used one after another leave 0 photos as stored and 1, 2, 3, 4, 5 compiled again. The tests of #169 (real altars keep taking) are unchanged.
+- **Rule:** what an object's own rule says it does outranks what its type would do with the item.
+- **Not covered:** the message names the place, not the animal, unless the writer wrote the rule.
+
+### #39 (again): the last step of the finale passed the moment it began
+
+- **Seen in:** `savanna-lens`, round F: The Cover Shot, Birds from the Lookout and Owls at Night Camp; severity major; areas pipeline, sim and verify.
+- **Symptom:** the player walks to Rhino Wallow and the game is won; the cover photo is never taken.
+- **Root cause:** three. An `activate` stage counts every use there ever was, and an altar can be used once, so a stage on a used altar is met and cannot be played. `met.ts` knew no such stage. The report was a warning also where the game is won without the step.
+- **Fix:** (1) `packages/pipeline/src/compile/open/met.ts`: a story stage on an altar, switch or torch that an earlier story stage used gets an unused one of its kind where the stage before ends, or its own put there; a collect of one item a giver at that place hands out asks for the giver. (2) Simulation version 4, `SIM_ACTIVATE_FRESH`: in an open world a stage that names an altar counts from its own start, and a used altar can be used again while a stage asks for it, taking nothing. This covers an altar the player used on their own, and a repeatable activity. (3) `playtest.open_stage_unplayed` is an error on the finale's last stage from version 4 on, and the ladder gives such a stage its own object before it would drop it.
+- **Check:** `packages/pipeline/src/compile/open/blinds.test.ts` (the three missions played, no stage unplayed), `packages/sim/src/open/missions/activate.test.ts` (both rules), `packages/verify/src/dynamic/open/unplayed.test.ts`, `packages/pipeline/src/stages/open-ladder.test.ts`.
+- **Rule:** a step asks for something the player can still do. What can be used once is asked for once.
+- **Not covered:** a switch or torch the player used on their own before a stage asks for it, and a last stage of another kind than `activate`, which the ladder still drops.
+
+### #138, added cases: a giver's lines for the first missions were cut
+
+- **Seen in:** Engine Nine (`f-engine-nine-03`) and Raft Home (`f-palm-castaway-04`); severity major; area pipeline
+- **Symptom:** Captain Rosa offered the second mission with the first one's words. In Engine Nine her first words then sent the player to the second mission's place.
+- **Root cause:** two steps. `normDialogue` in `packages/pipeline/src/compile/compile.ts` kept the first six conditional openings and dropped the rest without a note. Later missions are listed first, so the cut fell on the first missions. The per-mission text repair then found the second mission showing the first one's line, and rewrote that line for the second.
+- **Fix:** the cap is 40, the number of lines one conversation can hold. Past it, `fittingOpenings` (`packages/pipeline/src/compile/openings.ts`) keeps openings that do something, then each story mission's offer in story order, then repeats, then small talk. Lines lost to a cap are in the creator's list of changes. `withMissionCandidates` (`packages/pipeline/src/text/comprehension.ts`) no longer offers a line that two missions show; the offer card is still rewritten.
+- **Check:** `packages/pipeline/src/compile/openings.test.ts`, on the stored sections of both games.
+- **Rule:** a cap that cuts written story content chooses by what the story needs and says what it cut. A repair for one mission never rewrites what another mission shows.
+- **Not covered:** a mission still misunderstood after the last text repair gets its first step on the offer card; the giver's line stays as written.
+
+### #40, added case: the finale named the ending whatever the player chose
+
+- **Seen in:** Raft Home (`f-palm-castaway-03`); the check also finds it in Engine Nine, Fog and Rye and three older smoke results; severity major; area pipeline
+- **Symptom:** whoever took Tamo on the raft read that he waves goodbye from the beach. The other ending could never be seen.
+- **Root cause:** the model wrote `set_ending` with the default ending into the finale's rewards or its last stage. An ending chosen by `set_ending` beats every ending's conditions (`pickEnding` in `packages/sim/src/open/story/endings.ts`), and nothing compared the two.
+- **Fix:** `forcedEndings` (`packages/verify/src/open/endings.ts`) finds each `set_ending` that every playthrough runs: in the story's missions, in a rule they always fire, in a conversation they always open. When a choice decides the ending, `settleForcedEndings` (`packages/pipeline/src/compile/open/endings.ts`) removes it, in compile and for stored games in an edit or a republish check. A `set_ending` in a choice's option, in a rule that reads the choice or in a side mission stays.
+- **Check:** the error `open.ending_overridden`: three cases in `packages/verify/src/open/story.cases.ts`, and `packages/pipeline/src/compile/open/endings.test.ts` on both games.
+- **Rule:** when the player's choice decides the ending, nothing that always runs may name one.
+- **Not covered:** a side mission that names an ending still beats the choice when the player does it.
+
+### #72, added case: a boss speaks of a shield and helpers the repair took out
+
+- **Seen in:** Hollow Orbit (`f-derelict-nine-09`); the same fault is in the stored Fox Fold and Saltbound; severity minor; area pipeline
+- **Symptom:** "I am shielded. Destroy my Drifters", a banner "Dodge the lasers and wait", and Dr. Hale's "can no longer summon helpers", in a fight with no shield and no helpers. Who waits is shot at for nothing.
+- **Root cause:** `summonFix` takes the `summon` and `shield_phase` attacks out of a phase. The text pass compares names and stages only, so no line about an attack was ever looked at. The creator was not told either.
+- **Fix:** `packages/pipeline/src/text/boss-lines.ts`, run by `refreshText`: where a boss lost its shield or helpers against the written game, each sentence that claims them goes, with a next sentence that hangs on it ("wait", "then hit me"). A phase's bark and banner are read against that phase, all other text against the whole fight. An emptied banner or toast is removed. `fightLines` tells the creator "it no longer calls helpers" and "it no longer hides behind a shield".
+- **Check:** `packages/pipeline/src/text/boss-lines.test.ts` (Hollow Orbit built from its stored sections, and Fox Fold).
+- **Rule:** a repair that removes an attack removes the words about it.
+- **Not covered:** helpers a line calls by a word that is neither their name nor "helpers", "minions", "guards" and the like ("Boys, cover me!"). A quest that asks to break pylons by name keeps its stage; only its description is rebuilt.
+
+### #48, added cases: a lowered count stays in other lines, and a rewritten step is told as removed
+
+- **Seen in:** Golden Hour Safari (`f-savanna-lens-07`); severity minor; area verify, pipeline
+- **Symptom:** the game asks for 2 Wildlife Photos. The intro and the item say 8, one talk says 6 and 8, a bark says "Eight photos", the mission is "Eight for the Album". The creator reads that the step "Take a photo of the Crowned Eagle at Eagle Ledge" was removed; it is there, in other words.
+- **Root cause:** (1) `quotedCountHits` gave up on a thing asked for in more than one size (the album's 2, the owls' 1, a gate's 5), and it read only digits in front of the full name. (2) The change list pairs steps by kind and target. A model repair had changed the target and the words of the eagle step, and compile had put a choice in place of a talk with the same person, so both old steps found no partner.
+- **Fix:** (1) `packages/verify/src/promises.ts`: with several sizes, a number above everything the game asks for is wrong and becomes the most one quest asks. A number found wrong for an item, or one only the written game asked, is then looked for in every line: in words, with the short name ("8 photos"), in the item's own text and in the title of the quest. `fixQuotedCounts` rewrites them, and a changed title wherever it is named. (2) `sameStep` in `packages/pipeline/src/stages/changes-missions.ts`: a use, reach or discover step left over on both sides whose words mostly agree is one step; a talk that became a choice offered by the same person is not a loss.
+- **Check:** `packages/pipeline/src/text/lowered-count.test.ts`.
+- **Rule:** a number the game changes is changed wherever the game says it, and "removed" is said only of what is gone.
+- **Not covered:** the item text still says the photos open the road to Hidden Valley, which waits for the Rhino Map. "Owls at Night Camp" still asks for hidden stashes. The written eagle step of that build was not kept, so the test rebuilds it from the change line.
+
+### (no issue yet): a second press on a switch shut the room the player had opened
+
+- **Seen in:** Hollow Orbit (`derelict-nine`), rebuilt; severity major; area sim
+- **Symptom:** the player presses the switch that opens a sealed room, presses it again (or a stray shot hits it), and the door shuts.
+- **Root cause:** every switch toggles its flag. A switch the generator places to open a door (`_lever_`, `_seal_`, `_short_` flags, or a flag gate nothing else sets) has only one use, and the off state only takes back what the player earned.
+- **Fix:** from simulation version 4 (`SIM_SWITCH_STAYS`) such a switch of a regional game stays on while its flag is set (`staysOn`, `packages/sim/src/objects/index.ts`). A switch written in the spec, or counted by an `activate` stage, still turns off.
+- **Check:** `packages/sim/src/objects/switch-stays.test.ts`: a second press and a shot leave the door open; at versions 1 and 3 both still shut or open it.
+- **Rule:** a way the player opened never closes behind a press that has no other purpose.
+- **Not covered:** a switch written in the spec can still shut a door it opened, because a puzzle may want that.
+
+### (no issue yet): a step asked for foes that were already dead
+
+- **Seen in:** Hollow Orbit (`derelict-nine`), rebuilt, world seed 23758; severity blocker for a player who fights everything; area compile and sim
+- **Symptom:** the main quest says "Defeat the Bloom". Both Bloom Brutes are already dead, the step stays at 0 of 1, the guide has no target, and the boss The Bloom comes only in a further step that compile added.
+- **Root cause:** two faults. (1) A reference that may be an enemy or a boss was matched loosely against the enemies before it was matched exactly against the bosses, so `the_bloom`, the boss's own id, became `bloom_brute`; compile then found no step for the final boss and added one. Regions and landmarks, characters and objects, landmarks and objects, and vehicles and enemies had the same order. (2) A `defeat` stage counts only what falls after it begins, and placed foes do not come back.
+- **Fix:** (1) an exact id or name of either kind wins before a loose match of the first (`IdTable.exact` in `compile/ids.ts`, `eitherOf` in `compile/logic.ts`). (2) From simulation version 4 (`SIM_DEFEAT_LEFT`), when fewer are left than a stage asks for and nothing can send more, the ones beaten before it count (`packages/sim/src/logic/foes-left.ts`).
+- **Check:** `packages/pipeline/src/compile/refs.test.ts` (the old code gives `root_warden`, `bloom_brute`, then an added `the_bloom` step), `packages/sim/src/logic/foes-left.test.ts`, and `packages/verify/src/dynamic/foes-left.test.ts` on world seed 23758: version 3 stays on the step, version 4 passes it.
+- **Rule:** a name that is exactly one thing's own is never read as another's; a step never asks for more than the world still holds.
+- **Not covered:** where a conversation can send the same foe, the stage still counts only new kills, so it can still wait. Open worlds are unchanged.

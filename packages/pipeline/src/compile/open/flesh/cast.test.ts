@@ -1,4 +1,10 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { buildWorld } from "@gen/worldgen";
+import { missionPlan } from "@gen/verify";
+import { playMission } from "@gen/verify/dynamic/open/playtest";
+import { compile, type Authoring } from "../../compile";
+import { decompile } from "../../decompile";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { runStatic } from "@gen/verify";
@@ -119,6 +125,80 @@ describe("companions and crews against the story (issue #80)", () => {
       const before = [...law.members];
       settleFactionMembers(s, () => {});
       expect(law.members).toEqual(before);
+    });
+  });
+
+  describe("what the story asks the player to beat is no member of the law (issue #332)", () => {
+    const stored = (day: string, slug: string) => parseSpec(JSON.parse(readFileSync(new URL(`../../../../../../docs/study/${day}/bundles/${slug}.json`, import.meta.url), "utf8")).spec);
+    const again = (s: GameSpec) => compile({ seed: s.meta.seed, ...decompile(s) } as Authoring).spec;
+    const lawFoes = (s: GameSpec) => runStatic(s).issues.filter((i) => i.code === "open.law_foe");
+
+    it("Engine Nine: the fires and the hooded crew leave the police, an officer answers every star, and Bakery Blaze ends with none", () => {
+      const was = stored("2026-12-23", "engine-nine");
+      expect(lawFoes(was).length).toBeGreaterThan(0);
+      const s = again(was);
+      expect(lawFoes(s)).toEqual([]);
+      const law = s.factions!.find((f) => f.kind === "law")!;
+      expect(law.members).toEqual(["city_patrol_officer"]);
+      expect(law.ranks.map((r) => [r.stars, r.enemy, r.vehicle])).toEqual([[1, "city_patrol_officer", ""], [2, "city_patrol_officer", "patrol_cruiser"], [3, "city_patrol_officer", "patrol_cruiser"]]);
+      expect(s.enemies.find((e) => e.id === "city_patrol_officer")!.look.tags).toMatch(/police officer/);
+      for (const id of ["ember_imp", "flare_tosser"]) expect(s.enemies.find((e) => e.id === id)!.faction).toBeUndefined();
+      const world = buildWorld(s, s.meta.seed);
+      for (const m of missionPlan(s).missions.filter((x) => x.quest === "bakery_blaze")) {
+        const r = playMission(s, world, s.meta.seed, m);
+        expect(r.run.outcome).toBe("done");
+        expect(r.sim.state.open!.wanted!.level).toBe(0);
+      }
+      const twice = again(s);
+      expect(twice.factions).toEqual(s.factions);
+      expect(twice.enemies.map((e) => e.id)).toEqual(s.enemies.map((e) => e.id));
+    });
+
+    it("Dry Gulch (#241): the company's guards belong to the company in play too, and the law keeps its people", () => {
+      const s = again(stored("2026-12-16", "dry-gulch"));
+      expect(lawFoes(s)).toEqual([]);
+      for (const f of s.factions!) for (const m of f.members) expect(`${m}: ${s.enemies.find((e) => e.id === m)!.faction}`).toBe(`${m}: ${f.id}`);
+      const law = s.factions!.find((f) => f.kind === "law")!;
+      expect(law.members.length).toBeGreaterThan(0);
+      expect(law.ranks.length).toBeGreaterThan(0);
+      for (const r of law.ranks) expect(law.members).toContain(r.enemy);
+    });
+
+    const hunt = () => {
+      const s = city();
+      const q = s.quests.find((x) => x.mission?.kind === "story")!;
+      q.stages.push(
+        { text: "Defeat 2 Riot Officers", objective: { type: "defeat", ref: "watch_heavy", to: "", n: 2 }, then: [], begin: [{ do: "spawn_enemy", ref: "watch_heavy", n: 2, at: "", text: "" }] },
+        { text: "Lose the pursuit", objective: { type: "escape", ref: "", to: "", n: 1 }, then: [] },
+      );
+      return { s: parseSpec(s), id: q.id };
+    };
+
+    it("a real officer the story sends leaves the law; the star it stood for sends the rank below, and the escape after the fight still has a star to lose", () => {
+      const { s, id } = hunt();
+      expect(lawFoes(s)).toHaveLength(1);
+      settleFactionMembers(s, () => {});
+      expect(lawFoes(s)).toEqual([]);
+      const law = s.factions!.find((f) => f.kind === "law")!;
+      expect(law.members).toEqual(["watch_officer", "watch_gunner", "watch_marksman"]);
+      expect(law.ranks.find((r) => r.stars === 4)).toMatchObject({ enemy: "watch_gunner", vehicle: "watch_van" });
+      expect(s.quests.find((q) => q.id === id)!.stages.at(-1)!.begin).toEqual([{ do: "add_wanted", ref: "", n: 1, at: "", text: "" }]);
+    });
+
+    it("the only officer of a law is copied for its ranks; a stored game, whose pictures are drawn, is left as it is", () => {
+      const { s } = hunt();
+      const law = s.factions!.find((f) => f.kind === "law")!;
+      law.members = ["watch_heavy"];
+      for (const r of law.ranks) r.enemy = "watch_heavy";
+      for (const e of s.enemies) if (e.faction === law.id && e.id !== "watch_heavy") delete e.faction;
+      const kept = structuredClone(s);
+      settleFactionMembers(kept, () => {}, false);
+      expect(kept).toEqual(s);
+      settleFactionMembers(s, () => {});
+      expect(law.members).toEqual(["harbor_watch_officer"]);
+      expect(new Set(law.ranks.map((r) => r.enemy))).toEqual(new Set(["harbor_watch_officer"]));
+      expect(s.enemies.at(-1)!.look.tags).toBe(s.enemies.find((e) => e.id === "watch_heavy")!.look.tags);
+      expect(lawFoes(s)).toEqual([]);
     });
   });
 

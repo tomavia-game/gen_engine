@@ -25,6 +25,7 @@ import type { Action, Cond, Gate, Objective, Recipe } from "@gen/spec";
 import { INF, type Model } from "./model";
 import { GIVING_OBJECTS } from "../supply";
 import { isFactRule } from "../facts";
+import { isReadRule } from "../reading";
 import { S } from "./state";
 import { repPoints, rewardMoney, type OpenModel } from "../open/model";
 import { discoverMet } from "../open/explore";
@@ -291,7 +292,7 @@ export class Engine {
     let states = [s];
     for (const i of idxs) {
       const r = this.m.rules[i]!;
-      if (isFactRule(this.m.spec, r)) continue;
+      if (isFactRule(this.m.spec, r) || isReadRule(this.m.spec, r)) continue;
       if (ANY_REF.has(t.on) ? r.ref && r.ref !== t.ref : r.ref !== (t.ref ?? r.ref)) continue;
       if ((t.on === "boss_phase" || t.on === "quest_stage" || t.on === "wave_cleared" || t.on === "act_began") && r.n && r.n !== t.n) continue;
       states = states.flatMap((x) => {
@@ -1028,7 +1029,7 @@ export class Engine {
     for (const on of occasions) {
       for (const i of m.rulesOn.get(on) ?? []) {
         const r = m.rules[i]!;
-        if (isFactRule(m.spec, r)) continue;
+        if (isFactRule(m.spec, r) || isReadRule(m.spec, r)) continue;
         if (r.once && s.fired.has(r.id)) continue;
         if (!this.conds(r.if, s)) continue;
         out.push({

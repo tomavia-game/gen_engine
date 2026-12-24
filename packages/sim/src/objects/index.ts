@@ -9,7 +9,7 @@
  * Moving and falling platforms are one-way-from-above solids handled by the
  * collision code through `g.platforms`.
  */
-import { DEFEND_TARGET_HP, FAIR, Flag, SIM_DEFEND, t5, Tile, type Spawn, type WorldObject } from "@gen/spec";
+import { DEFEND_TARGET_HP, FAIR, Flag, SIM_DEFEND, SIM_SWITCH_STAYS, t5, Tile, type Spawn, type WorldObject } from "@gen/spec";
 import type { Entity } from "../entity";
 import { setAnim, setFlag, Team } from "../entity";
 import { FEEL } from "../feel";
@@ -22,7 +22,7 @@ import { gateConsume, gateNeed, gateOpen, type GateSpec } from "../logic/gates";
 import { giveItem, takeItem } from "../logic/items";
 import { startTell } from "../ai/helpers";
 import { interactNpc } from "../logic/dialogue";
-import { deliveryWanted, tryDeliver } from "../logic/quests";
+import { altarAskedFor, deliveryWanted, tryDeliver } from "../logic/quests";
 import { defendFalls } from "../logic/defend";
 import { openSign, requestTransition, setCheckpoint, openCampfire } from "../modes";
 import { setFlagValue } from "../logic";
@@ -219,11 +219,12 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       e.obj!.hittable = true;
       setAnim(e, e.obj!.on ? "on" : "off");
     },
-    canUse: () => true,
+    canUse: (g, e) => !staysOn(g, e),
     use(g, e) {
-      toggleSwitch(g, e);
+      if (!staysOn(g, e)) toggleSwitch(g, e);
     },
     hit(g, e) {
+      if (staysOn(g, e)) return false;
       if ((e.obj!.hitT ?? 0) > g.d.playTime) return false;
       e.obj!.hitT = g.d.playTime + 0.4;
       toggleSwitch(g, e);
@@ -399,7 +400,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
     },
     // An altar takes its own item once; it also receives whatever an active
     // quest asks to be delivered to it, as often as the delivery needs.
-    canUse: (g, e) => (!e.obj!.used && altarReady(g, e) && !deliveryWanted(g, e.ref, false)) || (gateOpen(g, e.obj!.gate, e) && deliveryWanted(g, e.ref)),
+    canUse: (g, e) => (!e.obj!.used && altarReady(g, e) && !deliveryWanted(g, e.ref, false)) || (gateOpen(g, e.obj!.gate, e) && deliveryWanted(g, e.ref)) || (!!e.obj!.used && altarAskedFor(g, e.ref)),
     use(g, e) {
       const o = e.obj!;
       if (deliveryWanted(g, e.ref)) {
@@ -408,6 +409,12 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
         g.signal("interact", e.ref, 0);
         // The altar's own use (its item, its flag) follows once nothing more is owed to it.
         if (o.used || deliveryWanted(g, e.ref, false) || !altarReady(g, e)) return;
+      }
+      if (o.used) {
+        evt(g, e, "use");
+        countUse(g, e);
+        g.signal("interact", e.ref, 0);
+        return;
       }
       gateConsume(g, o.gate);
       if (o.item) {
@@ -688,6 +695,13 @@ function topToFeet(e: Entity): void {
   if (e.obj!.placed) return;
   e.obj!.placed = true;
   e.y += e.h;
+}
+
+function staysOn(g: Game, e: Entity): boolean {
+  const o = e.obj!;
+  return !!o.on && !!o.flag && !g.spec.open && (g.spec.meta.sim ?? 1) >= SIM_SWITCH_STAYS && !!g.d.state.flags[o.flag]
+    && !g.spec.objects.some((x) => x.id === e.ref)
+    && !g.spec.quests.some((q) => q.stages.some((st) => st.objective.type === "activate" && st.objective.ref === e.ref));
 }
 
 function toggleSwitch(g: Game, e: Entity): void {

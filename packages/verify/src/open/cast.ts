@@ -26,6 +26,29 @@ function upTo(spec: GameSpec, id: string): Set<string> {
   return out;
 }
 
+export interface StoryFoe {
+  quest: string;
+  stage: number;
+  by: "defeat" | "clear";
+  region: string;
+}
+
+export function storyFoes(spec: GameSpec): Map<string, StoryFoe[]> {
+  const out = new Map<string, StoryFoe[]>();
+  const add = (kind: string, use: StoryFoe) => {
+    if (spec.enemies.some((e) => e.id === kind)) out.set(kind, [...(out.get(kind) ?? []), use]);
+  };
+  for (const q of spec.quests.filter(story)) q.stages.forEach((st, stage) => {
+    const { type, ref } = st.objective;
+    if (type === "defeat") add(ref, { quest: q.id, stage, by: "defeat", region: "" });
+    if (type !== "clear") return;
+    const mix = spec.regions.find((r) => r.id === ref)?.enemies.map((e) => e.enemy) ?? [];
+    const sent = (st.begin ?? []).filter((a) => a.do === "spawn_enemy").map((a) => a.ref);
+    for (const kind of new Set([...mix, ...sent])) add(kind, { quest: q.id, stage, by: "clear", region: ref });
+  });
+  return out;
+}
+
 export function checkCast(ctx: Ctx): void {
   const spec = ctx.spec;
   if (!spec.open) return;
@@ -47,4 +70,14 @@ export function checkCast(ctx: Ctx): void {
       `${m} is a member of both ${o.id} and ${f.id}; one kind of enemy belongs to one faction.`,
       `Give ${f.id} its own members, or remove ${m} from it.`);
   }));
+  const asked = storyFoes(spec);
+  for (const law of factions.filter((f) => f.kind === "law")) {
+    const members = new Set([...law.members, ...law.ranks.map((r) => r.enemy), ...spec.enemies.filter((e) => e.faction === law.id).map((e) => e.id)]);
+    for (const m of members) for (const use of asked.get(m) ?? []) {
+      const qi = spec.quests.findIndex((q) => q.id === use.quest);
+      ctx.add("open.law_foe", `quests[${qi}].stages[${use.stage}]`,
+        `${use.quest} asks the player to beat ${m}, a member of the law (${law.id}): doing what the mission says is a crime and puts stars on the player.`,
+        `Take ${m} out of ${law.id} and give the law's ranks another fighter.`);
+    }
+  }
 }

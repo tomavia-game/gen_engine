@@ -95,7 +95,7 @@ export function checkWild(ctx: Ctx): void {
       if (!v) ctx.add("wild.ref", `${at}.vehicle`, `Steed ${c.id} names vehicle "${c.vehicle}", which does not exist, so taming it gives nothing to ride.`, `Add a vehicle of kind "mount" and name it here.`);
       else if (v.kind !== "mount") ctx.add("wild.ref", `${at}.vehicle`, `Steed ${c.id} becomes vehicle ${v.id}, a ${v.kind}, not a mount.`, `Name a vehicle of kind "mount".`);
     }
-    if (TAMABLE.has(c.kind) && !c.food) ctx.add("wild.unused", `${at}.food`, `Creature ${c.id} is a ${c.kind} but has no food, so it can never be tamed.`, `Set food to an item it is tamed with.`, "warn");
+    if (TAMABLE.has(c.kind) && !c.food && !(c.kind === "herd" && !c.gives && !c.drops.length)) ctx.add("wild.unused", `${at}.food`, `Creature ${c.id} is a ${c.kind} but has no food, so it can never be tamed.`, `Set food to an item it is tamed with.`, "warn");
     if (c.kind === "herd" && c.gives === "" && c.food) ctx.add("wild.unused", `${at}.gives`, `Herd animal ${c.id} gives nothing once tame.`, `Set gives to an item (milk, wool, eggs).`, "info");
     if (c.kind === "pet" && c.bite === 0) ctx.add("wild.unused", `${at}.bite`, `Pet ${c.id} has bite 0, so it never fights.`, `Give it a bite tier of 1 or more if it should fight.`, "info");
     if ((c.kind === "prey" || c.kind === "fish") && !c.drops.length) ctx.add("wild.unused", `${at}.drops`, `${c.kind === "fish" ? "Fish" : "Prey"} ${c.id} drops nothing, so hunting or catching it gives nothing.`, `Add drops (meat, hide, fish).`, "warn");

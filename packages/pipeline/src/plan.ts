@@ -120,6 +120,15 @@ const SYSTEMS: Record<string, string[]> = {
   core: ["Missions from people on the map", "Ride or sail between districts", "A shop that sells better gear"],
 };
 
+const CALM_SYSTEMS: Record<string, string[]> = {
+  city: ["Cars and bikes to drive", "Work from people on the map, and money to spend"],
+  survival: ["Gather wood, stone and ore", "Craft better tools tier by tier", "Build a home with a bed and stations"],
+  both: ["Cars to drive", "Gather, craft and build"],
+  core: ["Missions from people on the map", "Ride or sail between districts", "A shop that sells better gear"],
+};
+const FIGHTING = /\b(?:guns?|police|gangs?|guards|armour|steal|rob|dangerous)\b/i;
+const calmLine = (line: string): string => line.replace(" and fight beside you", "").replace("fares, deliveries and bounties", "fares and deliveries");
+
 /** The plan as the creator sees it: plain words from the brief and the story bible, with protected names scrubbed. */
 export function gamePlanOf(state: PlanState, run: Pick<Run, "open" | "axes" | "notes">): GamePlan {
   const b = state.brief;
@@ -139,7 +148,9 @@ export function gamePlanOf(state: PlanState, run: Pick<Run, "open" | "axes" | "n
     : (b.beats ?? []).map((x, i) => ({ title: `Part ${i + 1}`, about: t(x, 300) }));
   // The family's core systems, then the ones the sheet decided (docs/FLESHOUT.md). The loop has its own line (#104).
   const flesh = run.open ? fleshSystems(fleshPlan(run.open, run.axes)) : [];
-  const systems = [...(run.open ? SYSTEMS[run.open] ?? [] : []), ...flesh];
+  const calm = run.axes.combat === "none";
+  const core = run.open ? (calm ? CALM_SYSTEMS : SYSTEMS)[run.open] ?? [] : [];
+  const systems = [...core, ...(calm ? flesh.map(calmLine).filter((line) => !FIGHTING.test(line)) : flesh)];
   if (s?.endings?.length) systems.push(`A story in ${s.acts?.length || 3} acts with ${s.endings.length} endings`);
   return {
     title: t(b.title, 60),

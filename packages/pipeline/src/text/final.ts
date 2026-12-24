@@ -169,16 +169,17 @@ const MANY_WORDS = /\b(?:them|they|their|these|those|each|both|are|were|have)\b/
 const ONE_AFTER = /^\s+(?:is|was|has|lies)\b|\b(?:it|its)\b/i;
 
 function putCount(text: string, h: CountHit): string | null {
-  const from = h.at + String(h.said).length;
+  const from = h.at + h.len;
   const start = Math.max(...[". ", "! ", "? "].map((e) => text.lastIndexOf(e, h.at))) + 1;
   const end = /[.!?](?:\s|$)/.exec(text.slice(from));
   const nounAt = h.noun ? text.indexOf(h.noun, from) : from;
   const before = text.slice(start, h.at);
   const after = text.slice(nounAt + h.noun.length, end ? from + end.index : undefined);
-  const put = (noun: string) => `${text.slice(0, h.at)}${h.asked}${text.slice(from, nounAt)}${noun}${text.slice(nounAt + h.noun.length)}`;
+  const put = (noun: string) => `${text.slice(0, h.at)}${h.say}${text.slice(from, nounAt)}${noun}${text.slice(nounAt + h.noun.length)}`;
   if ((h.asked === 1) === (h.said === 1) && h.asked !== 1) return put(h.noun);
   if (!h.noun) return h.asked === 1 ? null : put("");
-  const one = h.name.trim().replace(/^the\s+/i, ""), many = plural(one);
+  const full = h.name.trim().replace(/^the\s+/i, "");
+  const one = [full, full.split(/\s+/).at(-1)!].find((x) => [x, plural(x)].some((y) => y.toLowerCase() === h.noun.toLowerCase())) ?? full, many = plural(one);
   if (h.asked === 1) {
     const sure = (many !== one || !/s$/i.test(one)) && [one, many].some((x) => x.toLowerCase() === h.noun.toLowerCase());
     return !sure || MANY_BEFORE.test(before) || MANY_WORDS.test(after) || /\bmore\b/i.test(text.slice(from, nounAt)) ? null : put(one);
@@ -192,10 +193,11 @@ function putCount(text: string, h: CountHit): string | null {
  * asks of it (`quotedCountHits`) becomes the one it does ask, with the noun to match. What cannot be put in good
  * words stays, and the check's warning with it.
  */
-export function fixQuotedCounts(spec: Spec): string[] {
+export function fixQuotedCounts(spec: Spec, authored?: Spec): string[] {
   const changes = new Set<string>();
   const max = limits(spec);
-  const hits = quotedCountHits(spec);
+  const titles = spec.quests.map((q) => q.title);
+  const hits = quotedCountHits(spec, authored);
   for (const path of new Set(hits.map((h) => h.path))) {
     let text = getText(spec, path)!;
     const done: CountHit[] = [];
@@ -208,6 +210,14 @@ export function fixQuotedCounts(spec: Spec): string[] {
     if (!done.length || text.length > (max.get(path) ?? 240) || !setText(spec, path, text)) continue;
     for (const h of done) changes.add(`${path}: the count of ${h.name} follows the game (${h.asked})`);
   }
+  spec.quests.forEach((q, i) => {
+    const old = titles[i]!;
+    if (q.title === old) return;
+    for (const path of limits(spec).keys()) {
+      const text = getText(spec, path);
+      if (text?.includes(old) && !path.startsWith("brief.")) setText(spec, path, text.replaceAll(old, q.title));
+    }
+  });
   return [...changes];
 }
 
@@ -271,6 +281,6 @@ export function dropUnusedAsks(spec: Spec, authored: Spec): string[] {
 export function finalText(spec: Spec, authored?: Spec): string[] {
   const changes = reconcileQuests(spec, authored);
   if (authored) changes.push(...dropUnusedAsks(spec, authored));
-  changes.push(...fixQuotedCounts(spec), ...fixQuotedPrices(spec));
+  changes.push(...fixQuotedCounts(spec, authored), ...fixQuotedPrices(spec));
   return changes;
 }

@@ -190,7 +190,7 @@ export const CODES = {
   "balance.boss_window": { severity: "warn", desc: "A boss fight stays outside the target time or health window after auto-balance." },
   "balance.failed": { severity: "error", desc: "Even after auto-balance the mid-skill bot cannot finish the game." },
   "balance.applied": { severity: "info", desc: "Auto-balance chose multipliers (see report.balance)." },
-  "balance.stepped_back": { severity: "info", desc: "A confirming run lost after auto-balance made a fight harder in a game the mid-skill bot won as played; what balance raised was set back toward the numbers it won with." },
+  "balance.stepped_back": { severity: "info", desc: "A confirming run lost after auto-balance made a fight harder in a game the mid-skill bot won as played; what balance raised was set back toward the numbers it won with, and what it eased stays." },
 
   /*
    * Open world (V1, docs/OPENWORLD.md "Static checks"). Only games with `open` get these,
@@ -244,6 +244,7 @@ export const CODES = {
   "open.explore_ref": { severity: "error", desc: "open.explore, a note or an entered_building rule names an item or landmark that does not exist or is the wrong kind." },
   "open.explore_climb": { severity: "warn", desc: "Roofs can be climbed but the player never gets the climb ability." },
   "open.explore_discover": { severity: "error", desc: "A discover stage counts something the world never has enough of." },
+  "open.discover_shut": { severity: "warn", desc: "A discover stage asks for more new places than its mission chain has opened, while the rest lie in districts still shut." },
   "life.ref": { severity: "error", desc: "A companion, or a recruit, dismiss, has_companion or world_event, names an NPC, weapon, quest or street event the game does not have (open/life.ts)." },
   "life.event_unfit": { severity: "error", desc: "A street event kind the game cannot run (no pedestrians, no hostiles, no currency...), or events switched on without kinds (warn) (open/life.ts)." },
   /* K1 clarity (open/consistency.ts): what the player is told or given disagrees with what the game can do. */
@@ -258,8 +259,10 @@ export const CODES = {
   "open.story_act_order": { severity: "error", desc: "A mission requires a mission of a later act, so neither is ever offered." },
   "open.story_ending": { severity: "error", desc: "Endings with the same id, a last ending with conditions, or set_ending naming no ending." },
   "open.ending_unreachable": { severity: "error", desc: "An ending waits on a flag only a dialogue choice sets, and no story mission makes the player meet that choice before the finale's last stage (issue #40)." },
+  "open.ending_overridden": { severity: "error", desc: "A set_ending that runs in every playthrough beats the ending the player's choice picks (issue #40)." },
   "open.companion_early": { severity: "error", desc: "A companion can join before the first story mission that meets them (one they give, or that talks to or escorts them) (issue #80)." },
   "open.faction_shared_member": { severity: "error", desc: "Two factions list the same enemy kind as a member (issue #80)." },
+  "open.law_foe": { severity: "error", desc: "A story mission asks the player to beat a member of the law, so following it is a crime (issue #332)." },
   "open.district_waves": { severity: "error", desc: "A district of an open world has region waves, so every building in it (and the open world, from the start district) becomes a wave fight (issue #212)." },
   "open.teleport_into_seal": { severity: "error", desc: "A mission teleports the player into a district whose only way in is a quest gate on a mission that is not done by then, so the player is locked in that district (issue #290)." },
   "open.key_early": { severity: "error", desc: "An item a gate asks for that a story mission hands out can also be had before that mission: from an object, a shop or a drop (issue #81)." },
@@ -305,7 +308,7 @@ export const CODES = {
   "human.boss_unmeasured": { severity: "warn", desc: "The human stage's wall-clock limit ran out before a boss could be fought by the human profile: the game is unproven for its difficulty (report.human.verdict), which no repair of the game can change." },
   "human.boss_floor_hard": { severity: "error", desc: "A boss is still short of the difficulty's first-try range with its multipliers (or its adds') at their floor, or easing them further changed nothing: the fight itself must change (the pipeline's ladder takes out summons, then lowers the boss's tiers)." },
   "human.boss_floor": { severity: "warn", desc: "A boss is inside the difficulty's window only with a multiplier at its floor (HUMAN_STEER, HUMAN_ADDS.floor): something else in the arena (its summons, the region's other enemies) does the damage." },
-  "human.boss_unmet": { severity: "warn", desc: "A boss the game requires (the win condition, a boss gate or a main quest's defeat stage) was never met by the main playthrough. Error when the win condition names it; it is then fought from an injected situation and balanced like the others." },
+  "human.boss_unmet": { severity: "warn", desc: "A boss the game requires (the win condition, a boss gate or a main quest's defeat stage) was never met by the main playthrough. Error when the win condition names it; it is then fought from an injected situation and balanced like the others. In an open world: any boss no mission run met (a warning); it ships no harder than written and the creator's line names it." },
   "human.boss_trivial": { severity: "warn", desc: "The difficulty's human profile wins a boss at the first try on every seed losing almost nothing, even after balancing for it." },
   "human.kept": { severity: "info", desc: "A revision kept a boss's stored multipliers (VerifyOptions.keep): the edit did not touch it and the human profile did not find it too hard at them (an easy fight, or one the budget could not fully judge, is kept too). See report.kept." },
   "human.balanced": { severity: "info", desc: "A boss was brought into the difficulty's window for its human profile (see report.balance)." },

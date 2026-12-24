@@ -280,7 +280,7 @@ export function rulesUser(briefJson: string, digest: string): string {
   return `Design brief:\n${briefJson}\n\nThe game so far (reference only these ids):\n${digest}\n\nWrite only the rules: 3-5 that make the world react (the twist's mechanics, banners on entering key regions, music or lighting changes, boss phase moments, and the consequence of the brief's choice). Dialogue is being written at the same time; it sets flags named "chose_<option>" for the brief's choice, so react to those names for the choice's consequence. Flags you test must be set somewhere: by dialogue choices, quest actions, switches or your own rules.`;
 }
 
-const OPEN_LOGIC_TEXT = `Write this part of the skeleton: objects, win and lose. ${PARALLEL} Missions are written separately: win is the finale mission or the final boss. Objects stand in planned regions at planned landmarks.`;
+const OPEN_LOGIC_TEXT = `Write this part of the skeleton: objects, win and lose. ${PARALLEL} Missions are written separately: win is the finale mission or the final boss. Objects stand in planned regions at planned landmarks. The mission designers cannot see your objects, so both sides name them by one rule: the id of an object the player uses in a mission is the landmark id, then what it is (old_mill_lever stands at old_mill). Give every place where the brief has the player use something its own object with such an id.`;
 
 export function skeletonUser(prompt: string, axes: Axes, briefJson: string, idPlan: string, part: SkeletonPart, open = false): string {
   return [

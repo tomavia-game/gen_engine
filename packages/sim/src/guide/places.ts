@@ -4,10 +4,11 @@
  * words for where something is ("in the Mill Cellars", "Take the north exit
  * from the Marsh Road").
  */
-import { SIM_GUIDE_REACH, SIM_PLATE_BLOCK, Tile, districtAt, placeInSentence, type Exit, type ObjectiveTarget, type Spawn, type Vec2 } from "@gen/spec";
+import { SIM_ALTAR_AGAIN, SIM_GUIDE_REACH, SIM_PLATE_BLOCK, Tile, districtAt, placeInSentence, type Exit, type ObjectiveTarget, type Spawn, type Vec2 } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { gateOpen, type GateSpec } from "../logic/gates";
+import { altarAskedFor, deliveryWanted } from "../logic/quests";
 import { blockHolds, blockReaches } from "../objects";
 import type { Knowledge, Placement } from "./knowledge";
 import { canGet } from "./reach";
@@ -97,7 +98,7 @@ export class Ctx {
       if (e.kind === "object") {
         const o = e.obj!;
         if (o.hidden) return false;
-        return objectUsable(p.type, o);
+        return objectUsable(p.type, o) || this.takesMore(p) || (p.type === "altar" && altarAskedFor(this.g, s.ref));
       }
       return true;
     }
@@ -107,9 +108,13 @@ export class Ctx {
       const o = this.memObj(p.area, s.uid) ?? {};
       const hidden = (s.props?.hidden ?? this.k.objects.get(s.ref)?.hidden ?? false) && !o.revealed;
       if (hidden || o.broken) return false;
-      return objectUsable(p.type, { ...o, flag: s.props?.flag ?? this.k.objects.get(s.ref)?.flag ?? "" });
+      return (p.type === "altar" && altarAskedFor(this.g, s.ref)) || objectUsable(p.type, { ...o, flag: s.props?.flag ?? this.k.objects.get(s.ref)?.flag ?? "" }) || this.takesMore(p);
     }
     return true;
+  }
+
+  private takesMore(p: Placement): boolean {
+    return p.type === "altar" && (this.g.spec.meta.sim ?? 1) >= SIM_ALTAR_AGAIN && deliveryWanted(this.g, p.spawn.ref, false);
   }
 
   /** Where a placement is now: its live entity, else its spawn point. Side view points are body centres. */
