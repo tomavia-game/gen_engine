@@ -18,7 +18,7 @@ Each kit has four layouts: open world and 2D, each for a keyboard or pad and for
 
 ## The map screen
 
-Each kit has a map screen of its own (`packages/runtime/src/ui/open/map/`). They share one model (`model.ts`: places, the next step, waypoints, zoom, the key) and nothing of the layout. Every one shows the same marker kinds, your position, the route to the next step, zoom, a key and a close button, and works with a keyboard, a pad, a mouse and touch.
+Each kit has a map screen of its own (`packages/runtime/src/ui/open/map/`). They share one model (`model.ts`: places, the next step, waypoints, zoom, the key) and nothing of the layout. Every one shows the same marker kinds, your position, the route to the next step, zoom, a key and a close button, and works with every input.
 
 | Kit | Map | Places |
 |---|---|---|
@@ -52,7 +52,6 @@ A `KitDef` names its plan in `mapScreen` (frame, form and place of the list, way
 - **A stored game without the field.** The player calls `hudOf(spec)`, which runs the same function on the stored spec (the genre is read back from the spec by `guessGenre`). Nothing is written.
 - **A revision.** The game keeps the kit its players already saw (`keepHud`): a stored `meta.hud` is carried through, and a game stored without the field gets `{ kit }` written only when the edit would otherwise move the choice (a change of look or tone can; a rename cannot, because the pick hashes the start region's id and the seed). A re-verification, a republish and a controls save do not touch `meta`.
 - **Forcing a kit.** `?hud=<kit>` on any page that hosts the player overrides the choice for that visit.
-
 - **The creator's choice.** The design sheet asks "How should the screen look?" under More options (`HUD_SHEET`: "Pick for me", the default, and the six automatic kits). A chosen kit travels as `axes.hud` and compile writes it instead of choosing; the answer is not shown to any model.
 
 ## Flow
@@ -74,7 +73,7 @@ The kits other than `classic` cut what stops play (`packages/runtime/src/ui/kits
 | `packages/pipeline/src/compile/hud.ts` | `settleHud`, `keepHud`. |
 | `packages/runtime/src/ui/kits/defs.ts` | One `KitDef` per kit: the four layouts (which element in which region), the form of each element, what hides until it changes, type, fonts, panel shape, motion, the variant of each screen, flow. |
 | `packages/runtime/src/ui/kits/runtime.ts` | `kitRuntime(spec, { touch, force })`: the kit, layout and forms one game uses. |
-| `packages/runtime/src/ui/kits/KitHud.tsx`, `elements.tsx` | Regions and elements. An element holds no rule about which message exists or how it is worded: the objective draws the tracker and the side quests of `director.screen(state)` (`ui/director.ts`: title, line, next step, reason, fail conditions, progress, each empty when it is not to be drawn), cards, toasts, hints and barks come from the notice lanes the director fills, and numbers come from the simulation state. |
+| `packages/runtime/src/ui/kits/KitHud.tsx`, `elements.tsx` | Regions and elements. An element holds no rule about which message exists or how it is worded: the objective draws the tracker and side quests of `director.screen(state)` (`ui/director.ts`; a part that is not to be drawn is empty), cards, toasts, hints and barks come from the notice lanes, and numbers come from the simulation state. |
 | `packages/runtime/src/ui/kits/css/` | `base.ts` (regions, elements, touch grid, motion), `screens.ts` (every screen variant), `maps.ts` (the map screens), `small.ts` (small phones, after the skins), one skin per kit. `&` stands for the kit's root selector. Each skin also shapes the crosshair and the hit marks (`ui/camera/Crosshair.tsx`, a sibling of the root), and the base moves the "Click to look around" line below the middle of the screen. |
 | `packages/runtime/src/ui/camera/Crosshair.tsx` | The crosshair. Each piece says which part it is (`data-part`), so a skin never depends on their order. `feelCue` gives it the spread, the sights, a weapon change and a reload; each skin draws those in its own form, and so does each kit's weapon element. |
 | `packages/runtime/fonts/` | The typefaces (OFL 1.1, each with its licence) and `packages/runtime/scripts/build-fonts.mjs`, which writes the modules the player loads for the kit in use. |
@@ -111,4 +110,4 @@ The sizes are 1280 x 720, 667 x 375, 568 x 320, 320 x 568 and 360 x 640. `--chec
 | `packages/runtime/src/ui/kits/render.test.ts` | Every kit draws an open world and a 2D game for a keyboard and for a touch screen, each element inside the region its layout names; the objective draws the short line without a title at lean density and the whole tracker at full; no file under `ui/`, `classic` included, reads an instruction, a tutorial step or an event's text for itself. |
 | `packages/design/src/hud.test.ts` | Selection is deterministic, never picks `classic`, and spreads the games of one genre over more than one kit. |
 | `packages/pipeline/src/compile/hud.test.ts` | Compile writes the kit; the design sheet's answer reaches compile and no prompt; a stored game rebuilds as stored; a revision keeps the kit that was showing. |
-| `packages/pipeline/src/elements/identity.test.ts` | The compiled spec of a default game is the recorded one apart from `meta.hud`, which holds the kit and nothing else. |
+| `packages/pipeline/src/elements/identity.test.ts` | The compiled spec of a default game is the recorded one apart from `meta.hud`, which holds the kit and nothing else, and `feel`. |

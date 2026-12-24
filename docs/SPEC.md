@@ -57,7 +57,7 @@ Models never write this shape. They fill flat authoring sections that `compile` 
 | `win` | `quest` (main chain done), `boss` (ref defeated), `flag` (ref set) or `survive` (n seconds), with closing text. |
 | `lose` | `respawn` or `permadeath`, an optional time limit, text. Compile keeps `permadeath` only for a game of runs; open worlds always respawn. The death screen shows the engine's own line (`SimState.deathText`), not this text. |
 | `text` | `goal` (one plain sentence: what to achieve), up to four intro lines, tutorial hints keyed by what they teach. |
-| `feel` | An open world's handling model (below). |
+| `feel` | The handling model (below). |
 | `controls` | The creator's bindings where they differ from the defaults (`packages/spec/src/controls.ts`). A value that does not parse reads as absent, so it can never stop a game loading. |
 | `open`, `vehicles`, `factions`, `peds`, `blocks`, `recipes`, `jobs`, `properties`, `creatures` | Open worlds only (below). |
 
@@ -85,18 +85,17 @@ Every id a model may write is declared in `vocab.ts` with a one-line description
 
 ## How a game looks, reads and handles
 
-Two optional fields in `meta` say how a game is presented, and one beside it how an open world handles. Compile writes `meta.hud` and `meta.text` into every new game and `feel` into every new open world; a stored game without them keeps loading and is never rewritten.
+Three optional fields say how a game is presented and how it handles. Compile writes all three into every new game; a stored game without them keeps loading and is never rewritten.
 
 | Field | Holds | Absent means |
 |---|---|---|
 | `meta.hud` (`HudSpec` in `packages/spec/src/hud.ts`) | The HUD kit (`HUD_KITS`), and optionally an accent colour, the navigation aid, a density and whether a mission offer asks first. Presentation only: the simulation never reads it and the save hash ignores it. A value that does not parse reads as absent. [HUD.md](HUD.md) | The player chooses a kit from the stored spec with `hudOf`, the same one every time |
-| `meta.text` (`TextStyle` in `packages/spec/src/textStyle.ts`) | A voice (`TEXT_VOICES`) and a density (`TEXT_DENSITIES`: `lean` or `bare` for a written game; `full` shows a game as before the field existed). The density picks the limits model-written text is held to (`TEXT_LIMITS`, in words and sentences per kind of text) and the message director's policy (`MESSAGE_POLICY`). | The text is checked and repaired by the rules it was written under, and shown at `lean` (`textStyleOf`, `writtenTextStyle`) |
+| `meta.text` (`TextStyle` in `packages/spec/src/textStyle.ts`) | A voice (`TEXT_VOICES`), a density (`TEXT_DENSITIES`: `lean` or `bare` for a written game; `full` shows a game as before the field existed) and `rules`, the text rules it was written under (`TEXT_RULES` in a new game). Rules and density pick the limits (`limitsOf`: `SENTENCE_LIMITS`, or `TEXT_LIMITS` without `rules`); density picks the message director's policy (`MESSAGE_POLICY`). [PIPELINE.md](PIPELINE.md#game-text) | The text is checked and repaired by the rules it was written under, and shown at `lean` (`textStyleOf`, `writtenTextStyle`) |
+| `feel` (`FeelSpec` in `packages/spec/src/feel.ts`) | A handling model of the game's own kind (`FEEL_MODELS` for open worlds, `SIDE_FEEL_MODELS` and `TOP_FEEL_MODELS` in `packages/spec/src/feel2d.ts`), optionally another model's row for one axis, and `weight` and `kick` tiers. The numbers are tables in those files. A value that does not parse, or a model of another kind of game, reads as absent. [FEEL.md](FEEL.md) | The game moves, aims and hits exactly as before the field existed |
 
-| `feel` (`FeelSpec` in `packages/spec/src/feel.ts`) | A handling model (`FEEL_MODELS`), optionally another model's row for one axis (`move`, `camera`, `weapons`, `impact`) and `weight` and `kick` tiers. Names and tiers only: the numbers are the tables in the same file, turned into one `Handling` record by `resolveFeel`. Read for open worlds only (`handlingOf`). A value that does not parse reads as absent. [FEEL.md](FEEL.md) | The game moves, aims and hits exactly as before the field existed |
+With `feel`, an open world's simulation publishes `SimState.feel` (`FeelView`: stance, sprint, sights, spread, recoil, weapon change) each tick and sends a `feel` event for each moment (`FeelFx`: a crouch, a slide, a draw, a round loaded).
 
-With `feel`, the simulation publishes `SimState.feel` (`FeelView`: stance, sprint, sights, spread, recoil, weapon change) each tick and sends a `feel` event for each moment (`FeelFx`: a crouch, a slide, a draw, a round loaded).
-
-The text-style file also holds the patterns the text checks look for (`TEXT_TELLS`) and `VOICE_SENTENCE_WORDS`. `QuestView.brief` and `GuideView.brief` in `packages/spec/src/sim.ts` are the short tracker lines (verb and target) the simulation writes beside the full `instruction`; the bots read `instruction`, the screen shows `brief` below `full` density.
+`QuestView.brief` and `GuideView.brief` in `packages/spec/src/sim.ts` are the short tracker lines (verb and target) the simulation writes beside the full `instruction`; the bots read `instruction`, the screen shows `brief` below `full` density.
 
 ## Contracts beside the spec
 

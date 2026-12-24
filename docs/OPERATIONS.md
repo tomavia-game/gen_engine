@@ -13,9 +13,7 @@ How gen_engine is deployed, configured, watched and rolled back. The non-secret 
 | Files | A private S3 bucket behind CloudFront | `Bucket`, `Distribution` |
 | Logs | CloudWatch groups for the API and the worker | `ApiLogGroup`, `WorkerLogGroup` |
 
-Everything is in `us-east-2`: an organization policy denies the stack's services elsewhere. Do not move the stack.
-
-`main` is the deployed branch.
+Everything is in `us-east-2`: an organization policy denies the stack's services elsewhere. Do not move the stack. `main` is the deployed branch.
 
 ## Workflows
 
@@ -45,7 +43,7 @@ Everything is in `us-east-2`: an organization policy denies the stack's services
 | `infra/ops-request.json` | `deleteGames` removes games and their reference cards. `publishDrafts` lists or publishes old private drafts. `republish` re-verifies the listed games (`"all"`: every published game, a check that never publishes); `republishApply` publishes what is proved; `republishMark` records the verdict for the creator; `republishSim` (named games only) brings each to the current simulation version. `publishVariants` (a list of sets, or `"all"`) says what publishing the built variants would do, and does it with `"publishVariantsApply": true`; `unpublishVariants` with `"unpublishVariantsApply": true` takes sets out of the gallery and keeps their records and files |
 | `.github/ops/logs-request.json` | `group` (`worker` or `api`), `pattern` and `minutes` choose the lines; `"record": "<job id>"` adds that job's build record. Set it to `{ "note": "...", "skip": true }` when read |
 | `telemetry/export-request` | A dated line runs the play-data export now |
-| `variants/text-request` | One line per set: the set, the base bundle, the variant keys and a voice and density for each. The default models write each variant's text (`packages/pipeline/scripts/text-variants.ts`) and the run commits the replacement specs; its annotations name the models, the cost and each variant's word count. `@cap <dollars>` stops a set before the next style once its spend reaches the cap. Then fetch, build the set again and publish it ([`variants/README.md`](../variants/README.md)) |
+| `variants/text-request` | One line per set: the set, the base bundle, the keys of the specs to write and a voice and density for each. The default models write each text and the run commits the specs; its annotations name the models, the cost and the word counts. `@cap <dollars>` stops a set before the next style once its spend reaches the cap. Then fetch, build the set again and publish it ([`variants/README.md`](../variants/README.md)) |
 
 ## Secrets and settings
 
@@ -78,12 +76,12 @@ Two repository variables belong to the play-data export, not the stack: `PLAY_DA
 **The API goes first, then the site.** The API's request schemas are strict, so a newer site can send a field an older API refuses.
 
 1. Push to `main`. Wait for the AWS deploy and read `/api/health`: `"ok": true`, `"telemetry": true`, and `telemetryCounts` is there.
-2. Push `infra/ops-request.json` with `"republish": "all"` and `"republishMark": false`, in a push of its own. It checks every published game on the new build and publishes nothing. Read every line of the result (the job's log; annotations show only ten). A published game that fails holds the site back until the cause is known.
+2. Push `infra/ops-request.json` with `"republish": "all"` and `"republishMark": false`, in a push of its own. It checks every published game on the new build and publishes nothing. Read every line of the result, in the job's log. A published game that fails holds the site back until the cause is known.
 3. When a variant set is new or was built again: build it on the released tree and commit its `built/` folder ([`variants/README.md`](../variants/README.md)), then push `infra/ops-request.json` with `"publishVariants"` naming the sets. Read the dry run, then push again with `"publishVariantsApply": true`. A variant whose built file is missing or no longer matches its set is refused.
 4. Deploy the site: `scripts/deploy-vercel.sh` (`--preview` for a preview), with `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` set. It deploys a `git archive` export of `HEAD`, so commit first, and uploads it as one compressed archive: uploaded file by file, a release that changes a few hundred files is refused by Vercel's upload protection. If the AWS outputs changed, the site must be redeployed to pick them up.
 5. Prove the play-data path on the live site: the four steps of "Proving the live path" in [TELEMETRY.md](TELEMETRY.md#proving-the-live-path).
 
-Before the push: the replay gate after a change to the simulation, generator, checks, bots or balance (`scripts/replay-gate.sh`), and the browser flows after a change to the site, the player or the server (`scripts/flows.sh`).
+Before the push, run what the table "Checks before a release" in `CLAUDE.md` asks for.
 
 **Rolling back** runs the other way: the site first (Vercel's instant rollback, or deploy an older commit), then the API (revert on `main`, or dispatch `deploy-aws.yml` on a branch at the older commit). A rollback never touches data: bundles are immutable and spec changes are additive, and the bucket and table are kept on stack deletion.
 
@@ -107,7 +105,7 @@ gh api repos/{owner}/{repo}/check-runs/<job id>/annotations --jq '.[] | "\(.path
 gh api repos/{owner}/{repo}/actions/jobs/<job id>/logs | grep -E 'FAIL|×|Error' | head -40
 ```
 
-The deploy, ops, export and smoke workflows write their results as annotations, so the annotations call is usually enough.
+A job id is also its check-run id. The deploy, ops, export and smoke workflows write their results as annotations, at most ten notices a step; beyond that read the job's log.
 
 ## Logs and build records
 
@@ -118,13 +116,13 @@ The deploy, ops, export and smoke workflows write their results as annotations, 
 
 - Every finished game is published when its job finishes, through `publishVersion`. A failed job leaves no game, no listing and no reference card.
 - **Removing a game**: list its id under `deleteGames` in `infra/ops-request.json`. There is no unpublish button.
-- **Variant sets** are published and taken down through the same request file (`publishVariants`, `unpublishVariants`). Each variant is its own published game with a fixed id; publishing a rebuilt one makes its next version. The gallery's shelves and the home page leave variants out (`GET /api/games?variants=0`): the gallery lists each set once, below the shelves, with a link to its block on `/variants`. A variant has no reference card and no edit token, and is left out of `"republish": "all"`, the old-drafts back-fill, and the lessons and calibration pooled from play data. A set taken down keeps its records and files; `deleteGames` with the ids the take-down prints removes them.
+- **Variant sets** are published and taken down through the same request file (`publishVariants`, `unpublishVariants`). Each variant is its own published game with a fixed id; publishing a rebuilt one makes its next version. The gallery's shelves and the home page leave variants out (`GET /api/games?variants=0`): the gallery lists each set once, below the shelves, with a link to its block on `/variants`. A set taken down keeps its records and files; `deleteGames` with the ids the take-down prints removes them.
 - **Republishing** (`packages/server/scripts/republish.ts`, normally through the ops request): verifies a stored game again on the current build without a model call and, when asked, publishes what is proved as the next version. A game that is not proved is left exactly as it is. A republish never ships a harder number, and it keeps the simulation version the game holds unless `republishSim` names the game.
 - **Old drafts** stay private unless their creator publishes them or the owner asks for the back-fill (`packages/server/scripts/publish-drafts.ts`).
 
 ## Library files never change
 
-The deploy uploads `library/` to the CDN as immutable, and every published game carries its own copy of each picture's frame list. A file in `library/files.lock` never changes its bytes and never disappears; a redraw gets a new file name. To take a picture out of circulation: draw it again under a new name, add a row to `packages/runtime/src/assets/retired.ts`, deploy, then the owner may invalidate the old path at the CDN.
+The deploy uploads `library/` to the CDN as immutable, and every published game carries its own copy of each picture's frame list, so a redraw gets a new file name. To take a picture out of circulation: draw it again under a new name, add a row to `packages/runtime/src/assets/retired.ts`, deploy, then the owner may invalidate the old path at the CDN.
 
 ## Revisions
 
