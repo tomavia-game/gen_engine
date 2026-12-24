@@ -48,6 +48,8 @@ The rule: a change in `@gen/worldgen` or `@gen/sim` that would alter a stored ga
 | 3 | `GEN_SECRET_HOLLOW` | A `side_hub` secret is a hollow behind a breakable wall on a side of a chamber that has no doorway, with a step in front so a level shot reaches both halves (#311) | `packages/worldgen/src/side/hub.ts` |
 | 3 | `GEN_OWN_GATES` | In side view a gate stands only before the exit it belongs to: the free ways out of a stage or a hub's goal room come without passing another way's gate, and a locked door the player cannot open yet stands beside the path (#313) | `packages/worldgen/src/side/linear.ts`, `packages/worldgen/src/side/hub.ts` (exits) |
 | 3 | `GEN_OWN_SPOT` | What a hub or a linear stage places for the player to use (switches, chests, checkpoints, signs, people, spec objects) stands out of reach of every other such thing (#314) | `packages/worldgen/src/side/kit.ts` (`ownSpots`), read by `hub.ts` and `linear.ts` |
+| 3 | `GEN_SHUT_ROOMS` | A hub room that seals (boss, waves, ambush) has a door of its own in every doorway and a hatch over every ladder, open until the fight starts | `packages/worldgen/src/side/hub.ts` (`shutRooms`) |
+| 3 | `GEN_OWN_SHAFT` | The ladder to a hub's roof exit stands on floor with no other ladder shaft beside it | `packages/worldgen/src/side/hub.ts` (`ownShaft`) |
 
 `GEN_VERSION` is the newest number. Who writes the field:
 
@@ -67,6 +69,7 @@ To add a version: raise `GEN_VERSION`, add a named constant for the feature, rea
 | 2 | `SIM_BOSS_BODY` | A boss's body is not an attack: it hurts only while a pattern marked `body` strikes, after its tell, and a body dash's line covers it from its rear edge | `packages/sim/src/boss/helpers.ts` (`bodyRule`), read by `machine.ts` and the `charge` and `dash_combo` patterns; the bot reads the line in `packages/verify/src/dynamic/combat.ts` (`rearStart`) |
 | 3 | `SIM_ROOM_CLEARED` | A regional game signals `room_cleared` when the player clears a room that shut its doors, once per room in a game; compile gives a game of runs through `top_chambers` with upgrades the repeatable rule `upgrade_after_room` (room cleared, offer the draft), so the choice comes after every cleared room as well as on each level-up (#221). `SIM_VERSION` is still 2: new games get it once the version is raised | `packages/sim/src/rooms.ts` (the unseal loop), `packages/pipeline/src/compile/rooms.ts`; `text.draft_promise` (`packages/verify/src/loop-promises.ts`, `offersAfterRoom`) keeps a room promise in such a game |
 | 3 | `SIM_ESCAPE_ALIVE` | An escape stage passes only when the player loses the law alive and free: a knockout or an arrest during it fails the stage (Retry), and the retry puts back the stars it began with (#211). Written into new games once `SIM_VERSION` is raised to 3 | `packages/sim/src/open/missions/escape.ts` (`escapeAlive`), read by `objectives.ts`, `fails.ts`, `stages.ts` and `city/busted.ts`; the bot's drill counts the escape as failable (`packages/verify/src/dynamic/open/bot.ts`, `failable`) |
+| 4 | `SIM_BOSS_ROOM` | A side-view boss that has a room wakes when the player enters it, not at a distance through a floor or a wall | `packages/sim/src/boss/machine.ts` (the dormant state) |
 
 `SIM_VERSION` is the newest number. Who writes the field:
 

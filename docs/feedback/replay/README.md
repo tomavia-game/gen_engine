@@ -193,3 +193,7 @@ The change: the top-view bot does not cut the corner of a spike beside a free la
 | `museum-night`, seed 1025527966 | PASS, `inject.quest_stage` | PASS | Stage 3, played from where it begins, ran out of time on the spikes of the Grand Galleries. The bot now walks the free lane |
 
 The low, mid and high bots also played the 15 stored regional top-view games (the study's bundles and the top level of `smoke-results`) with the old and the new code, 45 runs: 37 won with both, no outcome changed, falls on spikes from 17 to 0. The 17 were `museum-night` (4, 5 and 5) and `pharaoh-tiles` (1 each). The other games play the same.
+
+## Round F, proving, stream F (side-view bot, hub rooms, `SIM_BOSS_ROOM`; against stream D's run on `a3a1412`): 55 unchanged, 0 fixed, 0 broken
+
+The change: the side-view bot counts ground before a platform, stays with the foes that shut a room, finishes long climbs and slides, and opens the way to a foe it hunts; hubs from generator version 3 have doors in their sealed rooms; from simulation version 4 a side-view boss with a room wakes when the player enters it. The versions do not touch a stored game. The bot changes can move how it plays one, and no stored verdict or code moved. The result is not kept as a baseline.

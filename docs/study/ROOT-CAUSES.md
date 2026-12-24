@@ -2027,3 +2027,42 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** `pushStep` takes the push block nearest to the one the plan names.
 - **Check:** `packages/verify/src/dynamic/two-plates.test.ts` (`museum-night`, world seed 5: stuck before, won after).
 - **Rule:** the code that carries a step out acts on the very thing the plan named, never on the first of its kind.
+
+### (no issue yet): a loose moving platform at floor level sent the test player back and forth for good
+
+- **Seen in:** the rebuilt `rooftop-post` with loose objects, round F: all 8 runs (two story variants, four world seeds) stopped in Washline Row; severity major; area verify
+- **Symptom:** "no progress for 90s; tested 20 jumps to a moving platform and none landed" while the bot stood on open floor.
+- **Root cause:** a loose `moving_platform` has no path in its placement, so the sim slides it four tiles along the floor, its top level with the ground. `SideNav.current()` asked about platforms before it asked about floors, so each time the platform passed under the bot's feet the bot counted as riding it and planned a new route. The route map also held the platform as standing still.
+- **Fix:** in `packages/verify/src/dynamic/nav-side.ts`, mapped ground under the body's centre wins over a platform at the same height, and a platform without a path gets the path the sim gives it.
+- **Check:** `packages/verify/src/dynamic/loose-platform.test.ts` (one place for the whole slide; two on the old code). All 8 runs of the rebuilt game are won.
+- **Rule:** what the bot stands on is decided by the ground first; something that only passes through that ground is not a place.
+- **Not covered:** the platform itself. A person sees a slab slide along inside the floor: harmless and of no use. Making it a lift (tried behind generator version 3) lost 4 of the 8 runs: the bot boards a lift and waits up to 12 s for each goal it cannot reach from there, and failed goals come back after 15 s, so it never gets off. The lift was left out; it needs `SideNav.ride` to give up first.
+
+### (no issue yet): a boss woke through the floor and held the player one storey below it
+
+- **Seen in:** the reconstruction of `derelict-nine` (Hollow Orbit) at generator version 3, world seed 2, Hydro Bay; severity critical (a person is trapped too); area sim
+- **Symptom:** the test player stood still on the floor below the Root Warden until the softlock limit.
+- **Root cause:** a dormant boss woke at `FEEL.bossWakeRange` in a straight line, walls and floors or not. The fight then keeps the player inside the arena's columns, and in side view that has no height: a player on the storey below stood between two walls nobody can see, under a boss nobody could reach.
+- **Fix:** simulation version 4 (`SIM_BOSS_ROOM`, `packages/sim/src/boss/machine.ts`): a side-view boss with a room of its own wakes when the player enters that room. Stored games keep the old rule.
+- **Check:** `packages/sim/src/boss/own-room.test.ts` (both rules).
+- **Rule:** a fight starts where it can be fought; what locks the player in is asked for the room, not for a distance.
+- **Not covered:** a top-view boss still wakes at a distance through a wall; its arena holds the player in both directions, so nobody is locked outside it.
+
+### (no issue yet): a hub's sealed rooms had no doors, and holes in their floors
+
+- **Seen in:** the same reconstruction, Hydro Bay and Docking Ring, all four world seeds; severity major; area worldgen
+- **Symptom:** the player ran against nothing at the edge of an ambush room; in the boss room they fell down the ladder shaft in the middle of the fight and could not come back up; beside the ladder to a roof exit a second shaft went down, and the bot fell into it over and over.
+- **Root cause:** `fillBeat` in `packages/worldgen/src/side/hub.ts` marked the room as sealed and placed no door, so only the sim's invisible clamp held the player, and that clamp has no height. Fight rooms could also merge into a wide hall. The shaft of a roof exit went to a fixed column, whatever ladder was already there.
+- **Fix:** generator version 3. `GEN_SHUT_ROOMS`: a door in every doorway of a room that seals and a hatch over every ladder, open until the fight starts; such a room never merges. `GEN_OWN_SHAFT`: the exit ladder takes the nearest column with solid floor around it.
+- **Check:** `packages/worldgen/src/side/hub.test.ts` (seeds 1 to 40; stored games byte for byte as before).
+- **Rule:** a room that locks shows its doors, and it locks every way out, up and down included.
+
+### (no issue yet): the test player gave up in a sealed room, on long climbs and on a hunt behind a door
+
+- **Seen in:** the same reconstruction, once the two faults above were gone; severity major; area verify
+- **Symptom:** four stalls. An ambusher still hidden kept a room shut and the bot walked against the edge; the last foe was a flyer out of reach and the bot turned to a foe outside; a 26-row ladder and a 13-row slide down a shaft "did not land"; a foe to defeat stood behind a door whose switch was next to the bot.
+- **Root cause:** `sealedIn` looked for a closed door and hub rooms had none; a foe fought for 8 s without effect is left alone for 20 s, and the search that then walks up to what keeps the room shut tried only the nearest foe and stood still once it was below one that hung in the air; a hop's trial ended after 260 ticks in the air or 300 on a ladder, still moving; `Brain.hunt` never read the gates the navigator reported when the foe was in the same region.
+- **Fix:** `packages/verify/src/dynamic/`: `bot.ts` reads `SimState.sealFoes`, tries each foe in the room, and climbs to the ledge nearest a flyer (`perchUnder` in `nav-side.ts`) and jumps and strikes from there (not in `side_linear` regions: it made the stored `oasis-keepers` easier to reach its boss in, and the balance pass then eased that boss less than published); a trial goes on while the body climbs or falls; `brain.ts` puts every hunt through `ensure`.
+- **Check:** `packages/verify/src/dynamic/sealed-room.test.ts`: on world seeds 1 to 4 the mid bot now gets from the start to the last region, where the old code stops in Hydro Bay on all four; one case each for the long ladder, the hanging foe and the hunt.
+- **Rule:** a time limit on a trial ends a hop that has stopped, not one that is still on its way.
+- **Not covered:** (1) a `defeat` stage counts only kills made after it begins, and enemies do not come back. On world seed 23758 the player kills both Bloom Brutes on the way to the Grav Boots, then is asked to defeat one, and the guide has no target. A person is stuck there too. (2) A flyer can hover out of reach of a hero whose aim is `facing` (shots go level). In the ladder's first run of this game the last Welder Drone of Cargo Shaft's ambush hangs 4 to 5 tiles above the highest ledge, at the edge of the hero's jump, and the room stays shut. (3) On world seed 7920 the bot and the Shield Drones of Med Lab hold each other off at a two-tile step, three tiles apart, until the softlock limit.

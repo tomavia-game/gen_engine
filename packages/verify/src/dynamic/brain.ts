@@ -206,7 +206,7 @@ export class Brain {
   private hunt(refs: string[], why: string, depth: number, area?: string): Task {
     const here = this.st.areaId;
     const live = this.st.entities.some((e) => e.kind === "enemy" && refs.includes(e.ref) && e.hp > 0);
-    if (live || area === here) return { kind: "hunt", area: here, refs, x: 0, y: 0, why };
+    if (live || area === here) return this.ensure({ kind: "hunt", area: here, refs, x: 0, y: 0, why }, depth);
     const pls = refs.flatMap((r) => this.host.know.placements(r, "enemy")).filter((p) => !area || p.area === area);
     const pl = this.nearest(pls);
     if (!pl) return { kind: "hunt", area: area ?? here, refs, x: 0, y: 0, why };
