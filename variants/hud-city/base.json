@@ -2,8 +2,8 @@
  "version": 1,
  "meta": {
   "title": "Saltmarrow After Dark",
-  "tagline": "One courier, one debt, one city that never sleeps.",
-  "synopsis": "Juno Vale owes the Nightjar Syndicate more than she will ever earn delivering parcels. Her old friend Rook has a plan: ten jobs across Saltmarrow that pay the debt by taking the Syndicate apart, ending at the top of the Nightjar Tower.",
+  "tagline": "Juno Vale owes a crime syndicate more than she can earn, and its collectors know where she sleeps.",
+  "synopsis": "Rook, her oldest friend, has ten jobs that will take the Nightjar Syndicate apart, down to Madame Orrin at the top of her tower.",
   "seed": 7307,
   "view": "top",
   "render": "3d",
@@ -16,7 +16,12 @@
    "guns",
    "crime",
    "police"
-  ]
+  ],
+  "text": {
+   "voice": "gruff",
+   "density": "lean",
+   "rules": 2
+  }
  },
  "brief": {
   "loop": "Take jobs from givers around the city, drive between districts, fight or flee when the Harbor Watch gives chase, and spend what you earn on guns and wheels.",
@@ -493,7 +498,7 @@
        "minion": ""
       }
      ],
-     "bark": "You drove all the way up here to pay me? How sweet."
+     "bark": "Your debt was never worth this."
     },
     {
      "untilHpPct": 25,
@@ -520,7 +525,7 @@
        "minion": "tower_guard"
       }
      ],
-     "bark": "Guards! Earn your wages!"
+     "bark": ""
     },
     {
      "untilHpPct": 0,
@@ -547,11 +552,11 @@
        "minion": ""
       }
      ],
-     "bark": "Then the whole tower comes down with us."
+     "bark": ""
     }
    ],
-   "intro": "The ledger, the gulls, my drivers. You have been busy, courier.",
-   "defeat": "Madame Orrin drops her cane. Down below, the city lights keep shining.",
+   "intro": "You watched my Thugs wreck your van. You still came up here.",
+   "defeat": "I lent you the money that kept you alive.",
    "drops": []
   }
  ],
@@ -568,7 +573,7 @@
     "voice": "Short sentences. Calls Juno 'kid'. Never swears.",
     "wants": "To see the Syndicate gone and Juno free of it."
    },
-   "dialogue": "",
+   "dialogue": "rook_tamsin_talk",
    "shop": [
     {
      "item": "racer_title",
@@ -581,34 +586,7 @@
    ],
    "region": "old_quarter",
    "at": "rooks_garage",
-   "barks": [
-    {
-     "if": [
-      {
-       "test": "quest",
-       "ref": "m1_wheels",
-       "op": "inactive",
-       "n": 0
-      }
-     ],
-     "text": "Kid! Over here. I have work for you."
-    },
-    {
-     "if": [
-      {
-       "test": "act",
-       "ref": "",
-       "op": "ge",
-       "n": 3
-      }
-     ],
-     "text": "Almost there, kid. Then we both sleep."
-    },
-    {
-     "if": [],
-     "text": "Keep your head down, kid."
-    }
-   ]
+   "barks": []
   },
   {
    "id": "dix_halloran",
@@ -659,12 +637,7 @@
    ],
    "region": "old_quarter",
    "at": "dix_armory",
-   "barks": [
-    {
-     "if": [],
-     "text": "Every gun a beauty, courier. Vests too!"
-    }
-   ]
+   "barks": []
   },
   {
    "id": "captain_marrow",
@@ -683,23 +656,7 @@
    "region": "harbor_row",
    "at": "gull_hall",
    "faction": "brass_gulls",
-   "barks": [
-    {
-     "if": [
-      {
-       "test": "quest",
-       "ref": "m4_witness",
-       "op": "done",
-       "n": 0
-      }
-     ],
-     "text": "Good work with the girl, deckhand."
-    },
-    {
-     "if": [],
-     "text": "Mind your step on my docks."
-    }
-   ]
+   "barks": []
   },
   {
    "id": "ines_larkspur",
@@ -713,27 +670,11 @@
     "voice": "Quick, worried, honest.",
     "wants": "To tell Captain Marrow what she saw and live to see morning."
    },
-   "dialogue": "",
+   "dialogue": "ines_larkspur_talk",
    "shop": [],
    "region": "palm_heights",
    "at": "larkspur_house",
-   "barks": [
-    {
-     "if": [
-      {
-       "test": "quest",
-       "ref": "m4_witness",
-       "op": "done",
-       "n": 0
-      }
-     ],
-     "text": "Thanks for getting me out alive."
-    },
-    {
-     "if": [],
-     "text": "I keep checking the windows."
-    }
-   ]
+   "barks": []
   },
   {
    "id": "benny_quill",
@@ -747,16 +688,11 @@
     "voice": "Reads times out loud, to the second.",
     "wants": "Every parcel on time."
    },
-   "dialogue": "",
+   "dialogue": "benny_quill_talk",
    "shop": [],
    "region": "old_quarter",
    "at": "courier_depot",
-   "barks": [
-    {
-     "if": [],
-     "text": "Three minutes forty. You are late again, Juno."
-    }
-   ]
+   "barks": []
   },
   {
    "id": "vesper_kade",
@@ -775,12 +711,7 @@
    "region": "glass_mile",
    "at": "velvet_room",
    "faction": "nightjar",
-   "barks": [
-    {
-     "if": [],
-     "text": "Run along, courier. The Mile is ours."
-    }
-   ]
+   "barks": []
   }
  ],
  "items": [
@@ -802,7 +733,7 @@
    "look": {
     "tags": "white first aid box with a red cross"
    },
-   "desc": "Carry it and use it when you are hurt.",
+   "desc": "Restores 50% of your health.",
    "ref": "",
    "n": 50
   },
@@ -813,7 +744,7 @@
    "look": {
     "tags": "compact black pistol"
    },
-   "desc": "Adds the pistol to your weapon wheel.",
+   "desc": "",
    "ref": "pistol",
    "n": 0
   },
@@ -824,7 +755,7 @@
    "look": {
     "tags": "small boxy machine pistol"
    },
-   "desc": "Fires while you hold attack.",
+   "desc": "",
    "ref": "smg",
    "n": 0
   },
@@ -835,7 +766,7 @@
    "look": {
     "tags": "pump shotgun"
    },
-   "desc": "Five pellets, short range.",
+   "desc": "",
    "ref": "shotgun",
    "n": 0
   },
@@ -846,7 +777,7 @@
    "look": {
     "tags": "wooden baseball bat"
    },
-   "desc": "Adds the bat to your weapon wheel. Hits harder than fists.",
+   "desc": "Hits harder than fists.",
    "ref": "bat",
    "n": 0
   },
@@ -857,7 +788,7 @@
    "look": {
     "tags": "small box of pistol bullets"
    },
-   "desc": "",
+   "desc": "Loads the Pistol.",
    "ref": "pistol",
    "n": 2
   },
@@ -868,7 +799,7 @@
    "look": {
     "tags": "long magazine of bullets"
    },
-   "desc": "",
+   "desc": "Loads the Machine Pistol.",
    "ref": "smg",
    "n": 3
   },
@@ -879,7 +810,7 @@
    "look": {
     "tags": "red shotgun shells"
    },
-   "desc": "",
+   "desc": "Loads the Shotgun.",
    "ref": "shotgun",
    "n": 1
   },
@@ -890,7 +821,7 @@
    "look": {
     "tags": "glass bottle with a rag"
    },
-   "desc": "",
+   "desc": "Loads the Firebomb.",
    "ref": "firebomb",
    "n": 1
   },
@@ -901,7 +832,7 @@
    "look": {
     "tags": "car keys on a red racing key ring"
    },
-   "desc": "The Street Racer is yours. Rook parks it outside the garage.",
+   "desc": "",
    "ref": "street_racer",
    "n": 0
   },
@@ -934,7 +865,7 @@
    "look": {
     "tags": "brown folder stamped with the Harbor Watch seal"
    },
-   "desc": "The Watch's own list of Syndicate bribes. Bring it to Rook.",
+   "desc": "The Watch's own list of Syndicate bribes.",
    "ref": "",
    "n": 0
   },
@@ -945,7 +876,7 @@
    "look": {
     "tags": "black kevlar vest with velcro straps"
    },
-   "desc": "Wear it to take hits before your health does. Buy a new one when it is shot through.",
+   "desc": "Takes some of the damage for you until it wears out.",
    "ref": "",
    "n": 2
   },
@@ -956,7 +887,7 @@
    "look": {
     "tags": "small gold die with red pips"
    },
-   "desc": "A gold die from the old casino. Find them all around the city.",
+   "desc": "A gold die from the old casino.",
    "ref": "",
    "n": 0
   },
@@ -967,7 +898,7 @@
    "look": {
     "tags": "crumpled typed memo on Harbor Watch paper"
    },
-   "desc": "To all units: cars of Vesper Kade are not to be stopped. Orders from the top.",
+   "desc": "Do not stop Vesper Kade's cars. Anyone who does answers to the top.",
    "ref": "read_watch_memo",
    "n": 0
   },
@@ -978,7 +909,7 @@
    "look": {
     "tags": "purple envelope sealed with wax"
    },
-   "desc": "Vesper, the tower runs on the relays in the Cinder Yards. Keep the Gulls away from them. O.",
+   "desc": "Vesper, keep the Gulls away from the Cinder Yards relays. If they go, the tower goes dark. O.",
    "ref": "read_orrin_letter",
    "n": 0
   }
@@ -1528,8 +1459,8 @@
  "quests": [
   {
    "id": "m1_wheels",
-   "title": "Wheels of Your Own",
-   "desc": "Steal the courier van parked at Pier Four in Harbor Row and drive it back to Rook's Garage. Rook pays you, gives you a pistol and teaches you to sneak past the Harbor Watch.",
+   "title": "Steal the Courier Van",
+   "desc": "Rook wants a van he can hide in his garage.",
    "main": true,
    "auto": false,
    "stages": [
@@ -1581,13 +1512,6 @@
      "n": 0,
      "at": "",
      "text": ""
-    },
-    {
-     "do": "call",
-     "ref": "rook_tamsin",
-     "n": 0,
-     "at": "",
-     "text": "Nice driving, kid. Keep the pistol. Hold Sneak near the Watch and they will not hear you."
     }
    ],
    "next": "",
@@ -1605,7 +1529,7 @@
   {
    "id": "m2_hot_cargo",
    "title": "Hot Cargo",
-   "desc": "Pick up a Brass Gull crate at Pier Four, lose the Harbor Watch, and bring the crate to Rook. Pays well and earns the Gulls' trust.",
+   "desc": "The Brass Gulls lost a crate, and the Watch is crawling over the piers.",
    "main": true,
    "auto": false,
    "stages": [
@@ -1644,13 +1568,6 @@
        "n": 2,
        "at": "",
        "text": ""
-      },
-      {
-       "do": "call",
-       "ref": "rook_tamsin",
-       "n": 0,
-       "at": "",
-       "text": "The Watch saw the crate. Lose them before you come back to me."
       }
      ]
     },
@@ -1691,8 +1608,8 @@
   },
   {
    "id": "m2b_loft",
-   "title": "A Place of Your Own",
-   "desc": "Drive one fare for Gull Cabs in the Old Quarter, then buy the Quay Loft next to it. The loft becomes your safehouse and pays rent every day.",
+   "title": "Rent a Loft on the Quay",
+   "desc": "Orrin's Thugs came to your loft whenever a parcel ran late.",
    "main": true,
    "auto": false,
    "stages": [
@@ -1723,7 +1640,7 @@
      "ref": "benny_quill",
      "n": 0,
      "at": "",
-     "text": "Juno, Rook says you have your own place now. After his next job, find me at the Courier Depot and ask me along."
+     "text": "Rook says they can't walk into your loft now. Good."
     }
    ],
    "next": "",
@@ -1747,7 +1664,7 @@
   {
    "id": "m3_runner",
    "title": "Paper Trail",
-   "desc": "A Syndicate runner is carrying their ledger out of Glass Plaza. Chase the black coupe and wreck it before it reaches Lighthouse Point, then take the ledger to Rook.",
+   "desc": "A Syndicate Runner is carrying the ledger away from the city.",
    "main": true,
    "auto": false,
    "stages": [
@@ -1781,7 +1698,7 @@
        "ref": "vesper_kade",
        "n": 0,
        "at": "",
-       "text": "That ledger belongs to Madame Orrin, courier. Touch it and you are finished in this city."
+       "text": "You stole from me, courier. Do you think the Thugs will forget that?"
       }
      ],
      "fail": [
@@ -1813,15 +1730,7 @@
      "then": []
     }
    ],
-   "rewards": [
-    {
-     "do": "call",
-     "ref": "rook_tamsin",
-     "n": 0,
-     "at": "",
-     "text": "The ledger names Vesper Kade. She keeps the Syndicate's money. Come by the garage."
-    }
-   ],
+   "rewards": [],
    "next": "",
    "mission": {
     "kind": "story",
@@ -1848,7 +1757,7 @@
   {
    "id": "m3b_bagman",
    "title": "Follow the Money",
-   "desc": "Follow Vesper Kade from the Velvet Room on the Glass Mile to Palm Gazebo without being seen, then find one of the Syndicate's hidden cash stashes. Pays in cash.",
+   "desc": "Vesper Kade keeps Madame Orrin's money, and nobody outside the Syndicate knows where she hides it.",
    "main": true,
    "auto": false,
    "stages": [
@@ -1863,7 +1772,7 @@
      "then": []
     },
     {
-     "text": "Find a hidden Syndicate stash",
+     "text": "Find a hidden stash",
      "objective": {
       "type": "discover",
       "ref": "secret",
@@ -1871,15 +1780,7 @@
       "n": 1
      },
      "then": [],
-     "begin": [
-      {
-       "do": "call",
-       "ref": "rook_tamsin",
-       "n": 0,
-       "at": "",
-       "text": "She stashes cash all over town, kid. Roofs, back rooms, alleys. Find one."
-      }
-     ]
+     "begin": []
     }
    ],
    "rewards": [],
@@ -1904,7 +1805,7 @@
   {
    "id": "m3c_file",
    "title": "The Bribe File",
-   "desc": "The Harbor Watch keeps a file of Syndicate bribes at the Watch Station on the Glass Mile. Take it without being seen and bring it to Rook. Pays well.",
+   "desc": "The Watch took Syndicate money to bury a dead dockhand's case.",
    "main": true,
    "auto": false,
    "stages": [
@@ -1934,13 +1835,6 @@
        "n": 0,
        "at": "watch_station",
        "text": ""
-      },
-      {
-       "do": "call",
-       "ref": "rook_tamsin",
-       "n": 0,
-       "at": "",
-       "text": "The Watch walks that block. Hold Sneak and keep out of their sight."
       }
      ],
      "fail": [
@@ -1984,7 +1878,7 @@
   {
    "id": "m4_witness",
    "title": "The Witness",
-   "desc": "Ines Larkspur saw where the Syndicate hides its power. Walk her from her house in Palm Heights to Gull Hall in Harbor Row and keep her alive. The Gulls lower the Cinder Gate bridge for you.",
+   "desc": "Ines Larkspur saw a dead dockhand loaded onto a Syndicate Runner.",
    "main": true,
    "auto": false,
    "stages": [
@@ -2032,13 +1926,6 @@
      "n": 0,
      "at": "",
      "text": ""
-    },
-    {
-     "do": "call",
-     "ref": "captain_marrow",
-     "n": 0,
-     "at": "",
-     "text": "Ines told us everything, deckhand. The Cinder Gate bridge is down. Come and see me at Gull Hall."
     }
    ],
    "next": "",
@@ -2067,7 +1954,7 @@
   {
    "id": "m5_relays",
    "title": "Cut the Wires",
-   "desc": "Cross the Cinder Gate bridge and smash the three relay boxes in the Relay Yard before the guards reset them, then shake off the Watch. That opens the Nightjar Tower.",
+   "desc": "Captain Marrow wants the tower's power cut at its source.",
    "main": true,
    "auto": false,
    "stages": [
@@ -2080,15 +1967,7 @@
       "n": 3
      },
      "then": [],
-     "begin": [
-      {
-       "do": "call",
-       "ref": "vesper_kade",
-       "n": 0,
-       "at": "",
-       "text": "Those relays keep the tower lit, courier. Break one and I will come for you myself."
-      }
-     ],
+     "begin": [],
      "timer": 2
     },
     {
@@ -2150,7 +2029,7 @@
   {
    "id": "m5b_ledger",
    "title": "The Ledger's Price",
-   "desc": "Captain Marrow wants Rook's copy of the ledger. Decide at Gull Hall who gets it, follow Vesper Kade's car to Pier Four, then defeat the three Nightjar Shooters waiting there.",
+   "desc": "Marrow wants the ledger, and Vesper Kade's Shooters are in the way.",
    "main": true,
    "auto": false,
    "stages": [
@@ -2180,13 +2059,6 @@
        "n": 1,
        "at": "velvet_room",
        "text": ""
-      },
-      {
-       "do": "call",
-       "ref": "captain_marrow",
-       "n": 0,
-       "at": "",
-       "text": "Vesper Kade just left the Velvet Room in her black coupe. Follow her car, and stay out of her mirrors."
       }
      ]
     },
@@ -2206,13 +2078,6 @@
        "n": 3,
        "at": "pier_four",
        "text": ""
-      },
-      {
-       "do": "call",
-       "ref": "vesper_kade",
-       "n": 0,
-       "at": "",
-       "text": "You picked a side, courier. My shooters are waiting at Pier Four."
       }
      ]
     }
@@ -2239,7 +2104,7 @@
   {
    "id": "m6_finale",
    "title": "The Glass Queen",
-   "desc": "Go into the Nightjar Tower from the Glass Mile and defeat Madame Orrin in the penthouse. Your debt dies with her Syndicate.",
+   "desc": "Madame Orrin holds your debt.",
    "main": true,
    "auto": false,
    "stages": [
@@ -2252,15 +2117,7 @@
       "n": 1
      },
      "then": [],
-     "begin": [
-      {
-       "do": "call",
-       "ref": "rook_tamsin",
-       "n": 0,
-       "at": "",
-       "text": "The tower door is open, kid. Orrin is in the penthouse. Go and finish it."
-      }
-     ]
+     "begin": []
     },
     {
      "text": "Defeat Madame Orrin",
@@ -2295,7 +2152,7 @@
   {
    "id": "a_harbor_sprint",
    "title": "Harbor Sprint",
-   "desc": "Race a borrowed Street Racer from the start line in Harbor Row through six checkpoints to Lighthouse Point before the clock runs out. Pays cash every time you win.",
+   "desc": "",
    "main": false,
    "auto": false,
    "stages": [
@@ -2348,7 +2205,7 @@
   {
    "id": "a_courier_rounds",
    "title": "Courier Rounds",
-   "desc": "Benny at the Courier Depot needs two parcels driven across town on the clock: first to Palm Gazebo, then to Glass Plaza. Pays cash every round.",
+   "desc": "",
    "main": false,
    "auto": false,
    "stages": [
@@ -2410,7 +2267,7 @@
   {
    "id": "a_turf",
    "title": "Turf Trouble",
-   "desc": "Captain Marrow wants the Syndicate off the Glass Mile corners. Defeat five Nightjar Thugs on the Glass Mile. The Gulls pay you and like you more.",
+   "desc": "",
    "main": false,
    "auto": false,
    "stages": [
@@ -2466,7 +2323,7 @@
     {
      "id": "hello",
      "who": "dix_halloran",
-     "text": "Welcome back, courier. A bat for the budget, pistols, shells, a machine pistol if you have the chits, and vests that stop a bullet. Every one a beauty.",
+     "text": "Pay first. I don't carry people who can't.",
      "emote": "happy",
      "next": "end",
      "choices": [],
@@ -2501,6 +2358,17 @@
      ]
     },
     {
+     "node": "later_hello",
+     "if": [
+      {
+       "test": "flag",
+       "ref": "told_captain_marrow",
+       "op": "is",
+       "n": 0
+      }
+     ]
+    },
+    {
      "node": "hello",
      "if": []
     }
@@ -2509,16 +2377,16 @@
     {
      "id": "hello",
      "who": "captain_marrow",
-     "text": "The Syndicate squeezes my docks, deckhand. Help the Gulls and the Gulls help you.",
+     "text": "The Syndicate's Shooters are bleeding my piers. I've lost crates and men, and I want it stopped.",
      "emote": "neutral",
-     "next": "end",
+     "next": "tip",
      "choices": [],
      "do": []
     },
     {
      "id": "deal",
      "who": "captain_marrow",
-     "text": "Rook kept a copy of that ledger. Give it to the Gulls and the harbor is ours when Orrin falls. Or send it to the papers and nobody owns the harbor. Your choice, deckhand.",
+     "text": "Rook kept a copy of the ledger. Does it go to the Gulls, or to the papers?",
      "emote": "thinking",
      "next": "end",
      "choices": [
@@ -2556,7 +2424,7 @@
     {
      "id": "gulls",
      "who": "captain_marrow",
-     "text": "Then the docks are yours as much as mine. Vesper will send Nightjar Shooters from The Glass Mile for it. Meet them at Pier Four.",
+     "text": "Then the harbor will owe you. Vesper will send Shooters for it. Meet them at Pier Four.",
      "emote": "happy",
      "next": "end",
      "choices": [],
@@ -2565,7 +2433,187 @@
     {
      "id": "press",
      "who": "captain_marrow",
-     "text": "Honest to the end. I respect it. Vesper will send Nightjar Shooters from The Glass Mile for it. Meet them at Pier Four.",
+     "text": "The papers, then. You're a fool, but an honest one. Vesper will send Shooters for it.",
+     "emote": "neutral",
+     "next": "end",
+     "choices": [],
+     "do": []
+    },
+    {
+     "id": "tip",
+     "who": "captain_marrow",
+     "text": "Shooters stay back and fire. Keep moving sideways and get close.",
+     "emote": "neutral",
+     "next": "end",
+     "choices": [],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "told_captain_marrow",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ]
+    },
+    {
+     "id": "later_hello",
+     "who": "captain_marrow",
+     "text": "I've said what I had to say, so let me work.",
+     "emote": "neutral",
+     "next": "end",
+     "choices": [],
+     "do": []
+    }
+   ]
+  },
+  {
+   "id": "rook_tamsin_talk",
+   "starts": [
+    {
+     "node": "later_hello",
+     "if": [
+      {
+       "test": "flag",
+       "ref": "told_rook_tamsin",
+       "op": "is",
+       "n": 0
+      }
+     ]
+    },
+    {
+     "node": "hello",
+     "if": []
+    }
+   ],
+   "nodes": [
+    {
+     "id": "hello",
+     "who": "rook_tamsin",
+     "text": "You look terrible, Juno. Good. Sit down and listen.",
+     "emote": "neutral",
+     "next": "tip",
+     "choices": [],
+     "do": []
+    },
+    {
+     "id": "tip",
+     "who": "rook_tamsin",
+     "text": "Thugs charge. Step back, then hit them.",
+     "emote": "neutral",
+     "next": "end",
+     "choices": [],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "told_rook_tamsin",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ]
+    },
+    {
+     "id": "later_hello",
+     "who": "rook_tamsin",
+     "text": "Dix sells guns two doors down, and you'll want one before the tower.",
+     "emote": "neutral",
+     "next": "end",
+     "choices": [],
+     "do": []
+    }
+   ]
+  },
+  {
+   "id": "ines_larkspur_talk",
+   "starts": [
+    {
+     "node": "visit_m4_witness",
+     "if": [
+      {
+       "test": "quest",
+       "ref": "m4_witness",
+       "op": "active",
+       "n": 0
+      }
+     ]
+    },
+    {
+     "node": "hello",
+     "if": []
+    }
+   ],
+   "nodes": [
+    {
+     "id": "hello",
+     "who": "ines_larkspur",
+     "text": "If Rook didn't send you, you can leave before somebody sees you standing at my door.",
+     "emote": "neutral",
+     "next": "end",
+     "choices": [],
+     "do": []
+    },
+    {
+     "id": "visit_m4_witness",
+     "who": "ines_larkspur",
+     "text": "I'll follow you anywhere, once you tell me where you're taking me.",
+     "emote": "neutral",
+     "next": "end",
+     "choices": [],
+     "do": []
+    }
+   ]
+  },
+  {
+   "id": "benny_quill_talk",
+   "starts": [
+    {
+     "node": "later_hello",
+     "if": [
+      {
+       "test": "flag",
+       "ref": "told_benny_quill",
+       "op": "is",
+       "n": 0
+      }
+     ]
+    },
+    {
+     "node": "hello",
+     "if": []
+    }
+   ],
+   "nodes": [
+    {
+     "id": "hello",
+     "who": "benny_quill",
+     "text": "Sorry, but Orrin's Thugs wrecked the depot's last van this morning.",
+     "emote": "neutral",
+     "next": "tip",
+     "choices": [],
+     "do": []
+    },
+    {
+     "id": "tip",
+     "who": "benny_quill",
+     "text": "Thugs run straight at you, so give ground and swing as they arrive.",
+     "emote": "neutral",
+     "next": "end",
+     "choices": [],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "told_benny_quill",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ]
+    },
+    {
+     "id": "later_hello",
+     "who": "benny_quill",
+     "text": "They come back every week. The depot has nothing left for them to take.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
@@ -2575,23 +2623,6 @@
   }
  ],
  "rules": [
-  {
-   "id": "drive_hint",
-   "on": "vehicle_entered",
-   "ref": "",
-   "n": 0,
-   "if": [],
-   "do": [
-    {
-     "do": "hint",
-     "ref": "",
-     "n": 0,
-     "at": "",
-     "text": "Steer with {move}. Hold {dash} to brake hard and drift. {interact} gets you out."
-    }
-   ],
-   "once": true
-  },
   {
    "id": "wanted_hint",
    "on": "wanted_changed",
@@ -2604,41 +2635,7 @@
      "ref": "",
      "n": 0,
      "at": "",
-     "text": "The Harbor Watch is after you. Break line of sight and leave the search circle until the stars fade."
-    }
-   ],
-   "once": true
-  },
-  {
-   "id": "act_two_call",
-   "on": "act_began",
-   "ref": "",
-   "n": 2,
-   "if": [],
-   "do": [
-    {
-     "do": "call",
-     "ref": "vesper_kade",
-     "n": 0,
-     "at": "",
-     "text": "So you are the courier who owes us. Madame Orrin is patient. I am not."
-    }
-   ],
-   "once": true
-  },
-  {
-   "id": "loft_hint",
-   "on": "property_bought",
-   "ref": "quay_loft",
-   "n": 0,
-   "if": [],
-   "do": [
-    {
-     "do": "hint",
-     "ref": "",
-     "n": 0,
-     "at": "",
-     "text": "The Quay Loft is your safehouse now: you wake up there, and it heals you and saves the game each time you visit."
+     "text": "Get out of sight and leave the search circle."
     }
    ],
    "once": true
@@ -2903,11 +2900,7 @@
     "tags": "office worker in a grey suit carrying a coffee"
    },
    "regions": [],
-   "lines": [
-    "Rents went up again.",
-    "The trams are late.",
-    "Do not park on the Glass Mile. They tow."
-   ],
+   "lines": [],
    "nerve": "call"
   },
   {
@@ -2920,11 +2913,7 @@
     "harbor_row",
     "cinder_yards"
    ],
-   "lines": [
-    "Harbor Row smells of fish and diesel.",
-    "The Gulls run the yard now.",
-    "Pier Four is where the money moves."
-   ],
+   "lines": [],
    "nerve": "fight"
   },
   {
@@ -2937,11 +2926,7 @@
     "old_quarter",
     "glass_mile"
    ],
-   "lines": [
-    "Which way is the Glass Mile?",
-    "Lovely view from the heights.",
-    "Is that tower always lit purple?"
-   ],
+   "lines": [],
    "nerve": "flee"
   },
   {
@@ -2954,11 +2939,7 @@
     "palm_heights",
     "old_quarter"
    ],
-   "lines": [
-    "Mind the traffic on the quay.",
-    "Nice evening for a run.",
-    "Palm Heights is quiet. I like it."
-   ],
+   "lines": [],
    "nerve": "flee"
   }
  ],
@@ -3105,22 +3086,22 @@
    "acts": [
     {
      "title": "Small Jobs",
-     "intro": "Juno owes the Nightjar Syndicate. Rook's small jobs in the Old Quarter are the first way out."
+     "intro": ""
     },
     {
-     "title": "Who Keeps the Money",
-     "intro": "The Syndicate knows your name now. Find out who keeps its money and what the Watch knows."
+     "title": "Bought Badges",
+     "intro": "Vesper Kade keeps the Syndicate's money, and the Watch takes it."
     },
     {
      "title": "The Tower",
-     "intro": "Cut the tower's power, pick a side, and end Madame Orrin's hold on the city."
+     "intro": ""
     }
    ],
    "endings": [
     {
      "id": "gulls",
      "title": "Queen of the Docks",
-     "text": "You gave the ledger to Captain Marrow. The Brass Gulls run the harbor now, and they keep a seat at their table for you.",
+     "text": "Captain Marrow has set a chair for Juno at her table in Gull Hall.",
      "if": [
       {
        "test": "flag",
@@ -3133,7 +3114,7 @@
     {
      "id": "press",
      "title": "Front Page",
-     "text": "You sent the ledger to the papers. Half the Glass Mile is in court, and nobody owns Saltmarrow tonight. Not even you.",
+     "text": "Juno reads the ledger's names in the morning papers, and the Watch is arresting half the Glass Mile.",
      "if": [
       {
        "test": "flag",
@@ -3146,7 +3127,7 @@
     {
      "id": "free",
      "title": "Free and Clear",
-     "text": "The Syndicate is finished and Juno's debt with it. Saltmarrow is still loud, still bright, and finally hers.",
+     "text": "Juno walks out of the Nightjar Tower with no debt and no one waiting.",
      "if": []
     }
    ],
@@ -3162,18 +3143,17 @@
   "kind": "quest",
   "ref": "m6_finale",
   "n": 0,
-  "text": "The Syndicate is finished and Juno's debt with it. Saltmarrow is still loud, still bright, and finally hers."
+  "text": "Juno walks out of the Nightjar Tower with no debt and no one waiting."
  },
  "lose": {
   "death": "respawn",
   "timeLimit": 0,
-  "text": "You wake up at the clinic, a little lighter in the wallet."
+  "text": "You wake up in the clinic with your pockets empty."
  },
  "text": {
-  "goal": "Run Rook's jobs across Saltmarrow, break the Nightjar Syndicate and defeat Madame Orrin at the top of the Nightjar Tower.",
+  "goal": "Defeat Madame Orrin in the Nightjar Tower and end the Syndicate's hold on Saltmarrow.",
   "intro": [
-   "Saltmarrow never sleeps, and neither does what Juno Vale owes the Nightjar Syndicate.",
-   "Rook says ten jobs will settle it. Start at his garage in the Old Quarter."
+   "Madame Orrin's Thugs wrecked your van outside the depot, and the Watch just stood there."
   ],
   "hints": [
    {
@@ -3182,7 +3162,7 @@
    },
    {
     "about": "interact",
-    "text": "Press {interact} near a car to get in, or near a marker to take a job."
+    "text": "Talk to people, read signs and open chests."
    },
    {
     "about": "attack",
