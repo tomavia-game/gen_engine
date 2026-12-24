@@ -25,15 +25,34 @@ export default async function VariantsPage() {
         </p>
       </header>
 
+      {sets.length > 1 ? (
+        <nav className={styles.index} aria-label="Sets on this page" data-testid="variant-index">
+          <ul className={styles.indexList}>
+            {sets.map((set) => (
+              <li key={set.set}>
+                <a href={`#set-${set.set}`} className={styles.indexLink}>
+                  <span className={styles.tag}>{set.tag}</span>
+                  <span className={styles.indexName}>{set.name}</span>
+                  <span className={styles.indexCount}>
+                    {set.games.length}
+                    <span className="visually-hidden"> versions</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
+
       {sets.length > 0 ? (
         sets.map((set) => (
-          <section key={set.set} className={styles.set} aria-labelledby={`set-${set.set}`} data-testid="variant-set" data-set={set.set}>
+          <section key={set.set} id={`set-${set.set}`} className={styles.set} aria-labelledby={`set-${set.set}-q`} data-testid="variant-set" data-set={set.set}>
             <div className={styles.setHead}>
               <p className={styles.setId}>
                 <span className={styles.tag}>{set.tag}</span>
                 <code className={styles.code}>{set.set}</code>
               </p>
-              <h2 id={`set-${set.set}`} className={styles.question}>
+              <h2 id={`set-${set.set}-q`} className={styles.question}>
                 {set.question}
               </h2>
               <p className={styles.setName}>{set.name}</p>

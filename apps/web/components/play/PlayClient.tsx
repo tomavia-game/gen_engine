@@ -295,7 +295,7 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
           <span className={styles.barName}>{game.title}</span>
           {game.variant ? (
             <nav className={styles.variantNav} aria-label={`Versions of ${game.variant.name}`} data-testid="variant-nav">
-              <Link href="/variants" className={styles.variantTag} title={game.variant.question} data-testid="variant-tag">
+              <Link href={`/variants#set-${game.variant.set}`} className={styles.variantTag} title={game.variant.question} data-testid="variant-tag">
                 Variant
               </Link>
               {(siblings ?? []).map((s) =>

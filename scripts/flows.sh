@@ -20,7 +20,7 @@ out="${FLOWS_OUT:-${TMPDIR:-/tmp}/gen-flows}"
 base="${FLOWS_BASE:-http://localhost:$port}"
 
 FLOWS=(
-  "gallery|node apps/web/scripts/auto-gallery-check.mjs --base {base} --out {out}/gallery"
+  "gallery|node apps/web/scripts/auto-gallery-check.mjs --base {base} --out {out}/gallery --data {out}/data"
   "revise|node apps/web/scripts/revise-flow.mjs --base {base} --out {out}/revise"
   "evals|node apps/web/scripts/evals-check.mjs --base {base} --out {out}/evals"
   "state|node packages/runtime/scripts/state-flow.mjs --base {base} --out {out}/state"

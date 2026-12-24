@@ -60,9 +60,10 @@ The patched spec must parse (`parseSpec`), and every field a patch sets must sti
 
 ## What a published variant is
 
-- Its own game in the gallery, titled `<title> · <tag> <key> · <label>` (`Saltmarrow · HUD B · Tactical`), with a Variant mark on its card and its play page, and a picture that shows the tag and key.
+- Its own published game with its own play page, titled `<title> · <tag> <key> · <label>` (`Saltmarrow · HUD B · Tactical`), with a Variant mark on its play page and a picture that shows the tag and key.
+- Not on the gallery's shelves or the home page. The gallery lists each set once, below the shelves, with a link to the set's block on `/variants`.
 - Its game id is derived from the set's id and the key, so it never changes (`variants list` prints it). Publishing a rebuilt variant makes the next version of the same game; publishing the same build again changes nothing; a new label, note or question updates the game without a new version.
-- Listed on `/variants`, one block per set with the question, the variants in key order.
+- Listed on `/variants`, one block per set with the question, the variants in key order. The page starts with an index of the sets.
 - Never a reference for later games: no reference card is stored or back-filled for it, and its names are not on the list of taken names.
 - Left out of the check of every published game (`"republish": "all"`) and of the old-drafts back-fill. Its proof is its set's build.
 - Play telemetry records it like any game and writes its own file under `telemetry/games/`. The lessons and the calibration pooled from all games leave it out.

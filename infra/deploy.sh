@@ -13,9 +13,13 @@
 #                REVISIONS ("0" switches revising games off)
 #                SUBQ_API_KEY: the SubQ key that switches the "savant" model choice on
 #                SUBQ_OFF=1:   clear the stored SubQ key (switches Savant off)
+#                REQUIRE_ACCESS_CODE=1: refuse to create a stack without CREATE_ACCESS_CODE
 # Parameters left unset keep their current stack value (or the template default). An unset
 # SUBQ_API_KEY keeps the stored key; SUBQ_OFF=1 clears it. The deploy workflow sets SUBQ_OFF=1
 # whenever the repository secret is absent, so in CI Savant is on exactly when the secret exists.
+# An unset CREATE_ACCESS_CODE keeps the code the stack has. A stack that does not exist yet has
+# none, so anyone could create games: the deploy workflow sets REQUIRE_ACCESS_CODE=1, which stops
+# such a deploy before anything is created.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -34,6 +38,27 @@ done
 
 ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
 ARTIFACT_BUCKET="${ARTIFACT_BUCKET:-gen-engine-artifacts-${ACCOUNT_ID}-${AWS_REGION}}"
+
+# `cloudformation deploy` reuses a parameter's previous value only on a stack it updates:
+# one that exists, is past REVIEW_IN_PROGRESS and already has the parameter.
+stack_keeps() { # <ParameterKey>
+  aws cloudformation describe-stacks --stack-name "$STACK_NAME" --output json 2>/dev/null \
+    | jq -e --arg key "$1" '.Stacks[0] | .StackStatus != "REVIEW_IN_PROGRESS" and any(.Parameters[]?; .ParameterKey == $key)' >/dev/null 2>&1
+}
+if [[ -n "${CREATE_ACCESS_CODE:-}" ]]; then
+  ACCESS_STATE="set: CREATE_ACCESS_CODE given, creating a game needs that code"
+elif stack_keeps CreateAccessCode; then
+  ACCESS_STATE="unchanged: no CREATE_ACCESS_CODE given, the stack keeps the code it has"
+elif [[ "${REQUIRE_ACCESS_CODE:-}" == "1" ]]; then
+  NO_CODE="CREATE_ACCESS_CODE is not set and stack $STACK_NAME has no code to keep (a first deploy), so anyone could create games. Add the repository secret CREATE_ACCESS_CODE (Settings > Secrets and variables > Actions) and deploy again."
+  echo "error: $NO_CODE" >&2
+  if [[ -n "${GITHUB_ACTIONS:-}" ]]; then echo "::error title=No access code::$NO_CODE"; fi
+  exit 1
+else
+  ACCESS_STATE="none: no CREATE_ACCESS_CODE given and no stack to keep one from, anyone can create games"
+fi
+echo "Access code: $ACCESS_STATE"
+if [[ -n "${GITHUB_ACTIONS:-}" ]]; then echo "::notice title=Access code::$ACCESS_STATE"; fi
 
 # 1. Artifact bucket for `cloudformation package` (private, expires old uploads).
 if ! aws s3api head-bucket --bucket "$ARTIFACT_BUCKET" 2>/dev/null; then

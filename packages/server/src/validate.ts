@@ -120,6 +120,12 @@ export function parseBefore(raw: string | null): number | undefined {
   return n;
 }
 
+export function parseListVariants(raw: string | null): boolean {
+  if (raw === null || raw === "" || raw === "1") return true;
+  if (raw === "0") return false;
+  throw badRequest("variants must be 0 or 1.");
+}
+
 export function parseRevisionPrompt(value: unknown): string {
   if (value !== undefined && value !== null && typeof value !== "string") throw badRequest("Please describe the change you want.");
   const prompt = parseText(value, REVISION_LIMITS.promptChars, "your change");

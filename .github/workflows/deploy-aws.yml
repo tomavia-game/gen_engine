@@ -99,9 +99,10 @@ jobs:
           OPEN_WORLDS: ${{ vars.OPEN_WORLDS }}
           # "0" switches revising games off.
           REVISIONS: ${{ vars.REVISIONS }}
-          # The code people enter to make a game. A repository secret CREATE_ACCESS_CODE replaces the default;
-          # set one and delete the default here to keep the code out of the repo.
-          CREATE_ACCESS_CODE: ${{ secrets.CREATE_ACCESS_CODE || 'TOMAVIAFRIENDS' }}
+          # The code people enter to make a game: the repository secret when one is set. Without it a
+          # stack that exists keeps the code it has, and a first deploy stops before creating anything.
+          CREATE_ACCESS_CODE: ${{ secrets.CREATE_ACCESS_CODE }}
+          REQUIRE_ACCESS_CODE: "1"
           # main runs the real pipeline; other branches use "auto", which may fall back to the fixture pipeline.
           PIPELINE_MODE: ${{ vars.PIPELINE_MODE || (github.ref_name == 'main' && 'real' || 'auto') }}
         run: infra/deploy.sh
@@ -121,6 +122,9 @@ jobs:
             exit 0
           fi
           echo "::notice title=Live health::$(jq -c '{ok, storage, pipeline, accessCode, models}' health.json)"
+          if [ "$(jq -r '.accessCode // false' health.json)" != "true" ]; then
+            echo "::warning title=Access code::the live API asks for no access code, so anyone can create games. Add the repository secret CREATE_ACCESS_CODE and deploy again."
+          fi
           echo "::notice title=Live model choices::default $(jq -r '(.models // []) | join(" ")' health.json)"
 
       - name: Commit infra/outputs.json

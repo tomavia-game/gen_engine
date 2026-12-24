@@ -49,7 +49,9 @@ Everything is in `us-east-2`: an organization policy denies the stack's services
 
 ## Secrets and settings
 
-Repository secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, and optionally `SUBQ_API_KEY` and `CREATE_ACCESS_CODE`. The model keys reach the functions as `NoEcho` stack parameters. Vercel holds no secrets.
+Repository secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `CREATE_ACCESS_CODE` and optionally `SUBQ_API_KEY`. The model keys and the access code reach the functions as `NoEcho` stack parameters. Vercel holds no secrets.
+
+**The access code** is written in no file. A deploy with the `CREATE_ACCESS_CODE` secret sets the code. A deploy without it leaves the code the stack has. The first deploy of a new stack has no code to keep, so without the secret it stops before it creates anything (`REQUIRE_ACCESS_CODE` in `infra/deploy.sh`). To change the code, set the secret and deploy. After each deploy the workflow warns when the live API asks for no code.
 
 | Setting | Stack parameter | Enforced by |
 |---|---|---|
@@ -116,7 +118,7 @@ The deploy, ops, export and smoke workflows write their results as annotations, 
 
 - Every finished game is published when its job finishes, through `publishVersion`. A failed job leaves no game, no listing and no reference card.
 - **Removing a game**: list its id under `deleteGames` in `infra/ops-request.json`. There is no unpublish button.
-- **Variant sets** are published and taken down through the same request file (`publishVariants`, `unpublishVariants`). Each variant is its own gallery game with a fixed id; publishing a rebuilt one makes its next version. A variant has no reference card and no edit token, and is left out of `"republish": "all"`, the old-drafts back-fill, and the lessons and calibration pooled from play data. A set taken down keeps its records and files; `deleteGames` with the ids the take-down prints removes them.
+- **Variant sets** are published and taken down through the same request file (`publishVariants`, `unpublishVariants`). Each variant is its own published game with a fixed id; publishing a rebuilt one makes its next version. The gallery's shelves and the home page leave variants out (`GET /api/games?variants=0`): the gallery lists each set once, below the shelves, with a link to its block on `/variants`. A variant has no reference card and no edit token, and is left out of `"republish": "all"`, the old-drafts back-fill, and the lessons and calibration pooled from play data. A set taken down keeps its records and files; `deleteGames` with the ids the take-down prints removes them.
 - **Republishing** (`packages/server/scripts/republish.ts`, normally through the ops request): verifies a stored game again on the current build without a model call and, when asked, publishes what is proved as the next version. A game that is not proved is left exactly as it is. A republish never ships a harder number, and it keeps the simulation version the game holds unless `republishSim` names the game.
 - **Old drafts** stay private unless their creator publishes them or the owner asks for the back-fill (`packages/server/scripts/publish-drafts.ts`).
 

@@ -11,8 +11,8 @@ The Next.js site (App Router) on Vercel: write a prompt, fill in the design shee
 | `/` | `app/(site)/page.tsx`, `components/create/` | The prompt form, the access code, the model switch, a banner for a job in progress |
 | `/make/[id]` | `components/make/` | The design sheet, the plan review, the progress screen, and the off-screen screenshots for the visual check |
 | `/g/[id]` | `app/g/`, `components/play/` | The play page: loads the bundle from the CDN and mounts `GamePlayer`. The creator's area lives in `components/play/creator/` |
-| `/gallery` | `app/(site)/gallery/` | Every published game, newest first |
-| `/variants` | `app/(site)/variants/` | The published variant sets: one game in several versions, side by side, each a link to its play page. A variant's play page has links to its siblings |
+| `/gallery` | `app/(site)/gallery/` | The published games that are not variants, newest first, in pages. Below the shelves, one row per variant set that links to its block on `/variants` |
+| `/variants` | `app/(site)/variants/` | The published variant sets: an index of the sets, then one block per set with its versions side by side, each a link to its play page. A variant's play page has links to its siblings and to its set's block |
 | `/evals` and below | `app/(site)/evals/`, `components/evals/`, `lib/evals/` | Model evals, static pages built from the committed results in `evals/` |
 | `/feedback` | `app/(site)/feedback/` | The private list of player feedback, behind a key |
 | `/play-data`, `/play-data/[id]` | `app/(site)/play-data/` | The owner's private play data, behind the same key: whether play is arriving, every game's plays and worst finding, and one game's brief and traces |
