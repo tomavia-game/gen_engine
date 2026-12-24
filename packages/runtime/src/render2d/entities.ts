@@ -9,7 +9,7 @@ import { interactBubble } from "../ui/labels";
 import { creatureArt, itemArt, objectArt, weaponArt } from "../assets/placeholders";
 import { makeCanvas, poolCanvas } from "../assets/procedural";
 import type { AssetLibrary, Visual, VisualFrame } from "../assets/library";
-import type { BiomeLook } from "../assets/biomes";
+import { objectKey, type BiomeLook } from "../assets/biomes";
 import { T, type SharedTextures } from "./context";
 import type { Fx } from "./fx";
 import type { LightLayer } from "./lighting";
@@ -56,6 +56,7 @@ export interface EntityEnv {
   palette: Palette;
   look: BiomeLook;
   biome: string;
+  room: boolean;
   view: "side" | "top";
   fx: Fx;
   lights: LightLayer;
@@ -318,7 +319,7 @@ export class EntityLayer {
       }
       case "object": {
         const type = this.objectType(e);
-        const key = lib.has(`object:${e.ref}`) ? `object:${e.ref}` : `objtype:${type}:${biome}`;
+        const key = objectKey(lib, this.env, e.ref, type);
         return lib.visual(key, `ph:obj:${type}:${biome}`, () => objectArt(type, look, accent));
       }
       default:

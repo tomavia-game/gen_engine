@@ -12,7 +12,7 @@ The optional systems on top (exploration, people who react, hunger and animals, 
 ## The world
 
 - **Districts.** Every region with layout `top_open` is a district of one area with id `"open"`. A district keeps everything a region has and adds `district` settings (style, density, traffic and pedestrian tiers, water, safety, turf faction). Region logic keeps working: `reach`, `clear`, `enter_region` and `in_region` use the district under the player.
-- **Other regions** (`top_interior`, `top_dungeon`, `top_arena`) are separate small areas entered through a door in the district they connect to. They carry `parent` so the map and the guide know where they are.
+- **Other regions** (`top_interior`, `top_dungeon`, `top_arena`) are separate small areas entered through a door in the district they connect to. They carry `parent` so the map and the guide know where they are. A `top_interior` is always drawn as a room (`placeLook` in `packages/runtime/src/assets/biomes.ts`): floor, walls and ceiling, with the district's own floorboards or brick when it has them and never its grass.
 - **Layout.** `open.layout` is `land` (one continuous ground) or `islands` (each district its own island, every connection a bridge).
 - **Size.** `open.size` picks the side length from `OPEN.size`. Worlds are deliberately compact: dense enough to fill a short browser game.
 

@@ -3,7 +3,7 @@ import { Tile, type Area, type BuiltWorld, type CameraMode, type GameSpec, type 
 import { paletteById } from "@gen/design";
 import type { Renderer, RendererInit } from "../contracts";
 import { AssetLibrary } from "../assets/library";
-import { biomeLook } from "../assets/biomes";
+import { biomeLook, isRoom, placeLook } from "../assets/biomes";
 import { hex, mix } from "../assets/color";
 import { glowCanvas, particleCanvas } from "../assets/procedural";
 import { areaSlotKeys } from "../render2d/Renderer2D";
@@ -180,8 +180,9 @@ export class Renderer3D implements Renderer {
       tex: this.tex,
       shared: this.shared,
       palette,
-      look: biomeLook(area.biome),
+      look: placeLook(area),
       biome: area.biome,
+      room: isRoom(area),
       fx: this.fx,
       lights: this.lighting,
       telegraphs: this.telegraphs,

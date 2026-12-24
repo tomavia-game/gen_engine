@@ -6,7 +6,7 @@ import { interactBubble } from "../ui/labels";
 import { creatureArt, itemArt, objectArt } from "../assets/placeholders";
 import { animalArt } from "./open/flesh/wild";
 import type { AssetLibrary, Visual } from "../assets/library";
-import type { BiomeLook } from "../assets/biomes";
+import { objectKey, type BiomeLook } from "../assets/biomes";
 import { cardGeometry, makeBillboardMaterial, type CardUniforms, type SharedUniforms } from "./billboard";
 import type { Frame3, TexBridge } from "./textures";
 import type { BlobLayer } from "./blobs";
@@ -47,6 +47,7 @@ export interface EntEnv {
   palette: Palette;
   look: BiomeLook;
   biome: string;
+  room: boolean;
   fx: Fx3;
   lights: Lighting;
   telegraphs: Telegraphs3;
@@ -327,7 +328,7 @@ export class Entities3 {
       }
       case "object": {
         const type = this.objectType(e);
-        const key = lib.has(`object:${e.ref}`) ? `object:${e.ref}` : `objtype:${type}:${biome}`;
+        const key = objectKey(lib, this.env, e.ref, type);
         return { key, v: lib.visual(key, `ph:obj:${type}:${biome}`, () => objectArt(type, look, accent)) };
       }
       default:

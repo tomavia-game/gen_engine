@@ -3,7 +3,7 @@ import { SIDE, Tile, t5, topWalkSpeed, type Area, type BuiltWorld, type GameSpec
 import { paletteById } from "@gen/design";
 import type { Renderer, RendererInit } from "../contracts";
 import { AssetLibrary } from "../assets/library";
-import { biomeLook } from "../assets/biomes";
+import { biomeLook, isRoom } from "../assets/biomes";
 import { hex, luma, mix } from "../assets/color";
 import { Camera } from "./camera";
 import { cameraFeelFor } from "./feel2d";
@@ -217,6 +217,7 @@ export class Renderer2D implements Renderer {
       palette,
       look,
       biome: area.biome,
+      room: isRoom(area),
       view: area.view,
       fx: this.fx,
       lights: this.lights,
