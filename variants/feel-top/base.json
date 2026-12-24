@@ -2,19 +2,14 @@
  "version": 1,
  "meta": {
   "title": "The Last Lantern Route",
-  "tagline": "Wren carries the last letters through the dark while something under the old mill snuffs out the village lamps.",
-  "synopsis": "The Unread swallowed every letter nobody opened and is putting out Lowmarsh's lamps. Wren has three letters left and one road to the mill.",
+  "tagline": "Every letter delivered keeps a light burning.",
+  "synopsis": "Wren is the last courier on the Lantern Route, where each delivered letter keeps a village light alive. Tonight the lights are failing one by one, and the final letter is addressed to something under the old mill.",
   "seed": 4481,
   "view": "top",
   "render": "2d",
   "tone": "cozy mystery turning eerie",
   "minutes": 15,
-  "difficulty": "standard",
-  "text": {
-   "voice": "warm",
-   "density": "lean",
-   "rules": 2
-  }
+  "difficulty": "standard"
  },
  "brief": {
   "loop": "Carry letters between villagers, explore the marsh road for what was lost, then descend into the mill cellars and fight by lantern light.",
@@ -326,7 +321,7 @@
        "minion": "ink_moth"
       }
      ],
-     "bark": "I will put out every lamp in Lowmarsh."
+     "bark": "Return... to sender..."
     },
     {
      "untilHpPct": 33,
@@ -353,7 +348,7 @@
        "minion": ""
       }
      ],
-     "bark": "I snuffed out the lamp over your last stop while you stood there."
+     "bark": "No one... read us..."
     },
     {
      "untilHpPct": 0,
@@ -387,11 +382,11 @@
        "minion": ""
       }
      ],
-     "bark": ""
+     "bark": "READ US!"
     }
    ],
-   "intro": "",
-   "defeat": "",
+   "intro": "So many words. None of them delivered.",
+   "defeat": "The envelopes settle, and for once, lie still.",
    "drops": [
     {
      "item": "last_letter",
@@ -520,7 +515,7 @@
    "look": {
     "tags": "glowing white envelope"
    },
-   "desc": "",
+   "desc": "It is addressed to you.",
    "ref": "",
    "n": 0
   },
@@ -542,7 +537,7 @@
    "look": {
     "tags": "heart-shaped sweet bun"
    },
-   "desc": "Restores 30% of your health.",
+   "desc": "",
    "ref": "",
    "n": 30
   },
@@ -553,7 +548,7 @@
    "look": {
     "tags": "bundle of red signal flares"
    },
-   "desc": "",
+   "desc": "Spark Toss fires three sparks.",
    "ref": "flare_burst",
    "n": 0
   },
@@ -606,7 +601,7 @@
    "at": "",
    "item": "",
    "flag": "",
-   "text": "Stay on the lit path. Nobody who followed the reeds came back.",
+   "text": "LANTERN ROUTE. Keep to the lit path. Do not answer voices from the reeds.",
    "hidden": false
   }
  ],
@@ -836,8 +831,8 @@
  "quests": [
   {
    "id": "the_route",
-   "title": "Three Letters for Lowmarsh",
-   "desc": "",
+   "title": "The Lantern Route",
+   "desc": "Finish tonight's deliveries.",
    "main": true,
    "auto": true,
    "stages": [
@@ -872,7 +867,7 @@
      "then": []
     },
     {
-     "text": "Reach the Mill Cellars",
+     "text": "Find who the unaddressed letter is for",
      "objective": {
       "type": "reach",
       "ref": "mill_cellars",
@@ -892,7 +887,7 @@
      "then": []
     },
     {
-     "text": "Defeat the Unread",
+     "text": "Face what waits below",
      "objective": {
       "type": "defeat",
       "ref": "the_unread",
@@ -908,7 +903,7 @@
      "ref": "",
      "n": 0,
      "at": "",
-     "text": "Fen's lamp burns steady again, and the whole lane is out in the road to see it."
+     "text": "The lamps of Lowmarsh flicker, steady, and hold."
     }
    ],
    "next": ""
@@ -919,6 +914,17 @@
    "id": "ode_talk",
    "starts": [
     {
+     "node": "busy",
+     "if": [
+      {
+       "test": "flag",
+       "ref": "got_mail",
+       "op": "is",
+       "n": 0
+      }
+     ]
+    },
+    {
      "node": "brief",
      "if": []
     }
@@ -927,7 +933,7 @@
     {
      "id": "brief",
      "who": "postmaster_ode",
-     "text": "Three letters are left, Wren. If they're not delivered tonight, the lamps won't last until morning.",
+     "text": "Hm. Three letters tonight, Wren. One for Fen, one for old Sedge, and one... with no address at all.",
      "emote": "worried",
      "next": "give",
      "choices": [],
@@ -936,7 +942,7 @@
     {
      "id": "give",
      "who": "postmaster_ode",
-     "text": "If you take the Letter for Fen, the Letter for Sedge and the one with no name, you can come home.",
+     "text": "Procedure says an unaddressed letter goes in the drawer. But the lamps are failing. Take it. Someone out there is waiting.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
@@ -970,6 +976,15 @@
        "text": ""
       }
      ]
+    },
+    {
+     "id": "busy",
+     "who": "postmaster_ode",
+     "text": "Hm. Still here? The route won't walk itself.",
+     "emote": "neutral",
+     "next": "end",
+     "choices": [],
+     "do": []
     }
    ]
   },
@@ -996,7 +1011,7 @@
     {
      "id": "hello",
      "who": "baker_fen",
-     "text": "You made it! Give me that letter. Here's some Glim for the trouble, and the lamp over my door is fading.",
+     "text": "Wren, pet! Is that my sister's hand on that envelope? Oh, give it here before I burst like an overproofed loaf.",
      "emote": "happy",
      "next": "tip",
      "choices": [],
@@ -1018,19 +1033,19 @@
      ]
     },
     {
-     "id": "thanks",
+     "id": "tip",
      "who": "baker_fen",
-     "text": "Nobody's heard from Sedge out on the marsh in a week. Will you look in?",
-     "emote": "worried",
+     "text": "Take these for the road. And if you're crossing the marsh, a flare kit never hurt anyone but the slimes.",
+     "emote": "neutral",
      "next": "end",
      "choices": [],
      "do": []
     },
     {
-     "id": "tip",
+     "id": "thanks",
      "who": "baker_fen",
-     "text": "The Unread throws its envelopes in rings. Stand behind its eye until the ring has passed.",
-     "emote": "happy",
+     "text": "She says the lights on her side went out a week ago. Be careful out there, pet.",
+     "emote": "worried",
      "next": "end",
      "choices": [],
      "do": []
@@ -1041,6 +1056,17 @@
    "id": "sedge_talk",
    "starts": [
     {
+     "node": "after",
+     "if": [
+      {
+       "test": "flag",
+       "ref": "sedge_delivered",
+       "op": "is",
+       "n": 0
+      }
+     ]
+    },
+    {
      "node": "who",
      "if": []
     }
@@ -1049,7 +1075,7 @@
     {
      "id": "who",
      "who": "hermit_sedge",
-     "text": "A courier out here at night? Is that letter for me?",
+     "text": "A courier. Out here. At night. ...Is that for me?",
      "emote": "surprised",
      "next": "mill",
      "choices": [],
@@ -1066,12 +1092,12 @@
     {
      "id": "mill",
      "who": "hermit_sedge",
-     "text": "That black seal belongs under the mill. Don't carry it down there.",
+     "text": "You've another letter. Black seal. I know that seal. It belongs under the mill, and so does the thing that wants it. What will you do with it?",
      "emote": "neutral",
      "next": "end",
      "choices": [
       {
-       "text": "I have to deliver it to the Miller.",
+       "text": "Deliver it. That's the job.",
        "next": "key",
        "if": [],
        "do": []
@@ -1096,7 +1122,7 @@
     {
      "id": "key",
      "who": "hermit_sedge",
-     "text": "Take the cellar key. I've kept that door shut for thirty years.",
+     "text": "Hm. Couriers. Here. The cellar key. I've kept that door shut for thirty years.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
@@ -1113,7 +1139,7 @@
     {
      "id": "key_doubt",
      "who": "hermit_sedge",
-     "text": "That's the first sensible thing anyone's said to me in years. Take the key anyway.",
+     "text": "...That's the first sensible thing anyone's said to me in years. Take the key anyway. Decide at the bottom.",
      "emote": "thinking",
      "next": "end",
      "choices": [],
@@ -1126,12 +1152,32 @@
        "text": ""
       }
      ]
+    },
+    {
+     "id": "after",
+     "who": "hermit_sedge",
+     "text": "Still deciding? The mill's north. You can't miss it. Nothing else out here casts a shadow that long.",
+     "emote": "neutral",
+     "next": "end",
+     "choices": [],
+     "do": []
     }
    ]
   },
   {
    "id": "miller_talk",
    "starts": [
+    {
+     "node": "relief",
+     "if": [
+      {
+       "test": "flag",
+       "ref": "miller_delivered",
+       "op": "is",
+       "n": 0
+      }
+     ]
+    },
     {
      "node": "first",
      "if": []
@@ -1141,7 +1187,7 @@
     {
      "id": "first",
      "who": "miller_ghost",
-     "text": "That's my seal. I wrote that letter the night I closed the mill.",
+     "text": "You carry my seal. I wrote that letter the night I closed the mill. I never found the courage to send it.",
      "emote": "sad",
      "next": "ask",
      "choices": [],
@@ -1150,12 +1196,12 @@
     {
      "id": "ask",
      "who": "miller_ghost",
-     "text": "Give it to me, and I will show you where the rest are hidden.",
+     "text": "All the others I never sent... they gathered below. They are angry. Will you give it to me?",
      "emote": "neutral",
      "next": "end",
      "choices": [
       {
-       "text": "Here, it was always meant for you.",
+       "text": "It's yours. Here.",
        "next": "given",
        "if": [],
        "do": [
@@ -1170,7 +1216,7 @@
       },
       {
        "text": "Read it aloud first.",
-       "next": "end",
+       "next": "read",
        "if": [
         {
          "test": "flag",
@@ -1202,8 +1248,34 @@
     {
      "id": "given",
      "who": "miller_ghost",
-     "text": "I will make this right.",
+     "text": "Thank you, courier. One delivered. The rest are yours to face, I fear.",
      "emote": "neutral",
+     "next": "end",
+     "choices": [],
+     "do": []
+    },
+    {
+     "id": "read",
+     "who": "narrator",
+     "text": "You break the seal and read. It is an apology, thirty years late. Somewhere below, the rustling grows quieter.",
+     "emote": "neutral",
+     "next": "end",
+     "choices": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Unread is weakened."
+      }
+     ]
+    },
+    {
+     "id": "relief",
+     "who": "miller_ghost",
+     "text": "It is lighter down here already.",
+     "emote": "happy",
      "next": "end",
      "choices": [],
      "do": []
@@ -1231,7 +1303,7 @@
      "ref": "",
      "n": 0,
      "at": "",
-     "text": "Dodge the envelopes"
+     "text": "The words reach it."
     },
     {
      "do": "slow_time",
@@ -1239,6 +1311,23 @@
      "n": 2,
      "at": "",
      "text": ""
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "marsh_first",
+   "on": "enter_region",
+   "ref": "marsh_road",
+   "n": 0,
+   "if": [],
+   "do": [
+    {
+     "do": "hint",
+     "ref": "",
+     "n": 0,
+     "at": "",
+     "text": "Lit enemies move slowly. Keep your lantern between you and the dark."
     }
    ],
    "once": true
@@ -1257,6 +1346,13 @@
     }
    ],
    "do": [
+    {
+     "do": "toast",
+     "ref": "",
+     "n": 0,
+     "at": "",
+     "text": "Another lamp in Lowmarsh goes dark."
+    },
     {
      "do": "set_lighting",
      "ref": "eerie",
@@ -1295,30 +1391,35 @@
   "kind": "quest",
   "ref": "the_route",
   "n": 0,
-  "text": "Postmaster Ode lights the lamp over the Post Office himself and waits for Wren at the door."
+  "text": "Every letter delivered. Every lantern lit."
  },
  "lose": {
   "death": "respawn",
   "timeLimit": 0,
-  "text": "Fen sits behind the bakery counter with the lamp out, still watching the door."
+  "text": "The dark keeps the mail tonight."
  },
  "text": {
-  "goal": "Defeat the Unread in the Mill Cellars before it puts out the last lamps of Lowmarsh.",
+  "goal": "Deliver tonight's three letters across Lowmarsh, then defeat the Unread in the Mill Cellars so the lamps stay lit.",
   "intro": [
-   "The lamp over your last delivery went out while you stood at the door."
+   "Lowmarsh has one road, one post office, and one courier.",
+   "Tonight there are three letters, and the lamps are going out."
   ],
   "hints": [
    {
+    "about": "move",
+    "text": "Walk the route. Stay near the light."
+   },
+   {
     "about": "attack",
-    "text": "Swing your lantern"
+    "text": "Swing your lantern at anything that rustles."
    },
    {
     "about": "dash",
-    "text": "Dash. You cannot be hurt mid-roll."
+    "text": "Dodge through danger. You cannot be hurt mid-roll."
    },
    {
     "about": "interact",
-    "text": "Talk to someone or take what they hold"
+    "text": "Talk to villagers to hand over their mail."
    }
   ]
  }

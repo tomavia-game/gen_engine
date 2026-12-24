@@ -2,19 +2,14 @@
  "version": 1,
  "meta": {
   "title": "Emberwake",
-  "tagline": "The Rime Warden put out the valley's beacon, and the watch has sent you, its smallest knight.",
-  "synopsis": "The frost is creeping down on the people below. The watch sends Sir Pim, its smallest knight, to relight the beacon.",
+  "tagline": "Relight the beacon before the frost takes the valley.",
+  "synopsis": "The valley's beacon has gone dark and a creeping frost follows the silence. Sir Pim, the smallest knight of the watch, climbs from the pinewood to the summit to wake the flame and face what put it out.",
   "seed": 1207,
   "view": "side",
   "render": "2d",
   "tone": "hopeful adventure with a cold edge",
   "minutes": 12,
-  "difficulty": "standard",
-  "text": {
-   "voice": "plain",
-   "density": "lean",
-   "rules": 2
-  }
+  "difficulty": "standard"
  },
  "brief": {
   "loop": "Run and jump through each stage, fight with a three-hit sword combo, find the ability that opens the next climb, and reach the beacon.",
@@ -265,7 +260,7 @@
        "minion": ""
       }
      ],
-     "bark": "The frost will have you either way."
+     "bark": "The flame is spent, little knight."
     },
     {
      "untilHpPct": 0,
@@ -299,11 +294,11 @@
        "minion": ""
       }
      ],
-     "bark": ""
+     "bark": "Then freeze with it!"
     }
    ],
-   "intro": "I offered Tamsin a place and she refused. I offer you nothing.",
-   "defeat": "",
+   "intro": "No one climbs this high to bring warmth.",
+   "defeat": "So... small... and still so bright.",
    "drops": []
   }
  ],
@@ -334,7 +329,7 @@
    "look": {
     "tags": "leather boots with glowing orange soles"
    },
-   "desc": "Lets you dash out of the way of an attack.",
+   "desc": "Dash through the air on a trail of sparks.",
    "ref": "dash",
    "n": 0
   },
@@ -345,7 +340,7 @@
    "look": {
     "tags": "ornate brass key with a flame emblem"
    },
-   "desc": "",
+   "desc": "Opens the summit gate.",
    "ref": "",
    "n": 0
   },
@@ -356,7 +351,7 @@
    "look": {
     "tags": "red heart-shaped berry"
    },
-   "desc": "Restores 25% of your health.",
+   "desc": "",
    "ref": "",
    "n": 25
   },
@@ -367,7 +362,7 @@
    "look": {
     "tags": "small glowing orange crystal shard"
    },
-   "desc": "",
+   "desc": "A fragment of the old flame.",
    "ref": "",
    "n": 0
   },
@@ -378,7 +373,7 @@
    "look": {
     "tags": "steaming clay cup of tea"
    },
-   "desc": "Restores 50% of your health.",
+   "desc": "Restores half your health.",
    "ref": "",
    "n": 50
   }
@@ -633,7 +628,7 @@
   {
    "id": "wake_the_flame",
    "title": "Wake the Flame",
-   "desc": "",
+   "desc": "Climb to the summit and relight the beacon.",
    "main": true,
    "auto": true,
    "stages": [
@@ -684,7 +679,7 @@
   {
    "id": "old_flames",
    "title": "Old Flames",
-   "desc": "",
+   "desc": "Tamsin would like the scattered ember shards back.",
    "main": false,
    "auto": false,
    "stages": [
@@ -706,6 +701,13 @@
      "n": 0,
      "at": "",
      "text": ""
+    },
+    {
+     "do": "toast",
+     "ref": "",
+     "n": 0,
+     "at": "",
+     "text": "The shards warm your armour. Max health up."
     }
    ],
    "next": ""
@@ -727,6 +729,17 @@
      ]
     },
     {
+     "node": "again",
+     "if": [
+      {
+       "test": "flag",
+       "ref": "met_tamsin",
+       "op": "is",
+       "n": 0
+      }
+     ]
+    },
+    {
      "node": "hello",
      "if": []
     }
@@ -735,7 +748,7 @@
     {
      "id": "hello",
      "who": "old_tamsin",
-     "text": "The watch sent you? They sent a child. My Ember Shards are scattered through these pines, and I want them back.",
+     "text": "Well. The watch sent the small one. I suppose the tall ones were busy.",
      "emote": "smug",
      "next": "ask",
      "choices": [],
@@ -744,7 +757,7 @@
     {
      "id": "ask",
      "who": "old_tamsin",
-     "text": "The Rime Warden put the beacon out. He stood at my door once and offered me a place. I said no.",
+     "text": "The beacon's cold, and something up there likes it that way. You mean to climb?",
      "emote": "neutral",
      "next": "end",
      "choices": [
@@ -799,7 +812,7 @@
     {
      "id": "advice",
      "who": "old_tamsin",
-     "text": "The boars only charge straight. Stand somewhere else.",
+     "text": "The boars charge in straight lines. Be somewhere else. And the stair wants a trick you don't have yet. Look for my old boots.",
      "emote": "thinking",
      "next": "shards",
      "choices": [],
@@ -808,7 +821,7 @@
     {
      "id": "shards",
      "who": "old_tamsin",
-     "text": "If you find Ember Shards on the way, bring them to me.",
+     "text": "If you find ember shards on the way, bring them. I'm sentimental.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
@@ -823,9 +836,18 @@
      ]
     },
     {
+     "id": "again",
+     "who": "old_tamsin",
+     "text": "Still here, small one? The mountain isn't getting any warmer.",
+     "emote": "neutral",
+     "next": "end",
+     "choices": [],
+     "do": []
+    },
+    {
      "id": "after_boss",
      "who": "old_tamsin",
-     "text": "The Warden is down. Now the beacon needs lighting.",
+     "text": "I can see it from here. You did it. Of course you did.",
      "emote": "happy",
      "next": "end",
      "choices": [],
@@ -862,6 +884,23 @@
      "n": 0,
      "at": "",
      "text": ""
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "summit_warn",
+   "on": "enter_region",
+   "ref": "summit",
+   "n": 0,
+   "if": [],
+   "do": [
+    {
+     "do": "banner",
+     "ref": "",
+     "n": 0,
+     "at": "",
+     "text": "Something waits in the cold."
     }
    ],
    "once": true
@@ -910,6 +949,13 @@
      "n": 3,
      "at": "",
      "text": ""
+    },
+    {
+     "do": "banner",
+     "ref": "",
+     "n": 0,
+     "at": "",
+     "text": "The beacon roars awake."
     }
    ],
    "once": true
@@ -925,17 +971,19 @@
   "kind": "quest",
   "ref": "wake_the_flame",
   "n": 0,
-  "text": "Old Tamsin stands at her hut door and watches the beacon burn."
+  "text": "The beacon burns again, and the valley remembers warmth."
  },
  "lose": {
   "death": "respawn",
   "timeLimit": 0,
-  "text": "Sir Pim fell on the summit, and the Rime Warden still holds the dark beacon."
+  "text": "The cold closes in."
  },
  "text": {
-  "goal": "Defeat the Rime Warden and relight the beacon that keeps the frost off the valley.",
+  "goal": "Climb from the Pinewood to Beacon Summit, defeat the Rime Warden and relight the beacon.",
   "intro": [
-   "The beacon has stood dark for nine nights."
+   "The beacon has stood dark for nine nights.",
+   "Each night the frost climbs a little further down the valley.",
+   "The watch sends its smallest knight. It is all they have left."
   ],
   "hints": [
    {
@@ -944,7 +992,11 @@
    },
    {
     "about": "wall_jump",
-    "text": "Press jump against a wall to kick off it."
+    "text": "Slide down a wall, then jump to kick away from it."
+   },
+   {
+    "about": "dash",
+    "text": "The Ember Boots let you dash through the air."
    }
   ]
  }
