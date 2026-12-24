@@ -26,7 +26,7 @@ A language model writes the likeliest next word, so everybody says what anybody 
 | A second thought hung on a fact | "Kerr is waiting, and your debt dies with him." | "Kerr is waiting." |
 | A boss who teaches | "Step back from my swing, then strike." | "I'll break you like the last one." |
 | A named feeling | "I am angry with you." | "You left her there." |
-| The wounded friend | "I trusted you!" | "You gave that family your keys." |
+| The wounded friend | "I trusted you!" | "You sold my boat." |
 | Clipped pair with a sting | "Gunners bite. Bring friends." | "Don't go up there alone. They have rifles." |
 | Not this but that | "It's not a robbery. It's a withdrawal." | "He owes me that money." |
 | Threes | "I lost my boat, my brother and my name." | "I lost my husband out there." |
