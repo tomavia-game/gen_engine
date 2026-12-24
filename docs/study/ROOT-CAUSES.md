@@ -2837,3 +2837,21 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/worldgen/src/open/pathwidth.test.ts`: ten safari worlds in which the truck reaches every place; stored worlds unchanged; in both reference worlds a walker reaches the same places as before, so no gate is opened.
 - **Rule:** a way the game sends a vehicle along is as wide as that vehicle, whatever its direction.
 - **Not covered:** stored games keep their worlds. An open world with a defend stage does not get the version. The width of a crossing between districts is as it was.
+
+### (found by the proving stream): an Interact press with nothing in reach took the next thing the player walked past
+
+- **Seen in:** the simulation, every kind of game
+- **Symptom:** press Interact in empty space, walk on, and minutes later a talk, a shop or a switch starts by itself.
+- **Root cause:** a press is remembered for `FEEL.inputBuffer` seconds. The jump and dash buffers are counted down; `interactBuf` was only ever cleared by something using it.
+- **Fix:** `worldTick` (`packages/sim/src/game.ts`) counts it down from simulation version 4 (`SIM_PRESS_ENDS`); a hit-stop does not count.
+- **Check:** `packages/sim/src/objects/reach.test.ts` ("a press with nothing in reach").
+- **Rule:** every buffered input has an end; a new one is counted down where it is remembered.
+
+### (found by the lead): the acceptance run could not play the generator version new open worlds are built with
+
+- **Seen in:** `packages/verify/scripts/open-acceptance.ts`
+- **Symptom:** version 3 of the generator was switched on for new open worlds with no playthrough of the reference games at that version.
+- **Root cause:** the reference games are stored without versions, and only the simulation version could be asked for.
+- **Fix:** `GEN_ACCEPT_GEN=N` builds their worlds by generator version N.
+- **Check:** the acceptance run with `GEN_ACCEPT_SIM=4 GEN_ACCEPT_GEN=3`.
+- **Rule:** the acceptance run is made with the versions compile writes into a new game, as well as with none.

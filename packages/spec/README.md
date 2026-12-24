@@ -88,6 +88,7 @@ To add a version: raise `GEN_VERSION`, add a named constant for the feature, rea
 | 4 | `SIM_PICKUP_GATE` | A pickup with a gate, regional or open world, stays where it lies until the gate is met and says what it needs; the guide leads to what meets the gate first (#323) | `packages/sim/src/objects/index.ts` (`lockPickup`, `updatePickup`), `guide/plan.ts` (`pickupGate`, `freePickup`); the bot in `packages/verify/src/dynamic/brain.ts` (`acquire`) |
 | 4 | `SIM_FOES_POSTED` | Foes a later stage of an open-world mission sends to a place stand there, not hostile and unable to act, from the moment the place is `OPEN_FAIR.minSpawnDistance` from the player; their stage wakes them with `OPEN_FAIR.postedCalm` seconds of calm (#331) | `packages/sim/src/open/missions/post.ts` |
 | 4 | `SIM_STEP_PRESS` | The object or person the guide's step points at takes the Interact press whenever it is in reach, before a nearer sign, person or vehicle, in regional games and open worlds (#333) | `packages/sim/src/objects/index.ts` (`interactPass`), `packages/sim/src/open/vehicles/player.ts` (`otherInteractCloser`) |
+| 4 | `SIM_PRESS_ENDS` | An Interact press that nothing takes is forgotten after the input buffer (`FEEL.inputBuffer`), as jumps and dashes always were. No line in `SIM_CHANGES`: the report keeps four and a player hardly sees it | `packages/sim/src/game.ts` (`worldTick`) |
 
 `SIM_VERSION` is the newest number. Who writes the field:
 

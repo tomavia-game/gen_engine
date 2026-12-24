@@ -942,6 +942,7 @@ export const SIM_DEFEAT_LEFT = 4;
 export const SIM_PICKUP_GATE = 4;
 export const SIM_FOES_POSTED = 4;
 export const SIM_STEP_PRESS = 4;
+export const SIM_PRESS_ENDS = 4;
 
 export const GameSpec = z.object({
   version: z.literal(SPEC_VERSION),
