@@ -18,7 +18,7 @@ import { memory } from "../area";
 import { HIT_D, HIT_U, moveBody } from "../world/collide";
 import { damage, hurtPlayer, kill, overlap } from "../combat/damage";
 import { regionDifficulty, spawnPickup } from "../spawn";
-import { gateConsume, gateNeed, gateOpen, type GateSpec } from "../logic/gates";
+import { gateConsume, gateNeed, gateOpen, pickupNeed, pickupsGated, type GateSpec } from "../logic/gates";
 import { giveItem, takeItem } from "../logic/items";
 import { startTell } from "../ai/helpers";
 import { interactNpc } from "../logic/dialogue";
@@ -390,6 +390,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       const item = e.obj?.item ?? "";
       const p = item ? spawnPickup(g, item, e.x, e.y, 1) : null;
       if (p && e.uid) p.uid = e.uid;
+      if (p) lockPickup(g, p, e.obj?.gate);
       g.remove(e);
     },
   },
@@ -877,7 +878,11 @@ export function spawnObject(g: Game, sp: Spawn): Entity | null {
     // tucked away, and waiting for a reveal that never comes would take the item out of the game (a stored
     // peaceful garden needed its Hidden Moonseed to open the Moon Terrace).
     const waits = (props.hidden ?? def?.hidden ?? false) && revealed(g).has(def?.id ?? sp.ref) && !(sp.uid && memory(g, g.area.id).objs[sp.uid]?.revealed);
-    if (!waits) return item ? spawnPickup(g, item, sp.x, sp.y, 1) : null;
+    if (!waits) {
+      const e = item ? spawnPickup(g, item, sp.x, sp.y, 1) : null;
+      if (e) lockPickup(g, e, props.gate ?? def?.gate);
+      return e;
+    }
   }
   const impl = OBJECT_IMPLS[type];
   if (!impl) {
@@ -1055,7 +1060,13 @@ export function updateObject(g: Game, e: Entity): void {
   OBJECT_IMPLS[e.variant]?.update?.(g, e);
 }
 
+function lockPickup(g: Game, e: Entity, gate: { kind: string; ref?: string; n?: number } | null | undefined): void {
+  if (gate && pickupsGated(g.spec)) e.obj!.gate = { kind: gate.kind, ref: gate.ref ?? "", n: gate.n ?? 1 };
+}
+
 export const pickupPull = (g: Game): number => (g.has("magnet") ? FEEL.magnetRange : 1.6) * (1 + (g.mods.pickup_range ?? 0) / 100);
+
+const PICKUP_TELL = 1.6;
 
 function updatePickup(g: Game, e: Entity): void {
   const p = g.player;
@@ -1072,7 +1083,16 @@ function updatePickup(g: Game, e: Entity): void {
   const d = Math.hypot(dx, dy);
   const range = FEEL.pickupRange * (1 + (g.mods.pickup_range ?? 0) / 100);
   const magnet = pickupPull(g);
+  if (o.gate && !gateOpen(g, o.gate, e)) {
+    if (d > PICKUP_TELL * 2) o.told = false;
+    else if (d < PICKUP_TELL && !o.told) {
+      o.told = true;
+      g.emit({ t: "hint", about: "locked", text: pickupNeed(g, o.gate, e.ref) });
+    }
+    return;
+  }
   if (d < range) {
+    gateConsume(g, o.gate);
     g.remove(e);
     if (e.uid) memory(g, g.area.id).gone.push(e.uid);
     giveItem(g, e.ref, o.n ?? 1, { x: e.x, y: ey });

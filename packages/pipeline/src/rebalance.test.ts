@@ -98,6 +98,14 @@ describe("reverify at the current simulation version (named games only)", () => 
     expect(lines("side_linear")).toEqual([]);
   });
 
+  it("tells only a game with a gated pickup about it (SIM_PICKUP_GATE)", () => {
+    const spec = structuredClone(shipped().spec);
+    const lines = () => atCurrentSim({ ...spec, meta: { ...spec.meta, sim: 3 } }).lines.filter((l) => l.includes("stays where it lies"));
+    expect(lines()).toEqual([]);
+    spec.objects.push({ id: "locked_item", type: "pickup", name: "Locked Item", region: spec.regions[0]!.id, at: "", gate: { kind: "ability", ref: "dash", n: 1 }, item: spec.items[0]!.id, flag: "", text: "", hidden: false });
+    expect(lines()).toHaveLength(1);
+  });
+
   it("every line fits the republish report, which keeps four lines of 200 characters", () => {
     for (const c of SIM_CHANGES) expect(c.line.length, c.line).toBeLessThanOrEqual(200);
     for (const spec of Object.values(FIXTURES)) expect(atCurrentSim(spec!).lines.length).toBeLessThanOrEqual(4);

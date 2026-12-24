@@ -4,7 +4,7 @@
  * items, switches, bosses), recursively. The static solver's winning path
  * supplies the decisions a quest state cannot: which dialogue choices to take.
  */
-import { Flag, type Action, type Cond, type GameSpec, type Objective, type SimState } from "@gen/spec";
+import { Flag, SIM_PICKUP_GATE, type Action, type Cond, type GameSpec, type Objective, type SimState } from "@gen/spec";
 import { buildModel, type Model } from "../solver/model";
 import type { GateRef, Placement, WorldKnowledge } from "./knowledge";
 import type { Task } from "./types";
@@ -301,10 +301,14 @@ export class Brain {
       for (const p of know.chestsWith.get(item) ?? []) if (!this.host.consumed.has(`${p.area}:${p.spawn.uid}`)) spots.push(p);
       for (const p of know.placements(item, "pickup")) if (!this.host.consumed.has(`${p.area}:${p.spawn.uid}`)) spots.push(p);
       // Spots whose task failed recently are tried last.
+      const shut = (p: Placement) => (this.spec.meta.sim ?? 1) >= SIM_PICKUP_GATE && know.typeOf(p.spawn) === "pickup" && !this.gateOpen(know.gateOf(p.spawn));
+      const free = spots.filter((p) => !shut(p));
+      if (free.length) spots.splice(0, spots.length, ...free);
       const ok = spots.filter((p) => !this.recentlyFailed(spotTaskKey(p)));
       const pl = this.nearest(ok.length ? ok : spots);
       if (pl) {
         const type = know.typeOf(pl.spawn);
+        if (shut(pl)) return this.forGate(know.gateOf(pl.spawn)!, depth + 1, `${why}: pick up ${item}`);
         if (pl.spawn.kind === "pickup" || type === "pickup") return this.ensure({ kind: "go", area: pl.area, x: pl.spawn.x, y: pl.spawn.y, r: 0.4, why: `${why}: pick up ${item}` }, depth);
         const gate = know.gateOf(pl.spawn);
         if (gate && !this.gateOpen(gate)) return this.forGate(gate, depth + 1, `${why}: open the chest with ${item}`);
