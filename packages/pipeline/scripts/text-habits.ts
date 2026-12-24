@@ -56,13 +56,13 @@ function main() {
   const games = new Map<string, GameSpec>();
   for (const f of inputs.flatMap(files)) {
     const spec = specOf(f);
-    if (spec) games.set(spec.meta.title, spec);
+    if (spec) games.set(`${spec.meta.title} (${spec.player.name})`, spec);
   }
   const given = new Tally(), family = new Tally(), places = new Tally(), titleWords = new Tally(), titles = new Tally(), shapes = new Tally(), openers = new Tally(), phrases = new Tally(), gameWords = new Tally();
   const sentences = new Map<string, number>();
   let spoken = 0, stings = 0, bothShort = 0, words = 0;
   for (const [game, spec] of games) {
-    for (const w of game.split(/\s+/)) if (!LITTLE.has(w.toLowerCase())) gameWords.add(w.toLowerCase(), game);
+    for (const w of spec.meta.title.split(/\s+/)) if (!LITTLE.has(w.toLowerCase())) gameWords.add(w.toLowerCase(), game);
     for (const p of [spec.player.name, ...spec.npcs.map((n) => n.name)]) {
       const parts = p.replace(/^(?:the|old|captain|sheriff|dr\.?|doctor|mr\.?|mrs\.?|ma|pa|uncle|auntie|aunt|grandma|granny|professor|sister|brother|father|mother|lady|lord|baron|sir|madame) /i, "").split(/\s+/);
       given.add(parts[0]!, game);
