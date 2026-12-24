@@ -22,18 +22,19 @@ The contracts every other package shares. No logic beyond zod parsing and small 
 | `src/sim.ts` | `Sim`, `InputFrame`, `Button`, `UiCommand`, `SimState` and its views, `SimEvent`, `Injection` |
 | `src/assets.ts`, `src/slots.ts` | `Asset`, `AssetManifest`, `ResolvedAssets`; the `slot` key builders |
 | `src/verify.ts` | `Issue`, `PlaytestResult`, `VerifyReport`, `VerifyOptions` |
-| `src/api.ts` | `Job`, `StageStatus`, `GameRecord`, `GameBundle`, `GamePlan`, `PLAN_LIMITS`, `SHOTS_LIMITS` |
+| `src/api.ts` | `Job`, `StageStatus`, `GameRecord` (with `variant` on a published variant), `GameBundle`, `GamePlan`, `ApiHealth`, `PLAN_LIMITS`, `SHOTS_LIMITS`, the play-data page's responses |
 | `src/pipeline.ts` | `PipelineHost`, `RunIntake`, `RunPipeline`, `BuildRecord` |
 | `src/controls.ts` | The action table (`CONTROL_ACTIONS`), defaults per kind of game (`CONTROL_DEFAULTS`), the sparse `ControlsSpec`, `controlIssues`, `fitControls` |
 | `src/revision.ts` | `REVISION_LIMITS`, the revise request, outcome and record types |
 | `src/human.ts` | `Difficulty`, the profile for each (`PROFILE_FOR`), `HumanReport`, the words of the playtest line (`TEST_PLAYER`, `TEST_PLAYER_NOTE`) |
-| `src/telemetry.ts` | The play-data wire format, `TELEMETRY_LIMITS` and the committed file formats |
+| `src/telemetry.ts` | The play-data wire format, `TELEMETRY_LIMITS` and the committed file formats: a game's summary, its traces, its brief, the probe file |
 | `src/reference.ts` | `ReferenceCard` and what a new game may take from one |
 | `src/visuals.ts`, `src/destruction.ts` | Visual states of things (`VISUAL_STATES`), effects drawn in code (`DRAWN_FX`), vehicle damage stages (`DAMAGE_STAGES`) |
 | `src/words.ts`, `src/sentences.ts`, `src/vehicle-words.ts` | How a spec name reads in a sentence (articles, `inPlace`, `plural`), sentence clipping, the words for a game's vehicles. Shared by the sim's guide and the pipeline's templates |
 | `src/runs.ts` | Run worlds of a one-life game: `runSeed(seed, r)` |
 | `src/content.ts` | `CONTENT_LIMITS`: the four limits every game keeps |
 | `src/feedback.ts` | The play page's feedback form types and limits |
+| `src/textStyle.ts` | `TextStyle` (the optional `spec.meta.text`: voice and density), `TEXT_LIMITS` per kind of text, `MESSAGE_POLICY` per density, `TEXT_TELLS` and `textTells`, `textStyleOf`, `writtenTextStyle` |
 | `src/hud.ts` | `HUD_KITS`, `HUD_AUTO_KITS`, `HudSpec` (the optional `spec.meta.hud`: kit, accent, nav, density, offers), `isHudKit` ([docs/HUD.md](../../docs/HUD.md)) |
 
 ## Conventions the types do not show

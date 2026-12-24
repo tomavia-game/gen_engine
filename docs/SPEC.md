@@ -36,7 +36,7 @@ Models never write this shape. They fill flat authoring sections that `compile` 
 | Field | Holds |
 |---|---|
 | `version` | `SPEC_VERSION`. |
-| `meta` | Title, tagline, synopsis, `seed`, `view` (`side` or `top`), `render`, tone, intended `minutes`, `difficulty` (`relaxed`, `standard`, `tough`). Optional: `gen` and `sim` (versions, below), `mature` and `themes` (the creator confirmed 18 or older; shown as a content notice), `camera` (the camera an open world starts in), `runs` (a one-life game with a fixed set of run worlds, each proved by the bots; run 0 is the seed's own world). |
+| `meta` | Title, tagline, synopsis, `seed`, `view` (`side` or `top`), `render`, tone, intended `minutes`, `difficulty` (`relaxed`, `standard`, `tough`). Optional: `gen` and `sim` (versions, below), `mature` and `themes` (the creator confirmed 18 or older; shown as a content notice), `camera` (the camera an open world starts in), `runs` (a one-life game with a fixed set of run worlds, each proved by the bots; run 0 is the seed's own world), `hud` and `text` (below). |
 | `brief` | The design brief's loop, fantasy and twist, and a `checklist` of requirements, each with a machine `check`. Kept for repair prompts and the share page. |
 | `look` | `treatment`, `uiTheme`, `sfxKit`, health as `hearts` or `bar`, music moods, the title card. `gore` only in mature games. |
 | `player` | Name, look, `hp`, `speed` and `jump` tiers, aim mode, starting abilities, weapon ids for `primary`, `secondary` and `special`, starting items. |
@@ -81,6 +81,24 @@ Every id a model may write is declared in `vocab.ts` with a one-line description
 ### Custom behaviours
 
 `behaviors` is the escape hatch for what the archetypes do not cover: a state machine of up to eight states layered over an enemy's archetype. Each state has `enter` steps, `tick` steps run every `every` seconds, and transitions on conditions such as `player_near` or `hp_below`. Steps come from a fixed list. The sim interprets them with a step and hop budget (`packages/sim/src/logic/behaviors.ts`); any error disables the behaviour and the archetype takes over.
+
+## How a game looks and reads
+
+Two optional fields in `meta` say how a game is presented. Compile writes both into every new game; a stored game without them keeps loading and is given defaults at load, never rewritten.
+
+| Field | Holds | Absent means |
+|---|---|---|
+| `meta.hud` (`HudSpec` in `packages/spec/src/hud.ts`) | The HUD kit (`HUD_KITS`), and optionally an accent colour, the navigation aid, a density and whether a mission offer asks first. Presentation only: the simulation never reads it and the save hash ignores it. A value that does not parse reads as absent. [HUD.md](HUD.md) | The player chooses a kit from the stored spec with `hudOf`, the same one every time |
+| `meta.text` (`TextStyle` in `packages/spec/src/textStyle.ts`) | A voice (`TEXT_VOICES`) and a density (`TEXT_DENSITIES`: `lean` or `bare` for a written game; `full` shows a game as before the field existed). The density picks the limits model-written text is held to (`TEXT_LIMITS`, in words and sentences per kind of text) and the message director's policy (`MESSAGE_POLICY`). | The text is checked and repaired by the rules it was written under, and shown at `lean` (`textStyleOf`, `writtenTextStyle`) |
+
+The same file holds the patterns the text checks look for (`TEXT_TELLS`) and `VOICE_SENTENCE_WORDS`. `QuestView.brief` and `GuideView.brief` in `packages/spec/src/sim.ts` are the short tracker lines (verb and target) the simulation writes beside the full `instruction`; the bots read `instruction`, the screen shows `brief` below `full` density.
+
+## Contracts beside the spec
+
+| File | Additive fields worth knowing |
+|---|---|
+| `packages/spec/src/api.ts` | `GameRecord.variant` (`VariantMark`: set, key, label, tag, question) marks a published variant; `VariantSetView` is one set on `/variants`. `ApiHealth.telemetryCounts` (`TelemetryDayCounts`: stored, repeated and refused batches, today and yesterday). `PlayDataListResponse` and `PlayDataGameResponse` feed the owner's page. |
+| `packages/spec/src/telemetry.ts` | The wire format (`TelemetryBatch`, strict: an unlisted field is refused; `TELEMETRY_NEWER_BATCH_FIELDS` and `TELEMETRY_NEWER_EVENTS` are what a page drops when an older API refuses them), the closed word lists (`STUCK_KINDS`, `TELEMETRY_REFUSALS` and others), the floors and caps (`TELEMETRY_LIMITS`), and the committed formats: `GameSummary` (a game's numbers), `GameTraces` and `SessionTrace` (per-play traces), `GameBrief`, `BriefFinding` and `BriefIndex` (briefs; `FINDING_KINDS`, `FINDING_CAUSES`), `ProbeFile`. [TELEMETRY.md](TELEMETRY.md) |
 
 ## What the engine guarantees around a spec
 
