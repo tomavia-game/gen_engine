@@ -143,6 +143,7 @@ export const BASE_CSS = css`
 & .gk-weapon.is-low .gk-mag{color:var(--gk-warn)}
 & .gk-weapon.is-empty .gk-mag{color:var(--gk-bad)}
 & .gk-weapon.is-reload .gk-mag{opacity:.35}
+& .gk-weapon.is-swap .gk-weapon-ico,& .gk-weapon.is-swap .gk-mag,& .gk-weapon.is-swap .gk-reserve{opacity:.35}
 & .gk-weapon-key{font-size:.8em;opacity:.8}
 
 & .gk-vehicle{display:flex;align-items:flex-end;gap:.7em}
@@ -240,5 +241,5 @@ export const BASE_CSS = css`
 & .gx-ui[data-kind="touch"] .gk-compass{width:100%;max-width:26em}
 & .gx-ui[data-kind="touch"] .gk-wanted-tip{display:none}
 & .gx-ui[data-kind="touch"] .gk-tc .gx-toasts{align-items:center}
-&~[data-gx-crosshair]>div:nth-child(7){top:auto!important;bottom:27%!important;padding:.35em .9em!important;border-radius:999px!important;background:rgba(8,10,14,.5)!important;font-weight:500!important;letter-spacing:.02em!important}
+&~[data-gx-crosshair]>[data-part="hint"]{top:auto!important;bottom:27%!important;padding:.35em .9em!important;border-radius:999px!important;background:rgba(8,10,14,.5)!important;font-weight:500!important;letter-spacing:.02em!important}
 `;

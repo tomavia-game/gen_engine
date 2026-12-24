@@ -18,6 +18,7 @@ import { WeaponIcon, useMenuActions } from "../open/common";
 import { ammoLine, ammoWords } from "../open/ammo";
 import { StepExtras } from "../open/flesh/ClarityHud";
 import type { ElementId } from "./types";
+import { feelCue } from "../../feel";
 
 const uiAttr = { [UI_ATTR]: "" };
 const IDLE_MS = 4200;
@@ -342,18 +343,21 @@ export function KitWeapon({ form, change }: { form: string; change: boolean }): 
   const a = state.open?.arsenal;
   const id = a ? a.weapons[a.current] ?? a.weapons[0] : undefined;
   const line = a && id ? ammoLine(spec, a, state.player.inventory, id) : null;
-  const key = `${id}|${line?.kind === "rounds" ? `${line.mag}/${line.reserve}` : line?.kind === "left" ? line.n : ""}|${a && a.reload < 1 ? "r" : ""}`;
+  const key = `${id}|${line?.kind === "rounds" ? `${line.mag}/${line.reserve}` : line?.kind === "left" ? line.n : ""}|${a && a.reload < 1 ? "r" : ""}|${state.feel && state.feel.draw < 1 ? "s" : ""}`;
   const idle = useIdle(key, change);
   if (!a || !id) return null;
   const w = spec.weapons.find((x) => x.id === id);
   const reloading = a.reload < 1;
+  const cue = feelCue(spec, state);
+  const swapping = !!cue && !cue.ready;
+  const busy = swapping ? cue.swap : reloading ? a.reload : 1;
   const empty = line?.kind === "rounds" ? line.mag === 0 && line.reserve === 0 : line?.kind === "left" ? line.n === 0 : false;
   const said = ammoWords(line);
   const lowMag = line?.kind === "rounds" && line.magMax > 0 && line.mag / line.magMax <= 0.25;
   return (
-    <El id="weapon" form={form} idle={idle && !lowMag} tone={empty ? "empty" : reloading ? "reload" : lowMag ? "low" : undefined}>
+    <El id="weapon" form={form} idle={idle && !lowMag} tone={swapping ? "swap" : empty ? "empty" : reloading ? "reload" : lowMag ? "low" : undefined}>
       <button type="button" className="gk-weapon-btn" {...uiAttr} onClick={() => act("wheel")} aria-label={`${w?.name ?? id}${said ? `, ${said}` : ""}. Open the weapon wheel.`}
-        style={{ ["--gk-reload" as string]: String(reloading ? a.reload : 1) }}>
+        style={{ ["--gk-busy" as string]: String(busy), ["--gk-busy-step" as string]: String(Math.floor(busy * 4) / 4) }}>
         <span className="gk-ico gk-weapon-ico"><WeaponIcon id={id} /></span>
         <span className="gk-weapon-name">{w?.name ?? id}</span>
         {line?.kind === "rounds" ? (
