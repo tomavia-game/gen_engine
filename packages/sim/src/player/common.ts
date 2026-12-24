@@ -2,6 +2,7 @@
 import { Tile, WEAPON_DAMAGE, t5 } from "@gen/spec";
 import type { Game } from "../game";
 import { FEEL } from "../feel";
+import { hazardDamage } from "../stats";
 import { overlapsTile } from "../world/collide";
 import { hurtPlayer } from "../combat/damage";
 import { areaDamage, breakTile } from "../combat/zones";
@@ -56,7 +57,7 @@ export function hazardCheck(g: Game): void {
   const fell = g.side ? e.y > g.grid.h + 3 : g.grid.atf(e.x, e.y) === Tile.Pit || (g.grid.atf(e.x, e.y) === Tile.Water && skyAt(g.area, Math.floor(e.x), Math.floor(e.y)));
   const hazard = overlapsTile(g.grid, e, Tile.Hazard, HAZARD_MARGIN);
   if (!fell && !hazard) return;
-  const dmg = Math.max(1, Math.round(g.d.state.player.maxHp * FEEL.hazardDamagePct));
+  const dmg = hazardDamage(g.spec, g.d.state.player.maxHp, g.balance);
   // Even when invulnerable (no damage), the player is put back so they never stand in a hazard.
   hurtPlayer(g, dmg, { source: 0, element: "none", kb: 0, dirX: 0, dirY: 0, kind: "hazard" });
   if (!e.alive) return;

@@ -27,7 +27,7 @@
  * stored `<boss>.hp|damage` is not measured twice: the fresh numbers are unbiased, the
  * bias goes back on after, and a second re-balance gives the same balance.
  */
-import { parseSpec, SIM_BOSS_BODY, SIM_BOSS_ROOM, SIM_DEFEND, SIM_DRIVE_FLOOR, SIM_ESCAPE_ALIVE, SIM_GUARD_VIEW, SIM_GUIDE_REACH, SIM_PICKUP_GATE, SIM_FOES_POSTED, SIM_STEP_PRESS, SIM_PLATE_BLOCK, SIM_SENT_REACH, SIM_VERSION, SIM_ACTIVATE_FRESH, SIM_ALTAR_AGAIN, SIM_DEFEAT_LEFT, SIM_SWITCH_STAYS, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
+import { HAZARD_EASE, parseSpec, SIM_HAZARD_EASE, SIM_BOSS_BODY, SIM_BOSS_ROOM, SIM_DEFEND, SIM_DRIVE_FLOOR, SIM_ESCAPE_ALIVE, SIM_GUARD_VIEW, SIM_GUIDE_REACH, SIM_PICKUP_GATE, SIM_FOES_POSTED, SIM_STEP_PRESS, SIM_PLATE_BLOCK, SIM_SENT_REACH, SIM_VERSION, SIM_ACTIVATE_FRESH, SIM_ALTAR_AGAIN, SIM_DEFEAT_LEFT, SIM_SWITCH_STAYS, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
 import { runVerify } from "./adapters/verify";
 import { playCalibration } from "./calibration";
 import { budgetOf } from "./util/budget";
@@ -251,7 +251,7 @@ export interface ReverifyOptions {
 export interface SimChange {
   v: number;
   line: string;
-  for?: (spec: GameSpec) => boolean;
+  for?: (spec: GameSpec, balance: Record<string, number>) => boolean;
 }
 
 const drivesOnLand = (spec: GameSpec): boolean => !!spec.open && (spec.vehicles ?? []).length > 0;
@@ -298,6 +298,7 @@ export const SIM_CHANGES: SimChange[] = [
   { v: SIM_FOES_POSTED, for: (spec) => !hasBlocks(spec) && sendsFoes(spec), line: "The enemies a mission step names now wait at that place when you arrive, and the person or thing your next step names is the one the Interact key takes." },
   { v: SIM_STEP_PRESS, for: (spec) => !spec.open && spec.meta.view === "top" && spec.npcs.length > 0, line: "When the person or thing your next step names is within reach, the Interact key takes it before anything nearer." },
   { v: SIM_SENT_REACH, for: sendsAgain, line: "Enemies the game sends again and again now arrive where they can reach you, only a few at a time, and they no longer keep a door shut." },
+  { v: SIM_HAZARD_EASE, for: (_spec, balance) => (balance[HAZARD_EASE.key] ?? 1) < 1, line: "Spikes, pits and traps now hurt less in this game: our playtest found them too hard." },
 ];
 
 /** The lines of one version, for a report or a test. */
@@ -308,10 +309,10 @@ export const simChangesOf = (v: number): string[] => SIM_CHANGES.filter((c) => c
  * already current. A game behind the current version is always moved, also when no line is true for it (it still
  * plays by the new rules; the lines are only what its players can notice).
  */
-export function atCurrentSim(spec: GameSpec): { spec: GameSpec; lines: string[] } {
+export function atCurrentSim(spec: GameSpec, balance: Record<string, number> = {}): { spec: GameSpec; lines: string[] } {
   const from = spec.meta.sim ?? 1;
   if (from >= SIM_VERSION) return { spec, lines: [] };
-  const lines = SIM_CHANGES.filter((c) => c.v > from && c.v <= SIM_VERSION && (c.for?.(spec) ?? true)).map((c) => c.line);
+  const lines = SIM_CHANGES.filter((c) => c.v > from && c.v <= SIM_VERSION && (c.for?.(spec, balance) ?? true)).map((c) => c.line);
   return { spec: { ...spec, meta: { ...spec.meta, sim: SIM_VERSION } }, lines };
 }
 
@@ -328,8 +329,9 @@ export async function reverify(bundle: GameBundle, env: Record<string, string | 
   if (sim.spec !== bundle.spec) {
     const res = await reverifyAt({ ...bundle, spec: sim.spec }, env, play);
     if (res.ok) {
-      res.simChanged = sim.lines;
-      res.notes.unshift(`Now plays by simulation version ${SIM_VERSION} (was ${bundle.spec.meta.sim ?? 1})${sim.lines.length ? `: ${sim.lines.join(" ")}` : "."}`);
+      const { lines } = atCurrentSim(bundle.spec, res.bundle?.balance);
+      res.simChanged = lines;
+      res.notes.unshift(`Now plays by simulation version ${SIM_VERSION} (was ${bundle.spec.meta.sim ?? 1})${lines.length ? `: ${lines.join(" ")}` : "."}`);
     }
     return res;
   }

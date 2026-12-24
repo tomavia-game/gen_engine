@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { HUMAN, parseSpec, type GameSpec } from "@gen/spec";
+import { HAZARD_EASE, HUMAN, parseSpec, type GameSpec } from "@gen/spec";
 import { verify } from "../pipeline";
 import { balanceRegions } from "./balance";
 import { humanLine } from "./human/stage";
-import type { Fall, RegionHurt } from "./hurt";
+import { easeHazards, type Fall, type RegionHurt } from "./hurt";
 
 const study = (slug: string): GameSpec => parseSpec(JSON.parse(readFileSync(new URL(`../../../../docs/study/2026-12-23/data/${slug}/bundle.json`, import.meta.url), "utf8")).spec);
 
@@ -54,5 +54,62 @@ describe("what caused the falls is what gets eased (#301)", () => {
     const { report } = await verify(study("ronin-bridge"));
     expect(report.balance["shield_bearer.damage"]).toBeLessThan(1);
     expect(report.balance["spear_rusher.damage"]).toBeUndefined();
+  }, 300_000);
+});
+
+describe("falls on hazards ease the hazards from simulation version 4 (#301)", () => {
+  const key = HAZARD_EASE.key;
+  const at = (sim: number, difficulty: "relaxed" | "standard" | "tough" = "tough", one = false): GameSpec => {
+    const s = structuredClone(study("ronin-bridge"));
+    s.meta.sim = sim;
+    s.meta.difficulty = difficulty;
+    if (one) s.lose.death = "permadeath";
+    return s;
+  };
+  const fell = (n: number, fight = false) => run({ maple_pass: region(n, 100 * n, { ...none(), hazards: { spikes: 100 * n }, falls: spikes(n).map((f) => ({ ...f, fight })) }) });
+
+  it("lowers the hazards and no enemy, once the falls are more than the difficulty allows", () => {
+    expect(balanceRegions(at(4), fell(2))).toEqual({});
+    expect(balanceRegions(at(4), fell(3))).toEqual({ [key]: 0.5 });
+    expect(balanceRegions(at(4, "relaxed"), fell(1))).toEqual({ [key]: 0.67 });
+    expect(balanceRegions(at(4, "tough", true), fell(1))).toEqual({ [key]: 0.5 });
+    expect(balanceRegions(at(3), fell(9))).toEqual({});
+  });
+
+  it("leaves falls inside a boss fight to the fight", () => {
+    expect(balanceRegions(at(4), fell(5, true))).toEqual({});
+  });
+
+  it("never raises the number and never goes under its floor", () => {
+    expect(easeHazards(at(4), 9, { spikes: 9 }, 1)).toBe(HAZARD_EASE.floor);
+    expect(easeHazards(at(4), 9, { spikes: 9 }, HAZARD_EASE.floor)).toBe(HAZARD_EASE.floor);
+    expect(easeHazards(at(4), 0, {}, 0.7)).toBe(0.7);
+    expect(easeHazards(at(4), 5, {}, 0.7)).toBe(0.7);
+  });
+
+  it.each([["pharaoh-tiles", "jackal_statue"], ["museum-night", "night_guard"]])("%s at version 4: nobody falls on spikes any more, so neither the hazards nor %s is eased", async (slug, enemy) => {
+    const spec = study(slug);
+    spec.meta.sim = 4;
+    for (const c of spec.dialogues.flatMap((d) => d.nodes.flatMap((n) => n.choices))) if (c.next === "ines_keep") c.do.push({ do: "win", ref: "", n: 0, at: "", text: "You kept the painting." });
+    const { report } = await verify(spec);
+    expect(report.human!.regions.every((r) => r.falls === 0)).toBe(true);
+    expect(report.balance[key]).toBeUndefined();
+    expect(report.balance[`${enemy}.damage`] ?? 1).toBeGreaterThanOrEqual(1);
+  }, 300_000);
+
+  it("flooded-mine, world seed 15838: the one life lost to a pit is lost for good at version 3 and won at version 4", async () => {
+    const played = async (sim: number) => {
+      const spec = parseSpec(JSON.parse(readFileSync(new URL("../../../../docs/study/2026-12-17/bundles/flooded-mine.json", import.meta.url), "utf8")).spec);
+      spec.meta.sim = sim;
+      spec.meta.seed = 15838;
+      return (await verify(spec)).report;
+    };
+    const before = await played(3);
+    expect(before.balance).toEqual({});
+    expect(before.issues.some((i) => i.code === "balance.failed")).toBe(true);
+    const now = await played(4);
+    expect(now.balance).toEqual({ [key]: 0.5 });
+    expect(now.playtests.at(-1)!.outcome).toBe("won");
+    expect(now.issues.some((i) => i.code === "balance.failed")).toBe(false);
   }, 300_000);
 });

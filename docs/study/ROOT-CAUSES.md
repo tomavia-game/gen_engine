@@ -2633,6 +2633,15 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
 - **Rule:** no turn that would move skin.
 - **Not covered:** stored games keep the turn they were made with. Two characters who share a picture are now harder to tell apart.
+### #301, second half: nothing could ease the spikes
+
+- **Seen in:** `pharaoh-tiles` and `museum-night`, round F; severity minor; area sim, balance pass.
+- **Symptom:** once falls on spikes stopped easing the enemies, they eased nothing: a place too hard because of its hazards shipped as written, and a game with one life lost to a hazard could not be saved by the balance pass.
+- **Root cause:** hazard damage was a fixed share of health, written twice in the simulation (hazard tiles and pits, trap objects), and read no balance key.
+- **Fix:** simulation version 4 (`SIM_HAZARD_EASE`). `hazardDamage` in `packages/sim/src/stats.ts` is the one place both read; it multiplies by the balance key `hazard.damage`, held between `HAZARD_EASE.floor` and 1. `easeHazards` in `packages/verify/src/dynamic/hurt.ts` lowers the key when a place costs more falls than the difficulty allows and hazards caused some of them, in the balance stage and in the human stage. The one replay of a one-life run (`human.run_lost`) uses the lowered number. The creator's list and the issues name the hazards.
+- **Check:** `packages/sim/src/player/hazard-ease.test.ts`; `packages/verify/src/dynamic/hurt.test.ts` (`flooded-mine` on world seed 15838: its one life is lost to a pit at version 3, won with hazards at 0.5 at version 4); `packages/verify/src/dynamic/human/hazard-ease.test.ts` (the one-life replay); `packages/pipeline/src/rebalance.test.ts` (a republish keeps the lower number).
+- **Rule:** whatever a playtest can name as the cause of a fall has a number the balance pass can lower.
+- **Not covered:** since the bot stopped cutting corners past spikes (#99) nobody falls on a hazard in the two games of the issue on their stored seeds, so nothing is eased there. The number is one for the whole game, not per place. In a game that respawns, the test player's playthrough is not repeated after easing, as with enemies.
 
 ## Round F: proving
 
@@ -2731,7 +2740,7 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** `packages/verify/src/dynamic/hurt.ts` splits a place's damage and falls by source from the simulation's `player_hurt` events. Only enemies that dealt the damage are eased. Falls on spikes, into pits and to traps are named in `playtest.region_hard`, `human.region_hard` and the creator's line, and ease nothing.
 - **Check:** `packages/verify/src/dynamic/hurt.test.ts` (every fall on spikes: no number moves; both stored games keep their enemies' numbers; ronin-bridge still eases the enemies that dealt its falls), `packages/pipeline/src/rebalance.test.ts` (a republish keeps the published, softer number; with the bot of #99 off the spikes the fresh pass of pharaoh-tiles reads 1.25 for the statue, the existing rule for a place that costs almost no health, and the republish still ships 0.35).
 - **Rule:** a number is eased for what it caused. A measurement that feeds the balance says what it measured, not only how much.
-- **Not covered:** nothing eases the spikes. Hazard damage is a fixed share of health (`FEEL.hazardDamagePct`) in the simulation and no balance key reaches it; a key would have to be read in `packages/sim/src/player/common.ts` and `packages/sim/src/objects/index.ts`, behind a new simulation version. A hit with source 0 does not say whether it was a tile, a pit or burning; the tile under the player and the status flags decide.
+- **Not covered:** the spikes themselves: see "#301, second half" under "Round F: world". A hit with source 0 does not say whether it was a tile, a pit or burning; the tile under the player and the status flags decide.
 
 ### #86, round F: a shop sells what the game can never pay for
 
