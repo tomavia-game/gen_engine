@@ -1,7 +1,7 @@
 {
   "v": 1,
   "generatedAt": "2026-12-24",
-  "sessions": 1,
+  "sessions": 2,
   "games": [
     {
       "game": "r4zx9szfzm9mz7wx",
@@ -20,6 +20,26 @@
       "pastFirst": 0,
       "quitAt": null,
       "quitShare": 0,
+      "people": 1,
+      "confidence": "low"
+    },
+    {
+      "game": "vettamqh973zj8ll",
+      "version": 1,
+      "epoch": 1,
+      "kind": "side",
+      "difficulty": "standard",
+      "sessions": 1,
+      "wins": 0,
+      "winRate": 0,
+      "minutes": 0.871,
+      "minutesToWin": null,
+      "fallsPer": 0,
+      "stuckPer": 0,
+      "helpPer": 0,
+      "pastFirst": 0,
+      "quitAt": "wake_the_flame#0",
+      "quitShare": 1,
       "people": 1,
       "confidence": "low"
     }
