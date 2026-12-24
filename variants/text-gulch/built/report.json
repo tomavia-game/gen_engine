@@ -7,7 +7,7 @@
       "label": "As it is today",
       "gameId": "v8cxecisrn3cbln8",
       "outcome": "proved",
-      "seconds": 42,
+      "seconds": 28,
       "notes": [
         "repair: Going indoors in Railhead Yards no longer starts a wave fight: its buildings are quiet now.",
         "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
@@ -19,7 +19,7 @@
       "label": "Old words, paced",
       "gameId": "v7qylvx1n65p7ngj",
       "outcome": "proved",
-      "seconds": 28,
+      "seconds": 23,
       "notes": [
         "repair: Going indoors in Railhead Yards no longer starts a wave fight: its buildings are quiet now.",
         "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
@@ -31,7 +31,7 @@
       "label": "Plain and short",
       "gameId": "viff7mbaewiwf4ty",
       "outcome": "proved",
-      "seconds": 26,
+      "seconds": 22,
       "notes": [
         "repair: Going indoors in Railhead Yards no longer starts a wave fight: its buildings are quiet now.",
         "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
@@ -43,7 +43,7 @@
       "label": "Almost no words",
       "gameId": "vy1rxh00zn1d4cyj",
       "outcome": "proved",
-      "seconds": 23,
+      "seconds": 21,
       "notes": [
         "repair: Going indoors in Railhead Yards no longer starts a wave fight: its buildings are quiet now.",
         "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
@@ -55,7 +55,7 @@
       "label": "Gruff",
       "gameId": "vzcnmojqp1l0knjb",
       "outcome": "proved",
-      "seconds": 20,
+      "seconds": 21,
       "notes": [
         "repair: Going indoors in Railhead Yards no longer starts a wave fight: its buildings are quiet now.",
         "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
@@ -67,7 +67,7 @@
       "label": "Dry",
       "gameId": "v20ous56s5gjf8jb",
       "outcome": "proved",
-      "seconds": 19,
+      "seconds": 21,
       "notes": [
         "repair: Going indoors in Railhead Yards no longer starts a wave fight: its buildings are quiet now.",
         "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
