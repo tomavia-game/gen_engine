@@ -2504,6 +2504,145 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Not a fault: the other 13 of the 17.** They stand in the open area, where the measure does not describe the picture: a building's landmark is a flat front on its wall and not a card, landmarks are drawn at most 4.2 tiles tall, and the camera turns. Each was drawn with the player six tiles away to the north, east, south and west where one can stand there, the camera looking at the person: every one of the 13 is seen whole from at least one side. What hides one from another side is a building, a tree, a cliff, a gate or a free-standing landmark between the player and the person, as in any town. The open area therefore gets no check.
 - **Not covered:** the 2D fallback renderer has no such hole, so stored rooms look there as before; with two hidden people in one room only the nearer one is shown.
 
+### #345: the painted backdrop stopped and a flat slab filled the bottom of the screen
+
+- **Seen in:** `rooftop-post` (Rooftop Express), round F: the Clock Tower, the pits of Harbor Roofs and the Lighthouse Pier; severity minor; area runtime, side view. Any side-view area with the camera low in it.
+- **Symptom:** the fence and houses end in a straight line at 72% of the screen's height, with one flat grey colour from wall to wall below.
+- **Root cause:** in `packages/runtime/src/render2d/sky.ts` a layer moves up with the camera by up to 0.18 of the screen's height, and what lay below it was a white sprite in the layer's tint, which knows nothing of the picture's own colours. The haze over the layer also ended at the same line.
+- **Fix:** below each layer hangs a band that scrolls with it: the picture's own bottom row carried down, evened out to its mean colour and darkened toward the bottom; the haze fades out over the same band. The picture itself is neither moved nor stretched.
+- **Check:** `packages/runtime/src/render2d/sky.test.ts` (from the top to the bottom of a 190-tile area, painted and drawn layers: the band reaches the bottom of the screen and no plain white sprite is on it).
+- **Rule:** what continues a picture is made from that picture, never from a flat colour.
+- **Not covered:** the band is a fade, not more painted city.
+
+### #348: the first frame looked past the first person to talk to
+
+- **Seen in:** `palm-castaway` (Raft Home), round F; severity minor; area runtime, open worlds.
+- **Symptom:** "Talk to Captain Rosa, 2 m" over an empty beach: she stands beside the picture.
+- **Root cause:** the camera's first heading came from the buildings around the start (`bestYaw`, and for chase the free space behind the hero). Nothing asked where the first step is, and the guide is silent through the title and the intro, when that heading is chosen.
+- **Fix:** when play begins, chase and first person turn once to the guide's first target if it is within `FACE_NEAR` tiles and in sight (`faceYaw` in `render3d/open/rig.ts`). Chase keeps its heading when that already shows the target, else takes the nearest free one where the hero does not cover it. `startFace.ts` gives up for good once the player looked round, moved, drove or loaded a game elsewhere. Overhead is unchanged.
+- **Check:** `packages/runtime/src/render3d/open/startFace.test.ts` (the three cameras at the stored positions, on 16:9 and on an upright phone).
+- **Rule:** the first frame of a game shows its first step when that step is near.
+- **Not covered:** a target behind a wall or farther off is not turned to; a landmark card can still cut through a person standing against it.
+
+### #349: a Stone Axe was held as a sword
+
+- **Seen in:** `palm-castaway`, round F; severity minor; area runtime, first person. The same class: every Hand Axe was bare fists ("hand"), an Oar with a "blade" a sword, Brass Knuckles a club, a Throwing Spear a pistol.
+- **Symptom:** a dark sword with an orange crossguard in the hands of a player whose weapon is an axe.
+- **Root cause:** `heldKind` (`packages/runtime/src/render3d/viewmodel.ts`) searched id, name and look words together for "blade", and had no axe for a weapon.
+- **Fix:** the last known noun of the name decides, then the id's, and the look only when both are silent. A weapon can be an axe, a pick or a shovel. The axe's head is turned so that its blade shows; it was drawn edge-on.
+- **Check:** `packages/runtime/src/render3d/viewmodel.test.ts` (the stored weapon, and a table of names whose looks all say "blade").
+- **Rule:** what a thing is comes from its name; look words describe its parts.
+- **Not covered:** a hammer, a wrench and an oar share the club's model.
+
+### #350: the Eat buttons were as big as the food's pictures
+
+- **Seen in:** `palm-castaway`, round F, and every game with hunger whose food has a picture; severity minor; area runtime, HUD. The pay line of a side job (`CityHud`) had the same fault.
+- **Symptom:** pictures 100 pixels high under the Food bar, over the small map and the shell counter, their labels outside their boxes.
+- **Root cause:** a picture in the HUD fills its box (`.gx-img` is 100% wide and high), so each place that shows one must give a size, and `.gx-fl-eat` and `.gx-city-tally` gave none.
+- **Fix:** a size rule for both (`flesh/fleshStyle.ts`, `flesh/cityStyle.ts`).
+- **Check:** `packages/runtime/src/ui/iconSize.test.ts` reads every use of `ItemIcon` and `OwItemIcon` and fails on one without a size rule round it (it names both places on the old styles).
+- **Rule:** every item picture in the HUD stands in an element with a size rule for `.gx-img`.
+- **Not covered:** no machine check measures the boxes with food in the bag (#140); measured by hand at 1280x720, 844x390 and 390x844 nothing meets the small map. On a phone held sideways a hint card still covers the food row while it shows.
+
+### #342: an African savanna drawn as an English garden
+
+- **Seen in:** `savanna-lens` (`docs/study/2026-12-23/`).
+- **Symptom:** cherry blossom, sunflowers, rose lamps, green lawn and a jeep parked by a cottage in Golden Hour Safari; no lion, elephant, giraffe, rhino or zebra to show.
+- **Root cause:** the vocabulary has no savanna, so the brief filed the regions under meadow, forest, swamp and mountain, and the picker drew those sets. The library had none of the animals.
+- **Fix:** `african_savanna` is a reading of the game's own words in `culture.ts`, scored like a culture: one sure word, or two hints. Under it the `GARDEN` pieces are foreign and pieces with the role lead whatever biome they are filed under. 48 pictures (`docs/ASSETS.md`, "Art of a culture"). `figureOf` knows the animals; `judgeLook` no longer calls a drawn lion a wrong kind because its fixed vocabulary has no lion.
+- **Check:** `packages/pipeline/src/assets/study-f-savanna.test.ts`, on the stored spec.
+- **Rule:** a setting the biome list lacks is read from the game's words, never forced into the nearest biome's set.
+- **Not covered:** the pavement and the backdrops are still the ones of the biome. The stored game keeps its pictures until it is made again.
+
+### #351: a jungle temple of brick apartment blocks
+
+- **Seen in:** `palm-castaway` (`docs/study/2026-12-23/`).
+- **Symptom:** every house of the temple district is a brick or timber town house.
+- **Root cause:** no facade belongs to the temple biome, so `STREET_FALLBACK` handed over a texture with the role `wall`. The renderer takes a facade only from art with the role `facade`, refused it, and painted its stand-in house, which was brick or stucco for every biome it did not list. The two sides disagreed and neither said so.
+- **Fix:** the picker (`BUILT_LIKE` in `open.ts`) names for each such biome one whose real facade, roof and pavement are honest: stone for temples, ruins and volcanoes, a hut for a swamp. The painted stand-in follows the biome too (`facadeStyles` in `fallbackArt.ts`: stone, or planks and stone). The renderer's rule is one function, `takesArt` in `render3d/open/layers.ts`. A wall texture is not accepted as a facade: it has no windows.
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts` (every street pick of three stored worlds carries its part's role) and `packages/runtime/src/render3d/open/facadeArt.test.ts`.
+- **Rule:** a picker's fallback must satisfy the same rule the renderer checks.
+- **Not covered:** the temple district still has a town's street plan and four-floor houses (`STYLE_BY_BIOME`).
+
+### #351: a hall of iron veins drawn as a shipwreck
+
+- **Seen in:** `palm-castaway`, `landmark:iron_vein_hall`, `poi:ruin:temple`.
+- **Symptom:** a beached ship in the middle of the temple.
+- **Root cause:** the only piece with the roles `poi` and `ruin` for that district was the shipwreck. The rule that keeps wrecks out looked for the word "wreck" and the picture is named "Shipwreck"; and when nothing but a wreck was left in a step, the step kept it.
+- **Fix:** `isStrayWreck` reads "shipwreck"; a step of a place that holds only stray wrecks is passed over.
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
+- **Rule:** a wreck is drawn only for a look that says wreck.
+- **Not covered:** the hall is now a ruined watchtower: stone, but no hall.
+
+### #55: a castaway drawn as a hermit crab
+
+- **Seen in:** `palm-castaway`, `player`.
+- **Symptom:** the hero, a young castaway in torn clothes, is a crab with a shell.
+- **Root cause:** no word of the look was in the list of words for people, so any body could win.
+- **Fix:** `castaway`, `survivor`, `photographer` and `firefighter` are people, and a look that lists human clothes and names no species is a person (`plainClothes` in `figure.ts`). Such a person is not drawn in the costume of a ninja, mage, pirate or knight unless the look names it.
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
+- **Rule:** clothes make a person when no word names another body.
+- **Not covered:** the hero is a courier in a cap and jacket; the library has no castaway.
+
+### #309: a bakery drawn as a statue, a fire engine as a tanker
+
+- **Seen in:** `engine-nine` (`docs/study/2026-12-23/`).
+- **Symptom:** the Old Bakery is a statue, the fire engine a fuel tanker, the school a fountain.
+- **Root cause:** landmarks were searched only among the art of the region's biome, so a building was drawn by whatever stood there; and a heavy vehicle of one trade could stand for any other.
+- **Fix:** a landmark is drawn by the building of its name wherever that is filed (`namesakeOf` in `open.ts`), a building is never drawn by a statue or a fountain, and a tanker, tow truck, bus or tractor only where the look names it (`ONE_JOB`).
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
+- **Rule:** the name of a place outranks its biome.
+- **Not covered:** the library has no fire engine: Engine Nine is a plain box truck, and it is not red because too little of it is coloured to turn.
+
+### #317, #55: rooftops drawn as a country garden, two key cards alike
+
+- **Seen in:** `rooftop-post`, `derelict-nine` (`docs/study/2026-12-23/`).
+- **Symptom:** a district of rooftops with meadow scenery and a well for the post office roof, mailboxes as altars; the blue and the red access card as the same card.
+- **Root cause:** the biome `village` decided the set although every region was a roof; `altar` objects dropped the name of the thing; and an item's colour was not read.
+- **Fix:** `ROOFS` in `slots.ts` draws a village, farm or meadow of rooftops with the city set; a mailbox or a blind keeps its name as a thing (`ALTAR_BOXES`); a colour in the name of an item counts, and a key item called a card is a key card (`items.ts`, `kind.ts`).
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
+- **Rule:** the words of a region outrank its biome; a colour in a name is part of the thing.
+- **Not covered:** open worlds do not get the rooftop reading.
+
+### #55: the inside of a body drawn as an alien forest
+
+- **Seen in:** `white-cell` (`docs/study/2026-12-23/`).
+- **Symptom:** blood vessels and organs are alien trees and lava.
+- **Root cause:** the library has no such art and nobody said so.
+- **Fix:** no new art. `thinArtNote` tells the creator that the places are stand-ins, and germs read as blobs in `figure.ts`.
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
+- **Rule:** where the library has nothing, say so.
+- **Not covered:** the pictures themselves, and the hero, who is still a small robot.
+
+### #337: a deck of a station drawn under an alien sky
+
+- **Seen in:** `derelict-nine`.
+- **Symptom:** moon, stars and mountains behind the hydroponics deck of Hollow Orbit.
+- **Root cause:** the backdrop follows the biome (`alien`, chosen for the plants). The indoor reading of #146 covered only the streets of open worlds.
+- **Fix:** `indoorBackdrop` in `setting.ts`: in a regional game set on a station or ship, or in a region whose name is a hold or a bunker, the far pictures are those of a room, unless the text places the region outside. The side view paints no sun, moon, stars or clouds when the far picture belongs only to roofed biomes (`roofed` in `packages/runtime/src/assets/biomes.ts`). The plants stay.
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts` and `facadeArt.test.ts`.
+- **Rule:** inside is read from the words, not from the biome.
+- **Not covered:** the palette behind the pictures is still that of the biome.
+
+### #344: a postmaster with a blue face
+
+- **Seen in:** `rooftop-post`, `npc:postmaster_pim`.
+- **Symptom:** Pim has blue skin.
+- **Root cause:** the match model may ask for a colour turn of up to 180 degrees and the renderer turns the whole picture; it cannot mask skin.
+- **Fix:** `skinHue` in `figure.ts`: a picture of a person or an animal takes no turn above 15 degrees, in `resolve.ts`, `reference.ts` and where two characters share a picture.
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
+- **Rule:** no turn that would move skin.
+- **Not covered:** stored games keep the turn they were made with. Two characters who share a picture are now harder to tell apart.
+### #301, second half: nothing could ease the spikes
+
+- **Seen in:** `pharaoh-tiles` and `museum-night`, round F; severity minor; area sim, balance pass.
+- **Symptom:** once falls on spikes stopped easing the enemies, they eased nothing: a place too hard because of its hazards shipped as written, and a game with one life lost to a hazard could not be saved by the balance pass.
+- **Root cause:** hazard damage was a fixed share of health, written twice in the simulation (hazard tiles and pits, trap objects), and read no balance key.
+- **Fix:** simulation version 4 (`SIM_HAZARD_EASE`). `hazardDamage` in `packages/sim/src/stats.ts` is the one place both read; it multiplies by the balance key `hazard.damage`, held between `HAZARD_EASE.floor` and 1. `easeHazards` in `packages/verify/src/dynamic/hurt.ts` lowers the key when a place costs more falls than the difficulty allows and hazards caused some of them, in the balance stage and in the human stage. The one replay of a one-life run (`human.run_lost`) uses the lowered number. The creator's list and the issues name the hazards.
+- **Check:** `packages/sim/src/player/hazard-ease.test.ts`; `packages/verify/src/dynamic/hurt.test.ts` (`flooded-mine` on world seed 15838: its one life is lost to a pit at version 3, won with hazards at 0.5 at version 4); `packages/verify/src/dynamic/human/hazard-ease.test.ts` (the one-life replay); `packages/pipeline/src/rebalance.test.ts` (a republish keeps the lower number).
+- **Rule:** whatever a playtest can name as the cause of a fall has a number the balance pass can lower.
+- **Not covered:** since the bot stopped cutting corners past spikes (#99) nobody falls on a hazard in the two games of the issue on their stored seeds, so nothing is eased there. The number is one for the whole game, not per place. In a game that respawns, the test player's playthrough is not repeated after easing, as with enemies.
+
 ## Round F: proving
 
 ### #291: a side-view hero who starts with no moves crashed the test player at 0 s
@@ -2601,7 +2740,7 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** `packages/verify/src/dynamic/hurt.ts` splits a place's damage and falls by source from the simulation's `player_hurt` events. Only enemies that dealt the damage are eased. Falls on spikes, into pits and to traps are named in `playtest.region_hard`, `human.region_hard` and the creator's line, and ease nothing.
 - **Check:** `packages/verify/src/dynamic/hurt.test.ts` (every fall on spikes: no number moves; both stored games keep their enemies' numbers; ronin-bridge still eases the enemies that dealt its falls), `packages/pipeline/src/rebalance.test.ts` (a republish keeps the published, softer number; with the bot of #99 off the spikes the fresh pass of pharaoh-tiles reads 1.25 for the statue, the existing rule for a place that costs almost no health, and the republish still ships 0.35).
 - **Rule:** a number is eased for what it caused. A measurement that feeds the balance says what it measured, not only how much.
-- **Not covered:** nothing eases the spikes. Hazard damage is a fixed share of health (`FEEL.hazardDamagePct`) in the simulation and no balance key reaches it; a key would have to be read in `packages/sim/src/player/common.ts` and `packages/sim/src/objects/index.ts`, behind a new simulation version. A hit with source 0 does not say whether it was a tile, a pit or burning; the tile under the player and the status flags decide.
+- **Not covered:** the spikes themselves: see "#301, second half" under "Round F: world". A hit with source 0 does not say whether it was a tile, a pit or burning; the tile under the player and the status flags decide.
 
 ### #86, round F: a shop sells what the game can never pay for
 
@@ -2668,6 +2807,46 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** `packages/verify/src/dynamic/`: `bot.ts` reads `SimState.sealFoes`, tries each foe in the room, and climbs to the ledge nearest a flyer (`perchUnder` in `nav-side.ts`) and jumps and strikes from there (not in `side_linear` regions: it made the stored `oasis-keepers` easier to reach its boss in, and the balance pass then eased that boss less than published); a trial goes on while the body climbs or falls; `brain.ts` puts every hunt through `ensure`.
 - **Check:** `packages/verify/src/dynamic/sealed-room.test.ts`: on world seeds 1 to 4 the mid bot now gets from the start to the last region, where the old code stops in Hydro Bay on all four; one case each for the long ladder, the hanging foe and the hunt.
 - **Rule:** a time limit on a trial ends a hop that has stopped, not one that is still on its way.
+- **Not covered:** (1) a `defeat` stage counts only kills made after it begins, and enemies do not come back. On world seed 23758 the player kills both Bloom Brutes on the way to the Grav Boots, then is asked to defeat one, and the guide has no target. A person is stuck there too. (2) A flyer can hover out of reach of a hero whose aim is `facing` (shots go level). In the ladder's first run of this game the last Welder Drone of Cargo Shaft's ambush hangs 4 to 5 tiles above the highest ledge, at the edge of the hero's jump, and the room stays shut. (3) On world seed 7920 the bot and the Shield Drones of Med Lab hold each other off at a two-tile step, three tiles apart, until the softlock limit.
+
+### #328: a timer's germs piled up behind the arena's shut door
+
+- **Seen in:** Heart Guard (`docs/study/2026-12-23/bundles/white-cell.json`), seed 1234; severity major; area world generation and sim
+- **Symptom:** "new germs arrive" every eight seconds and none came: about 210 stood in the start yard, on the other side of the door, and in 40% of the seconds of a wave no foe was on screen.
+- **Root cause:** three faults. (1) An arena layout puts every calm beat in the yard, and the place the timer names is a `landmark` beat, whatever uses it. (2) `spawn_enemy` never asked whether its foes can get to the player. (3) Nothing bounded what a repeating rule leaves alive.
+- **Fix:** (1) `GEN_FIGHT_PLACES`, generator version 3: a landmark a rule of the fight sends foes or items to stands in the arena (`packages/worldgen/src/fight.ts`). The words of the landmark are not read; the rule is the signal. (2) `SIM_SENT_REACH` and (3) `SIM_SENT_CAP`, simulation version 4 (`packages/sim/src/logic/sent.ts`). Since the foes now stand in the room, a repeating rule's foes no longer hold its doors shut; otherwise a timer would lock the player in for good.
+- **Check:** `world.fight_place_outside` (`packages/verify/src/placement.ts`); `packages/worldgen/src/fight.test.ts`, `packages/sim/src/logic/sent.test.ts` (both show the old behaviour below the version). On the bundle at versions 3 and 4 the bots win on every run tried, at most 12 of the timer's foes are alive, and 3 to 4 foes are on screen on average instead of 1.4.
+- **Rule:** what a fight's rule brings, it brings into the fight; a rule that repeats has a bound.
+- **Not covered:** open worlds (their own placement in `open/missions/spawns.ts`, and no bound). A once-only rule with no door shut still posts its foes where it says, behind a locked door too: they wait there for the player. Places in other layouts stay where they are and rely on the sim's rule.
+
+### #307, side view: the access cards of Hollow Orbit lay in two places
+
+- **Seen in:** Hollow Orbit (`derelict-nine`), and in 14 stored side-view games besides; area world generation
+- **Symptom:** the Blue Access Card lay in the first deck as well as behind the Vine Warden, so its door opened before the boss that should stand in front of it.
+- **Root cause:** that of #307 above; the rule and its check asked for a top view.
+- **Fix:** `GEN_ONE_COPY_SIDE`, generator version 3 (`oneCopySince` in `packages/worldgen/src/single.ts`). A flag that only a gated altar sets now counts as unset until that altar can be used, so a written chest behind it is not taken for reached.
+- **Check:** `world.item_doubled` covers side view; `packages/worldgen/src/single.test.ts`, `packages/verify/src/placement.test.ts`.
+- **Rule:** a rule about what lies where holds in both views unless its reason is a view.
+- **Not covered:** an ability that no gate and no stage names is not "needed" and may still lie twice: the Jetpack Fins do. The written chest is off the way and nothing sends the player to it, while the Reactor Core is planned with the glide, so the copy on the way has to stay. In Rooftop Express no item lay twice by this rule (an altar's item is what it takes); its double gifts come from the stages and are settled in compile.
+
+### #307, the planner: ground was never shaped for a move a delivery pays
+
+- **Seen in:** Rooftop Express (`rooftop-post`) once each gift has one source; area world generation
+- **Symptom:** with the duplicate chests gone, all five regions were planned with the wall jump only. No gap needed the dash or the double jump the mailboxes pay.
+- **Root cause:** `planWorld` learned moves from the start kit, treasure beats, objects and quest rewards, not from a stage's `then` or a `quest_stage` rule.
+- **Fix:** `GEN_PAID_MOVES`, generator version 3 (`packages/worldgen/src/paid.ts`). The move counts after the beat of the payer (and of every earlier step in that region), and in the regions that cannot be entered without it. `buildWorld` then plays the world without the payment and drops from the plan each move whose payer or goods it cannot reach.
+- **Check:** `world.payer_behind_payment` (`packages/verify/src/placement.ts`); `packages/worldgen/src/paid.test.ts`.
+- **Rule:** nothing on the way to the payer may need the move it pays.
+- **Not covered:** `side_hub` and `side_arena` gain the move only in later regions; a region behind a key paid with the move, but with no gate on the move or the quest, is planned without it; top view is unchanged.
+
+### #307, Laundry Lanes on seed 3: rock hung over the walkway
+
+- **Seen in:** Rooftop Express on seed 3, also with its chests; area world generation, `side_vertical`
+- **Symptom:** the bots stopped below the Washline Mailbox. Their note named the glide, but no ground there needs it.
+- **Root cause:** the climb that teaches the double jump ends in a walkway across the whole shaft. `dressBand` kept hanging rock away from the first tiles of a ledge only, so a rock of two tiles closed the walkway at head height. The reach check believed a jump from below got past it.
+- **Fix:** `GEN_CLEAR_WALKS`, generator version 3: the whole width of a ledge is kept clear. Two faults hid behind the ladders the blocked climbs used to get. The bot's drop through a platform started at once when the bot walked away from the take-off (`packages/verify/src/dynamic/nav-side.ts`). The one-copy rule took a written chest for reached through the slab under it and removed the only other copy; it now asks for the ground the chest stands on (`onGround`).
+- **Check:** `packages/worldgen/src/paid.test.ts`.
+- **Rule:** decoration is kept clear of the whole surface people walk on, not of its first tiles.
 - **Not covered:** (1) a `defeat` stage counts only kills made after it begins, and enemies do not come back. On world seed 23758 the player kills both Bloom Brutes on the way to the Grav Boots, then is asked to defeat one, and the guide has no target. A person is stuck there too (since fixed: "a step asked for foes that were already dead" below). (2) A flyer can hover out of reach of a hero whose aim is `facing` (shots go level). In the ladder's first run of this game the last Welder Drone of Cargo Shaft's ambush hangs 4 to 5 tiles above the highest ledge, at the edge of the hero's jump, and the room stays shut. (3) On world seed 7920 the bot and the Shield Drones of Med Lab hold each other off at a two-tile step, three tiles apart, until the softlock limit.
 
 ### #335: the test player could not climb a ladder through a door it holds the card for

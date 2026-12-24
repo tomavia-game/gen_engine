@@ -11,6 +11,7 @@
 import { slot, type GameSpec, type Npc, type Spawn, type WorldObject } from "@gen/spec";
 import type { AreaBuilder, SpawnProps } from "./canvas";
 import type { Content } from "./content";
+import { fightBeat, fightPlaces, hostsFights, type FightPlace } from "./fight";
 import { peopleAt } from "./top/people";
 
 export interface HostSet {
@@ -21,6 +22,7 @@ export interface HostSet {
 
 export interface Extra {
   kind: "landmark" | "npc" | "door" | "objects";
+  fight?: number;
   /** Insert before this beat index (beats.length = before the exit / at the end). */
   before: number;
   hosts: HostSet;
@@ -75,7 +77,10 @@ export function planHosts(spec: GameSpec, content: Content, view: "side" | "top"
     }
   });
 
-  if (view === "top" && peopleAt(spec)) standAtLandmarks(spec, content, byBeat, lmHost);
+  const places = hostsFights(spec) ? fightPlaces(spec, region) : [];
+  const inFight = new Set(places.map((p) => p.id));
+  placeInFight(places, content, byBeat, lmHost, extras, placedObj);
+  if (view === "top" && peopleAt(spec)) standAtLandmarks(spec, content, byBeat, lmHost, inFight);
 
   for (const o of content.objectsHere()) {
     if (placedObj.has(o.id)) continue;
@@ -99,7 +104,7 @@ export function planHosts(spec: GameSpec, content: Content, view: "side" | "top"
   for (const n of content.npcsHere()) {
     if (placedNpc.has(n.id)) continue;
     placedNpc.add(n.id);
-    if (n.at && lmHost.has(n.at) && lmHost.get(n.at)! >= 0) { byBeat[lmHost.get(n.at)!]!.npcs.push(n.id); continue; }
+    if (n.at && !inFight.has(n.at) && lmHost.has(n.at) && lmHost.get(n.at)! >= 0) { byBeat[lmHost.get(n.at)!]!.npcs.push(n.id); continue; }
     const hosts = empty();
     hosts.npcs.push(n.id);
     if (n.at && landmarkIds.has(n.at) && !lmHost.has(n.at)) { hosts.landmarks.push(n.at); lmHost.set(n.at, -1); }
@@ -128,7 +133,25 @@ export function planHosts(spec: GameSpec, content: Content, view: "side" | "top"
   return { byBeat, extras, doorOfBeat };
 }
 
-function standAtLandmarks(spec: GameSpec, content: Content, byBeat: HostSet[], lmHost: Map<string, number>): void {
+function placeInFight(places: FightPlace[], content: Content, byBeat: HostSet[], lmHost: Map<string, number>, extras: Extra[], placedObj: Set<string>): void {
+  const fight = fightBeat(content.region);
+  for (const { id, sends } of places) {
+    const from = lmHost.get(id);
+    if (from !== undefined) byBeat[from]!.landmarks = byBeat[from]!.landmarks.filter((l) => l !== id);
+    if (sends && content.region.layout === "top_arena") {
+      const hosts = empty();
+      hosts.landmarks.push(id);
+      for (const o of content.objectsHere()) if (o.at === id && !placedObj.has(o.id)) { hosts.objects.push(o.id); placedObj.add(o.id); }
+      extras.push({ kind: "landmark", before: fight, fight, hosts });
+      lmHost.set(id, -1);
+      continue;
+    }
+    byBeat[fight]!.landmarks.push(id);
+    lmHost.set(id, fight);
+  }
+}
+
+function standAtLandmarks(spec: GameSpec, content: Content, byBeat: HostSet[], lmHost: Map<string, number>, inFight: Set<string>): void {
   const beats = content.region.beats;
   const gated = content.objectsHere().filter((o) => o.type === "door" && !!o.gate && !beats.some((b) => b.beat === "key_door" && b.ref === o.id));
   const shutBetween = (from: number, to: number) =>
@@ -137,7 +160,7 @@ function standAtLandmarks(spec: GameSpec, content: Content, byBeat: HostSet[], l
   byBeat.forEach((hosts, i) => {
     for (const id of [...hosts.npcs]) {
       const at = spec.npcs.find((n) => n.id === id)?.at;
-      const to = at ? lmHost.get(at) : undefined;
+      const to = at && !inFight.has(at) ? lmHost.get(at) : undefined;
       if (to === undefined || to < 0 || to === i || shutBetween(i, to)) continue;
       hosts.npcs.splice(hosts.npcs.indexOf(id), 1);
       byBeat[to]!.npcs.push(id);

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GEN_ONE_COPY, GEN_OPEN_SECRETS, Tile, parseSpec, type GameSpec } from "@gen/spec";
+import { GEN_ONE_COPY, GEN_ONE_COPY_SIDE, GEN_OPEN_SECRETS, Tile, parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkWorld, copiesOf, everBreaksBlocks, singleItems, startBreaksBlocks } from "./index";
 
@@ -72,6 +72,43 @@ describe("one copy of a key item (#307, #261)", () => {
     spec.objects.push({ ...door, id: "door_second" });
     expect(singleItems(night, buildWorld(night)).has("red_key_card")).toBe(true);
     expect(singleItems(spec, buildWorld(spec)).has("red_key_card")).toBe(false);
+  });
+});
+
+describe("one copy of a key item in side view (#307)", () => {
+  const orbit = stored("2026-12-23", "derelict-nine");
+  const mouse = stored("2026-12-14-b", "clockwork-mouse");
+  const cards = ["blue_access_card", "red_access_card", "jetpack"];
+
+  it("Hollow Orbit holds each card and the Jetpack twice at version 2, once and in the written chest from version 3", () => {
+    const before = buildWorld(atVersion(orbit, 2)), after = buildWorld(atVersion(orbit, GEN_ONE_COPY_SIDE));
+    for (const item of cards) {
+      expect(copiesOf(orbit, before, item).length, item).toBe(2);
+      expect(copiesOf(orbit, after, item).map((c) => c.written), item).toEqual([true]);
+    }
+    expect(copiesOf(orbit, after, "blue_access_card")[0]!.area).toBe("hydroponics_deck");
+  });
+
+  it("no needed single item lies twice and every place is reached, on four seeds of two games", () => {
+    for (const spec of [orbit, mouse].map((s) => atVersion(s, GEN_ONE_COPY_SIDE))) for (const seed of [spec.meta.seed, 1, 2, 3]) {
+      const world = buildWorld(spec, seed);
+      for (const item of singleItems(spec, world)) expect(copiesOf(spec, world, item).length, `${spec.meta.title} ${seed} ${item}`).toBeLessThan(2);
+      expect(checkWorld(spec, world).issues, `${spec.meta.title} ${seed}`).toEqual([]);
+    }
+  }, 60_000);
+
+  it("a written chest whose flag only an altar sets that wants the card itself gives way to the generated one", () => {
+    const spec = structuredClone(atVersion(orbit, GEN_ONE_COPY_SIDE));
+    const chest = spec.objects.find((o) => o.id === "red_card_chest")!;
+    spec.objects.push({ ...structuredClone(chest), id: "card_reader", type: "altar", item: "", flag: "reader_lit", gate: { kind: "items", ref: "red_access_card", n: 1 } });
+    chest.gate = { kind: "flag", ref: "reader_lit", n: 1 };
+    expect(copiesOf(spec, buildWorld(spec), "red_access_card").map((c) => c.written)).toEqual([false]);
+  });
+
+  it("a stored side-view game builds as before without the version", () => {
+    expect(mouse.meta.gen).toBeUndefined();
+    expect(hash(mouse)).toBe("38b89ab79deef7fbb33c51aac7625599067ad349");
+    expect(hash(atVersion(mouse, 2))).toBe("38b89ab79deef7fbb33c51aac7625599067ad349");
   });
 });
 

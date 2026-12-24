@@ -13,6 +13,14 @@ import type { Asset } from "@gen/spec";
 
 /** Species to the words that name it. The key is what an asset must carry one word of. */
 const SPECIES: Record<string, string[]> = {
+  lion: ["lion", "lions", "lioness"],
+  leopard: ["leopard", "leopards", "cheetah", "cheetahs"],
+  elephant: ["elephant", "elephants"],
+  giraffe: ["giraffe", "giraffes"],
+  rhino: ["rhino", "rhinos", "rhinoceros"],
+  zebra: ["zebra", "zebras"],
+  hippo: ["hippo", "hippos", "hippopotamus"],
+  antelope: ["antelope", "antelopes", "gazelle", "gazelles", "impala", "wildebeest"],
   cat: ["cat", "cats", "kitten", "kitty", "tabby", "feline", "tomcat"],
   dog: ["dog", "dogs", "puppy", "pup", "hound", "canine", "corgi", "terrier", "pooch"],
   fox: ["fox", "foxes", "vixen"],
@@ -44,12 +52,12 @@ const SPECIES: Record<string, string[]> = {
   lizard: ["lizard", "gecko", "iguana", "chameleon", "kobold", "kobolds"],
   snake: ["snake", "serpent", "viper", "cobra"],
   dragon: ["dragon", "drake", "wyvern", "dragonling"],
-  slime: ["slime", "blob", "jelly"],
+  slime: ["slime", "blob", "jelly", "germ", "germs", "bacterium", "bacteria", "microbe", "microbes", "amoeba"],
   ghost: ["ghost", "spirit", "phantom", "specter", "spectre", "wraith", "spook", "wisp", "sprite"],
   skeleton: ["skeleton", "skeletal", "undead"],
   robot: ["robot", "robots", "android", "automaton", "droid", "mech", "bot", "cyborg", "golem", "drone"],
   alien: ["alien", "martian", "extraterrestrial"],
-  monkey: ["monkey", "ape", "gorilla", "chimp"],
+  monkey: ["monkey", "ape", "gorilla", "chimp", "baboon", "baboons"],
   fish: ["fish", "shark", "octopus", "squid", "crab"],
   // Sea folk the library draws by name (round C: a shrimp shopkeeper was a human baker because "shrimp" named nothing).
   shrimp: ["shrimp", "prawn", "lobster", "crayfish"],
@@ -68,7 +76,8 @@ const SPECIES: Record<string, string[]> = {
 };
 
 /** The species this file knows (the generated-sprite judge describes images in them: visuals/judge.ts). Each key is one of its own words. */
-export const SPECIES_KINDS: readonly string[] = Object.keys(SPECIES);
+export const WILD = new Set(["lion", "leopard", "elephant", "giraffe", "rhino", "zebra", "hippo", "antelope"]);
+export const SPECIES_KINDS: readonly string[] = Object.keys(SPECIES).filter((s) => !WILD.has(s));
 
 /** Words that make a character a person. */
 const PEOPLE = new Set([
@@ -89,6 +98,7 @@ const PEOPLE = new Set([
   "baron", "baroness", "countess", "emperor", "empress", "commuter", "rider", "clubber", "pedestrian", "businessman", "businesswoman",
   "gentlewoman", "heiress", "widow", "nanny", "postman", "postwoman", "mercenary", "raider", "cultist", "smuggler", "dealer", "bodyguard",
   "bouncer", "boxer", "wrestler", "mechanic", "farmhand", "miner", "trapper", "gunslinger", "cowboy", "cowgirl", "pawnbroker", "bruiser",
+  "castaway", "castaways", "survivor", "photographer", "firefighter", "fireman",
   "seller", "monger", "rifleman", "sniper", "marksman", "gunner", "lookout", "brawler", "enforcer", "henchman", "henchmen", "sergeant", "sarge",
 ]);
 
@@ -106,7 +116,8 @@ const NOT_HEAD = new Set(["mask", "masked", "ear", "ears", "eared", "tail", "tai
   // "an owl lamp", "a crow nest", "a bird house": a thing shaped like or for the animal.
   "nest", "lamp", "house", "statue", "figurine", "puppet", "kite", "hill", "colony",
   // "a fish seller": a person who trades in it.
-  "seller", "monger", "dealer", "buyer", "cook"]);
+  "seller", "monger", "dealer", "buyer", "cook",
+  "beetle", "seal"]);
 /** A species word after one of these is a companion ("a girl with a cat"), not the character. */
 const NOT_AFTER = new Set(["with", "and", "his", "her", "their", "carrying", "holding", "riding"]);
 
@@ -139,6 +150,12 @@ const CHILD = new Set(["child", "children", "kid", "kids", "toddler", "baby", "s
 
 const words = (text: string): string[] => text.toLowerCase().replace(/[’']s\b/g, " 's").match(/'s|[a-z]+/g) ?? [];
 
+const CLOTHES = new Set(["shirt", "trousers", "jacket", "blouse", "jeans", "shorts", "skirt", "dress", "overalls", "hoodie", "sweater", "waistcoat", "cardigan", "dungarees"]);
+const WORN = new Set([...CLOTHES, "headband", "scarf", "barefoot", "gloves", "tie", "apron", "belt", "socks", "sneakers", "sandals"]);
+const clothed = (w: string[]): boolean => w.some((t) => CLOTHES.has(t)) && new Set(w.filter((t) => WORN.has(t))).size >= 2;
+
+export const plainClothes = (text: string): boolean => clothed(words(text));
+
 /** What the look tags say the character is. */
 export function figureOf(text: string): Figure {
   const w = words(text.replace(/[,;.:!?()]/g, ` ${BREAK} `));
@@ -156,6 +173,7 @@ export function figureOf(text: string): Figure {
       }
     } else species = beast(w, i);
   }
+  if (!species && clothed(w)) species = "human";
   const f = w.some((t) => FEMALE.has(t)), m = w.some((t) => MALE.has(t));
   const grown = w.some((t) => ADULT.has(t)), young = w.some((t) => CHILD.has(t));
   const folk = folkOf(w);
@@ -229,6 +247,10 @@ export function fitsFigure(a: Asset, fig: Figure): boolean {
   if (fig.age === "child" && a.tags.includes("adult")) return false;
   return true;
 }
+
+export const SKIN_TURN = 15;
+export const hasSkin = (a: Asset): boolean => a.kind === "character" || a.kind === "creature" || assetFigure(a).head.species === "human";
+export const skinHue = (a: Asset, hue: number): number => (hasSkin(a) && Math.abs(hue) > SKIN_TURN ? 0 : hue);
 
 /** Slots whose asset must agree with what its tags say the character is: the hero, named characters and bosses. */
 export const isCastSlot = (key: string): boolean => key === "player" || key.startsWith("npc:") || key.startsWith("boss:");

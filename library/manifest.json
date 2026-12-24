@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-24T02:56:51.470Z",
+ "generatedAt": "2026-12-24T05:46:25.465Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -49895,6 +49895,356 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "enm_sand_worm#0",
     "batch": "enemies"
+   }
+  },
+  {
+   "id": "enm_sav_baboon",
+   "kind": "enemy",
+   "name": "Cheeky Baboon",
+   "tags": [
+    "cheeky",
+    "baboon",
+    "enemy",
+    "savanna",
+    "african",
+    "swarm",
+    "chaser",
+    "walker",
+    "pink",
+    "grey",
+    "brown",
+    "all",
+    "fours",
+    "bare"
+   ],
+   "desc": "An enemy, a grey-brown baboon on all fours with a bare pink face, a thick shoulder mane and a long arched tail; suits the swarm, chaser, walker archetypes.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "enemy/enm_sav_baboon.webp",
+   "w": 1794,
+   "h": 624,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 329,
+      "h": 300,
+      "px": 146,
+      "py": 300
+     }
+    ],
+    "walk": [
+     {
+      "x": 331,
+      "y": 16,
+      "w": 338,
+      "h": 300,
+      "px": 137,
+      "py": 300
+     },
+     {
+      "x": 671,
+      "y": 9,
+      "w": 346,
+      "h": 307,
+      "px": 185,
+      "py": 307
+     }
+    ],
+    "tell": [
+     {
+      "x": 1019,
+      "y": 0,
+      "w": 355,
+      "h": 316,
+      "px": 183,
+      "py": 316
+     }
+    ],
+    "attack": [
+     {
+      "x": 1376,
+      "y": 4,
+      "w": 418,
+      "h": 312,
+      "px": 131,
+      "py": 312
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 318,
+      "w": 343,
+      "h": 306,
+      "px": 149,
+      "py": 306
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.999,
+   "colors": [
+    "#462815",
+    "#957a68",
+    "#e7c598",
+    "#664a38",
+    "#cba47a"
+   ],
+   "roles": [
+    "animal",
+    "quadruped",
+    "monkey",
+    "baboon",
+    "swarm",
+    "chaser",
+    "walker",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_baboon#0",
+    "batch": "cul_sav_foes"
+   }
+  },
+  {
+   "id": "enm_sav_cape_buffalo",
+   "kind": "enemy",
+   "name": "Grumpy Buffalo",
+   "tags": [
+    "grumpy",
+    "buffalo",
+    "enemy",
+    "savanna",
+    "african",
+    "charger",
+    "brute",
+    "brown",
+    "dark",
+    "legs",
+    "wide"
+   ],
+   "desc": "An enemy, a big dark brown African buffalo on four legs with wide curved horns joined over its forehead, heavy shoulders and dusty hooves; suits the charger, brute archetypes.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "enemy/enm_sav_cape_buffalo.webp",
+   "w": 1738,
+   "h": 664,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 429,
+      "h": 300,
+      "px": 160,
+      "py": 300
+     }
+    ],
+    "walk": [
+     {
+      "x": 431,
+      "y": 1,
+      "w": 434,
+      "h": 299,
+      "px": 141,
+      "py": 299
+     },
+     {
+      "x": 867,
+      "y": 3,
+      "w": 434,
+      "h": 297,
+      "px": 177,
+      "py": 297
+     }
+    ],
+    "tell": [
+     {
+      "x": 1303,
+      "y": 14,
+      "w": 435,
+      "h": 286,
+      "px": 206,
+      "py": 286
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 382,
+      "w": 486,
+      "h": 282,
+      "px": 360,
+      "py": 282
+     }
+    ],
+    "hurt": [
+     {
+      "x": 488,
+      "y": 302,
+      "w": 367,
+      "h": 362,
+      "px": 150,
+      "py": 362
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 19,
+   "hueShare": 0.943,
+   "colors": [
+    "#674639",
+    "#372419",
+    "#a68669",
+    "#986545",
+    "#c6a788"
+   ],
+   "roles": [
+    "animal",
+    "quadruped",
+    "buffalo",
+    "charger",
+    "brute",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_cape_buffalo#0",
+    "batch": "cul_sav_foes"
+   }
+  },
+  {
+   "id": "enm_sav_leopard",
+   "kind": "enemy",
+   "name": "Spotted Leopard",
+   "tags": [
+    "spotted",
+    "leopard",
+    "enemy",
+    "savanna",
+    "african",
+    "ambusher",
+    "chaser",
+    "gold",
+    "green",
+    "black",
+    "golden",
+    "spots",
+    "legs",
+    "low"
+   ],
+   "desc": "An enemy, a golden leopard with black spots on four legs, a low creeping body, green eyes and a long curved tail; suits the ambusher, chaser archetypes.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "enemy/enm_sav_leopard.webp",
+   "w": 1762,
+   "h": 586,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 39,
+      "w": 430,
+      "h": 266,
+      "px": 209,
+      "py": 266
+     }
+    ],
+    "walk": [
+     {
+      "x": 432,
+      "y": 45,
+      "w": 442,
+      "h": 260,
+      "px": 179,
+      "py": 260
+     },
+     {
+      "x": 876,
+      "y": 45,
+      "w": 456,
+      "h": 260,
+      "px": 255,
+      "py": 260
+     }
+    ],
+    "tell": [
+     {
+      "x": 1334,
+      "y": 0,
+      "w": 428,
+      "h": 305,
+      "px": 241,
+      "py": 305
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 307,
+      "w": 545,
+      "h": 279,
+      "px": 53,
+      "py": 279
+     }
+    ],
+    "hurt": [
+     {
+      "x": 547,
+      "y": 317,
+      "w": 416,
+      "h": 269,
+      "px": 222,
+      "py": 269
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 32,
+   "hueShare": 0.985,
+   "colors": [
+    "#e4a739",
+    "#462916",
+    "#76481c",
+    "#c7892a",
+    "#986528"
+   ],
+   "roles": [
+    "animal",
+    "quadruped",
+    "leopard",
+    "ambusher",
+    "chaser",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_leopard#0",
+    "batch": "cul_sav_foes"
    }
   },
   {
@@ -138159,6 +138509,2120 @@
    }
   },
   {
+   "id": "prop_sav_acacia_grove",
+   "kind": "prop",
+   "name": "Acacia Grove",
+   "tags": [
+    "acacia",
+    "grove",
+    "savanna",
+    "african",
+    "structure",
+    "trees",
+    "gold",
+    "close",
+    "group",
+    "tall",
+    "flat",
+    "topped"
+   ],
+   "desc": "A close group of three tall flat-topped acacia trees of different heights with golden grass between their trunks.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_acacia_grove.webp",
+   "w": 640,
+   "h": 620,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 620,
+      "px": 320,
+      "py": 620
+     }
+    ]
+   },
+   "tiles": 4.8,
+   "facing": "front",
+   "hue": 36,
+   "hueShare": 0.928,
+   "colors": [
+    "#482609",
+    "#b79926",
+    "#585726",
+    "#a76819",
+    "#874826"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "grove",
+    "acacia",
+    "trees",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_places_3#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_animal_track_signpost",
+   "kind": "prop",
+   "name": "Animal Track Signpost",
+   "tags": [
+    "animal",
+    "track",
+    "signpost",
+    "savanna",
+    "african",
+    "sign",
+    "wooden",
+    "post",
+    "plain",
+    "arrow",
+    "board"
+   ],
+   "desc": "A wooden post with one plain arrow board that shows a single carved lion paw print.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_animal_track_signpost.webp",
+   "w": 317,
+   "h": 311,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 317,
+      "h": 311,
+      "px": 159,
+      "py": 311
+     }
+    ]
+   },
+   "tiles": 1.4,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 1,
+   "colors": [
+    "#d5995a",
+    "#975828",
+    "#e7b476",
+    "#663919",
+    "#b87b44"
+   ],
+   "roles": [
+    "sign",
+    "signpost",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_2#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_baobab_tree",
+   "kind": "prop",
+   "name": "Baobab Tree",
+   "tags": [
+    "baobab",
+    "tree",
+    "savanna",
+    "african",
+    "tall",
+    "green",
+    "grey",
+    "brown",
+    "hugely",
+    "thick",
+    "smooth"
+   ],
+   "desc": "A baobab tree with a hugely thick smooth grey-brown bottle-shaped trunk and a few short bare spreading branches with small tufts of green leaves on top.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_baobab_tree.webp",
+   "w": 270,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 270,
+      "h": 448,
+      "px": 135,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.799,
+   "colors": [
+    "#c99668",
+    "#886757",
+    "#e9b677",
+    "#684638",
+    "#361a08"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree",
+    "baobab",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_tall#2",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_bare_savanna_tree",
+   "kind": "prop",
+   "name": "Bare Savanna Tree",
+   "tags": [
+    "bare",
+    "savanna",
+    "tree",
+    "african",
+    "tall",
+    "dead",
+    "grey",
+    "leafless",
+    "sun",
+    "bleached"
+   ],
+   "desc": "A leafless sun-bleached grey tree with a few crooked branches and one small round woven bird nest hanging from it.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_bare_savanna_tree.webp",
+   "w": 244,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 244,
+      "h": 448,
+      "px": 122,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.824,
+   "colors": [
+    "#462a16",
+    "#887876",
+    "#c6a988",
+    "#e4cba7",
+    "#6a5449"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree",
+    "dead",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_tall#2",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_camp_chair",
+   "kind": "prop",
+   "name": "Camp Chair",
+   "tags": [
+    "camp",
+    "chair",
+    "savanna",
+    "african",
+    "furniture",
+    "folding",
+    "wooden",
+    "khaki"
+   ],
+   "desc": "A folding wooden camp chair with a khaki canvas seat and back.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_camp_chair.webp",
+   "w": 336,
+   "h": 358,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 358,
+      "px": 168,
+      "py": 358
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.998,
+   "colors": [
+    "#d7a559",
+    "#683717",
+    "#ba8744",
+    "#391806",
+    "#985625"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "furniture",
+    "chair",
+    "camp",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_2#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_camp_lantern",
+   "kind": "prop",
+   "name": "Camp Lantern",
+   "tags": [
+    "camp",
+    "lantern",
+    "savanna",
+    "african",
+    "light",
+    "yellow",
+    "lit",
+    "metal",
+    "storm",
+    "warm"
+   ],
+   "desc": "A lit metal storm lantern with a warm yellow flame hanging from a short leaning wooden pole pushed into a small heap of stones.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_camp_lantern.webp",
+   "w": 296,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 296,
+      "h": 332,
+      "px": 148,
+      "py": 332
+     }
+    ]
+   },
+   "tiles": 1.7,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.932,
+   "colors": [
+    "#663a18",
+    "#371b08",
+    "#885529",
+    "#c69869",
+    "#b67b45"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "roles": [
+    "light",
+    "lantern",
+    "camp",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_2#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_camp_shop_stall",
+   "kind": "prop",
+   "name": "Camp Shop Stall",
+   "tags": [
+    "camp",
+    "shop",
+    "stall",
+    "savanna",
+    "african",
+    "structure",
+    "building",
+    "orange",
+    "simple",
+    "wooden",
+    "plain"
+   ],
+   "desc": "A simple wooden camp stall with a plain khaki and orange striped cloth awning, hanging tin pots, crates of water flasks and rolled blankets on its counter.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_camp_shop_stall.webp",
+   "w": 576,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 576,
+      "h": 640,
+      "px": 288,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.967,
+   "colors": [
+    "#b7763a",
+    "#dab875",
+    "#775929",
+    "#371a09",
+    "#593518"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building",
+    "shop",
+    "stall",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_places_4#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_camp_table",
+   "kind": "prop",
+   "name": "Camp Table",
+   "tags": [
+    "camp",
+    "table",
+    "savanna",
+    "african",
+    "furniture",
+    "blue",
+    "folding",
+    "wooden"
+   ],
+   "desc": "A small folding wooden camp table with two blue enamel mugs, a kettle and a pair of binoculars on it.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_camp_table.webp",
+   "w": 448,
+   "h": 327,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 327,
+      "px": 224,
+      "py": 327
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.814,
+   "colors": [
+    "#683817",
+    "#b6682b",
+    "#381907",
+    "#e8a459",
+    "#685747"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "furniture",
+    "table",
+    "camp",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_2#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_canvas_photo_blind",
+   "kind": "prop",
+   "name": "Canvas Photo Blind",
+   "tags": [
+    "canvas",
+    "photo",
+    "blind",
+    "savanna",
+    "african",
+    "hide",
+    "dark",
+    "low",
+    "olive",
+    "leafy"
+   ],
+   "desc": "A small low hide of olive canvas and leafy netting over a frame of sticks with one round camera opening in its front, empty and dark inside.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_canvas_photo_blind.webp",
+   "w": 448,
+   "h": 311,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 311,
+      "px": 224,
+      "py": 311
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "front",
+   "hue": 44,
+   "hueShare": 0.93,
+   "colors": [
+    "#796627",
+    "#57481a",
+    "#271807",
+    "#9a8435",
+    "#c69838"
+   ],
+   "roles": [
+    "hide",
+    "blind",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_blinds#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_dry_grass_tufts",
+   "kind": "prop",
+   "name": "Dry Grass Tufts",
+   "tags": [
+    "dry",
+    "grass",
+    "tufts",
+    "savanna",
+    "african",
+    "small",
+    "yellow",
+    "low",
+    "short"
+   ],
+   "desc": "Three small low tufts of short dry yellow grass.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_dry_grass_tufts.webp",
+   "w": 445,
+   "h": 187,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 445,
+      "h": 187,
+      "px": 223,
+      "py": 187
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 1,
+   "colors": [
+    "#b87826",
+    "#d89738",
+    "#975919",
+    "#f8c966",
+    "#fde389"
+   ],
+   "roles": [
+    "small",
+    "grass",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_dry_shrub",
+   "kind": "prop",
+   "name": "Dry Shrub",
+   "tags": [
+    "dry",
+    "shrub",
+    "savanna",
+    "african",
+    "bush",
+    "foliage",
+    "green",
+    "low",
+    "wide",
+    "dusty",
+    "half"
+   ],
+   "desc": "A low wide dusty shrub, half green and half straw-coloured.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_dry_shrub.webp",
+   "w": 448,
+   "h": 209,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 209,
+      "px": 224,
+      "py": 209
+     }
+    ]
+   },
+   "tiles": 0.85,
+   "facing": "front",
+   "hue": 42,
+   "hueShare": 0.999,
+   "colors": [
+    "#988728",
+    "#675818",
+    "#c78a46",
+    "#e5a958",
+    "#955c27"
+   ],
+   "roles": [
+    "bush",
+    "foliage",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_eagle_ledge",
+   "kind": "prop",
+   "name": "Eagle Ledge",
+   "tags": [
+    "eagle",
+    "ledge",
+    "savanna",
+    "african",
+    "structure",
+    "rock",
+    "nest",
+    "red",
+    "high",
+    "narrow",
+    "stack"
+   ],
+   "desc": "A high narrow stack of red rock with a flat jutting shelf at the top and a big round nest of sticks on the shelf, no bird.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_eagle_ledge.webp",
+   "w": 489,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 489,
+      "h": 640,
+      "px": 245,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.97,
+   "colors": [
+    "#d76939",
+    "#883926",
+    "#391808",
+    "#ed9556",
+    "#b54c2b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "ledge",
+    "nest",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_places_3#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_fallen_acacia_branch",
+   "kind": "prop",
+   "name": "Fallen Acacia Branch",
+   "tags": [
+    "fallen",
+    "acacia",
+    "branch",
+    "savanna",
+    "african",
+    "small",
+    "white",
+    "short",
+    "dry",
+    "broken",
+    "long"
+   ],
+   "desc": "A short dry broken branch with two long white thorns and a few dead leaves.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_fallen_acacia_branch.webp",
+   "w": 448,
+   "h": 232,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 232,
+      "px": 224,
+      "py": 232
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.977,
+   "colors": [
+    "#c57937",
+    "#684a35",
+    "#b89778",
+    "#876549",
+    "#462a17"
+   ],
+   "roles": [
+    "small",
+    "branch",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_fallen_seed_pods",
+   "kind": "prop",
+   "name": "Fallen Seed Pods",
+   "tags": [
+    "fallen",
+    "seed",
+    "pods",
+    "savanna",
+    "african",
+    "small",
+    "brown",
+    "curled",
+    "acacia"
+   ],
+   "desc": "A few curled brown acacia seed pods and two small round pebbles.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_fallen_seed_pods.webp",
+   "w": 448,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 223,
+      "px": 224,
+      "py": 223
+     }
+    ]
+   },
+   "tiles": 0.4,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.997,
+   "colors": [
+    "#884627",
+    "#b76738",
+    "#582915",
+    "#d7854a",
+    "#c69869"
+   ],
+   "roles": [
+    "small",
+    "pods",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_fever_tree",
+   "kind": "prop",
+   "name": "Fever Tree",
+   "tags": [
+    "fever",
+    "tree",
+    "savanna",
+    "african",
+    "tall",
+    "acacia",
+    "yellow",
+    "green",
+    "slim",
+    "smooth"
+   ],
+   "desc": "A tall slim acacia with smooth yellow-green bark, open forked branches and small light airy flat leaf clouds.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_fever_tree.webp",
+   "w": 261,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 261,
+      "h": 448,
+      "px": 131,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.6,
+   "facing": "front",
+   "hue": 49,
+   "hueShare": 1,
+   "colors": [
+    "#756a18",
+    "#977729",
+    "#b89638",
+    "#5a450c",
+    "#d7b649"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree",
+    "acacia",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_tall#2",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_golden_boulders",
+   "kind": "prop",
+   "name": "Golden Boulders",
+   "tags": [
+    "golden",
+    "boulders",
+    "savanna",
+    "african",
+    "rock",
+    "boulder",
+    "gold",
+    "brown",
+    "pile",
+    "smooth",
+    "rounded"
+   ],
+   "desc": "A small pile of smooth rounded golden-brown granite boulders with a tuft of dry grass at the foot.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_golden_boulders.webp",
+   "w": 448,
+   "h": 258,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 258,
+      "px": 224,
+      "py": 258
+     }
+    ]
+   },
+   "tiles": 1.07,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.998,
+   "colors": [
+    "#976638",
+    "#694628",
+    "#e7a957",
+    "#c68947",
+    "#482b14"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "rock",
+    "boulder",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_lion_rock",
+   "kind": "prop",
+   "name": "Lion Rock",
+   "tags": [
+    "lion",
+    "rock",
+    "savanna",
+    "african",
+    "structure",
+    "boulder",
+    "outcrop",
+    "gold",
+    "broad",
+    "flat",
+    "topped",
+    "smooth"
+   ],
+   "desc": "A broad flat-topped outcrop of big smooth golden granite boulders piled on each other, dry golden grass round its foot, no animals.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_lion_rock.webp",
+   "w": 640,
+   "h": 372,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 372,
+      "px": 320,
+      "py": 372
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 1,
+   "colors": [
+    "#886548",
+    "#e8a748",
+    "#c88529",
+    "#b88857",
+    "#f7c976"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "outcrop",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_places_2#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_muddy_waterhole",
+   "kind": "prop",
+   "name": "Muddy Waterhole",
+   "tags": [
+    "muddy",
+    "waterhole",
+    "savanna",
+    "african",
+    "structure",
+    "pool",
+    "wallow",
+    "pond",
+    "mud",
+    "brown",
+    "wide",
+    "low",
+    "round"
+   ],
+   "desc": "A wide low round pool of brown muddy water with a cracked earth rim, a few stones, hoof prints and short reeds, seen from slightly above, no animals.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_muddy_waterhole.webp",
+   "w": 640,
+   "h": 333,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 333,
+      "px": 320,
+      "py": 333
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.999,
+   "colors": [
+    "#a86a36",
+    "#d48b47",
+    "#b78965",
+    "#683916",
+    "#89551b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "pool",
+    "waterhole",
+    "wallow",
+    "pond",
+    "mud",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_places_2#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_photo_blind",
+   "kind": "prop",
+   "name": "Photo Blind",
+   "tags": [
+    "photo",
+    "blind",
+    "savanna",
+    "african",
+    "hide",
+    "dark",
+    "low",
+    "wooden",
+    "wildlife",
+    "rough"
+   ],
+   "desc": "A small low wooden wildlife hide of rough planks and woven dry reeds with a flat grass roof and one long narrow viewing slot across its front, empty and dark inside.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_photo_blind.webp",
+   "w": 448,
+   "h": 314,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 314,
+      "px": 224,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.903,
+   "colors": [
+    "#261506",
+    "#774719",
+    "#a66928",
+    "#d79837",
+    "#f4c45a"
+   ],
+   "roles": [
+    "hide",
+    "blind",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_blinds#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_ranger_stilt_hut",
+   "kind": "prop",
+   "name": "Ranger Stilt Hut",
+   "tags": [
+    "ranger",
+    "stilt",
+    "hut",
+    "savanna",
+    "african",
+    "structure",
+    "building",
+    "post",
+    "station",
+    "wooden",
+    "stilts"
+   ],
+   "desc": "A small wooden ranger hut on four wooden stilts with a ladder, a grass thatch roof, a railing and a thin radio mast on its roof.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_ranger_stilt_hut.webp",
+   "w": 404,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 404,
+      "h": 640,
+      "px": 202,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 4.2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.967,
+   "colors": [
+    "#965a29",
+    "#b77639",
+    "#673a1a",
+    "#371b0a",
+    "#e9b559"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building",
+    "hut",
+    "post",
+    "hangout",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_places_4#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_red_rock",
+   "kind": "prop",
+   "name": "Red Rock",
+   "tags": [
+    "red",
+    "rock",
+    "savanna",
+    "african",
+    "boulder",
+    "rough",
+    "flat",
+    "topped",
+    "block"
+   ],
+   "desc": "One rough flat-topped block of red sandstone.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_red_rock.webp",
+   "w": 448,
+   "h": 217,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 217,
+      "px": 224,
+      "py": 217
+     }
+    ]
+   },
+   "tiles": 0.9,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 1,
+   "colors": [
+    "#984627",
+    "#c76738",
+    "#e7874a",
+    "#f6a765",
+    "#682b16"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "rock",
+    "boulder",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_ring_campfire",
+   "kind": "prop",
+   "name": "Ring Campfire",
+   "tags": [
+    "ring",
+    "campfire",
+    "savanna",
+    "african",
+    "light",
+    "camp",
+    "burning",
+    "crossed",
+    "logs",
+    "inside"
+   ],
+   "desc": "A small burning campfire of crossed logs inside a ring of round stones.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_ring_campfire.webp",
+   "w": 362,
+   "h": 318,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 362,
+      "h": 318,
+      "px": 181,
+      "py": 318
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.99,
+   "colors": [
+    "#e95703",
+    "#fa8704",
+    "#886548",
+    "#c99666",
+    "#582609"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "roles": [
+    "light",
+    "campfire",
+    "camp",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_2#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_round_thatched_hut",
+   "kind": "prop",
+   "name": "Round Thatched Hut",
+   "tags": [
+    "round",
+    "thatched",
+    "hut",
+    "savanna",
+    "african",
+    "structure",
+    "building",
+    "home",
+    "gold",
+    "smooth",
+    "earth",
+    "coloured"
+   ],
+   "desc": "A small round hut with smooth earth-coloured mud walls, a low open wooden doorway and a wide pointed roof of golden dry grass thatch.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_round_thatched_hut.webp",
+   "w": 586,
+   "h": 555,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 586,
+      "h": 555,
+      "px": 293,
+      "py": 555
+     }
+    ]
+   },
+   "tiles": 3.8,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.99,
+   "colors": [
+    "#d88639",
+    "#995627",
+    "#f4b64a",
+    "#492811",
+    "#fcd469"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building",
+    "hut",
+    "home",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_places_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_safari_camp_tent",
+   "kind": "prop",
+   "name": "Safari Camp Tent",
+   "tags": [
+    "safari",
+    "camp",
+    "tent",
+    "savanna",
+    "african",
+    "structure",
+    "building",
+    "safehouse",
+    "khaki",
+    "canvas",
+    "wooden"
+   ],
+   "desc": "A big khaki canvas safari tent on wooden poles with its front flaps tied open, a cot and a lantern inside and a small canvas awning in front.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_safari_camp_tent.webp",
+   "w": 640,
+   "h": 486,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 486,
+      "px": 320,
+      "py": 486
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.996,
+   "colors": [
+    "#573817",
+    "#987639",
+    "#d6aa57",
+    "#785827",
+    "#371c08"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building",
+    "tent",
+    "camp",
+    "safehouse",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_places_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_safari_crates",
+   "kind": "prop",
+   "name": "Safari Crates",
+   "tags": [
+    "safari",
+    "crates",
+    "savanna",
+    "african",
+    "container",
+    "crate",
+    "camp",
+    "stacked",
+    "wooden",
+    "rope"
+   ],
+   "desc": "Two stacked wooden camp crates with rope handles and a rolled khaki canvas strapped on top.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_safari_crates.webp",
+   "w": 337,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 337,
+      "h": 328,
+      "px": 169,
+      "py": 328
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.992,
+   "colors": [
+    "#b76835",
+    "#663b27",
+    "#381a0a",
+    "#c5975a",
+    "#86653a"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "container",
+    "crate",
+    "camp",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_2#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_tall_golden_grass",
+   "kind": "prop",
+   "name": "Tall Golden Grass",
+   "tags": [
+    "tall",
+    "golden",
+    "grass",
+    "savanna",
+    "african",
+    "bush",
+    "foliage",
+    "gold",
+    "thick",
+    "clump",
+    "dry"
+   ],
+   "desc": "A thick clump of tall dry golden savanna grass with feathery seed heads leaning in the wind.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_tall_golden_grass.webp",
+   "w": 448,
+   "h": 288,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 288,
+      "px": 224,
+      "py": 288
+     }
+    ]
+   },
+   "tiles": 1.18,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.999,
+   "colors": [
+    "#c98527",
+    "#a96619",
+    "#e8a638",
+    "#854c16",
+    "#f8c758"
+   ],
+   "roles": [
+    "bush",
+    "foliage",
+    "grass",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_termite_mound",
+   "kind": "prop",
+   "name": "Termite Mound",
+   "tags": [
+    "termite",
+    "mound",
+    "savanna",
+    "african",
+    "rock",
+    "red",
+    "brown",
+    "tall",
+    "lumpy",
+    "clay"
+   ],
+   "desc": "A tall lumpy red-brown clay termite mound with several rounded points, only dry clay.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_termite_mound.webp",
+   "w": 448,
+   "h": 347,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 347,
+      "px": 224,
+      "py": 347
+     }
+    ]
+   },
+   "tiles": 1.4,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 1,
+   "colors": [
+    "#984926",
+    "#e78945",
+    "#c76a34",
+    "#682b15",
+    "#fab567"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "rock",
+    "mound",
+    "termite",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_thorn_bush",
+   "kind": "prop",
+   "name": "Thorn Bush",
+   "tags": [
+    "thorn",
+    "bush",
+    "savanna",
+    "african",
+    "foliage",
+    "grey",
+    "round",
+    "tangled",
+    "thorny"
+   ],
+   "desc": "A round tangled thorny savanna bush with thin grey twigs and tiny olive leaves.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_thorn_bush.webp",
+   "w": 442,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 442,
+      "h": 325,
+      "px": 221,
+      "py": 325
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.997,
+   "colors": [
+    "#674728",
+    "#886647",
+    "#462b17",
+    "#866819",
+    "#a98665"
+   ],
+   "roles": [
+    "bush",
+    "foliage",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_trail_cairn",
+   "kind": "prop",
+   "name": "Trail Cairn",
+   "tags": [
+    "trail",
+    "cairn",
+    "savanna",
+    "african",
+    "sign",
+    "marker",
+    "red",
+    "white",
+    "neat",
+    "stack",
+    "flat",
+    "stones"
+   ],
+   "desc": "A small neat stack of flat red stones with one white painted stripe.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_trail_cairn.webp",
+   "w": 366,
+   "h": 269,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 366,
+      "h": 269,
+      "px": 183,
+      "py": 269
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.948,
+   "colors": [
+    "#88452a",
+    "#d77848",
+    "#b65b35",
+    "#e99765",
+    "#582915"
+   ],
+   "roles": [
+    "sign",
+    "marker",
+    "cairn",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_2#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_umbrella_acacia",
+   "kind": "prop",
+   "name": "Umbrella Acacia",
+   "tags": [
+    "umbrella",
+    "acacia",
+    "savanna",
+    "african",
+    "tall",
+    "tree",
+    "flat",
+    "topped"
+   ],
+   "desc": "A flat-topped umbrella acacia tree with a slim forked trunk and a wide thin flat crown of dusty olive leaves.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_umbrella_acacia.webp",
+   "w": 448,
+   "h": 425,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 425,
+      "px": 224,
+      "py": 425
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 36,
+   "hueShare": 0.989,
+   "colors": [
+    "#774827",
+    "#998527",
+    "#473915",
+    "#bba437",
+    "#b67b44"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree",
+    "acacia",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_tall#2",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_water_cans",
+   "kind": "prop",
+   "name": "Water Cans",
+   "tags": [
+    "water",
+    "cans",
+    "savanna",
+    "african",
+    "container",
+    "can",
+    "camp",
+    "green",
+    "dented",
+    "metal"
+   ],
+   "desc": "Two dented green metal water cans with handles standing side by side.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_water_cans.webp",
+   "w": 358,
+   "h": 302,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 358,
+      "h": 302,
+      "px": 179,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "front",
+   "hue": 55,
+   "hueShare": 0.881,
+   "colors": [
+    "#686738",
+    "#888548",
+    "#4a4926",
+    "#392913",
+    "#a9a467"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "container",
+    "can",
+    "camp",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_2#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_waterside_reeds",
+   "kind": "prop",
+   "name": "Waterside Reeds",
+   "tags": [
+    "waterside",
+    "reeds",
+    "savanna",
+    "african",
+    "water",
+    "green",
+    "brown",
+    "clump",
+    "tall",
+    "straw",
+    "coloured"
+   ],
+   "desc": "A clump of tall green and straw-coloured reeds at the edge of a little brown muddy water.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_waterside_reeds.webp",
+   "w": 448,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 321,
+      "px": 224,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.15,
+   "facing": "front",
+   "hue": 42,
+   "hueShare": 0.968,
+   "colors": [
+    "#77671a",
+    "#988729",
+    "#573919",
+    "#aa8358",
+    "#c88934"
+   ],
+   "roles": [
+    "water",
+    "reeds",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_2#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
    "id": "prop_sawhorse",
    "kind": "prop",
    "name": "Sawhorse",
@@ -207652,6 +210116,200 @@
    "tile": "xy"
   },
   {
+   "id": "tex_sav_facade",
+   "kind": "texture",
+   "name": "Savanna Mud Wall",
+   "tags": [
+    "facade",
+    "texture",
+    "seamless",
+    "savanna",
+    "african",
+    "brown",
+    "smooth",
+    "hand",
+    "plastered",
+    "earth"
+   ],
+   "desc": "Seamless facade texture for an African savanna: a smooth hand-plastered earth-brown mud wall with a thin row of wooden pole ends above and one small square window opening with a simple wooden frame and a rolled reed blind.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "texture/tex_sav_facade.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 1,
+   "colors": [
+    "#ba7643",
+    "#563823",
+    "#955d35",
+    "#d89657",
+    "#f6b668"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "building",
+    "storey",
+    "hut",
+    "mud",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "cul_sav_tex_facade#0",
+    "batch": "cul_sav_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_sav_floor",
+   "kind": "texture",
+   "name": "Savanna Dry Grass",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "savanna",
+    "african",
+    "yellow",
+    "gold",
+    "green",
+    "brown",
+    "short",
+    "dry",
+    "golden"
+   ],
+   "desc": "Seamless floor texture for an African savanna: short dry golden-yellow savanna grass with small patches of bare light brown earth, evenly spread, no flowers and no green lawn.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "desert"
+   ],
+   "file": "texture/tex_sav_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 1,
+   "colors": [
+    "#f8b639",
+    "#d68b28",
+    "#fed358",
+    "#ab6b24",
+    "#db9c50"
+   ],
+   "roles": [
+    "floor",
+    "terrain",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "cul_sav_tex_floor#0",
+    "batch": "cul_sav_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_sav_path",
+   "kind": "texture",
+   "name": "Savanna Earth Track",
+   "tags": [
+    "path",
+    "texture",
+    "seamless",
+    "savanna",
+    "african",
+    "red",
+    "brown",
+    "packed",
+    "dusty",
+    "earth"
+   ],
+   "desc": "Seamless path texture for an African savanna: packed red-brown dusty earth with a few tiny pebbles and thin dry grass blades.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "texture/tex_sav_path.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 1,
+   "colors": [
+    "#c66738",
+    "#994927",
+    "#d78955",
+    "#9a6349",
+    "#6b331b"
+   ],
+   "roles": [
+    "path",
+    "terrain",
+    "road",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "cul_sav_tex_path#0",
+    "batch": "cul_sav_textures"
+   },
+   "tile": "xy"
+  },
+  {
    "id": "tex_sewer_floor",
    "kind": "texture",
    "name": "Sewer Floor",
@@ -229698,6 +232356,70 @@
    }
   },
   {
+   "id": "crt_crowned_eagle",
+   "kind": "creature",
+   "name": "Crowned Eagle",
+   "tags": [
+    "crowned",
+    "eagle",
+    "animal",
+    "creature",
+    "prey",
+    "bird",
+    "yellow",
+    "brown",
+    "large",
+    "standing",
+    "upright"
+   ],
+   "desc": "Animal: a large brown eagle standing upright with folded wings, a small feather crest on its head, a barred cream chest, a hooked yellow beak and strong yellow feet, side view facing right.",
+   "biomes": [
+    "mountain",
+    "meadow",
+    "forest",
+    "desert",
+    "sky_islands"
+   ],
+   "file": "creature/crt_crowned_eagle.webp",
+   "w": 286,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 286,
+      "h": 384,
+      "px": 143,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.9,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.999,
+   "colors": [
+    "#a86536",
+    "#482916",
+    "#774729",
+    "#d5ab77",
+    "#f6d8a7"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "bird",
+    "eagle"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_animals_2#0",
+    "batch": "cul_sav_animals"
+   }
+  },
+  {
    "id": "crt_crystal_beetle",
    "kind": "creature",
    "name": "Crystal Beetle",
@@ -230400,6 +233122,138 @@
    }
   },
   {
+   "id": "crt_elephant",
+   "kind": "creature",
+   "name": "Elephant",
+   "tags": [
+    "elephant",
+    "animal",
+    "creature",
+    "herd",
+    "tusks",
+    "savanna",
+    "african",
+    "grey",
+    "pale",
+    "grown",
+    "large"
+   ],
+   "desc": "Animal: a big grown grey African elephant with very large ears, two short pale tusks, a long trunk hanging down and thick round legs, side view facing right.",
+   "biomes": [
+    "meadow",
+    "desert",
+    "forest",
+    "swamp"
+   ],
+   "file": "creature/crt_elephant.webp",
+   "w": 640,
+   "h": 500,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 500,
+      "px": 320,
+      "py": 500
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.992,
+   "colors": [
+    "#a58b77",
+    "#796558",
+    "#c6a787",
+    "#392615",
+    "#56463b"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "elephant",
+    "tusks",
+    "mammal",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_animals_1#0",
+    "batch": "cul_sav_animals"
+   }
+  },
+  {
+   "id": "crt_elephant_calf",
+   "kind": "creature",
+   "name": "Elephant Calf",
+   "tags": [
+    "elephant",
+    "calf",
+    "animal",
+    "creature",
+    "herd",
+    "pet",
+    "young",
+    "savanna",
+    "african",
+    "red",
+    "grey",
+    "floppy"
+   ],
+   "desc": "Animal: a small young grey elephant calf with big floppy ears, a short trunk curled up, no tusks and red dust on its back, side view facing right.",
+   "biomes": [
+    "meadow",
+    "desert",
+    "forest",
+    "swamp"
+   ],
+   "file": "creature/crt_elephant_calf.webp",
+   "w": 384,
+   "h": 286,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 286,
+      "px": 192,
+      "py": 286
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.998,
+   "colors": [
+    "#a6856b",
+    "#876a56",
+    "#c3a58b",
+    "#4a3527",
+    "#c76936"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "pet",
+    "elephant",
+    "young",
+    "mammal",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_animals_5#0",
+    "batch": "cul_sav_animals"
+   }
+  },
+  {
    "id": "crt_elk",
    "kind": "creature",
    "name": "Elk",
@@ -230724,6 +233578,76 @@
    }
   },
   {
+   "id": "crt_gazelle",
+   "kind": "creature",
+   "name": "Gazelle",
+   "tags": [
+    "gazelle",
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "antelope",
+    "horns",
+    "savanna",
+    "african",
+    "white",
+    "black",
+    "slim",
+    "tan",
+    "back"
+   ],
+   "desc": "Animal: a slim gazelle with a tan back, a black side stripe, a white belly, thin long legs and two ringed curved horns, side view facing right.",
+   "biomes": [
+    "meadow",
+    "desert",
+    "forest",
+    "swamp"
+   ],
+   "file": "creature/crt_gazelle.webp",
+   "w": 293,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 293,
+      "h": 384,
+      "px": 147,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.926,
+   "colors": [
+    "#e6a559",
+    "#f6e2ca",
+    "#573825",
+    "#e7c9a8",
+    "#c9a987"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "antelope",
+    "gazelle",
+    "horns",
+    "mammal",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_animals_4#0",
+    "batch": "cul_sav_animals"
+   }
+  },
+  {
    "id": "crt_ghost_horse",
    "kind": "creature",
    "name": "Ghost Horse",
@@ -230935,6 +233859,72 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "flesh_animals_myth#0",
     "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_giraffe",
+   "kind": "creature",
+   "name": "Giraffe",
+   "tags": [
+    "giraffe",
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "savanna",
+    "african",
+    "brown",
+    "tall",
+    "long",
+    "upright",
+    "neck"
+   ],
+   "desc": "Animal: a very tall giraffe with a very long upright neck, long thin legs, cream fur with brown patches and two small horns, side view facing right.",
+   "biomes": [
+    "meadow",
+    "desert",
+    "forest",
+    "swamp"
+   ],
+   "file": "creature/crt_giraffe.webp",
+   "w": 334,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 334,
+      "h": 640,
+      "px": 167,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 3.6,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 1,
+   "colors": [
+    "#fad797",
+    "#b96628",
+    "#e8ba76",
+    "#593418",
+    "#d78539"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "giraffe",
+    "mammal",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_animals_2#0",
+    "batch": "cul_sav_animals"
    }
   },
   {
@@ -231488,6 +234478,72 @@
    }
   },
   {
+   "id": "crt_hippo",
+   "kind": "creature",
+   "name": "Hippo",
+   "tags": [
+    "hippo",
+    "animal",
+    "creature",
+    "herd",
+    "hippopotamus",
+    "savanna",
+    "african",
+    "pink",
+    "grey",
+    "brown",
+    "round",
+    "heavy"
+   ],
+   "desc": "Animal: a very round heavy grey-brown hippopotamus with a huge blunt nose, tiny ears, pink cheeks, a closed mouth and very short legs, side view facing right.",
+   "biomes": [
+    "meadow",
+    "desert",
+    "forest",
+    "swamp"
+   ],
+   "file": "creature/crt_hippo.webp",
+   "w": 384,
+   "h": 205,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 205,
+      "px": 192,
+      "py": 205
+     }
+    ]
+   },
+   "tiles": 1.4,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.823,
+   "colors": [
+    "#866b66",
+    "#a78578",
+    "#55372a",
+    "#c9a48b",
+    "#754d44"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "hippo",
+    "hippopotamus",
+    "mammal",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_animals_3#0",
+    "batch": "cul_sav_animals"
+   }
+  },
+  {
    "id": "crt_hover_ray",
    "kind": "creature",
    "name": "Hover Ray",
@@ -231900,6 +234956,144 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_roundb_animals#0",
     "batch": "fb_roundb_animals"
+   }
+  },
+  {
+   "id": "crt_lion",
+   "kind": "creature",
+   "name": "Lion",
+   "tags": [
+    "lion",
+    "animal",
+    "creature",
+    "prey",
+    "cat",
+    "feline",
+    "savanna",
+    "african",
+    "gold",
+    "dark",
+    "strong",
+    "adult",
+    "male",
+    "thick"
+   ],
+   "desc": "Animal: a strong adult male lion with a thick dark golden mane, short tawny fur, a long tail with a dark tuft and a calm closed mouth, side view facing right.",
+   "biomes": [
+    "meadow",
+    "desert",
+    "forest",
+    "swamp"
+   ],
+   "file": "creature/crt_lion.webp",
+   "w": 384,
+   "h": 309,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 309,
+      "px": 192,
+      "py": 309
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.999,
+   "colors": [
+    "#da953b",
+    "#874819",
+    "#b77a36",
+    "#47250c",
+    "#e8b567"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "cat",
+    "lion",
+    "feline",
+    "mammal",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_animals_1#0",
+    "batch": "cul_sav_animals"
+   }
+  },
+  {
+   "id": "crt_lioness",
+   "kind": "creature",
+   "name": "Lioness",
+   "tags": [
+    "lioness",
+    "animal",
+    "creature",
+    "prey",
+    "cat",
+    "lion",
+    "feline",
+    "savanna",
+    "african",
+    "dark",
+    "sleek",
+    "adult",
+    "female",
+    "mane"
+   ],
+   "desc": "Animal: a sleek adult female lion with no mane, short sandy fur, round ears and a long tail with a dark tuft, side view facing right.",
+   "biomes": [
+    "meadow",
+    "desert",
+    "forest",
+    "swamp"
+   ],
+   "file": "creature/crt_lioness.webp",
+   "w": 384,
+   "h": 293,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 293,
+      "px": 192,
+      "py": 293
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 32,
+   "hueShare": 0.999,
+   "colors": [
+    "#da9c53",
+    "#e7b677",
+    "#663918",
+    "#f5d5a7",
+    "#a97746"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "cat",
+    "lion",
+    "feline",
+    "mammal",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_animals_5#0",
+    "batch": "cul_sav_animals"
    }
   },
   {
@@ -235719,6 +238913,75 @@
    }
   },
   {
+   "id": "crt_white_rhino",
+   "kind": "creature",
+   "name": "White Rhino",
+   "tags": [
+    "white",
+    "rhino",
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "rhinoceros",
+    "horns",
+    "savanna",
+    "african",
+    "grey",
+    "pale",
+    "heavy"
+   ],
+   "desc": "Animal: a heavy pale grey-white rhinoceros with a long front horn and a shorter one behind it, a wide square mouth, a low head and thick short legs, side view facing right.",
+   "biomes": [
+    "meadow",
+    "desert",
+    "forest",
+    "swamp"
+   ],
+   "file": "creature/crt_white_rhino.webp",
+   "w": 384,
+   "h": 217,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 217,
+      "px": 192,
+      "py": 217
+     }
+    ]
+   },
+   "tiles": 1.7,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.473,
+   "colors": [
+    "#b8a697",
+    "#d9c3aa",
+    "#97857a",
+    "#786a66",
+    "#4a3427"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "rhino",
+    "rhinoceros",
+    "horns",
+    "mammal",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_animals_3#0",
+    "batch": "cul_sav_animals"
+   }
+  },
+  {
    "id": "crt_wild_boar",
    "kind": "creature",
    "name": "Wild Boar",
@@ -236134,6 +239397,71 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_walk_wolf_pup#1",
     "batch": "fb_animals_walk"
+   }
+  },
+  {
+   "id": "crt_zebra",
+   "kind": "creature",
+   "name": "Zebra",
+   "tags": [
+    "zebra",
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "savanna",
+    "african",
+    "white",
+    "black",
+    "clear",
+    "stripes"
+   ],
+   "desc": "Animal: a zebra with clear black and white stripes over its whole body, a short upright striped mane and a tufted tail, side view facing right.",
+   "biomes": [
+    "meadow",
+    "desert",
+    "forest",
+    "swamp"
+   ],
+   "file": "creature/crt_zebra.webp",
+   "w": 369,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 369,
+      "h": 384,
+      "px": 185,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.835,
+   "colors": [
+    "#55463b",
+    "#f7e2cb",
+    "#e5c8a9",
+    "#c8a888",
+    "#755b48"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "zebra",
+    "mammal",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_animals_4#0",
+    "batch": "cul_sav_animals"
    }
   }
  ]

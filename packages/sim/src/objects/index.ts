@@ -14,6 +14,7 @@ import type { Entity } from "../entity";
 import { setAnim, setFlag, Team } from "../entity";
 import { FEEL } from "../feel";
 import type { Game } from "../game";
+import { hazardDamage } from "../stats";
 import { memory } from "../area";
 import { HIT_D, HIT_U, moveBody } from "../world/collide";
 import { damage, hurtPlayer, kill, overlap } from "../combat/damage";
@@ -86,12 +87,10 @@ function playerTouches(g: Game, e: Entity, shrink = 0.1): boolean {
   return g.player.alive && overlap(g, g.player, e, shrink);
 }
 
-const hazardDmg = (g: Game) => Math.max(1, Math.round(g.d.state.player.maxHp * FEEL.hazardDamagePct));
-
 function hurtByHazard(g: Game, e: Entity): void {
   const p = g.player;
   const dx = p.x - e.x;
-  hurtPlayer(g, e.obj!.dmg ?? hazardDmg(g), { source: e.id, element: e.element, kb: 6, dirX: Math.sign(dx) || 1, dirY: g.side ? 0 : Math.sign(p.y - e.y), kind: "contact" });
+  hurtPlayer(g, e.obj!.dmg ?? hazardDamage(g.spec, g.d.state.player.maxHp, g.balance), { source: e.id, element: e.element, kb: 6, dirX: Math.sign(dx) || 1, dirY: g.side ? 0 : Math.sign(p.y - e.y), kind: "contact" });
 }
 
 /** Position along a polyline path, ping-ponging, u in 0..1 over one period. */

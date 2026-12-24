@@ -128,7 +128,7 @@ export function zebraCanvas(size: number): HTMLCanvasElement {
   return c;
 }
 
-type FacadeStyle = "brick" | "stucco" | "concrete" | "glass" | "metal" | "timber" | "shopfront";
+type FacadeStyle = "brick" | "stucco" | "concrete" | "glass" | "metal" | "timber" | "shopfront" | "stone" | "planks";
 
 /** Building styles by district biome: downtown leans to glass and concrete, the old town to brick and timber. */
 export function facadeStyles(biome: string): FacadeStyle[] {
@@ -144,6 +144,17 @@ export function facadeStyles(biome: string): FacadeStyle[] {
       return ["stucco", "timber", "stucco"];
     case "city":
       return ["brick", "stucco", "brick", "timber"];
+    case "temple":
+    case "ruins":
+    case "crypt":
+    case "dungeon":
+    case "volcano":
+    case "cave":
+    case "crystal_cave":
+      return ["stone"];
+    case "jungle":
+    case "swamp":
+      return ["planks", "stone"];
     default:
       return ["stucco", "brick", "timber"];
   }
@@ -157,6 +168,8 @@ const WALLS: Record<FacadeStyle, number[]> = {
   metal: [0x6a8a8e, 0x8a6a5a, 0x7a8288, 0x9a8a5a],
   timber: [0xe8dcc0, 0xd8c8a8],
   shopfront: [0x8a3a3a, 0x3a5a3a, 0x3a4a6a],
+  stone: [0x8a8a72, 0x7e8468, 0x96907a],
+  planks: [0x7a5a3a, 0x86643f, 0x6e5238],
 };
 
 /**
@@ -168,7 +181,8 @@ export function facadeCanvas(w: number, h: number, biome: string, variant: numbe
   const style = styles[variant % styles.length]!;
   const r = rng(hashStr(seed + style + variant));
   const walls = WALLS[style];
-  const wall = walls[Math.floor(r() * walls.length)]!;
+  const drawn = walls[Math.floor(r() * walls.length)]!;
+  const wall = style === "stone" ? mix(drawn, openLook(biome).rock, 0.6) : drawn;
   const [c, g] = makeCanvas(w, h);
   g.fillStyle = css(wall);
   g.fillRect(0, 0, w, h);
@@ -180,6 +194,25 @@ export function facadeCanvas(w: number, h: number, biome: string, variant: numbe
         g.fillStyle = css(mix(wall, r() < 0.5 ? 0x000000 : 0xffffff, r() * 0.12));
         g.fillRect(x * bw + (y % 2 ? bw / 2 : 0) + 1, y * bh + 1, bw - 2, bh - 2);
       }
+  } else if (style === "stone") {
+    g.fillStyle = css(darken(wall, 0.35));
+    g.fillRect(0, 0, w, h);
+    const rows = 7, bh = h / rows;
+    for (let y = 0; y < rows; y++) {
+      let x = -r() * w * 0.12;
+      while (x < w) {
+        const bw = w * (0.09 + r() * 0.09);
+        g.fillStyle = css(mix(wall, r() < 0.5 ? 0x000000 : 0xffffff, r() * 0.16));
+        g.fillRect(x + 2, y * bh + 2, bw - 3, bh - 3);
+        x += bw;
+      }
+    }
+    noiseDots(g, Math.max(w, h), r, w * h * 0.01, [css(darken(wall, 0.15)), css(mix(wall, 0x5a7a3a, 0.4))], w / 200);
+  } else if (style === "planks") {
+    for (let x = 0; x < w; x += w / 24) {
+      g.fillStyle = css(mix(wall, r() < 0.5 ? 0x000000 : 0xffffff, r() * 0.14));
+      g.fillRect(x, 0, w / 24 - 2, h);
+    }
   } else if (style === "metal") {
     for (let x = 0; x < w; x += w / 32) {
       g.fillStyle = css(darken(wall, 0.18));
@@ -215,7 +248,7 @@ export function facadeCanvas(w: number, h: number, biome: string, variant: numbe
     // Mullion.
     g.fillStyle = css(glass ? 0x2a3440 : lighten(wall, 0.35));
     g.fillRect((x0 + x1) / 2 - w * 0.005, y0, w * 0.01, y1 - y0);
-    if (!glass && style !== "concrete" && r() < 0.6) {
+    if (!glass && style !== "concrete" && style !== "stone" && r() < 0.6) {
       // Shutters or an awning stub.
       g.fillStyle = css(mix(0x3a6a4a, wall, 0.3));
       g.fillRect(x0 - w * 0.05, y0, w * 0.035, y1 - y0);

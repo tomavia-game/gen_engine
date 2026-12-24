@@ -45,6 +45,12 @@ describe("what the playtests changed about how hard things hit is told (issue #4
     expect(balanceLines(spec, {})).toEqual([]);
   });
 
+  it("hazards that hurt less have a line of their own (#301)", () => {
+    const { spec } = stored("tide-knight");
+    expect(balanceLines(spec, { "hazard.damage": 0.5 })).toEqual(["The game's hazards (spikes, pits and traps) hurt less than written (about half less damage each time): the playtest found them too hard for the difficulty you chose."]);
+    expect(balanceLines(spec, { "hazard.damage": 1 })).toEqual([]);
+  });
+
   it("no line names a number a player cannot read, an id, or a claim about people", () => {
     const { spec, balance } = stored("tide-knight");
     for (const l of balanceLines(spec, balance)) {

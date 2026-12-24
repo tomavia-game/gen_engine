@@ -23,7 +23,7 @@ import { personScale, type SlotNeed } from "./slots";
 import { allNeeds, entityNeeds, judgePick, referencedAssets, resolveNeeds, type Candidate, type OfflinePick } from "./offline";
 import { cultureIn, type Culture } from "./culture";
 import { itemRank, itemScale } from "./items";
-import { figureOf, fitsFigure, isCastSlot } from "./figure";
+import { figureOf, fitsFigure, isCastSlot, skinHue } from "./figure";
 import { fitsKind, kindOf } from "./kind";
 import { resolveStateSlots } from "./states";
 import { ReferenceUse } from "./reference";
@@ -359,7 +359,7 @@ export class AssetJob {
       }
       const judged = judgePick(n, chosen);
       const fit: PickFit = judged.kindMismatch ? "wrong_kind" : judged.poor || mp.fit === "poor" ? "poor" : (mp.fit as PickFit);
-      const hue = clamp(Math.round(mp.hue || 0), -180, 180);
+      const hue = skinHue(chosen.asset, clamp(Math.round(mp.hue || 0), -180, 180));
       const scale = itemScale(n, chosen.asset);
       const alts = cur.candidates.filter((c) => c !== chosen).slice(0, 3).map((c) => c.asset.id);
       this.picks.set(n.key, { slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}), ...(scale !== 1 ? { scale } : {}) }, fit, candidates: cur.candidates, ...(judged.kindMismatch ? { kindMismatch: judged.kindMismatch } : {}) });

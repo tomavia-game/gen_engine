@@ -18,12 +18,12 @@
  * afford. The result is `report.human`.
  */
 import {
-  HUMAN, TEST_PLAYER, TEST_PLAYER_NOTE, HUMAN_BOSS_SECONDS, HUMAN_STEER, HUMAN_BUDGET_MS, HUMAN_FIGHT_CAP, HUMAN_FIGHT_SECONDS, HUMAN_PASS, HUMAN_SEEDS, PROFILE_FOR, type BuiltWorld, type Difficulty, type GameSpec, type HumanBossResult, type HumanPass,
+  HAZARD_EASE, HUMAN, TEST_PLAYER, TEST_PLAYER_NOTE, HUMAN_BOSS_SECONDS, HUMAN_STEER, HUMAN_BUDGET_MS, HUMAN_FIGHT_CAP, HUMAN_FIGHT_SECONDS, HUMAN_PASS, HUMAN_SEEDS, PROFILE_FOR, type BuiltWorld, type Difficulty, type GameSpec, type HumanBossResult, type HumanPass,
   type HumanProfile, type HumanRegionResult, type HumanReport, type HumanVerdict, type Injection, type Issue,
 } from "@gen/spec";
 import type { VerifyStage } from "../../pipeline";
 import { playFrom, stepBack } from "../balance";
-import { enemyCost, fellWords, hazardFalls, hazardWords } from "../hurt";
+import { easeHazards, enemyCost, fallsAllowed, fellWords, hazardFalls, hazardWords } from "../hurt";
 import type { PlaytestRun } from "../bot";
 import type { PlanHints } from "../brain";
 import { endedAtBoss, playthrough, shopIssues } from "../playtest";
@@ -671,6 +671,7 @@ export const humanStage: VerifyStage = {
       /** The multipliers as the playthrough met them: region easing works from these, once. */
       const entering = { ...balance };
       let easedNote = "";
+      let foesEased = false;
       let wavesHard = false;
       /** One life: the run lost outside a boss fight finished when played again with that place eased (#222). */
       let runEased = false;
@@ -710,7 +711,7 @@ export const humanStage: VerifyStage = {
               unfinished = r.outcome === "lost" && lost ? `gave up on ${name(lost[0])} after ${tries(Math.max(1, lost[1].attempts - 1))} when playing the whole game` : r.outcome === "lost" ? "lost the game when playing it through" : "did not get to the end when playing it through";
             }
             // One life (permadeath): a single fall is the whole run (#222), so a place may cost none.
-            const fallLimit = spec.lose.death === "permadeath" ? 0 : pass.regionFalls;
+            const fallLimit = fallsAllowed(spec);
             /** Where a lost one-life run ended outside a boss fight, eased below: played again once (#222). */
             let runLostAt: { ri: number; name: string } | undefined;
             for (const [id, g0] of Object.entries(run.regions)) {
@@ -747,9 +748,17 @@ export const humanStage: VerifyStage = {
                   balance[k] = Math.min(balance[k] ?? 1, next);
                   eased.push(`${e} x${balance[k]}`);
                 }
-                easedNote = eased.join(", ");
+                const hazardWas = entering[HAZARD_EASE.key] ?? 1;
+                const hazardNow = easeHazards(spec, g.deaths, onHazards, hazardWas);
+                if (hazardNow < hazardWas) {
+                  balance[HAZARD_EASE.key] = Math.min(balance[HAZARD_EASE.key] ?? 1, hazardNow);
+                  because(keep, [HAZARD_EASE.key], `the ${WHO[profile.id]} fell in ${reg.name} (${hazards}) at the stored numbers`);
+                }
+                const hazardSaid = hazardNow < hazardWas ? `hazard damage at x${balance[HAZARD_EASE.key]}` : "";
+                foesEased = eased.length > 0;
+                easedNote = [foesEased ? `its enemies' damage at ${eased.join(", ")}` : "", hazardSaid].filter(Boolean).join(" and ");
                 because(keep, foes.map((e) => `${e}.damage`), `the ${WHO[profile.id]} fell ${toEnemies} ${toEnemies === 1 ? "time" : "times"} to enemies in ${reg.name}${reg.boss ? " before its boss fight" : ""} at the stored numbers`);
-                issues.push(issue("human.region_hard", `regions[${ri}]`, `${id} cost the ${profile.id} profile ${g.deaths} ${g.deaths === 1 ? "fall" : "falls"}${reg.boss ? " outside its boss fight" : ""} in one playthrough (the limit for ${LABEL[difficulty]} game is ${fallLimit}${fallLimit === 0 ? ": one life, so a fall ends the run" : ""})${hazards ? `, ${hazards}` : ""}${eased.length ? `; its enemies' damage is now ${easedNote}${fallLimit === 0 ? "" : " (not played again with it)"}` : "; its enemies keep their numbers, because they did not cause it"}.${hazards ? " Balance has no number for hazards, so they are as written." : ""}`,
+                issues.push(issue("human.region_hard", `regions[${ri}]`, `${id} cost the ${profile.id} profile ${g.deaths} ${g.deaths === 1 ? "fall" : "falls"}${reg.boss ? " outside its boss fight" : ""} in one playthrough (the limit for ${LABEL[difficulty]} game is ${fallLimit}${fallLimit === 0 ? ": one life, so a fall ends the run" : ""})${hazards ? `, ${hazards}` : ""}${eased.length ? `; its enemies' damage is now ${eased.join(", ")}${fallLimit === 0 ? "" : " (not played again with it)"}` : "; its enemies keep their numbers, because they did not cause it"}.${!hazards ? "" : hazardSaid ? ` The whole game now has ${hazardSaid}.` : " Its hazards keep their number."}`,
                   `${eased.length || !hazards ? `Lower ${id}'s difficulty or thin its enemy mix.` : ""}${hazards ? `${eased.length ? " " : ""}Take a hazards beat out of ${id} or lower its difficulty.` : ""}`));
               }
             }
@@ -784,13 +793,13 @@ export const humanStage: VerifyStage = {
                 unproven = unprovenBeforeRun;
                 unfinished = "";
                 minutes = r1(again.run.result.seconds / 60);
-                issues.push(issue("human.run_eased", at, `One life: the ${profile.id} profile lost the whole run in ${runLostAt.name}; with its enemies' damage at ${easedNote} it played the whole game again and finished.`));
+                issues.push(issue("human.run_eased", at, `One life: the ${profile.id} profile lost the whole run in ${runLostAt.name}; with ${easedNote || "its enemies eased"} it played the whole game again and finished.`));
               } else {
                 // The replay is on the report too, so what ended it can be read there.
                 if (again && !again.bot.clockCut) ctx.report.playtests.push({ ...again.run.result, profile: profile.id });
                 runLost = true;
-                issues.push(issue("human.run_lost", at, `One life: the ${profile.id} profile lost the whole run in ${runLostAt.name}${!moved ? "; its enemies did not cause the fall, so easing them would change nothing" : again && !again.bot.clockCut ? `, and again with its enemies' damage at ${easedNote}` : `; there was no time to play it again with its enemies eased (${easedNote})`}. A ${LABEL[difficulty].replace(/^an? /, "")} game with one life must be one its player can finish.`,
-                  `Make ${runLostAt.name} gentler (${moved ? "fewer or weaker enemies" : "fewer hazards"}, a heal before it), or give the player more health.`));
+                issues.push(issue("human.run_lost", at, `One life: the ${profile.id} profile lost the whole run in ${runLostAt.name}${!moved ? "; its enemies did not cause the fall, so easing them would change nothing" : again && !again.bot.clockCut ? `, and again with ${easedNote || "its enemies eased"}` : `; there was no time to play it again with ${easedNote || "its enemies eased"}`}. A ${LABEL[difficulty].replace(/^an? /, "")} game with one life must be one its player can finish.`,
+                  `Make ${runLostAt.name} gentler (${moved && (foesEased || !easedNote) ? "fewer or weaker enemies" : "fewer hazards"}, a heal before it), or give the player more health.`));
               }
             }
             const ss = [...bot.stageStarts].sort((a, b) => a.seconds - b.seconds);

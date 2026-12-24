@@ -8,7 +8,7 @@
  * Deterministic: built from the game as written and the game that ships (and the rename record).
  * Each line is one plain sentence naming the thing in quotes, saying what went and why in play terms.
  */
-import type { GameSpec, Gate } from "@gen/spec";
+import { HAZARD_EASE, type GameSpec, type Gate } from "@gen/spec";
 import { bossLosses, calls, shields } from "../text/boss-lines";
 
 type Spec = GameSpec;
@@ -350,6 +350,8 @@ export function balanceLines(spec: Spec, balance: Record<string, number> | undef
     const g = groups.get(key);
     if (g) out.push(`${list(g.names)} ${PHRASE[key]!(g.names.length === 1, size(g.by))}.`);
   }
+  const hazards = 1 - (balance?.[HAZARD_EASE.key] ?? 1);
+  if (hazards >= BALANCE_TOLD) out.push(`The game's hazards (spikes, pits and traps) hurt less than written (${size(hazards)} less damage each time): the playtest found them too hard for the difficulty you chose.`);
   return out;
 }
 

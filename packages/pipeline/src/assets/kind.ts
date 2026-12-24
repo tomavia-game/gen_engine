@@ -222,6 +222,7 @@ export function kindOf(need: SlotNeed): Kind | undefined {
     // A person's trade anywhere in the first phrase or the name: "plainclothes cop", "thug in pinstripe suit", "Syndicate Gunman".
     if (of === PEOPLE_OF) for (const t of [...toks(first), ...toks(need.name ?? "")]) if (PEOPLE_OF.has(stem(t))) groups.add(PEOPLE_OF.get(stem(t))!);
   }
+  if (head === "item" && need.prefer[0] === "key" && heads.has(stem("card"))) groups.add("key");
   // The titles of a named character's name ("Dr." is a doctor) and the trades of a character's look help rank, never constrain.
   const titles = (head === "npc" || head === "player") && need.name ? toks(need.name).map(stem).filter((t) => TRADE_TITLES.has(t)) : [];
   const trades = new Set<string>();

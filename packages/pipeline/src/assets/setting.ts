@@ -128,6 +128,18 @@ export function onStation(spec: GameSpec): boolean {
   return namesStation([spec.meta.title, spec.meta.tagline, spec.meta.synopsis].join(" "));
 }
 
+const OPEN_SKY = new Set(["meadow", "forest", "autumn_woods", "farm", "village", "city", "beach", "mountain", "swamp", "jungle", "snow", "desert", "ruins", "castle", "temple", "sky_islands", "haunted", "candyland", "alien", "volcano", "space_station", "factory", "harbor", "suburbs", "downtown"]);
+const OUTSIDE = /\b(planets?|moons?|surface|outside|outdoors?|asteroids?|craters?|valleys?|islands?|jungle planet|canyons?|plains?|landing site|crash site|outer hull|exterior|solar arrays?|spacewalk)\b/;
+const INSIDE = /\b(bunkers?|cargo holds?|engine rooms?|crew quarters|submarines?|lower decks?|hydroponics)\b/;
+
+export function indoorBackdrop(spec: GameSpec, biome: string, depth: string | undefined): string | undefined {
+  if (spec.open || !OPEN_SKY.has(biome)) return undefined;
+  const here = spec.regions.filter((r) => r.biome === biome);
+  if (!here.length || here.some((r) => OUTSIDE.test(r.name.toLowerCase()))) return undefined;
+  if (!onStation(spec) && !here.every((r) => INSIDE.test(r.name.toLowerCase()))) return undefined;
+  return depth === "near" ? "space_station" : depth === "mid" && biome === "factory" ? "factory" : "lab";
+}
+
 /**
  * The era of a game whose words name a period before the present day (#89): "1930s harbour noir",
  * "prohibition", "gaslight", "Victorian". Separate from the setting on purpose: a 1930s city is still a

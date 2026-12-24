@@ -1,5 +1,6 @@
 import { GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, Tile, slot, type Area, type Decor, type GameSpec, type Spawn } from "@gen/spec";
 import { doorCells } from "../check/top";
+import { fightPlaces, hostsFights } from "../fight";
 import { objectType } from "./push";
 
 export interface PictureSize { h: number; w: number }
@@ -117,10 +118,12 @@ export function hiddenPeople(area: Area, spec: GameSpec): HiddenPerson[] {
 export function peopleAway(area: Area, spec: GameSpec): { spawn: Spawn; at: string; tiles: number }[] {
   if (area.view !== "top") return [];
   const out: { spawn: Spawn; at: string; tiles: number }[] = [];
+  const region = spec.regions.find((r) => r.id === area.regionId);
+  const inFight = new Set(region && hostsFights(spec) ? fightPlaces(spec, region).map((p) => p.id) : []);
   for (const spawn of area.spawns) {
     if (spawn.kind !== "npc") continue;
     const at = spec.npcs.find((n) => n.id === spawn.ref)?.at ?? "";
-    const p = at ? area.anchors[at] : undefined;
+    const p = at && !inFight.has(at) ? area.anchors[at] : undefined;
     if (!p) continue;
     const tiles = Math.sqrt((p.x - spawn.x) * (p.x - spawn.x) + (p.y - spawn.y) * (p.y - spawn.y));
     if (tiles > BESIDE) out.push({ spawn, at, tiles });

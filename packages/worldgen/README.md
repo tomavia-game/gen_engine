@@ -10,7 +10,8 @@ Seeded level generators. `buildWorld(spec, seed)` turns each spec region into on
 - `checkOpenWorld`, `renderOpenPpm`: the open-world check and map preview.
 - `planWorld`: region order, abilities on entry to each region, exits and arrivals.
 - `checkWorld`, `checkArea`: reachability, jump-envelope and spawn checks on a built world.
-- `progress`: the check's progression search, with three options. `without: item` plays on as if the item were never picked up; `blocksHold` treats breakable blocks as walls (top view).
+- `progress`: the check's progression search, with options. `without: item` plays on as if the item were never picked up; `blocksHold` treats breakable blocks as walls (top view); `before: { quest, stage }` plays on as if that step had not paid yet; `onGround` counts a thing as reached only from the ground it stands on, not through a slab (side view).
+- `paidMoves` (`src/paid.ts`), `paymentFaults` (`src/check/paid.ts`): the moves quest steps pay, and the steps whose payer or goods cannot be reached without the payment. From version 3 (`GEN_PAID_MOVES`) `planWorld` counts such a move after its payer's beat (`side_linear`, `side_vertical`) and in every region that cannot be entered without it; `buildWorld` proves each payment with `paymentFaults` and builds again without the ones that fail.
 - `singleItems`, `copiesOf` (`src/single.ts`): the key items a game needs once, and where the built world holds them. An item counts as single when a gate, a collect or a deliver stage needs it, its kind is key, quest, ability or weapon, its locks, altars and deliveries use up at most one, and no gate or collect stage asks for two. From generator version 3 (`GEN_ONE_COPY`) `buildWorld` leaves one copy of each in a top-view regional game: the written object where it stands when `progress` without the item collects it, else the written object, when it has no gate of its own, moved to the place the generator chose before the gate, else the generated chest alone (a gate such as `clear` belongs to the room it was written for). `provenPlates` makes that search count a pressure plate only when a block reaches it (`platesReached` in `top/push.ts`). When the search reaches no copy in time, both stay and verify reports it.
 - `startBreaksBlocks`, `everBreaksBlocks` (`src/breaking.ts`): whether the hero's starting kit, or any weapon the game can give, breaks `Tile.Breakable`. From version 3 (`GEN_OPEN_SECRETS`) a hero who starts without such a weapon finds secrets behind bushes (`top_overworld`) or hangings (`top_dungeon`) that can be walked through.
 - `listSlots`: the art slot keys a world uses.
@@ -42,6 +43,10 @@ From generator version 3 (`GEN_PUZZLE_OUTSIDE`) a `puzzle` beat of `top_overworl
 ### The stairs on of a dungeon (`src/top/ways.ts`)
 
 From generator version 3 (`GEN_OWN_STAIRS`) `stairsColumn` puts the exit of the last room in wall that no corridor uses, nearest the middle of the room. `crossedWays` finds an exit that leaves one tile of room or less on the only way from an arrival to another exit; `checkWorld` reports it as an `exit` issue from that version on.
+
+### Places of an arena fight (`src/fight.ts`, `src/hosts.ts`)
+
+From generator version 3 (`GEN_FIGHT_PLACES`) `fightPlaces` names the landmarks of an arena region that a rule of the fight (`FIGHT_TRIGGERS`) spawns foes or items at. `planHosts` takes them off the calm beats: in a `top_arena` a place that sends foes stands near the rim, every other at the middle; in a `side_arena` they stand at the back of the arena. A person of that place stays in the yard, where the player can talk before the fight, and is not reported as `away`.
 
 ### People in a regional top view (`src/top/people.ts`, `src/hosts.ts`)
 

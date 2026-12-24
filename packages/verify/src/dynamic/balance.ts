@@ -6,7 +6,7 @@
  * game again with them to confirm. Nothing here is hard-coded per game: run it
  * again after the enemy and boss behaviours change and it finds new numbers.
  */
-import { BALANCE_WINDOW, HUMAN_STEER, type BuiltWorld, type GameSpec, type Injection, type Issue } from "@gen/spec";
+import { BALANCE_WINDOW, HAZARD_EASE, HUMAN_STEER, type BuiltWorld, type GameSpec, type Injection, type Issue } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import type { VerifyStage } from "../pipeline";
 import { Bot, type PlaytestRun } from "./bot";
@@ -15,7 +15,7 @@ import { WorldKnowledge } from "./knowledge";
 import { playthrough, runIssues } from "./playtest";
 import { dyn, issue, stageBudget, timed, worldFor } from "./shared";
 import { humanOn } from "./human/on";
-import { enemyCost } from "./hurt";
+import { easeHazards, enemyCost, hazardFalls, hazardWords } from "./hurt";
 import { because, keepOf, refOf, type KeepState } from "./keep";
 
 export interface BalanceTargets {
@@ -167,7 +167,11 @@ export function balanceRegions(spec: GameSpec, run: PlaytestRun, t = TARGETS, wh
   const times = (n: number) => `${n} ${n === 1 ? "time" : "times"}`;
   for (const [id, r] of Object.entries(run.regions)) {
     const reg = spec.regions.find((x) => x.id === id);
-    if (!reg || !reg.enemies.length) continue;
+    if (!reg) continue;
+    const onHazards = hazardFalls(r);
+    const eased = easeHazards(spec, (r.hurt?.falls ?? []).filter((f) => !f.fight).length, onHazards, 1);
+    if (eased < 1) ease(["hazard"], eased, `the playtest bot fell in ${reg.name} (${hazardWords(onHazards)}) at the stored numbers`);
+    if (!reg.enemies.length) continue;
     const mix = reg.enemies.map((e) => e.enemy);
     if (reg.boss) {
       // A boss's region (#260): its rooms on the way to the fight are eased when the bot fell there outside the fight
@@ -212,7 +216,7 @@ function keptRegions(spec: GameSpec, run: PlaytestRun, t: BalanceTargets, keep: 
     }
     if (mul >= 1) continue;
     const was = keep.start[k] ?? 1;
-    const next = r2(Math.min(was, Math.max(0.35, was * mul)));
+    const next = r2(Math.min(was, Math.max(k === HAZARD_EASE.key ? HAZARD_EASE.floor : 0.35, was * mul)));
     if (next === was) continue;
     out[k] = next;
     because(keep, [k], why.get(k) ?? "a region asked for it to be eased");

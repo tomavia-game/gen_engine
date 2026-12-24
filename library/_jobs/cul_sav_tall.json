@@ -1,0 +1,276 @@
+{
+ "job": "cul_sav_tall",
+ "group": "cul_sav_props",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_sav_baobab_tree",
+   "kind": "prop",
+   "name": "Baobab Tree",
+   "tags": [
+    "baobab",
+    "tree",
+    "savanna",
+    "african",
+    "tall",
+    "green",
+    "grey",
+    "brown",
+    "hugely",
+    "thick",
+    "smooth"
+   ],
+   "desc": "A baobab tree with a hugely thick smooth grey-brown bottle-shaped trunk and a few short bare spreading branches with small tufts of green leaves on top.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_baobab_tree.webp",
+   "w": 270,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 270,
+      "h": 448,
+      "px": 135,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.799,
+   "colors": [
+    "#c99668",
+    "#886757",
+    "#e9b677",
+    "#684638",
+    "#361a08"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree",
+    "baobab",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_tall#2",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_umbrella_acacia",
+   "kind": "prop",
+   "name": "Umbrella Acacia",
+   "tags": [
+    "umbrella",
+    "acacia",
+    "savanna",
+    "african",
+    "tall",
+    "tree",
+    "flat",
+    "topped"
+   ],
+   "desc": "A flat-topped umbrella acacia tree with a slim forked trunk and a wide thin flat crown of dusty olive leaves.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_umbrella_acacia.webp",
+   "w": 448,
+   "h": 425,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 425,
+      "px": 224,
+      "py": 425
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 36,
+   "hueShare": 0.989,
+   "colors": [
+    "#774827",
+    "#998527",
+    "#473915",
+    "#bba437",
+    "#b67b44"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree",
+    "acacia",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_tall#2",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_fever_tree",
+   "kind": "prop",
+   "name": "Fever Tree",
+   "tags": [
+    "fever",
+    "tree",
+    "savanna",
+    "african",
+    "tall",
+    "acacia",
+    "yellow",
+    "green",
+    "slim",
+    "smooth"
+   ],
+   "desc": "A tall slim acacia with smooth yellow-green bark, open forked branches and small light airy flat leaf clouds.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_fever_tree.webp",
+   "w": 261,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 261,
+      "h": 448,
+      "px": 131,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.6,
+   "facing": "front",
+   "hue": 49,
+   "hueShare": 1,
+   "colors": [
+    "#756a18",
+    "#977729",
+    "#b89638",
+    "#5a450c",
+    "#d7b649"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree",
+    "acacia",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_tall#2",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_bare_savanna_tree",
+   "kind": "prop",
+   "name": "Bare Savanna Tree",
+   "tags": [
+    "bare",
+    "savanna",
+    "tree",
+    "african",
+    "tall",
+    "dead",
+    "grey",
+    "leafless",
+    "sun",
+    "bleached"
+   ],
+   "desc": "A leafless sun-bleached grey tree with a few crooked branches and one small round woven bird nest hanging from it.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_bare_savanna_tree.webp",
+   "w": 244,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 244,
+      "h": 448,
+      "px": 122,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.824,
+   "colors": [
+    "#462a16",
+    "#887876",
+    "#c6a988",
+    "#e4cba7",
+    "#6a5449"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree",
+    "dead",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_tall#2",
+    "batch": "cul_sav_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-24T04:33:10.979Z"
+}

@@ -33,7 +33,7 @@ export function finishSide(kit: SideKit): void {
   const wob = kit.rng.fork("ceiling");
   // Headroom for the biggest jump the player will have here, so ceilings never eat a required arc.
   const gained = kit.plan.region.beats.map((x) => kit.spec.items.find((i) => i.id === x.ref && i.kind === "ability")?.ref ?? "");
-  const env = sideEnvelope(kit.spec.player, [...new Set([...kit.plan.abilities, ...gained])].filter(Boolean));
+  const env = sideEnvelope(kit.spec.player, [...new Set([...kit.plan.abilities, ...gained, ...kit.plan.paid.map((p) => p.ability)])].filter(Boolean));
   const clearance = Math.max(5, Math.ceil(env.maxClimb) + 2);
   const ceil = new Array(b.w).fill(0);
   for (let x = 0; x < b.w; x++) {
@@ -96,7 +96,7 @@ export function settleSpawns(kit: SideKit): void {
 export function pruneOptional(kit: SideKit): void {
   const b = kit.b;
   const gained = kit.plan.region.beats.map((x) => kit.spec.items.find((i) => i.id === x.ref && i.kind === "ability")?.ref ?? "");
-  const abilities = [...new Set([...kit.plan.abilities, ...gained])].filter(Boolean).sort();
+  const abilities = [...new Set([...kit.plan.abilities, ...gained, ...kit.plan.paid.map((p) => p.ability)])].filter(Boolean).sort();
   const from = b.anchors.start ?? b.anchors[`from:${kit.plan.from}`] ?? Object.entries(b.anchors).find(([k]) => k.startsWith("from:"))?.[1] ?? b.route[0];
   if (!from) return;
   const area = { w: b.w, h: b.h, tiles: b.tiles, spawns: b.spawns } as unknown as Area;

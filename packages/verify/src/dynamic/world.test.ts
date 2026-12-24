@@ -309,15 +309,26 @@ describe("world stage: count logic on controlled specs", () => {
     expect(sparse[0]!.message).toMatch(/marsh_road holds 1 enemy in \d+ walkable tiles/);
   });
 
-  it("a key item lying twice and an item sealed from an unarmed hero are warnings on a stored game, errors at version 3 (#307, #299)", () => {
-    for (const [slug, code] of [["museum-night", "world.item_doubled"], ["pharaoh-tiles", "world.item_sealed"]] as const) {
+  it("a key item lying twice, an item sealed from an unarmed hero and a fight's place outside the fight are warnings on a stored game, errors at version 3 (#307, #299, #328)", () => {
+    for (const [slug, code] of [["museum-night", "world.item_doubled"], ["pharaoh-tiles", "world.item_sealed"], ["white-cell", "world.fight_place_outside"]] as const) {
       const bundle = join(dirname(fileURLToPath(import.meta.url)), "../../../../docs/study/2026-12-23/bundles", `${slug}.json`);
       const s = parseSpec(JSON.parse(readFileSync(bundle, "utf8")).spec);
-      const world = buildWorld(s);
+      const world = buildWorld({ ...s, meta: { ...s.meta, gen: undefined } });
       const severity = (gen?: number) => new Set(codes(note(checkWorldCounts({ ...s, meta: { ...s.meta, gen } }, world, { fix: false }).issues), code).map((i) => i.severity));
       expect(severity(), slug).toEqual(new Set(["warn"]));
       expect(severity(3), slug).toEqual(new Set(["error"]));
     }
+  });
+
+  it("a payer behind a door that needs its payment is an error at version 3 (#307)", () => {
+    const bundle = join(dirname(fileURLToPath(import.meta.url)), "../../../../docs/study/2026-12-23/bundles/rooftop-post.json");
+    const s = parseSpec(JSON.parse(readFileSync(bundle, "utf8")).spec);
+    for (const r of s.regions) r.beats = r.beats.filter((b) => b.ref !== "sail_jacket");
+    s.objects.push({ ...structuredClone(s.objects.find((o) => o.id === "door_market")!), id: "door_lanes", region: "laundry_lanes", gate: { kind: "ability", ref: "glide", n: 1 } });
+    const beats = s.regions.find((r) => r.id === "laundry_lanes")!.beats;
+    beats.splice(beats.findIndex((b) => b.ref === "washline_mailbox"), 0, { beat: "key_door", ref: "door_lanes" });
+    const found = codes(note(checkWorldCounts(s, buildWorld(s), { fix: false }).issues), "world.payer_behind_payment");
+    expect(found.map((i) => i.severity)).toEqual(["error"]);
   });
 
   it("covers every world code", () => {

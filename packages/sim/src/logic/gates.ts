@@ -37,7 +37,7 @@ export const GATE_IMPLS: Record<string, GateImpl> = {
     open: (g, _gate, at) => {
       const room = at ? g.roomOf(at.x, g.side ? at.y - 0.1 : at.y) : g.d.state.roomId;
       for (const e of g.d.state.entities as Entity[]) {
-        if (!e.alive || e.team !== Team.Hostile || (e.kind !== "enemy" && e.kind !== "boss")) continue;
+        if (!e.alive || e.team !== Team.Hostile || (e.kind !== "enemy" && e.kind !== "boss") || e.ai.sentBy) continue;
         if (room ? e.room === room : at && Math.abs(e.x - at.x) < 12 && Math.abs(e.y - at.y) < 9) return false;
       }
       return true;
