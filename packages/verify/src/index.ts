@@ -29,6 +29,8 @@ export {
 } from "./text";
 export { FACT_CHECK, FACT_RULE, factLines, factRegion, isFactRule, promisesFacts, regionsWithoutFact } from "./facts";
 export { evaluateChecklist, evaluateItem, obtainableAbilities, type ChecklistResult } from "./checklist";
+export { itemOpensOrCounts } from "./gatewords";
+export { afterWin, startAfterWin, type AfterWin } from "./afterwin";
 export { reach, choiceNodes, type Reach } from "./opened";
 export { flagUses, type FlagUse } from "./dialogue";
 export { MAKE_CHECK, madeItems, promisesMaking, type MadeItem } from "./making";

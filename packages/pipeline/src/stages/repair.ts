@@ -43,6 +43,7 @@ import { BOAT_LINE } from "../compile/open/boats";
 import { ACCUSATION_LINE } from "../compile/accusation";
 import { ADOPT_LINE } from "../compile/adopt";
 import { joinChoiceFlags, settleBossChoice } from "../compile/bosschoice";
+import { settleChoiceAfterWin } from "../compile/winchoice";
 import { mendFinalFate } from "../compile/fates";
 import { QUESTION_LINE } from "../compile/questioning";
 
@@ -1535,10 +1536,22 @@ export const bossChoiceFix: Fix = {
   },
 };
 
+export const choiceAfterWinFix: Fix = {
+  name: "choice-after-win",
+  apply(spec) {
+    const s: GameSpec = structuredClone(spec);
+    const had = choiceNodes(spec).offered.length;
+    const changes: string[] = [];
+    settleChoiceAfterWin(s, (m) => changes.push(m));
+    return choiceNodes(s).offered.length > had ? { spec: parseSpec(s), changes } : { spec, changes: [] };
+  },
+};
+
 export const CHOICE_NOT_SHOWN = "has_choice";
 
 export const REGIONAL_STORED_SETTLES: readonly { finding: string; fix: Fix }[] = [
   { finding: CHOICE_NOT_SHOWN, fix: bossChoiceFix },
+  { finding: CHOICE_NOT_SHOWN, fix: choiceAfterWinFix },
   { finding: "choice.option_no_end", fix: fateFix },
 ];
 

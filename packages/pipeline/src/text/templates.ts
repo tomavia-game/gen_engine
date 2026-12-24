@@ -7,7 +7,7 @@
  */
 import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, type GameSpec } from "@gen/spec";
 import { itemRead } from "@gen/verify/uses";
-import { factLines, CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, xpPromiseSentences, XP_PROMISE, accusingSentences, runPromiseSentences, draftPromiseSentences, draftTruth, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, plainTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
+import { factLines, itemOpensOrCounts, CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, xpPromiseSentences, XP_PROMISE, accusingSentences, runPromiseSentences, draftPromiseSentences, draftTruth, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, plainTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { restoreFacts } from "./facts";
 import { getText, limits, setText } from "./keys";
@@ -134,7 +134,7 @@ export function itemEffect(spec: Spec, itemId: string): string {
 
 /** An item's text from what it does (its kind and where it comes from), for a model text that promised more. */
 export function honestItemText(spec: Spec, it: Spec["items"][number]): string {
-  const effect = it.kind === "currency" && !itemRead(spec, it.id) ? KIND_EFFECT.collectible! : it.kind === "ability" && it.ref ? `lets you ${it.ref.replace(/_/g, " ")}` : KIND_EFFECT[it.kind] ?? "is something to carry";
+  const effect = it.kind === "currency" && !itemRead(spec, it.id) ? KIND_EFFECT.collectible! : it.kind === "ability" && it.ref ? `lets you ${it.ref.replace(/_/g, " ")}` : it.kind === "key" && !itemOpensOrCounts(spec)(it) ? "is something to carry" : KIND_EFFECT[it.kind] ?? "is something to carry";
   const dropped = spec.enemies.some((e) => e.drops.some((d) => d.item === it.id)) || spec.bosses.some((b) => b.drops.some((d) => d.item === it.id));
   return `${upperFirst(`${the(it.name)} ${effect}`)}.${dropped ? " Enemies drop it." : ""}`;
 }

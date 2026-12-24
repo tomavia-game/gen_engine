@@ -42,7 +42,7 @@ describe("a game that asks the player to cook has something cooked (#321)", () =
     expect(steps(spec)).toEqual([
       "talk grandpa_taro", "deliver fresh_noodles grandpa_taro", "collect farm_egg", "collect sea_kelp", "collect silver_fish",
       `deliver farm_egg ${MAKE_STATION}`, `deliver sea_kelp ${MAKE_STATION}`, `deliver silver_fish ${MAKE_STATION}`,
-      "reach critics_table", "deliver ramen_bowl madame_saffron",
+      "choice main_lantern_broth_choice_made", "reach critics_table", "deliver ramen_bowl madame_saffron",
     ]);
     expect(spec.objects.find((o) => o.id === MAKE_STATION)).toMatchObject({ type: "altar", region: "kettle_harbour", at: "ramen_stall" });
     expect(madeItems(spec)).toEqual([{ item: "ramen_bowl", from: ["farm_egg", "sea_kelp", "silver_fish"] }]);
@@ -52,17 +52,17 @@ describe("a game that asks the player to cook has something cooked (#321)", () =
 
   it("a rebuild from its own sections keeps every step", () => {
     const first = build((s) => { s.rules.push({ id: "at_the_end", on: "quest_stage", ref: "main_lantern_broth", n: 7, if: [], do: [{ do: "toast", ref: "", n: 0, at: "", text: "The square is quiet." }], once: true }); }).spec;
-    expect(first.rules.find((r) => r.id === "at_the_end")!.n).toBe(10);
+    expect(first.rules.find((r) => r.id === "at_the_end")!.n).toBe(11);
     const again = compile({ ...decompile(first), seed: 7 }).spec;
     expect(steps(again)).toEqual(steps(first));
     expect(again.rules).toEqual(first.rules);
     expect(again.objects.filter((o) => o.type === "altar")).toHaveLength(1);
   });
 
-  it("without the promise nothing changes", () => {
+  it("without the promise nothing is cooked", () => {
     const d = decompile(ramen());
     const plain = compile({ ...d, seed: 7 }).spec;
-    expect(steps(plain)).toHaveLength(7);
+    expect(steps(plain).filter((x) => !x.startsWith("choice"))).toEqual(steps(ramen()));
     expect(plain.objects.some((o) => o.id === MAKE_STATION)).toBe(false);
   });
 
@@ -71,7 +71,7 @@ describe("a game that asks the player to cook has something cooked (#321)", () =
     const [eggs, , fish] = main(spec).stages.slice(5, 8);
     expect(eggs!.text).toBe("Bring the Farm Egg to the Cooking Fire at the Ramen Stall");
     expect(eggs!.then).toEqual([]);
-    expect(fish!.then).toMatchObject([{ do: "give_item", ref: "ramen_bowl" }, { do: "toast", text: "You cooked the Ramen Bowl. Bring it to Madame Saffron." }]);
+    expect(fish!.then).toMatchObject([{ do: "give_item", ref: "ramen_bowl" }, { do: "toast", text: "You cooked the Ramen Bowl. Bring it to Madame Saffron." }, { do: "set_flag", ref: "main_lantern_broth_choice_open" }]);
     expect(main(spec).stages.at(-1)!.text).toBe("Bring the Ramen Bowl to Madame Saffron at Critic's Table");
   });
 

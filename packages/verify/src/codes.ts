@@ -97,6 +97,7 @@ export const CODES = {
   "flag.unused": { severity: "warn", desc: "A flag is set but nothing reads it." },
   "choice.decides_nothing": { severity: "error", desc: "A choice stage of the winning quest whose options set different outcome flags that nothing reads and all lead to the same result: every option wins (issue #36)." },
   "choice.option_no_end": { severity: "error", desc: "An option of the final choice that ends nothing: the game goes on after it and asks the same question again (issue #306)." },
+  "win.waits_on_win": { severity: "warn", desc: "A conversation line or an object waits for the winning quest to be done, and the game ends in that moment, so no player ever sees it (issue #315); info when it is only a farewell line." },
   "choice.label_spoils": { severity: "warn", desc: "An option of a choice that matters states its consequence in brackets, giving the answer away." },
 
   /* rules */

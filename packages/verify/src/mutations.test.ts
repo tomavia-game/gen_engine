@@ -709,6 +709,11 @@ const cases: Case[] = [
     want: [{ code: "choice.option_no_end", path: "dialogues[3].nodes[1].choices[1]" }],
   },
   {
+    name: "a line that waits for the quest that wins the game (#315)", fixture: L,
+    mutate: (s) => { s.dialogues[0]!.starts.unshift({ node: s.dialogues[0]!.nodes[0]!.id, if: [{ test: "quest", ref: s.win.ref, op: "done", n: 0 }] }); },
+    want: [{ code: "win.waits_on_win", path: "dialogues[0].starts[0]" }],
+  },
+  {
     name: "flag read but never set; flag set but never read", fixture: L,
     mutate: (s) => { s.dialogues[1]!.starts[0]!.if[0]!.ref = "fen_happy"; },
     want: [{ code: "flag.never_set", path: "dialogues[1].starts[0].if[0]" }, { code: "flag.unused", path: "dialogues[1].nodes[0].do[0]" }],

@@ -98,14 +98,15 @@ describe("the text pass keeps mechanic promises (#50), every detector switched o
     expect(enemies(after).length).toBe(enemies(before).length);
     expect(s.regions[1]!.intro).toBe(was["regions[1].intro"]);
     // The Snow Globes' promised "bonus line at the end" (nothing reads them) is a certain effect hit and goes.
-    expect(before.length - after.length).toBe(1);
-    expect(before.find((h) => !after.some((a) => a.path === h.path && a.sentence === h.sentence))!.sentence).toMatch(/Snow Globes/);
+    const others = (hs: MechanicHit[]) => hs.filter((h) => h.kind !== "gate");
+    expect(others(before).length - others(after).length).toBe(1);
+    expect(others(before).find((h) => !after.some((a) => a.path === h.path && a.sentence === h.sentence))!.sentence).toMatch(/Snow Globes/);
   });
 
   it("rewrites from what the spec knows: the real source, and drops the sentence after a hand-over that spoke of it (logged)", () => {
     const { s: da, res } = pass("drowned-archive");
     expect(da.items.find((i) => i.id === "book_shield")!.desc).toBe("Lets you block Ink Shots. Find it in a chest in Upper Stacks.");
-    expect(da.items.find((i) => i.id === "vault_key")!.desc).toBe("Opens the Ink Warden's door in the Ink Vault. Find it in a chest in Ink Vault.");
+    expect(da.items.find((i) => i.id === "vault_key")!.desc).toBe("Find it in a chest in Ink Vault.");
     // Pell's gift goes, with the sentence that spoke of the shield; the step stays. Finding 10: the second drop is in the log.
     expect(da.dialogues[2]!.nodes[0]!.text).toBe("Thank you, Miss Ada! Now talk to Ivo at Ivo's Raft in the Drowned Stacks.");
     expect(res.rewrites).toContain(`dialogues[2].nodes[0].text: dropped "It blocks Ink Shots and opens the way down." with the sentence before it`);

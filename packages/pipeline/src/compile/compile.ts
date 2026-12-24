@@ -77,6 +77,7 @@ import { MAKE_STATION, settleMaking } from "./making";
 import { MAKE_CHECK } from "@gen/verify";
 import { decideChoices } from "./deciding";
 import { endEveryOption } from "./fates";
+import { settleChoiceAfterWin } from "./winchoice";
 import { settleEndingChoices } from "./open/endings";
 import { settleChoiceEffects } from "./open/choicefx";
 import { elementUse } from "./elements";
@@ -1320,6 +1321,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // Regional games: an accusation written in a conversation while the quest ends on another step becomes its last stage (#272).
   if (!ow) adoptAccusation(spec as unknown as GameSpec, fix);
   if (!ow) buildAccusation(spec as unknown as GameSpec, fix);
+  if (!ow) settleChoiceAfterWin(spec as unknown as GameSpec, fix);
   if (!ow) decideChoices(spec as unknown as GameSpec, fix);
   if (!ow) endEveryOption(spec as unknown as GameSpec, fix);
   // Regional games: the accusation comes after every suspect is questioned and every clue found (stages).

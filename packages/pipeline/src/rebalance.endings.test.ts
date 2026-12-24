@@ -14,6 +14,7 @@ import { bossChoiceFix, CHOICE_NOT_SHOWN, fateFix, settleStoredRegional } from "
 const ROOT = path.join(__dirname, "../../..");
 const MUSEUM = "docs/study/2026-12-23/bundles/museum-night.json";
 const RONIN = "docs/study/2026-12-23/bundles/ronin-bridge.json";
+const RAMEN = "docs/study/2026-12-23/bundles/ramen-run.json";
 const bundleOf = (file: string) => JSON.parse(readFileSync(path.join(ROOT, file), "utf8")) as GameBundle;
 
 function storedGames(): Map<string, { spec: GameSpec; names: string[] }> {
@@ -86,6 +87,22 @@ describe("a republish check mends the endings of a stored regional game", () => 
     expect(out.repaired).toEqual([
       'The player is now asked to choose: "Spare Kuroda and send him to guard Kaede Village" or "Defeat Kuroda for good".',
       'The quest "Free the Three Bridges" now has 6 steps, one of them new: Choose what happens to Kuroda.',
+      "Tomoe changed prices.",
+    ]);
+  }, 600_000);
+
+  it("ramen-run (Lantern Broth): passes, and Taro asks for the recipe before the critic, with an ending for each (#315)", async () => {
+    const { out, spec } = await proved(RAMEN);
+    expect(choiceNodes(spec)).toEqual({ offered: ["grandpa_taro_talk.choose"], unopened: [] });
+    expect(spec.quests[0]!.stages.map((s) => s.objective.type)).toEqual(["talk", "deliver", "collect", "collect", "collect", "choice", "reach", "talk"]);
+    expect(spec.rules.filter((r) => r.on === "quest_done").map((r) => [r.if[0]!.ref, r.do[0]!.text])).toEqual([
+      ["chose_old_recipe", "You chose to cook Taro's old recipe."],
+      ["chose_new_recipe", "You chose to cook your own new recipe."],
+    ]);
+    expect(out.repaired).toEqual([
+      'The player is now asked to choose: "Cook Taro\'s old recipe" or "Cook your own new recipe".',
+      'The quest "Cook for Madame Saffron" now has 8 steps, one of them new: Talk to Grandpa Taro in the Kettle Harbour and choose.',
+      "Mabel changed prices.",
     ]);
   }, 600_000);
 
@@ -102,7 +119,7 @@ describe("a republish check mends the endings of a stored regional game", () => 
       expect((await broughtForward(forward)).forward, names[0]).toBe(forward);
     }
     expect(regional).toBeGreaterThan(50);
-    expect(changed.filter((n) => !n.includes("/data/")).sort()).toEqual([MUSEUM, RONIN]);
+    expect(changed.filter((n) => !n.includes("/data/")).sort()).toEqual([MUSEUM, RAMEN, RONIN]);
   }, 600_000);
 
   it("never touches an open world, whatever its report says", () => {
@@ -113,7 +130,7 @@ describe("a republish check mends the endings of a stored regional game", () => 
 
   it("runs a mend only for the finding that owns it", () => {
     const none = (s: GameSpec): VerifyReport => ({ ...allFindings(s), issues: [], checklist: s.brief.checklist.map((c) => ({ id: c.id, pass: true, note: "" })) });
-    for (const file of [MUSEUM, RONIN]) {
+    for (const file of [MUSEUM, RAMEN, RONIN]) {
       const spec = parseSpec(bundleOf(file).spec);
       expect(settleStoredRegional(spec, none(spec)).spec, file).toBe(spec);
       expect(settleStoredRegional(spec, allFindings(spec)).spec, file).not.toBe(spec);

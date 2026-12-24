@@ -42,10 +42,11 @@ import { itemRead } from "./uses";
 import { flagUses } from "./dialogue";
 import { openEnemies } from "./open/presence";
 import { carrierHits } from "./carriers";
+import { gateHits } from "./gatewords";
 
 type Spec = GameSpec;
 
-export type MechanicKind = "gift" | "source" | "kill" | "ability" | "guard" | "enemy" | "effect" | "buy" | "set" | "dead" | "absent" | "carrier";
+export type MechanicKind = "gift" | "source" | "kill" | "ability" | "guard" | "enemy" | "effect" | "buy" | "set" | "dead" | "absent" | "carrier" | "gate";
 
 export interface MechanicHit {
   kind: MechanicKind;
@@ -931,7 +932,7 @@ export function worldEnemyHits(spec: Spec, world: BuiltWorld): MechanicHit[] {
 
 /** Every mechanic promise the game does not keep. `world`: a built regional world, for enemies placed per region. */
 export function mechanicPromiseHits(spec: Spec, world?: BuiltWorld): MechanicHit[] {
-  const all = [...giftHits(spec), ...sourceHits(spec), ...killHits(spec), ...abilityHits(spec), ...guardHits(spec), ...lostGameHits(spec), ...enemyHits(spec, world), ...setHits(spec), ...deadHits(spec), ...absentHits(spec), ...effectHits(spec), ...buyHits(spec), ...carrierHits(spec, world)];
+  const all = [...giftHits(spec), ...sourceHits(spec), ...killHits(spec), ...abilityHits(spec), ...guardHits(spec), ...lostGameHits(spec), ...enemyHits(spec, world), ...setHits(spec), ...deadHits(spec), ...absentHits(spec), ...effectHits(spec), ...buyHits(spec), ...carrierHits(spec, world), ...gateHits(spec)];
   // One hit per sentence: the first detector to read it says why.
   const seen = new Set<string>();
   return all.filter((h) => { const k = `${h.path}\u0000${h.sentence}`; if (seen.has(k)) return false; seen.add(k); return true; });

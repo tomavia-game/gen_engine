@@ -36,7 +36,7 @@ import { finalBoss } from "../stages/fixes";
 type Spec = GameSpec;
 
 /** Every detector, in the order verify runs them. */
-export const MECHANIC_KINDS: readonly MechanicKind[] = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy", "set", "dead", "absent", "carrier"];
+export const MECHANIC_KINDS: readonly MechanicKind[] = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy", "set", "dead", "absent", "carrier", "gate"];
 
 /**
  * Switched on (2026-12-16, wave 4): the four detectors whose every certain hit on the 158 stored specs an independent
@@ -45,7 +45,7 @@ export const MECHANIC_KINDS: readonly MechanicKind[] = ["gift", "source", "kill"
  * source, guard, enemy and effect each have a repair that loses something true (the list is in
  * docs/feedback/streams/d-wave4.md).
  */
-export const MECHANIC_REPAIR_ON: readonly MechanicKind[] = ["buy", "ability", "kill", "set", "dead", "absent", "carrier"];
+export const MECHANIC_REPAIR_ON: readonly MechanicKind[] = ["buy", "ability", "kill", "set", "dead", "absent", "carrier", "gate"];
 
 /**
  * The detectors whose certain hits the text pass may act on. Empty: every hit is a warning and the

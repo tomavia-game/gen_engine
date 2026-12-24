@@ -2027,6 +2027,37 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Rule:** a tracker line names something the player can do now.
 - **Not covered:** main quests, whose guide line already says it under the stage; open worlds, whose bots read mission lines; a side delivery of several with some already held.
 
+### #315, seen again: the recipe choice waits for the quest that wins the game
+
+- **Seen in:** round F, `ramen-run` (Lantern Broth); severity major; area pipeline (with verify).
+- **Symptom:** the checklist promises a choice of recipe. Taro's question can never be read, and the creator is not told.
+- **Root cause:** the conversation's opening line waits for `main_lantern_broth` to be done, and the game is won in the tick that quest ends. The first fix of #315 looked for conversations nothing opens; this one has a person, so nothing had to be attached, and `choiceNodes` read only flags in a start's conditions, so `has_choice` passed.
+- **Fix:** stream Promises. `packages/verify/src/afterwin.ts` (the finding `win.waits_on_win`; `choiceNodes` in `opened.ts` no longer counts such a choice). `packages/pipeline/src/compile/winchoice.ts` makes the choice a step of the winning quest, with the endings of `fates.ts`.
+- **Check:** `packages/pipeline/src/compile/winchoice.test.ts` (played in the simulation: as stored Taro never asks; mended he asks once, before the critic, and each recipe has its own win text) and `packages/verify/src/afterwin.test.ts`. Of 91 different stored regional specs three have the warning: `ramen-run`, `museum-night` (a portal that opens on the winning quest) and `packages/pipeline/smoke-results/a_boss_rush_against_the_four_seasons.json` (a line that sets a flag). Farewell lines ("You did it") in many more are `info`. The only game that newly fails `has_choice` is `ramen-run`.
+- **Rule:** nothing the player should see waits for the quest whose end is the end of the game.
+- **Stored games:** a republish check mends `ramen-run` (`choiceAfterWinFix` in `packages/pipeline/src/stages/repair.ts`) and it passes; every other stored regional game stays byte for byte (`packages/pipeline/src/rebalance.endings.test.ts`).
+- **Not covered:** two such choices in one game, options that set no flag, a question with a right answer, and other content behind the win are reported and not moved. The critic's own lines do not name the recipe.
+
+### #94, third time: 1:38 of play for 15 minutes asked
+
+- **Seen in:** round F, `ramen-run`; severity major; area pipeline.
+- **Symptom:** "about 3 minutes" and "about 5 minutes" on one page, and a game a third as long as asked.
+- **Root cause:** the two figures are the case above, fixed there. The length: `Job.changes` names no cut. The skeleton prompt asks for one main quest of 4 to 7 steps whatever the length chosen, and this game has 7. `meta.minutes` is first compared with anything after the playtests (`paceShort`). In 14 stored regional games with a measured test player, all are shorter than asked and 9 are under half.
+- **Fix:** stream Promises: none beyond the one figure.
+- **Check:** `packages/pipeline/src/stages/pace.test.ts` ("Lantern Broth is told once").
+- **Rule:** one quantity shown to the creator has one source.
+- **Not covered:** the length itself.
+
+### #86, round F: the sign says the gate needs a stove it does not need
+
+- **Seen in:** round F, `ramen-run`; severity major; area pipeline (text). The price of the stove is the entry "a shop sells what the game can never pay for".
+- **Symptom:** "Lantern Square needs the Iron Stove and 5 Lantern Charms" and "The Iron Stove ... opens the festival gate". The gate takes the charms only.
+- **Root cause:** `item.key_unused` knew that the key opens nothing, but no check read the text against the gates.
+- **Fix:** stream Promises. `packages/verify/src/gatewords.ts` (the detector `gate` of `mechanicPromiseHits`), switched on in `MECHANIC_REPAIR_ON`: the sentence becomes what the gate asks for, loses the false clause, or goes. `honestItemText` no longer says that a key nothing asks for opens a gate.
+- **Check:** `packages/verify/src/gatewords.test.ts` ("fails on the stored game"), `packages/pipeline/src/text/gatewords.test.ts`. Over 91 different stored regional specs: 12 hits in 9 games, each read against the spec by the author of the detector and found false as text.
+- **Rule:** a line that says what opens a way is held against the gates of the built game.
+- **Not covered:** open worlds; a stored game's text (a republish does not run the text pass); "Needed to cook the festival bowl" in the stove's own text; an item said to open one gate when it opens another by the item's own name only.
+
 ## Round F: world
 
 ### #298, #317: ancient Egypt drawn as an East Asian temple, feudal Japan as a European market town
