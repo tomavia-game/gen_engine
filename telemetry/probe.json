@@ -46,6 +46,83 @@
       "path": [],
       "cut": 0,
       "game": "v4afcaq068x80muj"
+    },
+    {
+      "id": "f6615a15fb5d",
+      "day": "2026-12-24",
+      "gv": 1,
+      "auto": true,
+      "probe": true,
+      "dev": "desktop",
+      "inp": ["keyboard"],
+      "r": ["2d"],
+      "scr": "m",
+      "load": "fast",
+      "fps": [69, 0, 0, 0, 0],
+      "played": 61,
+      "wall": 78.4,
+      "hidden": 0,
+      "idle": 0,
+      "menu": 0,
+      "seqs": "0-5",
+      "missing": 0,
+      "lost": 0,
+      "began": true,
+      "end": "quit",
+      "acts": { "jump": 15 },
+      "rebound": [],
+      "dmg": { "frost_mite": 12, "hazard": 200 },
+      "b": [
+        {
+          "q": 0,
+          "ev": [
+            { "e": "begin", "t": 0 },
+            { "e": "stage", "t": 0, "q": "wake_the_flame", "i": 0, "k": "reach", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 3,
+          "ev": [
+            { "e": "fall", "t": 35, "a": "pinewood", "x": 65, "y": 36, "by": "hazard", "q": "wake_the_flame", "i": 0, "k": "reach" }
+          ]
+        },
+        {
+          "q": 4,
+          "ev": [
+            {
+              "e": "stuck",
+              "t": 62,
+              "a": "pinewood",
+              "x": 31,
+              "y": 32,
+              "gx": 213,
+              "gy": 21,
+              "how": "wander",
+              "dt": 45,
+              "q": "wake_the_flame",
+              "i": 0,
+              "k": "reach",
+              "mv": 98,
+              "p": ["jump"]
+            },
+            { "e": "fall", "t": 74, "a": "pinewood", "x": 78, "y": 36, "by": "hazard", "q": "wake_the_flame", "i": 0, "k": "reach" }
+          ]
+        },
+        {
+          "q": 5,
+          "ev": [
+            { "e": "quit", "t": 78, "a": "pinewood", "played": 61, "q": "wake_the_flame", "i": 0, "k": "reach", "x": 77, "y": 34, "how": "hidden" }
+          ]
+        }
+      ],
+      "path": [
+        {
+          "a": "pinewood",
+          "p": [0, 3, 28, 7, 21, 28, 13, 31, 36, 19, 30, 30, 26, 54, 33, 32, 64, 35, 43, 13, 29, 49, 31, 36, 55, 53, 33, 62, 64, 36, 68, 77, 33]
+        }
+      ],
+      "cut": 0,
+      "game": "v9aa35oubwmvcgp3"
     }
   ],
   "rotated": 0

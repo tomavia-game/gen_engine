@@ -53,7 +53,7 @@
     "rebound": {}
   },
   "cursor": { "day": "2026-12-24", "key": "" },
-  "releases": 2,
+  "releases": 3,
   "automated": {
     "sessions": 2,
     "wins": 0,
@@ -70,15 +70,15 @@
         "retries": 0,
         "abandons": 0,
         "fails": 0,
-        "stuck": 1,
-        "stuckBy": { "pushing": 1 },
+        "stuck": 2,
+        "stuckBy": { "pushing": 2 },
         "help": 0,
-        "quits": 1
+        "quits": 2
       }
     ],
     "bosses": [],
     "quits": [
-      { "quest": "wake_the_flame", "stage": 0, "count": 1, "share": 0.5 }
+      { "quest": "wake_the_flame", "stage": 0, "count": 2, "share": 1 }
     ]
   },
   "acc": {
@@ -86,7 +86,7 @@
       "1": {
         "acts": {},
         "again": {},
-        "batches": 8,
+        "batches": 11,
         "began": 2,
         "bosses": {},
         "cam": {},
@@ -98,13 +98,13 @@
         "fallBy": {},
         "falls": 0,
         "fallsBoss": 0,
-        "fps": [90, 0, 0, 0, 0],
+        "fps": [151, 0, 0, 0, 0],
         "grid": {
           "pinewood": {
-            "c": { "176": 67 },
+            "c": { "176": 118 },
             "cs": 6,
             "h": 7,
-            "n": 8,
+            "n": 11,
             "w": 44
           }
         },
@@ -114,10 +114,10 @@
         "hot": {
           "pinewood": {
             "0,3": {
-              "dt10": 450,
-              "g": { "26,2": 1 },
-              "how": { "pushing": 1 },
-              "n": 1
+              "dt10": 1120,
+              "g": { "26,2": 2 },
+              "how": { "pushing": 2 },
+              "n": 2
             }
           }
         },
@@ -138,11 +138,11 @@
           "wpn": {}
         },
         "people": 0,
-        "played10": 655,
+        "played10": 1162,
         "posHeld": 0,
         "quests": {},
-        "quitHist": { "12": 1 },
-        "quits": 1,
+        "quitHist": { "12": 1, "30": 1 },
+        "quits": 2,
         "r": { "2d": 2 },
         "rebound": {},
         "restarts": 0,
@@ -160,18 +160,18 @@
             "help": 0,
             "k": "reach",
             "main": true,
-            "quits": 1,
+            "quits": 2,
             "reach": 2,
             "restarts": 0,
             "retry": 0,
             "starts": 2,
-            "stuck": { "pushing": 1 },
+            "stuck": { "pushing": 2 },
             "tDone": {}
           }
         },
-        "stuck": 1,
-        "stuckBy": { "pushing": 1 },
-        "wall10": 1006,
+        "stuck": 2,
+        "stuckBy": { "pushing": 2 },
+        "wall10": 1624,
         "won": 0
       }
     },
