@@ -9,16 +9,17 @@
  * Moving and falling platforms are one-way-from-above solids handled by the
  * collision code through `g.platforms`.
  */
-import { DEFEND_TARGET_HP, FAIR, Flag, SIM_DEFEND, SIM_SWITCH_STAYS, t5, Tile, type Spawn, type WorldObject } from "@gen/spec";
+import { DEFEND_TARGET_HP, FAIR, Flag, SIM_DEFEND, SIM_SWITCH_STAYS, t5, Tile, SIM_STEP_PRESS, type Spawn, type WorldObject } from "@gen/spec";
 import type { Entity } from "../entity";
 import { setAnim, setFlag, Team } from "../entity";
 import { FEEL } from "../feel";
 import type { Game } from "../game";
+import { hazardDamage } from "../stats";
 import { memory } from "../area";
 import { HIT_D, HIT_U, moveBody } from "../world/collide";
 import { damage, hurtPlayer, kill, overlap } from "../combat/damage";
 import { regionDifficulty, spawnPickup } from "../spawn";
-import { gateConsume, gateNeed, gateOpen, type GateSpec } from "../logic/gates";
+import { gateConsume, gateNeed, gateOpen, pickupNeed, pickupsGated, type GateSpec } from "../logic/gates";
 import { giveItem, takeItem } from "../logic/items";
 import { startTell } from "../ai/helpers";
 import { interactNpc } from "../logic/dialogue";
@@ -86,12 +87,10 @@ function playerTouches(g: Game, e: Entity, shrink = 0.1): boolean {
   return g.player.alive && overlap(g, g.player, e, shrink);
 }
 
-const hazardDmg = (g: Game) => Math.max(1, Math.round(g.d.state.player.maxHp * FEEL.hazardDamagePct));
-
 function hurtByHazard(g: Game, e: Entity): void {
   const p = g.player;
   const dx = p.x - e.x;
-  hurtPlayer(g, e.obj!.dmg ?? hazardDmg(g), { source: e.id, element: e.element, kb: 6, dirX: Math.sign(dx) || 1, dirY: g.side ? 0 : Math.sign(p.y - e.y), kind: "contact" });
+  hurtPlayer(g, e.obj!.dmg ?? hazardDamage(g.spec, g.d.state.player.maxHp, g.balance), { source: e.id, element: e.element, kb: 6, dirX: Math.sign(dx) || 1, dirY: g.side ? 0 : Math.sign(p.y - e.y), kind: "contact" });
 }
 
 /** Position along a polyline path, ping-ponging, u in 0..1 over one period. */
@@ -391,6 +390,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       const item = e.obj?.item ?? "";
       const p = item ? spawnPickup(g, item, e.x, e.y, 1) : null;
       if (p && e.uid) p.uid = e.uid;
+      if (p) lockPickup(g, p, e.obj?.gate);
       g.remove(e);
     },
   },
@@ -891,7 +891,11 @@ export function spawnObject(g: Game, sp: Spawn): Entity | null {
     // tucked away, and waiting for a reveal that never comes would take the item out of the game (a stored
     // peaceful garden needed its Hidden Moonseed to open the Moon Terrace).
     const waits = (props.hidden ?? def?.hidden ?? false) && revealed(g).has(def?.id ?? sp.ref) && !(sp.uid && memory(g, g.area.id).objs[sp.uid]?.revealed);
-    if (!waits) return item ? spawnPickup(g, item, sp.x, sp.y, 1) : null;
+    if (!waits) {
+      const e = item ? spawnPickup(g, item, sp.x, sp.y, 1) : null;
+      if (e) lockPickup(g, e, props.gate ?? def?.gate);
+      return e;
+    }
   }
   const impl = OBJECT_IMPLS[type];
   if (!impl) {
@@ -1069,7 +1073,13 @@ export function updateObject(g: Game, e: Entity): void {
   OBJECT_IMPLS[e.variant]?.update?.(g, e);
 }
 
+function lockPickup(g: Game, e: Entity, gate: { kind: string; ref?: string; n?: number } | null | undefined): void {
+  if (gate && pickupsGated(g.spec)) e.obj!.gate = { kind: gate.kind, ref: gate.ref ?? "", n: gate.n ?? 1 };
+}
+
 export const pickupPull = (g: Game): number => (g.has("magnet") ? FEEL.magnetRange : 1.6) * (1 + (g.mods.pickup_range ?? 0) / 100);
+
+const PICKUP_TELL = 1.6;
 
 function updatePickup(g: Game, e: Entity): void {
   const p = g.player;
@@ -1086,7 +1096,16 @@ function updatePickup(g: Game, e: Entity): void {
   const d = Math.hypot(dx, dy);
   const range = FEEL.pickupRange * (1 + (g.mods.pickup_range ?? 0) / 100);
   const magnet = pickupPull(g);
+  if (o.gate && !gateOpen(g, o.gate, e)) {
+    if (d > PICKUP_TELL * 2) o.told = false;
+    else if (d < PICKUP_TELL && !o.told) {
+      o.told = true;
+      g.emit({ t: "hint", about: "locked", text: pickupNeed(g, o.gate, e.ref) });
+    }
+    return;
+  }
   if (d < range) {
+    gateConsume(g, o.gate);
     g.remove(e);
     if (e.uid) memory(g, g.area.id).gone.push(e.uid);
     giveItem(g, e.ref, o.n ?? 1, { x: e.x, y: ey });
@@ -1122,7 +1141,7 @@ function openPull(e: Entity, goal: number): number {
 }
 
 /** The entity the guide or an active quest's target points at in this area, -1 for none. */
-function goalEntity(g: Game): number {
+export function goalEntity(g: Game): number {
   const s = g.d.state;
   const t = s.guide?.target;
   if (t?.entity !== undefined && t.area === g.area.id) return t.entity;
@@ -1139,6 +1158,7 @@ export function interactPass(g: Game): void {
   // #28: between people in reach, the one the next step is about answers (regional games; the
   // open world's prompt stack orders its own choices).
   const wanted = g.spec.open ? -1 : g.d.state.guide?.target?.entity ?? -1;
+  const stepPress = (g.spec.meta.sim ?? 1) >= SIM_STEP_PRESS;
   const list = g.d.state.entities as Entity[];
   const goal = g.spec.open ? goalEntity(g) : -1;
   for (let i = 0; i < list.length; i++) {
@@ -1158,7 +1178,7 @@ export function interactPass(g: Game): void {
     let d = (e.x - p.x) ** 2 + (e.y - p.y) ** 2;
     // F1: with a chase or first-person camera, what is in front wins over what is nearer beside or behind.
     if (look !== undefined) d *= 1 + 2 * (1 - (d > 1e-6 ? ((e.x - p.x) * Math.cos(look) + (e.y - p.y) * Math.sin(look)) / Math.sqrt(d) : 1));
-    if (e.kind === "npc" && e.id === wanted) d = -1;
+    if (e.id === wanted && (stepPress || e.kind === "npc")) d = -1;
     if (g.spec.open) d *= openPull(e, goal);
     if (d < bd) {
       bd = d;

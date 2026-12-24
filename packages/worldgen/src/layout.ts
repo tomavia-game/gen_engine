@@ -126,6 +126,7 @@ export function gateReady(ctx: LayoutCtx, gate: GateSpec, beatIndex: number): bo
 
 function abilitiesBefore(ctx: LayoutCtx, beatIndex: number): string[] {
   const set = new Set(ctx.plan.abilities);
+  for (const p of ctx.plan.paid) if (p.beat < beatIndex) set.add(p.ability);
   ctx.plan.region.beats.forEach((b, i) => {
     if (i >= beatIndex || b.beat !== "treasure") return;
     const it = ctx.spec.items.find((x) => x.id === b.ref);

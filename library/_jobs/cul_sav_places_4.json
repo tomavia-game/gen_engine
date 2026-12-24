@@ -1,0 +1,148 @@
+{
+ "job": "cul_sav_places_4",
+ "group": "cul_sav_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_sav_camp_shop_stall",
+   "kind": "prop",
+   "name": "Camp Shop Stall",
+   "tags": [
+    "camp",
+    "shop",
+    "stall",
+    "savanna",
+    "african",
+    "structure",
+    "building",
+    "orange",
+    "simple",
+    "wooden",
+    "plain"
+   ],
+   "desc": "A simple wooden camp stall with a plain khaki and orange striped cloth awning, hanging tin pots, crates of water flasks and rolled blankets on its counter.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_camp_shop_stall.webp",
+   "w": 576,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 576,
+      "h": 640,
+      "px": 288,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.967,
+   "colors": [
+    "#b7763a",
+    "#dab875",
+    "#775929",
+    "#371a09",
+    "#593518"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building",
+    "shop",
+    "stall",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_places_4#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_ranger_stilt_hut",
+   "kind": "prop",
+   "name": "Ranger Stilt Hut",
+   "tags": [
+    "ranger",
+    "stilt",
+    "hut",
+    "savanna",
+    "african",
+    "structure",
+    "building",
+    "post",
+    "station",
+    "wooden",
+    "stilts"
+   ],
+   "desc": "A small wooden ranger hut on four wooden stilts with a ladder, a grass thatch roof, a railing and a thin radio mast on its roof.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_ranger_stilt_hut.webp",
+   "w": 404,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 404,
+      "h": 640,
+      "px": 202,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 4.2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.967,
+   "colors": [
+    "#965a29",
+    "#b77639",
+    "#673a1a",
+    "#371b0a",
+    "#e9b559"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building",
+    "hut",
+    "post",
+    "hangout",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_places_4#0",
+    "batch": "cul_sav_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-24T04:33:09.779Z"
+}

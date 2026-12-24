@@ -329,6 +329,8 @@ export const HUMAN_STEER = {
   damage: [0.1, 4],
 } as const;
 
+export const HAZARD_EASE = { key: "hazard.damage", floor: 0.5, least: 0.85 } as const;
+
 /**
  * Shop prices against what the difficulty's profile has earned (study issue #86; verify human/shops.ts). Shares of
  * the currency the profile's whole playthrough held or took in, never raw prices: prices are the spec's own.
@@ -935,6 +937,8 @@ export const MISSION = {
   escortHp: 2,
 } as const;
 
+export const SENT = { maxAlive: 12, clear: 8, near: 4 } as const;
+
 /** Fairness floors the open-world systems enforce in code, on top of FAIR. */
 export const OPEN_FAIR = {
   /** Nothing hostile spawns closer than this, and never on screen. */
@@ -965,6 +969,8 @@ export const OPEN_FAIR = {
    * this many tiles past that edge; with no such spot they stand by the place as before.
    */
   missionSpawnReach: 24,
+  postReach: 6,
+  postedCalm: 1.5,
   /** A vehicle ram is announced (headlights, horn, a telegraph line) at least this long before it accelerates at the player. */
   ramTell: 0.6,
   /** No hostile spawns within this many tiles of a safehouse, bed or home. */

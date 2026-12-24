@@ -87,6 +87,9 @@ const BODY_THINGS = new Set(["cloud", "plant", "nest", "turret", "pipe", "golem"
 /** Name heads that make an asset the holder, not what it holds: a Machine Pistol Magazine is not a gun, a Seed Pouch not a seed. */
 const HOLDERS = new Set(["ammo", "box", "bag", "crate", "parcel", "pot"]);
 
+const CONTAINERS = new Set(["box", "bag", "crate", "parcel", "pot"]);
+const CONTENTS = new Set(["food", "drink", "money", "ammo"]);
+
 /** Collective nouns whose "of" names the real thing: a cloud of bees, a pile of coins, a string of pearls. */
 const COLLECTIVE = new Set(["cloud", "swarm", "flock", "pile", "stack", "heap", "string", "bundle", "pair", "bunch", "mass", "group", "cluster", "handful", "roll",
   // A container of something is that something to the player: "a small cardboard box of brass cartridges" is ammunition.
@@ -219,6 +222,7 @@ export function kindOf(need: SlotNeed): Kind | undefined {
     // A person's trade anywhere in the first phrase or the name: "plainclothes cop", "thug in pinstripe suit", "Syndicate Gunman".
     if (of === PEOPLE_OF) for (const t of [...toks(first), ...toks(need.name ?? "")]) if (PEOPLE_OF.has(stem(t))) groups.add(PEOPLE_OF.get(stem(t))!);
   }
+  if (head === "item" && need.prefer[0] === "key" && heads.has(stem("card"))) groups.add("key");
   // The titles of a named character's name ("Dr." is a doctor) and the trades of a character's look help rank, never constrain.
   const titles = (head === "npc" || head === "player") && need.name ? toks(need.name).map(stem).filter((t) => TRADE_TITLES.has(t)) : [];
   const trades = new Set<string>();
@@ -265,9 +269,10 @@ function wordsOf(a: Asset) {
   // The name's head is its last word: a kind of thing, or a creature ("Storm Bird" is a bird, not a storm cloud).
   const last = nameToks[nameToks.length - 1] ?? "";
   const headGroup = THING_OF.get(last) ?? (namesFigure(last) ? "figure" : undefined);
-  const modifiers = new Set(headGroup ? nameToks.slice(0, -1).filter((t) => THING_OF.has(t) && THING_OF.get(t) !== headGroup) : []);
+  const contents = new Set(a.kind === "item" && CONTAINERS.has(headGroup ?? "") ? nameToks.slice(0, -1).filter((t) => CONTENTS.has(THING_OF.get(t) ?? "")) : []);
+  const modifiers = new Set(headGroup ? nameToks.slice(0, -1).filter((t) => THING_OF.has(t) && THING_OF.get(t) !== headGroup && !contents.has(t)) : []);
   const words = [...nameToks, ...a.tags.flatMap(toks), ...a.roles.flatMap(toks)].map(stem).filter((t) => !modifiers.has(t));
-  const all = new Set(headGroup && HOLDERS.has(headGroup) ? words.filter((t) => !THING_OF.has(t) || THING_OF.get(t) === headGroup) : words);
+  const all = new Set(headGroup && HOLDERS.has(headGroup) ? words.filter((t) => !THING_OF.has(t) || THING_OF.get(t) === headGroup || contents.has(t)) : words);
   const out = { all, name };
   assetWords.set(a, out);
   return out;

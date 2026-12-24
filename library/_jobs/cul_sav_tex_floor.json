@@ -1,0 +1,72 @@
+{
+ "job": "cul_sav_tex_floor",
+ "group": "cul_sav_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_sav_floor",
+   "kind": "texture",
+   "name": "Savanna Dry Grass",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "savanna",
+    "african",
+    "yellow",
+    "gold",
+    "green",
+    "brown",
+    "short",
+    "dry",
+    "golden"
+   ],
+   "desc": "Seamless floor texture for an African savanna: short dry golden-yellow savanna grass with small patches of bare light brown earth, evenly spread, no flowers and no green lawn.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "desert"
+   ],
+   "file": "texture/tex_sav_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 1,
+   "colors": [
+    "#f8b639",
+    "#d68b28",
+    "#fed358",
+    "#ab6b24",
+    "#db9c50"
+   ],
+   "roles": [
+    "floor",
+    "terrain",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "cul_sav_tex_floor#0",
+    "batch": "cul_sav_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-24T04:32:57.073Z"
+}

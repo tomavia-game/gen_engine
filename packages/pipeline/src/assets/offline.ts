@@ -13,11 +13,14 @@ import type { Asset, AssetManifest, GameSpec, ResolvedAssets } from "@gen/spec";
 import { searchLibrary, tokenize } from "@gen/assets/search";
 import { openNeeds, refineForOpenWorld, refineObjectFamily, refineThrown, refineWorldNeeds, strictPool, type OpenNeed } from "./open";
 import { entitySlots, themeArtBiome, themeObjectFamily, worldSlotNeeds, type SlotNeed } from "./slots";
-import { askedFor, cultureOf, ofSetting, standing, withoutForeign } from "./culture";
-import { SETTINGS, eraOf, presentDay } from "./setting";
+import { askedFor, cultureOf, everyday, inTheWild, ofSetting, standing, withoutForeign } from "./culture";
+import { SETTINGS, eraOf, indoorBackdrop, presentDay } from "./setting";
 import { namesThing, singular } from "./shots";
-import { isBuildingName, isCaveSight, sameKindOfSight } from "./sights";
-import { assetFigure, figureOf, fitsFigure, isCastSlot } from "./figure";
+import { HARBOUR_SCENERY, isBuildingName, isDwelling, isCaveSight, isHarbourName, isLooseName, isStrayWreck, sameKindOfSight, throneOf } from "./sights";
+import { promisesPeace } from "@gen/verify/peace";
+import { mustBeUnarmed, unarmed } from "./armed";
+import { NO_PICTURE, colourMatch, itemPool, itemRank, itemScale, plainItem, relatedItem, strangeWords, unnamedItem } from "./items";
+import { SKIN_TURN, assetFigure, figureOf, fitsFigure, hasSkin, isCastSlot, plainClothes } from "./figure";
 import { fitsKind, hasBody, headBonus, kindOf, mismatchReason, nameBonus, ofTrade, styleOf, tradeMissing, unnamedSight, unnamedThing, type Kind } from "./kind";
 
 export interface Candidate {
@@ -36,6 +39,7 @@ export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8):
   manifest = ofSetting(manifest, need);
   if ("steps" in need && need.steps) return rankPool(strictPool(manifest, need), need, k);
   let pool = manifest.assets.filter((a) => (a.kind === need.kind || (!!need.animal && isAnimal(a, need.animal))) && (need.kind !== "vehicle" || !a.roles.includes("wreck")));
+  pool = itemPool(manifest, need, pool);
   // A named object (#60): a prop that is the thing its name says ("Lantern Pumpkin", "Apple Crate"), wherever the
   // library keeps it, when the renderers can draw it in the object's place. Otherwise the role art below.
   if (need.thing?.length) {
@@ -45,14 +49,19 @@ export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8):
     const sight = need.key.startsWith("landmark:");
     const named = pool.filter((a) => standsInFor(a, need) && standing(a, need) !== "foreign");
     const own = named.filter((a) => !sight || (need.artBiome ? a.biomes.includes(need.artBiome) : !!need.biome && a.biomes.includes(need.biome)));
-    const wide = sight && !own.length && !need.artBiome && !need.culture && (PLAIN_SETS.has(need.biome ?? "") || TOWN_SETS.has(need.biome ?? ""));
-    const things = wide ? named.filter((a) => isThing(a, need)) : own;
+    const wide = sight && !own.length && (!need.artBiome || need.artBiome === "city") && !need.culture && (PLAIN_SETS.has(need.biome ?? "") || TOWN_SETS.has(need.biome ?? ""));
+    const found = wide ? named.filter((a) => isThing(a, need)) : own;
+    const whole = found.filter((a) => !isStrayWreck(a, need.text));
+    const things = whole.length ? whole : found;
     if (things.length) {
       // The words of the name decide first ("Lantern Pumpkin": the pumpkin lantern, not a pumpkin vine with a
       // stem the look mentions), then the look and the place.
       const words = nameWords(need.named ?? "");
       const hits = (a: Asset) => words.filter((w) => tokenize(a.name).includes(w)).length;
-      return rankPool(things, need, things.length).sort((a, b) => hits(b.asset) - hits(a.asset)).slice(0, k);
+      const exact = (a: Asset) => +(a.name.toLowerCase() === need.named?.toLowerCase());
+      const most = Math.max(...things.map(hits));
+      const closest = sight ? things.filter((x) => hits(x) === most) : things;
+      return rankPool(closest, need, closest.length).sort((a, b) => hits(b.asset) - hits(a.asset) || exact(b.asset) - exact(a.asset)).slice(0, k);
     }
   }
   if (need.role) {
@@ -78,6 +87,11 @@ export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8):
     const inArt = need.artBiome ? pool.filter((a) => a.biomes.includes(need.artBiome!)) : [];
     const inBiome = inArt.length ? inArt : pool.filter((a) => a.biomes.includes(need.biome!));
     if (inBiome.length) pool = inBiome;
+    if ((need.daily && need.key.startsWith("prop:")) || (inTheWild(need) && /^(prop|terrain):/.test(need.key))) {
+      const own = pool.filter((a) => standing(a, need) === "own");
+      if (own.length >= (need.key.startsWith("terrain:") ? 1 : 2)) pool = own;
+    }
+    if (need.harbour) pool = [...pool, ...manifest.assets.filter((a) => a.kind === "prop" && a.roles.includes(need.role!) && !a.biomes.includes(need.biome!) && a.biomes.includes("harbor") && HARBOUR_SCENERY.test(a.name.toLowerCase()))];
   }
   // Generic furniture stands in every room of a biome (a noodle bar, a flat, a clinic): pieces made for one
   // kind of place (a hospital bed, a shop counter, station lockers) stay out of it (issue #27).
@@ -105,9 +119,11 @@ const NOT_A_SIGHT = new Set(["object", "block", "hanging", "poi"]);
  */
 function standsInFor(a: Asset, need: SlotNeed): boolean {
   const sight = need.key.startsWith("landmark:");
-  if (a.kind !== "prop" || a.roles.some((r) => (sight ? NOT_A_SIGHT : NOT_A_THING).has(r)) || !namesThing(a, need.thing!)) return false;
+  const lamp = need.role === "torch" && a.roles.includes("torch");
+  if (a.kind !== "prop" || (!lamp && a.roles.some((r) => (sight ? NOT_A_SIGHT : NOT_A_THING).has(r))) || !namesThing(a, need.thing!)) return false;
   const f = a.frames.idle?.[0];
   if (!f || f.py < f.h * 0.9 || (!sight && a.tiles > 2.5)) return false;
+  if (need.role === "altar" && lastNoun(a) !== need.thing![0]) return false;
   return !need.fit || (f.w / f.h > 0.65 && f.w / f.h < 1.55);
 }
 
@@ -115,11 +131,14 @@ const PLAIN_SETS = new Set(["meadow", "forest", "autumn_woods", "farm", "village
 const TOWN_SETS = new Set(["city", "downtown", "suburbs", "harbor", "factory"]);
 
 function isThing(a: Asset, need: SlotNeed): boolean {
-  const last = a.name.toLowerCase().split(/[^a-z-]+/).filter(Boolean).pop() ?? "";
-  if (singular(last) !== need.thing![0] || a.tiles < 1 || a.roles.includes("sign")) return false;
+  if (lastNoun(a) !== need.thing![0] || a.tiles < 1 || a.roles.includes("sign")) return false;
+  const stuff = throneOf(a);
+  if (stuff) return stuff.test(need.text.toLowerCase());
   if (isBuildingName(need.thing![0]!) && !isBuilding(a) && !nameWords(need.named ?? "").some((w) => singular(w) !== need.thing![0] && tokenize(a.name).includes(w))) return false;
-  return !a.biomes.length || a.biomes.some((b) => PLAIN_SETS.has(b) || (TOWN_SETS.has(need.biome ?? "") && TOWN_SETS.has(b)));
+  return !a.biomes.length || a.biomes.some((b) => PLAIN_SETS.has(b) || (TOWN_SETS.has(need.artBiome ?? need.biome ?? "") && TOWN_SETS.has(b)));
 }
+
+const lastNoun = (a: Asset): string => singular(a.name.toLowerCase().split(/[^a-z-]+/).filter(Boolean).pop() ?? "");
 
 const isAnimal = (a: Asset, species: string): boolean => a.kind === "creature" && !a.roles.includes("fantasy") && !a.roles.includes("scifi") && assetFigure(a).head.species === species;
 
@@ -140,6 +159,67 @@ function related(need: SlotNeed, a: Asset): boolean {
   return tokenize(need.text).some((t) => own.has(t));
 }
 
+const CONDITIONS = new Set(tokenize("frozen sunken drowned flooded lost great last first"));
+const STYLED = new Set(["candyland", "haunted", "alien", "space_station", "lab", "volcano", "underwater", "desert", "crypt", "dungeon", "sewer", "snow", "jungle", "sky_islands", "crystal_cave", "temple"]);
+const OUTDOORS = new Set(["meadow", "forest", "autumn_woods", "farm", "village", "city", "harbor", "beach", "mountain", "swamp", "jungle", "snow", "desert", "ruins", "castle", "sky_islands", "haunted", "suburbs", "downtown", "candyland"]);
+const LATER_TOWNS = new Set(["downtown", "suburbs", "factory"]);
+const LATER_PLACES = new Set([...LATER_TOWNS, "space_station", "lab", "alien"]);
+const OTHER_AGE = ["modern", "scifi", "period", "wasteland", "frontier", "western", "egyptian", "east_asian"];
+
+function widerSights(manifest: AssetManifest, need: SlotNeed): Candidate[] {
+  const home = need.artBiome ?? need.biome;
+  if (!home) return [];
+  const later = LATER_PLACES.has(home);
+  const fits = (a: Asset): boolean => {
+    const own = a.biomes.includes(home);
+    if (a.kind !== "prop" || a.roles.some((r) => r === "object" || r === "block" || r === "hanging" || r === "sign") || standing(a, need) === "foreign") return false;
+    const f = a.frames.idle?.[0];
+    if (!f || f.py < f.h * 0.9) return false;
+    if (own) return true;
+    const stuff = throneOf(a);
+    if (stuff) return stuff.test(need.text.toLowerCase());
+    if (a.roles.some((r) => OTHER_AGE.includes(r)) && standing(a, need) !== "own") return false;
+    if (later) return a.biomes.some((b) => TOWN_SETS.has(b));
+    return !a.biomes.length || (a.biomes.some((b) => !STYLED.has(b)) && !a.biomes.every((b) => LATER_TOWNS.has(b)));
+  };
+  const noun = need.thing![0]!;
+  if (isLooseName(noun)) return [];
+  const outdoors = OUTDOORS.has(home);
+  const pool = ofSetting(manifest, need).assets.filter(fits);
+  const named = (a: Asset) => {
+    const words = a.name.toLowerCase().split(/[^a-z-]+/).filter(Boolean);
+    return singular(words.at(-1) ?? "") === noun || words.slice(-2).join("") === noun;
+  };
+  const kind = (a: Asset) => sameKindOfSight(noun, need.biome, a) && (outdoors || !isBuildingName(noun));
+  const same = pool.filter((a) => named(a) && (outdoors || !isBuilding(a)) && (!isBuildingName(noun) || kind(a)));
+  const wide = same.length ? same : pool.filter(kind);
+  const near = wide.filter((a) => a.biomes.includes(home));
+  return rankPool(near.length ? near : wide, need, 12);
+}
+
+const SCENE = /^prop:([^:]+):/;
+
+function clearScenery(needs: SlotNeed[], picks: Map<string, OfflinePick>): void {
+  const seen = new Map<string, Set<string>>();
+  for (const n of needs) {
+    const pick = n.key.startsWith("landmark:") && n.biome ? picks.get(n.key) : undefined;
+    const id = pick?.slot.asset;
+    if (id && !pick!.candidates[0]?.asset.roles.includes("sign") && !isDwelling(pick!.candidates[0]?.asset.name ?? "")) (seen.get(n.biome!) ?? seen.set(n.biome!, new Set()).get(n.biome!))!.add(id);
+  }
+  const byKey = new Map(needs.map((n) => [n.key, n]));
+  for (const [key, p] of picks) {
+    const taken = seen.get(SCENE.exec(key)?.[1] ?? "");
+    if (!taken || ![p.slot.asset, ...(p.slot.alts ?? [])].some((id) => taken.has(id))) continue;
+    let left = [p.slot.asset, ...(p.slot.alts ?? [])].filter((id) => !taken.has(id));
+    const culture = byKey.get(key)?.culture;
+    const own = culture ? p.candidates.filter((c) => left.includes(c.asset.id) && c.asset.roles.includes(culture)).map((c) => c.asset.id) : [];
+    if (own.length >= 2) left = own;
+    if (!left.length) continue;
+    const { alts: _, ...slot } = p.slot;
+    picks.set(key, { ...p, slot: { ...slot, asset: left[0]!, ...(left.length > 1 ? { alts: left.slice(1) } : {}) }, candidates: p.candidates.filter((c) => !taken.has(c.asset.id)) });
+  }
+}
+
 function sightCandidates(manifest: AssetManifest, need: SlotNeed, cands: Candidate[]): Candidate[] {
   const top = cands[0]!;
   const named = cands.filter((c) => !unnamedSight(need, c.asset) && c.score >= top.score * 0.5);
@@ -153,9 +233,21 @@ function sightCandidates(manifest: AssetManifest, need: SlotNeed, cands: Candida
   }
   const alike = cands.filter((c) => sameKind(c.asset));
   if (alike.length && (need.culture || isCaveSight(noun, need.biome) || alike[0] === top)) return alike;
+  const nameOnly = nameWords(need.named ?? "").filter((w) => !LOOK_ONLY.has(w) && !CONDITIONS.has(w));
+  if (nameOnly.some((w) => tokenize(top.asset.name).includes(w)) && related(need, top.asset)) return [top];
+  const wider = widerSights(manifest, need);
+  if (wider.length) return wider;
   if (related(need, top.asset)) return [top];
   const signs = placeSigns(manifest, need);
   return signs.length ? signs : [top];
+}
+
+function nearItems(manifest: AssetManifest, need: SlotNeed, cands: Candidate[]): Candidate[] {
+  const all = rank(manifest, need, Number.MAX_SAFE_INTEGER);
+  const near = all.filter((c) => relatedItem(need, c.asset));
+  if (near.length) return near.slice(0, 8);
+  const plain = NO_PICTURE.flatMap((id) => all.filter((c) => c.asset.id === id));
+  return plain.length ? plain : cands;
 }
 
 const THROW_WORDS = /\b(throw\w*|toss\w*|lob\w*|hurl\w*|bombs?|flasks?|pots?|kegs?|coins?|gears?|cogs?|seeds?|pods?|pucks?|darts?|envelopes?|letters?|pebbles?|stones?|grenades?|bottles?|fuse)\b/;
@@ -190,6 +282,8 @@ const nameWords = (name: string) => tokenize(name).filter((w) => !["west", "east
 /** What plainly present-day art loses in a period game: more than a shared word or two, less than the kind it is. */
 const ERA_PENALTY = 3;
 const CULTURE_BONUS = 3;
+const COSTUME = /\b(ninja|samurai|mage|wizard|witch|pirate|knight|astronaut)\b/;
+const KIND_TIE = 0.5;
 
 /** Text relevance plus role and biome suitability over a prepared pool, best first. */
 function rankPool(pool: Asset[], need: SlotNeed, k: number): Candidate[] {
@@ -200,12 +294,17 @@ function rankPool(pool: Asset[], need: SlotNeed, k: number): Candidate[] {
     const now = pool.filter((a) => !a.roles.includes("period"));
     if (now.length) pool = now;
   }
+  if (need.kind === "character" && plainClothes(need.text)) {
+    const plainly = pool.filter((a) => !COSTUME.test(a.name.toLowerCase()) || COSTUME.test(need.text.toLowerCase()));
+    if (plainly.length) pool = plainly;
+  }
   const textScore = new Map(searchLibrary({ assets: pool }, { text: need.text, biome: need.biome }, pool.length).map((h) => [h.asset.id, h.score]));
+  const plain = plainItem(need);
   const out = pool.map((asset): Candidate => {
     const text = textScore.get(asset.id) ?? 0;
-    let bonus = 0;
+    let bonus = plain ? colourMatch(need, asset) - strangeWords(need, asset) - (asset.kind === "prop" ? 4 : 0) : 0;
     need.prefer.forEach((r, i) => {
-      if (asset.roles.includes(r)) bonus += i === 0 ? 4 : 1.5;
+      if (asset.roles.includes(r)) bonus += plain ? KIND_TIE : i === 0 ? 4 : 1.5;
     });
     // The theme's art set counts as the biome (a clock's castle is drawn from the factory set).
     const home = (need as OpenNeed).steps ? need.biome : need.artBiome ?? need.biome;
@@ -226,7 +325,9 @@ function rankPool(pool: Asset[], need: SlotNeed, k: number): Candidate[] {
     if (elsewhere?.length && !(need as OpenNeed).steps && asset.roles.some((r) => elsewhere.includes(r))) bonus -= 4;
     return { asset, text, score: text + bonus };
   });
-  return out.sort((a, b) => b.score - a.score || a.asset.id.localeCompare(b.asset.id)).slice(0, k);
+  const place = new Map(plain ? out.map((c) => [c, itemRank(need, c.asset)] as const) : []);
+  const at = (c: Candidate) => place.get(c) ?? 0;
+  return out.sort((a, b) => at(b) - at(a) || b.score - a.score || a.asset.id.localeCompare(b.asset.id)).slice(0, k);
 }
 
 export type Slot = ResolvedAssets["slots"][string];
@@ -245,6 +346,7 @@ export interface OfflinePick {
 
 /** Hue turns that tell apart two named characters (or two enemies, two vehicles) the library can only draw with one asset. */
 const CAST_HUES = [0, 120, -120, 60, -60, 180];
+const SKIN_HUES = [0, SKIN_TURN, -SKIN_TURN];
 
 /** An unused asset may stand in for the best of its group only when it scores this share of it. */
 const FRESH_SHARE = 0.75;
@@ -253,6 +355,7 @@ const CAST_FRESH_SHARE = 0.5;
 /** Whether `c` may replace `best` for variety: the same kind of thing, and still a good match (issue #87). */
 function sameKind(need: SlotNeed, c: Candidate, best: Candidate, kind: Kind | undefined): boolean {
   if (kind && fitsKind(best.asset, kind) && !fitsKind(c.asset, kind)) return false;
+  if (itemRank(need, c.asset) < itemRank(need, best.asset)) return false;
   // The same body: another species never stands in for variety (a wolf for a cloud, a bird for a cloud puff),
   // when the look names one; a look that names none keeps the old rule.
   if ((kind?.figure || kind?.groups.length) && assetFigure(c.asset).head.species !== assetFigure(best.asset).head.species) return false;
@@ -272,6 +375,7 @@ export function judgePick(need: SlotNeed, chosen: Candidate, kind = kindOf(need)
     // A thing the kinds do not know (a stapler, a shredder) or a named sight (a whale), drawn by art that is not it.
     ?? (!kind || (!kind.figure?.species && !kind.groups.length) ? unnamedThing(need, chosen.asset) : undefined)
     ?? unnamedSight(need, chosen.asset)
+    ?? unnamedItem(need, chosen.asset, !!kind && fitsKind(chosen.asset, kind))
     ?? (!need.world && standing(chosen.asset, need) === "foreign" ? `art of another culture (${chosen.asset.name})` : undefined)
     // The hero's trade, when no art of it exists: a beekeeper drawn by a girl in a parka is a stand-in (#273).
     ?? tradeMissing(need, chosen.asset, kind);
@@ -282,6 +386,7 @@ export function judgePick(need: SlotNeed, chosen: Candidate, kind = kindOf(need)
   // A person of the look's own trade is a match by that, as a themed set is by its set: the Detective draws an
   // inspector whose other words ("notebook in hand, snow on shoulders") it does not share (#273).
   const poor = !!kindWrong || (chosen.text < POOR_TEXT_SCORE && !themed && !ofTrade(chosen.asset, kind)) || (!!need.prefer[0] && !chosen.asset.roles.includes(need.prefer[0]) && need.kind !== "item"
+    && !(need.key.startsWith("landmark:") && !!need.thing?.length && chosen.asset.roles.includes(need.thing[0]!) && lastNoun(chosen.asset) === need.thing[0])
     // A hero drawn for the look serves a named character as well as an NPC sheet does.
     && !(need.key.startsWith("npc:") && (chosen.asset.roles.includes("hero") || (!!need.animal && chosen.asset.kind === "creature")))
     // A boss whose look says what it is (a man in a white suit) and whose art is that is a match, whichever attack roles the art carries.
@@ -308,7 +413,7 @@ function ofKind(manifest: AssetManifest, need: SlotNeed, kind: Kind): Candidate[
   const sub = (c: Candidate) => (need.kind === "weapon" && need.prefer[0] && c.asset.roles.includes(need.prefer[0]) ? 1 : 0);
   const lift = (cs: Candidate[]) => cs.map((c) => ({ ...c, score: +(c.text + (c.score - c.text) / (archetypes ? 2 : 1) + era(c.asset) + nameBonus(c.asset, need, kind)).toFixed(4) }))
     // The look's own trade first (#273): the Detective for an inspector with a magnifying glass, whatever else shares a scarf or a cap.
-    .sort((a, b) => suits(b.asset) - suits(a.asset) || sub(b) - sub(a) || b.score - a.score || a.asset.id.localeCompare(b.asset.id));
+    .sort((a, b) => itemRank(need, b.asset) - itemRank(need, a.asset) || suits(b.asset) - suits(a.asset) || sub(b) - sub(a) || b.score - a.score || a.asset.id.localeCompare(b.asset.id));
   const all = rank(manifest, need, Number.MAX_SAFE_INTEGER);
   let fit = all.filter((c) => fitsKind(c.asset, kind));
   // The right kind before the setting (#87): a modern dock's skiff is a skiff, even if the only one was drawn for the tropics.
@@ -318,11 +423,11 @@ function ofKind(manifest: AssetManifest, need: SlotNeed, kind: Kind): Candidate[
     const wider = rank(manifest, { ...need, avoid: undefined } as OpenNeed, Number.MAX_SAFE_INTEGER).filter((c) => fitsKind(c.asset, kind));
     if (wider.length && (!fit.length || named(wider))) fit = wider;
   }
-  if (fit.length) return lift(fit);
+  if (fit.length) return unarmed(need, lift(fit));
   // Nothing of the look's group: keep at least the body (the species, the vehicle kind), when that exists.
   if (kind.groups.length) {
     const body = all.filter((c) => hasBody(c.asset, kind));
-    if (body.length && body.length < all.length) return lift(body);
+    if (body.length && body.length < all.length) return unarmed(need, lift(body));
   }
   return undefined;
 }
@@ -365,6 +470,7 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
   const picks = new Map<string, OfflinePick>();
   const used = new Map<string, Set<string>>();
   const reused = new Map<string, number>();
+  const sights = new Set<string>();
   const ordered = [...needs].sort((a, b) => b.genPriority - a.genPriority);
   const style = castStyle(manifest, ordered);
   for (const need of ordered) {
@@ -381,6 +487,9 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
       deep = ofKind(manifest, need, kind) ?? [];
       if (deep.length) cands = deep.slice(0, Math.max(cands.length, 4));
     }
+    if (!deep.length && mustBeUnarmed(need)) cands = unarmed(need, rank(manifest, need, Number.MAX_SAFE_INTEGER)).slice(0, cands.length);
+    if (plainItem(need) && !(kind && deep.length && fitsKind(cands[0]!.asset, kind)) && !relatedItem(need, cands[0]!.asset)) cands = nearItems(manifest, need, cands);
+    if (plainItem(need) && itemRank(need, cands[0]!.asset) >= 2) cands = cands.filter((c) => itemRank(need, c.asset) >= 2);
     const cast = isCastSlot(need.key) && need.kind === "character";
     // One cast, one proportion: an adult cast does not get a chibi queen while an adult woman fits as well.
     const other = style === "adult" ? "chibi" : style === "chibi" ? "adult" : undefined;
@@ -393,6 +502,15 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
     // A named sight: the candidate that is the thing its name says comes first when one stands in the pool
     // ("Old Wreck": the shipwreck before a sunken arch that only shares "sunken").
     if (need.key.startsWith("landmark:") && need.thing?.length) cands = sightCandidates(manifest, need, cands);
+    if (need.key.startsWith("landmark:")) {
+      const taken = (a: Asset) => sights.has(a.id) && !a.roles.includes("sign");
+      if (taken(cands[0]!.asset) && need.thing?.length) {
+        const noun = need.thing[0]!;
+        const free = [...cands, ...widerSights(manifest, need)].find((c) => !taken(c.asset) && sameKindOfSight(noun, need.biome, c.asset));
+        if (free) cands = [free, ...cands.filter((c) => c !== free)];
+      }
+      sights.add(cands[0]!.asset.id);
+    }
     let chosen = cands[0]!;
     let hue = 0;
     const group = cast ? "cast" : need.group;
@@ -401,14 +519,14 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
       const best = cands[0]!;
       const share = group === "cast" ? CAST_FRESH_SHARE : FRESH_SHARE;
       const fresh = cands.find((c) => !u.has(c.asset.id) && c.score >= best.score * share && (group === "cast" ? !other || styleOf(c.asset) !== other || styleOf(best.asset) === other : sameKind(need, c, best, kind)))
-        ?? (group === "cast" ? (deep.length ? deep : rank(manifest, need, Number.MAX_SAFE_INTEGER)).find((c) => !u.has(c.asset.id) && c.text > 0) : undefined);
+        ?? (group === "cast" ? (deep.length ? deep : unarmed(need, rank(manifest, need, Number.MAX_SAFE_INTEGER))).find((c) => !u.has(c.asset.id) && c.text > 0) : undefined);
       if (fresh) chosen = fresh;
       else if (u.has(chosen.asset.id) && (group === "cast" || need.kind === "enemy" || need.kind === "vehicle")) {
         // The library has one of this kind: share it, told apart by a hue turn (a vehicle's paint, below, wins).
         const k = `${group}:${chosen.asset.id}`;
         const n = (reused.get(k) ?? 0) + 1;
         reused.set(k, n);
-        hue = CAST_HUES[n % CAST_HUES.length]!;
+        hue = hasSkin(chosen.asset) ? SKIN_HUES[n % SKIN_HUES.length]! : CAST_HUES[n % CAST_HUES.length]!;
       }
       if (group === "cast" && !cands.includes(chosen)) cands = [chosen, ...cands];
       u.add(chosen.asset.id);
@@ -418,12 +536,14 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
     const paint = (need as OpenNeed).paint;
     if (paint !== undefined) hue = paintShift(chosen.asset, paint);
     const judged = judgePick(need, chosen, kind);
+    const scale = itemScale(need, chosen.asset);
     picks.set(need.key, {
-      slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}) },
+      slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}), ...(scale !== 1 ? { scale } : {}) },
       candidates: cands,
       ...judged,
     });
   }
+  clearScenery(needs, picks);
   for (const need of needs) {
     if (!need.sameAs) continue;
     const src = picks.get(need.sameAs);
@@ -473,13 +593,23 @@ export function allNeeds(spec: GameSpec): { needs: SlotNeed[]; worldError?: stri
   return { needs: all, ...(world.error ? { worldError: world.error } : {}) };
 }
 
+const HARBOUR_BIOMES = new Set(["village", "city", "beach"]);
+
 /** The theme's object family, art set and era on a list of needs (the last step of every way to a need). */
 function themed(spec: GameSpec, needs: SlotNeed[]): SlotNeed[] {
   const era = eraOf(spec);
   const culture = cultureOf(spec);
+  const daily = everyday(spec);
+  const peace = promisesPeace(spec);
+  const harbours = (biome: string) => {
+    const here = spec.regions.filter((r) => r.biome === biome);
+    return HARBOUR_BIOMES.has(biome) && here.length > 0 && here.every((r) => isHarbourName(r.name));
+  };
   return refineObjectFamily(needs, (b) => themeObjectFamily(spec, b)).map((n) => {
+    const inside = n.kind === "backdrop" && n.biome ? indoorBackdrop(spec, n.biome, n.role) : undefined;
+    if (inside) return { ...n, artBiome: inside, ...(era ? { era } : {}) };
     const art = n.world && n.biome && !(culture === "east_asian" && n.kind === "texture") ? themeArtBiome(spec, n.biome) : undefined;
-    return { ...n, ...(art ? { artBiome: art } : {}), ...(era ? { era } : {}), ...(culture ? { culture } : {}) };
+    return { ...n, ...(art ? { artBiome: art } : {}), ...(era ? { era } : {}), ...(culture ? { culture } : {}), ...(daily ? { daily } : {}), ...(peace ? { peace } : {}), ...(!spec.open && n.biome && /^prop:[^:]+:(?:bush|container|furniture|small)$/.test(n.key) && harbours(n.biome) ? { harbour: true } : {}) };
   });
 }
 

@@ -13,6 +13,7 @@ import { SIZE_MUL } from "../content";
 import { planHosts, placeHosts, type HostSet } from "../hosts";
 import { gateSpec, keyDoorPlan, sameGate, type LayoutCtx } from "../layout";
 import { exitGateFor } from "../side/linear";
+import { ownStairs, stairsColumn } from "./ways";
 import { decorateTop, landmarkTop } from "./decor";
 import { TopKit, type Rect } from "./kit";
 import { alcoves, carveRoom, centre, fillPockets, furnishPurpose, type Purpose, type Shape } from "./rooms";
@@ -228,9 +229,12 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
   // Forward exits: stairs set into the far wall of the last room.
   const lastRoom = mainRooms[mainRooms.length - 1]!;
   const forward = plan.exits.filter((e) => !e.back);
+  const stairs: number[] = [];
   forward.forEach((e, k) => {
     const lr = lastRoom.rect;
-    const x = Math.floor(lr.x + lr.w / 2) - 2 + k * 3;
+    const middle = Math.floor(lr.x + lr.w / 2) - 2 + k * 3;
+    const x = ownStairs(spec) ? stairsColumn((cx, cy) => b.get(cx, cy) === Tile.Empty, lr, middle, stairs) : middle;
+    stairs.push(x);
     const y = lr.y;
     kit.carve(x, y - 1); kit.carve(x + 1, y - 1); kit.carve(x, y); kit.carve(x + 1, y);
     kit.keep.add((y - 1) * W + x); kit.keep.add((y - 1) * W + x + 1);

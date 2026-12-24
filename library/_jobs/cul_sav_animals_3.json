@@ -1,0 +1,144 @@
+{
+ "job": "cul_sav_animals_3",
+ "group": "cul_sav_animals",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_white_rhino",
+   "kind": "creature",
+   "name": "White Rhino",
+   "tags": [
+    "white",
+    "rhino",
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "rhinoceros",
+    "horns",
+    "savanna",
+    "african",
+    "grey",
+    "pale",
+    "heavy"
+   ],
+   "desc": "Animal: a heavy pale grey-white rhinoceros with a long front horn and a shorter one behind it, a wide square mouth, a low head and thick short legs, side view facing right.",
+   "biomes": [
+    "meadow",
+    "desert",
+    "forest",
+    "swamp"
+   ],
+   "file": "creature/crt_white_rhino.webp",
+   "w": 384,
+   "h": 217,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 217,
+      "px": 192,
+      "py": 217
+     }
+    ]
+   },
+   "tiles": 1.7,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.473,
+   "colors": [
+    "#b8a697",
+    "#d9c3aa",
+    "#97857a",
+    "#786a66",
+    "#4a3427"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "rhino",
+    "rhinoceros",
+    "horns",
+    "mammal",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_animals_3#0",
+    "batch": "cul_sav_animals"
+   }
+  },
+  {
+   "id": "crt_hippo",
+   "kind": "creature",
+   "name": "Hippo",
+   "tags": [
+    "hippo",
+    "animal",
+    "creature",
+    "herd",
+    "hippopotamus",
+    "savanna",
+    "african",
+    "pink",
+    "grey",
+    "brown",
+    "round",
+    "heavy"
+   ],
+   "desc": "Animal: a very round heavy grey-brown hippopotamus with a huge blunt nose, tiny ears, pink cheeks, a closed mouth and very short legs, side view facing right.",
+   "biomes": [
+    "meadow",
+    "desert",
+    "forest",
+    "swamp"
+   ],
+   "file": "creature/crt_hippo.webp",
+   "w": 384,
+   "h": 205,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 205,
+      "px": 192,
+      "py": 205
+     }
+    ]
+   },
+   "tiles": 1.4,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.823,
+   "colors": [
+    "#866b66",
+    "#a78578",
+    "#55372a",
+    "#c9a48b",
+    "#754d44"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "hippo",
+    "hippopotamus",
+    "mammal",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_animals_3#0",
+    "batch": "cul_sav_animals"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-24T04:31:57.822Z"
+}

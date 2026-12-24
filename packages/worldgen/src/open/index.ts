@@ -25,7 +25,7 @@ import { addExplore } from "./explore";
 import { buildLots, buildPiers } from "./lots";
 import { placeSites, specialDoors, wireSites, type SpecialDoor } from "./pois";
 import { linkPockets, reachFrom } from "./reach";
-import { arterials, connect, onNetwork, pathNetwork, roadOf, urbanStreets } from "./roads";
+import { arterials, connect, onNetwork, pathNetwork, roadOf, urbanStreets, widenPaths } from "./roads";
 import { scenicPoints } from "./scenic";
 import { cutIslands, isIslands, joinCarNetwork, mendRoadBites } from "./islands";
 import { sealDistricts } from "./seals";
@@ -83,6 +83,7 @@ export function buildOpenWorld(spec: GameSpec, seed: number, plan: WorldPlan): O
   const sx = home?.door.x ?? g.start.cx, sy = home?.door.y ?? g.start.cy;
   // Plateaus and hollows join the land by ramps cut through the cliffs.
   linkPockets(g, sx, sy, (i) => g.surf[i] === S.Cliff && !g.gate[i], (i) => { g.setGround(i, S.Ground); g.keep[i] = 1; });
+  widenPaths(g);
 
   plantFields(g);
   scatterTrees(g);

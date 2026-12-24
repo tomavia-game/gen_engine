@@ -973,7 +973,7 @@ export class SideNav {
       if (rise < -0.5) add({ jump: false });
       // Drop through a one-way part of this floor above the target.
       const oc = this.onewayCol(A, B, gx);
-      if (oc >= 0) add({ drop: true, takeoff: oc + 0.5 });
+      if (oc >= 0) add({ drop: true, takeoff: oc + 0.5, dir: Math.sign(oc + 0.5 - bot.me().x) || dir });
       add({});
       add({ hold: 10 });
       add({ hold: 4 });

@@ -4,7 +4,7 @@
  * slots (terrain, caps, platforms, backdrops, decor, landmarks, generic object
  * looks) from `listSlots(buildWorld(spec))` in @gen/worldgen.
  */
-import { cultureOf, type Culture } from "./culture";
+import { cultureOf, everyday, type Culture } from "./culture";
 import { onStation } from "./setting";
 import { slot, type AssetKind, type BossAttack, type GameSpec } from "@gen/spec";
 import { figureOf, pronounSex, titleWords } from "./figure";
@@ -58,6 +58,9 @@ export interface SlotNeed {
   /** The game's period (#89, `eraOf`): plainly present-day art is ranked down, art with the role `period` up. */
   era?: "period";
   culture?: Culture;
+  daily?: boolean;
+  peace?: boolean;
+  harbour?: boolean;
   animal?: string;
   /**
    * Entity slots: the thing's own name, read by the kind check (kind.ts) and never searched. Named characters
@@ -89,6 +92,7 @@ const PLAYFUL = /\b(playful|silly|cute|cosy|cozy|whimsical|cheerful|sweet|storyb
 
 /** A desert place by its own words (round C: "Signal Tower Dunes" was green overgrown ruins in the rain, a "desert city" a red-brick old town with blossom trees). */
 const ARID = /\b(deserts?|dunes?|canyons?|mesas?|oasis|oases|badlands|sandstorms?|saltpans?|sun-?baked|sands)\b/;
+const ROOFS = /\b(rooftops?|roofs)\b/;
 /** Biomes the model writes a desert place in when it means its ruins, its town or its edge: their art is green or brick. */
 export const ARID_FROM = ["ruins", "temple", "city", "suburbs", "village", "meadow", "farm"];
 
@@ -119,11 +123,13 @@ export const THEME_RULES: ThemeRule[] = [
   { from: ["city"], words: MODERN, to: "downtown", all: true, regional: true },
   // A desert game's ruins, town and outskirts are sand, adobe and palms: the title, the tagline or the region's own name says so.
   { from: ARID_FROM, words: ARID, to: "desert" },
+  { from: ["village", "farm", "meadow", "suburbs"], words: ROOFS, to: "city", regional: true },
 ];
 
 const CULTURE_ART: Record<Culture, { from: string[]; to: string }> = {
   egyptian: { from: ["temple", "ruins", "castle", "library", "city", "downtown", "suburbs", "village", "farm", "meadow"], to: "desert" },
   east_asian: { from: ["village", "castle", "library", "city", "downtown", "suburbs", "ruins"], to: "temple" },
+  african_savanna: { from: ["autumn_woods", "village", "ruins"], to: "desert" },
 };
 
 /** Whether an open world's own title or tagline sets it in a desert (its street districts then draw the desert's road, walls and roofs first). */
@@ -143,7 +149,7 @@ export function themeArtBiome(spec: GameSpec, biome: string): string | undefined
   // Aboard a station every street is a deck (#146), in open worlds and regional games alike.
   if (STATION_STREETS.includes(biome) && onStation(spec)) return "space_station";
   const culture = cultureOf(spec);
-  if (culture && CULTURE_ART[culture].from.includes(biome)) return CULTURE_ART[culture].to;
+  if (culture && !everyday(spec) && CULTURE_ART[culture].from.includes(biome)) return CULTURE_ART[culture].to;
   for (const r of THEME_RULES) {
     if (!r.from.includes(biome) || (r.regional && spec.open)) continue;
     const words = (r.all
@@ -188,6 +194,7 @@ const PROJECTILE_WEAPONS = new Set(["ranged_shot", "ranged_charge", "thrown_bomb
  * `open`/`closed` frames, which no plain prop has; hazards, platforms and ladders must read as what they do.
  */
 const NAMEABLE = new Set(["pylon", "breakable", "push_block"]);
+const ALTAR_BOXES = new Set(["mailbox", "letterbox", "postbox", "blind", "hide"]);
 const PROJECTILE_PATTERNS = new Set<BossAttack["pattern"]>(["fan", "ring", "spiral", "aimed_burst", "rain", "wall", "bomb_lob"]);
 
 /** Archetypes to the creature roles the library uses for them. */
@@ -242,7 +249,7 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
     out.push({ key: slot.npc(n.id), kind: "character", text: `${n.look.tags} ${n.role}`, look: n.look.tags, ...(!n.shop.length && plainAnimal(n.look.tags) ? { animal: plainAnimal(n.look.tags) } : {}), group: "npc", biome: firstBiome((r) => r.id === n.region), prefer: n.shop.length ? ["merchant", "npc"] : ["npc"], world: false, genPriority: 0, ...cast(n.name, sexOf(n.name, strings(n.bible))) });
     out.push({ key: slot.portrait(n.id), kind: "character", text: n.look.tags, prefer: [], world: false, genPriority: 0, sameAs: slot.npc(n.id) });
   }
-  for (const i of spec.items) out.push({ key: slot.item(i.id), kind: "item", text: `${i.name} ${i.look.tags}`, prefer: [i.kind], world: false, genPriority: 0, group: "item", name: i.name });
+  for (const i of spec.items) out.push({ key: slot.item(i.id), kind: "item", text: `${i.name} ${i.look.tags}`, prefer: [i.kind], world: false, genPriority: 0, group: "item", name: i.name, look: i.look.tags });
   for (const w of spec.weapons) {
     if (w.kind === "none" || w.kind === "aura" || w.kind === "heal_pulse") continue;
     out.push({ key: slot.weapon(w.id), kind: "weapon", text: `${w.name} ${w.look?.tags ?? ""}`, prefer: WEAPON_ROLE(w.kind, w.element), world: false, genPriority: 0, name: w.name });
@@ -251,9 +258,13 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
   for (const o of spec.objects) {
     const biome = firstBiome((r) => r.id === o.region);
     const named = NAMEABLE.has(o.type) && o.name ? headNouns(o.name) : [];
+    const box = o.type === "altar" && o.name ? headNouns(o.name).filter((w) => ALTAR_BOXES.has(w)) : [];
+    const paper = o.type === "torch" && /\bpaper lanterns?\b/.test(`${o.name ?? ""} ${o.look?.tags ?? ""}`.toLowerCase());
     if (o.look) out.push({
       key: slot.object(o.id), kind: "prop", text: named.length ? `${o.name} ${o.look.tags}` : o.look.tags, biome, role: o.type, prefer: [o.type], world: true, genPriority: 0,
       ...(named.length ? { thing: named, named: o.name, ...(o.type === "push_block" ? { fit: true } : {}) } : {}),
+      ...(box.length ? { thing: box, named: o.name } : {}),
+      ...(paper ? { thing: ["lantern"], named: "Paper Lantern" } : {}),
     });
     // Spec objects are drawn with their type's generic look when they have none of their own.
     if (biome) out.push({ key: slot.objectType(o.type, biome), kind: "prop", text: o.type.replace(/_/g, " "), biome, role: o.type, prefer: [o.type], world: true, genPriority: 0 });

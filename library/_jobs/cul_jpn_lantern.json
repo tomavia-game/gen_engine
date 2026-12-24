@@ -1,0 +1,99 @@
+{
+ "job": "cul_jpn_lantern",
+ "group": "cul_jpn_objects",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "obj_torch_jpn_paper_lantern",
+   "kind": "prop",
+   "name": "Paper Lantern",
+   "tags": [
+    "paper",
+    "lantern",
+    "japan",
+    "japanese",
+    "torch",
+    "object",
+    "interactive",
+    "red",
+    "gold",
+    "dark",
+    "unlit",
+    "round",
+    "off",
+    "on"
+   ],
+   "desc": "An unlit round red paper lantern with a gold tassel, dull and dark, hanging from a short curved arm on a wooden pole with a small wooden foot.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle",
+    "autumn_woods",
+    "mountain",
+    "forest"
+   ],
+   "file": "prop/objects/obj_torch_jpn_paper_lantern.webp",
+   "w": 452,
+   "h": 320,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 225,
+      "h": 320,
+      "px": 113,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 227,
+      "y": 0,
+      "w": 225,
+      "h": 320,
+      "px": 113,
+      "py": 320
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 225,
+      "h": 320,
+      "px": 113,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.92,
+   "colors": [
+    "#371808",
+    "#864a28",
+    "#b94537",
+    "#e75816",
+    "#f99729"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "object",
+    "torch",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_lantern#0",
+    "batch": "cul_jpn_objects"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-24T02:36:32.036Z"
+}

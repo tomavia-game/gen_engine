@@ -35,6 +35,16 @@ export interface StageData {
   /** Escort or chase helper: start of the escort and seconds outside the mission vehicle. */
   escort: { x: number; y: number } | null;
   outT: number;
+  ahead?: PostedFoes[];
+}
+
+export interface PostedFoes {
+  stage: number;
+  ref: string;
+  at: string;
+  n: number;
+  ids: number[];
+  down: number;
 }
 
 export interface MissionData {

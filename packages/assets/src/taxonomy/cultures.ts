@@ -16,6 +16,11 @@ interface CultureDef {
 const EGYPT: CultureDef = { code: "egy", role: "egyptian", words: ["egypt", "egyptian"], people: "ancient Egyptian" };
 const JAPAN: CultureDef = { code: "jpn", role: "east_asian", words: ["japan", "japanese"], people: "feudal Japanese" };
 
+const EVERYDAY_JAPAN: CultureDef = { ...JAPAN, people: "everyday Japanese village" };
+const ANYWHERE: CultureDef = { code: "", role: "", words: [], people: "storybook" };
+
+const SAVANNA: CultureDef = { code: "sav", role: "african_savanna", words: ["savanna", "african"], people: "sunny African savanna" };
+
 type PropRow = [entry: string, roles: string, tiles: number, biomes: string];
 
 const csv = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
@@ -155,22 +160,25 @@ function propEntry(uid: Uid, c: CultureDef, [entry, r, tiles, biomes]: PropRow):
   const own = csv(r).filter((x) => x !== "wall_piece" && !x.endsWith("_piece"));
   const roles = own.filter((x) => !["village", "castle", "temple"].includes(x));
   const lit = roles.includes("light") || LIT.test(desc);
-  const solid = roles.includes("structure") ? { w: 0.85, h: 0.5 } : roles.includes("tall") ? { w: 0.3, h: 0.15 } : /rock|container|furniture/.test(r) ? { w: 0.8, h: 0.55 } : undefined;
+  const large = roles.some((x) => ["structure", "boat", "stage"].includes(x));
+  const solid = large ? { w: 0.85, h: 0.5 } : roles.includes("tall") ? { w: 0.3, h: 0.15 } : /rock|container|furniture|throne/.test(r) ? { w: 0.8, h: 0.55 } : undefined;
   return {
-    id: uid(`prop_${c.code}_${slug(name)}`), kind: "prop", name: title(name), desc: sentence(desc),
+    id: uid(["prop", c.code, slug(name)].filter(Boolean).join("_")), kind: "prop", name: title(name), desc: sentence(desc),
     tags: makeTags([[...words(name)], c.words, own.filter((x) => !x.includes("_")), colorsIn(desc), words(desc).slice(0, 5)]),
-    biomes: [...new Set(csv(biomes))], roles: [...new Set([...roles, c.role])], tiles, facing: "front",
+    biomes: [...new Set(csv(biomes))], roles: [...new Set([...roles, c.role])].filter(Boolean), tiles, facing: "front",
     ...(lit ? { light: { r: roles.includes("light") ? 3 : 2, color: "#ffd27a" } } : {}),
-    ...(solid ? { solid } : {}), maxSize: roles.includes("structure") ? 640 : 448,
+    ...(solid ? { solid } : {}), maxSize: large ? 640 : 448,
   };
 }
 
 const PLAIN = "Every carving is a simple picture; no letters, no writing, no numbers, no logos. No people.";
 const LARGE = "Each is a set piece drawn complete and no wider than two fifths of the image, seen from the front with a slight downward tilt, with a broad empty transparent gap between them and an empty margin at every image edge.";
 
+const jobId = (c: CultureDef, id: string): string => ["cul", c.code || "any", id].join("_");
+
 function props(uid: Uid, c: CultureDef, id: string, rows: PropRow[], cols: number, nrows: number, extra = ""): Job {
   return {
-    id: `cul_${c.code}_${id}`, group: `cul_${c.code}_props`, slice: false, type: "sheet", model: SUN, size: "1536x1024", quality: "medium", cols, rows: nrows,
+    id: jobId(c, id), group: jobId(c, "props"), slice: false, type: "sheet", model: SUN, size: "1536x1024", quality: "medium", cols, rows: nrows,
     prompt: sheetPrompt({ what: `${c.people} game set pieces`, cols, rows: nrows, items: rows.map((x) => splitEntry(x[0]).desc), extra: `${extra} ${PLAIN}`.trim() }),
     entries: rows.map((x) => propEntry(uid, c, x)),
   };
@@ -232,6 +240,11 @@ const JAPAN_PEOPLE: [CharacterDef, boolean][] = [
   [{ id: "npc_jpn_young_man", name: "Young Man in a Red Headband", subject: "a lean young man of old Japan with messy black hair, a red headband, a torn brown jacket over grey trousers and a short sheathed sword at his belt", themes: ["japanese", "ragged", "headband", "bandit"], roles: ["humanoid"] }, true],
 ];
 
+const EVERYDAY_PEOPLE: CharacterDef[] = [
+  { id: "npc_jpn_market_woman", name: "Market Woman in a Striped Apron", subject: "a round cheerful grown woman who keeps a market stall in a Japanese fishing village, dark hair under a green headscarf, rosy cheeks, a blue and white striped apron over a plain brown work kimono with rolled sleeves, straw sandals and empty hands, both eyes open and friendly in every pose", themes: ["japanese", "market", "vendor", "stallkeeper", "apron", "headscarf", "village"], roles: ["humanoid", "merchant"] },
+  { id: "npc_jpn_noodle_cook", name: "Old Noodle Cook", subject: "an old man who cooks at a Japanese noodle stall, a short grey moustache, a plain white cloth headband, a dark blue apron over a light grey work jacket with rolled sleeves, a small white towel over one shoulder, sandals and empty hands, both eyes open and friendly in every pose", themes: ["japanese", "cook", "noodles", "stallkeeper", "apron", "headband", "village"], roles: ["humanoid", "merchant"] },
+];
+
 const EGYPT_BIOMES = ["desert", "ruins", "temple", "crypt"];
 const JAPAN_BIOMES = ["temple", "village", "castle", "autumn_woods", "mountain"];
 
@@ -276,7 +289,7 @@ function foe(uid: Uid, c: CultureDef, f: Foe): Job {
     entries: [{
       id: uid(`enm_${c.code}_${f.id}`), kind: "enemy", name: f.name, desc: `An enemy, ${f.subject}; suits the ${f.archetypes.join(", ")} archetypes.`,
       tags: makeTags([[...words(f.name)], ["enemy"], c.words, f.archetypes, colorsIn(f.subject), words(f.subject).slice(0, 6)]),
-      biomes: c === EGYPT ? EGYPT_BIOMES : JAPAN_BIOMES, roles: [...f.roles, ...f.archetypes, c.role], tiles: f.tiles, facing: "right",
+      biomes: c === EGYPT ? EGYPT_BIOMES : c === SAVANNA ? SAVANNA_BIOMES : JAPAN_BIOMES, roles: [...f.roles, ...f.archetypes, c.role], tiles: f.tiles, facing: "right",
     }],
   };
 }
@@ -318,22 +331,57 @@ const JAPAN_ITEMS: [string, string][] = [
   ["maple candy: a piece of clear amber candy shaped like a maple leaf", "heal,food,candy"],
 ];
 
-function icons(uid: Uid, c: CultureDef, rows: [string, string][]): Job {
+function icons(uid: Uid, c: CultureDef, rows: [string, string][], id = "icons", cols = 4, nrows = 2): Job {
   return {
-    id: `cul_${c.code}_icons`, group: `cul_${c.code}_items`, slice: false, type: "sheet", model: FLARE, size: "1024x1024", quality: "medium", cols: 4, rows: 2,
-    prompt: sheetPrompt({ what: "game item icons", cols: 4, rows: 2, items: rows.map((x) => splitEntry(x[0]).desc), view: "Each a single clear icon object, centered in its cell, consistent scale and style, slight three-quarter view. No lettering, no numbers, no logos." }),
+    id: jobId(c, id), group: jobId(c, "items"), slice: false, type: "sheet", model: FLARE, size: nrows === 1 ? "1536x1024" : "1024x1024", quality: "medium", cols, rows: nrows,
+    prompt: sheetPrompt({ what: "game item icons", cols, rows: nrows, items: rows.map((x) => splitEntry(x[0]).desc), view: "Each a single clear icon object, centered in its cell, consistent scale and style, slight three-quarter view. No lettering, no numbers, no logos." }),
     entries: rows.map(([entry, r]): Entry => {
       const { name, desc } = splitEntry(entry);
       const rs = csv(r);
       return {
-        id: uid(`itm_${c.code}_${slug(name)}`), kind: "item", name: title(name), desc: `${sentence(desc).slice(0, -1)}, an item icon for a ${rs[0]} item.`,
+        id: uid(["itm", c.code, slug(name)].filter(Boolean).join("_")), kind: "item", name: title(name), desc: `${sentence(desc).slice(0, -1)}, an item icon for a ${rs[0]} item.`,
         tags: makeTags([[...words(name)], ["item", "icon"], rs, c.words, colorsIn(desc), words(desc).slice(0, 5)]),
-        biomes: [], roles: [...new Set([rs[0]!, "item", ...rs.slice(1), c.role])], tiles: 0.6, facing: "none",
+        biomes: [], roles: [...new Set([rs[0]!, "item", ...rs.slice(1), c.role])].filter(Boolean), tiles: 0.6, facing: "none",
         ...(LIT.test(desc) ? { light: { r: 1, color: "#ffd27a" } } : {}),
       };
     }),
   };
 }
+
+const EVERYDAY_PLACES: PropRow[] = [
+  ["ramen stall: a small open wooden Japanese noodle stall with a plain red cloth awning, a short plain dark blue curtain, two round glowing paper lanterns, a big steaming broth pot behind the counter and three wooden stools in front", "structure,building,village,stall,ramen,noodle", 3.6, VILLAGE],
+  ["festival stage: a small low empty wooden festival stage with two steps at the front, a light timber frame above it, plain red and gold cloth hangings and strings of round glowing paper lanterns", "village,stage,festival", 3.4, VILLAGE],
+];
+const EVERYDAY_LANTERN: Stateful[] = [
+  { type: "torch", name: "paper lantern", states: ["off", "on"], tiles: 1.5, light: "#ffb050", a: "an unlit round red paper lantern with a gold tassel, dull and dark, hanging from a short curved arm on a wooden pole with a small wooden foot", b: "the same paper lantern on the same pole and foot, lit from inside and shining warm orange" },
+];
+
+const ANY_PLACES: PropRow[] = [
+  ["fishing boat: a small whole wooden fishing boat seen from its side, a sound blue painted hull with a white rim, a short mast with a rolled-up pale sail, a folded net inside and a mooring rope tied to a short wooden post beside it, no holes, no water", "boat,fishing", 3, "beach,harbor"],
+  ["ice throne: a tall throne cut from clear pale blue ice with sharp icicle points along its high back and a little snow on the arms", "throne,ice", 2, "snow"],
+  ["root throne: a throne grown from thick twisted brown tree roots with green moss on the seat, small ferns and two little mushrooms", "throne,roots,moss", 2, "forest,autumn_woods,swamp,jungle"],
+  ["coral throne: a throne grown from branching pink and orange coral with a big pale scallop shell as its back and a few pearls", "throne,coral", 2, "underwater"],
+];
+
+const ANY_ITEMS: [string, string][][] = [
+  [
+    ["wicker basket: an empty round woven wicker basket with two small side handles, straw coloured, nothing inside", "ability,quest,container"],
+    ["iron stove: a small black cast iron stove on four short legs with a round chimney pipe and a red glow behind its little door, clean and dry", "quest,stove"],
+    ["green kelp: a tied bundle of long glossy dark green kelp ribbons", "quest,material,seaweed"],
+    ["brown egg: one single plain light brown hen's egg with faint speckles, standing upright, no nest", "quest,egg"],
+    ["pair of oars: two long plain wooden oars crossed over each other", "ability,quest,rowing"],
+    ["pocket watch: a round silver pocket watch with a short chain, a plain white face with simple tick marks only and two thin hands", "quest,clock"],
+    ["spectacles: a pair of round thin gold-rimmed reading spectacles with clear lenses, open", "quest,glasses,eyeglasses"],
+    ["animal pelt: a soft folded thick brown fur pelt tied once with a cord, only fur, no head and no paws", "material,quest,fur"],
+  ],
+  [
+    ["yellow sand: a small smooth heap of pale yellow sand", "material,quest"],
+    ["ramen bowl: a deep red and black bowl of noodles in clear broth with a halved boiled egg, green onion rings and a sheet of dark seaweed, a pair of chopsticks resting across the rim", "heal,ramen,noodles,soup"],
+    ["cooking pot: a round black iron cooking pot with two side handles and its lid on", "quest,ability,kitchen"],
+    ["fishing net: a neatly folded brown rope fishing net with four round cork floats", "ability,quest,fishing"],
+    ["paper lantern: a round glowing orange paper lantern hanging from the end of a short wooden carrying stick", "ability,quest,light,east_asian"],
+  ],
+];
 
 const EGYPT_ANIMALS: [string, string, string[], number][] = [
   ["temple cat", "a small slim grey cat with green eyes, a white chest, a thin plain gold collar and a curled tail", ["pet", "cat", "mammal"], 0.8],
@@ -381,6 +429,123 @@ const textures = (): Job[] => CASTLE_TEX.map(([part, subject, view]) => textureJ
   biomes: ["castle"], roles: [part, "terrain", JAPAN.role], tiles: 1, facing: "none",
 }, subject, view));
 
+const SAVANNA_BIOMES = ["meadow", "forest", "farm", "swamp", "mountain", "desert"];
+const PLAINS = SAVANNA_BIOMES.join(",");
+
+const SAVANNA_ANIMALS: [name: string, subject: string, roles: string, tiles: number, own?: string][][] = [
+  [
+    ["lion", "a strong adult male lion with a thick dark golden mane, short tawny fur, a long tail with a dark tuft and a calm closed mouth", "prey,cat,lion,feline", 1.3],
+    ["elephant", "a big grown grey African elephant with very large ears, two short pale tusks, a long trunk hanging down and thick round legs", "herd,elephant,tusks", 2.8],
+  ],
+  [
+    ["giraffe", "a very tall giraffe with a very long upright neck, long thin legs, cream fur with brown patches and two small horns", "herd,prey,giraffe", 3.6],
+    ["crowned eagle", "a large brown eagle standing upright with folded wings, a small feather crest on its head, a barred cream chest, a hooked yellow beak and strong yellow feet", "prey,bird,eagle", 0.9, "mountain,meadow,forest,desert,sky_islands"],
+  ],
+  [
+    ["white rhino", "a heavy pale grey-white rhinoceros with a long front horn and a shorter one behind it, a wide square mouth, a low head and thick short legs", "herd,prey,rhino,rhinoceros,horns", 1.7],
+    ["hippo", "a very round heavy grey-brown hippopotamus with a huge blunt nose, tiny ears, pink cheeks, a closed mouth and very short legs", "herd,hippo,hippopotamus", 1.4],
+  ],
+  [
+    ["zebra", "a zebra with clear black and white stripes over its whole body, a short upright striped mane and a tufted tail", "herd,prey,zebra", 1.5],
+    ["gazelle", "a slim gazelle with a tan back, a black side stripe, a white belly, thin long legs and two ringed curved horns", "herd,prey,antelope,gazelle,horns", 1.2],
+  ],
+  [
+    ["lioness", "a sleek adult female lion with no mane, short sandy fur, round ears and a long tail with a dark tuft", "prey,cat,lion,feline", 1.1],
+    ["elephant calf", "a small young grey elephant calf with big floppy ears, a short trunk curled up, no tusks and red dust on its back", "herd,pet,elephant,young", 1.1],
+  ],
+];
+
+const SAVANNA_FOES: Foe[] = [
+  { id: "cape_buffalo", name: "Grumpy Buffalo", subject: "a big dark brown African buffalo on four legs with wide curved horns joined over its forehead, heavy shoulders and dusty hooves", archetypes: ["charger", "brute"], roles: ["animal", "quadruped", "buffalo"], tiles: 1.5 },
+  { id: "leopard", name: "Spotted Leopard", subject: "a golden leopard with black spots on four legs, a low creeping body, green eyes and a long curved tail", archetypes: ["ambusher", "chaser"], roles: ["animal", "quadruped", "leopard"], tiles: 1.1 },
+  { id: "baboon", name: "Cheeky Baboon", subject: "a grey-brown baboon on all fours with a bare pink face, a thick shoulder mane and a long arched tail", archetypes: ["swarm", "chaser", "walker"], roles: ["animal", "quadruped", "monkey", "baboon"], tiles: 1 },
+];
+
+const SAVANNA_TALL: PropRow[] = [
+  ["baobab tree: a baobab tree with a hugely thick smooth grey-brown bottle-shaped trunk and a few short bare spreading branches with small tufts of green leaves on top", "tall,tree,baobab", 3.5, PLAINS],
+  ["umbrella acacia: a flat-topped umbrella acacia tree with a slim forked trunk and a wide thin flat crown of dusty olive leaves", "tall,tree,acacia", 4, PLAINS],
+  ["fever tree: a tall slim acacia with smooth yellow-green bark, open forked branches and small light airy flat leaf clouds", "tall,tree,acacia", 3.6, PLAINS],
+  ["bare savanna tree: a leafless sun-bleached grey tree with a few crooked branches and one small round woven bird nest hanging from it", "tall,tree,dead", 3, PLAINS],
+];
+
+const SAVANNA_GROUND: PropRow[][] = [
+  [
+    ["tall golden grass: a thick clump of tall dry golden savanna grass with feathery seed heads leaning in the wind", "bush,foliage,grass", 1.18, PLAINS],
+    ["thorn bush: a round tangled thorny savanna bush with thin grey twigs and tiny olive leaves", "bush,foliage", 1.2, PLAINS],
+    ["dry shrub: a low wide dusty shrub, half green and half straw-coloured", "bush,foliage", 0.85, PLAINS],
+    ["termite mound: a tall lumpy red-brown clay termite mound with several rounded points, only dry clay", "rock,mound,termite", 1.4, PLAINS],
+    ["golden boulders: a small pile of smooth rounded golden-brown granite boulders with a tuft of dry grass at the foot", "rock,boulder", 1.07, PLAINS],
+    ["red rock: one rough flat-topped block of red sandstone", "rock,boulder", 0.9, PLAINS],
+    ["dry grass tufts: three small low tufts of short dry yellow grass", "small,grass", 0.5, PLAINS],
+    ["fallen seed pods: a few curled brown acacia seed pods and two small round pebbles", "small,pods", 0.4, PLAINS],
+    ["fallen acacia branch: a short dry broken branch with two long white thorns and a few dead leaves", "small,branch", 0.5, PLAINS],
+  ],
+  [
+    ["camp lantern: a lit metal storm lantern with a warm yellow flame hanging from a short leaning wooden pole pushed into a small heap of stones", "light,lantern,camp", 1.7, PLAINS],
+    ["ring campfire: a small burning campfire of crossed logs inside a ring of round stones", "light,campfire,camp", 1, PLAINS],
+    ["safari crates: two stacked wooden camp crates with rope handles and a rolled khaki canvas strapped on top", "container,crate,camp", 1.1, PLAINS],
+    ["water cans: two dented green metal water cans with handles standing side by side", "container,can,camp", 0.8, PLAINS],
+    ["camp chair: a folding wooden camp chair with a khaki canvas seat and back", "furniture,chair,camp", 1.1, PLAINS],
+    ["camp table: a small folding wooden camp table with two blue enamel mugs, a kettle and a pair of binoculars on it", "furniture,table,camp", 1.1, PLAINS],
+    ["animal track signpost: a wooden post with one plain arrow board that shows a single carved lion paw print", "sign,signpost", 1.4, PLAINS],
+    ["trail cairn: a small neat stack of flat red stones with one white painted stripe", "sign,marker,cairn", 1, PLAINS],
+    ["waterside reeds: a clump of tall green and straw-coloured reeds at the edge of a little brown muddy water", "water,reeds", 1.15, PLAINS],
+  ],
+];
+
+const SAVANNA_PLACES: PropRow[][] = [
+  [
+    ["round thatched hut: a small round hut with smooth earth-coloured mud walls, a low open wooden doorway and a wide pointed roof of golden dry grass thatch", "structure,building,hut,home", 3.8, PLAINS],
+    ["safari camp tent: a big khaki canvas safari tent on wooden poles with its front flaps tied open, a cot and a lantern inside and a small canvas awning in front", "structure,building,tent,camp,safehouse", 3.4, PLAINS],
+  ],
+  [
+    ["lion rock: a broad flat-topped outcrop of big smooth golden granite boulders piled on each other, dry golden grass round its foot, no animals", "structure,outcrop", 3.2, PLAINS],
+    ["muddy waterhole: a wide low round pool of brown muddy water with a cracked earth rim, a few stones, hoof prints and short reeds, seen from slightly above, no animals", "structure,pool,waterhole,wallow,pond,mud", 1.8, PLAINS],
+  ],
+  [
+    ["acacia grove: a close group of three tall flat-topped acacia trees of different heights with golden grass between their trunks", "structure,grove,acacia,trees", 4.8, PLAINS],
+    ["eagle ledge: a high narrow stack of red rock with a flat jutting shelf at the top and a big round nest of sticks on the shelf, no bird", "structure,ledge,nest", 4, PLAINS],
+  ],
+  [
+    ["camp shop stall: a simple wooden camp stall with a plain khaki and orange striped cloth awning, hanging tin pots, crates of water flasks and rolled blankets on its counter", "structure,building,shop,stall", 3.2, PLAINS],
+    ["ranger stilt hut: a small wooden ranger hut on four wooden stilts with a ladder, a grass thatch roof, a railing and a thin radio mast on its roof", "structure,building,hut,post,hangout", 4.2, PLAINS],
+  ],
+];
+
+const SAVANNA_BLIND: PropRow[] = [
+  ["photo blind: a small low wooden wildlife hide of rough planks and woven dry reeds with a flat grass roof and one long narrow viewing slot across its front, empty and dark inside", "hide,blind", 2, PLAINS],
+  ["canvas photo blind: a small low hide of olive canvas and leafy netting over a frame of sticks with one round camera opening in its front, empty and dark inside", "hide,blind", 1.8, PLAINS],
+];
+
+function savannaAnimals(uid: Uid): Job[] {
+  return SAVANNA_ANIMALS.map((rows, i): Job => ({
+    id: `cul_sav_animals_${i + 1}`, group: "cul_sav_animals", slice: false, type: "sheet", model: SUN, size: "1536x1024", quality: "medium", cols: 2, rows: 1,
+    prompt: sheetPrompt({ what: "animals", cols: 2, rows: 1, items: rows.map((x) => x[1]), view: "Each a single whole animal from nose to tail with true natural proportions, in a plain side view facing right, standing calmly on all its feet, gentle and storybook-friendly, each filling its own half of the image with a wide empty gap between them.", extra: "No ground, no grass, no lettering." }),
+    entries: rows.map(([name, subject, r, tiles, own]): Entry => {
+      const rs = csv(r);
+      const everywhere = !!own;
+      return {
+        id: uid(`crt_${slug(name)}`), kind: "creature" as AssetKind, name: title(name), desc: `Animal: ${subject}, side view facing right.`,
+        tags: makeTags([[...words(name)], ["animal", "creature"], rs, everywhere ? [] : ["savanna", "african"], colorsIn(subject), words(subject).slice(0, 5)]),
+        biomes: own ? csv(own) : ["meadow", "desert", "forest", "swamp"], roles: [...new Set(["animal", "creature", ...rs, ...(everywhere ? [] : ["mammal", SAVANNA.role])])], tiles, facing: "right",
+        ...(tiles > 2 ? { maxSize: 640 } : {}),
+      };
+    }),
+  }));
+}
+
+const SAVANNA_TEX: [part: "floor" | "path" | "facade", name: string, subject: string, view: "top" | "facade", roles: string[], biomes: string[]][] = [
+  ["floor", "savanna dry grass", "short dry golden-yellow savanna grass with small patches of bare light brown earth, evenly spread, no flowers and no green lawn", "top", [], ["meadow", "forest", "farm", "desert"]],
+  ["path", "savanna earth track", "packed red-brown dusty earth with a few tiny pebbles and thin dry grass blades", "top", ["road"], SAVANNA_BIOMES],
+  ["facade", "savanna mud wall", "a smooth hand-plastered earth-brown mud wall with a thin row of wooden pole ends above and one small square window opening with a simple wooden frame and a rolled reed blind", "facade", ["building", "storey", "hut", "mud"], SAVANNA_BIOMES],
+];
+
+const savannaTextures = (): Job[] => SAVANNA_TEX.map(([part, name, subject, view, roles, biomes]) => textureJob(`cul_sav_tex_${part}`, "cul_sav_textures", {
+  id: `tex_sav_${part}`, kind: "texture", name: title(name), desc: `Seamless ${part} texture for an African savanna: ${subject}.`,
+  tags: makeTags([[part, "texture", "seamless"], SAVANNA.words, colorsIn(subject), words(subject).slice(0, 5)]),
+  biomes, roles: [part, "terrain", ...roles, SAVANNA.role], tiles: 1, facing: "none",
+}, subject, view));
+
 export function cultureJobs(uid: Uid): Job[] {
   return [
     ...EGYPT_HALLS.map((rows, i) => props(uid, EGYPT, `halls_${i + 1}`, rows, 2, rows.length / 2, LARGE)),
@@ -406,5 +571,17 @@ export function cultureJobs(uid: Uid): Job[] {
     lordJob(uid),
     icons(uid, JAPAN, JAPAN_ITEMS),
     ...textures(),
+    props(uid, EVERYDAY_JAPAN, "places_6", EVERYDAY_PLACES, 2, 1, LARGE),
+    objects(EVERYDAY_JAPAN, "lantern", EVERYDAY_LANTERN, ["temple", "village", "castle", "autumn_woods", "mountain", "forest"]),
+    ...EVERYDAY_PEOPLE.map((d) => person(uid, EVERYDAY_JAPAN, d, true)),
+    props(uid, ANYWHERE, "places", ANY_PLACES, 2, 2, "Each is a set piece drawn complete, with a broad empty transparent gap between them and an empty margin at every image edge."),
+    ...ANY_ITEMS.map((rows, i) => icons(uid, ANYWHERE, rows, `icons_${i + 1}`, i ? 5 : 4, i ? 1 : 2)),
+    ...savannaAnimals(uid),
+    ...SAVANNA_FOES.map((f) => foe(uid, SAVANNA, f)),
+    props(uid, SAVANNA, "tall", SAVANNA_TALL, 4, 1, "The tall objects fill most of the image height."),
+    ...SAVANNA_GROUND.map((rows, i) => props(uid, SAVANNA, `ground_${i + 1}`, rows, 3, 3)),
+    ...SAVANNA_PLACES.map((rows, i) => props(uid, SAVANNA, `places_${i + 1}`, rows, 2, 1, LARGE)),
+    props(uid, SAVANNA, "blinds", SAVANNA_BLIND, 2, 1, LARGE),
+    ...savannaTextures(),
   ];
 }

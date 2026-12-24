@@ -19,7 +19,7 @@ import { biomeLook } from "../assets/biomes";
 import { hex, mix } from "../assets/color";
 import { glowCanvas, particleCanvas } from "../assets/procedural";
 import { areaSlotKeys } from "../render2d/Renderer2D";
-import { CardCollector, makeShared, type SharedUniforms } from "./billboard";
+import { CardCollector, SEE_PERSON_R, makeShared, personToShow, type SharedUniforms } from "./billboard";
 import { BlobLayer } from "./blobs";
 import { Cam3 } from "./camera";
 import { makeCtx, type Ctx3, type StaticLight } from "./context";
@@ -39,6 +39,7 @@ import { Weather3 } from "./weather";
 import { OpenWorld3D } from "./open/OpenWorld3D";
 import { parkOnLeave, parkedFate } from "./open/park";
 import { CameraRig } from "./open/rig";
+import { StartFace } from "./open/startFace";
 import { projectPoint } from "./project";
 import { ViewModel } from "./viewmodel";
 import { orderBodies, setHudView } from "./open/flesh/labelFit";
@@ -126,6 +127,7 @@ export class Renderer3D implements Renderer {
   private cameraMode: CameraMode = "overhead";
   /** The rig drawing an interior in chase or first person (null in the open world or overhead). */
   private roomRig: CameraRig | null = null;
+  private startFace = new StartFace();
   /** First-person hands, built when first needed. */
   private vm: ViewModel | null = null;
   private vmSteer = 0;
@@ -564,9 +566,14 @@ export class Renderer3D implements Renderer {
       const foot = drive ? null : this.entities.footZ(playerId);
       rig.lift = foot === null ? 0 : Math.max(0, foot - (open ? open.ground(pp.x, pp.y) : 0));
     }
+    const snapped = this.needSnap;
     if (this.needSnap) {
       this.cam.snap(pp.x, pp.y, bounds, locked);
       this.needSnap = false;
+    }
+    if (rig && state.areaId === area.id) {
+      const first = this.startFace.step(state, area, pp, rig.looked || !!drive);
+      if (first) rig.face(first, snapped);
     }
     this.cam.trauma = Math.max(this.cam.trauma, this.fx.trauma);
     this.fx.trauma = 0;
@@ -597,6 +604,15 @@ export class Renderer3D implements Renderer {
       this.shared.uSeeThru.value.set((this.tmpV.x * 0.5 + 0.5) * bw, (this.tmpV.y * 0.5 + 0.5) * bh, -depth, bh * 0.17);
       this.post.mat.uniforms.uFocusY!.value = this.tmpV.y * 0.5 + 0.5;
     } else this.shared.uSeeThru.value.w = 0;
+    const who = this.cur.area.parent === "open" && !open ? personToShow(state.entities, pp) : undefined;
+    const at = who && this.entities.pos(who.id, alpha);
+    if (at) {
+      const h = (this.entities.footZ(who.id) ?? 0) + 0.8;
+      const depth = -this.tmpV.set(at.x, h, at.y).applyMatrix4(c.matrixWorldInverse).z;
+      this.tmpV.set(at.x, h, at.y).project(c);
+      const bw = this.r.domElement.width, bh = this.r.domElement.height;
+      this.shared.uSeePerson.value.set((this.tmpV.x * 0.5 + 0.5) * bw, (this.tmpV.y * 0.5 + 0.5) * bh, depth, bh * SEE_PERSON_R);
+    } else this.shared.uSeePerson.value.w = 0;
 
     // Lights: the player's lantern first, then props, terrain glow and flashes.
     const preset = this.lighting.preset;

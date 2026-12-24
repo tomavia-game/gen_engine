@@ -29,7 +29,7 @@ import type { Asset, AssetManifest, GameSpec, PackArt, PackSprite, PipelineHost,
 import { slug } from "../util/text";
 import type { SlotNeed } from "./slots";
 import { entityNeeds, type Candidate } from "./offline";
-import { figureOf, fitsFigure, isCastSlot } from "./figure";
+import { figureOf, fitsFigure, isCastSlot, skinHue } from "./figure";
 import { fitsKind, kindOf } from "./kind";
 import { standing } from "./culture";
 import { attributesAgree, coloursAgree } from "../reference/attributes";
@@ -185,7 +185,7 @@ export class ReferenceUse {
       if (!cur || !cur.slot.asset || cur.fit === "poor" || cur.fit === "wrong_kind" || cur.fit === "none") {
         // A poor, wrong-kind or missing pick: the proven asset takes the slot, with its proven hue when the looks agree on colour; the old pick stays as an alternate.
         const alts = [cur?.slot.asset ?? "", ...candidates.map((c) => c.asset.id)].filter((id, i, all) => id && id !== proven.asset.id && all.indexOf(id) === i).slice(0, 3);
-        const hue = coloursAgree(need.text, proven.art.look) ? Math.max(-180, Math.min(180, Math.round(proven.art.hue ?? 0))) : 0;
+        const hue = coloursAgree(need.text, proven.art.look) ? skinHue(proven.asset, Math.max(-180, Math.min(180, Math.round(proven.art.hue ?? 0)))) : 0;
         picks.set(need.key, { slot: { asset: proven.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}) }, fit: "ok", candidates });
         // Portraits follow their character.
         for (const p of needs) if (p.sameAs === need.key) picks.set(p.key, { slot: { asset: proven.asset.id, ...(hue ? { hue } : {}) }, fit: "ok", candidates });

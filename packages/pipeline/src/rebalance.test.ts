@@ -113,6 +113,14 @@ describe("reverify at the current simulation version (named games only)", () => 
     expect(simChangesOf(4).filter((l) => l.startsWith(stays) || l.startsWith(hunts))).toHaveLength(2);
   });
 
+  it("tells only a game with a gated pickup about it (SIM_PICKUP_GATE)", () => {
+    const spec = structuredClone(shipped().spec);
+    const lines = () => atCurrentSim({ ...spec, meta: { ...spec.meta, sim: 3 } }).lines.filter((l) => l.includes("stays where it lies"));
+    expect(lines()).toEqual([]);
+    spec.objects.push({ id: "locked_item", type: "pickup", name: "Locked Item", region: spec.regions[0]!.id, at: "", gate: { kind: "ability", ref: "dash", n: 1 }, item: spec.items[0]!.id, flag: "", text: "", hidden: false });
+    expect(lines()).toHaveLength(1);
+  });
+
   it("every line fits the republish report, which keeps four lines of 200 characters", () => {
     for (const c of SIM_CHANGES) expect(c.line.length, c.line).toBeLessThanOrEqual(200);
     for (const spec of Object.values(FIXTURES)) expect(atCurrentSim(spec!).lines.length).toBeLessThanOrEqual(4);
@@ -144,4 +152,29 @@ describe("an enemy the fresh balance no longer eases (#301)", () => {
     expect(out.bundle.balance["jackal_statue.damage"]).toBe(0.35);
     expect(out.kept).toEqual(["jackal_statue.damage"]);
   }, 300_000);
+});
+
+describe("the hazard factor on a republish (#301)", () => {
+  it("keeps the lower of the published and the fresh number", () => {
+    const spec = shipped().spec;
+    expect(neverHarder({}, { "hazard.damage": 0.5 }, spec)).toEqual({ balance: { "hazard.damage": 0.5 }, kept: ["hazard.damage"] });
+    expect(neverHarder({ "hazard.damage": 0.67 }, { "hazard.damage": 0.5 }, spec).balance).toEqual({ "hazard.damage": 0.5 });
+    expect(neverHarder({ "hazard.damage": 0.5 }, { "hazard.damage": 0.67 }, spec)).toEqual({ balance: { "hazard.damage": 0.5 }, kept: [] });
+  });
+
+  it("is still there after a whole re-balance that measured no fall on hazards", async () => {
+    const before = shipped();
+    const out = await rebalanceBundle({ ...before, spec: { ...before.spec, meta: { ...before.spec.meta, sim: SIM_VERSION } }, balance: { ...before.balance, "hazard.damage": 0.5 } });
+    expect(out.report.balance["hazard.damage"]).toBeUndefined();
+    expect(out.bundle.balance["hazard.damage"]).toBe(0.5);
+    expect(out.kept).toContain("hazard.damage");
+  }, 120_000);
+
+  it("is told only to a game whose hazards are softer", () => {
+    const spec = shipped().spec;
+    const said = (balance?: Record<string, number>) => atCurrentSim(spec, balance).lines.filter((l) => l.startsWith("Spikes, pits and traps"));
+    expect(said()).toEqual([]);
+    expect(said({ "hazard.damage": 1 })).toEqual([]);
+    expect(said({ "hazard.damage": 0.5 })).toHaveLength(1);
+  });
 });

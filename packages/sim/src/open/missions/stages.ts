@@ -30,6 +30,7 @@ import { parkAt } from "./park";
 import { beginRace } from "./race";
 import { markSince } from "./acts";
 import { markWatched } from "./alarm";
+import { foesPosted, postAhead, runStageBegin } from "./post";
 import { roadDistance } from "./roads";
 import { ARRESTED, noteStars, restoreStars } from "./escape";
 
@@ -58,6 +59,7 @@ export function beginRecord(g: Game, q: QuestData, retry = false): StageData | u
     t: 0, limit: -1, respawns: core(g).respawns, pending: true, spawnArea: "", live: 0, c: {}, inv: {}, gates: [],
     escort: retry && old ? old.escort : null, outT: 0,
   };
+  if (old?.ahead) s.ahead = old.ahead.filter((x) => x.stage >= q.stage);
   m.stages[q.id] = s;
   if (questDef(g, q.id)?.mission && !m.active) m.active = q.id;
   initCounters(g, s, st.objective);
@@ -76,7 +78,7 @@ export function beginRecord(g: Game, q: QuestData, retry = false): StageData | u
  * area once there) sent a stage accepted inside a giver's building with an outdoor begin action back and
  * forth between the two for ever, and it could never be finished (issue #1).
  */
-export function runBegin(g: Game, s: StageData, st: QuestStage): void {
+export function runBegin(g: Game, s: StageData, st: QuestStage, back = false): void {
   const want = beginArea(g, st.begin) || (s.c.retry ? s.start.area : "");
   // A retry taking the player back to where the stage began: what the begin actions make waits for the
   // area to settle (a vehicle made in the area being left would come back from storage without its tag).
@@ -90,7 +92,7 @@ export function runBegin(g: Game, s: StageData, st: QuestStage): void {
     openInject(g, { vehicle: s.start.vehicle });
   }
   restoreStars(g, s);
-  if (st.begin?.length) runActions(g, st.begin);
+  runStageBegin(g, g.d.quests.find((x) => x.id === s.quest), s, st, back);
   const o = st.objective;
   // Spawns made anew (a retry, or the player came back to their area): fail conditions arm again
   // and a chase target waits to be approached again.
@@ -101,7 +103,8 @@ export function runBegin(g: Game, s: StageData, st: QuestStage): void {
   let live = tagNew(g, s, o, first);
   live += claimFoes(g, s, o);
   s.spawnArea = g.area.id;
-  s.live = live;
+  s.live = live + heldBefore(g, s, first);
+  postAhead(g, s);
   if (!st.timer) s.limit = -1;
   else if (s.c.clock) s.limit = stageTimer(g, s, st);
   else armClock(g, s, st);
@@ -126,6 +129,10 @@ function armClock(g: Game, s: StageData, st: QuestStage): void {
     s.c.clock = 1;
     s.limit = s.t + stageTimer(g, s, st);
   } else s.limit = s.t + stageTimer(g, s, st, worldPoint(g, g.area.id, g.player.x, g.player.y) ?? undefined);
+}
+
+function heldBefore(g: Game, s: StageData, first: number): number {
+  return foesPosted(g.spec) ? tagged(g, s.quest).filter((e) => e.id < first && e.ai.owStage === s.stage && s.c.placed).length : 0;
 }
 
 /** Everything made since entity id `first` belongs to the stage: tagged, kept live, counted. */
@@ -158,7 +165,7 @@ function claimFoes(g: Game, s: StageData, o: Objective): number {
   let n = 0;
   let any = false;
   for (const e of tagged(g, s.quest)) {
-    if (e.kind !== "enemy" || e.ref !== o.ref || !e.alive) continue;
+    if (e.kind !== "enemy" || e.ref !== o.ref || !e.alive || e.ai.owHeld) continue;
     any = true;
     if (e.ai.owStage === s.stage) continue;
     e.ai.owStage = s.stage;
@@ -263,6 +270,7 @@ export function tickStages(g: Game): void {
       else s.limit += g.dt;
     }
     tickObjective(g, s, st.objective);
+    postAhead(g, s);
     if (g.area.id === s.spawnArea) s.live = tagged(g, s.quest).filter((e) => e.ai.owStage === s!.stage).length;
     const why = checkFails(g, st, s) || (deathFails(st, s, g) && respawnedSince(g, s) ? (s.c.arrested ? ARRESTED : "You were knocked out.") : "");
     if (!deathFails(st, s, g)) s.respawns = core(g).respawns;
@@ -289,11 +297,12 @@ export function reloadStages(g: Game): void {
       runBegin(g, s, st);
       continue;
     }
+    postAhead(g, s, true);
     // Spawns of the begin actions live only while their area is loaded: bring them back.
     if (s.spawnArea === g.area.id && s.live > 0 && !tagged(g, s.quest).some((e) => e.ai.owStage === s.stage)) {
       // Foes an earlier stage sent are all this stage made: only they come back (its begin actions do not run again).
       const mine = st.begin?.some((a) => a.do === "spawn_vehicle" || a.do === "spawn_enemy" || a.do === "spawn_item" || a.do === "give_vehicle");
-      if (mine || st.objective.type !== "defeat") runBegin(g, s, st);
+      if (mine || st.objective.type !== "defeat") runBegin(g, s, st, true);
       else s.live = claimFoes(g, s, st.objective);
     } else if (st.objective.type === "defeat" && !s.live) {
       // The foes' place is in this area and the stage began elsewhere: they are sent now.

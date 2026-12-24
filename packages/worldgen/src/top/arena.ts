@@ -7,15 +7,17 @@
 import { GEN_ARENA_PYLONS, Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
 import { SIZE_MUL } from "../content";
-import { planHosts, type HostSet } from "../hosts";
+import { placeHosts, planHosts, type HostSet } from "../hosts";
 import { gateSpec, keyDoorPlan, sameGate, type LayoutCtx } from "../layout";
 import { exitGateFor } from "../side/linear";
 import { roomBeat, terrainFirst } from "./beats";
-import { decorateTop } from "./decor";
+import { decorateTop, landmarkTop } from "./decor";
 import { TopKit, type Rect } from "./kit";
 import { fillPockets } from "./rooms";
 
 const FIGHT = new Set(["waves", "boss", "miniboss", "ambush", "combat_room", "gauntlet"]);
+
+const RIM: readonly (readonly [number, number])[] = [[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]];
 
 export function buildTopArena(ctx: LayoutCtx): Area {
   const { spec, plan, rng } = ctx;
@@ -82,7 +84,7 @@ export function buildTopArena(ctx: LayoutCtx): Area {
 
   /* ------------------------------------------------------------- beats */
   const beats = region.beats.map((beat, index) => ({ beat, index, hosts: hostPlan.byBeat[index]! })).filter((x) => x.beat.beat !== "exit");
-  for (const e of hostPlan.extras) beats.push({ beat: { beat: e.kind === "npc" ? "npc" : "landmark", ref: "" }, index: e.before - 0.5, hosts: e.hosts });
+  for (const e of hostPlan.extras) if (e.fight === undefined) beats.push({ beat: { beat: e.kind === "npc" ? "npc" : "landmark", ref: "" }, index: e.before - 0.5, hosts: e.hosts });
   beats.sort((a, z) => a.index - z.index);
   const fight = beats.find((m) => FIGHT.has(m.beat.beat)) ?? { beat: { beat: region.boss ? "boss" : "waves", ref: "" } as BeatRef, index: beats.length, hosts: { landmarks: [], npcs: [], objects: [] } as HostSet };
   const fights = beats.filter((m) => FIGHT.has(m.beat.beat));
@@ -106,6 +108,16 @@ export function buildTopArena(ctx: LayoutCtx): Area {
   kit.door(gx, arena.y + arena.h + 1, 3, 1, undefined, { room });
   (fights.length ? fights : [fight]).forEach((m) => roomBeat(kit, arena, m.beat, Math.floor(m.index), m.hosts, 0, 1, room, false));
   if (!fights.length && !region.boss) roomBeat(kit, arena, { beat: "waves", ref: "" }, beats.length, { landmarks: [], npcs: [], objects: [] }, 0, 1, room, false);
+  hostPlan.extras.filter((e) => e.fight !== undefined).forEach((e, k) => {
+    const [dx, dy] = RIM[k % RIM.length]!;
+    const used: { x: number; y: number }[] = [];
+    const spot = (ox: number) => {
+      const p = kit.freeNear(Math.round(acx + dx * (arena.w / 2 - 4)) + ox, Math.round(acy + dy * (arena.h / 2 - 4)), used);
+      used.push(p);
+      return { x: p.x + 0.5, y: p.y + 0.5 };
+    };
+    placeHosts(b, spec, e.hosts, spot(0), (i) => spot((i % 2 ? -3 : 3) * Math.ceil(i / 2)), (id, x, y) => landmarkTop(kit, id, x, y));
+  });
   // A boss whose beat follows the waves arrives when the last wave is cleared (issue #68): its spawn is
   // dormant and the sim wakes it when the area's waves are done (logic/waves.ts), so its intro plays then.
   // Only when the region really runs waves (a waves setting and enemies to fill them), or it would never wake.

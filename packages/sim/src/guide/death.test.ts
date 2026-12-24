@@ -1,5 +1,6 @@
 /** The death screen's line says what knocked the player down, where, and what to try (#5). */
 import { describe, expect, it } from "vitest";
+import { Tile } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { hurtPlayer } from "../combat/damage";
@@ -78,6 +79,39 @@ describe("death line", () => {
     run(g, 1, { ui: { type: "respawn" } });
     expect(g.state.mode).toBe("playing");
     expect(g.state.deathText).toBeUndefined();
+  });
+
+  it("names a dash only to a hero who has one, and a fight only to one who can fight (#325)", () => {
+    const line = (o: { abilities?: string[]; armed?: boolean; by?: (g: Game) => Entity; kind?: "melee" | "shot" | "area" }) => {
+      const spec = bareSpec("top", (s) => {
+        s.lose = { death: "respawn", timeLimit: 0, text: BOSS_LOSE };
+        s.player.abilities = (o.abilities ?? []) as typeof s.player.abilities;
+        if (o.armed === false) s.player.primary = s.player.secondary = s.player.special = "";
+      });
+      const g = game(spec, asciiWorld({ view: "top", id: "marsh_road", region: "marsh_road", map: OPEN_TOP }));
+      run(g, 2);
+      if (o.by) hurtPlayer(g, 9999, { source: o.by(g).id, element: "none", kb: 0, dirX: 1, dirY: 0, kind: o.kind ?? "melee" });
+      else hurtPlayer(g, 9999, { source: 0, element: "none", kb: 0, dirX: 0, dirY: 0, kind: "hazard" });
+      return g.state.deathText;
+    };
+    expect(line({ abilities: ["dash"] })).toMatch(/Go around the spikes, or dash over them\.$/);
+    expect(line({ abilities: ["sprint"] })).toMatch(/Marsh Road\. Go around the spikes\.$/);
+    const rat = (g: Game) => spawnEnemy(g, "mill_rat", g.player.x + 2, g.player.y, false)!;
+    expect(line({ by: rat })).toMatch(/strike between its attacks/);
+    expect(line({ by: rat, armed: false })).toMatch(/Marsh Road\. Keep out of its reach and go around it\.$/);
+    expect(line({ by: rat, armed: false, kind: "shot" })).toMatch(/step aside before it fires\.$/);
+  });
+
+  it("tells a top-view hero who fell into a pit about the edge, not about jumping (#325)", () => {
+    for (const [abilities, tip] of [[[], "Keep away from the edge."], [["dash"], "Keep away from the edge, or dash across."]] as const) {
+      const spec = bareSpec("top", (s) => void (s.player.abilities = [...abilities]));
+      const g = game(spec, asciiWorld({ view: "top", id: "marsh_road", region: "marsh_road", map: OPEN_TOP }));
+      run(g, 2);
+      g.grid.set(Math.floor(g.player.x), Math.floor(g.player.y), Tile.Pit);
+      hurtPlayer(g, 9999, { source: 0, element: "none", kb: 0, dirX: 0, dirY: 0, kind: "hazard" });
+      expect(g.state.deathTitle).toBe("You fell");
+      expect(g.state.deathText).toBe(`You fell on the Marsh Road. ${tip}`);
+    }
   });
 
   it("ends a permadeath run with the death line", () => {

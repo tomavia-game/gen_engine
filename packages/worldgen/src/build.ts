@@ -6,7 +6,9 @@
  */
 import { isOpenWorld, type Area, type BuiltWorld, type GameSpec } from "@gen/spec";
 import { areaInfo, type LayoutFn } from "./layout";
-import { planWorld } from "./plan";
+import { paymentFaults } from "./check/paid";
+import { paymentId } from "./paid";
+import { planWorld, type WorldPlan } from "./plan";
 import { Rng, hashSeed } from "./rng";
 import { buildSideLinear } from "./side/linear";
 import { buildSideVertical } from "./side/vertical";
@@ -20,7 +22,7 @@ import { buildTopTown } from "./top/town";
 import { buildOpenWorld } from "./open";
 import { settlePushBlocks } from "./top/push";
 import { peopleSeen, showPeople } from "./top/people";
-import { buildTopInterior } from "./open/interior";
+import { buildTopInterior, roomPeopleSeen } from "./open/interior";
 import { keepOneCopy } from "./single";
 
 export const GENERATORS: Record<string, LayoutFn> = {
@@ -41,7 +43,17 @@ const FALLBACK = { side: "side_linear", top: "top_overworld" } as const;
 
 export function buildWorld(spec: GameSpec, seed: number = spec.meta.seed): BuiltWorld {
   if (isOpenWorld(spec) && spec.regions.some((r) => r.layout === "top_open")) return buildOpen(spec, seed);
-  const world = planWorld(spec);
+  const dropped = new Set<string>();
+  for (;;) {
+    const plan = planWorld(spec, dropped);
+    const built = buildRegions(spec, seed, plan);
+    const faults = paymentFaults(spec, built, plan.payments);
+    if (!faults.length) return built;
+    for (const f of faults) dropped.add(paymentId(f.payment));
+  }
+}
+
+function buildRegions(spec: GameSpec, seed: number, world: WorldPlan): BuiltWorld {
   const areas: Record<string, Area> = {};
   const view = spec.meta.view;
   for (const plan of world.ordered) {
@@ -78,6 +90,7 @@ function buildOpen(spec: GameSpec, seed: number): BuiltWorld {
     const info = { ...areaInfo(spec, plan), layout };
     const rng = new Rng(hashSeed(seed >>> 0, "region", region.id));
     const area = GENERATORS[layout]!({ spec, world, plan, rng, info });
+    if (roomPeopleSeen(spec)) showPeople(area, spec);
     settlePushBlocks(area, spec);
     ensureAnchors(area, plan.incoming, plan.from, false);
     let joined = false;

@@ -16,6 +16,8 @@
  * With GEN_ACCEPT_SIM=N in the environment the fixture is played by simulation version N (the acceptance test
  * passes its environment on), so the rules of the current version are proven on the reference games:
  * GEN_OPEN_ACCEPTANCE=1 GEN_ACCEPT_SIM=3 scripts/heavy.sh pnpm vitest run packages/verify/src/dynamic/open/open.acceptance.test.ts
+ * GEN_ACCEPT_GEN=N builds the fixture's world by generator version N in the same way: compile writes GEN_PATH_WIDTH into
+ * a new open world, so run both with the current numbers after a change to either.
  * The word `sim=N` after the fixture does the same for one run by hand.
  *
  * Prints one JSON line per seed: { fixture, seed, runs: [{quest, kind, outcome, seconds, cpuMs, unplayed, note}], traffic, escapes, ladder, cpuMs, simSeconds, wallMs }.
@@ -39,7 +41,8 @@ if (!raw) throw new Error(`unknown open fixture ${name}`);
 // GEN_ACCEPT_SIM=N plays the fixture by simulation version N (spec.meta.sim): the reference games are stored without
 // a version, so the rules a NEW game gets (SIM_VERSION) are proven on them only when asked for by number.
 const simN = Number(process.env.GEN_ACCEPT_SIM) || (simArg ? Number(simArg.slice(4)) : 0);
-const base = simN > 1 ? { ...raw, meta: { ...raw.meta, sim: simN } } : raw;
+const genN = Number(process.env.GEN_ACCEPT_GEN) || 0;
+const base = { ...raw, meta: { ...raw.meta, ...(simN > 1 ? { sim: simN } : {}), ...(genN > 1 ? { gen: genN } : {}) } };
 const spec = parseSpec(islands ? { ...base, open: { ...base.open!, layout: "islands" } } : base);
 const seeds = seedArg ? seedArg.split(",").map(Number) : [spec.meta.seed];
 const plan = missionPlan(spec);

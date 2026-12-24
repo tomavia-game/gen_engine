@@ -620,7 +620,7 @@ returns `HIT_L|HIT_R|HIT_U|HIT_D`. What blocks depends on the entity's `mask`
 - Solid, Breakable: block all (Breakable breaks via `breakTile`).
 - OneWay and ladder tops: side view, hold movers with `M.OneWay` that were above
   them last sub-step, unless `dropT > 0`.
-- Hazard: never blocks the player; touching it costs `FEEL.hazardDamagePct` of
+- Hazard: never blocks the player; touching it costs `FEEL.hazardDamagePct` (times `hazard.damage` of the balance, `hazardDamage` in `stats.ts`) of
   max health and returns the player to the last safe ground. Walkers avoid it.
 - Water: blocks unless the mask has `PassWater` (swim, flyers, projectiles).
 - Pit: top view; the player falls in (hazard return) unless dashing; walkers avoid it.
@@ -921,7 +921,8 @@ phase 1 when the fight starts.
   (not a boss fight), `SimState.sealFoes` lists the foes keeping them there
   (`rooms.ts`), for the HUD's last-foes markers.
 - Death and time-up text (`guide/death.ts`): a fall sets `SimState.deathText`
-  (`deathLine`: what knocked the player down, where, and what to try; the
+  (`deathLine`: what knocked the player down, where, and what to try, naming a
+  dash or a fight only to a player who has it now; the
   game's lose text only for a fall in the region of the boss it names, or of
   the final boss when it names none, or to that boss), cleared on respawn. A
   run lost to `lose.timeLimit` ends with `timeUpLine`: the lose text when it
@@ -1021,6 +1022,22 @@ and no spec id ever reaches a sentence.
   ability may still come; an item walled in by blocks is never marked, and the
   item's other sources follow. The flood is kept per area and redone when a tile
   breaks, the player's means change or they stand outside what it reached.
+- **What can be walked to in an open world** (`SIM_GUIDE_REACH` too).
+  `guide/walk.ts` floods the live grid from the player; `reachableBlock`
+  (`guide/open.ts`) takes the nearest block beside that ground, else one behind
+  blocks the player can cut. With none, the step names what opens the way (the
+  tool, the seal, the crossing) and has no marker on the far side.
+- **Who takes Interact** (from version 4, `SIM_STEP_PRESS`). What the guide's
+  target points at (`target.entity`) takes the press when in reach, before
+  anything nearer; before that version only people did in regional games, and in
+  an open world a nearer vehicle still won.
+- **Pickups with a gate** (from simulation version 4, `SIM_PICKUP_GATE`; regional
+  games and open worlds). The item carries its object's gate (`obj.gate`), is
+  neither taken nor drawn to the player while the gate is shut, and emits a
+  `locked` hint once per approach (`takeNeed` in `guide/names.ts`). A key is used
+  up as by a chest. `Planner.copies` prefers copies that can be taken now; else
+  `freePickup` plans what meets the gate, and for a `clear` gate the foes that
+  hold it. When nothing known meets it, the item's other sources follow.
 - **Refresh** (`guide/index.ts`): `refreshGuide` runs at the end of every step.
   Per tick it only moves entity targets and counts the no-progress timer. It
   recomputes instructions, quest targets and the guide when `d.guideDirty` is

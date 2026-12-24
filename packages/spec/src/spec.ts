@@ -875,6 +875,14 @@ export const GEN_OWN_GATES = 3;
 export const GEN_OWN_SPOT = 3;
 export const GEN_SHUT_ROOMS = 3;
 export const GEN_OWN_SHAFT = 3;
+export const GEN_PATH_WIDTH = 3;
+export const GEN_PUZZLE_OUTSIDE = 3;
+export const GEN_OWN_STAIRS = 3;
+export const GEN_ROOM_PEOPLE = 3;
+export const GEN_FIGHT_PLACES = 3;
+export const GEN_ONE_COPY_SIDE = 3;
+export const GEN_PAID_MOVES = 3;
+export const GEN_CLEAR_WALKS = 3;
 
 /**
  * The current simulation version (meta.sim), the twin of GEN_VERSION for the rules a game is played by.
@@ -935,6 +943,13 @@ export const SIM_ALTAR_AGAIN = 4;
 export const SIM_ACTIVATE_FRESH = 4;
 export const SIM_SWITCH_STAYS = 4;
 export const SIM_DEFEAT_LEFT = 4;
+export const SIM_PICKUP_GATE = 4;
+export const SIM_FOES_POSTED = 4;
+export const SIM_STEP_PRESS = 4;
+export const SIM_SENT_REACH = 4;
+export const SIM_SENT_CAP = 4;
+export const SIM_PRESS_ENDS = 4;
+export const SIM_HAZARD_EASE = 4;
 
 export const GameSpec = z.object({
   version: z.literal(SPEC_VERSION),

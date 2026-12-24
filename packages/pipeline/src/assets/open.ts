@@ -16,7 +16,9 @@ import type { Asset, AssetManifest, GameSpec, Vehicle } from "@gen/spec";
 import { fleshTables, isOpenWorld, openTables, slot } from "@gen/spec";
 import { SETTINGS, onStation, otherAges, settingOf } from "./setting";
 import { ARID_FROM, STATION_STREETS, aridWorld, type SlotNeed } from "./slots";
-import { isThrown } from "./shots";
+import { headNouns, isThrown, singular } from "./shots";
+import { cultureOf, inTheWild } from "./culture";
+import { isBuildingName, isStrayWreck } from "./sights";
 
 /** One place to look: assets with all these roles, in this biome when given. */
 export interface PoolStep {
@@ -31,6 +33,8 @@ export interface OpenNeed extends SlotNeed {
   steps?: PoolStep[];
   /** A pool of its own, tried before the steps (the art of a named place: its kind's set pieces and the biome's buildings together). */
   pool?: (a: Asset) => boolean;
+  namesake?: (a: Asset) => boolean;
+  building?: boolean;
   /** Roles that rule an asset out of every step, while any other asset answers it (another setting's set pieces). */
   avoid?: string[];
   /** Target hue in degrees for the asset's dominant colour (vehicle paint). */
@@ -42,8 +46,12 @@ export const STREET_BIOMES = new Set(["downtown", "suburbs", "harbor", "city"]);
 /** District styles with streets and pavements; the rest get roads only, and buildings when they are settlements. */
 const PAVED = new Set(["downtown", "residential", "industrial", "harbor", "oldtown", "park"]);
 const SETTLED = new Set([...PAVED, "village", "farmland"]);
-/** Street parts and the biome texture each falls back to. */
-const STREET_FALLBACK: Record<string, string | undefined> = { road: "path", sidewalk: "floor", facade: "wall", roof: undefined, marking: undefined };
+const BUILT_LIKE: Record<string, { biome: string; stuff: string }> = {
+  temple: { biome: "jungle", stuff: "stone" }, swamp: { biome: "jungle", stuff: "hut" },
+  ruins: { biome: "castle", stuff: "stone" }, crypt: { biome: "castle", stuff: "stone" }, dungeon: { biome: "castle", stuff: "stone" }, library: { biome: "castle", stuff: "townhouse" },
+  volcano: { biome: "mountain", stuff: "stone" }, cave: { biome: "mountain", stuff: "stone" }, crystal_cave: { biome: "mountain", stuff: "stone" },
+  sewer: { biome: "city", stuff: "brick" }, alien: { biome: "lab", stuff: "scifi" },
+};
 
 /** Car kinds whose law vehicles may wear any car kind's police art. */
 const LAW_CARS = new Set<Vehicle["kind"]>(["car", "fast_car"]);
@@ -82,8 +90,33 @@ export function vehicleHead(name: string | undefined): string | undefined {
 }
 const nameHas = (a: Asset, word: string): boolean => (a.name.toLowerCase().match(/[a-z]+/g) ?? []).some((t) => t === word || t === `${word}s` || t === `${word}es`);
 
+const tail = (name: string): [string, string] => {
+  const w = name.toLowerCase().replace(/[’']s\b/g, "").split(/[^a-z]+/).filter(Boolean).map(singular);
+  return [w.at(-2) ?? "", w.at(-1) ?? ""];
+};
+const ANYWHERE = new Set(["meadow", "village", "city", "downtown", "suburbs", "harbor", "factory", "farm"]);
+
+function namesakeOf(name: string, kind: string, look: string): ((a: Asset) => boolean) | undefined {
+  const [before, last] = tail(name);
+  if (!isBuildingName(last)) return undefined;
+  return (a) => {
+    const [b, l] = tail(a.name);
+    if (l !== last || !a.roles.includes("structure") || a.roles.includes("block") || !(!a.biomes.length || a.biomes.some((x) => ANYWHERE.has(x)))) return false;
+    return (before === b && !!b) || (kind === "landmark" && (a.name.toLowerCase() === last || (b.length > 3 && look.toLowerCase().includes(b))));
+  };
+}
+
 /** The first non-empty pool among a need's steps. Wrecks only answer steps that ask for them. */
 export function strictPool(manifest: AssetManifest, need: OpenNeed): Asset[] {
+  const pool = anyPool(manifest, need);
+  if (!need.key.startsWith("vehicle:") || need.prefer[0] !== "heavy") return pool;
+  const said = `${need.name ?? ""} ${need.text}`.toLowerCase();
+  const plain = pool.filter((a) => (a.name.toLowerCase().match(ONE_JOB) ?? []).every((w) => said.includes(w)));
+  return plain.length ? plain : pool;
+}
+const ONE_JOB = /\b(tanker|tow|garbage|tractor|crawler|hauler|bus|police)\b/g;
+
+function anyPool(manifest: AssetManifest, need: OpenNeed): Asset[] {
   // A vehicle the library has by name in another kind than the game wrote (#238: a Stagecoach written as `heavy`
   // got the box truck, the only red heavy thing, while the library's Stagecoach is a `cart`): when nothing of the
   // vehicle's own kind carries the name's head word and a vehicle of another kind does, the named one is the pool.
@@ -98,14 +131,20 @@ export function strictPool(manifest: AssetManifest, need: OpenNeed): Asset[] {
     if (!ownKind.length && fit.length) return fit;
   }
   if (need.pool) {
-    const own = manifest.assets.filter((a) => a.kind === need.kind && need.pool!(a));
+    const own = manifest.assets.filter((a) => a.kind === need.kind && need.pool!(a) && !isStrayWreck(a, need.text));
+    const same = need.namesake ? manifest.assets.filter((a) => a.kind === need.kind && need.namesake!(a)) : [];
+    if (same.length && !own.some((a) => need.namesake!(a))) return same;
+    const houses = need.building ? own.filter((a) => isBuildingName(tail(a.name)[1])) : [];
+    if (houses.length) return houses;
     if (own.length) return own;
   }
   for (const s of need.steps ?? []) {
     const wreck = s.roles.includes("wreck");
-    const pool = manifest.assets.filter((a) => a.kind === (s.kind ?? need.kind) && s.roles.every((r) => a.roles.includes(r)) && (!s.biome || a.biomes.includes(s.biome)) && (wreck || !a.roles.includes("wreck")));
+    let pool = manifest.assets.filter((a) => a.kind === (s.kind ?? need.kind) && s.roles.every((r) => a.roles.includes(r)) && (!s.biome || a.biomes.includes(s.biome)) && (wreck || !a.roles.includes("wreck")));
     // A frontier depot tagged for farmland is not a medieval kingdom's landmark: leave out what belongs to
     // another setting unless the step has nothing else.
+    const whole = pool.filter((a) => !isStrayWreck(a, need.text));
+    if (whole.length || (need.world && !wreck)) pool = whole;
     const fit = need.avoid?.length ? pool.filter((a) => !a.roles.some((r) => need.avoid!.includes(r))) : pool;
     if (fit.length) return fit;
     if (pool.length) return pool;
@@ -133,6 +172,7 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
   const otherSettings = setting ? SETTINGS.filter((s) => s !== setting) : [];
   const station = onStation(spec);
   const arid = !station && aridWorld(spec);
+  const wild = inTheWild({ culture: cultureOf(spec) });
 
   for (const v of vehicles) {
     const roles = [v.kind];
@@ -221,6 +261,7 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
       const steps: PoolStep[] = l.poi === "landmark"
         ? [{ roles: ["structure"], biome: r.biome }, { roles: ["poi", "landmark"] }]
         : [
+          ...(wild ? [{ roles: [l.poi, "african_savanna"] }] : []),
           // The setting's own piece for this biome, then the setting's piece anywhere (a medieval capital is
           // biome `city`, whose own pieces are modern; a pirate port is biome `harbor`); then as before.
           ...(setting ? [{ roles: ["poi", l.poi, setting], biome: r.biome }] : []),
@@ -232,10 +273,13 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
       // up by its name among the set pieces of its kind and the biome's own buildings together: "Hilde's Barn"
       // finds the farm's barn, "The Rusty Anchor" a hangout. Never another setting's piece, never block art.
       const kind = l.poi;
+      const namesake = namesakeOf(l.name, kind, l.tags);
       out.push(need({
         key: slot.landmark(l.id), kind: "prop", text: `${l.name} ${l.tags}`, biome: r.biome, world: true, steps, avoid: otherSettings,
         // A kind of place leans on its kind's set pieces; a sight is found by its name.
         prefer: [kind, ...(kind === "landmark" ? [] : ["poi"]), ...(setting ? [setting] : []), "structure"],
+        ...(namesake ? { namesake: (a: Asset) => namesake(a) && !a.roles.some((x) => otherSettings.includes(x as never)) } : {}),
+        ...(kind === "landmark" && isBuildingName(headNouns(l.name)[0] ?? "") ? { building: true } : {}),
         pool: (a) => {
           if (a.roles.includes("block") || a.roles.some((x) => otherSettings.includes(x as never))) return false;
           const here = a.biomes.includes(r.biome);
@@ -252,15 +296,16 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
     const built = SETTLED.has(style) || r.landmarks.some((l) => !!l.poi);
     const parts = ["road", ...(PAVED.has(style) ? ["marking", "sidewalk"] : []), ...(built ? ["facade", "roof"] : [])];
     for (const part of parts) {
-      const alt = STREET_FALLBACK[part];
+      const like = BUILT_LIKE[r.biome];
       const steps: PoolStep[] = [
+        ...(wild ? [{ roles: [part, "african_savanna"] }] : []),
         // Aboard a station the streets are decks (#146): the station kit before the district's own bricks and cobbles.
         ...(station && STATION_STREETS.includes(r.biome) ? [{ roles: [part], biome: "space_station" }] : []),
         // A desert town's streets are sand and adobe, not cobbles and red brick (round C, Canyon Heat). The downtown strip keeps its own.
         ...(arid && ARID_FROM.includes(r.biome) ? [{ roles: [part], biome: "desert" }] : []),
         { roles: [part], biome: r.biome },
         ...(STREET_BIOMES.has(r.biome) ? [{ roles: [part], biome: "city" }] : []),
-        ...(alt ? [{ roles: [alt], biome: r.biome }] : []),
+        ...(like ? [{ roles: [part], biome: like.biome }] : []),
         // A meadow, a farm or a sky island with houses borrows the village's roofs and paths, not the city's
         // (#59: Woolwind's fields had city roofs and pavement).
         ...(STREET_BIOMES.has(r.biome) ? [] : [{ roles: [part], biome: "village" }]),
@@ -268,7 +313,7 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
       ];
       out.push(need({ key: slot.terrain(r.biome, part as "road"), kind: "texture", text: `${r.biome} ${part}`, biome: r.biome, role: part, world: true, steps,
         // Facades drawn as one clean storey (role `storey`) before the older ones, whose seam repair left a faint second row of windows.
-        ...(part === "facade" ? { prefer: ["storey"] } : {}) }));
+        ...(part === "facade" ? { prefer: ["storey", ...(like ? [like.stuff] : [])] } : {}) }));
     }
   }
   return dedupe(out);
@@ -406,7 +451,7 @@ export function refineWorldNeeds(needs: SlotNeed[]): SlotNeed[] {
     // Street art a wild district's houses ask for (a forest hut's roof) comes from the village when the biome has
     // none of its own, not from the city (#59: Woolwind's woods and sky islands had city roofs).
     if (head === "terrain" && STREET_PARTS.has(biome) && !STREET_BIOMES.has(type)) {
-      return { ...n, steps: [{ roles: [biome], biome: type }, { roles: [biome], biome: "village" }, { roles: [biome] }] } as OpenNeed;
+      return { ...n, steps: [{ roles: [biome], biome: type }, ...(BUILT_LIKE[type] ? [{ roles: [biome], biome: BUILT_LIKE[type].biome }] : []), { roles: [biome], biome: "village" }, { roles: [biome] }] } as OpenNeed;
     }
     if (head !== "objtype") return n;
     if (!CITY_FAMILY[biome]) return n;
