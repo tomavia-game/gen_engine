@@ -9,11 +9,14 @@ const portrait = css`
   ${TOUCH} .gk-tr>.gk-el{flex:none}
   ${TOUCH} .gk-tr>.gk-menu{order:9;margin-left:auto}
   ${TOUCH} .gk-tl{grid-row:2;grid-column:1;max-width:44cqw}
+  ${TOUCH} .gk-tl .gk-health{max-width:42cqw;box-sizing:border-box}
+  ${TOUCH} .gk-tl .gk-health .gk-track{flex:0 1 auto;min-width:0}
   ${TOUCH} .gk-tc{grid-row:2;grid-column:2;width:100%;justify-self:stretch}
   ${TOUCH} .gk-hud:not(:has(>.gk-tl)) .gk-tc{grid-column:1/-1}
   ${TOUCH} .gk-hud:not([data-open])>.gk-tl{grid-column:1/-1;max-width:none}
   ${TOUCH} .gk-hud:not([data-open])>.gk-tl~.gk-tc{grid-row:3;grid-column:1/-1}
   ${TOUCH} .gk-bc{bottom:calc(var(--gx-eb) + min(47cqw,18em));width:min(30em,92cqw);flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:.4em 1.6em}
+  ${TOUCH} .gk-bc>.gk-health:not(:only-child){flex:1 0 100%;justify-content:center;margin-top:.5em}
   ${TOUCH} .gk-wanted[data-form="edge"]{top:calc(var(--gx-et) + .9em);left:var(--gx-el);right:auto;align-items:flex-start;text-align:left}
   ${TOUCH} .gk-hud[data-open][data-bar="top"]{--gk-bar-h:6.2em}
   ${TOUCH} .gk-hud[data-open][data-bar="top"]:has(.gk-top .gk-wanted){--gk-bar-h:8.4em}

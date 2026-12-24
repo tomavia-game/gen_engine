@@ -50,7 +50,7 @@ pnpm --filter @gen/runtime exec tsx scripts/build-games.ts   # bundles for the h
 scripts/heavy.sh --browser pnpm --filter @gen/runtime shots          # screenshots of harness scenes
 scripts/heavy.sh --browser pnpm --filter @gen/runtime player-check   # GamePlayer in headless Chromium
 node packages/runtime/dev-ui/build.mjs      # the HUD dev page: packages/runtime/dev-ui/index.html?state=<scenario>
-scripts/heavy.sh --browser node packages/runtime/scripts/hud-sheets.mjs --out /tmp/hud-sheets --sizes desktop,phone,small,tall320,tall360 --check   # every kit side by side on each dev page scene
+scripts/heavy.sh --browser node packages/runtime/scripts/hud-sheets.mjs --out /tmp/hud-sheets --sizes desktop,phone,small,tall320,tall360 --check   # every kit side by side on each dev page scene; reports cut text, overlaps and anything that covers health
 scripts/heavy.sh --browser node packages/runtime/scripts/hud-real.mjs --out /tmp/hud-real   # every kit on the real player: first person, chase camera, side view, top view
 node packages/runtime/scripts/build-fonts.mjs   # the kits' typefaces as modules, after a change under fonts/
 node packages/runtime/dev-audio/render.mjs /tmp/audio   # offline audio render and loudness checks

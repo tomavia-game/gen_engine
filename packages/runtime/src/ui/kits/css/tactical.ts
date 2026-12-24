@@ -35,6 +35,8 @@ export const TACTICAL_CSS = css`
 & .gk-obj-prog .gk-track{height:.35em}
 & .gk-health{gap:.7em;padding:.4em .9em;background:rgba(8,13,18,.6);border-top:1px solid rgba(190,225,232,.35)}
 & .gk-cell{width:.7em;height:1.1em;transform:skewX(-14deg)}
+& .gx-ui[data-kind="touch"] .gx-ow-failed{margin-bottom:calc(var(--gx-eb) + 4.2em)}
+@container (max-aspect-ratio:1/1){& .gx-ui[data-kind="touch"] .gx-ow-failed{margin-bottom:calc(var(--gx-eb) + min(47cqw,18em) + 3.8em)}}
 & .gk-hp-num{font-size:1.15em;font-weight:600}
 & .gk-weapon-btn{display:grid;grid-template-columns:auto auto;grid-template-areas:"name name" "ammo ico" "rounds rounds";gap:.1em .6em;justify-items:end;align-items:end;
   padding:.5em .8em .6em;background:${BRACKETS("rgba(190,225,232,.6)", ".7em")},rgba(8,13,18,.66)}

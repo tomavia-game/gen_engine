@@ -124,6 +124,28 @@ function layoutIssues() {
       for (const x of a) for (const y of b) if (hit(x.getBoundingClientRect(), y.getBoundingClientRect())) out.push(`overlap: ${name(x)} and ${name(y)}`);
     }
   }
+  const health = all(".gx-hp,.gx-hearts,.gk-health :is(.gk-units,.gk-cells,.gk-track,.gk-hp-num)");
+  const cards = all(".gx-panel,.gx-modal,.gx-chip,.gx-btn,.gx-toast,.gx-hint,.gx-banner,.gx-prompt,.gx-tbtn,.gx-wp-label,.gk-el");
+  const meets = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  const painted = (el) => {
+    const cs = getComputedStyle(el);
+    return cs.backgroundImage !== "none" || !/^(transparent|rgba\(.*, 0\))$/.test(cs.backgroundColor);
+  };
+  const faces = (el) => {
+    if (painted(el)) return [el.getBoundingClientRect()];
+    const rects = [];
+    const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) {
+      const words = document.createRange();
+      words.selectNodeContents(texts.currentNode);
+      rects.push(...words.getClientRects());
+    }
+    return rects;
+  };
+  if (!ui.querySelector(".gx-scrim,.gx-ow-mapwrap,.gx-ow-wheelwrap")) for (const h of health) for (const card of cards) {
+    if (h.contains(card) || card.contains(h)) continue;
+    if (faces(card).some((r) => meets(h.getBoundingClientRect(), r))) out.push(`health is covered: ${name(h)} by ${name(card)}`);
+  }
   return [...new Set(out)];
 }
 
