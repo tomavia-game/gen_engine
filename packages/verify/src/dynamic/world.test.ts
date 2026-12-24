@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { GEN_PEOPLE_SEEN, parseSpec, PROPERTY, type GameSpec, type Issue } from "@gen/spec";
+import { GEN_PEOPLE_SEEN, GEN_ROOM_PEOPLE, parseSpec, PROPERTY, type GameSpec, type Issue } from "@gen/spec";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkWorld } from "@gen/worldgen";
 import { CODES } from "../codes";
@@ -68,6 +68,16 @@ describe("world stage: people the player must find (#316)", () => {
     const s = ronin();
     s.meta.gen = GEN_PEOPLE_SEEN;
     expect(hiddenIn(buildWorld(s), GEN_PEOPLE_SEEN)).toEqual([]);
+  });
+
+  it("is an error for a person hidden in a room of an open world from GEN_ROOM_PEOPLE on (#327)", () => {
+    const s = parseSpec((JSON.parse(readFileSync(join(examples, "../../../docs/study/2026-12-14/bundles/ringside-couriers.json"), "utf8")) as { spec: unknown }).spec);
+    const published = buildWorld(s);
+    const found = () => note(checkWorldCounts(s, published, { fix: false }).issues).filter((i) => i.code === "world.person_hidden");
+    expect(found()).toEqual([]);
+    s.meta.gen = GEN_ROOM_PEOPLE;
+    expect(found().map((i) => i.severity)).toEqual(["error"]);
+    expect(found()[0]!.message).toContain("int_pims_garage");
   });
 });
 

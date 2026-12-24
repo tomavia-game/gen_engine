@@ -20,7 +20,7 @@ import { buildTopTown } from "./top/town";
 import { buildOpenWorld } from "./open";
 import { settlePushBlocks } from "./top/push";
 import { peopleSeen, showPeople } from "./top/people";
-import { buildTopInterior } from "./open/interior";
+import { buildTopInterior, roomPeopleSeen } from "./open/interior";
 import { keepOneCopy } from "./single";
 
 export const GENERATORS: Record<string, LayoutFn> = {
@@ -78,6 +78,7 @@ function buildOpen(spec: GameSpec, seed: number): BuiltWorld {
     const info = { ...areaInfo(spec, plan), layout };
     const rng = new Rng(hashSeed(seed >>> 0, "region", region.id));
     const area = GENERATORS[layout]!({ spec, world, plan, rng, info });
+    if (roomPeopleSeen(spec)) showPeople(area, spec);
     settlePushBlocks(area, spec);
     ensureAnchors(area, plan.incoming, plan.from, false);
     let joined = false;
