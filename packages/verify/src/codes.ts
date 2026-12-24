@@ -73,6 +73,8 @@ export const CODES = {
   "quest.survive_time": { severity: "warn", desc: "A survive objective with a time that is not sensible." },
   "quest.survive_waves": { severity: "warn", desc: "Survive stages ask for more waves than the game's regions run." },
   "quest.boss_before_waves": { severity: "warn", desc: "A defeat stage follows survive stages in the boss's region, but the boss is in the fight from the start (issue #68)." },
+  "item.before_payment": { severity: "warn", desc: "A move, key, quest item or weapon a step of the winning quest pays also lies in a chest or on the ground that the player reaches before that step." },
+  "item.oversupplied": { severity: "warn", desc: "A quest item the deliveries take is handed out in full several times (start kit, rule, person, stage), so the player carries it many times over." },
   "item.wave_and_chest": { severity: "warn", desc: "An item a wave_cleared rule gives is also in a treasure beat or chest, so the wave's reward can be had at once (issue #109)." },
   "quest.unguarded": { severity: "warn", desc: "The game's goal says to guard or defend something and pylons exist, but no defend stage names one: nothing can be lost (issue #69)." },
   "quest.defend_unthreatened": { severity: "error", desc: "A defend stage whose target nothing can attack, so it cannot be lost." },
@@ -97,6 +99,7 @@ export const CODES = {
   "flag.unused": { severity: "warn", desc: "A flag is set but nothing reads it." },
   "choice.decides_nothing": { severity: "error", desc: "A choice stage of the winning quest whose options set different outcome flags that nothing reads and all lead to the same result: every option wins (issue #36)." },
   "choice.option_no_end": { severity: "error", desc: "An option of the final choice that ends nothing: the game goes on after it and asks the same question again (issue #306)." },
+  "win.waits_on_win": { severity: "warn", desc: "A conversation line or an object waits for the winning quest to be done, and the game ends in that moment, so no player ever sees it (issue #315); info when it is only a farewell line." },
   "choice.label_spoils": { severity: "warn", desc: "An option of a choice that matters states its consequence in brackets, giving the answer away." },
 
   /* rules */
@@ -148,7 +151,8 @@ export const CODES = {
   "text.stale_name": { severity: "error", desc: "Text names a region, boss, NPC, item or landmark the game no longer has (repair removed or renamed it)." },
   "text.promise_unkept": { severity: "warn", desc: "Text promises an ability, key, quest item or upgrade the player can never get, or a mechanic the game lacks (#50: a gift nobody gives, a wrong giver or place for an item, a fight with someone nobody fights, an ability the player starts with or never needs, an object to guard that cannot be lost, an enemy never placed, an item effect its kind cannot have, a buy for something free or not sold, a foe said to carry what lies in a chest or to stand where none does)." },
   "text.condition_unkept": { severity: "warn", desc: "Mission text sets a condition (stay unseen, a time limit, fishing) its stage does not keep." },
-  "text.count_mismatch": { severity: "warn", desc: "Text quotes a number of an item or foe (\"bring me 10 Sparks\") that is not the count the game asks of it." },
+  "text.price_mismatch": { severity: "warn", desc: "An item's own text or its seller's line quotes a price in the game's money (\"for 20 Coins\") that is not the shop's." },
+  "text.count_mismatch": { severity: "warn", desc: "Text quotes a number of an item or foe (\"bring me 10 Sparks\") that is no count the game asks of it (a stage's own, or what its stages come to), or a \"1\" before a plural." },
   "text.wrong_direction": { severity: "warn", desc: "A sign or a character of a top-view regional game says a place lies to a side (\"East: Maple Pass\") where the built world has no way to it; the text pass writes the side the guide names, or no side when the runs differ or the place is not next door." },
   "text.stray_place": { severity: "warn", desc: "A mission's stage line names a landmark or district the stage does not send the player to (issue #76); the text pass rewrites it from the stage." },
   "text.stray_item": { severity: "warn", desc: "A mission's description or stage line names a tool or other thing to get that none of its stages asks for." },

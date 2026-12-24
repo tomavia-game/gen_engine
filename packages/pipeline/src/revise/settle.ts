@@ -19,10 +19,11 @@
  * revision does not publish and answers with the uncounted engine-repair outcome (run.ts ENGINE_REPAIR, preexisting):
  * the section path's verification has no `known` option, so the unsettled stored game cannot be the fallback there.
  */
-import type { GameSpec } from "@gen/spec";
+import { REVISION_NEVER_CUT, type GameSpec } from "@gen/spec";
 import { runVerify } from "../adapters/verify";
 import { blocking } from "../stages/fixes";
-import { STORED_SETTLES } from "../stages/repair";
+import { repairLines } from "../rebalance";
+import { settleStoredRegional, STORED_SETTLES } from "../stages/repair";
 import { diffById } from "./confine";
 
 export interface StoredSettle {
@@ -36,10 +37,20 @@ export interface StoredSettle {
   paths: string[];
 }
 
+export const ENDING_MENDED = "We also repaired the end of your game, which you did not ask for: it had a choice that was never offered or did not end the game.";
+
+export const noSettle = (stored: GameSpec): StoredSettle => ({ spec: stored, codes: [], lines: [], paths: [] });
+
 export async function settleStored(stored: GameSpec): Promise<StoredSettle> {
-  const none: StoredSettle = { spec: stored, codes: [], lines: [], paths: [] };
-  if (!stored.open) return none;
-  const had = new Set(blocking((await runVerify(stored, { staticOnly: true })).report).map((i) => i.code));
+  const none = noSettle(stored);
+  const { report } = await runVerify(stored, { staticOnly: true });
+  if (!stored.open) {
+    const r = settleStoredRegional(stored, report);
+    if (!r.codes.length) return none;
+    const lines = [ENDING_MENDED, ...repairLines(stored, r.spec, { issues: [] })].slice(0, REVISION_NEVER_CUT.settles);
+    return { spec: r.spec, codes: r.codes, lines, paths: diffById(stored, r.spec).map((d) => d.path) };
+  }
+  const had = new Set(blocking(report).map((i) => i.code));
   let cur = stored;
   const codes: string[] = [];
   const lines: string[] = [];

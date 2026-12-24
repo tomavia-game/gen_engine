@@ -59,10 +59,12 @@ import { bossRushBeats, isBossRush, offerPowerAfterBosses } from "./bossrush";
 import { settleSimVersion } from "./sim";
 import { offerUpgradeAfterRooms } from "./rooms";
 import { dropDoubleTakes } from "./handovers";
+import { settleGifts } from "./gifts";
 import { buildAccusation } from "./accusation";
 import { adoptAccusation } from "./adopt";
 import { questionBeforeAccusing } from "./questioning";
-import { calmPeace } from "../stages/calm";
+import { calmPeace, dropUnplaced } from "../stages/calm";
+import { followStart, servedGiverRepeats } from "./repeats";
 import { promisesPeace } from "@gen/verify/peace";
 import { fillEmptyChests } from "./chests";
 import { SOLITARY_CHECK } from "../stages/solitary";
@@ -71,10 +73,13 @@ import { countLine } from "./counts";
 import { gateFinale } from "./finale";
 import { buildClueShowing } from "./clues";
 import { honestRescues } from "./rescue";
-import { stripBannerNames } from "./banners";
+import { clipBanner, stripBannerNames } from "./banners";
 import { placeFacts } from "./facts";
+import { MAKE_STATION, settleMaking } from "./making";
+import { MAKE_CHECK } from "@gen/verify";
 import { decideChoices } from "./deciding";
 import { endEveryOption } from "./fates";
+import { settleChoiceAfterWin } from "./winchoice";
 import { settleEndingChoices } from "./open/endings";
 import { settleChoiceEffects } from "./open/choicefx";
 import { elementUse } from "./elements";
@@ -594,7 +599,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
         return oc && q.mission ? { ...stage, ...stageExtras(s, objective, ctx, winText) } : stage;
       })
       .filter((s): s is NonNullable<typeof s> => !!s)
-      .slice(0, AUTHORED_STAGES_MAX);
+      .filter(((n) => (s) => s.objective.to === MAKE_STATION || n++ < AUTHORED_STAGES_MAX)(0));
     if (!stages.length) return fix(`quest ${questIds[i]}: no stage had a valid objective; dropped`);
     quests.push({
       id: questIds[i]!, title: clip(q.title || titleCase(questIds[i]!), 50), desc: clip(q.desc, 200), main: bool(q.main), auto: bool(q.auto),
@@ -675,6 +680,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
 
   /* ------------------------------------------------------------------ rules */
 
+  ctx.makes = list(brief.checklist).some((c) => c.check === MAKE_CHECK);
   const rules: Rule[] = [];
   const ruleIds = new Set<string>();
   const teaches = list(brief.checklist).some((c) => c.check === "fact_per_region");
@@ -1066,6 +1072,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     // Open worlds: what blocks drop and recipes make can be had again and again.
     const renewable = (item: string) => !!ow && (ow.blocks.some((b) => b.abundance > 0 && b.drops.some((d) => d.item === item)) || ow.recipes.some((r) => r.item === item));
     const need = new Map<string, number>();
+    const handed = new Map<string, number>();
     const want = (item: string, n: number) => item && need.set(item, Math.max(need.get(item) ?? 0, n));
     const acts = [...rules.flatMap((r) => r.do), ...quests.flatMap((q) => [...q.rewards, ...q.stages.flatMap((s) => [...s.then, ...(s.begin ?? [])])]), ...dialogues.flatMap((d) => d.nodes.flatMap((n) => [...n.do, ...n.choices.flatMap((c) => c.do)]))];
     const written = (item: string, beats: readonly string[]) => player.items.filter((x) => x.item === item).reduce((s, x) => s + x.n, 0)
@@ -1081,6 +1088,10 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
         st.objective.n = MAX_REQUIRED_COPIES;
       }
       want(st.objective.ref, st.objective.n);
+      if (!ow && a.sim === undefined && st.objective.type === "deliver") {
+        handed.set(st.objective.ref, (handed.get(st.objective.ref) ?? 0) + st.objective.n);
+        want(st.objective.ref, handed.get(st.objective.ref)!);
+      }
     }
     for (const g of [...regions.flatMap((r) => r.connections), ...objects].map((x) => x.gate)) if (g?.kind === "items") {
       if (!kept(g.ref, g.n)) (fix(`items gate on ${g.ref} lowered from ${g.n} to ${MAX_REQUIRED_COPIES}`), (g.n = MAX_REQUIRED_COPIES));
@@ -1278,6 +1289,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (ow) settlePlaceNames(spec as unknown as GameSpec, fix);
   // Two items never share a name in singular and plural (issue #111).
   if (ow) settleItemNames(spec as unknown as GameSpec, fix);
+  if (!ow) settleMaking(spec as unknown as GameSpec, fix);
   pruneDangling(spec as unknown as GameSpec, fix);
   // A currency nothing spends is a collectible, not money (round B, Straw Sentinel).
   if (!ow) settleUnspentCurrency(spec as unknown as GameSpec, fix);
@@ -1316,12 +1328,14 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // Regional games: an accusation written in a conversation while the quest ends on another step becomes its last stage (#272).
   if (!ow) adoptAccusation(spec as unknown as GameSpec, fix);
   if (!ow) buildAccusation(spec as unknown as GameSpec, fix);
+  if (!ow) settleChoiceAfterWin(spec as unknown as GameSpec, fix);
   if (!ow) decideChoices(spec as unknown as GameSpec, fix);
   if (!ow) endEveryOption(spec as unknown as GameSpec, fix);
   // Regional games: the accusation comes after every suspect is questioned and every clue found (stages).
   if (!ow) questionBeforeAccusing(spec as unknown as GameSpec, fix);
   // Regional games: an item a stage asks for that only an unreachable conversation gave gets a chest there (#170).
   if (!ow) sourceNeededItems(spec as unknown as GameSpec, fix);
+  if (!ow && a.sim === undefined) settleGifts(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   // A boss rush offers the choice of upgrades after each boss but the last (round C #227).
   if (rush) offerPowerAfterBosses(spec as unknown as GameSpec, regionOrder({ regions, start }), fix);
@@ -1337,7 +1351,10 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (!ow) offerUpgradeAfterRooms(spec as unknown as GameSpec, a.axes, fix);
   if (!ow && a.sim === undefined) gateFinale(spec as unknown as GameSpec, fix);
   placeFacts(spec as unknown as GameSpec, list(sk.facts).map((x) => ({ region: t.region.resolve(x.region), fact: str(x.fact) })), fix);
-  return { spec: parseSpec(spec), repairs: ctx.repairs };
+  if (!ow) servedGiverRepeats(spec as unknown as GameSpec, fix);
+  const built = parseSpec(spec);
+  if (!ow && promisesPeace(built)) dropUnplaced(built, fix);
+  return { spec: built, repairs: ctx.repairs };
 }
 
 /* =================================================================== helpers */
@@ -1454,7 +1471,7 @@ function dedupeBy<T>(xs: T[], key: (x: T) => string): T[] {
 export function regionBanner(name: string, line: string): string {
   const l = line.replace(/\s+/g, " ").trim();
   if (!l || l.toLowerCase() === name.toLowerCase()) return name;
-  if (l.toLowerCase().startsWith(name.toLowerCase())) return clip(l, 80);
+  if (l.toLowerCase().startsWith(name.toLowerCase())) return clipBanner(name, l, 80);
   const full = `${name}: ${l}`;
   return full.length <= 80 ? full : name;
 }
@@ -1682,7 +1699,8 @@ function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string): Dialogue |
   // their written order) and one unconditional entry last. Written the other way round, an unconditional
   // "thank you" line listed first would play every time and the conditional ones never.
   const open = starts.find((s) => !s.if.length);
-  const kept = [...starts.filter((s) => s.if.length).slice(0, inOpenMode() ? OPEN_CAPS.starts : 4), { node: open?.node ?? ids[0]!, if: [] as ReturnType<typeof normConds> }];
+  const written = starts.filter((s) => s.if.length && !followStart(s)).slice(0, inOpenMode() ? OPEN_CAPS.starts : 4);
+  const kept = [...starts.filter((s) => written.includes(s) || (s.if.length && followStart(s))), { node: open?.node ?? ids[0]!, if: [] as ReturnType<typeof normConds> }];
   if (open && starts.indexOf(open) < starts.length - 1 && starts.some((s, i) => i > starts.indexOf(open) && s.if.length)) ctx.repairs.push(`dialogue ${id}: conditional starts moved ahead of the unconditional one`);
   // A first-meeting node nothing starts at: open with it until the player has heard it once.
   const reach = new Set(kept.map((s) => s.node));
@@ -1743,6 +1761,10 @@ function normCheck(c: Rec, ctx: Ctx, bosses: Boss[]): Omit<ChecklistItem, "id"> 
     case "min_quests":
     case "min_dialogue_nodes":
       n = Math.max(1, n);
+      break;
+    case MAKE_CHECK:
+    case "fact_per_region":
+      ref = str(c.ref);
       break;
     default:
       break;

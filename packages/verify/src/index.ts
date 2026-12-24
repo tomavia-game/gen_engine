@@ -25,21 +25,25 @@ export { choiceKind, finalChoices, sharedChoiceFlag, type ChoiceKind, type Final
 export { Ctx, type StaticOptions, type TextFinder, type TextHit } from "./context";
 export {
   checkText, collectText, plainTextIssues, targetOf, itemPlace, recipientOf, stepsGivenBy, winNames, mentions, startsWithVerb, stageLineFits, stageTargetNames, isFiller,
-  TIC, OBJECTIVE_VERBS, canJump, saysJump, xpPromiseSentences, XP_PROMISE, accusingSentences, holdsAccusation, maskNames, DODGE_CONTEXT, CROSSING, bannerSentences, signRepeatsBanner, doubleToasts, selfNamedSentences, foeDirections, isFoe, PLAIN_LIMITS, namedEntities, goneNames, namesPhrase, readableText, staleNameIssues, type NamedEntity, type TextString, type Target, type QuestStep, type PlainIssue, type PlainCode,
+  TIC, collectRegions, OBJECTIVE_VERBS, canJump, saysJump, xpPromiseSentences, XP_PROMISE, accusingSentences, holdsAccusation, maskNames, DODGE_CONTEXT, CROSSING, bannerSentences, signRepeatsBanner, doubleToasts, selfNamedSentences, foeDirections, isFoe, PLAIN_LIMITS, namedEntities, goneNames, namesPhrase, readableText, staleNameIssues, type NamedEntity, type TextString, type Target, type QuestStep, type PlainIssue, type PlainCode,
 } from "./text";
 export { FACT_CHECK, FACT_RULE, factLines, factRegion, isFactRule, promisesFacts, regionsWithoutFact } from "./facts";
 export { evaluateChecklist, evaluateItem, obtainableAbilities, type ChecklistResult } from "./checklist";
+export { itemOpensOrCounts } from "./gatewords";
+export { afterWin, startAfterWin, type AfterWin } from "./afterwin";
 export { reach, choiceNodes, type Reach } from "./opened";
 export { flagUses, type FlagUse } from "./dialogue";
+export { MAKE_CHECK, madeItems, promisesMaking, type MadeItem } from "./making";
 export { staticSupply, scatteredItems, type Supply } from "./supply";
 export { fightsIn, promisesPeace, playerWeaponIds, HARMLESS_WEAPONS, FIGHT_BEATS, FIGHTING_ROLES, type Fight } from "./peace";
 export {
   checkPromises, unkeptNames, unkeptAbilities, unsourcedItems, unkeptPromiseHits, unkeptConditions, keepsCondition, strayItems, repeatedCrafts, storyOrder, nameForms,
-  itemsNamed, stageRefs, questRefs, oneOff, consumed, hasSource, quotedCountHits, askedCounts, abilityPhrase, sets as setsCondition, CONDITIONS,
+  itemsNamed, stageRefs, questRefs, oneOff, consumed, hasSource, quotedCountHits, quotedPriceHits, askedCounts, askedTotal, copiesAsked, abilityPhrase, sets as setsCondition, CONDITIONS,
   type Condition, type ConditionHit, type CountHit, type StrayHit, type RepeatedCraft,
 } from "./promises";
 export { livingSpec } from "./living";
 export { directionHits, directionMessage, hasDirections, playedSeeds, type DirectionHit } from "./directions";
+export { doubledGifts, paidBy, payPlace, repeatedHandouts, type Gift, type Handout } from "./gifts";
 export { finaleEarly, finaleUse, type FinaleUse } from "./finale";
 export { mechanicPromiseHits, mechanicMessage, sourcesOf, sourceLine, givenBy, presentEnemyKinds, placedEnemyKinds, type MechanicHit, type MechanicKind, type Source } from "./mechanics";
 export { isStealthGame, guardedWay, type GuardedWay } from "./stealth";

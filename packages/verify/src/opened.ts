@@ -1,4 +1,5 @@
 import type { Cond, GameSpec } from "@gen/spec";
+import { startAfterWin } from "./afterwin";
 
 type Action = GameSpec["rules"][number]["do"][number];
 type Dialogue = GameSpec["dialogues"][number];
@@ -48,7 +49,8 @@ const neverHolds = (conds: readonly Cond[], flags: Set<string>) => conds.some((c
 
 function shownNodes(spec: GameSpec, d: Dialogue, flags: Set<string>): Dialogue["nodes"] {
   const byId = new Map(d.nodes.map((n) => [n.id, n] as const));
-  const starts = d.starts.filter((s, i) => i === d.starts.length - 1 || !!spec.open || !neverHolds(s.if, flags));
+  const di = spec.dialogues.indexOf(d);
+  const starts = d.starts.filter((s, i) => i === d.starts.length - 1 || !!spec.open || !(neverHolds(s.if, flags) || startAfterWin(spec, di, i)));
   const seen = new Set<string>();
   const queue = starts.map((s) => s.node);
   while (queue.length) {

@@ -643,7 +643,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** hotel-heron (real-player pass); severity minor; area pipeline
 - **Symptom:** after the Fake Pearl is handed to Mrs. Hale, every visit from stage 2 to 8 plays "Inspector, find the Torn Glove in the Guest Wing …".
 - **Root cause:** a conversation is written once and its repeat start is unconditional after the first visit; the engine has no condition on a quest's current stage (`quest` tests only inactive, active or done), and the text pass checks that a giver's line gives an instruction (`stepsGivenBy` takes the first step), not that it is the current one.
-- **Fix:** prepared, not wired: compile repair `packages/pipeline/src/compile/repeats.ts` (`followingRepeats`, regional games, `REPEAT_CAP` 6): each later stage of the winning quest sets an internal flag `<quest>_s<n>_done` in its `then`, and the giver gets one start per flag, latest first, playing the next stage's step line; a closing line for the finished quest when the model wrote none. Wiring it into compile moves the identity hashes of `top_lanternfox` (requests 560ba9843fbb74db -> b88f05429a56c15b, spec f3a4d1a7557667b7 -> b3cd2414f12bc81b), so it waits for the coordinated re-record (one line in `compile.ts` after `stripBannerNames`).
+- **Fix:** wired since #324 only where the quest's next step is brought to the same giver and the old repeat does nothing (`servedGiverRepeats`); the general form is prepared, not wired: compile repair `packages/pipeline/src/compile/repeats.ts` (`followingRepeats`, regional games, `REPEAT_CAP`): each later stage of the winning quest sets an internal flag `<quest>_s<n>_done` in its `then`, and the giver gets one start per flag, latest first, playing the next stage's step line; a closing line for the finished quest when the model wrote none. Wiring it into compile moves the identity hashes of `top_lanternfox` (requests 560ba9843fbb74db -> b88f05429a56c15b, spec f3a4d1a7557667b7 -> b3cd2414f12bc81b), so it waits for the coordinated re-record (one line in `compile.ts` after `stripBannerNames`).
 - **Check:** `packages/pipeline/src/compile/repeats.test.ts` (Mrs. Hale on the hotel-heron bundle sends the player for the Fake Pearl once the glove is shown; a fixture stays solvable).
 - **Round C:**
 ### #128: "Flask Hunt" finds any stash, not flasks
@@ -1922,8 +1922,9 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** stream Promises: `packages/verify/src/choice-ends.ts` (`choiceKind`: a test, a fate on positive evidence only, else unclear; what each option leads to; the error `choice.option_no_end`), `packages/verify/src/choices.ts` and `packages/verify/src/dynamic/choices.ts` (a fate whose options end apart is sound; the hint asks for an ending per option), `packages/pipeline/src/compile/fates.ts` (every build gives each option the shared flag, its own flag and a `quest_done` rule with its own closing line), `packages/pipeline/src/compile/deciding.ts` (a fate's option never loses because the win text names the other one).
 - **Check:** `packages/verify/src/choice-ends.test.ts` ("fails on the stored museum-night game"; the accusation cases of #36 stay errors), `packages/pipeline/src/compile/fates.test.ts` (in the sim "Keep" plays on as stored; mended, both answers win with different text; a rebuild of the stored sections is mended too; a quiz's wrong answer never becomes a win).
 - **Rule:** every option a final choice offers ends the game or says why it does not; only a question with a right answer has wrong options.
-- **Not done:** an answer that only gets a reply counts as a refusal, so a "Keep" that sets nothing is not reported. Open worlds are not covered (their endings are `open.ending_unreachable`, #40). An edit of a stored game does not run the mend on the stored game first.
-- **Stored games:** a republish check runs `mendFinalFate` on a stored regional game that has the error (`fateFix` in `packages/pipeline/src/stages/repair.ts`, reached from `reverify`). `packages/pipeline/src/rebalance.endings.test.ts`: `museum-night`, refused before, passes with its published numbers, and "Keep" and "Give" each win with their own text. The published game changes only when it is republished by name.
+- **Not done:** an answer that only gets a reply counts as a refusal, so a "Keep" that sets nothing is not reported. Open worlds are not covered (their endings are `open.ending_unreachable`, #40).
+- **Stored games:** a republish check runs `mendFinalFate` on a stored regional game that has the error (`fateFix` in `packages/pipeline/src/stages/repair.ts`, reached from `reverify`). `packages/pipeline/src/rebalance.endings.test.ts`: `museum-night`, refused before, passes with its published numbers, and "Keep" and "Give" each win with their own text. The published game changes only when it is republished by name or edited by its creator.
+- **Edits:** an edit of a stored regional game starts from the same mend (`settleStored` in `packages/pipeline/src/revise/settle.ts`, both paths of `runRevision`) and its change list says the ending was repaired. `packages/pipeline/src/revise/settle-regional.test.ts`: before, a rename of a character in `museum-night` was published with "Keep" still ending nothing; now both answers win, no number is harder, and `ronin-bridge` and `ramen-run` (#315) are mended the same way.
 
 ### #300: a cut quest leaves its "done" line as the first thing said
 
@@ -2026,6 +2027,96 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/sim/src/guide/guide.test.ts` ("a side quest's delivery names where to get the item until it is held"); `packages/verify/src/side-fetch.test.ts` (the stored game; the main quest and the guide as before).
 - **Rule:** a tracker line names something the player can do now.
 - **Not covered:** main quests, whose guide line already says it under the stage; open worlds, whose bots read mission lines; a side delivery of several with some already held.
+
+### #315, seen again: the recipe choice waits for the quest that wins the game
+
+- **Seen in:** round F, `ramen-run` (Lantern Broth); severity major; area pipeline (with verify).
+- **Symptom:** the checklist promises a choice of recipe. Taro's question can never be read, and the creator is not told.
+- **Root cause:** the conversation's opening line waits for `main_lantern_broth` to be done, and the game is won in the tick that quest ends. The first fix of #315 looked for conversations nothing opens; this one has a person, so nothing had to be attached, and `choiceNodes` read only flags in a start's conditions, so `has_choice` passed.
+- **Fix:** stream Promises. `packages/verify/src/afterwin.ts` (the finding `win.waits_on_win`; `choiceNodes` in `opened.ts` no longer counts such a choice). `packages/pipeline/src/compile/winchoice.ts` makes the choice a step of the winning quest, with the endings of `fates.ts`.
+- **Check:** `packages/pipeline/src/compile/winchoice.test.ts` (played in the simulation: as stored Taro never asks; mended he asks once, before the critic, and each recipe has its own win text) and `packages/verify/src/afterwin.test.ts`. Of 91 different stored regional specs three have the warning: `ramen-run`, `museum-night` (a portal that opens on the winning quest) and `packages/pipeline/smoke-results/a_boss_rush_against_the_four_seasons.json` (a line that sets a flag). Farewell lines ("You did it") in many more are `info`. The only game that newly fails `has_choice` is `ramen-run`.
+- **Rule:** nothing the player should see waits for the quest whose end is the end of the game.
+- **Stored games:** a republish check mends `ramen-run` (`choiceAfterWinFix` in `packages/pipeline/src/stages/repair.ts`) and it passes; every other stored regional game stays byte for byte (`packages/pipeline/src/rebalance.endings.test.ts`).
+- **Not covered:** two such choices in one game, options that set no flag, a question with a right answer, and other content behind the win are reported and not moved. The critic's own lines do not name the recipe.
+
+### #94, third time: 1:38 of play for 15 minutes asked
+
+- **Seen in:** round F, `ramen-run`; severity major; area pipeline.
+- **Symptom:** "about 3 minutes" and "about 5 minutes" on one page, and a game a third as long as asked.
+- **Root cause:** the two figures are the case above, fixed there. The length: `Job.changes` names no cut. The skeleton prompt asks for one main quest of 4 to 7 steps whatever the length chosen, and this game has 7. `meta.minutes` is first compared with anything after the playtests (`paceShort`). In 14 stored regional games with a measured test player, all are shorter than asked and 9 are under half.
+- **Fix:** stream Promises: none beyond the one figure.
+- **Check:** `packages/pipeline/src/stages/pace.test.ts` ("Lantern Broth is told once").
+- **Rule:** one quantity shown to the creator has one source.
+- **Not covered:** the length itself.
+
+### #86, round F: the sign says the gate needs a stove it does not need
+
+- **Seen in:** round F, `ramen-run`; severity major; area pipeline (text). The price of the stove is the entry "a shop sells what the game can never pay for".
+- **Symptom:** "Lantern Square needs the Iron Stove and 5 Lantern Charms" and "The Iron Stove ... opens the festival gate". The gate takes the charms only.
+- **Root cause:** `item.key_unused` knew that the key opens nothing, but no check read the text against the gates.
+- **Fix:** stream Promises. `packages/verify/src/gatewords.ts` (the detector `gate` of `mechanicPromiseHits`), switched on in `MECHANIC_REPAIR_ON`: the sentence becomes what the gate asks for, loses the false clause, or goes. `honestItemText` no longer says that a key nothing asks for opens a gate.
+- **Check:** `packages/verify/src/gatewords.test.ts` ("fails on the stored game"), `packages/pipeline/src/text/gatewords.test.ts`. Over 91 different stored regional specs: 12 hits in 9 games, each read against the spec by the author of the detector and found false as text.
+- **Rule:** a line that says what opens a way is held against the gates of the built game.
+- **Not covered:** open worlds; a stored game's text (a republish does not run the text pass); "Needed to cook the festival bowl" in the stove's own text; an item said to open one gate when it opens another by the item's own name only.
+
+### #322: creatures that were taken out are still named
+
+- **Seen in:** round F, "Lantern Broth" (`ramen-run`); severity minor; area pipeline, verify.
+- **Symptom:** the game holds no creature, yet four lines warn of Grumpy Goats and Gull Pests, the spec lists four enemies, and the done page counts them among the looks it covers.
+- **Root cause:** three. `calmPeace` emptied the regions and left the entries, and the tidy after a ladder step removes only what that step displaced. A name was matched only in the singular. The `enemy` detector found the lines and its repair was switched off, because it dropped true words with the creature.
+- **Fix:** stream Promises. After a peaceful regional game is calmed, `dropUnplaced` (`packages/pipeline/src/stages/calm.ts`; called at the end of compile and in `peaceFix`) mends the text and takes out every entry nothing names. `namesPhrase` (`packages/verify/src/text.ts`) reads the plural too, for a one-word name only as written. The `enemy` repair is on: a creature in a list goes alone, a banner keeps its region's name, an order that leans on the dropped sentence goes with it, and a sentence that also tells of an item, a person or an object stays as a warning. `reachableStates` skips an enemy that never appears. The brief of a game with no combat is told to promise no creature that hurts (`NO_FIGHTING`).
+- **Check:** `packages/pipeline/src/text/leftover.test.ts`; `packages/pipeline/src/prompts/peace.test.ts`.
+- **Rule:** what a repair takes out of the world leaves the spec and the text in the same step.
+- **Edits:** an edit that adds a fighting creature to a peaceful game used to be published with "Added an enemy" although compile had taken it out of every place. With the entry gone too it read "We did not find a change to make". Now the creator reads that the game promises no fighting (`leftOutForPeace` in `packages/pipeline/src/revise/peace.ts`); a guard for a game built on guards is added as asked (`packages/pipeline/src/revise/settle-regional.test.ts`).
+- **Not covered:** a line the repair will not cut keeps its creature's entry, so the warning stays (4 of the 22 stored peaceful games it was run on). A no-fighting promise that only the brief's checklist makes is known after the plan is written, so that plan is not told.
+
+### #324: a price, a place, a cut banner and a repeated ask
+
+- **Seen in:** round F, "Lantern Broth" (`ramen-run`); severity minor; area pipeline, verify.
+- **Symptom:** the Big Basket says 20 Coins and costs 10; Juno sends the player to the harbour for 3 eggs when one is there; a banner ends "at the Silver Fish"; Grandpa Taro asks for noodles he already has. (The sign's wrong directions are #320.)
+- **Root cause:** nothing compared a quoted price with the shop. An item's place was the first region that holds one, whatever the count. A long banner was cut at a word. The repeat line that follows the quest (#138) was written and never wired.
+- **Fix:** stream Promises. `text.price_mismatch` (`quotedPriceHits`) and `fixQuotedPrices` in the final text pass, which runs after the balance. `collectRegions` names the region or the two regions that hold the count. `clipBanner` ends at a sentence, else a clause, else the name; `text.cut_off` reports a banner that ends inside a place's name, and the plain-text pass cuts it back. `servedGiverRepeats` wires #138 where the giver is also the one served. A question the winning quest opens for that giver (`winchoice.ts`, #315) comes before the lines that follow the quest and does not switch them off; the lines reach the end of a quest that #321 made longer; a rebuild keeps them; no closing line is written for the quest that wins.
+- **Check:** `packages/pipeline/src/text/leftover.test.ts`; `packages/verify/src/mutations.test.ts` (the price).
+- **Rule:** a number or a place in a line is read from the table that decides it, after the last step that changes the table.
+- **Not covered:** a line that names a wrong place for an item in someone's words is not checked, and "hidden in hay" is flavour no code can judge.
+
+### #302, seen again: five letters became "1 Letters"
+
+- **Seen in:** round F, "Rooftop Express" (`rooftop-post`), seven texts; severity major; area pipeline, verify. The fix of #302 caused it. No other of the 209 stored specs is read differently.
+- **Symptom:** the title says "deliver 1 Letters", the intro and Pim "all 1 Letters". The game has five deliveries of one letter each and the model wrote 5 everywhere.
+- **Root cause:** `askedCounts` collected the set of counts over the stages, so five stages of one read as {1}. The rewrite put that number in place of any other and left the noun as it was.
+- **Fix:** stream Promises. `packages/verify/src/promises.ts`: `askedTotal` adds the stages of a quest (hand-overs, foes beaten, things got; what is collected and then delivered is one count) and is nothing when quests or gates disagree; `askedCounts` lists every count a text may quote: the total, a stage's own, what is done so far, what is left. A number that matches one of them stays. `fixQuotedCounts` (`packages/pipeline/src/text/final.ts`) makes the noun agree, and leaves the line to the warning when it cannot be sure (a name with no singular, "all 5", "them").
+- **Check:** `packages/pipeline/src/compile/counts.test.ts` (this game as written keeps its fives; the stored one gets them back); `packages/verify/src/promises.test.ts`; `text.count_mismatch` also reports a "1" before a plural.
+- **Rule:** a text is wrong only when no sound reading of the game gives its number, and a number is never changed without its noun.
+
+### #307 (rooftop-post, the sources): every gift came twice and the letters four times
+
+- **Seen in:** round F, "Rooftop Express" (`rooftop-post`); severity major; area pipeline, verify.
+- **Symptom:** the Quick Laces, the Spring Sneakers and the Tower Key lie in a chest the player reaches before the delivery that pays them. The Sail Jacket has a chest too, after its delivery. Five Letters are needed and four hand-outs give five each.
+- **Root cause:** the spec was written so: the start kit, a start rule, the first stage and Pim's conversation each give five Letters, and each gift has a treasure beat beside its `quest_stage` rule. No compile pass added any of them. Every pass that looks at sources (`sourceNeededItems`, `fillEmptyChests`, the needed-copies loop) only asks whether there is at least one, and no pass or check asked whether there is more than one. The needed-copies loop also read the largest deliver stage, not their sum.
+- **Fix:** stream Promises. `packages/pipeline/src/compile/gifts.ts` (new regional games): `keepPaid` takes out the chest of a move, key, quest item or weapon that a step of the winning quest pays, and moves the move's `teach` beat after that step; `handOutOnce` keeps one hand-out of what the deliveries take. Each change is kept only when it adds no static error. The needed-copies loop adds up the deliver stages. `packages/verify/src/gifts.ts`: `item.before_payment` and `item.oversupplied` (warnings).
+- **Check:** `packages/pipeline/src/compile/gifts.test.ts`; `packages/verify/src/mutations.test.ts`. Over 209 stored specs, warnings only: `item.before_payment` 7 times in 5 games, `item.oversupplied` 15 times in 12 games.
+- **Rule:** a pass that guarantees a source needs a partner that takes out the second one.
+- **Not covered:** `packages/worldgen/src/plan.ts` learns a region's moves from start abilities, treasure beats, object items and quest rewards, not from a stage's `then` or a `quest_stage` rule. Without the chests, the later regions of this game are planned with the wall jump only: it is won, but no ground there is shaped for the dash, the double jump or the glide. Upgrades are left out (they may stack), and so are open worlds.
+
+### #343: "The Bakery Mailbox needs the Quick Laces"
+
+- **Seen in:** round F, "Rooftop Express" (`rooftop-post`), four mailboxes; severity minor; area pipeline.
+- **Symptom:** the guide says a mailbox needs the gift it hands out.
+- **Root cause:** an altar's `item` is what it takes. The model wrote the gift there, while a rule on the same delivery pays that gift. The guide read the spec correctly.
+- **Fix:** stream Promises. `settlePayingAltars` in `packages/pipeline/src/compile/gifts.ts` (new regional games): an altar that receives a delivery of something else, and whose own item that delivery pays (or nothing gives), loses the item; if nothing gave it, the delivery's stage does. Its items gate on the delivered thing goes when the quest runs from the start. The guide is unchanged.
+- **Check:** `packages/pipeline/src/compile/gifts.test.ts` reads the guide at each delivery of the stored game and of the rebuilt one.
+- **Rule:** where a field means "takes", an item the same step gives cannot stand in it.
+- **Not covered:** the published game keeps its line until it is built again.
+
+### #322, seen again: Rooftop Express warned of creatures that were taken out
+
+- **Seen in:** round F, "Rooftop Express" (`rooftop-post`), built before the fix of #322; severity minor; area pipeline.
+- **Symptom:** banners, two people and the lose text warn of Nosy Gulls, Sock Puffs, Sprinkler Spouts and Bell Gulls.
+- **Root cause:** as in #322. The merged fix (`dropUnplaced`) already covers this game.
+- **Fix:** none needed; a test on this game was added.
+- **Check:** `packages/pipeline/src/text/rooftop.test.ts`: built from the written sections or from the stored game, no line the player reads names one of the five.
+- **Not covered:** Nana Bun's "It was a gull gang" stays: it tells who took the bike and names no creature of the game. Two people's notes for the writer (`bible.personality`, `bible.wants`) still name Sprinkler Spouts and Bell Gulls; they are not shown in this game, but later prompts read them. The published game changes only when it is built again.
 
 ## Round F: world
 
@@ -2308,3 +2399,16 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/verify/src/dynamic/sealed-room.test.ts`: on world seeds 1 to 4 the mid bot now gets from the start to the last region, where the old code stops in Hydro Bay on all four; one case each for the long ladder, the hanging foe and the hunt.
 - **Rule:** a time limit on a trial ends a hop that has stopped, not one that is still on its way.
 - **Not covered:** (1) a `defeat` stage counts only kills made after it begins, and enemies do not come back. On world seed 23758 the player kills both Bloom Brutes on the way to the Grav Boots, then is asked to defeat one, and the guide has no target. A person is stuck there too. (2) A flyer can hover out of reach of a hero whose aim is `facing` (shots go level). In the ladder's first run of this game the last Welder Drone of Cargo Shaft's ambush hangs 4 to 5 tiles above the highest ledge, at the edge of the hero's jump, and the room stays shut. (3) On world seed 7920 the bot and the Shield Drones of Med Lab hold each other off at a two-tile step, three tiles apart, until the softlock limit.
+
+### #321: a cooking game with no cooking
+
+- **Seen in:** round F, "Lantern Broth" (`ramen-run`); severity major; area pipeline
+- **Symptom:** the player finds eggs, kelp and a fish, talks to the critic and reads "You cooked the festival bowl". Nothing takes the ingredients, there is no bowl, and neither the sheet nor the finished page says so.
+- **Root cause:** recipes and stations exist only behind `spec.open`, and no stage was told that a regional game can make something out of deliveries (`deliver` takes items at an altar or a person, a stage's `then` gives one). Nothing compared the verb of the prompt with what the player does: "You serve bowl orders as quests" was checked by `min_quests 3`, which counts quests, and `partialNotice` knew only mysteries.
+- **Fix:** stream Promises.
+  - Told: `makingNotice` (`packages/pipeline/src/stages/making.ts`) on the sheet, and `makingLine` at the end when the check fails (one line in `stages/repair.ts`).
+  - Made: `makeRequest` reads the verb and the thing from the prompt; the brief and the quest part of the skeleton are told the shape; `settleMaking` (`packages/pipeline/src/compile/making.ts`) turns the main quest's ingredients into deliveries to a work place, gives the finished item there and has it brought to the person who asked.
+  - Checked: the check kind `makes_item` (`packages/verify/src/making.ts`; additive in `@gen/spec`).
+- **Check:** `packages/verify/src/making.test.ts` (the stored game makes nothing), `packages/pipeline/src/compile/making.test.ts` (its rebuild passes, the bot wins it, and without the fish it cannot be won), `packages/pipeline/src/stages/making.test.ts` (which prompts ask for it, over every stored study prompt).
+- **Rule:** when the main verb of a prompt has a mechanic in this kind of game, the game uses it; when it has none or only part of one, the creator is told before paying and at the end.
+- **Not covered:** the thing is made once: no customers who order, no days, no pay per bowl, no choice of recipe. "Build a raft" and other large things are not read as a request, and a verb outside the list in `making.ts` (sew, paint, repair) is not either. Lines the model writes about earlier bowls ("You served a bowl" for handing over noodles) are not compared with the steps.

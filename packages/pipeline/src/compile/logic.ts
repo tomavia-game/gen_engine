@@ -6,7 +6,7 @@
  * dropped rather than shipped dangling.
  */
 import {
-  ABILITIES, ACTIONS, CONDITIONS, CRIMES, GATE_KINDS, LIGHTING, MUSIC_MOODS, OBJECTIVES, POI_KINDS, TOOL_KINDS, TRIGGERS, VEHICLE_KINDS, WEATHER, WORLD_EVENTS, available,
+  ABILITIES, ACTIONS, CONDITIONS, CRIMES, GATE_KINDS, LIGHTING, MUSIC_MOODS, OBJECTIVES, POI_KINDS, QUEST_STAGES_MAX, TOOL_KINDS, TRIGGERS, VEHICLE_KINDS, WEATHER, WORLD_EVENTS, available,
   ids, type Action, type Cond, type Gate, type Objective, type View,
 } from "@gen/spec";
 import { abilityFor, isIn } from "./view";
@@ -50,6 +50,7 @@ export interface Ctx {
   blocks?: Map<string, { kind: string; drop: string; region: string }>;
   /** Regional games with waves: a survive objective's n is waves to clear, not seconds (compile/waves.ts). */
   waves?: boolean;
+  makes?: boolean;
 }
 
 export const newTables = (): Tables => ({
@@ -346,7 +347,7 @@ export function normTrigger(on: unknown, ref: unknown, n: unknown, ctx: Ctx): { 
   if (kind === "timer") nn = clamp(nn || 30, 5, 600);
   if (kind === "at_time") nn = clamp(nn || 60, 1, 3600);
   if (kind === "player_hp_below") nn = clamp(nn || 30, 1, 99);
-  if (kind === "boss_phase" || kind === "quest_stage") nn = clamp(Math.round(nn) || 1, 1, 8);
+  if (kind === "boss_phase" || kind === "quest_stage") nn = clamp(Math.round(nn) || 1, 1, kind === "quest_stage" && ctx.makes ? QUEST_STAGES_MAX : 8);
   if (kind === "wave_cleared") nn = clamp(Math.round(nn), 0, 30);
   if (kind === "time_of_day") nn = clamp(Math.round(nn), 0, 23);
   if (kind === "wanted_changed") nn = clamp(Math.round(nn), 0, 5);

@@ -18,6 +18,7 @@ import { slug, uniqueSlug } from "../util/text";
 import { timed, type Run } from "./context";
 import { budgetOf } from "../util/budget";
 import { notesBlock } from "../prompts/story";
+import { makingBlock, makingOf } from "./making";
 import { withReferenceBlock } from "../reference/block";
 import { briefCollisions, renameLine } from "../reference/names";
 import { storedContext } from "../context/stored";
@@ -129,12 +130,14 @@ export function idPlan(brief: BriefOut): string {
 
 async function part(run: Run, brief: BriefOut, plan: string, which: SkeletonPart): Promise<Partial<SkeletonOut>> {
   // Open worlds: missions (stages/open.ts) replace the logic part's quests.
+  const making = makingOf(run.axes.makes ?? "");
+  const user = skeletonUser(run.prompt, run.axes, JSON.stringify(brief), plan, which, !!run.open);
   const keys: readonly string[] = (run.open ? OPEN_SKELETON_PARTS : SKELETON_PARTS)[which];
   return timed(run, `skeleton_${which}`, () =>
     run.models.json<Partial<SkeletonOut>>({
       // Stored context (context/stored.ts: proven set-ups from close published games) follows the pattern cards; nothing when there is none.
       role: "mid", label: `skeleton_${which}`, system: skeletonSystem(run.axes.view, !!run.open), context: withReferenceBlock(designContext(run), storedContext(run, "skeleton")),
-      user: skeletonUser(run.prompt, run.axes, JSON.stringify(brief), plan, which, !!run.open),
+      user: making && which === "logic" ? `${user}\n\n${makingBlock(making)}` : user,
       schema: pick(skeletonSchema(run.axes.view, !!run.open).json, [...keys]), schemaName: `skeleton_${which}`,
       effort: "low", maxTokens: 24000, timeoutMs: writeTimeout(run, budgetOf(run).skeletonPartMs),
     }),

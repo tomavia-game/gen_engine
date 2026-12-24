@@ -33,6 +33,15 @@ const cases: Case[] = [
     ],
     after: (_s, issues) => expect(issues.find((i) => i.code === "text.count_mismatch")?.message).toMatch(/asks for 7 Ember Shard, but the game asks for 5/),
   },
+  {
+    name: "an item's text that quotes a price the shop does not ask", fixture: L,
+    mutate: (s) => {
+      const row = s.npcs.flatMap((n) => n.shop)[0]!;
+      const money = s.items.find((i) => i.id === s.progression.currency)!.name;
+      s.items.find((i) => i.id === row.item)!.desc = `Buy it for ${row.price + 7} ${money}.`;
+    },
+    want: [{ code: "text.price_mismatch", path: /^items\[\d+\]\.desc$/, severity: "warn" }],
+  },
   /* ------------------------------------------------------------ references */
   {
     name: "text promising an ability whose item is never placed", fixture: E,
@@ -676,6 +685,18 @@ const cases: Case[] = [
     want: [{ code: "item.wave_and_chest", path: "regions[1].beats[2]" }],
   },
   {
+    name: "a paid key also in a chest before the step, and a delivery's item handed out twice", fixture: L,
+    mutate: (s) => {
+      const npc = s.npcs.find((n) => n.region === s.start)!;
+      s.items.push({ ...structuredClone(s.items[0]!), id: "sealed_note", name: "Sealed Note", kind: "quest" }, { ...structuredClone(s.items[0]!), id: "odd_blade", name: "Odd Blade", kind: "quest" });
+      s.regions.find((r) => r.id === s.start)!.beats.splice(1, 0, { beat: "treasure", ref: "odd_blade" });
+      s.player.items.push({ item: "sealed_note", n: 1 });
+      s.rules.push({ id: "note_again", on: "game_start", ref: "", n: 0, if: [], once: true, do: [{ do: "give_item", ref: "sealed_note", n: 1, at: "", text: "" }] });
+      s.quests[0]!.stages.unshift({ text: "Bring the Sealed Note", objective: { type: "deliver", ref: "sealed_note", to: npc.id, n: 1 }, then: [{ do: "give_item", ref: "odd_blade", n: 1, at: "", text: "" }] });
+    },
+    want: [{ code: "item.before_payment", path: "regions[0].beats[1]" }, { code: "item.oversupplied", path: /^rules\[\d+\]\.do\[0\]$/ }],
+  },
+  {
     // #69: the goal says guard, pylons exist, no defend stage names one.
     name: "a defend game with nothing to defend", fixture: L,
     mutate: (s) => {
@@ -707,6 +728,11 @@ const cases: Case[] = [
       ask.choices[1]!.do = [{ do: "set_flag", ref: "letter_kept", n: 0, at: "", text: "" }];
     },
     want: [{ code: "choice.option_no_end", path: "dialogues[3].nodes[1].choices[1]" }],
+  },
+  {
+    name: "a line that waits for the quest that wins the game (#315)", fixture: L,
+    mutate: (s) => { s.dialogues[0]!.starts.unshift({ node: s.dialogues[0]!.nodes[0]!.id, if: [{ test: "quest", ref: s.win.ref, op: "done", n: 0 }] }); },
+    want: [{ code: "win.waits_on_win", path: "dialogues[0].starts[0]" }],
   },
   {
     name: "flag read but never set; flag set but never read", fixture: L,

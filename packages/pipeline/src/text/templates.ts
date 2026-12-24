@@ -7,7 +7,7 @@
  */
 import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, type GameSpec } from "@gen/spec";
 import { itemRead } from "@gen/verify/uses";
-import { factLines, CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, xpPromiseSentences, XP_PROMISE, accusingSentences, runPromiseSentences, draftPromiseSentences, draftTruth, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, plainTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
+import { collectRegions, factLines, itemOpensOrCounts, CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, xpPromiseSentences, XP_PROMISE, accusingSentences, runPromiseSentences, draftPromiseSentences, draftTruth, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, plainTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { restoreFacts } from "./facts";
 import { getText, limits, setText } from "./keys";
@@ -40,7 +40,11 @@ export function stepPhrase(spec: Spec, o: Objective): string {
   switch (o.type) {
     case "talk": return t.name ? `Talk to ${mid(t.name)}${at(spec, t.place, t.name)}` : "Talk to the townsfolk";
     case "reach": return t.name ? (t.kind === "landmark" ? `Reach ${the(t.name)}${at(spec, t.place, t.name)}` : `Reach ${placeInSentence(t.name)}`) : "Reach the exit";
-    case "collect": return t.name ? `Find ${n > 1 ? `${many(n, t.name, spec)}` : the(t.name)}${at(spec, t.place, t.name)}` : "Find the lost items";
+    case "collect": {
+      const spread = t.name ? collectRegions(spec, o.ref, n) : null;
+      if (spread?.length === 2) return `Find ${many(n, t.name, spec)} ${inPlace(spread[0]!.name)} and ${inPlace(spread[1]!.name)}`;
+      return t.name ? `Find ${n > 1 ? `${many(n, t.name, spec)}` : the(t.name)}${at(spec, t.place, t.name)}` : "Find the lost items";
+    }
     case "deliver": {
       const r = recipientOf(spec, o);
       return t.name ? `Bring ${n > 1 ? `${many(n, t.name, spec)}` : the(t.name)}${r.name ? ` to ${mid(r.name)}` : ""}${at(spec, r.place, r.name || t.name)}` : "Deliver the package";
@@ -134,7 +138,7 @@ export function itemEffect(spec: Spec, itemId: string): string {
 
 /** An item's text from what it does (its kind and where it comes from), for a model text that promised more. */
 export function honestItemText(spec: Spec, it: Spec["items"][number]): string {
-  const effect = it.kind === "currency" && !itemRead(spec, it.id) ? KIND_EFFECT.collectible! : it.kind === "ability" && it.ref ? `lets you ${it.ref.replace(/_/g, " ")}` : KIND_EFFECT[it.kind] ?? "is something to carry";
+  const effect = it.kind === "currency" && !itemRead(spec, it.id) ? KIND_EFFECT.collectible! : it.kind === "ability" && it.ref ? `lets you ${it.ref.replace(/_/g, " ")}` : it.kind === "key" && !itemOpensOrCounts(spec)(it) ? "is something to carry" : KIND_EFFECT[it.kind] ?? "is something to carry";
   const dropped = spec.enemies.some((e) => e.drops.some((d) => d.item === it.id)) || spec.bosses.some((b) => b.drops.some((d) => d.item === it.id));
   return `${upperFirst(`${the(it.name)} ${effect}`)}.${dropped ? " Enemies drop it." : ""}`;
 }
@@ -360,6 +364,9 @@ export function enforcePlainText(spec: Spec): Enforced {
       const r = spec.regions[Number(m[1])]!;
       const line = r.intro.trim();
       set(i.path, `${r.name}: ${line}`.length <= 80 && !isFiller(line) ? `${r.name}: ${line}` : r.name, "banner starts with the region name");
+    } else if (i.code === "text.cut_off" && (m = i.path.match(/^regions\[(\d+)\]/))) {
+      const whole = splitSentences(getText(spec, i.path) ?? "").slice(0, -1).join(" ");
+      set(i.path, whole || spec.regions[Number(m[1])]!.name, "banner ends at its last whole sentence");
     } else if (i.code === "text.quest_giver_vague" && (m = i.path.match(/^dialogues\[(\d+)\]$/))) {
       const di = Number(m[1]);
       for (const st of stepsGivenBy(spec, spec.dialogues[di]!.id)) {

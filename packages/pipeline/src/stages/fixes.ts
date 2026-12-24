@@ -9,7 +9,10 @@ import { isFactRule, promisesPeace, smoothDifficulty } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
 import { isFinaleGate } from "../compile/finale";
 import { deadLocks } from "./locks";
+import { finalBoss } from "./finalboss";
 import { keepCoreBeat, keepPuzzleBeat, NO_CORE, puzzleFlags, puzzleRegions, SIGN_ONLY_LAYOUTS, singleAllowed, type Core, type FailedAt } from "./core";
+
+export { finalBoss };
 
 export type IssueClass = "nav" | "count" | "boss" | "room" | "engine" | "other";
 
@@ -611,13 +614,6 @@ export function bareRegionsFix(ids: string[], core: Core = NO_CORE): Fix {
       return { spec: changes.length ? finish(s) : spec, changes };
     },
   };
-}
-
-/** The boss the win condition finally asks for, or "". */
-export function finalBoss(spec: GameSpec): string {
-  if (spec.win.kind === "boss") return spec.win.ref;
-  const q = spec.quests.find((x) => x.id === spec.win.ref) ?? spec.quests.find((x) => x.main);
-  return [...(q?.stages ?? [])].reverse().find((st) => st.objective.type === "defeat" && spec.bosses.some((b) => b.id === st.objective.ref))?.objective.ref ?? "";
 }
 
 /**

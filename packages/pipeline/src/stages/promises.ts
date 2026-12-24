@@ -13,7 +13,7 @@
 import { parseSpec, type ChecklistItem, type GameSpec, type QuestStage } from "@gen/spec";
 import { evaluateChecklist, fightsIn, FIGHT_BEATS, FIGHTING_ROLES, HARMLESS_WEAPONS, playerWeaponIds, promisesFacts, promisesPeace, regionsWithoutFact } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
-import { calmPeace } from "./calm";
+import { calmPeace, dropUnplaced } from "./calm";
 import type { Fix } from "./fixes";
 import { keepPromised } from "./tidy";
 
@@ -67,6 +67,7 @@ export const PROMISE_RULES: Record<Check, PromiseRule> = {
   min_dialogue_nodes: NOTE_ONLY,
   has_waves: NOTE_ONLY,
   fact_per_region: NOTE_ONLY,
+  makes_item: NOTE_ONLY,
   manual: NOTE_ONLY,
 };
 
@@ -246,6 +247,7 @@ export function peaceFix(addPromise: boolean): Fix {
       // With fights, after D's fightOnlyNeeds below (it picks the chest's region from the enemy lists).
       if (!fightsIn(s).length) {
         calmPeace(s, (m) => changes.push(m));
+        dropUnplaced(s, (m) => changes.push(m));
         return changes.length ? { spec: finish(s), changes } : { spec, changes };
       }
 
@@ -335,6 +337,7 @@ export function peaceFix(addPromise: boolean): Fix {
         for (const q of s.quests) for (const st of q.stages) (st.then = st.then.filter((a) => a.do !== "spawn_enemy")), st.begin && (st.begin = st.begin.filter((a) => a.do !== "spawn_enemy"));
         for (const r of s.rules) r.do = r.do.filter((a) => a.do !== "spawn_enemy");
       }
+      dropUnplaced(s, (m) => changes.push(m));
       return { spec: finish(s), changes };
     },
   };
@@ -395,6 +398,7 @@ function instead(spec: Spec, c: ChecklistItem, peace: boolean): string {
     case "min_dialogue_nodes": return "the game has fewer lines to talk through";
     case "has_waves": return "the game has no waves of enemies";
     case "fact_per_region":
+    case "makes_item":
     case "manual": return "";
   }
 }

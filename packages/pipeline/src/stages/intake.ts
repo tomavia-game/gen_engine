@@ -23,6 +23,7 @@ import { RefusalError } from "../util/retry";
 import { clip } from "../util/text";
 import { scrubText } from "../protected";
 import { ALWAYS_REFUSE, normaliseThemes, themesFromKeywords, themesFromModeration } from "../prompts/mature";
+import { makingNotice } from "./making";
 import { applyUnsupported, movesNotice, partialNotice, unsupportedRequest } from "./unsupported";
 import { solitaryOn, solitaryRequest } from "./solitary";
 import { openFamilyOf, openWorldsEnabled } from "./open";
@@ -119,7 +120,10 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
     notice = FROM_WORDS_NOTICE;
   }
   // A kind the engine makes in part (a mystery): the sheet says what that means; nothing is moved (#101).
-  else notice = [partialNotice(prompt), movesNotice(prompt, axes.view, !!openFamilyOf(axes) && openWorldsEnabled(host.env))].filter(Boolean).join(" ");
+  else {
+    const open = !!openFamilyOf(axes) && openWorldsEnabled(host.env);
+    notice = [partialNotice(prompt), makingNotice(prompt, open), movesNotice(prompt, axes.view, open)].filter(Boolean).join(" ");
+  }
   const mature = detectThemes(prompt, out.mature, mod?.flagged ? mod.categories : []);
   // The themes ride in the opaque state too, so the run knows them (prompts/mature.ts policyFor).
   const state: IntakeState & { mature?: MatureTheme[] } = { v: 3, axes, choice, known, summary, questions, questionAxis, ...(mature.length ? { mature } : {}), ...(unsupported ? { unsupported } : {}), ...(modelFailed ? { fromWords: true } : {}), ...(measured ? { pace: measured.snapshot() } : {}), ...(solitaryOn(host.env) && solitaryRequest(prompt) ? { solitary: true as const } : {}) };

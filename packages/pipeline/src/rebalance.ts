@@ -392,7 +392,7 @@ async function reverifyOne(bundle: GameBundle, stored: GameSpec, env: Record<str
  * them. "Nothing a player sees changed" is said only when the two specs are the same data; a difference that no
  * line explains is counted and said as such.
  */
-function repairLines(before: GameSpec, after: GameSpec, report: VerifyReport): string[] {
+export function repairLines(before: GameSpec, after: GameSpec, report: Pick<VerifyReport, "issues">): string[] {
   const own = storedRepairLines(before, after);
   let diff: string[] = [];
   try {

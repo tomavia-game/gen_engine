@@ -36,7 +36,7 @@ const optionLabel = (axis: AxisId, id: string) => axisById(axis).options.find((o
 
 /** What "no fighting" rules out, in the vocabulary's own words. Added to the axes of a no-combat game only. */
 export const NO_FIGHTING =
-  "No fighting, and that is a promise to the creator: no bosses, no quest or mission stage that defeats, clears or chases anything, no combat beats, no gate opened by beating a boss or clearing a place, every weapon of kind none (or no weapon), no companion who fights. The game is won by finishing its main quest or its finale, never by a fight. The climax is a set-piece of timing, puzzles or a chase the player runs, and the checklist includes the no-fighting requirement.";
+  "No fighting, and that is a promise to the creator: no bosses, no quest or mission stage that defeats, clears or chases anything, no combat beats, no gate opened by beating a boss or clearing a place, every weapon of kind none (or no weapon), no companion who fights. The game is won by finishing its main quest or its finale, never by a fight. The climax is a set-piece of timing, puzzles or a chase the player runs, and the checklist includes the no-fighting requirement. Creatures that hurt the player are fighting too: name none in the plan or in any line unless the request itself asks to dodge or sneak past them. What the player dodges is the place itself: tides, falling rocks, steam, spikes.";
 
 export function axesText(axes: Axes): string {
   const imp = axes.implies ?? {};

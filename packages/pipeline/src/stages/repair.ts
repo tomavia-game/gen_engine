@@ -43,6 +43,7 @@ import { BOAT_LINE } from "../compile/open/boats";
 import { ACCUSATION_LINE } from "../compile/accusation";
 import { ADOPT_LINE } from "../compile/adopt";
 import { joinChoiceFlags, settleBossChoice } from "../compile/bosschoice";
+import { settleChoiceAfterWin } from "../compile/winchoice";
 import { mendFinalFate } from "../compile/fates";
 import { QUESTION_LINE } from "../compile/questioning";
 
@@ -73,6 +74,7 @@ import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFin
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
 import { codeConsistency, consistencyFix, raceWords, settleConsistency, toolTiers } from "./consistency";
 import { textRepair } from "../text/pass";
+import { makingLine } from "./making";
 import { brokenPromises, coreFailureMessage, coreFailures, factsLine, keepAbilities, peaceBase, peaceFix, promisedNoFighting, restructured, uncheckedLines } from "./promises";
 
 type Stage = "skeleton" | "narrative" | "encounters" | "tables";
@@ -1299,7 +1301,7 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   // A game well under the length asked is said, not shipped silently (#94).
   const pace = paceShort(v.spec, report.playtests, report.human?.minutes);
   if (pace) (report.issues.push(pace.issue), changes.push(pace.line));
-  changes.push(...uncheckedLines(v.spec), ...factsLine(v.spec));
+  changes.push(...uncheckedLines(v.spec), ...factsLine(v.spec), ...makingLine(v.spec));
   if (changes.length) run.notes.push(...changes.map((c) => `changed: ${c}`));
   for (const r of fresh.rewrites) report.issues.push({ code: "text.rewrite", severity: "info", path: "", message: r, fixed: true });
   // One line per finding: verification already reported a promise the text pass could not mend (the static stage,
@@ -1534,25 +1536,39 @@ export const bossChoiceFix: Fix = {
   },
 };
 
+export const choiceAfterWinFix: Fix = {
+  name: "choice-after-win",
+  apply(spec) {
+    const s: GameSpec = structuredClone(spec);
+    const had = choiceNodes(spec).offered.length;
+    const changes: string[] = [];
+    settleChoiceAfterWin(s, (m) => changes.push(m));
+    return choiceNodes(s).offered.length > had ? { spec: parseSpec(s), changes } : { spec, changes: [] };
+  },
+};
+
 export const CHOICE_NOT_SHOWN = "has_choice";
 
 export const REGIONAL_STORED_SETTLES: readonly { finding: string; fix: Fix }[] = [
   { finding: CHOICE_NOT_SHOWN, fix: bossChoiceFix },
+  { finding: CHOICE_NOT_SHOWN, fix: choiceAfterWinFix },
   { finding: "choice.option_no_end", fix: fateFix },
 ];
 
-export function settleStoredRegional(spec: GameSpec, report: VerifyReport): { spec: GameSpec; changes: string[] } {
-  if (spec.open) return { spec, changes: [] };
+export function settleStoredRegional(spec: GameSpec, report: VerifyReport): { spec: GameSpec; changes: string[]; codes: string[] } {
+  if (spec.open) return { spec, changes: [], codes: [] };
   const found = new Set<string>(blocking(report).map((i) => i.code));
   if (spec.brief.checklist.some((c, i) => c.check === CHOICE_NOT_SHOWN && report.checklist[i]?.pass === false)) found.add(CHOICE_NOT_SHOWN);
   let cur = spec;
   const changes: string[] = [];
+  const codes = new Set<string>();
   for (const { finding, fix } of REGIONAL_STORED_SETTLES) {
     if (!found.has(finding)) continue;
     const r = fix.apply(cur);
     cur = r.spec;
     changes.push(...r.changes);
+    if (r.changes.length) codes.add(finding);
   }
-  return { spec: cur, changes };
+  return { spec: cur, changes, codes: [...codes] };
 }
 
