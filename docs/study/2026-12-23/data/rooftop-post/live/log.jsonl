@@ -1,0 +1,410 @@
+{"wall":14887,"kind":"console-warning","text":"[.WebGL-0x1924003b3400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":16165,"kind":"beat","beat":"page","note":"gen_engine player","shot":"001-page.png","tick":0,"sim":0,"mode":"title","area":"harbor_roofs","pos":[3.5,28],"hp":"54/54","fps":3.2,"renderer":"2d","guide":null,"stage":""}
+{"wall":17728,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":0}
+{"wall":25429,"kind":"console-warning","text":"[.WebGL-0x1924003b3400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":26017,"kind":"console-warning","text":"[.WebGL-0x1924003b3400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":26026,"kind":"console-warning","text":"[.WebGL-0x1924003b3400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)","tick":0}
+{"wall":26043,"kind":"side","source":"player","game":null,"changed":{"ArrowUp":"KeyW","ArrowDown":"KeyS","ArrowLeft":"KeyA","ArrowRight":"KeyD","KeyQ":"KeyL","ShiftRight":"ShiftLeft","@exit":"KeyE","@handbrake":"ShiftLeft","@horn":"Space"}}
+{"wall":37324,"kind":"beat","beat":"title","note":"Rooftop Express | Run and leap across seaside rooftops to deliver 1 Letters before the Post Office closes. | YOUR GOAL | Bring the Letter to Bell Mailbox in the Clock Tower to finish your route. | Press | Enter | to begin","shot":"002-title.png","tick":90,"sim":1.5,"mode":"title","area":"harbor_roofs","pos":[3.5,28],"hp":"54/54","fps":4.3,"renderer":"2d","guide":null,"stage":""}
+{"wall":45923,"kind":"beat","beat":"intro_1","note":"Deliver all 1 Letters across Saltbay before the Post Office closes at the bell. | Press | Enter | to continue | Skip | Esc","shot":"003-intro_1.png","tick":210,"sim":3.5,"mode":"intro","area":"harbor_roofs","pos":[3.5,28],"hp":"54/54","fps":3.7,"renderer":"2d","guide":null,"stage":""}
+{"wall":53626,"kind":"beat","beat":"intro_2","note":"Start in Harbor Roofs. Talk to Postmaster Pim at the Post Office Roof. | Press | Enter | to continue | Skip | Esc","shot":"004-intro_2.png","tick":335,"sim":5.6,"mode":"intro","area":"harbor_roofs","pos":[3.5,28],"hp":"54/54","fps":2.3,"renderer":"2d","guide":null,"stage":""}
+{"wall":60229,"kind":"beat","beat":"intro_3","note":"Each delivery gives you a new move, and the next street needs it. | Press | Enter | to start | Skip | Esc","shot":"005-intro_3.png","tick":465,"sim":7.8,"mode":"intro","area":"harbor_roofs","pos":[3.5,28],"hp":"54/54","fps":2.9,"renderer":"2d","guide":null,"stage":""}
+{"wall":69311,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":75714,"kind":"beat","beat":"briefing","note":"Postmaster Pim | 30 m | 0/5 | +5 Letter | Talk to Postmaster Pim on the Post Office Roof. | DELIVER 5 LETTERS IN SALTBAY | Talk to Postmaster Pim on the Harbor Roofs. | FIND 5 STAMPS ON THE ROOFTOPS | Collect 5 Stamps (0 of 5). 3 are on the Harbor Roofs. | 0/5 | H | Use | WASD | to run and | Space | to jump. Hold | Space | to jump higher. | YOUR GOAL | Bring the Letter to Bell Mailbox in the Clock Tower to finish your route. | FIRST | Talk to Postmaster Pim on the Harbor Roofs. | Enter | close · | H | what now?","shot":"006-briefing.png","tick":600,"sim":10,"mode":"playing","area":"harbor_roofs","pos":[3.5,28],"hp":"54/54","fps":3.5,"renderer":"2d","guide":{"text":"Talk to Postmaster Pim on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":31.5,"y":28.25,"label":"Postmaster Pim","entity":3}},"stage":"main_route#0 0/1, side_stamps#0 0/5"}
+{"wall":83150,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":90151,"kind":"beat","beat":"first_play","note":"Talk to Postmaster Pim on the Harbor Roofs.","shot":"007-first_play.png","tick":825,"sim":13.8,"mode":"playing","area":"harbor_roofs","pos":[3.5,28],"hp":"54/54","fps":5.2,"renderer":"2d","guide":{"text":"Talk to Postmaster Pim on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":31.5,"y":28.25,"label":"Postmaster Pim","entity":3}},"stage":"main_route#0 0/1, side_stamps#0 0/5"}
+{"wall":91055,"kind":"event","tick":1,"t":"object","id":15,"ref":"door_market","type":"door","state":"close","x":187.5,"y":20.5}
+{"wall":91055,"kind":"event","tick":181,"t":"dialogue","state":"open","id":"intro"}
+{"wall":91055,"kind":"event","tick":556,"t":"quest","quest":"main_route","state":"started","text":"Talk to Postmaster Pim on the Harbor Roofs."}
+{"wall":91055,"kind":"event","tick":556,"t":"quest","quest":"side_stamps","state":"started","text":"Collect 5 Stamps (0 of 5). 3 are on the Harbor Roofs."}
+{"wall":91056,"kind":"event","tick":556,"t":"pickup","item":"letter","n":5,"x":3.5,"y":28}
+{"wall":91056,"kind":"event","tick":556,"t":"toast","text":"Talk to Postmaster Pim on the Post Office Roof."}
+{"wall":91056,"kind":"event","tick":556,"t":"banner","text":"Harbor Roofs","sub":"Harbor Roofs: Postmaster Pim is here. Watch for Nosy Gulls."}
+{"wall":91056,"kind":"event","tick":556,"t":"hint","about":"move","text":"Use {move} to run and {jump} to jump. Hold {jump} to jump higher."}
+{"wall":91056,"kind":"event","tick":856,"t":"hint","about":"wall_jump","text":"Jump into a wall to slide down it, then press {jump} to kick off it."}
+{"wall":96570,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":102068,"kind":"beat","beat":"quest_started","note":"main_route: Talk to Postmaster Pim on the Harbor Roofs.","shot":"008-quest_started.png","tick":1005,"sim":16.8,"mode":"playing","area":"harbor_roofs","pos":[3.5,28],"hp":"54/54","fps":3.1,"renderer":"2d","guide":{"text":"Talk to Postmaster Pim on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":31.5,"y":28.25,"label":"Postmaster Pim","entity":3}},"stage":"main_route#0 0/1, side_stamps#0 0/5"}
+{"wall":112454,"kind":"beat","beat":"quest_started","note":"side_stamps: Collect 5 Stamps (0 of 5). 3 are on the Harbor Roofs.","shot":"009-quest_started.png","tick":1160,"sim":19.3,"mode":"playing","area":"harbor_roofs","pos":[3.5,28],"hp":"54/54","fps":2.9,"renderer":"2d","guide":{"text":"Talk to Postmaster Pim on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":31.5,"y":28.25,"label":"Postmaster Pim","entity":3}},"stage":"main_route#0 0/1, side_stamps#0 0/5"}
+{"wall":123533,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":127726,"kind":"beat","beat":"what_now","note":"Postmaster Pim | 20 m | 0/5 | DELIVER 5 LETTERS IN SALTBAY | Talk to Postmaster Pim on the Harbor Roofs. | FIND 5 STAMPS ON THE ROOFTOPS | Collect 5 Stamps (0 of 5). 3 are on the Harbor Roofs. | 0/5 | H | What now? | H | or | Esc | back to the game | YOUR GOAL | Bring the Letter to Bell Mailbox in the Clock Tower to finish your route. | NEXT | Talk to Postmaster Pim on the Harbor Roofs. | FIND 5 STAMPS ON THE ROOFTOPS | 0/5 | Collect 5 Stamps (0 of 5). 3 are on the Harbor Roofs. | KEYBOARD AND MOUSE | Move | WASD | Arrows | Jump | Space | Interact | E | Pause | Esc | Back to the game","shot":"010-what_now.png","tick":1375,"sim":22.9,"mode":"playing","area":"harbor_roofs","pos":[10.9,30],"hp":"54/54","fps":4.3,"renderer":"2d","guide":{"text":"Talk to Postmaster Pim on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":31.5,"y":28.25,"label":"Postmaster Pim","entity":3}},"stage":"main_route#0 0/1, side_stamps#0 0/5"}
+{"wall":131539,"kind":"event","tick":1442,"t":"hint","about":"interact","text":"Press {interact} to read the Post Office Sign."}
+{"wall":189931,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":195912,"kind":"beat","beat":"periodic","note":"Talk to Postmaster Pim on the Harbor Roofs.","shot":"011-periodic.png","tick":2857,"sim":47.6,"mode":"playing","area":"harbor_roofs","pos":[28,29],"hp":"54/54","fps":5.3,"renderer":"2d","guide":{"text":"Talk to Postmaster Pim on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":31.5,"y":28.25,"label":"Postmaster Pim","entity":3}},"stage":"main_route#0 0/1, side_stamps#0 0/5"}
+{"wall":223606,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":226943,"kind":"beat","beat":"pause_menu","note":"Postmaster Pim | 0/5 | DELIVER 5 LETTERS IN SALTBAY | Talk to Postmaster Pim on the Harbor Roofs. | FIND 5 STAMPS ON THE ROOFTOPS | Collect 5 Stamps (0 of 5). 3 are on the Harbor Roofs. | 0/5 | H | Paused | Esc | resume | YOUR GOAL | Bring the Letter to Bell Mailbox in the Clock Tower to finish your route. | NEXT | Talk to Postmaster Pim on the Harbor Roofs. | FIND 5 STAMPS ON THE ROOFTOPS | 0/5 | Collect 5 Stamps (0 of 5). 3 are on the Harbor Roofs. | Resume | Restart | MUSIC | 80 | EFFECTS | 80 | Controls | (change keys and buttons) | KEYBOARD AND MOUSE | Move | WASD | Arrows | Jump | Space ","shot":"012-pause_menu.png","tick":3676,"sim":61.3,"mode":"playing","area":"harbor_roofs","pos":[35.3,29],"hp":"54/54","fps":6.2,"renderer":"2d","guide":{"text":"Talk to Postmaster Pim on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":31.5,"y":28.25,"label":"Postmaster Pim","entity":3}},"stage":"main_route#0 0/1, side_stamps#0 0/5"}
+{"wall":244087,"kind":"event","tick":4067,"t":"pickup","item":"letter","n":5,"x":32.33730158730156,"y":29}
+{"wall":244087,"kind":"event","tick":4067,"t":"toast","text":"You have 5 Letters. Go east to Nana Bun."}
+{"wall":244087,"kind":"event","tick":4067,"t":"quest","quest":"main_route","state":"advanced","text":"Place the Letter on the Bakery Mailbox on the Harbor Roofs."}
+{"wall":244087,"kind":"event","tick":4067,"t":"dialogue","state":"open","id":"dlg_pim"}
+{"wall":244087,"kind":"event","tick":4067,"t":"dialogue","state":"node","id":"dlg_pim"}
+{"wall":244087,"kind":"event","tick":4067,"t":"pickup","item":"letter","n":5,"x":32.33730158730156,"y":29}
+{"wall":252899,"kind":"beat","beat":"quest_advanced","note":"main_route: Place the Letter on the Bakery Mailbox on the Harbor Roofs.","shot":"013-quest_advanced.png","tick":4101,"sim":68.3,"mode":"dialogue","area":"harbor_roofs","pos":[32.3,29],"hp":"54/54","fps":5.3,"renderer":"2d","guide":{"text":"Open the chest on the Harbor Roofs to get the Quick Laces.","how":"","why":"The Bakery Mailbox needs the Quick Laces.","target":{"area":"harbor_roofs","x":141.5,"y":21.5,"label":"the chest","entity":12}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":260377,"kind":"beat","beat":"dialogue","note":"Postmaster Pim: Zip, my speedy friend, bring the Letter to Bakery Mailbox. Nana Bun is waiting. The Post Office closes at the bell!","shot":"014-dialogue.png","tick":4201,"sim":70,"mode":"dialogue","area":"harbor_roofs","pos":[32.3,29],"hp":"54/54","fps":1.5,"renderer":"2d","guide":{"text":"Open the chest on the Harbor Roofs to get the Quick Laces.","how":"","why":"The Bakery Mailbox needs the Quick Laces.","target":{"area":"harbor_roofs","x":141.5,"y":21.5,"label":"the chest","entity":12}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":261919,"kind":"event","tick":4311,"t":"dialogue","state":"node","id":"dlg_pim"}
+{"wall":268780,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":275487,"kind":"beat","beat":"dialogue","note":"Postmaster Pim: You have 1 Letters in total. Tick tock, go go go!","shot":"015-dialogue.png","tick":4360,"sim":72.7,"mode":"dialogue","area":"harbor_roofs","pos":[32.3,29],"hp":"54/54","fps":3.8,"renderer":"2d","guide":{"text":"Open the chest on the Harbor Roofs to get the Quick Laces.","how":"","why":"The Bakery Mailbox needs the Quick Laces.","target":{"area":"harbor_roofs","x":141.5,"y":21.5,"label":"the chest","entity":12}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":277329,"kind":"event","tick":4501,"t":"dialogue","state":"close","id":"dlg_pim"}
+{"wall":277581,"kind":"trip","from":{"x":3.5,"y":28},"to":{"x":31.5,"y":28.3},"label":"Postmaster Pim","routeTiles":28,"how":"on foot","sim":53.9,"rodeSec":0,"footSec":44.3,"crashes":0,"skids":0,"condition":"","reached":true,"tick":4540}
+{"wall":287934,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":293224,"kind":"beat","beat":"periodic","note":"Open the chest on the Harbor Roofs to get the Quick Laces.","shot":"016-periodic.png","tick":4660,"sim":77.7,"mode":"playing","area":"harbor_roofs","pos":[46.6,29],"hp":"54/54","fps":5,"renderer":"2d","guide":{"text":"Open the chest on the Harbor Roofs to get the Quick Laces.","how":"","why":"The Bakery Mailbox needs the Quick Laces.","target":{"area":"harbor_roofs","x":141.5,"y":21.5,"label":"the chest","entity":12}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":341289,"kind":"event","tick":6186,"t":"checkpoint","x":82.5,"y":21}
+{"wall":341289,"kind":"event","tick":6186,"t":"object","id":7,"ref":"harbor_roofs_checkpoint_o3","type":"checkpoint","state":"on","x":82.5,"y":20.5}
+{"wall":345087,"kind":"event","tick":6260,"t":"checkpoint","x":93.5,"y":21}
+{"wall":345087,"kind":"event","tick":6260,"t":"object","id":8,"ref":"cp_harbor","type":"checkpoint","state":"on","x":93.5,"y":20.5}
+{"wall":347488,"kind":"event","tick":6361,"t":"player_hurt","dmg":5,"x":107.40277777777929,"y":20.25,"src":9}
+{"wall":358794,"kind":"beat","beat":"periodic","note":"Open the chest on the Harbor Roofs to get the Quick Laces.","shot":"017-periodic.png","tick":6499,"sim":108.3,"mode":"playing","area":"harbor_roofs","pos":[115.3,22],"hp":"49/54","fps":6.7,"renderer":"2d","guide":{"text":"Open the chest on the Harbor Roofs to get the Quick Laces.","how":"","why":"The Bakery Mailbox needs the Quick Laces.","target":{"area":"harbor_roofs","x":141.5,"y":21.5,"label":"the chest","entity":12}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":361526,"kind":"event","tick":6681,"t":"player_hurt","dmg":5,"x":110.15555555555537,"y":20.25,"src":9}
+{"wall":371795,"kind":"event","tick":6966,"t":"player_hurt","dmg":5,"x":107.90555555555528,"y":20.25,"src":9}
+{"wall":376660,"kind":"event","tick":7154,"t":"player_hurt","dmg":5,"x":108.20555555555529,"y":20.25,"src":9}
+{"wall":384662,"kind":"event","tick":7420,"t":"player_hurt","dmg":5,"x":108.95555555555532,"y":20.25,"src":9}
+{"wall":392044,"kind":"event","tick":7646,"t":"player_hurt","dmg":5,"x":106.85555555555524,"y":20.25,"src":9}
+{"wall":397970,"kind":"event","tick":7880,"t":"player_hurt","dmg":5,"x":108.80555555555532,"y":20.25,"src":9}
+{"wall":400082,"kind":"event","tick":7952,"t":"player_hurt","dmg":5,"x":108.16269841269813,"y":20.25,"src":9}
+{"wall":403978,"kind":"event","tick":8134,"t":"player_hurt","dmg":5,"x":109.25555555555533,"y":20.25,"src":9}
+{"wall":415827,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":421958,"kind":"beat","beat":"periodic","note":"Open the chest on the Harbor Roofs to get the Quick Laces.","shot":"018-periodic.png","tick":8350,"sim":139.2,"mode":"playing","area":"harbor_roofs","pos":[115.3,22],"hp":"9/54","fps":6.3,"renderer":"2d","guide":{"text":"Open the chest on the Harbor Roofs to get the Quick Laces.","how":"","why":"The Bakery Mailbox needs the Quick Laces.","target":{"area":"harbor_roofs","x":141.5,"y":21.5,"label":"the chest","entity":12}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":424817,"kind":"event","tick":8588,"t":"player_hurt","dmg":5,"x":108.5055555555553,"y":20.25,"src":9}
+{"wall":475156,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":480247,"kind":"beat","beat":"periodic","note":"Open the chest on the Harbor Roofs to get the Quick Laces.","shot":"019-periodic.png","tick":10196,"sim":169.9,"mode":"playing","area":"harbor_roofs","pos":[144.3,22.5],"hp":"4/54","fps":5.7,"renderer":"2d","guide":{"text":"Open the chest on the Harbor Roofs to get the Quick Laces.","how":"","why":"The Bakery Mailbox needs the Quick Laces.","target":{"area":"harbor_roofs","x":141.5,"y":21.5,"label":"the chest","entity":12}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":524748,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":529248,"kind":"beat","beat":"stuck_1","note":"Open the chest on the Harbor Roofs to get the Quick Laces. | 3.8 tiles from the marker","shot":"020-stuck_1.png","tick":11708,"sim":195.1,"mode":"playing","area":"harbor_roofs","pos":[145.8,23],"hp":"4/54","fps":6.4,"renderer":"2d","guide":{"text":"Open the chest on the Harbor Roofs to get the Quick Laces.","how":"","why":"The Bakery Mailbox needs the Quick Laces.","target":{"area":"harbor_roofs","x":141.5,"y":21.5,"label":"the chest","entity":12}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":529248,"kind":"stuck","area":"harbor_roofs","pos":[145,23],"guide":"Open the chest on the Harbor Roofs to get the Quick Laces.","how":"","why":"The Bakery Mailbox needs the Quick Laces.","target":{"area":"harbor_roofs","x":141.5,"y":21.5,"label":"the chest","entity":12},"dist":3.8,"quests":["main_route#1 Place the Letter on the Bakery Mailbox on the Harbor Roofs. (0/1)","side_stamps#0 Collect 5 Stamps (0 of 5). 3 are on the Harbor Roofs. (0/5)"],"noRoute":false,"tried":["follow the guide marker"],"episode":1,"sim":195.1,"vehicle":"","recent":[{"tick":11044,"pos":[135.62,23],"keys":"KeyA","foe":"","to":[141.5,21.5],"next":null},{"tick":11134,"pos":[146.27,23],"keys":"KeyD","foe":"","to":[141.5,21.5],"next":null},{"tick":11224,"pos":[137.09,23],"keys":"KeyA","foe":"","to":[141.5,21.5],"next":null},{"tick":11314,"pos":[146.27,23],"keys":"KeyD","foe":"","to":[141.5,21.5],"next":null},{"tick":11404,"pos":[137.09,23],"keys":"KeyA","foe":"","to":[141.5,21.5],"next":null},{"tick":11497,"pos":[146.72,23],"keys":"KeyD","foe":"","to":[141.5,21.5],"next":null},{"tick":11578,"pos":[138.44,22.04],"keys":"KeyA","foe":"","to":[141.5,21.5],"next":null},{"tick":11638,"pos":[138.65,23],"keys":"KeyD","foe":"","to":[141.5,21.5],"next":null}],"shot":"020-stuck_1.png","tick":11703}
+{"wall":543822,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":548972,"kind":"beat","beat":"periodic","note":"Open the chest on the Harbor Roofs to get the Quick Laces.","shot":"021-periodic.png","tick":12060,"sim":201,"mode":"playing","area":"harbor_roofs","pos":[135.5,23],"hp":"4/54","fps":5.1,"renderer":"2d","guide":{"text":"Open the chest on the Harbor Roofs to get the Quick Laces.","how":"","why":"The Bakery Mailbox needs the Quick Laces.","target":{"area":"harbor_roofs","x":141.5,"y":21.5,"label":"the chest","entity":12}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":598738,"kind":"unstuck","after":["jump","back off","re-path"],"tick":13564}
+{"wall":599446,"kind":"event","tick":13536,"t":"object","id":12,"ref":"harbor_roofs_chest_o7","type":"chest","state":"open","x":141.5,"y":21.5}
+{"wall":599446,"kind":"event","tick":13536,"t":"ability","ability":"dash"}
+{"wall":599446,"kind":"event","tick":13536,"t":"hint","about":"dash","text":"Press {dash} to dash through the air."}
+{"wall":599446,"kind":"event","tick":13536,"t":"pickup","item":"quick_laces","n":1,"x":141.5,"y":22}
+{"wall":606421,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":612785,"kind":"beat","beat":"guide","note":"Place the Letter on the Bakery Mailbox on the Harbor Roofs.","shot":"022-guide.png","tick":13584,"sim":226.4,"mode":"playing","area":"harbor_roofs","pos":[146.7,23],"hp":"4/54","fps":4.3,"renderer":"2d","guide":{"text":"Place the Letter on the Bakery Mailbox on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":168.5,"y":24.5,"label":"the Bakery Mailbox","entity":14}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":612922,"kind":"trip","from":{"x":32.3,"y":29},"to":{"x":141.5,"y":21.5},"label":"the chest","routeTiles":109,"how":"on foot","sim":153.2,"rodeSec":0,"footSec":149.7,"crashes":0,"skids":0,"condition":"","reached":false,"tick":13734}
+{"wall":622931,"kind":"beat","beat":"periodic","note":"Place the Letter on the Bakery Mailbox on the Harbor Roofs.","shot":"023-periodic.png","tick":13874,"sim":231.2,"mode":"playing","area":"harbor_roofs","pos":[161.7,29.5],"hp":"4/54","fps":7.9,"renderer":"2d","guide":{"text":"Place the Letter on the Bakery Mailbox on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":168.5,"y":24.5,"label":"the Bakery Mailbox","entity":14}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":623107,"kind":"event","tick":13905,"t":"player_hurt","dmg":5,"x":161.65,"y":36.66999999999999,"src":0}
+{"wall":623107,"kind":"player","tick":13905,"t":"death","id":1,"ref":"player","x":161.65,"y":36.66999999999999}
+{"wall":628518,"kind":"beat","beat":"death","note":"The spikes knocked you down on the Harbor Roofs. Go around the spikes, or dash over them.","shot":"024-death.png","tick":13989,"sim":233.2,"mode":"dead","area":"harbor_roofs","pos":[161.7,37.4],"hp":"0/54","fps":3.2,"renderer":"2d","guide":{"text":"Place the Letter on the Bakery Mailbox on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":168.5,"y":24.5,"label":"the Bakery Mailbox","entity":14}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":631440,"kind":"event","tick":14130,"t":"respawn","x":93.5,"y":21}
+{"wall":650381,"kind":"event","tick":14715,"t":"player_hurt","dmg":5,"x":160.44444444444602,"y":36.62999999999995,"src":0}
+{"wall":650381,"kind":"event","tick":14715,"t":"respawn","x":148.29444444444556,"y":23}
+{"wall":650381,"kind":"hazard","tick":14715,"sim":245.7,"area":"harbor_roofs","from":[157.3,29],"to":[148.3,23],"hp":"49/54"}
+{"wall":654321,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":657289,"kind":"beat","beat":"hazard","note":"put back on safe ground at 148.3,23 (was at 157.3,29), health 49/54","shot":"025-hazard.png","tick":14753,"sim":245.9,"mode":"playing","area":"harbor_roofs","pos":[152.6,25],"hp":"49/54","fps":6.7,"renderer":"2d","guide":{"text":"Place the Letter on the Bakery Mailbox on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":168.5,"y":24.5,"label":"the Bakery Mailbox","entity":14}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":681363,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":685541,"kind":"beat","beat":"periodic","note":"Place the Letter on the Bakery Mailbox on the Harbor Roofs.","shot":"026-periodic.png","tick":15708,"sim":261.8,"mode":"playing","area":"harbor_roofs","pos":[165.9,25],"hp":"49/54","fps":9.8,"renderer":"2d","guide":{"text":"Place the Letter on the Bakery Mailbox on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":168.5,"y":24.5,"label":"the Bakery Mailbox","entity":14}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":687575,"kind":"event","tick":15892,"t":"object","id":15,"ref":"door_market","type":"door","state":"open","x":187.5,"y":20.5}
+{"wall":732150,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":734936,"kind":"beat","beat":"periodic","note":"Place the Letter on the Bakery Mailbox on the Harbor Roofs.","shot":"027-periodic.png","tick":17581,"sim":293,"mode":"playing","area":"harbor_roofs","pos":[161.7,27.3],"hp":"49/54","fps":7.1,"renderer":"2d","guide":{"text":"Place the Letter on the Bakery Mailbox on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":168.5,"y":24.5,"label":"the Bakery Mailbox","entity":14}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":735047,"kind":"event","tick":17617,"t":"player_hurt","dmg":5,"x":161.65,"y":36.530354166666896,"src":0}
+{"wall":735047,"kind":"event","tick":17617,"t":"respawn","x":161.68333333333302,"y":25}
+{"wall":735047,"kind":"hazard","tick":17617,"sim":295.4,"area":"harbor_roofs","from":[161.7,26.6],"to":[161.7,25],"hp":"44/54"}
+{"wall":737929,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":741086,"kind":"beat","beat":"hazard","note":"put back on safe ground at 161.7,25 (was at 161.7,26.6), health 44/54","shot":"028-hazard.png","tick":17723,"sim":295.4,"mode":"playing","area":"harbor_roofs","pos":[161.7,25],"hp":"44/54","fps":4.2,"renderer":"2d","guide":{"text":"Place the Letter on the Bakery Mailbox on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":168.5,"y":24.5,"label":"the Bakery Mailbox","entity":14}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":746280,"kind":"event","tick":18044,"t":"player_hurt","dmg":5,"x":158.89999999999964,"y":36.64999999999998,"src":0}
+{"wall":746280,"kind":"event","tick":18044,"t":"respawn","x":161.69166666666635,"y":25}
+{"wall":746280,"kind":"hazard","tick":18044,"sim":301.3,"area":"harbor_roofs","from":[161.1,25.2],"to":[161.7,25],"hp":"39/54"}
+{"wall":756014,"kind":"beat","beat":"hazard","note":"put back on safe ground at 161.7,25 (was at 161.1,25.2), health 39/54","shot":"029-hazard.png","tick":18085,"sim":301.4,"mode":"playing","area":"harbor_roofs","pos":[166.6,25],"hp":"39/54","fps":8.2,"renderer":"2d","guide":{"text":"Place the Letter on the Bakery Mailbox on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":168.5,"y":24.5,"label":"the Bakery Mailbox","entity":14}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":765076,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":770577,"kind":"beat","beat":"stuck_1","note":"Place the Letter on the Bakery Mailbox on the Harbor Roofs. | 9.4 tiles from the marker","shot":"030-stuck_1.png","tick":18497,"sim":308.3,"mode":"playing","area":"harbor_roofs","pos":[161.7,31.3],"hp":"39/54","fps":11.2,"renderer":"2d","guide":{"text":"Place the Letter on the Bakery Mailbox on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":168.5,"y":24.5,"label":"the Bakery Mailbox","entity":14}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":770578,"kind":"stuck","area":"harbor_roofs","pos":[161.7,31],"guide":"Place the Letter on the Bakery Mailbox on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":168.5,"y":24.5,"label":"the Bakery Mailbox","entity":14},"dist":9.4,"quests":["main_route#1 Place the Letter on the Bakery Mailbox on the Harbor Roofs. (0/1)","side_stamps#0 Collect 5 Stamps (0 of 5). 3 are on the Harbor Roofs. (0/5)"],"noRoute":false,"tried":["follow the guide marker"],"episode":1,"sim":308.2,"vehicle":"","recent":[{"tick":17506,"pos":[161.65,27.27],"keys":"KeyD","foe":"","to":[168.5,24.5],"next":null},{"tick":17862,"pos":[161.68,25],"keys":"","foe":"","to":[168.5,24.5],"next":null},{"tick":17928,"pos":[169.75,25],"keys":"KeyD","foe":"","to":[168.5,24.5],"next":null},{"tick":18017,"pos":[159.59,26.96],"keys":"KeyA","foe":"","to":[168.5,24.5],"next":null},{"tick":18235,"pos":[167.56,25],"keys":"","foe":"","to":[168.5,24.5],"next":null},{"tick":18294,"pos":[170.65,25],"keys":"KeyD","foe":"","to":[168.5,24.5],"next":null},{"tick":18364,"pos":[162.43,25],"keys":"KeyA","foe":"","to":[168.5,24.5],"next":null},{"tick":18437,"pos":[161.65,32.53],"keys":"KeyD","foe":"","to":[168.5,24.5],"next":null}],"shot":"030-stuck_1.png","tick":18493}
+{"wall":774160,"kind":"event","tick":18522,"t":"player_hurt","dmg":5,"x":161.65,"y":36.746583333333376,"src":0}
+{"wall":774160,"kind":"event","tick":18522,"t":"respawn","x":161.68333333333302,"y":25}
+{"wall":774160,"kind":"hazard","tick":18522,"sim":312.8,"area":"harbor_roofs","from":[161.7,31.9],"to":[161.7,25],"hp":"29/54"}
+{"wall":774160,"kind":"event","tick":18712,"t":"player_hurt","dmg":5,"x":155.88888888888835,"y":36.40499999999996,"src":0}
+{"wall":774160,"kind":"event","tick":18712,"t":"respawn","x":161.68333333333302,"y":25}
+{"wall":774160,"kind":"hazard","tick":18712,"sim":312.8,"area":"harbor_roofs","from":[161.7,31.9],"to":[161.7,25],"hp":"29/54"}
+{"wall":774160,"kind":"event","tick":18760,"t":"respawn","x":161.68333333333302,"y":25}
+{"wall":778011,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":781908,"kind":"beat","beat":"hazard","note":"put back on safe ground at 161.7,25 (was at 161.7,31.9), health 29/54","shot":"031-hazard.png","tick":18779,"sim":313,"mode":"playing","area":"harbor_roofs","pos":[161.7,25],"hp":"29/54","fps":8.2,"renderer":"2d","guide":{"text":"Place the Letter on the Bakery Mailbox on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":168.5,"y":24.5,"label":"the Bakery Mailbox","entity":14}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":787304,"kind":"beat","beat":"hazard","note":"put back on safe ground at 161.7,25 (was at 161.7,31.9), health 29/54","shot":"032-hazard.png","tick":18919,"sim":315.3,"mode":"playing","area":"harbor_roofs","pos":[161.7,25],"hp":"29/54","fps":3.4,"renderer":"2d","guide":{"text":"Place the Letter on the Bakery Mailbox on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":168.5,"y":24.5,"label":"the Bakery Mailbox","entity":14}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":793356,"kind":"event","tick":19220,"t":"player_hurt","dmg":5,"x":156.6416666666662,"y":36.64999999999998,"src":0}
+{"wall":793357,"kind":"event","tick":19220,"t":"respawn","x":161.68333333333302,"y":25}
+{"wall":793357,"kind":"hazard","tick":19220,"sim":321.4,"area":"harbor_roofs","from":[159.9,26.4],"to":[161.7,25],"hp":"24/54"}
+{"wall":800823,"kind":"beat","beat":"periodic","note":"Place the Letter on the Bakery Mailbox on the Harbor Roofs.","shot":"033-periodic.png","tick":19425,"sim":323.8,"mode":"playing","area":"harbor_roofs","pos":[167.4,25],"hp":"24/54","fps":7.1,"renderer":"2d","guide":{"text":"Place the Letter on the Bakery Mailbox on the Harbor Roofs.","how":"","why":"","target":{"area":"harbor_roofs","x":168.5,"y":24.5,"label":"the Bakery Mailbox","entity":14}},"stage":"main_route#1 0/1, side_stamps#0 0/5"}
+{"wall":807039,"kind":"unstuck","after":["jump","back off","re-path"],"tick":19855}
+{"wall":807308,"kind":"event","tick":19814,"t":"toast","text":"Delivered Letter."}
+{"wall":807308,"kind":"event","tick":19814,"t":"toast","text":"You learned Dash. Market Awnings is open."}
+{"wall":807308,"kind":"event","tick":19814,"t":"pickup","item":"quick_laces","n":1,"x":169.75396825396825,"y":25}
+{"wall":807308,"kind":"event","tick":19814,"t":"quest","quest":"main_route","state":"advanced","text":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings. Take the exit at the right end of the Harbor Roofs."}
+{"wall":807308,"kind":"event","tick":19814,"t":"object","id":14,"ref":"mailbox_bakery","type":"altar","state":"use","x":168.5,"y":24.5}
+{"wall":807308,"kind":"event","tick":19814,"t":"object","id":14,"ref":"mailbox_bakery","type":"altar","state":"use","x":168.5,"y":24.5}
+{"wall":810951,"kind":"beat","beat":"quest_advanced","note":"main_route: Place the Letter on the Fruit Stall Mailbox in the Market Awnings. Take the exit at the right end of the Harbor Roofs.","shot":"034-quest_advanced.png","tick":19874,"sim":331.2,"mode":"playing","area":"harbor_roofs","pos":[169.8,25],"hp":"24/54","fps":16.7,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers. Take the exit at the right end of the Harbor Roofs.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"harbor_roofs","x":213.5,"y":20,"label":"the way to the Market Awnings"}},"stage":"main_route#2 0/1, side_stamps#0 0/5"}
+{"wall":810986,"kind":"trip","from":{"x":147.7,"y":23},"to":{"x":168.5,"y":24.5},"label":"the Bakery Mailbox","routeTiles":21,"how":"on foot","sim":104.1,"rodeSec":0,"footSec":100.3,"crashes":0,"skids":0,"condition":"","reached":true,"tick":19980}
+{"wall":836316,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":838699,"kind":"beat","beat":"periodic","note":"Open the chest in the Market Awnings to get the Spring Sneakers. Take the exit at the right end of the Harbor Roofs.","shot":"035-periodic.png","tick":21234,"sim":353.9,"mode":"playing","area":"harbor_roofs","pos":[204.7,26.8],"hp":"24/54","fps":13.8,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers. Take the exit at the right end of the Harbor Roofs.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"harbor_roofs","x":213.5,"y":20,"label":"the way to the Market Awnings"}},"stage":"main_route#2 0/1, side_stamps#0 0/5"}
+{"wall":838838,"kind":"event","tick":21271,"t":"player_hurt","dmg":5,"x":204.65,"y":36.735520833333354,"src":0}
+{"wall":838838,"kind":"event","tick":21271,"t":"respawn","x":198.29444444444513,"y":22}
+{"wall":838838,"kind":"hazard","tick":21271,"sim":356.3,"area":"harbor_roofs","from":[204.7,27.2],"to":[198.3,22],"hp":"19/54"}
+{"wall":842208,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":21567}
+{"wall":842219,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":21567}
+{"wall":842219,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSampler' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":21567}
+{"wall":842219,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":21567}
+{"wall":842219,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSampler' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":21567}
+{"wall":842565,"kind":"event","tick":21513,"t":"area","from":"harbor_roofs","to":"market_awnings"}
+{"wall":842565,"kind":"event","tick":21513,"t":"banner","text":"Market Awnings","sub":""}
+{"wall":845535,"kind":"beat","beat":"area_market_awnings","note":"from harbor_roofs","shot":"036-area_market_awnings.png","tick":21584,"sim":359.7,"mode":"playing","area":"market_awnings","pos":[9.7,30],"hp":"19/54","fps":19.8,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1, side_stamps#0 0/5"}
+{"wall":848814,"kind":"beat","beat":"guide","note":"Open the chest in the Market Awnings to get the Spring Sneakers.","shot":"037-guide.png","tick":21689,"sim":361.5,"mode":"playing","area":"market_awnings","pos":[9.7,30],"hp":"19/54","fps":6.4,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1, side_stamps#0 0/5"}
+{"wall":848873,"kind":"trip","from":{"x":169.8,"y":25},"to":{"x":213.5,"y":20},"label":"the way to the Market Awnings","routeTiles":44,"how":"on foot","sim":30.4,"rodeSec":0,"footSec":24.8,"crashes":0,"skids":0,"condition":"","reached":false,"tick":21802}
+{"wall":873973,"kind":"beat","beat":"periodic","note":"Open the chest in the Market Awnings to get the Spring Sneakers.","shot":"038-periodic.png","tick":23048,"sim":384.1,"mode":"playing","area":"market_awnings","pos":[13.8,28],"hp":"19/54","fps":15.7,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1, side_stamps#0 0/5"}
+{"wall":876577,"kind":"event","tick":23275,"t":"pickup","item":"stamp","n":1,"x":21.795838859991697,"y":28.390706979341246}
+{"wall":877776,"kind":"event","tick":23315,"t":"pickup","item":"stamp","n":1,"x":27.96242601584699,"y":29.513727067010226}
+{"wall":909465,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":912407,"kind":"beat","beat":"periodic","note":"Open the chest in the Market Awnings to get the Spring Sneakers.","shot":"039-periodic.png","tick":24887,"sim":414.8,"mode":"playing","area":"market_awnings","pos":[72.7,30.7],"hp":"19/54","fps":9.2,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1, side_stamps#0 2/5"}
+{"wall":912486,"kind":"event","tick":24915,"t":"player_hurt","dmg":5,"x":72.65,"y":36.677250000000505,"src":0}
+{"wall":912486,"kind":"event","tick":24915,"t":"respawn","x":70.25277777777796,"y":28}
+{"wall":912486,"kind":"hazard","tick":24915,"sim":417.3,"area":"market_awnings","from":[72.7,31.9],"to":[70.3,28],"hp":"14/54"}
+{"wall":913853,"kind":"event","tick":25069,"t":"pickup","item":"stamp","n":1,"x":72.59394019625401,"y":23.423228966284988}
+{"wall":915311,"kind":"event","tick":25121,"t":"player_hurt","dmg":5,"x":80.65,"y":36.41499999999998,"src":0}
+{"wall":915311,"kind":"event","tick":25121,"t":"respawn","x":70.3361111111113,"y":28}
+{"wall":915311,"kind":"hazard","tick":25121,"sim":419.7,"area":"market_awnings","from":[79.3,33.4],"to":[70.3,28],"hp":"9/54"}
+{"wall":930574,"kind":"event","tick":25907,"t":"player_hurt","dmg":5,"x":80.65,"y":36.45000000000007,"src":0}
+{"wall":930574,"kind":"event","tick":25907,"t":"respawn","x":76.30277777777796,"y":28}
+{"wall":930574,"kind":"hazard","tick":25907,"sim":432,"area":"market_awnings","from":[77.7,28.8],"to":[76.3,28],"hp":"4/54"}
+{"wall":945276,"kind":"event","tick":26623,"t":"player_hurt","dmg":5,"x":90.65,"y":36.45000000000007,"src":0}
+{"wall":945277,"kind":"player","tick":26623,"t":"death","id":1,"ref":"player","x":90.65,"y":36.45000000000007}
+{"wall":948745,"kind":"beat","beat":"death","note":"The spikes knocked you down in the Market Awnings. Go around the spikes, or dash over them.","shot":"040-death.png","tick":26638,"sim":444,"mode":"dead","area":"market_awnings","pos":[90.7,37.2],"hp":"0/54","fps":14.3,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1, side_stamps#0 3/5"}
+{"wall":953273,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":955279,"kind":"beat","beat":"periodic","note":"Open the chest in the Market Awnings to get the Spring Sneakers.","shot":"041-periodic.png","tick":26864,"sim":447.7,"mode":"playing","area":"market_awnings","pos":[3.5,28],"hp":"54/54","fps":10.7,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1, side_stamps#0 3/5"}
+{"wall":955370,"kind":"event","tick":26781,"t":"respawn","x":3.5,"y":28}
+{"wall":963566,"kind":"event","tick":27436,"t":"player_hurt","dmg":5,"x":22.605555555555565,"y":36.561666666666724,"src":0}
+{"wall":963566,"kind":"event","tick":27436,"t":"respawn","x":31.312301587301455,"y":30}
+{"wall":963566,"kind":"hazard","tick":27436,"sim":457.9,"area":"market_awnings","from":[24.4,32],"to":[31.3,30],"hp":"49/54"}
+{"wall":969436,"kind":"event","tick":27763,"t":"player_hurt","dmg":5,"x":20.494444444444444,"y":36.649999999999984,"src":0}
+{"wall":969436,"kind":"event","tick":27763,"t":"respawn","x":19.797222222222267,"y":29}
+{"wall":969436,"kind":"hazard","tick":27763,"sim":463,"area":"market_awnings","from":[21,29],"to":[19.8,29],"hp":"44/54"}
+{"wall":971495,"kind":"event","tick":27863,"t":"pickup","item":"stamp","n":1,"x":33.965928561087736,"y":30.52576145926951}
+{"wall":974906,"kind":"event","tick":28071,"t":"player_hurt","dmg":5,"x":26.394444444444435,"y":36.55,"src":0}
+{"wall":974906,"kind":"event","tick":28071,"t":"respawn","x":25.747222222222277,"y":30}
+{"wall":974906,"kind":"hazard","tick":28071,"sim":468.3,"area":"market_awnings","from":[25.9,30],"to":[25.7,30],"hp":"39/54"}
+{"wall":976889,"kind":"event","tick":28185,"t":"player_hurt","dmg":5,"x":26.094444444444438,"y":36.718333333333334,"src":0}
+{"wall":976889,"kind":"event","tick":28185,"t":"respawn","x":30.215079365079383,"y":30}
+{"wall":976889,"kind":"hazard","tick":28185,"sim":470.2,"area":"market_awnings","from":[25.2,29.3],"to":[30.2,30],"hp":"34/54"}
+{"wall":981229,"kind":"event","tick":28401,"t":"player_hurt","dmg":5,"x":38.0194444444444,"y":36.64999999999999,"src":0}
+{"wall":981229,"kind":"event","tick":28401,"t":"respawn","x":36.27777777777775,"y":31}
+{"wall":981229,"kind":"hazard","tick":28401,"sim":473.8,"area":"market_awnings","from":[35.2,31],"to":[36.3,31],"hp":"29/54"}
+{"wall":982516,"kind":"event","tick":28469,"t":"player_hurt","dmg":5,"x":33.09444444444444,"y":36.416666666666686,"src":0}
+{"wall":982516,"kind":"event","tick":28469,"t":"respawn","x":32.75277777777778,"y":31}
+{"wall":982516,"kind":"hazard","tick":28469,"sim":475,"area":"market_awnings","from":[33.2,31],"to":[32.8,31],"hp":"24/54"}
+{"wall":988447,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":990500,"kind":"beat","beat":"periodic","note":"Open the chest in the Market Awnings to get the Spring Sneakers.","shot":"042-periodic.png","tick":28721,"sim":478.7,"mode":"playing","area":"market_awnings","pos":[42,30],"hp":"24/54","fps":19.8,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1, side_stamps#0 4/5"}
+{"wall":1002494,"kind":"event","tick":29501,"t":"hint","about":"guide","text":"The Fruit Stall Mailbox needs the Spring Sneakers. Open the chest in the Market Awnings to get the Spring Sneakers."}
+{"wall":1008194,"kind":"event","tick":29872,"t":"player_hurt","dmg":5,"x":80.65,"y":36.45000000000007,"src":0}
+{"wall":1008194,"kind":"event","tick":29872,"t":"respawn","x":76.30277777777796,"y":28}
+{"wall":1008194,"kind":"hazard","tick":29872,"sim":497.9,"area":"market_awnings","from":[76,28],"to":[76.3,28],"hp":"24/54"}
+{"wall":1009132,"kind":"event","tick":29922,"t":"respawn","x":76.30277777777796,"y":28}
+{"wall":1009838,"kind":"event","tick":29966,"t":"player_hurt","dmg":5,"x":80.65,"y":36.450000000000024,"src":0}
+{"wall":1009838,"kind":"event","tick":29966,"t":"respawn","x":76.30277777777796,"y":28}
+{"wall":1009838,"kind":"hazard","tick":29966,"sim":499.5,"area":"market_awnings","from":[76.9,28.4],"to":[76.3,28],"hp":"14/54"}
+{"wall":1010760,"kind":"event","tick":30016,"t":"respawn","x":76.30277777777796,"y":28}
+{"wall":1011876,"kind":"event","tick":30060,"t":"player_hurt","dmg":5,"x":80.65,"y":36.450000000000024,"src":0}
+{"wall":1011876,"kind":"event","tick":30060,"t":"respawn","x":76.30277777777796,"y":28}
+{"wall":1011877,"kind":"hazard","tick":30060,"sim":501.3,"area":"market_awnings","from":[76.4,28],"to":[76.3,28],"hp":"9/54"}
+{"wall":1013123,"kind":"event","tick":30110,"t":"respawn","x":76.30277777777796,"y":28}
+{"wall":1023590,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":1026715,"kind":"beat","beat":"periodic","note":"Open the chest in the Market Awnings to get the Spring Sneakers.","shot":"043-periodic.png","tick":30525,"sim":508.8,"mode":"playing","area":"market_awnings","pos":[80.7,35.1],"hp":"9/54","fps":10.8,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1, side_stamps#0 4/5"}
+{"wall":1026870,"kind":"event","tick":30537,"t":"player_hurt","dmg":5,"x":80.65,"y":36.60739583333406,"src":0}
+{"wall":1026870,"kind":"event","tick":30537,"t":"respawn","x":76.30277777777796,"y":28}
+{"wall":1026870,"kind":"hazard","tick":30537,"sim":511.1,"area":"market_awnings","from":[80.7,35],"to":[76.3,28],"hp":"4/54"}
+{"wall":1027856,"kind":"event","tick":30727,"t":"player_hurt","dmg":5,"x":80.65,"y":36.450000000000024,"src":0}
+{"wall":1027856,"kind":"player","tick":30727,"t":"death","id":1,"ref":"player","x":80.65,"y":36.450000000000024}
+{"wall":1030162,"kind":"event","tick":30782,"t":"respawn","x":3.5,"y":28}
+{"wall":1051542,"kind":"event","tick":32102,"t":"player_hurt","dmg":5,"x":80.65,"y":36.45000000000007,"src":0}
+{"wall":1051543,"kind":"event","tick":32102,"t":"respawn","x":76.30277777777796,"y":28}
+{"wall":1051543,"kind":"hazard","tick":32102,"sim":535.1,"area":"market_awnings","from":[76.5,28],"to":[76.3,28],"hp":"49/54"}
+{"wall":1052780,"kind":"event","tick":32152,"t":"respawn","x":76.30277777777796,"y":28}
+{"wall":1057545,"kind":"beat","beat":"stuck_1","note":"Open the chest in the Market Awnings to get the Spring Sneakers. | 134.1 tiles from the marker","shot":"044-stuck_1.png","tick":32296,"sim":538.3,"mode":"playing","area":"market_awnings","pos":[80.7,33.2],"hp":"49/54","fps":16,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1, side_stamps#0 4/5"}
+{"wall":1057545,"kind":"stuck","area":"market_awnings","pos":[80.7,33],"guide":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33},"dist":134.1,"quests":["main_route#2 Place the Letter on the Fruit Stall Mailbox in the Market Awnings. (0/1)","side_stamps#0 Collect 5 Stamps in the Market Awnings (4 of 5). (4/5)"],"noRoute":false,"tried":["follow the guide marker"],"episode":1,"sim":538.2,"vehicle":"","recent":[{"tick":31774,"pos":[58.65,30.2],"keys":"KeyD","foe":"","to":[214.5,25.5],"next":null},{"tick":31842,"pos":[63.2,28],"keys":"KeyD","foe":"","to":[214.5,25.5],"next":null},{"tick":31908,"pos":[72.65,31.55],"keys":"KeyD","foe":"","to":[214.5,25.5],"next":null},{"tick":31989,"pos":[72.65,30.66],"keys":"KeyD","foe":"","to":[214.5,25.5],"next":null},{"tick":32059,"pos":[77.8,29],"keys":"KeyD","foe":"","to":[214.5,25.5],"next":null},{"tick":32117,"pos":[77.2,28.64],"keys":"KeyD","foe":"","to":[214.5,25.5],"next":null},{"tick":32183,"pos":[80.5,36],"keys":"KeyD","foe":"","to":[214.5,25.5],"next":null},{"tick":32247,"pos":[80.65,35.25],"keys":"KeyD","foe":"","to":[214.5,25.5],"next":null}],"shot":"044-stuck_1.png","tick":32293}
+{"wall":1062034,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":1064555,"kind":"beat","beat":"periodic","note":"Open the chest in the Market Awnings to get the Spring Sneakers.","shot":"045-periodic.png","tick":32502,"sim":541.7,"mode":"playing","area":"market_awnings","pos":[72.8,28],"hp":"39/54","fps":9.8,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1, side_stamps#0 4/5"}
+{"wall":1064647,"kind":"event","tick":32316,"t":"player_hurt","dmg":5,"x":80.65,"y":36.632708333333504,"src":0}
+{"wall":1064647,"kind":"event","tick":32316,"t":"respawn","x":76.30277777777796,"y":28}
+{"wall":1064647,"kind":"hazard","tick":32316,"sim":544.1,"area":"market_awnings","from":[80.7,34.8],"to":[76.3,28],"hp":"39/54"}
+{"wall":1064647,"kind":"event","tick":32485,"t":"player_hurt","dmg":5,"x":70.35,"y":36.76666666666666,"src":0}
+{"wall":1064647,"kind":"event","tick":32485,"t":"respawn","x":72.7583333333334,"y":28}
+{"wall":1064647,"kind":"hazard","tick":32485,"sim":544.1,"area":"market_awnings","from":[80.7,34.8],"to":[72.8,28],"hp":"39/54"}
+{"wall":1065854,"kind":"unstuck","after":["jump","back off","re-path"],"tick":32715}
+{"wall":1066173,"kind":"event","tick":32695,"t":"pickup","item":"stamp","n":1,"x":78.05596242562153,"y":23.314231559840046}
+{"wall":1066173,"kind":"event","tick":32695,"t":"quest","quest":"side_stamps","state":"done","text":"Find 5 Stamps on the Rooftops"}
+{"wall":1066173,"kind":"event","tick":32695,"t":"toast","text":"5 Stamps found. Dash recharges faster."}
+{"wall":1068922,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":1071922,"kind":"beat","beat":"quest_done","note":"side_stamps: Find 5 Stamps on the Rooftops","shot":"046-quest_done.png","tick":32735,"sim":545.6,"mode":"playing","area":"market_awnings","pos":[80.7,31.6],"hp":"39/54","fps":9,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1"}
+{"wall":1073302,"kind":"event","tick":32760,"t":"player_hurt","dmg":5,"x":80.65,"y":36.76166666666665,"src":0}
+{"wall":1073302,"kind":"event","tick":32760,"t":"respawn","x":72.92500000000005,"y":28}
+{"wall":1073302,"kind":"hazard","tick":32760,"sim":549.4,"area":"market_awnings","from":[80.7,31],"to":[72.9,28],"hp":"34/54"}
+{"wall":1083858,"kind":"event","tick":33491,"t":"player_hurt","dmg":5,"x":90.65,"y":36.45000000000007,"src":0}
+{"wall":1083858,"kind":"event","tick":33491,"t":"respawn","x":86.25277777777804,"y":28}
+{"wall":1083858,"kind":"hazard","tick":33491,"sim":559.3,"area":"market_awnings","from":[90.7,36.7],"to":[86.3,28],"hp":"29/54"}
+{"wall":1083858,"kind":"event","tick":33530,"t":"pickup","item":"stamp","n":1,"x":91.63372216240968,"y":23.697414426497172}
+{"wall":1086154,"kind":"event","tick":33668,"t":"checkpoint","x":106.5,"y":27}
+{"wall":1086154,"kind":"event","tick":33668,"t":"object","id":24,"ref":"market_awnings_checkpoint_o2","type":"checkpoint","state":"on","x":106.5,"y":26.5}
+{"wall":1088865,"kind":"event","tick":33828,"t":"player_hurt","dmg":5,"x":129.65,"y":36.41000000000004,"src":0}
+{"wall":1088865,"kind":"event","tick":33828,"t":"respawn","x":110.44444444444477,"y":27}
+{"wall":1088865,"kind":"hazard","tick":33828,"sim":563.8,"area":"market_awnings","from":[118.9,27],"to":[110.4,27],"hp":"49/54"}
+{"wall":1092191,"kind":"event","tick":33930,"t":"player_hurt","dmg":5,"x":124.46944444444529,"y":36.732499999999966,"src":0}
+{"wall":1092191,"kind":"event","tick":33930,"t":"respawn","x":113.66944444444488,"y":27}
+{"wall":1092191,"kind":"hazard","tick":33930,"sim":566.8,"area":"market_awnings","from":[121.8,30.3],"to":[113.7,27],"hp":"44/54"}
+{"wall":1100871,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":1102790,"kind":"beat","beat":"periodic","note":"Open the chest in the Market Awnings to get the Spring Sneakers.","shot":"047-periodic.png","tick":34362,"sim":572.7,"mode":"playing","area":"market_awnings","pos":[115.3,32.9],"hp":"44/54","fps":12.4,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1"}
+{"wall":1102900,"kind":"event","tick":34384,"t":"player_hurt","dmg":5,"x":115.35,"y":36.47635416666682,"src":0}
+{"wall":1102900,"kind":"event","tick":34384,"t":"respawn","x":110.29444444444476,"y":27}
+{"wall":1102900,"kind":"hazard","tick":34384,"sim":575,"area":"market_awnings","from":[115.3,33],"to":[110.3,27],"hp":"39/54"}
+{"wall":1108410,"kind":"event","tick":34771,"t":"player_hurt","dmg":5,"x":119.96666666666681,"y":36.404999999999966,"src":0}
+{"wall":1108410,"kind":"event","tick":34771,"t":"respawn","x":109.1853174603172,"y":27}
+{"wall":1108410,"kind":"hazard","tick":34771,"sim":580.4,"area":"market_awnings","from":[118.5,33.2],"to":[109.2,27],"hp":"34/54"}
+{"wall":1112924,"kind":"event","tick":35028,"t":"player_hurt","dmg":5,"x":120.26944444444513,"y":36.404999999999966,"src":0}
+{"wall":1112924,"kind":"event","tick":35028,"t":"respawn","x":109.54444444444474,"y":27}
+{"wall":1112924,"kind":"hazard","tick":35028,"sim":584.9,"area":"market_awnings","from":[117.8,30.4],"to":[109.5,27],"hp":"29/54"}
+{"wall":1126850,"kind":"event","tick":35841,"t":"player_hurt","dmg":5,"x":142.00277777777814,"y":27.704499999999992,"src":0}
+{"wall":1126851,"kind":"event","tick":35841,"t":"respawn","x":134.65277777777786,"y":27}
+{"wall":1126851,"kind":"hazard","tick":35841,"sim":598.1,"area":"market_awnings","from":[141.3,26.5],"to":[134.7,27],"hp":"24/54"}
+{"wall":1128093,"kind":"event","tick":35898,"t":"respawn","x":139.97777777777804,"y":28}
+{"wall":1128093,"kind":"event","tick":35956,"t":"player_hurt","dmg":5,"x":148.30277777777835,"y":27.566,"src":0}
+{"wall":1128093,"kind":"event","tick":35956,"t":"respawn","x":139.97777777777804,"y":28}
+{"wall":1128093,"kind":"hazard","tick":35956,"sim":599.4,"area":"market_awnings","from":[140.6,28],"to":[140,28],"hp":"19/54"}
+{"wall":1129226,"kind":"event","tick":35977,"t":"respawn","x":139.97777777777804,"y":28}
+{"wall":1129226,"kind":"event","tick":35992,"t":"respawn","x":139.97777777777804,"y":28}
+{"wall":1129226,"kind":"event","tick":36007,"t":"respawn","x":139.97777777777804,"y":28}
+{"wall":1129226,"kind":"event","tick":36022,"t":"player_hurt","dmg":5,"x":141.8527777777781,"y":27.410000000000004,"src":0}
+{"wall":1129226,"kind":"event","tick":36022,"t":"respawn","x":139.97777777777804,"y":28}
+{"wall":1129226,"kind":"hazard","tick":36022,"sim":600.3,"area":"market_awnings","from":[140,28],"to":[140,28],"hp":"19/54"}
+{"wall":1130425,"kind":"event","tick":36084,"t":"respawn","x":139.97777777777804,"y":28}
+{"wall":1130425,"kind":"hazard","tick":36084,"sim":601.5,"area":"market_awnings","from":[141.6,28],"to":[140,28],"hp":"14/54"}
+{"wall":1135407,"kind":"beat","beat":"periodic","note":"Open the chest in the Market Awnings to get the Spring Sneakers.","shot":"048-periodic.png","tick":36170,"sim":602.8,"mode":"playing","area":"market_awnings","pos":[140,28],"hp":"4/54","fps":15,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1"}
+{"wall":1135567,"kind":"event","tick":36099,"t":"player_hurt","dmg":5,"x":141.8527777777781,"y":27.410000000000004,"src":0}
+{"wall":1135567,"kind":"event","tick":36099,"t":"respawn","x":139.97777777777804,"y":28}
+{"wall":1135567,"kind":"event","tick":36152,"t":"respawn","x":139.97777777777804,"y":28}
+{"wall":1135567,"kind":"hazard","tick":36152,"sim":604.5,"area":"market_awnings","from":[140.8,28],"to":[140,28],"hp":"4/54"}
+{"wall":1135567,"kind":"event","tick":36167,"t":"player_hurt","dmg":5,"x":141.8527777777781,"y":27.410000000000004,"src":0}
+{"wall":1135567,"kind":"event","tick":36167,"t":"respawn","x":139.97777777777804,"y":28}
+{"wall":1136772,"kind":"event","tick":36342,"t":"player_hurt","dmg":5,"x":147.07261904761955,"y":27.738406249999997,"src":0}
+{"wall":1136772,"kind":"player","tick":36342,"t":"death","id":1,"ref":"player","x":147.07261904761955,"y":27.738406249999997}
+{"wall":1139964,"kind":"beat","beat":"death","note":"The spikes knocked you down in the Market Awnings. Go around the spikes, or dash over them.","shot":"049-death.png","tick":36350,"sim":605.8,"mode":"dead","area":"market_awnings","pos":[147.1,28.5],"hp":"0/54","fps":4.3,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1"}
+{"wall":1142455,"kind":"event","tick":36505,"t":"respawn","x":106.5,"y":27}
+{"wall":1145278,"kind":"event","tick":36719,"t":"player_hurt","dmg":5,"x":126.29666666666729,"y":36.65,"src":0}
+{"wall":1145278,"kind":"event","tick":36719,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1146194,"kind":"event","tick":36762,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1146194,"kind":"event","tick":36799,"t":"player_hurt","dmg":5,"x":120.41111111111158,"y":36.649999999999984,"src":0}
+{"wall":1146194,"kind":"event","tick":36799,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1147356,"kind":"event","tick":36842,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1148673,"kind":"event","tick":36879,"t":"player_hurt","dmg":5,"x":120.41111111111158,"y":36.649999999999984,"src":0}
+{"wall":1148673,"kind":"event","tick":36879,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1149828,"kind":"event","tick":36922,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1149828,"kind":"event","tick":36959,"t":"player_hurt","dmg":5,"x":120.41111111111158,"y":36.649999999999984,"src":0}
+{"wall":1149828,"kind":"event","tick":36959,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1149828,"kind":"hazard","tick":36959,"sim":616,"area":"market_awnings","from":[118.9,33.4],"to":[115.3,27],"hp":"34/54"}
+{"wall":1150739,"kind":"event","tick":37002,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1151753,"kind":"event","tick":37039,"t":"player_hurt","dmg":5,"x":120.41111111111158,"y":36.649999999999984,"src":0}
+{"wall":1151753,"kind":"event","tick":37039,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1151753,"kind":"hazard","tick":37039,"sim":617.9,"area":"market_awnings","from":[117.1,29],"to":[115.3,27],"hp":"29/54"}
+{"wall":1152708,"kind":"event","tick":37082,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1152708,"kind":"event","tick":37119,"t":"player_hurt","dmg":5,"x":120.41111111111158,"y":36.649999999999984,"src":0}
+{"wall":1152708,"kind":"event","tick":37119,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1152708,"kind":"hazard","tick":37119,"sim":618.7,"area":"market_awnings","from":[119.1,33.8],"to":[115.3,27],"hp":"24/54"}
+{"wall":1153744,"kind":"event","tick":37162,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1154889,"kind":"event","tick":37199,"t":"player_hurt","dmg":5,"x":120.41111111111158,"y":36.649999999999984,"src":0}
+{"wall":1154890,"kind":"event","tick":37199,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1154890,"kind":"hazard","tick":37199,"sim":620.5,"area":"market_awnings","from":[116.5,28],"to":[115.3,27],"hp":"19/54"}
+{"wall":1155771,"kind":"event","tick":37242,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1155771,"kind":"event","tick":37279,"t":"player_hurt","dmg":5,"x":120.41111111111158,"y":36.649999999999984,"src":0}
+{"wall":1155771,"kind":"event","tick":37279,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1155771,"kind":"hazard","tick":37279,"sim":621.5,"area":"market_awnings","from":[119.1,33.8],"to":[115.3,27],"hp":"14/54"}
+{"wall":1156444,"kind":"event","tick":37322,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1157299,"kind":"event","tick":37359,"t":"player_hurt","dmg":5,"x":120.41111111111158,"y":36.649999999999984,"src":0}
+{"wall":1157299,"kind":"event","tick":37359,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1157299,"kind":"hazard","tick":37359,"sim":623,"area":"market_awnings","from":[116.2,27.6],"to":[115.3,27],"hp":"9/54"}
+{"wall":1158103,"kind":"event","tick":37402,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1159137,"kind":"event","tick":37439,"t":"player_hurt","dmg":5,"x":120.41111111111158,"y":36.649999999999984,"src":0}
+{"wall":1159137,"kind":"event","tick":37439,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1159137,"kind":"hazard","tick":37439,"sim":624.6,"area":"market_awnings","from":[118.6,32.6],"to":[115.3,27],"hp":"4/54"}
+{"wall":1160316,"kind":"event","tick":37482,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1160316,"kind":"event","tick":37519,"t":"player_hurt","dmg":5,"x":120.41111111111158,"y":36.649999999999984,"src":0}
+{"wall":1160316,"kind":"player","tick":37519,"t":"death","id":1,"ref":"player","x":120.41111111111158,"y":36.649999999999984}
+{"wall":1164414,"kind":"beat","beat":"death","note":"The spikes knocked you down in the Market Awnings. Go around the spikes, or dash over them.","shot":"050-death.png","tick":37534,"sim":625.6,"mode":"dead","area":"market_awnings","pos":[120.4,37.4],"hp":"0/54","fps":13.8,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1"}
+{"wall":1166941,"kind":"event","tick":37689,"t":"respawn","x":106.5,"y":27}
+{"wall":1170031,"kind":"event","tick":37937,"t":"player_hurt","dmg":5,"x":129.65,"y":36.43783333333332,"src":0}
+{"wall":1170031,"kind":"event","tick":37937,"t":"respawn","x":113.51666666666691,"y":27}
+{"wall":1173167,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":1175818,"kind":"beat","beat":"periodic","note":"Open the chest in the Market Awnings to get the Spring Sneakers.","shot":"051-periodic.png","tick":38006,"sim":633.4,"mode":"playing","area":"market_awnings","pos":[116.8,28.2],"hp":"49/54","fps":19.3,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1"}
+{"wall":1175908,"kind":"event","tick":37993,"t":"respawn","x":115.24166666666696,"y":27}
+{"wall":1175908,"kind":"event","tick":38031,"t":"player_hurt","dmg":5,"x":117.75000000000037,"y":36.649999999999984,"src":0}
+{"wall":1175908,"kind":"event","tick":38031,"t":"respawn","x":115.24166666666696,"y":27}
+{"wall":1184505,"kind":"event","tick":38649,"t":"player_hurt","dmg":5,"x":142.45277777777815,"y":27.604999999999993,"src":0}
+{"wall":1184505,"kind":"event","tick":38649,"t":"respawn","x":134.95277777777787,"y":27}
+{"wall":1184505,"kind":"hazard","tick":38649,"sim":644.3,"area":"market_awnings","from":[133.3,27],"to":[135,27],"hp":"39/54"}
+{"wall":1185915,"kind":"event","tick":38737,"t":"player_hurt","dmg":5,"x":146.8777777777783,"y":27.410000000000004,"src":0}
+{"wall":1185915,"kind":"event","tick":38737,"t":"respawn","x":136.97777777777793,"y":27}
+{"wall":1185915,"kind":"hazard","tick":38737,"sim":645.6,"area":"market_awnings","from":[135.2,27],"to":[137,27],"hp":"39/54"}
+{"wall":1187120,"kind":"event","tick":38795,"t":"respawn","x":136.97777777777793,"y":27}
+{"wall":1188089,"kind":"event","tick":38862,"t":"player_hurt","dmg":5,"x":146.65277777777828,"y":27.408499999999997,"src":0}
+{"wall":1188089,"kind":"event","tick":38862,"t":"respawn","x":136.97777777777793,"y":27}
+{"wall":1188089,"kind":"hazard","tick":38862,"sim":647.8,"area":"market_awnings","from":[138.6,27.8],"to":[137,27],"hp":"29/54"}
+{"wall":1189204,"kind":"event","tick":38920,"t":"respawn","x":136.97777777777793,"y":27}
+{"wall":1190804,"kind":"event","tick":38955,"t":"player_hurt","dmg":5,"x":141.8527777777781,"y":27.410000000000004,"src":0}
+{"wall":1190804,"kind":"event","tick":38955,"t":"respawn","x":139.90277777777803,"y":28}
+{"wall":1190804,"kind":"hazard","tick":38955,"sim":650.2,"area":"market_awnings","from":[137.8,27.2],"to":[139.9,28],"hp":"24/54"}
+{"wall":1190804,"kind":"event","tick":39011,"t":"respawn","x":139.90277777777803,"y":28}
+{"wall":1191750,"kind":"event","tick":39027,"t":"player_hurt","dmg":5,"x":141.9277777777781,"y":27.410000000000004,"src":0}
+{"wall":1191750,"kind":"event","tick":39027,"t":"respawn","x":139.90277777777803,"y":28}
+{"wall":1191750,"kind":"hazard","tick":39027,"sim":651.1,"area":"market_awnings","from":[146.7,28.1],"to":[139.9,28],"hp":"19/54"}
+{"wall":1191750,"kind":"event","tick":39049,"t":"respawn","x":139.90277777777803,"y":28}
+{"wall":1191750,"kind":"event","tick":39065,"t":"respawn","x":139.90277777777803,"y":28}
+{"wall":1192594,"kind":"event","tick":39081,"t":"respawn","x":139.90277777777803,"y":28}
+{"wall":1192594,"kind":"event","tick":39097,"t":"player_hurt","dmg":5,"x":141.9277777777781,"y":27.410000000000004,"src":0}
+{"wall":1192594,"kind":"event","tick":39097,"t":"respawn","x":139.90277777777803,"y":28}
+{"wall":1192594,"kind":"hazard","tick":39097,"sim":652,"area":"market_awnings","from":[140,28],"to":[139.9,28],"hp":"14/54"}
+{"wall":1192594,"kind":"event","tick":39119,"t":"respawn","x":139.90277777777803,"y":28}
+{"wall":1193576,"kind":"event","tick":39170,"t":"player_hurt","dmg":5,"x":147.1777777777783,"y":27.56625,"src":0}
+{"wall":1193576,"kind":"event","tick":39170,"t":"respawn","x":139.90277777777803,"y":28}
+{"wall":1193576,"kind":"hazard","tick":39170,"sim":652.9,"area":"market_awnings","from":[139.9,28],"to":[139.9,28],"hp":"9/54"}
+{"wall":1194989,"kind":"event","tick":39192,"t":"respawn","x":139.90277777777803,"y":28}
+{"wall":1194989,"kind":"event","tick":39242,"t":"player_hurt","dmg":5,"x":146.89722222222275,"y":27.410000000000004,"src":0}
+{"wall":1194989,"kind":"event","tick":39242,"t":"respawn","x":139.90277777777803,"y":28}
+{"wall":1194989,"kind":"hazard","tick":39242,"sim":654.1,"area":"market_awnings","from":[139.9,28],"to":[139.9,28],"hp":"4/54"}
+{"wall":1196243,"kind":"event","tick":39264,"t":"respawn","x":139.90277777777803,"y":28}
+{"wall":1196243,"kind":"event","tick":39311,"t":"player_hurt","dmg":5,"x":146.57777777777827,"y":27.461875,"src":0}
+{"wall":1196243,"kind":"player","tick":39311,"t":"death","id":1,"ref":"player","x":146.57777777777827,"y":27.461875}
+{"wall":1198629,"kind":"beat","beat":"death","note":"The spikes knocked you down in the Market Awnings. Go around the spikes, or dash over them.","shot":"052-death.png","tick":39327,"sim":655.5,"mode":"dead","area":"market_awnings","pos":[146.6,28.2],"hp":"0/54","fps":16.6,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1"}
+{"wall":1201042,"kind":"event","tick":39469,"t":"respawn","x":106.5,"y":27}
+{"wall":1203892,"kind":"event","tick":39680,"t":"player_hurt","dmg":5,"x":126.29666666666729,"y":36.69,"src":0}
+{"wall":1203892,"kind":"event","tick":39680,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1204752,"kind":"event","tick":39723,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1208595,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":1210481,"kind":"beat","beat":"periodic","note":"Open the chest in the Market Awnings to get the Spring Sneakers.","shot":"053-periodic.png","tick":39810,"sim":663.5,"mode":"playing","area":"market_awnings","pos":[115.9,27.4],"hp":"44/54","fps":15.7,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1"}
+{"wall":1210577,"kind":"event","tick":39760,"t":"player_hurt","dmg":5,"x":120.41111111111158,"y":36.649999999999984,"src":0}
+{"wall":1210577,"kind":"event","tick":39760,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1210577,"kind":"event","tick":39803,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1210577,"kind":"event","tick":39840,"t":"player_hurt","dmg":5,"x":116.88611111111143,"y":36.649999999999984,"src":0}
+{"wall":1210577,"kind":"event","tick":39840,"t":"respawn","x":115.31666666666698,"y":27}
+{"wall":1213604,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":1215640,"kind":"beat","beat":"stuck_1","note":"Open the chest in the Market Awnings to get the Spring Sneakers. | 95.5 tiles from the marker","shot":"054-stuck_1.png","tick":40014,"sim":666.9,"mode":"playing","area":"market_awnings","pos":[120.2,36.6],"hp":"39/54","fps":10.6,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1"}
+{"wall":1215640,"kind":"stuck","area":"market_awnings","pos":[119.4,34.6],"guide":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33},"dist":95.5,"quests":["main_route#2 Place the Letter on the Fruit Stall Mailbox in the Market Awnings. (0/1)"],"noRoute":false,"tried":["follow the guide marker"],"episode":1,"sim":666.8,"vehicle":"","recent":[{"tick":39124,"pos":[140.28,28],"keys":"KeyD","foe":"","to":[214.5,25.5],"next":null},{"tick":39182,"pos":[140.43,28],"keys":"KeyD","foe":"","to":[214.5,25.5],"next":null},{"tick":39259,"pos":[141.18,28],"keys":"KeyD","foe":"","to":[214.5,25.5],"next":null},{"tick":39555,"pos":[106.5,27],"keys":"","foe":"","to":[214.5,25.5],"next":null},{"tick":39633,"pos":[116.82,28],"keys":"KeyD","foe":"","to":[214.5,25.5],"next":null},{"tick":39712,"pos":[118.76,33],"keys":"KeyD","foe":"","to":[214.5,25.5],"next":null},{"tick":39762,"pos":[115.32,27],"keys":"KeyD","foe":"","to":[214.5,25.5],"next":null},{"tick":39969,"pos":[115.32,27],"keys":"","foe":"","to":[214.5,25.5],"next":null}],"shot":"054-stuck_1.png","tick":40009}
+{"wall":1218132,"kind":"event","tick":40016,"t":"player_hurt","dmg":5,"x":120.46666666666717,"y":36.649999999999984,"src":0}
+{"wall":1218132,"kind":"event","tick":40016,"t":"respawn","x":115.34444444444475,"y":27}
+{"wall":1218132,"kind":"hazard","tick":40016,"sim":671.6,"area":"market_awnings","from":[115.3,27],"to":[115.3,27],"hp":"34/54"}
+{"wall":1235076,"kind":"event","tick":41235,"t":"pickup","item":"stamp","n":1,"x":160.14915707336357,"y":25.579550048780437}
+{"wall":1236079,"kind":"event","tick":41314,"t":"checkpoint","x":172.5,"y":27}
+{"wall":1236079,"kind":"event","tick":41314,"t":"object","id":29,"ref":"market_awnings_checkpoint_o7","type":"checkpoint","state":"on","x":172.5,"y":26.5}
+{"wall":1238560,"kind":"event","tick":41389,"t":"checkpoint","x":179.5,"y":26}
+{"wall":1238560,"kind":"event","tick":41389,"t":"object","id":30,"ref":"cp_market","type":"checkpoint","state":"on","x":179.5,"y":25.5}
+{"wall":1246985,"kind":"beat","beat":"periodic","note":"Open the chest in the Market Awnings to get the Spring Sneakers.","shot":"055-periodic.png","tick":41655,"sim":694.3,"mode":"playing","area":"market_awnings","pos":[182.9,25],"hp":"54/54","fps":12.9,"renderer":"2d","guide":{"text":"Open the chest in the Market Awnings to get the Spring Sneakers.","how":"","why":"The Fruit Stall Mailbox needs the Spring Sneakers.","target":{"area":"market_awnings","x":214.5,"y":25.5,"label":"the chest","entity":33}},"stage":"main_route#2 0/1"}
+{"wall":1269575,"kind":"unstuck","after":["jump","back off","re-path"],"tick":42999}
+{"wall":1269762,"kind":"event","tick":42965,"t":"object","id":33,"ref":"market_awnings_chest_o10","type":"chest","state":"open","x":214.5,"y":25.5}
+{"wall":1269762,"kind":"event","tick":42965,"t":"ability","ability":"double_jump"}
+{"wall":1269762,"kind":"event","tick":42965,"t":"hint","about":"double_jump","text":"Press {jump} again in mid-air to jump a second time."}
+{"wall":1269762,"kind":"event","tick":42965,"t":"pickup","item":"spring_sneakers","n":1,"x":214.5,"y":26}
+{"wall":1274337,"kind":"beat","beat":"guide","note":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","shot":"056-guide.png","tick":43013,"sim":716.9,"mode":"playing","area":"market_awnings","pos":[215.8,26],"hp":"54/54","fps":10.6,"renderer":"2d","guide":{"text":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","how":"","why":"","target":{"area":"market_awnings","x":237.5,"y":25.5,"label":"the Fruit Stall Mailbox","entity":35}},"stage":"main_route#2 0/1"}
+{"wall":1274386,"kind":"trip","from":{"x":9.7,"y":30},"to":{"x":214.5,"y":25.5},"label":"the chest","routeTiles":205,"how":"on foot","sim":355.6,"rodeSec":0,"footSec":351.3,"crashes":0,"skids":0,"condition":"","reached":true,"tick":43140}
+{"wall":1284021,"kind":"beat","beat":"periodic","note":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","shot":"057-periodic.png","tick":43506,"sim":725.1,"mode":"playing","area":"market_awnings","pos":[216.3,27],"hp":"54/54","fps":14.3,"renderer":"2d","guide":{"text":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","how":"","why":"","target":{"area":"market_awnings","x":237.5,"y":25.5,"label":"the Fruit Stall Mailbox","entity":35}},"stage":"main_route#2 0/1"}
+{"wall":1316301,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":1318477,"kind":"beat","beat":"periodic","note":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","shot":"058-periodic.png","tick":45305,"sim":755.1,"mode":"playing","area":"market_awnings","pos":[239.7,26],"hp":"54/54","fps":19,"renderer":"2d","guide":{"text":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","how":"","why":"","target":{"area":"market_awnings","x":237.5,"y":25.5,"label":"the Fruit Stall Mailbox","entity":35}},"stage":"main_route#2 0/1"}
+{"wall":1349916,"kind":"beat","beat":"stuck_1","note":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings. | 1.3 tiles from the marker","shot":"059-stuck_1.png","tick":47054,"sim":784.2,"mode":"playing","area":"market_awnings","pos":[236.3,26],"hp":"54/54","fps":14,"renderer":"2d","guide":{"text":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","how":"","why":"","target":{"area":"market_awnings","x":237.5,"y":25.5,"label":"the Fruit Stall Mailbox","entity":35}},"stage":"main_route#2 0/1"}
+{"wall":1349916,"kind":"stuck","area":"market_awnings","pos":[236.3,26],"guide":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","how":"","why":"","target":{"area":"market_awnings","x":237.5,"y":25.5,"label":"the Fruit Stall Mailbox","entity":35},"dist":1.3,"quests":["main_route#2 Place the Letter on the Fruit Stall Mailbox in the Market Awnings. (0/1)"],"noRoute":false,"tried":["follow the guide marker"],"episode":1,"sim":784.1,"vehicle":"","recent":[{"tick":46603,"pos":[236.35,26],"keys":"KeyA","foe":"","to":[237.5,25.5],"next":null},{"tick":46661,"pos":[239.65,26],"keys":"KeyD","foe":"","to":[237.5,25.5],"next":null},{"tick":46724,"pos":[236.35,26],"keys":"KeyA","foe":"","to":[237.5,25.5],"next":null},{"tick":46782,"pos":[239.65,26],"keys":"KeyD","foe":"","to":[237.5,25.5],"next":null},{"tick":46827,"pos":[236.35,26],"keys":"KeyA","foe":"","to":[237.5,25.5],"next":null},{"tick":46880,"pos":[239.65,26],"keys":"KeyD","foe":"","to":[237.5,25.5],"next":null},{"tick":46942,"pos":[236.35,26],"keys":"KeyA","foe":"","to":[237.5,25.5],"next":null},{"tick":47003,"pos":[239.65,26],"keys":"KeyD","foe":"","to":[237.5,25.5],"next":null}],"shot":"059-stuck_1.png","tick":47049}
+{"wall":1355993,"kind":"beat","beat":"periodic","note":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","shot":"060-periodic.png","tick":47289,"sim":788.1,"mode":"playing","area":"market_awnings","pos":[239.7,26],"hp":"54/54","fps":9.3,"renderer":"2d","guide":{"text":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","how":"","why":"","target":{"area":"market_awnings","x":237.5,"y":25.5,"label":"the Fruit Stall Mailbox","entity":35}},"stage":"main_route#2 0/1"}
+{"wall":1387549,"kind":"beat","beat":"periodic","note":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","shot":"061-periodic.png","tick":49137,"sim":819,"mode":"playing","area":"market_awnings","pos":[236.3,26],"hp":"54/54","fps":18.9,"renderer":"2d","guide":{"text":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","how":"","why":"","target":{"area":"market_awnings","x":237.5,"y":25.5,"label":"the Fruit Stall Mailbox","entity":35}},"stage":"main_route#2 0/1"}
+{"wall":1393271,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":1395080,"kind":"beat","beat":"stuck_2","note":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings. | 2.2 tiles from the marker","shot":"062-stuck_2.png","tick":49457,"sim":824.3,"mode":"playing","area":"market_awnings","pos":[239.7,26],"hp":"54/54","fps":19.4,"renderer":"2d","guide":{"text":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","how":"","why":"","target":{"area":"market_awnings","x":237.5,"y":25.5,"label":"the Fruit Stall Mailbox","entity":35}},"stage":"main_route#2 0/1"}
+{"wall":1395080,"kind":"stuck","area":"market_awnings","pos":[239.7,26],"guide":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","how":"","why":"","target":{"area":"market_awnings","x":237.5,"y":25.5,"label":"the Fruit Stall Mailbox","entity":35},"dist":2.2,"quests":["main_route#2 Place the Letter on the Fruit Stall Mailbox in the Market Awnings. (0/1)"],"noRoute":false,"tried":["follow the guide marker","jump","back off","re-path"],"episode":2,"sim":824.3,"vehicle":"","recent":[{"tick":48976,"pos":[239.65,26],"keys":"KeyD","foe":"","to":[237.5,25.5],"next":null},{"tick":49027,"pos":[236.35,26],"keys":"KeyA","foe":"","to":[237.5,25.5],"next":null},{"tick":49086,"pos":[239.65,26],"keys":"KeyD","foe":"","to":[237.5,25.5],"next":null},{"tick":49233,"pos":[236.35,26],"keys":"","foe":"","to":[237.5,25.5],"next":null},{"tick":49282,"pos":[239.65,26],"keys":"KeyD","foe":"","to":[237.5,25.5],"next":null},{"tick":49326,"pos":[236.35,26],"keys":"KeyA","foe":"","to":[237.5,25.5],"next":null},{"tick":49376,"pos":[239.65,26],"keys":"KeyD","foe":"","to":[237.5,25.5],"next":null},{"tick":49419,"pos":[236.35,26],"keys":"KeyA","foe":"","to":[237.5,25.5],"next":null}],"shot":"062-stuck_2.png","tick":49455}
+{"wall":1421428,"kind":"beat","beat":"periodic","note":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","shot":"063-periodic.png","tick":50952,"sim":849.2,"mode":"playing","area":"market_awnings","pos":[239.7,26],"hp":"54/54","fps":22.8,"renderer":"2d","guide":{"text":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","how":"","why":"","target":{"area":"market_awnings","x":237.5,"y":25.5,"label":"the Fruit Stall Mailbox","entity":35}},"stage":"main_route#2 0/1"}
+{"wall":1438463,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":1440190,"kind":"beat","beat":"stuck_3","note":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings. | 1.3 tiles from the marker","shot":"064-stuck_3.png","tick":51887,"sim":864.8,"mode":"playing","area":"market_awnings","pos":[236.3,26],"hp":"54/54","fps":14.1,"renderer":"2d","guide":{"text":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","how":"","why":"","target":{"area":"market_awnings","x":237.5,"y":25.5,"label":"the Fruit Stall Mailbox","entity":35}},"stage":"main_route#2 0/1"}
+{"wall":1440191,"kind":"stuck","area":"market_awnings","pos":[236.3,26],"guide":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","how":"","why":"","target":{"area":"market_awnings","x":237.5,"y":25.5,"label":"the Fruit Stall Mailbox","entity":35},"dist":1.3,"quests":["main_route#2 Place the Letter on the Fruit Stall Mailbox in the Market Awnings. (0/1)"],"noRoute":false,"tried":["follow the guide marker","jump","back off","re-path","wander and come back"],"episode":3,"sim":864.7,"vehicle":"","recent":[{"tick":51437,"pos":[236.35,26],"keys":"KeyA","foe":"","to":[237.5,25.5],"next":null},{"tick":51485,"pos":[239.65,26],"keys":"KeyD","foe":"","to":[237.5,25.5],"next":null},{"tick":51559,"pos":[236.35,26],"keys":"KeyA","foe":"","to":[237.5,25.5],"next":null},{"tick":51611,"pos":[239.65,26],"keys":"KeyD","foe":"","to":[237.5,25.5],"next":null},{"tick":51666,"pos":[236.35,26],"keys":"KeyA","foe":"","to":[237.5,25.5],"next":null},{"tick":51730,"pos":[239.65,26],"keys":"KeyD","foe":"","to":[237.5,25.5],"next":null},{"tick":51789,"pos":[236.35,26],"keys":"KeyA","foe":"","to":[237.5,25.5],"next":null},{"tick":51844,"pos":[239.65,26],"keys":"KeyD","foe":"","to":[237.5,25.5],"next":null}],"shot":"064-stuck_3.png","tick":51884}
+{"wall":1440191,"kind":"beat","beat":"gave_up","note":"stuck at \"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.\" after 3 tries; --mode tour jumps ahead","shot":"","tick":51884,"sim":864.7,"mode":"playing","area":"market_awnings","pos":[236.3,26],"hp":"54/54","fps":14.1,"renderer":"2d","guide":{"text":"Place the Letter on the Fruit Stall Mailbox in the Market Awnings.","how":"","why":"","target":{"area":"market_awnings","x":237.5,"y":25.5,"label":"the Fruit Stall Mailbox","entity":35}},"stage":"main_route#2 0/1"}

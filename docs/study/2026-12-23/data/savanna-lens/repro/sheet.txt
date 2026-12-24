@@ -1,0 +1,36 @@
+preselected: {
+  genre: 'city_sandbox',
+  camera: 'chase',
+  size: 'M',
+  progression: 'collection',
+  length: 'standard',
+  difficulty: 'relaxed',
+  narrative: 'some',
+  tone: 'cozy',
+  notes: '',
+  features: 'interiors,secrets,bystanders,companions,animals'
+}
+nothing sent -> {
+  genre: 'city_sandbox',
+  camera: '(none: overhead)',
+  size: 'M',
+  features: []
+}
+every preselected answer sent back -> {
+  genre: 'city_sandbox',
+  camera: '(none: overhead)',
+  size: 'M',
+  features: []
+}
+the study's answers (camera=chase, features sent) -> {
+  genre: 'city_sandbox',
+  camera: '(none: overhead)',
+  size: 'M',
+  features: [ 'animals', 'bystanders', 'secrets' ]
+}
+genre=open_adventure -> {
+  genre: 'open_adventure',
+  camera: 'chase',
+  size: 'M',
+  features: [ 'interiors', 'secrets', 'bystanders', 'companions', 'animals' ]
+}

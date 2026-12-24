@@ -1,5 +1,7 @@
 # Rooftop Post (`rooftop-post`, round F): the build failed, there is no game
 
+This page has two parts: the first attempt on the live site, which failed, and the [second attempt](#second-attempt-rooftop-express-rooftop-post-on-the-fixed-code) on the fixed code, which made a game.
+
 | | |
 |---|---|
 | Play page | none (nothing was published) |
@@ -108,3 +110,107 @@ The sheet guessed no fighting, stages and new moves from the prompt. The plan is
 | Real player: sim minutes played | 0 |
 | Failed requests while making it | 14 polls answered 403 |
 | Issues: blocker / major / minor / polish | 1 / 2 / 2 / 0 |
+
+---
+
+# Second attempt: Rooftop Express (`rooftop-post`, on the fixed code)
+
+The same prompt and answers, made on 24 December by the real pipeline in the `pipeline-smoke` workflow with the round's fixes in. There is no play page, and no new pictures were drawn.
+
+| | |
+|---|---|
+| Bundle | `bundles/rooftop-post.json` |
+| Seed / versions | 9153 (the first world, 1234, could not be finished) / generator 3, simulation 4 |
+| Kind | side view, 2D, five streets, no fighting, tough |
+| Cost | $0.73 (214,280 tokens in, 19,680 out, 0 images) |
+
+**This time the game is built, and it can be won.** It is a small, working parkour game with the right shape: five streets, five deliveries, a move on each street, the clock tower last. Its words and its first street let it down.
+
+## What the creator was told
+
+1. "You asked for no fighting: the Nosy Gull and four other creatures that could hurt you were taken out." True, though they are still in the text (11).
+2. "You wrote "before the post office closes"; the game has no time limit." True, and good to say.
+3. "Not checked by the build: "Each new move opens the next street through an ability gate"." It is true: every way out needs its move. One door on Harbor Roofs can be passed without the dash, but the exit behind it stays shut.
+4. The notice about moves is not in the workflow's record. For this prompt the code gives "Missing in a game seen from the side: sprint, slide and swing", with the closest ones (`repro/notice.ts`).
+
+Not told: the first street is a village.
+
+## Asked against made
+
+| Asked | In the game |
+|---|---|
+| Rooftops of a sunny seaside city | the first street is a country garden (07); the second looks right |
+| Bike messenger whose bike was stolen | in the text; the picture is a hiker in a straw hat |
+| Sprint, wall jump, slide, swing | wall jump; dash, double jump and glide for the rest |
+| Five letters | five deliveries, but "1 Letters" in the title, the intro and Pim's lines (06), and 20 in the bag (08) |
+| Before the post office closes | no clock, and said so |
+| No fighting | yes |
+| A new move on each street | yes, from a chest just before the mailbox that should pay it (08) |
+| Last delivery at the clock tower | yes |
+| Quick (5 to 8 minutes), tough | 4:50 for the bots; not tough for them: no knockdown at any skill |
+
+## Playthrough
+
+**Bots.** Nine runs of nine won (three skills, seeds 9153, 1 and 2) in 4:50 to 5:10, 15 to 20 of 54 health lost, no knockdowns.
+
+**Real player, from the title.** 867 simulated seconds at about 10 frames a second. It delivered the first letter, crossed to the Market Awnings, finished the stamp errand and stopped beside the second mailbox. "E: Use Fruit Stall Mailbox" was on the screen, and the script ran from wall to wall without pressing it. One press delivers the letter (`repro/fruit.ts`), so a person would go on. It fell 51 times and was knocked down 6 times, mostly in three pits. The bots lose nothing there, so I read this as the script's late jumps, not as a fault.
+
+**Real player, from saved states of the bot's run.** Lighthouse Pier: played to its end, key, mailbox and exit, then into the Clock Tower. Laundry Lanes and the Clock Tower: the script could not climb the thin platforms and was moved ahead, so nobody has climbed them in the browser. From a state made beside the Bell Mailbox: the last letter, "VICTORY, All 5 Letters are delivered before the bell".
+
+So the ending was seen in the real player, but not reached by play.
+
+## Do the fixes of this round hold?
+
+| Issue | Here |
+|---|---|
+| #291 hero without moves crashes the test player | holds: built and won |
+| #292 bounce pad traps the test player | no softlock in nine runs; whether a pad is on the route was not looked at |
+| #293 a crash told as "too hard" | nothing crashed, so not tested |
+| #294 slide and swing swapped silently | holds in the code (the notice above) and in the text, which promises neither |
+| #302 one number in every text | **makes it worse here**: five became "1" everywhere (06) |
+| #307 one copy of a key item | does not reach side-view games (08) |
+| #317 the place matches the words | not on the first street (07) |
+| #322 creatures taken out stay in the text | still open, seen again (11) |
+
+## Issues
+
+Full text: `issues/rooftop-post.json`. Numbers 01 to 05 are the first attempt's (#291 to #295; their full text is in `issues-f.json`).
+
+| Id | Severity | Area | What | Known as |
+|---|---|---|---|---|
+| rooftop-post-06 | major | pipeline | "deliver 1 Letters": five deliveries read as one | #302 |
+| rooftop-post-07 | minor | pipeline | Harbor Roofs is a country garden; mailboxes are altars | #317 |
+| rooftop-post-08 | major | pipeline | Letters handed out four times, moves in chests before their mailbox | #307 |
+| rooftop-post-09 | minor | sim | "The Bakery Mailbox needs the Quick Laces", which it gives | new |
+| rooftop-post-10 | minor | pipeline | Postmaster Pim has a blue face | new |
+| rooftop-post-11 | minor | pipeline | Gulls and Sock Puffs that are not there | #322 |
+| rooftop-post-12 | minor | runtime | The backdrop ends and a flat slab fills the lower quarter | new |
+
+![title](img/rooftop-post-04-title-one-letters.webp)
+![first frame](img/rooftop-post-05-first-frame-garden.webp)
+![Pim and the guide](img/rooftop-post-06-blue-pim-needs-laces.webp)
+![the mailbox beside a mailbox](img/rooftop-post-07-mailbox-stone-altar.webp)
+![the Clock Tower](img/rooftop-post-08-tower-flat-floor.webp)
+
+Seen again, no new issue: the stamp counter reads 7/5, later 27/5 (#284); spikes at the bottom of a pit are below the screen (#283); the Quick Laces are drawn as an orange (#55).
+
+## What worked well
+
+- The guide always names the next step, the place and the way out.
+- Market Awnings and the Clock Tower are handsome: chimneys, tiled roofs, and dusk by the last street.
+- Each new move is taught by one obstacle right after it is found, and the pit there really needs it (7 tiles against a jump of 6.4).
+
+## Numbers
+
+| Measure | Value |
+|---|---|
+| Bot: finished at low / mid / high | yes / yes / yes |
+| Bot: minutes to finish (mid) | 4:50 |
+| Real player: simulated minutes from the title, share reached | 14:27; 2 of 7 steps |
+| Console errors / failed requests / HUD findings | 0 / 0 / 0 |
+| New or repeated issues: blocker / major / minor / polish | 0 / 2 / 5 / 0 |
+
+## Not checked
+
+- The site's own pages for this game, phone size, sound.
+- New pictures: none are drawn in the workflow.

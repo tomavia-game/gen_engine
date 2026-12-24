@@ -1,0 +1,20 @@
+== shipped: lost 701.2s
+195.2s x99.0 y39.0 ladder 94:0-0 94:2-38 | door solid true | exits [["to_hydroponics_deck",{"x":109,"y":35,"w":1,"h":4}],["to_cargo_shaft",{"x":93,"y":0,"w":3,"h":1}]] | goal 94.5,0.5 exit=true | route [] | unreachable | idle
+195.2s x99.0 y39.0 ladder 94:0-0 94:2-38 | door solid true | exits [["to_hydroponics_deck",{"x":109,"y":35,"w":1,"h":4}],["to_cargo_shaft",{"x":93,"y":0,"w":3,"h":1}]] | goal 51.5,39.0 exit=false | route [27] | move | idle
+195.2s x99.0 y39.0 ladder 94:0-0 94:2-38 | door solid true | exits [["to_hydroponics_deck",{"x":109,"y":35,"w":1,"h":4}],["to_cargo_shaft",{"x":93,"y":0,"w":3,"h":1}]] | goal 51.5,39.0 exit=false | route [27] | move | move
+200.9s x53.2 y39.0 ladder 94:0-38 | door solid true | exits [["to_hydroponics_deck",{"x":109,"y":35,"w":1,"h":4}],["to_cargo_shaft",{"x":93,"y":0,"w":3,"h":1}]] | goal 94.5,0.5 exit=true | route [28] | move | move
+201.0s x53.1 y39.0 ladder 94:0-38 | door solid true | exits [["to_hydroponics_deck",{"x":109,"y":35,"w":1,"h":4}],["to_cargo_shaft",{"x":93,"y":0,"w":3,"h":1}]] | goal 94.5,0.5 exit=true | route [28] | move | idle
+201.0s x53.1 y39.0 ladder 94:0-38 | door solid true | exits [["to_hydroponics_deck",{"x":109,"y":35,"w":1,"h":4}],["to_cargo_shaft",{"x":93,"y":0,"w":3,"h":1}]] | goal 94.5,0.5 exit=true | route [28] | move | move
+206.3s x94.5 y38.9 ladder 94:0-38 | door solid true | exits [["to_hydroponics_deck",{"x":109,"y":35,"w":1,"h":4}],["to_cargo_shaft",{"x":93,"y":0,"w":3,"h":1}]] | goal 94.5,0.5 exit=true | route [28] | move | climb
+211.4s x94.5 y15.8 ladder 94:0-38 | door solid true | exits [["to_hydroponics_deck",{"x":109,"y":35,"w":1,"h":4}],["to_cargo_shaft",{"x":93,"y":0,"w":3,"h":1}]] | goal 97.1,10.2 exit=false | route [28] | move | climb
+211.4s x94.5 y15.6 ladder 94:0-38 | door solid true | exits [["to_hydroponics_deck",{"x":109,"y":35,"w":1,"h":4}],["to_cargo_shaft",{"x":93,"y":0,"w":3,"h":1}]] | goal 97.0,10.2 exit=false | route [28] | move | climb
+== test player's numbers: won 552.4s
+188.4s x99.0 y39.0 ladder 94:0-0 94:2-38 | door solid true | exits [["to_hydroponics_deck",{"x":109,"y":35,"w":1,"h":4}],["to_cargo_shaft",{"x":93,"y":0,"w":3,"h":1}]] | goal 94.5,0.5 exit=true | route [] | unreachable | idle
+188.4s x99.0 y39.0 ladder 94:0-0 94:2-38 | door solid true | exits [["to_hydroponics_deck",{"x":109,"y":35,"w":1,"h":4}],["to_cargo_shaft",{"x":93,"y":0,"w":3,"h":1}]] | goal 51.5,39.0 exit=false | route [27] | move | idle
+188.5s x99.0 y39.0 ladder 94:0-0 94:2-38 | door solid true | exits [["to_hydroponics_deck",{"x":109,"y":35,"w":1,"h":4}],["to_cargo_shaft",{"x":93,"y":0,"w":3,"h":1}]] | goal 51.5,39.0 exit=false | route [27] | move | move
+194.2s x53.2 y39.0 ladder 94:0-38 | door solid true | exits [["to_hydroponics_deck",{"x":109,"y":35,"w":1,"h":4}],["to_cargo_shaft",{"x":93,"y":0,"w":3,"h":1}]] | goal 94.5,0.5 exit=true | route [28] | move | move
+194.3s x53.1 y39.0 ladder 94:0-38 | door solid true | exits [["to_hydroponics_deck",{"x":109,"y":35,"w":1,"h":4}],["to_cargo_shaft",{"x":93,"y":0,"w":3,"h":1}]] | goal 94.5,0.5 exit=true | route [28] | move | idle
+194.3s x53.1 y39.0 ladder 94:0-38 | door solid true | exits [["to_hydroponics_deck",{"x":109,"y":35,"w":1,"h":4}],["to_cargo_shaft",{"x":93,"y":0,"w":3,"h":1}]] | goal 94.5,0.5 exit=true | route [28] | move | move
+199.5s x94.5 y38.9 ladder 94:0-38 | door solid true | exits [["to_hydroponics_deck",{"x":109,"y":35,"w":1,"h":4}],["to_cargo_shaft",{"x":93,"y":0,"w":3,"h":1}]] | goal 94.5,0.5 exit=true | route [28] | move | climb
+204.6s x94.5 y16.1 ladder 94:0-38 | door solid true | exits [["to_hydroponics_deck",{"x":109,"y":35,"w":1,"h":4}],["to_cargo_shaft",{"x":93,"y":0,"w":3,"h":1}]] | goal 96.9,10.4 exit=false | route [28] | move | climb
+204.6s x94.5 y16.0 ladder 94:0-38 | door solid true | exits [["to_hydroponics_deck",{"x":109,"y":35,"w":1,"h":4}],["to_cargo_shaft",{"x":93,"y":0,"w":3,"h":1}]] | goal 96.8,10.5 exit=false | route [28] | move | climb

@@ -1,0 +1,935 @@
+{"wall":1907,"kind":"console-warning","text":"[.WebGL-0x3a940037fa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":3173,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":0}
+{"wall":3361,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3363,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3365,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3366,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3369,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3369,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3370,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3370,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3370,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3371,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3371,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3371,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3371,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3371,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3375,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3375,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3375,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3380,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3380,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3380,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3380,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3382,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3383,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3383,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3388,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3388,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3388,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":6084,"kind":"console-warning","text":"[.WebGL-0x3a940037fa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":6093,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":6094,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":6098,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":6098,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":6098,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":6098,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":6353,"kind":"console-warning","text":"[.WebGL-0x3a940037fa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":6601,"kind":"console-warning","text":"[.WebGL-0x3a940037fa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)","tick":10}
+{"wall":12207,"kind":"beat","beat":"page","note":"gen_engine player","shot":"001-page.png","tick":10,"sim":0.2,"mode":"title","area":"heart_chamber","pos":[37,66.5],"hp":"100/100","fps":3.5,"renderer":"2d","guide":null,"stage":""}
+{"wall":13002,"kind":"top","source":"player","game":null,"changed":{"ArrowUp":"KeyW","ArrowDown":"KeyS","ArrowLeft":"KeyA","ArrowRight":"KeyD","KeyQ":"KeyL","ShiftRight":"ShiftLeft","@exit":"KeyE","@handbrake":"ShiftLeft","@horn":"Space"}}
+{"wall":20443,"kind":"beat","beat":"title","note":"HEART GUARD | Dodge germ hordes in a beating heart while your antibodies fire on their own. | YOUR GOAL | Defeat the Fever Virus in Fever Core. | Press | Enter | to begin","shot":"002-title.png","tick":240,"sim":4,"mode":"title","area":"heart_chamber","pos":[37,66.5],"hp":"100/100","fps":7.4,"renderer":"2d","guide":null,"stage":""}
+{"wall":26016,"kind":"beat","beat":"intro_1","note":"First step: survive until the end. You start in Heart Chamber, where the germs pour in. | Press | Enter | to continue | SKIP | Esc","shot":"003-intro_1.png","tick":375,"sim":6.3,"mode":"intro","area":"heart_chamber","pos":[37,66.5],"hp":"100/100","fps":4.4,"renderer":"2d","guide":null,"stage":""}
+{"wall":30989,"kind":"beat","beat":"intro_2","note":"Each heartbeat heals you a little and sends in more Flu Swarms. | Press | Enter | to start | SKIP | Esc","shot":"004-intro_2.png","tick":504,"sim":8.4,"mode":"intro","area":"heart_chamber","pos":[37,66.5],"hp":"100/100","fps":3.6,"renderer":"2d","guide":null,"stage":""}
+{"wall":39460,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":45082,"kind":"beat","beat":"briefing","note":"the arena | 35 m | 100/100 | LV 1 | PROTECT THE HEART | Survive 10 waves in the Heart Chamber (0 of 10). | 0/10 | H | Use | WASD | to walk. | YOUR GOAL | Defeat the Fever Virus in Fever Core. | FIRST | Survive 10 waves in the Heart Chamber (0 of 10). | Enter | close · | H | what now?","shot":"005-briefing.png","tick":654,"sim":10.9,"mode":"playing","area":"heart_chamber","pos":[37,66.5],"hp":"100/100","fps":5.2,"renderer":"2d","guide":{"text":"Survive 10 waves in the Heart Chamber (0 of 10).","how":"","why":"","target":{"area":"heart_chamber","x":37.5,"y":30.5,"label":"the arena"}},"stage":"guard_the_heart#0 0/10"}
+{"wall":55470,"kind":"beat","beat":"first_play","note":"Survive 10 waves in the Heart Chamber (0 of 10).","shot":"006-first_play.png","tick":848,"sim":14.1,"mode":"playing","area":"heart_chamber","pos":[37,66.5],"hp":"100/100","fps":3.8,"renderer":"2d","guide":{"text":"Survive 10 waves in the Heart Chamber (0 of 10).","how":"","why":"","target":{"area":"heart_chamber","x":37.5,"y":30.5,"label":"the arena"}},"stage":"guard_the_heart#0 0/10"}
+{"wall":56495,"kind":"event","tick":1,"t":"object","id":12,"ref":"heart_chamber_door_o7","type":"door","state":"open","x":37.5,"y":56.5}
+{"wall":56495,"kind":"event","tick":1,"t":"object","id":14,"ref":"heart_chamber_door_o8","type":"door","state":"open","x":37.5,"y":4.5}
+{"wall":56495,"kind":"event","tick":336,"t":"dialogue","state":"open","id":"intro"}
+{"wall":56495,"kind":"event","tick":595,"t":"quest","quest":"guard_the_heart","state":"started","text":"Survive 10 waves in the Heart Chamber (0 of 10)."}
+{"wall":56495,"kind":"event","tick":595,"t":"banner","text":"Heart Chamber","sub":"Heart Chamber: germs pour from the Vein Mouths. Survive 10 waves."}
+{"wall":56495,"kind":"event","tick":595,"t":"hint","about":"move","text":"Use {move} to walk."}
+{"wall":56495,"kind":"event","tick":595,"t":"hint","about":"attack","text":"The Antibody Shot fires at the nearest enemy on its own."}
+{"wall":56495,"kind":"event","tick":734,"t":"hit","target":5,"source":1,"dmg":12,"x":39.004885309261695,"y":65.35435125185046,"crit":false,"element":"none","killed":true}
+{"wall":56495,"kind":"enemy","tick":734,"t":"death","id":5,"ref":"plaque_brute","x":39.004885309261695,"y":65.35435125185046}
+{"wall":56495,"kind":"event","tick":846,"t":"hit","target":7,"source":1,"dmg":12,"x":41.434656350517855,"y":59.3,"crit":false,"element":"none","killed":true}
+{"wall":56495,"kind":"enemy","tick":846,"t":"death","id":7,"ref":"rod_germ","x":41.434656350517855,"y":59.3}
+{"wall":62250,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":68324,"kind":"beat","beat":"quest_started","note":"guard_the_heart: Survive 10 waves in the Heart Chamber (0 of 10).","shot":"007-quest_started.png","tick":1055,"sim":17.6,"mode":"playing","area":"heart_chamber","pos":[37,66.5],"hp":"100/100","fps":6.2,"renderer":"2d","guide":{"text":"Survive 10 waves in the Heart Chamber (0 of 10).","how":"","why":"","target":{"area":"heart_chamber","x":37.5,"y":30.5,"label":"the arena"}},"stage":"guard_the_heart#0 0/10"}
+{"wall":70141,"kind":"event","tick":1107,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":70141,"kind":"event","tick":1144,"t":"hit","target":27,"source":1,"dmg":12,"x":37.47405034177551,"y":64.62353061960076,"crit":false,"element":"none","killed":true}
+{"wall":70141,"kind":"enemy","tick":1144,"t":"death","id":27,"ref":"flu_swarm","x":37.47405034177551,"y":64.62353061960076}
+{"wall":70141,"kind":"event","tick":1168,"t":"hit","target":26,"source":1,"dmg":12,"x":37.743783877200954,"y":65.44617549642822,"crit":false,"element":"none","killed":true}
+{"wall":70141,"kind":"enemy","tick":1168,"t":"death","id":26,"ref":"flu_swarm","x":37.743783877200954,"y":65.44617549642822}
+{"wall":70141,"kind":"event","tick":1195,"t":"hit","target":28,"source":1,"dmg":12,"x":36.82054276688323,"y":65.90398468872033,"crit":false,"element":"none","killed":true}
+{"wall":70141,"kind":"enemy","tick":1195,"t":"death","id":28,"ref":"flu_swarm","x":36.82054276688323,"y":65.90398468872033}
+{"wall":70141,"kind":"event","tick":1218,"t":"player_hurt","dmg":4,"x":37,"y":66.5,"src":30}
+{"wall":70141,"kind":"event","tick":1229,"t":"hit","target":31,"source":1,"dmg":12,"x":37.117016225035975,"y":65.58068498632204,"crit":false,"element":"none","killed":true}
+{"wall":70141,"kind":"enemy","tick":1229,"t":"death","id":31,"ref":"flu_swarm","x":37.117016225035975,"y":65.58068498632204}
+{"wall":70142,"kind":"event","tick":1257,"t":"hit","target":30,"source":1,"dmg":12,"x":37.35531002957306,"y":67.01199058356292,"crit":false,"element":"none","killed":true}
+{"wall":70142,"kind":"enemy","tick":1257,"t":"death","id":30,"ref":"flu_swarm","x":37.35531002957306,"y":67.01199058356292}
+{"wall":70142,"kind":"event","tick":1257,"t":"levelup","level":2}
+{"wall":75298,"kind":"beat","beat":"levelup","note":"level 2: plasma_vigor, quick_learner, fast_fire","shot":"008-levelup.png","tick":1285,"sim":21.4,"mode":"levelup","area":"heart_chamber","pos":[37.9,67.8],"hp":"96/100","fps":7.2,"renderer":"2d","guide":{"text":"Survive 10 waves in the Heart Chamber (0 of 10).","how":"","why":"","target":{"area":"heart_chamber","x":37.5,"y":30.5,"label":"the arena"}},"stage":"guard_the_heart#0 0/10"}
+{"wall":77789,"kind":"event","tick":1391,"t":"upgrade","id":"plasma_vigor"}
+{"wall":77789,"kind":"event","tick":1418,"t":"hit","target":29,"source":1,"dmg":12,"x":37.545035890889714,"y":67.5241318992609,"crit":false,"element":"none","killed":true}
+{"wall":77789,"kind":"enemy","tick":1418,"t":"death","id":29,"ref":"flu_swarm","x":37.545035890889714,"y":67.5241318992609}
+{"wall":87023,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":90222,"kind":"beat","beat":"what_now","note":"the arena | 35 m | 116/120 | LV 2 | Upgrade: Plasma Vigor | PROTECT THE HEART | Survive 10 waves in the Heart Chamber (0 of 10). | 0/10 | H | WHAT NOW? | H | or | Esc | back to the game | YOUR GOAL | Defeat the Fever Virus in Fever Core. | NEXT | Survive 10 waves in the Heart Chamber (0 of 10). | KEYBOARD AND MOUSE | Move | WASD | Arrows | Interact | E | Pause | Esc | BACK TO THE GAME","shot":"009-what_now.png","tick":1455,"sim":24.3,"mode":"playing","area":"heart_chamber","pos":[38,67.9],"hp":"116/120","fps":7.1,"renderer":"2d","guide":{"text":"Survive 10 waves in the Heart Chamber (0 of 10).","how":"","why":"","target":{"area":"heart_chamber","x":37.5,"y":30.5,"label":"the arena"}},"stage":"guard_the_heart#0 0/10"}
+{"wall":92447,"kind":"event","tick":1530,"t":"upgrade","id":"plasma_vigor"}
+{"wall":92447,"kind":"event","tick":1530,"t":"pickup","item":"plasma_boost","n":1,"x":38.89907041035245,"y":65.90670999084391}
+{"wall":92447,"kind":"event","tick":1530,"t":"pickup","item":"oxygen_bubble","n":1,"x":38.89907041035245,"y":65.90670999084391}
+{"wall":92447,"kind":"event","tick":1543,"t":"hint","about":"interact","text":"Press {interact} to talk to Captain Tess."}
+{"wall":96896,"kind":"event","tick":1756,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":96896,"kind":"event","tick":1775,"t":"object","id":12,"ref":"heart_chamber_door_o7","type":"door","state":"close","x":37.5,"y":56.5}
+{"wall":96896,"kind":"event","tick":1775,"t":"object","id":14,"ref":"heart_chamber_door_o8","type":"door","state":"close","x":37.5,"y":4.5}
+{"wall":101248,"kind":"beat","beat":"guide","note":"Clear the room: the doors open when every enemy is down.","shot":"010-guide.png","tick":1794,"sim":29.9,"mode":"playing","area":"heart_chamber","pos":[39.2,53.3],"hp":"140/140","fps":13.7,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":69.5,"y":20.5,"entity":13,"label":"Plaque Brute"}},"stage":"guard_the_heart#0 0/10"}
+{"wall":101921,"kind":"event","tick":1865,"t":"wave","n":1,"of":10,"state":"start"}
+{"wall":103550,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":104991,"kind":"beat","beat":"wave_1_of_10","note":"","shot":"011-wave_1_of_10.png","tick":1972,"sim":32.9,"mode":"playing","area":"heart_chamber","pos":[38.1,50.8],"hp":"140/140","fps":6.3,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":32.27311346642593,"y":44.60901598204485,"entity":48,"label":"Pop Germ"}},"stage":"guard_the_heart#0 0/10"}
+{"wall":105611,"kind":"event","tick":2012,"t":"hit","target":48,"source":1,"dmg":12,"x":33.54196610076071,"y":46.0066970670639,"crit":false,"element":"none","killed":true}
+{"wall":105611,"kind":"enemy","tick":2012,"t":"death","id":48,"ref":"pop_germ","x":33.54196610076071,"y":46.0066970670639}
+{"wall":105611,"kind":"event","tick":2065,"t":"hit","target":46,"source":1,"dmg":12,"x":34.297488306995746,"y":45.92204806731377,"crit":false,"element":"none","killed":true}
+{"wall":105611,"kind":"enemy","tick":2065,"t":"death","id":46,"ref":"pop_germ","x":34.297488306995746,"y":45.92204806731377}
+{"wall":107023,"kind":"event","tick":2188,"t":"hit","target":45,"source":1,"dmg":12,"x":38.798234201172505,"y":40.67156855691774,"crit":false,"element":"none","killed":true}
+{"wall":107023,"kind":"enemy","tick":2188,"t":"death","id":45,"ref":"pop_germ","x":38.798234201172505,"y":40.67156855691774}
+{"wall":107867,"kind":"event","tick":2260,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":108633,"kind":"event","tick":2281,"t":"hit","target":47,"source":1,"dmg":12,"x":52.4405882640579,"y":36.341865993369915,"crit":false,"element":"none","killed":true}
+{"wall":108633,"kind":"enemy","tick":2281,"t":"death","id":47,"ref":"flu_swarm","x":52.4405882640579,"y":36.341865993369915}
+{"wall":108633,"kind":"event","tick":2304,"t":"hit","target":51,"source":1,"dmg":12,"x":52.70962753234826,"y":36.70376328209984,"crit":false,"element":"none","killed":true}
+{"wall":108633,"kind":"enemy","tick":2304,"t":"death","id":51,"ref":"flu_swarm","x":52.70962753234826,"y":36.70376328209984}
+{"wall":109452,"kind":"event","tick":2331,"t":"hit","target":52,"source":1,"dmg":12,"x":52.75700783137771,"y":37.2391612666041,"crit":false,"element":"none","killed":true}
+{"wall":109452,"kind":"enemy","tick":2331,"t":"death","id":52,"ref":"flu_swarm","x":52.75700783137771,"y":37.2391612666041}
+{"wall":112326,"kind":"event","tick":2467,"t":"hit","target":44,"source":1,"dmg":12,"x":51.380073250927715,"y":36.33728105848024,"crit":false,"element":"none","killed":true}
+{"wall":112326,"kind":"enemy","tick":2467,"t":"death","id":44,"ref":"pop_germ","x":51.380073250927715,"y":36.33728105848024}
+{"wall":112326,"kind":"event","tick":2486,"t":"hit","target":50,"source":1,"dmg":12,"x":54.268209166517806,"y":37.43623042404371,"crit":false,"element":"none","killed":true}
+{"wall":112326,"kind":"enemy","tick":2486,"t":"death","id":50,"ref":"flu_swarm","x":54.268209166517806,"y":37.43623042404371}
+{"wall":114283,"kind":"event","tick":2608,"t":"pickup","item":"oxygen_bubble","n":1,"x":52.06534071803483,"y":36.94607992798614}
+{"wall":117238,"kind":"event","tick":2766,"t":"hit","target":49,"source":1,"dmg":12,"x":56.73809281110407,"y":20.192087961722287,"crit":false,"element":"none","killed":true}
+{"wall":117238,"kind":"enemy","tick":2766,"t":"death","id":49,"ref":"flu_swarm","x":56.73809281110407,"y":20.192087961722287}
+{"wall":117238,"kind":"event","tick":2766,"t":"wave","n":1,"of":10,"state":"cleared"}
+{"wall":117238,"kind":"event","tick":2773,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":122798,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":122798,"kind":"beat","beat":"periodic","note":"Clear the room: the doors open when every enemy is down.","shot":"012-periodic.png","tick":2872,"sim":47.9,"mode":"playing","area":"heart_chamber","pos":[62,20.2],"hp":"140/140","fps":18,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":60.698165035127694,"y":14.02912970779684,"entity":55,"label":"Flu Swarm"}},"stage":"guard_the_heart#0 1/10"}
+{"wall":122906,"kind":"event","tick":2862,"t":"hit","target":54,"source":1,"dmg":12,"x":61.53165263614713,"y":14.149471320647992,"crit":false,"element":"none","killed":true}
+{"wall":122907,"kind":"enemy","tick":2862,"t":"death","id":54,"ref":"flu_swarm","x":61.53165263614713,"y":14.149471320647992}
+{"wall":122907,"kind":"event","tick":2882,"t":"hit","target":53,"source":1,"dmg":12,"x":61.643329295668316,"y":14.188088083972191,"crit":false,"element":"none","killed":true}
+{"wall":122907,"kind":"enemy","tick":2882,"t":"death","id":53,"ref":"flu_swarm","x":61.643329295668316,"y":14.188088083972191}
+{"wall":122907,"kind":"event","tick":2898,"t":"hit","target":55,"source":1,"dmg":12,"x":61.159622785477474,"y":15.287787438993965,"crit":false,"element":"none","killed":true}
+{"wall":122907,"kind":"enemy","tick":2898,"t":"death","id":55,"ref":"flu_swarm","x":61.159622785477474,"y":15.287787438993965}
+{"wall":122907,"kind":"event","tick":2904,"t":"object","id":12,"ref":"heart_chamber_door_o7","type":"door","state":"open","x":37.5,"y":56.5}
+{"wall":122907,"kind":"event","tick":2904,"t":"object","id":14,"ref":"heart_chamber_door_o8","type":"door","state":"open","x":37.5,"y":4.5}
+{"wall":122907,"kind":"event","tick":2970,"t":"wave","n":2,"of":10,"state":"start"}
+{"wall":122907,"kind":"event","tick":2972,"t":"object","id":12,"ref":"heart_chamber_door_o7","type":"door","state":"close","x":37.5,"y":56.5}
+{"wall":122907,"kind":"event","tick":2972,"t":"object","id":14,"ref":"heart_chamber_door_o8","type":"door","state":"close","x":37.5,"y":4.5}
+{"wall":124797,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":126942,"kind":"beat","beat":"wave_2_of_10","note":"","shot":"013-wave_2_of_10.png","tick":3020,"sim":50.3,"mode":"playing","area":"heart_chamber","pos":[62.3,19.3],"hp":"140/140","fps":4.8,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":67.09090715167953,"y":18.52280568744363,"entity":96,"label":"Flu Swarm"}},"stage":"guard_the_heart#0 1/10"}
+{"wall":128868,"kind":"event","tick":3029,"t":"hit","target":96,"source":1,"dmg":12,"x":66.78656505166634,"y":18.513537119649353,"crit":false,"element":"none","killed":true}
+{"wall":128868,"kind":"enemy","tick":3029,"t":"death","id":96,"ref":"flu_swarm","x":66.78656505166634,"y":18.513537119649353}
+{"wall":128868,"kind":"event","tick":3079,"t":"hit","target":110,"source":1,"dmg":12,"x":65.68331284933191,"y":19.090399417583946,"crit":false,"element":"none","killed":true}
+{"wall":128868,"kind":"enemy","tick":3079,"t":"death","id":110,"ref":"flu_swarm","x":65.68331284933191,"y":19.090399417583946}
+{"wall":128868,"kind":"event","tick":3101,"t":"hit","target":100,"source":1,"dmg":12,"x":64.33283820500685,"y":20.2153528455792,"crit":false,"element":"none","killed":true}
+{"wall":128868,"kind":"enemy","tick":3101,"t":"death","id":100,"ref":"pop_germ","x":64.33283820500685,"y":20.2153528455792}
+{"wall":128868,"kind":"event","tick":3101,"t":"levelup","level":3}
+{"wall":128868,"kind":"event","tick":3177,"t":"upgrade","id":"fast_fire"}
+{"wall":128868,"kind":"event","tick":3201,"t":"hit","target":111,"source":1,"dmg":12,"x":63.55110860195958,"y":19.06861315128733,"crit":false,"element":"none","killed":true}
+{"wall":128868,"kind":"enemy","tick":3201,"t":"death","id":111,"ref":"flu_swarm","x":63.55110860195958,"y":19.06861315128733}
+{"wall":128868,"kind":"event","tick":3225,"t":"pickup","item":"oxygen_bubble","n":1,"x":63.16926061621098,"y":19.151111502385252}
+{"wall":128868,"kind":"event","tick":3225,"t":"hit","target":109,"source":1,"dmg":12,"x":63.27511539286811,"y":19.17357585530528,"crit":false,"element":"none","killed":true}
+{"wall":128868,"kind":"enemy","tick":3225,"t":"death","id":109,"ref":"flu_swarm","x":63.27511539286811,"y":19.17357585530528}
+{"wall":129590,"kind":"event","tick":3268,"t":"pickup","item":"oxygen_bubble","n":1,"x":63.78402123988925,"y":20.232220785629067}
+{"wall":129591,"kind":"event","tick":3282,"t":"hit","target":13,"source":1,"dmg":12,"x":70.75218670956323,"y":19.750667632263845,"crit":false,"element":"none","killed":true}
+{"wall":129591,"kind":"enemy","tick":3282,"t":"death","id":13,"ref":"plaque_brute","x":70.75218670956323,"y":19.750667632263845}
+{"wall":131917,"kind":"event","tick":3392,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":141916,"kind":"beat","beat":"pause_menu","note":"Flu Swarm | 15 m | 140/140 | LV 3 | PROTECT THE HEART | Survive 10 waves in the Heart Chamber (1 of 10). | 1/10 | NEXT | Clear the room: the doors open when every enemy is down. | H | WAVE 2 / 10 | 8 left | PAUSED | Esc | resume | YOUR GOAL | Defeat the Fever Virus in Fever Core. | NEXT | Clear the room: the doors open when every enemy is down. | PROTECT THE HEART | 1/10 | Survive 10 waves in the Heart Chamber (1 of 10). | RESUME | RESTART | MUSIC | 80 | EFFECTS | 80 | CONTROLS | (CHANGE KEYS AND BUTTONS) | KEYBOARD AND MOUSE | Move | WASD | Arrows | Interact | E | Pause | Esc","shot":"014-pause_menu.png","tick":3643,"sim":60.7,"mode":"playing","area":"heart_chamber","pos":[49.4,25.7],"hp":"140/140","fps":15.5,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":35.03704693070005,"y":30.520856813265677,"entity":94,"label":"Flu Swarm"}},"stage":"guard_the_heart#0 1/10"}
+{"wall":144312,"kind":"event","tick":3754,"t":"hit","target":94,"source":1,"dmg":12,"x":41.824983489308664,"y":28.252065699528384,"crit":false,"element":"none","killed":true}
+{"wall":144312,"kind":"enemy","tick":3754,"t":"death","id":94,"ref":"flu_swarm","x":41.824983489308664,"y":28.252065699528384}
+{"wall":145728,"kind":"event","tick":3838,"t":"hit","target":93,"source":1,"dmg":24,"x":50.46526904804963,"y":34.203566386314904,"crit":true,"element":"none","killed":true}
+{"wall":145728,"kind":"enemy","tick":3838,"t":"death","id":93,"ref":"pop_germ","x":50.46526904804963,"y":34.203566386314904}
+{"wall":146624,"kind":"event","tick":3885,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":147276,"kind":"event","tick":3914,"t":"hit","target":99,"source":1,"dmg":12,"x":50.27234570337701,"y":30.7,"crit":false,"element":"none","killed":true}
+{"wall":147276,"kind":"enemy","tick":3914,"t":"death","id":99,"ref":"pop_germ","x":50.27234570337701,"y":30.7}
+{"wall":152946,"kind":"event","tick":4242,"t":"hit","target":106,"source":1,"dmg":12,"x":33.48565864981774,"y":32.168389949129846,"crit":false,"element":"none","killed":true}
+{"wall":152946,"kind":"enemy","tick":4242,"t":"death","id":106,"ref":"flu_swarm","x":33.48565864981774,"y":32.168389949129846}
+{"wall":152946,"kind":"event","tick":4266,"t":"hit","target":108,"source":1,"dmg":12,"x":32.914444616447646,"y":31.98940046219294,"crit":false,"element":"none","killed":true}
+{"wall":152946,"kind":"enemy","tick":4266,"t":"death","id":108,"ref":"flu_swarm","x":32.914444616447646,"y":31.98940046219294}
+{"wall":153732,"kind":"event","tick":4285,"t":"hit","target":107,"source":1,"dmg":24,"x":33.497883218450426,"y":33.419056421359485,"crit":true,"element":"none","killed":true}
+{"wall":153732,"kind":"enemy","tick":4285,"t":"death","id":107,"ref":"flu_swarm","x":33.497883218450426,"y":33.419056421359485}
+{"wall":154348,"kind":"event","tick":4319,"t":"hit","target":92,"source":1,"dmg":12,"x":35.70921102627112,"y":41.62360515549032,"crit":false,"element":"none","killed":true}
+{"wall":154348,"kind":"enemy","tick":4319,"t":"death","id":92,"ref":"flu_swarm","x":35.70921102627112,"y":41.62360515549032}
+{"wall":154947,"kind":"event","tick":4379,"t":"hit","target":97,"source":1,"dmg":12,"x":35.37842470744207,"y":38.7,"crit":false,"element":"none","killed":true}
+{"wall":154947,"kind":"enemy","tick":4379,"t":"death","id":97,"ref":"pop_germ","x":35.37842470744207,"y":38.7}
+{"wall":155775,"kind":"event","tick":4401,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":155775,"kind":"event","tick":4411,"t":"hit","target":105,"source":1,"dmg":12,"x":31.112740362138247,"y":50.7563798587295,"crit":false,"element":"none","killed":true}
+{"wall":155775,"kind":"enemy","tick":4411,"t":"death","id":105,"ref":"flu_swarm","x":31.112740362138247,"y":50.7563798587295}
+{"wall":156466,"kind":"event","tick":4444,"t":"hit","target":103,"source":1,"dmg":24,"x":33.066286216843345,"y":50.26841670065524,"crit":true,"element":"none","killed":true}
+{"wall":156466,"kind":"enemy","tick":4444,"t":"death","id":103,"ref":"flu_swarm","x":33.066286216843345,"y":50.26841670065524}
+{"wall":156990,"kind":"event","tick":4473,"t":"hit","target":104,"source":1,"dmg":12,"x":33.77854029233596,"y":49.53782888771444,"crit":false,"element":"none","killed":true}
+{"wall":156990,"kind":"enemy","tick":4473,"t":"death","id":104,"ref":"flu_swarm","x":33.77854029233596,"y":49.53782888771444}
+{"wall":163171,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":166009,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":166010,"kind":"beat","beat":"periodic","note":"Clear the room: the doors open when every enemy is down.","shot":"015-periodic.png","tick":4705,"sim":78.4,"mode":"playing","area":"heart_chamber","pos":[34.5,31.2],"hp":"140/140","fps":16.9,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":26.041085233207657,"y":22.89574125002455,"entity":98,"label":"Pop Germ"}},"stage":"guard_the_heart#0 1/10"}
+{"wall":166161,"kind":"event","tick":4782,"t":"hit","target":98,"source":1,"dmg":12,"x":30.08012114523423,"y":26.31316623724919,"crit":false,"element":"none","killed":true}
+{"wall":166161,"kind":"enemy","tick":4782,"t":"death","id":98,"ref":"pop_germ","x":30.08012114523423,"y":26.31316623724919}
+{"wall":167181,"kind":"event","tick":4904,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":167936,"kind":"event","tick":4964,"t":"wave","n":3,"of":10,"state":"start"}
+{"wall":170370,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":173372,"kind":"beat","beat":"wave_3_of_10","note":"","shot":"016-wave_3_of_10.png","tick":5009,"sim":83.5,"mode":"playing","area":"heart_chamber","pos":[35.1,27.2],"hp":"140/140","fps":13.9,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":41.12299180954098,"y":31.42684494288759,"entity":178,"label":"Flu Swarm"}},"stage":"guard_the_heart#0 1/10"}
+{"wall":174543,"kind":"event","tick":5026,"t":"hit","target":178,"source":1,"dmg":24,"x":40.38897515793463,"y":31.30776843792434,"crit":true,"element":"none","killed":true}
+{"wall":174543,"kind":"enemy","tick":5026,"t":"death","id":178,"ref":"flu_swarm","x":40.38897515793463,"y":31.30776843792434}
+{"wall":174543,"kind":"event","tick":5047,"t":"hit","target":196,"source":1,"dmg":12,"x":40.78126881694227,"y":31.682415302378157,"crit":false,"element":"none","killed":true}
+{"wall":174543,"kind":"enemy","tick":5047,"t":"death","id":196,"ref":"flu_swarm","x":40.78126881694227,"y":31.682415302378157}
+{"wall":174543,"kind":"event","tick":5066,"t":"hit","target":197,"source":1,"dmg":12,"x":40.05935328581426,"y":29.99341368385481,"crit":false,"element":"none","killed":true}
+{"wall":174543,"kind":"enemy","tick":5066,"t":"death","id":197,"ref":"flu_swarm","x":40.05935328581426,"y":29.99341368385481}
+{"wall":174543,"kind":"event","tick":5091,"t":"hit","target":174,"source":1,"dmg":12,"x":40.1935534455031,"y":29.03879101317246,"crit":false,"element":"none","killed":true}
+{"wall":174543,"kind":"enemy","tick":5091,"t":"death","id":174,"ref":"flu_swarm","x":40.1935534455031,"y":29.03879101317246}
+{"wall":174543,"kind":"event","tick":5114,"t":"hit","target":195,"source":1,"dmg":12,"x":39.390789777825375,"y":29.10657037096533,"crit":false,"element":"none","killed":true}
+{"wall":174543,"kind":"enemy","tick":5114,"t":"death","id":195,"ref":"flu_swarm","x":39.390789777825375,"y":29.10657037096533}
+{"wall":174543,"kind":"event","tick":5157,"t":"hit","target":181,"source":1,"dmg":12,"x":37.9710814749884,"y":28.408756412504562,"crit":false,"element":"none","killed":true}
+{"wall":174543,"kind":"enemy","tick":5157,"t":"death","id":181,"ref":"pop_germ","x":37.9710814749884,"y":28.408756412504562}
+{"wall":174543,"kind":"event","tick":5183,"t":"hit","target":188,"source":1,"dmg":12,"x":37.11279090862556,"y":27.112471229988973,"crit":false,"element":"none","killed":true}
+{"wall":174543,"kind":"enemy","tick":5183,"t":"death","id":188,"ref":"flu_swarm","x":37.11279090862556,"y":27.112471229988973}
+{"wall":175728,"kind":"event","tick":5213,"t":"hit","target":187,"source":1,"dmg":12,"x":36.010664607397146,"y":26.886776509558125,"crit":false,"element":"none","killed":true}
+{"wall":175728,"kind":"enemy","tick":5213,"t":"death","id":187,"ref":"flu_swarm","x":36.010664607397146,"y":26.886776509558125}
+{"wall":175728,"kind":"event","tick":5213,"t":"levelup","level":4}
+{"wall":179258,"kind":"beat","beat":"levelup","note":"level 4: lucky_strike, wide_pulse, thick_wall","shot":"017-levelup.png","tick":5259,"sim":87.7,"mode":"levelup","area":"heart_chamber","pos":[32.4,24],"hp":"140/140","fps":8.7,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":29.567597668704597,"y":24.20544571636771,"entity":101,"label":"Pop Germ"}},"stage":"guard_the_heart#0 1/10"}
+{"wall":181224,"kind":"event","tick":5389,"t":"upgrade","id":"thick_wall"}
+{"wall":181224,"kind":"event","tick":5430,"t":"hit","target":101,"source":1,"dmg":12,"x":30.600969281286567,"y":24.12844237180174,"crit":false,"element":"none","killed":true}
+{"wall":181224,"kind":"enemy","tick":5430,"t":"death","id":101,"ref":"pop_germ","x":30.600969281286567,"y":24.12844237180174}
+{"wall":181952,"kind":"event","tick":5458,"t":"hit","target":186,"source":1,"dmg":12,"x":33.7703724057324,"y":25.01257052693386,"crit":false,"element":"none","killed":true}
+{"wall":181952,"kind":"enemy","tick":5458,"t":"death","id":186,"ref":"flu_swarm","x":33.7703724057324,"y":25.01257052693386}
+{"wall":182758,"kind":"event","tick":5490,"t":"hit","target":200,"source":1,"dmg":12,"x":29.09241368046602,"y":23.77861194123602,"crit":false,"element":"none","killed":true}
+{"wall":182758,"kind":"enemy","tick":5490,"t":"death","id":200,"ref":"flu_swarm","x":29.09241368046602,"y":23.77861194123602}
+{"wall":182758,"kind":"event","tick":5518,"t":"hit","target":199,"source":1,"dmg":12,"x":29.385719774193465,"y":23.45234131856975,"crit":false,"element":"none","killed":true}
+{"wall":182758,"kind":"enemy","tick":5518,"t":"death","id":199,"ref":"flu_swarm","x":29.385719774193465,"y":23.45234131856975}
+{"wall":183494,"kind":"event","tick":5553,"t":"hit","target":180,"source":1,"dmg":12,"x":29.383874404333667,"y":23.624403855942745,"crit":false,"element":"none","killed":true}
+{"wall":183494,"kind":"enemy","tick":5553,"t":"death","id":180,"ref":"flu_swarm","x":29.383874404333667,"y":23.624403855942745}
+{"wall":184286,"kind":"event","tick":5598,"t":"hit","target":198,"source":1,"dmg":12,"x":30.185209960134593,"y":24.584172881231503,"crit":false,"element":"none","killed":true}
+{"wall":184286,"kind":"enemy","tick":5598,"t":"death","id":198,"ref":"flu_swarm","x":30.185209960134593,"y":24.584172881231503}
+{"wall":185204,"kind":"event","tick":5635,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":185861,"kind":"event","tick":5686,"t":"hit","target":173,"source":1,"dmg":12,"x":38.06828804913698,"y":21.36138265108642,"crit":false,"element":"none","killed":true}
+{"wall":185861,"kind":"enemy","tick":5686,"t":"death","id":173,"ref":"flu_swarm","x":38.06828804913698,"y":21.36138265108642}
+{"wall":190198,"kind":"event","tick":5856,"t":"hit","target":185,"source":1,"dmg":12,"x":44.439468723304394,"y":8.913668110471882,"crit":false,"element":"none","killed":true}
+{"wall":190198,"kind":"enemy","tick":5856,"t":"death","id":185,"ref":"flu_swarm","x":44.439468723304394,"y":8.913668110471882}
+{"wall":190198,"kind":"event","tick":5888,"t":"hit","target":184,"source":1,"dmg":12,"x":43.72638551664625,"y":10.00438803715869,"crit":false,"element":"none","killed":true}
+{"wall":190198,"kind":"enemy","tick":5888,"t":"death","id":184,"ref":"flu_swarm","x":43.72638551664625,"y":10.00438803715869}
+{"wall":191202,"kind":"event","tick":5916,"t":"hit","target":183,"source":1,"dmg":12,"x":43.05742805190916,"y":9.975719315865804,"crit":false,"element":"none","killed":true}
+{"wall":191202,"kind":"enemy","tick":5916,"t":"death","id":183,"ref":"flu_swarm","x":43.05742805190916,"y":9.975719315865804}
+{"wall":194774,"kind":"event","tick":6096,"t":"player_hurt","dmg":15,"x":36.35,"y":11.038571436669564,"src":177}
+{"wall":194774,"kind":"event","tick":6103,"t":"hit","target":177,"source":1,"dmg":12,"x":36.173544304812836,"y":11.466372738851847,"crit":false,"element":"none","killed":true}
+{"wall":194774,"kind":"enemy","tick":6103,"t":"death","id":177,"ref":"pop_germ","x":36.173544304812836,"y":11.466372738851847}
+{"wall":196268,"kind":"event","tick":6129,"t":"explosion","x":36.06870766949862,"y":11.670497855678889,"r":1.8499999999999999,"element":"poison"}
+{"wall":196268,"kind":"enemy","tick":6129,"t":"death","id":95,"ref":"pop_germ","x":36.06870766949862,"y":11.670497855678889}
+{"wall":196268,"kind":"event","tick":6129,"t":"wave","n":2,"of":10,"state":"cleared"}
+{"wall":196268,"kind":"event","tick":6154,"t":"pickup","item":"oxygen_bubble","n":1,"x":36.2025993307416,"y":11.076936889995032}
+{"wall":196268,"kind":"event","tick":6154,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":196268,"kind":"event","tick":6172,"t":"player_hurt","dmg":1,"x":36.35,"y":8.447215212449695,"src":0}
+{"wall":198630,"kind":"event","tick":6232,"t":"player_hurt","dmg":1,"x":38.65,"y":5.3,"src":0}
+{"wall":199887,"kind":"event","tick":6292,"t":"player_hurt","dmg":1,"x":36.35,"y":9.175140688131535,"src":0}
+{"wall":201184,"kind":"event","tick":6352,"t":"player_hurt","dmg":1,"x":40.16909451171746,"y":13.560259730689284,"src":0}
+{"wall":202618,"kind":"event","tick":6412,"t":"player_hurt","dmg":1,"x":44.55421355427541,"y":15.031843422656433,"src":0}
+{"wall":204057,"kind":"event","tick":6472,"t":"player_hurt","dmg":1,"x":48.93933259683335,"y":15.090440114519879,"src":0}
+{"wall":208350,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":211603,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":211603,"kind":"beat","beat":"periodic","note":"Clear the room: the doors open when every enemy is down.","shot":"018-periodic.png","tick":6544,"sim":109.1,"mode":"playing","area":"heart_chamber","pos":[46.6,16.8],"hp":"134/140","fps":7.3,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":59.561294449455765,"y":22.59228809568453,"entity":193,"label":"Flu Swarm"}},"stage":"guard_the_heart#0 2/10"}
+{"wall":211758,"kind":"event","tick":6492,"t":"hit","target":176,"source":1,"dmg":12,"x":54.215931327544276,"y":19.62038380380118,"crit":false,"element":"none","killed":true}
+{"wall":211758,"kind":"enemy","tick":6492,"t":"death","id":176,"ref":"flu_swarm","x":54.215931327544276,"y":19.62038380380118}
+{"wall":211758,"kind":"event","tick":6639,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":215432,"kind":"event","tick":6902,"t":"hit","target":193,"source":1,"dmg":12,"x":59.417968387737176,"y":22.341657875491634,"crit":false,"element":"none","killed":true}
+{"wall":215432,"kind":"enemy","tick":6902,"t":"death","id":193,"ref":"flu_swarm","x":59.417968387737176,"y":22.341657875491634}
+{"wall":215432,"kind":"event","tick":6921,"t":"hit","target":194,"source":1,"dmg":12,"x":59.34419960901835,"y":22.132677189094775,"crit":false,"element":"none","killed":true}
+{"wall":215432,"kind":"enemy","tick":6921,"t":"death","id":194,"ref":"flu_swarm","x":59.34419960901835,"y":22.132677189094775}
+{"wall":216391,"kind":"event","tick":6950,"t":"hit","target":192,"source":1,"dmg":12,"x":58.66369115590637,"y":22.462202098166692,"crit":false,"element":"none","killed":true}
+{"wall":216391,"kind":"enemy","tick":6950,"t":"death","id":192,"ref":"flu_swarm","x":58.66369115590637,"y":22.462202098166692}
+{"wall":218818,"kind":"event","tick":7065,"t":"hit","target":179,"source":1,"dmg":12,"x":57.949337018288304,"y":24.077340167815983,"crit":false,"element":"none","killed":true}
+{"wall":218818,"kind":"enemy","tick":7065,"t":"death","id":179,"ref":"pop_germ","x":57.949337018288304,"y":24.077340167815983}
+{"wall":218818,"kind":"event","tick":7083,"t":"wave","n":4,"of":10,"state":"start"}
+{"wall":221574,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":224932,"kind":"beat","beat":"wave_4_of_10","note":"","shot":"019-wave_4_of_10.png","tick":7114,"sim":118.6,"mode":"playing","area":"heart_chamber","pos":[52.9,27.9],"hp":"138/140","fps":10.8,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":39.5,"y":31.5,"entity":262,"label":"Spore Spitter"}},"stage":"guard_the_heart#0 2/10"}
+{"wall":225877,"kind":"event","tick":7142,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":225877,"kind":"event","tick":7276,"t":"hit","target":262,"source":1,"dmg":12,"x":44.25801100443881,"y":30.62023247478385,"crit":false,"element":"none","killed":true}
+{"wall":225877,"kind":"enemy","tick":7276,"t":"death","id":262,"ref":"spore_spitter","x":44.25801100443881,"y":30.62023247478385}
+{"wall":226779,"kind":"event","tick":7355,"t":"hit","target":260,"source":1,"dmg":12,"x":46.775,"y":21.488406097079853,"crit":false,"element":"none","killed":true}
+{"wall":226779,"kind":"enemy","tick":7355,"t":"death","id":260,"ref":"flu_swarm","x":46.775,"y":21.488406097079853}
+{"wall":227676,"kind":"event","tick":7420,"t":"hit","target":263,"source":1,"dmg":12,"x":58.737603384192504,"y":19.883038032686883,"crit":false,"element":"none","killed":true}
+{"wall":227676,"kind":"enemy","tick":7420,"t":"death","id":263,"ref":"spore_spitter","x":58.737603384192504,"y":19.883038032686883}
+{"wall":230090,"kind":"event","tick":7532,"t":"hit","target":269,"source":1,"dmg":12,"x":43.32017916257048,"y":17.350317856335618,"crit":false,"element":"none","killed":true}
+{"wall":230090,"kind":"enemy","tick":7532,"t":"death","id":269,"ref":"rod_germ","x":43.32017916257048,"y":17.350317856335618}
+{"wall":231176,"kind":"event","tick":7562,"t":"hit","target":271,"source":1,"dmg":12,"x":44.036792464113375,"y":14.415664927705311,"crit":false,"element":"none","killed":true}
+{"wall":231177,"kind":"enemy","tick":7562,"t":"death","id":271,"ref":"flu_swarm","x":44.036792464113375,"y":14.415664927705311}
+{"wall":233140,"kind":"event","tick":7665,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":234798,"kind":"event","tick":7765,"t":"hit","target":272,"source":1,"dmg":12,"x":42.85821968013867,"y":10.782060902105039,"crit":false,"element":"none","killed":true}
+{"wall":234798,"kind":"enemy","tick":7765,"t":"death","id":272,"ref":"flu_swarm","x":42.85821968013867,"y":10.782060902105039}
+{"wall":234798,"kind":"event","tick":7794,"t":"hit","target":270,"source":1,"dmg":12,"x":42.426843709342755,"y":10.040964480055946,"crit":false,"element":"none","killed":true}
+{"wall":234798,"kind":"enemy","tick":7794,"t":"death","id":270,"ref":"flu_swarm","x":42.426843709342755,"y":10.040964480055946}
+{"wall":239920,"kind":"event","tick":8075,"t":"hit","target":267,"source":1,"dmg":12,"x":24.29345938722968,"y":16.97670124442917,"crit":false,"element":"none","killed":true}
+{"wall":239920,"kind":"enemy","tick":8075,"t":"death","id":267,"ref":"pop_germ","x":24.29345938722968,"y":16.97670124442917}
+{"wall":241586,"kind":"event","tick":8151,"t":"hit","target":261,"source":1,"dmg":12,"x":24.14639739674683,"y":15.873661675516708,"crit":false,"element":"none","killed":true}
+{"wall":241586,"kind":"enemy","tick":8151,"t":"death","id":261,"ref":"rod_germ","x":24.14639739674683,"y":15.873661675516708}
+{"wall":241586,"kind":"event","tick":8173,"t":"hit","target":268,"source":1,"dmg":12,"x":25.268436861002098,"y":14.4027453875864,"crit":false,"element":"none","killed":true}
+{"wall":241586,"kind":"enemy","tick":8173,"t":"death","id":268,"ref":"flu_swarm","x":25.268436861002098,"y":14.4027453875864}
+{"wall":241586,"kind":"event","tick":8179,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":243751,"kind":"event","tick":8261,"t":"hit","target":265,"source":1,"dmg":12,"x":25.225319231788845,"y":19.02668188651949,"crit":false,"element":"none","killed":true}
+{"wall":243751,"kind":"enemy","tick":8261,"t":"death","id":265,"ref":"rod_germ","x":25.225319231788845,"y":19.02668188651949}
+{"wall":248032,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":251485,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":251486,"kind":"beat","beat":"periodic","note":"Clear the room: the doors open when every enemy is down.","shot":"020-periodic.png","tick":8388,"sim":139.8,"mode":"playing","area":"heart_chamber","pos":[27.4,18.8],"hp":"140/140","fps":10,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":14.905601129305387,"y":10.984806764749873,"entity":279,"label":"Flu Swarm"}},"stage":"guard_the_heart#0 2/10"}
+{"wall":253269,"kind":"event","tick":8670,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":254314,"kind":"event","tick":8693,"t":"hit","target":279,"source":1,"dmg":12,"x":13.881060763332487,"y":10.976781469981034,"crit":false,"element":"none","killed":true}
+{"wall":254314,"kind":"enemy","tick":8693,"t":"death","id":279,"ref":"flu_swarm","x":13.881060763332487,"y":10.976781469981034}
+{"wall":254314,"kind":"event","tick":8714,"t":"hit","target":281,"source":1,"dmg":24,"x":13.286587958363388,"y":10.531384183829545,"crit":true,"element":"none","killed":true}
+{"wall":254314,"kind":"enemy","tick":8714,"t":"death","id":281,"ref":"flu_swarm","x":13.286587958363388,"y":10.531384183829545}
+{"wall":254899,"kind":"event","tick":8731,"t":"hit","target":280,"source":1,"dmg":12,"x":14.175617398588528,"y":11.935805596720172,"crit":false,"element":"none","killed":true}
+{"wall":254899,"kind":"enemy","tick":8731,"t":"death","id":280,"ref":"flu_swarm","x":14.175617398588528,"y":11.935805596720172}
+{"wall":259461,"kind":"event","tick":8987,"t":"wave","n":5,"of":10,"state":"start"}
+{"wall":261866,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":264574,"kind":"beat","beat":"wave_5_of_10","note":"","shot":"021-wave_5_of_10.png","tick":9030,"sim":150.5,"mode":"playing","area":"heart_chamber","pos":[22.3,37.1],"hp":"140/140","fps":18.9,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":29.129173974892737,"y":36.50441227242419,"entity":349,"label":"Flu Swarm"}},"stage":"guard_the_heart#0 2/10"}
+{"wall":266571,"kind":"event","tick":9042,"t":"hit","target":349,"source":1,"dmg":12,"x":28.498616315717452,"y":36.532548594684755,"crit":false,"element":"none","killed":true}
+{"wall":266571,"kind":"enemy","tick":9042,"t":"death","id":349,"ref":"flu_swarm","x":28.498616315717452,"y":36.532548594684755}
+{"wall":266571,"kind":"event","tick":9073,"t":"hit","target":354,"source":1,"dmg":12,"x":29.60081460839184,"y":36.58847304807143,"crit":false,"element":"none","killed":true}
+{"wall":266571,"kind":"enemy","tick":9073,"t":"death","id":354,"ref":"flu_swarm","x":29.60081460839184,"y":36.58847304807143}
+{"wall":266571,"kind":"event","tick":9108,"t":"hit","target":347,"source":1,"dmg":12,"x":21.18948587879213,"y":33.78853442160435,"crit":false,"element":"none","killed":true}
+{"wall":266571,"kind":"enemy","tick":9108,"t":"death","id":347,"ref":"pop_germ","x":21.18948587879213,"y":33.78853442160435}
+{"wall":266571,"kind":"event","tick":9108,"t":"levelup","level":5}
+{"wall":266571,"kind":"event","tick":9204,"t":"upgrade","id":"quick_membrane"}
+{"wall":266571,"kind":"event","tick":9243,"t":"hit","target":351,"source":1,"dmg":24,"x":24.01332400168615,"y":37.98004849674009,"crit":true,"element":"none","killed":true}
+{"wall":266571,"kind":"enemy","tick":9243,"t":"death","id":351,"ref":"pop_germ","x":24.01332400168615,"y":37.98004849674009}
+{"wall":266571,"kind":"event","tick":9267,"t":"hit","target":355,"source":1,"dmg":12,"x":23.418957373012223,"y":37.809419264729016,"crit":false,"element":"none","killed":true}
+{"wall":266571,"kind":"enemy","tick":9267,"t":"death","id":355,"ref":"flu_swarm","x":23.418957373012223,"y":37.809419264729016}
+{"wall":267708,"kind":"event","tick":9282,"t":"player_hurt","dmg":10,"x":22.326515139552082,"y":37.528928562318356,"src":344}
+{"wall":267708,"kind":"event","tick":9297,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":267708,"kind":"event","tick":9298,"t":"hit","target":356,"source":1,"dmg":12,"x":22.602405399567793,"y":37.35667464165809,"crit":false,"element":"none","killed":true}
+{"wall":267708,"kind":"enemy","tick":9298,"t":"death","id":356,"ref":"flu_swarm","x":22.602405399567793,"y":37.35667464165809}
+{"wall":267708,"kind":"event","tick":9324,"t":"hit","target":352,"source":1,"dmg":24,"x":21.419710842546888,"y":35.75980714309757,"crit":true,"element":"none","killed":true}
+{"wall":267708,"kind":"enemy","tick":9324,"t":"death","id":352,"ref":"pop_germ","x":21.419710842546888,"y":35.75980714309757}
+{"wall":268650,"kind":"event","tick":9346,"t":"player_hurt","dmg":4,"x":20.083743805705183,"y":34.081841263362875,"src":357}
+{"wall":268650,"kind":"event","tick":9356,"t":"hit","target":357,"source":1,"dmg":12,"x":20.244157438562137,"y":34.14993378335366,"crit":false,"element":"none","killed":true}
+{"wall":268650,"kind":"enemy","tick":9356,"t":"death","id":357,"ref":"flu_swarm","x":20.244157438562137,"y":34.14993378335366}
+{"wall":269373,"kind":"event","tick":9383,"t":"hit","target":359,"source":1,"dmg":12,"x":20.00125025848762,"y":33.571402438665835,"crit":false,"element":"none","killed":true}
+{"wall":269373,"kind":"enemy","tick":9383,"t":"death","id":359,"ref":"flu_swarm","x":20.00125025848762,"y":33.571402438665835}
+{"wall":270048,"kind":"event","tick":9439,"t":"hit","target":350,"source":1,"dmg":12,"x":21.69506333900538,"y":31.572808412739896,"crit":false,"element":"none","killed":true}
+{"wall":270048,"kind":"enemy","tick":9439,"t":"death","id":350,"ref":"flu_swarm","x":21.69506333900538,"y":31.572808412739896}
+{"wall":271154,"kind":"event","tick":9516,"t":"hit","target":348,"source":1,"dmg":12,"x":26.730656637033608,"y":29.670543110940873,"crit":false,"element":"none","killed":true}
+{"wall":271154,"kind":"enemy","tick":9516,"t":"death","id":348,"ref":"rod_germ","x":26.730656637033608,"y":29.670543110940873}
+{"wall":271809,"kind":"event","tick":9542,"t":"pickup","item":"oxygen_bubble","n":1,"x":29.82526294751135,"y":25.82344908532904}
+{"wall":271809,"kind":"event","tick":9548,"t":"hit","target":344,"source":1,"dmg":12,"x":25.817880008085574,"y":28.891271626596623,"crit":false,"element":"none","killed":true}
+{"wall":271809,"kind":"enemy","tick":9548,"t":"death","id":344,"ref":"rod_germ","x":25.817880008085574,"y":28.891271626596623}
+{"wall":272378,"kind":"event","tick":9575,"t":"hit","target":358,"source":1,"dmg":12,"x":26.876229983835536,"y":28.076588238044128,"crit":false,"element":"none","killed":true}
+{"wall":272378,"kind":"enemy","tick":9575,"t":"death","id":358,"ref":"flu_swarm","x":26.876229983835536,"y":28.076588238044128}
+{"wall":273816,"kind":"event","tick":9659,"t":"hit","target":346,"source":1,"dmg":12,"x":31.47162820555905,"y":30.172703503819747,"crit":false,"element":"none","killed":true}
+{"wall":273816,"kind":"enemy","tick":9659,"t":"death","id":346,"ref":"spore_spitter","x":31.47162820555905,"y":30.172703503819747}
+{"wall":276718,"kind":"event","tick":9803,"t":"hit","target":345,"source":1,"dmg":12,"x":41.09846058309286,"y":24.718509269194502,"crit":false,"element":"none","killed":true}
+{"wall":276718,"kind":"enemy","tick":9803,"t":"death","id":345,"ref":"rod_germ","x":41.09846058309286,"y":24.718509269194502}
+{"wall":277642,"kind":"event","tick":9848,"t":"pickup","item":"oxygen_bubble","n":1,"x":39.61468808722509,"y":30.326888668142274}
+{"wall":277642,"kind":"event","tick":9857,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":277642,"kind":"event","tick":9887,"t":"hit","target":343,"source":1,"dmg":12,"x":41.173092336060776,"y":29.89713688123752,"crit":false,"element":"none","killed":true}
+{"wall":277642,"kind":"enemy","tick":9887,"t":"death","id":343,"ref":"rod_germ","x":41.173092336060776,"y":29.89713688123752}
+{"wall":279471,"kind":"event","tick":9958,"t":"hit","target":175,"source":1,"dmg":12,"x":38.832011670228425,"y":44.344278633131786,"crit":false,"element":"none","killed":true}
+{"wall":279471,"kind":"enemy","tick":9958,"t":"death","id":175,"ref":"flu_swarm","x":38.832011670228425,"y":44.344278633131786}
+{"wall":279471,"kind":"event","tick":9958,"t":"wave","n":3,"of":10,"state":"cleared"}
+{"wall":280432,"kind":"event","tick":10030,"t":"hit","target":264,"source":1,"dmg":12,"x":42.119574151316286,"y":41.819656768964755,"crit":false,"element":"none","killed":true}
+{"wall":280432,"kind":"enemy","tick":10030,"t":"death","id":264,"ref":"flu_swarm","x":42.119574151316286,"y":41.819656768964755}
+{"wall":281359,"kind":"event","tick":10062,"t":"hit","target":191,"source":1,"dmg":12,"x":40.14189243858843,"y":49.858820071385985,"crit":false,"element":"none","killed":true}
+{"wall":281359,"kind":"enemy","tick":10062,"t":"death","id":191,"ref":"flu_swarm","x":40.14189243858843,"y":49.858820071385985}
+{"wall":281359,"kind":"event","tick":10084,"t":"hit","target":189,"source":1,"dmg":12,"x":38.71116829356846,"y":49.693998411914706,"crit":false,"element":"none","killed":true}
+{"wall":281359,"kind":"enemy","tick":10084,"t":"death","id":189,"ref":"flu_swarm","x":38.71116829356846,"y":49.693998411914706}
+{"wall":282414,"kind":"event","tick":10111,"t":"hit","target":276,"source":1,"dmg":12,"x":37.4616021234683,"y":50.2458872256841,"crit":false,"element":"none","killed":true}
+{"wall":282414,"kind":"enemy","tick":10111,"t":"death","id":276,"ref":"flu_swarm","x":37.4616021234683,"y":50.2458872256841}
+{"wall":282414,"kind":"event","tick":10131,"t":"pickup","item":"oxygen_bubble","n":1,"x":31.176383465834586,"y":50.01999512781651}
+{"wall":283069,"kind":"event","tick":10142,"t":"hit","target":190,"source":1,"dmg":12,"x":36.42817172631513,"y":49.35230675229859,"crit":false,"element":"none","killed":true}
+{"wall":283069,"kind":"enemy","tick":10142,"t":"death","id":190,"ref":"flu_swarm","x":36.42817172631513,"y":49.35230675229859}
+{"wall":283069,"kind":"event","tick":10171,"t":"hit","target":278,"source":1,"dmg":12,"x":35.1451302739478,"y":49.90426320442765,"crit":false,"element":"none","killed":true}
+{"wall":283069,"kind":"enemy","tick":10171,"t":"death","id":278,"ref":"flu_swarm","x":35.1451302739478,"y":49.90426320442765}
+{"wall":286421,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":289662,"kind":"beat","beat":"periodic","note":"Clear the room: the doors open when every enemy is down.","shot":"022-periodic.png","tick":10224,"sim":170.4,"mode":"playing","area":"heart_chamber","pos":[29.6,52.7],"hp":"140/140","fps":11.7,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":53.137011332327624,"y":45.67954421634501,"entity":275,"label":"Flu Swarm"}},"stage":"guard_the_heart#0 4/10"}
+{"wall":289742,"kind":"event","tick":10195,"t":"hit","target":266,"source":1,"dmg":12,"x":34.42609352919561,"y":50.840934369586115,"crit":false,"element":"none","killed":true}
+{"wall":289742,"kind":"enemy","tick":10195,"t":"death","id":266,"ref":"flu_swarm","x":34.42609352919561,"y":50.840934369586115}
+{"wall":289742,"kind":"event","tick":10195,"t":"wave","n":4,"of":10,"state":"cleared"}
+{"wall":289742,"kind":"event","tick":10219,"t":"hit","target":277,"source":1,"dmg":12,"x":33.97430418563908,"y":51.296429355391766,"crit":false,"element":"none","killed":true}
+{"wall":289742,"kind":"enemy","tick":10219,"t":"death","id":277,"ref":"flu_swarm","x":33.97430418563908,"y":51.296429355391766}
+{"wall":290751,"kind":"event","tick":10390,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":295275,"kind":"event","tick":10636,"t":"hit","target":275,"source":1,"dmg":12,"x":53.25390062618846,"y":46.80335553854245,"crit":false,"element":"none","killed":true}
+{"wall":295275,"kind":"enemy","tick":10636,"t":"death","id":275,"ref":"flu_swarm","x":53.25390062618846,"y":46.80335553854245}
+{"wall":296004,"kind":"event","tick":10669,"t":"hit","target":274,"source":1,"dmg":12,"x":53.35553853334301,"y":47.8,"crit":false,"element":"none","killed":true}
+{"wall":296004,"kind":"enemy","tick":10669,"t":"death","id":274,"ref":"flu_swarm","x":53.35553853334301,"y":47.8}
+{"wall":296004,"kind":"event","tick":10698,"t":"hit","target":273,"source":1,"dmg":12,"x":52.85528777943812,"y":47.8,"crit":false,"element":"none","killed":true}
+{"wall":296004,"kind":"enemy","tick":10698,"t":"death","id":273,"ref":"flu_swarm","x":52.85528777943812,"y":47.8}
+{"wall":300155,"kind":"event","tick":10885,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":302799,"kind":"event","tick":11068,"t":"wave","n":6,"of":10,"state":"start"}
+{"wall":305328,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":307216,"kind":"beat","beat":"wave_6_of_10","note":"","shot":"023-wave_6_of_10.png","tick":11074,"sim":184.6,"mode":"playing","area":"heart_chamber","pos":[40.2,35.2],"hp":"140/140","fps":16.7,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":8.282469262920808,"y":11.274393144475027,"entity":342,"label":"Rod Germ"}},"stage":"guard_the_heart#0 4/10"}
+{"wall":307810,"kind":"event","tick":11210,"t":"hit","target":433,"source":1,"dmg":12,"x":47.44173998323766,"y":36.11473093929689,"crit":false,"element":"none","killed":true}
+{"wall":307811,"kind":"enemy","tick":11210,"t":"death","id":433,"ref":"pop_germ","x":47.44173998323766,"y":36.11473093929689}
+{"wall":307811,"kind":"event","tick":11255,"t":"hit","target":446,"source":1,"dmg":12,"x":44.378962666112535,"y":39.74526001978055,"crit":false,"element":"none","killed":true}
+{"wall":307811,"kind":"enemy","tick":11255,"t":"death","id":446,"ref":"flu_swarm","x":44.378962666112535,"y":39.74526001978055}
+{"wall":308776,"kind":"event","tick":11272,"t":"hit","target":430,"source":1,"dmg":12,"x":44.357519858910486,"y":39.78600429677045,"crit":false,"element":"none","killed":true}
+{"wall":308776,"kind":"enemy","tick":11272,"t":"death","id":430,"ref":"flu_swarm","x":44.357519858910486,"y":39.78600429677045}
+{"wall":308776,"kind":"event","tick":11294,"t":"hit","target":444,"source":1,"dmg":12,"x":44.43660431712841,"y":38.97333624811963,"crit":false,"element":"none","killed":true}
+{"wall":308776,"kind":"enemy","tick":11294,"t":"death","id":444,"ref":"flu_swarm","x":44.43660431712841,"y":38.97333624811963}
+{"wall":309739,"kind":"event","tick":11341,"t":"hit","target":450,"source":1,"dmg":12,"x":36.37425036138615,"y":36.08319095356611,"crit":false,"element":"none","killed":true}
+{"wall":309740,"kind":"enemy","tick":11341,"t":"death","id":450,"ref":"flu_swarm","x":36.37425036138615,"y":36.08319095356611}
+{"wall":309740,"kind":"event","tick":11358,"t":"hit","target":434,"source":1,"dmg":12,"x":36.4596446187708,"y":35.53415034266824,"crit":false,"element":"none","killed":true}
+{"wall":309740,"kind":"enemy","tick":11358,"t":"death","id":434,"ref":"flu_swarm","x":36.4596446187708,"y":35.53415034266824}
+{"wall":310816,"kind":"event","tick":11384,"t":"hit","target":437,"source":1,"dmg":12,"x":36.354397382429,"y":36.285834602166894,"crit":false,"element":"none","killed":true}
+{"wall":310816,"kind":"enemy","tick":11384,"t":"death","id":437,"ref":"flu_swarm","x":36.354397382429,"y":36.285834602166894}
+{"wall":310816,"kind":"event","tick":11403,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":310816,"kind":"event","tick":11414,"t":"hit","target":445,"source":1,"dmg":12,"x":41.225,"y":39.2,"crit":false,"element":"none","killed":true}
+{"wall":310816,"kind":"enemy","tick":11414,"t":"death","id":445,"ref":"flu_swarm","x":41.225,"y":39.2}
+{"wall":311633,"kind":"event","tick":11434,"t":"hit","target":459,"source":1,"dmg":12,"x":41.88344451582782,"y":36.494537464408616,"crit":false,"element":"none","killed":true}
+{"wall":311634,"kind":"enemy","tick":11434,"t":"death","id":459,"ref":"flu_swarm","x":41.88344451582782,"y":36.494537464408616}
+{"wall":311634,"kind":"event","tick":11458,"t":"player_hurt","dmg":4,"x":41.569198423023195,"y":37.7,"src":460}
+{"wall":311634,"kind":"event","tick":11466,"t":"hit","target":460,"source":1,"dmg":12,"x":41.2508542304996,"y":37.41022496375666,"crit":false,"element":"none","killed":true}
+{"wall":311634,"kind":"enemy","tick":11466,"t":"death","id":460,"ref":"flu_swarm","x":41.2508542304996,"y":37.41022496375666}
+{"wall":313249,"kind":"event","tick":11517,"t":"player_hurt","dmg":4,"x":41.621187013435474,"y":37.7,"src":461}
+{"wall":313249,"kind":"event","tick":11540,"t":"hit","target":461,"source":1,"dmg":12,"x":41.533504569921355,"y":37.70068938977429,"crit":false,"element":"none","killed":true}
+{"wall":313249,"kind":"enemy","tick":11540,"t":"death","id":461,"ref":"flu_swarm","x":41.533504569921355,"y":37.70068938977429}
+{"wall":313712,"kind":"event","tick":11576,"t":"hit","target":429,"source":1,"dmg":12,"x":41.48251700124483,"y":35.507601271201004,"crit":false,"element":"none","killed":true}
+{"wall":313712,"kind":"enemy","tick":11576,"t":"death","id":429,"ref":"flu_swarm","x":41.48251700124483,"y":35.507601271201004}
+{"wall":315030,"kind":"event","tick":11618,"t":"hit","target":439,"source":1,"dmg":12,"x":44.225,"y":37.213630859293495,"crit":false,"element":"none","killed":true}
+{"wall":315030,"kind":"enemy","tick":11618,"t":"death","id":439,"ref":"flu_swarm","x":44.225,"y":37.213630859293495}
+{"wall":315716,"kind":"event","tick":11682,"t":"hit","target":452,"source":1,"dmg":24,"x":31.907258729109895,"y":37.150151858060305,"crit":true,"element":"none","killed":true}
+{"wall":315716,"kind":"enemy","tick":11682,"t":"death","id":452,"ref":"flu_swarm","x":31.907258729109895,"y":37.150151858060305}
+{"wall":316228,"kind":"event","tick":11706,"t":"hit","target":431,"source":1,"dmg":12,"x":31.64542172005528,"y":37.33511864717092,"crit":false,"element":"none","killed":true}
+{"wall":316228,"kind":"enemy","tick":11706,"t":"death","id":431,"ref":"flu_swarm","x":31.64542172005528,"y":37.33511864717092}
+{"wall":316228,"kind":"event","tick":11731,"t":"hit","target":457,"source":1,"dmg":12,"x":30.52450107539349,"y":39.95565992158112,"crit":false,"element":"none","killed":true}
+{"wall":316228,"kind":"enemy","tick":11731,"t":"death","id":457,"ref":"flu_swarm","x":30.52450107539349,"y":39.95565992158112}
+{"wall":317022,"kind":"event","tick":11759,"t":"hit","target":456,"source":1,"dmg":12,"x":30.539053674095502,"y":40.53138025513914,"crit":false,"element":"none","killed":true}
+{"wall":317022,"kind":"enemy","tick":11759,"t":"death","id":456,"ref":"flu_swarm","x":30.539053674095502,"y":40.53138025513914}
+{"wall":317766,"kind":"event","tick":11784,"t":"hit","target":458,"source":1,"dmg":12,"x":30.48440245784235,"y":41.0971827151932,"crit":false,"element":"none","killed":true}
+{"wall":317766,"kind":"enemy","tick":11784,"t":"death","id":458,"ref":"flu_swarm","x":30.48440245784235,"y":41.0971827151932}
+{"wall":320648,"kind":"event","tick":11934,"t":"hit","target":451,"source":1,"dmg":12,"x":27.954904090194123,"y":42.7790723115067,"crit":false,"element":"none","killed":true}
+{"wall":320648,"kind":"enemy","tick":11934,"t":"death","id":451,"ref":"flu_swarm","x":27.954904090194123,"y":42.7790723115067}
+{"wall":320648,"kind":"event","tick":11958,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":321654,"kind":"event","tick":12004,"t":"player_hurt","dmg":13,"x":20.94913889060975,"y":48.22142857142857,"src":0}
+{"wall":321654,"kind":"event","tick":12004,"t":"respawn","x":22.038083333637015,"y":49.310373014455884}
+{"wall":321654,"kind":"hazard","tick":12004,"sim":200.2,"area":"heart_chamber","from":[24.5,48.9],"to":[22,49.3],"hp":"123/140"}
+{"wall":324074,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":326486,"kind":"beat","beat":"hazard","note":"put back on safe ground at 22,49.3 (was at 24.5,48.9), health 123/140","shot":"024-hazard.png","tick":12021,"sim":200.3,"mode":"playing","area":"heart_chamber","pos":[21.5,48.8],"hp":"123/140","fps":13.5,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":28.118277771470495,"y":45.9440435870572,"entity":432,"label":"Rod Germ"}},"stage":"guard_the_heart#0 4/10"}
+{"wall":330948,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":333860,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":333861,"kind":"beat","beat":"periodic","note":"Clear the room: the doors open when every enemy is down.","shot":"025-periodic.png","tick":12244,"sim":204.1,"mode":"playing","area":"heart_chamber","pos":[21,47.7],"hp":"123/140","fps":3.3,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":25.188440188215704,"y":40.139737201703355,"entity":438,"label":"Spore Spitter"}},"stage":"guard_the_heart#0 4/10"}
+{"wall":333981,"kind":"event","tick":12062,"t":"hit","target":432,"source":1,"dmg":12,"x":26.694540246566735,"y":46.296825470962915,"crit":false,"element":"none","killed":true}
+{"wall":333981,"kind":"enemy","tick":12062,"t":"death","id":432,"ref":"rod_germ","x":26.694540246566735,"y":46.296825470962915}
+{"wall":333981,"kind":"event","tick":12109,"t":"hit","target":435,"source":1,"dmg":12,"x":26.025584710690765,"y":46.300044196319895,"crit":false,"element":"none","killed":true}
+{"wall":333981,"kind":"enemy","tick":12109,"t":"death","id":435,"ref":"rod_germ","x":26.025584710690765,"y":46.300044196319895}
+{"wall":333981,"kind":"event","tick":12109,"t":"levelup","level":6}
+{"wall":333981,"kind":"event","tick":12184,"t":"upgrade","id":"quick_learner"}
+{"wall":333982,"kind":"event","tick":12270,"t":"hit","target":438,"source":1,"dmg":12,"x":25.066356430748264,"y":40.3342648572674,"crit":false,"element":"none","killed":true}
+{"wall":333982,"kind":"enemy","tick":12270,"t":"death","id":438,"ref":"spore_spitter","x":25.066356430748264,"y":40.3342648572674}
+{"wall":335448,"kind":"event","tick":12471,"t":"hit","target":449,"source":1,"dmg":24,"x":15.497090000883711,"y":37.81374926486472,"crit":true,"element":"none","killed":true}
+{"wall":335448,"kind":"enemy","tick":12471,"t":"death","id":449,"ref":"flu_swarm","x":15.497090000883711,"y":37.81374926486472}
+{"wall":336155,"kind":"event","tick":12502,"t":"hit","target":447,"source":1,"dmg":12,"x":15.19457235485749,"y":39.067962820055904,"crit":false,"element":"none","killed":true}
+{"wall":336155,"kind":"enemy","tick":12502,"t":"death","id":447,"ref":"flu_swarm","x":15.19457235485749,"y":39.067962820055904}
+{"wall":336155,"kind":"event","tick":12526,"t":"hit","target":448,"source":1,"dmg":12,"x":15.262840850293625,"y":39.56370597117758,"crit":false,"element":"none","killed":true}
+{"wall":336155,"kind":"enemy","tick":12526,"t":"death","id":448,"ref":"flu_swarm","x":15.262840850293625,"y":39.56370597117758}
+{"wall":336822,"kind":"event","tick":12563,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":339506,"kind":"event","tick":12709,"t":"hit","target":440,"source":1,"dmg":12,"x":17.810537519087514,"y":25.093325572330357,"crit":false,"element":"none","killed":true}
+{"wall":339506,"kind":"enemy","tick":12709,"t":"death","id":440,"ref":"rod_germ","x":17.810537519087514,"y":25.093325572330357}
+{"wall":340336,"kind":"event","tick":12762,"t":"hit","target":436,"source":1,"dmg":24,"x":6.8910621298031804,"y":21.580531370174178,"crit":true,"element":"none","killed":true}
+{"wall":340336,"kind":"enemy","tick":12762,"t":"death","id":436,"ref":"flu_swarm","x":6.8910621298031804,"y":21.580531370174178}
+{"wall":340336,"kind":"event","tick":12762,"t":"wave","n":6,"of":10,"state":"cleared"}
+{"wall":340336,"kind":"event","tick":12768,"t":"banner","text":"Fever rises. Germs move faster. Survive 5 more waves.","sub":""}
+{"wall":340968,"kind":"event","tick":12796,"t":"hit","target":453,"source":1,"dmg":12,"x":6.128717195128389,"y":22.552899369347895,"crit":false,"element":"none","killed":true}
+{"wall":340968,"kind":"enemy","tick":12796,"t":"death","id":453,"ref":"flu_swarm","x":6.128717195128389,"y":22.552899369347895}
+{"wall":341704,"kind":"event","tick":12819,"t":"hit","target":454,"source":1,"dmg":12,"x":5.480586350799521,"y":23.150261296081144,"crit":false,"element":"none","killed":true}
+{"wall":341704,"kind":"enemy","tick":12819,"t":"death","id":454,"ref":"flu_swarm","x":5.480586350799521,"y":23.150261296081144}
+{"wall":341704,"kind":"event","tick":12844,"t":"hit","target":455,"source":1,"dmg":12,"x":4.87688735377628,"y":23.710635995577213,"crit":false,"element":"none","killed":true}
+{"wall":341704,"kind":"enemy","tick":12844,"t":"death","id":455,"ref":"flu_swarm","x":4.87688735377628,"y":23.710635995577213}
+{"wall":343536,"kind":"event","tick":12936,"t":"hit","target":342,"source":1,"dmg":12,"x":8.967578728448057,"y":22.40700770921605,"crit":false,"element":"none","killed":true}
+{"wall":343536,"kind":"enemy","tick":12936,"t":"death","id":342,"ref":"rod_germ","x":8.967578728448057,"y":22.40700770921605}
+{"wall":343536,"kind":"event","tick":12936,"t":"wave","n":5,"of":10,"state":"cleared"}
+{"wall":343536,"kind":"event","tick":12936,"t":"toast","text":"Wave 5 cleared. Grab the Enzyme Ring at the Valve Ring."}
+{"wall":346307,"kind":"event","tick":13084,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":346961,"kind":"event","tick":13122,"t":"wave","n":7,"of":10,"state":"start"}
+{"wall":351689,"kind":"beat","beat":"wave_7_of_10","note":"","shot":"026-wave_7_of_10.png","tick":13160,"sim":219.3,"mode":"playing","area":"heart_chamber","pos":[6,18.5],"hp":"131/140","fps":18.3,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":8.646961652254223,"y":13.56534880215989,"entity":550,"label":"Spore Spitter"}},"stage":"guard_the_heart#0 6/10"}
+{"wall":352550,"kind":"event","tick":13222,"t":"hit","target":550,"source":1,"dmg":12,"x":9.125779899378092,"y":13.772695031869993,"crit":false,"element":"none","killed":true}
+{"wall":352550,"kind":"enemy","tick":13222,"t":"death","id":550,"ref":"spore_spitter","x":9.125779899378092,"y":13.772695031869993}
+{"wall":352550,"kind":"event","tick":13318,"t":"hit","target":544,"source":1,"dmg":12,"x":5.994168089649263,"y":23.217825678782468,"crit":false,"element":"none","killed":true}
+{"wall":352550,"kind":"enemy","tick":13318,"t":"death","id":544,"ref":"rod_germ","x":5.994168089649263,"y":23.217825678782468}
+{"wall":353846,"kind":"event","tick":13376,"t":"hit","target":552,"source":1,"dmg":12,"x":11.510527759563558,"y":21.5052482068103,"crit":false,"element":"none","killed":true}
+{"wall":353846,"kind":"enemy","tick":13376,"t":"death","id":552,"ref":"spore_spitter","x":11.510527759563558,"y":21.5052482068103}
+{"wall":356949,"kind":"event","tick":13560,"t":"hit","target":543,"source":1,"dmg":12,"x":26.37283524360764,"y":16.997665853256244,"crit":false,"element":"none","killed":true}
+{"wall":356949,"kind":"enemy","tick":13560,"t":"death","id":543,"ref":"spore_spitter","x":26.37283524360764,"y":16.997665853256244}
+{"wall":358087,"kind":"event","tick":13608,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":359021,"kind":"event","tick":13671,"t":"hit","target":557,"source":1,"dmg":12,"x":31.225,"y":22.2,"crit":false,"element":"none","killed":true}
+{"wall":359021,"kind":"enemy","tick":13671,"t":"death","id":557,"ref":"flu_swarm","x":31.225,"y":22.2}
+{"wall":360044,"kind":"event","tick":13691,"t":"hit","target":555,"source":1,"dmg":12,"x":31.225,"y":22.208724553250004,"crit":false,"element":"none","killed":true}
+{"wall":360044,"kind":"enemy","tick":13691,"t":"death","id":555,"ref":"flu_swarm","x":31.225,"y":22.208724553250004}
+{"wall":360044,"kind":"event","tick":13714,"t":"hit","target":542,"source":1,"dmg":12,"x":31.68344300619124,"y":22.2,"crit":false,"element":"none","killed":true}
+{"wall":360044,"kind":"enemy","tick":13714,"t":"death","id":542,"ref":"flu_swarm","x":31.68344300619124,"y":22.2}
+{"wall":361213,"kind":"event","tick":13765,"t":"hit","target":547,"source":1,"dmg":12,"x":35.81884693528872,"y":16.23696313183691,"crit":false,"element":"none","killed":true}
+{"wall":361214,"kind":"enemy","tick":13765,"t":"death","id":547,"ref":"pop_germ","x":35.81884693528872,"y":16.23696313183691}
+{"wall":363921,"kind":"event","tick":13884,"t":"hit","target":556,"source":1,"dmg":12,"x":32.81982612294376,"y":23.981368549000358,"crit":false,"element":"none","killed":true}
+{"wall":363922,"kind":"enemy","tick":13884,"t":"death","id":556,"ref":"flu_swarm","x":32.81982612294376,"y":23.981368549000358}
+{"wall":365746,"kind":"event","tick":13979,"t":"hit","target":546,"source":1,"dmg":12,"x":41.376741084566746,"y":23.688136646564857,"crit":false,"element":"none","killed":true}
+{"wall":365746,"kind":"enemy","tick":13979,"t":"death","id":546,"ref":"rod_germ","x":41.376741084566746,"y":23.688136646564857}
+{"wall":369760,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":373434,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":373434,"kind":"beat","beat":"periodic","note":"Clear the room: the doors open when every enemy is down.","shot":"027-periodic.png","tick":14076,"sim":234.6,"mode":"playing","area":"heart_chamber","pos":[38.7,22.3],"hp":"135/140","fps":13.8,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":46.14487608550474,"y":18.75101936424215,"entity":549,"label":"Rod Germ"}},"stage":"guard_the_heart#0 6/10"}
+{"wall":373655,"kind":"event","tick":14019,"t":"hit","target":548,"source":1,"dmg":24,"x":44.42538886136533,"y":21.44011465799875,"crit":true,"element":"none","killed":true}
+{"wall":373655,"kind":"enemy","tick":14019,"t":"death","id":548,"ref":"pop_germ","x":44.42538886136533,"y":21.44011465799875}
+{"wall":373655,"kind":"event","tick":14052,"t":"hit","target":551,"source":1,"dmg":12,"x":45.310073482522654,"y":24.57244310119547,"crit":false,"element":"none","killed":true}
+{"wall":373655,"kind":"enemy","tick":14052,"t":"death","id":551,"ref":"flu_swarm","x":45.310073482522654,"y":24.57244310119547}
+{"wall":373655,"kind":"event","tick":14138,"t":"hit","target":549,"source":1,"dmg":24,"x":43.001378798302625,"y":19.05641040237724,"crit":true,"element":"none","killed":true}
+{"wall":373655,"kind":"enemy","tick":14138,"t":"death","id":549,"ref":"rod_germ","x":43.001378798302625,"y":19.05641040237724}
+{"wall":373655,"kind":"event","tick":14148,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":373655,"kind":"event","tick":14243,"t":"hit","target":545,"source":1,"dmg":12,"x":42.561381838335954,"y":28.30991487973742,"crit":false,"element":"none","killed":true}
+{"wall":373655,"kind":"enemy","tick":14243,"t":"death","id":545,"ref":"flu_swarm","x":42.561381838335954,"y":28.30991487973742}
+{"wall":379674,"kind":"event","tick":14586,"t":"hit","target":443,"source":1,"dmg":12,"x":52.33053281019577,"y":18.23650329829871,"crit":false,"element":"none","killed":true}
+{"wall":379674,"kind":"enemy","tick":14586,"t":"death","id":443,"ref":"flu_swarm","x":52.33053281019577,"y":18.23650329829871}
+{"wall":379674,"kind":"event","tick":14604,"t":"hit","target":441,"source":1,"dmg":12,"x":52.2933597978581,"y":18.39396971823018,"crit":false,"element":"none","killed":true}
+{"wall":379674,"kind":"enemy","tick":14604,"t":"death","id":441,"ref":"flu_swarm","x":52.2933597978581,"y":18.39396971823018}
+{"wall":380304,"kind":"event","tick":14619,"t":"hit","target":442,"source":1,"dmg":12,"x":51.140961567910125,"y":19.205255989899392,"crit":false,"element":"none","killed":true}
+{"wall":380304,"kind":"enemy","tick":14619,"t":"death","id":442,"ref":"flu_swarm","x":51.140961567910125,"y":19.205255989899392}
+{"wall":381397,"kind":"event","tick":14648,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":383655,"kind":"event","tick":14807,"t":"hit","target":563,"source":1,"dmg":12,"x":57.836823884408304,"y":26.22088687514549,"crit":false,"element":"none","killed":true}
+{"wall":383655,"kind":"enemy","tick":14807,"t":"death","id":563,"ref":"flu_swarm","x":57.836823884408304,"y":26.22088687514549}
+{"wall":383655,"kind":"event","tick":14821,"t":"hit","target":561,"source":1,"dmg":12,"x":56.47222536237405,"y":26.515388697867905,"crit":false,"element":"none","killed":true}
+{"wall":383655,"kind":"enemy","tick":14821,"t":"death","id":561,"ref":"flu_swarm","x":56.47222536237405,"y":26.515388697867905}
+{"wall":384524,"kind":"event","tick":14858,"t":"hit","target":562,"source":1,"dmg":12,"x":55.47643841409304,"y":27.569802865918657,"crit":false,"element":"none","killed":true}
+{"wall":384524,"kind":"enemy","tick":14858,"t":"death","id":562,"ref":"flu_swarm","x":55.47643841409304,"y":27.569802865918657}
+{"wall":385369,"kind":"event","tick":14903,"t":"hit","target":559,"source":1,"dmg":12,"x":52.622119680757294,"y":40.50509707292599,"crit":false,"element":"none","killed":true}
+{"wall":385369,"kind":"enemy","tick":14903,"t":"death","id":559,"ref":"flu_swarm","x":52.622119680757294,"y":40.50509707292599}
+{"wall":385369,"kind":"event","tick":14917,"t":"hit","target":560,"source":1,"dmg":12,"x":53.10320620257234,"y":39.55812967939598,"crit":false,"element":"none","killed":true}
+{"wall":385369,"kind":"enemy","tick":14917,"t":"death","id":560,"ref":"flu_swarm","x":53.10320620257234,"y":39.55812967939598}
+{"wall":386632,"kind":"event","tick":14942,"t":"hit","target":558,"source":1,"dmg":12,"x":52.8690068352373,"y":39.04830414760522,"crit":false,"element":"none","killed":true}
+{"wall":386632,"kind":"enemy","tick":14942,"t":"death","id":558,"ref":"flu_swarm","x":52.8690068352373,"y":39.04830414760522}
+{"wall":387680,"kind":"event","tick":14985,"t":"player_hurt","dmg":15,"x":47.796297622387996,"y":37.326440469813285,"src":553}
+{"wall":387680,"kind":"event","tick":14997,"t":"hit","target":553,"source":1,"dmg":12,"x":47.74031954160089,"y":37.77958814176921,"crit":false,"element":"none","killed":true}
+{"wall":387680,"kind":"enemy","tick":14997,"t":"death","id":553,"ref":"pop_germ","x":47.74031954160089,"y":37.77958814176921}
+{"wall":387680,"kind":"event","tick":14997,"t":"wave","n":7,"of":10,"state":"cleared"}
+{"wall":387680,"kind":"event","tick":15003,"t":"object","id":12,"ref":"heart_chamber_door_o7","type":"door","state":"open","x":37.5,"y":56.5}
+{"wall":387680,"kind":"event","tick":15003,"t":"object","id":14,"ref":"heart_chamber_door_o8","type":"door","state":"open","x":37.5,"y":4.5}
+{"wall":390611,"kind":"beat","beat":"guide","note":"Survive 10 waves in the Heart Chamber (7 of 10).","shot":"028-guide.png","tick":15034,"sim":250.6,"mode":"playing","area":"heart_chamber","pos":[47.8,35.3],"hp":"125/140","fps":10.7,"renderer":"2d","guide":{"text":"Survive 10 waves in the Heart Chamber (7 of 10).","how":"","why":"","target":null},"stage":"guard_the_heart#0 7/10"}
+{"wall":390643,"kind":"trip","from":{"x":38,"y":67.9},"to":{"x":37.5,"y":30.5},"label":"the arena","routeTiles":38,"how":"on foot","sim":227.3,"rodeSec":0,"footSec":4,"crashes":0,"skids":0,"condition":"","reached":false,"tick":15138}
+{"wall":391328,"kind":"event","tick":15055,"t":"player_hurt","dmg":1,"x":47.796297622387996,"y":35.3,"src":0}
+{"wall":391328,"kind":"event","tick":15115,"t":"player_hurt","dmg":1,"x":47.796297622387996,"y":35.3,"src":0}
+{"wall":391328,"kind":"event","tick":15172,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":391328,"kind":"event","tick":15175,"t":"player_hurt","dmg":1,"x":47.796297622387996,"y":38.861904761904746,"src":0}
+{"wall":392181,"kind":"event","tick":15183,"t":"wave","n":8,"of":10,"state":"start"}
+{"wall":392181,"kind":"event","tick":15184,"t":"object","id":12,"ref":"heart_chamber_door_o7","type":"door","state":"close","x":37.5,"y":56.5}
+{"wall":392181,"kind":"event","tick":15184,"t":"object","id":14,"ref":"heart_chamber_door_o8","type":"door","state":"close","x":37.5,"y":4.5}
+{"wall":392181,"kind":"event","tick":15217,"t":"hit","target":651,"source":1,"dmg":12,"x":46.54486493729506,"y":43.49420377846305,"crit":false,"element":"none","killed":true}
+{"wall":392181,"kind":"enemy","tick":15217,"t":"death","id":651,"ref":"flu_swarm","x":46.54486493729506,"y":43.49420377846305}
+{"wall":394678,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":397716,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":397716,"kind":"beat","beat":"wave_8_of_10","note":"","shot":"029-wave_8_of_10.png","tick":15230,"sim":253.8,"mode":"playing","area":"heart_chamber","pos":[47.8,44.4],"hp":"126/140","fps":6.4,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":47.3,"y":43.5,"entity":666,"label":"Flu Swarm"}},"stage":"guard_the_heart#0 7/10"}
+{"wall":398332,"kind":"event","tick":15240,"t":"player_hurt","dmg":1,"x":47.796297622387996,"y":45.05857142857138,"src":0}
+{"wall":398332,"kind":"event","tick":15256,"t":"hit","target":655,"source":1,"dmg":12,"x":50.07945549552374,"y":41.31644865159133,"crit":false,"element":"none","killed":true}
+{"wall":398332,"kind":"enemy","tick":15256,"t":"death","id":655,"ref":"flu_swarm","x":50.07945549552374,"y":41.31644865159133}
+{"wall":398332,"kind":"event","tick":15268,"t":"hit","target":666,"source":1,"dmg":12,"x":47.35186490349199,"y":43.97759572358795,"crit":false,"element":"none","killed":true}
+{"wall":398332,"kind":"enemy","tick":15268,"t":"death","id":666,"ref":"flu_swarm","x":47.35186490349199,"y":43.97759572358795}
+{"wall":398332,"kind":"event","tick":15288,"t":"player_hurt","dmg":4,"x":47.796297622387996,"y":45.05857142857138,"src":667}
+{"wall":398332,"kind":"event","tick":15299,"t":"hit","target":667,"source":1,"dmg":12,"x":47.57583306147829,"y":44.85702419957353,"crit":false,"element":"none","killed":true}
+{"wall":398332,"kind":"enemy","tick":15299,"t":"death","id":667,"ref":"flu_swarm","x":47.57583306147829,"y":44.85702419957353}
+{"wall":398332,"kind":"event","tick":15321,"t":"player_hurt","dmg":1,"x":47.88155701110658,"y":45.11902844635346,"src":0}
+{"wall":398332,"kind":"event","tick":15325,"t":"hit","target":668,"source":1,"dmg":12,"x":47.92928638963993,"y":44.808494564146514,"crit":false,"element":"none","killed":true}
+{"wall":398332,"kind":"enemy","tick":15325,"t":"death","id":668,"ref":"flu_swarm","x":47.92928638963993,"y":44.808494564146514}
+{"wall":398332,"kind":"event","tick":15351,"t":"hit","target":656,"source":1,"dmg":12,"x":47.910447355912595,"y":44.29811723262905,"crit":false,"element":"none","killed":true}
+{"wall":398332,"kind":"enemy","tick":15351,"t":"death","id":656,"ref":"flu_swarm","x":47.910447355912595,"y":44.29811723262905}
+{"wall":398332,"kind":"event","tick":15357,"t":"player_hurt","dmg":4,"x":47.88155701110658,"y":45.11902844635346,"src":640}
+{"wall":398332,"kind":"event","tick":15383,"t":"hit","target":654,"source":1,"dmg":12,"x":48.026126750440426,"y":45.20062353906385,"crit":false,"element":"none","killed":true}
+{"wall":398332,"kind":"enemy","tick":15383,"t":"death","id":654,"ref":"flu_swarm","x":48.026126750440426,"y":45.20062353906385}
+{"wall":398332,"kind":"event","tick":15402,"t":"player_hurt","dmg":1,"x":47.79505721722055,"y":45.178030810275594,"src":0}
+{"wall":398332,"kind":"event","tick":15409,"t":"hit","target":640,"source":1,"dmg":12,"x":47.598829132557846,"y":45.343687242508004,"crit":false,"element":"none","killed":true}
+{"wall":398332,"kind":"enemy","tick":15409,"t":"death","id":640,"ref":"flu_swarm","x":47.598829132557846,"y":45.343687242508004}
+{"wall":399716,"kind":"event","tick":15489,"t":"explosion","x":46.314188012028964,"y":42.50447069728981,"r":1.8499999999999999,"element":"poison"}
+{"wall":399716,"kind":"enemy","tick":15489,"t":"death","id":644,"ref":"pop_germ","x":46.314188012028964,"y":42.50447069728981}
+{"wall":399716,"kind":"event","tick":15512,"t":"hit","target":639,"source":1,"dmg":12,"x":48.53557488447409,"y":43.77647643711208,"crit":false,"element":"none","killed":true}
+{"wall":399716,"kind":"enemy","tick":15512,"t":"death","id":639,"ref":"rod_germ","x":48.53557488447409,"y":43.77647643711208}
+{"wall":401590,"kind":"event","tick":15602,"t":"hit","target":647,"source":1,"dmg":12,"x":50.57705587536252,"y":42.52886449955051,"crit":false,"element":"none","killed":true}
+{"wall":401590,"kind":"enemy","tick":15602,"t":"death","id":647,"ref":"rod_germ","x":50.57705587536252,"y":42.52886449955051}
+{"wall":401590,"kind":"event","tick":15620,"t":"hit","target":641,"source":1,"dmg":12,"x":51.262935368708874,"y":44.325144978614716,"crit":false,"element":"none","killed":true}
+{"wall":401590,"kind":"enemy","tick":15620,"t":"death","id":641,"ref":"flu_swarm","x":51.262935368708874,"y":44.325144978614716}
+{"wall":403614,"kind":"event","tick":15739,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":412312,"kind":"beat","beat":"periodic","note":"Clear the room: the doors open when every enemy is down.","shot":"030-periodic.png","tick":15897,"sim":264.9,"mode":"playing","area":"heart_chamber","pos":[50.4,45.5],"hp":"119/140","fps":11.2,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":52.89490499056452,"y":38.751158740564534,"entity":648,"label":"Plaque Brute"}},"stage":"guard_the_heart#0 7/10"}
+{"wall":412552,"kind":"event","tick":15888,"t":"hit","target":646,"source":1,"dmg":12,"x":53.28949280411814,"y":40.47729460186218,"crit":false,"element":"none","killed":true}
+{"wall":412552,"kind":"enemy","tick":15888,"t":"death","id":646,"ref":"spore_spitter","x":53.28949280411814,"y":40.47729460186218}
+{"wall":412552,"kind":"event","tick":15991,"t":"hit","target":648,"source":1,"dmg":12,"x":52.27712056226709,"y":40.47946285135227,"crit":false,"element":"none","killed":true}
+{"wall":412552,"kind":"enemy","tick":15991,"t":"death","id":648,"ref":"plaque_brute","x":52.27712056226709,"y":40.47946285135227}
+{"wall":412552,"kind":"event","tick":15991,"t":"levelup","level":7}
+{"wall":415694,"kind":"beat","beat":"levelup","note":"level 7: lucky_strike, sharp_tips, plasma_vigor","shot":"031-levelup.png","tick":16046,"sim":267.4,"mode":"levelup","area":"heart_chamber","pos":[50.4,45.6],"hp":"119/140","fps":4.3,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":56.52019618179908,"y":36.36566717246224,"entity":643,"label":"Pop Germ"}},"stage":"guard_the_heart#0 7/10"}
+{"wall":417881,"kind":"event","tick":16147,"t":"upgrade","id":"lucky_strike"}
+{"wall":418599,"kind":"event","tick":16249,"t":"hit","target":643,"source":1,"dmg":24,"x":52.283807930496366,"y":42.638497130496305,"crit":true,"element":"none","killed":true}
+{"wall":418600,"kind":"enemy","tick":16249,"t":"death","id":643,"ref":"pop_germ","x":52.283807930496366,"y":42.638497130496305}
+{"wall":422430,"kind":"event","tick":16411,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":423391,"kind":"event","tick":16469,"t":"hit","target":657,"source":1,"dmg":12,"x":42.16730835567238,"y":26.228554602146332,"crit":false,"element":"none","killed":true}
+{"wall":423391,"kind":"enemy","tick":16469,"t":"death","id":657,"ref":"flu_swarm","x":42.16730835567238,"y":26.228554602146332}
+{"wall":424401,"kind":"event","tick":16546,"t":"hit","target":649,"source":1,"dmg":12,"x":54.281116815797056,"y":21.96942122926021,"crit":false,"element":"none","killed":true}
+{"wall":424401,"kind":"enemy","tick":16546,"t":"death","id":649,"ref":"flu_swarm","x":54.281116815797056,"y":21.96942122926021}
+{"wall":426014,"kind":"event","tick":16597,"t":"hit","target":658,"source":1,"dmg":12,"x":41.38715349849133,"y":25.149760948166755,"crit":false,"element":"none","killed":true}
+{"wall":426015,"kind":"enemy","tick":16597,"t":"death","id":658,"ref":"flu_swarm","x":41.38715349849133,"y":25.149760948166755}
+{"wall":426015,"kind":"event","tick":16626,"t":"hit","target":645,"source":1,"dmg":12,"x":45.39053293975809,"y":19.971631195931845,"crit":false,"element":"none","killed":true}
+{"wall":426015,"kind":"enemy","tick":16626,"t":"death","id":645,"ref":"rod_germ","x":45.39053293975809,"y":19.971631195931845}
+{"wall":426851,"kind":"event","tick":16660,"t":"hit","target":659,"source":1,"dmg":12,"x":44.6127348781199,"y":23.707881639610786,"crit":false,"element":"none","killed":true}
+{"wall":426851,"kind":"enemy","tick":16660,"t":"death","id":659,"ref":"flu_swarm","x":44.6127348781199,"y":23.707881639610786}
+{"wall":428558,"kind":"event","tick":16749,"t":"hit","target":664,"source":1,"dmg":12,"x":60.32830728525348,"y":16.82319163440488,"crit":false,"element":"none","killed":true}
+{"wall":428559,"kind":"enemy","tick":16749,"t":"death","id":664,"ref":"flu_swarm","x":60.32830728525348,"y":16.82319163440488}
+{"wall":428559,"kind":"event","tick":16775,"t":"hit","target":663,"source":1,"dmg":12,"x":60.76246068824168,"y":16.364064945584897,"crit":false,"element":"none","killed":true}
+{"wall":428559,"kind":"enemy","tick":16775,"t":"death","id":663,"ref":"flu_swarm","x":60.76246068824168,"y":16.364064945584897}
+{"wall":429300,"kind":"event","tick":16793,"t":"hit","target":665,"source":1,"dmg":12,"x":59.680105546307864,"y":16.743511080514484,"crit":false,"element":"none","killed":true}
+{"wall":429300,"kind":"enemy","tick":16793,"t":"death","id":665,"ref":"flu_swarm","x":59.680105546307864,"y":16.743511080514484}
+{"wall":431555,"kind":"event","tick":16936,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":431555,"kind":"event","tick":16941,"t":"hit","target":642,"source":1,"dmg":12,"x":49.01799563728482,"y":14.737665961815843,"crit":false,"element":"none","killed":true}
+{"wall":431555,"kind":"enemy","tick":16941,"t":"death","id":642,"ref":"flu_swarm","x":49.01799563728482,"y":14.737665961815843}
+{"wall":433240,"kind":"event","tick":17018,"t":"hit","target":660,"source":1,"dmg":12,"x":45.545794287657166,"y":10.786538087003972,"crit":false,"element":"none","killed":true}
+{"wall":433240,"kind":"enemy","tick":17018,"t":"death","id":660,"ref":"flu_swarm","x":45.545794287657166,"y":10.786538087003972}
+{"wall":434441,"kind":"event","tick":17036,"t":"hit","target":662,"source":1,"dmg":12,"x":45.20267187940677,"y":10.731404303759431,"crit":false,"element":"none","killed":true}
+{"wall":434441,"kind":"enemy","tick":17036,"t":"death","id":662,"ref":"flu_swarm","x":45.20267187940677,"y":10.731404303759431}
+{"wall":434441,"kind":"event","tick":17050,"t":"hit","target":661,"source":1,"dmg":12,"x":46.48665739552789,"y":11.769642178550573,"crit":false,"element":"none","killed":true}
+{"wall":434441,"kind":"enemy","tick":17050,"t":"death","id":661,"ref":"flu_swarm","x":46.48665739552789,"y":11.769642178550573}
+{"wall":439520,"kind":"event","tick":17328,"t":"wave","n":9,"of":10,"state":"start"}
+{"wall":442498,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":446758,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":446758,"kind":"beat","beat":"wave_9_of_10","note":"","shot":"032-wave_9_of_10.png","tick":17362,"sim":289.4,"mode":"playing","area":"heart_chamber","pos":[35.1,16.7],"hp":"127/140","fps":14.4,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":27.079855171559515,"y":18.501174295296565,"entity":650,"label":"Rod Germ"}},"stage":"guard_the_heart#0 7/10"}
+{"wall":447502,"kind":"event","tick":17400,"t":"hit","target":650,"source":1,"dmg":12,"x":28.216593996095106,"y":18.099114554830056,"crit":false,"element":"none","killed":true}
+{"wall":447502,"kind":"enemy","tick":17400,"t":"death","id":650,"ref":"rod_germ","x":28.216593996095106,"y":18.099114554830056}
+{"wall":447502,"kind":"event","tick":17446,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":447502,"kind":"event","tick":17568,"t":"hit","target":747,"source":1,"dmg":12,"x":41.96307832698753,"y":17.280020233042798,"crit":false,"element":"none","killed":true}
+{"wall":447502,"kind":"enemy","tick":17568,"t":"death","id":747,"ref":"rod_germ","x":41.96307832698753,"y":17.280020233042798}
+{"wall":448498,"kind":"event","tick":17601,"t":"hit","target":741,"source":1,"dmg":12,"x":37.34837892693308,"y":20.540855972348464,"crit":false,"element":"none","killed":true}
+{"wall":448498,"kind":"enemy","tick":17601,"t":"death","id":741,"ref":"flu_swarm","x":37.34837892693308,"y":20.540855972348464}
+{"wall":449754,"kind":"event","tick":17666,"t":"hit","target":749,"source":1,"dmg":12,"x":37.52226718412061,"y":17.566967729012816,"crit":false,"element":"none","killed":true}
+{"wall":449754,"kind":"enemy","tick":17666,"t":"death","id":749,"ref":"pop_germ","x":37.52226718412061,"y":17.566967729012816}
+{"wall":452674,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":455545,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":455545,"kind":"beat","beat":"periodic","note":"Clear the room: the doors open when every enemy is down.","shot":"033-periodic.png","tick":17734,"sim":295.6,"mode":"playing","area":"heart_chamber","pos":[33.4,12.3],"hp":"131/140","fps":9.4,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":33.01882616520474,"y":16.04018492657155,"entity":737,"label":"Rod Germ"}},"stage":"guard_the_heart#0 7/10"}
+{"wall":455626,"kind":"event","tick":17724,"t":"hit","target":739,"source":1,"dmg":12,"x":34.132444986156244,"y":16.360013152006722,"crit":false,"element":"none","killed":true}
+{"wall":455626,"kind":"enemy","tick":17724,"t":"death","id":739,"ref":"rod_germ","x":34.132444986156244,"y":16.360013152006722}
+{"wall":455626,"kind":"event","tick":17791,"t":"hit","target":737,"source":1,"dmg":12,"x":33.20716216066617,"y":14.76812094830965,"crit":false,"element":"none","killed":true}
+{"wall":455626,"kind":"enemy","tick":17791,"t":"death","id":737,"ref":"rod_germ","x":33.20716216066617,"y":14.76812094830965}
+{"wall":455626,"kind":"event","tick":17841,"t":"hit","target":776,"source":1,"dmg":12,"x":35.4,"y":12.285326693808807,"crit":false,"element":"none","killed":true}
+{"wall":455626,"kind":"enemy","tick":17841,"t":"death","id":776,"ref":"rod_germ","x":35.4,"y":12.285326693808807}
+{"wall":455626,"kind":"event","tick":17863,"t":"player_hurt","dmg":10,"x":33.35,"y":12.3,"src":743}
+{"wall":456411,"kind":"event","tick":17926,"t":"player_hurt","dmg":1,"x":33.35,"y":13.001904761904761,"src":0}
+{"wall":457114,"kind":"event","tick":17992,"t":"player_hurt","dmg":1,"x":33.35,"y":19.601904761904727,"src":0}
+{"wall":457114,"kind":"event","tick":17993,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":457820,"kind":"event","tick":18004,"t":"hit","target":743,"source":1,"dmg":12,"x":39.359668096963716,"y":15.257889302919784,"crit":false,"element":"none","killed":true}
+{"wall":457820,"kind":"enemy","tick":18004,"t":"death","id":743,"ref":"spore_spitter","x":39.359668096963716,"y":15.257889302919784}
+{"wall":459021,"kind":"event","tick":18063,"t":"player_hurt","dmg":1,"x":30.40290079658632,"y":17.861547622084426,"src":0}
+{"wall":459021,"kind":"event","tick":18084,"t":"hit","target":774,"source":1,"dmg":24,"x":29.193587049448382,"y":16.4141650377892,"crit":true,"element":"none","killed":true}
+{"wall":459021,"kind":"enemy","tick":18084,"t":"death","id":774,"ref":"rod_germ","x":29.193587049448382,"y":16.4141650377892}
+{"wall":459939,"kind":"event","tick":18128,"t":"player_hurt","dmg":1,"x":28.457567465682434,"y":21.867515871598695,"src":0}
+{"wall":461570,"kind":"event","tick":18194,"t":"player_hurt","dmg":1,"x":23.790662709851293,"y":25.55638888787662,"src":0}
+{"wall":461570,"kind":"event","tick":18199,"t":"hit","target":798,"source":1,"dmg":12,"x":20.874188840131207,"y":19.926140178423456,"crit":false,"element":"none","killed":true}
+{"wall":461570,"kind":"enemy","tick":18199,"t":"death","id":798,"ref":"rod_germ","x":20.874188840131207,"y":19.926140178423456}
+{"wall":462183,"kind":"event","tick":18262,"t":"player_hurt","dmg":1,"x":18.420984142370585,"y":28.575992058430714,"src":0}
+{"wall":462949,"kind":"event","tick":18299,"t":"hit","target":795,"source":1,"dmg":12,"x":21.88798094350254,"y":22.527896660685975,"crit":false,"element":"none","killed":true}
+{"wall":462949,"kind":"enemy","tick":18299,"t":"death","id":795,"ref":"rod_germ","x":21.88798094350254,"y":22.527896660685975}
+{"wall":464745,"kind":"event","tick":18372,"t":"hit","target":778,"source":1,"dmg":12,"x":17.278735380990398,"y":19.132279948544088,"crit":false,"element":"none","killed":true}
+{"wall":464746,"kind":"enemy","tick":18372,"t":"death","id":778,"ref":"rod_germ","x":17.278735380990398,"y":19.132279948544088}
+{"wall":465670,"kind":"event","tick":18423,"t":"hit","target":652,"source":1,"dmg":12,"x":11.95104808284225,"y":22.408680275729434,"crit":false,"element":"none","killed":true}
+{"wall":465670,"kind":"enemy","tick":18423,"t":"death","id":652,"ref":"rod_germ","x":11.95104808284225,"y":22.408680275729434}
+{"wall":465670,"kind":"event","tick":18423,"t":"wave","n":8,"of":10,"state":"cleared"}
+{"wall":467058,"kind":"event","tick":18521,"t":"hit","target":820,"source":1,"dmg":24,"x":12.853633564187433,"y":16.2318521268636,"crit":true,"element":"none","killed":true}
+{"wall":467058,"kind":"enemy","tick":18521,"t":"death","id":820,"ref":"rod_germ","x":12.853633564187433,"y":16.2318521268636}
+{"wall":467581,"kind":"event","tick":18546,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":468505,"kind":"event","tick":18581,"t":"hit","target":823,"source":1,"dmg":12,"x":11.173815669793372,"y":16.970281442557983,"crit":false,"element":"none","killed":true}
+{"wall":468505,"kind":"enemy","tick":18581,"t":"death","id":823,"ref":"rod_germ","x":11.173815669793372,"y":16.970281442557983}
+{"wall":472842,"kind":"event","tick":18785,"t":"hit","target":796,"source":1,"dmg":12,"x":7.755716304307416,"y":12.311323658150835,"crit":false,"element":"none","killed":true}
+{"wall":472842,"kind":"enemy","tick":18785,"t":"death","id":796,"ref":"rod_germ","x":7.755716304307416,"y":12.311323658150835}
+{"wall":473617,"kind":"event","tick":18847,"t":"hit","target":846,"source":1,"dmg":24,"x":11.4,"y":10.276846923909549,"crit":true,"element":"none","killed":true}
+{"wall":473617,"kind":"enemy","tick":18847,"t":"death","id":846,"ref":"rod_germ","x":11.4,"y":10.276846923909549}
+{"wall":475952,"kind":"event","tick":18974,"t":"hit","target":848,"source":1,"dmg":12,"x":8.894213600342045,"y":11.719156504054753,"crit":false,"element":"none","killed":true}
+{"wall":475952,"kind":"enemy","tick":18974,"t":"death","id":848,"ref":"rod_germ","x":8.894213600342045,"y":11.719156504054753}
+{"wall":477222,"kind":"event","tick":19073,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":480817,"kind":"event","tick":19223,"t":"hit","target":871,"source":1,"dmg":24,"x":11.4,"y":10.28337193145036,"crit":true,"element":"none","killed":true}
+{"wall":480818,"kind":"enemy","tick":19223,"t":"death","id":871,"ref":"rod_germ","x":11.4,"y":10.28337193145036}
+{"wall":482653,"kind":"event","tick":19340,"t":"wave","n":10,"of":10,"state":"start"}
+{"wall":482653,"kind":"event","tick":19350,"t":"hit","target":873,"source":1,"dmg":12,"x":8.789621800936523,"y":11.901182975172807,"crit":false,"element":"none","killed":true}
+{"wall":482653,"kind":"enemy","tick":19350,"t":"death","id":873,"ref":"rod_germ","x":8.789621800936523,"y":11.901182975172807}
+{"wall":486084,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":489749,"kind":"beat","beat":"wave_10_of_10","note":"","shot":"034-wave_10_of_10.png","tick":19363,"sim":322.7,"mode":"playing","area":"heart_chamber","pos":[5.3,10.3],"hp":"127/140","fps":9.4,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":11.5,"y":9.5,"entity":742,"label":"Germ Nest"}},"stage":"guard_the_heart#0 8/10"}
+{"wall":493033,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":496114,"kind":"beat","beat":"periodic","note":"Clear the room: the doors open when every enemy is down.","shot":"035-periodic.png","tick":19579,"sim":326.3,"mode":"playing","area":"heart_chamber","pos":[5.3,10.3],"hp":"131/140","fps":6.4,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":11.4,"y":10.277132986625947,"entity":924,"label":"Rod Germ"}},"stage":"guard_the_heart#0 8/10"}
+{"wall":496206,"kind":"event","tick":19575,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":496206,"kind":"event","tick":19602,"t":"hit","target":924,"source":1,"dmg":12,"x":11.4,"y":10.27850814843395,"crit":false,"element":"none","killed":true}
+{"wall":496206,"kind":"enemy","tick":19602,"t":"death","id":924,"ref":"rod_germ","x":11.4,"y":10.27850814843395}
+{"wall":496206,"kind":"event","tick":19683,"t":"hit","target":898,"source":1,"dmg":12,"x":8.566820559473888,"y":11.028281518417845,"crit":false,"element":"none","killed":true}
+{"wall":496206,"kind":"enemy","tick":19683,"t":"death","id":898,"ref":"flu_swarm","x":8.566820559473888,"y":11.028281518417845}
+{"wall":497032,"kind":"event","tick":19729,"t":"hit","target":926,"source":1,"dmg":12,"x":7.716117334484052,"y":11.24282917184213,"crit":false,"element":"none","killed":true}
+{"wall":497032,"kind":"enemy","tick":19729,"t":"death","id":926,"ref":"rod_germ","x":7.716117334484052,"y":11.24282917184213}
+{"wall":497032,"kind":"event","tick":19763,"t":"hit","target":885,"source":1,"dmg":12,"x":9.571605195490854,"y":11.118251928006334,"crit":false,"element":"none","killed":true}
+{"wall":497032,"kind":"enemy","tick":19763,"t":"death","id":885,"ref":"flu_swarm","x":9.571605195490854,"y":11.118251928006334}
+{"wall":500381,"kind":"event","tick":19903,"t":"player_hurt","dmg":10,"x":5.35,"y":10.3,"src":899}
+{"wall":500381,"kind":"event","tick":19922,"t":"hit","target":949,"source":1,"dmg":24,"x":9.198663161410508,"y":10.46642312171052,"crit":true,"element":"none","killed":true}
+{"wall":500381,"kind":"enemy","tick":19922,"t":"death","id":949,"ref":"rod_germ","x":9.198663161410508,"y":10.46642312171052}
+{"wall":501020,"kind":"event","tick":19970,"t":"player_hurt","dmg":1,"x":5.35,"y":10.3,"src":0}
+{"wall":502533,"kind":"event","tick":20030,"t":"player_hurt","dmg":1,"x":5.35,"y":10.3,"src":0}
+{"wall":503286,"kind":"event","tick":20061,"t":"hit","target":952,"source":1,"dmg":12,"x":9.529146347213533,"y":11.994767274124541,"crit":false,"element":"none","killed":true}
+{"wall":503286,"kind":"enemy","tick":20061,"t":"death","id":952,"ref":"rod_germ","x":9.529146347213533,"y":11.994767274124541}
+{"wall":503286,"kind":"event","tick":20075,"t":"player_hurt","dmg":10,"x":5.35,"y":10.3,"src":899}
+{"wall":504152,"kind":"event","tick":20106,"t":"player_hurt","dmg":1,"x":5.35,"y":10.3,"src":0}
+{"wall":504152,"kind":"event","tick":20114,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":504893,"kind":"event","tick":20166,"t":"player_hurt","dmg":1,"x":5.35,"y":10.3,"src":0}
+{"wall":505613,"kind":"event","tick":20196,"t":"player_hurt","dmg":10,"x":5.35,"y":10.3,"src":892}
+{"wall":506601,"kind":"event","tick":20232,"t":"player_hurt","dmg":1,"x":5.35,"y":10.3,"src":0}
+{"wall":507560,"kind":"event","tick":20292,"t":"player_hurt","dmg":1,"x":5.35,"y":10.3,"src":0}
+{"wall":508722,"kind":"event","tick":20358,"t":"player_hurt","dmg":1,"x":5.35,"y":10.3,"src":0}
+{"wall":508723,"kind":"event","tick":20360,"t":"player_hurt","dmg":10,"x":5.35,"y":10.3,"src":892}
+{"wall":509360,"kind":"event","tick":20369,"t":"hit","target":977,"source":1,"dmg":12,"x":11.4,"y":10.276933430750603,"crit":false,"element":"none","killed":true}
+{"wall":509360,"kind":"enemy","tick":20369,"t":"death","id":977,"ref":"rod_germ","x":11.4,"y":10.276933430750603}
+{"wall":510017,"kind":"event","tick":20429,"t":"player_hurt","dmg":1,"x":5.35,"y":10.3,"src":0}
+{"wall":510780,"kind":"event","tick":20475,"t":"hit","target":980,"source":1,"dmg":12,"x":8.907868300308504,"y":11.403368738292393,"crit":false,"element":"none","killed":true}
+{"wall":510780,"kind":"enemy","tick":20475,"t":"death","id":980,"ref":"rod_germ","x":8.907868300308504,"y":11.403368738292393}
+{"wall":510868,"kind":"evade","foe":"spore_spitter","shape":"line","at":[5.35,10.3],"to":{"x":0.7939523533555111,"y":-0.6079799837175938},"tick":20489}
+{"wall":512043,"kind":"event","tick":20500,"t":"player_hurt","dmg":1,"x":5.35,"y":10.3,"src":0}
+{"wall":512043,"kind":"event","tick":20521,"t":"pickup","item":"oxygen_bubble","n":1,"x":7.287621072137097,"y":10.899440047288357}
+{"wall":512805,"kind":"event","tick":20561,"t":"player_hurt","dmg":10,"x":7.51928174410845,"y":10.671904761904763,"src":899}
+{"wall":512806,"kind":"event","tick":20569,"t":"player_hurt","dmg":1,"x":7.4201487580408285,"y":10.629258596120767,"src":0}
+{"wall":512806,"kind":"event","tick":20574,"t":"hit","target":742,"source":1,"dmg":12,"x":11.5,"y":9.5,"crit":false,"element":"none","killed":true}
+{"wall":512806,"kind":"enemy","tick":20574,"t":"death","id":742,"ref":"germ_nest","x":11.5,"y":9.5}
+{"wall":512806,"kind":"event","tick":20574,"t":"levelup","level":8}
+{"wall":516746,"kind":"beat","beat":"levelup","note":"level 8: wide_pulse, sharp_tips, twin_antibody","shot":"036-levelup.png","tick":20591,"sim":343.2,"mode":"levelup","area":"heart_chamber","pos":[7.4,10.6],"hp":"96/140","fps":11,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":11.401320110584496,"y":13.453838205275284,"entity":899,"label":"Spore Spitter"}},"stage":"guard_the_heart#0 8/10"}
+{"wall":518788,"kind":"event","tick":20708,"t":"upgrade","id":"wide_pulse"}
+{"wall":518788,"kind":"event","tick":20777,"t":"player_hurt","dmg":1,"x":7.416415598340351,"y":10.629258596120767,"src":0}
+{"wall":519767,"kind":"event","tick":20785,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":519767,"kind":"event","tick":20790,"t":"hit","target":899,"source":1,"dmg":12,"x":11.07730176744937,"y":13.999267986549071,"crit":false,"element":"none","killed":true}
+{"wall":519767,"kind":"enemy","tick":20790,"t":"death","id":899,"ref":"spore_spitter","x":11.07730176744937,"y":13.999267986549071}
+{"wall":520701,"kind":"event","tick":20845,"t":"player_hurt","dmg":1,"x":5.35,"y":11.01895700841428,"src":0}
+{"wall":520701,"kind":"event","tick":20870,"t":"hit","target":892,"source":1,"dmg":24,"x":9.131709153097393,"y":16.034692364694084,"crit":true,"element":"none","killed":true}
+{"wall":520701,"kind":"enemy","tick":20870,"t":"death","id":892,"ref":"spore_spitter","x":9.131709153097393,"y":16.034692364694084}
+{"wall":521386,"kind":"event","tick":20913,"t":"player_hurt","dmg":1,"x":3.35,"y":16.549726846242446,"src":0}
+{"wall":522941,"kind":"event","tick":20966,"t":"hit","target":887,"source":1,"dmg":12,"x":9.191968917981864,"y":13.88754223600252,"crit":false,"element":"none","killed":true}
+{"wall":522941,"kind":"enemy","tick":20966,"t":"death","id":887,"ref":"spore_spitter","x":9.191968917981864,"y":13.88754223600252}
+{"wall":522941,"kind":"event","tick":20987,"t":"player_hurt","dmg":1,"x":6.292611107264522,"y":21.92106811223708,"src":0}
+{"wall":522941,"kind":"event","tick":20988,"t":"pickup","item":"oxygen_bubble","n":1,"x":6.115101823838592,"y":22.663295417135284}
+{"wall":523964,"kind":"event","tick":21040,"t":"hit","target":1001,"source":1,"dmg":12,"x":8.377844822683038,"y":18.639927720492796,"crit":false,"element":"none","killed":true}
+{"wall":523964,"kind":"enemy","tick":21040,"t":"death","id":1001,"ref":"rod_germ","x":8.377844822683038,"y":18.639927720492796}
+{"wall":523964,"kind":"event","tick":21055,"t":"player_hurt","dmg":1,"x":3.323809523809524,"y":24.707734778903735,"src":0}
+{"wall":526102,"kind":"event","tick":21116,"t":"hit","target":894,"source":1,"dmg":12,"x":11.193389694730323,"y":29.247943615000036,"crit":false,"element":"none","killed":true}
+{"wall":526102,"kind":"enemy","tick":21116,"t":"death","id":894,"ref":"flu_swarm","x":11.193389694730323,"y":29.247943615000036}
+{"wall":527631,"kind":"event","tick":21225,"t":"hit","target":893,"source":1,"dmg":12,"x":15.528705728952515,"y":33.58678840687046,"crit":false,"element":"none","killed":true}
+{"wall":527632,"kind":"enemy","tick":21225,"t":"death","id":893,"ref":"pop_germ","x":15.528705728952515,"y":33.58678840687046}
+{"wall":528290,"kind":"event","tick":21264,"t":"hit","target":912,"source":1,"dmg":12,"x":19.99509488108639,"y":35.409284561754504,"crit":false,"element":"none","killed":true}
+{"wall":528290,"kind":"enemy","tick":21264,"t":"death","id":912,"ref":"flu_swarm","x":19.99509488108639,"y":35.409284561754504}
+{"wall":528800,"kind":"event","tick":21297,"t":"hit","target":1023,"source":1,"dmg":24,"x":18.622591407965174,"y":20.960410519278543,"crit":true,"element":"none","killed":true}
+{"wall":528800,"kind":"enemy","tick":21297,"t":"death","id":1023,"ref":"rod_germ","x":18.622591407965174,"y":20.960410519278543}
+{"wall":529377,"kind":"event","tick":21332,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":529379,"kind":"event","tick":21348,"t":"hit","target":888,"source":1,"dmg":24,"x":18.930371146510236,"y":29.798344758118105,"crit":true,"element":"none","killed":true}
+{"wall":529379,"kind":"enemy","tick":21348,"t":"death","id":888,"ref":"rod_germ","x":18.930371146510236,"y":29.798344758118105}
+{"wall":532074,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":534988,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":534988,"kind":"beat","beat":"periodic","note":"Clear the room: the doors open when every enemy is down.","shot":"037-periodic.png","tick":21386,"sim":356.4,"mode":"playing","area":"heart_chamber","pos":[15.4,22],"hp":"120/140","fps":22,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":18.022316148884414,"y":27.736667783929896,"entity":745,"label":"Pop Germ"}},"stage":"guard_the_heart#0 8/10"}
+{"wall":535091,"kind":"event","tick":21400,"t":"hit","target":745,"source":1,"dmg":24,"x":17.620345790915326,"y":26.758007388873047,"crit":true,"element":"none","killed":true}
+{"wall":535091,"kind":"enemy","tick":21400,"t":"death","id":745,"ref":"pop_germ","x":17.620345790915326,"y":26.758007388873047}
+{"wall":535091,"kind":"event","tick":21428,"t":"hit","target":896,"source":1,"dmg":12,"x":17.8635766308906,"y":26.021226220626026,"crit":false,"element":"none","killed":true}
+{"wall":535091,"kind":"enemy","tick":21428,"t":"death","id":896,"ref":"flu_swarm","x":17.8635766308906,"y":26.021226220626026}
+{"wall":535091,"kind":"event","tick":21452,"t":"hit","target":914,"source":1,"dmg":12,"x":17.59921159161204,"y":25.520961330931282,"crit":false,"element":"none","killed":true}
+{"wall":535091,"kind":"enemy","tick":21452,"t":"death","id":914,"ref":"flu_swarm","x":17.59921159161204,"y":25.520961330931282}
+{"wall":535091,"kind":"event","tick":21477,"t":"hit","target":915,"source":1,"dmg":12,"x":17.55740770221247,"y":25.3618666237949,"crit":false,"element":"none","killed":true}
+{"wall":535091,"kind":"enemy","tick":21477,"t":"death","id":915,"ref":"flu_swarm","x":17.55740770221247,"y":25.3618666237949}
+{"wall":535091,"kind":"event","tick":21554,"t":"hit","target":821,"source":1,"dmg":24,"x":20.908937857458543,"y":21.837723761074177,"crit":true,"element":"none","killed":true}
+{"wall":535091,"kind":"enemy","tick":21554,"t":"death","id":821,"ref":"rod_germ","x":20.908937857458543,"y":21.837723761074177}
+{"wall":537465,"kind":"event","tick":21694,"t":"hit","target":1045,"source":1,"dmg":12,"x":15.789831008209811,"y":15.54054464455792,"crit":false,"element":"none","killed":true}
+{"wall":537466,"kind":"enemy","tick":21694,"t":"death","id":1045,"ref":"rod_germ","x":15.789831008209811,"y":15.54054464455792}
+{"wall":541629,"kind":"event","tick":21874,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":544678,"kind":"event","tick":22056,"t":"hit","target":1067,"source":1,"dmg":12,"x":17.80576293569553,"y":12.956293077087908,"crit":false,"element":"none","killed":true}
+{"wall":544678,"kind":"enemy","tick":22056,"t":"death","id":1067,"ref":"rod_germ","x":17.80576293569553,"y":12.956293077087908}
+{"wall":550478,"kind":"event","tick":22368,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":550479,"kind":"event","tick":22382,"t":"hit","target":1085,"source":1,"dmg":24,"x":17.88663866365005,"y":13.781465247302387,"crit":true,"element":"none","killed":true}
+{"wall":550479,"kind":"enemy","tick":22382,"t":"death","id":1085,"ref":"rod_germ","x":17.88663866365005,"y":13.781465247302387}
+{"wall":557425,"kind":"event","tick":22750,"t":"hit","target":1108,"source":1,"dmg":12,"x":18.10546166777158,"y":13.927130755919679,"crit":false,"element":"none","killed":true}
+{"wall":557426,"kind":"enemy","tick":22750,"t":"death","id":1108,"ref":"rod_germ","x":18.10546166777158,"y":13.927130755919679}
+{"wall":559737,"kind":"event","tick":22863,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":562810,"kind":"event","tick":23056,"t":"hit","target":748,"source":1,"dmg":24,"x":19.5,"y":15.5,"crit":true,"element":"none","killed":true}
+{"wall":562810,"kind":"enemy","tick":23056,"t":"death","id":748,"ref":"germ_nest","x":19.5,"y":15.5}
+{"wall":564494,"kind":"event","tick":23134,"t":"hit","target":1132,"source":1,"dmg":12,"x":18.21276820108625,"y":13.246019580107406,"crit":false,"element":"none","killed":true}
+{"wall":564494,"kind":"enemy","tick":23134,"t":"death","id":1132,"ref":"rod_germ","x":18.21276820108625,"y":13.246019580107406}
+{"wall":567664,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":570480,"kind":"beat","beat":"periodic","note":"Clear the room: the doors open when every enemy is down.","shot":"038-periodic.png","tick":23194,"sim":386.6,"mode":"playing","area":"heart_chamber","pos":[13.5,18.8],"hp":"132/140","fps":11.5,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":20.768175937730636,"y":14.425534084837004,"entity":895,"label":"Plaque Brute"}},"stage":"guard_the_heart#0 8/10"}
+{"wall":570612,"kind":"event","tick":23329,"t":"hit","target":895,"source":1,"dmg":12,"x":18.544015613981376,"y":15.5,"crit":false,"element":"none","killed":true}
+{"wall":570612,"kind":"enemy","tick":23329,"t":"death","id":895,"ref":"plaque_brute","x":18.544015613981376,"y":15.5}
+{"wall":571588,"kind":"event","tick":23384,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":572824,"kind":"event","tick":23482,"t":"hit","target":917,"source":1,"dmg":12,"x":26.20364030789989,"y":15.710930611507374,"crit":false,"element":"none","killed":true}
+{"wall":572824,"kind":"enemy","tick":23482,"t":"death","id":917,"ref":"flu_swarm","x":26.20364030789989,"y":15.710930611507374}
+{"wall":574230,"kind":"event","tick":23543,"t":"hit","target":916,"source":1,"dmg":12,"x":28.576005889257914,"y":19.558342700500315,"crit":false,"element":"none","killed":true}
+{"wall":574230,"kind":"enemy","tick":23543,"t":"death","id":916,"ref":"flu_swarm","x":28.576005889257914,"y":19.558342700500315}
+{"wall":574230,"kind":"event","tick":23570,"t":"hit","target":918,"source":1,"dmg":24,"x":28.579344553719206,"y":21.00922815327061,"crit":true,"element":"none","killed":true}
+{"wall":574230,"kind":"enemy","tick":23570,"t":"death","id":918,"ref":"flu_swarm","x":28.579344553719206,"y":21.00922815327061}
+{"wall":575010,"kind":"event","tick":23598,"t":"hit","target":903,"source":1,"dmg":12,"x":29.775,"y":22.078934858764978,"crit":false,"element":"none","killed":true}
+{"wall":575011,"kind":"enemy","tick":23598,"t":"death","id":903,"ref":"flu_swarm","x":29.775,"y":22.078934858764978}
+{"wall":576599,"kind":"event","tick":23688,"t":"hit","target":758,"source":1,"dmg":12,"x":40.072060191237156,"y":30.910483728928373,"crit":false,"element":"none","killed":true}
+{"wall":576599,"kind":"enemy","tick":23688,"t":"death","id":758,"ref":"flu_swarm","x":40.072060191237156,"y":30.910483728928373}
+{"wall":577350,"kind":"event","tick":23719,"t":"hit","target":757,"source":1,"dmg":12,"x":39.30062231563347,"y":32.050913809902056,"crit":false,"element":"none","killed":true}
+{"wall":577350,"kind":"enemy","tick":23719,"t":"death","id":757,"ref":"flu_swarm","x":39.30062231563347,"y":32.050913809902056}
+{"wall":578054,"kind":"event","tick":23747,"t":"hit","target":913,"source":1,"dmg":12,"x":30.77856874517788,"y":36.185599624968354,"crit":false,"element":"none","killed":true}
+{"wall":578054,"kind":"enemy","tick":23747,"t":"death","id":913,"ref":"flu_swarm","x":30.77856874517788,"y":36.185599624968354}
+{"wall":578054,"kind":"event","tick":23774,"t":"hit","target":756,"source":1,"dmg":12,"x":38.30722181622585,"y":34.23129102885045,"crit":false,"element":"none","killed":true}
+{"wall":578054,"kind":"enemy","tick":23774,"t":"death","id":756,"ref":"flu_swarm","x":38.30722181622585,"y":34.23129102885045}
+{"wall":578942,"kind":"event","tick":23803,"t":"hit","target":906,"source":1,"dmg":12,"x":40.374025467856214,"y":44.79238281374492,"crit":false,"element":"none","killed":true}
+{"wall":578942,"kind":"enemy","tick":23803,"t":"death","id":906,"ref":"flu_swarm","x":40.374025467856214,"y":44.79238281374492}
+{"wall":578942,"kind":"event","tick":23819,"t":"hit","target":905,"source":1,"dmg":24,"x":39.56823717271533,"y":44.88025031994268,"crit":true,"element":"none","killed":true}
+{"wall":578942,"kind":"enemy","tick":23819,"t":"death","id":905,"ref":"flu_swarm","x":39.56823717271533,"y":44.88025031994268}
+{"wall":579958,"kind":"event","tick":23843,"t":"hit","target":889,"source":1,"dmg":12,"x":39.15573145058143,"y":44.39662431725454,"crit":false,"element":"none","killed":true}
+{"wall":579958,"kind":"enemy","tick":23843,"t":"death","id":889,"ref":"flu_swarm","x":39.15573145058143,"y":44.39662431725454}
+{"wall":579958,"kind":"event","tick":23868,"t":"hit","target":740,"source":1,"dmg":12,"x":35.18328951459765,"y":45.33250175899662,"crit":false,"element":"none","killed":true}
+{"wall":579958,"kind":"enemy","tick":23868,"t":"death","id":740,"ref":"flu_swarm","x":35.18328951459765,"y":45.33250175899662}
+{"wall":580922,"kind":"event","tick":23912,"t":"hit","target":852,"source":1,"dmg":12,"x":36.049052079650245,"y":39.56921663693996,"crit":false,"element":"none","killed":true}
+{"wall":580922,"kind":"enemy","tick":23912,"t":"death","id":852,"ref":"rod_germ","x":36.049052079650245,"y":39.56921663693996}
+{"wall":580922,"kind":"event","tick":23927,"t":"player_hurt","dmg":4,"x":35.69914284863998,"y":41.98955949050622,"src":904}
+{"wall":580922,"kind":"event","tick":23943,"t":"hit","target":904,"source":1,"dmg":12,"x":35.80873776302204,"y":41.80930028095226,"crit":false,"element":"none","killed":true}
+{"wall":580922,"kind":"enemy","tick":23943,"t":"death","id":904,"ref":"flu_swarm","x":35.80873776302204,"y":41.80930028095226}
+{"wall":581926,"kind":"event","tick":23949,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":581926,"kind":"event","tick":23996,"t":"hit","target":753,"source":1,"dmg":12,"x":37.4480385206568,"y":40.526836278242286,"crit":false,"element":"none","killed":true}
+{"wall":581926,"kind":"enemy","tick":23996,"t":"death","id":753,"ref":"flu_swarm","x":37.4480385206568,"y":40.526836278242286}
+{"wall":582670,"kind":"event","tick":24023,"t":"hit","target":886,"source":1,"dmg":24,"x":37.85793168542237,"y":39.45236249266887,"crit":true,"element":"none","killed":true}
+{"wall":582670,"kind":"enemy","tick":24023,"t":"death","id":886,"ref":"rod_germ","x":37.85793168542237,"y":39.45236249266887}
+{"wall":583530,"kind":"event","tick":24045,"t":"hit","target":754,"source":1,"dmg":12,"x":39.00044047572441,"y":38.47406689341396,"crit":false,"element":"none","killed":true}
+{"wall":583531,"kind":"enemy","tick":24045,"t":"death","id":754,"ref":"flu_swarm","x":39.00044047572441,"y":38.47406689341396}
+{"wall":583531,"kind":"event","tick":24071,"t":"hit","target":755,"source":1,"dmg":12,"x":38.775,"y":38.86548442156908,"crit":false,"element":"none","killed":true}
+{"wall":583531,"kind":"enemy","tick":24071,"t":"death","id":755,"ref":"flu_swarm","x":38.775,"y":38.86548442156908}
+{"wall":584420,"kind":"event","tick":24100,"t":"hit","target":764,"source":1,"dmg":12,"x":39.17169984689358,"y":40.2,"crit":false,"element":"none","killed":true}
+{"wall":584420,"kind":"enemy","tick":24100,"t":"death","id":764,"ref":"flu_swarm","x":39.17169984689358,"y":40.2}
+{"wall":584421,"kind":"event","tick":24129,"t":"hit","target":751,"source":1,"dmg":12,"x":38.784112301264976,"y":38.741284020008706,"crit":false,"element":"none","killed":true}
+{"wall":584421,"kind":"enemy","tick":24129,"t":"death","id":751,"ref":"flu_swarm","x":38.784112301264976,"y":38.741284020008706}
+{"wall":585277,"kind":"event","tick":24168,"t":"pickup","item":"oxygen_bubble","n":1,"x":43.4857008760761,"y":37.18645828260498}
+{"wall":586202,"kind":"event","tick":24180,"t":"hit","target":909,"source":1,"dmg":12,"x":41.792717509685495,"y":39.63490850889864,"crit":false,"element":"none","killed":true}
+{"wall":586203,"kind":"enemy","tick":24180,"t":"death","id":909,"ref":"flu_swarm","x":41.792717509685495,"y":39.63490850889864}
+{"wall":586203,"kind":"event","tick":24208,"t":"hit","target":762,"source":1,"dmg":12,"x":41.99296607678059,"y":39.277682225086316,"crit":false,"element":"none","killed":true}
+{"wall":586203,"kind":"enemy","tick":24208,"t":"death","id":762,"ref":"flu_swarm","x":41.99296607678059,"y":39.277682225086316}
+{"wall":587144,"kind":"event","tick":24264,"t":"pickup","item":"oxygen_bubble","n":1,"x":44.189401072577155,"y":31.16916706631747}
+{"wall":587753,"kind":"event","tick":24289,"t":"hit","target":884,"source":1,"dmg":12,"x":41.146089221680384,"y":34.01584255157167,"crit":false,"element":"none","killed":true}
+{"wall":587754,"kind":"enemy","tick":24289,"t":"death","id":884,"ref":"plaque_brute","x":41.146089221680384,"y":34.01584255157167}
+{"wall":588612,"kind":"event","tick":24340,"t":"hit","target":907,"source":1,"dmg":12,"x":44.30305567876083,"y":38.290613400108114,"crit":false,"element":"none","killed":true}
+{"wall":588613,"kind":"enemy","tick":24340,"t":"death","id":907,"ref":"flu_swarm","x":44.30305567876083,"y":38.290613400108114}
+{"wall":588613,"kind":"event","tick":24355,"t":"pickup","item":"oxygen_bubble","n":1,"x":41.69422557164443,"y":29.678070341684638}
+{"wall":591391,"kind":"event","tick":24509,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":592206,"kind":"event","tick":24525,"t":"hit","target":744,"source":1,"dmg":12,"x":36.64522103859573,"y":37.265580994455085,"crit":false,"element":"none","killed":true}
+{"wall":592207,"kind":"enemy","tick":24525,"t":"death","id":744,"ref":"plaque_brute","x":36.64522103859573,"y":37.265580994455085}
+{"wall":592948,"kind":"event","tick":24582,"t":"hit","target":910,"source":1,"dmg":12,"x":20.63591368353024,"y":37.41966253411796,"crit":false,"element":"none","killed":true}
+{"wall":592949,"kind":"enemy","tick":24582,"t":"death","id":910,"ref":"flu_swarm","x":20.63591368353024,"y":37.41966253411796}
+{"wall":592949,"kind":"event","tick":24603,"t":"hit","target":911,"source":1,"dmg":12,"x":20.830494360265874,"y":37.568886334621794,"crit":false,"element":"none","killed":true}
+{"wall":592949,"kind":"enemy","tick":24603,"t":"death","id":911,"ref":"flu_swarm","x":20.830494360265874,"y":37.568886334621794}
+{"wall":596571,"kind":"event","tick":24767,"t":"hit","target":891,"source":1,"dmg":12,"x":40.10271819909625,"y":41.36945144637553,"crit":false,"element":"none","killed":true}
+{"wall":596571,"kind":"enemy","tick":24767,"t":"death","id":891,"ref":"flu_swarm","x":40.10271819909625,"y":41.36945144637553}
+{"wall":597581,"kind":"event","tick":24817,"t":"hit","target":763,"source":1,"dmg":12,"x":39.70563097656467,"y":54.58652401495433,"crit":false,"element":"none","killed":true}
+{"wall":597582,"kind":"enemy","tick":24817,"t":"death","id":763,"ref":"flu_swarm","x":39.70563097656467,"y":54.58652401495433}
+{"wall":597582,"kind":"event","tick":24854,"t":"hit","target":908,"source":1,"dmg":12,"x":41.67699426336032,"y":53.42671760543394,"crit":false,"element":"none","killed":true}
+{"wall":597582,"kind":"enemy","tick":24854,"t":"death","id":908,"ref":"flu_swarm","x":41.67699426336032,"y":53.42671760543394}
+{"wall":602842,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":605529,"kind":"beat","beat":"periodic","note":"Clear the room: the doors open when every enemy is down.","shot":"039-periodic.png","tick":25037,"sim":417.3,"mode":"playing","area":"heart_chamber","pos":[48.9,49.3],"hp":"140/140","fps":16.2,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":42.34398127377361,"y":47.955531163254484,"entity":746,"label":"Rod Germ"}},"stage":"guard_the_heart#0 8/10"}
+{"wall":605602,"kind":"event","tick":25000,"t":"hit","target":1181,"source":1,"dmg":12,"x":40.22166701285445,"y":46.70819078352734,"crit":false,"element":"none","killed":true}
+{"wall":605602,"kind":"enemy","tick":25000,"t":"death","id":1181,"ref":"rod_germ","x":40.22166701285445,"y":46.70819078352734}
+{"wall":605602,"kind":"event","tick":25043,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":605602,"kind":"event","tick":25092,"t":"hit","target":890,"source":1,"dmg":12,"x":44.89355120260943,"y":48.63682953771291,"crit":false,"element":"none","killed":true}
+{"wall":605602,"kind":"enemy","tick":25092,"t":"death","id":890,"ref":"rod_germ","x":44.89355120260943,"y":48.63682953771291}
+{"wall":605602,"kind":"event","tick":25116,"t":"hit","target":746,"source":1,"dmg":12,"x":45.345325936583286,"y":48.710318794420076,"crit":false,"element":"none","killed":true}
+{"wall":605602,"kind":"enemy","tick":25116,"t":"death","id":746,"ref":"rod_germ","x":45.345325936583286,"y":48.710318794420076}
+{"wall":607799,"kind":"event","tick":25297,"t":"upgrade","id":"plasma_vigor"}
+{"wall":607799,"kind":"event","tick":25297,"t":"pickup","item":"plasma_boost","n":1,"x":52.4178832531154,"y":41.01759802539777}
+{"wall":607799,"kind":"event","tick":25297,"t":"pickup","item":"oxygen_bubble","n":1,"x":52.4178832531154,"y":41.01759802539777}
+{"wall":612598,"kind":"event","tick":25537,"t":"hit","target":897,"source":1,"dmg":12,"x":63.203066165851574,"y":28.441064615722862,"crit":false,"element":"none","killed":true}
+{"wall":612598,"kind":"enemy","tick":25537,"t":"death","id":897,"ref":"rod_germ","x":63.203066165851574,"y":28.441064615722862}
+{"wall":612598,"kind":"event","tick":25537,"t":"wave","n":10,"of":10,"state":"cleared"}
+{"wall":612598,"kind":"event","tick":25553,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":612598,"kind":"event","tick":25572,"t":"hit","target":1047,"source":1,"dmg":12,"x":59.46590348892603,"y":27.691193648674474,"crit":false,"element":"none","killed":true}
+{"wall":612598,"kind":"enemy","tick":25572,"t":"death","id":1047,"ref":"rod_germ","x":59.46590348892603,"y":27.691193648674474}
+{"wall":613358,"kind":"event","tick":25605,"t":"hit","target":760,"source":1,"dmg":12,"x":62.99340289796348,"y":24.144778931059935,"crit":false,"element":"none","killed":true}
+{"wall":613359,"kind":"enemy","tick":25605,"t":"death","id":760,"ref":"flu_swarm","x":62.99340289796348,"y":24.144778931059935}
+{"wall":613359,"kind":"event","tick":25625,"t":"hit","target":750,"source":1,"dmg":12,"x":62.915993888136214,"y":24.48343906819132,"crit":false,"element":"none","killed":true}
+{"wall":613359,"kind":"enemy","tick":25625,"t":"death","id":750,"ref":"flu_swarm","x":62.915993888136214,"y":24.48343906819132}
+{"wall":614225,"kind":"event","tick":25649,"t":"hit","target":759,"source":1,"dmg":12,"x":64.48897343229156,"y":25.404454883386695,"crit":false,"element":"none","killed":true}
+{"wall":614225,"kind":"enemy","tick":25649,"t":"death","id":759,"ref":"flu_swarm","x":64.48897343229156,"y":25.404454883386695}
+{"wall":614225,"kind":"event","tick":25675,"t":"hit","target":761,"source":1,"dmg":12,"x":65.12689302267451,"y":25.466996007799523,"crit":false,"element":"none","killed":true}
+{"wall":614225,"kind":"enemy","tick":25675,"t":"death","id":761,"ref":"flu_swarm","x":65.12689302267451,"y":25.466996007799523}
+{"wall":614225,"kind":"event","tick":25675,"t":"levelup","level":9}
+{"wall":616156,"kind":"event","tick":25721,"t":"upgrade","id":"thick_wall"}
+{"wall":617930,"kind":"event","tick":25848,"t":"hit","target":1239,"source":1,"dmg":24,"x":63.494509186792605,"y":24.502263357345015,"crit":true,"element":"none","killed":true}
+{"wall":617930,"kind":"enemy","tick":25848,"t":"death","id":1239,"ref":"rod_germ","x":63.494509186792605,"y":24.502263357345015}
+{"wall":619022,"kind":"event","tick":25894,"t":"pickup","item":"plasma_boost","n":1,"x":70.5173685472472,"y":20.25367338933977}
+{"wall":619022,"kind":"event","tick":25894,"t":"pickup","item":"oxygen_bubble","n":1,"x":70.5173685472472,"y":20.25367338933977}
+{"wall":622349,"kind":"event","tick":26101,"t":"hit","target":1258,"source":1,"dmg":12,"x":55.71681990497913,"y":11.116970237095998,"crit":false,"element":"none","killed":true}
+{"wall":622349,"kind":"enemy","tick":26101,"t":"death","id":1258,"ref":"rod_germ","x":55.71681990497913,"y":11.116970237095998}
+{"wall":622349,"kind":"event","tick":26125,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":624392,"kind":"event","tick":26220,"t":"hit","target":1264,"source":1,"dmg":12,"x":55.521801141512064,"y":10.806648929314228,"crit":false,"element":"none","killed":true}
+{"wall":624392,"kind":"enemy","tick":26220,"t":"death","id":1264,"ref":"rod_germ","x":55.521801141512064,"y":10.806648929314228}
+{"wall":630795,"kind":"event","tick":26568,"t":"hit","target":1276,"source":1,"dmg":12,"x":49.303755197643774,"y":11.64852769028503,"crit":false,"element":"none","killed":true}
+{"wall":630795,"kind":"enemy","tick":26568,"t":"death","id":1276,"ref":"rod_germ","x":49.303755197643774,"y":11.64852769028503}
+{"wall":631556,"kind":"event","tick":26626,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":638398,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":641510,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":641510,"kind":"beat","beat":"periodic","note":"Clear the room: the doors open when every enemy is down.","shot":"040-periodic.png","tick":26861,"sim":447.7,"mode":"playing","area":"heart_chamber","pos":[50.6,15.1],"hp":"160/160","fps":11.3,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":47.042929902790384,"y":9.321316310965083,"entity":1290,"label":"Rod Germ"}},"stage":"guard_the_heart#0 9/10"}
+{"wall":641628,"kind":"event","tick":26897,"t":"hit","target":1290,"source":1,"dmg":12,"x":47.5679811075243,"y":9.98694214332637,"crit":false,"element":"none","killed":true}
+{"wall":641628,"kind":"enemy","tick":26897,"t":"death","id":1290,"ref":"rod_germ","x":47.5679811075243,"y":9.98694214332637}
+{"wall":641628,"kind":"event","tick":27004,"t":"hit","target":738,"source":1,"dmg":12,"x":47.5,"y":6.5,"crit":false,"element":"none","killed":true}
+{"wall":641628,"kind":"enemy","tick":27004,"t":"death","id":738,"ref":"germ_nest","x":47.5,"y":6.5}
+{"wall":641628,"kind":"event","tick":27004,"t":"wave","n":9,"of":10,"state":"cleared"}
+{"wall":641629,"kind":"event","tick":27004,"t":"object","id":11,"ref":"heart_portal","type":"portal","state":"open","x":46.5,"y":62.5}
+{"wall":641629,"kind":"event","tick":27004,"t":"banner","text":"Wave 10 cleared. Enter the Fever Gate.","sub":""}
+{"wall":641629,"kind":"event","tick":27004,"t":"quest","quest":"guard_the_heart","state":"advanced","text":"Reach Fever Core. Take the north exit from the Heart Chamber."}
+{"wall":644000,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":646976,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":646976,"kind":"beat","beat":"quest_advanced","note":"guard_the_heart: Reach Fever Core. Take the north exit from the Heart Chamber.","shot":"041-quest_advanced.png","tick":27052,"sim":450.9,"mode":"playing","area":"heart_chamber","pos":[51.3,15.1],"hp":"160/160","fps":5.3,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"heart_chamber","x":31.170236156391937,"y":15.457587886871941,"entity":901,"label":"Flu Swarm"}},"stage":"guard_the_heart#1 0/1"}
+{"wall":647799,"kind":"event","tick":27138,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":650324,"kind":"event","tick":27417,"t":"hit","target":901,"source":1,"dmg":12,"x":30.11168223940694,"y":15.331183930242998,"crit":false,"element":"none","killed":true}
+{"wall":650324,"kind":"enemy","tick":27417,"t":"death","id":901,"ref":"flu_swarm","x":30.11168223940694,"y":15.331183930242998}
+{"wall":651052,"kind":"event","tick":27435,"t":"hit","target":902,"source":1,"dmg":12,"x":30.250945248981086,"y":15.497451195560934,"crit":false,"element":"none","killed":true}
+{"wall":651053,"kind":"enemy","tick":27435,"t":"death","id":902,"ref":"flu_swarm","x":30.250945248981086,"y":15.497451195560934}
+{"wall":651053,"kind":"event","tick":27441,"t":"object","id":12,"ref":"heart_chamber_door_o7","type":"door","state":"open","x":37.5,"y":56.5}
+{"wall":651053,"kind":"event","tick":27441,"t":"object","id":14,"ref":"heart_chamber_door_o8","type":"door","state":"open","x":37.5,"y":4.5}
+{"wall":654583,"kind":"beat","beat":"guide","note":"Reach Fever Core. Take the north exit from the Heart Chamber.","shot":"042-guide.png","tick":27461,"sim":457.7,"mode":"playing","area":"heart_chamber","pos":[36.5,10.1],"hp":"160/160","fps":19.8,"renderer":"2d","guide":{"text":"Reach Fever Core. Take the north exit from the Heart Chamber.","how":"","why":"","target":{"area":"heart_chamber","x":37.5,"y":0.5,"label":"the way to Fever Core"}},"stage":"guard_the_heart#1 0/1"}
+{"wall":655886,"kind":"event","tick":27628,"t":"toast","text":"The heart beats. You heal and new germs arrive."}
+{"wall":658310,"kind":"event","tick":27709,"t":"object","id":1318,"ref":"fever_core_door_o3","type":"door","state":"open","x":30.5,"y":46.5}
+{"wall":658310,"kind":"event","tick":27709,"t":"area","from":"heart_chamber","to":"fever_core"}
+{"wall":658310,"kind":"event","tick":27709,"t":"banner","text":"Fever Core","sub":"Fever Core: defeat the Fever Virus on the Fever Throne to win."}
+{"wall":658310,"kind":"event","tick":27709,"t":"quest","quest":"guard_the_heart","state":"advanced","text":"Defeat the Fever Virus in Fever Core."}
+{"wall":658435,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":27742}
+{"wall":658445,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":27742}
+{"wall":658446,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSampler' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":27742}
+{"wall":665060,"kind":"beat","beat":"area_fever_core","note":"from heart_chamber","shot":"043-area_fever_core.png","tick":27752,"sim":462.5,"mode":"playing","area":"fever_core","pos":[27.8,58.7],"hp":"160/160","fps":16.6,"renderer":"2d","guide":{"text":"Defeat the Fever Virus in Fever Core.","how":"","why":"","target":{"area":"fever_core","x":30.5,"y":18.5,"label":"the Fever Virus","entity":1319}},"stage":"guard_the_heart#2 0/1"}
+{"wall":667386,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":669937,"kind":"beat","beat":"quest_advanced","note":"guard_the_heart: Defeat the Fever Virus in Fever Core.","shot":"044-quest_advanced.png","tick":27911,"sim":465.2,"mode":"playing","area":"fever_core","pos":[27.4,58.7],"hp":"160/160","fps":5.2,"renderer":"2d","guide":{"text":"Defeat the Fever Virus in Fever Core.","how":"","why":"","target":{"area":"fever_core","x":30.5,"y":18.5,"label":"the Fever Virus","entity":1319}},"stage":"guard_the_heart#2 0/1"}
+{"wall":669992,"kind":"trip","from":{"x":36.5,"y":9.7},"to":{"x":37.5,"y":0.5},"label":"the way to Fever Core","routeTiles":10,"how":"on foot","sim":8.2,"rodeSec":0,"footSec":2,"crashes":0,"skids":0,"condition":"","reached":false,"tick":28065}
+{"wall":671020,"kind":"event","tick":28110,"t":"checkpoint","x":27.5,"y":53.5}
+{"wall":671020,"kind":"event","tick":28110,"t":"object","id":1316,"ref":"fever_core_checkpoint_o1","type":"checkpoint","state":"on","x":27.5,"y":53.5}
+{"wall":673046,"kind":"event","tick":28225,"t":"object","id":1318,"ref":"fever_core_door_o3","type":"door","state":"close","x":30.5,"y":46.5}
+{"wall":673046,"kind":"event","tick":28225,"t":"boss","ref":"fever_virus","state":"intro","phase":1,"bark":"I am the Fever Virus! Your heart burns for me. Dodge my crown shots, little cell!"}
+{"wall":673046,"kind":"event","tick":28225,"t":"banner","text":"Fever Virus","sub":"The Burning Crown"}
+{"wall":675373,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":677592,"kind":"beat","beat":"boss_fever_virus","note":"I am the Fever Virus! Your heart burns for me. Dodge my crown shots, little cell!","shot":"045-boss_fever_virus.png","tick":28247,"sim":470.8,"mode":"playing","area":"fever_core","pos":[28.7,42.9],"hp":"160/160","fps":16.4,"renderer":"2d","guide":{"text":"Defeat the Fever Virus in Fever Core.","how":"","why":"","target":{"area":"fever_core","x":30.5,"y":18.5,"label":"the Fever Virus","entity":1319}},"stage":"guard_the_heart#2 0/1"}
+{"wall":682379,"kind":"event","tick":28652,"t":"player_hurt","dmg":15,"x":29.14024206541538,"y":30.42128571792983,"src":1319}
+{"wall":685308,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":689161,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":689161,"kind":"beat","beat":"periodic","note":"Defeat the Fever Virus in Fever Core.","shot":"046-periodic.png","tick":28723,"sim":478.7,"mode":"playing","area":"fever_core","pos":[30.4,32.7],"hp":"143/160","fps":12,"renderer":"2d","guide":{"text":"Defeat the Fever Virus in Fever Core.","how":"","why":"","target":{"area":"fever_core","x":29.398632221253873,"y":30.6,"label":"the Fever Virus","entity":1319}},"stage":"guard_the_heart#2 0/1"}
+{"wall":689320,"kind":"event","tick":28691,"t":"player_hurt","dmg":2,"x":28.404531610011986,"y":30.68750191866002,"src":0}
+{"wall":689321,"kind":"event","tick":28727,"t":"player_hurt","dmg":2,"x":30.764174464118035,"y":32.99039874102008,"src":0}
+{"wall":689321,"kind":"event","tick":28759,"t":"player_hurt","dmg":15,"x":31.130841130784702,"y":33.00706937583949,"src":1319}
+{"wall":689321,"kind":"event","tick":28766,"t":"player_hurt","dmg":2,"x":31.158773027267465,"y":33.07746098005169,"src":0}
+{"wall":689321,"kind":"event","tick":28799,"t":"player_hurt","dmg":2,"x":31.158773027267465,"y":33.12657752180942,"src":0}
+{"wall":689321,"kind":"event","tick":28835,"t":"player_hurt","dmg":2,"x":31.158773027267465,"y":33.12657752180942,"src":0}
+{"wall":689321,"kind":"event","tick":28868,"t":"player_hurt","dmg":2,"x":31.158773027267465,"y":33.12657752180942,"src":0}
+{"wall":689321,"kind":"event","tick":28904,"t":"player_hurt","dmg":2,"x":31.158773027267465,"y":33.12657752180942,"src":0}
+{"wall":690470,"kind":"boss-touch","boss":"fever_virus","result":"touching it hurt","hpBefore":160,"hpAfter":116,"damage":44,"hits":9,"sinceIntro":11.63,"touchedAt":6.65,"bossPhase":"3 of 3","bossHp":"404/608","bossTells":0,"tick":28923,"sim":482.1}
+{"wall":692967,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":695441,"kind":"beat","beat":"boss_touch_fever_virus","note":"touching it hurt: health 160 -> 116, 9 hit(s) for 44 while touching, 11.63 s after the intro","shot":"047-boss_touch_fever_virus.png","tick":28972,"sim":482.9,"mode":"playing","area":"fever_core","pos":[28.9,31.5],"hp":"114/160","fps":8.3,"renderer":"2d","guide":{"text":"Defeat the Fever Virus in Fever Core.","how":"","why":"","target":{"area":"fever_core","x":29.50342852829289,"y":30.6,"label":"the Fever Virus","entity":1319}},"stage":"guard_the_heart#2 0/1"}
+{"wall":695640,"kind":"event","tick":28919,"t":"boss","ref":"fever_virus","state":"phase","phase":2,"bark":"Fire rains down! Leave the red circles before they land."}
+{"wall":695641,"kind":"event","tick":28952,"t":"player_hurt","dmg":2,"x":30.06903890159929,"y":32.0368433961412,"src":0}
+{"wall":697843,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":699682,"kind":"beat","beat":"boss_phase","note":"fever_virus phase 2: Fire rains down! Leave the red circles before they land.","shot":"048-boss_phase.png","tick":29129,"sim":485.5,"mode":"playing","area":"fever_core","pos":[28.9,31.5],"hp":"97/160","fps":5,"renderer":"2d","guide":{"text":"Defeat the Fever Virus in Fever Core.","how":"","why":"","target":{"area":"fever_core","x":29.50342852829289,"y":30.6,"label":"the Fever Virus","entity":1319}},"stage":"guard_the_heart#2 0/1"}
+{"wall":700508,"kind":"event","tick":29128,"t":"explosion","x":28.91170953722851,"y":31.506256095363714,"r":1,"element":"fire"}
+{"wall":700509,"kind":"event","tick":29128,"t":"player_hurt","dmg":15,"x":28.91170953722851,"y":31.506256095363714,"src":1319}
+{"wall":700509,"kind":"event","tick":29128,"t":"explosion","x":38.38097734283656,"y":9.839736255817115,"r":1,"element":"fire"}
+{"wall":700509,"kind":"event","tick":29128,"t":"explosion","x":19.998015113174915,"y":27.339737713336945,"r":1,"element":"fire"}
+{"wall":700509,"kind":"event","tick":29128,"t":"explosion","x":45.12651951983571,"y":10.680277396459132,"r":1,"element":"fire"}
+{"wall":700509,"kind":"event","tick":29128,"t":"player_hurt","dmg":2,"x":28.91170953722851,"y":31.506256095363714,"src":0}
+{"wall":700509,"kind":"event","tick":29167,"t":"player_hurt","dmg":2,"x":29.07837620389518,"y":31.506256095363714,"src":0}
+{"wall":700509,"kind":"event","tick":29205,"t":"player_hurt","dmg":2,"x":29.07837620389518,"y":31.506256095363714,"src":0}
+{"wall":700509,"kind":"event","tick":29238,"t":"player_hurt","dmg":2,"x":29.07837620389518,"y":31.506256095363714,"src":0}
+{"wall":700509,"kind":"event","tick":29270,"t":"player_hurt","dmg":19,"x":29.07837620389518,"y":31.506256095363714,"src":1319}
+{"wall":700509,"kind":"event","tick":29279,"t":"player_hurt","dmg":2,"x":29.05939108498546,"y":31.639800489492774,"src":0}
+{"wall":700509,"kind":"event","tick":29297,"t":"boss","ref":"fever_virus","state":"phase","phase":3,"bark":"Burn, burn! My rings have gaps. Slip through the gaps!"}
+{"wall":700509,"kind":"event","tick":29297,"t":"banner","text":"The Fever Virus is enraged. Keep moving and dodge its rings.","sub":""}
+{"wall":703085,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":706613,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":706614,"kind":"beat","beat":"boss_phase","note":"fever_virus phase 3: Burn, burn! My rings have gaps. Slip through the gaps!","shot":"049-boss_phase.png","tick":29316,"sim":488.6,"mode":"playing","area":"fever_core","pos":[29.4,32.6],"hp":"70/160","fps":8.2,"renderer":"2d","guide":{"text":"Defeat the Fever Virus in Fever Core.","how":"","why":"","target":{"area":"fever_core","x":29.425578896990316,"y":30.6,"label":"the Fever Virus","entity":1319}},"stage":"guard_the_heart#2 0/1"}
+{"wall":707401,"kind":"event","tick":29327,"t":"player_hurt","dmg":2,"x":29.3501,"y":33.318571428571424,"src":0}
+{"wall":707401,"kind":"event","tick":29357,"t":"player_hurt","dmg":2,"x":29.3501,"y":33.318571428571424,"src":0}
+{"wall":707401,"kind":"event","tick":29466,"t":"player_hurt","dmg":19,"x":29.3501,"y":33.318571428571424,"src":1319}
+{"wall":709422,"kind":"event","tick":29575,"t":"player_hurt","dmg":13,"x":34.8101198346902,"y":34.8990596220015,"src":0}
+{"wall":709422,"kind":"event","tick":29575,"t":"respawn","x":33.95452062945445,"y":35.75465882723725}
+{"wall":709422,"kind":"hazard","tick":29575,"sim":493.6,"area":"fever_core","from":[34.7,35],"to":[34,35.8],"hp":"34/160"}
+{"wall":709422,"kind":"event","tick":29593,"t":"respawn","x":33.95452062945445,"y":35.75465882723725}
+{"wall":709422,"kind":"event","tick":29608,"t":"respawn","x":33.95452062945445,"y":35.75465882723725}
+{"wall":713536,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":718170,"kind":"beat","beat":"hazard","note":"put back on safe ground at 34,35.8 (was at 34.7,35), health 34/160","shot":"050-hazard.png","tick":29623,"sim":493.7,"mode":"playing","area":"fever_core","pos":[34,35.7],"hp":"34/160","fps":13.8,"renderer":"2d","guide":{"text":"Defeat the Fever Virus in Fever Core.","how":"","why":"","target":{"area":"fever_core","x":29.452970014510857,"y":30.6,"label":"the Fever Virus","entity":1319}},"stage":"guard_the_heart#2 0/1"}

@@ -1,0 +1,836 @@
+{"wall":1623,"kind":"console-warning","text":"[.WebGL-0x22b4003bae00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":3358,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3358,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3358,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3358,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3361,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3361,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3362,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3362,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3362,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3362,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3362,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3362,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3362,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3362,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3362,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3362,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3362,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3362,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3362,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3362,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3362,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":5370,"kind":"console-warning","text":"[.WebGL-0x22b4003bae00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":5542,"kind":"console-warning","text":"[.WebGL-0x22b4003bae00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":5657,"kind":"console-warning","text":"[.WebGL-0x22b4003bae00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)","tick":10}
+{"wall":10744,"kind":"beat","beat":"page","note":"gen_engine player","shot":"001-page.png","tick":10,"sim":0.2,"mode":"title","area":"open","region":"lantern_row","pos":[168.5,63.5],"hp":"100/100","fps":13.8,"renderer":"3d","info":{"calls":48,"tris":27954,"texMB":24.6},"guide":null,"stage":""}
+{"wall":11429,"kind":"open","source":"player","game":null,"changed":{"ArrowUp":"KeyW","ArrowDown":"KeyS","ArrowLeft":"KeyA","ArrowRight":"KeyD","Space":"ShiftLeft","ShiftRight":"ShiftLeft","@exit":"KeyE","@handbrake":"ShiftLeft","@horn":"KeyG"}}
+{"wall":18203,"kind":"beat","beat":"title","note":"Engine Nine | Drive Engine Nine across the city, spray down fire creatures and rescue people before the roofs fall. | YOUR GOAL | Defeat Vex in Harbor Refinery and stop the fires burning across the city. | Press | Enter | to begin","shot":"002-title.png","tick":270,"sim":4.5,"mode":"title","area":"open","region":"lantern_row","pos":[168.5,63.5],"hp":"100/100","fps":9.8,"renderer":"3d","info":{"calls":47,"tris":27958,"texMB":24.6},"guide":null,"stage":""}
+{"wall":23760,"kind":"beat","beat":"intro_1","note":"Start in Lantern Row. Talk to Captain Rosa at the Firehouse Nine. | Press | Enter | to continue | Skip | Esc","shot":"003-intro_1.png","tick":415,"sim":6.9,"mode":"intro","area":"open","region":"lantern_row","pos":[168.5,63.5],"hp":"100/100","fps":3.5,"renderer":"3d","info":{"calls":47,"tris":27960,"texMB":24.6},"guide":null,"stage":""}
+{"wall":29111,"kind":"beat","beat":"intro_2","note":"Every fire you put out keeps someone from being trapped. | Press | Enter | to start | Skip | Esc","shot":"004-intro_2.png","tick":560,"sim":9.3,"mode":"intro","area":"open","region":"lantern_row","pos":[168.5,63.5],"hp":"100/100","fps":4.9,"renderer":"3d","info":{"calls":47,"tris":27964,"texMB":24.6},"guide":null,"stage":""}
+{"wall":38103,"kind":"beat","beat":"briefing","note":"Captain Rosa | NEXT | Talk to Captain Rosa at Firehouse Nine in Lantern Row. | Captain Rosa offers Bakery Blaze. | HOW | Walk up to Captain Rosa and press | E | . | THENBakery Blaze: Drive to the Old Bakery in Lantern Row. Get in a vehicle first. | LANTERN ROW | Captain Rosa | 3 m | 09:01 | Day 1 | 1 | Map | M | Items | C | FIRE HOSE | 24 | /24 | 0 | H | YOUR GOAL | Defeat Vex in Harbor Refinery and stop the fires burning across the city. | FIRST | Talk to Captain Rosa at Firehouse Nine in Lantern Row. | Enter | close · | H | what now? | Shift | K | L","shot":"005-briefing.png","tick":700,"sim":11.7,"mode":"playing","area":"open","region":"lantern_row","pos":[168.5,63.5],"hp":"100/100","fps":4,"renderer":"3d","info":{"calls":56,"tris":28298,"texMB":25.5},"guide":{"text":"Talk to Captain Rosa at Firehouse Nine in Lantern Row.","how":"Walk up to Captain Rosa and press {interact}.","why":"Captain Rosa offers Bakery Blaze.","target":{"area":"open","x":171.5,"y":63.7,"label":"Captain Rosa","entity":2}},"stage":""}
+{"wall":43657,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":47823,"kind":"beat","beat":"first_play","note":"Talk to Captain Rosa at Firehouse Nine in Lantern Row.","shot":"006-first_play.png","tick":880,"sim":14.7,"mode":"playing","area":"open","region":"lantern_row","pos":[168.5,63.5],"hp":"100/100","fps":7.7,"renderer":"3d","info":{"calls":55,"tris":28336,"texMB":25.5},"guide":{"text":"Talk to Captain Rosa at Firehouse Nine in Lantern Row.","how":"Walk up to Captain Rosa and press {interact}.","why":"Captain Rosa offers Bakery Blaze.","target":{"area":"open","x":171.5,"y":63.7,"label":"Captain Rosa","entity":2}},"stage":""}
+{"wall":48364,"kind":"state","file":"/home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/bakery_blaze-1.json","shape":"study","label":"Bakery Blaze: stage 1: Drive to the Old Bakery in Lantern Row. Get in a vehicle first.","quest":"bakery_blaze","stage":1,"loaded":{"seed":9153,"tick":4,"area":"open"}}
+{"wall":48804,"kind":"injected","what":"start from state /home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/bakery_blaze-1.json: loaded \"Bakery Blaze: stage 1: Drive to the Old Bakery in Lantern Row. Get in a vehicle first.\" (plan, tick 4, open)","tick":1025}
+{"wall":53706,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":57893,"kind":"beat","beat":"state_bakery_blaze-1","note":"loaded \"Bakery Blaze: stage 1: Drive to the Old Bakery in Lantern Row. Get in a vehicle first.\" (plan, tick 4, open)","shot":"007-state_bakery_blaze-1.png","tick":44,"sim":0.7,"mode":"playing","area":"open","region":"lantern_row","pos":[171.4,63.7],"hp":"100/100","fps":2.7,"renderer":"3d","info":{"calls":52,"tris":26068,"texMB":31.5},"guide":{"text":"Get in the Engine Nine at Firehouse Nine in Lantern Row.","how":"Walk up to it and press {interact} to get in, then steer with {move}.","why":"The drive to the Old Bakery in Lantern Row needs a vehicle.","target":{"area":"open","x":171.5,"y":62.375,"label":"the Engine Nine","entity":4}},"stage":"bakery_blaze#0 0/1"}
+{"wall":58271,"kind":"event","tick":366,"t":"dialogue","state":"open","id":"intro"}
+{"wall":58271,"kind":"event","tick":651,"t":"banner","text":"Lantern Row","sub":""}
+{"wall":58271,"kind":"event","tick":651,"t":"hint","about":"sprint","text":"Hold {dash} to sprint."}
+{"wall":58271,"kind":"event","tick":651,"t":"act","n":1,"title":"First Alarm","text":"You are the newest firefighter at Firehouse Nine. Earn your place by putting out fires in Lantern Row and Maple Heights for Captain Rosa."}
+{"wall":58271,"kind":"event","tick":710,"t":"lesson","about":"move","state":"show"}
+{"wall":58271,"kind":"event","tick":980,"t":"vehicle","id":30,"ref":"courier_scooter","state":"horn","x":159,"y":28.94}
+{"wall":58271,"kind":"event","tick":5,"t":"hint","about":"vehicle","text":"Press {interact} to get in."}
+{"wall":58271,"kind":"event","tick":61,"t":"lesson","about":"move","state":"show"}
+{"wall":62854,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":67299,"kind":"beat","beat":"act_1","note":"First Alarm: You are the newest firefighter at Firehouse Nine. Earn your place by putting out fires in Lantern Row and Maple Heights for Captain Rosa.","shot":"008-act_1.png","tick":199,"sim":3.3,"mode":"playing","area":"open","region":"lantern_row","pos":[171.4,63.7],"hp":"100/100","fps":3,"renderer":"3d","info":{"calls":52,"tris":26118,"texMB":31.5},"guide":{"text":"Get in the Engine Nine at Firehouse Nine in Lantern Row.","how":"Walk up to it and press {interact} to get in, then steer with {move}.","why":"The drive to the Old Bakery in Lantern Row needs a vehicle.","target":{"area":"open","x":171.5,"y":62.375,"label":"the Engine Nine","entity":4}},"stage":"bakery_blaze#0 0/1"}
+{"wall":75528,"kind":"event","tick":537,"t":"vehicle","id":32,"ref":"city_hatchback","state":"horn","x":145.98,"y":81}
+{"wall":75528,"kind":"event","tick":652,"t":"vehicle","id":4,"ref":"engine_nine","state":"enter","x":171.5,"y":62.38}
+{"wall":75528,"kind":"event","tick":652,"t":"hint","about":"drive","text":"Steer with {move}: push where you want to go. Hold {handbrake} to brake hard and drift. {interact} gets you out."}
+{"wall":75528,"kind":"event","tick":653,"t":"lesson","about":"move","state":"done"}
+{"wall":75528,"kind":"event","tick":661,"t":"object","id":38,"ref":"lantern_row_door_o2","type":"door","state":"close","x":93.5,"y":54.5}
+{"wall":75528,"kind":"event","tick":661,"t":"object","id":42,"ref":"door_refinery","type":"door","state":"close","x":91.5,"y":55.5}
+{"wall":75528,"kind":"event","tick":694,"t":"vehicle","id":29,"ref":"city_hatchback","state":"horn","x":167.57,"y":61.25}
+{"wall":83272,"kind":"beat","beat":"vehicle_engine_nine","note":"got in","shot":"009-vehicle_engine_nine.png","tick":702,"sim":11.7,"mode":"playing","area":"open","region":"lantern_row","pos":[171.5,62.4],"hp":"100/100","fps":11.7,"renderer":"3d","info":{"calls":55,"tris":26348,"texMB":36},"guide":{"text":"Drive to the Old Bakery in Lantern Row.","how":"Steer with {move}. Follow the route on the minimap.","why":"","target":{"area":"open","x":194.5,"y":56.5,"label":"the Old Bakery"}},"stage":"bakery_blaze#0 0/1"}
+{"wall":87708,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":93189,"kind":"beat","beat":"guide","note":"Drive to the Old Bakery in Lantern Row.","shot":"010-guide.png","tick":837,"sim":13.9,"mode":"playing","area":"open","region":"lantern_row","pos":[171.5,62.4],"hp":"100/100","fps":3,"renderer":"3d","info":{"calls":53,"tris":26332,"texMB":40.8},"guide":{"text":"Drive to the Old Bakery in Lantern Row.","how":"Steer with {move}. Follow the route on the minimap.","why":"","target":{"area":"open","x":194.5,"y":56.5,"label":"the Old Bakery"}},"stage":"bakery_blaze#0 0/1"}
+{"wall":95058,"kind":"event","tick":705,"t":"vehicle","id":28,"ref":"patrol_cruiser","state":"horn","x":163.65,"y":61.5}
+{"wall":95058,"kind":"event","tick":712,"t":"vehicle","id":30,"ref":"courier_scooter","state":"horn","x":160.58,"y":59.07}
+{"wall":95058,"kind":"event","tick":743,"t":"lesson","about":"look","state":"show"}
+{"wall":95058,"kind":"event","tick":744,"t":"lesson","about":"look","state":"done"}
+{"wall":95058,"kind":"event","tick":807,"t":"vehicle","id":31,"ref":"city_hatchback","state":"horn","x":164.13,"y":58.5}
+{"wall":95058,"kind":"event","tick":834,"t":"lesson","about":"interact","state":"done"}
+{"wall":95058,"kind":"event","tick":924,"t":"lesson","about":"map","state":"show"}
+{"wall":96415,"kind":"landmark","tick":1156,"t":"discover","poi":"old_bakery","name":"Old Bakery"}
+{"wall":96415,"kind":"event","tick":1156,"t":"toast","text":"Discovered Old Bakery"}
+{"wall":98037,"kind":"event","tick":1207,"t":"quest","quest":"bakery_blaze","state":"advanced","text":"Defeat a Blaze Nest in Maple Heights."}
+{"wall":103017,"kind":"beat","beat":"quest_advanced","note":"bakery_blaze: Defeat a Blaze Nest in Maple Heights.","shot":"011-quest_advanced.png","tick":1232,"sim":20.5,"mode":"playing","area":"open","region":"lantern_row","pos":[192.7,59.5],"hp":"100/100","fps":8.9,"renderer":"3d","info":{"calls":50,"tris":22140,"texMB":48.2},"guide":{"text":"Defeat a Blaze Nest in Maple Heights.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":191.5,"y":137.5,"label":"a Blaze Nest","entity":47}},"stage":"bakery_blaze#1 0/1"}
+{"wall":109252,"kind":"dom","finding":{"kind":"over-modal","key":"over|div.gx-ow-actchip[Act 1 of 3] \"Act 1 of 3\"","what":"div.gx-ow-actchip[Act 1 of 3] \"Act 1 of 3\" is drawn over the open screen (div.gx-screen.gx-scrim \"What now? H or Esc back to the game ) at 5 of 5 sample points","rect":{"x":590,"y":681,"w":101,"h":23},"rect2":{"x":267,"y":28,"w":745,"h":665}},"shot":"012-what_now.png","tick":1332}
+{"wall":110341,"kind":"beat","beat":"what_now","note":"a Blaze Nest | 80 m | STORY MISSION | Step 2 of 4 | Bakery Blaze | Defeat a Blaze Nest in Maple Heights. | HOW | Aim at it and press | J | to fire. Keep moving with | WASD | so you are hard to hit. | THENTake Pip to Firehouse Nine in Lantern Row. | LANTERN ROW | a Blaze Nest | 80 m | 10:53 | Day 1 | 1 | Map | M | Items | C | Engine Nine | YOURS | 8 | km/h | Condition | FIRE HOSE | 24 | /24 | 0 | Act 1 of 3 | TIP 4/6 | Press | M | to open the map. It shows where you are, every job on offer and the way to your next step. | H | Shift | K | L | What now? | H | or | Esc | back to the game | YOUR GO","shot":"012-what_now.png","tick":1332,"sim":22.2,"mode":"playing","area":"open","region":"lantern_row","pos":[198.7,57],"hp":"100/100","fps":8,"renderer":"3d","info":{"calls":46,"tris":21970,"texMB":48.2},"guide":{"text":"Defeat a Blaze Nest in Maple Heights.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":191.5,"y":137.5,"label":"a Blaze Nest","entity":47}},"stage":"bakery_blaze#1 0/1"}
+{"wall":114433,"kind":"event","tick":1491,"t":"vehicle","id":31,"ref":"city_hatchback","state":"horn","x":130,"y":87.95}
+{"wall":120792,"kind":"beat","beat":"periodic","note":"Defeat a Blaze Nest in Maple Heights.","shot":"013-periodic.png","tick":1577,"sim":26.3,"mode":"playing","area":"open","region":"lantern_row","pos":[193.9,57.6],"hp":"100/100","fps":10.4,"renderer":"3d","info":{"calls":57,"tris":28910,"texMB":48.2},"guide":{"text":"Defeat a Blaze Nest in Maple Heights.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":191.5,"y":137.5,"label":"a Blaze Nest","entity":47}},"stage":"bakery_blaze#1 0/1"}
+{"wall":144197,"kind":"beat","beat":"map","note":"STORY MISSION | Step 2 of 4 | Bakery Blaze | Defeat a Blaze Nest in Maple Heights. | HOW | Aim at it and press | J | to fire. Keep moving with | WASD | so you are hard to hit. | THENGo back for Pip. | Act 1 of 3 | Map | Items | Close | M | Esc | Drag to move, scroll or left and right to zoom, click a spot to set a waypoint. | a Blaze Nest | Firehouse Nine | Night Fares | Old Bakery | Parcel Run | Patrol Request | ALSO ON OFFER | • | Hidden things · 9 m | 24 hidden things are still to find in Lantern Row. Look for a glint.","shot":"014-map.png","tick":2507,"sim":41.8,"mode":"menu","area":"open","region":"lantern_row","pos":[185,75.8],"hp":"100/100","fps":8.6,"renderer":"3d","info":{"calls":59,"tris":30762,"texMB":53.3},"guide":{"text":"Defeat a Blaze Nest in Maple Heights.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":191.5,"y":137.5,"label":"a Blaze Nest","entity":47}},"stage":"bakery_blaze#1 0/1"}
+{"wall":146284,"kind":"event","tick":2588,"t":"lesson","about":"map","state":"done"}
+{"wall":146284,"kind":"event","tick":2618,"t":"vehicle","id":48,"ref":"city_hatchback","state":"horn","x":159,"y":28.98}
+{"wall":147253,"kind":"event","tick":2679,"t":"lesson","about":"drive","state":"done"}
+{"wall":151875,"kind":"state","file":"/home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/bakery_blaze-2.json","shape":"study","label":"Bakery Blaze: stage 2: Defeat a Blaze Nest in Maple Heights.","quest":"bakery_blaze","stage":2,"loaded":{"seed":9153,"tick":214,"area":"open"}}
+{"wall":152117,"kind":"injected","what":"start from state /home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/bakery_blaze-2.json: loaded \"Bakery Blaze: stage 2: Defeat a Blaze Nest in Maple Heights.\" (plan, tick 214, open)","tick":2931}
+{"wall":158235,"kind":"beat","beat":"state_bakery_blaze-2","note":"loaded \"Bakery Blaze: stage 2: Defeat a Blaze Nest in Maple Heights.\" (plan, tick 214, open)","shot":"015-state_bakery_blaze-2.png","tick":259,"sim":4.3,"mode":"playing","area":"open","region":"lantern_row","pos":[194.5,60],"hp":"100/100","fps":8.8,"renderer":"3d","info":{"calls":61,"tris":28402,"texMB":53.3},"guide":{"text":"Defeat a Blaze Nest in Maple Heights.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":191.5,"y":136.5,"label":"a Blaze Nest","entity":40}},"stage":"bakery_blaze#1 0/1"}
+{"wall":158519,"kind":"event","tick":215,"t":"lesson","about":"look","state":"done"}
+{"wall":158519,"kind":"event","tick":306,"t":"lesson","about":"interact","state":"done"}
+{"wall":159844,"kind":"event","tick":397,"t":"lesson","about":"map","state":"show"}
+{"wall":174120,"kind":"event","tick":1065,"t":"vehicle","id":47,"ref":"patrol_cruiser","state":"horn","x":194.85,"y":133.02}
+{"wall":174120,"kind":"event","tick":1072,"t":"vehicle","id":13,"ref":"courier_scooter","state":"horn","x":130.01,"y":87.95}
+{"wall":180698,"kind":"event","tick":1415,"t":"vehicle","id":50,"ref":"city_hatchback","state":"horn","x":188,"y":134.83}
+{"wall":181575,"kind":"event","tick":1472,"t":"vehicle","id":47,"ref":"patrol_cruiser","state":"horn","x":189.46,"y":134.47}
+{"wall":182942,"kind":"event","tick":1493,"t":"vehicle","id":48,"ref":"courier_scooter","state":"horn","x":186.83,"y":131.63}
+{"wall":187552,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":191123,"kind":"beat","beat":"periodic","note":"Defeat a Blaze Nest in Maple Heights.","shot":"016-periodic.png","tick":1611,"sim":26.9,"mode":"playing","area":"open","region":"lantern_row","pos":[183.7,82],"hp":"100/100","fps":9.6,"renderer":"3d","info":{"calls":60,"tris":26020,"texMB":53.3},"guide":{"text":"Defeat a Blaze Nest in Maple Heights.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":191.5,"y":136.5,"label":"a Blaze Nest","entity":40}},"stage":"bakery_blaze#1 0/1"}
+{"wall":191353,"kind":"event","tick":1596,"t":"vehicle","id":50,"ref":"city_hatchback","state":"horn","x":187.93,"y":134.81}
+{"wall":191353,"kind":"event","tick":1653,"t":"vehicle","id":47,"ref":"patrol_cruiser","state":"horn","x":189.46,"y":134.47}
+{"wall":191353,"kind":"event","tick":1674,"t":"vehicle","id":48,"ref":"courier_scooter","state":"horn","x":186.83,"y":131.63}
+{"wall":192833,"kind":"event","tick":1777,"t":"vehicle","id":50,"ref":"city_hatchback","state":"horn","x":187.93,"y":134.81}
+{"wall":197586,"kind":"event","tick":2025,"t":"vehicle","id":13,"ref":"courier_scooter","state":"horn","x":145.86,"y":81.01}
+{"wall":203003,"kind":"event","tick":2250,"t":"vehicle","id":46,"ref":"city_hatchback","state":"horn","x":205.84,"y":65.79}
+{"wall":203003,"kind":"event","tick":2252,"t":"banner","text":"Maple Heights","sub":"Maple Heights: Flare Tossers burn houses. Find Dot at Maple School."}
+{"wall":206920,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":211393,"kind":"beat","beat":"district_maple_heights","note":"","shot":"017-district_maple_heights.png","tick":2264,"sim":37.7,"mode":"playing","area":"open","region":"maple_heights","pos":[188.2,122.1],"hp":"100/100","fps":7.3,"renderer":"3d","info":{"calls":62,"tris":27596,"texMB":54.4},"guide":{"text":"Defeat a Blaze Nest in Maple Heights.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":191.5,"y":136.5,"label":"a Blaze Nest","entity":40}},"stage":"bakery_blaze#1 0/1"}
+{"wall":212971,"kind":"dismount","at":[186.2,137.4],"dist":5.4,"step":"Defeat a Blaze Nest in Maple Heights.","tick":2449}
+{"wall":213381,"kind":"hangout","tick":2281,"t":"discover","poi":"corner_diner","name":"Corner Diner"}
+{"wall":213381,"kind":"event","tick":2281,"t":"toast","text":"Discovered Corner Diner"}
+{"wall":213381,"kind":"event","tick":2283,"t":"vehicle","id":52,"ref":"courier_scooter","state":"horn","x":204.85,"y":64.14}
+{"wall":213381,"kind":"event","tick":2316,"t":"hint","about":"secondary","text":"Press {secondary} to swing the Fire Axe. Press it twice in a row for a combo."}
+{"wall":213381,"kind":"event","tick":2431,"t":"vehicle","id":46,"ref":"city_hatchback","state":"horn","x":205.84,"y":65.79}
+{"wall":213381,"kind":"event","tick":2460,"t":"vehicle","id":4,"ref":"engine_nine","state":"exit","x":186.17,"y":137.39}
+{"wall":216337,"kind":"event","tick":2617,"t":"hint","about":"special","text":"Press {special} to throw the Foam Grenade. It bursts after a moment."}
+{"wall":228891,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":233521,"kind":"beat","beat":"periodic","note":"Defeat a Blaze Nest in Maple Heights.","shot":"018-periodic.png","tick":3009,"sim":50.1,"mode":"playing","area":"open","region":"maple_heights","pos":[193.7,137.9],"hp":"94/100","fps":8.4,"renderer":"3d","info":{"calls":60,"tris":25072,"texMB":54.4},"guide":{"text":"Defeat a Blaze Nest in Maple Heights.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":191.5,"y":136.5,"label":"a Blaze Nest","entity":40}},"stage":"bakery_blaze#1 0/1"}
+{"wall":233715,"kind":"event","tick":2740,"t":"vehicle","id":47,"ref":"patrol_cruiser","state":"horn","x":174.25,"y":182.14}
+{"wall":233715,"kind":"event","tick":2798,"t":"lesson","about":"map","state":"done"}
+{"wall":233715,"kind":"event","tick":2889,"t":"lesson","about":"drive","state":"show"}
+{"wall":233715,"kind":"event","tick":2969,"t":"rep","faction":"city_patrol","value":-3,"attitude":"neutral"}
+{"wall":233715,"kind":"event","tick":2969,"t":"crime","crime":"law","x":194.27,"y":137.12}
+{"wall":233715,"kind":"event","tick":2969,"t":"wanted","level":1,"from":0}
+{"wall":233715,"kind":"event","tick":2973,"t":"toast","text":"The City Patrol are after you. Get out of their sight and leave the search circle on the minimap."}
+{"wall":233715,"kind":"event","tick":2996,"t":"player_hurt","dmg":6,"x":193.7688382247207,"y":137.77119644084092,"src":65}
+{"wall":233715,"kind":"event","tick":3033,"t":"player_hurt","dmg":1,"x":193.71783786479057,"y":137.8907072233591,"src":0}
+{"wall":233715,"kind":"event","tick":3050,"t":"player_hurt","dmg":6,"x":193.71783786479057,"y":137.8907072233591,"src":65}
+{"wall":233715,"kind":"event","tick":3069,"t":"player_hurt","dmg":1,"x":193.67492199589697,"y":138.01838315063426,"src":0}
+{"wall":233715,"kind":"event","tick":3099,"t":"player_hurt","dmg":1,"x":193.67492199589697,"y":138.01838315063426,"src":0}
+{"wall":233715,"kind":"event","tick":3104,"t":"player_hurt","dmg":6,"x":193.67492199589697,"y":138.01838315063426,"src":65}
+{"wall":233715,"kind":"event","tick":3125,"t":"vehicle","id":50,"ref":"city_hatchback","state":"horn","x":194.76,"y":133.09}
+{"wall":233715,"kind":"event","tick":3135,"t":"player_hurt","dmg":1,"x":193.66403735606363,"y":138.18193907129344,"src":0}
+{"wall":233715,"kind":"event","tick":3149,"t":"wanted","level":0,"from":1}
+{"wall":233715,"kind":"event","tick":3149,"t":"busted","cost":0}
+{"wall":233715,"kind":"event","tick":3149,"t":"respawn","x":171.5,"y":63.5}
+{"wall":233715,"kind":"hazard","tick":3149,"sim":53,"area":"open","from":[189.6,137.3],"to":[171.5,63.5],"hp":"100/100"}
+{"wall":233715,"kind":"event","tick":3149,"t":"toast","text":"You were arrested. You kept your weapons and were let go at Firehouse Nine."}
+{"wall":241190,"kind":"beat","beat":"wanted","note":"1 star(s)","shot":"019-wanted.png","tick":3189,"sim":53.1,"mode":"playing","area":"open","region":"lantern_row","pos":[171.5,63.5],"hp":"100/100","fps":5.4,"renderer":"3d","info":{"calls":74,"tris":37622,"texMB":54.4},"guide":{"text":"Defeat a Blaze Nest in Maple Heights.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":191.5,"y":136.5,"label":"a Blaze Nest","entity":40}},"stage":"bakery_blaze#1 0/1"}
+{"wall":245050,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":249157,"kind":"beat","beat":"busted","note":"","shot":"020-busted.png","tick":3319,"sim":55.3,"mode":"playing","area":"open","region":"lantern_row","pos":[171.5,63.5],"hp":"100/100","fps":3.2,"renderer":"3d","info":{"calls":65,"tris":37560,"texMB":54.4},"guide":{"text":"Defeat a Blaze Nest in Maple Heights.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":191.5,"y":136.5,"label":"a Blaze Nest","entity":40}},"stage":"bakery_blaze#1 0/1"}
+{"wall":252810,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":256380,"kind":"beat","beat":"hazard","note":"put back on safe ground at 171.5,63.5 (was at 189.6,137.3), health 100/100","shot":"021-hazard.png","tick":3484,"sim":58.1,"mode":"playing","area":"open","region":"lantern_row","pos":[171.5,63.5],"hp":"100/100","fps":3.4,"renderer":"3d","info":{"calls":64,"tris":37566,"texMB":54.4},"guide":{"text":"Defeat a Blaze Nest in Maple Heights.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":191.5,"y":136.5,"label":"a Blaze Nest","entity":40}},"stage":"bakery_blaze#1 0/1"}
+{"wall":261632,"kind":"beat","beat":"weapon_wheel","note":"STORY MISSION | Step 2 of 4 | Bakery Blaze | Defeat a Blaze Nest in Maple Heights. | HOW | Aim at it and press | J | to fire. Keep moving with | WASD | so you are hard to hit. | THENGo back for Pip. | Act 1 of 3 | Fire Hose | Fire Hose | 21 loaded · 0 spare | Enter | choose · | Esc | close","shot":"022-weapon_wheel.png","tick":3704,"sim":61.7,"mode":"menu","area":"open","region":"lantern_row","pos":[171.5,63.5],"hp":"100/100","fps":6.4,"renderer":"3d","info":{"calls":64,"tris":37570,"texMB":54.4},"guide":{"text":"Defeat a Blaze Nest in Maple Heights.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":191.5,"y":136.5,"label":"a Blaze Nest","entity":40}},"stage":"bakery_blaze#1 0/1"}
+{"wall":262551,"kind":"state","file":"/home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/refinery_blaze-4.json","shape":"study","label":"Refinery Blaze: stage 4: Defeat Vex in Harbor Refinery.","quest":"refinery_blaze","stage":4,"loaded":{"seed":9153,"tick":60832,"area":"harbor_refinery"}}
+{"wall":262673,"kind":"injected","what":"start from state /home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/refinery_blaze-4.json: loaded \"Refinery Blaze: stage 4: Defeat Vex in Harbor Refinery.\" (chain, tick 60832, harbor_refinery)","tick":3819}
+{"wall":269635,"kind":"beat","beat":"state_refinery_blaze-4","note":"loaded \"Refinery Blaze: stage 4: Defeat Vex in Harbor Refinery.\" (chain, tick 60832, harbor_refinery)","shot":"023-state_refinery_blaze-4.png","tick":60867,"sim":1014.5,"mode":"playing","area":"harbor_refinery","region":"harbor_refinery","pos":[62.5,17.7],"hp":"55/100","fps":3.6,"renderer":"3d","info":{"calls":56,"tris":37112,"texMB":54.4},"guide":{"text":"Defeat Vex in Harbor Refinery.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"harbor_refinery","x":45.5,"y":24.5,"label":"Vex","entity":2912}},"stage":"refinery_blaze#3 0/1"}
+{"wall":272214,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":274731,"kind":"beat","beat":"district_harbor_refinery","note":"","shot":"024-district_harbor_refinery.png","tick":61012,"sim":1016.9,"mode":"playing","area":"harbor_refinery","region":"harbor_refinery","pos":[62.5,17.7],"hp":"55/100","fps":7.3,"renderer":"3d","info":{"calls":72,"tris":13528,"texMB":72.4},"guide":{"text":"Defeat Vex in Harbor Refinery.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"harbor_refinery","x":45.5,"y":24.5,"label":"Vex","entity":2912}},"stage":"refinery_blaze#3 0/1"}
+{"wall":278093,"kind":"dom","finding":{"kind":"over-modal","key":"over|div.gx-ow-actchip[Act 3 of 3] \"Act 3 of 3\"","what":"div.gx-ow-actchip[Act 3 of 3] \"Act 3 of 3\" is drawn over the open screen (div.gx-screen.gx-scrim \"Paused Esc resume YOUR GOAL Defeat V) at 5 of 5 sample points","rect":{"x":590,"y":681,"w":101,"h":23},"rect2":{"x":284,"y":15,"w":713,"h":691}},"shot":"025-pause_menu.png","tick":61149}
+{"wall":278823,"kind":"beat","beat":"pause_menu","note":"Vex | 20 m | FINAL MISSION | Step 4 of 4 | Refinery Blaze | Defeat Vex in Harbor Refinery. | HOW | Aim at it and press | J | to fire. Keep moving with | WASD | so you are hard to hit. | THENThat finishes Refinery Blaze. | City Patrol lost sight of you. Stay out of the circle on the map. | HARBOR REFINERY | 16:19 | Day 3 | 1,791 | Map | M | Items | C | WATER CANNON | 0 | /10 | 0 | Hold V | Act 3 of 3 | H | Shift | K | L | Paused | Esc | resume | YOUR GOAL | Defeat Vex in Harbor Refinery and stop the fires burning across the city. | NEXT | Defeat Vex in Harbor Refinery. | THEN That finishes Refi","shot":"025-pause_menu.png","tick":61149,"sim":1019.1,"mode":"playing","area":"harbor_refinery","region":"harbor_refinery","pos":[62.5,17.7],"hp":"55/100","fps":10.8,"renderer":"3d","info":{"calls":72,"tris":13616,"texMB":72.4},"guide":{"text":"Defeat Vex in Harbor Refinery.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"harbor_refinery","x":45.5,"y":24.5,"label":"Vex","entity":2912}},"stage":"refinery_blaze#3 0/1"}
+{"wall":279794,"kind":"trip","from":{"x":187.7,"y":137.6},"to":{"x":191.5,"y":136.5},"label":"a Blaze Nest","routeTiles":4,"how":"on foot","sim":977.7,"rodeSec":0,"footSec":1.3,"crashes":0,"skids":0,"condition":"","reached":false,"tick":61195}
+{"wall":283196,"kind":"event","tick":61345,"t":"boss","ref":"vex","state":"intro","phase":1,"bark":"I'm Vex, and tonight the whole city watches the Refinery burn. Dodge my fireballs by running sideways!"}
+{"wall":283196,"kind":"event","tick":61345,"t":"banner","text":"Vex","sub":"The Matchmaker"}
+{"wall":287279,"kind":"beat","beat":"boss_vex","note":"I'm Vex, and tonight the whole city watches the Refinery burn. Dodge my fireballs by running sideways!","shot":"026-boss_vex.png","tick":61400,"sim":1023.3,"mode":"playing","area":"harbor_refinery","region":"harbor_refinery","pos":[55.4,26],"hp":"55/100","fps":12,"renderer":"3d","info":{"calls":88,"tris":13794,"texMB":72.4},"guide":{"text":"Defeat Vex in Harbor Refinery.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"harbor_refinery","x":45.5,"y":24.5,"label":"Vex","entity":2912}},"stage":"refinery_blaze#3 0/1"}
+{"wall":289719,"kind":"event","tick":61660,"t":"wanted","level":2,"from":3}
+{"wall":290761,"kind":"event","tick":61700,"t":"explosion","x":51,"y":25.72310227518046,"r":1.1,"element":"fire"}
+{"wall":290761,"kind":"event","tick":61700,"t":"explosion","x":51,"y":22.10718538664737,"r":1.1,"element":"fire"}
+{"wall":290761,"kind":"event","tick":61706,"t":"explosion","x":51,"y":29.270067906470395,"r":1.1,"element":"fire"}
+{"wall":290841,"kind":"boss-touch","boss":"vex","result":"could not reach its body within 6 s (stopped 11.15 tiles away)","hpBefore":55,"hpAfter":55,"damage":0,"hits":0,"sinceIntro":6.15,"touchedAt":null,"bossPhase":"2 of 3","bossHp":"708/708","bossTells":0,"tick":61714,"sim":1028.6}
+{"wall":293964,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":296661,"kind":"beat","beat":"boss_touch_vex","note":"could not reach its body within 6 s (stopped 11.15 tiles away): health 55 -> 55, 0 hit(s) for 0 while touching, 6.15 s after the intro","shot":"027-boss_touch_vex.png","tick":61719,"sim":1028.7,"mode":"playing","area":"harbor_refinery","region":"harbor_refinery","pos":[55.4,23.3],"hp":"55/100","fps":11.3,"renderer":"3d","info":{"calls":95,"tris":14024,"texMB":72.4},"guide":{"text":"Defeat Vex in Harbor Refinery.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"harbor_refinery","x":44.26,"y":24.5,"label":"Vex","entity":2912}},"stage":"refinery_blaze#3 0/1"}
+{"wall":297351,"kind":"trip","from":{"x":62.5,"y":17.7},"to":{"x":45.5,"y":24.5},"label":"Vex","routeTiles":26,"how":"on foot","sim":11.4,"rodeSec":0,"footSec":2.4,"crashes":0,"skids":0,"condition":"","reached":false,"tick":61880}
+{"wall":302784,"kind":"event","tick":62125,"t":"explosion","x":51,"y":25.675125938994757,"r":1.1,"element":"fire"}
+{"wall":302784,"kind":"event","tick":62129,"t":"explosion","x":51,"y":28.7,"r":1.1,"element":"fire"}
+{"wall":302784,"kind":"event","tick":62145,"t":"explosion","x":51,"y":32.359490496823774,"r":1.1,"element":"fire"}
+{"wall":302784,"kind":"event","tick":62166,"t":"object","id":2917,"ref":"harbor_refinery_door_o10","type":"door","state":"close","x":52.5,"y":28}
+{"wall":308582,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":311691,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":311692,"kind":"beat","beat":"periodic","note":"Defeat Vex in Harbor Refinery.","shot":"028-periodic.png","tick":62357,"sim":1039.3,"mode":"playing","area":"harbor_refinery","region":"harbor_refinery","pos":[51.6,23.4],"hp":"47/100","fps":11.7,"renderer":"3d","info":{"calls":93,"tris":13800,"texMB":72.4},"guide":{"text":"Defeat Vex in Harbor Refinery.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"harbor_refinery","x":44.26,"y":24.5,"label":"Vex","entity":2912}},"stage":"refinery_blaze#3 0/1"}
+{"wall":311831,"kind":"event","tick":62186,"t":"player_hurt","dmg":1,"x":50.03460030046403,"y":25.267132733557023,"src":2912}
+{"wall":311831,"kind":"event","tick":62218,"t":"player_hurt","dmg":1,"x":49.87887511176865,"y":25.249494543026753,"src":0}
+{"wall":311831,"kind":"event","tick":62239,"t":"player_hurt","dmg":1,"x":49.87887511176865,"y":25.249494543026753,"src":3026}
+{"wall":311831,"kind":"event","tick":62254,"t":"player_hurt","dmg":1,"x":49.77810753015967,"y":25.182304459430664,"src":0}
+{"wall":311831,"kind":"event","tick":62284,"t":"player_hurt","dmg":1,"x":49.77810753015967,"y":25.182304459430664,"src":0}
+{"wall":311831,"kind":"event","tick":62293,"t":"player_hurt","dmg":1,"x":49.76238678076802,"y":25.15849493562114,"src":3026}
+{"wall":311831,"kind":"event","tick":62308,"t":"crime","crime":"law","x":49.83,"y":25.25}
+{"wall":311831,"kind":"event","tick":62308,"t":"wanted","level":3,"from":2}
+{"wall":311831,"kind":"event","tick":62320,"t":"crime","crime":"law","x":49.55,"y":25.03}
+{"wall":311831,"kind":"event","tick":62326,"t":"player_hurt","dmg":1,"x":50.574545759492146,"y":24.62239651110639,"src":0}
+{"wall":311831,"kind":"event","tick":62356,"t":"player_hurt","dmg":1,"x":51.65,"y":23.37912544343516,"src":0}
+{"wall":311831,"kind":"event","tick":62359,"t":"player_hurt","dmg":1,"x":51.65,"y":23.37912544343516,"src":3026}
+{"wall":311831,"kind":"event","tick":62392,"t":"player_hurt","dmg":1,"x":51.65,"y":23.358884354775444,"src":0}
+{"wall":311831,"kind":"event","tick":62413,"t":"player_hurt","dmg":1,"x":51.65,"y":23.358884354775444,"src":3040}
+{"wall":311831,"kind":"event","tick":62428,"t":"player_hurt","dmg":1,"x":51.65,"y":23.358884354775444,"src":0}
+{"wall":311831,"kind":"event","tick":62458,"t":"player_hurt","dmg":1,"x":51.65,"y":23.358884354775444,"src":0}
+{"wall":311831,"kind":"event","tick":62467,"t":"player_hurt","dmg":1,"x":51.65,"y":23.358884354775444,"src":3041}
+{"wall":311831,"kind":"event","tick":62490,"t":"explosion","x":48.452680411507295,"y":21.88660391317071,"r":1.1,"element":"fire"}
+{"wall":311831,"kind":"event","tick":62492,"t":"explosion","x":51,"y":23.358884354775444,"r":1.1,"element":"fire"}
+{"wall":311831,"kind":"event","tick":62494,"t":"player_hurt","dmg":1,"x":51.65,"y":23.358884354775444,"src":0}
+{"wall":311831,"kind":"event","tick":62497,"t":"explosion","x":51,"y":20.06989830168411,"r":1.1,"element":"fire"}
+{"wall":311831,"kind":"event","tick":62521,"t":"player_hurt","dmg":1,"x":51.65,"y":23.358884354775444,"src":3041}
+{"wall":311831,"kind":"event","tick":62530,"t":"player_hurt","dmg":1,"x":51.65,"y":23.358884354775444,"src":0}
+{"wall":315251,"kind":"event","tick":62560,"t":"player_hurt","dmg":1,"x":51.65,"y":23.358884354775444,"src":0}
+{"wall":315251,"kind":"event","tick":62575,"t":"player_hurt","dmg":1,"x":51.65,"y":23.358884354775444,"src":3041}
+{"wall":315251,"kind":"event","tick":62596,"t":"player_hurt","dmg":1,"x":51.65,"y":23.358884354775444,"src":0}
+{"wall":315251,"kind":"event","tick":62626,"t":"player_hurt","dmg":1,"x":51.65,"y":23.358884354775444,"src":0}
+{"wall":315251,"kind":"event","tick":62629,"t":"player_hurt","dmg":1,"x":51.65,"y":23.358884354775444,"src":3041}
+{"wall":315251,"kind":"event","tick":62662,"t":"player_hurt","dmg":1,"x":51.65,"y":23.358884354775444,"src":0}
+{"wall":315251,"kind":"event","tick":62681,"t":"hit","target":3040,"source":1,"dmg":16,"x":51.6,"y":23.358884361867947,"crit":false,"element":"none","killed":true}
+{"wall":315251,"kind":"enemy","tick":62681,"t":"death","id":3040,"ref":"ember_imp","x":51.6,"y":23.358884361867947}
+{"wall":315251,"kind":"event","tick":62681,"t":"hit","target":3026,"source":1,"dmg":16,"x":51.6,"y":23.358884360700955,"crit":false,"element":"none","killed":true}
+{"wall":315251,"kind":"enemy","tick":62681,"t":"death","id":3026,"ref":"ember_imp","x":51.6,"y":23.358884360700955}
+{"wall":315251,"kind":"event","tick":62681,"t":"crime","crime":"law","x":51.6,"y":23.36}
+{"wall":315251,"kind":"event","tick":62681,"t":"crime","crime":"murder","x":51.6,"y":23.36}
+{"wall":315251,"kind":"event","tick":62681,"t":"crime","crime":"murder","x":51.6,"y":23.36}
+{"wall":315251,"kind":"event","tick":62681,"t":"crime","crime":"law","x":51.6,"y":23.36}
+{"wall":315251,"kind":"event","tick":62688,"t":"player_hurt","dmg":1,"x":51.56756998134735,"y":23.358884354775444,"src":3041}
+{"wall":315251,"kind":"event","tick":62703,"t":"player_hurt","dmg":1,"x":51.378681092458464,"y":23.358884354775444,"src":0}
+{"wall":315251,"kind":"event","tick":62733,"t":"player_hurt","dmg":1,"x":51.378681092458464,"y":23.358884354775444,"src":0}
+{"wall":321329,"kind":"event","tick":62742,"t":"player_hurt","dmg":1,"x":51.378681092458464,"y":23.358884354775444,"src":3041}
+{"wall":321329,"kind":"event","tick":62769,"t":"player_hurt","dmg":1,"x":51.18979220356958,"y":23.358884354775444,"src":0}
+{"wall":321329,"kind":"event","tick":62796,"t":"player_hurt","dmg":1,"x":51.18979220356958,"y":23.358884354775444,"src":3041}
+{"wall":321329,"kind":"event","tick":62805,"t":"player_hurt","dmg":1,"x":51.00645887023625,"y":23.358884354775444,"src":0}
+{"wall":321329,"kind":"event","tick":62835,"t":"player_hurt","dmg":1,"x":51.0009033146807,"y":23.358884354775444,"src":0}
+{"wall":321329,"kind":"event","tick":62842,"t":"explosion","x":49.90474288625094,"y":26.515526531368742,"r":1.1,"element":"fire"}
+{"wall":321329,"kind":"event","tick":62843,"t":"explosion","x":51,"y":23.358884354775444,"r":1.1,"element":"fire"}
+{"wall":321329,"kind":"event","tick":62848,"t":"explosion","x":51,"y":19.963128802734413,"r":1.1,"element":"fire"}
+{"wall":321329,"kind":"event","tick":62850,"t":"player_hurt","dmg":1,"x":51.0009033146807,"y":23.358884354775444,"src":3041}
+{"wall":321329,"kind":"event","tick":62871,"t":"player_hurt","dmg":1,"x":50.812014425791816,"y":23.358884354775444,"src":0}
+{"wall":321329,"kind":"event","tick":62901,"t":"player_hurt","dmg":1,"x":50.812014425791816,"y":23.358884354775444,"src":0}
+{"wall":321329,"kind":"event","tick":62904,"t":"player_hurt","dmg":1,"x":50.812014425791816,"y":23.358884354775444,"src":3041}
+{"wall":321329,"kind":"event","tick":62937,"t":"player_hurt","dmg":1,"x":50.62312553690293,"y":23.358884354775444,"src":0}
+{"wall":321329,"kind":"event","tick":62958,"t":"player_hurt","dmg":1,"x":50.62312553690293,"y":23.358884354775444,"src":3041}
+{"wall":321329,"kind":"event","tick":62973,"t":"player_hurt","dmg":1,"x":50.43423664801405,"y":23.358884354775444,"src":0}
+{"wall":321329,"kind":"event","tick":63003,"t":"player_hurt","dmg":1,"x":50.43423664801405,"y":23.358884354775444,"src":0}
+{"wall":321329,"kind":"event","tick":63012,"t":"player_hurt","dmg":1,"x":50.43423664801405,"y":23.358884354775444,"src":3041}
+{"wall":321329,"kind":"event","tick":63029,"t":"hit","target":3041,"source":1,"dmg":16,"x":50.625000000000036,"y":23.358884354775444,"crit":false,"element":"none","killed":true}
+{"wall":321329,"kind":"enemy","tick":63029,"t":"death","id":3041,"ref":"ember_imp","x":50.625000000000036,"y":23.358884354775444}
+{"wall":321329,"kind":"event","tick":63029,"t":"hit","target":3025,"source":1,"dmg":16,"x":50.625000000000036,"y":23.358884354775444,"crit":false,"element":"none","killed":true}
+{"wall":321329,"kind":"enemy","tick":63029,"t":"death","id":3025,"ref":"ember_imp","x":50.625000000000036,"y":23.358884354775444}
+{"wall":321329,"kind":"event","tick":63029,"t":"crime","crime":"murder","x":50.63,"y":23.36}
+{"wall":321329,"kind":"event","tick":63029,"t":"crime","crime":"murder","x":50.63,"y":23.36}
+{"wall":321329,"kind":"event","tick":63044,"t":"player_hurt","dmg":1,"x":50.690979932846766,"y":23.351590604593238,"src":0}
+{"wall":321329,"kind":"event","tick":63074,"t":"player_hurt","dmg":1,"x":50.690979932846766,"y":23.351590604593238,"src":0}
+{"wall":327905,"kind":"event","tick":63094,"t":"player_hurt","dmg":1,"x":50.690979932846766,"y":23.351590604593238,"src":3077}
+{"wall":327905,"kind":"event","tick":63110,"t":"player_hurt","dmg":1,"x":50.806477602728584,"y":23.296868736116807,"src":0}
+{"wall":327905,"kind":"event","tick":63140,"t":"player_hurt","dmg":1,"x":50.806477602728584,"y":23.296868736116807,"src":0}
+{"wall":327905,"kind":"event","tick":63148,"t":"player_hurt","dmg":1,"x":50.806477602728584,"y":23.296868736116807,"src":3078}
+{"wall":327905,"kind":"event","tick":63176,"t":"player_hurt","dmg":1,"x":50.90905359627985,"y":23.231118364522302,"src":0}
+{"wall":327905,"kind":"event","tick":63202,"t":"player_hurt","dmg":1,"x":50.90905359627985,"y":23.231118364522302,"src":3078}
+{"wall":327905,"kind":"event","tick":63212,"t":"player_hurt","dmg":1,"x":51.055334117859644,"y":23.206653059431385,"src":0}
+{"wall":327905,"kind":"event","tick":63242,"t":"player_hurt","dmg":1,"x":51.055334117859644,"y":23.206653059431385,"src":0}
+{"wall":327905,"kind":"event","tick":63256,"t":"player_hurt","dmg":1,"x":51.055334117859644,"y":23.206653059431385,"src":3078}
+{"wall":327905,"kind":"event","tick":63278,"t":"player_hurt","dmg":1,"x":51.242337798016464,"y":23.206653059431385,"src":0}
+{"wall":327905,"kind":"event","tick":63308,"t":"player_hurt","dmg":1,"x":51.242337798016464,"y":23.206653059431385,"src":0}
+{"wall":327905,"kind":"event","tick":63310,"t":"player_hurt","dmg":1,"x":51.242337798016464,"y":23.206653059431385,"src":3078}
+{"wall":327905,"kind":"event","tick":63326,"t":"explosion","x":50.90905359627985,"y":23.231118364522302,"r":1.1,"element":"fire"}
+{"wall":327905,"kind":"event","tick":63326,"t":"explosion","x":50.61589286079764,"y":26.357010671915738,"r":1.1,"element":"fire"}
+{"wall":327905,"kind":"event","tick":63330,"t":"explosion","x":50.436375195583786,"y":19.7222653213988,"r":1.1,"element":"fire"}
+{"wall":327905,"kind":"event","tick":63344,"t":"player_hurt","dmg":1,"x":51.431205529395726,"y":23.206653059431385,"src":0}
+{"wall":327905,"kind":"player","tick":63344,"t":"death","id":1,"ref":"player","x":51.431205529395726,"y":23.206653059431385}
+{"wall":327906,"kind":"event","tick":63345,"t":"money","n":-89,"total":1702}
+{"wall":331184,"kind":"beat","beat":"death","note":"Vex's fire overwhelmed you in Harbor Refinery. Soak the Blaze Nests first, then fight Vex, and try again. It cost you 89 Coins.","shot":"029-death.png","tick":63428,"sim":1057.1,"mode":"dead","area":"harbor_refinery","region":"harbor_refinery","pos":[51.4,23.2],"hp":"0/100","fps":9.9,"renderer":"3d","info":{"calls":94,"tris":13986,"texMB":72.4},"guide":{"text":"Defeat Vex in Harbor Refinery.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"harbor_refinery","x":44.26,"y":24.5,"label":"Vex","entity":2912}},"stage":"refinery_blaze#3 0/1"}
+{"wall":338438,"kind":"beat","beat":"periodic","note":"Defeat Vex in Harbor Refinery.","shot":"030-periodic.png","tick":63653,"sim":1060.9,"mode":"playing","area":"harbor_refinery","region":"harbor_refinery","pos":[45.5,6.5],"hp":"100/100","fps":6.9,"renderer":"3d","info":{"calls":88,"tris":13848,"texMB":72.4},"guide":{"text":"Defeat Vex in Harbor Refinery.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"harbor_refinery","x":45.5,"y":24.5,"label":"Vex","entity":2912}},"stage":"refinery_blaze#3 0/1"}
+{"wall":338617,"kind":"event","tick":63567,"t":"object","id":2917,"ref":"harbor_refinery_door_o10","type":"door","state":"open","x":52.5,"y":28}
+{"wall":338618,"kind":"event","tick":63567,"t":"respawn","x":45.5,"y":6.5}
+{"wall":338618,"kind":"event","tick":63567,"t":"wanted","level":0,"from":3}
+{"wall":338618,"kind":"event","tick":63567,"t":"toast","text":"An Ember Imp took you down. You woke up at Harbor Refinery. You lost 89 Coins."}
+{"wall":339088,"kind":"state","file":"/home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/roof_at_maple_school-3.json","shape":"study","label":"Roof at Maple School: stage 3: Defeat 4 Ember Imps in Lantern Row (0 of 4).","quest":"roof_at_maple_school","stage":3,"loaded":{"seed":9153,"tick":3751,"area":"open"}}
+{"wall":339292,"kind":"injected","what":"start from state /home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/roof_at_maple_school-3.json: loaded \"Roof at Maple School: stage 3: Defeat 4 Ember Imps in Lantern Row (0 of 4).\" (chain, tick 3751, open)","tick":63786}
+{"wall":345778,"kind":"beat","beat":"state_roof_at_maple_school-3","note":"loaded \"Roof at Maple School: stage 3: Defeat 4 Ember Imps in Lantern Row (0 of 4).\" (chain, tick 3751, open)","shot":"031-state_roof_at_maple_school-3.png","tick":3786,"sim":63.1,"mode":"playing","area":"open","region":"maple_heights","pos":[210.3,120.5],"hp":"100/100","fps":4,"renderer":"3d","info":{"calls":44,"tris":18108,"texMB":54.9},"guide":{"text":"Defeat 4 Ember Imps in Lantern Row (0 of 4).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":218.5,"y":44.5,"label":"an Ember Imp","entity":165}},"stage":"roof_at_maple_school#2 0/4"}
+{"wall":346018,"kind":"event","tick":3926,"t":"vehicle","id":139,"ref":"courier_scooter","state":"horn","x":130.39,"y":87.99}
+{"wall":346018,"kind":"event","tick":3943,"t":"vehicle","id":159,"ref":"city_hatchback","state":"horn","x":175.24,"y":181.74}
+{"wall":347326,"kind":"tower","tick":3999,"t":"discover","poi":"water_tower","name":"Water Tower"}
+{"wall":347326,"kind":"event","tick":3999,"t":"toast","text":"Discovered Water Tower"}
+{"wall":361827,"kind":"event","tick":4734,"t":"vehicle","id":180,"ref":"patrol_cruiser","state":"horn","x":175,"y":182.12}
+{"wall":363042,"kind":"event","tick":4775,"t":"vehicle","id":104,"ref":"courier_scooter","state":"skid","x":194.96,"y":112.52}
+{"wall":365892,"kind":"event","tick":4872,"t":"hint","about":"door_vehicle","text":"Get off to go in. You cannot ride inside."}
+{"wall":367008,"kind":"event","tick":4961,"t":"vehicle","id":173,"ref":"city_hatchback","state":"horn","x":186.5,"y":111.48}
+{"wall":367008,"kind":"event","tick":4971,"t":"vehicle","id":163,"ref":"city_hatchback","state":"horn","x":189.92,"y":109.37}
+{"wall":370629,"kind":"event","tick":5142,"t":"vehicle","id":173,"ref":"city_hatchback","state":"horn","x":186.5,"y":111.48}
+{"wall":371762,"kind":"event","tick":5152,"t":"vehicle","id":163,"ref":"city_hatchback","state":"horn","x":189.92,"y":109.37}
+{"wall":376819,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":380756,"kind":"beat","beat":"periodic","note":"Defeat 4 Ember Imps in Lantern Row (0 of 4).","shot":"032-periodic.png","tick":5255,"sim":87.6,"mode":"playing","area":"open","region":"lantern_row","pos":[197.5,101.8],"hp":"100/100","fps":9.6,"renderer":"3d","info":{"calls":72,"tris":38930,"texMB":55.4},"guide":{"text":"Defeat 4 Ember Imps in Lantern Row (0 of 4).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":218.5,"y":44.5,"label":"an Ember Imp","entity":165}},"stage":"roof_at_maple_school#2 0/4"}
+{"wall":380956,"kind":"event","tick":5345,"t":"vehicle","id":163,"ref":"city_hatchback","state":"horn","x":189.47,"y":109.6}
+{"wall":396724,"kind":"ride-fetch","ride":"engine_nine","vk":"heavy","owned":true,"d":1.73,"routeLeft":94.4,"tick":6213}
+{"wall":398030,"kind":"ride-on","ride":"engine_nine","sim":1.1,"tick":6278}
+{"wall":398457,"kind":"vehicle","tick":6211,"t":"destruct","id":104,"ref":"courier_scooter","stage":"smoking","from":"intact","x":187.47,"y":116.97,"dir":-1.018320716700954,"cause":"crash"}
+{"wall":398457,"kind":"event","tick":6211,"t":"vehicle","id":104,"ref":"courier_scooter","state":"exit","x":187.47,"y":116.97}
+{"wall":398457,"kind":"event","tick":6211,"t":"player_hurt","dmg":10,"x":186.63708174211786,"y":116.45991130995583,"src":104}
+{"wall":398457,"kind":"event","tick":6211,"t":"hint","about":"thrown","text":"Hard crashes throw you off a bike. Ease off before corners."}
+{"wall":398457,"kind":"event","tick":6248,"t":"vehicle","id":104,"ref":"courier_scooter","state":"enter","x":187.77,"y":116.93}
+{"wall":402165,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":405996,"kind":"beat","beat":"vehicle_courier_scooter","note":"got in","shot":"033-vehicle_courier_scooter.png","tick":6303,"sim":105,"mode":"playing","area":"open","region":"lantern_row","pos":[187.8,116.9],"hp":"90/100","fps":8.2,"renderer":"3d","info":{"calls":65,"tris":31516,"texMB":55.4},"guide":{"text":"Defeat 4 Ember Imps in Lantern Row (0 of 4).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":218.5,"y":44.5,"label":"an Ember Imp","entity":165}},"stage":"roof_at_maple_school#2 0/4"}
+{"wall":415649,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":420257,"kind":"beat","beat":"stuck_1","note":"Defeat 4 Ember Imps in Lantern Row (0 of 4). | 77.8 tiles from the marker","shot":"034-stuck_1.png","tick":6623,"sim":110.4,"mode":"playing","area":"open","region":"lantern_row","pos":[184.8,114.2],"hp":"90/100","fps":7.3,"renderer":"3d","info":{"calls":68,"tris":34032,"texMB":55.4},"guide":{"text":"Defeat 4 Ember Imps in Lantern Row (0 of 4).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":218.5,"y":44.5,"label":"an Ember Imp","entity":165}},"stage":"roof_at_maple_school#2 0/4"}
+{"wall":420258,"kind":"stuck","area":"open","region":"lantern_row","pos":[185.1,114.8],"guide":"Defeat 4 Ember Imps in Lantern Row (0 of 4).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":218.5,"y":44.5,"label":"an Ember Imp","entity":165},"dist":77.8,"quests":["roof_at_maple_school#2 Defeat 4 Ember Imps in Lantern Row (0 of 4). (0/4)"],"noRoute":false,"tried":["follow the guide marker"],"episode":1,"sim":110.3,"vehicle":"Courier Scooter","recent":[{"tick":5969,"pos":[200.58,119.67],"keys":"KeyD","foe":"","to":[218.5,44.5],"next":null},{"tick":6028,"pos":[196.6,120.65],"keys":"KeyW+KeyA","foe":"","to":[218.5,44.5],"next":null},{"tick":6091,"pos":[196.4,123.89],"keys":"KeyS+KeyD","foe":"","to":[218.5,44.5],"next":null},{"tick":6153,"pos":[194.03,122.32],"keys":"KeyW+KeyA","foe":"","to":[218.5,44.5],"next":null},{"tick":6213,"pos":[186.64,116.46],"keys":"KeyW+KeyD","foe":"","to":[218.5,44.5],"next":null},{"tick":6448,"pos":[187.77,116.93],"keys":"","foe":"","to":[218.5,44.5],"next":null},{"tick":6503,"pos":[186.35,116.18],"keys":"KeyW+KeyA","foe":"","to":[218.5,44.5],"next":null},{"tick":6573,"pos":[184.47,116.45],"keys":"KeyS+KeyD","foe":"","to":[218.5,44.5],"next":null}],"shot":"034-stuck_1.png","tick":6618}
+{"wall":428361,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":432343,"kind":"beat","beat":"periodic","note":"Defeat 4 Ember Imps in Lantern Row (0 of 4).","shot":"035-periodic.png","tick":6923,"sim":115.4,"mode":"playing","area":"open","region":"lantern_row","pos":[179.5,114.5],"hp":"90/100","fps":6.5,"renderer":"3d","info":{"calls":64,"tris":31580,"texMB":57.5},"guide":{"text":"Defeat 4 Ember Imps in Lantern Row (0 of 4).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":218.5,"y":44.5,"label":"an Ember Imp","entity":165}},"stage":"roof_at_maple_school#2 0/4"}
+{"wall":432564,"kind":"event","tick":6683,"t":"vehicle","id":188,"ref":"city_hatchback","state":"horn","x":195.26,"y":133.11}
+{"wall":432564,"kind":"event","tick":6774,"t":"vehicle","id":104,"ref":"courier_scooter","state":"horn","x":180.54,"y":112.73}
+{"wall":432564,"kind":"event","tick":6788,"t":"vehicle","id":198,"ref":"courier_scooter","state":"horn","x":178.24,"y":135.71}
+{"wall":432564,"kind":"event","tick":6820,"t":"vehicle","id":182,"ref":"courier_scooter","state":"horn","x":178.1,"y":134.5}
+{"wall":433173,"kind":"state","file":"/home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/flares_at_the_diner-1.json","shape":"study","label":"Flares at the Diner: stage 1: Defeat 3 Flare Tossers in Lantern Row (0 of 3).","quest":"flares_at_the_diner","stage":1,"loaded":{"seed":9153,"tick":7418,"area":"open"}}
+{"wall":434774,"kind":"injected","what":"start from state /home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/flares_at_the_diner-1.json: loaded \"Flares at the Diner: stage 1: Defeat 3 Flare Tossers in Lantern Row (0 of 3).\" (chain, tick 7418, open)","tick":7088}
+{"wall":439493,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":444187,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":444187,"kind":"beat","beat":"state_flares_at_the_diner-1","note":"loaded \"Flares at the Diner: stage 1: Defeat 3 Flare Tossers in Lantern Row (0 of 3).\" (chain, tick 7418, open)","shot":"036-state_flares_at_the_diner-1.png","tick":7458,"sim":124.3,"mode":"playing","area":"open","region":"lantern_row","pos":[173.1,63.4],"hp":"90/100","fps":3.8,"renderer":"3d","info":{"calls":65,"tris":29510,"texMB":62.4},"guide":{"text":"Defeat 3 Flare Tossers in Lantern Row (0 of 3).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":186.4606657801517,"y":101.77224997114259,"label":"a Flare Tosser","entity":285}},"stage":"flares_at_the_diner#0 0/3"}
+{"wall":444472,"kind":"event","tick":7081,"t":"vehicle","id":188,"ref":"city_hatchback","state":"horn","x":182.13,"y":134.27}
+{"wall":444472,"kind":"event","tick":7493,"t":"vehicle","id":278,"ref":"city_hatchback","state":"horn","x":186.5,"y":96.3}
+{"wall":444472,"kind":"event","tick":7535,"t":"vehicle","id":260,"ref":"patrol_cruiser","state":"horn","x":184.85,"y":59.15}
+{"wall":444472,"kind":"event","tick":7599,"t":"player_hurt","dmg":26,"x":172.99628494321996,"y":63.36688863860644,"src":260}
+{"wall":444746,"kind":"trip","from":{"x":186.6,"y":116.5},"to":{"x":218.5,"y":44.5},"label":"an Ember Imp","routeTiles":14,"how":"on foot","sim":24.1,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":7658}
+{"wall":446338,"kind":"event","tick":7664,"t":"vehicle","id":283,"ref":"city_hatchback","state":"horn","x":130.17,"y":63.3}
+{"wall":446338,"kind":"event","tick":7680,"t":"vehicle","id":278,"ref":"city_hatchback","state":"horn","x":186.5,"y":96.3}
+{"wall":446338,"kind":"event","tick":7700,"t":"vehicle","id":295,"ref":"city_hatchback","state":"horn","x":131.77,"y":65.66}
+{"wall":446670,"kind":"trip","from":{"x":167.3,"y":63.4},"to":{"x":171.4,"y":97.5},"label":"a Flare Tosser","routeTiles":14,"how":"on foot","sim":1.6,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":7751}
+{"wall":446670,"kind":"ride-fetch","ride":"patrol_cruiser","vk":"car","owned":false,"d":1.02,"routeLeft":40.7,"tick":7751}
+{"wall":447771,"kind":"ride-blocked-by-dialogue","ride":"patrol_cruiser","who":"Captain Rosa","tick":7806}
+{"wall":448183,"kind":"event","tick":7767,"t":"dialogue","state":"open","id":"captain_rosa_talk"}
+{"wall":448183,"kind":"event","tick":7767,"t":"dialogue","state":"node","id":"captain_rosa_talk"}
+{"wall":455328,"kind":"beat","beat":"dialogue","note":"Captain Rosa: Flare Tossers are burning the Corner Diner in Maple Heights. Defeat 3 of them, then defeat the Blaze Nest in Lantern Row. You get Coins.","shot":"037-dialogue.png","tick":7831,"sim":130.5,"mode":"dialogue","area":"open","region":"lantern_row","pos":[165,62.5],"hp":"64/100","fps":9.2,"renderer":"3d","info":{"calls":62,"tris":25182,"texMB":62.4},"guide":{"text":"Defeat 3 Flare Tossers in Lantern Row (0 of 3).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":166.83673777339044,"y":60.934352622834965,"label":"a Flare Tosser","entity":301}},"stage":"flares_at_the_diner#0 0/3"}
+{"wall":456950,"kind":"event","tick":7962,"t":"dialogue","state":"close","id":"captain_rosa_talk"}
+{"wall":457366,"kind":"trip","from":{"x":165,"y":63.4},"to":{"x":166.5,"y":61.4},"label":"a Flare Tosser","routeTiles":42,"how":"on foot","sim":4.4,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":true,"tick":8016}
+{"wall":460210,"kind":"ride-on","ride":"patrol_cruiser","sim":5.3,"tick":8071}
+{"wall":462721,"kind":"event","tick":8027,"t":"crime","crime":"theft","x":166.04,"y":63.28}
+{"wall":462721,"kind":"event","tick":8027,"t":"vehicle","id":260,"ref":"patrol_cruiser","state":"siren_off","x":166.04,"y":63.28}
+{"wall":462721,"kind":"event","tick":8037,"t":"vehicle","id":264,"ref":"city_hatchback","state":"horn","x":170.17,"y":63.28}
+{"wall":462721,"kind":"event","tick":8039,"t":"vehicle","id":283,"ref":"city_hatchback","state":"horn","x":130.17,"y":63.3}
+{"wall":462721,"kind":"event","tick":8046,"t":"vehicle","id":260,"ref":"patrol_cruiser","state":"enter","x":166.04,"y":63.28}
+{"wall":462721,"kind":"event","tick":8056,"t":"object","id":309,"ref":"lantern_row_door_o2","type":"door","state":"close","x":93.5,"y":54.5}
+{"wall":462721,"kind":"event","tick":8056,"t":"object","id":313,"ref":"door_refinery","type":"door","state":"close","x":91.5,"y":55.5}
+{"wall":462721,"kind":"event","tick":8072,"t":"explosion","x":165.0206569584974,"y":62.55,"r":1.2,"element":"fire"}
+{"wall":462721,"kind":"event","tick":8072,"t":"player_hurt","dmg":9,"x":166.04107294461429,"y":63.27509999999955,"src":301}
+{"wall":462721,"kind":"event","tick":8081,"t":"vehicle","id":295,"ref":"city_hatchback","state":"horn","x":131.77,"y":65.66}
+{"wall":462721,"kind":"event","tick":8085,"t":"vehicle","id":245,"ref":"courier_scooter","state":"horn","x":132.02,"y":69.46}
+{"wall":469292,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":476429,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":476430,"kind":"beat","beat":"vehicle_patrol_cruiser","note":"got in","shot":"038-vehicle_patrol_cruiser.png","tick":8096,"sim":134.9,"mode":"playing","area":"open","region":"lantern_row","pos":[166,63.3],"hp":"55/100","fps":1,"renderer":"3d","info":{"calls":85,"tris":31176,"texMB":62.4},"guide":{"text":"Defeat 3 Flare Tossers in Lantern Row (0 of 3).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":168.8701918483167,"y":63.2266960702304,"label":"a Flare Tosser","entity":302}},"stage":"flares_at_the_diner#0 0/3"}
+{"wall":478728,"kind":"dismount","at":[166,63.3],"dist":3.1,"step":"Defeat 3 Flare Tossers in Lantern Row (0 of 3).","tick":8286}
+{"wall":479282,"kind":"event","tick":8108,"t":"explosion","x":166.04107294461429,"y":63.27509999999955,"r":1.2,"element":"fire"}
+{"wall":479282,"kind":"event","tick":8108,"t":"player_hurt","dmg":1,"x":166.04107294461429,"y":63.27509999999955,"src":0}
+{"wall":479282,"kind":"event","tick":8138,"t":"player_hurt","dmg":1,"x":166.04107294461429,"y":63.27509999999955,"src":0}
+{"wall":479282,"kind":"event","tick":8168,"t":"player_hurt","dmg":1,"x":166.04107294461429,"y":63.27509999999955,"src":0}
+{"wall":479282,"kind":"event","tick":8187,"t":"vehicle","id":324,"ref":"patrol_cruiser","state":"siren_on","x":101,"y":124.9}
+{"wall":479282,"kind":"event","tick":8198,"t":"player_hurt","dmg":1,"x":166.04107294461429,"y":63.27509999999955,"src":0}
+{"wall":479282,"kind":"event","tick":8224,"t":"vehicle","id":264,"ref":"city_hatchback","state":"horn","x":170.17,"y":63.28}
+{"wall":479282,"kind":"event","tick":8228,"t":"player_hurt","dmg":1,"x":166.04107294461429,"y":63.27509999999955,"src":0}
+{"wall":479282,"kind":"event","tick":8230,"t":"explosion","x":166.04107294461429,"y":63.27509999999955,"r":1.2,"element":"fire"}
+{"wall":479282,"kind":"event","tick":8230,"t":"player_hurt","dmg":9,"x":166.04107294461429,"y":63.27509999999955,"src":301}
+{"wall":479282,"kind":"event","tick":8264,"t":"player_hurt","dmg":1,"x":166.04107294461429,"y":63.27509999999955,"src":0}
+{"wall":479282,"kind":"event","tick":8269,"t":"explosion","x":166.04107294461429,"y":63.27509999999955,"r":1.2,"element":"fire"}
+{"wall":479282,"kind":"event","tick":8272,"t":"vehicle","id":245,"ref":"courier_scooter","state":"horn","x":132.02,"y":69.45}
+{"wall":479282,"kind":"event","tick":8294,"t":"player_hurt","dmg":1,"x":166.04107294461429,"y":63.27509999999955,"src":0}
+{"wall":479282,"kind":"event","tick":8302,"t":"vehicle","id":260,"ref":"patrol_cruiser","state":"exit","x":166.04,"y":63.28}
+{"wall":479282,"kind":"event","tick":8324,"t":"player_hurt","dmg":1,"x":166.04107293959416,"y":62.050099999999546,"src":0}
+{"wall":479282,"kind":"event","tick":8354,"t":"player_hurt","dmg":1,"x":166.04107293959416,"y":62.050099999999546,"src":0}
+{"wall":479949,"kind":"ride-fetch","ride":"patrol_cruiser","vk":"car","owned":false,"d":1.23,"routeLeft":40.4,"tick":8376}
+{"wall":481313,"kind":"ride-on","ride":"patrol_cruiser","sim":0.8,"tick":8426}
+{"wall":481985,"kind":"event","tick":8382,"t":"explosion","x":166.04107293959416,"y":62.050099999999546,"r":1.2,"element":"fire"}
+{"wall":481985,"kind":"event","tick":8382,"t":"player_hurt","dmg":9,"x":166.04107293959416,"y":62.050099999999546,"src":301}
+{"wall":481985,"kind":"event","tick":8390,"t":"player_hurt","dmg":1,"x":166.19107293959416,"y":62.050099999999546,"src":0}
+{"wall":481985,"kind":"event","tick":8411,"t":"vehicle","id":260,"ref":"patrol_cruiser","state":"enter","x":166.04,"y":63.28}
+{"wall":481985,"kind":"event","tick":8419,"t":"object","id":335,"ref":"lantern_row_door_o2","type":"door","state":"close","x":93.5,"y":54.5}
+{"wall":481985,"kind":"event","tick":8419,"t":"object","id":339,"ref":"door_refinery","type":"door","state":"close","x":91.5,"y":55.5}
+{"wall":481985,"kind":"event","tick":8420,"t":"player_hurt","dmg":1,"x":166.04107294461429,"y":63.27509999999955,"src":0}
+{"wall":481985,"kind":"event","tick":8428,"t":"explosion","x":166.04107293959416,"y":62.050099999999546,"r":1.2,"element":"fire"}
+{"wall":483743,"kind":"dismount","at":[166,63.3],"dist":3.8,"step":"Defeat 3 Flare Tossers in Lantern Row (0 of 3).","tick":8451}
+{"wall":484308,"kind":"event","tick":8450,"t":"player_hurt","dmg":1,"x":166.04107294461429,"y":63.27509999999955,"src":0}
+{"wall":484308,"kind":"event","tick":8462,"t":"vehicle","id":260,"ref":"patrol_cruiser","state":"exit","x":166.04,"y":63.28}
+{"wall":484308,"kind":"event","tick":8480,"t":"player_hurt","dmg":1,"x":166.04107293959416,"y":62.050099999999546,"src":0}
+{"wall":484308,"kind":"event","tick":8510,"t":"player_hurt","dmg":1,"x":166.04107293959416,"y":62.050099999999546,"src":0}
+{"wall":484420,"kind":"evade","foe":"flare_tosser","shape":"circle","at":[166.04,62.05],"to":{"x":1,"y":0},"tick":8536}
+{"wall":486400,"kind":"event","tick":8540,"t":"player_hurt","dmg":1,"x":166.04107293959416,"y":62.050099999999546,"src":0}
+{"wall":486400,"kind":"event","tick":8543,"t":"explosion","x":166.04107293959416,"y":62.050099999999546,"r":1.2,"element":"fire"}
+{"wall":486400,"kind":"event","tick":8543,"t":"player_hurt","dmg":9,"x":166.1125015110227,"y":62.050099999179935,"src":301}
+{"wall":486400,"kind":"event","tick":8576,"t":"player_hurt","dmg":1,"x":167.17281897134018,"y":62.050099995491685,"src":0}
+{"wall":486400,"kind":"event","tick":8586,"t":"explosion","x":166.04107293959416,"y":62.050099999999546,"r":1.2,"element":"fire"}
+{"wall":486884,"kind":"trip","from":{"x":165,"y":62.5},"to":{"x":167.6,"y":60.3},"label":"a Flare Tosser","routeTiles":42,"how":"on foot","sim":9.6,"rodeSec":0,"footSec":6,"crashes":0,"skids":0,"condition":"","reached":true,"tick":8591}
+{"wall":486884,"kind":"ride-fetch","ride":"patrol_cruiser","vk":"car","owned":false,"d":1.67,"routeLeft":41.5,"tick":8591}
+{"wall":488657,"kind":"ride-on","ride":"patrol_cruiser","sim":0.9,"tick":8646}
+{"wall":489251,"kind":"event","tick":8606,"t":"player_hurt","dmg":1,"x":167.17281897134018,"y":62.050099995491685,"src":0}
+{"wall":489251,"kind":"event","tick":8626,"t":"vehicle","id":260,"ref":"patrol_cruiser","state":"enter","x":166.04,"y":63.28}
+{"wall":489251,"kind":"event","tick":8629,"t":"vehicle","id":264,"ref":"city_hatchback","state":"horn","x":170.95,"y":59.63}
+{"wall":489251,"kind":"event","tick":8635,"t":"object","id":352,"ref":"lantern_row_door_o2","type":"door","state":"close","x":93.5,"y":54.5}
+{"wall":489251,"kind":"event","tick":8635,"t":"object","id":356,"ref":"door_refinery","type":"door","state":"close","x":91.5,"y":55.5}
+{"wall":489251,"kind":"event","tick":8636,"t":"player_hurt","dmg":1,"x":166.04107294461429,"y":63.27509999999955,"src":0}
+{"wall":489251,"kind":"event","tick":8644,"t":"vehicle","id":296,"ref":"city_hatchback","state":"horn","x":159,"y":28.93}
+{"wall":489251,"kind":"event","tick":8666,"t":"player_hurt","dmg":1,"x":166.04107294461429,"y":63.27509999999955,"src":0}
+{"wall":491049,"kind":"dismount","at":[166,63.3],"dist":4.8,"step":"Defeat 3 Flare Tossers in Lantern Row (0 of 3).","tick":8671}
+{"wall":491486,"kind":"event","tick":8682,"t":"vehicle","id":260,"ref":"patrol_cruiser","state":"exit","x":166.04,"y":63.28}
+{"wall":491486,"kind":"event","tick":8696,"t":"player_hurt","dmg":1,"x":166.04107293959416,"y":62.050099999999546,"src":0}
+{"wall":491486,"kind":"event","tick":8702,"t":"explosion","x":166.04107294461429,"y":63.27509999999955,"r":1.2,"element":"fire"}
+{"wall":491486,"kind":"event","tick":8702,"t":"player_hurt","dmg":9,"x":166.04107293959416,"y":62.050099999999546,"src":301}
+{"wall":491486,"kind":"player","tick":8702,"t":"death","id":1,"ref":"player","x":166.04107293959416,"y":62.050099999999546}
+{"wall":491486,"kind":"event","tick":8703,"t":"money","n":-8,"total":165}
+{"wall":496509,"kind":"beat","beat":"death","note":"A Flare Tosser caught you in a blast in Lantern Row. Step out of the marked ground before it goes off. It cost you 8 Coins.","shot":"039-death.png","tick":8746,"sim":145.8,"mode":"dead","area":"open","region":"lantern_row","pos":[166,62.1],"hp":"0/100","fps":6.7,"renderer":"3d","info":{"calls":104,"tris":31300,"texMB":62.4},"guide":{"text":"Defeat 3 Flare Tossers in Lantern Row (0 of 3).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":164.51273867511378,"y":65.25031911987121,"label":"a Flare Tosser","entity":261}},"stage":"flares_at_the_diner#0 0/3"}
+{"wall":504413,"kind":"beat","beat":"periodic","note":"Defeat 3 Flare Tossers in Maple Heights (0 of 3).","shot":"040-periodic.png","tick":8931,"sim":148.8,"mode":"playing","area":"open","region":"lantern_row","pos":[171.5,63.5],"hp":"100/100","fps":6.8,"renderer":"3d","info":{"calls":74,"tris":30854,"texMB":62.4},"guide":{"text":"Defeat 3 Flare Tossers in Maple Heights (0 of 3).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":183.5,"y":137.5,"label":"a Flare Tosser","entity":293}},"stage":"flares_at_the_diner#0 0/3"}
+{"wall":504601,"kind":"event","tick":8877,"t":"respawn","x":171.5,"y":63.5}
+{"wall":504601,"kind":"event","tick":8883,"t":"wanted","level":0,"from":3}
+{"wall":504601,"kind":"event","tick":8883,"t":"toast","text":"A Flare Tosser took you down. You woke up at Firehouse Nine. You lost 8 Coins."}
+{"wall":510014,"kind":"beat","beat":"guide","note":"Defeat 3 Flare Tossers in Maple Heights (0 of 3).","shot":"041-guide.png","tick":9041,"sim":150.7,"mode":"playing","area":"open","region":"lantern_row","pos":[171.5,63.5],"hp":"100/100","fps":3.9,"renderer":"3d","info":{"calls":72,"tris":30848,"texMB":62.4},"guide":{"text":"Defeat 3 Flare Tossers in Maple Heights (0 of 3).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":183.5,"y":137.5,"label":"a Flare Tosser","entity":293}},"stage":"flares_at_the_diner#0 0/3"}
+{"wall":510279,"kind":"trip","from":{"x":167.2,"y":62.1},"to":{"x":170.5,"y":63.3},"label":"a Flare Tosser","routeTiles":42,"how":"on foot","sim":9.1,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":true,"tick":9136}
+{"wall":510279,"kind":"ride-fetch","ride":"patrol_cruiser","vk":"car","owned":false,"d":5.46,"routeLeft":45.8,"tick":9136}
+{"wall":511320,"kind":"event","tick":9158,"t":"vehicle","id":278,"ref":"city_hatchback","state":"horn","x":130.13,"y":88.06}
+{"wall":515787,"kind":"event","tick":9349,"t":"vehicle","id":295,"ref":"city_hatchback","state":"horn","x":186.53,"y":96.27}
+{"wall":519317,"kind":"event","tick":9530,"t":"vehicle","id":295,"ref":"city_hatchback","state":"horn","x":186.53,"y":96.27}
+{"wall":520331,"kind":"event","tick":9579,"t":"vehicle","id":264,"ref":"city_hatchback","state":"horn","x":130,"y":87.95}
+{"wall":525808,"kind":"ride-on","ride":"patrol_cruiser","sim":11.2,"tick":9806}
+{"wall":526365,"kind":"event","tick":9781,"t":"vehicle","id":260,"ref":"patrol_cruiser","state":"enter","x":166.04,"y":63.28}
+{"wall":526365,"kind":"event","tick":9790,"t":"object","id":372,"ref":"lantern_row_door_o2","type":"door","state":"close","x":93.5,"y":54.5}
+{"wall":526365,"kind":"event","tick":9790,"t":"object","id":376,"ref":"door_refinery","type":"door","state":"close","x":91.5,"y":55.5}
+{"wall":528692,"kind":"event","tick":9903,"t":"vehicle","id":260,"ref":"patrol_cruiser","state":"skid","x":163.35,"y":57.78}
+{"wall":529910,"kind":"event","tick":9939,"t":"vehicle","id":260,"ref":"patrol_cruiser","state":"skid","x":169.04,"y":54.62}
+{"wall":529910,"kind":"event","tick":9970,"t":"pickup","item":"coins","n":1,"x":174.94833976884428,"y":57.88684827433859}
+{"wall":529910,"kind":"event","tick":9970,"t":"money","n":1,"total":166}
+{"wall":531245,"kind":"event","tick":9975,"t":"vehicle","id":260,"ref":"patrol_cruiser","state":"skid","x":174.64,"y":59.3}
+{"wall":534984,"kind":"vehicle","tick":10152,"t":"destruct","id":260,"ref":"patrol_cruiser","stage":"dented","from":"intact","x":183.12,"y":56.73,"dir":-0.7571783475840624,"cause":"crash"}
+{"wall":534984,"kind":"event","tick":10153,"t":"vehicle","id":260,"ref":"patrol_cruiser","state":"skid","x":183.29,"y":56.75}
+{"wall":537584,"kind":"event","tick":10276,"t":"vehicle","id":260,"ref":"patrol_cruiser","state":"skid","x":185.32,"y":65.65}
+{"wall":537584,"kind":"event","tick":10278,"t":"vehicle","id":283,"ref":"city_hatchback","state":"horn","x":186.5,"y":96.16}
+{"wall":539115,"kind":"event","tick":10312,"t":"vehicle","id":260,"ref":"patrol_cruiser","state":"skid","x":188.32,"y":72.38}
+{"wall":539649,"kind":"state","file":"/home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/van_chase-1.json","shape":"study","label":"Van Chase: stage 1: Wreck Vex's Van before it reaches City Hall in the Glass Mile.","quest":"van_chase","stage":1,"loaded":{"seed":9153,"tick":12600,"area":"open"}}
+{"wall":540312,"kind":"injected","what":"start from state /home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/van_chase-1.json: loaded \"Van Chase: stage 1: Wreck Vex's Van before it reaches City Hall in the Glass Mile.\" (chain, tick 12600, open)","tick":10376}
+{"wall":545708,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":550689,"kind":"beat","beat":"state_van_chase-1","note":"loaded \"Van Chase: stage 1: Wreck Vex's Van before it reaches City Hall in the Glass Mile.\" (chain, tick 12600, open)","shot":"042-state_van_chase-1.png","tick":12635,"sim":210.6,"mode":"playing","area":"open","region":"lantern_row","pos":[170,62],"hp":"35/100","fps":8.9,"renderer":"3d","info":{"calls":67,"tris":31586,"texMB":65.4},"guide":{"text":"Wreck Vex's Van before it reaches City Hall in the Glass Mile.","how":"Keep up with it in a vehicle and ram it, or shoot it with {attack}, until it is wrecked.","why":"","target":{"area":"open","x":209.50005110527135,"y":122.87852431994925,"label":"Vex's Van","entity":510}},"stage":"van_chase#0 0/1"}
+{"wall":551048,"kind":"event","tick":10363,"t":"vehicle","id":296,"ref":"city_hatchback","state":"horn","x":130,"y":87.98}
+{"wall":551049,"kind":"event","tick":10384,"t":"vehicle","id":366,"ref":"courier_scooter","state":"horn","x":159,"y":28.96}
+{"wall":551049,"kind":"event","tick":12666,"t":"vehicle","id":471,"ref":"patrol_cruiser","state":"horn","x":187.83,"y":92.63}
+{"wall":551389,"kind":"trip","from":{"x":171.5,"y":63.5},"to":{"x":183.5,"y":137.5},"label":"a Flare Tosser","routeTiles":6,"how":"on foot","sim":61.4,"rodeSec":0,"footSec":10.3,"crashes":0,"skids":6,"condition":"","reached":false,"tick":12820}
+{"wall":553026,"kind":"event","tick":12847,"t":"vehicle","id":471,"ref":"patrol_cruiser","state":"horn","x":189.07,"y":93.87}
+{"wall":558595,"kind":"event","tick":13061,"t":"call","from":"vex","name":"Vex","text":"Catch me if you can, hero. Everyone is watching."}
+{"wall":558595,"kind":"event","tick":13069,"t":"vehicle","id":511,"ref":"courier_scooter","state":"horn","x":159,"y":28.87}
+{"wall":565927,"kind":"beat","beat":"call","note":"Catch me if you can, hero. Everyone is watching.","shot":"043-call.png","tick":13110,"sim":218.5,"mode":"playing","area":"open","region":"lantern_row","pos":[184.3,59.9],"hp":"35/100","fps":7.8,"renderer":"3d","info":{"calls":66,"tris":33514,"texMB":65.4},"guide":{"text":"Wreck Vex's Van before it reaches City Hall in the Glass Mile.","how":"Keep up with it in a vehicle and ram it, or shoot it with {attack}, until it is wrecked.","why":"","target":{"area":"open","x":209.50005110527135,"y":122.87852431994925,"label":"Vex's Van","entity":510}},"stage":"van_chase#0 0/1"}
+{"wall":567334,"kind":"event","tick":13191,"t":"vehicle","id":515,"ref":"city_hatchback","state":"horn","x":159,"y":25.39}
+{"wall":567334,"kind":"event","tick":13194,"t":"vehicle","id":509,"ref":"courier_scooter","state":"horn","x":186.5,"y":98.83}
+{"wall":567334,"kind":"event","tick":13268,"t":"wanted","level":2,"from":3}
+{"wall":570493,"kind":"event","tick":13372,"t":"vehicle","id":515,"ref":"city_hatchback","state":"horn","x":159,"y":28.29}
+{"wall":570493,"kind":"event","tick":13375,"t":"vehicle","id":509,"ref":"courier_scooter","state":"horn","x":186.5,"y":98.83}
+{"wall":579025,"kind":"event","tick":13761,"t":"building","state":"enter","x":6,"y":7.5}
+{"wall":579025,"kind":"event","tick":13761,"t":"area","from":"open","to":"int_b103"}
+{"wall":580534,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":581972,"kind":"beat","beat":"building","note":"went into a building","shot":"044-building.png","tick":13803,"sim":230.1,"mode":"playing","area":"int_b103","region":"lantern_row","pos":[6,7.5],"hp":"35/100","fps":8.8,"renderer":"3d","info":{"calls":22,"tris":572,"texMB":67.7},"guide":{"text":"Wreck Vex's Van before it reaches City Hall in the Glass Mile. Go back outside.","how":"Keep up with it in a vehicle and ram it, or shoot it with {attack}, until it is wrecked.","why":"","target":{"area":"int_b103","x":6,"y":9.5,"label":"the way out"}},"stage":"van_chase#0 0/1"}
+{"wall":583569,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":585246,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":585247,"kind":"beat","beat":"area_int_b103","note":"from open","shot":"045-area_int_b103.png","tick":13940,"sim":232.3,"mode":"playing","area":"int_b103","region":"lantern_row","pos":[6,7.5],"hp":"35/100","fps":8.4,"renderer":"3d","info":{"calls":21,"tris":570,"texMB":67.7},"guide":{"text":"Wreck Vex's Van before it reaches City Hall in the Glass Mile. Go back outside.","how":"Keep up with it in a vehicle and ram it, or shoot it with {attack}, until it is wrecked.","why":"","target":{"area":"int_b103","x":6,"y":9.5,"label":"the way out"}},"stage":"van_chase#0 0/1"}
+{"wall":586683,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":588489,"kind":"beat","beat":"guide","note":"Wreck Vex's Van before it reaches City Hall in the Glass Mile. Go back outside.","shot":"046-guide.png","tick":14085,"sim":234.8,"mode":"playing","area":"int_b103","region":"lantern_row","pos":[6,7.5],"hp":"35/100","fps":12.4,"renderer":"3d","info":{"calls":21,"tris":570,"texMB":67.7},"guide":{"text":"Wreck Vex's Van before it reaches City Hall in the Glass Mile. Go back outside.","how":"Keep up with it in a vehicle and ram it, or shoot it with {attack}, until it is wrecked.","why":"","target":{"area":"int_b103","x":6,"y":9.5,"label":"the way out"}},"stage":"van_chase#0 0/1"}
+{"wall":588579,"kind":"trip","from":{"x":169.5,"y":61.8},"to":{"x":209.5,"y":122.9},"label":"Vex's Van","routeTiles":88,"how":"on foot","sim":23.6,"rodeSec":0,"footSec":14.7,"crashes":0,"skids":0,"condition":"","reached":false,"tick":14233}
+{"wall":590433,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":591610,"kind":"beat","beat":"periodic","note":"Wreck Vex's Van before it reaches City Hall in the Glass Mile. Go back outside.","shot":"047-periodic.png","tick":14287,"sim":238.1,"mode":"playing","area":"int_b103","region":"lantern_row","pos":[6,7.5],"hp":"35/100","fps":8.7,"renderer":"3d","info":{"calls":21,"tris":570,"texMB":67.7},"guide":{"text":"Wreck Vex's Van before it reaches City Hall in the Glass Mile. Go back outside.","how":"Keep up with it in a vehicle and ram it, or shoot it with {attack}, until it is wrecked.","why":"","target":{"area":"int_b103","x":6,"y":9.5,"label":"the way out"}},"stage":"van_chase#0 0/1"}
+{"wall":591665,"kind":"event","tick":14018,"t":"wanted","level":1,"from":2}
+{"wall":592199,"kind":"event","tick":14430,"t":"mission","quest":"van_chase","state":"failed","title":"Van Chase","text":"Mission failed: Time ran out.","reward":0}
+{"wall":593885,"kind":"beat","beat":"mission_failed","note":"Van Chase: Mission failed: Time ran out.","shot":"048-mission_failed.png","tick":14446,"sim":240.8,"mode":"failed","area":"int_b103","region":"lantern_row","pos":[6,8.2],"hp":"35/100","fps":14,"renderer":"3d","info":{"calls":19,"tris":530,"texMB":67.7},"guide":{"text":"Wreck Vex's Van before it reaches City Hall in the Glass Mile. Go back outside.","how":"Keep up with it in a vehicle and ram it, or shoot it with {attack}, until it is wrecked.","why":"","target":{"area":"int_b103","x":6,"y":9.5,"label":"the way out"}},"stage":"van_chase#0 0/1"}
+{"wall":595541,"kind":"beat","beat":"mission_failed_card","note":"Van Chase: Time ran out.","shot":"049-mission_failed_card.png","tick":14544,"sim":242.4,"mode":"failed","area":"int_b103","region":"lantern_row","pos":[6,8.2],"hp":"35/100","fps":19.2,"renderer":"3d","info":{"calls":19,"tris":530,"texMB":67.7},"guide":{"text":"Wreck Vex's Van before it reaches City Hall in the Glass Mile. Go back outside.","how":"Keep up with it in a vehicle and ram it, or shoot it with {attack}, until it is wrecked.","why":"","target":{"area":"int_b103","x":6,"y":9.5,"label":"the way out"}},"stage":"van_chase#0 0/1"}
+{"wall":597017,"kind":"event","tick":14645,"t":"mission","quest":"van_chase","state":"retry","title":"Van Chase","text":"Wreck Vex's Van before it reaches City Hall in the Glass Mile. Go back outside.","reward":0}
+{"wall":597017,"kind":"event","tick":14660,"t":"building","state":"leave","x":173.12,"y":63.34}
+{"wall":597017,"kind":"event","tick":14660,"t":"area","from":"int_b103","to":"open"}
+{"wall":601433,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":605618,"kind":"beat","beat":"mission_retry","note":"Van Chase: Wreck Vex's Van before it reaches City Hall in the Glass Mile. Go back outside.","shot":"050-mission_retry.png","tick":14700,"sim":245,"mode":"playing","area":"open","region":"lantern_row","pos":[173.1,63.3],"hp":"35/100","fps":20.8,"renderer":"3d","info":{"calls":74,"tris":34894,"texMB":65.5},"guide":{"text":"Wreck Vex's Van before it reaches City Hall in the Glass Mile.","how":"Keep up with it in a vehicle and ram it, or shoot it with {attack}, until it is wrecked.","why":"","target":{"area":"open","x":209.5010314871747,"y":122.87852880378651,"label":"Vex's Van","entity":530}},"stage":"van_chase#0 0/1"}
+{"wall":609932,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":614451,"kind":"beat","beat":"area_open","note":"from int_b103","shot":"051-area_open.png","tick":14845,"sim":247.4,"mode":"playing","area":"open","region":"lantern_row","pos":[173.1,63.3],"hp":"35/100","fps":3.2,"renderer":"3d","info":{"calls":76,"tris":35010,"texMB":65.5},"guide":{"text":"Wreck Vex's Van before it reaches City Hall in the Glass Mile.","how":"Keep up with it in a vehicle and ram it, or shoot it with {attack}, until it is wrecked.","why":"","target":{"area":"open","x":209.5010314871747,"y":122.87852880378651,"label":"Vex's Van","entity":530}},"stage":"van_chase#0 0/1"}
+{"wall":614647,"kind":"trip","from":{"x":6,"y":7.5},"to":{"x":6,"y":9.5},"label":"the way out","routeTiles":2,"how":"on foot","sim":12.9,"rodeSec":0,"footSec":3,"crashes":0,"skids":0,"condition":"","reached":false,"tick":15005}
+{"wall":616255,"kind":"event","tick":14743,"t":"wanted","level":0,"from":1}
+{"wall":616256,"kind":"event","tick":14744,"t":"toast","text":"You lost the City Patrol."}
+{"wall":622553,"kind":"event","tick":15316,"t":"building","state":"enter","x":6,"y":7.5}
+{"wall":622554,"kind":"event","tick":15316,"t":"area","from":"open","to":"int_b103"}
+{"wall":624350,"kind":"beat","beat":"building","note":"went into a building","shot":"052-building.png","tick":15355,"sim":255.9,"mode":"playing","area":"int_b103","region":"lantern_row","pos":[6,7.5],"hp":"35/100","fps":9.7,"renderer":"3d","info":{"calls":22,"tris":572,"texMB":67.7},"guide":{"text":"Wreck Vex's Van before it reaches City Hall in the Glass Mile. Go back outside.","how":"Keep up with it in a vehicle and ram it, or shoot it with {attack}, until it is wrecked.","why":"","target":{"area":"int_b103","x":6,"y":9.5,"label":"the way out"}},"stage":"van_chase#0 0/1"}
+{"wall":625742,"kind":"beat","beat":"guide","note":"Wreck Vex's Van before it reaches City Hall in the Glass Mile. Go back outside.","shot":"053-guide.png","tick":15455,"sim":257.6,"mode":"playing","area":"int_b103","region":"lantern_row","pos":[6,7.5],"hp":"35/100","fps":10,"renderer":"3d","info":{"calls":21,"tris":570,"texMB":67.7},"guide":{"text":"Wreck Vex's Van before it reaches City Hall in the Glass Mile. Go back outside.","how":"Keep up with it in a vehicle and ram it, or shoot it with {attack}, until it is wrecked.","why":"","target":{"area":"int_b103","x":6,"y":9.5,"label":"the way out"}},"stage":"van_chase#0 0/1"}
+{"wall":625878,"kind":"state","file":"/home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/sky_tower_inferno-2.json","shape":"study","label":"Sky Tower Inferno: stage 2: Defeat 4 Spark Swarms in the Glass Mile (0 of 4).","quest":"sky_tower_inferno","stage":2,"loaded":{"seed":9153,"tick":22421,"area":"open"}}
+{"wall":626317,"kind":"injected","what":"start from state /home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/sky_tower_inferno-2.json: loaded \"Sky Tower Inferno: stage 2: Defeat 4 Spark Swarms in the Glass Mile (0 of 4).\" (chain, tick 22421, open)","tick":15540}
+{"wall":631833,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":638481,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":638481,"kind":"beat","beat":"state_sky_tower_inferno-2","note":"loaded \"Sky Tower Inferno: stage 2: Defeat 4 Spark Swarms in the Glass Mile (0 of 4).\" (chain, tick 22421, open)","shot":"054-state_sky_tower_inferno-2.png","tick":22452,"sim":374.2,"mode":"playing","area":"open","region":"glass_mile","pos":[122.1,114.1],"hp":"75/100","fps":14.8,"renderer":"3d","info":{"calls":82,"tris":31098,"texMB":73.8},"guide":{"text":"Defeat 4 Spark Swarms in the Glass Mile (0 of 4).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":121.5,"y":187.5,"label":"a Spark Swarm","entity":1060}},"stage":"sky_tower_inferno#1 0/4"}
+{"wall":638993,"kind":"event","tick":22487,"t":"vehicle","id":1075,"ref":"patrol_cruiser","state":"siren_on","x":83,"y":42.45}
+{"wall":648465,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":648466,"kind":"beat","beat":"district_glass_mile","note":"","shot":"055-district_glass_mile.png","tick":22657,"sim":377.6,"mode":"playing","area":"open","region":"glass_mile","pos":[121.1,121.2],"hp":"75/100","fps":5.7,"renderer":"3d","info":{"calls":81,"tris":33158,"texMB":73.8},"guide":{"text":"Defeat 4 Spark Swarms in the Glass Mile (0 of 4).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":121.5,"y":187.5,"label":"a Spark Swarm","entity":1060}},"stage":"sky_tower_inferno#1 0/4"}
+{"wall":650604,"kind":"event","tick":22879,"t":"vehicle","id":1071,"ref":"patrol_cruiser","state":"horn","x":58.5,"y":113.99}
+{"wall":653031,"kind":"event","tick":22910,"t":"vehicle","id":1063,"ref":"city_hatchback","state":"horn","x":123.46,"y":165.74}
+{"wall":653031,"kind":"event","tick":22935,"t":"vehicle","id":1067,"ref":"city_hatchback","state":"horn","x":124.94,"y":164.06}
+{"wall":656094,"kind":"event","tick":23060,"t":"vehicle","id":1071,"ref":"patrol_cruiser","state":"horn","x":58.5,"y":113.99}
+{"wall":656094,"kind":"event","tick":23063,"t":"vehicle","id":1097,"ref":"patrol_cruiser","state":"siren_on","x":120.71,"y":218}
+{"wall":657978,"kind":"event","tick":23091,"t":"vehicle","id":1063,"ref":"city_hatchback","state":"horn","x":123.46,"y":165.74}
+{"wall":657978,"kind":"event","tick":23116,"t":"vehicle","id":1067,"ref":"city_hatchback","state":"horn","x":124.94,"y":164.06}
+{"wall":659489,"kind":"event","tick":23198,"t":"vehicle","id":1076,"ref":"city_hatchback","state":"horn","x":174.99,"y":181.73}
+{"wall":660742,"kind":"event","tick":23242,"t":"vehicle","id":1046,"ref":"city_hatchback","state":"horn","x":175.66,"y":177.97}
+{"wall":663413,"kind":"event","tick":23376,"t":"vehicle","id":1026,"ref":"courier_scooter","state":"horn","x":130.23,"y":90.46}
+{"wall":668891,"kind":"event","tick":23527,"t":"vehicle","id":1046,"ref":"city_hatchback","state":"horn","x":175.14,"y":182.54}
+{"wall":679276,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":683471,"kind":"beat","beat":"periodic","note":"Defeat 4 Spark Swarms in the Glass Mile (0 of 4).","shot":"056-periodic.png","tick":23852,"sim":397.5,"mode":"playing","area":"open","region":"glass_mile","pos":[120.3,168],"hp":"75/100","fps":9.2,"renderer":"3d","info":{"calls":73,"tris":30060,"texMB":73.8},"guide":{"text":"Defeat 4 Spark Swarms in the Glass Mile (0 of 4).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":119.5,"y":187.5,"label":"a Spark Swarm","entity":1059}},"stage":"sky_tower_inferno#1 0/4"}
+{"wall":683694,"kind":"event","tick":23842,"t":"vehicle","id":1103,"ref":"city_hatchback","state":"horn","x":52.97,"y":160.84}
+{"wall":685647,"kind":"dismount","at":[120.4,168],"dist":19.5,"step":"Defeat 4 Spark Swarms in the Glass Mile (0 of 4).","tick":24007}
+{"wall":686306,"kind":"event","tick":24018,"t":"vehicle","id":986,"ref":"engine_nine","state":"exit","x":120.38,"y":167.97}
+{"wall":686306,"kind":"event","tick":24033,"t":"vehicle","id":1097,"ref":"patrol_cruiser","state":"horn","x":119.84,"y":181.53}
+{"wall":686306,"kind":"event","tick":24071,"t":"vehicle","id":1141,"ref":"patrol_cruiser","state":"siren_on","x":109,"y":197.87}
+{"wall":686791,"kind":"trip","from":{"x":173.1,"y":63.3},"to":{"x":209.5,"y":122.9},"label":"Vex's Van","routeTiles":85,"how":"on foot","sim":151.4,"rodeSec":0,"footSec":4.1,"crashes":0,"skids":0,"condition":"","reached":false,"tick":24092}
+{"wall":692921,"kind":"event","tick":24281,"t":"player_hurt","dmg":4,"x":122.40282884843745,"y":184.3111846449977,"src":1060}
+{"wall":692921,"kind":"event","tick":24302,"t":"vehicle","id":1141,"ref":"patrol_cruiser","state":"horn","x":112.28,"y":192.5}
+{"wall":701374,"kind":"event","tick":24346,"t":"player_hurt","dmg":4,"x":124.54229458932086,"y":185.8244974409931,"src":1061}
+{"wall":701374,"kind":"event","tick":24400,"t":"player_hurt","dmg":4,"x":124.71094005047253,"y":185.79323292990733,"src":1061}
+{"wall":701374,"kind":"event","tick":24442,"t":"vehicle","id":1149,"ref":"courier_scooter","state":"horn","x":122.09,"y":219.84}
+{"wall":701374,"kind":"event","tick":24445,"t":"vehicle","id":1153,"ref":"patrol_cruiser","state":"horn","x":124.13,"y":220.65}
+{"wall":701374,"kind":"event","tick":24454,"t":"player_hurt","dmg":4,"x":124.70859250497173,"y":185.62017014148066,"src":1061}
+{"wall":701374,"kind":"event","tick":24508,"t":"player_hurt","dmg":4,"x":124.70859250497173,"y":185.43137630811748,"src":1061}
+{"wall":701374,"kind":"event","tick":24562,"t":"player_hurt","dmg":4,"x":124.70859250497173,"y":185.24482386483578,"src":1061}
+{"wall":701374,"kind":"event","tick":24616,"t":"player_hurt","dmg":4,"x":124.70859250497173,"y":185.05788794929606,"src":1061}
+{"wall":701374,"kind":"event","tick":24647,"t":"vehicle","id":1149,"ref":"courier_scooter","state":"horn","x":122.09,"y":219.84}
+{"wall":701374,"kind":"event","tick":24650,"t":"vehicle","id":1153,"ref":"patrol_cruiser","state":"horn","x":124.13,"y":220.65}
+{"wall":701374,"kind":"event","tick":24670,"t":"player_hurt","dmg":4,"x":124.70859250497173,"y":184.87113687245102,"src":1061}
+{"wall":710094,"kind":"event","tick":24693,"t":"vehicle","id":1137,"ref":"city_hatchback","state":"horn","x":122.97,"y":171.45}
+{"wall":710095,"kind":"event","tick":24724,"t":"player_hurt","dmg":4,"x":124.70859250497173,"y":184.684551377189,"src":1061}
+{"wall":710095,"kind":"event","tick":24778,"t":"player_hurt","dmg":4,"x":124.70859250497173,"y":184.49812355555196,"src":1061}
+{"wall":710095,"kind":"event","tick":24813,"t":"vehicle","id":1156,"ref":"city_hatchback","state":"horn","x":120.07,"y":220}
+{"wall":710095,"kind":"event","tick":24832,"t":"player_hurt","dmg":4,"x":124.70859250497173,"y":184.31186237010746,"src":1061}
+{"wall":710095,"kind":"event","tick":24832,"t":"hint","about":"low_hp","text":"Your health is low. Press {item} to use a First Aid Kit."}
+{"wall":710095,"kind":"event","tick":24855,"t":"vehicle","id":1153,"ref":"patrol_cruiser","state":"horn","x":122.68,"y":219.86}
+{"wall":710095,"kind":"event","tick":24855,"t":"vehicle","id":1163,"ref":"courier_scooter","state":"horn","x":124.87,"y":164.11}
+{"wall":710095,"kind":"event","tick":24857,"t":"explosion","x":124.70859250497173,"y":184.40989159252416,"r":1.2,"element":"fire"}
+{"wall":710095,"kind":"event","tick":24862,"t":"explosion","x":124.70859250497173,"y":184.31186237010746,"r":1.2,"element":"fire"}
+{"wall":710095,"kind":"event","tick":24974,"t":"vehicle","id":1166,"ref":"patrol_cruiser","state":"horn","x":128.32,"y":164.11}
+{"wall":710095,"kind":"event","tick":25005,"t":"hit","target":1062,"source":1,"dmg":34,"x":124.11611941769641,"y":184.36049227806697,"crit":false,"element":"ice","killed":true}
+{"wall":710095,"kind":"enemy","tick":25005,"t":"death","id":1062,"ref":"spark_swarm","x":124.11611941769641,"y":184.36049227806697}
+{"wall":710095,"kind":"event","tick":25013,"t":"explosion","x":124.70859250497173,"y":184.3,"r":1.2,"element":"fire"}
+{"wall":710095,"kind":"event","tick":25013,"t":"player_hurt","dmg":11,"x":124.70859250497173,"y":184.3,"src":1169}
+{"wall":710095,"kind":"event","tick":25020,"t":"vehicle","id":1156,"ref":"city_hatchback","state":"horn","x":121.46,"y":219.24}
+{"wall":710095,"kind":"event","tick":25024,"t":"explosion","x":124.70859250497173,"y":184.3,"r":1.2,"element":"fire"}
+{"wall":710095,"kind":"event","tick":25038,"t":"vehicle","id":1158,"ref":"courier_scooter","state":"horn","x":121.48,"y":186.93}
+{"wall":710095,"kind":"event","tick":25038,"t":"crime","crime":"law","x":119.56,"y":189.1}
+{"wall":719858,"kind":"beat","beat":"periodic","note":"Defeat 4 Spark Swarms in the Glass Mile (1 of 4).","shot":"057-periodic.png","tick":25204,"sim":420.1,"mode":"playing","area":"open","region":"glass_mile","pos":[124.8,184.3],"hp":"3/100","fps":7.5,"renderer":"3d","info":{"calls":88,"tris":33506,"texMB":73.9},"guide":{"text":"Defeat 4 Spark Swarms in the Glass Mile (1 of 4).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":125.216301152982,"y":184.27535478146135,"label":"a Spark Swarm","entity":1060}},"stage":"sky_tower_inferno#1 1/4"}
+{"wall":720107,"kind":"event","tick":25050,"t":"vehicle","id":1153,"ref":"patrol_cruiser","state":"horn","x":123.06,"y":219.69}
+{"wall":720108,"kind":"event","tick":25050,"t":"vehicle","id":1163,"ref":"courier_scooter","state":"horn","x":124.87,"y":164.11}
+{"wall":720108,"kind":"event","tick":25051,"t":"player_hurt","dmg":1,"x":124.89748139386063,"y":184.3,"src":0}
+{"wall":720108,"kind":"event","tick":25059,"t":"vehicle","id":1137,"ref":"city_hatchback","state":"horn","x":122.99,"y":168.02}
+{"wall":720108,"kind":"event","tick":25069,"t":"player_hurt","dmg":4,"x":124.89748139386063,"y":184.3,"src":1059}
+{"wall":720108,"kind":"event","tick":25087,"t":"player_hurt","dmg":1,"x":124.95159886939152,"y":184.41616078792498,"src":0}
+{"wall":720108,"kind":"event","tick":25117,"t":"player_hurt","dmg":1,"x":124.95159886939152,"y":184.41616078792498,"src":0}
+{"wall":720108,"kind":"event","tick":25123,"t":"player_hurt","dmg":4,"x":124.95159886939152,"y":184.41616078792498,"src":1060}
+{"wall":720108,"kind":"event","tick":25136,"t":"vehicle","id":1172,"ref":"courier_scooter","state":"horn","x":132.16,"y":164.19}
+{"wall":720108,"kind":"event","tick":25153,"t":"player_hurt","dmg":1,"x":124.76368723745563,"y":184.41616078792498,"src":0}
+{"wall":720108,"kind":"event","tick":25159,"t":"vehicle","id":1178,"ref":"city_hatchback","state":"horn","x":121,"y":161.16}
+{"wall":720108,"kind":"event","tick":25177,"t":"player_hurt","dmg":4,"x":124.76368723745563,"y":184.41616078792498,"src":1061}
+{"wall":720108,"kind":"event","tick":25187,"t":"vehicle","id":1166,"ref":"patrol_cruiser","state":"horn","x":128.32,"y":164.11}
+{"wall":720108,"kind":"event","tick":25189,"t":"player_hurt","dmg":1,"x":124.78934393522275,"y":184.3,"src":0}
+{"wall":720108,"kind":"event","tick":25196,"t":"explosion","x":124.95159886939152,"y":184.41616078792498,"r":1.2,"element":"fire"}
+{"wall":720108,"kind":"event","tick":25219,"t":"vehicle","id":1160,"ref":"city_hatchback","state":"horn","x":126.19,"y":187.19}
+{"wall":720108,"kind":"event","tick":25219,"t":"player_hurt","dmg":1,"x":124.78934393522275,"y":184.3,"src":0}
+{"wall":720108,"kind":"event","tick":25223,"t":"vehicle","id":1149,"ref":"courier_scooter","state":"horn","x":129.3,"y":188.89}
+{"wall":720108,"kind":"event","tick":25231,"t":"player_hurt","dmg":4,"x":124.78934393522275,"y":184.3,"src":1059}
+{"wall":720108,"kind":"player","tick":25231,"t":"death","id":1,"ref":"player","x":124.78934393522275,"y":184.3}
+{"wall":720108,"kind":"event","tick":25232,"t":"money","n":-23,"total":444}
+{"wall":725488,"kind":"beat","beat":"death","note":"A Spark Swarm knocked you down in the Glass Mile. Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can. It cost you 23 Coins.","shot":"058-death.png","tick":25294,"sim":421.6,"mode":"dead","area":"open","region":"glass_mile","pos":[124.8,184.3],"hp":"0/100","fps":2.4,"renderer":"3d","info":{"calls":86,"tris":33498,"texMB":73.9},"guide":{"text":"Defeat 4 Spark Swarms in the Glass Mile (1 of 4).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":124.62385388572285,"y":184.67820740093327,"label":"a Spark Swarm","entity":1061}},"stage":"sky_tower_inferno#1 1/4"}
+{"wall":726119,"kind":"state","file":"/home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/drums_on_the_piers-2.json","shape":"study","label":"Drums on the Piers: stage 2: Defeat every enemy at the Gull Docks (23 left).","quest":"drums_on_the_piers","stage":2,"loaded":{"seed":9153,"tick":30773,"area":"open"}}
+{"wall":726610,"kind":"injected","what":"start from state /home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/drums_on_the_piers-2.json: loaded \"Drums on the Piers: stage 2: Defeat every enemy at the Gull Docks (23 left).\" (chain, tick 30773, open)","tick":25394}
+{"wall":733035,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":737992,"kind":"beat","beat":"state_drums_on_the_piers-2","note":"loaded \"Drums on the Piers: stage 2: Defeat every enemy at the Gull Docks (23 left).\" (chain, tick 30773, open)","shot":"059-state_drums_on_the_piers-2.png","tick":30813,"sim":513.5,"mode":"playing","area":"open","region":"gull_docks","pos":[54.7,47.7],"hp":"50/100","fps":5,"renderer":"3d","info":{"calls":99,"tris":34380,"texMB":76.4},"guide":{"text":"Defeat every enemy at the Gull Docks (23 left).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":49.914121966260446,"y":47.61704661891782,"label":"a Fuel Drum","entity":1564}},"stage":"drums_on_the_piers#1 0/1"}
+{"wall":738421,"kind":"event","tick":30787,"t":"rep","faction":"vexs_crew","value":-70,"attitude":"hostile"}
+{"wall":738422,"kind":"event","tick":30822,"t":"vehicle","id":1608,"ref":"patrol_cruiser","state":"siren_on","x":80.67,"y":26}
+{"wall":738422,"kind":"event","tick":30861,"t":"vehicle","id":1563,"ref":"city_hatchback","state":"horn","x":37.08,"y":58.67}
+{"wall":738422,"kind":"event","tick":30889,"t":"vehicle","id":1558,"ref":"city_hatchback","state":"horn","x":35.24,"y":57.88}
+{"wall":738422,"kind":"event","tick":30900,"t":"vehicle","id":1557,"ref":"city_hatchback","state":"horn","x":41.69,"y":58.55}
+{"wall":738422,"kind":"event","tick":30919,"t":"explosion","x":52.87554668220664,"y":47.81451259362295,"r":1.8499999999999999,"element":"fire"}
+{"wall":738422,"kind":"event","tick":30919,"t":"player_hurt","dmg":29,"x":54.65748863682413,"y":47.691321513034616,"src":1566}
+{"wall":738422,"kind":"enemy","tick":30919,"t":"death","id":1566,"ref":"fuel_drum","x":52.87554668220664,"y":47.81451259362295}
+{"wall":738422,"kind":"event","tick":30919,"t":"hint","about":"low_hp","text":"Your health is low. Press {item} to use a First Aid Kit."}
+{"wall":738422,"kind":"event","tick":30928,"t":"explosion","x":52.873859132893934,"y":47.66339221687239,"r":1.8499999999999999,"element":"fire"}
+{"wall":738422,"kind":"enemy","tick":30928,"t":"death","id":1564,"ref":"fuel_drum","x":52.873859132893934,"y":47.66339221687239}
+{"wall":738422,"kind":"event","tick":30959,"t":"player_hurt","dmg":3,"x":54.845266318978005,"y":47.691321513034616,"src":0}
+{"wall":743038,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":747578,"kind":"beat","beat":"district_gull_docks","note":"","shot":"060-district_gull_docks.png","tick":30968,"sim":516.1,"mode":"playing","area":"open","region":"gull_docks","pos":[54.8,47.7],"hp":"18/100","fps":3.4,"renderer":"3d","info":{"calls":110,"tris":34480,"texMB":76.4},"guide":{"text":"Defeat every enemy at the Gull Docks (23 left).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":58.22232415082519,"y":51.34132186839684,"label":"a Flare Tosser","entity":1606}},"stage":"drums_on_the_piers#1 0/1"}
+{"wall":750512,"kind":"event","tick":30989,"t":"player_hurt","dmg":3,"x":54.845266318978005,"y":47.691321513034616,"src":0}
+{"wall":750512,"kind":"event","tick":31019,"t":"player_hurt","dmg":3,"x":54.845266318978005,"y":47.691321513034616,"src":0}
+{"wall":750512,"kind":"event","tick":31030,"t":"vehicle","id":1587,"ref":"city_hatchback","state":"horn","x":45.42,"y":58.5}
+{"wall":750512,"kind":"event","tick":31033,"t":"explosion","x":54.845266318978005,"y":47.691321513034616,"r":1.2,"element":"fire"}
+{"wall":750512,"kind":"event","tick":31033,"t":"player_hurt","dmg":12,"x":54.845266318978005,"y":47.691321513034616,"src":1606}
+{"wall":750512,"kind":"player","tick":31033,"t":"death","id":1,"ref":"player","x":54.845266318978005,"y":47.691321513034616}
+{"wall":750512,"kind":"event","tick":31034,"t":"money","n":-48,"total":920}
+{"wall":750512,"kind":"event","tick":31144,"t":"respawn","x":119.5,"y":124.5}
+{"wall":750512,"kind":"event","tick":31150,"t":"wanted","level":0,"from":3}
+{"wall":750512,"kind":"event","tick":31150,"t":"toast","text":"A Furnace Brute took you down. You woke up at City Hall. You lost 48 Coins."}
+{"wall":750512,"kind":"event","tick":31166,"t":"vehicle","id":1588,"ref":"patrol_cruiser","state":"siren_off","x":59.27,"y":52.41}
+{"wall":750512,"kind":"event","tick":31166,"t":"vehicle","id":1608,"ref":"patrol_cruiser","state":"siren_off","x":58.61,"y":37.07}
+{"wall":755355,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":761626,"kind":"beat","beat":"guide","note":"Defeat every enemy at the Gull Docks.","shot":"061-guide.png","tick":31213,"sim":520.2,"mode":"playing","area":"open","region":"glass_mile","pos":[119.5,124.5],"hp":"100/100","fps":6.5,"renderer":"3d","info":{"calls":74,"tris":35670,"texMB":76.4},"guide":{"text":"Defeat every enemy at the Gull Docks.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":74.5,"y":107.5,"label":"a Fuel Drum"}},"stage":"drums_on_the_piers#1 0/1"}
+{"wall":761938,"kind":"trip","from":{"x":121.9,"y":167.8},"to":{"x":121.5,"y":187.5},"label":"a Spark Swarm","routeTiles":20,"how":"on foot","sim":121.4,"rodeSec":0,"footSec":2.5,"crashes":0,"skids":0,"condition":"","reached":false,"tick":31378}
+{"wall":761938,"kind":"ride-fetch","ride":"courier_scooter","vk":"bike","owned":false,"d":7.34,"routeLeft":57.7,"tick":31378}
+{"wall":763591,"kind":"event","tick":31363,"t":"vehicle","id":1619,"ref":"city_hatchback","state":"horn","x":100,"y":159.86}
+{"wall":767663,"kind":"ride-on","ride":"courier_scooter","sim":3.2,"tick":31568}
+{"wall":768254,"kind":"event","tick":31543,"t":"vehicle","id":1616,"ref":"courier_scooter","state":"enter","x":123.62,"y":118.43}
+{"wall":768254,"kind":"event","tick":31552,"t":"object","id":1666,"ref":"lantern_row_door_o1","type":"door","state":"open","x":60,"y":118.5}
+{"wall":768254,"kind":"event","tick":31552,"t":"object","id":1670,"ref":"door_refinery","type":"door","state":"close","x":91.5,"y":55.5}
+{"wall":768254,"kind":"event","tick":31552,"t":"object","id":1671,"ref":"lantern_row_door_o2","type":"door","state":"close","x":93.5,"y":54.5}
+{"wall":773757,"kind":"event","tick":31752,"t":"vehicle","id":1653,"ref":"courier_scooter","state":"horn","x":99.99,"y":160.97}
+{"wall":773757,"kind":"event","tick":31763,"t":"vehicle","id":1650,"ref":"courier_scooter","state":"horn","x":110.94,"y":165.03}
+{"wall":775493,"kind":"event","tick":31819,"t":"vehicle","id":1619,"ref":"city_hatchback","state":"horn","x":109.71,"y":165.22}
+{"wall":775493,"kind":"event","tick":31819,"t":"vehicle","id":1656,"ref":"courier_scooter","state":"horn","x":132.39,"y":78.35}
+{"wall":779608,"kind":"event","tick":32000,"t":"vehicle","id":1656,"ref":"courier_scooter","state":"horn","x":132.39,"y":78.35}
+{"wall":781107,"kind":"event","tick":32066,"t":"vehicle","id":1688,"ref":"city_hatchback","state":"horn","x":130.06,"y":70.35}
+{"wall":782398,"kind":"event","tick":32107,"t":"vehicle","id":1684,"ref":"city_hatchback","state":"horn","x":102.4,"y":71.84}
+{"wall":790124,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":795567,"kind":"beat","beat":"periodic","note":"Defeat every enemy at the Gull Docks.","shot":"062-periodic.png","tick":32248,"sim":537.5,"mode":"playing","area":"open","region":"glass_mile","pos":[120.8,152.4],"hp":"100/100","fps":8.3,"renderer":"3d","info":{"calls":63,"tris":31454,"texMB":76.4},"guide":{"text":"Defeat every enemy at the Gull Docks.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":74.5,"y":107.5,"label":"a Fuel Drum","entity":1661}},"stage":"drums_on_the_piers#1 0/1"}
+{"wall":795867,"kind":"event","tick":32247,"t":"vehicle","id":1688,"ref":"city_hatchback","state":"horn","x":130.06,"y":70.35}
+{"wall":797846,"kind":"event","tick":32414,"t":"vehicle","id":1656,"ref":"courier_scooter","state":"horn","x":130.05,"y":87.96}
+{"wall":809108,"kind":"event","tick":32845,"t":"vehicle","id":1689,"ref":"city_hatchback","state":"horn","x":174.99,"y":181.73}
+{"wall":814108,"kind":"event","tick":33014,"t":"vehicle","id":1696,"ref":"city_hatchback","state":"horn","x":130.13,"y":88.03}
+{"wall":820999,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":826188,"kind":"beat","beat":"stuck_1","note":"Defeat every enemy at the Gull Docks. | 59.3 tiles from the marker","shot":"063-stuck_1.png","tick":33098,"sim":551.6,"mode":"playing","area":"open","region":"glass_mile","pos":[118.1,147.5],"hp":"100/100","fps":7.9,"renderer":"3d","info":{"calls":75,"tris":33210,"texMB":76.4},"guide":{"text":"Defeat every enemy at the Gull Docks.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":74.5,"y":107.5,"label":"a Fuel Drum","entity":1661}},"stage":"drums_on_the_piers#1 0/1"}
+{"wall":826188,"kind":"stuck","area":"open","region":"glass_mile","pos":[118.3,147.5],"guide":"Defeat every enemy at the Gull Docks.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":74.5,"y":107.5,"label":"a Fuel Drum","entity":1661},"dist":59.3,"quests":["drums_on_the_piers#1 Defeat every enemy at the Gull Docks. (0/1)"],"noRoute":false,"tried":["follow the guide marker"],"episode":1,"sim":551.5,"vehicle":"Courier Scooter","recent":[{"tick":32638,"pos":[122.53,139.43],"keys":"KeyS+KeyD","foe":"","to":[74.5,107.5],"next":[120.5,123.5]},{"tick":32703,"pos":[119.47,140.07],"keys":"KeyW","foe":"","to":[74.5,107.5],"next":[120.5,123.5]},{"tick":32753,"pos":[121.89,141.29],"keys":"KeyW+KeyA","foe":"","to":[74.5,107.5],"next":[120.5,123.5]},{"tick":32808,"pos":[122.04,139.96],"keys":"KeyA+KeyS","foe":"","to":[74.5,107.5],"next":[120.5,123.5]},{"tick":32868,"pos":[120.03,139.69],"keys":"KeyS+KeyD","foe":"","to":[74.5,107.5],"next":[120.5,123.5]},{"tick":32933,"pos":[119.89,142.91],"keys":"KeyW+KeyA","foe":"","to":[74.5,107.5],"next":[120.5,123.5]},{"tick":32998,"pos":[121.38,145.57],"keys":"KeyS+KeyD","foe":"","to":[74.5,107.5],"next":[120.5,123.5]},{"tick":33063,"pos":[118.56,147.5],"keys":"KeyW+KeyA","foe":"","to":[74.5,107.5],"next":[120.5,123.5]}],"shot":"063-stuck_1.png","tick":33093}
+{"wall":830565,"kind":"event","tick":33235,"t":"vehicle","id":1685,"ref":"courier_scooter","state":"horn","x":174.97,"y":181.66}
+{"wall":830565,"kind":"event","tick":33249,"t":"vehicle","id":1616,"ref":"courier_scooter","state":"horn","x":116.65,"y":145.66}
+{"wall":830565,"kind":"event","tick":33258,"t":"vehicle","id":1656,"ref":"courier_scooter","state":"horn","x":132,"y":78.57}
+{"wall":832101,"kind":"event","tick":33439,"t":"vehicle","id":1656,"ref":"courier_scooter","state":"horn","x":132,"y":78.57}
+{"wall":833621,"kind":"event","tick":33462,"t":"hit","target":1616,"source":0,"dmg":4,"x":114.74031428495091,"y":142.47532877327512,"crit":false,"element":"none","killed":true}
+{"wall":833621,"kind":"event","tick":33462,"t":"vehicle","id":1616,"ref":"courier_scooter","state":"wreck","x":114.74,"y":142.48}
+{"wall":833621,"kind":"vehicle","tick":33462,"t":"destruct","id":1616,"ref":"courier_scooter","stage":"burning","from":"smoking","x":114.74,"y":142.48,"dir":-2.4863339900085486,"cause":"crash"}
+{"wall":833621,"kind":"event","tick":33462,"t":"hint","about":"vehicle_burning","text":"Your bike is on fire! Press {interact} to get off before it blows."}
+{"wall":840493,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":840493,"kind":"beat","beat":"vehicle_wrecked","note":"courier_scooter","shot":"064-vehicle_wrecked.png","tick":33523,"sim":558.7,"mode":"playing","area":"open","region":"glass_mile","pos":[115.5,142.5],"hp":"100/100","fps":7.6,"renderer":"3d","info":{"calls":72,"tris":33838,"texMB":79.2},"guide":{"text":"Defeat every enemy at the Gull Docks.","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":74.5,"y":107.5,"label":"a Fuel Drum","entity":1661}},"stage":"drums_on_the_piers#1 0/1"}
+{"wall":841082,"kind":"state","file":"/home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/pier_six_hideout-2.json","shape":"study","label":"Pier Six Hideout: stage 2: Defeat 4 Ember Imps at the Gull Docks (0 of 4).","quest":"pier_six_hideout","stage":2,"loaded":{"seed":9153,"tick":43248,"area":"open"}}
+{"wall":841474,"kind":"injected","what":"start from state /home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/pier_six_hideout-2.json: loaded \"Pier Six Hideout: stage 2: Defeat 4 Ember Imps at the Gull Docks (0 of 4).\" (chain, tick 43248, open)","tick":33683}
+{"wall":847616,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":847616,"kind":"beat","beat":"state_pier_six_hideout-2","note":"loaded \"Pier Six Hideout: stage 2: Defeat 4 Ember Imps at the Gull Docks (0 of 4).\" (chain, tick 43248, open)","shot":"065-state_pier_six_hideout-2.png","tick":43288,"sim":721.5,"mode":"playing","area":"open","region":"gull_docks","pos":[58.2,20.3],"hp":"35/100","fps":6.9,"renderer":"3d","info":{"calls":58,"tris":22500,"texMB":83.9},"guide":{"text":"Defeat 4 Ember Imps at the Gull Docks (0 of 4).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":57.5,"y":52.5,"label":"an Ember Imp","entity":2255}},"stage":"pier_six_hideout#1 0/4"}
+{"wall":847862,"kind":"event","tick":33536,"t":"vehicle","id":1641,"ref":"city_hatchback","state":"horn","x":175.23,"y":181.05}
+{"wall":847862,"kind":"event","tick":33642,"t":"vehicle","id":1616,"ref":"courier_scooter","state":"exit","x":116.82,"y":142.6}
+{"wall":847862,"kind":"event","tick":33642,"t":"explosion","x":116.81753435453714,"y":142.60282192107053,"r":2.5,"element":"fire","source":1616,"chain":false}
+{"wall":847862,"kind":"event","tick":33642,"t":"player_hurt","dmg":35,"x":116.6402906154907,"y":143.561576142427,"src":1616}
+{"wall":847862,"kind":"vehicle","tick":33642,"t":"destruct","id":1616,"ref":"courier_scooter","stage":"wreck","from":"burning","x":116.82,"y":142.6,"dir":-2.9587877519863746,"cause":"fire"}
+{"wall":847863,"kind":"event","tick":33663,"t":"player_hurt","dmg":4,"x":116.6402906154907,"y":143.7426892740164,"src":0}
+{"wall":847863,"kind":"event","tick":33693,"t":"player_hurt","dmg":4,"x":116.6402906154907,"y":143.7426892740164,"src":0}
+{"wall":847863,"kind":"event","tick":43249,"t":"call","from":"vex","name":"Vex","text":"Like my pier, Sam? Enjoy it. The refinery is my real show."}
+{"wall":847863,"kind":"event","tick":43277,"t":"crime","crime":"murder","x":64.86,"y":30.38}
+{"wall":847863,"kind":"event","tick":43305,"t":"clock","phase":"dawn","day":3}
+{"wall":847863,"kind":"event","tick":43425,"t":"vehicle","id":2219,"ref":"patrol_cruiser","state":"horn","x":59.72,"y":34.12}
+{"wall":852276,"kind":"beat","beat":"call","note":"Like my pier, Sam? Enjoy it. The refinery is my real show.","shot":"066-call.png","tick":43452,"sim":724.2,"mode":"playing","area":"open","region":"gull_docks","pos":[58.2,20.3],"hp":"35/100","fps":5.4,"renderer":"3d","info":{"calls":56,"tris":22452,"texMB":83.9},"guide":{"text":"Defeat 4 Ember Imps at the Gull Docks (0 of 4).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":57.5,"y":52.5,"label":"an Ember Imp","entity":2255}},"stage":"pier_six_hideout#1 0/4"}
+{"wall":855004,"kind":"event","tick":43467,"t":"player_hurt","dmg":40,"x":58.21833104787698,"y":20.178077674250495,"src":2219}
+{"wall":855004,"kind":"player","tick":43467,"t":"death","id":1,"ref":"player","x":58.21833104787698,"y":20.178077674250495}
+{"wall":855004,"kind":"event","tick":43468,"t":"money","n":-75,"total":1440}
+{"wall":855004,"kind":"event","tick":43603,"t":"respawn","x":119.5,"y":124.5}
+{"wall":855004,"kind":"event","tick":43609,"t":"wanted","level":0,"from":3}
+{"wall":855004,"kind":"event","tick":43609,"t":"toast","text":"A Patrol Cruiser took you down. You woke up at City Hall. You lost 75 Coins."}
+{"wall":855004,"kind":"event","tick":43623,"t":"vehicle","id":2219,"ref":"patrol_cruiser","state":"siren_off","x":57.98,"y":18.09}
+{"wall":855004,"kind":"event","tick":43623,"t":"vehicle","id":2230,"ref":"patrol_cruiser","state":"siren_off","x":57.06,"y":57.26}
+{"wall":855290,"kind":"trip","from":{"x":119.5,"y":124.5},"to":{"x":74.5,"y":107.5},"label":"a Fuel Drum","routeTiles":8,"how":"on foot","sim":204.9,"rodeSec":0,"footSec":2.1,"crashes":0,"skids":0,"condition":"","reached":false,"tick":43672}
+{"wall":855290,"kind":"ride-fetch","ride":"courier_scooter","vk":"bike","owned":false,"d":7.34,"routeLeft":112.2,"tick":43672}
+{"wall":861760,"kind":"trip","from":{"x":119.5,"y":124.5},"to":{"x":57.5,"y":54.5},"label":"an Ember Imp","routeTiles":8,"how":"on foot","sim":4,"rodeSec":0,"footSec":3,"crashes":0,"skids":0,"condition":"","reached":false,"tick":43912}
+{"wall":863516,"kind":"event","tick":43979,"t":"vehicle","id":2269,"ref":"patrol_cruiser","state":"horn","x":100.05,"y":161.43}
+{"wall":863774,"kind":"ride-fetch","ride":"courier_scooter","vk":"bike","owned":false,"d":1.72,"routeLeft":163.6,"tick":43992}
+{"wall":865211,"kind":"ride-on","ride":"courier_scooter","sim":0.9,"tick":44047}
+{"wall":865780,"kind":"event","tick":44022,"t":"vehicle","id":2265,"ref":"courier_scooter","state":"enter","x":123.62,"y":118.43}
+{"wall":865780,"kind":"event","tick":44026,"t":"object","id":2312,"ref":"lantern_row_door_o1","type":"door","state":"open","x":60,"y":118.5}
+{"wall":865780,"kind":"event","tick":44026,"t":"object","id":2316,"ref":"door_refinery","type":"door","state":"close","x":91.5,"y":55.5}
+{"wall":865780,"kind":"event","tick":44026,"t":"object","id":2317,"ref":"lantern_row_door_o2","type":"door","state":"close","x":93.5,"y":54.5}
+{"wall":865780,"kind":"event","tick":44051,"t":"vehicle","id":2302,"ref":"city_hatchback","state":"horn","x":132,"y":78.47}
+{"wall":867713,"kind":"event","tick":44104,"t":"vehicle","id":2292,"ref":"city_hatchback","state":"horn","x":102.83,"y":164.33}
+{"wall":867713,"kind":"event","tick":44133,"t":"vehicle","id":2299,"ref":"city_hatchback","state":"horn","x":100.09,"y":157.7}
+{"wall":869162,"kind":"event","tick":44160,"t":"vehicle","id":2269,"ref":"patrol_cruiser","state":"horn","x":100.05,"y":161.43}
+{"wall":870442,"kind":"event","tick":44232,"t":"vehicle","id":2302,"ref":"city_hatchback","state":"horn","x":132,"y":78.47}
+{"wall":871882,"kind":"event","tick":44285,"t":"vehicle","id":2292,"ref":"city_hatchback","state":"horn","x":102.83,"y":164.33}
+{"wall":873259,"kind":"event","tick":44314,"t":"vehicle","id":2299,"ref":"city_hatchback","state":"horn","x":100.09,"y":157.7}
+{"wall":876623,"kind":"event","tick":44470,"t":"vehicle","id":2292,"ref":"city_hatchback","state":"horn","x":103.15,"y":164.25}
+{"wall":878314,"kind":"event","tick":44522,"t":"vehicle","id":2299,"ref":"city_hatchback","state":"horn","x":100.04,"y":160.08}
+{"wall":882899,"kind":"event","tick":44703,"t":"vehicle","id":2299,"ref":"city_hatchback","state":"horn","x":100.04,"y":160.08}
+{"wall":882899,"kind":"event","tick":44709,"t":"vehicle","id":2302,"ref":"city_hatchback","state":"horn","x":129.87,"y":88.03}
+{"wall":882899,"kind":"event","tick":44742,"t":"vehicle","id":2292,"ref":"city_hatchback","state":"horn","x":100.58,"y":162.45}
+{"wall":886400,"kind":"event","tick":44856,"t":"vehicle","id":2329,"ref":"city_hatchback","state":"horn","x":130.06,"y":70.36}
+{"wall":888482,"kind":"event","tick":44923,"t":"vehicle","id":2292,"ref":"city_hatchback","state":"horn","x":100.09,"y":164.18}
+{"wall":892573,"kind":"event","tick":45037,"t":"vehicle","id":2329,"ref":"city_hatchback","state":"horn","x":130.06,"y":70.36}
+{"wall":894032,"kind":"event","tick":45104,"t":"vehicle","id":2292,"ref":"city_hatchback","state":"horn","x":100.17,"y":165.23}
+{"wall":894032,"kind":"event","tick":45111,"t":"vehicle","id":2282,"ref":"courier_scooter","state":"horn","x":100.01,"y":161.66}
+{"wall":896222,"kind":"event","tick":45127,"t":"hit","target":2265,"source":2269,"dmg":17,"x":125.59807656924377,"y":142.17835259250288,"crit":false,"element":"none","killed":true}
+{"wall":896222,"kind":"event","tick":45127,"t":"vehicle","id":2265,"ref":"courier_scooter","state":"wreck","x":125.6,"y":142.18}
+{"wall":896222,"kind":"vehicle","tick":45127,"t":"destruct","id":2265,"ref":"courier_scooter","stage":"burning","from":"smoking","x":125.6,"y":142.18,"dir":-1.0078615305417347,"cause":"crash"}
+{"wall":896222,"kind":"event","tick":45127,"t":"hint","about":"vehicle_burning","text":"Your bike is on fire! Press {interact} to get off before it blows."}
+{"wall":896222,"kind":"event","tick":45169,"t":"vehicle","id":2339,"ref":"patrol_cruiser","state":"horn","x":110.3,"y":212.87}
+{"wall":896222,"kind":"event","tick":45180,"t":"vehicle","id":2334,"ref":"city_hatchback","state":"horn","x":109.15,"y":210.38}
+{"wall":901106,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":906648,"kind":"beat","beat":"vehicle_wrecked","note":"courier_scooter","shot":"067-vehicle_wrecked.png","tick":45187,"sim":753.1,"mode":"playing","area":"open","region":"glass_mile","pos":[125.1,140.4],"hp":"100/100","fps":6.2,"renderer":"3d","info":{"calls":70,"tris":34196,"texMB":83.9},"guide":{"text":"Defeat 4 Ember Imps at the Gull Docks (0 of 4).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":57.5,"y":54.5,"label":"an Ember Imp","entity":2258}},"stage":"pier_six_hideout#1 0/4"}
+{"wall":906890,"kind":"trip","from":{"x":125.2,"y":119.1},"to":{"x":59.5,"y":52.5},"label":"an Ember Imp","routeTiles":164,"how":"on foot","sim":24.5,"rodeSec":0,"footSec":1.3,"crashes":0,"skids":0,"condition":"","reached":false,"tick":45382}
+{"wall":913652,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":917190,"kind":"beat","beat":"periodic","note":"Defeat 4 Ember Imps at the Gull Docks (0 of 4).","shot":"068-periodic.png","tick":45452,"sim":757.5,"mode":"playing","area":"open","region":"glass_mile","pos":[121.6,141.7],"hp":"49/100","fps":7.4,"renderer":"3d","info":{"calls":68,"tris":31688,"texMB":83.9},"guide":{"text":"Defeat 4 Ember Imps at the Gull Docks (0 of 4).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":57.5,"y":54.5,"label":"an Ember Imp","entity":2258}},"stage":"pier_six_hideout#1 0/4"}
+{"wall":917386,"kind":"event","tick":45308,"t":"vehicle","id":2265,"ref":"courier_scooter","state":"exit","x":126.19,"y":139.46}
+{"wall":917386,"kind":"event","tick":45308,"t":"explosion","x":126.18718825591216,"y":139.45551764226227,"r":2.5,"element":"fire","source":2265,"chain":false}
+{"wall":917386,"kind":"event","tick":45308,"t":"player_hurt","dmg":35,"x":126.80980297109494,"y":140.20583485280582,"src":2265}
+{"wall":917386,"kind":"vehicle","tick":45308,"t":"destruct","id":2265,"ref":"courier_scooter","stage":"wreck","from":"burning","x":126.19,"y":139.46,"dir":2.448942071007957,"cause":"fire"}
+{"wall":917386,"kind":"event","tick":45343,"t":"player_hurt","dmg":4,"x":126.8754714499421,"y":140.3331956152779,"src":0}
+{"wall":917386,"kind":"event","tick":45373,"t":"player_hurt","dmg":4,"x":126.8754714499421,"y":140.3331956152779,"src":0}
+{"wall":917386,"kind":"event","tick":45403,"t":"player_hurt","dmg":4,"x":126.8754714499421,"y":140.3331956152779,"src":0}
+{"wall":917386,"kind":"event","tick":45433,"t":"player_hurt","dmg":4,"x":124.3032509237439,"y":141.0369269936214,"src":0}
+{"wall":917386,"kind":"event","tick":45463,"t":"player_hurt","dmg":4,"x":120.6484126567578,"y":141.91529506977218,"src":0}
+{"wall":917386,"kind":"event","tick":45493,"t":"player_hurt","dmg":4,"x":120.6484126567578,"y":141.91529506977218,"src":0}
+{"wall":919045,"kind":"event","tick":45659,"t":"vehicle","id":2282,"ref":"courier_scooter","state":"horn","x":102.95,"y":165.18}
+{"wall":923190,"kind":"event","tick":45820,"t":"vehicle","id":2350,"ref":"city_hatchback","state":"horn","x":112.04,"y":145.94}
+{"wall":923190,"kind":"event","tick":45840,"t":"vehicle","id":2282,"ref":"courier_scooter","state":"horn","x":102.51,"y":165.35}
+{"wall":925070,"kind":"event","tick":45895,"t":"vehicle","id":2360,"ref":"city_hatchback","state":"horn","x":102,"y":169.99}
+{"wall":925070,"kind":"event","tick":45940,"t":"vehicle","id":2298,"ref":"city_hatchback","state":"horn","x":106,"y":164.97}
+{"wall":927521,"kind":"event","tick":46021,"t":"vehicle","id":2282,"ref":"courier_scooter","state":"horn","x":102.51,"y":165.35}
+{"wall":929262,"kind":"event","tick":46096,"t":"hint","about":"guide","text":"Defeat 4 Ember Imps at the Gull Docks (0 of 4)."}
+{"wall":929859,"kind":"state","file":"/home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/refinery_blaze-1.json","shape":"study","label":"Refinery Blaze: stage 1: Drive to the Refinery Gate at the Gull Docks. Get in a vehicle first.","quest":"refinery_blaze","stage":1,"loaded":{"seed":9153,"tick":48153,"area":"open"}}
+{"wall":930581,"kind":"injected","what":"start from state /home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/refinery_blaze-1.json: loaded \"Refinery Blaze: stage 1: Drive to the Refinery Gate at the Gull Docks. Get in a vehicle first.\" (chain, tick 48153, open)","tick":46171}
+{"wall":936790,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":941211,"kind":"beat","beat":"state_refinery_blaze-1","note":"loaded \"Refinery Blaze: stage 1: Drive to the Refinery Gate at the Gull Docks. Get in a vehicle first.\" (chain, tick 48153, open)","shot":"069-state_refinery_blaze-1.png","tick":48193,"sim":803.2,"mode":"playing","area":"open","region":"lantern_row","pos":[169.9,63.5],"hp":"41/100","fps":4.4,"renderer":"3d","info":{"calls":82,"tris":39016,"texMB":83.9},"guide":{"text":"Get in the Engine Nine in Lantern Row.","how":"Walk up to it and press {interact} to get in, then steer with {move}.","why":"The drive to the Refinery Gate at the Gull Docks needs a vehicle.","target":{"area":"open","x":131.1416139792095,"y":74.42344851573337,"label":"the Engine Nine","entity":2440}},"stage":"refinery_blaze#0 0/1"}
+{"wall":941563,"kind":"event","tick":48240,"t":"vehicle","id":2459,"ref":"city_hatchback","state":"horn","x":130.03,"y":70.29}
+{"wall":941563,"kind":"event","tick":48275,"t":"vehicle","id":2458,"ref":"city_hatchback","state":"horn","x":130.24,"y":66.51}
+{"wall":941797,"kind":"trip","from":{"x":126.9,"y":140.3},"to":{"x":57.5,"y":54.5},"label":"an Ember Imp","routeTiles":145,"how":"on foot","sim":49.4,"rodeSec":0,"footSec":11.7,"crashes":0,"skids":0,"condition":"","reached":false,"tick":48348}
+{"wall":949638,"kind":"event","tick":48610,"t":"vehicle","id":2458,"ref":"city_hatchback","state":"horn","x":130.07,"y":69.85}
+{"wall":949638,"kind":"event","tick":48624,"t":"vehicle","id":2364,"ref":"patrol_cruiser","state":"horn","x":176.36,"y":57.33}
+{"wall":951720,"kind":"event","tick":48670,"t":"vehicle","id":2466,"ref":"city_hatchback","state":"horn","x":130.27,"y":66.11}
+{"wall":951720,"kind":"event","tick":48687,"t":"player_hurt","dmg":31,"x":162.0737513648752,"y":65.15800682858185,"src":2364}
+{"wall":953336,"kind":"event","tick":48797,"t":"vehicle","id":2458,"ref":"city_hatchback","state":"horn","x":130.07,"y":69.85}
+{"wall":955269,"kind":"event","tick":48857,"t":"vehicle","id":2466,"ref":"city_hatchback","state":"horn","x":130.27,"y":66.11}
+{"wall":963787,"kind":"beat","beat":"guide","note":"Get in the Patrol Cruiser in Lantern Row.","shot":"070-guide.png","tick":48883,"sim":814.7,"mode":"playing","area":"open","region":"lantern_row","pos":[161.7,81.9],"hp":"10/100","fps":7.6,"renderer":"3d","info":{"calls":67,"tris":35554,"texMB":83.9},"guide":{"text":"Get in the Patrol Cruiser in Lantern Row.","how":"Walk up to it and press {interact} to get in, then steer with {move}.","why":"The drive to the Refinery Gate at the Gull Docks needs a vehicle.","target":{"area":"open","x":161.27828896791567,"y":80.87065213802435,"label":"the Patrol Cruiser","entity":2364}},"stage":"refinery_blaze#0 0/1"}
+{"wall":972415,"kind":"event","tick":49045,"t":"explosion","x":161.61590725146644,"y":81.88984930491233,"r":1.2,"element":"fire"}
+{"wall":972415,"kind":"event","tick":49045,"t":"player_hurt","dmg":9,"x":161.61590725146644,"y":81.88984930491233,"src":2485}
+{"wall":972415,"kind":"event","tick":49058,"t":"explosion","x":161.61590725146644,"y":81.88984930491233,"r":1.2,"element":"fire"}
+{"wall":972415,"kind":"event","tick":49079,"t":"player_hurt","dmg":1,"x":161.80479614035534,"y":81.88984930491233,"src":0}
+{"wall":972415,"kind":"player","tick":49079,"t":"death","id":1,"ref":"player","x":161.80479614035534,"y":81.88984930491233}
+{"wall":972415,"kind":"event","tick":49080,"t":"money","n":-101,"total":1935}
+{"wall":972415,"kind":"event","tick":49274,"t":"respawn","x":171.5,"y":63.5}
+{"wall":972415,"kind":"event","tick":49274,"t":"wanted","level":0,"from":3}
+{"wall":972416,"kind":"event","tick":49274,"t":"mission","quest":"refinery_blaze","state":"failed","title":"Refinery Blaze","text":"Mission failed: You were knocked out.","reward":0}
+{"wall":977641,"kind":"beat","beat":"mission_failed","note":"Refinery Blaze: Mission failed: You were knocked out.","shot":"071-mission_failed.png","tick":49328,"sim":822.1,"mode":"failed","area":"open","region":"lantern_row","pos":[171.5,63.5],"hp":"100/100","fps":8.4,"renderer":"3d","info":{"calls":99,"tris":37864,"texMB":83.9},"guide":{"text":"Get in the Patrol Cruiser in Lantern Row.","how":"Walk up to it and press {interact} to get in, then steer with {move}.","why":"The drive to the Refinery Gate at the Gull Docks needs a vehicle.","target":{"area":"open","x":161.27828896791567,"y":80.87065213802435,"label":"the Patrol Cruiser","entity":2364}},"stage":"refinery_blaze#0 0/1"}
+{"wall":982673,"kind":"beat","beat":"mission_failed_card","note":"Refinery Blaze: You were knocked out.","shot":"072-mission_failed_card.png","tick":49418,"sim":823.6,"mode":"failed","area":"open","region":"lantern_row","pos":[171.5,63.5],"hp":"100/100","fps":2.7,"renderer":"3d","info":{"calls":98,"tris":37850,"texMB":83.9},"guide":{"text":"Get in the Patrol Cruiser in Lantern Row.","how":"Walk up to it and press {interact} to get in, then steer with {move}.","why":"The drive to the Refinery Gate at the Gull Docks needs a vehicle.","target":{"area":"open","x":161.27828896791567,"y":80.87065213802435,"label":"the Patrol Cruiser","entity":2364}},"stage":"refinery_blaze#0 0/1"}
+{"wall":988731,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":993616,"kind":"beat","beat":"periodic","note":"Get in the Patrol Cruiser in Lantern Row.","shot":"073-periodic.png","tick":49553,"sim":825.9,"mode":"playing","area":"open","region":"lantern_row","pos":[169.8,63.5],"hp":"100/100","fps":3.4,"renderer":"3d","info":{"calls":80,"tris":42660,"texMB":83.9},"guide":{"text":"Get in the Patrol Cruiser in Lantern Row.","how":"Walk up to it and press {interact} to get in, then steer with {move}.","why":"The drive to the Refinery Gate at the Gull Docks needs a vehicle.","target":{"area":"open","x":161.27828896791567,"y":80.87065213802435,"label":"the Patrol Cruiser","entity":2364}},"stage":"refinery_blaze#0 0/1"}
+{"wall":993860,"kind":"event","tick":49514,"t":"mission","quest":"refinery_blaze","state":"retry","title":"Refinery Blaze","text":"Drive to the Refinery Gate at the Gull Docks. Get in a vehicle first.","reward":0}
+{"wall":993860,"kind":"event","tick":49514,"t":"toast","text":"A Flare Tosser took you down. You woke up at Firehouse Nine. You lost 101 Coins."}
+{"wall":993860,"kind":"event","tick":49565,"t":"vehicle","id":2364,"ref":"patrol_cruiser","state":"siren_off","x":161.28,"y":80.87}
+{"wall":993860,"kind":"event","tick":49599,"t":"vehicle","id":2466,"ref":"city_hatchback","state":"horn","x":130.07,"y":69.98}
+{"wall":998345,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":1002547,"kind":"beat","beat":"mission_retry","note":"Refinery Blaze: Drive to the Refinery Gate at the Gull Docks. Get in a vehicle first.","shot":"074-mission_retry.png","tick":49733,"sim":828.9,"mode":"playing","area":"open","region":"lantern_row","pos":[169.8,63.5],"hp":"100/100","fps":5,"renderer":"3d","info":{"calls":77,"tris":42626,"texMB":83.9},"guide":{"text":"Get in the Patrol Cruiser in Lantern Row.","how":"Walk up to it and press {interact} to get in, then steer with {move}.","why":"The drive to the Refinery Gate at the Gull Docks needs a vehicle.","target":{"area":"open","x":161.27828896791567,"y":80.87065213802435,"label":"the Patrol Cruiser","entity":2364}},"stage":"refinery_blaze#0 0/1"}
+{"wall":1002953,"kind":"trip","from":{"x":169.9,"y":63.5},"to":{"x":131.1,"y":74.4},"label":"the Engine Nine","routeTiles":45,"how":"on foot","sim":25.7,"rodeSec":0,"footSec":7.8,"crashes":0,"skids":0,"condition":"","reached":false,"tick":49888}
+{"wall":1003930,"kind":"event","tick":49780,"t":"vehicle","id":2466,"ref":"city_hatchback","state":"horn","x":130.07,"y":69.98}
+{"wall":1003930,"kind":"event","tick":49821,"t":"vehicle","id":2482,"ref":"patrol_cruiser","state":"horn","x":130.2,"y":66.62}
+{"wall":1008452,"kind":"event","tick":50103,"t":"vehicle","id":2490,"ref":"courier_scooter","state":"horn","x":130.51,"y":65.95}
+{"wall":1008452,"kind":"event","tick":50148,"t":"vehicle","id":2482,"ref":"patrol_cruiser","state":"horn","x":130.07,"y":69.8}
+{"wall":1009565,"kind":"event","tick":50163,"t":"vehicle","id":2493,"ref":"patrol_cruiser","state":"horn","x":130.82,"y":62.35}
+{"wall":1011412,"kind":"event","tick":50284,"t":"vehicle","id":2490,"ref":"courier_scooter","state":"horn","x":130.51,"y":65.95}
+{"wall":1012545,"kind":"event","tick":50329,"t":"vehicle","id":2482,"ref":"patrol_cruiser","state":"horn","x":130.07,"y":69.8}
+{"wall":1019386,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":1023019,"kind":"beat","beat":"guide","note":"Get in the Engine Nine in Lantern Row.","shot":"075-guide.png","tick":50517,"sim":842,"mode":"playing","area":"open","region":"lantern_row","pos":[159.9,60.3],"hp":"100/100","fps":9.6,"renderer":"3d","info":{"calls":70,"tris":41006,"texMB":83.9},"guide":{"text":"Get in the Engine Nine in Lantern Row.","how":"Walk up to it and press {interact} to get in, then steer with {move}.","why":"The drive to the Refinery Gate at the Gull Docks needs a vehicle.","target":{"area":"open","x":131.14026224822078,"y":74.65487571718187,"label":"the Engine Nine","entity":2440}},"stage":"refinery_blaze#0 0/1"}
+{"wall":1023334,"kind":"trip","from":{"x":169.8,"y":63.5},"to":{"x":161.3,"y":80.9},"label":"the Patrol Cruiser","routeTiles":25,"how":"on foot","sim":12.8,"rodeSec":0,"footSec":9,"crashes":0,"skids":0,"condition":"","reached":false,"tick":50657}
+{"wall":1024706,"kind":"event","tick":50585,"t":"vehicle","id":2496,"ref":"patrol_cruiser","state":"horn","x":159.17,"y":57.08}
+{"wall":1024706,"kind":"event","tick":50626,"t":"vehicle","id":2493,"ref":"patrol_cruiser","state":"horn","x":132,"y":72.71}
+{"wall":1024706,"kind":"event","tick":50680,"t":"vehicle","id":2482,"ref":"patrol_cruiser","state":"horn","x":130.29,"y":70.8}
+{"wall":1033781,"kind":"beat","beat":"periodic","note":"Get in the Engine Nine in Lantern Row.","shot":"076-periodic.png","tick":50777,"sim":846.3,"mode":"playing","area":"open","region":"lantern_row","pos":[155.4,61.5],"hp":"100/100","fps":8.8,"renderer":"3d","info":{"calls":80,"tris":42294,"texMB":83.9},"guide":{"text":"Get in the Engine Nine in Lantern Row.","how":"Walk up to it and press {interact} to get in, then steer with {move}.","why":"The drive to the Refinery Gate at the Gull Docks needs a vehicle.","target":{"area":"open","x":131.1435442476863,"y":74.68667058348032,"label":"the Engine Nine","entity":2440}},"stage":"refinery_blaze#0 0/1"}
+{"wall":1033982,"kind":"event","tick":50765,"t":"vehicle","id":2490,"ref":"courier_scooter","state":"horn","x":129.49,"y":69.6}
+{"wall":1033982,"kind":"event","tick":50807,"t":"vehicle","id":2493,"ref":"patrol_cruiser","state":"horn","x":132,"y":72.71}
+{"wall":1033982,"kind":"event","tick":50861,"t":"vehicle","id":2482,"ref":"patrol_cruiser","state":"horn","x":130.29,"y":70.8}
+{"wall":1035299,"kind":"event","tick":50946,"t":"vehicle","id":2490,"ref":"courier_scooter","state":"horn","x":129.49,"y":69.6}
+{"wall":1037041,"kind":"state","file":"/home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/the_lookout-2.json","shape":"study","label":"The Lookout: stage 2: Reach the Water Tower in Maple Heights. Leave Corner Diner.","quest":"the_lookout","stage":2,"loaded":{"seed":9153,"tick":11074,"area":"int_corner_diner"}}
+{"wall":1037150,"kind":"injected","what":"start from state /home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/the_lookout-2.json: loaded \"The Lookout: stage 2: Reach the Water Tower in Maple Heights. Leave Corner Diner.\" (chain, tick 11074, int_corner_diner)","tick":51077}
+{"wall":1040150,"kind":"beat","beat":"state_the_lookout-2","note":"loaded \"The Lookout: stage 2: Reach the Water Tower in Maple Heights. Leave Corner Diner.\" (chain, tick 11074, int_corner_diner)","shot":"077-state_the_lookout-2.png","tick":11107,"sim":185.1,"mode":"dialogue","area":"int_corner_diner","region":"maple_heights","pos":[9.3,7.1],"hp":"35/100","fps":9.4,"renderer":"3d","info":{"calls":22,"tris":2440,"texMB":88},"guide":{"text":"Reach the Water Tower in Maple Heights. Leave Corner Diner.","how":"Follow the route on the minimap to the marker. Press {interact} beside a vehicle to get in and get there faster.","why":"","target":{"area":"int_corner_diner","x":9,"y":12.5,"label":"the way out"}},"stage":"the_lookout#1 0/1"}
+{"wall":1040252,"kind":"event","tick":51087,"t":"building","state":"enter","x":8,"y":9.5}
+{"wall":1040252,"kind":"event","tick":51087,"t":"area","from":"open","to":"int_bennys_gear_shop"}
+{"wall":1042046,"kind":"beat","beat":"building","note":"went into a building","shot":"078-building.png","tick":11209,"sim":186.8,"mode":"dialogue","area":"int_corner_diner","region":"maple_heights","pos":[9.3,7.1],"hp":"35/100","fps":8.9,"renderer":"3d","info":{"calls":21,"tris":2438,"texMB":88},"guide":{"text":"Reach the Water Tower in Maple Heights. Leave Corner Diner.","how":"Follow the route on the minimap to the marker. Press {interact} beside a vehicle to get in and get there faster.","why":"","target":{"area":"int_corner_diner","x":9,"y":12.5,"label":"the way out"}},"stage":"the_lookout#1 0/1"}
+{"wall":1043488,"kind":"beat","beat":"area_int_bennys_gear_shop","note":"from open","shot":"079-area_int_bennys_gear_shop.png","tick":11298,"sim":188.3,"mode":"dialogue","area":"int_corner_diner","region":"maple_heights","pos":[9.3,7.1],"hp":"35/100","fps":14,"renderer":"3d","info":{"calls":21,"tris":2438,"texMB":88},"guide":{"text":"Reach the Water Tower in Maple Heights. Leave Corner Diner.","how":"Follow the route on the minimap to the marker. Press {interact} beside a vehicle to get in and get there faster.","why":"","target":{"area":"int_corner_diner","x":9,"y":12.5,"label":"the way out"}},"stage":"the_lookout#1 0/1"}
+{"wall":1044597,"kind":"event","tick":11372,"t":"dialogue","state":"close","id":"dot_talk"}
+{"wall":1051191,"kind":"event","tick":11626,"t":"building","state":"leave","x":184.5,"y":138.5}
+{"wall":1051191,"kind":"event","tick":11626,"t":"area","from":"int_corner_diner","to":"open"}
+{"wall":1051442,"kind":"trip","from":{"x":9.3,"y":7},"to":{"x":9,"y":12.5},"label":"the way out","routeTiles":6,"how":"on foot","sim":5.5,"rodeSec":0,"footSec":2.6,"crashes":0,"skids":0,"condition":"","reached":false,"tick":11762}
+{"wall":1055178,"kind":"event","tick":11925,"t":"vehicle","id":431,"ref":"patrol_cruiser","state":"siren_on","x":176,"y":168.02}
+{"wall":1062507,"kind":"event","tick":12355,"t":"vehicle","id":431,"ref":"patrol_cruiser","state":"horn","x":180.53,"y":135.43}
+{"wall":1066595,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":1070218,"kind":"beat","beat":"periodic","note":"Reach the Water Tower in Maple Heights.","shot":"080-periodic.png","tick":12425,"sim":207.1,"mode":"playing","area":"open","region":"maple_heights","pos":[189.3,133.7],"hp":"11/100","fps":9.7,"renderer":"3d","info":{"calls":70,"tris":32154,"texMB":89},"guide":{"text":"Reach the Water Tower in Maple Heights.","how":"Follow the route on the minimap to the marker. Press {interact} beside a vehicle to get in and get there faster.","why":"","target":{"area":"open","x":209.5,"y":136.5,"label":"the Water Tower"}},"stage":"the_lookout#1 0/1"}
+{"wall":1070386,"kind":"event","tick":12415,"t":"player_hurt","dmg":24,"x":188.640013177772,"y":133.71575448731795,"src":431}
+{"wall":1070386,"kind":"event","tick":12415,"t":"hint","about":"low_hp","text":"Your health is low. Press {item} to use a First Aid Kit."}
+{"wall":1070387,"kind":"event","tick":12439,"t":"vehicle","id":424,"ref":"courier_scooter","state":"horn","x":195.3,"y":133.37}
+{"wall":1073625,"kind":"event","tick":12636,"t":"vehicle","id":424,"ref":"courier_scooter","state":"horn","x":197.89,"y":130.8}
+{"wall":1073625,"kind":"event","tick":12637,"t":"clock","phase":"dusk","day":1}
+{"wall":1073625,"kind":"event","tick":12706,"t":"explosion","x":193.26362045720174,"y":137.60757560667054,"r":1.2,"element":"fire"}
+{"wall":1073625,"kind":"event","tick":12706,"t":"player_hurt","dmg":10,"x":193.17141174994902,"y":138.7,"src":439}
+{"wall":1075078,"kind":"event","tick":12727,"t":"explosion","x":193.17141174994902,"y":138.7,"r":1.2,"element":"fire"}
+{"wall":1075078,"kind":"event","tick":12742,"t":"player_hurt","dmg":1,"x":193.17141174994902,"y":138.7,"src":0}
+{"wall":1075078,"kind":"player","tick":12742,"t":"death","id":1,"ref":"player","x":193.17141174994902,"y":138.7}
+{"wall":1075078,"kind":"event","tick":12743,"t":"money","n":-15,"total":287}
+{"wall":1078749,"kind":"beat","beat":"death","note":"The flames burned you down in Maple Heights. Heal before you go on, and keep away from what hurt you. It cost you 15 Coins.","shot":"081-death.png","tick":12787,"sim":213.1,"mode":"dead","area":"open","region":"maple_heights","pos":[193.2,138.7],"hp":"0/100","fps":7.8,"renderer":"3d","info":{"calls":80,"tris":29960,"texMB":89.1},"guide":{"text":"Reach the Water Tower in Maple Heights.","how":"Follow the route on the minimap to the marker. Press {interact} beside a vehicle to get in and get there faster.","why":"","target":{"area":"open","x":209.5,"y":136.5,"label":"the Water Tower"}},"stage":"the_lookout#1 0/1"}
+{"wall":1081390,"kind":"event","tick":12924,"t":"respawn","x":171.5,"y":63.5}
+{"wall":1081390,"kind":"event","tick":12924,"t":"wanted","level":0,"from":3}
+{"wall":1081390,"kind":"event","tick":12924,"t":"toast","text":"A Flare Tosser took you down. You woke up at Firehouse Nine. You lost 15 Coins."}
+{"wall":1081390,"kind":"event","tick":12929,"t":"dialogue","state":"open","id":"captain_rosa_talk"}
+{"wall":1081390,"kind":"event","tick":12929,"t":"dialogue","state":"node","id":"captain_rosa_talk"}
+{"wall":1086723,"kind":"beat","beat":"dialogue","note":"Captain Rosa: Talk to Dot at the Corner Diner. She knows where Vex strikes next. Be kind, Rookie. You get Coins.","shot":"082-dialogue.png","tick":13007,"sim":216.8,"mode":"dialogue","area":"open","region":"lantern_row","pos":[171.5,63.7],"hp":"100/100","fps":10.3,"renderer":"3d","info":{"calls":86,"tris":34470,"texMB":89.1},"guide":{"text":"Reach the Water Tower in Maple Heights.","how":"Follow the route on the minimap to the marker. Press {interact} beside a vehicle to get in and get there faster.","why":"","target":{"area":"open","x":209.5,"y":136.5,"label":"the Water Tower"}},"stage":"the_lookout#1 0/1"}
+{"wall":1088034,"kind":"event","tick":13123,"t":"dialogue","state":"close","id":"captain_rosa_talk"}
+{"wall":1088034,"kind":"event","tick":13177,"t":"vehicle","id":431,"ref":"patrol_cruiser","state":"siren_off","x":194.45,"y":130.58}
+{"wall":1102254,"kind":"beat","beat":"periodic","note":"Reach the Water Tower in Maple Heights.","shot":"083-periodic.png","tick":13636,"sim":227.3,"mode":"playing","area":"open","region":"lantern_row","pos":[176.2,63.7],"hp":"100/100","fps":9.4,"renderer":"3d","info":{"calls":55,"tris":26330,"texMB":89.1},"guide":{"text":"Reach the Water Tower in Maple Heights.","how":"Follow the route on the minimap to the marker. Press {interact} beside a vehicle to get in and get there faster.","why":"","target":{"area":"open","x":209.5,"y":136.5,"label":"the Water Tower"}},"stage":"the_lookout#1 0/1"}
+{"wall":1106374,"kind":"state","file":"/home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/tanks_for_city_hall-3.json","shape":"study","label":"Tanks for City Hall: stage 3: Bring 4 Water Tanks to Mayor June at City Hall in the Glass Mile (0 of 4).","quest":"tanks_for_city_hall","stage":3,"loaded":{"seed":9153,"tick":20090,"area":"open"}}
+{"wall":1106638,"kind":"injected","what":"start from state /home/user/gen_engine/.claude/worktrees/fixed/study-runs/f/engine-nine/states/tanks_for_city_hall-3.json: loaded \"Tanks for City Hall: stage 3: Bring 4 Water Tanks to Mayor June at City Hall in the Glass Mile (0 of 4).\" (chain, tick 20090, open)","tick":13936}
+{"wall":1113004,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":1119207,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":1119207,"kind":"beat","beat":"state_tanks_for_city_hall-3","note":"loaded \"Tanks for City Hall: stage 3: Bring 4 Water Tanks to Mayor June at City Hall in the Glass Mile (0 of 4).\" (chain, tick 20090, open)","shot":"084-state_tanks_for_city_hall-3.png","tick":20130,"sim":335.5,"mode":"playing","area":"open","region":"glass_mile","pos":[121.8,123.8],"hp":"75/100","fps":9.4,"renderer":"3d","info":{"calls":72,"tris":29020,"texMB":90.6},"guide":{"text":"Bring 4 Water Tanks to Mayor June at City Hall in the Glass Mile (0 of 4).","how":"Carry it to Mayor June, walk up and press {interact} to hand it over.","why":"","target":{"area":"open","x":119.5,"y":123.5,"label":"Mayor June","entity":910}},"stage":"tanks_for_city_hall#2 0/4"}
+{"wall":1121481,"kind":"dismount","at":[119.9,124.4],"dist":1,"step":"Bring 4 Water Tanks to Mayor June at City Hall in the Glass Mile (0 of 4).","tick":20335}
+{"wall":1122038,"kind":"event","tick":20351,"t":"vehicle","id":868,"ref":"courier_scooter","state":"exit","x":119.87,"y":124.39}
+{"wall":1122399,"kind":"trip","from":{"x":184.5,"y":138.5},"to":{"x":209.5,"y":136.5},"label":"the Water Tower","routeTiles":26,"how":"on foot","sim":144.2,"rodeSec":0,"footSec":35.1,"crashes":0,"skids":0,"condition":"","reached":false,"tick":20415}
+{"wall":1124015,"kind":"event","tick":20468,"t":"vehicle","id":990,"ref":"patrol_cruiser","state":"siren_on","x":108.52,"y":167}
+{"wall":1128098,"kind":"event","tick":20591,"t":"wanted","level":3,"from":2}
+{"wall":1132497,"kind":"event","tick":20687,"t":"vehicle","id":959,"ref":"courier_scooter","state":"horn","x":130.29,"y":89.43}
+{"wall":1134556,"kind":"vehicle","tick":20808,"t":"destruct","id":1002,"ref":"courier_scooter","stage":"dented","from":"intact","x":100,"y":157.09,"dir":1.5707963267948966,"cause":"crash"}
+{"wall":1140398,"kind":"event","tick":21008,"t":"vehicle","id":998,"ref":"patrol_cruiser","state":"horn","x":96.4,"y":99.05}
+{"wall":1142440,"kind":"event","tick":21048,"t":"vehicle","id":1001,"ref":"city_hatchback","state":"horn","x":94.05,"y":100.51}
+{"wall":1144767,"kind":"event","tick":21118,"t":"vehicle","id":959,"ref":"courier_scooter","state":"horn","x":131.83,"y":112.04}
+{"wall":1146717,"kind":"event","tick":21189,"t":"vehicle","id":998,"ref":"patrol_cruiser","state":"horn","x":96.4,"y":99.05}
+{"wall":1146717,"kind":"event","tick":21229,"t":"vehicle","id":1001,"ref":"city_hatchback","state":"horn","x":94.05,"y":100.51}
+{"wall":1148813,"kind":"event","tick":21249,"t":"vehicle","id":1009,"ref":"city_hatchback","state":"horn","x":90.32,"y":101}
+{"wall":1148813,"kind":"event","tick":21295,"t":"vehicle","id":990,"ref":"patrol_cruiser","state":"horn","x":121.97,"y":138.9}
+{"wall":1153563,"kind":"event","tick":21357,"t":"player_hurt","dmg":31,"x":119.35,"y":124.99530110871568,"src":990}
+{"wall":1153563,"kind":"vehicle","tick":21366,"t":"destruct","id":868,"ref":"courier_scooter","stage":"smoking","from":"dented","x":120.13,"y":124.25,"dir":2.8458636980281233,"cause":"crash"}
+{"wall":1153563,"kind":"event","tick":21413,"t":"player_hurt","dmg":15,"x":119.35,"y":117.92825571074624,"src":990}
+{"wall":1153563,"kind":"event","tick":21413,"t":"hint","about":"low_hp","text":"Your health is low. Press {item} to use a First Aid Kit."}
+{"wall":1158619,"kind":"beat","beat":"periodic","note":"Bring 4 Water Tanks to Mayor June at City Hall in the Glass Mile (0 of 4). Leave the Sky Tower.","shot":"085-periodic.png","tick":21548,"sim":359.1,"mode":"playing","area":"int_sky_tower","region":"glass_mile","pos":[7,11.5],"hp":"29/100","fps":10.4,"renderer":"3d","info":{"calls":12,"tris":1950,"texMB":93.9},"guide":{"text":"Bring 4 Water Tanks to Mayor June at City Hall in the Glass Mile (0 of 4). Leave the Sky Tower.","how":"Carry it to Mayor June, walk up and press {interact} to hand it over.","why":"","target":{"area":"int_sky_tower","x":7,"y":13.5,"label":"the way out"}},"stage":"tanks_for_city_hall#2 0/4"}
+{"wall":1158683,"kind":"event","tick":21439,"t":"building","state":"enter","x":7,"y":11.5}
+{"wall":1158683,"kind":"event","tick":21439,"t":"area","from":"open","to":"int_sky_tower"}
+{"wall":1160563,"kind":"beat","beat":"building","note":"went into a building","shot":"086-building.png","tick":21649,"sim":360.8,"mode":"playing","area":"int_sky_tower","region":"glass_mile","pos":[7,11.5],"hp":"29/100","fps":19.7,"renderer":"3d","info":{"calls":12,"tris":1950,"texMB":93.9},"guide":{"text":"Bring 4 Water Tanks to Mayor June at City Hall in the Glass Mile (0 of 4). Leave the Sky Tower.","how":"Carry it to Mayor June, walk up and press {interact} to hand it over.","why":"","target":{"area":"int_sky_tower","x":7,"y":13.5,"label":"the way out"}},"stage":"tanks_for_city_hall#2 0/4"}
+{"wall":1161975,"kind":"beat","beat":"area_int_sky_tower","note":"from open","shot":"087-area_int_sky_tower.png","tick":21760,"sim":362.7,"mode":"playing","area":"int_sky_tower","region":"glass_mile","pos":[7,11.5],"hp":"29/100","fps":14.5,"renderer":"3d","info":{"calls":12,"tris":1950,"texMB":93.9},"guide":{"text":"Bring 4 Water Tanks to Mayor June at City Hall in the Glass Mile (0 of 4). Leave the Sky Tower.","how":"Carry it to Mayor June, walk up and press {interact} to hand it over.","why":"","target":{"area":"int_sky_tower","x":7,"y":13.5,"label":"the way out"}},"stage":"tanks_for_city_hall#2 0/4"}
+{"wall":1162002,"kind":"trip","from":{"x":120.2,"y":125.3},"to":{"x":119.5,"y":123.5},"label":"Mayor June","routeTiles":2,"how":"on foot","sim":23.8,"rodeSec":0,"footSec":15.7,"crashes":0,"skids":0,"condition":"","reached":false,"tick":21840}
+{"wall":1171764,"kind":"event","tick":21911,"t":"building","state":"leave","x":119.5,"y":116.5}
+{"wall":1171764,"kind":"event","tick":21911,"t":"area","from":"int_sky_tower","to":"open"}
+{"wall":1171764,"kind":"event","tick":22166,"t":"vehicle","id":1025,"ref":"courier_scooter","state":"enter","x":120.13,"y":117.3}
+{"wall":1171764,"kind":"event","tick":22180,"t":"object","id":1064,"ref":"lantern_row_door_o1","type":"door","state":"close","x":60,"y":118.5}
+{"wall":1171764,"kind":"event","tick":22180,"t":"object","id":1067,"ref":"door_refinery","type":"door","state":"close","x":91.5,"y":55.5}
+{"wall":1171764,"kind":"event","tick":22180,"t":"object","id":1068,"ref":"lantern_row_door_o2","type":"door","state":"close","x":93.5,"y":54.5}
+{"wall":1173310,"kind":"dismount","at":[120.1,117.3],"dist":6.2,"step":"Bring 4 Water Tanks to Mayor June at City Hall in the Glass Mile (0 of 4).","tick":22206}
+{"wall":1173881,"kind":"event","tick":22217,"t":"vehicle","id":1025,"ref":"courier_scooter","state":"exit","x":120.13,"y":117.3}
+{"wall":1174278,"kind":"trip","from":{"x":7,"y":11.5},"to":{"x":7,"y":13.5},"label":"the way out","routeTiles":2,"how":"on foot","sim":7.3,"rodeSec":0,"footSec":0.6,"crashes":0,"skids":0,"condition":"","reached":false,"tick":22276}
+{"wall":1177610,"kind":"event","tick":22400,"t":"vehicle","id":1081,"ref":"courier_scooter","state":"horn","x":100,"y":160.08}
+{"wall":1180205,"kind":"event","tick":22447,"t":"vehicle","id":1054,"ref":"city_hatchback","state":"horn","x":100.13,"y":156.6}
+{"wall":1180205,"kind":"event","tick":22471,"t":"vehicle","id":1056,"ref":"city_hatchback","state":"horn","x":99.98,"y":152.88}
+{"wall":1183776,"kind":"event","tick":22611,"t":"vehicle","id":1085,"ref":"city_hatchback","state":"horn","x":100.31,"y":152}
+{"wall":1185606,"kind":"event","tick":22638,"t":"vehicle","id":1099,"ref":"patrol_cruiser","state":"siren_on","x":94.31,"y":101}
+{"wall":1185606,"kind":"event","tick":22652,"t":"vehicle","id":1056,"ref":"city_hatchback","state":"horn","x":99.99,"y":155.93}
+{"wall":1193803,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":1198920,"kind":"beat","beat":"periodic","note":"Bring 4 Water Tanks to Mayor June at City Hall in the Glass Mile (0 of 4).","shot":"088-periodic.png","tick":22806,"sim":380.1,"mode":"playing","area":"open","region":"glass_mile","pos":[119.3,123.5],"hp":"29/100","fps":6.4,"renderer":"3d","info":{"calls":75,"tris":28642,"texMB":97.2},"guide":{"text":"Bring 4 Water Tanks to Mayor June at City Hall in the Glass Mile (0 of 4).","how":"Carry it to Mayor June, walk up and press {interact} to hand it over.","why":"","target":{"area":"open","x":119.5,"y":123.5,"label":"Mayor June","entity":1020}},"stage":"tanks_for_city_hall#2 0/4"}
+{"wall":1199173,"kind":"event","tick":22859,"t":"vehicle","id":1085,"ref":"city_hatchback","state":"horn","x":100.08,"y":155.76}
+{"wall":1199173,"kind":"event","tick":22860,"t":"vehicle","id":1096,"ref":"city_hatchback","state":"horn","x":100.37,"y":151.93}
+{"wall":1199173,"kind":"event","tick":22861,"t":"vehicle","id":1054,"ref":"city_hatchback","state":"horn","x":100.02,"y":160.67}
+{"wall":1199173,"kind":"event","tick":22871,"t":"vehicle","id":1048,"ref":"patrol_cruiser","state":"horn","x":122.81,"y":119.44}
+{"wall":1199173,"kind":"event","tick":22879,"t":"vehicle","id":1086,"ref":"courier_scooter","state":"horn","x":123,"y":121.1}
+{"wall":1199173,"kind":"event","tick":22926,"t":"vehicle","id":1106,"ref":"patrol_cruiser","state":"siren_on","x":88.84,"y":99}
+{"wall":1206629,"kind":"event","tick":23023,"t":"vehicle","id":1081,"ref":"courier_scooter","state":"horn","x":103.13,"y":164.45}
+{"wall":1206629,"kind":"event","tick":23042,"t":"vehicle","id":1054,"ref":"city_hatchback","state":"horn","x":100.02,"y":160.67}
+{"wall":1206629,"kind":"event","tick":23052,"t":"vehicle","id":1048,"ref":"patrol_cruiser","state":"horn","x":122.81,"y":119.44}
+{"wall":1206629,"kind":"event","tick":23060,"t":"vehicle","id":1086,"ref":"courier_scooter","state":"horn","x":123,"y":121.1}
+{"wall":1206629,"kind":"event","tick":23157,"t":"vehicle","id":1085,"ref":"city_hatchback","state":"horn","x":100.33,"y":157.39}
+{"wall":1206629,"kind":"event","tick":23204,"t":"vehicle","id":1081,"ref":"courier_scooter","state":"horn","x":103.13,"y":164.45}
+{"wall":1206629,"kind":"event","tick":23214,"t":"vehicle","id":1114,"ref":"patrol_cruiser","state":"siren_on","x":89.7,"y":144}
+{"wall":1206629,"kind":"event","tick":23233,"t":"vehicle","id":1096,"ref":"city_hatchback","state":"horn","x":100.95,"y":156.3}
+{"wall":1206629,"kind":"event","tick":23256,"t":"toast","text":"Delivered Water Tank."}
+{"wall":1206629,"kind":"event","tick":23256,"t":"ability","ability":"shield_block"}
+{"wall":1206629,"kind":"event","tick":23256,"t":"hint","about":"shield_block","text":"Hold {special} to block. Block just before a hit to send shots back."}
+{"wall":1206629,"kind":"event","tick":23256,"t":"pickup","item":"heat_coat","n":1,"x":119.35,"y":123.49442656357502}
+{"wall":1206629,"kind":"event","tick":23256,"t":"quest","quest":"tanks_for_city_hall","state":"done","text":"Tanks for City Hall"}
+{"wall":1206629,"kind":"event","tick":23256,"t":"dialogue","state":"open","id":"mayor_june_talk"}
+{"wall":1206629,"kind":"event","tick":23256,"t":"dialogue","state":"node","id":"mayor_june_talk"}
+{"wall":1206629,"kind":"event","tick":23256,"t":"call","from":"mayor_june","name":"Mayor June","text":"Thank you, Sam. Sky Tower is smoking. Captain Rosa needs you there."}
+{"wall":1210604,"kind":"beat","beat":"quest_done","note":"tanks_for_city_hall: Tanks for City Hall","shot":"089-quest_done.png","tick":23314,"sim":388.6,"mode":"dialogue","area":"open","region":"glass_mile","pos":[119.3,122.6],"hp":"29/100","fps":10,"renderer":"3d","info":{"calls":75,"tris":34508,"texMB":97.3},"guide":{"text":"Talk to Captain Rosa at Firehouse Nine in Lantern Row.","how":"Walk up to Captain Rosa and press {interact}.","why":"Captain Rosa offers Sky Tower Inferno.","target":{"area":"open","x":171.5,"y":63.5,"label":"Captain Rosa"}},"stage":""}
+{"wall":1214566,"kind":"beat","beat":"call","note":"Thank you, Sam. Sky Tower is smoking. Captain Rosa needs you there.","shot":"090-call.png","tick":23408,"sim":390.1,"mode":"dialogue","area":"open","region":"glass_mile","pos":[119.3,122.6],"hp":"29/100","fps":3.8,"renderer":"3d","info":{"calls":73,"tris":34498,"texMB":97.3},"guide":{"text":"Talk to Captain Rosa at Firehouse Nine in Lantern Row.","how":"Walk up to Captain Rosa and press {interact}.","why":"Captain Rosa offers Sky Tower Inferno.","target":{"area":"open","x":171.5,"y":63.5,"label":"Captain Rosa"}},"stage":""}
+{"wall":1220141,"kind":"beat","beat":"dialogue","note":"Mayor June: Firefighter Reyes, Sky Tower is the heart of our city. Please protect it. I trust Captain Rosa, and she trusts you.","shot":"091-dialogue.png","tick":23506,"sim":391.8,"mode":"dialogue","area":"open","region":"glass_mile","pos":[119.3,122.6],"hp":"29/100","fps":5.9,"renderer":"3d","info":{"calls":73,"tris":34502,"texMB":97.3},"guide":{"text":"Talk to Captain Rosa at Firehouse Nine in Lantern Row.","how":"Walk up to Captain Rosa and press {interact}.","why":"Captain Rosa offers Sky Tower Inferno.","target":{"area":"open","x":171.5,"y":63.5,"label":"Captain Rosa"}},"stage":""}
