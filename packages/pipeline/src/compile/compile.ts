@@ -38,6 +38,7 @@ import { breakStageCycles, carryShopHeals, closeSandbox, closeSurvival, tierPric
 import { settleAmmo } from "./open/ammo";
 import { dropRouteToGiver, settleHeldCollects, splitSiblingActivates } from "./open/sense";
 import { settleMetStages } from "./open/met";
+import { settleNewPlaces } from "./open/newplaces";
 import { settleItemNames, settlePlaceNames } from "./open/names";
 import { fixSeals, raiseSupply, sealFinale, sealPromised } from "./open/seals";
 import { alignToolLadder } from "./open/tiers";
@@ -1291,6 +1292,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (ow) settleHeldCollects(spec as unknown as GameSpec, fix);
   if (ow) settleCollectedAgain(spec as unknown as GameSpec, fix);
   if (ow) settleNights(spec as unknown as GameSpec, fix);
+  if (ow) settleNewPlaces(spec as unknown as GameSpec, fix);
   // Other stages met before they begin (a reach of where the stage before ended, a talk that was the hand-over before
   // it, a collect of what the mission handed over, a boss or district already done) go; some are made acts (open/met.ts).
   if (ow) settleMetStages(spec as unknown as GameSpec, fix);

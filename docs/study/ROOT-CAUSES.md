@@ -2168,7 +2168,17 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** stream Promises. `settleRides` (`packages/pipeline/src/compile/open/rides.ts`): a mission's first drive stage whose line names the starting vehicle brings it beside the player when no traffic carries that vehicle. An opening mission taken at home is left alone.
 - **Check:** `packages/pipeline/src/compile/open/rides.test.ts` ("a drive that names the game's own vehicle has it at hand"): the bot plays both missions on their own, with the animals and without.
 - **Rule:** a stage that names a vehicle there is only one of puts it within reach.
-- **Not covered:** the test player still wedges the jeep against solid tiles on seeds 3 and 5, with the animals and without. Birds from the Lookout asks for two new places while the only district that still has some opens when that mission is done.
+- **Not covered:** the test player still wedges the jeep against solid tiles on seeds 3 and 5, with the animals and without. Birds from the Lookout stuck for another reason: see the third cause.
+
+### #338, third cause: a discover step counted places behind its own mission
+
+- **Seen in:** round F, "Golden Hour Safari" (`savanna-lens`) rebuilt from its stored sections; severity blocker; area pipeline, verify.
+- **Symptom:** "Find 2 new places on the map near Acacia Forest" in Birds from the Lookout never finishes for a player who has already found the open places. The rest lie in Riverbend Marsh and beyond, and the crossing to the marsh opens when this mission is done.
+- **Root cause:** `settleStages` (`packages/pipeline/src/compile/open/flesh/settle.ts`, case `discover`) compared the count with every landmark in the world. The simulation forgives a shortfall only when the whole world has too few places left, and it counts places behind a shut crossing as left.
+- **Fix:** stream Promises. `newPlacesAt` (`packages/verify/src/open/newplaces.ts`) plays the progress search with only the missions the stage requires, and takes the districts the newest opening added, less the places the chain visits and those earlier discover steps ask for. `settleNewPlaces` (`packages/pipeline/src/compile/open/newplaces.ts`) lowers the count to that and rewrites the line; at zero the stage is dropped, or becomes a talk with the giver when it is the mission's only stage. A stage is left alone when no place it counts is shut.
+- **Check:** `packages/pipeline/src/compile/open/newplaces.test.ts` (the stored sections; a bot that has found every open place finishes the mission on seeds 1 to 3 and sticks on the stage as written); the static warning `open.discover_shut` (`packages/verify/src/open/explore.test.ts`).
+- **Rule:** a step that counts new things counts only what the story has opened by the time the step begins.
+- **Not covered:** a player who explores the newest district fully between its opening and the mission can still run out of places while another district is shut. Hidden stashes and the collectible are counted over the whole world as before.
 
 ### #321: a cooking game with no cooking
 

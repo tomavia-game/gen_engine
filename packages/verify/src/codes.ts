@@ -244,6 +244,7 @@ export const CODES = {
   "open.explore_ref": { severity: "error", desc: "open.explore, a note or an entered_building rule names an item or landmark that does not exist or is the wrong kind." },
   "open.explore_climb": { severity: "warn", desc: "Roofs can be climbed but the player never gets the climb ability." },
   "open.explore_discover": { severity: "error", desc: "A discover stage counts something the world never has enough of." },
+  "open.discover_shut": { severity: "warn", desc: "A discover stage asks for more new places than its mission chain has opened, while the rest lie in districts still shut." },
   "life.ref": { severity: "error", desc: "A companion, or a recruit, dismiss, has_companion or world_event, names an NPC, weapon, quest or street event the game does not have (open/life.ts)." },
   "life.event_unfit": { severity: "error", desc: "A street event kind the game cannot run (no pedestrians, no hostiles, no currency...), or events switched on without kinds (warn) (open/life.ts)." },
   /* K1 clarity (open/consistency.ts): what the player is told or given disagrees with what the game can do. */
