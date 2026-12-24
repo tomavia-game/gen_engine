@@ -4,14 +4,15 @@
   "rows": [
     {
       "key": "A",
-      "label": "As it is today",
+      "label": "The first text",
       "gameId": "v8cxecisrn3cbln8",
       "outcome": "proved",
-      "seconds": 28,
+      "seconds": 113,
       "notes": [
-        "repair: Going indoors in Railhead Yards no longer starts a wave fight: its buildings are quiet now.",
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
-        "cornelius_vane: before none, after hp x0.63, damage x0.17 (average player: ok, usually won at try 1)"
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
+        "cornelius_vane: before none, after hp x0.39, damage x0.11 (average player: ok, usually won at try 1)",
+        "Known conditions of this game as published, listed and not repaired: open.district_waves, open.law_foe.",
+        "The code repairs of the newer checks were not kept: with them the playtest failed (playtest.open_mission_stuck)."
       ]
     },
     {
@@ -19,35 +20,40 @@
       "label": "Old words, paced",
       "gameId": "v7qylvx1n65p7ngj",
       "outcome": "proved",
-      "seconds": 23,
+      "seconds": 87,
       "notes": [
-        "repair: Going indoors in Railhead Yards no longer starts a wave fight: its buildings are quiet now.",
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
-        "cornelius_vane: before none, after hp x0.63, damage x0.17 (average player: ok, usually won at try 1)"
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
+        "cornelius_vane: before none, after hp x0.39, damage x0.11 (average player: ok, usually won at try 1)",
+        "Known conditions of this game as published, listed and not repaired: open.district_waves, open.law_foe.",
+        "The code repairs of the newer checks were not kept: with them the playtest failed (playtest.open_mission_stuck)."
       ]
     },
     {
       "key": "C",
-      "label": "Plain and short",
+      "label": "Plain",
       "gameId": "viff7mbaewiwf4ty",
       "outcome": "proved",
-      "seconds": 22,
+      "seconds": 49,
       "notes": [
         "repair: Going indoors in Railhead Yards no longer starts a wave fight: its buildings are quiet now.",
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
-        "cornelius_vane: before none, after hp x0.63, damage x0.17 (average player: ok, usually won at try 1)"
+        "repair: Posse Riflemans no longer fight for Sheriff's Posse.",
+        "repair: Iron Guards no longer fight for Sheriff's Posse: they belong to Iron Road Company only.",
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
+        "cornelius_vane: before none, after hp x0.61, damage x0.19 (average player: ok, usually won at try 1)"
       ]
     },
     {
       "key": "D",
-      "label": "Almost no words",
+      "label": "Fewest words",
       "gameId": "vy1rxh00zn1d4cyj",
       "outcome": "proved",
-      "seconds": 21,
+      "seconds": 30,
       "notes": [
         "repair: Going indoors in Railhead Yards no longer starts a wave fight: its buildings are quiet now.",
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
-        "cornelius_vane: before none, after hp x0.63, damage x0.17 (average player: ok, usually won at try 1)"
+        "repair: Posse Riflemans no longer fight for Sheriff's Posse.",
+        "repair: Iron Guards no longer fight for Sheriff's Posse: they belong to Iron Road Company only.",
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
+        "cornelius_vane: before none, after hp x0.48, damage x0.2 (average player: ok, usually won at try 1)"
       ]
     },
     {
@@ -55,11 +61,13 @@
       "label": "Gruff",
       "gameId": "vzcnmojqp1l0knjb",
       "outcome": "proved",
-      "seconds": 21,
+      "seconds": 70,
       "notes": [
         "repair: Going indoors in Railhead Yards no longer starts a wave fight: its buildings are quiet now.",
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
-        "cornelius_vane: before none, after hp x0.63, damage x0.17 (average player: ok, usually won at try 1)"
+        "repair: Posse Riflemans no longer fight for Sheriff's Posse.",
+        "repair: Iron Guards no longer fight for Sheriff's Posse: they belong to Iron Road Company only.",
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
+        "cornelius_vane: before none, after hp x0.93, damage x0.1 (average player: ok, usually won at try 1)"
       ]
     },
     {
@@ -67,11 +75,13 @@
       "label": "Dry",
       "gameId": "v20ous56s5gjf8jb",
       "outcome": "proved",
-      "seconds": 21,
+      "seconds": 50,
       "notes": [
         "repair: Going indoors in Railhead Yards no longer starts a wave fight: its buildings are quiet now.",
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
-        "cornelius_vane: before none, after hp x0.63, damage x0.17 (average player: ok, usually won at try 1)"
+        "repair: Posse Riflemans no longer fight for Sheriff's Posse.",
+        "repair: Iron Guards no longer fight for Sheriff's Posse: they belong to Iron Road Company only.",
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
+        "cornelius_vane: before none, after hp x0.61, damage x0.19 (average player: ok, usually won at try 1)"
       ]
     }
   ]
