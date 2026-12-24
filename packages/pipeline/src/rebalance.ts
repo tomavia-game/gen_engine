@@ -33,7 +33,7 @@ import { playCalibration } from "./calibration";
 import { budgetOf } from "./util/budget";
 import { blocking, verdict } from "./stages/fixes";
 import { openVerdict } from "./stages/open-ladder";
-import { gateFix, KNOWN_IN_STORED, pylonFix, settleByCode, SOURCE_CODES, sourceFix, winFix } from "./stages/repair";
+import { gateFix, KNOWN_IN_STORED, pylonFix, settleByCode, settleStoredRegional, SOURCE_CODES, sourceFix, winFix } from "./stages/repair";
 import { diffSpecs } from "./revise/diff";
 import { biasBalance, carriedBias } from "./revise/balance";
 import { changedPlaces, storedRepairLines } from "./stored-lines";
@@ -306,11 +306,11 @@ export async function reverify(bundle: GameBundle, env: Record<string, string | 
   return reverifyAt(bundle, env, play);
 }
 
-async function reverifyAt(bundle: GameBundle, env: Record<string, string | undefined>, play?: Pick<PipelineHost, "playData">): Promise<ReverifyResult> {
+export async function broughtForward(stored: GameSpec): Promise<{ base: GameSpec; forward: GameSpec }> {
   // A stored spec today's code fixes itself is run on with the fixed spec: proven then, it passes "after a code repair".
   // An open world first gets the model-free static repair of its gates and its win (stages/repair.ts), which
   // verification reports as errors and does not apply by itself.
-  const gated = gateFix.apply(bundle.spec);
+  const gated = gateFix.apply(stored);
   // Order as the open-world repair applies them: the gates, the win, then an activate stage that points at a pylon.
   const base = pylonFix.apply(winFix.apply(gated.spec).spec).spec;
   // Then, for what the newer open-world checks find in the game as stored, the compile settle that owns each, in
@@ -321,7 +321,16 @@ async function reverifyAt(bundle: GameBundle, env: Record<string, string | undef
     const codes = new Set(blocking((await runVerify(base, { staticOnly: true })).report).map((i) => i.code));
     forward = settleByCode(base, codes).spec;
     if ([...codes].some((c) => SOURCE_CODES.has(c))) forward = sourceFix.apply(forward).spec;
+  } else {
+    const parsed = parseSpec(base);
+    const settled = settleStoredRegional(parsed, (await runVerify(parsed, { staticOnly: true })).report);
+    if (settled.changes.length) forward = settled.spec;
   }
+  return { base, forward };
+}
+
+async function reverifyAt(bundle: GameBundle, env: Record<string, string | undefined>, play?: Pick<PipelineHost, "playData">): Promise<ReverifyResult> {
+  const { base, forward } = await broughtForward(bundle.spec);
   const first = await reverifyOne(bundle, forward, env, play);
   if (first.ok || forward === base) return first;
   // The game brought forward did not pass where the game as stored may (a settle moves who stands where, and the

@@ -23,7 +23,7 @@ import { paceShort } from "./pace";
 import { balanceLines, namedRenames, type NameChange } from "./changes-lost";
 import { dedupeShops, tidyAfterCut } from "./tidy";
 import { leakingDoorOf, leakingDoorsToOpen, openLeakingDoorsFix, openRegionsFix } from "./locks";
-import { CODES, finaleRegion, winDisagrees, type IssueCode } from "@gen/verify";
+import { choiceNodes, CODES, finaleRegion, winDisagrees, type IssueCode } from "@gen/verify";
 import { staticSupply } from "@gen/verify/supply";
 import { SKELETON_PARTS, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { compile } from "../compile/compile";
@@ -41,6 +41,8 @@ import { CLUE_LINE } from "../compile/clues";
 import { BOAT_LINE } from "../compile/open/boats";
 import { ACCUSATION_LINE } from "../compile/accusation";
 import { ADOPT_LINE } from "../compile/adopt";
+import { joinChoiceFlags, settleBossChoice } from "../compile/bosschoice";
+import { mendFinalFate } from "../compile/fates";
 import { QUESTION_LINE } from "../compile/questioning";
 
 /** Openings of compile repairs' creator lines (a repair that changes what the player can do says so in Job.changes). */
@@ -1453,4 +1455,43 @@ export const KNOWN_IN_STORED: ReadonlySet<string> = new Set(STORED_SETTLES.map((
  * Each is a no-op on a game that does not need it.
  */
 export const STORED_FIXES: readonly Fix[] = [gateFix, winFix, pylonFix, endingFix, companionFix, factionFix, wavesFix, keySourceFix, jobRefFix, raceWordsFix, runsDryFix, sealedTeleportFix, toolTierFix, sourceFix];
+
+export const fateFix: Fix = { name: "fate", apply: mendFinalFate };
+
+export const bossChoiceFix: Fix = {
+  name: "boss-choice",
+  apply(spec) {
+    if (spec.open) return { spec, changes: [] };
+    const s: GameSpec = structuredClone(spec);
+    const joined: string[] = [];
+    joinChoiceFlags(s, (m) => joined.push(m));
+    settleBossChoice(s, () => {});
+    const shown = (x: GameSpec) => choiceNodes(x).offered;
+    const had = new Set(shown(spec));
+    const opened = shown(s).filter((n) => !had.has(n));
+    return opened.length ? { spec: parseSpec(s), changes: [...joined, ...opened.map((n) => `the choice in ${n} is offered once its boss is defeated`)] } : { spec, changes: [] };
+  },
+};
+
+export const CHOICE_NOT_SHOWN = "has_choice";
+
+export const REGIONAL_STORED_SETTLES: readonly { finding: string; fix: Fix }[] = [
+  { finding: CHOICE_NOT_SHOWN, fix: bossChoiceFix },
+  { finding: "choice.option_no_end", fix: fateFix },
+];
+
+export function settleStoredRegional(spec: GameSpec, report: VerifyReport): { spec: GameSpec; changes: string[] } {
+  if (spec.open) return { spec, changes: [] };
+  const found = new Set<string>(blocking(report).map((i) => i.code));
+  if (spec.brief.checklist.some((c, i) => c.check === CHOICE_NOT_SHOWN && report.checklist[i]?.pass === false)) found.add(CHOICE_NOT_SHOWN);
+  let cur = spec;
+  const changes: string[] = [];
+  for (const { finding, fix } of REGIONAL_STORED_SETTLES) {
+    if (!found.has(finding)) continue;
+    const r = fix.apply(cur);
+    cur = r.spec;
+    changes.push(...r.changes);
+  }
+  return { spec: cur, changes };
+}
 

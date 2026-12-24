@@ -8,6 +8,7 @@
  * member, companions joined later and a tower was shut.
  */
 import type { GameSpec, Gate } from "@gen/spec";
+import { choiceNodes, finalChoices } from "@gen/verify";
 
 const plural = (s: string) => (/s$/i.test(s) ? s : `${s}s`);
 
@@ -94,6 +95,23 @@ export function storedRepairLines(before: GameSpec, after: GameSpec): string[] {
     if (!was || (was.tool === b.tool && was.tier === b.tier)) continue;
     const drops = b.drops.map((d) => item(d.item)).join(" and ");
     if (b.tool === "hand" || b.tier === 0) out.push(`${plural(b.name || b.id)} can now be gathered by hand${drops ? `, so you can always get ${drops}` : ""}.`);
+  }
+  if (!after.open) out.push(...endingLines(before, after));
+  return out;
+}
+
+function endingLines(before: GameSpec, after: GameSpec): string[] {
+  const out: string[] = [];
+  const quoted = (texts: string[]) => texts.map((t) => `"${t}"`).join(" or ");
+  const had = new Set(choiceNodes(before).offered);
+  for (const at of choiceNodes(after).offered) {
+    if (had.has(at)) continue;
+    const node = after.dialogues.flatMap((d) => d.nodes.map((n) => ({ at: `${d.id}.${n.id}`, n }))).find((x) => x.at === at)!.n;
+    out.push(`The player is now asked to choose: ${quoted(node.choices.map((c) => c.text))}.`);
+  }
+  for (const c of finalChoices(after)) {
+    const was = finalChoices(before).find((x) => x.dialogue === c.dialogue && x.node === c.node);
+    for (const o of c.options) if (o.ends && was?.options[o.index]?.dead) out.push(`Choosing "${o.text}" now ends the game with its own closing line.`);
   }
   return out;
 }

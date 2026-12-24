@@ -1,13 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parseSpec, type GameSpec, type InputFrame, type SimEvent, type UiCommand } from "@gen/spec";
+import { parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
-import { createSim } from "../../../sim/src/index";
-import { damage } from "../../../sim/src/combat/damage";
-import type { Game } from "../../../sim/src/game";
 import { evaluateChecklist, runStatic, verify } from "@gen/verify";
-import { buildWorld } from "@gen/worldgen";
 import { joinChoiceFlags, settleBossChoice } from "./bosschoice";
+import { afterTheDuel, ending, QUEST } from "./bosschoice.testkit";
 import { compile } from "./compile";
 import { decompile } from "./decompile";
 
@@ -26,28 +23,6 @@ const mended = (edit: (s: GameSpec) => void = () => {}) => {
 };
 const act = (a: Record<string, unknown>) => ({ ref: "", n: 0, at: "", text: "", ...a }) as GameSpec["rules"][number]["do"][number];
 const errors = (s: GameSpec) => runStatic(structuredClone(s)).issues.filter((i) => i.severity === "error" && !i.fixed).map((i) => `${i.code} ${i.path}`);
-const frame = (ui?: UiCommand): InputFrame => ({ moveX: 0, moveY: 0, aimX: 0, aimY: 0, buttons: 0, ...(ui ? { ui } : {}) });
-
-const QUEST = "free_the_bridges";
-const DEFEAT = 4;
-
-function afterTheDuel(spec: GameSpec, stage = DEFEAT) {
-  const seed = spec.meta.seed;
-  const g = createSim({ spec, world: buildWorld(spec, seed), seed, autostart: true }) as Game;
-  g.inject({ godMode: true, area: "kuroda_castle", anchor: "boss", quests: { [QUEST]: stage } });
-  const seen: SimEvent[] = [];
-  const step = (ui?: UiCommand) => { g.step(frame(ui)); seen.push(...g.drainEvents()); };
-  for (let i = 0; i < 40 && !g.d.bossesDown.includes("kuroda"); i++) {
-    const boss = (g.d.state.entities as Parameters<typeof damage>[1][]).find((e) => e.kind === "boss" && e.alive);
-    if (boss) damage(g, boss, boss.maxHp * 0.5, { source: g.player.id, element: "none", kb: 0, dirX: 0, dirY: 0, kind: "melee" } as Parameters<typeof damage>[3]);
-    for (let t = 0; t < 30 && !g.d.bossesDown.includes("kuroda"); t++) step();
-  }
-  expect(g.d.bossesDown).toContain("kuroda");
-  for (let t = 0; t < 600 && g.state.mode !== "dialogue" && g.state.mode !== "won"; t++) step();
-  return { g, seen, step, close: () => { for (let t = 0; t < 400 && g.state.mode !== "won"; t++) step(g.state.mode === "dialogue" ? { type: "dialogue_advance" } : undefined); } };
-}
-
-const ending = (seen: SimEvent[]) => { const e = seen.find((x) => x.t === "end"); return e?.t === "end" ? e.text : undefined; };
 
 describe("a choice written for the boss that nothing opens (#315, Red Maple Pass)", () => {
   it("the stored game is won on the last hit, shows no choice, and fails has_choice", () => {
