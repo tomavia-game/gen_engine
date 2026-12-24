@@ -133,7 +133,7 @@ export function checkTextRules(ctx: Ctx): void {
   const abilities = new Set([...spec.player.abilities, ...spec.items.filter((i) => i.kind === "ability").map((i) => i.ref)]);
   forEachActionList(spec, (arr) => arr.forEach((a) => { if (a.do === "grant_ability") abilities.add(a.ref); }));
   spec.text.hints.forEach((h, i) => {
-    if (BASIC_MECHANICS.has(h.about) || abilities.has(h.about)) return;
+    if (BASIC_MECHANICS.has(h.about) || abilities.has(h.about) || (h.about === "puzzle" && spec.regions.some((r) => r.beats.some((b) => b.beat === "puzzle")))) return;
     ctx.add("text.hint_about", `text.hints[${i}].about`, `Hint about "${h.about}", which the player never has.`,
       `Use one of move, jump, attack, dash, interact, or an ability the player gets: ${[...abilities].join(", ") || "(none)"}.`);
   });

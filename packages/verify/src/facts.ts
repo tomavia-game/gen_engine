@@ -1,4 +1,5 @@
 import { EXPLORE, plural, splitSentences, type GameSpec, type Quest } from "@gen/spec";
+import { wrongAdvice } from "./advice";
 import { askedCounts } from "./promises";
 import { shieldHolder, valueOf, NUMBER } from "./slips";
 import { forEachActionList } from "./view";
@@ -136,7 +137,9 @@ function wrongAboutItems(spec: Spec): Untrue[] {
     if (to && !JSON.stringify([spec.dialogues, spec.rules, spec.objects.map((o) => o.gate)]).includes(`"${it.id}"`) && !spec.quests.some((q) => q.stages.some((s) => s.objective.type === "deliver" && s.objective.ref === it.id))) out.push({ path, is: `tells the player to bring it to ${to.trim()}, and nothing in the game takes it there.`, hint: "Say what it is or what it does, or leave the description empty." });
     const gun = it.kind === "weapon" ? spec.weapons.find((w) => w.id === it.ref) : undefined;
     if (gun && gun.element !== "arcane") for (const e of spec.enemies.filter((x) => x.archetype === "shielded")) {
-      if (new RegExp(`\\b(?:through|past|pierces?|ignores?) (?:an? |the |every )?(?:${esc(e.name)}|${esc(plural(e.name))})(?:'s?)?\\b`, "i").test(text)) out.push({ path, is: `says it goes through the front of ${e.name}, and that front stops every shot.`, hint: "Say how it fires, or leave the description empty." });
+      const named = new RegExp(`\\b(?:${esc(e.name)}|${esc(plural(e.name))})\\b`, "i").test(text);
+      const right = /\bblocks?\b|\bstops?\b|\bbehind\b|\bback of\b|\bafter (?:it|they) swings?\b/i.test(text);
+      if (named && !right) out.push({ path, is: `says it is good against ${e.name}, and their front stops every shot.`, hint: "Say how it fires, or leave the description empty." });
     }
   });
   return out;
@@ -160,20 +163,33 @@ function losesLikeWinning(spec: Spec): Untrue[] {
   });
 }
 
+const NOT_THE_END = /\bnever (?:got|get|gets|woke|wake|came|come|stood|rose|left)\b|\bfor good\b|\b(?:you|he|she|they) (?:died|are dead|is dead)\b|\bis over\b/i;
+
+function losesForGood(spec: Spec): Untrue[] {
+  const text = plain(spec.lose.text);
+  const path = "lose.text";
+  if (spec.lose.death === "respawn" && NOT_THE_END.test(text)) return [{ path, is: "says it is all over, and the player gets up and tries again.", hint: "Say where they went down and who still stands." }];
+  if (!spec.bosses.length) return [];
+  const helpers = [...spec.enemies.map((e) => head(e.name).replace(/s$/, "")), "guard", "men"].map(esc).join("|");
+  return new RegExp(`\\b(?:${helpers})s? (?:\\w+ )?(?:put|knocked|shot|beat|brought|cut|threw|dragged|got|caught|took) you\\b`, "i").test(text)
+    ? [{ path, is: "says who beat the player, and it also shows when somebody else did.", hint: "Leave out who did it. Say where the player went down and who still stands." }] : [];
+}
+
 export function untrueLines(spec: Spec, lines: readonly KindedText[]): Untrue[] {
   const early = heardEarly(spec);
   const said = lines.filter((l) => l.spoken && l.speaker && l.kind !== "choice").flatMap((l) => {
     const npc = spec.npcs.find((n) => n.name === l.speaker);
     return [npc && alreadyThere(spec, l, npc), speaksAsAnother(spec, l), early.has(l.path) ? tellsResult(spec, l) : null, npc && early.has(l.path) ? asksForNothing(spec, l, npc) : null, handsOverOther(spec, l)].filter((x): x is Untrue => !!x).slice(0, 1);
   });
-  return [...said, ...wrongAboutItems(spec), ...losesLikeWinning(spec), ...wrongShield(spec)];
+  return [...said, ...wrongAboutItems(spec), ...losesLikeWinning(spec), ...losesForGood(spec), ...wrongShield(spec), ...wrongAdvice(spec, lines)];
 }
 
 function wrongShield(spec: Spec): Untrue[] {
   return spec.rules.flatMap((r, ri) => (r.on !== "boss_phase" ? [] : r.do.flatMap((a, ai) => {
     if (a.do !== "banner" || !/\bshields?\b|\bpylons?\b/i.test(a.text)) return [];
     const holder = shieldHolder(spec, r.ref, r.n);
-    if (holder && new RegExp(esc(head(holder).replace(/s$/, "")), "i").test(a.text)) return [];
-    return [{ path: `rules[${ri}].do[${ai}].text`, is: holder ? `does not name what holds the shield up on the screen: ${holder}.` : "speaks of a shield, and this phase has none.", hint: holder ? `Tell the player to deal with the ${holder} first.` : "Say what the player does about this phase's attacks." }];
+    const broken = holder !== "glowing pylon" && /\b(?:break|crack|smash|shatter)\b/i.test(a.text);
+    if (holder && !broken && new RegExp(esc(head(holder).replace(/s$/, "")), "i").test(a.text)) return [];
+    return [{ path: `rules[${ri}].do[${ai}].text`, is: holder ? `does not say what ends the shield: ${holder}, defeated.` : "speaks of a shield, and this phase has none.", hint: holder ? `Tell the player to deal with the ${holder} first.` : "Say what the player does about this phase's attacks." }];
   })));
 }

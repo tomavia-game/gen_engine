@@ -59,7 +59,7 @@ export function tipShares(spec: Spec, line: string): boolean {
 }
 
 export function vaguePhaseBanners(spec: Spec): { path: string; text: string }[] {
-  return spec.rules.flatMap((r, ri) => (r.on === "boss_phase" ? r.do.flatMap((a, ai) => (a.do === "banner" && a.text.trim() && !saysWhatToDo(a.text) ? [{ path: `rules[${ri}].do[${ai}].text`, text: a.text }] : [])) : []));
+  return spec.rules.flatMap((r, ri) => (r.on === "boss_phase" && !r.if.length ? r.do.flatMap((a, ai) => (a.do === "banner" && a.text.trim() && !saysWhatToDo(a.text) ? [{ path: `rules[${ri}].do[${ai}].text`, text: a.text }] : [])) : []));
 }
 
 const SUMMONS = /\b(?:come|meet|get|go|ride|head|drive|hurry|walk|run|bring|take|buy|find|follow|keep)\b/i;
@@ -99,3 +99,13 @@ export function overnamed(spec: Spec, lines: readonly KindedText[]): KindedText[
 }
 
 export const hasPlayerName = (spec: Spec, text: string): boolean => maskTextNames(text, playerNames(spec)) !== text;
+
+const LITTLE = new Set("the and her his its their with for from that this then into onto over again is are was were has have had not you your they them she him who out off all one own been will".split(" "));
+const stems = (text: string) => new Set((text.replace(/[’‘]/g, "'").toLowerCase().match(/[a-z']{3,}/g) ?? []).map((w) => w.replace(/'s$/, "").replace(/(?:ing|ed|es|s)$/, "")).filter((w) => !LITTLE.has(w)));
+const SAME_SENTENCE = 0.5;
+
+export function sameSentence(a: string, b: string): boolean {
+  const [x, y] = [stems(a), stems(b)];
+  const both = [...x].filter((w) => y.has(w)).length;
+  return both >= 3 && both / Math.min(x.size, y.size) >= SAME_SENTENCE;
+}
