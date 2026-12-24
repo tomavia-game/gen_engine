@@ -12,6 +12,7 @@
  * schema (instructed-JSON fallbacks): every field is read defensively.
  */
 import { settleCollectedAgain } from "./open/again";
+import { settleDistrictClears } from "./open/clears";
 import { settleNights } from "./open/nights";
 import {
   ABILITIES, BEATS, BOSS_MOVEMENT, BOSS_PATTERNS, ELEMENTS, EMOTES, ITEM_KINDS, LIGHTING, MUSIC_MOODS, SFX_KITS, TREATMENTS,
@@ -1290,6 +1291,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (ow) settleAmmo(spec as unknown as GameSpec, fix);
   // A collect stage met before it begins (the currency, an item held from the start) is dropped (issue #83).
   if (ow) settleHeldCollects(spec as unknown as GameSpec, fix);
+  if (ow) settleDistrictClears(spec as unknown as GameSpec, fix);
   if (ow) settleCollectedAgain(spec as unknown as GameSpec, fix);
   if (ow) settleNights(spec as unknown as GameSpec, fix);
   if (ow) settleNewPlaces(spec as unknown as GameSpec, fix);

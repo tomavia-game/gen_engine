@@ -19,6 +19,8 @@
  * - renewable items the path was handed (start items, rewards and stage hand-outs of the
  *   missions done), at the count handed over: ammo bought or dropped is renewable to the
  *   search, but the rounds a mission paid are in the player's pocket;
+ * - a note a mission done had the player collect and nothing took, when this mission delivers it
+ *   without collecting it again;
  * - ammo as rounds where the game has an arsenal: start items count rounds, every other
  *   ammo item handed over is ARSENAL.pickup[n] rounds, as in the sim;
  * - the seals of tool-gated crossings into districts already reached, broken
@@ -137,6 +139,23 @@ function handedOver(m: Model, s: S): Map<string, { start: number; given: number 
   return out;
 }
 
+function notesKept(m: Model, s: S, quest: string): string[] {
+  const doneQuests = [...s.quests].flatMap(([id, k]) => {
+    const q = m.ix.quests.get(id);
+    return q && k >= q.stages.length ? [q] : [];
+  });
+  const gone = new Set(doneQuests.flatMap((q) => q.stages.flatMap((st) => [
+    ...(st.objective.type === "deliver" ? [st.objective.ref] : []),
+    ...[...st.then, ...(st.begin ?? [])].filter((a) => a.do === "take_item").map((a) => a.ref),
+  ])));
+  const held = new Set(doneQuests.flatMap((q) => q.stages.filter((st) => st.objective.type === "collect").map((st) => st.objective.ref)));
+  const stages = m.ix.quests.get(quest)?.stages ?? [];
+  return stages.flatMap(({ objective: o }, i) => {
+    const own = stages.slice(0, i).some((st) => st.objective.type === "collect" && st.objective.ref === o.ref);
+    return o.type === "deliver" && !own && held.has(o.ref) && !gone.has(o.ref) && m.ix.items.get(o.ref)?.kind === "note" ? [o.ref] : [];
+  });
+}
+
 /** Seal blocks of tool-gated crossings into districts the path has reached. */
 function sealsBroken(spec: GameSpec, s: S): string[] {
   const out = new Set<string>();
@@ -182,6 +201,7 @@ function startOf(m: Model, s: S, quest: string, order: number): MissionStart {
       inject[id] = rounds(id, n);
     }
   }
+  for (const id of notesKept(m, s, quest)) inject[id] = Math.max(inject[id] ?? 0, 1);
   const money = storyMoney(m, s);
   if (o.currency && money > 0) inject[o.currency] = money;
   const tools: Record<string, number> = {};

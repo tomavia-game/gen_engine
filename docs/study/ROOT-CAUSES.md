@@ -3071,3 +3071,22 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** `fitBeats` (`packages/pipeline/src/stages/promises.ts`) takes out beats that name nothing, rests first, and keeps at least one challenge where there is a choice. A beat that names a thing is never taken.
 - **Check:** `packages/pipeline/src/stages/promises.test.ts` ("a region that is full of beats").
 - **Rule:** a repair that adds to a list of the spec knows the list's limit; run a new repair over every stored spec once, not only over the game it was written for.
+
+### (found by the lead): the player was tested without a note that an earlier mission had them collect
+
+- **Seen in:** `engine-nine`, "Pier Six Hideout", compiled again with the round's rules; severity major (the ladder rewrites the step); area verify, pipeline
+- **Symptom:** "Bring a Burnt Note to Dockmaster Ike": the simulated player stands before Ike with nothing to give.
+- **Root cause:** `settleCollectedAgain` drops the second collect of a note, because the player keeps the first one. The plan a mission is played from (`packages/verify/src/open/plan.ts`) counts a note as something one can always find again and does not hand it over. Each half was right alone.
+- **Fix:** `notesKept`: a note that a mission done had the player collect, and that nothing took, is in the pocket of a mission that delivers it without collecting it.
+- **Check:** `packages/pipeline/src/compile/open/again.test.ts` compiles the game and plays the mission.
+- **Rule:** a pass that drops a step because the player already holds something is tested by playing the mission from its planned start, not only by reading the spec.
+
+### (found by the lead): "Clear the Flare Tossers" meant every enemy in the district
+
+- **Seen in:** `engine-nine` ("Drums on the Piers") and two stored games of `make_minecraft`; severity major; area pipeline
+- **Symptom:** the line names one kind of foe, the tracker counts everything that lives in the district, nests that send more included. The mission ran out of time on both seeds and was cut.
+- **Root cause:** a stage of type `clear` on an open district was taken as written, although the same stage sends the foes its line names.
+- **Fix:** `settleDistrictClears` (`packages/pipeline/src/compile/open/clears.ts`): such a stage asks to defeat the foes it sends.
+- **Check:** `packages/pipeline/src/compile/open/clears.test.ts`, `again.test.ts`.
+- **Rule:** the thing a line names is the thing the objective counts.
+- **Not covered:** a line that names foes the stage does not send ("Defeat the Frost Thralls on Whiteout Plateau") still empties the district.
