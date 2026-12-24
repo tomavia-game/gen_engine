@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { TEXT_RULES, parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
-import { plainTextIssues, plainTip, staticCheck, wrongAdvice, textKinds, ENEMY_ANSWERS } from "@gen/verify";
+import { isFiller, plainTextIssues, plainTip, staticCheck, wrongAdvice, textKinds, ENEMY_ANSWERS } from "@gen/verify";
 import { visitsTo } from "@gen/verify/dynamic/visits";
 import { closeCards, keepQuiet, needsCard, openCards, plainCard } from "./cards";
 import { problemsOf, rowsOf } from "./editor";
@@ -11,7 +11,7 @@ import { EVERY_VISIT, momentOf } from "./moment";
 import { engineHints, neverShown, oneTelling, sayWhatIsShown, trackerWords } from "./shown";
 import { enforcePlainText } from "./templates";
 import { plainestTrue } from "./truth";
-import { settleVisits, slotOf } from "./visits";
+import { allStandIns, isStandIn, settleVisits, slotOf } from "./visits";
 import { settleWhole } from "./whole";
 import { written } from "./written.testkit";
 
@@ -114,6 +114,24 @@ describe("one person, more than one visit", () => {
       expect(staticCheck(s).issues.filter((i) => i.severity === "error").map((i) => i.code + i.path)).toEqual(before);
       const asked = problemsOf(s);
       s.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => { if (slotOf(n.id)) expect(asked.has(`dialogues[${di}].nodes[${ni}].text`)).toBe(true); }));
+    }
+  });
+});
+
+describe("a line nobody wrote", () => {
+  it("is plain enough to pass every check, and keeps to its visit in the finished game", () => {
+    for (const text of allStandIns()) {
+      const s = city();
+      const d = talk(s, s.npcs[0]!.id, [line("hello", s.npcs[0]!.id, text)]);
+      expect(isFiller(text), text).toBe(false);
+      expect(plainTextIssues(s).filter((i) => i.path === `dialogues[${s.dialogues.indexOf(d)}].nodes[0].text`), text).toEqual([]);
+    }
+    for (const s of [town(), city()]) {
+      settleVisits(s);
+      const opened = s.dialogues.flatMap((d) => d.nodes.filter((n) => slotOf(n.id))).map((n) => n.text);
+      enforcePlainText(s);
+      expect(s.dialogues.flatMap((d) => d.nodes.filter((n) => slotOf(n.id))).map((n) => n.text)).toEqual(opened);
+      expect(opened.every(isStandIn)).toBe(true);
     }
   });
 });

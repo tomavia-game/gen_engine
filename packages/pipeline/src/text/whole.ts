@@ -7,7 +7,7 @@ import { setText } from "./keys";
 import { answersFor } from "./phases";
 import { needsCard, openCards, saysNoMore } from "./cards";
 import { engineHints, neverShown, oneTelling, sayWhatIsShown, trackerWords } from "./shown";
-import { slotOf } from "./visits";
+import { slotOf, standIn } from "./visits";
 
 type Spec = GameSpec;
 type Dialogue = Spec["dialogues"][number];
@@ -63,8 +63,11 @@ const PASSING: ReadonlySet<TextKind> = new Set(["bark", "smallTalk", "call"]);
 
 const PLAIN_REPLIES = ["Can we talk about this later?", "Not now, please.", "Please go. It isn't safe here."] as const;
 
-export function plainReply(path: string): string {
-  return PLAIN_REPLIES[[...path].reduce((n, c) => n + c.charCodeAt(0), 0) % PLAIN_REPLIES.length]!;
+export const plainTalk = (spec: Spec, node: Node | undefined): string => standIn(spec, slotOf(node?.id ?? "") || "greeting");
+
+export function nodeAt(spec: Spec, path: string): Node | undefined {
+  const m = /^dialogues\[(\d+)\]\.nodes\[(\d+)\]/.exec(path);
+  return m ? spec.dialogues[Number(m[1])]?.nodes[Number(m[2])] : undefined;
 }
 
 const ENDS = new Set(["", "end"]);
@@ -168,7 +171,7 @@ function dropEmptyNodes(spec: Spec): number {
       d.nodes = d.nodes.filter((o) => o !== n);
       dropped++;
     }
-    for (const n of d.nodes) if (!n.text.trim() && n.who !== "player" && d.starts.some((s) => s.node === n.id)) n.text = plainReply(`${d.id}/${n.id}`);
+    for (const n of d.nodes) if (!n.text.trim() && n.who !== "player" && d.starts.some((s) => s.node === n.id)) n.text = plainTalk(spec, n);
   }
   return dropped;
 }

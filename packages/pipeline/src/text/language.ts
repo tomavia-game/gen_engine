@@ -1,7 +1,7 @@
 import { overLimit, splitSentences, wholeSentences, wordCount, type GameSpec } from "@gen/spec";
 import { PLAIN_LIMITS, writtenLimits } from "@gen/verify";
 import { keyForPath } from "./keys";
-import { plainReply } from "./whole";
+import { plainTalk } from "./whole";
 
 export const STRONG = /\b(damn(ed|it)?|goddamn(ed)?|hell|bastards?|bloody|shit\w*|crap|arse|ass(hole)?s?|bitch\w*|piss(ed)?|fuck\w*|bollocks|screw (you|it|this))\b/i;
 
@@ -38,7 +38,7 @@ export function leaveOutStrongLanguage(spec: GameSpec): Record<string, string> {
   spec.dialogues.forEach((d, i) => d.nodes.forEach((n, j) => {
     if (!STRONG.test(n.text)) return;
     const mild = splitSentences(n.text).filter((x) => !STRONG.test(x)).join(" ").trim();
-    fixes[keyForPath(spec, `dialogues[${i}].nodes[${j}].text`)] = mild || plainReply(`${d.id}/${n.id}`);
+    fixes[keyForPath(spec, `dialogues[${i}].nodes[${j}].text`)] = mild || plainTalk(spec, n);
   }));
   return fixes;
 }

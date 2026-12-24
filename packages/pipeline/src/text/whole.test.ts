@@ -4,7 +4,8 @@ import { forEachActionList, staticCheck, textKinds } from "@gen/verify";
 import { applyTextFixes, keyForPath, setText } from "./keys";
 import { fallback } from "./stale";
 import { enforcePlainText } from "./templates";
-import { canLeaveOut, engineItemText, plainReply, settleWhole, spareSlots } from "./whole";
+import { canLeaveOut, engineItemText, settleWhole, spareSlots } from "./whole";
+import { isStandIn } from "./visits";
 import { bundle, sampleGames, written } from "./written.testkit";
 
 const whole = (spec: GameSpec, density: "lean" | "bare" = "lean"): GameSpec => {
@@ -94,7 +95,7 @@ describe("a game under the whole-sentence rules", () => {
   it("never lets a person read out a step when their line is lost", () => {
     const s = whole(bundle("2026-12-16/bundles/dry-gulch"));
     const line = fallback(s, "dialogues[0].nodes[0].text");
-    expect(line).toBe(plainReply("dialogues[0].nodes[0].text"));
+    expect(isStandIn(line)).toBe(true);
     expect(fallback(s, "quests[0].desc")).toBe("");
   });
 });

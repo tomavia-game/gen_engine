@@ -7,7 +7,7 @@ import { getText, limits, setText } from "./keys";
 import { RUN_TRUTH } from "./loops";
 import { openStepName, openStepPhrase } from "./open";
 import { cutToStyle } from "./cut";
-import { engineItemText, plainReply, settleWhole } from "./whole";
+import { engineItemText, nodeAt, plainTalk, settleWhole } from "./whole";
 
 type Spec = GameSpec;
 type Objective = Spec["quests"][number]["stages"][number]["objective"];
@@ -441,7 +441,7 @@ export function enforcePlainText(spec: Spec): Enforced {
       if (cleaned !== cur && !isFiller(cleaned)) { set(i.path, cleaned, "ellipses and stammers removed"); continue; }
       const o = owner(di);
       const step = stepsGivenBy(spec, spec.dialogues[di]!.id)[0];
-      const useful = dropsLines ? plainReply(i.path) : step ? stepLine(spec, step) : (o?.shop.length ? shopLine(spec, o.id) : "") || (o ? directionLine(spec, o.id) : "");
+      const useful = dropsLines ? plainTalk(spec, nodeAt(spec, i.path)) : step ? stepLine(spec, step) : (o?.shop.length ? shopLine(spec, o.id) : "") || (o ? directionLine(spec, o.id) : "");
       if (useful) set(i.path, useful, "filler line replaced with a useful one");
     } else if (i.code === "text.filler_line" && /^text\.intro\[\d+\]$/.test(i.path)) set(i.path, cleanTics(cur), "ellipses removed");
     else if (i.code === "text.wordy" && !/^text\.goal$|^quests\[\d+\]\.title$/.test(i.path) && !isOwnTemplate(spec, i.path, cur)) {
@@ -496,7 +496,7 @@ export function enforcePlainText(spec: Spec): Enforced {
       const di = Number(m[1]);
       const o = owner(di);
       const step = stepsGivenBy(spec, spec.dialogues[di]!.id)[0];
-      const useful = dropsLines ? plainReply(i.path) : step ? stepLine(spec, step) : (o?.shop.length ? shopLine(spec, o.id) : "") || (o ? directionLine(spec, o.id) : "");
+      const useful = dropsLines ? plainTalk(spec, nodeAt(spec, i.path)) : step ? stepLine(spec, step) : (o?.shop.length ? shopLine(spec, o.id) : "") || (o ? directionLine(spec, o.id) : "");
       if (useful) set(i.path, useful, "line naming a place the game does not have replaced");
     }
   }

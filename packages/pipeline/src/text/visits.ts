@@ -13,12 +13,13 @@ const slotId = (slot: Slot, id: string) => `${slot}_${id}`.slice(0, 48);
 
 const STAND_INS: Record<Slot | "greeting", readonly string[]> = {
   later: ["We've already talked about this.", "Nothing has changed here since we talked.", "You've heard everything I know."],
-  visit: ["What do we do now?", "Are they still looking for me?", "Tell me what to do."],
+  visit: ["Which way are we going?", "I'll stay close behind you.", "Are we going far from here?"],
   before: ["Have you got anything for me?", "Is there any news for me?", "Did somebody send you to me?"],
-  reply: ["If that's what you want.", "Then that's settled.", "I heard you."],
+  reply: ["You've made your choice, then.", "Then that's settled.", "Your mind is made up, then."],
   greeting: ["What do you want from me?", "Do we have something to talk about?", "Is there something you want to say?"],
 };
-const WRITTEN_BY_CODE = new Set(Object.values(STAND_INS).flat());
+export const allStandIns = (): string[] => Object.values(STAND_INS).flat();
+const WRITTEN_BY_CODE = new Set(allStandIns());
 export const isStandIn = (text: string): boolean => WRITTEN_BY_CODE.has(text.trim());
 
 export function standIn(spec: Spec, slot: Slot | "greeting", used: ReadonlySet<string> = new Set()): string {
