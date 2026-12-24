@@ -92,6 +92,7 @@ describe("feudal Japan is drawn with Japanese art (#317, #55)", () => {
 
 describe("Egyptian and Japanese art stays in games of that setting", () => {
   const marked = library.assets.filter((a) => a.roles.some((r) => MARKS.includes(r)));
+  const kept = library.assets.filter((a) => a.roles.some((r) => [...MARKS, "african_savanna"].includes(r)));
 
   it("is there to be kept apart", () => {
     for (const r of MARKS) expect(marked.filter((a) => a.roles.includes(r)).length).toBeGreaterThan(40);
@@ -106,8 +107,8 @@ describe("Egyptian and Japanese art stays in games of that setting", () => {
 
   it("leaves the pool of such a game exactly as it was, unless a look names the culture", () => {
     const need = { key: "prop:desert:tall", kind: "prop" as const, role: "tall", biome: "desert" as const, text: "desert tall", prefer: ["tall"], world: true, genPriority: 0 };
-    expect(ofSetting(library, need).assets).toEqual(library.assets.filter((a) => !marked.includes(a)));
-    expect(rank(library, need).some((c) => marked.includes(c.asset))).toBe(false);
+    expect(ofSetting(library, need).assets).toEqual(library.assets.filter((a) => !kept.includes(a)));
+    expect(rank(library, need).some((c) => kept.includes(c.asset))).toBe(false);
     expect(ofSetting(library, { text: "a small glowing paper lantern" }).assets.some((a) => a.roles.includes("east_asian"))).toBe(false);
     const visitor = ofSetting(library, { text: "a visiting samurai" }).assets;
     expect(visitor.some((a) => a.roles.includes("east_asian"))).toBe(true);

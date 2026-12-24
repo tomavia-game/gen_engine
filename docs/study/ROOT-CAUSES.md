@@ -2544,6 +2544,96 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Rule:** every item picture in the HUD stands in an element with a size rule for `.gx-img`.
 - **Not covered:** no machine check measures the boxes with food in the bag (#140); measured by hand at 1280x720, 844x390 and 390x844 nothing meets the small map. On a phone held sideways a hint card still covers the food row while it shows.
 
+### #342: an African savanna drawn as an English garden
+
+- **Seen in:** `savanna-lens` (`docs/study/2026-12-23/`).
+- **Symptom:** cherry blossom, sunflowers, rose lamps, green lawn and a jeep parked by a cottage in Golden Hour Safari; no lion, elephant, giraffe, rhino or zebra to show.
+- **Root cause:** the vocabulary has no savanna, so the brief filed the regions under meadow, forest, swamp and mountain, and the picker drew those sets. The library had none of the animals.
+- **Fix:** `african_savanna` is a reading of the game's own words in `culture.ts`, scored like a culture: one sure word, or two hints. Under it the `GARDEN` pieces are foreign and pieces with the role lead whatever biome they are filed under. 48 pictures (`docs/ASSETS.md`, "Art of a culture"). `figureOf` knows the animals; `judgeLook` no longer calls a drawn lion a wrong kind because its fixed vocabulary has no lion.
+- **Check:** `packages/pipeline/src/assets/study-f-savanna.test.ts`, on the stored spec.
+- **Rule:** a setting the biome list lacks is read from the game's words, never forced into the nearest biome's set.
+- **Not covered:** the pavement and the backdrops are still the ones of the biome. The stored game keeps its pictures until it is made again.
+
+### #351: a jungle temple of brick apartment blocks
+
+- **Seen in:** `palm-castaway` (`docs/study/2026-12-23/`).
+- **Symptom:** every house of the temple district is a brick or timber town house.
+- **Root cause:** no facade belongs to the temple biome, so `STREET_FALLBACK` handed over a texture with the role `wall`. The renderer takes a facade only from art with the role `facade`, refused it, and painted its stand-in house, which was brick or stucco for every biome it did not list. The two sides disagreed and neither said so.
+- **Fix:** the picker (`BUILT_LIKE` in `open.ts`) names for each such biome one whose real facade, roof and pavement are honest: stone for temples, ruins and volcanoes, a hut for a swamp. The painted stand-in follows the biome too (`facadeStyles` in `fallbackArt.ts`: stone, or planks and stone). The renderer's rule is one function, `takesArt` in `render3d/open/layers.ts`. A wall texture is not accepted as a facade: it has no windows.
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts` (every street pick of three stored worlds carries its part's role) and `packages/runtime/src/render3d/open/facadeArt.test.ts`.
+- **Rule:** a picker's fallback must satisfy the same rule the renderer checks.
+- **Not covered:** the temple district still has a town's street plan and four-floor houses (`STYLE_BY_BIOME`).
+
+### #351: a hall of iron veins drawn as a shipwreck
+
+- **Seen in:** `palm-castaway`, `landmark:iron_vein_hall`, `poi:ruin:temple`.
+- **Symptom:** a beached ship in the middle of the temple.
+- **Root cause:** the only piece with the roles `poi` and `ruin` for that district was the shipwreck. The rule that keeps wrecks out looked for the word "wreck" and the picture is named "Shipwreck"; and when nothing but a wreck was left in a step, the step kept it.
+- **Fix:** `isStrayWreck` reads "shipwreck"; a step of a place that holds only stray wrecks is passed over.
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
+- **Rule:** a wreck is drawn only for a look that says wreck.
+- **Not covered:** the hall is now a ruined watchtower: stone, but no hall.
+
+### #55: a castaway drawn as a hermit crab
+
+- **Seen in:** `palm-castaway`, `player`.
+- **Symptom:** the hero, a young castaway in torn clothes, is a crab with a shell.
+- **Root cause:** no word of the look was in the list of words for people, so any body could win.
+- **Fix:** `castaway`, `survivor`, `photographer` and `firefighter` are people, and a look that lists human clothes and names no species is a person (`plainClothes` in `figure.ts`). Such a person is not drawn in the costume of a ninja, mage, pirate or knight unless the look names it.
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
+- **Rule:** clothes make a person when no word names another body.
+- **Not covered:** the hero is a courier in a cap and jacket; the library has no castaway.
+
+### #309: a bakery drawn as a statue, a fire engine as a tanker
+
+- **Seen in:** `engine-nine` (`docs/study/2026-12-23/`).
+- **Symptom:** the Old Bakery is a statue, the fire engine a fuel tanker, the school a fountain.
+- **Root cause:** landmarks were searched only among the art of the region's biome, so a building was drawn by whatever stood there; and a heavy vehicle of one trade could stand for any other.
+- **Fix:** a landmark is drawn by the building of its name wherever that is filed (`namesakeOf` in `open.ts`), a building is never drawn by a statue or a fountain, and a tanker, tow truck, bus or tractor only where the look names it (`ONE_JOB`).
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
+- **Rule:** the name of a place outranks its biome.
+- **Not covered:** the library has no fire engine: Engine Nine is a plain box truck, and it is not red because too little of it is coloured to turn.
+
+### #317, #55: rooftops drawn as a country garden, two key cards alike
+
+- **Seen in:** `rooftop-post`, `derelict-nine` (`docs/study/2026-12-23/`).
+- **Symptom:** a district of rooftops with meadow scenery and a well for the post office roof, mailboxes as altars; the blue and the red access card as the same card.
+- **Root cause:** the biome `village` decided the set although every region was a roof; `altar` objects dropped the name of the thing; and an item's colour was not read.
+- **Fix:** `ROOFS` in `slots.ts` draws a village, farm or meadow of rooftops with the city set; a mailbox or a blind keeps its name as a thing (`ALTAR_BOXES`); a colour in the name of an item counts, and a key item called a card is a key card (`items.ts`, `kind.ts`).
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
+- **Rule:** the words of a region outrank its biome; a colour in a name is part of the thing.
+- **Not covered:** open worlds do not get the rooftop reading.
+
+### #55: the inside of a body drawn as an alien forest
+
+- **Seen in:** `white-cell` (`docs/study/2026-12-23/`).
+- **Symptom:** blood vessels and organs are alien trees and lava.
+- **Root cause:** the library has no such art and nobody said so.
+- **Fix:** no new art. `thinArtNote` tells the creator that the places are stand-ins, and germs read as blobs in `figure.ts`.
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
+- **Rule:** where the library has nothing, say so.
+- **Not covered:** the pictures themselves, and the hero, who is still a small robot.
+
+### #337: a deck of a station drawn under an alien sky
+
+- **Seen in:** `derelict-nine`.
+- **Symptom:** moon, stars and mountains behind the hydroponics deck of Hollow Orbit.
+- **Root cause:** the backdrop follows the biome (`alien`, chosen for the plants). The indoor reading of #146 covered only the streets of open worlds.
+- **Fix:** `indoorBackdrop` in `setting.ts`: in a regional game set on a station or ship, or in a region whose name is a hold or a bunker, the far pictures are those of a room, unless the text places the region outside. The side view paints no sun, moon, stars or clouds when the far picture belongs only to roofed biomes (`roofed` in `packages/runtime/src/assets/biomes.ts`). The plants stay.
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts` and `facadeArt.test.ts`.
+- **Rule:** inside is read from the words, not from the biome.
+- **Not covered:** the palette behind the pictures is still that of the biome.
+
+### #344: a postmaster with a blue face
+
+- **Seen in:** `rooftop-post`, `npc:postmaster_pim`.
+- **Symptom:** Pim has blue skin.
+- **Root cause:** the match model may ask for a colour turn of up to 180 degrees and the renderer turns the whole picture; it cannot mask skin.
+- **Fix:** `skinHue` in `figure.ts`: a picture of a person or an animal takes no turn above 15 degrees, in `resolve.ts`, `reference.ts` and where two characters share a picture.
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
+- **Rule:** no turn that would move skin.
+- **Not covered:** stored games keep the turn they were made with. Two characters who share a picture are now harder to tell apart.
+
 ## Round F: proving
 
 ### #291: a side-view hero who starts with no moves crashed the test player at 0 s

@@ -583,7 +583,7 @@
  ],
  "base": {
   "matched": 61,
-  "poor": 20,
+  "poor": 19,
   "wrong_kind": 1,
   "generated": 0,
   "reused": 0,
@@ -651,15 +651,6 @@
     "why": "a cab drawn by Taxi Rank; never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
     "outcome": "not_eligible",
     "name": "Gull Cabs"
-   },
-   {
-    "slot": "landmark:courier_depot",
-    "how": "poor",
-    "look": "Courier Depot parcel depot with stacked boxes and a loading dock",
-    "asset": "prop_poi_corner_bar",
-    "why": "a depot drawn by Corner Bar; never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
-    "outcome": "not_eligible",
-    "name": "Courier Depot"
    },
    {
     "slot": "landmark:gull_hall",
@@ -781,6 +772,6 @@
   ],
   "made": []
  },
- "needsNewArt": 21,
+ "needsNewArt": 20,
  "madeNewArt": 0
 }

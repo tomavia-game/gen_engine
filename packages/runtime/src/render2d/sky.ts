@@ -10,6 +10,7 @@
  * thin line along its top edge.
  */
 import { Container, Sprite, type Texture } from "pixi.js";
+import { roofed } from "../assets/biomes";
 import { hex, lighten, mix } from "../assets/color";
 import { rng } from "../assets/hash";
 import { backdropCanvas, cloudCanvas, makeCanvas } from "../assets/procedural";
@@ -106,7 +107,8 @@ export class SkyLayer {
     const r = rng(ctx.area.w * 7 + ctx.area.h);
     const night = lighting === "night" || lighting === "dark";
     const key = hex(palette.key);
-    if (!ctx.look.indoor) {
+    const farKey = ctx.area.backdrop.length >= 3 ? ctx.area.backdrop.slice(-3)[0]! : `backdrop:${ctx.area.biome}:far`;
+    if (!roofed(ctx.look, lib.choose(farKey)?.asset)) {
       // A warm band of light along the horizon gives the sky depth even in grey palettes.
       const glow = new Sprite(lib.canvasTexture("horizon-glow", () => gradientCanvas([[0, "rgba(255,255,255,0)"], [0.75, "rgba(255,255,255,0.55)"], [1, "rgba(255,255,255,0.2)"]], 64)));
       glow.tint = night ? mix(key, hex(palette.shadow), 0.6) : key;

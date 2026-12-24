@@ -77,7 +77,9 @@ const wants = new WeakMap<ItemWords, Wanted>();
 function wanted(need: ItemWords): Wanted {
   const hit = wants.get(need);
   if (hit) return hit;
-  const named = headsOf(need.name ?? "");
+  const own = headsOf(need.name ?? "");
+  const written = own.includes("log") && need.prefer[0] !== "material" && !TIMBER.test(need.text.toLowerCase());
+  const named = [...own.filter((w) => !(written && w === "log")), ...(written ? ["logbook", "journal"] : []), ...(need.prefer[0] === "key" && own.includes("card") ? ["keycard"] : [])];
   const before = VAGUE.has(named[0] ?? "") ? said(phraseOf(need.name ?? "")).slice(-2, -1) : [];
   const out = { named, looks: [...headsOf(need.look ?? ""), ...before].filter((h) => !LOOK_WORDS.has(h)), own: new Set([...said(need.text), ...named]), first: new Set(tokenize(`${need.name ?? ""} ${phraseOf(need.look ?? "")}`)) };
   wants.set(need, out);
@@ -94,7 +96,12 @@ function shows(a: Asset): { name: string[]; tags: Set<string> } {
   return out;
 }
 
-const lastWord = (a: Asset): string => shows(a).name.at(-1) ?? "";
+const COLOURS = list("red blue green yellow orange purple black white");
+const lastWord = (a: Asset): string => {
+  const { name } = shows(a);
+  return (name.length === 2 && COLOURS.has(name.at(-1)!) ? name.at(-2) : name.at(-1)) ?? "";
+};
+const TIMBER = /\b(wood\w*|timber|firewood|bark|palm|tree|oak|pine|birch|logs)\b/;
 
 export function itemRank(need: ItemWords, a: Asset): number {
   if (!plainItem(need)) return 0;
@@ -108,6 +115,12 @@ export function itemRank(need: ItemWords, a: Asset): number {
   if (looks.includes(last) || (held && looks.some((n) => words.includes(n)))) return 3;
   if (named.some((n) => (tags.has(n) || words.includes(n)) && !LOOK_WORDS.has(n))) return 2;
   return looks.some((n) => tags.has(n) || words.includes(n)) ? 1 : 0;
+}
+
+export function colourMatch(need: ItemWords, a: Asset): number {
+  const { name } = shows(a);
+  if (name.length !== 2 || !COLOURS.has(name[1]!)) return 0;
+  return said(need.name ?? "").includes(name[1]!) ? 6 : wanted(need).own.has(name[1]!) ? 0 : -2;
 }
 
 export function strangeWords(need: ItemWords, a: Asset): number {

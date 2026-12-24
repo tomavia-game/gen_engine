@@ -92,6 +92,7 @@ const PLAYFUL = /\b(playful|silly|cute|cosy|cozy|whimsical|cheerful|sweet|storyb
 
 /** A desert place by its own words (round C: "Signal Tower Dunes" was green overgrown ruins in the rain, a "desert city" a red-brick old town with blossom trees). */
 const ARID = /\b(deserts?|dunes?|canyons?|mesas?|oasis|oases|badlands|sandstorms?|saltpans?|sun-?baked|sands)\b/;
+const ROOFS = /\b(rooftops?|roofs)\b/;
 /** Biomes the model writes a desert place in when it means its ruins, its town or its edge: their art is green or brick. */
 export const ARID_FROM = ["ruins", "temple", "city", "suburbs", "village", "meadow", "farm"];
 
@@ -122,11 +123,13 @@ export const THEME_RULES: ThemeRule[] = [
   { from: ["city"], words: MODERN, to: "downtown", all: true, regional: true },
   // A desert game's ruins, town and outskirts are sand, adobe and palms: the title, the tagline or the region's own name says so.
   { from: ARID_FROM, words: ARID, to: "desert" },
+  { from: ["village", "farm", "meadow", "suburbs"], words: ROOFS, to: "city", regional: true },
 ];
 
 const CULTURE_ART: Record<Culture, { from: string[]; to: string }> = {
   egyptian: { from: ["temple", "ruins", "castle", "library", "city", "downtown", "suburbs", "village", "farm", "meadow"], to: "desert" },
   east_asian: { from: ["village", "castle", "library", "city", "downtown", "suburbs", "ruins"], to: "temple" },
+  african_savanna: { from: ["autumn_woods", "village", "ruins"], to: "desert" },
 };
 
 /** Whether an open world's own title or tagline sets it in a desert (its street districts then draw the desert's road, walls and roofs first). */
@@ -191,6 +194,7 @@ const PROJECTILE_WEAPONS = new Set(["ranged_shot", "ranged_charge", "thrown_bomb
  * `open`/`closed` frames, which no plain prop has; hazards, platforms and ladders must read as what they do.
  */
 const NAMEABLE = new Set(["pylon", "breakable", "push_block"]);
+const ALTAR_BOXES = new Set(["mailbox", "letterbox", "postbox", "blind", "hide"]);
 const PROJECTILE_PATTERNS = new Set<BossAttack["pattern"]>(["fan", "ring", "spiral", "aimed_burst", "rain", "wall", "bomb_lob"]);
 
 /** Archetypes to the creature roles the library uses for them. */
@@ -254,10 +258,12 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
   for (const o of spec.objects) {
     const biome = firstBiome((r) => r.id === o.region);
     const named = NAMEABLE.has(o.type) && o.name ? headNouns(o.name) : [];
+    const box = o.type === "altar" && o.name ? headNouns(o.name).filter((w) => ALTAR_BOXES.has(w)) : [];
     const paper = o.type === "torch" && /\bpaper lanterns?\b/.test(`${o.name ?? ""} ${o.look?.tags ?? ""}`.toLowerCase());
     if (o.look) out.push({
       key: slot.object(o.id), kind: "prop", text: named.length ? `${o.name} ${o.look.tags}` : o.look.tags, biome, role: o.type, prefer: [o.type], world: true, genPriority: 0,
       ...(named.length ? { thing: named, named: o.name, ...(o.type === "push_block" ? { fit: true } : {}) } : {}),
+      ...(box.length ? { thing: box, named: o.name } : {}),
       ...(paper ? { thing: ["lantern"], named: "Paper Lantern" } : {}),
     });
     // Spec objects are drawn with their type's generic look when they have none of their own.
