@@ -145,9 +145,9 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
   }, []);
 
   useEffect(() => {
-    if (!bundle || !telemetryOn) return;
+    if (!bundle || !telemetryOn || showNotice) return;
     setDataCard(true);
-  }, [bundle, telemetryOn]);
+  }, [bundle, telemetryOn, showNotice]);
   useEffect(() => {
     if (!dataCard) return;
     const stage = stageRef.current;

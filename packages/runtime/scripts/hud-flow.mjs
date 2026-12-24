@@ -135,6 +135,11 @@ await step("the content notice fits a small phone and its button starts the game
       return parts.map((el) => el.getBoundingClientRect()).filter((r) => r.left < 0 || r.top < 0 || r.right > w || r.bottom > h).length;
     }, [width, height]);
     expect(outside === 0, `${outside} part(s) of the notice are off a ${width} x ${height} screen`);
+    expect(!(await page.getByTestId("telemetry-card").isVisible()), `the play data card lies over the title at ${width} x ${height}`);
+    if (height > 540) {
+      const cut = await page.locator("header .btn").evaluateAll((els, w) => els.filter((el) => el.getBoundingClientRect().right > w || el.getBoundingClientRect().left < 0).length, width);
+      expect(cut === 0, `${cut} button(s) of the top bar are off a ${width} px wide screen`);
+    }
     const covered = await play.evaluate((el) => {
       const r = el.getBoundingClientRect();
       const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -144,6 +149,7 @@ await step("the content notice fits a small phone and its button starts the game
   }
   await notice.getByRole("button", { name: /Play/ }).click();
   await page.waitForSelector(".gx-root.gk[data-kit]", { timeout: 180_000 });
+  await page.getByTestId("telemetry-card").waitFor({ timeout: 30_000 });
   return PHONES.map((p) => p.join(" x ")).join(", ");
 });
 
