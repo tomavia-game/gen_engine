@@ -203,3 +203,7 @@ The change: the top-view bot does not cut the corner of a spike beside a free la
 | `museum-night`, seed 1025527966 | PASS, `inject.quest_stage` | PASS | Stage 3, played from where it begins, ran out of time on the spikes of the Grand Galleries. The bot now walks the free lane |
 
 The low, mid and high bots also played the 15 stored regional top-view games (the study's bundles and the top level of `smoke-results`) with the old and the new code, 45 runs: 37 won with both, no outcome changed, falls on spikes from 17 to 0. The 17 were `museum-night` (4, 5 and 5) and `pharaoh-tiles` (1 each). The other games play the same.
+
+## Round F, the World stream: no changed line
+
+Run on `4c61a8c` (the picker, one copy of a key item, open secrets, people in sight, the guard's view and the two guide rules merged) against the same run on the stream's base `118e7e9`: 55 lines, 25 pass and 30 fail both times, 55 unchanged, nothing broken (`f-world-4c61a8c.tsv`). Every rule that moves a world sits behind generator version 3 and every rule that moves play behind simulation version 4, and no stored game holds either. The art and the page work merged after the run touch no code the gate reads; the size table of the people check (`DECOR_SIZE`) was brought up to the new pictures after it and is read at generator version 3 only.

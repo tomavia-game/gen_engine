@@ -35,7 +35,7 @@ const EGYPT_HALLS: PropRow[][] = [
   ],
   [
     ["pyramid door: a huge carved sandstone door set into the sloping block face of a pyramid, a gold sun above it, blue painted trim and two small stone steps", "structure,building,entrance,pyramid", 5, HALL],
-    ["small pyramid: a complete small sandstone pyramid of stepped blocks with a pale capstone and a dark square entrance at the foot", "structure,building,pyramid", 6, HALL],
+    ["small pyramid: a complete small sandstone pyramid of stepped blocks with a pale capstone and a dark square entrance at the foot", "structure,building,pyramid", 5, HALL],
   ],
   [
     ["sun disc: a big round polished gold disc with rays engraved round its rim, standing upright on a sandstone altar block", "structure,altar,temple,disc", 2.4, HALL],
@@ -96,7 +96,7 @@ const JAPAN_PLACES: PropRow[][] = [
   ],
   [
     ["castle gate: a massive closed Japanese castle gate of black timber with iron studs and bands under a grey tile roof, set between short fitted stone walls", "structure,building,castle,gate", 5, CASTLE],
-    ["castle keep: a three-storey Japanese castle keep with white walls, dark timber and layered grey curved tile roofs on a sloping fitted stone base", "structure,building,castle,keep,tower", 6, CASTLE],
+    ["castle keep: a three-storey Japanese castle keep with white walls, dark timber and layered grey curved tile roofs on a sloping fitted stone base", "structure,building,castle,keep,tower", 5, CASTLE],
   ],
   [
     ["gravel courtyard: a small raked gravel garden courtyard with three dark rocks, a bare red maple and a low bamboo fence behind", "structure,castle,courtyard,garden", 3.4, CASTLE],
