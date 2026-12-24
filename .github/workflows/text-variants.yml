@@ -1,0 +1,87 @@
+name: text-variants
+
+on:
+  push:
+    paths:
+      - variants/text-request
+
+permissions:
+  contents: write
+
+concurrency:
+  group: text-variants-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Is this request for this branch?
+        id: mine
+        run: |
+          want="$(grep -m1 '^@branch ' variants/text-request | awk '{print $2}' || true)"
+          if [ -n "$want" ] && [ "$want" = "$GITHUB_REF_NAME" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Text request is not for this branch::The request names '${want:-no branch}' and this is '$GITHUB_REF_NAME', so nothing was run."
+          fi
+
+      - name: Check the secret
+        if: steps.mine.outputs.run == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error title=Missing secret::Add the repository secret ANTHROPIC_API_KEY. Without it the stand-in models would write the text."
+            exit 1
+          fi
+
+      - uses: pnpm/action-setup@v4
+        if: steps.mine.outputs.run == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.mine.outputs.run == 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+        if: steps.mine.outputs.run == 'true'
+
+      - name: Write the variants
+        if: steps.mine.outputs.run == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          set -euo pipefail
+          cap="$(grep -m1 '^@cap ' variants/text-request | awk '{print $2}' || true)"
+          case "$cap" in ''|*[!0-9.]*) cap=5 ;; esac
+          status=0
+          grep -vE '^(#|@|[[:space:]]*$)' variants/text-request | while read -r set bundle keys styles rest; do
+            ok='^[A-Za-z0-9_./,-]+$'
+            if ! [[ "$set" =~ $ok && "$bundle" =~ $ok && "$keys" =~ $ok && "$styles" =~ $ok ]] || [ -n "${rest:-}" ] || [ ! -f "variants/$set/set.json" ] || [ ! -f "$bundle" ]; then
+              echo "::error title=Text request::bad line: $set $bundle $keys $styles"
+              exit 1
+            fi
+            out="$RUNNER_TEMP/text-variants/$set"
+            (cd packages/pipeline && npx tsx scripts/text-variants.ts "../../$bundle" --out "$out" --set "../../variants/$set" --keys "$keys" --styles "$styles" --cap "$cap") | tee "$RUNNER_TEMP/text-$set.log"
+            node -e '
+              const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+              console.log(`::notice title=Text variants ${process.argv[2]}::models ${r.models.join(", ") || "none"}; $${r.usd}`);
+              for (const v of r.variants) console.log(`::notice title=Text variants ${process.argv[2]}::${v.style}: ${v.words} words${v.issues ? `, ${v.issues.length} text issues` : ""}`);
+            ' "$out/report.json" "$set"
+          done || status=$?
+          exit "$status"
+
+      - name: Commit the specs
+        if: steps.mine.outputs.run == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add variants
+          git commit -m "Text variants written by the default models [skip ci]" || exit 0
+          git push origin "HEAD:${GITHUB_REF_NAME}"
