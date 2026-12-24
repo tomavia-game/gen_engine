@@ -3,6 +3,8 @@
  * spec's regions and pacing beats into playable geometry, one Area per region.
  */
 export * from "./fight";
+export { paidMoves, type Payment } from "./paid";
+export { paymentFaults, type PaymentFault } from "./check/paid";
 export { buildWorld, GENERATORS } from "./build";
 export { listSlots } from "./slots";
 export { checkWorld, checkArea, progress, type CheckIssue, type CheckReport } from "./check";

@@ -2469,3 +2469,22 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `world.item_doubled` covers side view; `packages/worldgen/src/single.test.ts`, `packages/verify/src/placement.test.ts`.
 - **Rule:** a rule about what lies where holds in both views unless its reason is a view.
 - **Not covered:** an ability that no gate and no stage names is not "needed" and may still lie twice: the Jetpack Fins do. The written chest is off the way and nothing sends the player to it, while the Reactor Core is planned with the glide, so the copy on the way has to stay. In Rooftop Express no item lay twice by this rule (an altar's item is what it takes); its double gifts come from the stages and are settled in compile.
+
+### #307, the planner: ground was never shaped for a move a delivery pays
+
+- **Seen in:** Rooftop Express (`rooftop-post`) once each gift has one source; area world generation
+- **Symptom:** with the duplicate chests gone, all five regions were planned with the wall jump only. No gap needed the dash or the double jump the mailboxes pay.
+- **Root cause:** `planWorld` learned moves from the start kit, treasure beats, objects and quest rewards, not from a stage's `then` or a `quest_stage` rule.
+- **Fix:** `GEN_PAID_MOVES`, generator version 3 (`packages/worldgen/src/paid.ts`). The move counts after the beat of the payer (and of every earlier step in that region), and in the regions that cannot be entered without it. `buildWorld` then plays the world without the payment and drops from the plan each move whose payer or goods it cannot reach.
+- **Check:** `world.payer_behind_payment` (`packages/verify/src/placement.ts`); `packages/worldgen/src/paid.test.ts`.
+- **Rule:** nothing on the way to the payer may need the move it pays.
+- **Not covered:** `side_hub` and `side_arena` gain the move only in later regions; a region behind a key paid with the move, but with no gate on the move or the quest, is planned without it; top view is unchanged.
+
+### #307, Laundry Lanes on seed 3: rock hung over the walkway
+
+- **Seen in:** Rooftop Express on seed 3, also with its chests; area world generation, `side_vertical`
+- **Symptom:** the bots stopped below the Washline Mailbox. Their note named the glide, but no ground there needs it.
+- **Root cause:** the climb that teaches the double jump ends in a walkway across the whole shaft. `dressBand` kept hanging rock away from the first tiles of a ledge only, so a rock of two tiles closed the walkway at head height. The reach check believed a jump from below got past it.
+- **Fix:** `GEN_CLEAR_WALKS`, generator version 3: the whole width of a ledge is kept clear. Two faults hid behind the ladders the blocked climbs used to get. The bot's drop through a platform started at once when the bot walked away from the take-off (`packages/verify/src/dynamic/nav-side.ts`). The one-copy rule took a written chest for reached through the slab under it and removed the only other copy; it now asks for the ground the chest stands on (`onGround`).
+- **Check:** `packages/worldgen/src/paid.test.ts`.
+- **Rule:** decoration is kept clear of the whole surface people walk on, not of its first tiles.

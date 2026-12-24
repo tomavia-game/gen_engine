@@ -27,7 +27,7 @@ const MAX_W = 266;
 
 type Step =
   | { t: "beat"; beat: BeatRef; index: number }
-  | { t: "nook"; index: number; item?: string; flag?: string }
+  | { t: "nook"; index: number; paidIndex?: number; item?: string; flag?: string }
   | { t: "extra"; kind: "landmark" | "npc" | "door" | "objects"; hosts: HostSet; ref?: string; index: number }
   | { t: "filler"; index: number };
 
@@ -81,7 +81,7 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, fillerCut: number, attem
   for (const [index, dp] of doorPlans) if (dp.nook) {
     const di = steps.findIndex((s) => s.t === "beat" && s.index === index);
     const at = Math.max(Math.min(1, di), di - 1);
-    steps.splice(at, 0, { t: "nook", index, ...dp.nook });
+    steps.splice(at, 0, { t: "nook", index, paidIndex: steps[at]?.index, ...dp.nook });
   }
   // Traversal pieces (tunnels, tiers, islands, terraces) go between two calm
   // beats first, so the stage alternates breathing room and structure; the
@@ -136,7 +136,7 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, fillerCut: number, attem
   for (const s of steps) {
     if (L.x > MAX_W - 60) { budgetHit = true; if (s.t === "filler") continue; }
     if (L.x > MAX_W * 2 - 90) break;
-    L.setAbilities(abilitiesAt(spec, plan, s.index));
+    L.setAbilities(abilitiesAt(spec, plan, s.index, s.t === "nook" ? s.paidIndex : undefined));
     const hosts: HostSet = s.t === "beat" ? hostPlan.byBeat[s.index]! : s.t === "extra" ? s.hosts : { landmarks: [], npcs: [], objects: [] };
     const c: ChunkCtx = {
       L,

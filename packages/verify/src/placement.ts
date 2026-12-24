@@ -1,5 +1,5 @@
-import { GEN_FIGHT_PLACES, GEN_OPEN_SECRETS, Tile, type BuiltWorld, type GameSpec, type Issue } from "@gen/spec";
-import { copiesOf, everBreaksBlocks, fightPlaces, neededItems, oneCopySince, progress, puzzlesOf, singleItems, type PlacedCopy } from "@gen/worldgen";
+import { GEN_FIGHT_PLACES, GEN_OPEN_SECRETS, GEN_PAID_MOVES, Tile, type BuiltWorld, type GameSpec, type Issue } from "@gen/spec";
+import { copiesOf, everBreaksBlocks, fightPlaces, neededItems, oneCopySince, paymentFaults, progress, puzzlesOf, singleItems, type PlacedCopy } from "@gen/worldgen";
 import { issue } from "./dynamic/shared";
 
 export interface DoubledItem { item: string; copies: PlacedCopy[] }
@@ -66,6 +66,9 @@ export function placementIssues(spec: GameSpec, world: BuiltWorld, tag = ""): Is
     ...sealedItems(spec, world).map(({ item, copy }) => issue("world.item_sealed", pathOf(spec, copy),
       `${tag}${item} (${at(copy)}) lies behind blocks that only an attack breaks, and the player never has one.`,
       `Give the player a weapon that breaks blocks, or place ${item} where the player can walk.`, severity(GEN_OPEN_SECRETS))),
+    ...paymentFaults(spec, world).map(({ payment: p, missing }) => issue("world.payer_behind_payment", `quests[${spec.quests.findIndex((q) => q.id === p.quest)}].stages[${p.stage}]`,
+      `${tag}Step ${p.stage + 1} of ${p.quest} pays ${p.ability}, but the player cannot reach ${missing.join(", ")} without ${p.ability}.`,
+      `Move ${p.payer} in front of the first place that needs ${p.ability}, or have an earlier step pay it.`, severity(GEN_PAID_MOVES))),
     ...placesOutsideFight(spec, world).map((p) => issue("world.fight_place_outside", `regions[${p.region}].landmarks`,
       `${tag}A rule sends ${p.sends ? "enemies" : "items"} to ${p.landmark} while the fight in ${p.area} runs, but the place lies outside the room that shuts for the fight.`,
       `Have the rule use a place inside the fight, or leave its place empty.`, severity(GEN_FIGHT_PLACES))),

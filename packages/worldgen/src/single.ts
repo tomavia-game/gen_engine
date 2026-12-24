@@ -87,7 +87,7 @@ export function keepOneCopy(spec: GameSpec, world: BuiltWorld): void {
     const copies = copiesOf(spec, world, item);
     if (copies.length < 2) continue;
     const inTime = () => {
-      const got = progress(spec, world, { without: item, provenPlates: true, gatedFlags: true }).collected;
+      const got = progress(spec, world, { without: item, provenPlates: true, gatedFlags: true, onGround: true }).collected;
       return (c: PlacedCopy) => got.has(`${c.area}/${c.spawn.uid}`);
     };
     const reached = inTime();

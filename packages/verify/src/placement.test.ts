@@ -68,3 +68,20 @@ describe("how the version sets the severity", () => {
     for (const [name, spec] of Object.entries(FIXTURES)) expect(placementIssues(spec, buildWorld(spec)), name).toEqual([]);
   });
 });
+
+describe("no payer lies behind its own payment (#307)", () => {
+  it("names the step, a warning on a stored game and an error at version 3", () => {
+    const post = stored("rooftop-post");
+    const lanes = post.regions.find((r) => r.id === "laundry_lanes")!;
+    post.regions = post.regions.map((r) => ({ ...r, beats: r.beats.filter((b) => b.ref !== "sail_jacket") }));
+    const door = structuredClone(post.objects.find((o) => o.id === "door_market")!);
+    post.objects.push({ ...door, id: "door_lanes", region: "laundry_lanes", gate: { kind: "ability", ref: "glide", n: 1 } });
+    const beats = post.regions.find((r) => r.id === lanes.id)!.beats;
+    beats.splice(beats.findIndex((b) => b.ref === "washline_mailbox"), 0, { beat: "key_door", ref: "door_lanes" });
+    const world = buildWorld(post);
+    const found = (gen: number) => placementIssues(atVersion(post, gen), world).filter((i) => i.code === "world.payer_behind_payment").map((i) => [i.path, i.severity]);
+    expect(found(2)).toEqual([["quests[0].stages[3]", "warn"]]);
+    expect(found(3)).toEqual([["quests[0].stages[3]", "error"]]);
+    expect(placementIssues(stored("rooftop-post"), buildWorld(stored("rooftop-post"))).filter((i) => i.code === "world.payer_behind_payment")).toEqual([]);
+  });
+});

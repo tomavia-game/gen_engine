@@ -6,7 +6,9 @@
  */
 import { isOpenWorld, type Area, type BuiltWorld, type GameSpec } from "@gen/spec";
 import { areaInfo, type LayoutFn } from "./layout";
-import { planWorld } from "./plan";
+import { paymentFaults } from "./check/paid";
+import { paymentId } from "./paid";
+import { planWorld, type WorldPlan } from "./plan";
 import { Rng, hashSeed } from "./rng";
 import { buildSideLinear } from "./side/linear";
 import { buildSideVertical } from "./side/vertical";
@@ -41,7 +43,17 @@ const FALLBACK = { side: "side_linear", top: "top_overworld" } as const;
 
 export function buildWorld(spec: GameSpec, seed: number = spec.meta.seed): BuiltWorld {
   if (isOpenWorld(spec) && spec.regions.some((r) => r.layout === "top_open")) return buildOpen(spec, seed);
-  const world = planWorld(spec);
+  const dropped = new Set<string>();
+  for (;;) {
+    const plan = planWorld(spec, dropped);
+    const built = buildRegions(spec, seed, plan);
+    const faults = paymentFaults(spec, built, plan.payments);
+    if (!faults.length) return built;
+    for (const f of faults) dropped.add(paymentId(f.payment));
+  }
+}
+
+function buildRegions(spec: GameSpec, seed: number, world: WorldPlan): BuiltWorld {
   const areas: Record<string, Area> = {};
   const view = spec.meta.view;
   for (const plan of world.ordered) {

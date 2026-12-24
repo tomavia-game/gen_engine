@@ -43,6 +43,8 @@ export const LIMITS = {
 };
 
 type Gate = { kind: string; ref: string; n: number };
+const ON_GROUND = -0.4;
+
 type Touch = (x: number, y: number, far: boolean) => boolean;
 
 /** World progression state. */
@@ -63,6 +65,8 @@ export interface ProgressOptions {
   provenPlates?: boolean;
   blocksHold?: boolean;
   gatedFlags?: boolean;
+  onGround?: boolean;
+  before?: { quest: string; stage: number };
 }
 
 export function checkWorld(spec: GameSpec, world: BuiltWorld): CheckReport {
@@ -151,8 +155,18 @@ export function isDoorSpawn(spec: GameSpec, s: Spawn): boolean {
 
 /** Run the abstract playthrough to a fixed point. */
 export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOptions = {}): Progress {
-  const { without } = opts;
-  const waitsAt = (q: GameSpec["quests"][number]) => (without ? q.stages.findIndex((s) => s.objective.ref === without) : -1);
+  const { without, before } = opts;
+  const unpaid = new Set(before ? [before.quest] : []);
+  for (const id of unpaid) {
+    const next = spec.quests.find((q) => q.id === id)?.next;
+    if (next) unpaid.add(next);
+  }
+  const waitsFor = (r: GameSpec["rules"][number]) => {
+    if (!before || !unpaid.has(r.ref)) return false;
+    if (r.on === "quest_stage" && r.ref === before.quest) return (r.n || 1) > before.stage;
+    return r.on === "quest_stage" || r.on === "quest_done" || (r.on === "quest_started" && r.ref !== before.quest);
+  };
+  const waitsAt = (q: GameSpec["quests"][number]) => unpaid.has(q.id) ? (q.id === before!.quest ? before!.stage : 0) : (without ? q.stages.findIndex((s) => s.objective.ref === without) : -1);
   const itemDef = new Map(spec.items.map((i) => [i.id, i]));
   const items = new Map<string, number>();
   const abilities = new Set<string>(spec.player.abilities);
@@ -173,7 +187,7 @@ export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOption
   };
   for (const it of spec.player.items) gain(it.item, it.n);
   // Rules and quest rewards fire on events this search does not model; treat their grants as available.
-  for (const r of spec.rules) if (!without || r.ref !== without) apply(r.do);
+  for (const r of spec.rules) if ((!without || r.ref !== without) && !waitsFor(r)) apply(r.do);
   for (const q of spec.quests) {
     const waits = waitsAt(q);
     if (waits < 0) apply(q.rewards);
@@ -224,7 +238,7 @@ export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOption
       const area = world.areas[areaId];
       if (!area) continue;
       const closed = new Set(area.spawns.filter((s) => s.props?.gate && isDoorSpawn(spec, s) && !open(s.props.gate)).map((s) => s.uid));
-      const t = reachUnion(spec, area, abilities, closed, points, !!opts.blocksHold);
+      const t = reachUnion(spec, area, abilities, closed, points, opts);
       touch.set(areaId, t);
       for (const s of area.spawns) {
         const key = `${areaId}/${s.uid}`;
@@ -258,11 +272,11 @@ export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOption
   return { items, abilities, flags, bosses, arrivals, touch, collected };
 }
 
-function reachUnion(spec: GameSpec, area: Area, abilities: Set<string>, closed: Set<string>, points: { x: number; y: number }[], blocksHold: boolean): Touch {
+function reachUnion(spec: GameSpec, area: Area, abilities: Set<string>, closed: Set<string>, points: { x: number; y: number }[], { blocksHold = false, onGround = false }: ProgressOptions): Touch {
   if (area.view === "side") {
     const j = jumper(spec.player, [...abilities].sort());
     const reaches: Reach[] = points.map((p) => sideReach(area, j, { abilities, closed }, p));
-    return (x, y, far) => reaches.some((r) => sideTouch(r, x, y, j.H, far));
+    return (x, y, far) => reaches.some((r) => sideTouch(r, x, y, onGround ? ON_GROUND : j.H, far));
   }
   const seen = points.map((p) => topReach(area, { abilities, closed, blocksHold }, p));
   return (x, y, far) => seen.some((s) => topTouch(s, area, x, y, far ? 3 : 1));

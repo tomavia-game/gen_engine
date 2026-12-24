@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GEN_ARENA_PYLONS, GEN_FIGHT_PLACES, GEN_ONE_COPY, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_OWN_STAIRS, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_PUZZLE_OUTSIDE, GEN_SECRET_HOLLOW, parseSpec, type GameSpec } from "@gen/spec";
+import { GEN_ARENA_PYLONS, GEN_CLEAR_WALKS, GEN_FIGHT_PLACES, GEN_ONE_COPY, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_OWN_STAIRS, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_PUZZLE_OUTSIDE, GEN_SECRET_HOLLOW, parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { compile } from "./compile";
 import { decompile } from "./decompile";
@@ -114,6 +114,24 @@ describe("generator version (meta.gen)", () => {
     expect(s.meta.gen).toBeUndefined();
     settleGenVersion(s, true);
     expect(s.meta.gen).toBe(GEN_FIGHT_PLACES);
+  });
+
+  it("a new side-view game whose step pays a move, or with a climb that teaches the double jump, gets version 3, a stored one keeps what it has (#307)", () => {
+    const s = parseSpec(structuredClone(FIXTURES.side_emberwake!));
+    const settled = (spec: GameSpec, isNew: boolean) => {
+      const c = structuredClone(spec);
+      settleGenVersion(c, isNew);
+      return c.meta.gen;
+    };
+    const paying = structuredClone(s);
+    const step = paying.quests.flatMap((q) => q.stages).find((t) => paying.regions.some((r) => r.id === t.objective.ref || r.boss === t.objective.ref || r.landmarks.some((l) => l.id === t.objective.ref)))!;
+    step.then.push({ ...paying.rules[0]!.do[0]!, do: "grant_ability", ref: "glide", n: 1 });
+    const climb = structuredClone(s);
+    climb.regions.find((r) => r.layout === "side_vertical")!.beats.splice(1, 0, { beat: "teach", ref: "double_jump" });
+    for (const spec of [paying, climb]) {
+      expect(settled(spec, true)).toBe(GEN_CLEAR_WALKS);
+      expect(settled(spec, false)).toBeUndefined();
+    }
   });
 
   it("no other fixture gets one, so their compiled specs are unchanged", () => {
