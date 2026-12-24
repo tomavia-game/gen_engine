@@ -299,10 +299,10 @@
        "minion": ""
       }
      ],
-     "bark": "Then freeze with it!"
+     "bark": "Then freeze where you stand!"
     }
    ],
-   "intro": "I offered you a place at my side. You refused.",
+   "intro": "Tamsin's beacon stays dark. Go back down, little knight.",
    "defeat": "You are small. You still put me down.",
    "drops": []
   }
@@ -683,7 +683,7 @@
   },
   {
    "id": "old_flames",
-   "title": "Old Flames",
+   "title": "Find Tamsin's Shards",
    "desc": "",
    "main": false,
    "auto": false,
@@ -744,7 +744,7 @@
     {
      "id": "ask",
      "who": "old_tamsin",
-     "text": "It's cold up there and something wants it kept that way. Will you climb it, or do you want advice first?",
+     "text": "The beacon's out, and something up there wants it kept that way. Will you relight it, or do you want advice first?",
      "emote": "neutral",
      "next": "end",
      "choices": [
@@ -782,7 +782,7 @@
     {
      "id": "brave",
      "who": "old_tamsin",
-     "text": "Drink it before you go. The climb will be worse than you think.",
+     "text": "It's a hard climb, dear. Take some of my tea with you.",
      "emote": "happy",
      "next": "shards",
      "choices": [],
@@ -808,7 +808,7 @@
     {
      "id": "shards",
      "who": "old_tamsin",
-     "text": "If you find any of my ember shards in the pinewood, bring them to me.",
+     "text": "Pick up my ember shards if you see any. Carry five and the cold won't bite so hard.",
      "emote": "neutral",
      "next": "end",
      "choices": [],

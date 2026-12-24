@@ -476,7 +476,7 @@
      "bark": ""
     }
    ],
-   "intro": "I told you to walk away. You didn't.",
+   "intro": "You might have sent word that you were coming.",
    "defeat": "",
    "drops": [
     {
@@ -979,7 +979,7 @@
    "at": "pikes_gunsmith",
    "item": "",
    "flag": "",
-   "text": "Pike's Gunsmith is on this street. Rosa's Saloon is across from it.",
+   "text": "Pay before you touch anything. No credit.",
    "hidden": false
   },
   {
@@ -994,7 +994,7 @@
    "at": "echo_pass",
    "item": "",
    "flag": "",
-   "text": "Hide in the narrow passes to lose the Posse. Hold sneak to stay hidden.",
+   "text": "Hide in the narrow passes to lose the Posse, and sneak to stay hidden.",
    "hidden": false
   },
   {
@@ -1972,7 +1972,7 @@
   {
    "id": "the_couriers_trail",
    "title": "The Courier's Trail",
-   "desc": "Jody Reed says the Rail Ledger is in the Rattler Camp, and he will point the way.",
+   "desc": "Jody Reed says the Rail Ledger is in the Rattler Camp and will point the way.",
    "main": true,
    "auto": false,
    "stages": [
@@ -2853,7 +2853,7 @@
     {
      "id": "visit_witness_ride",
      "who": "mabel_hatch",
-     "text": "I am a witness, not a rescue. Get me out past the guards.",
+     "text": "I saw what Vane's men did, and unfortunately they saw me see it.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
@@ -2879,7 +2879,7 @@
     {
      "id": "later_first",
      "who": "mabel_hatch",
-     "text": "Those guards are still outside. Get me out of here.",
+     "text": "Those guards are still outside. Somebody must be feeding them.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
@@ -2910,7 +2910,7 @@
     {
      "id": "first",
      "who": "otis_pike",
-     "text": "My powder has to reach the Horseshoe Corral, and I will not carry it. Do not ride fast, do not argue.",
+     "text": "My powder has to reach the Horseshoe Corral, and I will not carry it. I have seen what it does.",
      "emote": "angry",
      "next": "tip",
      "choices": [],
@@ -3136,7 +3136,7 @@
     {
      "id": "first",
      "who": "sam_tully",
-     "text": "Vane's men dragged me out of here once.",
+     "text": "Vane's men came to look at the horses again. I don't believe any of them can ride.",
      "emote": "happy",
      "next": "end",
      "choices": [],
@@ -3145,7 +3145,7 @@
     {
      "id": "visit_get_sam_out",
      "who": "sam_tully",
-     "text": "Don't leave me here again. I'll stay right behind you.",
+     "text": "They kept me in a shed full of powder and told me not to smoke.",
      "emote": "neutral",
      "next": "end",
      "choices": [],

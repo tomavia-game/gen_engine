@@ -994,7 +994,7 @@
    "at": "echo_pass",
    "item": "",
    "flag": "",
-   "text": "Hide in the narrow passes to lose the posse. Hold sneak to stay hidden.",
+   "text": "Hide in the narrow passes to lose the posse, and sneak to stay hidden.",
    "hidden": false
   },
   {
@@ -2333,7 +2333,7 @@
   {
    "id": "who_holds_the_ledger",
    "title": "The Rail Ledger",
-   "desc": "Brand wants the Rail Ledger kept legal, and Rosa wants it in her own hands.",
+   "desc": "Brand wants the Rail Ledger for the law, and Rosa wants it for herself.",
    "main": true,
    "auto": false,
    "stages": [
@@ -2710,7 +2710,7 @@
   {
    "id": "showdown_at_the_high_span",
    "title": "Showdown at the High Span",
-   "desc": "Vane is waiting on the bridge, and every town on the rail line goes to him if he lives.",
+   "desc": "Vane is waiting on the bridge, and every town on the rail line is his if he lives.",
    "main": true,
    "auto": false,
    "stages": [
@@ -2853,7 +2853,7 @@
     {
      "id": "visit_witness_ride",
      "who": "mabel_hatch",
-     "text": "Get me out of here before Moss's men see me.",
+     "text": "Moss's men would shoot me for talking to you, so stay close.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
@@ -2879,7 +2879,7 @@
     {
      "id": "later_first",
      "who": "mabel_hatch",
-     "text": "Hank Moss still sits in my depot. Don't expect me to thank you for that.",
+     "text": "Hank Moss still has my yards. I'll thank you when he's gone.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
@@ -2910,7 +2910,7 @@
     {
      "id": "first",
      "who": "otis_pike",
-     "text": "Sorry to ask, but I need my powder carried to the corral. You'll bring back every cent, won't you?",
+     "text": "Sorry to ask, but I need my powder carried to the corral. You won't smoke near it, will you?",
      "emote": "angry",
      "next": "tip",
      "choices": [],
@@ -2919,7 +2919,7 @@
     {
      "id": "tip",
      "who": "otis_pike",
-     "text": "Posse Riflemen aim a laser sight at you before they fire. Get off the line.",
+     "text": "Posse Riflemen put a red line on you before they fire. Get off it.",
      "emote": "angry",
      "next": "end",
      "choices": [],
@@ -3036,7 +3036,7 @@
     {
      "id": "brand_ok",
      "who": "sheriff_amos_brand",
-     "text": "The law has it now. Do not make me regret it.",
+     "text": "The law has it now. That's one right thing you've done.",
      "emote": "happy",
      "next": "end",
      "choices": [],
@@ -3083,7 +3083,7 @@
     {
      "id": "first",
      "who": "cornelius_vane",
-     "text": "Our drifter thinks he can stop the railroad. Poor Sam Tully learned what that costs.",
+     "text": "Ask Sam Tully what it costs to stand in front of my railroad.",
      "emote": "smug",
      "next": "end",
      "choices": [],
@@ -3705,7 +3705,7 @@
  "text": {
   "goal": "Defeat Cornelius Vane on the Trestle Bridge and stop his land grab.",
   "intro": [
-   "You watched Vane's men drag Sam Tully out of the Old Stable while the Posse stood by."
+   "You rode into Dry Gulch with no money, and the Posse already had your name."
   ],
   "hints": []
  }

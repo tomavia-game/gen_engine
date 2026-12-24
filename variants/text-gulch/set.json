@@ -7,9 +7,9 @@
   "variants": [
     { "key": "A", "label": "As it is today", "note": "The old words, shown the old way: every toast, card and hint.", "patch": { "meta": { "text": { "voice": "plain", "density": "full" } } } },
     { "key": "B", "label": "Old words, paced", "note": "The same words. The game now says one thing at a time and skips what you already did." },
-    { "key": "C", "label": "Plain and short", "note": "Rewritten short. People say why or what it pays; the tracker says what to do.", "spec": "c.json" },
-    { "key": "D", "label": "Almost no words", "note": "No intro, no mission blurbs, lines of a few words. Markers and the tracker do the work.", "spec": "d.json" },
-    { "key": "E", "label": "Gruff", "note": "Short trade talk: everything is a price or a debt. What a new city game gets by default.", "spec": "e.json" },
-    { "key": "F", "label": "Dry", "note": "Deadpan. Trouble is reported as a nuisance.", "spec": "f.json" }
+    { "key": "C", "label": "Plain", "note": "People speak plainly in whole sentences, and story jobs say why they matter. It has 1,126 words; A and B have 2,782.", "spec": "c.json" },
+    { "key": "D", "label": "Fewest words", "note": "There is no opening line, job cards have only a title, and people say one or two short sentences. It has 762 words.", "spec": "d.json" },
+    { "key": "E", "label": "Gruff", "note": "People are hard on each other and lay blame. New city games get this voice unless you choose one. It has 1,107 words.", "spec": "e.json" },
+    { "key": "F", "label": "Dry", "note": "People stay calm and polite while things go badly. It has 1,032 words.", "spec": "f.json" }
   ]
 }
