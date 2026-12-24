@@ -1,6 +1,6 @@
 # Play data: Emberwake (v9aa35oubwmvcgp3)
 
-**Automated play only.** No person has played this version yet: everything here comes from 1 session of scripted play, so nothing is marked serious. 0 won.
+**Automated play only.** No person has played this version yet: everything here comes from 2 sessions of scripted play, so nothing is marked serious. 0 won.
 
 - Game `v9aa35oubwmvcgp3`, version 1, side view
 - Play page: https://gen-engine-ten.vercel.app/g/v9aa35oubwmvcgp3
@@ -9,15 +9,15 @@
 
 Stages and spec paths count from 0. Tiles are `x,y` in the area's grid. A play is one browser session. The reproduce commands find the published game by its id; add `--bundle <bundle.json>`, `--data <local data folder>` or `--base <site>` to name another source.
 
-## 1. 1 of 1 session ended without a win on 'Find a way up the Frozen Stair' (quest wake_the_flame, stage 0)
+## 1. 2 of 2 sessions ended without a win on 'Find a way up the Frozen Stair' (quest wake_the_flame, stage 0)
 
 Finding `quit:wake_the_flame:0`.
 
 **Evidence**
 
-- How they ended: the page was closed 1.
-- They had played 4.3 seconds (median), the last 14 seconds on this objective.
-- In the last minute, by session: nothing of note 1.
+- How they ended: the data stops without a goodbye 1, the page was closed 1.
+- They had played 32.8 seconds (median), the last 35 seconds on this objective.
+- In the last minute, by session: a stall 1, nothing of note 1.
 - They ended around tile 3,28 in `pinewood` (The Pinewood).
 
 **Where**
@@ -58,15 +58,15 @@ pnpm --filter @gen/telemetry repro v9aa35oubwmvcgp3 --quest wake_the_flame --sta
 - After a change to the simulation, the generator, the checks or the bots: `scripts/replay-gate.sh` (see `CLAUDE.md`, "Checks before a release") shows no stored game changed, or every changed line is explained.
 - If the cause is this game's content: a check in `packages/verify` or a rule in `packages/pipeline` now refuses a game with this fault, with a test. A published game's JSON is never edited by hand; the game itself is mended by a republish or its creator's edit.
 
-**Traces** (in `telemetry/traces/v9aa35oubwmvcgp3.json`): `9b1fb970e4ea`
+**Traces** (in `telemetry/traces/v9aa35oubwmvcgp3.json`): `9b1fb970e4ea`, `f1c21447b979`
 
-## 2. 1 of 1 session ran choppy or loaded very slowly
+## 2. 2 of 2 sessions ran choppy or loaded very slowly
 
 Finding `performance`.
 
 **Evidence**
 
-- desktop in 2d: frames slideshow, loading fast (1 session).
+- desktop in 2d: frames slideshow, loading fast (2 sessions).
 
 **Likely cause: the engine**
 
@@ -86,9 +86,9 @@ No command: this needs a browser or a person, on the play page.
 - Frame times at the same place are measured before and after on the same machine, and are lower after.
 - `scripts/flows.sh` passes after a change to the player (`CLAUDE.md`).
 
-**Traces** (in `telemetry/traces/v9aa35oubwmvcgp3.json`): `9b1fb970e4ea`
+**Traces** (in `telemetry/traces/v9aa35oubwmvcgp3.json`): `9b1fb970e4ea`, `f1c21447b979`
 
-## 3. 1 of 1 session ended in the first minute of play, or never began
+## 3. 1 of 2 sessions ended in the first minute of play, or never began
 
 Finding `first_minute`.
 
@@ -128,5 +128,9 @@ pnpm --filter @gen/telemetry repro v9aa35oubwmvcgp3 --quest wake_the_flame --sta
 - `scripts/flows.sh` passes after a change to the site or the player (`CLAUDE.md`).
 
 **Traces** (in `telemetry/traces/v9aa35oubwmvcgp3.json`): `9b1fb970e4ea`
+
+## About the data
+
+- 1 session stopped sending without a goodbye; when exactly the play ended is not known.
 
 How to go from this brief to a proved fix: `skills/play-data/SKILL.md`.

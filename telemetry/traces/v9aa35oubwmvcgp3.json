@@ -52,6 +52,52 @@
         }
       ],
       "cut": 0
+    },
+    {
+      "id": "f1c21447b979",
+      "day": "2026-12-24",
+      "gv": 1,
+      "auto": true,
+      "dev": "desktop",
+      "inp": ["keyboard"],
+      "r": ["2d"],
+      "scr": "m",
+      "load": "fast",
+      "fps": [76, 0, 0, 0, 0],
+      "played": 61.2,
+      "wall": 77,
+      "hidden": 0,
+      "idle": 0,
+      "menu": 0,
+      "seqs": "0-4",
+      "missing": 0,
+      "lost": 0,
+      "began": true,
+      "end": "open",
+      "acts": {},
+      "rebound": [],
+      "b": [
+        {
+          "q": 0,
+          "ev": [
+            { "e": "begin", "t": 1 },
+            { "e": "stage", "t": 1, "q": "wake_the_flame", "i": 0, "k": "reach", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 4,
+          "ev": [
+            { "e": "stuck", "t": 57, "a": "pinewood", "x": 1, "y": 28, "gx": 213, "gy": 21, "how": "pushing", "dt": 45, "q": "wake_the_flame", "i": 0, "k": "reach", "mv": 98 }
+          ]
+        }
+      ],
+      "path": [
+        {
+          "a": "pinewood",
+          "p": [1, 3, 28, 7, 1, 28, 13, 1, 28, 20, 1, 28, 26, 1, 28, 32, 1, 28, 38, 1, 28, 45, 1, 28, 51, 1, 28, 57, 1, 28, 63, 1, 28, 69, 1, 28, 75, 1, 28]
+        }
+      ],
+      "cut": 0
     }
   ],
   "rotated": 0,

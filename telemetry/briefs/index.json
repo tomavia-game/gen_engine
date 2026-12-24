@@ -17,6 +17,20 @@
       }
     },
     {
+      "game": "v9aa35oubwmvcgp3",
+      "title": "Emberwake",
+      "sessions": 2,
+      "serious": 0,
+      "findings": 3,
+      "worst": {
+        "id": "quit:wake_the_flame:0",
+        "kind": "quit",
+        "title": "2 of 2 sessions ended without a win on 'Find a way up the Frozen Stair' (quest wake_the_flame, stage 0)",
+        "hurt": 2,
+        "of": 2
+      }
+    },
+    {
       "game": "g27hhkah6dq2dmqn",
       "title": "The Lantern Girl",
       "sessions": 1,
@@ -68,20 +82,6 @@
         "id": "performance",
         "kind": "performance",
         "title": "1 of 1 session ran choppy or loaded very slowly",
-        "hurt": 1,
-        "of": 1
-      }
-    },
-    {
-      "game": "v9aa35oubwmvcgp3",
-      "title": "Emberwake",
-      "sessions": 1,
-      "serious": 0,
-      "findings": 3,
-      "worst": {
-        "id": "quit:wake_the_flame:0",
-        "kind": "quit",
-        "title": "1 of 1 session ended without a win on 'Find a way up the Frozen Stair' (quest wake_the_flame, stage 0)",
         "hurt": 1,
         "of": 1
       }

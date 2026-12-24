@@ -53,9 +53,9 @@
     "rebound": {}
   },
   "cursor": { "day": "2026-12-24", "key": "" },
-  "releases": 1,
+  "releases": 2,
   "automated": {
-    "sessions": 1,
+    "sessions": 2,
     "wins": 0,
     "stages": [
       {
@@ -63,22 +63,22 @@
         "stage": 0,
         "objective": "reach",
         "main": true,
-        "reached": 1,
+        "reached": 2,
         "finished": 0,
         "medianS": null,
         "falls": 0,
         "retries": 0,
         "abandons": 0,
         "fails": 0,
-        "stuck": 0,
-        "stuckBy": {},
+        "stuck": 1,
+        "stuckBy": { "pushing": 1 },
         "help": 0,
         "quits": 1
       }
     ],
     "bosses": [],
     "quits": [
-      { "quest": "wake_the_flame", "stage": 0, "count": 1, "share": 1 }
+      { "quest": "wake_the_flame", "stage": 0, "count": 1, "share": 0.5 }
     ]
   },
   "acc": {
@@ -86,60 +86,69 @@
       "1": {
         "acts": {},
         "again": {},
-        "batches": 3,
-        "began": 1,
+        "batches": 8,
+        "began": 2,
         "bosses": {},
         "cam": {},
-        "dev": { "desktop": 1 },
-        "diff": { "standard": 1 },
+        "dev": { "desktop": 2 },
+        "diff": { "standard": 2 },
         "endLost": {},
         "endWon": {},
         "fallArea": {},
         "fallBy": {},
         "falls": 0,
         "fallsBoss": 0,
-        "fps": [14, 0, 0, 0, 0],
+        "fps": [90, 0, 0, 0, 0],
         "grid": {
           "pinewood": {
-            "c": { "176": 5 },
+            "c": { "176": 67 },
             "cs": 6,
             "h": 7,
-            "n": 3,
+            "n": 8,
             "w": 44
           }
         },
         "gridDrop": 0,
         "help": 0,
         "helpEarly": 0,
-        "hot": {},
-        "inp": { "keyboard": 1 },
-        "kind": { "side": 1 },
+        "hot": {
+          "pinewood": {
+            "0,3": {
+              "dt10": 450,
+              "g": { "26,2": 1 },
+              "how": { "pushing": 1 },
+              "n": 1
+            }
+          }
+        },
+        "inp": { "keyboard": 2 },
+        "kind": { "side": 2 },
         "lost": 0,
         "page": {
           "dmg": {},
           "faults": {},
           "hid10": 0,
           "idle10": 0,
-          "load": { "fast": 1 },
+          "load": { "fast": 2 },
           "lost": 0,
           "menu10": 0,
           "panels": {},
-          "scr": { "l": 1 },
+          "scr": { "l": 1, "m": 1 },
           "veh10": {},
           "wpn": {}
         },
         "people": 0,
-        "played10": 43,
+        "played10": 655,
         "posHeld": 0,
         "quests": {},
         "quitHist": { "12": 1 },
         "quits": 1,
-        "r": { "2d": 1 },
+        "r": { "2d": 2 },
         "rebound": {},
         "restarts": 0,
         "resumes": 0,
         "resumesBare": 0,
-        "ses": 1,
+        "ses": 2,
         "stages": {
           "wake_the_flame#0": {
             "abandon": 0,
@@ -152,17 +161,17 @@
             "k": "reach",
             "main": true,
             "quits": 1,
-            "reach": 1,
+            "reach": 2,
             "restarts": 0,
             "retry": 0,
-            "starts": 1,
-            "stuck": {},
+            "starts": 2,
+            "stuck": { "pushing": 1 },
             "tDone": {}
           }
         },
-        "stuck": 0,
-        "stuckBy": {},
-        "wall10": 236,
+        "stuck": 1,
+        "stuckBy": { "pushing": 1 },
+        "wall10": 1006,
         "won": 0
       }
     },

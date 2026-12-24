@@ -7,20 +7,20 @@
   "generatedAt": "2026-12-24",
   "sessions": 0,
   "people": 0,
-  "automated": 1,
+  "automated": 2,
   "wins": 0,
   "findings": [
     {
       "id": "quit:wake_the_flame:0",
       "kind": "quit",
       "serious": false,
-      "hurt": 1,
-      "of": 1,
-      "title": "1 of 1 session ended without a win on 'Find a way up the Frozen Stair' (quest wake_the_flame, stage 0)",
+      "hurt": 2,
+      "of": 2,
+      "title": "2 of 2 sessions ended without a win on 'Find a way up the Frozen Stair' (quest wake_the_flame, stage 0)",
       "evidence": [
-        "How they ended: the page was closed 1.",
-        "They had played 4.3 seconds (median), the last 14 seconds on this objective.",
-        "In the last minute, by session: nothing of note 1.",
+        "How they ended: the data stops without a goodbye 1, the page was closed 1.",
+        "They had played 32.8 seconds (median), the last 35 seconds on this objective.",
+        "In the last minute, by session: a stall 1, nothing of note 1.",
         "They ended around tile 3,28 in `pinewood` (The Pinewood)."
       ],
       "place": {
@@ -63,16 +63,16 @@
         "After a change to the simulation, the generator, the checks or the bots: `scripts/replay-gate.sh` (see `CLAUDE.md`, \"Checks before a release\") shows no stored game changed, or every changed line is explained.",
         "If the cause is this game's content: a check in `packages/verify` or a rule in `packages/pipeline` now refuses a game with this fault, with a test. A published game's JSON is never edited by hand; the game itself is mended by a republish or its creator's edit."
       ],
-      "sessions": ["9b1fb970e4ea"]
+      "sessions": ["9b1fb970e4ea", "f1c21447b979"]
     },
     {
       "id": "performance",
       "kind": "performance",
       "serious": false,
-      "hurt": 1,
-      "of": 1,
-      "title": "1 of 1 session ran choppy or loaded very slowly",
-      "evidence": ["desktop in 2d: frames slideshow, loading fast (1 session)."],
+      "hurt": 2,
+      "of": 2,
+      "title": "2 of 2 sessions ran choppy or loaded very slowly",
+      "evidence": ["desktop in 2d: frames slideshow, loading fast (2 sessions)."],
       "place": {},
       "cause": {
         "where": "engine",
@@ -89,15 +89,15 @@
         "Frame times at the same place are measured before and after on the same machine, and are lower after.",
         "`scripts/flows.sh` passes after a change to the player (`CLAUDE.md`)."
       ],
-      "sessions": ["9b1fb970e4ea"]
+      "sessions": ["9b1fb970e4ea", "f1c21447b979"]
     },
     {
       "id": "first_minute",
       "kind": "first_minute",
       "serious": false,
       "hurt": 1,
-      "of": 1,
-      "title": "1 of 1 session ended in the first minute of play, or never began",
+      "of": 2,
+      "title": "1 of 2 sessions ended in the first minute of play, or never began",
       "evidence": [
         "0 never began play; 1 left within 60 seconds of play.",
         "Loading: fast 1. Device: desktop 1.",
@@ -132,5 +132,5 @@
       "sessions": ["9b1fb970e4ea"]
     }
   ],
-  "quality": []
+  "quality": ["1 session stopped sending without a goodbye; when exactly the play ended is not known."]
 }
