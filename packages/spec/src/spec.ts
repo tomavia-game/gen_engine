@@ -870,6 +870,9 @@ export const GEN_ONE_COPY = 3;
 export const GEN_OPEN_SECRETS = 3;
 export const GEN_PEOPLE_SEEN = 3;
 export const GEN_PEOPLE_AT = 3;
+export const GEN_SECRET_HOLLOW = 3;
+export const GEN_OWN_GATES = 3;
+export const GEN_OWN_SPOT = 3;
 
 /**
  * The current simulation version (meta.sim), the twin of GEN_VERSION for the rules a game is played by.

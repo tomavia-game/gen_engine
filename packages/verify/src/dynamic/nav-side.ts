@@ -12,8 +12,9 @@
  * its edge, and the route is planned again; when no route remains the target
  * is reported unreachable with what was tried.
  */
-import { Button, Flag, NO_INPUT, SIDE, Tile, sideEnvelope, type EntityView, type InputFrame } from "@gen/spec";
+import { Button, Flag, NO_INPUT, SIDE, Tile, type EntityView, type InputFrame } from "@gen/spec";
 import type { Bot } from "./bot";
+import { EnvelopeMemo } from "./envelope";
 import { AStar, LiveGrid } from "./grid";
 import type { GateRef } from "./knowledge";
 import type { Drive } from "./types";
@@ -64,6 +65,7 @@ interface Macro {
 
 const BASE: Macro = { takeoff: NaN, jump: true, hold: 40, steer: "toward", dir: 0, delay: 0, dashAt: -1, doubleAt: -1, wall: false, drop: false, wait: 0, ladder: -1, plat: "", swim: -1, pound: -1 };
 const HW = SIDE.bodyW / 2;
+const PAD_LIFT = 2.5;
 
 export class SideNav {
   grid!: LiveGrid;
@@ -92,31 +94,25 @@ export class SideNav {
   private hopFail = new Map<string, number>();
   private fail: { goal: string; from: number; t: number } | null = null;
   private airT = 0;
+  private walkDir = 0;
   lastNote = "";
 
   constructor(readonly bot: Bot) {
     this.refresh(true);
   }
 
-  private envKey = "";
-  private envCache!: ReturnType<typeof sideEnvelope>;
+  private readonly envMemo = new EnvelopeMemo();
   /** Abilities assumed held while asking what route an ability would open (see `blockers`). */
   private extra: string[] = [];
   private has(a: string): boolean {
     return this.bot.hasAbility(a) || this.extra.includes(a);
   }
   private get env() {
-    const ab = [...this.bot.state.player.abilities, ...this.extra];
-    const k = ab.join(",");
-    if (k !== this.envKey) {
-      this.envKey = k;
-      this.envCache = sideEnvelope(this.bot.spec.player, ab);
-    }
-    return this.envCache;
+    return this.envMemo.get(this.bot.spec.player, [...this.bot.state.player.abilities, ...this.extra]);
   }
 
   refresh(force = false): void {
-    const sig = this.bot.doorSignature();
+    const sig = `${this.bot.doorSignature()}/${this.bot.gateSignature()}`;
     const abil = this.bot.state.player.abilities.join(",");
     if (!force && sig === this.sig && abil === this.abil) return;
     if (abil !== this.abil) this.failedEdges.clear();
@@ -548,18 +544,17 @@ export class SideNav {
     ])].filter((a) => !bot.hasAbility(a)).sort();
     if (!grantable.length) return [];
     const saved = { grid: this.grid, segs: this.segs, plats: this.plats, segAt: this.segAt, byRow: new Map(this.byRow), astar: this.astar };
-    let found = "";
-    for (const a of grantable) {
-      this.extra = [a];
+    const opens = (extra: string[]) => {
+      this.extra = extra;
       this.edgeCache.clear();
       this.build();
       const start = this.segAt[old.y * this.grid.w + old.x0] ?? -1;
-      if (start >= 0 && this.plan(start, tx, ty, r, exit)) {
-        found = a;
-        break;
-      }
-    }
+      return start >= 0 && !!this.plan(start, tx, ty, r, exit);
+    };
+    const stale = opens([]);
+    const found = stale ? "" : grantable.find((a) => opens([a])) ?? "";
     this.extra = [];
+    if (stale) this.sig = "";
     Object.assign(this, saved);
     this.edgeCache.clear();
     return found ? [{ kind: "ability", ref: found, n: 1 }] : [];
@@ -634,6 +629,8 @@ export class SideNav {
       return { kind: "move", input: { ...NO_INPUT, moveY: ty < me.y - 0.5 ? -1 : 1 } };
     }
     if (cur < 0) {
+      const pad = this.padBelow(me);
+      if (pad) return this.leavePad(pad, Math.sign(tx - me.x));
       // Airborne or on something unmapped: let physics settle, steering gently toward the target.
       this.airT++;
       if (this.airT > 240) {
@@ -643,6 +640,7 @@ export class SideNav {
       return { kind: "move", input: { ...NO_INPUT, moveX: me.flags & Flag.Grounded ? Math.sign(tx - me.x) : 0 } };
     }
     this.airT = 0;
+    if (Math.abs(me.vx) > 1) this.walkDir = Math.sign(me.vx);
     // Failed hops get another chance after a while (an enemy or a timed hazard may have spoiled them).
     if (bot.tick - this.expireT > 120) {
       this.expireT = bot.tick;
@@ -678,6 +676,41 @@ export class SideNav {
     if (this.route.length <= 1) return this.openDoors(this.walkOn(cur, tx, exit));
     const next = this.route[1]!;
     return this.openDoors(this.hop(cur, next, tx, ty));
+  }
+
+  private padBelow(me: EntityView): EntityView | undefined {
+    if (me.flags & Flag.Grounded) return undefined;
+    return this.bot.state.entities.find((e) => e.kind === "object" && e.variant === "bounce_pad" && Math.abs(e.x - me.x) < e.w / 2 + HW && me.y <= e.y + 0.1 && e.y - me.y < this.env.jumpHeight * PAD_LIFT);
+  }
+
+  private leavePad(pad: EntityView, toward: number): Drive {
+    const bot = this.bot;
+    const me = bot.me();
+    const dir = (Math.abs(me.vx) > 1 ? Math.sign(me.vx) : 0) || this.walkDir || toward || 1;
+    const edge = pad.w / 2 + HW + 0.5;
+    for (const d of [dir, -dir]) {
+      for (const full of [true, false]) {
+        if (bot.trialsLeft <= 0) break;
+        if (bot.trial(() => this.landsOff(d, full ? Infinity : edge, pad.x))) return { kind: "acted" };
+      }
+    }
+    return { kind: "move", input: { ...NO_INPUT, moveX: dir } };
+  }
+
+  private landsOff(dir: number, reach: number, padX: number): boolean {
+    const bot = this.bot;
+    const deaths = bot.state.stats.deaths;
+    let last = bot.me();
+    let { x, y } = last;
+    for (let t = 0; t < 240; t++) {
+      bot.step({ ...NO_INPUT, moveX: (last.x - padX) * dir < reach ? dir : 0 });
+      last = bot.me();
+      if (bot.state.mode !== "playing" || bot.state.stats.deaths !== deaths) return false;
+      if (Math.abs(last.x - x) > 1.6 || Math.abs(last.y - y) > 1.6) return false;
+      ({ x, y } = last);
+      if (last.flags & Flag.Grounded) return this.current() >= 0;
+    }
+    return false;
   }
 
   /** Moving into a closed plain door: press interact now and then. */

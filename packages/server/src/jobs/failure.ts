@@ -19,6 +19,13 @@ const CODE = /^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+/;
 /** The code the pipeline puts on the error when a slow writing model stops a job before it spends (issue #267). */
 export const PACE_STOP_CODE = "pace.slow_model";
 
+export const ENGINE_FAULT_CODE = "engine.test_player_crashed";
+
+export function failedStage(err: unknown, stages: readonly { id: StageId }[]): StageId | undefined {
+  const e = (err ?? {}) as { name?: unknown; detail?: { stage?: unknown } };
+  return e.name === "PipelineError" ? stages.find((s) => s.id === e.detail?.stage)?.id : undefined;
+}
+
 /** True for that stop: the plan phase ends the job on it instead of going on to a build that would measure again. */
 export function isPaceStop(err: unknown): boolean {
   const e = (err ?? {}) as { name?: unknown; detail?: { code?: unknown } };
@@ -40,7 +47,7 @@ export function classifyFailure(err: unknown, stage: StageId, startedAt: number,
       if (code) count.set(code, (count.get(code) ?? 0) + 1);
     }
     const codes = [...count.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 8).map(([c]) => c);
-    return { ...base, kind: "unproven", ...(codes.length ? { codes } : {}) };
+    return { ...base, kind: e.detail?.code === ENGINE_FAULT_CODE ? "engine" : "unproven", ...(codes.length ? { codes } : {}) };
   }
   if (err instanceof PublishError) return { ...base, kind: "storage" };
   if (name === "RefusalError" || (name === "PipelineError" && /can't be made|cannot be made/i.test(message))) return { ...base, kind: "refused" };
@@ -59,7 +66,7 @@ export function classifyFailure(err: unknown, stage: StageId, startedAt: number,
  * the regional ladder's (structure.core_lost), the open-world ladder's (open.unproven) and the pace
  * check's stop (pace.slow_model: the model is slow, try later or switch it off).
  */
-const REASONED_CODES = new Set(["structure.core_lost", "open.unproven", PACE_STOP_CODE]);
+const REASONED_CODES = new Set(["structure.core_lost", "open.unproven", ENGINE_FAULT_CODE, PACE_STOP_CODE]);
 
 /**
  * The creator-facing sentence of a failure the engine can explain in the game's own terms

@@ -28,7 +28,9 @@ describe("one life: the run, not the boss (#222)", () => {
     expect(codes(report)).toContain("human.run_eased");
     expect(codes(report)).not.toContain("human.run_lost");
     expect(codes(report)).not.toContain("human.stuck");
-    for (const e of spec.regions.find((r) => r.id === "ink_study")!.enemies) expect(report.balance[`${e.enemy}.damage`] ?? 1, e.enemy).toBeLessThan(1);
+    expect(report.balance["rubber_stamp.damage"]).toBeLessThan(1);
+    const eased = spec.regions.find((r) => r.id === "ink_study")!.enemies.filter((e) => (report.balance[`${e.enemy}.damage`] ?? 1) < 1).map((e) => e.enemy);
+    expect(report.issues.find((i) => i.code === "human.run_eased")!.message).toContain(`with its enemies' damage at ${eased.map((e) => `${e} x${report.balance[`${e}.damage`]}`).join(", ")}`);
     // The Shredder, beaten on the first try, keeps its numbers.
     expect(Object.keys(report.balance).filter((k) => k.startsWith("the_shredder."))).toEqual([]);
     expect(report.human!.verdict).toBe("ok");
@@ -47,7 +49,9 @@ describe("waves in a boss's arena (#235)", () => {
     expect(region.boss).toBeTruthy();
     // The arena's own enemies are eased; what Simoom summons is its fight's (never eased here, #260).
     const summons = new Set(spec.bosses.find((b) => b.id === region.boss)!.phases.flatMap((p) => p.attacks.map((a) => a.minion)).filter(Boolean));
-    for (const e of region.enemies.filter((x) => !summons.has(x.enemy))) expect(report.balance[`${e.enemy}.damage`] ?? 1, e.enemy).toBeLessThan(1);
+    const eased = region.enemies.filter((x) => (report.balance[`${x.enemy}.damage`] ?? 1) < 1).map((x) => x.enemy);
+    expect(eased).toEqual(["burrow_jackal"]);
+    for (const e of eased) expect(waves.message).toContain(e);
     for (const m of summons) expect(report.balance[`${m}.damage`] ?? 1, m).toBe(1);
     // Never harder: no key above what the stored game shipped, the boss's own included.
     for (const [k, v] of Object.entries(report.balance)) if (k in raw.balance) expect(v, k).toBeLessThanOrEqual(raw.balance[k]!);

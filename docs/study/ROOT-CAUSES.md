@@ -2139,3 +2139,130 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** `drawWallRim` (`terrain/rim.ts`) fills the cells within 4, 2 and 1 cells of the mass's outer edge, each layer once, so the shade cannot leave the mass. The contact shadow south and east of a clump was there already and now shows.
 - **Check:** `terrain/rim.test.ts` triangulates what is drawn: no point off the mass, and no layer larger than the mass (all seven drawing cases fail with the strokes).
 - **Rule:** shade inside a shape is a fill of a part of that shape, never a stroke that may be wider than it.
+
+## Round F: proving
+
+### #291: a side-view hero who starts with no moves crashed the test player at 0 s
+
+- **Seen in:** `rooftop-post` ("I learn a new move on each street"), round F, live job; severity blocker; area verify
+- **Symptom:** the build stopped after 208 s with no game. Every playtest crashed at 0 s with "Cannot read properties of undefined (reading 'maxClimb')", on every world seed. That the live plan's hero had no starting move is inferred from the plan and the matching codes; the spec was not read.
+- **Root cause:** `SideNav` kept the jump envelope beside a key made of the ability list joined by commas. The key started as `""`, which is also the key of an empty list, so for a hero with no moves the envelope was never worked out, and a definite-assignment `!` hid that from the type checker. `combat.ts` held a second copy of the same cache with the missing guard. Every stored side-view game starts with at least one move, so nothing had run the case.
+- **Fix:** one memo for both, `EnvelopeMemo` (`packages/verify/src/dynamic/envelope.ts`), which holds the key and the value together and starts as nothing. The other caches of the bots (`nav-top.ts`, `open/nav.ts`, `open/drive.ts`, `bot.ts`, `count.ts`, the human layer) were read for the same fault: none has it.
+- **Check:** `packages/verify/src/dynamic/no-moves.test.ts` plays `side_emberwake` without its starting move through `verify()`. The rebuilt Rooftop Post (`docs/study/2026-12-23/data/rooftop-post/repro/after.ts`) without loose objects is won on seeds 1 to 4; with them it is stuck beside a bounce pad, which is a fault of its own.
+- **Rule:** a cache starts as "nothing held", never as a key that a real input can have, and never behind a `!`.
+
+### #293: a crash of our own test player was told as a level that is too hard
+
+- **Seen in:** `rooftop-post`, round F, live job; severity major; area pipeline, verify, server
+- **Symptom:** the creator read "We could not make the jumps, hazards, moving platforms and climbs in [all five places] playable ... ask for a shorter or easier game", although no level was ever played. The ladder ran for two minutes, `failure.stage` was "assets", and neither the message nor the stack could be found by an operator without the private record, which did not hold the stack.
+- **Root cause:** `NAV` in `stages/fixes.ts` classed `playtest.bot_error` and `verify.stage_failed` with unreachable ledges, so a crash got new seeds and every cut of the ladder, none of which can mend it, and the failure sentence never looked at the codes. Verify kept the first line of the error only. The server named the first stage still marked running, and the art stage runs beside verification. The open-world ladder did not class `playtest.open_bot_error` at all: it went through its sure path and last rungs and then named a mission as unplayable.
+- **Fix:** a class of its own, `engine`, and `engineFault` (`packages/pipeline/src/stages/engine-fault.ts`): one other world seed, then stop with `engine.test_player_crashed` and a sentence that says the fault is ours. An open world where only some missions crashed also tries the sure path. `VerifyReport.crashes` carries message and frames into the build record and into one log line, `engine fault`. `Job.failure.kind` is `engine`, and its stage is the one the pipeline was in. An edit stopped by a crash is told the same and gets no second rewrite.
+- **Check:** `packages/pipeline/src/stages/engine-fault.test.ts` (the bot is made to throw: two full runs, no rung, the sentence, the stack; a crash on one world only ships the other; the open-world cases), `packages/server/src/jobs/record.test.ts` (kind, stage, record, log line), `packages/pipeline/src/revise/revise.test.ts`. A game whose levels fail keeps its sentence: `packages/pipeline/src/stages/core.test.ts`.
+- **Rule:** an exception in our own code is never a verdict on a creator's game: it has its own class, its own sentence and its stack in the record. A new code for a thrown error goes into the `engine` class.
+- **Not covered:** the progress page still marks every stage that was running as failed, the art stage included.
+
+### #310: A game that promises locked doors and new moves never gets the ladder's last resort
+
+- **Seen in:** derelict-nine (Hollow Orbit), round F; severity blocker; area pipeline (the regional ladder). Related: #243 (the last resort), #67 (locks in the core).
+- **Symptom:** the build stops with a sentence that lists every kind of challenge and every place the game had. The same plan without the checklist line about access cards ships.
+- **Root cause:** `verifyAndRepair` (`packages/pipeline/src/stages/repair.ts`) kept a refused step as the last resort only when the ability gates were all it lost. `openFix` and `spineFix` remove key gates and ability gates together, so with locks also in the core two lines were lost, nothing was kept and the ladder ended. `coreFailureReason` was given the core and the authored game, never the report, so it could not say what failed.
+- **Fix:** when a step loses exactly those two promises, a variant that keeps one of them is built from the same game: `openAbilitiesFix` (`stages/fixes.ts`) opens the ability gates and keeps the key gates away from the places that failed, or one key gate when every lock touches them. It is played as the last resort. A step that loses both is still never played. `whereItFailed` gives the reason the place, and the step the test player was on, from the last game played.
+- **Check:** `packages/pipeline/src/stages/last-resort.test.ts` on the stored `cards-s1.json`: only a game without ability gates passes, and it ships with a key gate and the creator's lines; only a game without both passes, and the job fails naming the place and the step. `replay.ts --ladder --wide --budget 300000` on `cards-s1.json`: FAILED before, now `last_resort`, five of five regions, with the Red Access Card door kept.
+- **Rule:** a last resort gives up one promise, by name, and keeps the others. When a step loses several, the ladder builds the variant that loses the fewest instead of counting the lines. A failure says where and what failed, not what the game was.
+
+### #296: "A puzzle game for children" ships without one puzzle
+
+- **Seen in:** pharaoh-tiles (The Scribe and the Sun), round F; severity blocker; area pipeline (the regional ladder). Related: #67 (the same step, for locks), #38 (the core).
+- **Symptom:** the request asks to push blocks onto plates; the shipped game has no block, no plate and no way that waits for a switch. The change list says each place lost its puzzles, and the game is published as a success.
+- **Root cause:** the core (`packages/pipeline/src/stages/core.ts`) left puzzles out on purpose, so a `stealth_puzzle` game was held to its hazards only, and `coreLost` was empty for a game with no puzzle. `openFix` cuts every gate and every puzzle beat of every place, whichever place failed. The checklist line about the puzzles is `manual`, which always passes. What first failed in the live job is not known: its build record was not read.
+- **Fix:** puzzles join the core when the genre or a checklist line promises them. In such a game the ladder tries another kind of puzzle in the failing place (`puzzleKindFix`, `stages/fixes.ts`), then opens and cuts in that place only, following the last run. `bare` and `spine` keep a puzzle, a step that leaves none is refused, and a game that ends with none fails.
+- **Check:** `packages/pipeline/src/stages/puzzles.test.ts` on the stored game with a puzzle beat back in each place: the core holds the puzzles, the whole-game cut loses it, a failure in one place leaves the other places' puzzles and gates alone, and a game that passes only without puzzles fails. The same spec passes full verification (three runs won). The Drowned Archive (2026-12-14), which `open_here` shipped without its plate puzzle, now ships at `puzzle_kind` with a puzzle.
+- **Rule:** what the genre is named after is in the core, counted by what the world builds and not by the beat's name; and a step that answers a failure acts where the failure is.
+- **Not covered:** a `puzzle` beat in an overworld, an arena or a town builds only a sign. The spec cannot ask for a block and plate, a torch order or a glyph match by name, so the kind a place gets is the generator's choice; the prompt was not made again.
+
+### #311: a hub's "secret" wall stood in the doorway of the room
+
+- **Seen in:** the reconstruction of `derelict-nine` ("Hollow Orbit", round F; the game itself was never published) and `tide-knight`; severity major; area worldgen
+- **Symptom:** a breakable wall two tiles high closed the way into a room; a gun fired from the floor broke only its lower half. The test player stopped there and the build blamed the level.
+- **Root cause:** `fillBeat` in `packages/worldgen/src/side/hub.ts` set two breakable tiles at the chamber's first or last column without asking whether that side had a doorway. Nothing was hollowed out and the item lay in the open. `checkWorld` lets a body through a breakable tile, so it reported the world as fine.
+- **Fix:** behind `GEN_SECRET_HOLLOW` (generator version 3): the secret is a hollow in a side wall without a doorway, in its own chamber or the nearest that has one, else in a crate. A step stands before the face, so level shots from the step and the floor break both halves. Compile gives the version to every side-view game with a hub.
+- **Check:** `packages/worldgen/src/side/hub.test.ts` (seeds 1 to 40 of the reconstruction and of tide-knight: no breakable wall in a doorway, the item in the hollow, the step in front; stored games byte for byte as before). The old generator puts 95 of 120 and 29 of 40 walls in a doorway.
+- **Rule:** a generator closes a way only after it has asked which ways are there, and a wall that must be shot is reachable at both heights from where the hero can stand.
+- **Not covered:** the two-tile faces of the `secret` pieces in `side_linear` and `side_vertical` close only their own hollow, but a hero with only a gun still needs a jump shot for the upper half. `checkWorld` still counts any breakable wall as passable: a rule there would change results for stored games.
+
+### #313: a flattened hub put every way's gate before every way out
+
+- **Seen in:** the reconstruction of `derelict-nine` (round F) after the repair step "Simplifying the levels", and `tide-knight`'s village flattened the same way; severity major; area worldgen
+- **Symptom:** the repair meant to make a stuck level easier made one that cannot be finished: the shop's key door, the seal and the wall-jump gate stood in a row before the free way to Hydro Bay.
+- **Root cause:** `packages/worldgen/src/side/linear.ts` built the gates of all forward exits one after another on the ground line and placed the exits after the last one. That is harmless with one way on; a hub has several. A gated `door` object of the spec was built across the line as well, whether or not the player could open it by then. Players coming back from any later region arrived at the far end, behind all the gates: that locked the test player in on the one seed the study's trial change did not solve. A hub had the same fault in small: the door of a gated roof exit stood on the floor of the goal room, before its free doorway (3 of 40 seeds of `base-s1`), and a pillar of the chamber above could fill an exit's shaft.
+- **Fix:** behind `GEN_OWN_GATES` (generator version 3): each gate stands only before its own exit, beside the path; a door that cannot be open by then is a raised room beside the path; the player comes back in front of the exit they took; a hub's gated roof exit carries its gate itself. The porch of such a room is wide enough to stand on, because the verifier's gate probe (`checkGates`) starts the player up to five tiles before the door. Compile gives the version to side-view games with a gated way next to another way, and to those with a locked door that belongs to no exit.
+- **Check:** `packages/worldgen/src/side/linear.test.ts` (one free and two gated exits: the free one is reached with no ability and every gated door shut, the gated ones are not; the two flattened study specs pass `checkWorld`, on seeds 1 to 12 in the test and 1 to 40 when it was made, where the old generator passes none; stored games byte for byte as before); `packages/worldgen/src/side/hub.test.ts` (`base-s1` passes on seeds 1 to 40).
+- **Rule:** a gate guards one way. Before a gate goes across a path, the generator names what lies behind it, and nothing free may be among it; an arrival never lands behind a gate the player has not opened.
+
+### #314: the switch of a sealed door stood on a chest's spot
+
+- **Seen in:** the reconstruction of `derelict-nine` (round F); severity minor; area worldgen
+- **Symptom:** the first press of Interact opened the chest, the second turned the switch on, the third turned it off and the door was sealed again. The test player stopped beside it.
+- **Root cause:** `packages/worldgen/src/side/hub.ts` put the switch at the middle of the chamber, where a lone treasure beat also puts its chest; no placement looked at what already stood there. The host spots of `side/linear.ts` had the same fault: on a narrow platform every spot fell back to the middle (a person and the power switch in the flattened Docking Ring on 24 of 40 seeds, two chests or a chest and a checkpoint in tide-knight's Echo Caves).
+- **Fix:** behind `GEN_OWN_SPOT` (generator version 3): both layouts take the nearest free ground out of reach of every other thing the player uses (`SideKit.nearestOwn` in `side/kit.ts`).
+- **Check:** `packages/worldgen/src/side/hub.test.ts` ("everything the player uses has a spot of its own"): seeds 1 to 40 of the reconstruction, where the old generator puts 15 of 80 seal switches on a chest, and the linear stages of two games.
+- **Rule:** a generator never writes a fixed position for something the player uses; it asks for a free one.
+- **Not covered:** a switch that opens a seal can still be turned off again by a second press; that is a rule of the simulation. A plain linear game gets no generator version, so its host spots stay as they were.
+
+### #292: a bounce pad on the route trapped the test player for good
+
+- **Seen in:** the rebuilt `rooftop-post` and two working games with one pad added, round F; severity major; area verify
+- **Symptom:** "no progress for 90s" with the bot going straight up and down on the pad (six of nine runs), so a good level read as a softlock and the ladder began to cut it. A person holds a direction and is off it.
+- **Root cause:** over no known ledge `SideNav.drive` lets physics settle and holds no direction in the air. That is right for every fall that ends on ground, but a pad throws the player up again on every touch, so the fall never ends. The navigator did not know the pad exists.
+- **Fix:** `leavePad` in `packages/verify/src/dynamic/nav-side.ts`: in the air above a pad, no higher than it throws, the bot tests holding on the way it was going, then the other way, with the sim as the forward model, and keeps the first that lands on known ground without a death or a hazard's return. Every other fall is steered as before, so a game without a pad is played exactly as before. The bot does not plan hops that use a pad: worldgen never needs one.
+- **Check:** `packages/verify/src/dynamic/bounce-pad.test.ts` (a pad in `side_emberwake`'s Pinewood, two world seeds: a softlock before, won now). The nine runs of `docs/study/2026-12-23/data/rooftop-post/repro/pad.ts` have no softlock.
+- **Rule:** an object that moves the player by itself needs an answer in the bot before levels may hold it; "let physics settle" is only an answer where physics settles.
+- **Not covered:** the rebuilt Rooftop Post with loose objects now passes the pad and is stuck further on, in Washline Row, by a loose `moving_platform` laid at floor level: it does so without the pad too, and without that platform all four seeds are won. The bot counts itself as riding the platform while it stands on the floor the platform slides over, and paces between the two.
+
+### #312: the test player did not notice a door it had opened from across the map
+
+- **Seen in:** the offline rebuild of `derelict-nine` (Hollow Orbit), world seeds 2 and 3, round F; severity major; area verify
+- **Symptom:** the bot pressed the right switch, then gave up with "blocked by ability double_jump" on a level that needs no double jump.
+- **Root cause:** two. The side-view route map treats a door whose gate is met as open, but it was drawn again only when a solid cell or the player's abilities changed. The sim moves a door only within about 18 by 12 tiles of the player, so a switch further away changed no cell and the old map stayed. Then the search for a missing ability drew a fresh map for each ability it tried; the fresh map had the door open, a route was found, and the first ability tried got the credit.
+- **Fix:** `SideNav.refresh` also reads the state of every gate in the area (`gateSignature` in `packages/verify/src/dynamic/bot.ts`). `abilityBlockers` in `nav-side.ts` first draws the map with no added ability: if that alone opens a route, nothing is blamed and the map is drawn again.
+- **Check:** `packages/verify/src/dynamic/far-door.test.ts`: the two rebuilt worlds reach Hydro Bay; a map left out of date on purpose is drawn again; a door out of the sim's reach is on the route as soon as its flag is set. The top-view case passes on the old code too: `TopNav` reads the gates while it plans, so it never had the fault.
+- **Rule:** a cached map is keyed on everything it was drawn from; and a search that asks "what would help" first asks whether anything is needed.
+- **Not covered:** in Hydro Bay the bot then stands still on the floor below the Root Warden until the softlock limit, on both seeds. That is one of the stalls the study left unexplained and was not looked into.
+
+### #301: Falls on spikes make the enemies softer and leave the spikes alone
+
+- **Seen in:** pharaoh-tiles, museum-night, round F; severity minor; area verify (balance pass, human layer).
+- **Symptom:** the shipped balance holds `jackal_statue.damage` 0.35 and `night_guard.damage` 0.35, although the bots fell on spikes. The enemies are harmless and the place is as hard as before.
+- **Root cause:** the region record held one number for deaths and one for damage. `balanceRegions` and the region loop of the human stage lowered the damage of every enemy of the place for any fall.
+- **Fix:** `packages/verify/src/dynamic/hurt.ts` splits a place's damage and falls by source from the simulation's `player_hurt` events. Only enemies that dealt the damage are eased. Falls on spikes, into pits and to traps are named in `playtest.region_hard`, `human.region_hard` and the creator's line, and ease nothing.
+- **Check:** `packages/verify/src/dynamic/hurt.test.ts` (every fall on spikes: no number moves; both stored games keep their enemies' numbers; ronin-bridge still eases the enemies that dealt its falls), `packages/pipeline/src/rebalance.test.ts` (a republish keeps the published, softer number).
+- **Rule:** a number is eased for what it caused. A measurement that feeds the balance says what it measured, not only how much.
+- **Not covered:** nothing eases the spikes. Hazard damage is a fixed share of health (`FEEL.hazardDamagePct`) in the simulation and no balance key reaches it; a key would have to be read in `packages/sim/src/player/common.ts` and `packages/sim/src/objects/index.ts`, behind a new simulation version. A hit with source 0 does not say whether it was a tile, a pit or burning; the tile under the player and the status flags decide.
+
+### #86, round F: a shop sells what the game can never pay for
+
+- **Seen in:** ronin-bridge, round F; area verify (world count, shop prices). Related: #86 (round A, the Steel Quill), #115 (open worlds).
+- **Symptom:** the Lacquered Bracer, which the request names, costs 15 coins and Iron Armour 30. The whole game pays 22 coins at most and 13 on average, and the bots reach the boss with 2 to 5.
+- **Root cause:** `countWorld` counted the drops of every enemy as endless, although a killed enemy stays gone in a regional game, so `world.shop_unaffordable` never ran. The warning `human.shop_named` was right, but the human stage may not edit the game and the playtest stage looked at each shop's cheapest item only.
+- **Fix:** `packages/verify/src/dynamic/drops.ts` says which enemies come back, by the simulation's rules, and counts the drops of the others once. A price above the most the world can pay is lowered to the expected income. The playtest stage lowers a good the brief names to what its bots took in before the boss. No drop is raised and no price goes up.
+- **Check:** `packages/verify/src/dynamic/drops.test.ts` (the stored game: at most 22 coins, Iron Armour named; after verification the bracer is within every bot's purse before the boss), `packages/verify/src/dynamic/world.test.ts`, `packages/verify/src/dynamic/human/shops.test.ts`.
+- **Rule:** a source is endless only when the simulation brings it back. "Can it ever be bought" is asked of the most the world can pay, "what should it cost" of what a first play takes in.
+- **Not covered:** the static checks still treat any enemy drop as endless. A good that is neither named in the brief nor beyond the world's money keeps its price.
+
+### #99: the top-view bot cuts the corner of a spike beside a free lane (round F case)
+
+- **Seen in:** `museum-night` (The Lantern Girl), round F: the Grand Galleries and the Lower Vault, stored seed 1025527966; first seen in `hotel-heron`, round A. Severity major at generator version 3, where the room is the only way to the one Red Key Card; area verify.
+- **Symptom:** the bots lose 4 to 5 lives on spikes in the stored game and, built at version 3, never get through: 6 falls in the same room, then "no progress for 90s". The room has free lanes: two clear rows from door to door and clear columns at x 7 to 9 and x 13.
+- **Root cause:** two faults in `packages/verify/src/dynamic/nav-top.ts`. The grid search priced only the cell a step ends on, so a diagonal step past the corner of a spike cost no more than open floor, although the body is 0.7 wide and touches it: the plan went from (13,47) to (12,46) through the corner of the spike at (12,47). And after a hazard had put the player back, the bot kept the old plan for up to 45 ticks and walked from the safe spot straight at a waypoint on the far side of the spikes. The price of 40 for a hazard cell (round A's fix) covers neither. The generator is not at fault here: the lanes are there.
+- **Fix:** a diagonal step beside a hazard cell costs what crossing it costs, and the bot plans again when it stands farther from where it was than a dash could carry it.
+- **Check:** `packages/verify/src/dynamic/hazard-lane.test.ts`: a small spike field with a free lane (4 touches before, 0 after), the same field with the player put back (fails without the second half of the fix), and `museum-night` as stored with all three skills (4 to 5 falls on spikes before, none after).
+- **Rule:** the price of a step counts every cell the body passes over, not only the one it ends on, and a plan is thrown away when the player is moved by something other than their own steps.
+
+### Two block-and-plate rooms in one place: the bot took the first block off its plate again
+
+- **Seen in:** `museum-night`, round F, on world seeds other than the stored one (9 of 21 worlds at generator version 3); no issue of its own; area verify.
+- **Symptom:** the bot solves the first plate, walks to the second room, goes back and pushes the first block off its plate, puts it back, and so on until the time runs out ("blocked by flag grand_galleries_seal_2"). On some worlds it falls 13 to 15 times to the lasers it switches on again.
+- **Root cause:** the plan names the block nearest to the plate (since #170), but `pushStep` in `packages/verify/src/dynamic/push.ts` then took the first push block of the place within 30 tiles of it, which can be the other room's.
+- **Fix:** `pushStep` takes the push block nearest to the one the plan names.
+- **Check:** `packages/verify/src/dynamic/two-plates.test.ts` (`museum-night`, world seed 5: stuck before, won after).
+- **Rule:** the code that carries a step out acts on the very thing the plan named, never on the first of its kind.

@@ -315,3 +315,7 @@ Verification gained one code, `open.source_loop` (an error, `packages/verify/src
 - `verify.ts`: `PlaytestResult.run`. A new note, `verify.runs_skipped`.
 
 **Meaning for stored games.** None plays differently: the defend rules, the room signal and the run worlds are read only for a game compiled at version 3 or carrying `meta.runs`, and no stored game is either. The Milestone 3 build, given such a game, would play run 0's world only, with the old pylons and no choice after a room: a rollback after new games exist is a last resort for this part too.
+
+## Round F: crashes of our own test player (23 December 2026, issue #293)
+
+**Shape: additive.** `verify.ts`: `EngineCrash` and `VerifyReport.crashes?`, present only when a playtest or a verification stage threw. `pipeline.ts`: `BuildRecord.crashes?`. `api.ts`: `JobFailure.kind` may be `"engine"` (the test player or the simulation crashed, so the game was never judged). A site that does not know the kind shows the server's own sentence. No stored game holds any of these.

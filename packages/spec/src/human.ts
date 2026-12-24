@@ -140,6 +140,7 @@ export interface HumanRegionResult {
   /** Falls there per playthrough, averaged over seeds. */
   falls: number;
   verdict: HumanVerdict;
+  hazards?: { spikes?: number; pits?: number; traps?: number };
 }
 
 /** What the difficulty's profile found in one game. Small on purpose: it is stored with the game and charted. */

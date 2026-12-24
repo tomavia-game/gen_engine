@@ -173,3 +173,33 @@ Both runs were made on one machine; the after run is `f-promises-61d9e82.tsv` (2
 | `museum-night`, seed 1025527966 | BROKEN, `choice.option_no_end` | The new static error of issue #306, and a true case: "Keep The Lantern Girl for my family" ends nothing, the last stage waits on the other option's flag and the question is asked again for ever. No playtest is lost (the bots pick the option that wins, as before). The gate repairs nothing; a rebuild of the stored game is mended by `compile/fates.ts`, and a republish check mends the stored spec without a model (`fateFix` in `stages/repair.ts`), which the gate does not run. | Promises |
 
 `ronin-bridge` keeps its line: the choice nobody is shown (#315) is now a failed `has_choice` checklist line, which is not blocking. `text.wrong_direction`, the carrier kind of `text.promise_unkept`, `finale.early` and the wider `text.count_mismatch` are warnings and change no line. The side-quest tracker text of #319 changed no line: no regional bot reads a side quest's line.
+
+## Round F, proving (#292, #312; against `m5-be9f3819.tsv`): 52 unchanged, 0 fixed, 0 broken, 3 new
+
+The change: the side-view bot steers off a bounce pad, and its route map counts a door as open as soon as its gate is met. Both can move how the bot plays a stored regional game; no stored verdict moved. The three new lines are this round's bundles (`museum-night`, `pharaoh-tiles`, `ronin-bridge`), all PASS.
+
+Against `main-before.tsv` the same run lists 17 broken, 1 fixed and 7 changed lines. None is this change's: each has the same verdict and codes in `m5-be9f3819.tsv`, made before it, and is explained in the sections above. The result is not kept as a baseline.
+
+## Round F, proving, worker E (#301 and the pay check of #86; against `m5-be9f3819.tsv`): 52 unchanged, 0 broken, 3 new
+
+The change: only the enemies that dealt a place's falls are eased, enemies that do not come back pay their drops once, and shop prices follow what the world and the bots pay. No verdict and no list of codes of a stored game moved. Against `main-before.tsv` the run shows 17 `BROKEN`, 1 `FIXED` and 7 `CHANGED` lines plus the later rounds' bundles; none is this change's: the 52 lines that `m5-be9f3819.tsv` holds are identical, so every one was there before it. A run of the same base with only the bot's route changes also gives the same 55 lines.
+
+The new lines are round F's bundles:
+
+| Line | Result | Cause | Owner |
+|---|---|---|---|
+| `ronin-bridge`, seed 1356509552 | PASS | New bundle. Its shop is repaired on the way: bracer 15 to 2, Iron Armour 30 to 13, rice ball 5 to 2 (the world pays at most 22 coins, 13 expected; the bots hold 2 to 5 before the boss) | E |
+| `pharaoh-tiles`, seed 637136993 | PASS | New bundle. Its falls are on spikes, so `jackal_statue.damage` stays as written | E |
+| `museum-night`, seed 1025527966 | PASS, `inject.quest_stage` | New bundle. The same code stands on the tree before this change; its falls are on spikes, so `night_guard.damage` stays as written | E |
+
+One more stored game gets another price from verification: `drowned-archive` of 2026-12-14 (Steel Quill 60 to 4).
+
+## Round F, proving, worker G (#99 and the two-plate push; against worker E's run): 54 unchanged, 0 broken, 1 changed
+
+The change: the top-view bot does not cut the corner of a spike beside a free lane, plans again when a hazard has put it back, and pushes the block its plan names. Against `m5-be9f3819.tsv`: 52 unchanged, 0 broken, 3 new, as in the two runs above.
+
+| Line | Before | After | Cause |
+|---|---|---|---|
+| `museum-night`, seed 1025527966 | PASS, `inject.quest_stage` | PASS | Stage 3, played from where it begins, ran out of time on the spikes of the Grand Galleries. The bot now walks the free lane |
+
+The low, mid and high bots also played the 15 stored regional top-view games (the study's bundles and the top level of `smoke-results`) with the old and the new code, 45 runs: 37 won with both, no outcome changed, falls on spikes from 17 to 0. The 17 were `museum-night` (4, 5 and 5) and `pharaoh-tiles` (1 each). The other games play the same.

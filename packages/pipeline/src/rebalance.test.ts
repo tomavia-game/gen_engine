@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { GameBundle, GameSpec } from "@gen/spec";
-import { atCurrentSim, rebalanceBundle, reverify, sameHuman, SIM_CHANGES, simChangesOf } from "./rebalance";
+import { atCurrentSim, neverHarder, rebalanceBundle, reverify, sameHuman, SIM_CHANGES, simChangesOf } from "./rebalance";
 import { SIM_VERSION } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 
@@ -107,4 +107,15 @@ describe("reverify at the current simulation version (named games only)", () => 
     const current = { ...spec, meta: { ...spec.meta, sim: SIM_VERSION } };
     expect(atCurrentSim(current)).toEqual({ spec: current, lines: [] });
   });
+});
+
+describe("an enemy the fresh balance no longer eases (#301)", () => {
+  it("keeps the published, softer number on a republish", async () => {
+    expect(neverHarder({}, { "night_guard.damage": 0.35 }, shipped().spec)).toEqual({ balance: { "night_guard.damage": 0.35 }, kept: ["night_guard.damage"] });
+    const stored = JSON.parse(readFileSync(new URL("../../../docs/study/2026-12-23/data/pharaoh-tiles/bundle.json", import.meta.url), "utf8")) as GameBundle;
+    const out = await rebalanceBundle(stored);
+    expect(out.report.balance["jackal_statue.damage"]).toBeUndefined();
+    expect(out.bundle.balance["jackal_statue.damage"]).toBe(0.35);
+    expect(out.kept).toEqual(["jackal_statue.damage"]);
+  }, 300_000);
 });

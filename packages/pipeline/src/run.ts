@@ -79,6 +79,7 @@ export interface RunDeps {
 }
 
 export interface PipelineDebug {
+  crashes?: Run["crashes"];
   timings: Record<string, number>;
   notes: string[];
   sections: Sections;
@@ -375,7 +376,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     rr = await verifyAndRepair(run, sections);
   } catch (err) {
     // The authored sections go with a failure so the game can be replayed through verification (scripts/replay.ts).
-    if (err instanceof PipelineError) err.detail = { ...err.detail, notes: run.notes, ...(run.referenceCheck ? { references: run.referenceCheck } : {}), text: { ...text, sections: undefined }, sections };
+    if (err instanceof PipelineError) err.detail = { ...err.detail, stage: run.stageStatus?.get("repair") === "running" ? "repair" : "verify", ...(run.crashes?.length ? { crashes: run.crashes } : {}), notes: run.notes, ...(run.referenceCheck ? { references: run.referenceCheck } : {}), text: { ...text, sections: undefined }, sections };
     throw err;
   }
   // Playtests and repairs are over: verify (and repair, when it ran) are done before art and packaging.
@@ -415,6 +416,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   return {
     output,
     debug: {
+      ...(run.crashes?.length ? { crashes: run.crashes } : {}),
       timings: run.timings, notes: run.notes, sections: rr.sections, routing: models.routing(), breakdown: meter.breakdown(),
       repair: { rounds: rr.rounds, degraded: rr.degraded, compileRepairs: rr.compileRepairs, ladder: rr.ladder }, visual,
       text: { issuesBefore: text.issuesBefore, issuesAfter: text.issuesAfter, comprehension: text.comprehension, rewritten: text.rewritten, fallback: text.fallback, ...(text.skipped ? { skipped: text.skipped } : {}) }, worldSlots: fin.worldError ? `unavailable: ${fin.worldError}` : "worldgen",
@@ -485,5 +487,6 @@ export function buildRecordOf(output: PipelineOutput, debug: PipelineDebug): Bui
     notes: debug.notes, timings: debug.timings, totalMs: debug.totalMs, report: output.report,
     repair: debug.repair, breakdown: debug.breakdown, text: debug.text, sections: debug.sections,
     ...(debug.references ? { references: debug.references } : {}),
+    ...(debug.crashes?.length ? { crashes: debug.crashes } : {}),
   };
 }

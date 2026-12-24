@@ -325,6 +325,17 @@ export class Bot {
     return s;
   }
 
+  gateSignature(): string {
+    let s = "";
+    let last: GateRef | undefined;
+    for (const d of this.doorCells().values()) {
+      if (!d.gate || d.gate === last) continue;
+      last = d.gate;
+      s += this.canPassGate(d.gate) ? "o" : "x";
+    }
+    return s;
+  }
+
   /** The navigator's latest verdict on what gates stand in the way of the current task (empty: none). */
   reportBlockers(gates: GateRef[]): void {
     const k = taskKey(this.task);
