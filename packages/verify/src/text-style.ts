@@ -234,7 +234,9 @@ function lineIssues(spec: Spec, lines: readonly KindedText[], names: readonly st
   said.forEach((l, i) => { if (l.kind !== "boss" && tipShares(spec, l.text)) flag("text.tip_shares", [i], "puts a tip about an enemy behind something else.", "Keep the tip and nothing else, in this person's own manner, or keep the other part and drop the tip."); });
   for (const l of callsToStep(spec, said.filter((x) => x.kind === "call"))) out.push({ code: "text.recites", path: l.path, message: `"${l.text}" calls the player to the next step, which the tracker already shows.`, hint: "Give news: something that has just happened to somebody. Without news there is no call." });
   for (const b of vaguePhaseBanners(spec)) out.push({ code: "text.phase_banner", path: b.path, message: `The banner "${b.text}" does not say what to do.`, hint: "Start with the verb: what the player hits, breaks or gets away from in this phase." });
-  for (const c of wrongCounts(spec)) out.push({ code: "text.count_mismatch", path: c.path, message: `"${c.text}" says "${c.said}", but the step asks for ${c.asked}.`, hint: `Say ${c.asked}, or leave the number out.` });
+  for (const c of wrongCounts(spec)) out.push({ code: "text.count_mismatch", path: c.path, ...(/^an?$/i.test(c.said)
+    ? { message: `"${c.text}" puts "${c.said}" before a name in the plural.`, hint: "Use the name for one of them, or leave the article out." }
+    : { message: `"${c.text}" says "${c.said}", but the step asks for ${c.asked}.`, hint: `Say ${c.asked}, or leave the number out.` }) });
   const labels = [...spec.items.map((it, i) => ({ path: `items[${i}].desc`, name: it.name, text: it.desc })), ...spec.upgrades.map((u, i) => ({ path: `upgrades[${i}].desc`, name: u.name, text: u.desc }))];
   for (const l of labels) {
     if (restatesName(l.name, l.text)) out.push({ code: "text.restates", path: l.path, message: `"${l.text}" only says the name "${l.name}" again.`, hint: "Say something the name does not, or leave it empty." });

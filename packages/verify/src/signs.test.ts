@@ -88,7 +88,7 @@ describe("signs of machine writing", () => {
     expect(signsIn(text, { spoken: false }).map((h) => h.sign)).toContain("mood");
   });
 
-  it.each(["The mill gate is open.", "Get off the painted line", "Do not park on the ice. They tow.", "Looters will be shot by the baker.", "Slide down a wall, then jump to kick away from it."])("%s sets none", (text) => {
+  it.each(["The mill gate is open.", "Get off the painted line", "Do not park on the ice. They tow.", "Looters will be shot by the baker.", "Slide down a wall, then jump to kick away from it.", "Stay off the road when something is coming.", "Every judge scores every item. Every score is kept with the mean and the spread."])("%s sets none", (text) => {
     expect(signsIn(text, { spoken: false }).map((h) => h.sign)).not.toContain("mood");
   });
 
