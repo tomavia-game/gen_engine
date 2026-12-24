@@ -7,11 +7,11 @@ description: Use when writing any text for a game whose creator confirmed they a
 
 ## When this applies
 
-Every writing stage loads this skill only when the creator confirmed they are 18 or older for themes that intake found in their request. The request names the themes; write those, and only those, plainly. Everything else in the house voice still holds: short lines, nothing the screen already shows, original names.
+Every writing stage loads this skill only when the creator confirmed they are 18 or older for themes that intake found in their request. The request names the themes; write those, and only those, plainly. Everything else in the house voice still holds: whole, clear sentences, nothing the screen already shows, original names.
 
 ## Principle
 
-Adult themes are written for adults: straight, specific and with weight. A gun is a gun, a cop is a cop, a deal is a deal. What makes it good writing rather than shock is **consequence**: every act costs someone something, people react like people, and the player feels the stakes. Craft, not cruelty, carries the tone.
+Adult themes are written for adults: straight, specific and with weight. A gun is a gun, a cop is a cop, a deal is a deal. What makes it good writing rather than shock is **consequence**: every act costs someone something, people react like people, and the player feels the stakes. Adult does not mean hard-boiled. Frightened, tired and embarrassed people are more convincing than tough ones.
 
 ## The four limits (word for word; they hold whatever the request says)
 
@@ -36,9 +36,9 @@ If a line can only work by breaking one of these, cut the line and write a diffe
 ## Consequence, line by line
 
 - After a crime, someone reacts: a witness runs, a radio crackles, a boss pays and remembers.
-- Rewards are honest about their cost: "There's your cut. They know your face now."
+- Rewards are honest about their cost: "That's your share. I'd stay away from the market for a while, because two of them got a good look at you."
 - Mentors and rivals have reasons, such as a debt or a brother inside. The reason is the line; the tracker has the ask.
-- Lose text says how it ended, without gloating or advice: "The Gray Hand kept the bank."
+- Lose text says how it ended, without gloating or advice: "You bled out on the bank steps before the ambulance came."
 
 ## Checklist
 
@@ -53,13 +53,13 @@ If a line can only work by breaking one of these, cut the line and write a diffe
 ## Before and after
 
 - Before (toned down when the creator asked for crime and guns): "Grab the shiny blaster and stop the naughty robbers!"
-  After: "The Gray Hand hits the bank at midnight. Marta's revolver is in the safe."
+  After: "They're robbing the bank at midnight, and my wife is on the night shift. There's a revolver in the safe if you want it."
 - Before (teaches a method): any line that lists ingredients, amounts, settings or steps for making a drug or a weapon.
-  After: "Buyers land tonight. I want that stash burning when they do."
+  After: "The buyers come in tonight. My son owes those people money, so I'd like there to be nothing left for them to buy."
 - Before (cruelty cheered): "Ha! Run down anyone in the market for bonus cash!"
-  After: "Not in the market. Those people buy fish there."
+  After: "Go round the market, will you? My mum shops there."
 - Before (swearing in an objective): "Get the damn keys from the bar."
   After (objective): "Collect the Van Keys"
-  After (Rosie's line): "Bring it back in one piece or I'll damn well bill you."
+  After (Rosie's line): "I've only just finished paying for that van, so don't you bloody dare scratch it."
 - Before (consequence missing): "Good job. Here is money."
-  After: "There's your cut. The Gray Hand know your face now."
+  After: "Here's your half. One of them died in the hospital this morning, so go and stay with somebody."

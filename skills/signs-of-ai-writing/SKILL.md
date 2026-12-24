@@ -19,6 +19,7 @@ Banning words is not the cure. A model told to avoid these signs falls into the 
 - Missing little words. "Stable's yours." "Coach carries a strongbox."
 - An order and its result jammed together. "Get seen, Sam pays." "Skip a checkpoint, no pay."
 - Everybody in the game is equally hard-boiled, equally clever, and in the same hurry.
+- A small domestic grumble in every line, off to one side of the story. "Somebody left the feed scoop out in the rain again." "He borrowed the twine off me and never brought it back." One of these is charming. Twenty of them are a machine being quirky, and the player still does not know what is going on.
 
 Do not write like that either. People use "the" and "my". They say "because", "so", "but", "if" and "I think". They say very, a bit, probably and about. A line of fifteen plain words beats two of four.
 
@@ -51,7 +52,7 @@ Words to be suspicious of, because machines use them far more than people do: ad
 
 ## What to do instead
 
-1. **Have a fact.** Before you write a line, know one thing about the speaker that nobody would guess: he repairs accordions, she is allergic to the horses, the shop was a bank and still has the vault. Use a different one in each conversation. If you have no fact, you probably do not need the line.
+1. **Talk about the matter in hand.** Before you write a line, know what has happened between this person and the story: what was done, when, by whom, and what it cost them. Say that. The particular detail belongs inside it: the sum he was cheated of, the day they came for the horse, what the letter said. If the line would still work with the story taken out, it is an aside, and a whole game has room for two or three of those.
 2. **Give real amounts and names.** Forty dollars, last Tuesday, my cousin in the ice house, the green door. Only things that do not contradict what the player can see, and never a rule the game does not have.
 3. **Write whole sentences** and let most of them be ordinary. Nobody notices a plain line. They notice the third clever one.
 4. **Answer what was said.** In a conversation the second line replies to the first.
@@ -71,7 +72,7 @@ Words to be suspicious of, because machines use them far more than people do: ad
 Read the line out loud to someone who has not seen the game. Three questions:
 
 1. Would they know what you meant, first time?
-2. Could the line sit in another game without a change? If yes, it needs a fact or it needs to go.
+2. Does it tell them something about this story that they did not know? If not, it needs a fact or it needs to go.
 3. Would a tired, sensible person really say it, to that player, at that moment?
 
 If any answer is wrong, do not trim the line. Write a new one, or leave the slot empty.
