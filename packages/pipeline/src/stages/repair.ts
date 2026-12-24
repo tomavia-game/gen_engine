@@ -410,11 +410,11 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     if (plain.changes.length) {
       await run.progress("repair", "running", 92, { note: "Trying the standard handling" });
       const w = await verifyFull(run, plain.spec, ladder, "handling");
-      ladder.fixes.push(`handling: ${verdict(w.report).pass ? plain.changes.join("; ") : "the game fails with the standard handling too, so it keeps its model"}`);
       if (verdict(w.report).pass) {
         v = w;
         done = true;
         ladder.steps.push("handling");
+        ladder.fixes.push(`handling: ${plain.changes.join("; ")}`);
         ladder.cut.push(...plain.changes);
         ladder.path = "simplified";
       }
