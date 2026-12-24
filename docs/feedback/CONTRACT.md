@@ -325,3 +325,15 @@ Verification gained one code, `open.source_loop` (an error, `packages/verify/src
 **Something to make (#321, additive).** `spec.ts`: the checklist check `makes_item`; its `ref` is a verb and a thing ("cook ramen bowl"). The brief's authoring schema does not offer it, code adds it. No stored game holds the check and none plays differently; what parses a spec on an older build refuses a game that holds it, as with `fact_per_region`.
 
 **Something to read (#336, additive).** `spec.ts`: the checklist check `text_per_item`; its `ref` is the thing that is read ("crew log"). The brief's authoring schema does not offer it, code adds it. No stored game holds the check and none plays differently; an older build that parses a spec refuses a game that holds it.
+
+**A used altar in the guide (#346, additive).** `spec.ts`: `SIM_ALTAR_AGAIN` (4), one more rule of simulation version 4. A stored game at an older version keeps the guide it was proved with.
+
+**An altar a stage asks for again (#39, additive).** `spec.ts`: `SIM_ACTIVATE_FRESH` (4). In an open world an `activate` stage on an altar counts from its own start, and a used altar can be used again while a stage asks for it. A game stored at version 3 or lower plays as before.
+
+## Round F: a giver's openings and the ending a choice picks (24 December 2026, issues #138 and #40)
+
+**Shape: nothing in `@gen/spec` changed.** `OPEN_CAPS.starts` in `packages/pipeline/src/compile/compile.ts`, the number of conditional openings compile keeps per conversation, went from 6 to 40 and now holds for regional games too (they had 4). No stored record holds the number, and the spec sets no limit on `Dialogue.starts`, so an older player reads a new game's conversations. A stored game changes only when it is edited: openings compile added itself are no longer cut again on the way.
+
+Verification gained the error `open.ending_overridden`. Stored games may have it (`STORED_SETTLES` in `packages/pipeline/src/stages/repair.ts`): an edit or a republish check removes the `set_ending`, and the creator reads "The choice you make in the story now decides which ending you see." Until then a stored game plays as before; the simulation did not change.
+
+**Switches that stay on, and foes already beaten (additive).** `spec.ts`: `SIM_SWITCH_STAYS` and `SIM_DEFEAT_LEFT` (both 4), two more rules of simulation version 4, regional games only. A stored game at an older version plays as it was proved.

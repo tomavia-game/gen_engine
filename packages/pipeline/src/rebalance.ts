@@ -27,7 +27,7 @@
  * stored `<boss>.hp|damage` is not measured twice: the fresh numbers are unbiased, the
  * bias goes back on after, and a second re-balance gives the same balance.
  */
-import { parseSpec, SIM_BOSS_BODY, SIM_BOSS_ROOM, SIM_DEFEND, SIM_DRIVE_FLOOR, SIM_ESCAPE_ALIVE, SIM_GUARD_VIEW, SIM_GUIDE_REACH, SIM_PLATE_BLOCK, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
+import { parseSpec, SIM_ACTIVATE_FRESH, SIM_ALTAR_AGAIN, SIM_BOSS_BODY, SIM_BOSS_ROOM, SIM_DEFEAT_LEFT, SIM_DEFEND, SIM_DRIVE_FLOOR, SIM_ESCAPE_ALIVE, SIM_GUARD_VIEW, SIM_GUIDE_REACH, SIM_PLATE_BLOCK, SIM_SWITCH_STAYS, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
 import { runVerify } from "./adapters/verify";
 import { playCalibration } from "./calibration";
 import { budgetOf } from "./util/budget";
@@ -259,6 +259,13 @@ const bossOnFloors = (spec: GameSpec): boolean => spec.regions.some((r) => !!r.b
 const hasDefendStep = (spec: GameSpec): boolean => spec.quests.some((q) => q.stages.some((st) => st.objective.type === "defend"));
 
 const hasPushBlock = (spec: GameSpec): boolean => spec.objects.some((o) => o.type === "push_block") || (!spec.open && spec.meta.view === "top" && spec.regions.some((r) => r.beats.some((b) => b.beat === "puzzle")));
+const altarTakesTwice = (spec: GameSpec): boolean => spec.objects.some((o) => o.type === "altar" && spec.quests.flatMap((q) => q.stages).filter((st) => st.objective.type === "deliver" && st.objective.to === o.id).length > 1);
+const usesAltar = (spec: GameSpec): boolean => {
+  const altars = new Set(["altar", ...spec.objects.filter((o) => o.type === "altar").map((o) => o.id)]);
+  return !!spec.open && spec.quests.some((q) => q.stages.some((st) => st.objective.type === "activate" && altars.has(st.objective.ref)));
+};
+const hasSwitchDoors = (spec: GameSpec): boolean => !spec.open && spec.regions.some((r) => r.layout === "side_hub" || r.beats.some((b) => b.beat === "puzzle" || b.beat === "key_door"));
+const huntsFoes = (spec: GameSpec): boolean => !spec.open && spec.quests.some((q) => q.stages.some((st) => st.objective.type === "defeat" && spec.enemies.some((e) => e.id === st.objective.ref)));
 const hasLooseItems = (spec: GameSpec): boolean => !spec.open && spec.quests.some((q) => q.stages.some((st) => st.objective.type === "collect"));
 
 /**
@@ -276,6 +283,10 @@ export const SIM_CHANGES: SimChange[] = [
   { v: SIM_PLATE_BLOCK, for: hasPushBlock, line: "When a block has to hold a pressure plate, the marker is on the block until it lies on the plate, and the step says which way to push it." },
   { v: SIM_GUIDE_REACH, for: hasLooseItems, line: "The marker no longer points at an item walled in by blocks you cannot break: it shows the nearest one you can get." },
   { v: SIM_BOSS_ROOM, for: bossOnFloors, line: "A boss with a room of its own now wakes when you walk into that room, not when you pass above or below it." },
+  { v: SIM_ALTAR_AGAIN, for: altarTakesTwice, line: "When a later step brings more to an altar you have already used, the marker and the step now point at it." },
+  { v: SIM_ACTIVATE_FRESH, for: usesAltar, line: "A step that asks you to use something you have used before is now a step you play: use it again." },
+  { v: SIM_SWITCH_STAYS, for: hasSwitchDoors, line: "A switch that opened a door stays on: a second press or a stray shot no longer shuts the door again." },
+  { v: SIM_DEFEAT_LEFT, for: huntsFoes, line: "A step that asks you to defeat more of a foe than are left now counts the ones you beat before it." },
 ];
 
 /** The lines of one version, for a report or a test. */

@@ -282,7 +282,7 @@ export function autoBalance(spec: GameSpec, world: BuiltWorld, seed: number, hin
     // failed because balance then made a fight harder. A confirming run lost at a boss steps back what balance raised.
     if (main.run.result.outcome === "won" && recheck.result.outcome !== "won") {
       const back = stepBack(spec, recheck, start, balance, confirm);
-      // Undefined: back at the main run's own numbers, and the main run (already in the report) is the confirmation.
+      // Undefined: nothing is harder than in the main run (already in the report), which is the confirmation.
       recheck = back.run;
       for (const bb of bosses) {
         bb.hp = balance[`${bb.ref}.hp`] ?? start[`${bb.ref}.hp`] ?? 1;
@@ -336,9 +336,8 @@ export function fightKeys(spec: GameSpec, ref: string): (k: string) => boolean {
  * 1. Every key balance RAISED that shapes a boss the confirming run lost to (fightKeys) goes back to the number the
  *    main run won with. Easing is kept: it only helps.
  * 2. Still lost: every raised key goes back (a harder region before the boss can cost the health the fight needs).
- * 3. Still lost: the whole balance goes back to the main run's numbers. That is the game the bot won as written, and
- *    the main run (same seed, same numbers: the simulation is deterministic) is its confirmation; nothing is replayed
- *    and the result has no run.
+ * 3. Still lost: nothing raised is left. What was eased stays (#334): the main run won with harder numbers, so it
+ *    confirms the easier ones too. The result has no run.
  *
  * So balance never ships `balance.failed` for a game the bot won with the numbers it was played with. `balance` is
  * edited in place; the result's run confirms the numbers left in it (none: the main run does).
@@ -373,11 +372,9 @@ export function stepBack(spec: GameSpec, lost: PlaytestRun, start: Record<string
     run = confirm();
     if (run.result.outcome === "won") return { run, note: `The mid-skill bot lost after ${by} made the game harder, though it won it as played; ${steps.join("; ")} and won again.` };
   }
-  // 3. Back to the numbers the main run won with.
-  const all = movedKeys(start, balance);
-  restore(all);
-  steps.push(`set ${say(all)} back`);
-  return { note: `The mid-skill bot did not finish with the numbers of ${by}, though it won the game as played; ${steps.join("; ")}: the game ships at the numbers it was won with.` };
+  const kept = movedKeys(start, balance);
+  const back = steps.length ? `${steps.join("; ")}` : "nothing was made harder, so nothing is taken back";
+  return { note: `The mid-skill bot did not finish with the numbers of ${by}, though it won the game as played at harder ones; ${back}${kept.length ? `. What was made easier stays: ${kept.map((k) => `${k} x${balance[k] ?? 1}`).join(", ")}` : ""}.` };
 }
 
 export const balanceStage: VerifyStage = {

@@ -77,6 +77,11 @@ const cases: Case[] = [
     want: [{ code: "open.faction_shared_member", path: "factions[2].members[4]" }],
   },
   {
+    name: "cast: a story stage asks the player to beat the law's own officers (#332)", fixture: S,
+    mutate: (s) => { quest(s, "m1_wheels").stages[0]!.objective = { type: "defeat", ref: "watch_heavy", to: "", n: 2 }; },
+    want: [{ code: "open.law_foe", path: "quests[0].stages[0]", message: /watch_heavy, a member of the law \(harbor_watch\)/ }],
+  },
+  {
     // Issue #212: the courier city's Coil Yards had waves, so every building in it (the hide from the law
     // included) started five waves of its enemies, the law's officers among them.
     name: "districts: a district with waves", fixture: S,

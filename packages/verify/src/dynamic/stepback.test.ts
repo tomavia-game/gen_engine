@@ -43,16 +43,25 @@ describe("the balancer's step-back", () => {
     expect(back.note).toContain("brass_owl.hp x1");
   });
 
-  it("then every raise, then the numbers the main run won with, and never replays more than twice", () => {
+  it("then every raise, keeps what was eased, and never replays more than twice", () => {
     const start = { "brass_owl.damage": 0.5 };
     const balance: Record<string, number> = { "tick_beetle.damage": 1.25, "brass_owl.damage": 0.8, "bolt_turret.damage": 0.7 };
     let calls = 0;
     const back = stepBack(spec, run("lost", "brass_owl"), start, balance, () => (calls++, run("lost", "brass_owl")));
     expect(calls).toBe(2);
-    // Back at the main run's own numbers: the main run is the confirmation (no run returned).
-    expect(balance).toEqual({ "brass_owl.damage": 0.5 });
+    expect(balance).toEqual({ "brass_owl.damage": 0.5, "bolt_turret.damage": 0.7 });
     expect(back.run).toBeUndefined();
-    expect(back.note).toContain("ships at the numbers it was won with");
+    expect(back.note).toContain("What was made easier stays: bolt_turret.damage x0.7");
+  });
+
+  it("takes no easing back when nothing was raised, and replays nothing (#334)", () => {
+    const eased = { "brass_owl.hp": 0.4, "brass_owl.damage": 0.15 };
+    const balance: Record<string, number> = { ...eased };
+    let calls = 0;
+    const back = stepBack(spec, run("softlock"), {}, balance, () => (calls++, run("won")));
+    expect(balance).toEqual(eased);
+    expect(calls).toBe(0);
+    expect(back.note).toContain("nothing was made harder");
   });
 
   it("does not replay the main run's own numbers", () => {

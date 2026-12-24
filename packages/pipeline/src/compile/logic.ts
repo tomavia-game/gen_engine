@@ -80,6 +80,10 @@ export const newTables = (): Tables => ({
 type RefKind = keyof Tables | "flag" | "var" | "ability" | "mood" | "weather" | "lighting" | "none" | "any_enemy" | "enemy_or_boss" | "region_or_landmark" | "npc_or_object"
   | "tool_kind" | "vehicle_kind" | "vehicle_or_kind" | "vehicle_or_enemy" | "crime" | "landmark_or_object" | "object_or_vehicle" | "world_event" | "discover" | "landmark_or_discover";
 
+function eitherOf(first: IdTable, second: IdTable, r: string): string {
+  return first.exact(r) || second.exact(r) || first.resolve(r, undefined, 0.6) || second.resolve(r) || first.resolve(r);
+}
+
 /** Resolve a ref of a given kind; "" when it cannot be resolved. Free names (flags, vars) are slugged. */
 export function resolveRef(kind: RefKind, ref: unknown, ctx: Ctx): string {
   const r = str(ref).trim();
@@ -100,11 +104,11 @@ export function resolveRef(kind: RefKind, ref: unknown, ctx: Ctx): string {
     case "any_enemy":
       return r ? ctx.t.enemy.resolve(r) : "";
     case "enemy_or_boss":
-      return ctx.t.enemy.resolve(r, undefined, 0.6) || ctx.t.boss.resolve(r) || ctx.t.enemy.resolve(r);
+      return eitherOf(ctx.t.enemy, ctx.t.boss, r);
     case "region_or_landmark":
-      return ctx.t.region.resolve(r, undefined, 0.6) || ctx.t.landmark.resolve(r) || ctx.t.region.resolve(r);
+      return eitherOf(ctx.t.region, ctx.t.landmark, r);
     case "npc_or_object":
-      return ctx.t.npc.resolve(r, undefined, 0.6) || ctx.t.object.resolve(r) || ctx.t.npc.resolve(r);
+      return eitherOf(ctx.t.npc, ctx.t.object, r);
     // Open-world references.
     case "tool_kind":
       return pickKey(ids(TOOL_KINDS), r);
@@ -113,7 +117,7 @@ export function resolveRef(kind: RefKind, ref: unknown, ctx: Ctx): string {
     case "vehicle_or_kind":
       return ctx.t.vehicle.resolve(r, undefined, 0.6) || pickKey(ids(VEHICLE_KINDS), r) || ctx.t.vehicle.resolve(r);
     case "vehicle_or_enemy":
-      return ctx.t.vehicle.resolve(r, undefined, 0.6) || ctx.t.enemy.resolve(r, undefined, 0.6) || ctx.t.vehicle.resolve(r) || ctx.t.enemy.resolve(r);
+      return ctx.t.vehicle.exact(r) || ctx.t.enemy.exact(r) || ctx.t.vehicle.resolve(r, undefined, 0.6) || ctx.t.enemy.resolve(r, undefined, 0.6) || ctx.t.vehicle.resolve(r) || ctx.t.enemy.resolve(r);
     case "crime":
       return pickKey([...CRIMES], r);
     case "world_event":
@@ -129,7 +133,7 @@ export function resolveRef(kind: RefKind, ref: unknown, ctx: Ctx): string {
       // The discovered trigger: a landmark by id, else a point-of-interest kind or "secret".
       return ctx.t.landmark.has(r) ? r : resolveRef("discover", r, ctx);
     case "landmark_or_object":
-      return ctx.t.landmark.resolve(r, undefined, 0.6) || ctx.t.object.resolve(r) || ctx.t.landmark.resolve(r);
+      return eitherOf(ctx.t.landmark, ctx.t.object, r);
     case "object_or_vehicle": {
       // destroy: an object id, a vehicle id, or a prefix shared by several object ids.
       if (!r) return "";

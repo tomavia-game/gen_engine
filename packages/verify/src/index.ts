@@ -18,7 +18,7 @@ export { calibrate, fromTelemetry, hasPlayData, calibrationShift, paceFactor, ty
 export { CODES, type IssueCode } from "./codes";
 export { runPromiseSentences, draftPromiseSentences, draftTruth, upgradeNoun, offersAfterBoss, offersAfterRoom } from "./loop-promises";
 export { itemRead, unspentCurrency, unusedItems } from "./uses";
-export { unguarded } from "./waves";
+export { unguarded, waveGifts } from "./waves";
 export { placePhrases, unknownPlaces, sentencesNamingUnknownPlaces } from "./places";
 export { stageChoices, idleChoices, spoilingLabels, winningQuests, LABEL_SPOILER, type StageChoice, type ChoiceOptionInfo } from "./choices";
 export { choiceKind, finalChoices, sharedChoiceFlag, type ChoiceKind, type FinalChoice, type OptionEnd } from "./choice-ends";
@@ -28,10 +28,11 @@ export {
   TIC, collectRegions, OBJECTIVE_VERBS, canJump, saysJump, xpPromiseSentences, XP_PROMISE, accusingSentences, holdsAccusation, maskNames, DODGE_CONTEXT, CROSSING, bannerSentences, signRepeatsBanner, doubleToasts, selfNamedSentences, foeDirections, isFoe, PLAIN_LIMITS, namedEntities, goneNames, namesPhrase, readableText, staleNameIssues, type NamedEntity, type TextString, type Target, type QuestStep, type PlainIssue, type PlainCode,
 } from "./text";
 export { FACT_CHECK, FACT_RULE, factLines, factRegion, isFactRule, promisesFacts, regionsWithoutFact } from "./facts";
-export { evaluateChecklist, evaluateItem, obtainableAbilities, type ChecklistResult } from "./checklist";
+export { evaluateChecklist, evaluateItem, itemKindCount, objectiveCount, obtainableAbilities, wavesOf, type ChecklistResult } from "./checklist";
 export { itemOpensOrCounts } from "./gatewords";
 export { afterWin, startAfterWin, type AfterWin } from "./afterwin";
 export { reach, choiceNodes, type Reach } from "./opened";
+export { storyFoes, type StoryFoe } from "./open/cast";
 export { flagUses, type FlagUse } from "./dialogue";
 export { READ_CHECK, READ_MIN, givenByHand, isReadRule, namesReadable, promisesReading, readItem, readRuleId, readableCopies, readableItems, readings, singularWord } from "./reading";
 export { ANIMAL_CHECK, absentAnimals, animalRef, animalsIn, animalsOfRef, creatureIs, isAnimal, promisedAnimals, type NamedAnimal } from "./animals";
@@ -44,6 +45,7 @@ export {
   type Condition, type ConditionHit, type CountHit, type StrayHit, type RepeatedCraft,
 } from "./promises";
 export { livingSpec } from "./living";
+export { forEachActionList } from "./view";
 export { directionHits, directionMessage, hasDirections, playedSeeds, type DirectionHit } from "./directions";
 export { doubledGifts, paidBy, payPlace, repeatedHandouts, type Gift, type Handout } from "./gifts";
 export { finaleEarly, finaleUse, type FinaleUse } from "./finale";
@@ -60,7 +62,7 @@ export {
   openingDistricts, sealedDistricts, dropUnkeptOpenings, unkeptOpenings, type UnkeptOpening,
   finaleSeal, finaleRegion, idleKeys, type FinaleSeal, winDisagrees,
   earlyKeys, type EarlyKey, strayPlaces, type PlaceHit,
-  unreachableEndings, metChoiceNodes, choiceSetters, type EndingReach, type ChoiceSite,
+  forcedEndings, unreachableEndings, metChoiceNodes, choiceSetters, type EndingReach, type ForcedEnding, type ChoiceSite,
   skippedTiers, type SkippedTier, givenAt, reachAt, questsBefore, sourceLoops, MAX_HANDED, unmineableStages, stageBlocks, byHand, type UnmineableStage, type HeldSpec, type StoryPoint, type SourceLoop,
   type MissionPlan, type MissionStart, type SupplyRow, type LimitHit, type OpenNotes, type ConsistencyFinding, type SpecFix,
 } from "./open";

@@ -77,6 +77,10 @@ To add a version: raise `GEN_VERSION`, add a named constant for the feature, rea
 | 4 | `SIM_PLATE_BLOCK` | When a block has to hold a pressure plate, the guide marks the block, says which way to push it, and stays on that step until the block lies on the plate; the player's own weight does not count (#181) | `packages/sim/src/guide/places.ts` (`blockFor`, `loose`), `guide/plan.ts` (`holdPlate`) |
 | 4 | `SIM_GUIDE_REACH` | In a regional game the guide marks only a copy of an item the player can get to now, with blocks as walls for a hero who cannot break them; otherwise the nearest other source (#299) | `packages/sim/src/guide/reach.ts`, `guide/plan.ts` (`copies`) |
 | 4 | `SIM_BOSS_ROOM` | A side-view boss that has a room wakes when the player enters it, not at a distance through a floor or a wall | `packages/sim/src/boss/machine.ts` (the dormant state) |
+| 4 | `SIM_ALTAR_AGAIN` | The guide still points at an altar that was used once while an active quest wants more delivered to it, as the altar itself always allowed (#346) | `packages/sim/src/guide/places.ts` (`takesMore`) |
+| 4 | `SIM_ACTIVATE_FRESH` | In an open world a stage that names an altar counts from its own start, and an altar already used can be used again while a stage asks for it, taking no item (#39). |
+| 4 | `SIM_SWITCH_STAYS` | In a regional game a switch the generator placed to open a door stays on while its flag is set: a second press or a shot does nothing. A switch written in the spec, or counted by an `activate` stage, still turns off | `packages/sim/src/objects/index.ts` (`staysOn`) |
+| 4 | `SIM_DEFEAT_LEFT` | In a regional game a `defeat` stage that asks for more of a foe than are left, with none still to come, counts the ones beaten before it | `packages/sim/src/logic/foes-left.ts`, read by `logic/quests.ts` |
 
 `SIM_VERSION` is the newest number. Who writes the field:
 
