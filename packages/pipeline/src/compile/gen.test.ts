@@ -2,13 +2,13 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GEN_ARENA_PYLONS, GEN_ONE_COPY, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_SECRET_HOLLOW, parseSpec, type GameSpec } from "@gen/spec";
+import { GEN_ARENA_PYLONS, GEN_ONE_COPY, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_PUZZLE_OUTSIDE, GEN_SECRET_HOLLOW, parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { compile } from "./compile";
 import { decompile } from "./decompile";
 import { build } from "../stages/repair";
 import { rebuildGate, sectionsOf } from "../revise/run";
-import { hasDefendedArenaPylon, hasGatedChoice, hasTopViewPeople, settleGenVersion } from "./gen";
+import { hasDefendedArenaPylon, hasGatedChoice, hasOutdoorPuzzle, hasTopViewPeople, settleGenVersion } from "./gen";
 
 const recompile = (spec: GameSpec) => {
   const d = decompile(spec);
@@ -48,6 +48,20 @@ describe("generator version (meta.gen)", () => {
     empty.npcs = [];
     settleGenVersion(empty, true);
     expect(empty.meta.gen).toBeUndefined();
+  });
+
+  it("a new top view with a puzzle outside a dungeon gets GEN_PUZZLE_OUTSIDE, people or not (#326)", () => {
+    const s = structuredClone(FIXTURES.top_lanternfox!);
+    s.npcs = [];
+    expect(hasOutdoorPuzzle(s)).toBe(false);
+    const r = s.regions.find((x) => x.layout === "top_overworld" || x.layout === "top_town")!;
+    r.beats.splice(1, 0, { beat: "puzzle", ref: "" });
+    expect(hasOutdoorPuzzle(s)).toBe(true);
+    const old = structuredClone(s);
+    settleGenVersion(old);
+    expect(old.meta.gen).toBeUndefined();
+    settleGenVersion(s, true);
+    expect(s.meta.gen).toBe(GEN_PUZZLE_OUTSIDE);
   });
 
   it("a rebuild of a stored top view keeps its version, also when the edit adds its first person or removes the last", async () => {

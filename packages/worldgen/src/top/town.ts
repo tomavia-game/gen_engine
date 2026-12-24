@@ -15,6 +15,7 @@ import { exitGateFor } from "../side/linear";
 import { roomBeat } from "./beats";
 import { decorateTop, landmarkTop } from "./decor";
 import { TopKit, type Rect } from "./kit";
+import { buildPens, crossesPlot, onPlot, reservePlots, wantsPen } from "./pen";
 import { MOST_OF_BODY, decorPicture, hiddenShare, landmarkPicture, peopleSeen, picturesOf } from "./people";
 
 interface Lot extends Rect {
@@ -70,7 +71,9 @@ export function buildTopTown(ctx: LayoutCtx): Area {
 
   // Lots along every street and lane, houses shoulder to shoulder.
   const lots: Lot[] = [];
+  const plots = reservePlots(kit, streets);
   const taken = (r: Rect) => {
+    if (onPlot(plots, r)) return true;
     for (let y = r.y - 1; y < r.y + r.h + 1; y++)
       for (let x = r.x - 1; x < r.x + r.w + 1; x++) {
         if (x < 4 || y < 4 || x >= W - 4 || y >= H - 4) return true;
@@ -238,12 +241,17 @@ export function buildTopTown(ctx: LayoutCtx): Area {
       kit.zone({ ...sq, beat: bt, mood: "calm" });
       continue;
     }
+    if (bt === "puzzle" && wantsPen(kit)) {
+      const plot = plots[kit.pens.length] ?? sq;
+      kit.pens.push({ x: plot.x + plot.w / 2, y: plot.y + plot.h / 2, index: Math.floor(m.index) });
+      continue;
+    }
     // Anything else gets an open corner of town.
     // Corners never overlap, so one beat cannot bury another.
     let corner: Rect = { x: 6, y: 8, w: 12, h: 10 };
-    for (let t = 0; t < 12; t++) {
+    for (let t = 0; t < (plots.length ? 60 : 12); t++) {
       corner = { x: rng.pick([6, W - 18]), y: rng.int(8, H - 18), w: 12, h: 10 };
-      if (!corners.some((c) => c.x === corner.x && Math.abs(c.y - corner.y) < 11)) break;
+      if (!onPlot(plots, corner) && !crossesPlot(plots, corner, { x: mainX(crossY), y: crossY + 1 }) && !corners.some((c) => c.x === corner.x && Math.abs(c.y - corner.y) < 11)) break;
     }
     corners.push(corner);
     kit.carveRect({ x: corner.x + 1, y: corner.y + 1, w: corner.w - 2, h: corner.h - 2 });
@@ -282,6 +290,7 @@ export function buildTopTown(ctx: LayoutCtx): Area {
   b.waypoint(cx, cy);
   b.waypoint(mainX(2) + 0.5, 2.5);
   kit.zone({ x: 4, y: 4, w: W - 8, h: H - 8, beat: "town", mood: "calm" });
+  buildPens(kit, arrive);
   decorateTop(kit);
   return b.finish();
 }

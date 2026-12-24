@@ -20,6 +20,7 @@ import { roomBeat, terrainFirst } from "./beats";
 import { decorateTop } from "./decor";
 import { fillTopEnemies } from "./fill";
 import { TopKit, type Rect } from "./kit";
+import { buildPens } from "./pen";
 
 interface Site {
   x: number;
@@ -264,6 +265,7 @@ export function buildTopOverworld(ctx: LayoutCtx): Area {
   b.waypoint(end.x + 1.5, end.y + 2.5);
   // A big field with a handful of foes plays as an empty walk: top up to the enemy floor.
   fillTopEnemies(kit);
+  buildPens(kit, ar);
   decorateTop(kit);
   return b.finish();
 }
