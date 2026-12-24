@@ -23,7 +23,7 @@ const THRONES: Record<string, RegExp> = { ice: /\b(ice|icy|icicles?|frozen|frost
 export const throneOf = (a: Asset): RegExp | undefined => (a.roles.includes("throne") ? THRONES[a.roles.find((r) => r in THRONES) ?? ""] : undefined);
 
 const WRECKED = /\b(ship)?wreck(s|ed|age)?\b|\b(broken|sunken|stranded|smashed|half[- ]buried)\b/;
-export const isStrayWreck = (a: Asset, look: string): boolean => /\bwreck(ed)?\b/.test(a.name.toLowerCase()) && !WRECKED.test(look.toLowerCase());
+export const isStrayWreck = (a: Asset, look: string): boolean => /\b(ship)?wreck(ed)?\b/.test(a.name.toLowerCase()) && !WRECKED.test(look.toLowerCase());
 
 const CAVE: SightKind = { named: list("den nest burrow chamber nook lair"), drawn: list("mouth"), places: list("cave crystal_cave") };
 

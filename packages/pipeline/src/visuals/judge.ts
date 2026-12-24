@@ -33,7 +33,7 @@ import type { Asset, GameSpec } from "@gen/spec";
 import type { Run } from "../stages/context";
 import type { SlotNeed } from "../assets/slots";
 import { S, validate, type Infer } from "../schema/builder";
-import { SPECIES_KINDS } from "../assets/figure";
+import { SPECIES_KINDS, WILD, figureOf } from "../assets/figure";
 import { PEOPLE_KINDS, THING_KINDS, kindOf, peopleWord, thingWord } from "../assets/kind";
 import { kindContext, wrongKindBy } from "./kind";
 
@@ -100,7 +100,7 @@ export function judgeLook(spec: GameSpec, need: SlotNeed, look: SpriteLook): str
   // The description named no body and no kind of object the vocabulary has (object "other"): the judge has seen
   // something it has no word for, which is no evidence that it is the wrong kind (round C: a heart-shaped shell
   // was thrown away as "a shell drawn by Thing"). Only the limb rule below still speaks.
-  const unnamed = seen.name === "Thing";
+  const unnamed = seen.name === "Thing" || (["animal", "monster"].includes(look.body) && WILD.has(figureOf(need.text).species ?? ""));
   const wrong = unnamed ? undefined : wrongKindBy(need, seen, kindContext(spec), name);
   // Law, setting and one look read catalogue roles and tags a description does not carry: only the kind counts here.
   if (wrong && (wrong.by === "picker" || wrong.by === "lexicon")) return wrong.why;
