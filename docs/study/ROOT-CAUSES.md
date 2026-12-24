@@ -2080,6 +2080,44 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Rule:** a number or a place in a line is read from the table that decides it, after the last step that changes the table.
 - **Not covered:** a line that names a wrong place for an item in someone's words is not checked, and "hidden in hay" is flavour no code can judge.
 
+### #302, seen again: five letters became "1 Letters"
+
+- **Seen in:** round F, "Rooftop Express" (`rooftop-post`), seven texts; severity major; area pipeline, verify. The fix of #302 caused it. No other of the 209 stored specs is read differently.
+- **Symptom:** the title says "deliver 1 Letters", the intro and Pim "all 1 Letters". The game has five deliveries of one letter each and the model wrote 5 everywhere.
+- **Root cause:** `askedCounts` collected the set of counts over the stages, so five stages of one read as {1}. The rewrite put that number in place of any other and left the noun as it was.
+- **Fix:** stream Promises. `packages/verify/src/promises.ts`: `askedTotal` adds the stages of a quest (hand-overs, foes beaten, things got; what is collected and then delivered is one count) and is nothing when quests or gates disagree; `askedCounts` lists every count a text may quote: the total, a stage's own, what is done so far, what is left. A number that matches one of them stays. `fixQuotedCounts` (`packages/pipeline/src/text/final.ts`) makes the noun agree, and leaves the line to the warning when it cannot be sure (a name with no singular, "all 5", "them").
+- **Check:** `packages/pipeline/src/compile/counts.test.ts` (this game as written keeps its fives; the stored one gets them back); `packages/verify/src/promises.test.ts`; `text.count_mismatch` also reports a "1" before a plural.
+- **Rule:** a text is wrong only when no sound reading of the game gives its number, and a number is never changed without its noun.
+
+### #307 (rooftop-post, the sources): every gift came twice and the letters four times
+
+- **Seen in:** round F, "Rooftop Express" (`rooftop-post`); severity major; area pipeline, verify.
+- **Symptom:** the Quick Laces, the Spring Sneakers and the Tower Key lie in a chest the player reaches before the delivery that pays them. The Sail Jacket has a chest too, after its delivery. Five Letters are needed and four hand-outs give five each.
+- **Root cause:** the spec was written so: the start kit, a start rule, the first stage and Pim's conversation each give five Letters, and each gift has a treasure beat beside its `quest_stage` rule. No compile pass added any of them. Every pass that looks at sources (`sourceNeededItems`, `fillEmptyChests`, the needed-copies loop) only asks whether there is at least one, and no pass or check asked whether there is more than one. The needed-copies loop also read the largest deliver stage, not their sum.
+- **Fix:** stream Promises. `packages/pipeline/src/compile/gifts.ts` (new regional games): `keepPaid` takes out the chest of a move, key, quest item or weapon that a step of the winning quest pays, and moves the move's `teach` beat after that step; `handOutOnce` keeps one hand-out of what the deliveries take. Each change is kept only when it adds no static error. The needed-copies loop adds up the deliver stages. `packages/verify/src/gifts.ts`: `item.before_payment` and `item.oversupplied` (warnings).
+- **Check:** `packages/pipeline/src/compile/gifts.test.ts`; `packages/verify/src/mutations.test.ts`. Over 209 stored specs, warnings only: `item.before_payment` 7 times in 5 games, `item.oversupplied` 15 times in 12 games.
+- **Rule:** a pass that guarantees a source needs a partner that takes out the second one.
+- **Not covered:** `packages/worldgen/src/plan.ts` learns a region's moves from start abilities, treasure beats, object items and quest rewards, not from a stage's `then` or a `quest_stage` rule. Without the chests, the later regions of this game are planned with the wall jump only: it is won, but no ground there is shaped for the dash, the double jump or the glide. Upgrades are left out (they may stack), and so are open worlds.
+
+### #343: "The Bakery Mailbox needs the Quick Laces"
+
+- **Seen in:** round F, "Rooftop Express" (`rooftop-post`), four mailboxes; severity minor; area pipeline.
+- **Symptom:** the guide says a mailbox needs the gift it hands out.
+- **Root cause:** an altar's `item` is what it takes. The model wrote the gift there, while a rule on the same delivery pays that gift. The guide read the spec correctly.
+- **Fix:** stream Promises. `settlePayingAltars` in `packages/pipeline/src/compile/gifts.ts` (new regional games): an altar that receives a delivery of something else, and whose own item that delivery pays (or nothing gives), loses the item; if nothing gave it, the delivery's stage does. Its items gate on the delivered thing goes when the quest runs from the start. The guide is unchanged.
+- **Check:** `packages/pipeline/src/compile/gifts.test.ts` reads the guide at each delivery of the stored game and of the rebuilt one.
+- **Rule:** where a field means "takes", an item the same step gives cannot stand in it.
+- **Not covered:** the published game keeps its line until it is built again.
+
+### #322, seen again: Rooftop Express warned of creatures that were taken out
+
+- **Seen in:** round F, "Rooftop Express" (`rooftop-post`), built before the fix of #322; severity minor; area pipeline.
+- **Symptom:** banners, two people and the lose text warn of Nosy Gulls, Sock Puffs, Sprinkler Spouts and Bell Gulls.
+- **Root cause:** as in #322. The merged fix (`dropUnplaced`) already covers this game.
+- **Fix:** none needed; a test on this game was added.
+- **Check:** `packages/pipeline/src/text/rooftop.test.ts`: built from the written sections or from the stored game, no line the player reads names one of the five.
+- **Not covered:** Nana Bun's "It was a gull gang" stays: it tells who took the bike and names no creature of the game. Two people's notes for the writer (`bible.personality`, `bible.wants`) still name Sprinkler Spouts and Bell Gulls; they are not shown in this game, but later prompts read them. The published game changes only when it is built again.
+
 ## Round F: world
 
 ### #298, #317: ancient Egypt drawn as an East Asian temple, feudal Japan as a European market town

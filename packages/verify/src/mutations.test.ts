@@ -685,6 +685,18 @@ const cases: Case[] = [
     want: [{ code: "item.wave_and_chest", path: "regions[1].beats[2]" }],
   },
   {
+    name: "a paid key also in a chest before the step, and a delivery's item handed out twice", fixture: L,
+    mutate: (s) => {
+      const npc = s.npcs.find((n) => n.region === s.start)!;
+      s.items.push({ ...structuredClone(s.items[0]!), id: "sealed_note", name: "Sealed Note", kind: "quest" }, { ...structuredClone(s.items[0]!), id: "odd_blade", name: "Odd Blade", kind: "quest" });
+      s.regions.find((r) => r.id === s.start)!.beats.splice(1, 0, { beat: "treasure", ref: "odd_blade" });
+      s.player.items.push({ item: "sealed_note", n: 1 });
+      s.rules.push({ id: "note_again", on: "game_start", ref: "", n: 0, if: [], once: true, do: [{ do: "give_item", ref: "sealed_note", n: 1, at: "", text: "" }] });
+      s.quests[0]!.stages.unshift({ text: "Bring the Sealed Note", objective: { type: "deliver", ref: "sealed_note", to: npc.id, n: 1 }, then: [{ do: "give_item", ref: "odd_blade", n: 1, at: "", text: "" }] });
+    },
+    want: [{ code: "item.before_payment", path: "regions[0].beats[1]" }, { code: "item.oversupplied", path: /^rules\[\d+\]\.do\[0\]$/ }],
+  },
+  {
     // #69: the goal says guard, pylons exist, no defend stage names one.
     name: "a defend game with nothing to defend", fixture: L,
     mutate: (s) => {

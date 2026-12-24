@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { evaluateItem } from "./checklist";
-import { itemsNamed, nameForms, quotedCountHits, repeatedCrafts, storyOrder, strayItems, unkeptAbilities, unkeptConditions, unkeptPromiseHits } from "./promises";
+import { askedTotal, copiesAsked, itemsNamed, nameForms, quotedCountHits, repeatedCrafts, storyOrder, strayItems, unkeptAbilities, unkeptConditions, unkeptPromiseHits } from "./promises";
 import { createStaticCheck } from "./static";
 import { fixture, fogboundExcerpt } from "./testkit";
 
@@ -133,6 +133,28 @@ describe("counts quoted in text (#20)", () => {
     // Asked in two sizes: no single count to hold the text to.
     s.quests.push({ ...s.quests.find((q) => q.id === "old_flames")!, id: "more_flames", stages: [{ text: "Gather ember shards", objective: { type: "collect", ref: "ember_shard", n: 9, to: "" }, then: [] } as never] });
     expect(quotedCountHits(s).filter((h) => h.path.startsWith("dialogues"))).toEqual([]);
+  });
+
+  it("counts the stages of a quest together, and lets a line quote the total, its own stage or what is left (#302)", () => {
+    const s = fixture("side_emberwake");
+    const stage = (type: string, n: number) => ({ text: "", objective: { type, ref: "ember_shard", to: type === "deliver" ? s.npcs[0]!.id : "", n }, then: [] }) as never;
+    const only = (...stages: never[]) => { s.quests = [{ ...s.quests[0]!, desc: "", stages }]; };
+    const found = (line: string) => { s.dialogues[0]!.nodes[0]!.text = line; return quotedCountHits(s).filter((h) => h.path === "dialogues[0].nodes[0].text").map((h) => [h.said, h.asked]); };
+    only(...Array.from({ length: 5 }, () => stage("deliver", 1)));
+    expect([askedTotal(s, "ember_shard"), copiesAsked(s, "ember_shard")]).toEqual([5, 5]);
+    expect(["Bring 5 Ember Shards.", "Bring 1 Ember Shard.", "Only 3 Ember Shards left."].flatMap(found)).toEqual([]);
+    expect(["Bring 7 Ember Shards.", "Bring 1 Ember Shards."].flatMap(found)).toEqual([[7, 5], [1, 5]]);
+    only(stage("collect", 3), stage("deliver", 3));
+    expect(askedTotal(s, "ember_shard")).toBe(3);
+    expect(found("Bring 6 Ember Shards.")).toEqual([[6, 3]]);
+    only(stage("deliver", 2), stage("deliver", 3));
+    s.quests[0]!.stages[0]!.text = "Bring 4 Ember Shards";
+    s.quests[0]!.stages[1]!.text = "Bring the last 3 Ember Shards";
+    expect(quotedCountHits(s).filter((h) => h.path.startsWith("quests")).map((h) => [h.said, h.asked])).toEqual([[4, 2]]);
+    s.quests.push({ ...structuredClone(s.quests[0]!), id: "again", stages: [stage("deliver", 4)] });
+    expect(askedTotal(s, "ember_shard")).toBeNull();
+    expect(found("Bring 9 Ember Shards.")).toEqual([]);
+    expect(found("Bring 8 Ember Shards.")).toEqual([]);
   });
 });
 

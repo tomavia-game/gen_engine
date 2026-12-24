@@ -59,6 +59,7 @@ import { bossRushBeats, isBossRush, offerPowerAfterBosses } from "./bossrush";
 import { settleSimVersion } from "./sim";
 import { offerUpgradeAfterRooms } from "./rooms";
 import { dropDoubleTakes } from "./handovers";
+import { settleGifts } from "./gifts";
 import { buildAccusation } from "./accusation";
 import { adoptAccusation } from "./adopt";
 import { questionBeforeAccusing } from "./questioning";
@@ -1071,6 +1072,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     // Open worlds: what blocks drop and recipes make can be had again and again.
     const renewable = (item: string) => !!ow && (ow.blocks.some((b) => b.abundance > 0 && b.drops.some((d) => d.item === item)) || ow.recipes.some((r) => r.item === item));
     const need = new Map<string, number>();
+    const handed = new Map<string, number>();
     const want = (item: string, n: number) => item && need.set(item, Math.max(need.get(item) ?? 0, n));
     const acts = [...rules.flatMap((r) => r.do), ...quests.flatMap((q) => [...q.rewards, ...q.stages.flatMap((s) => [...s.then, ...(s.begin ?? [])])]), ...dialogues.flatMap((d) => d.nodes.flatMap((n) => [...n.do, ...n.choices.flatMap((c) => c.do)]))];
     const written = (item: string, beats: readonly string[]) => player.items.filter((x) => x.item === item).reduce((s, x) => s + x.n, 0)
@@ -1086,6 +1088,10 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
         st.objective.n = MAX_REQUIRED_COPIES;
       }
       want(st.objective.ref, st.objective.n);
+      if (!ow && a.sim === undefined && st.objective.type === "deliver") {
+        handed.set(st.objective.ref, (handed.get(st.objective.ref) ?? 0) + st.objective.n);
+        want(st.objective.ref, handed.get(st.objective.ref)!);
+      }
     }
     for (const g of [...regions.flatMap((r) => r.connections), ...objects].map((x) => x.gate)) if (g?.kind === "items") {
       if (!kept(g.ref, g.n)) (fix(`items gate on ${g.ref} lowered from ${g.n} to ${MAX_REQUIRED_COPIES}`), (g.n = MAX_REQUIRED_COPIES));
@@ -1329,6 +1335,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (!ow) questionBeforeAccusing(spec as unknown as GameSpec, fix);
   // Regional games: an item a stage asks for that only an unreachable conversation gave gets a chest there (#170).
   if (!ow) sourceNeededItems(spec as unknown as GameSpec, fix);
+  if (!ow && a.sim === undefined) settleGifts(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   // A boss rush offers the choice of upgrades after each boss but the last (round C #227).
   if (rush) offerPowerAfterBosses(spec as unknown as GameSpec, regionOrder({ regions, start }), fix);

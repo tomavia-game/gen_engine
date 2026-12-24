@@ -38,11 +38,12 @@ export { staticSupply, scatteredItems, type Supply } from "./supply";
 export { fightsIn, promisesPeace, playerWeaponIds, HARMLESS_WEAPONS, FIGHT_BEATS, FIGHTING_ROLES, type Fight } from "./peace";
 export {
   checkPromises, unkeptNames, unkeptAbilities, unsourcedItems, unkeptPromiseHits, unkeptConditions, keepsCondition, strayItems, repeatedCrafts, storyOrder, nameForms,
-  itemsNamed, stageRefs, questRefs, oneOff, consumed, hasSource, quotedCountHits, quotedPriceHits, askedCounts, abilityPhrase, sets as setsCondition, CONDITIONS,
+  itemsNamed, stageRefs, questRefs, oneOff, consumed, hasSource, quotedCountHits, quotedPriceHits, askedCounts, askedTotal, copiesAsked, abilityPhrase, sets as setsCondition, CONDITIONS,
   type Condition, type ConditionHit, type CountHit, type StrayHit, type RepeatedCraft,
 } from "./promises";
 export { livingSpec } from "./living";
 export { directionHits, directionMessage, hasDirections, playedSeeds, type DirectionHit } from "./directions";
+export { doubledGifts, paidBy, payPlace, repeatedHandouts, type Gift, type Handout } from "./gifts";
 export { finaleEarly, finaleUse, type FinaleUse } from "./finale";
 export { mechanicPromiseHits, mechanicMessage, sourcesOf, sourceLine, givenBy, presentEnemyKinds, placedEnemyKinds, type MechanicHit, type MechanicKind, type Source } from "./mechanics";
 export { isStealthGame, guardedWay, type GuardedWay } from "./stealth";

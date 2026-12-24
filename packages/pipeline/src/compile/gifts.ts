@@ -1,0 +1,131 @@
+import type { GameSpec } from "@gen/spec";
+import { buildModel, doubledGifts, paidBy, payPlace, repeatedHandouts, staticCheck, type Gift } from "@gen/verify";
+import { objectUsed } from "@gen/verify/chests";
+import { regionOrder } from "./solver";
+
+type Spec = GameSpec;
+type Action = Spec["rules"][number]["do"][number];
+type Fix = (msg: string) => void;
+
+const errors = (spec: Spec) => staticCheck(structuredClone(spec)).issues.filter((i) => i.severity === "error").map((i) => i.code).sort();
+const noWorse = (before: string[], after: string[]) => {
+  const left = [...before];
+  return after.every((c) => { const i = left.indexOf(c); if (i < 0) return false; left.splice(i, 1); return true; });
+};
+
+function listAt(spec: Spec, path: string): { list: Action[] | Spec["player"]["items"]; at: number } | null {
+  const m = /^(.*)\[(\d+)\]$/.exec(path);
+  if (!m) return null;
+  let v: unknown = spec;
+  for (const key of m[1]!.split(/[.[\]]+/).filter(Boolean)) v = (v as Record<string, unknown>)?.[key];
+  return Array.isArray(v) ? { list: v, at: Number(m[2]) } : null;
+}
+
+function dropPaths(spec: Spec, paths: string[]): void {
+  const found = paths.map((p) => listAt(spec, p)).filter((x) => x !== null);
+  for (const { list, at } of found.sort((a, b) => b.at - a.at)) list.splice(at, 1);
+  spec.rules = spec.rules.filter((r) => r.do.length > 0);
+}
+
+function teachAfter(spec: Spec, g: Gift): boolean {
+  const ability = spec.items.find((i) => i.id === g.item && i.kind === "ability")?.ref;
+  if (!ability || (spec.player.abilities as string[]).includes(ability)) return true;
+  const place = payPlace(buildModel(spec), g.quest, g.stage);
+  if (!place) return false;
+  const order = regionOrder(spec);
+  const early = (r: string) => order.indexOf(r) >= 0 && order.indexOf(r) < order.indexOf(place.region);
+  const isTeach = (b: Spec["regions"][number]["beats"][number]) => b.beat === "teach" && b.ref === ability;
+  let moved = false;
+  for (const r of spec.regions) if (early(r.id)) {
+    const n = r.beats.length;
+    r.beats = r.beats.filter((b) => !isTeach(b));
+    moved ||= r.beats.length < n;
+  }
+  const region = spec.regions.find((r) => r.id === place.region)!;
+  const last = region.beats.findIndex((b) => b.beat === "exit" || b.beat === "boss");
+  const at = place.beat >= 0 ? place.beat : (last < 0 ? region.beats.length : last) - 1;
+  const paidAt = region.beats[at];
+  const before = region.beats.filter((b, i) => i < at && isTeach(b));
+  region.beats = region.beats.filter((b) => !before.includes(b));
+  if ((moved || before.length) && !region.beats.some(isTeach)) region.beats.splice(region.beats.indexOf(paidAt!) + 1, 0, { beat: "teach", ref: ability });
+  return true;
+}
+
+function keepPaid(spec: Spec, fix: Fix): void {
+  const tried = new Set<string>();
+  let before: string[] | undefined;
+  for (;;) {
+    const g = doubledGifts(spec).find((x) => !tried.has(x.item));
+    if (!g) return;
+    tried.add(g.item);
+    const next = structuredClone(spec);
+    if (g.placed.some((s) => s.type === "object" && objectUsed(spec, s.object))) continue;
+    if (!teachAfter(next, g)) continue;
+    const objects = new Set(g.placed.flatMap((s) => (s.type === "object" ? [s.object] : [])));
+    next.objects = next.objects.filter((o) => !objects.has(o.id));
+    for (const r of next.regions) r.beats = r.beats.filter((b) => !(b.beat === "treasure" && b.ref === g.item));
+    const keep = g.payers.find((p) => p.startsWith("quests")) ?? g.payers[0]!;
+    dropPaths(next, g.payers.filter((p) => p !== keep));
+    before ??= errors(spec);
+    const after = errors(next);
+    if (!noWorse(before, after)) continue;
+    before = after;
+    Object.assign(spec, { objects: next.objects, regions: next.regions, rules: next.rules, dialogues: next.dialogues, quests: next.quests });
+    fix(`item ${g.item}: "${next.quests[g.quest]!.stages[g.stage]!.text}" pays it; ${g.placed.length === 1 ? "the chest that also held it was" : "the chests that also held it were"} taken out${g.payers.length > 1 ? ", and it is paid once" : ""}`);
+  }
+}
+
+function otherUse(spec: Spec, item: string): boolean {
+  const receives = (id: string) => spec.quests.some((q) => q.stages.some((st) => st.objective.type === "deliver" && st.objective.to === id && st.objective.ref === item));
+  return spec.regions.some((r) => r.connections.some((c) => c.gate?.ref === item))
+    || spec.objects.some((o) => (o.gate?.ref === item && !receives(o.id)) || (o.type === "altar" && o.item === item))
+    || JSON.stringify([spec.rules, spec.quests, spec.dialogues]).includes(`"do":"take_item","ref":"${item}"`);
+}
+
+function handOutOnce(spec: Spec, fix: Fix): void {
+  for (const item of repeatedHandouts(spec).map((h) => h.item)) {
+    const h = repeatedHandouts(spec).find((x) => x.item === item)!;
+    if (otherUse(spec, h.item)) continue;
+    const full = h.handouts.filter((x) => x.n >= h.need).map((x) => x.path);
+    const asks = spec.quests.map((q) => q.stages.findIndex((st) => st.objective.type === "deliver" && st.objective.ref === h.item));
+    if (asks.filter((k) => k >= 0).length !== 1) continue;
+    const quest = asks.findIndex((k) => k >= 0);
+    const byStage = full.find((p) => { const m = /^quests\[(\d+)\]\.stages\[(\d+)\]\.then/.exec(p); return !!m && Number(m[1]) === quest && Number(m[2]) < asks[quest]!; });
+    const atStart = full.find((p) => { const m = /^rules\[(\d+)\]/.exec(p); const r = m && spec.rules[Number(m[1])]; return !!r && r.on === "game_start" && !r.if.length; });
+    const keep = byStage ?? full.find((p) => p.startsWith("player.")) ?? atStart;
+    if (!keep) continue;
+    const next = structuredClone(spec);
+    dropPaths(next, h.handouts.map((x) => x.path).filter((p) => p !== keep));
+    if (!noWorse(errors(spec), errors(next))) continue;
+    Object.assign(spec, { player: next.player, rules: next.rules, quests: next.quests, dialogues: next.dialogues });
+    fix(`item ${h.item}: handed out ${h.handouts.length} times for ${h.need} needed; now once, at ${keep}`);
+  }
+}
+
+function settlePayingAltars(spec: Spec, fix: Fix): void {
+  for (const o of spec.objects) {
+    if (o.type !== "altar") continue;
+    const steps = spec.quests.flatMap((q, quest) => q.stages.flatMap((st, stage) => (st.objective.type === "deliver" && st.objective.to === o.id ? [{ q, st, quest, stage }] : [])));
+    if (!steps.length || steps.some((s) => s.st.objective.ref === o.item)) continue;
+    const g = o.gate;
+    if (g?.kind === "items" && steps.every((s) => s.q.auto && s.st.objective.ref === g.ref && g.n <= Math.max(1, s.st.objective.n))) delete o.gate;
+    if (!o.item) continue;
+    const sources = buildModel(spec).itemSources.get(o.item) ?? [];
+    const paid = sources.some((s) => {
+      const by = s.type === "action" ? paidBy(spec, s.path) : null;
+      return !!by && steps.some((x) => x.quest === by.quest && x.stage === by.stage);
+    });
+    if (sources.length && !paid) continue;
+    const item = o.item;
+    if (!sources.length) steps[0]!.st.then.push({ do: "give_item", ref: item, n: 1, at: "", text: "" });
+    o.item = "";
+    fix(`object ${o.id}: it asked for ${item}, which the delivery to it pays; it asks only for the delivery now`);
+  }
+}
+
+export function settleGifts(spec: Spec, fix: Fix): void {
+  if (spec.open) return;
+  settlePayingAltars(spec, fix);
+  keepPaid(spec, fix);
+  handOutOnce(spec, fix);
+}
