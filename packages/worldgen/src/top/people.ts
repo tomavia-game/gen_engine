@@ -5,18 +5,18 @@ import { objectType } from "./push";
 export interface PictureSize { h: number; w: number }
 
 export const DECOR_SIZE: Record<string, PictureSize> = {
-  structure: { h: 5, w: 5.45 },
+  structure: { h: 5, w: 5.59 },
   tall: { h: 4, w: 2.13 },
-  bush: { h: 1.3, w: 1.84 },
-  rock: { h: 1.2, w: 1.85 },
-  container: { h: 1.3, w: 1.26 },
-  light: { h: 2.4, w: 2.11 },
+  bush: { h: 1.4, w: 1.84 },
+  rock: { h: 1.4, w: 1.87 },
+  container: { h: 1.3, w: 1.33 },
+  light: { h: 2.6, w: 2.11 },
   small: { h: 1.3, w: 1.04 },
   hanging: { h: 2.5, w: 4.06 },
-  sign: { h: 1.3, w: 1.45 },
-  furniture: { h: 2.4, w: 1.92 },
+  sign: { h: 1.5, w: 1.45 },
+  furniture: { h: 2.4, w: 1.94 },
   water: { h: 2.4, w: 1.64 },
-  wall: { h: 2.4, w: 1.88 },
+  wall: { h: 3.2, w: 1.88 },
 };
 
 const OBJECT_SIZE: Record<string, PictureSize> = {

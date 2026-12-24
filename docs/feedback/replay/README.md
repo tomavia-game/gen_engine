@@ -163,3 +163,7 @@ The same four new lines as wave 5b, with the same results: three round D bundles
 ## Wave 5c (#288): one changed line
 
 Stream L's run on `439cf80d` against `m5-be9f3819.tsv`: 51 unchanged, 1 changed, nothing broken. `hotel-heron.json seed 110167165` (round A's hotel) already failed with `choice.decides_nothing` and now also reports `accusation.bypass` ("3 names of the accusation pass the step"): the new check on an accusation's flag states the same fault. The run's result is not kept as a baseline.
+
+## Round F, the World stream: no changed line
+
+Run on `4c61a8c` (the picker, one copy of a key item, open secrets, people in sight, the guard's view and the two guide rules merged) against the same run on the stream's base `118e7e9`: 55 lines, 25 pass and 30 fail both times, 55 unchanged, nothing broken (`f-world-4c61a8c.tsv`). Every rule that moves a world sits behind generator version 3 and every rule that moves play behind simulation version 4, and no stored game holds either. The art and the page work merged after the run touch no code the gate reads; the size table of the people check (`DECOR_SIZE`) was brought up to the new pictures after it and is read at generator version 3 only.
