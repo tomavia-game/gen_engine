@@ -56,3 +56,5 @@ export {
   type Sign, type SignHit, type SignOptions, type Rhythm,
 } from "./signs";
 export { forEachActionList } from "./view";
+export { HABIT, reasonTails, paperTalk, opensWithMyself, teachesFight, sharedFrames, repeatsSelf, type SaidBy } from "./habits";
+export { cannotSpeak, foeKind, goalHurtsInnocent, GOAL_VERB, type FoeKind } from "./foes";

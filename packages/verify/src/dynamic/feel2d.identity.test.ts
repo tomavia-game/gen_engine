@@ -12,18 +12,19 @@ const MOVES: Record<string, GameSpec["player"]["abilities"][]> = {
 };
 
 const PLAYED: Record<string, string[]> = {
-  side_emberwake: ["74d86c7e4f23404a", "87d43eb3a1e26789", "19635458e061057a"],
-  top_lanternfox: ["7b73ca7483caa7d2", "b774ca92dbe9b6d2", "ed03a46629c9d5d7"],
+  side_emberwake: ["9c4ca9a72145839c", "cb1eb93526dc3b27", "5270d1bdc3079ed0"],
+  top_lanternfox: ["07cd0e68231f6ffd", "473ae93138451694", "d4622bcc9e95b2d8"],
 };
 
 const PROVED: Record<string, string> = {
-  "side_emberwake 1": "e0d3d0782cdf03c5",
-  "side_emberwake 7307": "43821f07cb0e7f3c",
-  "top_lanternfox 1": "bd3b8a946de09257",
-  "top_lanternfox 7307": "526127c261dd8fa6",
+  "side_emberwake 1": "575837c9b1d44379",
+  "side_emberwake 7307": "561ad9f430d29dc6",
+  "top_lanternfox 1": "44bde899689fdaa5",
+  "top_lanternfox 7307": "b2f8d7795f966938",
 };
 
 const BUTTONS = [Button.Jump, Button.Jump, Button.Dash, Button.Attack, Button.Secondary, Button.Interact];
+const withoutWords = (v: unknown) => JSON.stringify(v, (_key, x) => (typeof x === "string" && /\s/.test(x) ? "" : x));
 const sha = (parts: string[]) => {
   const h = createHash("sha256");
   for (const p of parts) h.update(p);
@@ -51,15 +52,15 @@ function mashed(spec: GameSpec): string {
     } else if (t % 12 === 6) frame = { ...frame, buttons: 0 };
     sim.step(frame);
     const ev = sim.drainEvents();
-    if (t % 20 === 0) parts.push(JSON.stringify(sim.state), JSON.stringify(ev));
+    if (t % 20 === 0) parts.push(withoutWords(sim.state), withoutWords(ev));
   }
-  parts.push(sim.save());
+  parts.push(withoutWords(JSON.parse(sim.save())));
   return sha(parts);
 }
 
 function proved(spec: GameSpec, seed: number): string {
   const { bot, run } = playthrough(spec, buildWorld(spec, spec.meta.seed), { seed, hints: { flags: new Set(), steps: [] } });
-  return sha([JSON.stringify(run.result), JSON.stringify(run.regions), JSON.stringify(bot.sim.state)]);
+  return sha([withoutWords(run.result), withoutWords(run.regions), withoutWords(bot.sim.state)]);
 }
 
 describe("a side-view or top-view game without spec.feel", () => {

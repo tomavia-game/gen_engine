@@ -5,41 +5,44 @@ description: Use when writing win text, lose text, a boss's defeat line and the 
 
 # Writing endings
 
-The player was there, so they do not need the plot back, and they do not need telling what it meant. An ending is what happened next, told like news to a friend: who has the harbour now, who got on the boat, who had to stay.
+The player was there, so they do not need the plot back or its meaning. An ending is what happened next to somebody they cared about or hated.
 
 ## Rules
 
-1. Win text says what is different now, for somebody the player met. One or two whole sentences. End on the plain fact and not on a line that sounds like an ending.
-2. Lose text says what happened, and it stays true however the player lost. A rule with its own cause, such as a deadline, names that cause. No advice, no gloating, no "or is it?".
-3. No summary of the journey. No moral. No "at last" and no "for now". No "Thanks for playing".
-4. A defeat line is what this person would say when they have lost: usually something small, tired or practical. It never announces which door opened. An animal or a machine says nothing.
-5. Claim only what the game did. If nothing in it rebuilt the town, the town is not rebuilt.
+1. Win text says who is safe, free, punished or gone. One or two short sentences.
+2. Lose text says what happened, and stays true however the player lost. A rule with its own cause, such as a deadline, names that cause. No advice, no gloating.
+3. No summary of the journey, no moral, no "at last", no "for now", no "Thanks for playing".
+4. A defeat line is one short human thing: a fear, a request, a curse. It never narrates, never announces which door opened, and never hands out an item. An animal or a machine says nothing.
+5. Claim only what the game did.
 
 ## Endings by choice
 
 An open world can have two to four endings, and every one is a win.
 
-- The title says how it ended in words a player would use when telling a friend which one they got.
-- The text shows what the choice did to somebody. Name them.
+- The title is what a player would tell a friend they got: "I Let Him Go".
+- The text shows what the choice did to somebody the player met, by name, and what it cost.
 - Endings that read a flag come first. The last has no condition, so one always applies.
-- No ending contradicts the finale. A rival who was beaten there does not rule the city here.
+- No ending contradicts the finale.
 
 ## Before and after
 
-The names and facts in these examples are taken. Never use them.
+Never use these lines, their names or their facts.
 
 - Win.
-  Before: "Nell took them. Odile has her pearls back."
-  After: "Odile got her pearls back and wore them to breakfast. The police took Nell down the hill on the first snowplough."
+  Before: "The rescue ship reached you after the radio operator passed on your call."
+  After: "The helicopter took all five of you. Nobody looked back at the station."
+- Win.
+  Before: "The archive is free and the scribes are back at their desks."
+  After: "The gates are open and the town is dry. Your king is still down there."
 - Lose.
   Before: "Silas Crane keeps the harbour."
-  After: "You didn't make it out of the cannery, and nobody else was going to try."
+  After: "They caught you two streets from the border."
 - Lose to a deadline.
   Before: "Night five. The ferry sailed without you."
-  After: "The last ferry left on the fifth night, and you and your sister weren't on it."
+  After: "The last boat left without you, and the dead reached the pier at dawn."
 - Ending by choice.
-  Before: "The gulls run the docks now. You run the gulls."
-  After: "The dockers voted you in as their captain. Silas has moved in with his sister inland."
+  Before: "She used the ledger to claim the land and paid you well."
+  After: "You gave Inez the car and she kept her word. Your mechanic won't speak to you."
 - Defeat line.
-  Before: "I was only ever spilled."
-  After: "All right, that's enough. Let me sit down a minute."
+  Before: "I don't know which shelves got wet."
+  After: "Tell them I ran. It's better than this."

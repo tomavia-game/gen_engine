@@ -45,10 +45,10 @@ The story missions are the spine of an open world, and the spine has a shape: th
 ## Examples
 
 - Before: six missions all in the start district, each paying only money, no acts.
-  After: Act 1 "Paying for the Gearbox": steal a van next to home (gives a pistol); pick up cargo and lose the patrol; tail a courier to the docks (the rival's crew); turning point: the rival torches your garage. Act 2 "The Loft": buy the Net Loft as a new safehouse; chase a runner across downtown; choose whether to hand the ledger to the dockers or the captain; escort a witness (opens the industrial district). Act 3 "Forty Floors Up": destroy the relays; sneak into the tower yard; finale: defeat the rival at the top of the tower.
+  After: Act 1 "Paying for the Gearbox": steal a van next to home (gives a pistol); pick up cargo and lose the patrol; tail a courier to the docks (the rival's crew); turning point: the rival torches your garage with your mechanic inside. Act 2 "The Loft": buy the Net Loft as a new safehouse; chase the man who lit the fire across downtown; choose whether to hand him to the dockers or the captain; hide the girl who saw it (opens the industrial district). Act 3 "Forty Floors Up": destroy the relays; sneak into the tower yard; finale: defeat the rival at the top of the tower.
 - Before (endings): one ending, "You won."
-  After: "The Dockers' Captain" (if the flag sided_with_dockers is set): "The dockers voted you in, and you start on Monday." Then "Keeping the Books" (no condition): "You kept the account book, and by Friday everyone in it had come round to pay."
+  After: "The Dockers' Captain" (if the flag sided_with_dockers is set): "The dockers threw him off the pier and made you their captain." Then "I Gave Him to the Police" (no condition): "He went to prison, and the dockers have stopped saying hello."
 - Before (call): the rival calls "Go to the Customs Shed and steal the van."
-  After (the rival calls): "I know it was you, because my nephew saw you from the bus. I'd like the van back by tonight."
+  After (the rival calls): "I know it was you. Bring my van back tonight or I start on your friends."
 - Before (survival): the finale asks for the boss before any tool tier.
   After: Act 1: wood tools, a shelter and a bed, the first hunt and a campfire meal; Act 2: stone tools and a furnace, tame a pony, break the stone-tier seal; Act 3: iron tools, break the iron-tier seal and craft the key; finale: open the lair with the key and defeat the boss.

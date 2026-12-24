@@ -29,6 +29,9 @@ describe("a quest of sixteen stages", () => {
     delete now.meta.hud;
     expect(now.meta.text).toBeDefined();
     delete now.meta.text;
+    expect(now.feel).toBeDefined();
+    expect(stored.feel).toBeUndefined();
+    delete now.feel;
     expect(stored).toEqual(now);
   });
 });

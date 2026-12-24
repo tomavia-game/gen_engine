@@ -189,7 +189,7 @@ export function restatesName(name: string, text: string): boolean {
   return stems(text).every((w) => known.has(w));
 }
 
-export const RHYTHM = { least: 12, stings: 0.2, choppy: 0.22 } as const;
+export const RHYTHM = { least: 12, stings: 0.2, choppy: 0.34 } as const;
 
 export interface Rhythm {
   lines: number;

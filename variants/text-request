@@ -7,6 +7,9 @@
 #
 # Done 2026-12-24: text-gulch c, d, e and f were written in run 51474564650. The lines are commented out,
 # so the file requests nothing; a new request needs its own "@branch <name>" line.
-# @branch claude/kind-brown-w3409o
-# @cap 5
-# text-gulch docs/study/2026-12-16/bundles/dry-gulch.json c,d,e,f plain/lean,plain/bare,gruff/lean,dry/lean
+@branch claude/kind-brown-w3409o
+@cap 3
+text-gulch docs/study/2026-12-16/bundles/dry-gulch.json c,d,e,f plain/lean,plain/bare,gruff/lean,dry/lean
+hud-city variants/hud-city/base.json base gruff/lean
+hud-2d variants/hud-2d/base.json base plain/lean
+feel-top variants/feel-top/base.json base warm/lean

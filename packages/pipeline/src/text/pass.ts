@@ -8,7 +8,7 @@ import { keepStrongLanguage, leaveOutStrongLanguage } from "./language";
 import { timed, type Run, type Sections } from "../stages/context";
 import { COMPREHENSION_SYSTEM, comprehensionProblems, comprehensionSchema, firstLook, judge, renderFirstLook, truthOf, writtenProblems, type ComprehensionAnswer, type Judgement } from "./comprehension";
 import { comprehendMissions, missionFallbackFixes, missionNote, missionsFailed, withMissionCandidates } from "./comprehension";
-import { editText, problemsOf } from "./editor";
+import { coldRead, together, writeLines, problemsOf } from "./editor";
 import { getText, keyForPath } from "./keys";
 import { LONG_FORM, goalTemplate, stepPhrase } from "./templates";
 import { budgetOf } from "../util/budget";
@@ -151,28 +151,27 @@ function keepsToStyle(spec: GameSpec): (path: string, text: string) => boolean {
 const REWRITE = "Rewrite the lines that have problems, and any other listed line that needs to change so the conversation reads well. Keep each speaker's voice in a short final clause at most. Return only the lines you change, with their paths exactly as listed.";
 const CUT = "Fix the lines that have problems by cutting. Every fix is a cut: a rewritten line never has more words than the line it replaces, and it stays inside the limit for its kind. Do not add a place, a name or an instruction: the tracker and the marker show those. Hold the game's voice in spoken lines. Return only the lines you change, with their paths exactly as listed.";
 
-function castOf(run: Run): string {
-  const cast = run.story?.cast ?? [];
-  return cast.length ? `# Who the people are\n${cast.map((c) => `- ${c.name}: ${c.wants} ${c.relation} Goes on about: ${c.voice}`).join("\n")}` : "";
+function castOf(run: Run, spec: GameSpec): string {
+  const cast = run.story?.cast ?? spec.npcs.map((n) => ({ name: n.name, wants: n.bible.wants, relation: n.bible.personality, voice: n.bible.voice }));
+  return cast.length ? `# The cards\n${cast.map((c) => `- ${c.name}: ${c.wants} ${c.relation} Way of speaking, nobody else's: ${c.voice}`).join("\n")}` : "";
 }
 
 async function secondLook(run: Run, sections: Sections, first: ReadonlyMap<string, readonly string[]>): Promise<{ sections: Sections; edited: number; again: number }> {
-  const people = castOf(run);
-  const about = run.story?.premise ?? "";
+  const about = run.story?.premise ?? run.premise ?? "";
   const call = () => ({ models: run.models, timeoutMs: run.deadline.callTimeout(budgetOf(run).textEditorMs), log: run.log, ...(about ? { about } : {}) });
   const keep = (from: Sections, fixes: Record<string, string>): Sections => ({ ...from, textFixes: { ...(from.textFixes ?? {}), ...fixes } });
-  let next = sections;
-  if (first.size) next = keep(next, await timed(run, "text_repair", () => editText(call(), build(run, next, { enforce: false }).spec, "rewrite", { label: "text_repair", people, problems: first })));
-  const edits = await timed(run, "text_editor", () => editText(call(), build(run, next, { enforce: false }).spec, "edit", { label: "text_editor", people }));
-  next = keep(next, edits);
-  let again = 0;
-  const left = problemsOf(build(run, next, { enforce: false }).spec);
-  if (left.size && run.deadline.has(budgetOf(run).textEditorMinMs - 15_000)) {
-    const fixes = await timed(run, "text_again", () => editText(call(), build(run, next, { enforce: false }).spec, "rewrite", { label: "text_again", people, problems: left }));
-    again = Object.keys(fixes).length;
-    next = keep(next, fixes);
-  }
-  return { sections: next, edited: Object.keys(edits).length, again };
+  const now = (from: Sections) => build(run, from, { enforce: false }).spec;
+  const start = now(sections);
+  const people = castOf(run, start);
+  const read = await timed(run, "text_editor", () => coldRead(call(), start));
+  const faults = together(first, read, problemsOf(start));
+  const fixes = faults.size ? await timed(run, "text_repair", () => writeLines(call(), start, { label: "text_repair", people, problems: faults })) : {};
+  let next = keep(sections, fixes);
+  const left = problemsOf(now(next));
+  if (!left.size || !run.deadline.has(budgetOf(run).textEditorMinMs - 15_000)) return { sections: next, edited: Object.keys(fixes).length, again: 0 };
+  const more = await timed(run, "text_again", () => writeLines(call(), now(next), { label: "text_again", people, problems: left }));
+  next = keep(next, more);
+  return { sections: next, edited: Object.keys(fixes).length, again: Object.keys(more).length };
 }
 
 export async function textRepair(run: Run, spec: GameSpec, cands: Candidate[]): Promise<Record<string, string>> {

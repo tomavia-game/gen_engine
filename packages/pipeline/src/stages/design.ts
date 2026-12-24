@@ -9,6 +9,7 @@ import { notesBlock } from "../prompts/story";
 import { withReferenceBlock } from "../reference/block";
 import { briefCollisions, renameLine } from "../reference/names";
 import { storedContext } from "../context/stored";
+import { storyFaults } from "./fit";
 
 export function withNotes(user: string, notes: string | undefined): string {
   const fresh = (notes ?? "").split("\n").map((l) => l.trim()).filter((l) => l && !user.includes(l)).join("\n");
@@ -38,14 +39,17 @@ export async function stageBrief(run: Run, role: "top" | "mid" = "top"): Promise
   );
   let core = await call();
   const found = briefCollisions(core, run.takenNames);
-  if (found.length) {
-    run.log(`[names] brief used taken names: ${found.map((c) => `${c.what} ${c.name}`).join(", ")}`);
+  const faults = storyFaults(core, run.prompt);
+  const wrong = (b: BriefOut) => briefCollisions(b, run.takenNames).length + storyFaults(b, run.prompt).length;
+  if (found.length || faults.length) {
+    if (found.length) run.log(`[names] brief used taken names: ${found.map((c) => `${c.what} ${c.name}`).join(", ")}`);
+    if (faults.length) run.log(`[story] ${faults.join(" ")}`);
     if (run.deadline.has(RENAME_RESERVE_MS)) {
       try {
-        const again = await call(renameLine(found));
-        if (briefCollisions(again, run.takenNames).length <= found.length) core = again;
+        const again = await call([found.length ? renameLine(found) : "", ...faults].filter(Boolean).join("\n"));
+        if (wrong(again) <= found.length + faults.length) core = again;
       } catch (err) {
-        run.log(`[names] second brief failed, keeping the first: ${String((err as Error).message).slice(0, 160)}`);
+        run.log(`[brief] second brief failed, keeping the first: ${String((err as Error).message).slice(0, 160)}`);
       }
     }
   }
