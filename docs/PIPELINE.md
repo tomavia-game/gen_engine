@@ -18,7 +18,7 @@
 | Tables | `small` | Goal sentence, tagline, synopsis, intro lines, item text, win and lose text, the look | `stages/fill.ts` |
 | Art matching | `small` | A pick from each entity slot's library shortlist, hue shifts | `assets/resolve.ts` |
 | Title card, custom sprites | image | The card, and sprites where the visual plan finds a pick wrong, poor or missing, inside the image cap | `assets/resolve.ts`, `assets/onscreen.ts` |
-| Text pass | `small`, then one `mid` rewrite | Plain-text checks and a comprehension check; failing lines rewritten, then rebuilt from templates | `text/` |
+| Text pass | `small`, then `mid` | Plain-text checks and a comprehension check; an editor writes weak lines again or drops them; what must be true is rebuilt from templates | `text/` |
 | Compile | code | A `GameSpec` from the authoring sections | `compile/` |
 | Verify | code (`@gen/verify`) | Static checks, solver, bot playtests, injection, auto-balance, the human stage | `adapters/verify.ts` |
 | Repair | code, then `mid` | Fixes for the sections an issue points at; then the ladder | `stages/repair.ts`, `stages/fixes.ts` |
@@ -89,23 +89,39 @@ Kinds of game the engine cannot make yet are found in the prompt by a list in co
 
 ## Game text
 
-The engine writes the tracker's line, the marker and the control hints itself (`packages/sim/src/guide/`). Models write the rest, and it carries only what the screen cannot show: why, what it pays, what it costs, who is speaking.
+The engine writes the tracker's line, the marker and the control hints itself (`packages/sim/src/guide/`), and `text/whole.ts` writes the line under an item whose effect is a rule (what a potion restores, what an ability lets you do). Models write the rest, and it carries only what the screen cannot show: what happened, what somebody wants and why. A slot with nothing to say stays empty.
 
-**Text style.** `spec.meta.text` (`packages/spec/src/textStyle.ts`) holds a voice (`plain`, `clipped`, `dry`, `warm`, `gruff`) and a density (`lean`, `bare`; `full` shows a game as before the field existed and is for comparison only). Compile writes it into every new game (`compile/text.ts`): the design sheet's answers to "How should people talk?" and "How much should the game say?" when given, else `pickTextStyle` in `packages/design/src/voices.ts` from genre, tone and amount of story, so the same job always gets the same style. A revision and a republish keep what a game holds. A game without the field is a stored game: its text is checked and repaired by the rules it was written under, byte for byte (`text/stored.test.ts`, `packages/verify/src/text-stored.test.ts`).
+**The aim** is fewer lines, each a whole, clear, ordinary sentence about the matter in hand. `skills/signs-of-ai-writing/SKILL.md` holds the signs of machine writing as they look in a game, from Wikipedia's field guide, including the ones a model falls into when it is told to avoid the others: clipped pairs with a sting, dropped articles, and an unrelated domestic aside on every line. Every stage that writes for the player loads it. `skills/names-and-titles/SKILL.md` covers names, and `skills/product-prose/SKILL.md` covers what an agent writes about this product.
 
-**Writing.** Every call that writes text gets the voice block appended to its user message (`prompts/voice.ts`): the voice card (register, rules, a never-list, sample lines) and the limit in words and sentences for each kind of text at that density (`TEXT_LIMITS`). The skills hold the same limits with before-and-after pairs from stored games.
+**Text style.** `spec.meta.text` (`packages/spec/src/textStyle.ts`) holds a voice (`plain`, `clipped`, `dry`, `warm`, `gruff`), a density (`lean`, `bare`; `full` shows a game as before the field existed and is for comparison only) and the rules it was written under. Voices differ in what people notice and care about, never in how many words they leave out. Compile writes the style into every new game (`compile/text.ts`): the design sheet's answers to "How should people talk?" and "How much should the game say?" when given, else `pickTextStyle` in `packages/design/src/voices.ts` from genre, tone and amount of story, so the same job always gets the same style. A revision and a republish keep what a game holds.
 
-**Checks.** `plainTextIssues` in `@gen/verify` checks the result: the goal names what winning needs; no line is filler, trails off or is cut mid-phrase; stage lines start with a verb and name their target; no line names a place the game lacks, promises a move the view lacks, or has a foe give directions. For a game with a text style (`packages/verify/src/text-style.ts`) it adds `text.over_limit`, `text.tell` (the machine-writing patterns in `TEXT_TELLS`), `text.recites` (a spoken line that reads out a title or names too many of the game's things), `text.long_talk` and `text.same_shape` (lines that open alike, the player's name said twice by one speaker), and drops the checks that asked for more words. For a stored game it also asks that a conversation giving a quest step names its target and place, and that a shopkeeper names something sold.
+| What a game holds | Limits | When a line is wrong |
+|---|---|---|
+| No `meta.text` | The rules it was written under, byte for byte (`text/stored.test.ts`, `packages/verify/src/text-stored.test.ts`) | Rebuilt from templates |
+| `meta.text` without `rules` | `TEXT_LIMITS` | Cut to the limit (`text/cut.ts`) |
+| `rules: 2` (`TEXT_RULES`, every new game) | `SENTENCE_LIMITS`: ceilings with room for whole sentences | Written again whole, or left out. Never shortened |
+
+**Writing.** Every call that writes text gets the voice block appended to its user message (`prompts/voice.ts`): the voice card and the room for each kind of text. Calls that name things also get `varietyBlock` (`packages/design/src/variety.ts`): surnames and first names from several peoples, and a habit for places, titles, the first job and the opponent, dealt from the job's id and seed so that two jobs get different hands and one job always gets the same. What the creator named wins.
+
+**Checks.** `plainTextIssues` in `@gen/verify` checks the result: the goal names what winning needs; no line is filler, trails off or is cut mid-phrase; stage lines start with a verb and name their target; no line names a place the game lacks, promises a move the view lacks, or has a foe give directions. For a game with a text style (`packages/verify/src/text-style.ts`) it adds `text.over_limit`, `text.recites` (a spoken line that reads out a title or names too many of the game's things), `text.long_talk` and `text.same_shape`, and drops the checks that asked for more words. Under `TEXT_RULES` it also adds `text.sign` (the signs in one line), `text.rhythm` (too many clipped lines in one game), `text.repeats` (one phrase in many mouths), `text.restates` and `text.stock_title`. The signs live in one place, `packages/verify/src/signs.ts`, with plain human lines in `signs.test.ts` that must never be flagged; anything else that wants to judge a line imports `signsIn` from there.
 
 The text pass (`text/pass.ts`), between fill and verification:
 
 1. Build the spec as written, run the checks and the **comprehension check** (`text/comprehension.ts`): a small model sees only what a new player sees in the first two minutes (for a game with a text style that includes the tracker line and the marker) and is asked for the goal, the first step and the place. Code compares its answers with the truth from the spec.
-2. If anything fails and time allows, one `mid` call rewrites only the failing strings. For a game with a text style every fix is a cut: a rewrite is kept only when it is no longer than the line it replaces and inside its limit. Rewrites are stored by stable key (`text/keys.ts`) so every later rebuild keeps them.
-3. Whatever still fails is rebuilt from templates (`text/templates.ts`): a plain correct line beats a pretty wrong one. For a game with a text style the templates are the short forms (verb and target, no place) and `cutToStyle` (`text/cut.ts`) then cuts to the limits: one intro line that says something the goal does not, banners that are the region's name, sentences with a tell or a recited step dropped, a cut taken back when it would raise a check that passed before.
+2. Under `TEXT_RULES` the **editor** (`text/editor.ts`) takes over when time allows: lines the checks failed are written again whole; one `mid` call then reads every line in order, with who says it, when, and what the screen already shows, and returns only the lines a sceptical reader would stop at, each as a new line or as nothing; lines that still fail the checks get one more try. Other games get one `mid` call for the failing strings. Rewrites are stored by stable key (`text/keys.ts`) so every later rebuild keeps them.
+3. `enforcePlainText` (`text/templates.ts`) rebuilds what must be true (goal, stage lines) from templates. Then `settleWhole` (`text/whole.ts`) empties what the screen already says and drops any optional line that still shows a sign; games under the older rules go through `cutToStyle`.
 
 After repair the text is read against the game that ships (`text/stale.ts`, `text/final.ts`): sentences naming something that was cut, promising something the player can no longer get, or describing a stage that changed are dropped or rebuilt.
 
-What reaches the screen, and when, is decided in the player by the message director (`packages/runtime/src/ui/director.ts`, policy per density in `MESSAGE_POLICY`); it applies to every game, and one without a text style is shown as `lean`. `packages/verify/scripts/text-measure.ts` plays the first minutes headless and counts words read, messages per minute and elements on screen at once. `packages/pipeline/scripts/text-variants.ts` rewrites a stored game's text under other styles for comparison.
+What reaches the screen, and when, is decided in the player by the message director (`packages/runtime/src/ui/director.ts`, policy per density in `MESSAGE_POLICY`); it applies to every game, and one without a text style is shown as `lean`. `packages/verify/scripts/text-measure.ts` plays the first minutes headless and counts words read, messages per minute and elements on screen at once. To write all the words of an existing game again, open world or regional, without touching how it plays (keys come from the environment; about $0.10 for a regional game and $0.30 for an open world per style on the stand-in models):
+
+```bash
+cd packages/pipeline
+NODE_USE_ENV_PROXY=1 npx tsx scripts/text-variants.ts <bundle.json> --out <dir> --styles gruff/lean --cap 2
+npx tsx scripts/text-habits.ts <bundle or folder>...    # names, title words, openers and phrases shared across games
+```
+
+It settles what happened and who the people are first, writes every line, sends back what the checks flag, and lets the editor read the result (`text/rewrite.ts`).
 
 ## Compile and repair
 
