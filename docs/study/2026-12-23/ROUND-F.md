@@ -35,3 +35,14 @@ Second and third batch (#321 to #351, and the cases added to earlier issues):
 | Proving | #329 #330 #332 #334 #335 #341 #346, the cases added to #39 #40 #48 #72 #138 |
 | Promises | #321 #322 #324 #336 #338 #339 #340 #343, the cases added to #50 #76 #86 #94 #128 #198 #302 #307 #315 |
 | World | #323 #325 #326 #327 #328 #331 #333 #337 #342 #344 #345 #347 #348 #349 #350 #351, the cases added to #55 #307 #309 #317 |
+
+## Release
+
+Released on 24 December 2026 from `dc3ce6806`: the game server first, then the check of the published games, then the site. 51 of the 61 issues are closed. #295 #296 #297 #308 #321 #333 #336 #338 #342 #351 stay open, each with a last comment that says what is missing.
+
+| Check on the released code | Result |
+|---|---|
+| 23 published games (`"republish": "all"`, nothing published) | 0 fail: 6 pass as they are, 11 with new numbers, 6 after a code repair |
+| 25 published variants, their built files verified by hand (`reverify`) | 25 pass, the six of `text-gulch` after a code repair |
+
+The six games that need a code repair keep their fault until they are republished: Lantern Broth and Red Maple Pass never offer their choice, The Lantern Girl does not end on one of its two, and Dust and Iron, Rain Ring Courier and Fog and Rye count foes among the law.
