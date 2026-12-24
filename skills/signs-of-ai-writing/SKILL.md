@@ -13,7 +13,9 @@ A language model writes the likeliest next word, so everybody says what anybody 
 2. **Clipped tough talk.** "Ledger's settled. Vane's not." "Your hat pays for it."
 3. **The dry joke by understatement, in every mouth.** "That makes the swim less of an undertaking."
 4. **Calm testimony.** Whole, level, reasonable sentences about something at work, with the reason attached. "The office charged me for delivery. They haven't got my signature for it." Nobody is angry, frightened or in a hurry.
-5. **A prop in place of a feeling.** "She'd wrung the other glove out twice before she went in." One such detail in a game is touching. One per villager is a machine being human.
+5. **A prop in place of a feeling.** "She'd wrung the other glove out twice before she went in."
+6. **A fact, then "and", then a feeling.** "The gate is shut, and I'm scared of him." One line in ten, at most.
+7. **The wounded villain.** "After everything I did for you?"
 
 ## The signs, and what to write
 
@@ -21,37 +23,37 @@ A language model writes the likeliest next word, so everybody says what anybody 
 |---|---|---|
 | Testimony | "I spoke to the courier after the robbery." | "They shot the courier in front of me." |
 | The reason is always attached | "I want it back because those accounts are company business." | "Give it back." |
-| Admin | "I need his name on the papers." | "He won't let my boy go." |
-| Two unrelated thoughts | "He counted every book. You are to leave." | "Get out of my library." |
+| A second thought hung on a fact | "Kerr is waiting, and your debt dies with him." | "Kerr is waiting." |
 | A boss who teaches | "Step back from my swing, then strike." | "I'll break you like the last one." |
-| A boss who narrates | "The Warden falls and the town is free." | "Look after my dogs." |
+| A named feeling | "I am angry with you." | "You left her there." |
+| The wounded friend | "I trusted you!" | "You gave that family your keys." |
 | Clipped pair with a sting | "Gunners bite. Bring friends." | "Don't go up there alone. They have rifles." |
 | Not this but that | "It's not a robbery. It's a withdrawal." | "He owes me that money." |
 | Threes | "I lost my boat, my brother and my name." | "I lost my husband out there." |
 | A tail that explains itself | "The bridge fell, cutting the valley in two." | "The bridge fell. We're stuck here." |
-| Announced importance | "This changes everything." | "That's his handwriting. He's alive!" |
+| Announced importance | "This changes everything." | "That's his handwriting." |
 | Grand or salesy words | "A vibrant harbour full of secrets." | "Half this harbour works for him." |
 | Stock mystery and noir | "The city never forgets." | "They know your face now." |
 | The wisecrack | "Rules are rules." | "No. Go home." |
-| Narrated mood | "You feel eyes on you." | Nothing. Put someone at the window. |
-| Theatrical greeting | "Ah, traveler! Welcome." | "Who let you in?" |
-| A pet name on every line | "Stay sharp, champ." | Leave it out. |
+| Mood | "Something waits in the cold." | What to do, or nothing. |
+| Stock greeting | "Well, look who's still breathing." | "Who let you in?" |
+| The player's name again | "Stay sharp, Dario." | "Stay sharp." |
 | Restating the label | Iron Pick: "A pick made of iron." | Nothing. |
 
 Words machines use far more than people do: additionally, crucial, delve, enduring, enhance, foster, intricate, pivotal, realm, serve as, showcase, tapestry, testament, vibrant, whisper, shadow, echo, ancient. If one turns up, the sentence around it probably has nothing to say.
 
 ## How to avoid all of them at once
 
-Start from the person and the moment. What do they want right now, and what do they think of the player? Say that, the way they would say it, and stop. Then read ten lines in a row with the names covered. If one person could have said them all, change who they are and not only the words.
+Start from the person and the moment. What has just happened, and what do they want now? Say that, the way they would say it, and stop. Then read ten lines in a row with the names covered. If one person could have said them all, change who they are and not only the words.
 
 ## Do not over-correct
 
-One sign is not a verdict: people do say "because", and lists of three happen. Do not add slang, stammering or mistakes to seem human. Do not give everybody a quirk. Anger is not shouting, and most people say a hard thing simply.
+One sign is not a verdict: people do say "because", and lists of three happen. Do not add slang, stammering, whimsy or a quirk for everybody. Most people say a hard thing simply. Keep a good line when you find one.
 
 ## The test
 
 1. Would a stranger who hears only this line know what it means?
-2. Does somebody want, fear or resent something in it?
+2. Is it true at this moment, for this person?
 3. Could only this person have said it?
 
 If any answer is no, do not trim the line. Write a new one or leave the slot empty.
