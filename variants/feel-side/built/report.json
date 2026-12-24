@@ -1,0 +1,84 @@
+{
+  "v": 1,
+  "set": "feel-side",
+  "rows": [
+    {
+      "key": "A",
+      "label": "The old movement",
+      "gameId": "vxdjni9h5lx8qy79",
+      "outcome": "proved",
+      "seconds": 11,
+      "notes": [
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat The Rime Warden on the first try and finished in about 4 minutes. The Rime Warden was made easier than written, because that player could not beat it as written.",
+        "rime_warden: before none, after damage x0.31 (average player: ok, usually won at try 1)",
+        "frost_mite: kept as published: damage x1 (the new measurement, at numbers at least as hard, is the record).",
+        "snow_bat: kept as published: damage x1 (the new measurement, at numbers at least as hard, is the record)."
+      ]
+    },
+    {
+      "key": "B",
+      "label": "Tight and exact",
+      "gameId": "vo4khpz64tbof0gj",
+      "outcome": "proved",
+      "seconds": 7,
+      "notes": [
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat The Rime Warden on the second try and finished in about 5 minutes. The Rime Warden was made easier than written, because that player could not beat it as written.",
+        "rime_warden: before none, after damage x0.4 (average player: ok, usually won at try 2)",
+        "frost_mite: kept as published: damage x1 (the new measurement, at numbers at least as hard, is the record).",
+        "snow_bat: kept as published: damage x1 (the new measurement, at numbers at least as hard, is the record)."
+      ]
+    },
+    {
+      "key": "C",
+      "label": "Light and floaty",
+      "gameId": "vpfkjy0ymmrf8f3f",
+      "outcome": "proved",
+      "seconds": 10,
+      "notes": [
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat The Rime Warden on the first try and finished in about 4 minutes. The Rime Warden was made easier than written, because that player could not beat it as written.",
+        "rime_warden: before none, after hp x0.8, damage x0.3 (average player: ok, usually won at try 1)",
+        "frost_mite: kept as published: damage x1 (the new measurement, at numbers at least as hard, is the record).",
+        "snow_bat: kept as published: damage x1 (the new measurement, at numbers at least as hard, is the record)."
+      ]
+    },
+    {
+      "key": "D",
+      "label": "Heavy and grounded",
+      "gameId": "vr7417ydhtbo7k6e",
+      "outcome": "proved",
+      "seconds": 8,
+      "notes": [
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat The Rime Warden on the second try and finished in about 6 minutes. The Rime Warden was made easier than written, because that player could not beat it as written.",
+        "rime_warden: before none, after damage x0.4 (average player: ok, usually won at try 2)",
+        "frost_mite: kept as published: damage x1 (the new measurement, at numbers at least as hard, is the record).",
+        "snow_bat: kept as published: damage x1 (the new measurement, at numbers at least as hard, is the record)."
+      ]
+    },
+    {
+      "key": "E",
+      "label": "Fast and sliding",
+      "gameId": "vkkzpyd8hzykkhk1",
+      "outcome": "proved",
+      "seconds": 6,
+      "notes": [
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat The Rime Warden on the first try and finished in about 4 minutes. The Rime Warden was made easier than written, because that player could not beat it as written.",
+        "rime_warden: before none, after damage x0.4 (average player: ok, usually won at try 1)",
+        "frost_mite: kept as published: damage x1 (the new measurement, at numbers at least as hard, is the record).",
+        "snow_bat: kept as published: damage x1 (the new measurement, at numbers at least as hard, is the record)."
+      ]
+    },
+    {
+      "key": "F",
+      "label": "Quick and hard-hitting",
+      "gameId": "vanselwgrzhho3fb",
+      "outcome": "proved",
+      "seconds": 6,
+      "notes": [
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat The Rime Warden on the first try and finished in about 5 minutes. The Rime Warden was made easier than written, because that player could not beat it as written.",
+        "rime_warden: before none, after damage x0.4 (average player: ok, usually won at try 1)",
+        "frost_mite: kept as published: damage x1 (the new measurement, at numbers at least as hard, is the record).",
+        "snow_bat: kept as published: damage x1 (the new measurement, at numbers at least as hard, is the record)."
+      ]
+    }
+  ]
+}
