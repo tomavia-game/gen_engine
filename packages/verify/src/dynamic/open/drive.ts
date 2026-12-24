@@ -81,7 +81,7 @@ export class Driver {
     let best: EntityView | null = null;
     let bs = Infinity;
     for (const e of st.entities) {
-      if (e.kind !== "vehicle" || e.hp <= 0 || (e.flags & Flag.Wrecking) || e.id === o.not || e.id === st.open?.stealth?.target) continue;
+      if (e.kind !== "vehicle" || e.hp <= 0 || (e.flags & Flag.Wrecking) || e.id === o.not || (this.bot.handled && e.id === st.open?.stealth?.target)) continue;
       const def = this.bot.spec.vehicles?.find((v) => v.id === e.ref);
       if (!def || def.kind === "boat") continue;
       const owned = !!(e.flags & Flag.Owned);

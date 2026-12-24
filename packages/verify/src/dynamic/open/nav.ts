@@ -83,6 +83,7 @@ export class OpenNav {
     return input;
   }
   beside = false;
+  hold = false;
 
   get currentRoute(): Route | null {
     return this.route;
@@ -127,8 +128,9 @@ export class OpenNav {
     }
     const stale = edited || !r || !end || Math.hypot(end.x - x, end.y - y) > 3 || project(r.points, p.x, p.y).off > 14;
     if (force || stale || t - this.routeT > 600) {
+      this.roads.dry = this.hold && !this.host.hasAbility("swim");
       const next = this.roads.route(p.x, p.y, x, y, "foot");
-      const left = force || stale || this.free || !r ? Infinity : r.length - (this.progress.route === r ? this.progress.at : project(r.points, p.x, p.y).at);
+      const left = force || stale || this.free || !r || !this.hold ? Infinity : r.length - (this.progress.route === r ? this.progress.at : project(r.points, p.x, p.y).at);
       if (!next || next.length <= left + ROUTE_SLACK) this.route = next;
       this.routeT = t;
       this.free = false;

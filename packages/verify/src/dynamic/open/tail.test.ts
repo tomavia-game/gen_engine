@@ -8,7 +8,7 @@ import type { OpenBot } from "./bot";
 import { Driver } from "./drive";
 import { tailGoal } from "./tail";
 
-function onRoad(mine: { x: number; dir: number; vx?: number }, car: { x: number; vx: number; dir: number }) {
+function onRoad(mine: { x: number; dir: number; vx?: number }, car: { x: number; vx: number; dir: number }, handled = true) {
   const me = { id: 1, kind: "player", x: mine.x, y: 50, vx: mine.vx ?? 0, vy: 0, dir: mine.dir };
   const ride = { id: 2, kind: "vehicle", x: mine.x, y: 50, vx: mine.vx ?? 0, vy: 0, dir: mine.dir };
   const target = { id: 3, kind: "vehicle", x: car.x, y: 50, vx: car.vx, vy: 0, dir: car.dir };
@@ -16,18 +16,20 @@ function onRoad(mine: { x: number; dir: number; vx?: number }, car: { x: number;
     state: { areaId: "open", entities: [me, ride, target], open: { stealth: { target: 3, near: 9, far: 34 }, vehicle: { entity: 2 } } },
     me: () => me,
     progress: () => undefined,
+    handled,
   } as unknown as OpenBot;
   return tailGoal(bot, { type: "tail", ref: "vesper_kade" } as never)!;
 }
 
 
-function rideFor(tailing: boolean) {
+function rideFor(tailing: boolean, handled = true) {
   const me = { id: 1, kind: "player", x: 50, y: 50, vx: 0, vy: 0, dir: 0 };
   const car = (id: number, x: number) => ({ id, kind: "vehicle", ref: "sedan", x, y: 50, vx: 0, vy: 0, dir: 0, hp: 100, maxHp: 100, flags: 0, w: 2, h: 1 });
   const bot = {
     state: { tick: 100, areaId: "open", entities: [me, car(3, 52), car(4, 58)], player: { abilities: ["hotwire"] }, quests: [], open: { stealth: tailing ? { target: 3, near: 9, far: 34 } : null } },
     spec: { vehicles: [{ id: "sedan", kind: "car", speed: 3 }], quests: [] },
     me: () => me,
+    handled,
   } as unknown as OpenBot;
   return new Driver(bot).candidate({ mustDrive: true });
 }
@@ -50,6 +52,11 @@ describe("the bot tails and sneaks", () => {
   it("never takes the car it tails as its own ride", () => {
     expect(rideFor(false)!.id).toBe(3);
     expect(rideFor(true)!.id).toBe(4);
+  });
+
+  it("keeps both rules to games that carry a handling model, so a stored game is played as before", () => {
+    expect(rideFor(true, false)!.id).toBe(3);
+    expect(onRoad({ x: 100, dir: 0, vx: 12 }, { x: 125, vx: -10, dir: Math.PI }, false).why).not.toMatch(/turn round|let it by/);
   });
 
 
