@@ -16,6 +16,9 @@ interface CultureDef {
 const EGYPT: CultureDef = { code: "egy", role: "egyptian", words: ["egypt", "egyptian"], people: "ancient Egyptian" };
 const JAPAN: CultureDef = { code: "jpn", role: "east_asian", words: ["japan", "japanese"], people: "feudal Japanese" };
 
+const EVERYDAY_JAPAN: CultureDef = { ...JAPAN, people: "everyday Japanese village" };
+const ANYWHERE: CultureDef = { code: "", role: "", words: [], people: "storybook" };
+
 type PropRow = [entry: string, roles: string, tiles: number, biomes: string];
 
 const csv = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
@@ -155,22 +158,25 @@ function propEntry(uid: Uid, c: CultureDef, [entry, r, tiles, biomes]: PropRow):
   const own = csv(r).filter((x) => x !== "wall_piece" && !x.endsWith("_piece"));
   const roles = own.filter((x) => !["village", "castle", "temple"].includes(x));
   const lit = roles.includes("light") || LIT.test(desc);
-  const solid = roles.includes("structure") ? { w: 0.85, h: 0.5 } : roles.includes("tall") ? { w: 0.3, h: 0.15 } : /rock|container|furniture/.test(r) ? { w: 0.8, h: 0.55 } : undefined;
+  const large = roles.some((x) => ["structure", "boat", "stage"].includes(x));
+  const solid = large ? { w: 0.85, h: 0.5 } : roles.includes("tall") ? { w: 0.3, h: 0.15 } : /rock|container|furniture|throne/.test(r) ? { w: 0.8, h: 0.55 } : undefined;
   return {
-    id: uid(`prop_${c.code}_${slug(name)}`), kind: "prop", name: title(name), desc: sentence(desc),
+    id: uid(["prop", c.code, slug(name)].filter(Boolean).join("_")), kind: "prop", name: title(name), desc: sentence(desc),
     tags: makeTags([[...words(name)], c.words, own.filter((x) => !x.includes("_")), colorsIn(desc), words(desc).slice(0, 5)]),
-    biomes: [...new Set(csv(biomes))], roles: [...new Set([...roles, c.role])], tiles, facing: "front",
+    biomes: [...new Set(csv(biomes))], roles: [...new Set([...roles, c.role])].filter(Boolean), tiles, facing: "front",
     ...(lit ? { light: { r: roles.includes("light") ? 3 : 2, color: "#ffd27a" } } : {}),
-    ...(solid ? { solid } : {}), maxSize: roles.includes("structure") ? 640 : 448,
+    ...(solid ? { solid } : {}), maxSize: large ? 640 : 448,
   };
 }
 
 const PLAIN = "Every carving is a simple picture; no letters, no writing, no numbers, no logos. No people.";
 const LARGE = "Each is a set piece drawn complete and no wider than two fifths of the image, seen from the front with a slight downward tilt, with a broad empty transparent gap between them and an empty margin at every image edge.";
 
+const jobId = (c: CultureDef, id: string): string => ["cul", c.code || "any", id].join("_");
+
 function props(uid: Uid, c: CultureDef, id: string, rows: PropRow[], cols: number, nrows: number, extra = ""): Job {
   return {
-    id: `cul_${c.code}_${id}`, group: `cul_${c.code}_props`, slice: false, type: "sheet", model: SUN, size: "1536x1024", quality: "medium", cols, rows: nrows,
+    id: jobId(c, id), group: jobId(c, "props"), slice: false, type: "sheet", model: SUN, size: "1536x1024", quality: "medium", cols, rows: nrows,
     prompt: sheetPrompt({ what: `${c.people} game set pieces`, cols, rows: nrows, items: rows.map((x) => splitEntry(x[0]).desc), extra: `${extra} ${PLAIN}`.trim() }),
     entries: rows.map((x) => propEntry(uid, c, x)),
   };
@@ -230,6 +236,11 @@ const JAPAN_PEOPLE: [CharacterDef, boolean][] = [
   [{ id: "npc_jpn_smith", name: "Woman Blacksmith", subject: "a broad strong woman blacksmith of old Japan with a cloth tied round her hair, rolled-up sleeves, a soot-stained leather apron over a dark work kimono and a hammer in one hand", themes: ["japanese", "smith", "blacksmith", "forge", "village"], roles: ["humanoid", "merchant"] }, true],
   [{ id: "npc_jpn_kimono_woman", name: "Woman in a Lavender Kimono", subject: "a small older woman of old Japan with grey-streaked hair in a bun, a lavender kimono with a purple sash and a folded paper letter in her hands", themes: ["japanese", "kimono", "lavender", "letter", "village"], roles: ["humanoid"] }, true],
   [{ id: "npc_jpn_young_man", name: "Young Man in a Red Headband", subject: "a lean young man of old Japan with messy black hair, a red headband, a torn brown jacket over grey trousers and a short sheathed sword at his belt", themes: ["japanese", "ragged", "headband", "bandit"], roles: ["humanoid"] }, true],
+];
+
+const EVERYDAY_PEOPLE: CharacterDef[] = [
+  { id: "npc_jpn_market_woman", name: "Market Woman in a Striped Apron", subject: "a round cheerful grown woman who keeps a market stall in a Japanese fishing village, dark hair under a green headscarf, rosy cheeks, a blue and white striped apron over a plain brown work kimono with rolled sleeves, straw sandals and empty hands, both eyes open and friendly in every pose", themes: ["japanese", "market", "vendor", "stallkeeper", "apron", "headscarf", "village"], roles: ["humanoid", "merchant"] },
+  { id: "npc_jpn_noodle_cook", name: "Old Noodle Cook", subject: "an old man who cooks at a Japanese noodle stall, a short grey moustache, a plain white cloth headband, a dark blue apron over a light grey work jacket with rolled sleeves, a small white towel over one shoulder, sandals and empty hands, both eyes open and friendly in every pose", themes: ["japanese", "cook", "noodles", "stallkeeper", "apron", "headband", "village"], roles: ["humanoid", "merchant"] },
 ];
 
 const EGYPT_BIOMES = ["desert", "ruins", "temple", "crypt"];
@@ -318,22 +329,57 @@ const JAPAN_ITEMS: [string, string][] = [
   ["maple candy: a piece of clear amber candy shaped like a maple leaf", "heal,food,candy"],
 ];
 
-function icons(uid: Uid, c: CultureDef, rows: [string, string][]): Job {
+function icons(uid: Uid, c: CultureDef, rows: [string, string][], id = "icons", cols = 4, nrows = 2): Job {
   return {
-    id: `cul_${c.code}_icons`, group: `cul_${c.code}_items`, slice: false, type: "sheet", model: FLARE, size: "1024x1024", quality: "medium", cols: 4, rows: 2,
-    prompt: sheetPrompt({ what: "game item icons", cols: 4, rows: 2, items: rows.map((x) => splitEntry(x[0]).desc), view: "Each a single clear icon object, centered in its cell, consistent scale and style, slight three-quarter view. No lettering, no numbers, no logos." }),
+    id: jobId(c, id), group: jobId(c, "items"), slice: false, type: "sheet", model: FLARE, size: nrows === 1 ? "1536x1024" : "1024x1024", quality: "medium", cols, rows: nrows,
+    prompt: sheetPrompt({ what: "game item icons", cols, rows: nrows, items: rows.map((x) => splitEntry(x[0]).desc), view: "Each a single clear icon object, centered in its cell, consistent scale and style, slight three-quarter view. No lettering, no numbers, no logos." }),
     entries: rows.map(([entry, r]): Entry => {
       const { name, desc } = splitEntry(entry);
       const rs = csv(r);
       return {
-        id: uid(`itm_${c.code}_${slug(name)}`), kind: "item", name: title(name), desc: `${sentence(desc).slice(0, -1)}, an item icon for a ${rs[0]} item.`,
+        id: uid(["itm", c.code, slug(name)].filter(Boolean).join("_")), kind: "item", name: title(name), desc: `${sentence(desc).slice(0, -1)}, an item icon for a ${rs[0]} item.`,
         tags: makeTags([[...words(name)], ["item", "icon"], rs, c.words, colorsIn(desc), words(desc).slice(0, 5)]),
-        biomes: [], roles: [...new Set([rs[0]!, "item", ...rs.slice(1), c.role])], tiles: 0.6, facing: "none",
+        biomes: [], roles: [...new Set([rs[0]!, "item", ...rs.slice(1), c.role])].filter(Boolean), tiles: 0.6, facing: "none",
         ...(LIT.test(desc) ? { light: { r: 1, color: "#ffd27a" } } : {}),
       };
     }),
   };
 }
+
+const EVERYDAY_PLACES: PropRow[] = [
+  ["ramen stall: a small open wooden Japanese noodle stall with a plain red cloth awning, a short plain dark blue curtain, two round glowing paper lanterns, a big steaming broth pot behind the counter and three wooden stools in front", "structure,building,village,stall,ramen,noodle", 3.6, VILLAGE],
+  ["festival stage: a small low empty wooden festival stage with two steps at the front, a light timber frame above it, plain red and gold cloth hangings and strings of round glowing paper lanterns", "village,stage,festival", 3.4, VILLAGE],
+];
+const EVERYDAY_LANTERN: Stateful[] = [
+  { type: "torch", name: "paper lantern", states: ["off", "on"], tiles: 1.5, light: "#ffb050", a: "an unlit round red paper lantern with a gold tassel, dull and dark, hanging from a short curved arm on a wooden pole with a small wooden foot", b: "the same paper lantern on the same pole and foot, lit from inside and shining warm orange" },
+];
+
+const ANY_PLACES: PropRow[] = [
+  ["fishing boat: a small whole wooden fishing boat seen from its side, a sound blue painted hull with a white rim, a short mast with a rolled-up pale sail, a folded net inside and a mooring rope tied to a short wooden post beside it, no holes, no water", "boat,fishing", 3, "beach,harbor"],
+  ["ice throne: a tall throne cut from clear pale blue ice with sharp icicle points along its high back and a little snow on the arms", "throne,ice", 2, "snow"],
+  ["root throne: a throne grown from thick twisted brown tree roots with green moss on the seat, small ferns and two little mushrooms", "throne,roots,moss", 2, "forest,autumn_woods,swamp,jungle"],
+  ["coral throne: a throne grown from branching pink and orange coral with a big pale scallop shell as its back and a few pearls", "throne,coral", 2, "underwater"],
+];
+
+const ANY_ITEMS: [string, string][][] = [
+  [
+    ["wicker basket: an empty round woven wicker basket with two small side handles, straw coloured, nothing inside", "ability,quest,container"],
+    ["iron stove: a small black cast iron stove on four short legs with a round chimney pipe and a red glow behind its little door, clean and dry", "quest,stove"],
+    ["green kelp: a tied bundle of long glossy dark green kelp ribbons", "quest,material,seaweed"],
+    ["brown egg: one single plain light brown hen's egg with faint speckles, standing upright, no nest", "quest,egg"],
+    ["pair of oars: two long plain wooden oars crossed over each other", "ability,quest,rowing"],
+    ["pocket watch: a round silver pocket watch with a short chain, a plain white face with simple tick marks only and two thin hands", "quest,clock"],
+    ["spectacles: a pair of round thin gold-rimmed reading spectacles with clear lenses, open", "quest,glasses,eyeglasses"],
+    ["animal pelt: a soft folded thick brown fur pelt tied once with a cord, only fur, no head and no paws", "material,quest,fur"],
+  ],
+  [
+    ["yellow sand: a small smooth heap of pale yellow sand", "material,quest"],
+    ["ramen bowl: a deep red and black bowl of noodles in clear broth with a halved boiled egg, green onion rings and a sheet of dark seaweed, a pair of chopsticks resting across the rim", "heal,ramen,noodles,soup"],
+    ["cooking pot: a round black iron cooking pot with two side handles and its lid on", "quest,ability,kitchen"],
+    ["fishing net: a neatly folded brown rope fishing net with four round cork floats", "ability,quest,fishing"],
+    ["paper lantern: a round glowing orange paper lantern hanging from the end of a short wooden carrying stick", "ability,quest,light,east_asian"],
+  ],
+];
 
 const EGYPT_ANIMALS: [string, string, string[], number][] = [
   ["temple cat", "a small slim grey cat with green eyes, a white chest, a thin plain gold collar and a curled tail", ["pet", "cat", "mammal"], 0.8],
@@ -406,5 +452,10 @@ export function cultureJobs(uid: Uid): Job[] {
     lordJob(uid),
     icons(uid, JAPAN, JAPAN_ITEMS),
     ...textures(),
+    props(uid, EVERYDAY_JAPAN, "places_6", EVERYDAY_PLACES, 2, 1, LARGE),
+    objects(EVERYDAY_JAPAN, "lantern", EVERYDAY_LANTERN, ["temple", "village", "castle", "autumn_woods", "mountain", "forest"]),
+    ...EVERYDAY_PEOPLE.map((d) => person(uid, EVERYDAY_JAPAN, d, true)),
+    props(uid, ANYWHERE, "places", ANY_PLACES, 2, 2, "Each is a set piece drawn complete, with a broad empty transparent gap between them and an empty margin at every image edge."),
+    ...ANY_ITEMS.map((rows, i) => icons(uid, ANYWHERE, rows, `icons_${i + 1}`, i ? 5 : 4, i ? 1 : 2)),
   ];
 }
