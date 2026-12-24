@@ -132,9 +132,10 @@ export class SideNav {
     // Doors the player can open by walking up to them count as open.
     for (const [cell, d] of bot.doorCells()) {
       if (g.t[cell] !== Tile.Solid) continue;
-      if (d.gate && (gatesOpen || bot.canPassGate(d.gate)) && d.gate.kind !== "clear") g.t[cell] = Tile.Empty;
+      const open = a.tiles[cell] === Tile.Ladder ? Tile.Ladder : Tile.Empty;
+      if (d.gate && (gatesOpen || bot.canPassGate(d.gate)) && d.gate.kind !== "clear") g.t[cell] = open;
       // A plain door opens by hand (the navigator presses interact at it).
-      if (!d.gate && !d.room) g.t[cell] = Tile.Empty;
+      if (!d.gate && !d.room) g.t[cell] = open;
     }
     const w = a.w;
     const h = a.h;
@@ -501,11 +502,15 @@ export class SideNav {
     return this.bot.state.entities.find((e) => e.kind === "object" && e.ref === P.ref);
   }
 
+  private exitAt(tx: number, ty: number) {
+    return this.bot.area.exits.find((e) => tx >= e.rect.x && tx <= e.rect.x + e.rect.w && ty >= e.rect.y && ty <= e.rect.y + e.rect.h);
+  }
+
   private isGoal(id: number, tx: number, ty: number, r: number, exit: boolean): boolean {
     if (this.isPlat(id)) return false;
     const s = this.segs[id]!;
     if (exit) {
-      const ex = this.bot.area.exits.find((e) => tx >= e.rect.x && tx <= e.rect.x + e.rect.w && ty >= e.rect.y && ty <= e.rect.y + e.rect.h);
+      const ex = this.exitAt(tx, ty);
       if (ex) {
         const cy = s.y - SIDE.bodyH / 2;
         if (cy >= ex.rect.y - 0.01 && cy <= ex.rect.y + ex.rect.h + 0.01 && s.x1 + 1 > ex.rect.x && s.x0 < ex.rect.x + ex.rect.w) return true;
@@ -578,7 +583,7 @@ export class SideNav {
     const bot = this.bot;
     const doors = [...bot.doorCells().entries()].filter(([c, d]) => d.gate && !bot.canPassGate(d.gate) && this.grid.t[c] === Tile.Solid);
     if (!doors.length) return [];
-    const saved = { grid: this.grid, segs: this.segs, plats: this.plats, segAt: this.segAt, byRow: new Map(this.byRow), astar: this.astar };
+    const saved = { grid: this.grid, segs: this.segs, plats: this.plats, segAt: this.segAt, byRow: new Map(this.byRow), astar: this.astar, ladders: this.ladders };
     const old = this.node(from);
     this.build(true);
     // Segment ids change when doors open: find the start again by position.
@@ -586,6 +591,13 @@ export class SideNav {
     const path = start >= 0 ? this.plan(start, tx, ty, r, exit) : null;
     const out: GateRef[] = [];
     if (path) {
+      const goal = this.node(path.at(-1)!);
+      const ex = exit && !("path" in goal) ? this.exitAt(tx, ty) : undefined;
+      const lc = ex ? this.exitLadder(goal as Seg, ex.rect) : -1;
+      for (const [c, d] of lc >= 0 ? doors : []) {
+        const y = Math.floor(c / this.grid.w);
+        if (c % this.grid.w === lc && y >= ex!.rect.y && y < (goal as Seg).y && !out.some((g) => g.kind === d.gate!.kind && g.ref === d.gate!.ref)) out.push(d.gate!);
+      }
       for (let i = 0; i + 1 < path.length; i++) {
         const A = this.node(path[i]!);
         const B = this.node(path[i + 1]!);

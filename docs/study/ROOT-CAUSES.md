@@ -2308,3 +2308,12 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/verify/src/dynamic/sealed-room.test.ts`: on world seeds 1 to 4 the mid bot now gets from the start to the last region, where the old code stops in Hydro Bay on all four; one case each for the long ladder, the hanging foe and the hunt.
 - **Rule:** a time limit on a trial ends a hop that has stopped, not one that is still on its way.
 - **Not covered:** (1) a `defeat` stage counts only kills made after it begins, and enemies do not come back. On world seed 23758 the player kills both Bloom Brutes on the way to the Grav Boots, then is asked to defeat one, and the guide has no target. A person is stuck there too. (2) A flyer can hover out of reach of a hero whose aim is `facing` (shots go level). In the ladder's first run of this game the last Welder Drone of Cargo Shaft's ambush hangs 4 to 5 tiles above the highest ledge, at the edge of the hero's jump, and the room stays shut. (3) On world seed 7920 the bot and the Shield Drones of Med Lab hold each other off at a two-tile step, three tiles apart, until the softlock limit.
+
+### #335: the test player could not climb a ladder through a door it holds the card for
+
+- **Seen in:** Hollow Orbit (`f-derelict-nine-07`); severity major; area verify
+- **Symptom:** the bot stood under the Blue Door's ladder with the Blue Access Card until its time was up, and the build read that as a dead end.
+- **Root cause:** `build` in `packages/verify/src/dynamic/nav-side.ts` drew a door the player can open as an empty cell, also where a ladder lies under it. The ladder became two pieces and no route led up it. A lucky hop sometimes hid this.
+- **Fix:** such a cell is drawn as the ladder it is. `doorBlockers` names a shut door that lies on the ladder to an exit, and puts the bot's own list of ladders back after it has planned with every door open.
+- **Check:** `packages/verify/src/dynamic/ladder-door.test.ts`: with the card the bot climbs through without a jump, without it the bot reports the door and stays on the floor; the mid bot reaches the Cargo Shaft with the test player's boss numbers.
+- **Rule:** an opened door shows what lies under it.
