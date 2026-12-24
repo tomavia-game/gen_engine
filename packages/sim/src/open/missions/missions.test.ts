@@ -8,7 +8,7 @@ import { run, stateHash } from "../../testing";
 import { core } from "../core";
 import { live, openGame, openSpec, place, quest, rule } from "../core/test-helpers";
 import { missions, stageDef, stageOf } from "./data";
-import { stageTimer } from "./stages";
+import { anyCarSpeed, stageTimer } from "./stages";
 import { tierOf } from "./deps";
 import { setMissionDeps, vehicleSpeed } from "./deps";
 import { chaseShare } from "./objectives";
@@ -585,6 +585,24 @@ describe("race", () => {
     const startAt = lm(g, "race_line");
     start(g, "m", { x: startAt.x, y: startAt.y + 12 });
     expect(missions(g).stages.m!.limit).toBeGreaterThan(raceMinRoute(2) / 25);
+  });
+
+  it("version 4 leaves a mission that gives no vehicle at least the time the slowest car of the street needs", () => {
+    const limitAt = (sim: number | undefined, stage: Record<string, unknown>) => {
+      const g = game(CITY, [mission("m", [{ text: "x", timer: 2, ...stage }])], (s) => void (sim ? (s.meta.sim = sim) : delete s.meta.sim));
+      start(g, "m", { x: 30, y: 20 });
+      return { limit: missions(g).stages.m!.limit, g };
+    };
+    const smash = { objective: { type: "destroy", ref: "relay_box", n: 3 } };
+    const before = limitAt(undefined, smash);
+    expect(limitAt(3, smash).limit).toBe(before.limit);
+    const after = limitAt(4, smash);
+    const slowest = Math.min(...after.g.spec.vehicles!.filter((v) => v.traffic >= 2 && v.kind !== "boat").map((v) => vehicleSpeed(after.g.spec, v.id)));
+    expect(anyCarSpeed(after.g)).toBe(slowest);
+    expect(after.limit).toBeGreaterThan(before.limit);
+    expect(after.limit).toBeLessThan((before.limit * vehicleSpeed(after.g.spec, after.g.spec.open!.startVehicle!)) / slowest);
+    const given = { objective: { type: "drive", to: "lighthouse_point" }, begin: [{ do: "give_vehicle", ref: "street_racer", at: "race_line" }] };
+    expect(limitAt(4, given).limit).toBe(limitAt(3, given).limit);
   });
 
   it("time runs out; retry restarts the clock from the start line", () => {

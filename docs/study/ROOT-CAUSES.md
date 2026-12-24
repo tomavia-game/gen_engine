@@ -3100,3 +3100,13 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/pipeline/src/compile/open/parts.test.ts` (the dock with 3 parts passes, with 40 it is still an error).
 - **Rule:** a check that counts what the player can hold runs on both kinds of game in its tests; a check that says "impossible" about a game the bot has just finished is wrong until proven otherwise.
 - **Not covered:** seals between districts are taken as opened in this count.
+
+### (found by the lead): a timed mission could not be done in the car at hand
+
+- **Seen in:** the reference city under the heavy handling model, "Cut the Wires"; severity major; area sim, verify
+- **Symptom:** the player takes the nearest car, a delivery van, drives without a mistake and the time runs out at the relay boxes, twice.
+- **Root cause:** `expectedSpeed` took the fastest vehicle it knew (the scooter the game starts with) although the mission gives none. The acceptance run plays seeds 1 to 3, where the bot happened to find faster cars; `main` loses missions the same way on other seeds.
+- **Fix:** simulation version 4 (`SIM_CLOCK_ANY_CAR`, `anyCarSpeed` in `packages/sim/src/open/missions/stages.ts`). The slowest car of the street gets the time of the next harder timer tier; the clock is raised only where it was below that. The bot lets the car it tails pass instead of turning a long van across the street in front of it (`packages/verify/src/dynamic/open/tail.ts`, games with a handling model only).
+- **Check:** `packages/sim/src/open/missions/missions.test.ts`; the acceptance run with `GEN_ACCEPT_FEEL=1`.
+- **Rule:** a clock is set for the slowest means the game leaves the player, never for the best one.
+- **Not covered:** the heavy model still loses a story mission on 3 of 27 seeds (18 and 22 as on `main`; on 24 the bot walks into low cover with a foe behind it, where a person walks round).

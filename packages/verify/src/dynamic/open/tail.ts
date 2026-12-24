@@ -35,7 +35,8 @@ export function tailGoal(bot: OpenBot, o: Objective): Goal | null {
     }
     if (bot.handled && mine && coming && tsp >= 1.5 && d < far) {
       const facing = Math.cos(mine.dir) * (e.x - me.x) + Math.sin(mine.dir) * (e.y - me.y) > 0;
-      if (!facing) return { kind: "go", area: st.areaId, x: me.x, y: me.y, r: 3, why: `${why}: let it by`, drive: true, brake: true };
+      const long = bot.spec.vehicles?.find((v) => v.id === mine.ref)?.kind === "heavy";
+      if (!facing || long) return { kind: "go", area: st.areaId, x: me.x, y: me.y, r: 3, why: `${why}: let it by`, drive: true, brake: true };
       const k = Math.max(0.001, d);
       return { kind: "go", area: st.areaId, x: me.x + ((me.x - e.x) / k) * 12, y: me.y + ((me.y - e.y) / k) * 12, r: 2, why: `${why}: turn round`, drive: true };
     }

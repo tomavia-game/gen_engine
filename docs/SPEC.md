@@ -160,6 +160,7 @@ Each rule has a named constant beside the version in `packages/spec/src/spec.ts`
 | `SIM_ALTAR_AGAIN`, `SIM_ACTIVATE_FRESH` | The guide returns to an altar that still wants more; an open-world stage that names an altar counts from its own start. |
 | `SIM_SWITCH_STAYS` | Regional: a switch the generator placed to open a door stays on. |
 | `SIM_DEFEAT_LEFT` | Regional: a defeat stage that asks for more foes than are left counts the ones beaten before it. |
+| `SIM_CLOCK_ANY_CAR` | Open world: the clock of a timed stage that gives no vehicle leaves the slowest car of the street at least the time of the next harder timer tier. |
 | `SIM_HAZARD_EASE` | Spikes, pits and traps take the balance key `hazard.damage`, which the balance pass may only lower. |
 
 Who keeps what: an edit, a re-verification and a republish keep the versions a game holds. A stored game moves to the current simulation version only through the named republish option, which proves it under the newer rules first (`reverify` in `packages/pipeline/src/rebalance.ts`; `SIM_CHANGES` there says what a player notices per version).

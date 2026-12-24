@@ -1,4 +1,4 @@
-import { ECONOMY, Flag, missionTimer, topWalkSpeed, type Action, type Objective, type QuestStage } from "@gen/spec";
+import { ECONOMY, Flag, MISSION, missionTimer, SIM_CLOCK_ANY_CAR, topWalkSpeed, type Action, type Objective, type QuestStage } from "@gen/spec";
 import type { QuestData } from "../../data";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -184,7 +184,9 @@ export function stageTimer(g: Game, s: StageData, st: QuestStage, at?: { x: numb
       }
     }
   }
-  return missionTimer(Math.max(1, len), expectedSpeed(g, s, st), st.timer ?? 0);
+  const clock = missionTimer(Math.max(1, len), expectedSpeed(g, s, st), st.timer ?? 0);
+  if ((g.spec.meta.sim ?? 1) < SIM_CLOCK_ANY_CAR || st.objective.type === "escort" || missionVehicle(g, null, st)) return clock;
+  return Math.max(clock, missionTimer(Math.max(1, len), anyCarSpeed(g), Math.min(MISSION.timerSlack.length, (st.timer ?? 0) + 1)));
 }
 
 function expectedSpeed(g: Game, s: StageData, st: QuestStage): number {
@@ -194,6 +196,13 @@ function expectedSpeed(g: Game, s: StageData, st: QuestStage): number {
     for (const id of ids) if (id) best = Math.max(best, vehicleSpeed(g.spec, id));
   }
   return best || topWalkSpeed(g.spec);
+}
+
+export function anyCarSpeed(g: Game): number {
+  const own = [g.spec.open?.startVehicle ?? "", missionDeps().vehicle(g)?.ref ?? ""].filter(Boolean);
+  const street = (g.spec.vehicles ?? []).filter((v) => v.traffic >= 2 && v.kind !== "boat").map((v) => v.id);
+  const speeds = [...own, ...street].map((id) => vehicleSpeed(g.spec, id)).filter((v) => v > 0);
+  return speeds.length ? Math.max(topWalkSpeed(g.spec), Math.min(...speeds)) : topWalkSpeed(g.spec);
 }
 
 export function tickStages(g: Game): void {
