@@ -52,7 +52,7 @@ From generator version 3 (`GEN_PEOPLE_SEEN`, `GEN_PEOPLE_AT`; stored games build
 - **How the generator keeps to it.** In a town a person gets the nearest lot whose door is in view (in practice a house north of its street), a landmark's picture replaces the lot's house, and a shop's stall stands clear of the shopkeeper. Then `showPeople`, the last placement step of every regional top layout, removes loose dressing (a brazier, a sign, a bush) that stands on a person's tile or hides them, and walks a person hidden by a building or an object to the nearest open cell in view on the same side of every door.
 - **The check.** `checkWorld` reports `hidden` for games at version 3 and later; verify makes it the error `world.person_hidden`.
 
-Open worlds place their people in `src/open/` and are not covered by this.
+Open worlds (`GEN_ROOM_PEOPLE`, version 3): the same check covers the rooms (`int_*`) and special regions, which are drawn by a fixed camera from the south. In a garage and in a room without a counter the people stand in front of the piece in the middle (`buildPoiInterior`), and `showPeople` runs on the special regions. The open area itself is not checked: its camera turns, a building's landmark is a flat front on its wall, and a building in the way of the player is cut away, so a size table seen from the south says nothing about it.
 
 ## Commands
 

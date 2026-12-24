@@ -56,6 +56,7 @@ The rule: a change in `@gen/worldgen` or `@gen/sim` that would alter a stored ga
 | 3 | `GEN_OWN_SHAFT` | The ladder to a hub's roof exit stands on floor with no other ladder shaft beside it | `packages/worldgen/src/side/hub.ts` (`ownShaft`) |
 | 3 | `GEN_PUZZLE_OUTSIDE` | A `puzzle` beat in `top_overworld` or `top_town` builds a small fenced pen whose gate opens by a block pushed onto a plate, or nothing where no room is free; in `top_arena` it builds nothing. Before, it was a sign about a puzzle that was not there (#326) | `packages/worldgen/src/top/pen.ts` (`wantsPen`), read by `beats.ts` and `town.ts` |
 | 3 | `GEN_OWN_STAIRS` | The stairs on of a `top_dungeon` stand in a stretch of the last room's wall with no corridor behind it, so nobody who comes back is led over them | `packages/worldgen/src/top/ways.ts`, read by `dungeon.ts` and the world check |
+| 3 | `GEN_ROOM_PEOPLE` | Open worlds: the people of a landmark's room stand in front of the piece in its middle, nobody is hidden in a special region, and the world check says so (#327) | `packages/worldgen/src/open/interior.ts` (`roomPeopleSeen`), read by `build.ts` and `check/open.ts` |
 
 `GEN_VERSION` is the newest number. Who writes the field:
 

@@ -2,8 +2,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GEN_ARENA_PYLONS, GEN_ONE_COPY, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_OWN_STAIRS, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_PUZZLE_OUTSIDE, GEN_SECRET_HOLLOW, parseSpec, type GameSpec } from "@gen/spec";
-import { FIXTURES } from "@gen/spec/fixtures";
+import { GEN_ARENA_PYLONS, GEN_ONE_COPY, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_OWN_STAIRS, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_PUZZLE_OUTSIDE, GEN_ROOM_PEOPLE, GEN_SECRET_HOLLOW, parseSpec, type GameSpec } from "@gen/spec";
+import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { compile } from "./compile";
 import { decompile } from "./decompile";
 import { build } from "../stages/repair";
@@ -62,6 +62,18 @@ describe("generator version (meta.gen)", () => {
     expect(old.meta.gen).toBeUndefined();
     settleGenVersion(s, true);
     expect(s.meta.gen).toBe(GEN_PUZZLE_OUTSIDE);
+  });
+
+  it("a new open world with a person in a room gets GEN_ROOM_PEOPLE, a stored one and one without keep what they have (#327)", () => {
+    const s = structuredClone(OPEN_FIXTURES.open_saltmarrow!);
+    settleGenVersion(s);
+    expect(s.meta.gen ?? 1).toBeLessThan(GEN_ROOM_PEOPLE);
+    settleGenVersion(s, true);
+    expect(s.meta.gen).toBe(GEN_ROOM_PEOPLE);
+    const none = structuredClone(OPEN_FIXTURES.open_saltmarrow!);
+    for (const r of none.regions) for (const l of r.landmarks) l.interior = false;
+    settleGenVersion(none, true);
+    expect(none.meta.gen ?? 1).toBeLessThan(GEN_ROOM_PEOPLE);
   });
 
   it("a rebuild of a stored top view keeps its version, also when the edit adds its first person or removes the last", async () => {

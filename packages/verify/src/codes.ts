@@ -166,7 +166,7 @@ export const CODES = {
   "world.item_doubled": { severity: "error", desc: "A key, quest item, ability or weapon the game needs once lies in two places of the built world (top-view regional games; a warning for a game built before generator version 3)." },
   "world.item_sealed": { severity: "error", desc: "An item a quest or gate needs lies behind breakable blocks the hero can never break, spare copies or not (top-view regional games; a warning before generator version 3)." },
   "world.puzzle_missing": { severity: "warn", desc: "A top-view region has more puzzle beats than the built world has levers, plates or torches the player can work that open something: a puzzle was planned and is not there." },
-  "world.person_hidden": { severity: "error", desc: "A person the game names stands where scenery drawn in front covers most of them (regional top view, generator version 3 on)." },
+  "world.person_hidden": { severity: "error", desc: "A person the game names stands where scenery drawn in front covers most of them (regional top view, and the rooms and special regions of an open world; generator version 3 on)." },
   "world.check": { severity: "warn", desc: "The world generator's own reachability check flagged a spawn, anchor or exit." },
   "playtest.softlock": { severity: "error", desc: "The bot made no progress for a long time; the location and objective are named." },
   "playtest.unreachable": { severity: "error", desc: "A place the route needs cannot be reached with real jumps and the abilities held." },
