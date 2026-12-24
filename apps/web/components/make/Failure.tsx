@@ -3,6 +3,7 @@ import styles from "./failure.module.css";
 
 export function Failure({
   refusal,
+  missing = false,
   message,
   prompt,
   retrying,
@@ -10,6 +11,7 @@ export function Failure({
   onRetry,
 }: {
   refusal: boolean;
+  missing?: boolean;
   message?: string;
   prompt: string;
   retrying: boolean;
@@ -29,9 +31,9 @@ export function Failure({
         <circle cx="16" cy="96" r="3.5" fill="currentColor" opacity="0.6" />
         <path d="M44 58c4-4 8-4 12 0M64 58c4-4 8-4 12 0M50 76c6-4 14-4 20 0" stroke="#f6ecd6" strokeWidth="3" fill="none" strokeLinecap="round" />
       </svg>
-      <p className={styles.kicker}>{refusal ? "Not made" : "The build stopped"}</p>
+      <p className={styles.kicker}>{missing ? "Not found" : refusal ? "Not made" : "The build stopped"}</p>
       <h1 id="fail-h" className={styles.title}>
-        {refusal ? "We can’t make this game" : "Your game was not finished"}
+        {missing ? "We couldn’t find this game" : refusal ? "We can’t make this game" : "Your game was not finished"}
       </h1>
       <p className={styles.message}>
         {message ?? (refusal ? "We can’t make a game from this idea. Try a different one." : "Something went wrong while building your game.")}
@@ -47,7 +49,11 @@ export function Failure({
         </p>
       ) : null}
       <div className={styles.actions}>
-        {refusal || !onRetry ? (
+        {missing ? (
+          <Link href="/" className="btn btn-seal btn-lg">
+            Make a game
+          </Link>
+        ) : refusal || !onRetry ? (
           <Link href={changeHref} className="btn btn-seal btn-lg">
             Change the idea <span className="arrow" aria-hidden="true">→</span>
           </Link>
@@ -57,7 +63,11 @@ export function Failure({
             Try again
           </button>
         )}
-        {refusal || !onRetry ? (
+        {missing ? (
+          <Link href="/gallery" className="btn btn-sepia btn-lg">
+            Browse the gallery
+          </Link>
+        ) : refusal || !onRetry ? (
           <Link href="/" className="btn btn-sepia btn-lg">
             Write a new idea
           </Link>

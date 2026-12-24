@@ -125,9 +125,10 @@ export function JobFlow({ id }: { id: string }) {
     return (
       <Failure
         refusal={false}
+        missing
         prompt=""
         retrying={false}
-        message="We couldn't find this game. It may have expired, or part of the link may be missing."
+        message="It may have expired, or part of the link may be missing."
       />
     );
   }
