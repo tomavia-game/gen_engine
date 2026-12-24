@@ -22,6 +22,7 @@ import { objectType, platesReached } from "../top/push";
 import { sideInSolid, sideReach, sideTouch, type Reach } from "./side";
 import { topInSolid, topReach, topTouch } from "./top";
 import { checkOpenWorldAll } from "./open";
+import { crossedWays, ownStairs } from "../top/ways";
 import { hiddenPeople, peopleAt, peopleAway, peopleSeen } from "../top/people";
 
 export interface CheckIssue {
@@ -111,6 +112,7 @@ function staticIssues(spec: GameSpec, world: BuiltWorld, area: Area, rp: RegionP
     if (!area.anchors[`to:${e.toArea}`]) add("missing_anchor", `to:${e.toArea}`);
   }
   for (const l of rp.region.landmarks) if (!area.anchors[l.id]) add("missing_anchor", `landmark ${l.id}`);
+  if (ownStairs(spec)) for (const c of crossedWays(area)) add("exit", `the way from ${c.from} to ${c.to} runs through another exit`);
   if (rp.region.boss && !area.anchors.boss) add("missing_anchor", "boss");
   for (const s of area.spawns) if ((area.view === "side" ? sideInSolid : topInSolid)(area, s)) add("in_solid", `${s.kind} ${s.ref} (${s.uid}) at ${s.x},${s.y}`);
   return issues;
