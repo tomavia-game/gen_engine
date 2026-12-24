@@ -2412,3 +2412,38 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/verify/src/making.test.ts` (the stored game makes nothing), `packages/pipeline/src/compile/making.test.ts` (its rebuild passes, the bot wins it, and without the fish it cannot be won), `packages/pipeline/src/stages/making.test.ts` (which prompts ask for it, over every stored study prompt).
 - **Rule:** when the main verb of a prompt has a mechanic in this kind of game, the game uses it; when it has none or only part of one, the creator is told before paying and at the end.
 - **Not covered:** the thing is made once: no customers who order, no days, no pay per bowl, no choice of recipe. "Build a raft" and other large things are not read as a request, and a verb outside the list in `making.ts` (sew, paint, repair) is not either. Lines the model writes about earlier bowls ("You served a bowl" for handing over noodles) are not compared with the steps.
+
+### #336: crew logs with nothing to read
+
+- **Seen in:** round F, "Hollow Orbit" (`derelict-nine`); severity major; area pipeline
+- **Symptom:** the prompt asks the player to read crew logs. The game counts data chips; no log says anything, and the creator is not told. The world also scatters 11 to 12 of them where five were written.
+- **Root cause:** a regional item is a picture and a count. No stage was asked for the words of an item, and "the player reads the logs" was a `manual` line nobody checks. The kind `collectible` makes the generator add copies.
+- **Fix:** stream Promises, on the pattern of the taught facts (#297).
+  - `readRequest` (`packages/pipeline/src/stages/reading.ts`) reads the thing from the prompt; the rules stage then writes one text per copy (`readings`), and only then.
+  - `placeReadings` (`compile/reading.ts`) gives each copy a rule `read_<item>_<k>` that opens the text as a narrator's page when that copy is found. The item is of kind `quest`, so only the written copies exist.
+  - The check kind `text_per_item` (`packages/verify/src/reading.ts`, additive) wants a text of its own for every copy; `readingLine` tells the creator how many have none.
+- **Check:** `packages/verify/src/reading.test.ts` (the stored game fails, five texts pass, the simulation shows each once in order), `compile/reading.test.ts` and `stages/reading.test.ts` in `packages/pipeline/src`.
+- **Rule:** a thing the prompt says is read carries words the player sees.
+- **Not covered:** a text is shown once and cannot be opened again; of two copies given in the same moment only the last is shown; nobody checks that the texts agree with the story; in an open world the planner is told to use notes and the check runs, but no stage writes missing texts.
+
+### #321 (seen again, Engine Nine): a fire department without fires, falls or rescues
+
+- **Seen in:** round F, "Engine Nine" (`engine-nine`, open world); severity major; area pipeline
+- **Symptom:** fires are creatures, no roof falls, nobody is carried, and the creator is not told. "Carry the kids to the Corner Diner" is a walk with Milo.
+- **Root cause:** the notice on the sheet knew cooking and movement only. An escort line had no target to name (`stageTargetNames` returned nothing), so any people could stand in it.
+- **Fix:** stream Promises. `packages/pipeline/src/stages/verbs.ts` is one table of verbs the engine lacks or runs in a simpler form: put out fires, rescue or carry people, a collapse, repair, and in regional games plant, fish, race and tame. Each row has its request words, the true form, a test of the finished spec and a line for the creator. `verbsNotice` joins the sheet's notice, `verbsPreference` the planner's preferences, `verbLines` the finished game's changes. An escort line now names the person who walks along and never says "carry" (`verify/src/text.ts`, `text/templates.ts`).
+- **Check:** `packages/pipeline/src/stages/verbs.test.ts` (which stored prompts ask for what; stored games with and without the steps), `compile/open/deeds.test.ts`.
+- **Rule:** a new stand-in for something people ask for gets a row in the table.
+- **Not covered:** nothing burns, falls or is carried: the game is described truthfully, not extended. A verb outside the table is still not noticed ("build a raft", "match hieroglyphs"); photographs are #338. When the stand-in is in the game, the finished page says nothing more: the sheet said it. A mission's description may still say "carry".
+
+### #76, #128, #198, #50 (seen again, round F): small untruths of open-world stages
+
+- **Seen in:** `engine-nine` (#76, #128) and `palm-castaway` (#198, #50); severity minor; area pipeline
+- **Symptom and cause:**
+  - #76: "Defeat the Blaze Nest in Lantern Row" for a nest at the diner in Maple Heights. "Soak" was no known verb, so the engine wrote the line and took the first district that lists the enemy.
+  - #128: a badge hunt in a world that hides no badges counted any stash; a note collected in one mission was asked for again in a later one.
+  - #198: "Survive the night" ran before noon: nothing tied the line to the clock.
+  - #50: "Cooked Fish or cooked meat" where only the fish counts.
+- **Fix:** stream Promises. `targetOf` (`packages/verify/src/text.ts`) uses the place of the stage's own `spawn_enemy`, and soak and douse are verbs. In a new game `settleCollectibleHunts` hides what the hunt names; in a game compiled before, the line says hidden stashes. `compile/open/again.ts` drops a collect of a note an earlier required mission already asked for. `compile/open/nights.ts` starts a stage that names the night at nightfall. A collect line with a second choice that does not count gets the engine's phrase.
+- **Check:** `packages/pipeline/src/compile/open/deeds.test.ts`, on both stored games.
+- **Not covered:** #76: when the enemy comes from no begin action, the first district that lists it is still named. #128: "Collect 4 Water Tanks" with three in hand (ammunition can be used up, so the stage stays); the third Raft Part of `palm-castaway` is asked for as "1" while two are held, so that step still passes at once. #198: a stage that begins at 21:00 or later moves the clock almost a day on; "until morning" still ends after its seconds. #50: a breaking of a seal written as `reach`, and tools to be crafted that the hero already holds, are open.

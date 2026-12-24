@@ -10,6 +10,7 @@ import { itemRead } from "@gen/verify/uses";
 import { collectRegions, factLines, itemOpensOrCounts, CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, xpPromiseSentences, XP_PROMISE, accusingSentences, runPromiseSentences, draftPromiseSentences, draftTruth, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, plainTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { restoreFacts } from "./facts";
+import { readingLines, restoreReadings } from "./readings";
 import { getText, limits, setText } from "./keys";
 import { RUN_TRUTH } from "./loops";
 import { openStepPhrase } from "./open";
@@ -65,6 +66,15 @@ export function stepPhrase(spec: Spec, o: Objective): string {
     // Open-world objectives (docs/OPENWORLD.md).
     default: return openStepPhrase(spec, o) || "Press on";
   }
+}
+
+const CARRIES = /\b(?:carry|carries|carrying)\b/i;
+
+function saysOtherwise(spec: Spec, s: { text: string; objective: Objective }): boolean {
+  const o = s.objective;
+  if (o.type === "escort") return CARRIES.test(s.text);
+  const name = spec.items.find((i) => i.id === o.ref)?.name ?? "";
+  return !!spec.open && o.type === "collect" && !!name && !/\bor\b/i.test(name) && new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s? or \\w`, "i").test(s.text);
 }
 
 /** The person whose conversation offers the choice that sets `flag`, with where they stand. */
@@ -341,6 +351,7 @@ export interface Enforced {
 export function enforcePlainText(spec: Spec): Enforced {
   const rewrites: string[] = [];
   const facts = factLines(spec);
+  const read = readingLines(spec);
   const max = limits(spec);
   const set = (path: string, text: string, why: string) => {
     const before = getText(spec, path);
@@ -553,8 +564,9 @@ export function enforcePlainText(spec: Spec): Enforced {
   // A stage line stays the model's only when it starts with a verb and names its target (e.g. not after trimming
   // cut the name); otherwise the engine's phrase. The same rule `plainTextIssues` checks (`stageLineFits`).
   spec.quests.forEach((q, qi) => q.stages.forEach((s, si) => {
-    if (!stageLineFits(spec, s)) set(`quests[${qi}].stages[${si}].text`, stepPhrase(spec, s.objective), "stage line from its objective");
+    if (!stageLineFits(spec, s) || saysOtherwise(spec, s)) set(`quests[${qi}].stages[${si}].text`, stepPhrase(spec, s.objective), "stage line from its objective");
   }));
   restoreFacts(spec, facts);
+  restoreReadings(spec, read);
   return { rewrites };
 }

@@ -8,6 +8,7 @@ import { scatteredItems, staticSupply } from "./supply";
 import { fightsIn, playerWeaponIds } from "./peace";
 import { choiceNodes } from "./opened";
 import { regionsWithoutFact } from "./facts";
+import { readings } from "./reading";
 import { madeItems } from "./making";
 
 export type ChecklistResult = VerifyReport["checklist"][number];
@@ -98,6 +99,11 @@ export function evaluateItem(spec: GameSpec, c: ChecklistItem): ChecklistResult 
     case "makes_item": {
       const made = madeItems(spec)[0];
       return res(!!made, made ? `${made.from.join(", ")} become ${made.item}, which is then handed over` : "no step takes two different things the player gathered, gives one new thing for them and has it handed to someone");
+    }
+    case "text_per_item": {
+      const { found, unread } = readings(spec);
+      if (!found) return res(false, `the game has no ${c.ref || "thing"} to read`);
+      return res(!unread.length, unread.length ? `nothing of its own to read in ${unread.map((u) => `${u.missing} of ${u.of} ${u.name}`).join(", ")}` : `each of ${plural(found, "thing")} to read shows a text of its own`);
     }
     case "manual": return { ...res(true, "manual check: not machine-verified"), unchecked: true };
   }

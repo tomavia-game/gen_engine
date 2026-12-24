@@ -24,6 +24,7 @@ import { clip } from "../util/text";
 import { scrubText } from "../protected";
 import { ALWAYS_REFUSE, normaliseThemes, themesFromKeywords, themesFromModeration } from "../prompts/mature";
 import { makingNotice } from "./making";
+import { verbsNotice } from "./verbs";
 import { applyUnsupported, movesNotice, partialNotice, unsupportedRequest } from "./unsupported";
 import { solitaryOn, solitaryRequest } from "./solitary";
 import { openFamilyOf, openWorldsEnabled } from "./open";
@@ -122,7 +123,7 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
   // A kind the engine makes in part (a mystery): the sheet says what that means; nothing is moved (#101).
   else {
     const open = !!openFamilyOf(axes) && openWorldsEnabled(host.env);
-    notice = [partialNotice(prompt), makingNotice(prompt, open), movesNotice(prompt, axes.view, open)].filter(Boolean).join(" ");
+    notice = [partialNotice(prompt), makingNotice(prompt, open), verbsNotice(prompt, open), movesNotice(prompt, axes.view, open)].filter(Boolean).join(" ");
   }
   const mature = detectThemes(prompt, out.mature, mod?.flagged ? mod.categories : []);
   // The themes ride in the opaque state too, so the run knows them (prompts/mature.ts policyFor).

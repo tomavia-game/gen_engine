@@ -850,7 +850,7 @@ export const ChecklistItem = z.object({
   check: z.enum([
     "has_ability", "min_regions", "min_enemies", "has_boss", "boss_min_phases", "min_npcs",
     "has_objective", "min_quests", "has_choice", "has_shop", "has_upgrades", "uses_archetype",
-    "uses_layout", "uses_weapon_kind", "has_item_kind", "min_dialogue_nodes", "has_waves", "fact_per_region", "makes_item", "manual",
+    "uses_layout", "uses_weapon_kind", "has_item_kind", "min_dialogue_nodes", "has_waves", "fact_per_region", "makes_item", "text_per_item", "manual",
   ]),
   ref: z.string().default(""),
   n: z.number().default(0),

@@ -5,6 +5,7 @@ import type { Ctx } from "./context";
 import { paidOnTheWay } from "./gifts";
 import { unusedItems } from "./uses";
 import { isFactRule } from "./facts";
+import { isReadRule } from "./reading";
 import { buildModel, INF, type Model } from "./solver/model";
 import { Engine, search, trace, type SearchResult, type Union } from "./solver/search";
 import { Explainer, formatWhy, type Why } from "./solver/explain";
@@ -118,7 +119,7 @@ export function checkProgress(ctx: Ctx): void {
   // Rules that never fire.
   if (complete) {
     spec.rules.forEach((r, ri) => {
-      if (u.rules.has(ri) || isFactRule(spec, r)) return;
+      if (u.rules.has(ri) || isFactRule(spec, r) || isReadRule(spec, r)) return;
       const why = ex.rule(ri);
       ctx.add("rule.never_fires", `rules[${ri}]`, `Rule ${r.id} never fires in any order of play${why ? `: ${formatWhy(why)}` : ""}.`,
         `Check its trigger (${r.on}${r.ref ? ` ${r.ref}` : ""}) and conditions.`);

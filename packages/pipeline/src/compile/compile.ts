@@ -11,6 +11,8 @@
  * Input may be partial (a fill stage that failed is null) or slightly off
  * schema (instructed-JSON fallbacks): every field is read defensively.
  */
+import { settleCollectedAgain } from "./open/again";
+import { settleNights } from "./open/nights";
 import {
   ABILITIES, BEATS, BOSS_MOVEMENT, BOSS_PATTERNS, ELEMENTS, EMOTES, ITEM_KINDS, LIGHTING, MUSIC_MOODS, SFX_KITS, TREATMENTS,
   UI_THEMES, UPGRADE_STATS, WEAPON_KINDS, WEATHER, ENEMY_ARCHETYPES, LAYOUTS, OBJECTIVES, available, parseSpec,
@@ -76,7 +78,8 @@ import { honestRescues } from "./rescue";
 import { clipBanner, stripBannerNames } from "./banners";
 import { placeFacts } from "./facts";
 import { MAKE_STATION, settleMaking } from "./making";
-import { MAKE_CHECK } from "@gen/verify";
+import { MAKE_CHECK, READ_CHECK } from "@gen/verify";
+import { placeReadings, readableKinds } from "./reading";
 import { decideChoices } from "./deciding";
 import { endEveryOption } from "./fates";
 import { settleChoiceAfterWin } from "./winchoice";
@@ -262,6 +265,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       desc: "",
     };
   });
+  const reads = oc ? "" : str(list(brief.checklist).find((c) => c.check === READ_CHECK)?.ref);
+  if (reads) readableKinds(items, reads, fix);
   const itemById = new Map(items.map((i) => [i.id, i]));
   const addItem = (base: string, name: string, kind: Item["kind"], ref: string, tags: string): string => {
     const id = t.item.add(base, name);
@@ -689,7 +694,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (!trig) continue;
     const doActs = normActions(r.do, ctx, 6, { winText });
     if (!doActs.length) continue;
-    const id = uniqueSlug(slug(teaches ? str(r.id).replace(/^fact_/i, "rule_") : r.id, `rule_${rules.length + 1}`), ruleIds);
+    const id = uniqueSlug(slug(teaches || reads ? str(r.id).replace(teaches && reads ? /^(?:fact|read)_/i : teaches ? /^fact_/i : /^read_/i, "rule_") : r.id, `rule_${rules.length + 1}`), ruleIds);
     const conds = normConds(r.if, ctx);
     // A rule that sets flag F while requiring F to be set can never fire: that is a once-guard written backwards.
     for (const c of conds) {
@@ -1268,7 +1273,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (ow) settleDistrictsBehind(spec as unknown as GameSpec, fix);
   if (ow) settleRides(spec as unknown as GameSpec, fix);
   // A hunt for the collectible counts the collectible; its text names no total (issue #128).
-  if (ow) settleCollectibleHunts(spec as unknown as GameSpec, fix);
+  if (ow) settleCollectibleHunts(spec as unknown as GameSpec, fix, !oc?.settings);
   if (ow) settleFlesh(spec as unknown as GameSpec, oc, fix);
   // Every item a mission stage asks for has a source the game can play: an animal, else a pickup the stage puts down (open/sources.ts).
   if (ow) settleSources(spec as unknown as GameSpec, fix);
@@ -1282,6 +1287,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (ow) settleAmmo(spec as unknown as GameSpec, fix);
   // A collect stage met before it begins (the currency, an item held from the start) is dropped (issue #83).
   if (ow) settleHeldCollects(spec as unknown as GameSpec, fix);
+  if (ow) settleCollectedAgain(spec as unknown as GameSpec, fix);
+  if (ow) settleNights(spec as unknown as GameSpec, fix);
   // Other stages met before they begin (a reach of where the stage before ended, a talk that was the hand-over before
   // it, a collect of what the mission handed over, a boss or district already done) go; some are made acts (open/met.ts).
   if (ow) settleMetStages(spec as unknown as GameSpec, fix);
@@ -1351,6 +1358,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (!ow) offerUpgradeAfterRooms(spec as unknown as GameSpec, a.axes, fix);
   if (!ow && a.sim === undefined) gateFinale(spec as unknown as GameSpec, fix);
   placeFacts(spec as unknown as GameSpec, list(sk.facts).map((x) => ({ region: t.region.resolve(x.region), fact: str(x.fact) })), fix);
+  if (!ow) placeReadings(spec as unknown as GameSpec, list(sk.readings).map((x) => ({ item: t.item.resolve(x.item), texts: arr(x.texts).map(str) })), fix);
   if (!ow) servedGiverRepeats(spec as unknown as GameSpec, fix);
   const built = parseSpec(spec);
   if (!ow && promisesPeace(built)) dropUnplaced(built, fix);
@@ -1763,6 +1771,7 @@ function normCheck(c: Rec, ctx: Ctx, bosses: Boss[]): Omit<ChecklistItem, "id"> 
       n = Math.max(1, n);
       break;
     case MAKE_CHECK:
+    case "text_per_item":
     case "fact_per_region":
       ref = str(c.ref);
       break;

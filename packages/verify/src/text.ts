@@ -268,6 +268,15 @@ export function collectRegions(spec: Spec, itemId: string, n: number): Spec["reg
   return sum >= n ? out : null;
 }
 
+function spawnedAt(spec: Spec, o: Objective): { place: string; region: string } | null {
+  const at = spec.quests.flatMap((q) => q.stages).find((s) => s.objective === o)?.begin?.find((a) => a.do === "spawn_enemy" && a.ref === o.ref)?.at;
+  if (!at) return null;
+  const lm = landmarkOf(spec, at);
+  if (lm) return { place: lm.landmark.name, region: lm.region.id };
+  const r = spec.regions.find((x) => x.id === at);
+  return r ? { place: r.name, region: r.id } : null;
+}
+
 /** The target and place of an objective, by the spec's own names. */
 export function targetOf(spec: Spec, o: Objective): Target {
   const none: Target = { kind: "", id: "", name: "", place: "", region: "" };
@@ -303,6 +312,8 @@ export function targetOf(spec: Spec, o: Objective): Target {
       }
       const e = spec.enemies.find((x) => x.id === o.ref);
       if (!e) return none;
+      const spawned = spawnedAt(spec, o);
+      if (spawned) return { kind: "enemy", id: e.id, name: e.name, ...spawned };
       const r = spec.regions.find((x) => x.enemies.some((m) => m.enemy === e.id));
       return { kind: "enemy", id: e.id, name: e.name, place: r?.name ?? "", region: r?.id ?? "" };
     }
@@ -364,7 +375,7 @@ export const OBJECTIVE_VERBS: ReadonlySet<string> = new Set([
 /** Verbs of the open-world objectives (gathering, crafting, driving, getting away), accepted in open worlds only. */
 export const OPEN_OBJECTIVE_VERBS: ReadonlySet<string> = new Set([
   "chop", "make", "craft", "smelt", "forge", "place", "put", "set", "lose", "shake", "wreck", "ram", "grab", "race", "ride",
-  "park", "cut", "have", "loot", "rob", "sabotage", "torch", "spray", "tail", "evade",
+  "park", "cut", "have", "loot", "rob", "sabotage", "torch", "spray", "soak", "douse", "tail", "evade",
 ]);
 
 /**
@@ -399,6 +410,7 @@ export function startsWithVerb(text: string, open = false): boolean {
 export function stageTargetNames(spec: Spec, o: Objective): string[] {
   const t = targetOf(spec, o);
   if (t.name) return [t.name];
+  if (o.type === "escort") return [spec.npcs.find((n) => n.id === o.ref)?.name ?? ""].filter(Boolean);
   const item = spec.items.find((i) => i.id === o.ref)?.name ?? "";
   const blocks = spec.blocks ?? [];
   if (o.type === "craft") return item ? [item] : [];

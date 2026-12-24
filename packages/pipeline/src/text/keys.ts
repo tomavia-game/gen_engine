@@ -12,6 +12,7 @@ import type { GameSpec } from "@gen/spec";
 import { collectText, isFactRule } from "@gen/verify";
 import { clipBanner } from "../compile/banners";
 import { clip } from "../util/text";
+import { isReading } from "./readings";
 
 type Rec = Record<string, unknown>;
 const SEG = /^([A-Za-z_]+)(?:\[(\d+)\]|\{([a-z0-9_]+)\})?$/;
@@ -105,6 +106,7 @@ export function applyTextFixes(spec: GameSpec, fixes: Record<string, string> | u
   if (!fixes) return 0;
   const max = limits(spec);
   const facts = spec.rules.flatMap((r, i) => (isFactRule(spec, r) ? [`rules[${i}].`] : []));
+  facts.push(...spec.dialogues.flatMap((d, i) => (isReading(spec, d.id) ? [`dialogues[${i}].`] : [])));
   let n = 0;
   for (const [key, text] of Object.entries(fixes)) {
     const p = pathForKey(spec, key);
