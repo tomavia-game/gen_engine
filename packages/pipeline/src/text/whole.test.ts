@@ -120,4 +120,22 @@ describe("slots spared before a game is written again", () => {
     spareSlots(s);
     expect(d.nodes.map((n) => n.id)).toEqual(["sorry", "first"]);
   });
+
+  it("keeps a bear silent, lets a person speak, and takes the bracketed hint off a choice", () => {
+    const s = whole(sampleGames().find(([, g]) => g.bosses.length > 0 && g.dialogues.some((d) => d.nodes.some((n) => n.choices.length > 0)))![1]);
+    s.player.name = "Ines";
+    s.player.look.tags = "polar researcher";
+    const boss = s.bosses[0]!;
+    const speak = (name: string) => {
+      Object.assign(boss, { name, title: "", intro: "Get out of my home.", defeat: "Leave me alone." });
+      settleWhole(s);
+      return [boss.intro, boss.defeat];
+    };
+    expect(speak("Night Bear")).toEqual(["", ""]);
+    expect(speak("Cornelius Vane")[0]).toBe("Get out of my home.");
+    const node = s.dialogues.flatMap((d) => d.nodes).find((n) => n.choices.length > 0)!;
+    node.choices[0]!.text = "Keep the fish (extra food, Tomas grows distant)";
+    settleWhole(s);
+    expect(node.choices[0]!.text).toBe("Keep the fish");
+  });
 });
