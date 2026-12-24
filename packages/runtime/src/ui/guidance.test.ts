@@ -100,6 +100,19 @@ describe("waypoint geometry", () => {
     expect(out.y).toBe(250 + 6 + 20);
   });
 
+  it("finds a way past widgets that send it back and forth", () => {
+    const menu = { left: 380, top: 4, right: 560, bottom: 40 };
+    const money = { left: 500, top: 44, right: 560, bottom: 58 };
+    const weapon = { left: 480, top: 60, right: 560, bottom: 110 };
+    const buttons = { left: 360, top: 124, right: 560, bottom: 210 };
+    const ext = { left: 90, right: 18, up: 18, down: 18 };
+    const widgets = [menu, money, weapon, buttons];
+    const out = dodge({ x: 540, y: 26 }, ext, widgets, { left: 26, top: 26, right: 542, bottom: 294 }, 6);
+    for (const r of widgets) {
+      expect(out.x + ext.right <= r.left || out.x - ext.left >= r.right || out.y + ext.down <= r.top || out.y - ext.up >= r.bottom).toBe(true);
+    }
+  });
+
   it("leaves an arrow alone when nothing is in the way", () => {
     const p = { x: 40, y: 300 };
     expect(dodge(p, { left: 20, right: 200, up: 20, down: 20 }, [{ left: 500, top: 0, right: 800, bottom: 250 }], { left: 40, top: 40, right: 760, bottom: 560 })).toEqual(p);

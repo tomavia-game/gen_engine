@@ -4,7 +4,6 @@ import { useHud } from "../context";
 import { Icon } from "../icons";
 import { TokenText } from "../TokenText";
 import { formatTime } from "../labels";
-import { nextStep, questLine } from "../objectives";
 import { formatDistance } from "../waypoint";
 import { UI_ATTR } from "../../input/dom";
 import { Minimap, type RouteInfo } from "./Minimap";
@@ -163,10 +162,8 @@ function Cluster(): ReactElement {
 }
 
 function MissionCard({ q }: { q: QuestView }): ReactElement {
-  const { spec, state } = useHud();
-  const step = nextStep(state, q);
-  const scr = useScreen().tracker;
-  const t = scr && scr.quest === q.id ? scr : null;
+  const { spec } = useHud();
+  const t = useScreen().tracker;
   const timer = timerText(q);
   const low = q.timeLeft !== undefined && q.timeLeft >= 0 && q.timeLeft < TIMER_LOW;
   const race = raceText(spec, q);
@@ -175,7 +172,7 @@ function MissionCard({ q }: { q: QuestView }): ReactElement {
   const showBar = !race && q.goal > 1;
   return (
     <div className={`gx-chip gx-quest is-main gx-ow-mission kind-${kind}`} role="region" aria-label={`${KIND_LABEL[kind]}: ${q.title}`}>
-      {!t || t.title ? (
+      {t?.title ? (
         <>
           <div className="gx-ow-mhead">
             <span className="gx-ow-kind">{KIND_LABEL[kind]}</span>
@@ -184,9 +181,9 @@ function MissionCard({ q }: { q: QuestView }): ReactElement {
           <div className="gx-ow-mtitle gx-display">{q.title}</div>
         </>
       ) : null}
-      <div className="gx-quest-text gx-ow-instr">{t?.line || questLine(q)}</div>
+      <div className="gx-quest-text gx-ow-instr">{t?.line}</div>
       {t && !t.next && t.why ? <div className="gx-next-why">{t.why}</div> : null}
-      {!step?.detour ? <StepExtras guide={state.guide} count={!race && !showBar} /> : null}
+      {!t?.detour ? <StepExtras count={!race && !showBar} /> : null}
       {race ? (
         <div className="gx-quest-prog" aria-label={race}>
           <div className="gx-bar"><div className="gx-bar-fill" style={{ width: `${Math.min(100, (q.progress / Math.max(1, q.goal)) * 100)}%` }} /></div>
@@ -204,17 +201,17 @@ function MissionCard({ q }: { q: QuestView }): ReactElement {
           <OwIcon name="timer" />{timer}
         </div>
       ) : null}
-      {(t ? t.fails : q.fails ?? []).length ? (
+      {t?.fails.length ? (
         <ul className="gx-ow-fails" aria-label="The mission fails if you break these">
-          {(t ? t.fails : q.fails ?? []).map((f) => <li key={f}><OwIcon name="warn" />{f}</li>)}
+          {t.fails.map((f) => <li key={f}><OwIcon name="warn" />{f}</li>)}
         </ul>
       ) : null}
-      {step?.detour && (!t || t.next) ? (
+      {t?.next ? (
         <div className="gx-next">
           <span className="gx-next-k"><Icon name="crit" />Next</span>
-          <span className="gx-next-text">{step.instruction}</span>
-          {step.reason ? <span className="gx-next-why">{step.reason}</span> : null}
-          <StepExtras guide={state.guide ? { ...state.guide, after: [] } : null} />
+          <span className="gx-next-text">{t.next}</span>
+          {t.why ? <span className="gx-next-why">{t.why}</span> : null}
+          <StepExtras then={false} />
         </div>
       ) : null}
     </div>
@@ -235,7 +232,6 @@ function MissionPanel(): ReactElement | null {
   const q = activeMission(state) ?? state.quests.find((x) => x.state === "active" && x.main) ?? null;
   const wayOut = kind === "touch" ? null : <WayOut />;
   if (q) return <div className="gx-ow-panel" data-gx-avoid=""><MissionCard q={q} />{wayOut}</div>;
-  const step = nextStep(state);
   const scr = useScreen();
   const lean = scr.density !== "full";
   const hasMarkers = (!lean || scr.pulse) && state.open?.markers.some((m) => m.icon === "story" || m.icon === "finale" || m.icon === "side" || m.icon === "activity");
@@ -243,9 +239,9 @@ function MissionPanel(): ReactElement | null {
     <div className="gx-ow-panel" data-gx-avoid="">
       <div className="gx-chip gx-quest is-main gx-ow-mission">
         <div className="gx-quest-title"><Icon name="flag" /><span>Next</span></div>
-        <div className="gx-quest-text gx-ow-instr">{scr.tracker?.line || step?.instruction || (lean ? "Find a job" : "Find a job: mission markers are on the map.")}</div>
-        {(scr.tracker ? scr.tracker.why : step?.reason) ? <div className="gx-next-why">{scr.tracker ? scr.tracker.why : step?.reason}</div> : null}
-        <StepExtras guide={state.guide} />
+        <div className="gx-quest-text gx-ow-instr">{scr.tracker?.line || (lean ? "Find a job" : "Find a job: mission markers are on the map.")}</div>
+        {scr.tracker?.why ? <div className="gx-next-why">{scr.tracker.why}</div> : null}
+        <StepExtras />
         {hasMarkers ? (
           <div className="gx-ow-tipline">Coloured markers on the map are jobs. To see them all, {openKeyWord("map", kind, view)}.</div>
         ) : null}

@@ -31,7 +31,7 @@ The browser player. `GamePlayer` takes a spec, resolved assets and balance multi
 - **Everything drawn comes from `ResolvedAssets`.** Anything missing or not yet loaded draws a placeholder; a frame never waits.
 - **Retired library files** (`assets/retired.ts`): a stored game's entry for a file that was overwritten is swapped for the replacement's full entry. `GamePlayer` applies it once; anything that creates a renderer or `Hud` directly must call `replaceRetiredFiles` too.
 - **What is drawn matches what the sim does.** A solid cell reads as wall, decor that looks like loot is left out where nothing breaks (`readsAsLoot`), scenery in front of the hero fades.
-- **Handling** ([docs/FEEL.md](../../docs/FEEL.md)): in an open world with `spec.feel` the camera (`render3d/open/feelCam.ts`), the held weapon (`render3d/feelHands.ts`), the look (`input/feelLook.ts`) and a few sounds follow the game's handling model. `feelCue` (`feel.ts`) gives the HUD the spread, sights and weapon change as one `FeelCue`; no kit draws it yet. In a regional game the 2D camera, squash, dust and trails follow the model (`render2d/feel2d.ts`).
+- **Handling** ([docs/FEEL.md](../../docs/FEEL.md)): in an open world with `spec.feel` the camera (`render3d/open/feelCam.ts`), the held weapon (`render3d/feelHands.ts`), the look (`input/feelLook.ts`) and a few sounds follow the game's handling model. `feelCue` (`feel.ts`) gives the HUD the spread, sights and weapon change as one `FeelCue`, which each kit draws in its crosshair and weapon element. In a regional game the 2D camera, squash, dust and trails follow the model (`render2d/feel2d.ts`).
 - **Bindings are data.** `input/compiled.ts` compiles the controls in force into the tables the input layer acts on; compiling the defaults gives the static tables exactly, so a game without `spec.controls` plays as before. An open world compiles one button map per situation (on foot, in a vehicle, building). A player's own changes stay in their browser (`player/controls.ts`), layered on the game's.
 - **Open worlds read one prompt stack** (`input/prompts.ts`): the input layer and the HUD read the same ordered list of what can be done here.
 - **Movement is camera-relative in 3D**: the input layer rotates it by the renderer's yaw before it reaches the sim.
@@ -50,7 +50,7 @@ pnpm --filter @gen/runtime exec tsx scripts/build-games.ts   # bundles for the h
 scripts/heavy.sh --browser pnpm --filter @gen/runtime shots          # screenshots of harness scenes
 scripts/heavy.sh --browser pnpm --filter @gen/runtime player-check   # GamePlayer in headless Chromium
 node packages/runtime/dev-ui/build.mjs      # the HUD dev page: packages/runtime/dev-ui/index.html?state=<scenario>
-scripts/heavy.sh --browser node packages/runtime/scripts/hud-sheets.mjs --out /tmp/hud-sheets --sizes desktop,phone   # every kit side by side on each dev page scene
+scripts/heavy.sh --browser node packages/runtime/scripts/hud-sheets.mjs --out /tmp/hud-sheets --sizes desktop,phone,small,tall320,tall360 --check   # every kit side by side on each dev page scene
 scripts/heavy.sh --browser node packages/runtime/scripts/hud-real.mjs --out /tmp/hud-real   # every kit on the real player: first person, chase camera, side view, top view
 node packages/runtime/scripts/build-fonts.mjs   # the kits' typefaces as modules, after a change under fonts/
 node packages/runtime/dev-audio/render.mjs /tmp/audio   # offline audio render and loudness checks

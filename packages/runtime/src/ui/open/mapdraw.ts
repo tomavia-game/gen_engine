@@ -143,19 +143,22 @@ function path2d(d: string): Path2D | null {
   return p;
 }
 
-export function drawMarker(ctx: CanvasRenderingContext2D, st: MarkerStyle, x: number, y: number, r: number, ring = false): void {
+export function drawMarker(ctx: CanvasRenderingContext2D, st: MarkerStyle, x: number, y: number, r: number, ring = false, shape: "round" | "square" = "round"): void {
+  const outline = (k: number) => {
+    ctx.beginPath();
+    if (shape === "square") ctx.rect(Math.round(x - k), Math.round(y - k), Math.round(k * 2), Math.round(k * 2));
+    else ctx.arc(x, y, k, 0, Math.PI * 2);
+  };
   ctx.save();
   if (ring) {
-    ctx.beginPath();
-    ctx.arc(x, y, r + 4, 0, Math.PI * 2);
+    outline(r + 4);
     ctx.strokeStyle = st.color;
     ctx.globalAlpha = 0.6;
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
+  outline(r);
   ctx.fillStyle = st.color;
   ctx.shadowColor = "rgba(0,0,0,.5)";
   ctx.shadowBlur = 3;
@@ -199,14 +202,14 @@ export function drawPlayer(ctx: CanvasRenderingContext2D, x: number, y: number, 
   ctx.restore();
 }
 
-export function drawLabel(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, font: string, color = "#fff"): void {
+export function drawLabel(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, font: string, color = "#fff", edge = "rgba(0,0,0,.7)"): void {
   ctx.save();
   ctx.font = font;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.lineJoin = "round";
   ctx.lineWidth = 4;
-  ctx.strokeStyle = "rgba(0,0,0,.7)";
+  ctx.strokeStyle = edge;
   ctx.strokeText(text, x, y);
   ctx.fillStyle = color;
   ctx.fillText(text, x, y);

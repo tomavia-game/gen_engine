@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TEST_PLAYER, TEST_PLAYER_NOTE, type GameBundle, type GameRecord, type Job } from "@gen/spec";
+import { HUD_AUTO_KITS, TEST_PLAYER, TEST_PLAYER_NOTE, type GameBundle, type GameRecord, type Job } from "@gen/spec";
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 import { makeTestServer, pollJob, req } from "./testing";
 import { FAILED_MESSAGE } from "./jobs/run";
@@ -30,7 +30,7 @@ describe("full flow", () => {
     expect(started.status).toBe(200);
     const { job: j1 } = await body<{ job: Job }>(started);
     expect(j1.status).toBe("running");
-    expect(j1.answers).toEqual({ view: "top", camera: "chase", difficulty: "standard", length: "standard", features: "interiors,bystanders", notes: "" });
+    expect(j1.answers).toEqual({ view: "top", camera: "chase", difficulty: "standard", length: "standard", features: "interiors,bystanders", hud: "auto", notes: "" });
     const token = j1.editToken!;
     expect(token).toMatch(/^[A-Za-z0-9_-]{20,}$/);
 
@@ -266,6 +266,26 @@ describe("full flow", () => {
     } finally {
       console.error = orig;
     }
+  });
+
+  it("the fixture sheet asks how the screen should look, and the answer reaches the spec", async () => {
+    const { handler } = makeTestServer({ SHOTS_WAIT_MS: "50" });
+    const make = async (answers: Record<string, string>) => {
+      const { job } = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "a knight climbs a frozen mountain" })));
+      await handler(req("POST", `/api/jobs/${job.id}/start`, { answers }));
+      const done = await pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
+      expect(done.status).toBe("done");
+      const { game } = await body<{ game: GameRecord }>(await handler(req("GET", `/api/games/${done.gameId}`)));
+      return { job, spec: (await body<GameBundle>(await handler(req("GET", pathOf(game.specUrl))))).spec };
+    };
+    const picked = await make({ hud: "pixel" });
+    const q = picked.job.questions!.find((x) => x.id === "hud")!;
+    expect(q).toMatchObject({ kind: "one", group: "World", default: "auto", advanced: true, text: "How should the screen look?" });
+    expect(q.options.map((o) => o.id)).toEqual(["auto", ...HUD_AUTO_KITS]);
+    expect(q.options.every((o) => o.label && o.hint)).toBe(true);
+    expect(picked.spec.meta.hud).toEqual({ kit: "pixel" });
+    expect((await make({})).spec.meta.hud).toBeUndefined();
+    expect((await make({ hud: "auto" })).spec.meta.hud).toBeUndefined();
   });
 
   it("the difficulty answer reaches the spec, the game card and the playtest line", async () => {

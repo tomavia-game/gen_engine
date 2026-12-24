@@ -8,7 +8,7 @@ export const ARCADE_CSS = css`
   --gx-t-display-weight:900;--gx-t-display-track:0em;--gx-t-display-case:uppercase;--gx-t-body-weight:500;--gx-scrim:rgba(10,10,14,.76)}
 & .gx-ui{--gk-display:"Kanit","Arial Black",Impact,system-ui,sans-serif;--gk-body:"Kanit","Trebuchet MS",system-ui,sans-serif;--gk-numf:"Kanit","Arial Black",Impact,system-ui,sans-serif;
   --gk-ink:#fff;--gk-dim:rgba(255,255,255,.78);--gk-label:.78em;--gk-value:2.6em;--gk-track:.04em;--gk-fade:.15s;--gk-back:#0b0b0e;
-  --gk-accent:var(--gk-game);--gk-accent:color-mix(in srgb,var(--gk-game) 82%,#fff);--gk-hp:var(--gk-accent);--gk-map:11em;--gk-fl-top:9.5em;
+  --gk-card-l:31cqw;--gk-card-r:36cqw;--gk-accent:var(--gk-game);--gk-accent:color-mix(in srgb,var(--gk-game) 82%,#fff);--gk-hp:var(--gk-accent);--gk-map:11em;--gk-fl-top:9.5em;
   --gk-thin:-1px -1px 0 #0b0b0e,1px -1px 0 #0b0b0e,-1px 1px 0 #0b0b0e,1px 1px 0 #0b0b0e,0 2px 0 #0b0b0e;
   --gk-out:-.06em -.06em 0 #0b0b0e,.06em -.06em 0 #0b0b0e,-.06em .06em 0 #0b0b0e,.06em .06em 0 #0b0b0e,.14em .14em 0 #0b0b0e}
 & .gk-display,& .gx-display{font-style:italic}
@@ -44,6 +44,9 @@ export const ARCADE_CSS = css`
 & .gk-mag{font-size:2.8em;font-weight:900;font-style:italic;color:var(--gk-accent);line-height:1}
 & .gk-reserve{font-weight:700;font-size:1.05em}
 & .gk-weapon-key{display:none}
+& .gk-weapon.is-reload .gk-weapon-btn{background:linear-gradient(to right,#4a4a5c calc(var(--gk-busy,1)*100%),#17171d 0)}
+& .gk-weapon.is-swap .gk-weapon-btn{transform:skewX(-9deg) translateY(calc((1 - var(--gk-busy,1))*.9em))}
+& .gk-weapon.is-swap .gk-mag{opacity:1}
 & .gk-vehicle{justify-content:center;align-items:baseline;text-shadow:var(--gk-out)}
 & .gk-speed-n{font-size:3.6em;font-weight:900;font-style:italic;line-height:.9}
 & .gk-speed .gk-k{color:var(--gk-accent);font-weight:900;font-style:italic;font-size:1em}
@@ -80,7 +83,12 @@ export const ARCADE_CSS = css`
 & .gx-stick-knob{background:var(--gk-game);border:.2em solid #0b0b0e}
 & .gx-end-kicker,& .gx-card-k{font-style:italic;font-weight:900;letter-spacing:.06em}
 & .gx-wp-label{border-radius:.3em;background:#17171d;border:.16em solid #0b0b0e;box-shadow:.2em .2em 0 rgba(0,0,0,.5);transform-origin:center;font-style:italic;font-weight:700}
-&~[data-gx-crosshair]>div:nth-child(1){width:26px!important;height:26px!important;margin:-13px 0 0 -13px!important;border:3px solid #fff!important;box-shadow:0 0 0 2px #0b0b0e,inset 0 0 0 2px #0b0b0e!important}
-&~[data-gx-crosshair]>div:nth-child(2){width:6px!important;height:6px!important;margin:-3px 0 0 -3px!important;box-shadow:0 0 0 2px #0b0b0e!important}
-&~[data-gx-crosshair]>div:nth-child(n+3):nth-child(-n+6){height:4px!important;width:10px!important;margin:-2px 0 0 -5px!important;box-shadow:0 0 0 2px #0b0b0e!important}
+&~[data-gx-crosshair]>[data-part="ring"]{width:26px!important;height:26px!important;margin:-13px 0 0 -13px!important;border:3px solid #fff!important;box-shadow:0 0 0 2px #0b0b0e,inset 0 0 0 2px #0b0b0e!important}
+&~[data-gx-crosshair]>[data-part="dot"]{width:6px!important;height:6px!important;margin:-3px 0 0 -3px!important;box-shadow:0 0 0 2px #0b0b0e!important}
+&~[data-gx-crosshair]>[data-part="tick"]{height:4px!important;width:10px!important;margin:-2px 0 0 -5px!important;box-shadow:0 0 0 2px #0b0b0e!important}
+&~[data-gx-crosshair]>[data-part="ring"]{transform:scale(calc(.7 + var(--gx-open,1)*.3))!important;transition:transform .12s cubic-bezier(.3,1.8,.5,1)}
+&~[data-gx-crosshair][data-busy]>[data-part="ring"]{transform:scale(.45)!important;border-color:#0b0b0e!important;background:#fff}
+&~[data-gx-crosshair][data-busy]>[data-part="dot"]{display:none}
+&~[data-gx-crosshair][data-busy]>[data-part="meter"]{display:block!important;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:conic-gradient(#ffd84a calc(var(--gx-busy,1)*360deg),rgba(11,11,14,.55) 0);-webkit-mask:radial-gradient(circle,transparent 13px,#000 14px);mask:radial-gradient(circle,transparent 13px,#000 14px);filter:drop-shadow(0 0 0 #0b0b0e)}
+&~[data-gx-crosshair][data-busy="swap"]>[data-part="meter"]{background:conic-gradient(#fff calc(var(--gx-busy,1)*360deg),rgba(11,11,14,.55) 0)}
 `;

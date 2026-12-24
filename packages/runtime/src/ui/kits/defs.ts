@@ -40,6 +40,7 @@ const classic: KitDef = {
   shape: { panel: "box", radius: 0.6, line: 2, skew: 0 },
   motion: { ms: 250, enter: "drop" },
   screens: { title: "foot", pause: "modal", map: "modal", dead: "veil", talk: "portrait", offer: "card", wheel: "ring" },
+  mapScreen: { frame: "panel", places: "list", placesAt: "right", move: "list", zoom: "corner", key: "side", ink: "plain" },
   flow: { intro: "pages", deadGuardMs: 600 },
 };
 
@@ -79,7 +80,8 @@ const ghost: KitDef = {
   fonts: ["jost"],
   shape: { panel: "none", radius: 0, line: 1, skew: 0 },
   motion: { ms: 420, enter: "fade" },
-  screens: { title: "poster", pause: "veil", map: "full", dead: "fade", talk: "sub", offer: "stinger", wheel: "list" },
+  screens: { title: "poster", pause: "veil", map: "bleed", dead: "fade", talk: "sub", offer: "stinger", wheel: "list" },
+  mapScreen: { frame: "none", places: "pins", placesAt: "over", move: "pins", zoom: "rail", key: "fold", ink: "mist" },
   flow: { intro: "captions", deadGuardMs: 350 },
 };
 
@@ -120,7 +122,8 @@ const tactical: KitDef = {
   fonts: ["barlow", "jetbrains"],
   shape: { panel: "line", radius: 0, line: 1, skew: 0 },
   motion: { ms: 140, enter: "draw" },
-  screens: { title: "brief", pause: "drawer", map: "frame", dead: "band", talk: "comms", offer: "stinger", wheel: "strip" },
+  screens: { title: "brief", pause: "drawer", map: "scope", dead: "band", talk: "comms", offer: "stinger", wheel: "strip" },
+  mapScreen: { frame: "console", places: "table", placesAt: "left", move: "sweep", zoom: "stepper", key: "strip", ink: "phosphor" },
   flow: { intro: "captions", deadGuardMs: 350 },
 };
 
@@ -161,7 +164,8 @@ const arcade: KitDef = {
   fonts: ["kanit"],
   shape: { panel: "slab", radius: 0.25, line: 3, skew: -9 },
   motion: { ms: 180, enter: "pop" },
-  screens: { title: "splash", pause: "stack", map: "window", dead: "slam", talk: "pop", offer: "stinger", wheel: "ring" },
+  screens: { title: "splash", pause: "stack", map: "stage", dead: "slam", talk: "pop", offer: "stinger", wheel: "ring" },
+  mapScreen: { frame: "cabinet", places: "ribbon", placesAt: "below", move: "ribbon", zoom: "pad", key: "card", ink: "poster" },
   flow: { intro: "captions", deadGuardMs: 350 },
 };
 
@@ -209,6 +213,7 @@ const diegetic: KitDef = {
   shape: { panel: "glass", radius: 0.9, line: 1, skew: 0 },
   motion: { ms: 260, enter: "focus" },
   screens: { title: "cinema", pause: "rail", map: "device", dead: "blur", talk: "sub", offer: "stinger", wheel: "ring" },
+  mapScreen: { frame: "handheld", places: "pager", placesAt: "sheet", move: "pager", zoom: "stack", key: "tab", ink: "glass" },
   flow: { intro: "captions", deadGuardMs: 350 },
 };
 
@@ -249,7 +254,8 @@ const storybook: KitDef = {
   fonts: ["patrick", "gochi"],
   shape: { panel: "paper", radius: 0.5, line: 2, skew: 0 },
   motion: { ms: 320, enter: "settle" },
-  screens: { title: "cover", pause: "book", map: "sheet", dead: "page", talk: "bubble", offer: "stinger", wheel: "cards" },
+  screens: { title: "cover", pause: "book", map: "folded", dead: "page", talk: "bubble", offer: "stinger", wheel: "cards" },
+  mapScreen: { frame: "paper", places: "notes", placesAt: "margins", move: "margins", zoom: "rose", key: "box", ink: "sepia" },
   flow: { intro: "captions", deadGuardMs: 350 },
 };
 
@@ -289,7 +295,8 @@ const pixel: KitDef = {
   fonts: ["jersey15", "pressstart"],
   shape: { panel: "frame", radius: 0, line: 3, skew: 0 },
   motion: { ms: 120, enter: "step" },
-  screens: { title: "cart", pause: "window", map: "window", dead: "box", talk: "box", offer: "stinger", wheel: "window" },
+  screens: { title: "cart", pause: "window", map: "grid", dead: "box", talk: "box", offer: "stinger", wheel: "window" },
+  mapScreen: { frame: "window", places: "cursor", placesAt: "popup", move: "cursor", zoom: "menu", key: "menu", ink: "dither" },
   flow: { intro: "captions", deadGuardMs: 350 },
 };
 
