@@ -51,3 +51,7 @@ export { checkBossFight, type BossCheck } from "./dynamic/human/check";
 export { humanFight, humanAttempt, type HumanFight, type HumanAttempt } from "./dynamic/human/fight";
 export { judgeBoss, triesToMeasure, humanLine } from "./dynamic/human/stage";
 export { Human } from "./dynamic/human/human";
+export {
+  SIGNS, SIGN_MEANS, RHYTHM, signsIn, signsMessage, signsHint, overusedName, overusedTitle, restatesName, rhythmOf, beyondRhythm,
+  type Sign, type SignHit, type SignOptions, type Rhythm,
+} from "./signs";
