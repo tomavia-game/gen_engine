@@ -77,8 +77,32 @@ const MANNERS = [
   "says we and us for everything, never I",
   "expects the worst and says it cheerfully",
   "speaks to the player as an equal who should already know better",
-  "is polite to the point of menace",
   "says the kind thing badly and the hard thing well",
+  "corrects what people say, and is usually right",
+  "answers a different question from the one that was asked",
+  "calls everybody by a nickname",
+  "apologises first, then says it anyway",
+  "keeps score of who owes whom",
+  "is far too excited and says so",
+  "grumbles, and helps anyway",
+  "warns people off everything",
+  "is tired of all this and says as little as will do",
+  "flatters people who can be useful",
+  "admits things nobody asked about",
+  "talks as if the fight is already won",
+] as const;
+
+const OPPONENT_MANNERS = [
+  "loses their temper and threatens somebody by name",
+  "laughs at the player and calls them small",
+  "is hurt, and talks like someone who has been betrayed",
+  "gives the player one last chance and means it",
+  "is afraid of losing, and it shows",
+  "says flatly what they will do, with no manners at all",
+  "gloats about what they have already taken",
+  "blames the player for everything they did",
+  "is tired of being hunted and wants it over",
+  "is polite to the point of menace",
 ] as const;
 
 export interface Variety {
@@ -91,6 +115,7 @@ export interface Variety {
   opening: string;
   rival: string;
   manners: string[];
+  opponentManner: string;
 }
 
 function hash(text: string): number {
@@ -127,7 +152,8 @@ export function dealVariety(seed: string): Variety {
     missions: d.one(MISSION_HABITS),
     opening: d.one(FIRST_JOBS),
     rival: d.one(RIVALS),
-    manners: d.some(MANNERS, 12),
+    manners: d.some(MANNERS, 11),
+    opponentManner: d.one(OPPONENT_MANNERS),
   };
 }
 
@@ -135,11 +161,11 @@ export function namePool(): string[] {
   return PEOPLES.flatMap((p) => [...list(p.given), ...list(p.family)]);
 }
 
-const mannersLine = (manners: readonly string[]) => `- Ways of speaking: give each person the one that suits them, and no two people the same one: ${manners.join("; ")}.`;
+const mannersLine = (v: Variety) => `- Ways of speaking: give each person the one that suits them, and no two people the same one: ${v.manners.join("; ")}. The opponent has one of their own: ${v.opponentManner}.`;
 
 export function castHand(seed: string): string {
   const v = dealVariety(seed);
-  return [`- Opponent: ${v.rival}`, mannersLine(v.manners)].join("\n");
+  return [`- Opponent: ${v.rival}`, mannersLine(v)].join("\n");
 }
 
 export function varietyBlock(seed: string): string {
@@ -153,7 +179,7 @@ export function varietyBlock(seed: string): string {
     `- Missions and quests: ${v.missions} That goes for about a third of them, and no two of the others share a shape.`,
     `- Opening: ${v.opening}`,
     `- Opponent: ${v.rival}`,
-    mannersLine(v.manners),
+    mannersLine(v),
     "These habits are about names and words. The size of the story comes from the request. Break a habit wherever the idea wants something else, and never mention it.",
   ].join("\n");
 }

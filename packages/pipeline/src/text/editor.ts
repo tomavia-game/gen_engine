@@ -294,6 +294,17 @@ export function problemsOf(spec: Spec): Map<string, string[]> {
     if (!PAID.has(i.code) || !kinds.has(i.path) || NEVER_EDITED.test(i.path)) continue;
     out.set(i.path, [...(out.get(i.path) ?? []), `${i.message} ${i.hint}`]);
   }
+  return together(out, strayTips(spec));
+}
+
+function strayTips(spec: Spec): Map<string, string[]> {
+  const foes = spec.enemies.map((e) => e.name.toLowerCase());
+  const out = new Map<string, string[]>();
+  spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => {
+    const text = n.text.toLowerCase();
+    if (n.choices.length < 2 || !foes.some((f) => text.includes(f))) return;
+    out.set(`dialogues[${di}].nodes[${ni}].text`, [`The player answers this line with: ${n.choices.map((c) => `"${c.text}"`).join(" or ")}. Ask for that choice or offer it here, and leave the fight tip out.`]);
+  }));
   return out;
 }
 

@@ -74,4 +74,15 @@ describe("the editor", () => {
     s.dialogues[Number(di)]!.nodes[Number(ni)]!.text = `Stay close. The ${foe} swings slowly.`;
     expect(untoldTips(s, [{ who, tip: `The ${foe} swings slowly.` }]).size).toBe(0);
   });
+
+  it("sends back a fight tip that stands where a choice is offered", () => {
+    const s = game();
+    const di = s.dialogues.findIndex((d) => d.nodes.some((n) => n.choices.length > 1));
+    const ni = s.dialogues[di]!.nodes.findIndex((n) => n.choices.length > 1);
+    const node = s.dialogues[di]!.nodes[ni]!;
+    node.text = `A ${s.enemies[0]!.name} blocks from the front. Hit it after it swings.`;
+    expect(problemsOf(s).get(`dialogues[${di}].nodes[${ni}].text`)?.join(" ")).toContain(node.choices[0]!.text);
+    node.text = "Take one of these with you.";
+    expect(problemsOf(s).get(`dialogues[${di}].nodes[${ni}].text`)?.join(" ") ?? "").not.toContain("Ask for that choice");
+  });
 });
