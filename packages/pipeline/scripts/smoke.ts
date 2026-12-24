@@ -124,7 +124,7 @@ function parseRequest(text: string): Job[] {
           rest = rest.slice(end + 1).trim();
         } else if (rest.startsWith("[bundle ")) {
           const end = rest.indexOf("]");
-          bundle = slug(rest.slice(8, end).trim());
+          bundle = rest.slice(8, end).trim().replace(/[^a-z0-9_-]/gi, "") || undefined;
           rest = rest.slice(end + 1).trim();
         } else if (rest.startsWith("[answers ")) {
           const end = rest.indexOf("]");
