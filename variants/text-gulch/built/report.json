@@ -7,7 +7,7 @@
       "label": "The first text",
       "gameId": "v8cxecisrn3cbln8",
       "outcome": "proved",
-      "seconds": 113,
+      "seconds": 123,
       "notes": [
         "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
         "cornelius_vane: before none, after hp x0.39, damage x0.11 (average player: ok, usually won at try 1)",
@@ -20,7 +20,7 @@
       "label": "Old words, paced",
       "gameId": "v7qylvx1n65p7ngj",
       "outcome": "proved",
-      "seconds": 87,
+      "seconds": 97,
       "notes": [
         "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Cornelius Vane on try 1 and had 21 seconds to spare on the tightest timer.",
         "cornelius_vane: before none, after hp x0.39, damage x0.11 (average player: ok, usually won at try 1)",
@@ -33,7 +33,7 @@
       "label": "Plain",
       "gameId": "viff7mbaewiwf4ty",
       "outcome": "proved",
-      "seconds": 49,
+      "seconds": 58,
       "notes": [
         "repair: Going indoors in Railhead Yards no longer starts a wave fight: its buildings are quiet now.",
         "repair: Posse Riflemans no longer fight for Sheriff's Posse.",
@@ -47,7 +47,7 @@
       "label": "Fewest words",
       "gameId": "vy1rxh00zn1d4cyj",
       "outcome": "proved",
-      "seconds": 30,
+      "seconds": 35,
       "notes": [
         "repair: Going indoors in Railhead Yards no longer starts a wave fight: its buildings are quiet now.",
         "repair: Posse Riflemans no longer fight for Sheriff's Posse.",
@@ -61,7 +61,7 @@
       "label": "Gruff",
       "gameId": "vzcnmojqp1l0knjb",
       "outcome": "proved",
-      "seconds": 70,
+      "seconds": 80,
       "notes": [
         "repair: Going indoors in Railhead Yards no longer starts a wave fight: its buildings are quiet now.",
         "repair: Posse Riflemans no longer fight for Sheriff's Posse.",
@@ -75,7 +75,7 @@
       "label": "Dry",
       "gameId": "v20ous56s5gjf8jb",
       "outcome": "proved",
-      "seconds": 50,
+      "seconds": 53,
       "notes": [
         "repair: Going indoors in Railhead Yards no longer starts a wave fight: its buildings are quiet now.",
         "repair: Posse Riflemans no longer fight for Sheriff's Posse.",
