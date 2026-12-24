@@ -7,7 +7,7 @@
       "label": "The first HUD",
       "gameId": "vj4qarkcpaefsacf",
       "outcome": "proved",
-      "seconds": 57,
+      "seconds": 92,
       "notes": [
         "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 2 and had 7 seconds to spare on the tightest timer.",
         "glass_queen: before none, after hp x0.34, damage x0.11 (average player: ok, usually won at try 1.5)"
@@ -18,7 +18,7 @@
       "label": "Ghost",
       "gameId": "vb7dul7hylc4qiul",
       "outcome": "proved",
-      "seconds": 43,
+      "seconds": 65,
       "notes": [
         "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 2 and had 7 seconds to spare on the tightest timer.",
         "glass_queen: before none, after hp x0.34, damage x0.11 (average player: ok, usually won at try 1.5)"
@@ -29,7 +29,7 @@
       "label": "Tactical",
       "gameId": "v4j0lshaccfvtpff",
       "outcome": "proved",
-      "seconds": 43,
+      "seconds": 58,
       "notes": [
         "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 2 and had 7 seconds to spare on the tightest timer.",
         "glass_queen: before none, after hp x0.34, damage x0.11 (average player: ok, usually won at try 1.5)"
@@ -40,7 +40,7 @@
       "label": "In the world",
       "gameId": "vvhljdos3le3l4p3",
       "outcome": "proved",
-      "seconds": 44,
+      "seconds": 60,
       "notes": [
         "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 2 and had 7 seconds to spare on the tightest timer.",
         "glass_queen: before none, after hp x0.34, damage x0.11 (average player: ok, usually won at try 1.5)"
@@ -51,7 +51,7 @@
       "label": "Arcade",
       "gameId": "vtnp35hx207cuw1q",
       "outcome": "proved",
-      "seconds": 42,
+      "seconds": 62,
       "notes": [
         "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 2 and had 7 seconds to spare on the tightest timer.",
         "glass_queen: before none, after hp x0.34, damage x0.11 (average player: ok, usually won at try 1.5)"
@@ -62,7 +62,7 @@
       "label": "Storybook",
       "gameId": "v1glsbxjzsz8t1wy",
       "outcome": "proved",
-      "seconds": 42,
+      "seconds": 56,
       "notes": [
         "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 2 and had 7 seconds to spare on the tightest timer.",
         "glass_queen: before none, after hp x0.34, damage x0.11 (average player: ok, usually won at try 1.5)"
@@ -73,7 +73,7 @@
       "label": "Pixel",
       "gameId": "v0c0t2to0krtgffd",
       "outcome": "proved",
-      "seconds": 39,
+      "seconds": 59,
       "notes": [
         "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 2 and had 7 seconds to spare on the tightest timer.",
         "glass_queen: before none, after hp x0.34, damage x0.11 (average player: ok, usually won at try 1.5)"
