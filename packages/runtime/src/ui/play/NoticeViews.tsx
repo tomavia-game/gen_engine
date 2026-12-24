@@ -6,7 +6,7 @@ import { actionForTopic } from "../labels";
 import { ItemIcon } from "./Status";
 import { TokenText } from "../TokenText";
 import { hasTokens } from "../tokens";
-import { goalText, nextStep } from "../objectives";
+import { useDirector } from "../screenText";
 import type { Notice } from "../notices";
 import { UI_ATTR } from "../../input/dom";
 import { HelpGlyph } from "../HelpGlyph";
@@ -14,9 +14,8 @@ import { HelpGlyph } from "../HelpGlyph";
 const uiAttr = { [UI_ATTR]: "" };
 
 function Briefing({ id }: { id: number }): ReactElement {
-  const { notices, spec, state, kind } = useHud();
-  const goal = goalText(spec);
-  const first = nextStep(state)?.instruction ?? "";
+  const { notices, state, kind } = useHud();
+  const { goal, first } = useDirector().opening(state);
   return (
     <div className="gx-panel gx-brief" role="status" {...uiAttr} onClick={() => notices.dismiss(id)}>
       <span className="gx-card-k"><Icon name="flag" />Your goal</span>

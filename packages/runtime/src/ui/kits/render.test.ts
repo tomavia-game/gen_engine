@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -10,6 +10,9 @@ import { Director } from "../director";
 import { Notices } from "../notices";
 import type { InputKind, InputSource } from "../../contracts";
 import { KitHud } from "./KitHud";
+import { OpenHud } from "../open/OpenHud";
+import { QuestTracker } from "../play/Widgets";
+import { ObjectivesSummary } from "../screens/Summary";
 import { kitRuntime } from "./runtime";
 import { REGIONS, regionOf, type ElementId } from "./types";
 
@@ -130,5 +133,58 @@ describe("a kit draws a game's HUD", () => {
       const hit = readFileSync(join(__dirname, f), "utf8").split("\n").find((l) => banned.test(l));
       expect(hit, f).toBeUndefined();
     }
+  });
+});
+
+describe("the whole HUD, today's included, draws the director's words", () => {
+  const ui = join(__dirname, "..");
+  const WRITERS = new Set(["director.ts", "objectives.ts"]);
+  const banned = /\b(nextStep|questLine|introLines|goalText)\b|guide\??\.(how|after|instruction|reason|brief)|open\??\.tutorial|event\??\.text|\bq\??\.fails\b|\.instruction\b/;
+  const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : /\.tsx?$/.test(e.name) && !e.name.endsWith(".test.ts") ? [join(dir, e.name)] : []));
+
+  it("no component under ui/ reads the guide, a quest's instruction, the tutorial or an event's text", () => {
+    const all = files(ui).filter((f) => !WRITERS.has(relative(ui, f)));
+    expect(all.length).toBeGreaterThan(60);
+    for (const f of all) {
+      const hit = readFileSync(f, "utf8").split("\n").find((l) => banned.test(l));
+      expect(hit, relative(ui, f)).toBeUndefined();
+    }
+  });
+
+  it("the director gives the pause summary, the briefing and the titles what they used to read", () => {
+    const main = quest(side, side.quests.find((x) => x.main)!.id, { instruction: "Cross the bridge.", goal: 3, progress: 1 });
+    const extra = quest(side, side.quests.find((x) => !x.main)!.id, { instruction: "Find the lost bell.", goal: 1 });
+    const guide = { instruction: "Open the gate first.", reason: "The bridge is behind it.", target: null, after: ["", "Cross the bridge."] };
+    const d = new Director({ spec: side, now: () => 0, density: "full" });
+    const s = state({ areaId: side.regions[0]!.id, quests: [main, extra], guide: guide as SimState["guide"] });
+    const sum = d.summary(s);
+    expect(sum.goal).toBe(d.opening().goal);
+    expect(sum.goal.length).toBeGreaterThan(0);
+    expect(sum.next).toEqual({ text: "Open the gate first.", why: "The bridge is behind it.", then: "Cross the bridge." });
+    expect(sum.quests.map((q) => [q.id, q.line, q.progress])).toEqual([[main.id, "Cross the bridge.", { n: 1, of: 3 }], [extra.id, "Find the lost bell.", null]]);
+    expect(d.summary(state({ quests: [main] })).quests).toEqual([]);
+    expect(d.opening(s).first).toBe("Open the gate first.");
+    expect(d.opening().first).toBe("");
+    expect(d.screen(s).tracker).toMatchObject({ next: "Open the gate first.", why: "The bridge is behind it.", count: null });
+    expect(d.screen(state({ quests: [main], guide: { ...guide, progress: { n: 2, of: 5 } } as SimState["guide"] })).tracker!.count).toEqual({ n: 2, of: 5 });
+    expect(d.screen(state({ open: { ...openView, job: { job: "taxi", name: "Taxi", kind: "taxi", instruction: "Drive the fare to the docks.", target: null, done: 0, earned: 0, timeLeft: -1 } } })).job).toBe("Drive the fare to the docks.");
+    expect(d.screen(s).job).toBeNull();
+  });
+
+  it("today's pause summary and objectives draw the same words as before", () => {
+    const main = quest(side, side.quests.find((x) => x.main)!.id, { instruction: "Cross the bridge." });
+    const guide = { instruction: "Open the gate first.", reason: "The bridge is behind it.", target: null, after: ["Cross the bridge."] };
+    const s = state({ areaId: side.regions[0]!.id, quests: [main], guide: guide as SimState["guide"] });
+    const c = ctx(side, s, "classic", "keyboard", { director: new Director({ spec: side, now: () => 0, density: "full" }) });
+    const wrap = (el: ReturnType<typeof createElement>) => renderToStaticMarkup(createElement(HudContext.Provider, { value: c }, el));
+    const sum = wrap(createElement(ObjectivesSummary, {}));
+    for (const text of ["Your goal", "Open the gate first.", "The bridge is behind it.", "<b>Then</b> Cross the bridge.", main.title, "Cross the bridge."]) expect(sum.includes(text), text).toBe(true);
+    const tracker = wrap(createElement(QuestTracker, {}));
+    for (const text of [main.title, "Cross the bridge.", "Open the gate first.", "The bridge is behind it.", "is-blocked"]) expect(tracker.includes(text), text).toBe(true);
+    const cityQuest = quest(city, city.quests.find((q) => q.mission)!.id, { instruction: "Drive the van to the garage.", fails: ["Do not lose the van"] });
+    const cs = state({ quests: [cityQuest], open: openView, guide: { instruction: "Drive the van to the garage.", reason: "", target: null, how: "Hold W to drive.", after: ["Park it inside."] } as SimState["guide"] });
+    const cc = ctx(city, cs, "classic", "keyboard", { director: new Director({ spec: city, now: () => 0, density: "full" }) });
+    const hud = renderToStaticMarkup(createElement(HudContext.Provider, { value: cc }, createElement(OpenHud, { quiet: false })));
+    for (const text of [cityQuest.title, "Drive the van to the garage.", "Do not lose the van", "Hold W to drive.", "Park it inside."]) expect(hud.includes(text), text).toBe(true);
   });
 });

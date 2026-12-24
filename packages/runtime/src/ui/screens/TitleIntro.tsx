@@ -4,7 +4,7 @@ import { resolveAssetId, resolveSlot } from "../assets";
 import { useNavHandler } from "../nav";
 import { ConfirmPrompt, Glyph } from "../Glyph";
 import { TitleArt } from "./TitleArt";
-import { goalText, introLines } from "../objectives";
+import { useDirector } from "../screenText";
 import { UI_ATTR } from "../../input/dom";
 
 export function TitleBackdrop({ dim }: { dim?: boolean }): ReactElement {
@@ -23,7 +23,7 @@ export const RUNS_NOTE = "One life: if you fall, the run starts over from the be
 
 export function TitleScreen({ active }: { active: boolean }): ReactElement {
   const { spec, send, sound } = useHud();
-  const goal = goalText(spec);
+  const goal = useDirector().opening().goal;
   const sent = useRef(false);
   const start = () => {
     if (sent.current) return;
@@ -56,8 +56,9 @@ export function TitleScreen({ active }: { active: boolean }): ReactElement {
 }
 
 export function IntroScreen({ active }: { active: boolean }): ReactElement {
-  const { spec, send, sound } = useHud();
-  const lines = useMemo(() => introLines(spec), [spec]);
+  const { send, sound } = useHud();
+  const director = useDirector();
+  const lines = useMemo(() => director.opening().intro, [director]);
   const [i, setI] = useState(0);
   const done = useRef(false);
   const finish = () => {

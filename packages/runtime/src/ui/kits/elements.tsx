@@ -133,7 +133,7 @@ function OpenObjective({ form, change }: { form: string; change: boolean }): Rea
       <El id="objective" form={form} idle={idle} pulse={scr.pulse}>
         <div className="gk-obj-head"><span className="gk-k gk-obj-kind">Next</span></div>
         <Words t={t} line={line} dist={dist} />
-        <div className="gk-obj-more"><StepExtras guide={state.guide} /></div>
+        <div className="gk-obj-more"><StepExtras /></div>
       </El>
     );
   }
@@ -153,7 +153,7 @@ function OpenObjective({ form, change }: { form: string; change: boolean }): Rea
       <Words t={t} line={line} dist={dist} />
       {race ? <Meter n={q.progress} of={Math.max(1, q.goal)} text={race} /> : q.goal > 1 ? <Meter n={Math.min(q.progress, q.goal)} of={q.goal} text={`${Math.min(q.progress, q.goal)}/${q.goal}`} /> : null}
       {t.fails.length ? <ul className="gk-obj-fails" aria-label="The mission fails if you break these">{t.fails.map((f) => <li key={f}>{f}</li>)}</ul> : null}
-      <div className="gk-obj-more"><StepExtras guide={t.detour && state.guide ? { ...state.guide, after: [] } : state.guide} count={!race && q.goal <= 1} /></div>
+      <div className="gk-obj-more"><StepExtras then={!t.detour} count={!race && q.goal <= 1} /></div>
     </El>
   );
 }

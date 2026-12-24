@@ -3,7 +3,7 @@ import {
   type GameSpec, type MessagePolicy, type ObjectiveTarget, type QuestView, type SimEvent, type SimState, type TextDensity,
 } from "@gen/spec";
 import { LANES, Notices, type Lane, type Notice, type NoticeInput } from "./notices";
-import { activeQuests, introLines, mainQuest, nextStep, questLine } from "./objectives";
+import { activeQuests, goalText, introLines, mainQuest, nextStep, questLine } from "./objectives";
 import { activeMission } from "./open/missions";
 import { handleOpenEvents } from "./open/status";
 
@@ -18,6 +18,7 @@ export interface TrackerText {
   how: string;
   then: string;
   progress: { n: number; of: number } | null;
+  count: { n: number; of: number } | null;
   main: boolean;
   detour: boolean;
   tips: boolean;
@@ -45,6 +46,19 @@ export interface ScreenText {
   event: string | null;
   stall: 0 | 1 | 2;
   pulse: boolean;
+  intro: string[];
+  job: string | null;
+}
+
+export interface SummaryText {
+  goal: string;
+  next: { text: string; why: string; then: string } | null;
+  quests: { id: string; title: string; line: string; main: boolean; progress: { n: number; of: number } | null }[];
+}
+
+export interface OpeningText {
+  goal: string;
+  first: string;
   intro: string[];
 }
 
@@ -495,6 +509,7 @@ export class Director {
       how: p.how === "always" ? (g?.how ?? "").trim() : "",
       then: p.then ? (g?.after?.find((x) => x.trim()) ?? "").trim() : "",
       progress,
+      count: g?.progress && g.progress.of > 1 ? g.progress : null,
       main: q ? q.main : true,
       detour,
       tips: this.full || this.lineUp(),
@@ -523,6 +538,21 @@ export class Director {
       stall: this.lineUp() ? 2 : this.level,
       pulse: this.pulsing,
       intro: introLines(this.spec, this.policy.introLines),
+      job: state.open?.job && state.open.job.state !== "offer" ? state.open.job.instruction : null,
     };
+  }
+
+  summary(state: SimState): SummaryText {
+    const step = nextStep(state);
+    const quests = activeQuests(state.quests, this.notices.questFlash).filter((q) => !(q.main && step && !step.detour));
+    return {
+      goal: goalText(this.spec),
+      next: step ? { text: step.instruction, why: step.reason, then: state.guide?.after?.find((x) => x.trim()) ?? "" } : null,
+      quests: quests.map((q) => ({ id: q.id, title: q.title, line: questLine(q), main: q.main, progress: q.goal > 1 ? { n: Math.min(q.progress, q.goal), of: q.goal } : null })),
+    };
+  }
+
+  opening(state?: SimState): OpeningText {
+    return { goal: goalText(this.spec), first: state ? nextStep(state)?.instruction ?? "" : "", intro: introLines(this.spec) };
   }
 }
