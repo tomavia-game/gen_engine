@@ -21,7 +21,7 @@ const site = opt("site", process.env.STUDY_SITE ?? "https://gen-engine-ten.verce
 const api0 = apiBase(site, opt("api"));
 const out = opt("out", join("study-runs", cfg.slug));
 const budgetMs = Number(opt("budget", "25")) * 60_000;
-const accessCode = process.env.STUDY_ACCESS_CODE ?? "TOMAVIAFRIENDS";
+const accessCode = process.env.STUDY_ACCESS_CODE ?? "";
 const stateFile = join(out, "state.json");
 if (existsSync(stateFile) && JSON.parse(await readFile(stateFile, "utf8")).jobId) {
   console.error(`${stateFile} already has a job: finish it with make.mjs --resume (a second run would spend another daily slot)`);
@@ -220,7 +220,10 @@ const fillKept = async (loc, value, counted) => {
 };
 if (!(await fillKept(page.locator("textarea").first(), cfg.prompt, true))) log("warning: the prompt box did not keep the prompt");
 const code = page.locator('input[name="accessCode"]');
-if (await code.count()) await fillKept(code, accessCode);
+if (await code.count()) {
+  if (!accessCode) { log("the site asks for an access code: set STUDY_ACCESS_CODE; stopping before a slot is spent"); await finish(3); }
+  await fillKept(code, accessCode);
+}
 const sw = page.locator('button[role="switch"]');
 state.modelOffered = (await sw.count()) > 0;
 if (cfg.model === "savant") {

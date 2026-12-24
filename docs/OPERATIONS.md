@@ -49,7 +49,9 @@ Everything is in `us-east-2`: an organization policy denies the stack's services
 
 ## Secrets and settings
 
-Repository secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, and optionally `SUBQ_API_KEY` and `CREATE_ACCESS_CODE`. The model keys reach the functions as `NoEcho` stack parameters. Vercel holds no secrets.
+Repository secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `CREATE_ACCESS_CODE` and optionally `SUBQ_API_KEY`. The model keys and the access code reach the functions as `NoEcho` stack parameters. Vercel holds no secrets.
+
+**The access code** is written in no file. A deploy with the `CREATE_ACCESS_CODE` secret sets the code. A deploy without it leaves the code the stack has. The first deploy of a new stack has no code to keep, so without the secret it stops before it creates anything (`REQUIRE_ACCESS_CODE` in `infra/deploy.sh`). To change the code, set the secret and deploy. After each deploy the workflow warns when the live API asks for no code.
 
 | Setting | Stack parameter | Enforced by |
 |---|---|---|

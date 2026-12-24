@@ -30,7 +30,7 @@ The bucket and the table have `DeletionPolicy: Retain`, so games survive a mista
 
 ## One-time setup
 
-1. **Repository secrets**: `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` of the deploy user, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`. Optional: `SUBQ_API_KEY` (switches the SubQ Savant model choice on) and `CREATE_ACCESS_CODE`.
+1. **Repository secrets**: `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` of the deploy user, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, and `CREATE_ACCESS_CODE` (the code people enter to make a game; the first deploy of a new stack stops without it, a later deploy without it keeps the stack's code). Optional: `SUBQ_API_KEY` (switches the SubQ Savant model choice on).
 2. **Deploy user**: an IAM user, or better a role for GitHub OIDC, with `deploy-policy.json`. The policy is scoped by name: the stack's resources start with the stack name, so adjust the patterns if you rename the stack.
 3. **Repository variables** (not secrets) override stack parameters on the next deploy. The list is at the top of `deploy.sh`; unset means "keep the current value".
 
