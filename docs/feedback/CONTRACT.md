@@ -333,3 +333,5 @@ Verification gained one code, `open.source_loop` (an error, `packages/verify/src
 Verification gained the error `open.ending_overridden`. Stored games may have it (`STORED_SETTLES` in `packages/pipeline/src/stages/repair.ts`): an edit or a republish check removes the `set_ending`, and the creator reads "The choice you make in the story now decides which ending you see." Until then a stored game plays as before; the simulation did not change.
 
 **Switches that stay on, and foes already beaten (additive).** `spec.ts`: `SIM_SWITCH_STAYS` and `SIM_DEFEAT_LEFT` (both 4), two more rules of simulation version 4, regional games only. A stored game at an older version plays as it was proved.
+
+**Paths as wide as the vehicle (additive).** `spec.ts`: `GEN_PATH_WIDTH` (3), a rule of generator version 3 for open worlds with a land vehicle (`packages/spec/README.md`, "Generator versions"). It is the first version an open world can hold; the other rules of version 3 then also apply to the regional places of such a game. Stored games have no `meta.gen` or keep theirs, and build as before.

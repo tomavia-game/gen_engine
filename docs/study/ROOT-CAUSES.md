@@ -2455,3 +2455,23 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/pipeline/src/compile/refs.test.ts` (the old code gives `root_warden`, `bloom_brute`, then an added `the_bloom` step), `packages/sim/src/logic/foes-left.test.ts`, and `packages/verify/src/dynamic/foes-left.test.ts` on world seed 23758: version 3 stays on the step, version 4 passes it.
 - **Rule:** a name that is exactly one thing's own is never read as another's; a step never asks for more than the world still holds.
 - **Not covered:** where a conversation can send the same foe, the stage still counts only new kills, so it can still wait. Open worlds are unchanged.
+
+### (no issue yet): the open-world test player wedges a vehicle in a gap and never leaves
+
+- **Seen in:** Golden Hour Safari (`savanna-lens`) rebuilt from its stored sections: world seed 1 at 94,182, seed 3 at 86,142 and 223,153, seed 5 at 177,175; severity major; area verify
+- **Symptom:** the jeep drives into the same gap for a minute or more and the playtest calls the mission stuck. On seed 1 the bot also ran beside a rolling truck for minutes, pressing Interact.
+- **Root cause:** three. (1) Road routes ignore the vehicle's width. (2) The count of reverses that ends in getting out started again after any second with four tiles of movement, and the sidestep itself covers that. (3) Once out, the guide points at the same vehicle, and a ride that cannot be boarded was never given up.
+- **Fix:** `packages/verify/src/dynamic/open/drive.ts` and `fit.ts`. The count starts again only more than 12 tiles from the stop. At the fourth stop the bot plans a way that its whole vehicle fits through and drives it; with none it gets out, prefers another ride, and the run says which place no way is wide enough for. Six presses on a ride that rolls on, and it walks.
+- **Check:** `packages/verify/src/dynamic/open/fit.test.ts` on the stored safari with the jeep given: Night Camp and Ranger Post on world 3 and Eagle Ledge on world 5 fail with the old driver and pass now.
+- **Rule:** a bot that keeps stopping at one spot changes its plan, not its push.
+- **Not covered:** a chase (`stay`) never goes round. `Birds from the Lookout` still sticks: it asks for two new places while the only district that has some opens when it is done.
+
+### (no issue yet): a path too narrow for the vehicle the mission asks for
+
+- **Seen in:** the same game. On world seed 3 no car can reach Eagle Ledge, where "Drive the Old Jeep to Eagle Ledge" sends the player; the bridge to Night Camp on that seed is one tile wide. Over ten seeds 4 of 110 places are out of the jeep's reach and 16 of 110 out of the truck's. Also in Cannery Row and Redline Canyon; severity blocker on such a seed; area worldgen
+- **Symptom:** a person can reverse and get out, but cannot finish the drive.
+- **Root cause:** a path is two tiles wide, measured across its line. A vehicle's body is a square that does not turn (1.45 tiles for a car, 2.05 for a truck), so on a diagonal it needs up to 2.9 tiles. On open ground that does not matter; through a line of cliffs or over water it does.
+- **Fix:** from generator version 3 (`GEN_PATH_WIDTH`) `widenPaths` (`packages/worldgen/src/open/roads.ts`) clears cliffs and natural water beside every road line for the widest land vehicle of the game. Barriers, crossings and gates are left alone. Compile writes the version into new open worlds only (`settleOpenGenVersion`).
+- **Check:** `packages/worldgen/src/open/pathwidth.test.ts`: ten safari worlds in which the truck reaches every place; stored worlds unchanged; in both reference worlds a walker reaches the same places as before, so no gate is opened.
+- **Rule:** a way the game sends a vehicle along is as wide as that vehicle, whatever its direction.
+- **Not covered:** stored games keep their worlds. An open world with a defend stage does not get the version. The width of a crossing between districts is as it was.

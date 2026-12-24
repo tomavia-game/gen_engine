@@ -3,7 +3,7 @@
  * things in a stored game are switched on by it; compile writes it only when such a feature applies,
  * so every other compiled spec (and the identity hashes) stays as it was.
  */
-import { GEN_ARENA_PYLONS, GEN_ONE_COPY, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_SECRET_HOLLOW, GEN_SIEGE, type GameSpec } from "@gen/spec";
+import { GEN_ARENA_PYLONS, GEN_ONE_COPY, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_PATH_WIDTH, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_SECRET_HOLLOW, GEN_SIEGE, type GameSpec } from "@gen/spec";
 import { mayDouble, planWorld, screensSecrets } from "@gen/worldgen";
 
 /** Whether a top arena has a pylon a defend stage names (#69 d: worldgen places it in the arena). */
@@ -36,6 +36,14 @@ export function hasGatedChoice(spec: GameSpec): boolean {
     const aside = spec.objects.some((o) => o.region === p.region.id && o.type === "door" && !!o.gate && !ways.some((e) => e.gate?.kind === o.gate!.kind && e.gate.ref === o.gate!.ref));
     return aside || (ways.length > 1 && ways.some((e) => !!e.gate));
   });
+}
+
+export function hasOpenDriving(spec: GameSpec): boolean {
+  return !!spec.open && (spec.vehicles ?? []).some((v) => v.kind !== "boat");
+}
+
+export function settleOpenGenVersion(spec: GameSpec, isNew: boolean): void {
+  if (isNew && hasOpenDriving(spec) && !hasDefendedObject(spec)) spec.meta.gen = Math.max(spec.meta.gen ?? 1, GEN_PATH_WIDTH);
 }
 
 export function settleGenVersion(spec: GameSpec, isNew = false): void {
