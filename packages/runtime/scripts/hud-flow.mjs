@@ -86,7 +86,7 @@ const asked = await step("the design sheet asks how the screen should look, unde
   const checked = await page.locator('input[name="hud"]:checked').getAttribute("value");
   expect(checked === "auto", `the default is "${checked}", expected "auto"`);
   expect(text.includes("Pick for me"), 'the default is not called "Pick for me"');
-  expect(/does not change how the game plays/i.test(text), "the help does not say play stays the same");
+  expect(/the game plays the same/i.test(text), "the help does not say play stays the same");
   await group.screenshot({ path: join(out, "sheet-screen-look.png") });
   return `${ids.length} options, default ${checked}`;
 });

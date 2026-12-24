@@ -5,7 +5,8 @@ import {
 import { LANES, Notices, type Lane, type Notice, type NoticeInput } from "./notices";
 import { activeQuests, goalText, introLines, mainQuest, nextStep, questLine } from "./objectives";
 import { activeMission } from "./open/missions";
-import { handleOpenEvents } from "./open/status";
+import { handleOpenEvents, looksPlural, saidByCards } from "./open/status";
+import { withArticle } from "./open/crafting";
 
 export type MessageRank = "critical" | "objective" | "feedback" | "instruction" | "ambient";
 
@@ -65,15 +66,15 @@ export interface OpeningText {
 const EVENT_LINE: Record<string, (text: string) => string> = {
   trader: (t) => {
     const m = /selling (.+?), which/.exec(t);
-    return m ? `Trader nearby: ${m[1]}` : "Trader nearby";
+    return m ? `A trader nearby sells ${looksPlural(m[1]!) ? m[1] : withArticle(m[1]!)}.` : "There is a trader nearby.";
   },
-  mugging: () => "Robbery nearby",
+  mugging: () => "Someone nearby is being robbed.",
   ambush: (t) => {
     const m = /^(.+?) are closing in/.exec(t);
-    return m ? `${m[1]} closing in` : "Ambush";
+    return m ? `${m[1]} are closing in.` : "You are being ambushed.";
   },
-  stranded: (t) => (/^Take them to/.test(t) ? t.split(/[,.]/)[0]! : "Someone needs a ride"),
-  supply_drop: () => "Supply crate down",
+  stranded: (t) => (/^Take them to/.test(t) ? `${t.split(/[,.]/)[0]!}.` : "Someone nearby needs a ride."),
+  supply_drop: () => "A supply crate has landed nearby.",
 };
 
 export function eventLine(density: TextDensity, ev: { kind: string; text: string }): string {
@@ -162,6 +163,10 @@ export function rankOf(lane: Lane, n: NoticeInput, key: string): MessageRank {
   if (n.kind === "objective" || n.kind === "briefing" || n.tone === "ability" || n.tone === "wave") return "objective";
   return "feedback";
 }
+
+type Count = { n: number; of: number } | null;
+const questCount = (q: QuestView | null): Count => (q && q.goal > 1 ? { n: Math.min(q.progress, q.goal), of: q.goal } : null);
+const withoutCount = (line: string, p: Count): string => (p ? line.replace(` (${p.n} of ${p.of})`, "").replace(` (${p.n} so far)`, "") : line);
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
@@ -293,7 +298,7 @@ export class Director {
     this.lastT = t;
     this.notices.observe(state);
     if (this.full) {
-      if (events.length) this.notices.handle(events, this.spec);
+      if (events.length) this.notices.handle(saidByCards(events, this.spec), this.spec);
       if (events.length) handleOpenEvents(this.notices, events, this.spec, now, state);
       return;
     }
@@ -312,7 +317,7 @@ export class Director {
   private filter(state: SimState, events: readonly SimEvent[], t: number, now: number): SimEvent[] {
     const out: SimEvent[] = [];
     const checkpoint = events.some((e) => e.t === "checkpoint");
-    for (const e of events) {
+    for (const e of saidByCards(events, this.spec)) {
       if (e.t === "toast" && checkpoint && e.text === "Game saved") continue;
       if (e.t === "quest") {
         this.notices.questFlash[e.quest] = now;
@@ -499,11 +504,13 @@ export class Director {
     const stepLine = step ? (wide ? step.instruction : (g?.brief ?? "").trim() || step.instruction) : "";
     const questText = q ? (wide ? questLine(q) : (q.brief ?? "").trim() || questLine(q)) : "";
     const both = this.full && detour;
-    const progress = g?.progress && g.progress.of > 1 ? g.progress : q && q.goal > 1 ? { n: Math.min(q.progress, q.goal), of: q.goal } : null;
+    const own = questCount(q);
+    const progress = g?.progress && g.progress.of > 1 ? g.progress : own;
+    const beside = own && progress && own.n === progress.n && own.of === progress.of ? own : null;
     return {
       quest: q?.id ?? "",
       title: q && p.title ? q.title : "",
-      line: q && (both || !detour) ? questText : stepLine,
+      line: withoutCount(q && (both || !detour) ? questText : stepLine, beside),
       next: both ? step!.instruction : "",
       why: step && (this.full || this.level >= 1 || !q) ? step.reason : "",
       how: p.how === "always" ? (g?.how ?? "").trim() : "",
@@ -548,7 +555,10 @@ export class Director {
     return {
       goal: goalText(this.spec),
       next: step ? { text: step.instruction, why: step.reason, then: state.guide?.after?.find((x) => x.trim()) ?? "" } : null,
-      quests: quests.map((q) => ({ id: q.id, title: q.title, line: questLine(q), main: q.main, progress: q.goal > 1 ? { n: Math.min(q.progress, q.goal), of: q.goal } : null })),
+      quests: quests.map((q) => {
+        const progress = questCount(q);
+        return { id: q.id, title: q.title, line: withoutCount(questLine(q), progress), main: q.main, progress };
+      }),
     };
   }
 

@@ -237,8 +237,6 @@ const OPEN_CSS = css`
 .gx-ow-in small{opacity:.7;font-weight:600;margin-left:.15em}
 .gx-ow-in.is-short small{color:var(--gx-bad);opacity:1;font-weight:800}
 .gx-ow-rstatus{font-size:.82em;font-style:italic;color:var(--gx-ink-dim)}
-.gx-ow-rstatus.is-ok{color:var(--gx-good);font-style:normal;font-weight:700}
-.gx-root[data-theme="parchment"] .gx-ow-rstatus.is-ok,.gx-root[data-theme="cozy"] .gx-ow-rstatus.is-ok{color:#2f7a3c}
 .gx-ow-make{display:flex;flex-direction:column;gap:.3em}
 .gx-ow-mk{min-height:2em!important;padding:.2em .7em!important;font-size:.85em}
 .gx-ow-items{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 15em;gap:.8em}

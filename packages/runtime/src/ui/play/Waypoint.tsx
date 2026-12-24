@@ -3,7 +3,7 @@ import type { SimState } from "@gen/spec";
 import { useHud } from "../context";
 import { waypointTarget } from "../objectives";
 import { useDirector } from "../screenText";
-import { dodge, formatDistance, nearFade, pinAnchorY, placeWaypoint, type Rect } from "../waypoint";
+import { dodge, formatDistance, hitOf, labelText, nearFade, pinAnchorY, placeWaypoint, type Rect } from "../waypoint";
 
 const AVOID = ".gx-tl,.gx-tr,.gx-br,.gx-bc>*,.gx-tc>*,.gx-tbtn,.gx-center>*,.gk-r:not(.gk-fx,.gk-aim,.gk-hero)>.gk-el:not(:empty),.gk-caption,[data-gx-avoid]";
 
@@ -73,13 +73,16 @@ export function Waypoint(): ReactElement | null {
       });
       const dist = pe ? Math.hypot(tx - pe.x, ty - pe.y) : Infinity;
       let opacity = nearFade(dist);
+      let covered = false;
       let x = p.x, y = p.y, side = "";
       if (p.mode === "on") {
         if (o && Math.abs(o.x - x) < 2.4 * em && Math.abs(o.y - y) < 2.4 * em) opacity = Math.min(opacity, 0.3);
+        const lw = labelRef.current?.offsetWidth ?? 0, lh = labelRef.current?.offsetHeight ?? 0;
         if (s.open) {
-          const lw = labelRef.current?.offsetWidth ?? 0, lh = labelRef.current?.offsetHeight ?? 0;
           const ext = { left: Math.max(1.2 * em, lw / 2), right: Math.max(1.2 * em, lw / 2), up: 3.3 * em + lh, down: 0.4 * em };
           ({ x, y } = dodge({ x, y }, ext, avoid, { left: Math.max(inset, ext.left), top: Math.max(inset, ext.up), right: w - Math.max(inset, ext.right), bottom: h - inset }, 0.5 * em));
+        } else {
+          covered = !!hitOf({ x, y }, { left: lw / 2, right: lw / 2, up: 3.3 * em + lh, down: -3.3 * em }, avoid);
         }
       } else {
         const c = Math.cos(p.angle), sn = Math.sin(p.angle);
@@ -97,11 +100,12 @@ export function Waypoint(): ReactElement | null {
       }
       el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
       el.style.opacity = opacity.toFixed(2);
+      if (labelRef.current) labelRef.current.style.visibility = covered ? "hidden" : "";
       const distText = p.mode === "edge" && Number.isFinite(dist) ? formatDistance(dist) : "";
       if (pulse !== director.pulsing) el.dataset.pulse = (pulse = director.pulsing) ? "1" : "0";
       if (last.mode !== p.mode) el.dataset.mode = p.mode;
       if (last.side !== side) el.dataset.side = side;
-      if (last.name !== t.label && nameRef.current) nameRef.current.textContent = t.label;
+      if (last.name !== t.label && nameRef.current) nameRef.current.textContent = labelText(t.label);
       if (last.dist !== distText && distRef.current) distRef.current.textContent = distText;
       last = { name: t.label, dist: distText, mode: p.mode, side };
     };

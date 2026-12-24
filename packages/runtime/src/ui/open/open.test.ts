@@ -219,9 +219,9 @@ describe("crafting model", () => {
     const ingot = recipeRow(vale, { iron_ore: 2, coal: 2 }, { id: "r_ingot", item: "iron_ingot", n: 1, station: "furnace", near: false, can: true });
     expect(ingot.ready).toBe(false);
     expect(ingot.max).toBe(2);
-    expect(ingot.status).toBe("Needs a Furnace nearby. Go to yours, or build one.");
+    expect(ingot.status).toBe("You need to be near a Furnace. Go to one or build one.");
     const planks = recipeRow(vale, inv, views.find((r) => r.id === "r_planks")!);
-    expect(planks).toMatchObject({ ready: true, max: 3, status: "Ready." });
+    expect(planks).toMatchObject({ ready: true, max: 3, status: "" });
   });
 
   it("lists the bag without money, tools and blocks first", () => {
@@ -261,7 +261,7 @@ describe("status words and open-world notices", () => {
     handleOpenEvents(n, ev, city, t);
     const major = n.visible("major")[0]!;
     expect(major).toMatchObject({ title: "Wheels of Your Own", sub: "Mission passed", body: "+150 Chits" });
-    expect(n.visible("minor").map((x) => x.title)).toContain("Discovered Pier Four");
+    expect(n.visible("minor").map((x) => x.title)).toContain("You found Pier Four.");
     expect(lastMoney(n)?.n).toBe(170);
     t += 5000;
     handleOpenEvents(n, [{ t: "money", n: -5, total: 805 }], city, t);
@@ -360,13 +360,13 @@ describe("open-world HUD markup", () => {
     const offer = { quest: "m1_wheels", kind: "story" as const, title: "Hot Van", giver: "Rook", desc: "Steal the van.", first: "Steal the Courier Van at Pier Four.", reward: 50, currency: "chits", extras: [] };
     const timed = state(city, { mode: "offer", open: openView({ offer: { ...offer, timeLimit: 45, timeText: "Timed: 45 seconds, from when you step outside.", fails: ["Do not wreck the Courier Van", "Do not get knocked out"] } }) });
     const html = render(ctx(city, timed), createElement(OfferCard, { active: true }));
-    for (const t of ["Time", "Timed: 45 seconds, from when you step outside.", "Fails if", "Do not wreck the Courier Van. Do not get knocked out."]) expect(html).toContain(t);
+    for (const t of ["Time", "Timed: 45 seconds, from when you step outside.", "Rules", "Do not wreck the Courier Van. Do not get knocked out."]) expect(html).toContain(t);
     const plain = render(ctx(city, state(city, { mode: "offer", open: openView({ offer }) })), createElement(OfferCard, { active: true }));
     expect(plain).not.toContain("Timed");
-    expect(plain).not.toContain("Fails if");
+    expect(plain).not.toContain("Rules");
   });
 
-  it("offers Abandon for a running mission in What now? (#1)", () => {
+  it("offers Abandon for a running mission in Help (#1)", () => {
     const running = state(city, { mode: "playing", open: openView(), quests: [quest(city, "m1_wheels", { kind: "story" })] });
     expect(render(ctx(city, running), createElement(AbandonMission, { onDone: () => {} }))).toContain("Abandon");
     expect(render(ctx(city, state(city, { mode: "playing", open: openView() })), createElement(AbandonMission, { onDone: () => {} }))).toBe("");

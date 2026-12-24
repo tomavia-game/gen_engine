@@ -19,10 +19,10 @@ export function StageMap({ active, ink }: MapViewProps): ReactElement {
     return true;
   }, active);
   const how = m.kind === "touch"
-    ? "Swipe the cards. Tap one, or tap the map, to set a waypoint."
+    ? "Swipe through the cards. Tap a card or the map to set a waypoint."
     : m.kind === "gamepad"
-      ? "Left and right pick a place. Up and down zoom."
-      : "Left and right pick a place, up and down zoom, a click sets a waypoint.";
+      ? "Left and right pick a place, and up and down zoom."
+      : "Left and right pick a place, and up and down zoom. Click to set a waypoint.";
   return (
     <div className="gx-screen gx-ow-mapwrap" {...uiAttr}>
       <div className="gx-ow-map gm-stage" ref={ref} role="dialog" aria-label="Map">
@@ -52,7 +52,7 @@ export function StageMap({ active, ink }: MapViewProps): ReactElement {
               <i className="gk-num gm-far">{distanceOf(e)}</i>
             </button>
           ))}
-          {!m.items.length ? <p className="gx-ow-empty">Nothing marked yet. Explore to find places and people with jobs.</p> : null}
+          {!m.items.length ? <p className="gx-ow-empty">Nothing is marked yet. Explore to find places and people with jobs.</p> : null}
           {jobs ? <div className="gm-card gm-jobs"><TodoList max={4} /></div> : null}
         </div>
       </div>

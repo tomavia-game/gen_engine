@@ -39,7 +39,6 @@ export const FLESH_CSS = `
 .gx-fl-eat small{opacity:.75}
 .gx-ow-chips{display:flex;flex-wrap:wrap;gap:.3em}
 .gx-ow-tag{font-size:.78em;font-weight:800;padding:.22em .65em;color:var(--gx-ink);white-space:nowrap}
-.gx-ow-tag.is-roof{color:var(--gx-accent)}
 .gx-ow-tag.is-sneak{color:var(--gx-good,var(--gx-accent))}
 `;
 

@@ -42,9 +42,9 @@ export function recipeRow(spec: GameSpec, inv: Record<string, number>, r: Recipe
   if (missing.length) {
     status = "You need " + missing.map((m) => `${m.need - m.have} more ${m.name}`).join(" and ") + ".";
   } else if (r.station && !r.near) {
-    status = `Needs ${withArticle(station)} nearby. Go to yours, or build one.`;
+    status = `You need to be near ${withArticle(station)}. Go to one or build one.`;
   } else {
-    status = r.station ? `Ready at your ${station}.` : "Ready.";
+    status = "";
   }
   return { recipe: r, name: itemName(spec, r.item), inputs, max, ready: can && (!r.station || r.near), status };
 }

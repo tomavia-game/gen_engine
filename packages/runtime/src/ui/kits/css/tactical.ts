@@ -54,7 +54,6 @@ export const TACTICAL_CSS = css`
 & .gk-mini{border:1px solid rgba(190,225,232,.5);background:${BRACKETS("var(--gk-accent)", "1em")}}
 & .gk-mini::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(190,225,232,.08) 1px,transparent 1px) 0 0/100% 25%,linear-gradient(90deg,rgba(190,225,232,.08) 1px,transparent 1px) 0 0/25% 100%}
 & .gk-place,& .gk-route{text-transform:uppercase;letter-spacing:.12em;font-size:.78em}
-& .gk-place::before{content:"LOC ";color:var(--gk-accent);font-family:var(--gk-numf);font-size:.8em}
 & .gk-mark{width:.55em;height:1.05em;transform:skewX(-14deg);background:rgba(190,225,232,.18)}
 & .gk-mark.is-on{background:var(--gk-bad)}
 & .gk-wanted-tip{font-size:.84em;text-transform:uppercase;letter-spacing:.06em}

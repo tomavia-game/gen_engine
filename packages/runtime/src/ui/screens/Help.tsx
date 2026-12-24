@@ -5,12 +5,11 @@ import { Glyph } from "../Glyph";
 import { Icon } from "../icons";
 import { ObjectivesSummary } from "./Summary";
 import { ControlsReference } from "./Pause";
-import { HelpGlyph } from "../HelpGlyph";
 import { TodoList } from "../open/flesh/ClarityHud";
 import { AbandonMission } from "../open/MissionCards";
 
 export function HelpPanel({ onClose }: { onClose(): void }): ReactElement {
-  const { sound } = useHud();
+  const { sound, kind } = useHud();
   const ref = useRef<HTMLDivElement>(null);
   const close = () => {
     sound("ui_back");
@@ -19,12 +18,9 @@ export function HelpPanel({ onClose }: { onClose(): void }): ReactElement {
   useMenu(ref, { onBack: close, onPause: close, onMove: () => sound("ui_move") });
   return (
     <div className="gx-screen gx-scrim" style={{ zIndex: 3 }}>
-      <div className="gx-panel gx-modal gx-help" ref={ref} role="dialog" aria-label="What now?">
+      <div className="gx-panel gx-modal gx-help" ref={ref} role="dialog" aria-label="Help">
         <div className="gx-modal-head">
-          <h2 className="gx-modal-title gx-display">What now?</h2>
-          <span className="gx-modal-sub" style={{ display: "inline-flex", alignItems: "center", gap: ".4em" }}>
-            <HelpGlyph /> or <Glyph action="back" /> back to the game
-          </span>
+          <h2 className="gx-modal-title gx-display">Help</h2>
         </div>
         <div className="gx-pause-cols">
           <div>
@@ -34,7 +30,7 @@ export function HelpPanel({ onClose }: { onClose(): void }): ReactElement {
           <ControlsReference />
         </div>
         <button type="button" className="gx-btn" data-gx-autofocus="" {...{ [NAV_ATTR]: "" }} onClick={close}>
-          <Icon name="play" /> Back to the game
+          <Icon name="play" /> Back to the game {kind === "touch" ? null : <Glyph action="back" />}
         </button>
         <AbandonMission onDone={close} />
       </div>

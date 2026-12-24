@@ -22,7 +22,7 @@ export function OpenControls(): ReactElement {
               <span>{r.name}</span>
               <span className="gx-ctrl-keys">
                 {kind === "touch" ? (
-                  r.action === "move" || r.action === "steer" ? <em>left side, drag</em>
+                  r.action === "move" || r.action === "steer" ? <em>drag on the left</em>
                     : <span className="gx-tokchip gx-ow-tchip"><span className="gx-tapicon"><Icon name={ACTION_ICON[r.action as GlyphAction] ?? "hand"} /></span>{r.labels[0]}</span>
                 ) : (
                   r.labels.map((l, i) => (

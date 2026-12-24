@@ -23,8 +23,8 @@ function Briefing({ id }: { id: number }): ReactElement {
       {first ? <p className="gx-brief-first"><b>First</b><span>{first}</span></p> : null}
       <span className="gx-brief-foot">
         {kind === "touch"
-          ? <>Tap to close · <HelpGlyph /> shows this again</>
-          : <><Glyph action="confirm" /> close · <HelpGlyph /> what now?</>}
+          ? <>Tap to close. <HelpGlyph /> shows this again.</>
+          : <><Glyph action="confirm" /> to close, <HelpGlyph /> for help</>}
       </span>
     </div>
   );

@@ -44,8 +44,8 @@ export function BleedMap({ active, ink }: MapViewProps): ReactElement {
   const how = m.kind === "touch"
     ? "Tap a place, or tap the map to set a waypoint."
     : m.kind === "gamepad"
-      ? "Move between places. A sets a waypoint."
-      : "Arrows move between places. Enter or a click sets a waypoint.";
+      ? "Use the stick to move between places and press A to set a waypoint."
+      : "Use the arrow keys to move between places. Press Enter or click to set a waypoint.";
 
   return (
     <div className="gx-screen gx-ow-mapwrap" {...uiAttr}>
@@ -72,7 +72,7 @@ export function BleedMap({ active, ink }: MapViewProps): ReactElement {
           {fold === "jobs" ? <div className="gm-jobs"><TodoList max={4} heading={false} /></div> : null}
           <div className="gm-foldbar">
             <button type="button" className="gx-btn gm-foldbtn" {...navAttr} aria-expanded={fold === "key"} onClick={() => toggle("key")}>Key</button>
-            {jobs ? <button type="button" className="gx-btn gm-foldbtn" {...navAttr} aria-expanded={fold === "jobs"} onClick={() => toggle("jobs")}>Also on offer</button> : null}
+            {jobs ? <button type="button" className="gx-btn gm-foldbtn" {...navAttr} aria-expanded={fold === "jobs"} onClick={() => toggle("jobs")}>Things to do</button> : null}
           </div>
         </div>
         <div className="gm-caption">
@@ -86,7 +86,7 @@ export function BleedMap({ active, ink }: MapViewProps): ReactElement {
               </div>
               <button type="button" className="gx-btn gm-step is-next" {...navAttr} aria-label="Next place" onClick={() => step(1)}><Icon name="chevron" /></button>
             </>
-          ) : <p className="gx-ow-empty">Nothing marked yet. Explore to find places and people with jobs.</p>}
+          ) : <p className="gx-ow-empty">Nothing is marked yet. Explore to find places and people with jobs.</p>}
           <ClearWaypoint m={m} className="gx-btn gm-clear">Clear your waypoint</ClearWaypoint>
         </div>
         <p className="gm-how">{how}</p>

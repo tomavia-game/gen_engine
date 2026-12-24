@@ -159,7 +159,7 @@ export function useSlotDefs(): SlotDef[] {
   const name = (id: string, fallback: string) => spec.weapons.find((w) => w.id === id)?.name ?? fallback;
   const out: SlotDef[] = [];
   if (relevant & Button.Dash) out.push({ action: "dash", fill: p.cooldowns.dash, icon: <Icon name="dash" />, label: "Dash" });
-  if (relevant & Button.Secondary) out.push({ action: "secondary", fill: p.cooldowns.secondary, icon: weaponIcon(p.weapons.secondary, "shot"), label: name(p.weapons.secondary, "Secondary") });
+  if (relevant & Button.Secondary) out.push({ action: "secondary", fill: p.cooldowns.secondary, icon: weaponIcon(p.weapons.secondary, "shot"), label: name(p.weapons.secondary, "Second weapon") });
   if (relevant & Button.Special) out.push({ action: "special", fill: p.cooldowns.special, icon: p.weapons.special ? weaponIcon(p.weapons.special, "star") : <Icon name="shield" />, label: name(p.weapons.special, "Special") });
   if (p.quickItem) {
     const it = spec.items.find((i) => i.id === p.quickItem);
