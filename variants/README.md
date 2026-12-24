@@ -85,6 +85,10 @@ A 2D game takes about 20 seconds per variant and 200 KB; an open world about 70 
 
 Each built file records a hash of what it was made from (the base, the patches, the replacement spec). The publish refuses a file whose hash no longer matches its set and asks for a rebuild. The hash does not see a change to the simulation, the generator or the checks, so build every set again on the tree that is released.
 
+## Text variants written by the default models
+
+`packages/pipeline/scripts/text-variants.ts` rewrites a stored game's text in other styles and writes each as a replacement spec into a set. A build workspace has no Anthropic key, so there the stand-in models write it. To have the default models write it, push `variants/text-request` in a push of its own (`.github/workflows/text-variants.yml`): one line per set, run only on the branch its `@branch` line names, capped by its `@cap` line. The run's annotations name the models, the cost and the word count of each variant, and the workflow commits the specs to the branch. Fetch them, build the set again, and comment the request's lines out in the commit that holds the rebuilt files.
+
 ## Publish
 
 Locally (a data folder, nothing live):
