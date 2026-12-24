@@ -620,7 +620,7 @@ returns `HIT_L|HIT_R|HIT_U|HIT_D`. What blocks depends on the entity's `mask`
 - Solid, Breakable: block all (Breakable breaks via `breakTile`).
 - OneWay and ladder tops: side view, hold movers with `M.OneWay` that were above
   them last sub-step, unless `dropT > 0`.
-- Hazard: never blocks the player; touching it costs `FEEL.hazardDamagePct` of
+- Hazard: never blocks the player; touching it costs `FEEL.hazardDamagePct` (times `hazard.damage` of the balance, `hazardDamage` in `stats.ts`) of
   max health and returns the player to the last safe ground. Walkers avoid it.
 - Water: blocks unless the mask has `PassWater` (swim, flyers, projectiles).
 - Pit: top view; the player falls in (hazard return) unless dashing; walkers avoid it.

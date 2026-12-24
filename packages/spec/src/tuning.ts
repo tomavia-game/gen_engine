@@ -329,6 +329,8 @@ export const HUMAN_STEER = {
   damage: [0.1, 4],
 } as const;
 
+export const HAZARD_EASE = { key: "hazard.damage", floor: 0.5, least: 0.85 } as const;
+
 /**
  * Shop prices against what the difficulty's profile has earned (study issue #86; verify human/shops.ts). Shares of
  * the currency the profile's whole playthrough held or took in, never raw prices: prices are the spec's own.
