@@ -2235,6 +2235,16 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Rule:** the code that puts up a sign also builds what the sign speaks of, and what a spec asks for is counted in the built world.
 - **Not covered:** the pen is optional, so an outdoor puzzle never stands in the way of the story. The puzzle signs of dungeons and chambers keep their vague fallback line (#262). The warning is in the verify report; no line for the creator is written from it yet.
 
+### #327: a person in a room of an open world stands behind the room's own furniture
+- **Seen in:** 4 rooms of the stored study games: Pim's garage (`ringside-couriers` of 2026-12-14; Pim gives missions), the frozen wreck (`ice-shelf`), Teague's warehouse (`last-ferry`) and Doyle's warehouse (`cannery-row` of 2026-12-14).
+- **Symptom:** from the door a shop front in the middle of the garage covers Pim whole; in the other three a bench covers most of the person, also when the player stands at talking distance. Share of the body on screen in the real renderer from the room's south end: 0, 0.43, 0.35 and 0.27.
+- **Root cause:** `buildPoiInterior` puts the people of every room at row 3.5 and, in a garage and in a room without a counter, one large piece in the middle, south of them. The camera of a room stands in the south and does not turn. The renderer's see-through hole follows the player only, and a bench behind the player is not opened by it. `world.person_hidden` did not look at open worlds.
+- **Fix:** stored and new games: scenery in a room or special region opens a second hole around the named person nearest the player (`uSeePerson`, `packages/runtime/src/render3d/billboard.ts`). New games (`GEN_ROOM_PEOPLE`, generator version 3): the people stand in front of the piece, and `showPeople` runs on an open world's special regions.
+- **Check:** `world.person_hidden` for the rooms and special regions of an open world from version 3 on; `packages/worldgen/src/open/room-people.test.ts` (the stored rooms hide one person each and build as before; none hidden at version 3 on five seeds); `billboard.test.ts` ("the person of a room behind its furniture").
+- **Rule:** where the camera cannot turn, what stands in the middle of a room stands behind the people of that room.
+- **Not a fault: the other 13 of the 17.** They stand in the open area, where the measure does not describe the picture: a building's landmark is a flat front on its wall and not a card, landmarks are drawn at most 4.2 tiles tall, and the camera turns. Each was drawn with the player six tiles away to the north, east, south and west where one can stand there, the camera looking at the person: every one of the 13 is seen whole from at least one side. What hides one from another side is a building, a tree, a cliff, a gate or a free-standing landmark between the player and the person, as in any town. The open area therefore gets no check.
+- **Not covered:** the 2D fallback renderer has no such hole, so stored rooms look there as before; with two hidden people in one room only the nearer one is shown.
+
 ## Round F: proving
 
 ### #291: a side-view hero who starts with no moves crashed the test player at 0 s
