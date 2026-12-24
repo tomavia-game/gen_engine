@@ -1,0 +1,15 @@
+{
+  "name": "Side-view handling",
+  "tag": "Feel",
+  "question": "Which way of running, jumping, dashing and getting hit do you like in a side-view game?",
+  "base": { "fixture": "side_emberwake" },
+  "title": "Emberwake",
+  "variants": [
+    { "key": "A", "label": "As it is today", "note": "The movement every side-view game has had until now, kept to compare against." },
+    { "key": "B", "label": "Tight and exact", "note": "Starts and stops at once. Jumps are quick, a tap gives a small hop, and the camera stays on you.", "patch": { "feel": { "model": "side_crisp" } } },
+    { "key": "C", "label": "Light and floaty", "note": "Jumps rise and fall slowly and steer easily. A ledge catches you if you just miss it. The camera trails behind.", "patch": { "feel": { "model": "side_floaty" } } },
+    { "key": "D", "label": "Heavy and grounded", "note": "Slow to get going. You stumble after a long fall and pause after a dash. Hits freeze the game longer.", "patch": { "feel": { "model": "side_heavy" } } },
+    { "key": "E", "label": "Fast and sliding", "note": "Speed builds up and takes time to lose. You slide through turns, and the camera looks far ahead.", "patch": { "feel": { "model": "side_slick" } } },
+    { "key": "F", "label": "Quick and hard-hitting", "note": "Fast jumps and a dash that is soon ready again. You step into each swing, and a hit freezes the game for a moment.", "patch": { "feel": { "model": "side_punchy" } } }
+  ]
+}

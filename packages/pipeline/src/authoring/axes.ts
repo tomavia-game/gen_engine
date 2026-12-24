@@ -3,8 +3,8 @@ import {
   type AxisId, type GenreId, type Implies, type OnboardingAxis, type SheetId, type SheetQuestion,
 } from "@gen/design";
 import {
-  CAMERA_MODES, FEEL_MODELS, OPEN_FEATURES, PLAN_LIMITS, TEXT_VOICES, isHudKit,
-  type CameraMode, type FeelModel, type HudKitId, type OnboardingQuestion, type OpenFeature, type TextDensity, type TextVoice, type View,
+  ANY_FEEL_MODEL_IDS, CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, TEXT_VOICES, flatFeelView, isHudKit,
+  type AnyFeelModel, type CameraMode, type HudKitId, type OnboardingQuestion, type OpenFeature, type TextDensity, type TextVoice, type View,
 } from "@gen/spec";
 import type { IntakeOut } from "./intake";
 import { clamp, clip, num, slug, str } from "../util/text";
@@ -29,7 +29,7 @@ export interface Axes {
   references: { name: string; feel: string }[];
   implies: Implies;
   camera?: CameraMode;
-  handling?: FeelModel;
+  handling?: AnyFeelModel;
   size?: "S" | "M" | "L";
   features?: OpenFeature[];
   hud?: HudKitId;
@@ -322,7 +322,7 @@ export function designChoices(state: IntakeState, answers: Record<string, string
   const choice = { ...state.choice };
   const picked: PickedAnswer[] = [];
   let camera: CameraMode | undefined;
-  let handling: FeelModel | undefined;
+  let handling: AnyFeelModel | undefined;
   let size: DesignChoices["size"];
   let features: OpenFeature[] | undefined;
   let hud: HudKitId | undefined;
@@ -363,8 +363,9 @@ export function designChoices(state: IntakeState, answers: Record<string, string
     else if (target === "camera" && Object.hasOwn(CAMERA_MODES, opt.id)) camera = opt.id as CameraMode;
     else if (target === "size" && (SIZES as readonly string[]).includes(opt.id)) size = opt.id as DesignChoices["size"];
     else if (target === "handling") {
-      if (!Object.hasOwn(FEEL_MODELS, opt.id)) continue;
-      handling = opt.id as FeelModel;
+      const model = ANY_FEEL_MODEL_IDS.find((m) => m === opt.id);
+      if (!model) continue;
+      handling = model;
     } else {
       if (target === "hud" && isHudKit(opt.id)) hud = opt.id;
       continue;
@@ -388,7 +389,7 @@ export function designChoices(state: IntakeState, answers: Record<string, string
   const out: Axes = {
     ...axes,
     ...(open && camera ? { camera } : {}),
-    ...(open && handling ? { handling } : {}),
+    ...(handling && flatFeelView(handling) === (open ? null : axes.view) ? { handling } : {}),
     ...(open && size ? { size } : {}),
     ...(open && features ? { features } : {}),
     ...(hud ? { hud } : {}),

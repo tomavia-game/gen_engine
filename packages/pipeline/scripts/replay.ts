@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { parseSpec, type GameSpec } from "@gen/spec";
+import { SIDE_FEEL_MODEL_IDS, TOP_FEEL_MODEL_IDS, feelFitsGame, parseSpec, type FlatFeelModel, type GameSpec } from "@gen/spec";
 import { runVerify } from "../src/adapters/verify";
 import { blocking, verdict } from "../src/stages/fixes";
 import { verifyAndRepair } from "../src/stages/repair";
@@ -22,11 +22,12 @@ const ladderMode = args.includes("--ladder");
 const genreArg = args.includes("--genre") ? args[args.indexOf("--genre") + 1] : undefined;
 const budget = Number(opt("budget") ?? 100_000);
 const simOverride = opt("sim") ? Number(opt("sim")) : undefined;
+const feelArg = opt("feel");
 const dumpDir = opt("dump");
 const width = args.includes("--wide") ? 4000 : 260;
 let current = "";
 const files: string[] = [];
-for (const a of args.filter((x, i) => !x.startsWith("--") && !["--seeds", "--budget", "--dump", "--genre", "--sim"].includes(args[i - 1] ?? ""))) {
+for (const a of args.filter((x, i) => !x.startsWith("--") && !["--seeds", "--budget", "--dump", "--genre", "--sim", "--feel"].includes(args[i - 1] ?? ""))) {
   if (!statSync(a).isDirectory()) {
     files.push(a);
     continue;
@@ -41,6 +42,17 @@ const noModels = {
   image: async () => { throw new Error("no models in replay"); },
   routing: () => ({ notes: [] }),
 } as unknown as Models;
+
+function feltSpecs(spec: GameSpec): [string, GameSpec][] {
+  if (!feelArg) return [["", spec]];
+  const own: readonly FlatFeelModel[] = spec.meta.view === "side" ? SIDE_FEEL_MODEL_IDS : TOP_FEEL_MODEL_IDS;
+  const named = feelArg.split(",");
+  const felt = own
+    .filter((m) => feelArg === "all" || named.includes(m))
+    .map((m): [string, GameSpec] => [` ${m}`, { ...spec, feel: { model: m } }])
+    .filter(([, s]) => feelFitsGame(s));
+  return feelArg === "all" || named.includes("none") ? [[" none", spec], ...felt] : felt;
+}
 
 async function ladder(spec: GameSpec, sections?: Record<string, unknown>, axes?: unknown) {
   const d = { ...(sections ?? decompile(spec)), ...(sections ? { axes: axes ?? (sections as { axes?: unknown }).axes ?? decompile(spec).axes } : {}) } as ReturnType<typeof decompile>;
@@ -92,12 +104,12 @@ for (const f of files) {
     summary.push({ file: path.basename(f), ...(await ladder(spec, j.sections ?? (j.brief && j.skeleton ? j : undefined), j.axes)) });
     continue;
   }
-  for (const seed of seeds.length ? seeds : [spec.meta.seed]) {
-    const s = { ...spec, meta: { ...spec.meta, seed } };
+  for (const [felt, game] of feltSpecs(spec)) for (const seed of seeds.length ? seeds : [spec.meta.seed]) {
+    const s = { ...game, meta: { ...game.meta, seed } };
     const t = Date.now();
     const v = await runVerify(s, {});
     const vd = verdict(v.report);
-    console.log(`  seed ${seed}: ${vd.pass ? "PASS" : "FAIL"} in ${Date.now() - t} ms; playtests ${v.report.playtests.map((p) => `${p.skill}:${p.outcome}@${p.seconds}s${p.stuck ? ` stuck ${p.stuck.area}(${p.stuck.x},${p.stuck.y}) on ${p.stuck.objective}: ${p.stuck.note}` : ""}`).join(" | ")}; inject skipped ${injectSkipped(v.report)}`);
+    console.log(`  seed ${seed}:${felt} ${vd.pass ? "PASS" : "FAIL"} in ${Date.now() - t} ms; playtests ${v.report.playtests.map((p) => `${p.skill}:${p.outcome}@${p.seconds}s${p.stuck ? ` stuck ${p.stuck.area}(${p.stuck.x},${p.stuck.y}) on ${p.stuck.objective}: ${p.stuck.note}` : ""}`).join(" | ")}; inject skipped ${injectSkipped(v.report)}`);
     for (const i of blocking(v.report)) console.log(`    ${i.code} ${i.path}: ${i.message.slice(0, 400)}`);
   }
 }

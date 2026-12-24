@@ -60,6 +60,8 @@ describe("round D's mystery: the accusation is a step of the quest", () => {
     const now = parseSpec(compile(authored()).spec);
     expect(now.meta.text).toBeDefined();
     delete now.meta.text;
+    expect(now.feel).toBeDefined();
+    delete now.feel;
     expect(now).toEqual(stored);
   });
 });

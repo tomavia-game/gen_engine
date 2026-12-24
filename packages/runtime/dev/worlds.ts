@@ -175,7 +175,33 @@ export function crypt(over: Partial<Area> = {}): Area {
   });
 }
 
-export const SCENES: Record<string, (over?: Partial<Area>) => Area> = { pinewood, summit, town, crypt };
+export function sideCourse(over: Partial<Area> = {}): Area {
+  const W = 220, H = 30, floor = 20;
+  const g = new Grid(W, H);
+  g.rect(0, floor, W, H - floor, Tile.Solid);
+  g.rect(0, 0, 2, H, Tile.Solid);
+  g.rect(W - 2, 0, 2, H, Tile.Solid);
+  g.rect(150, floor - 2, 30, 2, Tile.Solid);
+  const look = pinewood();
+  const decor: Decor[] = [];
+  for (let x = 6; x < W; x += 4) decor.push(D("prop:forest:rock", x, floor, "back", 0.7));
+  return area("pinewood", g, { view: "side", biome: look.biome, palette: look.palette, lighting: look.lighting, weather: "none", backdrop: look.backdrop, decor, anchors: { start: { x: 14.5, y: floor } }, ...over });
+}
+
+export function topCourse(over: Partial<Area> = {}): Area {
+  const W = 140, H = 44;
+  const g = new Grid(W, H);
+  g.rect(0, 0, W, 2, Tile.Solid);
+  g.rect(0, H - 2, W, 2, Tile.Solid);
+  g.rect(0, 0, 2, H, Tile.Solid);
+  g.rect(W - 2, 0, 2, H, Tile.Solid);
+  const look = town();
+  const decor: Decor[] = [];
+  for (let x = 6; x < W; x += 4) for (const y of [8, 16, 28, 36]) decor.push(D("prop:village:bush", x, y, "mid", 0.7));
+  return area("town", g, { view: "top", biome: look.biome, palette: look.palette, lighting: look.lighting, weather: "none", decor, anchors: { start: { x: 14.5, y: 22.5 } }, ...over });
+}
+
+export const SCENES: Record<string, (over?: Partial<Area>) => Area> = { pinewood, summit, town, crypt, sideCourse, topCourse };
 
 export function worldFor(scene: string, over: Partial<Area> = {}): BuiltWorld {
   const a = (SCENES[scene] ?? pinewood)(over);
