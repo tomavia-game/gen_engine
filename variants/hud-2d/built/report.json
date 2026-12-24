@@ -7,7 +7,7 @@
       "label": "The first HUD",
       "gameId": "voyo4q14y111aq4y",
       "outcome": "proved",
-      "seconds": 15,
+      "seconds": 23,
       "notes": [
         "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat The Rime Warden on the first try and finished in about 4 minutes. The Rime Warden was made easier than written, because that player could not beat it as written.",
         "rime_warden: before none, after damage x0.31 (average player: ok, usually won at try 1)",
@@ -20,7 +20,7 @@
       "label": "Storybook",
       "gameId": "v9aa35oubwmvcgp3",
       "outcome": "proved",
-      "seconds": 9,
+      "seconds": 14,
       "notes": [
         "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat The Rime Warden on the first try and finished in about 4 minutes. The Rime Warden was made easier than written, because that player could not beat it as written.",
         "rime_warden: before none, after damage x0.31 (average player: ok, usually won at try 1)",
@@ -33,7 +33,7 @@
       "label": "Pixel",
       "gameId": "vsfhmsgxxzgihs57",
       "outcome": "proved",
-      "seconds": 8,
+      "seconds": 11,
       "notes": [
         "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat The Rime Warden on the first try and finished in about 4 minutes. The Rime Warden was made easier than written, because that player could not beat it as written.",
         "rime_warden: before none, after damage x0.31 (average player: ok, usually won at try 1)",
@@ -46,7 +46,7 @@
       "label": "Arcade",
       "gameId": "vettamqh973zj8ll",
       "outcome": "proved",
-      "seconds": 8,
+      "seconds": 13,
       "notes": [
         "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat The Rime Warden on the first try and finished in about 4 minutes. The Rime Warden was made easier than written, because that player could not beat it as written.",
         "rime_warden: before none, after damage x0.31 (average player: ok, usually won at try 1)",
@@ -59,7 +59,7 @@
       "label": "Ghost",
       "gameId": "vez5v6rzbq7uimpd",
       "outcome": "proved",
-      "seconds": 8,
+      "seconds": 13,
       "notes": [
         "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat The Rime Warden on the first try and finished in about 4 minutes. The Rime Warden was made easier than written, because that player could not beat it as written.",
         "rime_warden: before none, after damage x0.31 (average player: ok, usually won at try 1)",
