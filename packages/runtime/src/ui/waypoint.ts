@@ -71,9 +71,13 @@ export interface Extent {
 
 const DODGE_TRIES = 96;
 
-export function dodge(p: Point, ext: Extent, avoid: readonly Rect[], bounds: Rect, pad = 6): Point {
-  const hits = (q: Point) => avoid.find((r) =>
+export function hitOf(q: Point, ext: Extent, avoid: readonly Rect[], pad = 0): Rect | undefined {
+  return avoid.find((r) =>
     q.x + ext.right > r.left - pad && q.x - ext.left < r.right + pad && q.y + ext.down > r.top - pad && q.y - ext.up < r.bottom + pad);
+}
+
+export function dodge(p: Point, ext: Extent, avoid: readonly Rect[], bounds: Rect, pad = 6): Point {
+  const hits = (q: Point) => hitOf(q, ext, avoid, pad);
   const inBounds = (o: Point) => o.x >= bounds.left && o.x <= bounds.right && o.y >= bounds.top && o.y <= bounds.bottom;
   if (!hits(p)) return p;
   const far = (o: Point) => Math.hypot(o.x - p.x, o.y - p.y);

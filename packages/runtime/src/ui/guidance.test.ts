@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { Flag, type QuestView, type SimEvent, type SimState } from "@gen/spec";
 import { controlWord, parseTokens, plainText } from "./tokens";
-import { dodge, formatDistance, nearFade, placeWaypoint } from "./waypoint";
+import { dodge, formatDistance, hitOf, nearFade, placeWaypoint } from "./waypoint";
 import { BRIEFING_MS, LANES, Notices } from "./notices";
 import { activeQuests, goalText, nextStep, questLine, waypointTarget } from "./objectives";
 import { interactTarget } from "./labels";
@@ -111,6 +111,14 @@ describe("waypoint geometry", () => {
     for (const r of widgets) {
       expect(out.x + ext.right <= r.left || out.x - ext.left >= r.right || out.y + ext.down <= r.top || out.y - ext.up >= r.bottom).toBe(true);
     }
+  });
+
+  it("tells when the name over a target sits under a card, and lets the pin alone", () => {
+    const card = { left: 20, top: 20, right: 270, bottom: 60 };
+    const name = { left: 40, right: 40, up: 70, down: -50 };
+    expect(hitOf({ x: 250, y: 110 }, name, [card])).toBe(card);
+    expect(hitOf({ x: 250, y: 135 }, name, [card])).toBeUndefined();
+    expect(hitOf({ x: 320, y: 110 }, name, [card])).toBeUndefined();
   });
 
   it("leaves an arrow alone when nothing is in the way", () => {
