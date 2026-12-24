@@ -1,4 +1,5 @@
-import { gameVehicleWords, inPlace, personInSentence, placeInSentence, plural, vehicleKindOf, vehicleWords, type GameSpec, type Objective, type Quest } from "@gen/spec";
+import { gameVehicleWords, inPlace, personInSentence, placeInSentence, vehicleKindOf, vehicleWords, type GameSpec, type Objective, type Quest } from "@gen/spec";
+import { looksPlural, several } from "@gen/verify";
 
 type Spec = GameSpec;
 
@@ -21,7 +22,7 @@ const namedPlace = (spec: Spec, id: string, name: string) => {
   return l.name.toLowerCase().replace(/^the /, "") === name.toLowerCase().replace(/^the /, "") ? ` ${inPlace(l.region)}` : ` at ${placeName(spec, id)}`;
 };
 const the = (name: string) => (/^(the|a|an)\s/i.test(name) ? name : `the ${name}`);
-const many = (n: number, name: string, siblings: readonly string[] = []) => (n === 1 ? `${n} ${name}` : `${n} ${plural(name, siblings)}`);
+const many = (n: number, name: string, siblings: readonly string[] = []) => (n === 1 ? `${n} ${name}` : `${n} ${several(name, siblings)}`);
 
 const nameOf = (spec: Spec, id: string) => {
   const l = landmark(spec, id);
@@ -129,9 +130,9 @@ export function openStepPhrase(spec: Spec, o: Objective): string {
       if (o.ref === "collectible") {
         const it = spec.items.find((i) => i.id === spec.open?.explore?.collectible);
         const name = it?.name ?? "hidden find";
-        return `Find ${n > 1 ? `${n} ${plural(name)}` : indefinite(name)}`;
+        return `Find ${n > 1 ? `${n} ${several(name)}` : indefinite(single(name))}`;
       }
-      const what = o.ref === "secret" ? ["hidden stash", "hidden stashes"] : o.ref ? [o.ref.replace(/_/g, " "), plural(o.ref.replace(/_/g, " "))] : ["new place", "new places"];
+      const what = o.ref === "secret" ? ["hidden stash", "hidden stashes"] : o.ref ? [o.ref.replace(/_/g, " "), several(o.ref.replace(/_/g, " "))] : ["new place", "new places"];
       return `Find ${n > 1 ? `${n} ${what[1]}` : indefinite(what[0]!)}${o.ref === "secret" ? " in a building or on a roof" : " on the map"}`;
     }
     case "tame": {
@@ -163,6 +164,7 @@ const JOB_UNIT: Record<string, [string, string]> = {
   taxi: ["fare", "fares"], courier: ["delivery", "deliveries"], supply: ["delivery", "deliveries"],
   vigilante: ["target", "targets"], bounty: ["target", "targets"], rampage: ["target", "targets"], hunt: ["hunt", "hunts"],
 };
+const single = (name: string) => (looksPlural(name) ? name.replace(/ies$/, "y").replace(/(ch|sh|x)es$/, "$1").replace(/([^y])s$/, "$1") : name);
 const indefinite = (name: string) => (/^(the|a|an)\s/i.test(name) ? name : `${/^[aeiou]/i.test(name) ? "an" : "a"} ${name}`);
 
 export function missionGiver(spec: Spec, q: Quest): Spec["npcs"][number] | undefined {

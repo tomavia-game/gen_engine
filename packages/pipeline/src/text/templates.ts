@@ -1,6 +1,6 @@
-import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, wholeSentences, writtenTextStyle, type GameSpec } from "@gen/spec";
+import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, splitSentences, wholeSentences, writtenTextStyle, type GameSpec } from "@gen/spec";
 import { itemRead } from "@gen/verify/uses";
-import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, foeKind, GOAL_VERB, xpPromiseSentences, XP_PROMISE, accusingSentences, runPromiseSentences, draftPromiseSentences, draftTruth, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, keptTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
+import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, foeKind, GOAL_VERB, xpPromiseSentences, XP_PROMISE, accusingSentences, runPromiseSentences, draftPromiseSentences, draftTruth, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, keptTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep, several, wrongCounts } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { RUN_TRUTH } from "./loops";
@@ -17,7 +17,7 @@ const at = (spec: Spec, place: string, self = "") =>
   !place || place.toLowerCase().replace(/^the /, "") === self.toLowerCase().replace(/^the /, "") ? "" : isLandmarkName(spec, place) ? ` at ${the(place)}` : ` ${inPlace(place)}`;
 const startsWithArticle = (s: string) => /^(the|a|an)\s/i.test(s) || /'s\b/.test(s) || /^\d/.test(s);
 const the = (name: string) => (startsWithArticle(name) ? mid(name) : `the ${name}`);
-const many = (n: number, name: string, spec?: Spec) => `${n} ${plural(name, spec ? thingNames(spec) : [])}`;
+const many = (n: number, name: string, spec?: Spec) => `${n} ${several(name, spec ? thingNames(spec) : [])}`;
 const thingNames = (spec: Spec) => [...spec.items.map((i) => i.name), ...spec.enemies.map((e) => e.name), ...spec.objects.map((o) => o.name ?? "")];
 export const bossSay = (spec: Spec, b: { id: string; name: string }) => bossInSentence(b.name, { person: bossIsPerson(b, spec.npcs) });
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -558,6 +558,10 @@ export function enforcePlainText(spec: Spec): Enforced {
   spec.quests.forEach((q, qi) => q.stages.forEach((s, si) => {
     if (!stageLineFits(spec, s)) set(`quests[${qi}].stages[${si}].text`, stepText(spec, s.objective), "stage line from its objective");
   }));
+  if (dropsLines) for (const c of wrongCounts(spec)) {
+    const m = /^quests\[(\d+)\]\.stages\[(\d+)\]\.text$/.exec(c.path);
+    if (m) set(c.path, stepText(spec, spec.quests[Number(m[1])]!.stages[Number(m[2])]!.objective), "the count the step asks for");
+  }
   if (written) rewrites.push(...(wholeSentences(spec.meta.text) ? settleWhole(spec) : cutToStyle(spec)));
   return { rewrites };
 }

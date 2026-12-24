@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { TEXT_RULES } from "@gen/spec";
+import { TEXT_RULES, parseSpec } from "@gen/spec";
 import type { Models } from "../providers/types";
-import { chunks, coldRead, problemsOf, rowsOf, untoldTips, writeLines } from "./editor";
+import { chunks, coldRead, placeTips, problemsOf, rowsOf, writeLines, TIP_NODE } from "./editor";
+import { setText } from "./keys";
 import { rewriteText } from "./rewrite";
 import { bundle, written } from "./written.testkit";
 
@@ -62,17 +63,36 @@ describe("the editor", () => {
     expect([...problemsOf(s).keys()]).toContain("dialogues[0].nodes[0].text");
   });
 
-  it("asks for a tip that nobody has given, in its own speaker's first words", () => {
+  it("gives a tip a line of its own after its speaker's first meeting, once, and none in a bare game", () => {
     const s = game();
-    const foe = s.enemies[0]!.name;
-    const who = s.npcs.find((n) => s.dialogues.some((d) => d.id === n.dialogue))!.name;
-    s.dialogues.forEach((d) => d.nodes.forEach((n) => { n.text = "Leave my family alone."; }));
-    const asked = untoldTips(s, [{ who, tip: `The ${foe} swings slowly. Let it miss, then hit it.` }]);
-    expect([...asked.values()].flat().join(" ")).toContain("swings slowly");
-    const path = [...asked.keys()][0]!;
-    const [, di, ni] = /^dialogues\[(\d+)\]\.nodes\[(\d+)\]/.exec(path)!;
-    s.dialogues[Number(di)]!.nodes[Number(ni)]!.text = `Stay close. The ${foe} swings slowly.`;
-    expect(untoldTips(s, [{ who, tip: `The ${foe} swings slowly.` }]).size).toBe(0);
+    const tip = `The ${s.enemies[0]!.name} swings slowly. Let it miss, then hit it.`;
+    const givers = s.npcs.filter((n) => s.dialogues.some((d) => d.id === n.dialogue)).map((n) => ({ who: n.name, tip }));
+    const bare = structuredClone(s);
+    bare.meta.text!.density = "bare";
+    expect(placeTips(bare, givers)).toBe(0);
+    const placed = placeTips(s, givers);
+    expect(placed).toBeGreaterThan(0);
+    expect(placeTips(s, givers)).toBe(0);
+    const d = s.dialogues.find((x) => x.nodes.some((n) => n.id === TIP_NODE))!;
+    const node = d.nodes.find((n) => n.id === TIP_NODE)!;
+    expect(node).toMatchObject({ text: tip, do: [], next: "end" });
+    expect(d.nodes.filter((n) => n.next === TIP_NODE)).toHaveLength(1);
+    expect(() => parseSpec(s)).not.toThrow();
+  });
+
+  it("tells the writer and the cold reader what the player has just done, and offers a good old line to keep", async () => {
+    const s = game();
+    const good = rowsOf(s).find((r) => r.line.kind === "dialogue")!;
+    setText(s, good.line.path, "They took my son off the porch. I heard the horses.");
+    const seen: Seen[] = [];
+    const models = scripted(seen, () => ({ lines: [] }));
+    await writeLines({ models, timeoutMs: 1000 }, s, { label: "text_rewrite" });
+    await coldRead({ models, timeoutMs: 1000 }, s);
+    const [write, read] = [seen.filter((x) => x.label.startsWith("text_rewrite")).map((x) => x.user).join("\n"), seen.at(-1)!.user];
+    expect(write).toContain("the player has just done 1.1");
+    expect(write.split("\n").find((l) => l.startsWith(`${good.n}. `))).toContain("may stay");
+    expect(read).toContain("1.1 ");
+    expect(read).toContain("the player has just done 1.1");
   });
 
   it("sends back a fight tip that stands where a choice is offered", () => {

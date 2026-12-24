@@ -11,6 +11,7 @@ export const storySchema = () =>
     rival: S.obj({
       name: S.str("The rival's name: one of the cast below, who stands in a district and can be met."),
       want: S.str("What the rival wants or fears, and why they think they were right, in one sentence."),
+      event: S.str("The one thing that happened between the rival and the player before the game, as somebody could have seen it, and who tells the player about it early, in one sentence."),
       method: S.str("How the rival works against the player, in one sentence."),
     }),
     cast: S.arr(S.obj({

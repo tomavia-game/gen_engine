@@ -1,59 +1,77 @@
 import { ENEMY_ARCHETYPES, wordCount, type GameSpec } from "@gen/spec";
 import { castHand, voiceBlock } from "@gen/design";
-import { plainTextIssues, textKinds, writtenLimits, type KindedText } from "@gen/verify";
+import { callsToStep, hasPlayerName, nameCounter, plainTextIssues, textKinds, writtenLimits, type KindedText } from "@gen/verify";
 import type { Models } from "../providers/types";
 import { stageSkills } from "../prompts/skills";
 import { S, type Infer } from "../schema/builder";
 import { characterBriefing } from "./briefing";
 import { keyForPath } from "./keys";
+import { freedIn, isFirstMeeting, momentOf, opensTalk, timeline } from "./moment";
 import { LONG_FORM, goalTemplate, stepPhrase } from "./templates";
-import { canLeaveOut, hasNotMet } from "./whole";
+import { canLeaveOut } from "./whole";
 
 type Spec = GameSpec;
 
 const SHARED = `- Use only names from the facts, spelled exactly. Never invent a place, person, item, reward or rule the player could look for.
 - Never change what the game does: who gives which mission, what a step asks, what an item does, what a choice sets, who won.
-- Each person keeps to their own card. With the names covered, a reader can tell who is talking. If a way of opening a sentence, such as "I'd like to", "I used to", "I've" or "I'll", is one person's, nobody else uses it.
-- One idea a line, in the length given. Most lines are one or two short whole sentences.
-- Every line makes sense to a stranger who hears only that line. Say who "he" is. Never mention a plan, an object or a day that this line does not explain.
-- People react to the player and to what is happening. They do not report, they do not explain what the listener knows, and they rarely say "because" or "so". Most lines state, claim, refuse or accuse; at most one line in four is a question. Nobody talks about their trade, their tools, the weather or a small mishap.
-- Nobody recites the step, a price, a button or a place with its district.
-- An enemy or a boss says what they want, fear or resent, as a threat to the player. They never say how they fight and never talk about themselves from outside.
-- A first meeting says who is in trouble and what this person wants from the player, clearly enough that a stranger could repeat it. A passing remark or a tip alone is not a first meeting.
-- A tip goes to the person whose card has it, once: the enemy, its habit, the answer. It comes after something of their own in the same line, or on a later visit, and it is plainly put whatever their way of speaking: "The big ones swing slowly. Let him miss, then hit him."
+- The brackets say when a line is heard: what the player has just done or chosen, and what comes next. The line fits that moment. Nobody offers what they do not have yet, asks for what the player has already decided, knows what they could not have heard, or refuses a thing that then happens. A line that may be heard at any time says nothing about what has just happened.
+- One thought a line, in the length given. Most lines are one or two short whole sentences. A fact with ", and" or ", but" and a feeling or a threat behind it is two thoughts: say the better one. "Because" and "so" are rare.
+- Nobody names their own feeling. They say what they did, what they want, or they ask after somebody: "Never mind me. Has anybody fed the dog?"
+- Every line makes sense to a stranger who hears only that line. The first line to mention a person or a thing says in three or four words who or what it is; no later line explains it again.
+- Each person keeps to their own card. Their way of speaking shows in some of their lines and is never forced into all of them: a person who asks questions also answers, and nobody is quaint on purpose.
+- The player's name is said three times in the whole game at most: in one first meeting, by the opponent, and in one alarm. Everybody else says "you".
+- Most lines state, claim, refuse or accuse; at most one line in four is a question. Nobody recites the step, a price, a button or a place with its district. Nobody talks about their trade, their tools, the weather or a small mishap.
+- The opponent has three or four lines in the whole game. Each one is about the one thing that happened between them and the player, or is a plain threat. They never beg, never say what they did for the player, never talk of trust, and never say how they fight.
+- A first meeting says who is in trouble and what this person wants from the player, clearly enough that a stranger could repeat it.
+- A tip about an enemy is a whole line and nothing else is in it: the enemy, its habit, the answer, in that person's own manner. "The bulls only run straight. Stand somewhere else."
+- A call brings news: something has just happened to somebody. A return visit says what has changed for that person. Neither tells the player where to go next. Without news, leave it out.
 - A stage line stays a verb and its target's exact name. The goal stays one sentence. It names the last opponent, or the one thing that wins, and says who is saved or what is stopped by it. It never lists steps, never says who to talk to and never names a district. The choices of one conversation stay easy to tell apart.
-- Lines of one conversation are heard in the order given, and answer each other.
+- A title is the name of a job. It is never a sentence about somebody, never a moral and never the player's own choice put as an order.
 - A line under a title is wanted only when the title does not say who is in trouble. Otherwise leave it out.
-- "" leaves a line out. Only lines marked "may go" can be left out. Leave one out whenever it would only fill a gap, repeat a title or say again what somebody has said.
+- Words the game itself shows are plain. A hint says what the button does. A toast says what changed. A banner in a boss fight says what to do, verb first. None of them sets a mood.
+- An ending is one visible thing that one named person now does. It is not a list of who died and who got what.
+- "" leaves a line out. Only lines marked "may go" can be left out. Leave one out whenever it would only fill a gap, repeat a title or say again what somebody has said. Fewer lines are better.
 - Never use names of existing games, characters or franchises.`;
 
-export const REWRITER_SYSTEM = `You are a writer brought in to replace all the words of a finished game. The game plays well and nothing about it changes except its text. The old text reads as if a machine wrote it. Use it only to learn what each line is for and what it has to be true to, never as a model of how to write. Where the old text is about papers, accounts, errands or tools, write about the person it hurts.
+export const REWRITER_SYSTEM = `You are a writer brought in to go over all the words of a finished game. The game plays well and nothing about it changes except its text. Most of the old text reads as if a machine wrote it. Use it to learn what each line is for and what it has to be true to. Where the old text is about papers, accounts, errands or tools, write about the person it hurts.
 
-Return every line you are given, each as a whole new line, or "" to leave it out. Before you write a line, look at the speaker's card and ask what they want from the player at this moment. Write that, and stop.
+Return every line you are given: a new line, or "" to leave it out. A line marked "may stay" has already passed the checks. When it is something only this person would say, and it is true at that moment, return it word for word; a good old line is better than a new one. Before you write a line, look at the speaker's card and at the moment, and ask what they want from the player right then. Write that, and stop.
 ${SHARED}
 
 ${stageSkills("text_repair")}`;
 
-export const COLD_READ_SYSTEM = `You are an impatient player with this game in front of you for the first time. You skip conversations. You have read a great deal and you stop playing when people in a game talk like a machine. You get every line of the game with the speaker's name, in the order they turn up, and nothing else.
+export const COLD_READ_SYSTEM = `You are an impatient player with this game in front of you for the first time. You skip conversations. You have read a great deal and you stop playing when people in a game talk like a machine. First you get what the player does, in order. Then you get every line of the game with the speaker's name and, in brackets, when it is heard.
 
 Judge each line by itself, then all of them together, and return the ones that fail with the fault:
-- lost: a stranger who hears only this line does not know what it means, who it is about or why it is said.
+- false: it does not fit its moment. It contradicts what the player has just done or chosen, the intro, the step that follows or another line; somebody offers a thing they do not have yet, or knows or does not know what they should.
+- lost: a stranger who hears only this line does not know what it means or why it is said, or it speaks of "the boy" or "the crate" and no line has said who or what that is. Judge this from the words alone, never from the brackets.
 - clerk: it reports, testifies or explains. Its reason is something the listener knows already. It is about papers, accounts, forms, schedules or arrangements.
+- joined: a fact and then a feeling, a threat or a second thought behind "and", "but", "so" or "because".
+- feeling: the speaker names their own feeling, begs, or speaks of everything they did for the player.
+- quaint: whimsy or a manner of speaking forced into a line that did not need it.
 - aside: a small everyday detail or errand that changes nothing about the people or the danger.
 - twin: its manner, its opening or its shape is the same as another person's line, such as one more polite question. Return the weaker of the two.
-- coach: a boss or an enemy says how they fight or how to beat them, or tells a story about themselves.
-- again: another line has already said it, or it only says its title once more.
+- coach: a boss or an enemy says how they fight or how to beat them, or tells a story about themselves. Also a tip about an enemy that shares its line with something else.
+- again: another line has already said it, or it only says its title once more, or a call or a return visit only tells the player where to go next.
+- mood: a banner, toast, hint or sign that sets a mood and does not say what changed, what the button does or what to do.
+- moral: a title that is a sentence or a lesson, or an ending that lists what became of everybody.
 - nobody: any person in any game could say it, and nobody in it wants, fears or resents anything.
 - long: two or more ideas in one line, or more words than the moment has time for. The first words somebody says to the player may take three short sentences, and those fail as lost when they do not say what this person wants.
-Be strict. A plain line that a person would really say to this player at this moment passes, however simple it is. Titles and goals fail only when a stranger would not know who or what they are about, or when the verb does not fit its target, such as defeating a horse.`;
+Be strict. A plain line that a person would really say to this player at this moment passes, however simple it is. Titles and goals fail only when a stranger would not know who or what they are about, when the verb does not fit its target, such as defeating a horse, or as moral.`;
 
 const FAULTS = {
-  lost: "A stranger who hears only this line cannot follow it. Say who and what it is about, or say something simpler.",
+  false: "It does not fit its moment. Read the brackets again: what the player has just done or chosen, where this person is and what they know. Write what is true then.",
+  lost: "A stranger who hears only this line cannot follow it. Say in three or four words who or what it is about, or say something simpler.",
   clerk: "It reports or explains where a person would react. Say what the speaker wants, fears or resents, with no reason attached.",
+  joined: "It hangs a second thought on a fact. Say the better one of the two and stop.",
+  feeling: "The speaker names a feeling, begs or keeps count of favours. Say what they did, what they want or what they ask.",
+  quaint: "The manner of speaking is forced. Say it plainly.",
   aside: "It is a small everyday detail that changes nothing. Write about the danger or about the player.",
   twin: "It sounds like somebody else in this game. Go back to the speaker's card and use their own way of speaking.",
-  coach: "An opponent explains the fight or tells a story about themselves. Write a threat to the player in about ten words.",
-  again: "It says again what another line or the title has said. Say something new, or leave it out.",
+  coach: "From an opponent, write a plain threat in about ten words. From a friend, a tip is the whole line and nothing else is in it.",
+  again: "It says again what another line, the title or the tracker has said. Say something new, or leave it out.",
+  mood: "It sets a mood. Say in plain words what changed or what to do, verb first in a boss fight, or leave it out.",
+  moral: "Name the job in a few words, or, for an ending, say one visible thing that one named person now does.",
   nobody: "Anybody in any game could say it. Say what this one person wants from this player.",
   long: "It holds more than one idea. Keep the one that hurts most, in one short sentence.",
 } as const;
@@ -62,19 +80,22 @@ type Fault = keyof typeof FAULTS;
 export const PEOPLE_SYSTEM = `You are the writer of a finished game, preparing to give its people new lines. The rules of the game, its jobs, people and endings are fixed. First settle the story, so that everybody talks about the same thing.
 - breath: the whole story in one sentence of at most thirty words: who did what to whom, and what the player is going to do about it. No list of places or jobs. Harm people understand: taken, hurt, trapped, hunted, robbed, betrayed, thrown out, left behind. Keep the old story's people, places and things. If it turns on papers, accounts, bookings or errands, say what was really done to somebody, and let the thing the player carries matter for what it does to a person. A gentle game stays gentle, and somebody in it still wants something badly.
 - events: three to five short statements in order, each something one person did to another. They explain the first job on the list, and they contradict nothing in the facts.
+- opponent: the one thing that happened between the main opponent and the player before the game began, as something a person saw: "The player would not turn a family out, and he kept the player's wages." Not a lost friendship, a betrayal or a debt of thanks unless the facts say so.
+- told_by: the name of the person who tells the player about it, or reminds them of it, in one of the first two conversations.
 Then a card for each person listed:
+- who: who they are to the player or to somebody the player knows, in three or four words, such as "the ferryman's daughter".
 - wants: what they want or fear, in one short sentence that agrees with the jobs they give. Two people want opposite things.
-- feels: what they feel about the player, and why, in one short sentence. Trust, blame, fear, hope, envy, contempt, affection: no two people the same.
+- feels: what they feel about the player, and why, in one short sentence. No two people the same. It is for you to know: nobody ever says it.
 - talks: how much: hardly, normally or too much. At least one of each when there are four people or more.
-- way: one way of speaking that nobody else in this game has, chosen from the ways given and fitted to this person. Whole sentences, no dialect, no pet words.
+- way: one way of speaking that nobody else in this game has, chosen from the ways given and fitted to this person. It is a tendency that shows in some lines. Whole sentences, no dialect, no pet words, no whimsy.
 - sounds: the line people will remember this person for: said to the player, about the trouble, clear to a stranger, at most fourteen words. No two people open theirs the same way.
-Then tips: at most three warnings in the whole game, each from one ally about one enemy or boss, once: the enemy, its habit and the moment to hit it, taken from what the facts say it does, in one or two short sentences of plain everyday speech, not in the facts' wording. Never from an opponent, and never as a question.
+Then tips: at most three warnings in the whole game, each from one ally about one enemy or boss, once: the enemy, its habit and the moment to hit it, taken from what the facts say it does, in one or two short sentences in that person's manner, not in the facts' wording. Never from an opponent, and never as a question.
 No legends, prophecies or mysterious pasts.`;
 
 const linesSchema = () => S.obj({
   lines: S.arr(S.obj({
     line: S.int("The line's number."),
-    text: S.str("The whole new line, or \"\" to leave it out."),
+    text: S.str("The whole line, or \"\" to leave it out."),
   })),
 });
 type LinesOut = Infer<ReturnType<typeof linesSchema>>;
@@ -82,7 +103,9 @@ type LinesOut = Infer<ReturnType<typeof linesSchema>>;
 const peopleSchema = () => S.obj({
   breath: S.str(),
   events: S.arr(S.str()),
-  people: S.arr(S.obj({ name: S.str(), wants: S.str(), feels: S.str(), talks: S.en(["hardly", "normally", "too much"]), way: S.str(), sounds: S.str() })),
+  opponent: S.str(),
+  told_by: S.str(),
+  people: S.arr(S.obj({ name: S.str(), who: S.str(), wants: S.str(), feels: S.str(), talks: S.en(["hardly", "normally", "too much"]), way: S.str(), sounds: S.str() })),
   tips: S.arr(S.obj({ who: S.str(), tip: S.str() })),
 });
 type PeopleOut = Infer<ReturnType<typeof peopleSchema>>;
@@ -99,61 +122,36 @@ export interface Row {
 
 const NEVER_EDITED = /^(?:regions\[\d+\]\.intro|quests\[\d+\]\.stages\[\d+\]\.text)$/;
 
-const conditionsOf = (spec: Spec, list: Spec["dialogues"][number]["starts"][number]["if"]): string => {
-  const said = list.map((c) => {
-    const quest = spec.quests.find((q) => q.id === c.ref)?.title;
-    if (c.test === "quest") return `"${quest ?? c.ref}" is ${c.op}${c.n ? ` ${c.n}` : ""}`;
-    return `${c.test} ${c.ref.replace(/_/g, " ")} ${c.op}${c.n ? ` ${c.n}` : ""}`;
-  });
-  return said.length ? `when ${said.join(" and ")}` : "otherwise";
-};
-
 function whereOf(spec: Spec, path: string): string {
+  const moment = momentOf(spec, path);
   let m = /^dialogues\[(\d+)\]\.nodes\[(\d+)\]/.exec(path);
   if (m) {
-    const d = spec.dialogues[Number(m[1])]!;
-    const node = d.nodes[Number(m[2])]!;
-    const start = d.starts.find((s) => s.node === node.id);
-    const from = d.nodes.filter((n) => n.next === node.id || n.choices.some((c) => c.next === node.id)).map((n) => n.id);
-    const picked = d.nodes.flatMap((n) => n.choices.filter((c) => c.next === node.id).map((c) => c.text));
+    const node = spec.dialogues[Number(m[1])]!.nodes[Number(m[2])]!;
     const gives = node.do.filter((a) => a.do === "give_item" && a.ref).map((a) => `hands over the ${spec.items.find((i) => i.id === a.ref)?.name ?? a.ref}`);
-    return [node.id, ...gives, start ? `opens the talk ${!start.if.length && d.starts.some((s) => hasNotMet(s.if)) ? "on a later visit" : conditionsOf(spec, start.if)}` : "", picked.length ? `answers the choice "${picked[0]}"` : from.length ? `after ${from.join(" or ")}` : ""].filter(Boolean).join(", ");
+    return [node.id === TIP_NODE ? "a tip and nothing else" : "", moment, ...gives].filter(Boolean).join("; ");
   }
   if (path === "meta.tagline" || path === "text.tagline") return "under the title on the gallery card: tells a stranger who they play and what was done to them or theirs, in one plain sentence";
   if (/synopsis$/.test(path)) return "on the game's page: the story in one breath";
   if (/^text\.intro/.test(path)) return "the first words on the screen: the last thing somebody did to somebody before play starts";
-  m = /^npcs\[(\d+)\]\.barks\[(\d+)\]/.exec(path);
-  if (m) {
-    const b = spec.npcs[Number(m[1])]?.barks?.[Number(m[2])];
-    return b?.if.length ? `said in passing ${conditionsOf(spec, b.if)}` : "said in passing";
-  }
+  if (/^npcs\[\d+\]\.barks/.test(path)) return `said in passing; ${moment}`;
   m = /^quests\[(\d+)\]/.exec(path);
   if (m) {
     const q = spec.quests[Number(m[1])]!;
-    const st = /\.stages\[(\d+)\]\.(begin|then)/.exec(path);
-    if (st) return `"${q.title}", when step ${Number(st[1]) + 1} ${st[2] === "begin" ? "begins" : "is done"} (${stepPhrase(spec, q.stages[Number(st[1])]!.objective)})`;
-    return /\.rewards/.test(path) ? `"${q.title}", when it is done` : `the job: ${q.stages.map((s) => stepPhrase(spec, s.objective)).join("; ")}`;
+    if (moment) return moment;
+    return `the job: ${q.stages.map((s) => stepPhrase(spec, s.objective)).join("; ")}`;
   }
+  m = /^text\.hints\[(\d+)\]/.exec(path);
+  if (m) return `what the button for "${spec.text.hints[Number(m[1])]!.about.replace(/_/g, " ")}" does`;
   m = /^items\[(\d+)\]/.exec(path);
   if (m) return `${spec.items[Number(m[1])]!.name}, ${spec.items[Number(m[1])]!.kind}`;
   m = /^upgrades\[(\d+)\]/.exec(path);
   if (m) return `${spec.upgrades[Number(m[1])]!.name}: ${spec.upgrades[Number(m[1])]!.stat.replace(/_/g, " ")}`;
   m = /^objects\[(\d+)\]/.exec(path);
   if (m) return `${spec.objects[Number(m[1])]!.name || "sign"} in ${spec.regions.find((r) => r.id === spec.objects[Number(m![1])]!.region)?.name ?? "the world"}`;
-  m = /^bosses\[(\d+)\]\.(intro|defeat|phases\[(\d+)\])/.exec(path);
-  if (m) return m[2] === "intro" ? "before the fight" : m[2] === "defeat" ? "after losing" : "during the fight, losing patience";
-  m = /^open\.story\.endings\[(\d+)\]/.exec(path);
-  if (m) {
-    const e = spec.open!.story!.endings[Number(m[1])]!;
-    return `ending ${Number(m[1]) + 1}, ${conditionsOf(spec, e.if)}`;
-  }
+  if (/^(?:bosses|open\.story\.endings)\[/.test(path)) return moment;
   m = /^open\.story\.acts\[(\d+)\]/.exec(path);
   if (m) return `act ${Number(m[1]) + 1}`;
-  m = /^rules\[(\d+)\]/.exec(path);
-  if (m) {
-    const r = spec.rules[Number(m[1])]!;
-    return `when ${r.on.replace(/_/g, " ")} ${r.ref.replace(/_/g, " ")}`.trim();
-  }
+  if (moment) return moment;
   return "";
 }
 
@@ -167,8 +165,6 @@ export function rowsOf(spec: Spec): Row[] {
 }
 
 const LENGTHS = ["one sentence", "one sentence", "one sentence of five to nine words", "two short sentences", "two short sentences", "one sentence of eight to fourteen words"] as const;
-const FIRST_WORDS = /opens the talk (?:otherwise|when \w+ met .* not\b)/;
-const FIRST_MEETING = "two or three short sentences, thirty words at most";
 const TEN_WORDS = "one sentence of about ten words";
 
 function hash(text: string): number {
@@ -181,14 +177,14 @@ function roomFor(spec: Spec, r: Row): string {
   const limit = writtenLimits(spec)?.byKind[r.line.kind].words ?? 40;
   if (!r.line.spoken || r.line.kind === "choice" || r.line.kind === "note") return `room for ${limit} words`;
   if (r.line.kind === "boss") return TEN_WORDS;
-  if (FIRST_WORDS.test(r.where)) return FIRST_MEETING;
-  if (/opens the talk/.test(r.where) || r.line.kind === "bark" || r.line.kind === "smallTalk") return TEN_WORDS;
+  if (isFirstMeeting(spec, r.line.path)) return `two short sentences, or three, ${limit} words at most`;
+  if (opensTalk(spec, r.line.path) || r.line.kind === "bark" || r.line.kind === "smallTalk") return TEN_WORDS;
   return LENGTHS[hash(r.key) % LENGTHS.length]!;
 }
 
-function render(spec: Spec, r: Row, problems?: readonly string[]): string {
+function render(spec: Spec, r: Row, problems?: readonly string[], stays = false): string {
   const who = r.line.speaker ? `${r.line.speaker} ` : r.line.spoken ? "Somebody " : "";
-  const head = `${r.n}. ${who}${LABEL[r.line.kind]} [${[r.where, roomFor(spec, r), canLeaveOut(spec, r.line) ? "may go" : ""].filter(Boolean).join("; ")}]`;
+  const head = `${r.n}. ${who}${LABEL[r.line.kind]} [${[r.where, roomFor(spec, r), canLeaveOut(spec, r.line) ? "may go" : "", stays ? "may stay" : ""].filter(Boolean).join("; ")}]`;
   return `${head}\n   ${r.line.text.replace(/\s+/g, " ")}${problems?.length ? `\n   wrong: ${problems.join(" ")}` : ""}`;
 }
 
@@ -200,11 +196,11 @@ export function gameFacts(spec: Spec, about = ""): string {
     about,
     `Winning requires: ${goalTemplate(spec, LONG_FORM)}`,
     `Places: ${spec.regions.map((r) => `${r.name}${r.landmarks.length ? ` (${r.landmarks.map((l) => l.name).join(", ")})` : ""}`).join("; ")}.`,
-    `People: ${spec.npcs.map((n) => `${n.name} (${n.role}, ${region(n.region)})`).join("; ") || "none"}.`,
+    `People: ${spec.npcs.map((n) => { const step = freedIn(spec, n.id); return `${n.name} (${n.role}, ${region(n.region)}${step ? `; the player takes them to safety in ${step}, and before that they are in danger` : ""})`; }).join("; ") || "none"}.`,
     spec.bosses.length ? `Bosses: ${spec.bosses.map((b) => `${b.name}${b.title ? `, ${b.title}` : ""} (looks: ${b.look.tags}; attacks: ${[...new Set(b.phases.flatMap((ph) => ph.attacks.map((a) => a.pattern.replace(/_/g, " "))))].slice(0, 4).join(", ")})`).join("; ")}.` : "",
     `Enemies, and what each does: ${spec.enemies.map((e) => `${e.name}: ${ENEMY_ARCHETYPES[e.archetype].desc}`).join(" ") || "none"}${spec.factions?.length ? ` Groups: ${spec.factions.map((f) => f.name).join(", ")}.` : ""}`,
     `Things: ${spec.items.map((i) => i.name).join(", ") || "none"}.${spec.vehicles?.length ? ` Vehicles: ${spec.vehicles.map((v) => v.name).join(", ")}.` : ""}`,
-    `Jobs in order:\n${spec.quests.map((q) => `- "${q.title}": ${q.stages.map((s) => stepPhrase(spec, s.objective)).join("; ")}.`).join("\n")}`,
+    `Jobs in order, each step with its number:\n${timeline(spec)}`,
     briefing ? `What the screen already shows for each person (never repeat it, never contradict it):\n${briefing}` : "",
   ].filter(Boolean).join("\n");
 }
@@ -238,13 +234,19 @@ export function chunks(rows: readonly Row[], size = CHUNK): Row[][] {
 
 type Problems = ReadonlyMap<string, readonly string[]>;
 
+const KEPT_WORDS = { least: 5, most: 18 } as const;
+const passes = (spec: Spec, r: Row, wrong: Problems): boolean =>
+  r.line.spoken && r.line.kind !== "choice" && !wrong.has(r.line.path) && wordCount(r.line.text) >= KEPT_WORDS.least && wordCount(r.line.text) <= KEPT_WORDS.most
+  && !hasPlayerName(spec, r.line.text) && !r.line.text.includes(r.line.speaker?.split(" ").pop() || "\n") && nameCounter(spec)(r.line.text, r.line.speaker).length < 2 && !callsToStep(spec, [r.line]).length;
+
 async function ask(call: EditorCall, spec: Spec, rows: readonly Row[], o: { label: string; problems?: Problems; people?: string }): Promise<Map<string, string>> {
+  const wrong = o.problems ?? problemsOf(spec);
   const user = [
     `# The game's facts\n${gameFacts(spec, call.about)}`,
     o.people ?? "",
     voiceBlock(spec.meta.text!),
-    `# The lines\n${rows.map((r) => render(spec, r, o.problems?.get(r.line.path))).join("\n")}`,
-    o.problems ? "Each of these lines failed, and what is wrong is named under it. Forget its wording and write a different line, or leave it out where that is allowed. Do not swap one trick for another." : "Write every line again.",
+    `# The lines\n${rows.map((r) => render(spec, r, o.problems?.get(r.line.path), !o.problems && passes(spec, r, wrong))).join("\n")}`,
+    o.problems ? "Each of these lines failed, and what is wrong is named under it. Forget its wording and write a different line, or leave it out where that is allowed. Do not swap one trick for another." : "Go through every line. Return a new one, or \"\" where it may go, or the old one word for word where it may stay.",
   ].filter(Boolean).join("\n\n");
   const out = await call.models.json<LinesOut>({
     role: "mid", label: o.label, system: REWRITER_SYSTEM, user, schema: linesSchema().json, schemaName: "lines", effort: o.problems ? "low" : "medium", maxTokens: 16000, timeoutMs: call.timeoutMs,
@@ -260,14 +262,14 @@ async function ask(call: EditorCall, spec: Spec, rows: readonly Row[], o: { labe
   return fixes;
 }
 
-const READ_COLD: ReadonlySet<KindedText["kind"]> = new Set(["goal", "tagline", "synopsis", "intro", "questTitle", "questDesc", "dialogue", "bark", "smallTalk", "call", "boss", "ending", "note", "sign", "actTitle", "actIntro"]);
+const READ_COLD: ReadonlySet<KindedText["kind"]> = new Set(["goal", "tagline", "synopsis", "intro", "questTitle", "questDesc", "dialogue", "bark", "smallTalk", "call", "boss", "ending", "note", "sign", "banner", "toast", "actTitle", "actIntro"]);
 
 export async function coldRead(call: EditorCall, spec: Spec, label = "text_editor"): Promise<Map<string, string[]>> {
   const rows = rowsOf(spec).filter((r) => READ_COLD.has(r.line.kind));
   if (!rows.length) return new Map();
   const out = await call.models.json<ReadOut>({
     role: "mid", label, system: COLD_READ_SYSTEM, schema: readSchema().json, schemaName: "faults", effort: "low", maxTokens: 6000, timeoutMs: call.timeoutMs,
-    user: `The game is called ${spec.meta.title}.\n\n${rows.map((r) => `${r.n}. ${r.line.speaker ?? LABEL[r.line.kind]}${FIRST_WORDS.test(r.where) ? " (first words to the player)" : ""}: ${r.line.text.replace(/\s+/g, " ")}`).join("\n")}`,
+    user: `The game is called ${spec.meta.title}. You play ${spec.player.name}.\n\n# What you do, in order\n${timeline(spec)}\n\n# The lines\n${rows.map((r) => { const when = momentOf(spec, r.line.path); return `${r.n}. ${r.line.speaker ?? LABEL[r.line.kind]}${when ? ` (${when})` : ""}: ${r.line.text.replace(/\s+/g, " ")}`; }).join("\n")}`,
   });
   const byNumber = new Map(rows.map((r) => [r.n, r]));
   const found = new Map<string, string[]>();
@@ -285,7 +287,7 @@ export function together(...lists: readonly Problems[]): Map<string, string[]> {
   return out;
 }
 
-const PAID: ReadonlySet<string> = new Set(["text.sign", "text.rhythm", "text.repeats", "text.even", "text.retold", "text.restates", "text.stock_title", "text.reasons", "text.paperwork", "text.coaches", "text.goal_unfit", "text.recites", "text.same_shape", "text.over_limit", "text.filler_line", "text.self_named", "text.foe_directions", "text.unknown_place", "text.cut_off", "text.small_talk"]);
+const PAID: ReadonlySet<string> = new Set(["text.sign", "text.rhythm", "text.repeats", "text.even", "text.retold", "text.restates", "text.stock_title", "text.joined", "text.tip_shares", "text.phase_banner", "text.reasons", "text.paperwork", "text.coaches", "text.goal_unfit", "text.recites", "text.same_shape", "text.over_limit", "text.filler_line", "text.self_named", "text.foe_directions", "text.unknown_place", "text.cut_off", "text.small_talk"]);
 
 export function problemsOf(spec: Spec): Map<string, string[]> {
   const kinds = new Set(textKinds(spec).map((l) => l.path));
@@ -319,28 +321,33 @@ export async function castNotes(call: EditorCall, spec: Spec, seed: string): Pro
     user: `${gameFacts(spec, call.about)}\n\n${castHand(seed)}\n\nThe people: ${people.join(", ")}. An animal or a machine that cannot talk gets no card.`,
     schema: peopleSchema().json, schemaName: "people", effort: "medium", maxTokens: 8000, timeoutMs: call.timeoutMs,
   });
-  const cards = (out.people ?? []).filter((p) => people.includes(p.name)).map((p) => `- ${p.name}. Wants: ${p.wants} About the player: ${p.feels} Talks: ${p.talks}. Way of speaking, nobody else's: ${p.way} Sounds like: "${p.sounds}"`);
+  const cards = (out.people ?? []).filter((p) => people.includes(p.name)).map((p) => `- ${p.name}, ${p.who}. Wants: ${p.wants} About the player, never said aloud: ${p.feels} Talks: ${p.talks}. Tends to: ${p.way}. Sounds like: "${p.sounds}"`);
   if (!cards.length) return { text: "", tips: [] };
   const tips = (out.tips ?? []).filter((t) => people.includes(t.who)).slice(0, 3);
   const text = [
-    `# The story\nEverybody agrees on this. It is not wording to copy, and the player hears it only if somebody says it.\n${out.breath}\n${(out.events ?? []).map((e) => `- ${e}`).join("\n")}`,
+    `# The story\nEverybody agrees on this. It is not wording to copy, and the player hears it only if somebody says it.\n${out.breath}\n${(out.events ?? []).map((e) => `- ${e}`).join("\n")}${out.opponent ? `\n- Between the opponent and the player: ${out.opponent}${people.includes(out.told_by) ? ` ${out.told_by} tells the player this early on, and the opponent's own lines are about it.` : ""}` : ""}`,
     `# The cards\nA sample line is good enough to use. Give it to that person once, in their first words or their best moment, unless it contradicts the game.\n${cards.join("\n")}`,
-    tips.length ? `# Tips, each said once by that person\n${tips.map((t) => `- ${t.who}: ${t.tip}`).join("\n")}` : "",
   ].filter(Boolean).join("\n\n");
   return { text, tips };
 }
 
-export function untoldTips(spec: Spec, tips: readonly Tip[]): Map<string, string[]> {
-  const said = textKinds(spec).filter((l) => l.kind === "dialogue");
-  const out = new Map<string, string[]>();
+export const TIP_NODE = "tip";
+
+export function placeTips(spec: Spec, tips: readonly Tip[]): number {
+  if ((writtenLimits(spec)?.turns ?? 0) < 2) return 0;
+  let placed = 0;
   for (const t of tips) {
     const foe = [...spec.enemies, ...spec.bosses].find((e) => t.tip.toLowerCase().includes(e.name.toLowerCase()));
-    const theirs = said.filter((l) => l.speaker === t.who);
-    if (!foe || !theirs.length || said.some((l) => l.text.toLowerCase().includes(foe.name.toLowerCase()))) continue;
-    const first = theirs.find((l) => rowsOf(spec).some((r) => r.line.path === l.path && FIRST_WORDS.test(r.where))) ?? theirs[0]!;
-    out.set(first.path, [...(out.get(first.path) ?? []), `Nobody has given this tip yet: "${t.tip}" Keep what this line says, in one short sentence, and add the tip after it.`]);
+    const di = spec.dialogues.findIndex((d) => d.id === spec.npcs.find((n) => n.name === t.who)?.dialogue);
+    const d = spec.dialogues[di];
+    if (!foe || !d || d.nodes.some((n) => n.id === TIP_NODE)) continue;
+    const first = d.nodes.find((n, ni) => isFirstMeeting(spec, `dialogues[${di}].nodes[${ni}].text`) && !n.choices.length && (!n.next || n.next === "end"));
+    if (!first) continue;
+    d.nodes.push({ ...structuredClone(first), id: TIP_NODE, text: t.tip, do: [], next: "end" });
+    first.next = TIP_NODE;
+    placed++;
   }
-  return out;
+  return placed;
 }
 
 export async function writeLines(call: EditorCall, spec: Spec, o: { label: string; people?: string; problems?: Problems }): Promise<Record<string, string>> {

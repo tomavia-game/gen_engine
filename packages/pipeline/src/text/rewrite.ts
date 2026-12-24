@@ -1,6 +1,6 @@
 import { TEXT_RULES, limitsOf, parseSpec, type GameSpec, type TextStyle } from "@gen/spec";
 import type { Models } from "../providers/types";
-import { castNotes, coldRead, problemsOf, together, wordsIn, untoldTips, writeLines, type EditorCall } from "./editor";
+import { castNotes, coldRead, problemsOf, together, wordsIn, placeTips, writeLines, type EditorCall } from "./editor";
 import { applyTextFixes } from "./keys";
 import { enforcePlainText } from "./templates";
 import { OPENING_STEP, settleWhole, spareSlots } from "./whole";
@@ -36,8 +36,9 @@ export async function rewriteText(models: Models, base: GameSpec, o: RewriteOpti
   const call: EditorCall = { models, timeoutMs: o.timeoutMs ?? 240_000, about: o.about ?? premiseOf(base), ...(o.log ? { log: o.log } : {}) };
   if (limitsOf(spec.meta.text)?.introLines) spec.text.intro = [spec.text.intro.find((l) => l.trim() && !OPENING_STEP.test(l)) ?? spec.meta.synopsis];
   const lines = { rewritten: 0, again: 0, edited: 0, slots: spareSlots(spec) };
-  settleWhole(spec);
+  settleWhole(spec, true);
   const { text: people, tips } = await castNotes(call, spec, o.seed);
+  placeTips(spec, tips);
   const put = (fixes: Record<string, string>): number => {
     const n = applyTextFixes(spec, fixes);
     settleWhole(spec);
@@ -45,7 +46,7 @@ export async function rewriteText(models: Models, base: GameSpec, o: RewriteOpti
   };
   const again = async (problems: ReadonlyMap<string, readonly string[]>) => (problems.size ? put(await writeLines(call, spec, { label: "text_again", people, problems })) : 0);
   lines.rewritten = put(await writeLines(call, spec, { label: "text_rewrite", people }));
-  for (let pass = 0; pass < (o.editor === false ? 0 : COLD_READS); pass++) lines.edited += await again(together(await coldRead(call, spec), problemsOf(spec), untoldTips(spec, tips)));
+  for (let pass = 0; pass < (o.editor === false ? 0 : COLD_READS); pass++) lines.edited += await again(together(await coldRead(call, spec), problemsOf(spec)));
   lines.again = await again(problemsOf(spec));
   enforcePlainText(spec);
   return { spec: parseSpec(spec), people, words: { before: wordsIn(base), after: wordsIn(spec) }, lines, left: [...problemsOf(spec)].map(([path, why]) => `${path}: ${why.join(" ")}`) };
