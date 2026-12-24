@@ -9,9 +9,10 @@ export type PromptStage = (typeof PROMPT_STAGES)[number];
 const PLAIN = "plain-game-language";
 const SIGNS = "signs-of-ai-writing";
 const NAMES = "names-and-titles";
+const STAKES = "story-stakes";
 
 export const STAGE_SKILLS: Record<PromptStage, readonly string[]> = {
-  brief: [PLAIN, SIGNS, NAMES, "writing-briefings"],
+  brief: [STAKES, PLAIN, SIGNS, NAMES, "writing-briefings"],
   skeleton: [PLAIN, SIGNS, NAMES, "writing-objectives", "writing-feedback-text"],
   narrative: [PLAIN, SIGNS, "writing-directive-dialogue", "writing-item-and-ability-text"],
   encounters: [PLAIN, SIGNS, "writing-directive-dialogue"],
@@ -19,11 +20,11 @@ export const STAGE_SKILLS: Record<PromptStage, readonly string[]> = {
   text_repair: [PLAIN, SIGNS, "writing-objectives", "writing-briefings", "writing-directive-dialogue", "writing-feedback-text", "writing-item-and-ability-text", "writing-endings"],
   comprehension: [],
   repair: [PLAIN, SIGNS, "writing-objectives", "writing-directive-dialogue"],
-  brief_open: [PLAIN, SIGNS, NAMES],
+  brief_open: [STAKES, PLAIN, SIGNS, NAMES],
   sandbox: [PLAIN, SIGNS, "writing-item-and-ability-text"],
   crafting: [PLAIN, SIGNS, "writing-item-and-ability-text"],
-  missions: [PLAIN, SIGNS, NAMES, "writing-objectives"],
-  story: [PLAIN, SIGNS, NAMES, "writing-briefings", "writing-endings", "writing-directive-dialogue"],
+  missions: [STAKES, PLAIN, SIGNS, NAMES, "writing-objectives"],
+  story: [STAKES, PLAIN, SIGNS, NAMES, "writing-briefings", "writing-endings", "writing-directive-dialogue"],
   streets: [PLAIN, SIGNS, "writing-directive-dialogue", "writing-item-and-ability-text"],
   wild: [PLAIN, SIGNS, "writing-item-and-ability-text"],
 };

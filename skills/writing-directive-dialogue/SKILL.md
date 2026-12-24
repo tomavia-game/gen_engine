@@ -1,59 +1,59 @@
 ---
 name: writing-directive-dialogue
-description: Use when writing what characters say, including quest-givers, sellers, passers-by, enemies and bosses, repeat visits, dialogue choices, barks and calls. People say what they want and why in whole sentences, about the matter in hand; they never recite the step.
+description: Use when writing what characters say, including quest-givers, sellers, passers-by, enemies and bosses, repeat visits, dialogue choices, barks and calls. People react to what is happening to them, in one or two short sentences a stranger can follow; they never recite the step or give evidence.
 ---
 
 # Writing dialogue
 
-The tracker has the step and the marker has the place. What the player cannot see is why this person is asking, what they are worried about, and what they know. Write that, the way they would say it to somebody at the door.
+The tracker has the step. What it cannot show is what this person wants, what they are afraid of and what they think of the player. Dialogue is that and nothing else.
 
 ## Before you write
 
-For each person decide what has already happened to them in this story, what they want from the player, and the ordinary reason for it. Those are what they talk about.
-
-**The first time the player meets somebody, a stranger to the story should come away knowing who this is and what they want.** "You must be the driver. I'm the one who rang about the boat" does more than any clever line. Two or three sentences are fine when the second and third are needed.
+Give everyone a card and keep to it: **what they want, what they feel about the player, how much they talk, and one way of speaking nobody else here has** (only asks questions; gives orders; talks too much and loses the thread; formal, no contractions; boasts; flat refusals). The card decides the line. If two people could swap lines, change a card.
 
 ## Who says what
 
-- **A quest-giver** says what is wrong and why it matters to them. They promise only the reward the mission gives. If they are offering a price, they say it plainly.
-- **On a repeat visit** the line has news in it or a real question: what happened since, or whether it went all right. If nothing has changed, write no line.
-- **When the job is done** they react to what was done, and say what they will do with it now.
-- **A seller** talks about trade, the day or you, and never lists goods.
-- **A passer-by** talks about what the story is doing to this place, as somebody who lives there: which shop has shut, who has been arrested, what the noise was last night. Only one or two in a game talk about something else.
-- **An enemy** tells you to leave, or says what you did to them. Nobody announces how they attack unless the prompt asks for a warning. Then it is a clear warning.
-- **A boss** is a person with a grievance, or an animal that says nothing. Leave animals and machines silent.
-- **A caller** has news. They say who has done what.
-- **A choice** is what the player's character would say or do, in enough words to know what is being picked. "Give her the ledger" and not "The ledger".
+- **A quest-giver** says who has been hurt or taken, or what will happen to them, and asks. Up to three short sentences at the first meeting, one idea in each.
+- **On a repeat visit** one sentence of about ten words, and only when something has happened that the player cares about. A question is often enough. Otherwise write no line.
+- **When the job is done** they react to it: relief, thanks, anger that it took so long. They do not report what they will do next week.
+- **A seller** has an opinion of the player or of the trouble, and never lists goods.
+- **A passer-by** speaks only about the danger or the rival. Two in a whole game are plenty.
+- **An enemy or a boss** tells you what they want, fear or resent, as a threat to you, in one sentence. They never explain how they fight, never narrate and never describe themselves. When they lose, they say one short human thing. Animals and machines say nothing.
+- **A caller** has news that changes something, in one or two sentences.
+- **A choice** is what the player would say or do, plainly: "Let him go".
 
-**Length.** About half of what people say is one sentence, and some of those are six words long. The rest is two sentences, or now and then three. If nearly every line in the game has the same number of sentences or the same size, players hear one writer. First meetings get the room; later lines are shorter.
+**Tips.** One ally may warn the player about an enemy or boss, once in the game: the enemy, its habit, the answer, then stop. "The big ones swing slowly. Let him miss, then hit him."
 
-Lines in one conversation answer each other. No two people open the same way, and nobody introduces themselves by name, because it is printed above the line. The player's name comes up once per person at most, or never.
+Lines in one conversation answer each other. Nobody gives their own name. The player's name comes up once per person at most.
 
 ## Before and after
 
-The names and facts in these examples are taken. Never use them.
+Never use these lines, their names or their facts. Notice that no two people here talk alike.
 
-- Quest-giver.
-  Before: "You're broke and I'm short a truck. Fix both."
-  After: "Someone took my truck on Sunday, with my father's tools in the back. I'd pay to see it again."
-- Quest-giver with a deadline.
-  Before: "Miss him, lose the letter."
-  After: "The postman leaves at five. If the letter's in his bag by then, there is nothing I can do about it."
+- Quest-giver, a street racer's mechanic.
+  Before: "I need a finish time on the slip before I can put a driver's name on the papers."
+  After: "Win tonight and Inez lets our cook go. She keeps everybody who loses."
+- Quest-giver, a frightened clerk at a petrol station.
+  Before: "The shutters stick, and the last person who fixed them never sent the bill."
+  After: "There were six of us this morning. Can you get to the pump before they hear you?"
+- Quest-giver, a formal old knight.
+  Before: "Several villagers tell me that they never received the help they were promised."
+  After: "I shut the gates on those people. You will open them, and I will not ask you to forgive me."
 - Repeat visit.
-  Before: "I'm still looking at an empty garage."
-  After: "Any sign of the truck? I've had to borrow a ladder from next door."
+  Before: "She's short a dry glove."
+  After: "Did you see him? Tell me the truth."
 - Job done.
-  Before: "Done. We're even."
-  After: "That's it, that's the one! Even his gloves are still in here."
+  Before: "If you'll have me at the stable, I'd like to earn my keep there."
+  After: "You actually came back for me!"
 - Seller.
-  Before: "Cash talks, stranger."
-  After: "Take your time. Nobody else has been in since they closed the bridge."
-- Passer-by.
-  Before: "This town eats people."
-  After: "They've closed the school again, so I've got my two at work with me."
+  Before: "I used to complain about the mornings, and now I miss them."
+  After: "I sell to his men too, and you can hate me for it when you're alive."
 - Boss.
-  Before: "My bridge. Nobody leaves owing me."
-  After: "I paid for this bridge myself, and you people have never once thanked me for it."
+  Before: "The previous keeper counted every volume back onto its shelf. You are to leave."
+  After: "I fed this town for ten years, and it sent you to kill me."
+- Boss, beaten.
+  Before: "Take the shell; it rattles on the floor every time the tide comes in."
+  After: "Don't let my son see me like this."
 - Call.
-  Before: "Clever. Sal's here. Come talk."
-  After: "It's Sal. They've let me out, but they kept the van, and the money was in it."
+  Before: "I want my book back because those accounts are company business."
+  After: "Your partner is tied to a chair in front of me. How fast can you drive?"

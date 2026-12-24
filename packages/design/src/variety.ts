@@ -43,23 +43,43 @@ const MISSION_HABITS = [
 ];
 
 const FIRST_JOBS = [
-  "The first person to ask for something has made a small mistake and is embarrassed about it.",
-  "The first person to ask for something is doing it on behalf of somebody else who is too proud to ask.",
-  "The first person to ask for something thinks the player is somebody else, and goes on asking anyway.",
-  "The first person to ask for something is leaving soon and wants one thing settled before they go.",
-  "The first person to ask for something is owed something small and has been fobbed off three times.",
-  "The first person to ask for something is testing whether the player can be trusted with a bigger thing.",
-  "The first person to ask for something has already tried it themselves, badly.",
+  "The first person to ask for something caused the trouble and is ashamed of it.",
+  "The first person to ask for something does not trust the player and has nobody else left.",
+  "The first person to ask for something is hiding from the opponent while they ask.",
+  "The first person to ask for something has just lost somebody and is angry about it.",
+  "The first person to ask for something is lying about why, and it comes out later.",
+  "The first person to ask for something saved the player once and is calling it in.",
+  "The first person to ask for something already tried it themselves and got hurt.",
 ];
 
 const RIVALS = [
-  "The main opponent believes they are fixing what the last person in charge ruined.",
-  "The main opponent is polite, tired and has a budget to keep to.",
-  "The main opponent used to work alongside someone the player likes.",
-  "The main opponent inherited all this and is frightened of losing it.",
-  "The main opponent keeps every promise, including the bad ones.",
-  "The main opponent wants the same thing as the player, for a different person.",
+  "The main opponent believes they saved this place, and that everybody owes them for it.",
+  "The main opponent was the player's friend, and still talks like one.",
+  "The main opponent used to stand beside somebody the player likes, and turned on them.",
+  "The main opponent is frightened of losing what they took, and gets crueller as the player gets closer.",
+  "The main opponent keeps every promise, including the terrible ones.",
+  "The main opponent did the terrible thing for somebody they love.",
+  "The main opponent wants the player to join them, and is hurt by every refusal.",
 ];
+
+const MANNERS = [
+  "asks questions and hardly ever states anything",
+  "says one short thing and stops",
+  "talks too much, changes direction halfway and has to be stopped",
+  "gives orders, even to friends",
+  "is formal and never shortens a word: I will, you are, do not",
+  "boasts, and is probably lying",
+  "is frightened and wants the talk to be over",
+  "teases the player and is fond of them underneath",
+  "is angry and says exactly who with",
+  "bargains: every line offers something or wants something for it",
+  "refuses first and gives in afterwards",
+  "says we and us for everything, never I",
+  "expects the worst and says it cheerfully",
+  "speaks to the player as an equal who should already know better",
+  "is polite to the point of menace",
+  "says the kind thing badly and the hard thing well",
+] as const;
 
 export interface Variety {
   peoples: string[];
@@ -70,6 +90,7 @@ export interface Variety {
   missions: string;
   opening: string;
   rival: string;
+  manners: string[];
 }
 
 function hash(text: string): number {
@@ -106,11 +127,19 @@ export function dealVariety(seed: string): Variety {
     missions: d.one(MISSION_HABITS),
     opening: d.one(FIRST_JOBS),
     rival: d.one(RIVALS),
+    manners: d.some(MANNERS, 12),
   };
 }
 
 export function namePool(): string[] {
   return PEOPLES.flatMap((p) => [...list(p.given), ...list(p.family)]);
+}
+
+const mannersLine = (manners: readonly string[]) => `- Ways of speaking: give each person the one that suits them, and no two people the same one: ${manners.join("; ")}.`;
+
+export function castHand(seed: string): string {
+  const v = dealVariety(seed);
+  return [`- Opponent: ${v.rival}`, mannersLine(v.manners)].join("\n");
 }
 
 export function varietyBlock(seed: string): string {
@@ -124,6 +153,7 @@ export function varietyBlock(seed: string): string {
     `- Missions and quests: ${v.missions}`,
     `- Opening: ${v.opening}`,
     `- Opponent: ${v.rival}`,
+    mannersLine(v.manners),
     "Treat each habit as a leaning and break it wherever the idea wants something else. Never mention it.",
   ].join("\n");
 }
