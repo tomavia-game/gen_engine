@@ -1,0 +1,67 @@
+heavy.sh: waited 9s for a slot
+{
+ "version": 1,
+ "difficulty": "standard",
+ "profile": "average",
+ "seeds": 3,
+ "bosses": [
+  {
+   "ref": "vine_warden",
+   "tries": 2,
+   "wonShare": 1,
+   "firstTryShare": 0.33,
+   "seconds": 77.8,
+   "hpLostPct": 76,
+   "verdict": "ok",
+   "judged": 3,
+   "addsShare": 0.09,
+   "eased": true
+  },
+  {
+   "ref": "hive_heart",
+   "tries": 1,
+   "wonShare": 1,
+   "firstTryShare": 1,
+   "seconds": 104.4,
+   "hpLostPct": 63,
+   "verdict": "ok",
+   "judged": 3,
+   "addsShare": 0,
+   "eased": true
+  }
+ ],
+ "regions": [
+  {
+   "id": "docking_ring",
+   "falls": 0,
+   "verdict": "ok"
+  },
+  {
+   "id": "hydroponics_deck",
+   "falls": 3,
+   "verdict": "hard"
+  }
+ ],
+ "stages": {
+  "silence_of_kestrel:0": 0,
+  "crew_logs:0": 28.1,
+  "silence_of_kestrel:1": 480.5,
+  "silence_of_kestrel:2": 146.9
+ },
+ "tightJumps": 0,
+ "minutes": 0,
+ "verdict": "unproven",
+ "line": "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Hive Heart on the first try in a test fight, that player fell 3 times in Hydroponics Deck, but did not get to the end when playing it through. Vine Warden and Hive Heart were made easier than written, because that player could not beat them as written.",
+ "ms": 86928
+}
+balance found {"crawler.damage":1.25,"drifter.damage":1.25,"shellback.damage":0.5,"lurker.damage":0.5,"husk.damage":0.5,"guard_turret.damage":0.5} shipped {"crawler.damage":1.25,"drifter.damage":1.25,"shellback.damage":0.5,"lurker.damage":0.5,"husk.damage":0.5,"guard_turret.damage":0.5}
+balance.applied  Auto-balance multipliers: crawler.damage x1.25, drifter.damage x1.25, shellback.damage x0.5, lurker.damage x0.5, husk.damage x0.5, guard_turret.damage x0.5.
+human.balanced bosses[0] For the average profile vine_warden was hard (won by 0% of seeds, usual try 5, 0s); now health x1, damage x0.15: won by 100%, usual try 2, 77.8s.
+human.balanced bosses[1] For the average profile hive_heart was hard (won by 0% of seeds, usual try 5, 0s); now health x0.4, damage x0.7: won by 100%, usual try 1, 104.4s.
+human.region_hard regions[1] hydroponics_deck cost the average profile 3 falls outside its boss fight in one playthrough (the limit for a balanced game is 1); its enemies keep their numbers, because they did not cause it.
+human.stuck regions[0] Playing the whole game, the average profile did not finish (softlock at region docking_ring at x 91.8, y 39.0 on "silence_of_kestrel stage 3: Find the Jetpack in the Cargo Shaft: collect 1 jetpack: open the chest with jetpack": no progress for 90s; no jump route from the ledge at x 51-110, y 39 to 94.5,0.5 within the jump envelope (max climb 3.6, max gap 9.8); 1 tested hops failed); the mid-skill bot did.
+balance.stepped_back  The mid-skill bot did not finish with the numbers of the human stage, though it won the game as played; set vine_warden.damage x1, hive_heart.hp x1, hive_heart.damage x1 back: the game ships at the numbers it was won with. The average profile was not measured again at these numbers.
+mid  won 558.2 1
+mid  won 557.4 0
+mid  softlock 226.5 0
+mid average softlock 655.5 4

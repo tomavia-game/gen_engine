@@ -1,0 +1,94 @@
+boss 187.5 20 player 156.17098765432007 20 playing
+430.4 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+430.5 {"t":"object","id":676,"ref":"reactor_core_door_o5","type":"door","state":"close","x":157.5,"y":18.5}
+430.7 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+431.0 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+431.3 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+431.6 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+431.8 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+432.1 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+432.4 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+432.7 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+433.0 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+433.3 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+433.5 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+433.8 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+434.1 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+434.4 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+434.7 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+434.9 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+435.2 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+-- its health set to 68%, then shot as a player would
+435.5 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+435.8 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+436.1 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+436.4 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+436.6 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+436.9 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+437.2 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+437.5 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":178.65,"y":19.175,"dir":0,"combo":0}
+437.5 {"t":"player_hurt","dmg":13,"x":178.65,"y":19.25,"src":678}
+437.9 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+438.1 {"t":"boss","ref":"hive_heart","state":"phase","phase":2,"bark":"I am shielded. Destroy my Drifters to break the shield. Jump over the wall of shots at the gap."}
+438.1 {"t":"banner","text":"The Hive Heart is shielded. Dodge the lasers and wait.","sub":""}
+438.5 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+438.8 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+439.0 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+439.3 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+439.6 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+439.9 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+440.3 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+playing reactor_core 179 minions alive: 0 shield: {"ref":"hive_heart","name":"Hive Heart","title":"Keeper of the Silent Core","hp":411,"maxHp":656,"phase":2,"phases":3} hp 410.08000000000004
+440.6 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+440.9 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+441.3 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+441.6 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+441.9 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+442.3 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+442.6 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+442.9 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+443.3 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+443.6 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+444.0 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+444.3 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+444.6 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+445.0 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+445.3 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+playing reactor_core 179 minions alive: 0 shield: {"ref":"hive_heart","name":"Hive Heart","title":"Keeper of the Silent Core","hp":219,"maxHp":656,"phase":2,"phases":3} hp 218.08000000000004
+445.6 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+445.9 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+446.1 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+446.4 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+446.7 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+446.8 {"t":"boss","ref":"hive_heart","state":"phase","phase":3,"bark":"Spikes rise after a glow. Step off the glowing floor. Keep moving under the rain."}
+447.3 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+447.6 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+447.9 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+448.1 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+448.4 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+448.8 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+449.1 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+449.5 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+449.8 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+450.1 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+playing reactor_core 179 minions alive: 0 shield: {"ref":"hive_heart","name":"Hive Heart","title":"Keeper of the Silent Core","hp":123,"maxHp":656,"phase":3,"phases":3} hp 122.08000000000004
+450.5 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+450.8 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+451.1 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.35,"y":18.175,"dir":0,"combo":0}
+451.1 {"t":"player_hurt","dmg":13,"x":179.35,"y":18.25,"src":678}
+451.6 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.6,"y":18.175,"dir":0,"combo":0}
+451.9 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.6,"y":18.175,"dir":0,"combo":0}
+452.2 {"t":"player_hurt","dmg":1,"x":179.6,"y":18.25,"src":0}
+452.2 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.6,"y":18.175,"dir":0,"combo":0}
+452.6 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.6,"y":18.175,"dir":0,"combo":0}
+452.9 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.6,"y":18.175,"dir":0,"combo":0}
+453.3 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.6,"y":18.175,"dir":0,"combo":0}
+453.4 {"t":"player_hurt","dmg":1,"x":179.6,"y":18.25,"src":0}
+453.6 {"t":"attack","id":1,"weapon":"plasma_cutter","kind":"ranged_shot","x":179.6,"y":18.175,"dir":0,"combo":0}
+453.6 {"t":"attack","id":678,"weapon":"hive_heart","kind":"spikes","x":184.46418670863815,"y":18.267658010805796,"dir":0,"combo":0}
+453.6 {"t":"player_hurt","dmg":13,"x":179.6,"y":18.25,"src":678}
+453.9 {"t":"death","id":678,"kind":"boss","ref":"hive_heart","x":184.46418670863815,"y":15.667658010805797}
+453.9 {"t":"boss","ref":"hive_heart","state":"defeated","phase":3,"bark":"The Hive Heart bursts into dust. The reactor is quiet. Station Kestrel is yours, Ren."}
+453.9 {"t":"quest","quest":"silence_of_kestrel","state":"done","text":"Destroy the Hive Heart"}
+453.9 {"t":"end","result":"won","text":"The Hive Heart is silent. Station Kestrel is safe."}
+453.9 {"t":"banner","text":"The Hive Heart is destroyed. Station Kestrel is safe.","sub":""}

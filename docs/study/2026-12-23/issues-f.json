@@ -602,5 +602,746 @@
     "existing": null,
     "body": "## What the player sees\nIn an open world seen from above, a mission giver or another named person can stand behind the picture of a building, a tree or a prop, so the marker points at a wall.\n\n## Evidence\nThe measure made for #316 (`hiddenPeople` in `packages/worldgen/src/top/people.ts`: more than half of the body lies under pictures drawn in front) finds 17 of the 79 people in the stored open-world study bundles. Reported by the fix stream of #316, which covered regional games only.\n\n## Reproduce\nBuild every open-world bundle under `docs/study/*/bundles` and run `hiddenPeople` on its area.\n\n## Expected\nA person the game names can be seen in the overhead camera from where the marker leads. The chase and first-person cameras need their own look: a person behind a building there is ordinary.\n\n## Cause\nA guess: people in open worlds are placed at doors and landmarks by `packages/worldgen/src/open/`, which does not know how large a picture is drawn. The size table was made for the regional 2D renderer, so first confirm in the open renderer (`packages/runtime/src/render3d/open/`) that these people are really covered on screen.\n\n## Why the build did not catch it\n`world.person_hidden` is checked in regional top views only.\n\n## What a fix must show\nScreenshots of some of the 17 before the change, then none hidden on several seeds for new games, and stored worlds unchanged (golden hashes).",
     "number": 327
+  },
+  {
+    "key": "f-white-cell-01",
+    "owner": "",
+    "area": "worldgen",
+    "severity": "major",
+    "title": "Round F: Heart Guard's germ hordes pile up behind the locked door: about 190 Flu Swarms wait in the start yard while the arena is empty half of the time",
+    "seen": [
+      "white-cell-01"
+    ],
+    "games": [
+      "white-cell"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe arena looks empty. The message says \"The heart beats. You heal and new germs arrive.\" every eight seconds and nothing arrives. The germs do arrive, in the yard where the game began, on the other side of the door that shut behind the player.\n\n## Evidence\nBundle `docs/study/2026-12-23/bundles/white-cell.json`, seed 1234 (made in the pipeline workflow, not on the live site). Middle bot, play seed: enemies on screen average 0.7 to 2.6 per wave; in waves 1 to 8 no enemy at all is on screen for 38% to 54% of the seconds. By wave 10 about 210 enemies are alive, about 187 of them south of the arena. Real player: `img/white-cell-03-empty-arena.webp` (wave 7, \"new germs arrive\", nobody there).\n\n## Reproduce\nFrom the repository root: `mkdir -p study-runs/f && cp -r docs/study/2026-12-23/data/white-cell study-runs/f/`, then `node_modules/.bin/tsx study-runs/f/white-cell/repro/crowd.ts` prints the table.\n\n## Expected\nWhat the heart pumps in comes into the arena where the player fights, and stops piling up when it cannot reach them.\n\n## Cause\nConfirmed. The rule `heartbeat_pulse` (timer, 8 s) spawns 6 `flu_swarm` at the landmark `vein_mouths`. The model listed that landmark's beat before the `waves` beat, so `packages/worldgen/src/hosts.ts` hosts it in the start yard (38.5,63.5), although its text says \"vein openings in the chamber wall\". The arena's doors shut while its waves run and the `spawn_enemy` action never asks whether its foes can reach the player. Nothing limits how many a repeating rule may leave alive. The second landmark, \"Valve Ring ... in the arena centre\", is in the yard too.\n\n## Why the build did not catch it\nThe bots only need the listed wave enemies dead. No check looks at where a rule's enemies appear or how full the arena is.\n\n## What a fix must show\nOn this bundle and seed: during the waves every heartbeat's enemies appear in the arena or can walk to the player, and the count alive stays bounded. A static check reports a rule that spawns enemies in a room the waves shut off.",
+    "number": 328
+  },
+  {
+    "key": "f-white-cell-02",
+    "owner": "",
+    "area": "verify",
+    "severity": "major",
+    "title": "Round F: the creator of Heart Guard is told \"the game has no waves of enemies\"; it has the ten waves they asked for",
+    "seen": [
+      "white-cell-02"
+    ],
+    "games": [
+      "white-cell"
+    ],
+    "existing": 49,
+    "body": "Related: #49 ([D] Games ship with verify errors: failed checklist lines are relabelled as warnings), closed; this is what its fix does not reach.\n\n## What the player sees\nThe change list says: You asked for \"Germs pour in as waves that grow bigger, and you must survive 10 of them\"; the game has no waves of enemies. The next line says Fever Core \"was made simpler to make the game playable\". Both are wrong or needless: the ten waves are there and grow from 6 to 16 enemies.\n\n## Evidence\nBundle `docs/study/2026-12-23/bundles/white-cell.json`, seed 1234 (made in the pipeline workflow, not on the live site). The build's notes (`result.json` of the workflow run); `inspect.md`: `checklist.fail brief.checklist[2]`, \"1 region with waves (need 10)\". `repro/waves.ts` lists the ten waves.\n\n## Reproduce\nRead `inspect.md` (Verify now) beside the bundle, or call `evaluateItem(spec, spec.brief.checklist[2])` from `@gen/verify`.\n\n## Expected\n\"Survive 10 waves\" passes when one region has ten waves.\n\n## Cause\nConfirmed. `has_waves` in `packages/verify/src/checklist.ts` counts the regions that have waves and compares that number with the item's `n`, which the brief filled with the number of waves (10). The failure then (a) sent the skeleton's regions and the encounters back to the model for repair (`CHECK_TARGETS.has_waves` in `packages/pipeline/src/stages/repair.ts`; two calls, $0.10, 9 s), after which Fever Core's difficulty is 7 where the first draft had 8, which is the \"made simpler\" line; that the repair call lowered it is by elimination (the ladder took no step); and (b) wrote the false sentence (`packages/pipeline/src/stages/promises.ts`, `case \"has_waves\"`).\n\n## Why the build did not catch it\nThis is the check. Its own test uses `n` 0 only (`checklist.test.ts`).\n\n## What a fix must show\nA spec with one region of 10 waves passes `has_waves` with n 10 and fails with n 11, and this game's change list has neither line.",
+    "number": 329
+  },
+  {
+    "key": "f-white-cell-03",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round F: the Enzyme Ring promised at wave 5 and the Signal Scent lie in chests beside Heart Guard's start",
+    "seen": [
+      "white-cell-03"
+    ],
+    "games": [
+      "white-cell"
+    ],
+    "existing": 109,
+    "body": "Related: #109 ([L] Wave rewards also lie in chests by the start: every weapon in the first ten seconds), closed; this is what its fix does not reach.\n\n## What the player sees\nTwo chests stand three steps from the start (`img/white-cell-01-first-frame.webp`). They hold the Enzyme Ring (the reward for the brute of wave 5) and the Signal Scent, before the first germ.\n\n## Evidence\nBundle `docs/study/2026-12-23/bundles/white-cell.json`, seed 1234 (made in the pipeline workflow, not on the live site). `heart_chamber_chest_o3` at 42.5,62.5 holds `enzyme_ring`, `heart_chamber_chest_o2` at 40.5,62.5 `signal_scent`; the player starts at 37,66.5. The rules that reveal the same rewards later use `spawn_item`.\n\n## Reproduce\nFrom the repository root: `mkdir -p study-runs/f && cp -r docs/study/2026-12-23/data/white-cell study-runs/f/`, then `node_modules/.bin/tsx study-runs/f/white-cell/repro/waves.ts` prints the level map and chests.\n\n## Expected\nA reward the story ties to a wave is not lying at the start.\n\n## Cause\nConfirmed. The fix of #109 collects wave gifts only from `give_item` actions (`packages/pipeline/src/compile/compile.ts` near line 1051, and `item.wave_and_chest` in `packages/verify/src/waves.ts`). This game gives them with `spawn_item`.\n\n## Why the build did not catch it\nThe check has the same gap as the fix.\n\n## What a fix must show\nOn this spec compile leaves each item in one place, and the check reports the old spec.",
+    "number": 330
+  },
+  {
+    "key": "f-white-cell-04",
+    "owner": "",
+    "area": "assets",
+    "severity": "major",
+    "title": "Round F: nothing in Heart Guard looks like the inside of a body: a glowing alien forest, a pink robot for the white blood cell, a masked thug for a germ, a mountain landscape on the title card",
+    "seen": [
+      "white-cell-04"
+    ],
+    "games": [
+      "white-cell"
+    ],
+    "existing": 55,
+    "body": "## What the player sees\nThe first frame shows a small robot with a gun among glowing mushrooms, twisted trees and rune stones, next to a woman in a station coat (Captain Tess, a T-cell) and a jellyfish (Pip, a platelet). The germs are aphids, crawlers and a masked human brute. The Fever Virus is a big flame with an open book and flying pages. The antibodies are paper planes. The title card shows mountains under a pink moon.\n\n## Evidence\nBundle `docs/study/2026-12-23/bundles/white-cell.json`, seed 1234 (made in the pipeline workflow, not on the live site). `img/white-cell-01-first-frame.webp`, `img/white-cell-02-title-card.webp`, `img/white-cell-04-boss.webp`. The build's note: \"the hero is a stand-in: a slime drawn by Robot Scout (a robot)\". New pictures were switched off for this job, so only the library's picks count here.\n\n## Reproduce\nOpen the bundle in the player and look at the title and the first frame.\n\n## Expected\nWith no fitting picture in the library: the nearest in meaning (a round white blob for the cell, fleshy ground, blobs for germs), and the creator told that the setting is a stand-in too, not only the hero.\n\n## Cause\nPartly a guess. The library has no cell, germ, vein or tissue art and no such biome, so the pipeline chose the biome `alien` (Heart Chamber) and a lava biome (Fever Core); the title landscape is drawn from the biome without a picture. A live job would paint up to its image budget; the ground, trees and landmarks would stay.\n\n## Why the build did not catch it\nThe visual check is skipped without screenshots, and only the hero gets a stand-in note.\n\n## What a fix must show\nA prompt set inside a body gets either matching ground and props or a plain line that the place is drawn as an alien forest.",
+    "number": 55,
+    "comment": true
+  },
+  {
+    "key": "f-white-cell-05",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "polish",
+    "title": "Round F: \"Enter the Fever Gate\" and \"Take the north exit\": two ways to Heart Guard's boss again",
+    "seen": [
+      "white-cell-05"
+    ],
+    "games": [
+      "white-cell"
+    ],
+    "existing": 186,
+    "body": "## What the player sees\nAfter wave 10 the text speaks of the Fever Gate, a portal that opens back in the start yard. The tracker and the marker send the player to the north exit.\n\n## Evidence\nBundle `docs/study/2026-12-23/bundles/white-cell.json`, seed 1234 (made in the pipeline workflow, not on the live site). Portal at 46.5,62.5; tracker \"Reach Fever Core. Take the north exit from the Heart Chamber.\" The real player followed the marker and never saw the portal. The build's own note: `inject.quest_stage` stage 2 (\"Enter the Fever Gate\") timed out.\n\n## Reproduce\nClear the waves and compare the banner with the tracker.\n\n## Expected\nOne way, one name.\n\n## Cause\nConfirmed for this spec: the model wrote a portal object and rules on top of the regions' own connection, as in #186.\n\n## Why the build did not catch it\nThe guide's own route works, so the bots pass.\n\n## What a fix must show\nThe portal is dropped or becomes the only exit, and the banner, stage line and marker agree.",
+    "number": 186,
+    "comment": true
+  },
+  {
+    "key": "f-engine-nine-01",
+    "owner": "",
+    "area": "sim",
+    "severity": "major",
+    "title": "Round F: in Engine Nine the fire is never where you were sent: you drive to the burning bakery and the fire starts 80 tiles away in another district",
+    "seen": [
+      "engine-nine-01"
+    ],
+    "games": [
+      "engine-nine"
+    ],
+    "existing": null,
+    "body": "## What the player sees\n\"Drive Engine Nine to the Old Bakery\" ends at a bakery with nothing wrong with it. The next step is a fire in Maple Heights, a long drive away. The same happens at Maple School, the Corner Diner, Sky Tower and Pier Six.\n\n## Evidence\nBundle `docs/study/2026-12-23/bundles/engine-nine.json`, seed 9153, balance `{\"vex.hp\":0.72,\"vex.damage\":0.1}` (made in the pipeline workflow, not on the live site). One tick into the stage:\n\n| Stage | Named place | Where the foes are |\n|---|---|---|\n| Bakery Blaze 2 | Old Bakery 195,57 (Lantern Row) | 192,137 (Maple Heights) |\n| Roof at Maple School 3 | 213,118 (Maple Heights) | 219,45 (Lantern Row) |\n| Flares at the Diner 3 | 185,139 | 215,140 |\n| Sky Tower Inferno 2 | 120,117 | 120,188 |\n| Pier Six Hideout 2 | 58,18 | 58,53 |\n\nThe model's own begin action is right: `spawn_enemy blaze_nest at old_bakery`. In the real player the new objective appears beside a calm bakery, whose baker says \"Warm rolls, my hero!\", with the marker 80 m away: `img/engine-nine-02-bakery-statue-fire-elsewhere.webp`.\n\n## Reproduce\nFrom the repository root: `mkdir -p study-runs/f && cp -r docs/study/2026-12-23/data/engine-nine study-runs/f/ && tar -xzf study-runs/f/engine-nine/states.tar.gz -C study-runs/f/engine-nine`, then `node_modules/.bin/tsx study-runs/f/engine-nine/repro/guide.ts`.\n\n## Expected\nThe foes a stage sends to a named place are at that place when the player gets there. #75 (a foe on top of the player) stays fixed.\n\n## Cause\nConfirmed. `registerFairSpawns` and `fairSpots` in `packages/sim/src/open/missions/spawns.ts`, the fix of #75: when the named place is within the player's sight, the foes go to the nearest walkable tiles past every camera's view. While driving that is `OPEN_FAIR.view.drive` 66 + `hostileEdge.drive` 10 = 76 tiles; on foot 32. In a chain \"drive there, then beat what is there\" the player is always at the place when the stage begins, so the foes are always moved.\n\n## Why the build did not catch it\nThe bot follows the marker to wherever the foes are, and no check compares the spawn place with the place the stage names.\n\n## What a fix must show\nOn this bundle the nest of Bakery Blaze stands at the Old Bakery (for example placed when the drive stage begins, while the player is still far away), nothing appears on top of the player, and #75's own test still passes. Behind the next simulation version.",
+    "number": 331
+  },
+  {
+    "key": "f-engine-nine-02",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "Round F: in Engine Nine putting out a fire is a crime: the fires are members of the police, and the firefighter is wanted with three stars for almost the whole game",
+    "seen": [
+      "engine-nine-02"
+    ],
+    "games": [
+      "engine-nine"
+    ],
+    "existing": 241,
+    "body": "Related: #241 ([K] Round C: the rail baron's Iron Guards are members of the Sheriff's Posse, so every guard the story sends you to beat is \"attacking the law\"), closed; this is what its fix does not reach.\n\n## What the player sees\nThe first Ember Imp you hose down gives a wanted star (\"attacking the law\", then \"murder\"). After the second mission it is three stars, the maximum, nearly to the end. Patrol cars ram the fire engine, and the police sent after you are Ember Imps and Flare Tossers.\n\n## Evidence\nBundle `docs/study/2026-12-23/bundles/engine-nine.json`, seed 9153, balance `{\"vex.hp\":0.72,\"vex.damage\":0.1}` (made in the pipeline workflow, not on the live site). `city_patrol` (kind law) has the members `ember_imp` and `flare_tosser`, and they are its ranks for 1, 2 and 3 stars. Bot on Bakery Blaze: 0 to 1 star at 19.3 s with `crime law`, then `crime murder` at 19.9 s. In the full chain: 3 stars from 109 s on, City Patrol's opinion at the minimum of -100. One of the bot's two deaths was a Patrol Cruiser during the van chase. In the real player, on the first mission: one star, then \"You were arrested. You kept your weapons and were let go at Firehouse Nine.\", back to the start with the fire still burning (`img/engine-nine-03-wanted-for-hosing-fire.webp`).\n\n## Reproduce\nFrom the repository root: `mkdir -p study-runs/f && cp -r docs/study/2026-12-23/data/engine-nine study-runs/f/ && tar -xzf study-runs/f/engine-nine/states.tar.gz -C study-runs/f/engine-nine`, then `node_modules/.bin/tsx study-runs/f/engine-nine/repro/tally.ts bakery_blaze 60`. `repro/states.ts` prints the stars at the start of each mission.\n\n## Expected\nFires and arsonists belong to nobody or to the arsonist's crew. The city is grateful.\n\n## Cause\nConfirmed. The model listed them under the law. The fix of #241, `settleFactionSides` in `packages/pipeline/src/compile/open/flesh/cast.ts`, moves a member of the law only when its name shares a word with one rival group; \"Ember Imp\" and \"Flare Tosser\" share none with \"Vex's Crew\". `packages/sim/src/open/crime/system.ts` then counts every hit as a crime.\n\n## Why the build did not catch it\nThe bot fights through any wanted level. No check asks whether a story mission makes the player beat members of the law.\n\n## What a fix must show\nA law member that a story mission tells the player to defeat, or whose look is not a person, leaves the law; the law gets human ranks; this bundle's spec goes through compile and Bakery Blaze ends with no star. The case of #241 still passes.",
+    "number": 332
+  },
+  {
+    "key": "f-engine-nine-03",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "Round F: Captain Rosa's first words in Engine Nine send the player to the wrong mission: Maple School and a Ladder Kit, while the job is the Old Bakery",
+    "seen": [
+      "engine-nine-03"
+    ],
+    "games": [
+      "engine-nine"
+    ],
+    "existing": 138,
+    "body": "## What the player sees\nThe card says Bakery Blaze, drive to the Old Bakery. Rosa says: \"Talk to me first at Firehouse Nine, Sam. I give you the Ladder Kit to climb roofs. Then drive to Maple School in Maple Heights. Move, Rookie.\"\n\n## Evidence\nBundle `docs/study/2026-12-23/bundles/engine-nine.json`, seed 9153, balance `{\"vex.hp\":0.72,\"vex.damage\":0.1}` (made in the pipeline workflow, not on the live site). Node `bakery` of Captain Rosa's dialogue. The model's line was \"Drive to the Old Bakery in Lantern Row and put out the fire. You earn Coins for gear. Move, Rookie.\" Verify warns that the nodes `repeat_bakery`, `roof` and `ladder` cannot be reached.\n\n## Reproduce\nStart the game and talk to Captain Rosa, or read the node in the bundle.\n\n## Expected\nWhat the giver says belongs to the mission offered.\n\n## Cause\nConfirmed, in two steps. (1) `normDialogue` in `packages/pipeline/src/compile/compile.ts` keeps the first `OPEN_CAPS.starts` = 6 conditional openings and drops the rest without a note; Rosa has ten missions' worth, so the ones for the second mission go. (2) The text repair (`missionLooks` in `packages/pipeline/src/text/comprehension.ts`) then finds that the second mission shows the fallback node `bakery`, judges it wrong for that mission and rewrites it, which breaks the first mission.\n\n## Why the build did not catch it\nThe comprehension report did end with \"9/10 understood (not: bakery_blaze place)\", but nothing acts on it after the last repair. The three unreachable nodes are warnings.\n\n## What a fix must show\nA giver of ten story missions keeps an opening for each; a repair never rewrites a node that another mission shows; on this game Rosa's first line names the Old Bakery.",
+    "number": 138,
+    "comment": true
+  },
+  {
+    "key": "f-engine-nine-04",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "Round F: Engine Nine is a firefighting game where no building burns, no roof falls and nobody is carried",
+    "seen": [
+      "engine-nine-04"
+    ],
+    "games": [
+      "engine-nine"
+    ],
+    "existing": 321,
+    "body": "## What the player sees\nThe fires are small monsters in the street. No house is ever on fire. \"Carry the kids to the Corner Diner\" is a walk beside Milo, the other rookie; there are no kids. The Ladder Kit \"to climb roofs\" has no roof to climb. The roof that is about to fall is a countdown.\n\n## Evidence\nBundle `docs/study/2026-12-23/bundles/engine-nine.json`, seed 9153, balance `{\"vex.hp\":0.72,\"vex.damage\":0.1}` (made in the pipeline workflow, not on the live site). Blaze Nest is an enemy of the kind spawner. The kids stage is `escort milo`. The world has 0 climbable roofs. The creator is told: 'Not checked by the build: \"Rescues race a roof-collapse timer ...\". Play the game to see whether it keeps this promise.' Nothing says that burning buildings and carrying people do not exist. `img/engine-nine-03-wanted-for-hosing-fire.webp` shows the fire of the first mission: a clay ant hill with a face and two imps.\n\n## Reproduce\nPlay Bakery Blaze and Roof at Maple School (`states/bakery_blaze.json`, `states/roof_at_maple_school-4.json`).\n\n## Expected\nEither a burning building as a thing in the world (flames and smoke on it, a hose that puts them out, a person inside), or a plain line on the plan before the build: fires are creatures here, rescues are escorts.\n\n## Cause\nThe gap in the vocabulary is confirmed by reading it: there is no burning state for a building, no carry objective and no collapse. That the creator is not told is the same silence as in #321 (`packages/pipeline/src/stages/unsupported.ts` knows only mysteries).\n\n## Why the build did not catch it\nChecklist items for the rescue are `manual`, which always pass.\n\n## What a fix must show\nThe plan of this prompt states the substitution before the creator approves it, and a stage line never names people who are not in the game.",
+    "number": 321,
+    "comment": true
+  },
+  {
+    "key": "f-engine-nine-05",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round F: in Engine Nine the tracker says \"Defeat the Blaze Nest in Lantern Row\" while the fire is at the diner in Maple Heights",
+    "seen": [
+      "engine-nine-05"
+    ],
+    "games": [
+      "engine-nine"
+    ],
+    "existing": 76,
+    "body": "## What the player sees\nTwo stages in a row of Flares at the Diner read \"Defeat the Blaze Nest in Lantern Row\", under a mission whose place is the Corner Diner in Maple Heights. The offer card says it as well.\n\n## Evidence\nBundle `docs/study/2026-12-23/bundles/engine-nine.json`, seed 9153, balance `{\"vex.hp\":0.72,\"vex.damage\":0.1}` (made in the pipeline workflow, not on the live site). The model wrote \"Soak the Blaze Nest at the Corner Diner\". The shipped lines name Lantern Row. The live guide line says a third thing, \"in Maple Heights\", because it reads the real position, and for a moment even \"Harbor Refinery\": `img/engine-nine-05-three-places.webp`.\n\n## Reproduce\nRead `quests[2].stages` in the bundle.\n\n## Expected\nA stage line keeps the place its own begin action names.\n\n## Cause\nConfirmed. `startsWithVerb` in `packages/verify/src/text.ts` does not know \"soak\" (nor \"douse\"), so the good line is replaced by `stepPhrase` (`packages/pipeline/src/text/templates.ts`), whose `targetOf` takes the first region that lists the enemy kind.\n\n## Why the build did not catch it\nThe template is trusted and not checked against the stage's spawn place.\n\n## What a fix must show\n\"Soak the Blaze Nest at the Old Bakery\" survives the text pass, and the template prefers the place of the stage's `spawn_enemy`.",
+    "number": 76,
+    "comment": true
+  },
+  {
+    "key": "f-engine-nine-06",
+    "owner": "",
+    "area": "assets",
+    "severity": "major",
+    "title": "Round F: nothing in Engine Nine looks like firefighting: the fire engine is a yellow tanker, the bakery a statue, the school a fountain, the fires ant hills",
+    "seen": [
+      "engine-nine-06"
+    ],
+    "games": [
+      "engine-nine"
+    ],
+    "existing": 309,
+    "body": "## What the player sees\nYou are a courier in a red jacket beside a yellow fuel truck. The Old Bakery is a bronze statue, Maple School a plaza fountain, City Hall a hospital wing, the Water Tower a radio mast, the firehouse a row house. A Blaze Nest is a clay ant hill, a Fuel Drum a baby dragon, a Flare Tosser a lava toad. The arsonist is a goblin clerk.\n\n## Evidence\nBundle `docs/study/2026-12-23/bundles/engine-nine.json`, seed 9153, balance `{\"vex.hp\":0.72,\"vex.damage\":0.1}` (made in the pipeline workflow, not on the live site). `img/engine-nine-01-first-frame.webp`, `img/engine-nine-02-bakery-statue-fire-elsewhere.webp`, `img/engine-nine-04-school-is-a-fountain.webp`. `inspect.md` lists the picks. The library does hold `prop_village_bakery`, `prop_factory_water_tower` and red trucks. New pictures were switched off for this job, so only the picks are judged.\n\n## Reproduce\nOpen the bundle in the player; the first frame shows the hero and the truck. `repro/places.ts` lists the places with their pictures.\n\n## Expected\nThe named thing when the library has it, else the nearest in meaning, else a plain building with its sign; and the creator told which main things are stand-ins.\n\n## Cause\nNot traced for open worlds. The effect is the one of #309 (a landmark whose best pick is not the thing gets an unrelated one). A red fire engine is missing from the library.\n\n## Why the build did not catch it\nThe visual check is skipped without screenshots; landmarks are not on the list of poor picks.\n\n## What a fix must show\nOn this spec the Old Bakery gets the bakery, the Water Tower a water tower, Engine Nine a red truck, and no building is a statue or a fountain.",
+    "number": 309,
+    "comment": true
+  },
+  {
+    "key": "f-engine-nine-07",
+    "owner": "",
+    "area": "worldgen",
+    "severity": "minor",
+    "title": "Round F: the first press of E in Engine Nine gets into the truck instead of talking to Captain Rosa, who is hidden behind it",
+    "seen": [
+      "engine-nine-07"
+    ],
+    "games": [
+      "engine-nine"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe first step is \"Walk up to Captain Rosa and press E\". The fire engine is parked on the kerb between the street and Rosa. Walking towards Rosa, the prompt reads \"Get in the Engine Nine\" for the first two tiles, and from the street side it never reads anything else.\n\n## Evidence\nBundle `docs/study/2026-12-23/bundles/engine-nine.json`, seed 9153, balance `{\"vex.hp\":0.72,\"vex.damage\":0.1}` (made in the pipeline workflow, not on the live site). `img/engine-nine-01-first-frame.webp`. The map from `repro/rosa.ts` shows from which spots E talks and from which it gets in. The scripted player never got past this step in 228 s: it walked round the truck on the street side, got in, got out, and pushed against it. A person can step round the bonnet, so this costs seconds, not the game.\n\n## Reproduce\nFrom the repository root: `mkdir -p study-runs/f && cp -r docs/study/2026-12-23/data/engine-nine study-runs/f/ && tar -xzf study-runs/f/engine-nine/states.tar.gz -C study-runs/f/engine-nine`, then `node_modules/.bin/tsx study-runs/f/engine-nine/repro/rosa.ts`.\n\n## Expected\nThe first thing the player is told to do works on the first try.\n\n## Cause\nConfirmed by the map: truck at 171.5,62.4, Rosa at 171.5,63.7, start at 168.5,63.5. Interact goes to whichever is nearer (`otherInteractCloser` in `packages/sim/src/open/vehicles/player.ts`); the rule that favours the guide's target covers vehicles only. The start vehicle is parked beside the giver by the world generator (the function was not traced).\n\n## Why the build did not catch it\nThe bot walks in the simulation straight to the talking spot.\n\n## What a fix must show\nThe start vehicle parks clear of the first giver, or the guide's person takes the press when in reach, as a vehicle does since #162.",
+    "number": 333
+  },
+  {
+    "key": "f-engine-nine-08",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round F: the Brass Badge Hunt in Engine Nine counts any hidden stash; there are no badges, and Vex's hideout note is already in your pocket",
+    "seen": [
+      "engine-nine-08"
+    ],
+    "games": [
+      "engine-nine"
+    ],
+    "existing": 128,
+    "body": "## What the player sees\n\"Find 3 hidden Brass Badges\" is met by any three stashes, and no Brass Badge exists. In Pier Six Hideout \"Collect the Burnt Note from Vex's desk\" is ticked the moment it begins, because the note from the van chase is still carried. Tanks for City Hall begins with its first step done.\n\n## Evidence\nBundle `docs/study/2026-12-23/bundles/engine-nine.json`, seed 9153, balance `{\"vex.hp\":0.72,\"vex.damage\":0.1}` (made in the pipeline workflow, not on the live site). Stage objective `discover secret`; `inspect.md`: `playtest.open_stage_unplayed` for `pier_six_hideout` stage 3 and `tanks_for_city_hall` stage 1.\n\n## Reproduce\nLoad `states/pier_six_hideout-2.json`, beat the imps and watch the tracker.\n\n## Expected\nA stage asks for something the player does not have yet, and a hunt counts what it names.\n\n## Cause\nAs in #128 for the hunt. For the two stages: the same item is asked for twice (the family of #39).\n\n## Why the build did not catch it\nBoth are warnings and do not stop a build.\n\n## What a fix must show\nNeither stage passes in the tick it begins, and the hunt says \"hidden stashes\" or counts badges.",
+    "number": 128,
+    "comment": true
+  },
+  {
+    "key": "f-derelict-nine-06",
+    "owner": "",
+    "area": "verify",
+    "severity": "major",
+    "title": "Round F: the creator of Hollow Orbit reads that both bosses were made easier for the test player, but the easing was taken back and the game ships the fights nobody could beat",
+    "seen": [
+      "derelict-nine-06"
+    ],
+    "games": [
+      "derelict-nine"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe playtest line says: \"Vine Warden and Hive Heart were made easier than written, because that player could not beat them as written.\" The player then meets both bosses exactly as written. Our test player beat neither of them in any try at those numbers.\n\n## Evidence\nFull check run again on the stored spec (`repro/human.txt`):\n\n- `human.balanced bosses[0]`: \"vine_warden was hard (won by 0% of seeds, usual try 5); now health x1, damage x0.15: won by 100%\".\n- `human.balanced bosses[1]`: \"hive_heart was hard (won by 0% of seeds ...); now health x0.4, damage x0.7: won by 100%\".\n- `balance.stepped_back`: \"set vine_warden.damage x1, hive_heart.hp x1, hive_heart.damage x1 back ... The average profile was not measured again at these numbers.\"\n- The balance it ends with has no boss entry. It is the same as the balance in the bundle the workflow built.\n- The bots agree that the first boss is hard: 10 of 21 falls, and all three low-skill runs ended there.\n\nThe run that caused the step back lost no fight. It stood still under a ladder (f-derelict-nine-07).\n\n## Reproduce\nThe `.ts` scripts import by relative path: copy `docs/study/2026-12-23/data/derelict-nine/repro/` to `study-runs/f/derelict-nine/repro/`, and `bundle.json` and the unpacked `states.tar.gz` next to it. Then `node_modules/.bin/tsx study-runs/f/derelict-nine/repro/human.ts`. The workflow's own record (`result.json`) does not keep the line, so the wording above is from this run.\n\n## Expected\nThe line says only what ships. Numbers the test player lost to on every seed do not ship (CLAUDE.md, \"What a creator can set and change\"), or the game says plainly that the fights are harder than the test player can manage.\n\n## Cause\nConfirmed in code and by the run. In `packages/verify/src/dynamic/human/stage.ts` (the \"overshoot\" block, about line 830) a game that the confirming runs did not finish is given to `stepBack` (`packages/verify/src/dynamic/balance.ts`, line 346). Its third step goes back to the numbers of the main run, which also removes what the stage had made easier. The block was written for fights the stage made harder. Here nothing had been raised. Afterwards `humanLine` still gets the `bosses` records with `eased: true` from before the step back.\n\n## Why the build did not catch it\n`human.balanced` and `balance.stepped_back` are notes, not errors, and nothing compares the line with the balance that ships.\n\n## What a fix must show\n- On this spec: either the eased numbers ship, or the line no longer says the bosses were made easier.\n- A test: a stage that eased a boss and then steps back keeps the eased keys when the run was lost to something other than that boss.\n- A test that every boss the line calls easier has a multiplier below 1 in the shipped balance.",
+    "number": 334
+  },
+  {
+    "key": "f-derelict-nine-07",
+    "owner": "",
+    "area": "verify",
+    "severity": "major",
+    "title": "Round F: the test player cannot climb a ladder through a door it holds the card for, and calls Hollow Orbit's Docking Ring a dead end",
+    "seen": [
+      "derelict-nine-07"
+    ],
+    "games": [
+      "derelict-nine"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nNothing directly: a person with the Blue Access Card climbs the ladder, the door opens and they are in the Cargo Shaft after 8.6 s. The test player stands under the ladder until its time is up. In this game that made the build throw away the easier boss numbers (f-derelict-nine-06); in another it would cut a level that works.\n\n## Evidence\n- Mid bot with the eased boss numbers: softlock at 288 s in Docking Ring at x 91.8, y 39, \"no jump route from the ledge at x 51-110, y 39 to 94.5,0.5\" (`repro/softlock.txt`, `repro/ladder.txt`). The test player stopped at the same place.\n- Its map of that column is two ladders, rows 0 and 2 to 38, with a hole in row 1 where the door is. The sim has one ladder with a door across it.\n- With the shipped numbers the same bot gets through only because one tested hop from the floor lands; from x 91.7 the same hop fails and is not tried again for a while.\n- A person (`repro/person-ladder.txt`): without the card stopped at y 3.5; with the card through in 8.6 s, holding Up.\n\n## Reproduce\nThe `.ts` scripts import by relative path: copy `docs/study/2026-12-23/data/derelict-nine/repro/` to `study-runs/f/derelict-nine/repro/`, and `bundle.json` and the unpacked `states.tar.gz` next to it. `node_modules/.bin/tsx study-runs/f/derelict-nine/repro/ladder.ts` (as it is), `... ladder.ts fix` (a trial change in memory), `... person-ladder.ts`.\n\n## Expected\nA ladder that passes a door the player can open is one ladder in the bot's route map.\n\n## Cause\nConfirmed by a trial change in memory. `build` in `packages/verify/src/dynamic/nav-side.ts` marks the cells of a door the player can open as `Tile.Empty`, whatever lies under the door. Here a ladder lies under it, so the list of ladders built a few lines later has two pieces, and `exitLadder` finds no ladder from the floor to the exit in row 0. With the two pieces joined the run with the eased numbers wins in 552 s. (The run with the shipped numbers then takes another course and loses later, at 701 s; I did not look into that loss.)\n\nThis is next to #312, not the same: there the map was not rebuilt, here it is rebuilt wrong.\n\n## Why the build did not catch it\nThe bot's softlock is read as a fault of the level or of the numbers.\n\n## What a fix must show\n- `repro/ladder.ts` without `fix`: the run with the eased numbers gets into the Cargo Shaft.\n- A test: a side-view room whose way out is a ladder with a key door across it; the bot with the key gets through, without the key it reports the door.\n- A replay gate run with every changed line explained.",
+    "number": 335
+  },
+  {
+    "key": "f-derelict-nine-08",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "Round F: \"read crew logs\" became five data chips with nothing to read in Hollow Orbit, and the creator is not told",
+    "seen": [
+      "derelict-nine-08"
+    ],
+    "games": [
+      "derelict-nine"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe prompt asks to \"read crew logs\". The game has a quest \"Find the Crew Logs\", described as \"The logs explain what happened on Station Kestrel\". Each log is a chip that raises a counter. There is not one line of text in any of them. All five give a Hull Plate.\n\n## Evidence\n- `bundle.json`: item `crew_log` is a `collectible`; its only text is the shared description \"Find all 5 Crew Logs to learn what happened on Kestrel\". No dialogue, sign or rule reacts to one.\n- At least two of the logs lie in every deck but the last; the counter goes to 5.\n- The creator's change lines and notes (`result.json`, `notes`) do not mention it. The checklist passed 8 of 9 lines.\n\n## Reproduce\nOpen `bundle.json` and search for `crew_log`; or play from `states/area-docking_ring.json` and open the chest at x 32.\n\n## Expected\nEach log shows a few lines when it is found, and they can be read again. If the engine cannot do that in a side-view game, the creator is told.\n\n## Cause\nConfirmed in code: the engine has an item to be read, `note` (\"reading it shows its desc\"), but `packages/spec/src/vocab.ts` (line 503) gives it the view `top` only, and the code that plays it is in the open world's `explore` folder. A side-view game can only count things. That the writer chose a collectible because of this is a guess. The fix of #297 (\"one per place, checked for presence and told when missing\") covers a request to teach facts; it does not see \"read crew logs\".\n\n## Why the build did not catch it\nThe checklist line about the logs is met by a collect quest. Nothing asks whether a thing the player is to read has words.\n\n## What a fix must show\n- A spec with \"read logs / diaries / letters\" in the prompt has text for each, or one change line says it does not.\n- This prompt built again: five logs with five different texts.",
+    "number": 336
+  },
+  {
+    "key": "f-derelict-nine-09",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round F: Hollow Orbit's last boss says \"I am shielded. Destroy my Drifters\" and the banner says to wait, but the repair took the shield and the Drifters out",
+    "seen": [
+      "derelict-nine-09"
+    ],
+    "games": [
+      "derelict-nine"
+    ],
+    "existing": 72,
+    "body": "## What the player sees\nIn the Hive Heart's second phase the banner reads \"The Hive Heart is shielded. Dodge the lasers and wait.\" and the boss says \"Destroy my Drifters to break the shield.\" There are no Drifters and no shield. Who waits is shot at for nothing; who shoots does full damage.\n\n## Evidence\n`repro/hive.txt`: phase 2 starts with that line; 0 creatures are near; the player keeps shooting and its health falls from 410 to 218 in the next seconds. `result.json`, repair: `summons:hive_heart`, \"phase 1 no longer summons; ... phase 2 no longer hides behind a shield of minions\".\n\n## Reproduce\nThe `.ts` scripts import by relative path: copy `docs/study/2026-12-23/data/derelict-nine/repro/` to `study-runs/f/derelict-nine/repro/`, and `bundle.json` and the unpacked `states.tar.gz` next to it. `node_modules/.bin/tsx study-runs/f/derelict-nine/repro/hive.ts | grep -v shoot`.\n\n## Expected\nWhen the shield is taken out, its bark and banner go with it.\n\n## Cause\nConfirmed in code: `summonFix` in `packages/pipeline/src/stages/fixes.ts` (line 239) removes the attack from the phase and leaves `phases[].bark` and the rules on `boss_phase` as they are.\n\n## Why the build did not catch it\nThe text checks compare names and places, and Drifter is still an enemy in the game.\n\n## What a fix must show\n- After `summonFix` no bark, banner or toast of that boss speaks of a shield or helpers it lacks (a test on this spec before and after).\n- Dr. Hale's \"the Hive Heart can no longer summon helpers\" is covered too.",
+    "number": 72,
+    "comment": true
+  },
+  {
+    "key": "f-derelict-nine-10",
+    "owner": "",
+    "area": "worldgen",
+    "severity": "minor",
+    "title": "Round F: in Hollow Orbit each access card, the Jetpack and the Jetpack Fins lie in two places: the rule of one copy covers only top-view games",
+    "seen": [
+      "derelict-nine-10"
+    ],
+    "games": [
+      "derelict-nine"
+    ],
+    "existing": 307,
+    "body": "## What the player sees\nThe Blue Access Card that opens the first locked door lies in a chest in the first deck, on the floor the player crosses, and again in the Hydroponics Deck, where the text says it is. So the blue door can be opened before the Vine Warden, the boss that should stand before it. A second chest later holds a card the player already has.\n\n## Evidence\nFrom the built world (`repro/map.ts`, seed 9153):\n\n| Item | Written chest | Second copy |\n|---|---|---|\n| Blue Access Card | Hydroponics Deck 35,39 | Docking Ring 51,39 |\n| Red Access Card | Research Lab 29,26 | Research Lab 32,39 |\n| Jetpack | Cargo Shaft 16,54 | Cargo Shaft 19,46 |\n| Jetpack Fins | Research Lab 68,26 | Reactor Core 55,21 |\n\n## Reproduce\nThe `.ts` scripts import by relative path: copy `docs/study/2026-12-23/data/derelict-nine/repro/` to `study-runs/f/derelict-nine/repro/`, and `bundle.json` and the unpacked `states.tar.gz` next to it. `node_modules/.bin/tsx study-runs/f/derelict-nine/repro/map.ts docking_ring` (and `hydroponics_deck`, `cargo_shaft`, `research_lab`, `reactor_core`).\n\n## Expected\nOne copy of each, where the text says it is.\n\n## Cause\nConfirmed in code: `hasOneCopyRule` and `mayDouble` in `packages/worldgen/src/single.ts` (lines 13 and 27) and `applies` in `packages/verify/src/placement.ts` (line 8) ask for `spec.meta.view === \"top\"`. The game is generator version 3, so a top-view game would have the rule. The cause of the second copy is that of #307: a `treasure` beat and a written chest for the same item.\n\n## Why the build did not catch it\n`world.item_doubled` has the same limit to top-view games.\n\n## What a fix must show\n- This spec builds with one copy of each of the four items, and the bots still win on seed 9153.\n- `world.item_doubled` fires on the bundle as it is.\n- Stored side-view games build as before (the generator version rule).",
+    "number": 307,
+    "comment": true
+  },
+  {
+    "key": "f-derelict-nine-11",
+    "owner": "",
+    "area": "assets",
+    "severity": "minor",
+    "title": "Round F: the Hydroponics Deck of a dead space station is drawn as open country on an alien planet: stars, a ringed moon and mountains behind the boss",
+    "seen": [
+      "derelict-nine-11"
+    ],
+    "games": [
+      "derelict-nine"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nOne door from the dark steel deck the player stands under a night sky with a ringed planet, hills and giant trees. The game says it is a deck inside the station. The dread of the first room is gone, and so is \"one connected station\".\n\n## Evidence\n`docs/study/2026-12-23/img/derelict-nine-05-hydroponics-open-sky.webp`, against `derelict-nine-04-first-frame.webp`. Slots: `backdrop:alien:far` = `bg_alien_far`; the four other decks use the station and lab backdrops.\n\n## Reproduce\nPlay `states/boss-vine_warden.json`.\n\n## Expected\nPlants and glowing growth in front of the station's walls.\n\n## Cause\nConfirmed in the bundle: the region's biome is `alien` (\"Strange flora, bioluminescence, unfamiliar rock forms\"), the only biome with such plants, and the backdrop follows the biome. That no rule puts a region of a station indoors is read from the slots, not traced through `packages/pipeline/src/assets/`. The fix of #146 did this for the streets of an open world.\n\n## Why the build did not catch it\nThe visual check was skipped (no screenshots in the workflow).\n\n## What a fix must show\n- In a side-view game set aboard a station or ship, no region gets a backdrop with a sky unless the text places it outside.\n- This spec: `backdrop:alien:*` replaced by an indoor one, the plants kept.",
+    "number": 337
+  },
+  {
+    "key": "f-derelict-nine-12",
+    "owner": "",
+    "area": "assets",
+    "severity": "minor",
+    "title": "Round F: in Hollow Orbit the blue and the red access card share one picture though the library has a blue and a red key card, and the Jetpack is a silver bell",
+    "seen": [
+      "derelict-nine-12"
+    ],
+    "games": [
+      "derelict-nine"
+    ],
+    "existing": 55,
+    "body": "## What the player sees\nTwo cards for two doors look the same. The Jetpack, the prompt's first treasure, is a small bell; Med Gel is a green apple; the Crawler is a \"Snowball Critter\".\n\n## Evidence\n| Needed | Picked | In the library |\n|---|---|---|\n| Blue Access Card | `itm_hover_key_card` | `itm_keycard_blue` |\n| Red Access Card | `itm_hover_key_card` | `itm_keycard_red` |\n| Jetpack | `itm_silver_bell` | nothing fitting |\n| Med Gel | `itm_green_apple` | not looked for |\n| Crawler | `enm_snowball_critter` | not looked for |\n\nThe art matching call failed after 57 s (\"Request was aborted\"), so every pick is the offline search's.\n\n## Reproduce\n`bundle.json`, `assets.slots`.\n\n## Expected\nThe offline search finds the blue card for \"Blue Access Card\".\n\n## Cause\nThe picks are confirmed in the bundle. Why the offline search (`packages/pipeline/src/assets/offline.ts`) puts the hover card first is not traced; a guess is that \"access card\" and the science-fiction setting outweigh the colour. In `matchEntities` (`packages/pipeline/src/assets/resolve.ts`) a failed call is not tried a second time by that function.\n\n## Why the build did not catch it\nA note \"offline search picks used\" is all that is left of the failed call; the creator does not see it.\n\n## What a fix must show\n- Offline, this spec: two cards with two pictures, in their colours.\n- An item drawn as something of another kind is flagged as a poor fit, as #55 asks.",
+    "number": 55,
+    "comment": true
+  },
+  {
+    "key": "f-savanna-lens-01",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "blocker",
+    "title": "Round F: Golden Hour Safari is a wildlife photography game with no wildlife: no lion, giraffe, elephant, bird or white rhino exists, and the creator is told one line about the ending",
+    "seen": [
+      "savanna-lens-01"
+    ],
+    "games": [
+      "savanna-lens"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe prompt asks to \"find and photograph lions, elephants, giraffes and rare birds\" and to win with \"a picture of the white rhino\". There is none of them in the world. A ranger calls: \"The lions nap in the sun.\" The player stands in an empty field. A photo is taken by pressing E at a wooden altar. The game ends with \"You photographed the White Rhino\", and no rhino was ever drawn.\n\n## Evidence\n- `bundle.json`: no `creatures`; the four enemies are a buffalo, baboons, hornets and leopards that attack; the one animal among the people is Moyo the elephant calf, drawn as a bison.\n- `docs/study/2026-12-23/img/savanna-lens-03-lions-at-lion-rock.webp`: the call about the lions, at Lion Rock.\n- `docs/study/2026-12-23/img/savanna-lens-05-rhino-wallow.webp` and `savanna-lens-06-victory.webp`: the last place and the victory card.\n- The creator reads: \"You asked for 'The finale is tailing the White Rhino unseen to Rhino Wallow and taking the cover photo'; no mission asks you to do that.\" Nothing about the lions, giraffes, elephants and birds, or that the game has no camera.\n\n## Reproduce\nPlay the bundle, or load `states/the_cover_shot-1.json` and walk to the marker.\n\n## Expected\nThe animals stand or wander where the missions send the player, and a photo is of an animal. If the engine cannot do that, the plan review and the change lines say so in plain words before the creator pays for the build.\n\n## Cause\nThree things, the first two confirmed in code and data:\n\n1. The game became an open world of the city family (f-savanna-lens-02). The switch `animals` is offered to the survival and adventure families only (`packages/design/src/onboarding.ts`, line 478), so the creator's own answer `animals` was dropped and no `creatures` section was built.\n2. The engine has no photography: animals can be hunted and tamed. The brief worked around it (`result.json`, brief: \"each Photo Blind is an altar whose interact rule gives a Wildlife Photo\").\n3. The library has no lion, giraffe, elephant, rhino or zebra to draw (`library/manifest.json`; it has a flamingo, a heron, an owl and a bison). The library alone would not have stopped the animals from being placed.\n\n## Why the build did not catch it\nThe checklist found the missing tail and kept the game (static check: 1 error, `checklist.fail`). The lines about photographing passed because stages of type `activate` exist. Nothing asks whether what a stage talks about is in the world.\n\n## What a fix must show\n- This prompt again: at least one animal of each kind named stands at the place its mission names, or the creator is told which are missing.\n- A check: a mission's words name an animal that is no creature, person or enemy of the game: a finding.",
+    "number": 338
+  },
+  {
+    "key": "f-savanna-lens-02",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "Round F: the design sheet for a peaceful safari with no weapons preselects \"City of crime\", and leaving it so also drops the chosen camera and the animals",
+    "seen": [
+      "savanna-lens-02"
+    ],
+    "games": [
+      "savanna-lens"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe creator types \"A peaceful open world on an African savanna with no weapons\". The sheet asks \"What kind of game should it be?\" with \"City of crime\" already chosen. If they do not touch it, the view \"from behind\" that they chose on the same sheet is lost too: the game opens from above. The plan then promises \"Cars and bikes to steal and drive\", \"Police and a wanted level\", \"Gangs that hold their own turf\" and \"Guns, ammo and money to spend\". None of these is in the game, and Nia can hot-wire cars.\n\n## Evidence\n`repro/sheet.ts` (no model call), with the intake answer of this build (`cozy_exploration` + `open_world`):\n\n| Sent | Genre | Camera | Systems |\n|---|---|---|---|\n| nothing | city_sandbox | none (overhead) | none |\n| every preselected answer sent back | city_sandbox | none (overhead) | none |\n| the study's answers, `camera: chase` among them | city_sandbox | none (overhead) | animals, bystanders, secrets; then `animals` is dropped |\n| the same with genre `open_adventure` | open_adventure | chase | all five kept |\n\n`result.json`: `review.first.plan.camera` = `overhead`; `meta.camera` is absent from the bundle; `config.json` says `chase`.\n\n## Reproduce\nThe `.ts` scripts import by relative path: copy `docs/study/2026-12-23/data/savanna-lens/repro/` to `study-runs/f/savanna-lens/repro/`, and `bundle.json` and the unpacked `states.tar.gz` next to it. `node_modules/.bin/tsx study-runs/f/savanna-lens/repro/sheet.ts`.\n\n## Expected\n\"Open adventure\" preselected for this prompt. A camera the creator sent is kept whatever it equals. The plan lists only systems the game will have.\n\n## Cause\nConfirmed in code:\n\n- `genreOptions` in `packages/design/src/onboarding.ts` (line 581) offers only the three open-world genres when the layout is an open world. Intake's `cozy_exploration` is not among them, so the default falls to the first: `options[0]` = `city_sandbox` (line 634).\n- The right answer is known elsewhere: `choiceFromPrompt` in `packages/pipeline/src/authoring/axes.ts` reads \"safari\" and gives `open_adventure`. It is used only when the intake model gave no answer.\n- `designChoices` in the same file (about line 507) drops the camera and the systems when the family changes, unless they are \"given\"; an answer equal to the sheet's default does not count as given.\n- `SYSTEMS.city` in `packages/pipeline/src/plan.ts` (line 117) is a fixed list, printed whether or not the prompt says \"no weapons\".\n\n## Why the build did not catch it\nThe sheet is not checked against the prompt. The camera is compared with nothing afterwards.\n\n## What a fix must show\n- `repro/sheet.ts` prints `open_adventure`, `chase` and the systems for the first three rows.\n- A test for every regional genre intake can return together with `open_world`: the default is never `city_sandbox` unless the prompt has city words.\n- The plan of a game with `combat: none` has no guns, police or gangs line.",
+    "number": 339
+  },
+  {
+    "key": "f-savanna-lens-03",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "Round F: Golden Hour Safari sends the player to the wrong place in four of its six photo steps, and the text pass rewrote the right words to match",
+    "seen": [
+      "savanna-lens-03"
+    ],
+    "games": [
+      "savanna-lens"
+    ],
+    "existing": null,
+    "body": "## What the player sees\n\"Lions at Lion Rock\": the player drives to Lion Rock, hears that the lions are napping, and reads \"Use the Tall Grove Photo Blind in the Acacia Forest\", 90 m away in the giraffes' district. \"Tall Necks at Tall Grove\" sends them back to Lion Rock for the giraffes. The rare bird and the white rhino are also \"photographed\" at Lion Rock. The title card gives the whole game's goal as \"Use the Lion Rock Photo Blind at the Lion Rock and take the cover photo of the White Rhino.\"\n\n## Evidence\n| Mission | The writer's line | `objective.ref` | What the player reads |\n|---|---|---|---|\n| Lions at Lion Rock | Take a photo at the Photo Blind at Lion Rock | `giraffe_blind` | Use the Tall Grove Photo Blind in the Acacia Forest |\n| Tall Necks at Tall Grove | Take a photo of the giraffes at Tall Grove | `lion_blind` | Use the Lion Rock Photo Blind at the Lion Rock |\n| Birds from the Lookout | Take a photo of the rare bird at Lookout Tower | `lion_blind` | the same |\n| The Cover Shot | Take the cover photo at Rhino Wallow | `lion_blind` | the same |\n\nThe eagle's and the sunset's steps are right, so four of six are wrong. Images: `docs/study/2026-12-23/img/savanna-lens-01-title-goal.webp`, `savanna-lens-03-lions-at-lion-rock.webp`. The writer's lines are in `result.json`, `sections.open.missions`.\n\n## Reproduce\nTake the first mission and drive to Lion Rock; or load `states/lions_at_lion_rock-2.json`.\n\n## Expected\nEach photo step uses the blind at the place it names. Where there is none (Lookout Tower, Rhino Wallow) one is placed.\n\n## Cause\nConfirmed: the acts' missions are written at the same time as the objects, and the message to that writer (`actUser` in `packages/pipeline/src/prompts/story.ts`) has no list of objects or their ids. A wrong id is then taken as the truth: the engine writes its instruction from it, and the text pass replaces the writer's line with `stepPhrase` (`packages/pipeline/src/text/templates.ts`, line 52).\n\nNot settled: whether the writer wrote these ids or the compiler chose them. The nearest-id match (`IdTable.resolve`, `packages/pipeline/src/compile/ids.ts`) turns `rhino_blind`, `bird_blind` and `photo_blind` all into `lion_blind`, because a tie goes to the first (`repro/near.ts`). It does not explain the lions' step.\n\n## Why the build did not catch it\nThe mission reader noticed (\"not: tall_necks_at_tall_grove step place, the_cover_shot step place\", 7 of 10 understood) and the repair made the words agree with the wrong object, after which 9 of 10 were \"understood\".\n\n## What a fix must show\n- A stage whose words name a landmark and whose object stands at another one is settled in favour of the words: the object at that landmark, or a new one there.\n- A loose match with a tie between several objects prefers the one at the landmark the stage or its mission names.\n- On this spec: four different blinds for lions, giraffes, bird and rhino.",
+    "number": 340
+  },
+  {
+    "key": "f-savanna-lens-04",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "Round F: a Photo Blind in Golden Hour Safari takes a photo away instead of taking one: you must find a photo in a chest first",
+    "seen": [
+      "savanna-lens-04"
+    ],
+    "games": [
+      "savanna-lens"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nAt the blind the panel says \"The Tall Grove Photo Blind needs a Wildlife Photo\" and \"Open the chest on the Waterhole Plains to get a Wildlife Photo\". The player opens a chest, finds a finished photo, brings it to the blind and presses E. The counter goes down by one. No message, no picture, no flash. The item's own text says the opposite: \"Each one comes from a Photo Blind.\"\n\n## Evidence\n`repro/blind.txt`, one press at a time:\n\n- Lion Rock with 0 photos: press 1 opens a chest (1 photo), press 2 uses the blind (0 photos), press 3 opens a second chest (1 photo).\n- Tall Grove with 2 photos: press 1 uses the blind, 1 photo left. With 0 photos nothing happens and nothing is said by the blind.\n- `docs/study/2026-12-23/img/savanna-lens-03-lions-at-lion-rock.webp` shows the panel.\n- `rule.never_fires` was reported for `photo_blind_lion`, the rule that should give the photo.\n\n## Reproduce\nThe `.ts` scripts import by relative path: copy `docs/study/2026-12-23/data/savanna-lens/repro/` to `study-runs/f/savanna-lens/repro/`, and `bundle.json` and the unpacked `states.tar.gz` next to it. `node_modules/.bin/tsx study-runs/f/savanna-lens/repro/blind.ts`.\n\n## Expected\nPressing E at a blind gives a photo and says which animal it shows.\n\n## Cause\nConfirmed in code. The blinds are altars with `item: wildlife_photo`, and an altar takes its item (`packages/sim/src/objects/index.ts`, `altar.use`, line 403). `settleGivingAltars` (`packages/pipeline/src/compile/open/altars.ts`) turns such an altar into a giver only when nothing else in the game gives the item. Here chests, one mission and the rule give it, so all five stay takers.\n\nThe rule cannot help: it asks that the flag `lion_photo_taken` is not set, and the altar sets that flag itself before the rule is asked.\n\n## Why the build did not catch it\nThe bots open the chest and use the blind, so the mission passes. `rule.never_fires` is a warning.\n\n## What a fix must show\n- An altar whose own `interact` rule gives the item it takes is a giver, whatever else gives the item.\n- On this spec: each blind raises the counter by one; the five blinds fill the album.\n- The compile test for real altars (an offering brought from elsewhere) still passes.",
+    "number": 341
+  },
+  {
+    "key": "f-savanna-lens-05",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "Round F: Golden Hour Safari is won by walking to the last marker: the cover photo step passes in the moment it begins",
+    "seen": [
+      "savanna-lens-05"
+    ],
+    "games": [
+      "savanna-lens"
+    ],
+    "existing": 39,
+    "body": "## What the player sees\nThe last mission is two steps. The player walks to Rhino Wallow, and in the same instant the game is over: \"You photographed the White Rhino at Rhino Wallow with Vance at your side.\" No photo was taken, no rhino and no Vance were there. The photo steps of \"Birds from the Lookout\" and \"Owls at Night Camp\" pass the same way and are never played.\n\n## Evidence\n- Real player, from `states/the_cover_shot-1.json`: won after 8.2 simulated seconds (`live-states/report.md`), card `docs/study/2026-12-23/img/savanna-lens-06-victory.webp`.\n- `repro/photos.txt`: \"advanced: Use the Lion Rock Photo Blind\", \"done: The Cover Shot\" and the ending, all at 548.5 s.\n- Bots: stages seen 1 of 2 in The Cover Shot, 1 and 3 of 3 in Birds from the Lookout, 1 and 2 of 3 in Owls at Night Camp. Three `playtest.open_stage_unplayed` warnings.\n\n## Reproduce\nThe `.ts` scripts import by relative path: copy `docs/study/2026-12-23/data/savanna-lens/repro/` to `study-runs/f/savanna-lens/repro/`, and `bundle.json` and the unpacked `states.tar.gz` next to it. `node_modules/.bin/tsx study-runs/f/savanna-lens/repro/photos.ts`.\n\n## Expected\nThe last step is played: something to do at Rhino Wallow.\n\n## Cause\nAn `activate` stage on an object that was used before is met when it begins, and an altar can be used only once. The bird step and the cover step both point at `lion_blind`, used in the second mission (f-savanna-lens-03). `packages/pipeline/src/compile/open/met.ts` settles stages that are already met for reach, talk, collect, defeat and clear; `activate` is not in its list (confirmed in its header).\n\n## Why the build did not catch it\n`playtest.open_stage_unplayed` is a warning, also for the last stage of the finale.\n\n## What a fix must show\n- An `activate` stage on an object an earlier stage used up is pointed at another object, or gets its own.\n- The last stage of a finale that is met when it begins is an error, not a warning.",
+    "number": 39,
+    "comment": true
+  },
+  {
+    "key": "f-savanna-lens-06",
+    "owner": "",
+    "area": "assets",
+    "severity": "major",
+    "title": "Round F: an African savanna is drawn as an English garden: cherry trees in blossom, rose lanterns, a grass-roofed cottage, sunflowers and a castle gate in Golden Hour Safari",
+    "seen": [
+      "savanna-lens-06"
+    ],
+    "games": [
+      "savanna-lens"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe first picture of the game is a bright green lawn with pink blossom trees, lamp posts with roses, thatched houses and a round stone cottage. Lion Rock, \"flat golden boulder outcrop, dry grass\", is a small shrine with a statue under cherry trees. Hidden Valley has sunflowers, lavender, clipped hedges and a castle gate with red banners. The Grumpy Buffalo is a giant armoured beetle. Nothing looks like Africa.\n\n## Evidence\nImages: `docs/study/2026-12-23/img/savanna-lens-02-first-frame.webp`, `savanna-lens-04-buffalo-is-a-beetle.webp`, `savanna-lens-05-rhino-wallow.webp`.\n\n| Slot | Picked |\n|---|---|\n| trees of the plains and valley | `prop_meadow_blossom_tree` |\n| trees of the Acacia Forest | `prop_forest_birch_tree` |\n| Lion Rock, Tall Grove, Eagle Ledge | `prop_poi_old_shrine`, all three |\n| safehouse (\"canvas tents\") | `prop_poi_drystone_hut` |\n| Rhino Wallow (\"round mud pond\") | `prop_meadow_meadow_sign` |\n| Grumpy Buffalo / Baboon Troop / Hidden Leopard | `enm_horned_beetle` / `enm_field_rat` / `enm_root_snapper` |\n\nThe library has `prop_acacia_tree` (tags \"acacia, savanna\") and a set for the desert and the frontier.\n\n## Reproduce\nOpen the bundle in the player and press Enter four times.\n\n## Expected\nDry gold grass, flat-topped acacias, red rock, tents. Until such pictures exist, the desert and frontier sets are far nearer than the meadow.\n\n## Cause\nConfirmed in the bundle: the regions' biomes are `meadow`, `forest`, `swamp`, `mountain`, `meadow`. There is no savanna in `BIOMES` (`packages/spec/src/vocab.ts`, line 158), so the nearest word is `meadow`, whose set is a flower garden, and every tree, lamp, bench and wall follows the biome. `prop_acacia_tree` is filed under `desert` and is never considered. The culture rule added for #298 and #317 knows only Egypt and East Asia (`packages/pipeline/src/assets/culture.ts`).\n\n## Why the build did not catch it\nNo model looked at the pictures (no screenshots in the workflow). The picks fit their biome, which is all the offline check asks.\n\n## What a fix must show\n- This spec: no blossom, birch, rose or sunflower; `prop_acacia_tree` in the plains and the forest.\n- A landmark described as a rock is not a shrine.\n- A first frame of the rebuilt game next to the old one.",
+    "number": 342
+  },
+  {
+    "key": "f-savanna-lens-07",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round F: after the repair Golden Hour Safari contradicts itself on its photos, and the creator is told a step was removed that is still there",
+    "seen": [
+      "savanna-lens-07"
+    ],
+    "games": [
+      "savanna-lens"
+    ],
+    "existing": 48,
+    "body": "## What the player sees\nThe counter reads 0/2 while the intro says \"the 8 Wildlife Photos you need\", the item says \"Collect 8 to open the road to Hidden Valley\" and the mission is called \"Eight for the Album\". The road does not wait for photos at all, but for the Rhino Map. \"Owls at Night Camp\" asks for \"2 hidden stashes\" where the owls should be.\n\n## Evidence\n- `bundle.json`: `eight_for_the_album` collects 2. The intro, the item, a ranger's line, a bark and the title say 8; the same ranger's line also says 6.\n- Change line: \"The step 'Take a photo of the Crowned Eagle at Eagle Ledge' in 'Photograph the Crowned Eagle' was removed.\" The step \"Take a photo at the Eagle Blind, Eagle Ledge\" is stage 2 of that mission and the bots play it.\n- The repair went seed, simplify, simplify, simplify, cut_side. Really lost: the side job Ranger Supply Run, the step to find new places in the Acacia Forest, the drive to the Red Cliffs, and two gates that waited for the album.\n\n## Reproduce\nRead `bundle.json` next to `result.json` (`notes`).\n\n## Expected\nA lowered count is lowered in every line that says it. A step that was only rewritten is not reported as removed.\n\n## Cause\nThe count: confirmed in the spec, the simplify rung lowers `objective.n` and the stage line only. The change line: a guess, that the comparison matches steps by their text, and the model's repair rewrote this one (`repair_missions_act3`).\n\n## Why the build did not catch it\n`text.count_mismatch` looks at one quest's own lines, not at the intro and the item (guess).\n\n## What a fix must show\n- After the ladder no line of the game says 8 (or 6) photos.\n- The change list of this build has no line for the eagle photo.",
+    "number": 48,
+    "comment": true
+  },
+  {
+    "key": "f-rooftop-post-06",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "Round F: Rooftop Express says \"deliver 1 Letters\" on its title, in its intro and in Pim's mouth, for a game of five deliveries",
+    "seen": [
+      "rooftop-post-06"
+    ],
+    "games": [
+      "rooftop-post"
+    ],
+    "existing": 302,
+    "body": "## What the player sees\nThe title says \"Run and leap across seaside rooftops to deliver 1 Letters before the Post Office closes\". The intro says \"Deliver all 1 Letters\", Postmaster Pim \"You have 1 Letters in total\" and the item text \"You need all 1 to win\". The tracker says \"Deliver 5 Letters in Saltbay\" and the victory card \"All 5 Letters are delivered\" (a quest reward the rule does not read; `win.text` itself says 1). There are five deliveries, as the prompt asked.\n\n## Evidence\n- `docs/study/2026-12-23/img/rooftop-post-04-title-one-letters.webp`.\n- `result.json`: the model wrote 5 in every one of these texts (`sections`).\n- `repro/counts.ts` puts the 5 back and runs `fixQuotedCounts`: it turns all three into 1.\n\n## Reproduce\nData: `docs/study/2026-12-23/data/rooftop-post/`, bundle `docs/study/2026-12-23/bundles/rooftop-post.json`, seed 9153, balance `{}`. The scripts in `repro/` import by relative path: copy the data folder to `study-runs/f/rooftop-post/` and run `node_modules/.bin/tsx study-runs/f/rooftop-post/repro/<script>.ts` from the repository root.\n\n## Expected\n\"5 Letters\" everywhere.\n\n## Cause\nConfirmed in code. `askedCounts` (`packages/verify/src/promises.ts`) collects the *set* of counts over the stages of a game. Five deliver stages of one letter each give `{1}`, so the game is read as asking for one Letter. `fixQuotedCounts` (`packages/pipeline/src/text/final.ts`) then rewrites every \"5 Letters\". The fix for #302 widened this rule from dialogue and descriptions to the title line, synopsis, goal, win, lose and item texts, so a fault that used to touch one line now changes them all. The original wording was right.\n\n## Why the build did not catch it\nThe check and the rewrite share the same reading: `text.count_mismatch` reported the right texts as wrong and was content after the rewrite.\n\n## What a fix must show\n- Stages of one quest that ask for the same thing count together (5), and a text may quote the total or a single stage's count.\n- `repro/counts.ts` leaves all three texts alone; #302's own bundle still ends on one number.\n- No text says \"1 <plural>\".\n",
+    "number": 302,
+    "comment": true
+  },
+  {
+    "key": "f-rooftop-post-07",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round F: Rooftop Express opens in a country garden: grass, apple trees and cottages on the street called Harbor Roofs",
+    "seen": [
+      "rooftop-post-07"
+    ],
+    "games": [
+      "rooftop-post"
+    ],
+    "existing": 317,
+    "body": "## What the player sees\nThe first frame of a game about \"the rooftops of a sunny seaside city\" is a flowery lawn with earth below it, apple trees, a vegetable patch, cottages and hills. The \"Post Office Roof\" is a town well. The second street, Market Awnings, shows what was meant: stone ledges, chimneys and tiled roofs over a city. Mailboxes on every street are carved stone or wooden altars. The hero wears a straw hat and khaki instead of a yellow cap, a red bag and blue shorts.\n\n## Evidence\n- `docs/study/2026-12-23/img/rooftop-post-05-first-frame-garden.webp` against `docs/study/2026-12-23/img/rooftop-post-07-mailbox-stone-altar.webp` (the second street, with a stone altar as the mailbox and a real mailbox beside it).\n- Biomes in the spec: `village`, `city`, `city`, `beach`, `city`. `assets`: `landmark:post_office_roof` = `prop_poi_town_well`; `object:mailbox_*` = `obj_altar_wood` / `obj_altar_tech`, although the library has `prop_suburbs_mailbox` and the game uses it for three landmarks.\n\n## Reproduce\nData: `docs/study/2026-12-23/data/rooftop-post/`, bundle `docs/study/2026-12-23/bundles/rooftop-post.json`, seed 9153, balance `{}`. The scripts in `repro/` import by relative path: copy the data folder to `study-runs/f/rooftop-post/` and run `node_modules/.bin/tsx study-runs/f/rooftop-post/repro/<script>.ts` from the repository root.\n\n## Expected\nThe first street looks like the second.\n\n## Cause\nConfirmed in the build record: the model wrote biome `village` for `harbor_roofs`, and nothing compares that with its name or with the prompt. The ground and backdrop follow the biome alone. That mailboxes became altars because `altar` objects are cast from object pictures only, never from props, is a guess from the picks.\n\n## Why the build did not catch it\nNo check compares the place words of the prompt with the biome of a region, and the visual check had no screenshots.\n\n## What a fix must show\n- A side-view region named after roofs, in a game about a city, gets `city`.\n- An object whose name says mailbox is drawn as one.\n",
+    "number": 317,
+    "comment": true
+  },
+  {
+    "key": "f-rooftop-post-08",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "Round F: the five letters of Rooftop Express are handed out four times over, and its moves come from chests before the mailboxes that should pay them",
+    "seen": [
+      "rooftop-post-08"
+    ],
+    "games": [
+      "rooftop-post"
+    ],
+    "existing": 307,
+    "body": "## What the player sees\nThe story is \"each delivery gives you a new move, and the next street needs it\". In play the Quick Laces, Spring Sneakers and Tower Key each lie in a chest just before the mailbox that is supposed to give them. The delivery then hands over a second copy. A messenger with five letters to deliver carries 10 at the start and 20 after talking to Pim, and still has 15 or 16 in the bag when the last one is delivered.\n\n## Evidence\n| Gift | Chest at x | Mailbox at x |\n|---|---|---|\n| Quick Laces (dash) | 141 | 168 |\n| Spring Sneakers (double jump) | 214 | 237 |\n| Tower Key | 201 | 209 |\n\n- `repro/moves.ts` lists them. `repro/guide.ts` shows the letters in the bot's bag: 10 at the start, then 19, 18, 17 and 16 at the start of each next street.\n- Letters are given by `player.items` (5), rule `r_start_letters` (5), Pim's line (5) and Pim's stage (5).\n\n## Reproduce\nData: `docs/study/2026-12-23/data/rooftop-post/`, bundle `docs/study/2026-12-23/bundles/rooftop-post.json`, seed 9153, balance `{}`. The scripts in `repro/` import by relative path: copy the data folder to `study-runs/f/rooftop-post/` and run `node_modules/.bin/tsx study-runs/f/rooftop-post/repro/<script>.ts` from the repository root.\n\n## Expected\nFive letters. Each move is earned by the delivery the text names, and the obstacle that teaches it stands after that delivery.\n\n## Cause\nConfirmed in code. The model gave each gift three sources: a `treasure` beat, the mailbox object and the stage or rule. The one-copy rule made for #307 does not apply here: `applies()` in `packages/verify/src/placement.ts` returns false unless the view is `top`. For the letters nothing compares how many are handed out with how many are asked for.\n\nTake care: the chests cannot simply go. The model also put the `teach` beat (a 7-tile pit against a 6.4-tile jump) between the chest and the mailbox, so without the chest the mailbox cannot be reached. The teaching beat has to move behind the mailbox at the same time.\n\n## Why the build did not catch it\nExtra copies only make the bots' work easier.\n\n## What a fix must show\n- Side-view games get the one-copy rule, with the teach beat after the kept source.\n- A quest item handed out more often than the quest asks for is settled to the asked number.\n- Stored games keep their world (generator version rule).\n",
+    "number": 307,
+    "comment": true
+  },
+  {
+    "key": "f-rooftop-post-09",
+    "owner": "",
+    "area": "sim",
+    "severity": "minor",
+    "title": "Round F: \"The Bakery Mailbox needs the Quick Laces\": the guide says the mailbox asks for the gift it gives, in Rooftop Express",
+    "seen": [
+      "rooftop-post-09"
+    ],
+    "games": [
+      "rooftop-post"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nPim says to bring the first Letter to the Bakery Mailbox. The guide says: \"NEXT: Open the chest on the Harbor Roofs to get the Quick Laces. The Bakery Mailbox needs the Quick Laces.\" The same sentence comes with the Spring Sneakers and the Tower Key. The mailbox needs only the Letter; the laces are what it pays. (The step itself is useful here, because a pit before the mailbox needs the dash. The reason given is false.)\n\n## Evidence\n`docs/study/2026-12-23/img/rooftop-post-06-blue-pim-needs-laces.webp`; `repro/guide.ts` prints the guide's line on every street.\n\n## Reproduce\nData: `docs/study/2026-12-23/data/rooftop-post/`, bundle `docs/study/2026-12-23/bundles/rooftop-post.json`, seed 9153, balance `{}`. The scripts in `repro/` import by relative path: copy the data folder to `study-runs/f/rooftop-post/` and run `node_modules/.bin/tsx study-runs/f/rooftop-post/repro/<script>.ts` from the repository root.\n\n## Expected\n\"The way to the Bakery Mailbox needs the dash\", or no such step when the delivery can be made without it.\n\n## Cause\nConfirmed in code. In the engine an altar *takes* its `item`. The model wrote each mailbox as an altar whose `item` is the gift. `Planner.useObject` (`packages/sim/src/guide/plan.ts`) asks for an altar's own item even when the step is a delivery, which the altar accepts without it (`canUse` in `packages/sim/src/objects/index.ts`). `settleGivingAltars` (`packages/pipeline/src/compile/open/altars.ts`, #169) repairs altars written as givers only when nothing else in the game gives the item, and skips any altar that receives a delivery.\n\n## Why the build did not catch it\nThe bot follows the step and wins. No check reads the guide's reasons.\n\n## What a fix must show\n- A delivery step never asks for the altar's own item.\n- At compile, an altar whose item is also given by its own delivery stage has no item.\n- It is a change to the guide: replay gate, and behind the simulation version if a stored game moves.\n",
+    "number": 343
+  },
+  {
+    "key": "f-rooftop-post-10",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round F: Postmaster Pim has a blue face and blue hands in Rooftop Express: the colour turn meant for the uniform turns the skin too",
+    "seen": [
+      "rooftop-post-10"
+    ],
+    "games": [
+      "rooftop-post"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe first person the player talks to is a man with bright blue skin, in the world and in the portrait. The text never says so.\n\n## Evidence\n`docs/study/2026-12-23/img/rooftop-post-06-blue-pim-needs-laces.webp`. `assets`: `npc:postmaster_pim` = `npc_hotel_porter`, hue 180. In the 28 stored study bundles two other games turn a person's colours by 60 degrees or more: Woolwind (`npc_sky_captain` at -168, `npc_hermit` at 80) and hotel-heron (`npc_queen` at -60).\n\n## Reproduce\nData: `docs/study/2026-12-23/data/rooftop-post/`, bundle `docs/study/2026-12-23/bundles/rooftop-post.json`, seed 9153, balance `{}`. The scripts in `repro/` import by relative path: copy the data folder to `study-runs/f/rooftop-post/` and run `node_modules/.bin/tsx study-runs/f/rooftop-post/repro/<script>.ts` from the repository root.\n\n## Expected\nA person keeps a human skin colour unless the look asks for another.\n\n## Cause\nConfirmed in code. `ASSET_MATCH_SYSTEM` (`packages/pipeline/src/prompts/stages.ts`) invites the model to shift colours for characters, and `resolve.ts` (`packages/pipeline/src/assets/`) only clamps the value to -180..180. The turn applies to the whole sprite.\n\n## Why the build did not catch it\nThe match rates form and role; nothing looks at the turned sprite.\n\n## What a fix must show\n- For human figures the turn is dropped, or kept within a few degrees, or applied to the clothes only.\n- A test with this pick (porter, 180) ends at 0.\n",
+    "number": 344
+  },
+  {
+    "key": "f-rooftop-post-11",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round F: Rooftop Express still warns of Nosy Gulls, Sock Puffs and Bell Gulls after they were taken out",
+    "seen": [
+      "rooftop-post-11"
+    ],
+    "games": [
+      "rooftop-post"
+    ],
+    "existing": 322,
+    "body": "## What the player sees\nBanners, talk and the lose text speak of Nosy Gulls, Sock Puffs, Sprinkler Spouts and Bell Gulls (\"Respawn at a checkpoint and time your jumps around the Bell Gulls\"). There are none: the creator was told that \"the Nosy Gull and four other creatures that could hurt you were taken out\".\n\n## Evidence\nNine `text.promise_unkept` warnings in `inspect.md`; `enemies` still holds all five entries.\n\n## Reproduce\nData: `docs/study/2026-12-23/data/rooftop-post/`, bundle `docs/study/2026-12-23/bundles/rooftop-post.json`, seed 9153, balance `{}`. The scripts in `repro/` import by relative path: copy the data folder to `study-runs/f/rooftop-post/` and run `node_modules/.bin/tsx study-runs/f/rooftop-post/repro/<script>.ts` from the repository root.\n\n## Expected\nNo line names a creature that was taken out.\n\n## Cause\nThe one in #322, confirmed there in code: `calmPeace` empties the regions but leaves the enemy entries, and the `enemy` detector is not in `MECHANIC_REPAIR_ON`.\n\n## Why the build did not catch it\nThe warnings are there; nothing acts on them.\n\n## What a fix must show\nAs in #322, with this bundle as a second case (side view).\n",
+    "number": 322,
+    "comment": true
+  },
+  {
+    "key": "f-rooftop-post-12",
+    "owner": "",
+    "area": "runtime",
+    "severity": "minor",
+    "title": "Round F: in the tall streets of Rooftop Express the painted city stops and a flat grey-brown slab fills the lower quarter of the screen",
+    "seen": [
+      "rooftop-post-12"
+    ],
+    "games": [
+      "rooftop-post"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nIn the Clock Tower the fence and houses of the backdrop end in a straight line at 72% of the screen's height. Below it is one flat colour, from wall to wall. The same grey slab shows under the pits of Harbor Roofs and Market Awnings and under the palms of the Lighthouse Pier. It looks like a picture that failed to load.\n\n## Evidence\n`docs/study/2026-12-23/img/rooftop-post-08-tower-flat-floor.webp` (1280x720: the edge is at y 518).\n\n## Reproduce\nData: `docs/study/2026-12-23/data/rooftop-post/`, bundle `docs/study/2026-12-23/bundles/rooftop-post.json`, seed 9153, balance `{}`. The scripts in `repro/` import by relative path: copy the data folder to `study-runs/f/rooftop-post/` and run `node_modules/.bin/tsx study-runs/f/rooftop-post/repro/<script>.ts` from the repository root.\n\n## Expected\nThe backdrop reaches the bottom of the screen, or what lies below it looks like something.\n\n## Cause\nConfirmed in code. In `packages/runtime/src/render2d/sky.ts` the nearest layer ends at 0.9 of the screen's height and moves up by as much as 0.18 with the camera, which gives 0.72. Below it the layer is continued by a plain white sprite in a dark tint (\"so tall screens never show a gap\").\n\n## Why the build did not catch it\nNo check looks at side-view frames with the camera low in the area; the visual check had no screenshots here.\n\n## What a fix must show\n- With the camera at the bottom of a tall area, no more than a few percent of the screen is flat fill, or the fill fades to the area's ground.\n- A frame of the Clock Tower and of a Harbor Roofs pit, before and after.\n",
+    "number": 345
+  },
+  {
+    "key": "f-palm-castaway-01",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "Round F: Raft Home ends without a raft: the repair removed the dock's altar because its own check disliked the count, and the text still sends the player there",
+    "seen": [
+      "palm-castaway-01"
+    ],
+    "games": [
+      "palm-castaway"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe prompt ends \"and build a raft to sail home\". The goal says \"Defeat Magmaw in the Fire Crater, then bring 3 Raft Parts to Raft Dock\". After the boss a banner says \"You got the Sail. Go to the Raft Dock and sail home.\" At the dock there is nothing to use. The tracker sends the player to Dax in the jungle, who says \"Bring 3 Raft Parts to Raft Dock, deckhand. You can finish yours.\" At the end of that line the game is won, with \"built the raft ... sail home\".\n\n## Evidence\n- `docs/study/2026-12-23/img/palm-castaway-04-goal-against-step.webp` (the goal says Raft Dock, the step says Dax and \"That finishes The Sail of Magmaw\"); `docs/study/2026-12-23/img/palm-castaway-07-win-without-raft.webp`.\n- `result.json`: `ladder.fixes` is `clean: objects removed: raft_altar`. The creator was told only that two steps \"were removed\".\n- `repro/raft.ts` puts the altar back with and without its gate. With the gate, the world check reports `world.count_short`. Without the gate there is no complaint, and the two delivery stages can stay.\n\n## Reproduce\nData: `docs/study/2026-12-23/data/palm-castaway/`, bundle `docs/study/2026-12-23/bundles/palm-castaway.json`, seed 1234, balance `{\"magmaw.hp\":0.76,\"magmaw.damage\":0.28}`. The scripts in `repro/` import by relative path: copy the data folder to `study-runs/f/palm-castaway/` (and unpack `states.tar.gz` there) and run `node_modules/.bin/tsx study-runs/f/palm-castaway/repro/<script>.ts` from the repository root.\n\n## Expected\nThe last stage is the delivery at the Raft Dock, as the model wrote it.\n\n## Cause\nConfirmed in code. The model gave the altar a gate of 3 Raft Parts and also wrote two stages that deliver to it. `world.count_short` said the gate asks for more than can be held when the player first gets there. The \"clean\" step (`packages/pipeline/src/stages/repair.ts`) runs `degrade()` on every `world.*` issue first. Its `objects[n]` branch removes the object, and `pruneDangling` then drops both stages. `settleCounts()`, made for exactly this case (\"a door that asks for items the player cannot hold yet opens without them\"), runs after it and finds nothing left to settle.\n\n## Why the build did not catch it\nThe shortened finale is winnable, and the ladder has no notion of the prompt's last wish. The texts are not read again after the step (#72, #50).\n\n## What a fix must show\n- `settleCounts` runs before `degrade`, or `degrade` never removes an object that a story stage delivers to.\n- This spec, repaired again, keeps the altar and ends at the Raft Dock.\n- When a finale stage is cut after all, the goal, banner, item and win texts follow it.\n",
+    "number": 346
+  },
+  {
+    "key": "f-palm-castaway-02",
+    "owner": "",
+    "area": "sim",
+    "severity": "major",
+    "title": "Round F: in Raft Home's first mission the guide sends the player to stone behind two seals that need better tools",
+    "seen": [
+      "palm-castaway-02"
+    ],
+    "games": [
+      "palm-castaway"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe second step of the first mission reads \"Mine 2 Stone on the Ash Slopes\" with a marker 55 tiles away. The Ash Slopes lie behind the Basalt Seal, which needs the Iron Pick, eight missions later. The player walks to a cliff 6 tiles from the rock and can get no closer. The model had written \"on Wreck Beach\". There is stone in the open Palm Jungle, 61 steps from camp the other way, which nothing on the screen says. Whoever follows the guide does not get past the first mission; whoever wanders south may.\n\n## Evidence\n- `docs/study/2026-12-23/img/palm-castaway-03-stone-marker.webp`: the marker 15 m away on the far side of the cliff, and a route line on the small map that runs straight through it.\n- Real player: it followed the guide from 2:52 of play until it gave up at 9:18, through the first evening and past midnight, with 0 of 2 stones. Its own path search says \"no walkable way to the marker\" (`live/report.md`).\n- `repro/stone.ts`: a flood over the island with the seals shut. Nearest rock by straight line 125,78 in `ash_slopes`, not reachable; closest reachable tile 119,79. Nearest reachable rock 71,152 in `palm_jungle`. Once the player stands further south (90,120) the step changes to \"in the Palm Jungle\", so the text also changes as they walk.\n\n## Reproduce\nData: `docs/study/2026-12-23/data/palm-castaway/`, bundle `docs/study/2026-12-23/bundles/palm-castaway.json`, seed 1234, balance `{\"magmaw.hp\":0.76,\"magmaw.damage\":0.28}`. The scripts in `repro/` import by relative path: copy the data folder to `study-runs/f/palm-castaway/` (and unpack `states.tar.gz` there) and run `node_modules/.bin/tsx study-runs/f/palm-castaway/repro/<script>.ts` from the repository root.\n\n## Expected\nThe marker and the place name are of a rock the player can reach now.\n\n## Cause\nConfirmed in code. `nearestBlock` and `blockSpot` (`packages/sim/src/guide/open.ts`) take the nearest block by straight-line distance in a 64-tile window. Neither asks whether its district is sealed or whether there is a way on foot. #218, #76 and #299 are of the same family; the fix for #299 does not reach open worlds.\n\n## Why the build did not catch it\nThe bot has its own search for blocks and went to the jungle, so the mission passed in 17 seconds. Nothing compares the guide's target with what can be reached.\n\n## What a fix must show\n- Blocks in a district whose seal is shut are left out while a reachable one exists.\n- A check: at each mission start, the guide's target can be reached with the seals as they are. It fails on this bundle today.\n- It changes the guide: replay gate and simulation version rule.\n",
+    "number": 347
+  },
+  {
+    "key": "f-palm-castaway-03",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "Round F: taking Tamo on the raft in Raft Home changes nothing: the ending says he waves goodbye from the beach",
+    "seen": [
+      "palm-castaway-03"
+    ],
+    "games": [
+      "palm-castaway"
+    ],
+    "existing": 40,
+    "body": "## What the player sees\nTamo asks for a seat. The choice is \"Take Tamo on the raft\" or \"Refuse Tamo and take his Iron Armor\". Whoever takes him gives up the armour, and at the end reads \"Tamo waves goodbye from Wreck Beach\". The other ending, \"Crew of Friends\", can never be seen.\n\n## Evidence\n`docs/study/2026-12-23/img/palm-castaway-07-win-without-raft.webp` was reached with Tamo's seat taken. `repro/ending.ts` plays the last talk with the flag on and off: both runs end in `ending:home_on_the_tide`.\n\n## Reproduce\nData: `docs/study/2026-12-23/data/palm-castaway/`, bundle `docs/study/2026-12-23/bundles/palm-castaway.json`, seed 1234, balance `{\"magmaw.hp\":0.76,\"magmaw.damage\":0.28}`. The scripts in `repro/` import by relative path: copy the data folder to `study-runs/f/palm-castaway/` (and unpack `states.tar.gz` there) and run `node_modules/.bin/tsx study-runs/f/palm-castaway/repro/<script>.ts` from the repository root.\n\n## Expected\nThe ending follows the choice.\n\n## Cause\nConfirmed in code. The fix for #40 works as far as it goes: `settleEndingChoices` (`packages/pipeline/src/compile/open/endings.ts`) moved the choice into a story mission. But the finale's rewards, written by the model, hold `set_ending home_on_the_tide`, and `pickEnding` (`packages/sim/src/open/story/endings.ts`) lets a chosen ending win over every condition.\n\n## Why the build did not catch it\n`open.ending_unreachable` asks whether the flag can be set before the end, not whether an unconditional `set_ending` overrides it. The bot plays one answer.\n\n## What a fix must show\n- Compile drops a `set_ending` in the finale's rewards when another ending waits on a choice.\n- The reachability check plays or reasons through each option and fails on this bundle.\n",
+    "number": 40,
+    "comment": true
+  },
+  {
+    "key": "f-palm-castaway-04",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round F: Captain Rosa offers Raft Home's second mission with the first one's words: her newest lines were cut without a note",
+    "seen": [
+      "palm-castaway-04"
+    ],
+    "games": [
+      "palm-castaway"
+    ],
+    "existing": 138,
+    "body": "## What the player sees\nWith the logs and stone delivered, Rosa offers \"Roof Before Dark\" but says \"Gather 4 Logs on Wreck Beach, deckhand\". She says it again while the mission runs. Her written lines (\"Build 6 blocks at Driftwood Camp ... Night Crabs hate firelight\") are in the file and never heard.\n\n## Evidence\n`docs/study/2026-12-23/img/palm-castaway-09-rosa-old-line.webp`: the tracker says she offers Roof Before Dark, she asks for the logs again. The model wrote nine conditional openings in `rosa_talk`; six and the default are in the bundle. Missing: `roof_active`, `roof_offer`, `tools_active`. Three `dialogue.unreachable_node` warnings in `inspect.md`.\n\n## Reproduce\nData: `docs/study/2026-12-23/data/palm-castaway/`, bundle `docs/study/2026-12-23/bundles/palm-castaway.json`, seed 1234, balance `{\"magmaw.hp\":0.76,\"magmaw.damage\":0.28}`. The scripts in `repro/` import by relative path: copy the data folder to `study-runs/f/palm-castaway/` (and unpack `states.tar.gz` there) and run `node_modules/.bin/tsx study-runs/f/palm-castaway/repro/<script>.ts` from the repository root.\n\n## Expected\nEach offer is in the giver's own words.\n\n## Cause\nConfirmed in code. `packages/pipeline/src/compile/compile.ts` keeps the first `OPEN_CAPS.starts` (6) conditional openings. Later missions are listed first, so the cut always falls on the first missions, which every player sees. No repair note is written.\n\n## Why the build did not catch it\nThe three warnings name the cause, but a warning changes nothing.\n\n## What a fix must show\n- No opening of a story mission is dropped (a higher cap, or two per mission given), or a note says so.\n- This section compiled again keeps all nine.\n",
+    "number": 138,
+    "comment": true
+  },
+  {
+    "key": "f-palm-castaway-05",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round F: \"Survive the night\" in Raft Home is 40 seconds before noon",
+    "seen": [
+      "palm-castaway-05"
+    ],
+    "games": [
+      "palm-castaway"
+    ],
+    "existing": 198,
+    "body": "## What the player sees\n\"Build a shelter before night\" is the prompt's own drama. The step \"Survive the night at Driftwood Camp\" starts at 11:24 in full sun and ends at 13:00. The Night Crabs, which \"come out after dark\", attack at lunchtime.\n\n## Evidence\nClock in the bot's saved states: `roof_before_dark-3` 11.4 h, `roof_before_dark-4` 13.0 h, phase `day` in both.\n\n## Reproduce\nData: `docs/study/2026-12-23/data/palm-castaway/`, bundle `docs/study/2026-12-23/bundles/palm-castaway.json`, seed 1234, balance `{\"magmaw.hp\":0.76,\"magmaw.damage\":0.28}`. The scripts in `repro/` import by relative path: copy the data folder to `study-runs/f/palm-castaway/` (and unpack `states.tar.gz` there) and run `node_modules/.bin/tsx study-runs/f/palm-castaway/repro/<script>.ts` from the repository root.\n\n## Expected\nThe mission waits for dusk, or brings it.\n\n## Cause\nThe one in #198: a `survive` stage counts seconds and reads no clock. Still so in this build.\n\n## Why the build did not catch it\nNo check compares \"night\" in a stage's text with the hour it is played.\n\n## What a fix must show\nAs in #198, with this bundle as a second case.\n",
+    "number": 198,
+    "comment": true
+  },
+  {
+    "key": "f-palm-castaway-06",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round F: Raft Home's missions do not hold the deeds in their titles: no axe is made, no seal is broken, no boar is cooked",
+    "seen": [
+      "palm-castaway-06"
+    ],
+    "games": [
+      "palm-castaway"
+    ],
+    "existing": 50,
+    "body": "## What the player sees\n- \"Craft a workbench and the Stone Axe\": the steps are 4 logs and 2 stones. The hero holds a Stone Axe and a Throwing Spear from the first second, though the prompt asks to craft both.\n- \"Break the Vine Seal\": the second step was \"Break the Vine Seal at Temple Steps\" and now reads \"Reach the Palm Jungle\", which sends the player back out of the temple.\n- \"Hunt a Wild Boar and cook the meat\": only a Cooked Fish counts. Roast Boar does not, and the guide proposes to buy the fish from Tamo for 20 Shells.\n\n## Evidence\nStages in the bundle against `sections.open.missions` in `result.json`; `player.primary` is `stone_axe`, `player.secondary` `throwing_spear`; `botplay.md`, stage tables.\n\n## Reproduce\nData: `docs/study/2026-12-23/data/palm-castaway/`, bundle `docs/study/2026-12-23/bundles/palm-castaway.json`, seed 1234, balance `{\"magmaw.hp\":0.76,\"magmaw.damage\":0.28}`. The scripts in `repro/` import by relative path: copy the data folder to `study-runs/f/palm-castaway/` (and unpack `states.tar.gz` there) and run `node_modules/.bin/tsx study-runs/f/palm-castaway/repro/<script>.ts` from the repository root.\n\n## Expected\nThe deed named in the title is a step, and the tools the prompt asks to craft are crafted.\n\n## Cause\nConfirmed in the data: the model wrote the seal steps as `reach` objectives and one food as the target. There is no objective for breaking a seal in what it wrote; the text pass then made the words fit the objective, so the last trace of the deed went. That the start weapons are never compared with the recipes is a guess.\n\n## Why the build did not catch it\nThe text pass makes text agree with the objective, not the objective with the title.\n\n## What a fix must show\n- A stage that speaks of breaking a seal becomes one that asks for it.\n- \"Cooked X or cooked meat\" accepts either.\n- A tool the game teaches to craft is not in the hero's hand at the start.\n",
+    "number": 50,
+    "comment": true
+  },
+  {
+    "key": "f-palm-castaway-07",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round F: the young castaway of Raft Home is a hermit crab knight, coconuts are potatoes, the sail is a torn page",
+    "seen": [
+      "palm-castaway-07"
+    ],
+    "games": [
+      "palm-castaway"
+    ],
+    "existing": 55,
+    "body": "## What the player sees\nAs listed below. The hero is the worst: the playable figure is a crab with a helmet, seen as soon as the camera is switched to chase or overhead, where the look says \"young castaway, torn white shirt, red headband, barefoot\".\n\n## Evidence\n`docs/study/2026-12-23/img/palm-castaway-06-crab-hero.webp`, `docs/study/2026-12-23/img/palm-castaway-05-eat-buttons.webp` (\"Eat Coconut\"). `assets` of the bundle:\n\n| Thing | Picture |\n|---|---|\n| Kai, the player | `chr_hermit_crab_knight` |\n| Coconut | `itm_potatoes` |\n| Sail | `itm_torn_page` |\n| Campfire (item) | `itm_lost_ring` |\n| Wild Boar | `enm_rime_boar` |\n| Rock Quarry | `prop_poi_boat_shed` |\n| Iron Vein Hall | `prop_poi_shipwreck` |\n| Temple Steps | `prop_poi_bamboo_lookout` |\n\n(No new pictures were made in this workflow run. These are the library picks.)\n\n## Reproduce\nData: `docs/study/2026-12-23/data/palm-castaway/`, bundle `docs/study/2026-12-23/bundles/palm-castaway.json`, seed 1234, balance `{\"magmaw.hp\":0.76,\"magmaw.damage\":0.28}`. The scripts in `repro/` import by relative path: copy the data folder to `study-runs/f/palm-castaway/` (and unpack `states.tar.gz` there) and run `node_modules/.bin/tsx study-runs/f/palm-castaway/repro/<script>.ts` from the repository root.\n\n## Expected\nA human castaway, and no picture that says the wrong thing.\n\n## Cause\nConfirmed in code for the hero (`repro/hero.ts`). `figureOf` (`packages/pipeline/src/assets/figure.ts`) knows a person by a list of words, `PEOPLE`. \"Castaway\" is not on it, so the look reads as no figure at all and `fitsFigure` lets a crab through. With \"sailor\" in its place the crab is refused. A shirt, trousers and a headband do not count as signs of a person. For the other pictures the cause is the one in #55 (a guess here).\n\n## Why the build did not catch it\nThe visual check was skipped (\"no screenshots\").\n\n## What a fix must show\n- `PEOPLE` holds castaway, and a look that lists human clothes reads as a person unless it names a creature.\n- This need list matched again gives a human.\n",
+    "number": 55,
+    "comment": true
+  },
+  {
+    "key": "f-palm-castaway-08",
+    "owner": "",
+    "area": "runtime",
+    "severity": "minor",
+    "title": "Round F: the first frame of Raft Home looks past the captain: she stands two metres to the right, out of view",
+    "seen": [
+      "palm-castaway-08"
+    ],
+    "games": [
+      "palm-castaway"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe game opens in first person on a row of cabbages and an empty beach. The goal text says \"Talk to Captain Rosa\", the pill says \"Captain Rosa 2 m\", and nobody is there. She stands to the right of the player, outside the picture. A small arrow at the bottom edge points to her.\n\n## Evidence\n`docs/study/2026-12-23/img/palm-castaway-02-first-frame.webp`. Player at 70.5,91.5, Rosa at 72.5,91.5 (due east); the camera looks north.\n\n## Reproduce\nData: `docs/study/2026-12-23/data/palm-castaway/`, bundle `docs/study/2026-12-23/bundles/palm-castaway.json`, seed 1234, balance `{\"magmaw.hp\":0.76,\"magmaw.damage\":0.28}`. The scripts in `repro/` import by relative path: copy the data folder to `study-runs/f/palm-castaway/` (and unpack `states.tar.gz` there) and run `node_modules/.bin/tsx study-runs/f/palm-castaway/repro/<script>.ts` from the repository root.\n\n## Expected\nThe first frame shows the first person to talk to.\n\n## Cause\nConfirmed in code. `placeStart` (`packages/worldgen/src/open/start.ts`) chooses a tile on the giver's side, but no heading. `CameraRig` (`packages/runtime/src/render3d/open/rig.ts`) starts with yaw 0, north. Only the chase camera then looks for a free heading (`startYaw`, the fix for #252), and that asks for free space behind the hero, not for the giver. First person keeps north.\n\n## Why the build did not catch it\nThe visual check had no screenshots, and nothing asserts what the first frame holds.\n\n## What a fix must show\n- With no saved view, the camera starts toward the guide's first target when it is near.\n- A test for the three cameras: the first giver is inside the frame.\n",
+    "number": 348
+  },
+  {
+    "key": "f-palm-castaway-09",
+    "owner": "",
+    "area": "runtime",
+    "severity": "minor",
+    "title": "Round F: the Stone Axe in Raft Home is a sword in the player's hand",
+    "seen": [
+      "palm-castaway-09"
+    ],
+    "games": [
+      "palm-castaway"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe game is about an axe. In first person the hands hold, from the first second, a dark sword with an orange crossguard. The weapon wheel calls it the Stone Axe.\n\n## Evidence\n`docs/study/2026-12-23/img/palm-castaway-02-first-frame.webp`.\n\n## Reproduce\nData: `docs/study/2026-12-23/data/palm-castaway/`, bundle `docs/study/2026-12-23/bundles/palm-castaway.json`, seed 1234, balance `{\"magmaw.hp\":0.76,\"magmaw.damage\":0.28}`. The scripts in `repro/` import by relative path: copy the data folder to `study-runs/f/palm-castaway/` (and unpack `states.tar.gz` there) and run `node_modules/.bin/tsx study-runs/f/palm-castaway/repro/<script>.ts` from the repository root.\n\n## Expected\nAn axe. The view already has an axe model for tools.\n\n## Cause\nConfirmed in code. `heldKind` (`packages/runtime/src/render3d/viewmodel.ts`) reads the weapon's id, name and look words, and answers `blade` when any of them holds \"blade\". The look is \"short wooden handle, grey chipped stone blade bound with vine cord\". The `axe` model is only for tools held bare-handed; an axe without the word \"blade\" would be drawn as a club.\n\n## Why the build did not catch it\nNo test holds a melee weapon named axe.\n\n## What a fix must show\n- A melee weapon whose name says axe or hatchet is held as an axe, pick as a pick, whatever its look says; the name counts before the look.\n- A test with this weapon.\n",
+    "number": 349
+  },
+  {
+    "key": "f-palm-castaway-10",
+    "owner": "",
+    "area": "runtime",
+    "severity": "minor",
+    "title": "Round F: the Eat buttons in Raft Home are as big as the food pictures: they cover part of the small map and hide the shell counter",
+    "seen": [
+      "palm-castaway-10"
+    ],
+    "games": [
+      "palm-castaway"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nAs soon as Food drops a little and something edible is in the bag, a grilled fish and a pair of potatoes, each about 100 pixels high, appear under the Food bar on the left. Their labels run out of their boxes. They cover the top of the small map and the Gold Shells counter, and they stay until Food is nearly full again.\n\n## Evidence\n`docs/study/2026-12-23/img/palm-castaway-05-eat-buttons.webp`. The page check in `live2/report.md`: the map overlapped by 162x37, both buttons run out of their boxes.\n\n## Reproduce\nData: `docs/study/2026-12-23/data/palm-castaway/`, bundle `docs/study/2026-12-23/bundles/palm-castaway.json`, seed 1234, balance `{\"magmaw.hp\":0.76,\"magmaw.damage\":0.28}`. The scripts in `repro/` import by relative path: copy the data folder to `study-runs/f/palm-castaway/` (and unpack `states.tar.gz` there) and run `node_modules/.bin/tsx study-runs/f/palm-castaway/repro/<script>.ts` from the repository root.\n\n## Expected\nA small icon beside the words, as in the crafting list.\n\n## Cause\nConfirmed in code. `WildHud` (`packages/runtime/src/ui/open/flesh/WildHud.tsx`) puts an `OwItemIcon` into `.gx-fl-eat`. Every other place that uses it sets a size for `.gx-img` (`.gx-ow-hot`, `.gx-ow-rchip`, `.gx-ow-in`); `flesh/fleshStyle.ts` has no such rule for `.gx-fl-eat`. It is so in every game with hunger whose food has a picture.\n\n## Why the build did not catch it\nNo HUD layout check runs with food in the bag (#140 asks for one).\n\n## What a fix must show\n- One size rule for the picture in `.gx-fl-eat`.\n- A layout test with hunger at half and two foods: no box overlaps the small map.\n",
+    "number": 350
+  },
+  {
+    "key": "f-palm-castaway-11",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "Round F: the jungle temple of Raft Home is a town of brick apartment blocks, and a shipwreck stands for its ruin",
+    "seen": [
+      "palm-castaway-11"
+    ],
+    "games": [
+      "palm-castaway"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nBehind the vine seal the prompt's jungle temple should be. There are cobbled streets with grey pavements between brick and half-timbered houses of several floors with glass windows. At the Temple Steps, where Nell waits, a shipwreck with starfish is fixed to a house front. Two missions play here.\n\n## Evidence\n`docs/study/2026-12-23/img/palm-castaway-08-temple-is-a-town.webp`. In the bundle, `terrain:temple:facade` is `tex_temple_wall`, `terrain:temple:sidewalk` is `tex_temple_floor`, `poi:ruin:temple` is `prop_poi_shipwreck`; the district style is `oldtown`.\n\n## Reproduce\nData: `docs/study/2026-12-23/data/palm-castaway/`, bundle `docs/study/2026-12-23/bundles/palm-castaway.json`, seed 1234, balance `{\"magmaw.hp\":0.76,\"magmaw.damage\":0.28}`. The scripts in `repro/` import by relative path: copy the data folder to `study-runs/f/palm-castaway/` (and unpack `states.tar.gz` there) and run `node_modules/.bin/tsx study-runs/f/palm-castaway/repro/<script>.ts` from the repository root.\n\n## Expected\nStone walls, steps and overgrown ruins. The library has them: `tex_temple_wall`, `tex_fb_facade_jungle_stone` (roles stone, temple, tropical), `prop_jungle_jungle_temple_ruin`.\n\n## Cause\nThe house walls are confirmed in code. No facade in the library belongs to the temple biome, so `STREET_FALLBACK` in `packages/pipeline/src/assets/open.ts` picks a texture with the role `wall` (and `floor` for a sidewalk). The renderer takes a facade only from art that has the role `facade` (`refresh` in `packages/runtime/src/render3d/open/layers.ts`; the layer is declared in `OpenWorld3D.ts`), refuses the pick, and keeps the painted city house of `fallbackArt.ts`. So a pick by this fallback can never be drawn. The same holds here for the volcano's facade. The temple also gets the old town's street plan: the model chose `oldtown`, and `STYLE_BY_BIOME` (`packages/pipeline/src/compile/open/world.ts`) has the same default for a temple. Why the ruin became a shipwreck was not traced. Same family as #146 and #317, another cause.\n\n## Why the build did not catch it\nThe slot counts as filled. Nothing compares a pick's roles with what the renderer accepts.\n\n## What a fix must show\n- A test: every `terrain:<biome>:<part>` pick of every biome has a role its layer accepts. It fails for temple and volcano today.\n- The temple of this bundle seen again in the player, without brick houses.\n- A temple in a survival world does not get a city street plan.\n",
+    "number": 351
   }
 ]

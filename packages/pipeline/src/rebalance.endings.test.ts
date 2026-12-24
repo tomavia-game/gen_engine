@@ -75,7 +75,7 @@ describe("a republish check mends the endings of a stored regional game", () => 
   }, 600_000);
 
   it("ronin-bridge (Red Maple Pass): passes, and the choice after Kuroda falls wins with its own text either way (#315)", async () => {
-    const { out, spec } = await proved(RONIN);
+    const { before, out, spec } = await proved(RONIN);
     const endings = [0, 1].map((index) => {
       const run = afterTheDuel(spec);
       expect(run.g.state.dialogue?.id).toBe("kuroda_fate");
@@ -90,6 +90,8 @@ describe("a republish check mends the endings of a stored regional game", () => 
       'The quest "Free the Three Bridges" now has 6 steps, one of them new: Choose what happens to Kuroda.',
       "Tomoe changed prices.",
     ]);
+    const prices = (g: GameSpec) => g.npcs.find((n) => n.name === "Tomoe")!.shop!.map((x) => x.price);
+    prices(spec).forEach((n, i) => expect(n).toBeLessThanOrEqual(prices(before.spec)[i]!));
   }, 600_000);
 
   it("ramen-run (Lantern Broth): passes, and Taro asks for the recipe before the critic, with an ending for each (#315)", async () => {

@@ -1,0 +1,23 @@
+lion_blind 165.5,53.5 | giraffe_blind 231.5,114.5 | elephant_blind 131.5,156.5 | owl_blind 109.5,161.5 | eagle_blind 106.5,55.5
+    0.0 {"t":"banner","text":"Waterhole Plains","sub":"Waterhole Plains: talk to Ranger Amara at Waterhole Camp."}
+    0.0 {"t":"hint","about":"sprint","text":"Hold {dash} to sprint."}
+    0.0 {"t":"hint","about":"interact","text":"Press {interact} to open the chest."}
+    0.3 {"t":"toast","text":"Discovered Lion Rock"}
+== at the Lion Rock Photo Blind with 0 photos: before {"old_jeep":1,"water_flask":1} prompt null
+after {"old_jeep":1,"water_flask":1,"wildlife_photo":1} used true
+    0.0 {"t":"banner","text":"Waterhole Plains","sub":"Waterhole Plains: talk to Ranger Amara at Waterhole Camp."}
+    0.0 {"t":"hint","about":"sprint","text":"Hold {dash} to sprint."}
+    0.0 {"t":"hint","about":"interact","text":"Press {interact} to open the chest."}
+    0.3 {"t":"toast","text":"Discovered Lion Rock"}
+== at the Lion Rock Photo Blind with 3 photos: before {"old_jeep":1,"water_flask":1,"wildlife_photo":3} prompt null
+after {"old_jeep":1,"water_flask":1,"wildlife_photo":4} used true
+== the_cover_shot dialogue 0 Reach Rhino Wallow in Hidden Valley | guide: Go to the Valley Gate in the Hidden Valley. Its entrance is on the Red Cliffs. {"old_jeep":1,"water_flask":3,"quiet_boots":2,"headlamp":2,"shillings":1150,"jeep_tuneup":1,"golden_feather":2,"climbing_rope":1,"rangers_logbook":1,"rhino_map":2}
+{"area":"open","x":6.5,"y":31.7,"label":"the way to the Hidden Valley"} undefined
+mode dialogue "" Go to the Valley Gate in the Hidden Valley. Its entrance is on the Red Cliffs.
+== the_cover_shot-1 playing 0 Reach Rhino Wallow in Hidden Valley | guide: Reach Rhino Wallow in the south of the Hidden Valley. {"old_jeep":1,"water_flask":3,"quiet_boots":2,"headlamp":2,"shillings":1270,"jeep_tuneup":1,"golden_feather":2,"climbing_rope":1,"rangers_logbook":1,"rhino_map":2}
+{"area":"hidden_valley","x":36.5,"y":53.5,"label":"Rhino Wallow"} undefined
+    548.5 {"t":"quest","quest":"the_cover_shot","state":"advanced","text":"Use the Lion Rock Photo Blind at the Lion Rock."}
+    548.5 {"t":"quest","quest":"the_cover_shot","state":"done","text":"The Cover Shot"}
+    548.5 {"t":"end","result":"won","text":"You photographed the White Rhino at Rhino Wallow with Vance at your side. The cover shows both your names, and Vance now drives slowly on the savanna.","title":"Shared Cover"}
+    548.5 {"t":"banner","text":"Shared Cover","sub":"You photographed the White Rhino at Rhino Wallow with Vance at your side. The cover shows both your names, and Vance now drives slowly on the savanna."}
+mode won "" undefined
