@@ -23,4 +23,5 @@ export * from "./telemetry";
 export * from "./vehicle-words";
 export * from "./feedback";
 export * from "./feel";
+export * from "./feel2d";
 export * from "./textStyle";

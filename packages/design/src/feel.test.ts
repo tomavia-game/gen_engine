@@ -40,7 +40,7 @@ describe("choosing a handling model from a game's content", () => {
 
   it("spreads games of one genre with no telling words over several models", () => {
     for (const family of ["city", "survival", "core", "both"] as const) {
-      const seen = new Map<FeelModel, number>();
+      const seen = new Map<string, number>();
       const N = 60;
       for (let i = 0; i < N; i++) {
         const m = chooseFeel(sig({ family, text: `Game number ${i} of the harbour`, seed: 100 + i * 7, guns: family === "city" ? 2 : 1 })).model;
