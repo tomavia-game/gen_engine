@@ -48,8 +48,7 @@ What is solid, what is weak and what nobody has measured. Change a line here whe
 - Frame cost on real phones. Headless checks run under software WebGL at a fraction of real speed.
 - How the audio sounds to a person. Synthesis is unit-tested and checked offline for silence, clipping and loudness only.
 - How the test player's numbers (`HUMAN` in `packages/spec/src/tuning.ts`) compare with real play. They came from research, not from play data.
-- **The live play-data path.** The committed files hold scripted play only, none by a person, and the export with traces, briefs and the probe has not run against the live site. The probe play is the proof ([TELEMETRY.md](TELEMETRY.md#proving-the-live-path)); until one arrives the path is proved locally only. The step that opens issues has only run as a dry run.
-- **Publishing variants on AWS.** The ops action uses the one publish function but has run only against local storage.
+- **People's play through the new recorder.** The live path is proved with the probe play and with scripted play on the live site ([TELEMETRY.md](TELEMETRY.md#proving-the-live-path)): a player held against a wall reached that game's trace and brief as a stall, and a `?probe=1` play reached the probe file and no game's file. The committed traces hold one play by a person so far. The step that opens issues has only run as a dry run.
 - **How the handling models play in the hand.** Nobody has played them: the evidence is measurements (`packages/sim/src/handling/handling.test.ts`), stills and the bots. The `feel-city` variant set exists to ask.
 - **Which HUD kit, voice and density people prefer.** The variant sets exist to ask; the word counts behind the text styles are headless measurements (`packages/verify/scripts/text-measure.ts`), not a person's judgement.
 - **HUD kits on small phones**: screens smaller than 375 px are unchecked, and no browser flow answers the sheet's screen-look question.
