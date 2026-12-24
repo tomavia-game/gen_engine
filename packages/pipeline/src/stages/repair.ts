@@ -4,7 +4,7 @@ import { fullVerifyOptions } from "./verify-options";
 import { PipelineError } from "../errors";
 import { sealFinale, settleFinale } from "../compile/open/seals";
 import { lightPylons } from "../compile/prune";
-import { bareRegionsFix, blocking, bossFirst, bossFix, bossRound, classify, countFix, easeFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, summonFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
+import { bareRegionsFix, blocking, bossFirst, bossFix, bossRound, classify, countFix, easeFix, finalBoss, layoutFix, openFix, plainFix, plainHandlingFix, regionFix, regionOf, seedFix, spineFix, summonFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText, notReported } from "../text/stale";
 import { ABILITIES_GONE, coreFailureReason, coreLost, coreOf, hasCore, LOCKS_GONE, STORY_LOSS, storyFailureReason } from "./core";
 import { creatorChanges } from "./changes";
@@ -406,7 +406,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     ];
     let cur = spec;
     let done = false;
-    for (const step of bossFirst(steps, blocking(v.report))) {
+    const plain = { fix: plainHandlingFix, seeds: 1, note: "Trying the plain handling" };
+    for (const step of [...(sections.feel === undefined ? [plain] : []), ...bossFirst(steps, blocking(v.report))]) {
       if (done) break;
       const final = step.fix.name === "spine" || step.fix.name === "single";
       if (!final && !run.deadline.has(1)) continue;

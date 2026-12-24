@@ -319,6 +319,16 @@ export function trimFixKeeping(keep?: (b: GameSpec["behaviors"][number]) => bool
 }
 export const trimFix: Fix = trimFixKeeping();
 
+export const plainHandlingFix: Fix = {
+  name: "handling",
+  apply(spec) {
+    if (spec.open || !spec.feel) return { spec, changes: [] };
+    const s = clone(spec);
+    delete s.feel;
+    return { spec: finish(s), changes: ["the handling model left out"] };
+  },
+};
+
 export const plainFix: Fix = {
   name: "plain",
   apply(spec) {

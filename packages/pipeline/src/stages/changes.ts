@@ -1,4 +1,4 @@
-import type { GameSpec } from "@gen/spec";
+import { SIDE_FEEL_MODELS, TOP_FEEL_MODELS, type GameSpec } from "@gen/spec";
 import { abilityLines, castLines, fightLines, lockLines, placeLines, questStepLines, renameLines, type NameChange } from "./changes-lost";
 import { beatNouns, CHALLENGE } from "./core";
 import { missionLines } from "./changes-missions";
@@ -7,9 +7,18 @@ import { peaceBase, promiseNotes, unmet } from "./promises";
 const MAX = 12;
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
+const FLAT_NAMES: Record<string, string> = Object.fromEntries(Object.entries({ ...SIDE_FEEL_MODELS, ...TOP_FEEL_MODELS }).map(([id, m]) => [id, m.name]));
+
+export function handlingLine(authored: GameSpec, spec: GameSpec): string | null {
+  const name = !spec.open && authored.feel && !spec.feel ? FLAT_NAMES[authored.feel.model] : undefined;
+  return name ? `The game has the standard handling: the test player could not finish it with "${name}".` : null;
+}
+
 export function creatorChanges(authored: GameSpec, spec: GameSpec, extra: { renamed?: NameChange[] } = {}): string[] {
   const out: string[] = promiseNotes(authored, spec);
   out.push(...renameLines(extra.renamed ?? [], spec));
+  const handling = handlingLine(authored, spec);
+  if (handling) out.push(handling);
   authored = peaceBase(authored);
   const regions = authored.regions.filter((r) => !spec.regions.some((x) => x.id === r.id)).map((r) => r.name);
   if (regions.length) out.push(`${regions.length === 1 ? "A place was" : "Places were"} cut to make the game playable: ${list(regions)}.`);
