@@ -184,7 +184,7 @@ describe("revise panel: history", () => {
     expect(revisionNotice({ status: "done", revision: { gameId: "g", n: 1, outcome: "published", version: 0, changes: [] } } as never)!.title).toMatch(/^Your edit is done\. Your draft was changed\. It is still private/);
     expect(historyOutcomeText({ version: 3, outcome: "published" })).toBe("Made version 3.");
     expect(historyOutcomeText({ version: 2, outcome: "unproven" })).toMatch(/could not finish the changed game\. Your game is unchanged, and this did not use an edit\.$/);
-    expect(historyOutcomeText({ version: 2, outcome: "unchanged" })).toMatch(/^Nothing changed/);
+    expect(historyOutcomeText({ version: 2, outcome: "unchanged" })).toMatch(/^We found nothing to change/);
   });
 
   it("lists counted edits newest first with a plain time", () => {

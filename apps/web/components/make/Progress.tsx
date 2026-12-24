@@ -95,7 +95,7 @@ export function Progress({ job, reveal, startedAt, pollError }: { job: Job; reve
                 ))}
               </ul>
             ) : (
-              <p className={styles.placeholder}>Not written yet</p>
+              <p className={styles.placeholder}>{done ? "None listed" : "Not written yet"}</p>
             )}
           </section>
           <section className={styles.panel} aria-labelledby="map-h">
@@ -111,7 +111,7 @@ export function Progress({ job, reveal, startedAt, pollError }: { job: Job; reve
                 ))}
               </ol>
             ) : (
-              <p className={styles.placeholder}>Not written yet</p>
+              <p className={styles.placeholder}>{done ? "None listed" : "Not written yet"}</p>
             )}
           </section>
         </div>

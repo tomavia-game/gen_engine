@@ -105,7 +105,7 @@ describe("the answer decides spec.meta.difficulty", () => {
 describe("the bundle carries what the playtests found", () => {
   const human: HumanReport = {
     version: 1, difficulty: "standard", profile: "average", seeds: 3, bosses: [], regions: [], stages: {}, tightJumps: 0, minutes: 12,
-    verdict: "ok", line: "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat the boss on the second try.", ms: 10,
+    verdict: "ok", line: "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat the boss on the second try.", ms: 10,
   };
   const report = (h?: HumanReport) => ({ ok: true, issues: [], playtests: [], balance: { hp: 1.1 }, checklist: [], ms: 0, ...(h ? { human: h } : {}) });
 

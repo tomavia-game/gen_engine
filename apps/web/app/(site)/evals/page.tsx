@@ -33,12 +33,12 @@ export default function EvalsPage() {
             model spend{o.anyEstimated ? " (some of it estimated)" : ""}. Each leaderboard ranks the newest complete run of each model by the mean per item, but only runs with at
             least three repetitions on the newest code and art library; the bracket on each bar and the line under each model are the lowest to the highest repetition mean, and models whose
             spreads overlap share a rank (“=”). Other runs are listed under “Not ranked” with the reason. <em>n</em> is how many values stand behind each number. Dollars marked <EstTag /> are
-            estimates. How it is done: <Link href="/evals/method#ranking">method</Link>.
+            estimates. The <Link href="/evals/method#ranking">method page</Link> explains how it is done.
           </p>
         ) : (
           <p className={styles.lede}>
-            {present ? "The results file has no runs yet." : "No results have been recorded yet."} The leaderboards below fill in once the first runs are committed. How it will be done:{" "}
-            <Link href="/evals/method">method</Link>.
+            {present ? "The results file has no runs yet." : "No results have been recorded yet."} The leaderboards below fill in once the first runs are committed. The{" "}
+            <Link href="/evals/method">method page</Link> explains how they are made.
           </p>
         )}
       </header>
