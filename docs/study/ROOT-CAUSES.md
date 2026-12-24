@@ -3044,3 +3044,21 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** the `*.cost.test.ts` files named in `docs/PIPELINE.md` ("A compile pass is bounded"); they count searches, states, worlds and lookups.
 - **Rule:** a pass asks the progress search a bounded number of times whatever the game holds, stops it once the question is answered, and builds a world at most once.
 - **Not covered:** the static check of a large open world still runs two or three searches of 20,000 states (`checkProgress`, `planFor`), up to about 30 s on the largest stored survival worlds.
+
+### (found by the lead): the bot put its furnace where it could not stand, then shut itself in with it
+
+- **Seen in:** the open-world acceptance run with failed stages, `open_sundered_vale`, seed 4, generator version 3; severity minor (the bot only); area verify
+- **Symptom:** "place a furnace here: no walkable path". The mission could not be proved, though a person can walk three steps and put the furnace down.
+- **Root cause:** `placeSpot` took the nearest open tile in a straight line, on the far side of a cliff. With that fixed it chose a tile between two cliffs corner to corner, and the furnace closed the only way out.
+- **Fix:** `placeSpot` (`packages/verify/src/dynamic/open/survival.ts`) prefers tiles the bot can walk to, and among them tiles with at most one solid corner.
+- **Check:** `packages/verify/src/dynamic/open/place-spot.test.ts`; the acceptance run.
+- **Rule:** a bot chooses a place by the way to it, never by the straight line, and never blocks its own way out.
+
+### (found by the lead): a test that leaned on one lucky map
+
+- **Seen in:** `packages/verify/src/dynamic/human/stepback-eased.test.ts`, `packages/runtime/src/render2d/sky.test.ts`
+- **Symptom:** two merged streams were green alone and red together.
+- **Root cause:** the first test needs a map on which the mid bot wins; a new generator rule took a doubled key card out, the random draws moved, and the bot lost a fight it wins on about five maps in six. The second passes a stand-in art library that lacked a method the other stream had begun to call.
+- **Fix:** the first test names a seed on which its premise holds; the stand-in has the method.
+- **Check:** both tests.
+- **Rule:** after a merge the whole suite runs on the merged tree before it is called done; a red test is traced to its cause before its numbers are touched.

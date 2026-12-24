@@ -277,7 +277,11 @@ export class Survival {
         cand.push({ x: x + 0.5, y: y + 0.5, d });
       }
     cand.sort((a, b) => a.d - b.d || a.y - b.y || a.x - b.x);
-    return cand[0] ?? null;
+    const nav = this.bot.nav();
+    const ok = nav.reachable();
+    const shutsWay = (c: { x: number; y: number }) => ([[1, 1], [1, -1], [-1, 1], [-1, -1]] as const).filter(([ox, oy]) => this.bot.real.solidAt(c.x + ox, c.y + oy)).length > 1;
+    const open = cand.filter((c) => !nav.inWindow(c.x, c.y) || ok(c.x, c.y));
+    return open.find((c) => !shutsWay(c)) ?? open[0] ?? cand[0] ?? null;
   }
 
   /**

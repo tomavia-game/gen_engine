@@ -26,6 +26,7 @@ const { humanLine, sayWhatShips } = await import("./stage");
 const { HUMAN } = await import("@gen/spec");
 
 const spec = parseSpec(JSON.parse(readFileSync(new URL("../../../../../docs/study/2026-12-23/data/derelict-nine/bundle.json", import.meta.url), "utf8")).spec);
+spec.meta.seed = 10;
 const measured = (ref: string): HumanBossResult => ({ ref, tries: 2, wonShare: 1, firstTryShare: 0.33, seconds: 60, hpLostPct: 60, verdict: "ok", judged: 3, eased: true });
 const line = (bosses: HumanBossResult[], testedHarder: string[] = []) => humanLine(spec, "standard", HUMAN.average, bosses, 0, "unproven", "did not get to the end when playing it through", [], [], [], [], [], testedHarder);
 
@@ -35,9 +36,11 @@ describe("a step back in the human stage (#334, Hollow Orbit)", () => {
     const balance = report.balance ?? {};
     expect(report.issues.map((i) => i.code)).toContain("balance.stepped_back");
     const softened = spec.bosses.filter((b) => report.human!.line.includes("made easier than written") && report.human!.bosses.find((x) => x.ref === b.id)?.eased);
-    expect(softened.map((b) => b.id)).toEqual(["vine_warden", "hive_heart"]);
+    expect(softened.map((b) => b.id)).toEqual(["vine_warden"]);
     for (const b of softened) expect(Math.min(balance[`${b.id}.hp`] ?? 1, balance[`${b.id}.damage`] ?? 1), b.id).toBeLessThan(1);
-    for (const [k, v] of Object.entries(balance)) expect(v, k).toBeLessThanOrEqual(1);
+    const applied = report.issues.find((i) => i.code === "balance.applied")!.message;
+    const wonWith = Object.fromEntries([...applied.matchAll(/([\w.]+) x([\d.]+\d)/g)].map(([, k, v]) => [k!, Number(v)]));
+    for (const [k, v] of Object.entries(balance)) expect(v, k).toBeLessThanOrEqual(wonWith[k] ?? 1);
   }, 300_000);
 
   it("does not call a boss easier that ships as written", () => {

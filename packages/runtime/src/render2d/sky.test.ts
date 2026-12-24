@@ -16,6 +16,7 @@ const scene = (real: boolean) => {
     area: { w: 34, h: 190, biome: "city", backdrop: ["a", "b", "c"] },
     tex: { white, particle: { star: new Texture() }, glowHard: new Texture() },
     lib: {
+      choose: () => null,
       canvasTexture: (k: string) => canvas.get(k) ?? (canvas.set(k, new Texture()), canvas.get(k)!),
       texture: () => (real ? { tex: art, choice: { asset: { tiles: 7 } } } : null),
     },
