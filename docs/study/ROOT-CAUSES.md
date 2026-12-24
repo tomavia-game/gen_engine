@@ -2508,3 +2508,42 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/verify/src/dynamic/sealed-room.test.ts`: on world seeds 1 to 4 the mid bot now gets from the start to the last region, where the old code stops in Hydro Bay on all four; one case each for the long ladder, the hanging foe and the hunt.
 - **Rule:** a time limit on a trial ends a hop that has stopped, not one that is still on its way.
 - **Not covered:** (1) a `defeat` stage counts only kills made after it begins, and enemies do not come back. On world seed 23758 the player kills both Bloom Brutes on the way to the Grav Boots, then is asked to defeat one, and the guide has no target. A person is stuck there too. (2) A flyer can hover out of reach of a hero whose aim is `facing` (shots go level). In the ladder's first run of this game the last Welder Drone of Cargo Shaft's ambush hangs 4 to 5 tiles above the highest ledge, at the edge of the hero's jump, and the room stays shut. (3) On world seed 7920 the bot and the Shield Drones of Med Lab hold each other off at a two-tile step, three tiles apart, until the softlock limit.
+
+### #328: a timer's germs piled up behind the arena's shut door
+
+- **Seen in:** Heart Guard (`docs/study/2026-12-23/bundles/white-cell.json`), seed 1234; severity major; area world generation and sim
+- **Symptom:** "new germs arrive" every eight seconds and none came: about 210 stood in the start yard, on the other side of the door, and in 40% of the seconds of a wave no foe was on screen.
+- **Root cause:** three faults. (1) An arena layout puts every calm beat in the yard, and the place the timer names is a `landmark` beat, whatever uses it. (2) `spawn_enemy` never asked whether its foes can get to the player. (3) Nothing bounded what a repeating rule leaves alive.
+- **Fix:** (1) `GEN_FIGHT_PLACES`, generator version 3: a landmark a rule of the fight sends foes or items to stands in the arena (`packages/worldgen/src/fight.ts`). The words of the landmark are not read; the rule is the signal. (2) `SIM_SENT_REACH` and (3) `SIM_SENT_CAP`, simulation version 4 (`packages/sim/src/logic/sent.ts`). Since the foes now stand in the room, a repeating rule's foes no longer hold its doors shut; otherwise a timer would lock the player in for good.
+- **Check:** `world.fight_place_outside` (`packages/verify/src/placement.ts`); `packages/worldgen/src/fight.test.ts`, `packages/sim/src/logic/sent.test.ts` (both show the old behaviour below the version). On the bundle at versions 3 and 4 the bots win on every run tried, at most 12 of the timer's foes are alive, and 3 to 4 foes are on screen on average instead of 1.4.
+- **Rule:** what a fight's rule brings, it brings into the fight; a rule that repeats has a bound.
+- **Not covered:** open worlds (their own placement in `open/missions/spawns.ts`, and no bound). A once-only rule with no door shut still posts its foes where it says, behind a locked door too: they wait there for the player. Places in other layouts stay where they are and rely on the sim's rule.
+
+### #307, side view: the access cards of Hollow Orbit lay in two places
+
+- **Seen in:** Hollow Orbit (`derelict-nine`), and in 14 stored side-view games besides; area world generation
+- **Symptom:** the Blue Access Card lay in the first deck as well as behind the Vine Warden, so its door opened before the boss that should stand in front of it.
+- **Root cause:** that of #307 above; the rule and its check asked for a top view.
+- **Fix:** `GEN_ONE_COPY_SIDE`, generator version 3 (`oneCopySince` in `packages/worldgen/src/single.ts`). A flag that only a gated altar sets now counts as unset until that altar can be used, so a written chest behind it is not taken for reached.
+- **Check:** `world.item_doubled` covers side view; `packages/worldgen/src/single.test.ts`, `packages/verify/src/placement.test.ts`.
+- **Rule:** a rule about what lies where holds in both views unless its reason is a view.
+- **Not covered:** an ability that no gate and no stage names is not "needed" and may still lie twice: the Jetpack Fins do. The written chest is off the way and nothing sends the player to it, while the Reactor Core is planned with the glide, so the copy on the way has to stay. In Rooftop Express no item lay twice by this rule (an altar's item is what it takes); its double gifts come from the stages and are settled in compile.
+
+### #307, the planner: ground was never shaped for a move a delivery pays
+
+- **Seen in:** Rooftop Express (`rooftop-post`) once each gift has one source; area world generation
+- **Symptom:** with the duplicate chests gone, all five regions were planned with the wall jump only. No gap needed the dash or the double jump the mailboxes pay.
+- **Root cause:** `planWorld` learned moves from the start kit, treasure beats, objects and quest rewards, not from a stage's `then` or a `quest_stage` rule.
+- **Fix:** `GEN_PAID_MOVES`, generator version 3 (`packages/worldgen/src/paid.ts`). The move counts after the beat of the payer (and of every earlier step in that region), and in the regions that cannot be entered without it. `buildWorld` then plays the world without the payment and drops from the plan each move whose payer or goods it cannot reach.
+- **Check:** `world.payer_behind_payment` (`packages/verify/src/placement.ts`); `packages/worldgen/src/paid.test.ts`.
+- **Rule:** nothing on the way to the payer may need the move it pays.
+- **Not covered:** `side_hub` and `side_arena` gain the move only in later regions; a region behind a key paid with the move, but with no gate on the move or the quest, is planned without it; top view is unchanged.
+
+### #307, Laundry Lanes on seed 3: rock hung over the walkway
+
+- **Seen in:** Rooftop Express on seed 3, also with its chests; area world generation, `side_vertical`
+- **Symptom:** the bots stopped below the Washline Mailbox. Their note named the glide, but no ground there needs it.
+- **Root cause:** the climb that teaches the double jump ends in a walkway across the whole shaft. `dressBand` kept hanging rock away from the first tiles of a ledge only, so a rock of two tiles closed the walkway at head height. The reach check believed a jump from below got past it.
+- **Fix:** `GEN_CLEAR_WALKS`, generator version 3: the whole width of a ledge is kept clear. Two faults hid behind the ladders the blocked climbs used to get. The bot's drop through a platform started at once when the bot walked away from the take-off (`packages/verify/src/dynamic/nav-side.ts`). The one-copy rule took a written chest for reached through the slab under it and removed the only other copy; it now asks for the ground the chest stands on (`onGround`).
+- **Check:** `packages/worldgen/src/paid.test.ts`.
+- **Rule:** decoration is kept clear of the whole surface people walk on, not of its first tiles.

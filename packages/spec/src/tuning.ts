@@ -935,6 +935,8 @@ export const MISSION = {
   escortHp: 2,
 } as const;
 
+export const SENT = { maxAlive: 12, clear: 8, near: 4 } as const;
+
 /** Fairness floors the open-world systems enforce in code, on top of FAIR. */
 export const OPEN_FAIR = {
   /** Nothing hostile spawns closer than this, and never on screen. */
