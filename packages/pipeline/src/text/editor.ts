@@ -21,7 +21,7 @@ const SHARED = `- Use only names from the facts, spelled exactly. Never invent a
 - An enemy or a boss says what they want, fear or resent, as a threat to the player. They never say how they fight and never talk about themselves from outside.
 - A first meeting says who is in trouble and what this person wants from the player, clearly enough that a stranger could repeat it. A passing remark or a tip alone is not a first meeting.
 - A tip goes to the person whose card has it, once: the enemy, its habit, the answer. It comes after something of their own in the same line, or on a later visit, and it is plainly put whatever their way of speaking: "The big ones swing slowly. Let him miss, then hit him."
-- A stage line stays a verb and its target's exact name. The goal stays one sentence with the names winning requires, and says what it is for. The choices of one conversation stay easy to tell apart.
+- A stage line stays a verb and its target's exact name. The goal stays one sentence. It names the last opponent, or the one thing that wins, and says who is saved or what is stopped by it. It never lists steps, never says who to talk to and never names a district. The choices of one conversation stay easy to tell apart.
 - Lines of one conversation are heard in the order given, and answer each other.
 - A line under a title is wanted only when the title does not say who is in trouble. Otherwise leave it out.
 - "" leaves a line out. Only lines marked "may go" can be left out. Leave one out whenever it would only fill a gap, repeat a title or say again what somebody has said.
@@ -67,8 +67,8 @@ Then a card for each person listed:
 - feels: what they feel about the player, and why, in one short sentence. Trust, blame, fear, hope, envy, contempt, affection: no two people the same.
 - talks: how much: hardly, normally or too much. At least one of each when there are four people or more.
 - way: one way of speaking that nobody else in this game has, chosen from the ways given and fitted to this person. Whole sentences, no dialect, no pet words.
-- sounds: one line only this person could say to the player, at most fourteen words. No two people open theirs the same way.
-Then tips: at most three warnings in the whole game, each from one ally about one enemy or boss, once: the enemy, its habit and the answer, taken from what the facts say it does, in one or two short sentences of plain everyday speech, not in the facts' wording. Never from an opponent, and never as a question.
+- sounds: the line people will remember this person for: said to the player, about the trouble, clear to a stranger, at most fourteen words. No two people open theirs the same way.
+Then tips: at most three warnings in the whole game, each from one ally about one enemy or boss, once: the enemy, its habit and the moment to hit it, taken from what the facts say it does, in one or two short sentences of plain everyday speech, not in the facts' wording. Never from an opponent, and never as a question.
 No legends, prophecies or mysterious pasts.`;
 
 const linesSchema = () => S.obj({
@@ -310,7 +310,7 @@ export async function castNotes(call: EditorCall, spec: Spec, seed: string): Pro
   const tips = (out.tips ?? []).filter((t) => people.includes(t.who)).slice(0, 3).map((t) => `- ${t.who}: ${t.tip}`);
   return [
     `# The story\nEverybody agrees on this. It is not wording to copy, and the player hears it only if somebody says it.\n${out.breath}\n${(out.events ?? []).map((e) => `- ${e}`).join("\n")}`,
-    `# The cards\nA sample line shows the sound of a person. It may be used once, where it fits.\n${cards.join("\n")}`,
+    `# The cards\nA sample line is good enough to use. Give it to that person once, in their first words or their best moment, unless it contradicts the game.\n${cards.join("\n")}`,
     tips.length ? `# Tips, each said once by that person\n${tips.join("\n")}` : "",
   ].filter(Boolean).join("\n\n");
 }

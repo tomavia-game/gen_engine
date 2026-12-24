@@ -1,4 +1,4 @@
-import { wholeSentences, wordCount, type GameSpec, type Item, type TextKind } from "@gen/spec";
+import { bossIsPerson, wholeSentences, wordCount, type GameSpec, type Item, type TextKind } from "@gen/spec";
 import { dropName, forEachActionList, gameNames, isFiller, namedAgain, namesPhrase, restatesName, retoldLines, signsFor, textKinds, writtenLimits, type KindedText } from "@gen/verify";
 import { setText } from "./keys";
 
@@ -70,6 +70,8 @@ function canDropNode(d: Dialogue, n: Node): boolean {
 }
 
 export function canLeaveOut(spec: Spec, line: KindedText): boolean {
+  const boss = /^bosses\[(\d+)\]\.intro$/.exec(line.path);
+  if (boss && bossIsPerson(spec.bosses[Number(boss[1])]!, spec.npcs)) return false;
   if (LEAVE_OUT.has(line.kind) && !NEVER_LEFT_OUT.test(line.path)) return true;
   const m = /^dialogues\[(\d+)\]\.nodes\[(\d+)\]\.text$/.exec(line.path);
   const d = m ? spec.dialogues[Number(m[1])] : undefined;
@@ -111,6 +113,7 @@ export function spareSlots(spec: Spec): number {
       else clear(n);
     }
   }
+  for (const q of spec.quests) if (q.desc.trim()) { q.desc = ""; spared++; }
   let strangers = 0;
   for (const n of spec.npcs) {
     if (n.dialogue || !n.barks?.length) continue;
