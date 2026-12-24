@@ -582,13 +582,22 @@
   }
  ],
  "base": {
-  "matched": 62,
+  "matched": 61,
   "poor": 20,
-  "wrong_kind": 0,
+  "wrong_kind": 1,
   "generated": 0,
   "reused": 0,
   "none": 0,
   "items": [
+   {
+    "slot": "item:bribe_file",
+    "how": "wrong_kind",
+    "look": "Bribe File brown folder stamped with the Harbor Watch seal",
+    "asset": "itm_hidden_package",
+    "why": "a file drawn by Hidden Package; no image was asked for (the bundle carries no record of the job's images)",
+    "outcome": "not_asked",
+    "name": "Bribe File"
+   },
    {
     "slot": "enemy:syndicate_driver",
     "how": "poor",
@@ -772,6 +781,6 @@
   ],
   "made": []
  },
- "needsNewArt": 20,
+ "needsNewArt": 21,
  "madeNewArt": 0
 }

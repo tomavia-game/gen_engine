@@ -22,6 +22,7 @@ import { timed, type Run } from "../stages/context";
 import { personScale, type SlotNeed } from "./slots";
 import { allNeeds, entityNeeds, judgePick, referencedAssets, resolveNeeds, type Candidate, type OfflinePick } from "./offline";
 import { cultureIn, type Culture } from "./culture";
+import { itemRank, itemScale } from "./items";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
 import { fitsKind, kindOf } from "./kind";
 import { resolveStateSlots } from "./states";
@@ -345,6 +346,7 @@ export class AssetJob {
         if (offline && chosen.score < offline.score * MODEL_MARGIN) continue;
         const kind = kindOf(n);
         if (kind && offline && fitsKind(offline.asset, kind) && !fitsKind(chosen.asset, kind)) continue;
+        if (offline && itemRank(n, chosen.asset) < itemRank(n, offline.asset)) continue;
         // The offline pick is named for what the look says the thing is ("young human librarian": the Archive
         // Librarian) and the model's choice is not (a chef, second on words like "apron"): the name stands.
         // Heads that only say "a person" ("old woman", "tall man") name nothing, and the pick must be the slot's kind.
@@ -358,8 +360,9 @@ export class AssetJob {
       const judged = judgePick(n, chosen);
       const fit: PickFit = judged.kindMismatch ? "wrong_kind" : judged.poor || mp.fit === "poor" ? "poor" : (mp.fit as PickFit);
       const hue = clamp(Math.round(mp.hue || 0), -180, 180);
+      const scale = itemScale(n, chosen.asset);
       const alts = cur.candidates.filter((c) => c !== chosen).slice(0, 3).map((c) => c.asset.id);
-      this.picks.set(n.key, { slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}) }, fit, candidates: cur.candidates, ...(judged.kindMismatch ? { kindMismatch: judged.kindMismatch } : {}) });
+      this.picks.set(n.key, { slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}), ...(scale !== 1 ? { scale } : {}) }, fit, candidates: cur.candidates, ...(judged.kindMismatch ? { kindMismatch: judged.kindMismatch } : {}) });
     }
     // Portraits follow their character.
     for (const n of needs) if (n.sameAs && this.picks.get(n.sameAs)) this.picks.set(n.key, { ...this.picks.get(n.sameAs)!, slot: { asset: this.picks.get(n.sameAs)!.slot.asset, ...(this.picks.get(n.sameAs)!.slot.hue ? { hue: this.picks.get(n.sameAs)!.slot.hue } : {}) } });

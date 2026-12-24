@@ -13,12 +13,30 @@ const GAME_WORDS: Record<Culture, { sure: RegExp; hint: RegExp }> = {
   },
 };
 
+const EVERYDAY: Partial<Record<Culture, RegExp>> = {
+  east_asian: /\b(ramen|udon|soba|onigiri|mochi|miso|dango|takoyaki|izakaya|onsen|bento|yukata|kimonos?|matcha|tatami|futons?|paper lanterns?|rice (?:balls?|crackers?))\b/g,
+};
+const EVERYDAY_WORDS = 3;
+
+const FIGHTING_ART = /\b(samurai|shogun\w*|ronin|ninjas?|katanas?|shuriken|armou?r\w*|swords?|spears?|bandits?|castles?|shrines?|torii)\b/;
+
 const LATER = /\b(modern|present[- ]day|neon|cyber\w*|sci-?fi|science fiction|futur\w*|space|museums?|skyscrapers?|police|robots?|androids?)\b/;
 
-export const CULTURE_NAME: Record<Culture, string> = { egyptian: "ancient Egypt", east_asian: "old Japan and East Asia" };
+export const CULTURE_NAME: Record<Culture, string> = { egyptian: "ancient Egypt", east_asian: "Japan and East Asia" };
+
+const ownWords = (spec: GameSpec) => [spec.meta.title, spec.meta.tagline, spec.meta.synopsis, spec.player.look.tags, ...spec.regions.map((r) => r.name)];
 
 export function cultureOf(spec: GameSpec): Culture | undefined {
-  return cultureIn([spec.meta.title, spec.meta.tagline, spec.meta.synopsis, spec.player.look.tags, ...spec.regions.map((r) => r.name)]);
+  return cultureIn(ownWords(spec)) ?? everydayCulture(spec);
+}
+
+export const everyday = (spec: GameSpec): boolean => !cultureIn(ownWords(spec)) && !!everydayCulture(spec);
+
+function everydayCulture(spec: GameSpec): Culture | undefined {
+  const own = ownWords(spec).join(" ").toLowerCase();
+  const all = [own, spec.meta.tone, ...spec.npcs.map((n) => n.look.tags), ...spec.items.map((i) => `${i.name} ${i.look.tags}`), ...spec.regions.flatMap((r) => r.landmarks.map((l) => `${l.name} ${l.tags}`))].join(" ").toLowerCase();
+  if (LATER.test(`${own} ${spec.meta.tone}`.toLowerCase())) return undefined;
+  return (Object.keys(EVERYDAY) as Culture[]).find((c) => own.match(EVERYDAY[c]!) && new Set(all.match(EVERYDAY[c]!) ?? []).size >= EVERYDAY_WORDS);
 }
 
 export function cultureIn(texts: (string | undefined)[]): Culture | undefined {
@@ -62,29 +80,29 @@ export function originsOf(a: Asset): string[] {
 
 export type Standing = "own" | "neutral" | "foreign";
 
-export function standing(a: Asset, need: { culture?: Culture; text: string }): Standing {
+export function standing(a: Asset, need: { culture?: Culture; daily?: boolean; text: string }): Standing {
   if (!need.culture) return "neutral";
   const origins = originsOf(a);
-  if (origins.includes(need.culture)) return "own";
-  if (!origins.length) return "neutral";
+  if (origins.includes(need.culture)) return need.daily && FIGHTING_ART.test(a.name.toLowerCase()) && !FIGHTING_ART.test(need.text.toLowerCase()) ? "foreign" : "own";
+  if (!origins.length || (need.daily && origins.every((o) => o === "modern"))) return "neutral";
   const look = need.text.toLowerCase();
   return ART_WORDS.some(([o, re]) => origins.includes(o) && re.test(look)) ? "neutral" : "foreign";
 }
 
-export function askedFor(a: Asset, need: { culture?: Culture; text: string }): boolean {
+export function askedFor(a: Asset, need: { culture?: Culture; daily?: boolean; text: string }): boolean {
   if (standing(a, need) !== "own") return false;
   const re = ART_WORDS.find(([o]) => o === need.culture)![1];
   const shown = `${a.name} ${a.tags.join(" ")} ${a.desc}`.toLowerCase();
   return (need.text.toLowerCase().match(new RegExp(re, "g")) ?? []).some((w) => shown.includes(w));
 }
 
-export function withoutForeign(pool: Asset[], need: { culture?: Culture; text: string }): Asset[] {
+export function withoutForeign(pool: Asset[], need: { culture?: Culture; daily?: boolean; text: string }): Asset[] {
   if (!need.culture) return pool;
   const kept = pool.filter((a) => standing(a, need) !== "foreign");
   return kept.length ? kept : pool;
 }
 
-export function ofSetting(manifest: AssetManifest, need: { culture?: Culture; text: string }): AssetManifest {
+export function ofSetting(manifest: AssetManifest, need: { culture?: Culture; daily?: boolean; text: string }): AssetManifest {
   if (need.culture) return manifest;
   const look = need.text.toLowerCase();
   const closed: string[] = (Object.keys(GAME_WORDS) as Culture[]).filter((c) => !look.match(GAME_WORDS[c].sure));

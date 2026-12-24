@@ -2161,6 +2161,70 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** a tip names a dash only when the player has it now, and a fight only when they can fight (`playerCanFight`); the pit of a top view has its own tip. Text only: nothing but the down card, the end card and the HUD reads the line, so it needs no version.
 - **Check:** `packages/sim/src/guide/death.test.ts` ("names a dash only to a hero who has one, and a fight only to one who can fight", and the pit).
 - **Rule:** an engine line that names an action asks the player's abilities and weapons first.
+### #55: a grandfather with a cane drawn as a hooded archer in a game without fighting
+
+- **Seen in:** `ramen-run` (Grandpa Taro), round F, and 13 more characters of the stored games; area picker
+- **Symptom:** a cook's grandfather holds a longbow.
+- **Root cause:** the picker scored the words a picture shares with the look (elderly, white, hooded) and never what the picture adds to it.
+- **Fix:** `packages/pipeline/src/assets/armed.ts`: a named character, and the hero of a game that promises no fighting, gets an unarmed picture of the same kind when one exists, one of the same age first, unless the look or the calling carries a weapon.
+- **Check:** `study-f-ramen.test.ts`, "the people".
+- **Rule:** a picture may leave out what the look says; it may not add a weapon.
+- **Not covered:** other things a picture adds. Mabel of the market stall is drawn as the Japanese smith, hammer in hand: the only other market woman is medieval European.
+
+### #317: an iron stove drawn as an iron key, kelp as a pearl necklace, a hen's egg as a dragon egg
+
+- **Seen in:** `ramen-run`, round F, and items in most stored games; area picker
+- **Symptom:** an item looks like another thing the player knows, and nothing tells the creator.
+- **Root cause:** the item's game kind was the first preferred role, worth 4 points, more than a shared noun; materials and colours counted as much as the thing. A pick that was not the thing was not flagged, since the kinds in `kind.ts` do not know stoves or baskets.
+- **Fix:** `packages/pipeline/src/assets/items.ts`: the noun of the name ranks first, then the noun of the look, then tags, and the game kind only breaks ties; a small ground prop that is the thing may stand in at item size; without any, a plain parcel, flagged as the wrong kind. The model may not choose a picture of a lower rank, and `baseCoverage` names such items.
+- **Check:** `study-f-ramen.test.ts`, "the items".
+- **Rule:** what a thing is comes before what it does in the rules; a stand-in must not be another recognisable thing.
+- **Not covered:** a tag is trusted as a name, so a picture tagged with a part of another thing can still win ("Pearl Clasp" by a book tagged with its clasp). Open-world kinds with their own order (food, tools, materials with steps) keep it.
+
+### #317: noodles drawn as a sandwich although the noodle box ranked first
+
+- **Seen in:** `ramen-run`, round F; area picker
+- **Symptom:** Fresh Noodles is a wrapped sandwich.
+- **Root cause:** after ranking, `ofKind` keeps only pictures of the look's group. `wordsOf` in `kind.ts` strips the content from a holder's name (a Machine Pistol Magazine is not a gun), so "Noodle Box" was a box and no food, and the next food won.
+- **Fix:** a box, bag, crate, parcel or pot of food, drink, money or ammunition keeps the kind of its content.
+- **Check:** `study-f-ramen.test.ts`, "draws the thing the name says, whatever its game kind".
+- **Rule:** a container of something to eat, drink, spend or load is that something to the player.
+
+### #55, #317: a Japanese harbour town of today was no culture to the picker
+
+- **Seen in:** `ramen-run`, round F; area picker
+- **Symptom:** half-timbered houses, and wooden torches for the festival's paper lanterns.
+- **Root cause:** `cultureOf` knew only words of old Japan (samurai, katana). The game says ramen, kimono and paper lanterns. The torch objects took the mechanic's picture whatever their look said.
+- **Fix:** `everyday` in `culture.ts`: a word of everyday Japan in the game's own description and three in all its text. Such a game draws houses, lanterns and clothes, and no castles, shrines, armour or weapons. A torch whose look is a paper lantern is drawn by one; the player dims it while it is off.
+- **Check:** `study-f-ramen.test.ts`, "the place". Of 156 stored specs only this one changes its culture.
+- **Rule:** a country is more than its warriors: detect the everyday words, and close the martial art to them.
+- **Not covered:** the village backdrop still shows the village set; there is no Japanese one.
+
+### #55: one stall stood for two landmarks and again as scenery
+
+- **Seen in:** `ramen-run` (five identical stalls), round F; area picker
+- **Root cause:** landmarks were picked one by one with no memory, and the scenery of a biome is every structure of its set, the landmark's picture included.
+- **Fix:** in `offline.ts` a landmark takes a free picture of its broad kind when its own is taken, and `clearScenery` removes landmark pictures from the biome's scenery while others remain.
+- **Check:** `study-f-ramen.test.ts`, "gives two stalls two pictures and keeps both out of the scenery".
+- **Rule:** a landmark is found by its look, so nothing else near it may look the same.
+- **Not covered:** plain houses may repeat; a world prop taken over from a reference game (`preferWorld`) is not checked.
+
+### #55, #317: a landmark became a sign although the library has a thing of its kind
+
+- **Seen in:** 112 of 643 regional landmarks of the stored games (a market stall on a beach, a well in haunted woods, a throne); area picker
+- **Root cause:** a landmark drew only from its own biome's set, so a stall on a beach had no stall. Art that shared any word came next (a hut for a stall that also said coconuts), then the sign.
+- **Fix:** `widerSights` in `offline.ts` looks through the other plain sets for the same thing, then the same broad kind (`SIGHT_KINDS`), before loosely related art and before the sign, never of another culture or age.
+- **Check:** `study-f-ramen.test.ts`, "a landmark without a picture of its own". Signs fell to 91 of 643; most of the rest are rooms, rings and ledges, which no picture shows.
+- **Rule:** the same kind of thing from another set beats another thing from this one; a sign is the last resort.
+
+### #55: a harbour town without water, piers or boats
+
+- **Seen in:** `ramen-run` (Kettle Harbour, biome `village`, layout `top_town`), round F; area design vocabulary and world generator; partly fixed
+- **Root cause:** a regional game cannot name `harbor`: `OPEN_ADDITIONS` in `packages/design/src/open.ts` lists it as open-world only, so the prompt never offers it. The `top_town` layout lays no waterfront.
+- **Fix:** the picker adds nets, ropes, barrels and anchors to a village, city or beach whose regions are all named for a harbour.
+- **Check:** `study-f-ramen.test.ts`, "puts nets and ropes in a village its name calls a harbour, and no cranes".
+- **Rule:** when a model picks the wrong id, first check that it was offered the right one.
+- **Not covered:** the water itself. Offering `harbor` to regional games changes every regional prompt (recorded hashes) and needs a waterfront in the layout.
 
 ## Round F: proving
 
