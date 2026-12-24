@@ -54,6 +54,7 @@ The rule: a change in `@gen/worldgen` or `@gen/sim` that would alter a stored ga
 | 3 | `GEN_OWN_SPOT` | What a hub or a linear stage places for the player to use (switches, chests, checkpoints, signs, people, spec objects) stands out of reach of every other such thing (#314) | `packages/worldgen/src/side/kit.ts` (`ownSpots`), read by `hub.ts` and `linear.ts` |
 | 3 | `GEN_SHUT_ROOMS` | A hub room that seals (boss, waves, ambush) has a door of its own in every doorway and a hatch over every ladder, open until the fight starts | `packages/worldgen/src/side/hub.ts` (`shutRooms`) |
 | 3 | `GEN_OWN_SHAFT` | The ladder to a hub's roof exit stands on floor with no other ladder shaft beside it | `packages/worldgen/src/side/hub.ts` (`ownShaft`) |
+| 3 | `GEN_PATH_WIDTH` | Open world with a land vehicle: a road or path cut through cliffs or over a pond or river is as wide as the widest vehicle of the game needs, diagonals included. Compile writes it only into a new game, and not when a stage defends an object (version 2 and later change that fight, `GEN_SIEGE`) | `packages/worldgen/src/open/roads.ts` (`widenPaths`) |
 
 `GEN_VERSION` is the newest number. Who writes the field:
 

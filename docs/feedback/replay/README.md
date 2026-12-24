@@ -211,3 +211,17 @@ Run on `4c61a8c` (the picker, one copy of a key item, open secrets, people in si
 ## Round F, proving, stream F (side-view bot, hub rooms, `SIM_BOSS_ROOM`; against stream D's run on `a3a1412`): 55 unchanged, 0 fixed, 0 broken
 
 The change: the side-view bot counts ground before a platform, stays with the foes that shut a room, finishes long climbs and slides, and opens the way to a foe it hunts; hubs from generator version 3 have doors in their sealed rooms; from simulation version 4 a side-view boss with a room wakes when the player enters it. The versions do not touch a stored game. The bot changes can move how it plays one, and no stored verdict or code moved. The result is not kept as a baseline.
+
+## Round F, proving, second batch (`f-proving2-85d7577.tsv`; against the stream's own run on `e6fff53`): 62 lines, 38 unchanged, 16 changed, 1 broken, 7 new
+
+The change: issues #334, #335, #54, #346, #329, #330, #332, #341, #39, #138, #40, #72, #48 and four more rules of simulation version 4 (`SIM_ALTAR_AGAIN`, `SIM_ACTIVATE_FRESH`, `SIM_SWITCH_STAYS`, `SIM_DEFEAT_LEFT`). The earlier run did not yet hold the work of the other two streams, so the one broken line comes from there.
+
+| Lines | Before | After | Why |
+|---|---|---|---|
+| 13 lines of stored crime cities (`make_gta` 5, the neon courier city 2, the gang city, the harbour city, `cannery-row` 2, `ringside-couriers` 2) and `dry-gulch` | FAIL | FAIL, plus `open.law_foe` | The new check of #332: a story mission sends the player to beat a member of the law. A true finding in each; a known condition of a stored game (`STORED_SETTLES`), settled by an edit or a republish check. |
+| the frozen island, `make_minecraft` #3, `cannery-row` seed 735423814 | FAIL | FAIL, plus `open.ending_overridden` | The new check of #40: the finale names the ending although a choice decides it. Known condition, settled the same way. |
+| `museum-night`, seed 1025527966 | PASS | FAIL, `choice.option_no_end` | Not from this stream: the check of #306 (Promises), merged from the round's branch between the two runs. `reverify` settles it (`REGIONAL_STORED_SETTLES`) and the game passes. |
+| `engine-nine`, `palm-castaway` (new bundles) | | FAIL, `open.law_foe`, `open.ending_overridden` | The faults of #332 and #40 as stored. `reverify` of each bundle passes with no error left. |
+| `derelict-nine`, `rooftop-post`, `white-cell`, `savanna-lens`, `ramen-run` (new bundles) | | PASS | |
+
+No line that passed fails because of this stream's work. The open-world acceptance run passes 2 of 2 as stored and 2 of 2 with `GEN_ACCEPT_SIM=4`.
