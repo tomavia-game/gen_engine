@@ -185,6 +185,15 @@ export interface Telegraph {
   t: number;
 }
 
+export interface GuardSight {
+  dir: number;
+  half: number;
+  range: number;
+  near: number;
+  alert: boolean;
+  rays: number[];
+}
+
 export interface EntityView {
   id: number;
   kind: EntityKind;
@@ -227,6 +236,7 @@ export interface EntityView {
    * height to draw at; `level` is what the rules use (who can reach and see whom).
    */
   level?: number;
+  sight?: GuardSight;
 }
 
 /** Where the player should go for an objective. */

@@ -41,6 +41,7 @@ export { livingSpec } from "./living";
 export { directionHits, directionMessage, hasDirections, playedSeeds, type DirectionHit } from "./directions";
 export { finaleEarly, finaleUse, type FinaleUse } from "./finale";
 export { mechanicPromiseHits, mechanicMessage, sourcesOf, sourceLine, givenBy, presentEnemyKinds, placedEnemyKinds, type MechanicHit, type MechanicKind, type Source } from "./mechanics";
+export { isStealthGame, guardedWay, type GuardedWay } from "./stealth";
 export { refSites, type RefSite, type RefKind } from "./refs";
 export { buildModel, type Model } from "./solver/model";
 export { search, trace, type SearchResult, type Union } from "./solver/search";

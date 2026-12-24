@@ -1,0 +1,123 @@
+{
+ "job": "cul_jpn_young_man",
+ "group": "cul_jpn_people",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_jpn_young_man",
+   "kind": "character",
+   "name": "Young Man in a Red Headband",
+   "tags": [
+    "young",
+    "man",
+    "red",
+    "headband",
+    "npc",
+    "chibi",
+    "japan",
+    "japanese",
+    "ragged",
+    "bandit",
+    "humanoid",
+    "black",
+    "grey",
+    "brown",
+    "lean"
+   ],
+   "desc": "NPC: a lean young man of old Japan with messy black hair, a red headband, a torn brown jacket over grey trousers and a short sheathed sword at his belt.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle",
+    "autumn_woods",
+    "mountain"
+   ],
+   "file": "character/npc_jpn_young_man.webp",
+   "w": 1179,
+   "h": 322,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 176,
+      "h": 320,
+      "px": 98,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 178,
+      "y": 3,
+      "w": 180,
+      "h": 319,
+      "px": 100,
+      "py": 319
+     },
+     {
+      "x": 360,
+      "y": 6,
+      "w": 192,
+      "h": 316,
+      "px": 106,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 554,
+      "y": 41,
+      "w": 187,
+      "h": 281,
+      "px": 92,
+      "py": 281
+     }
+    ],
+    "cast": [
+     {
+      "x": 743,
+      "y": 0,
+      "w": 206,
+      "h": 322,
+      "px": 100,
+      "py": 322
+     }
+    ],
+    "hurt": [
+     {
+      "x": 951,
+      "y": 7,
+      "w": 228,
+      "h": 315,
+      "px": 162,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.931,
+   "colors": [
+    "#291709",
+    "#45372b",
+    "#895536",
+    "#f3bb88",
+    "#877564"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_young_man#0",
+    "batch": "cul_jpn_people"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:03:40.471Z"
+}

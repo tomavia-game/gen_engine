@@ -1,0 +1,583 @@
+{
+ "job": "cul_jpn_ground",
+ "group": "cul_jpn_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_jpn_azalea_bush",
+   "kind": "prop",
+   "name": "Azalea Bush",
+   "tags": [
+    "azalea",
+    "bush",
+    "japan",
+    "japanese",
+    "foliage",
+    "village",
+    "pink",
+    "round",
+    "clipped"
+   ],
+   "desc": "A round clipped azalea bush with pink flowers.",
+   "biomes": [
+    "temple",
+    "village",
+    "autumn_woods",
+    "mountain",
+    "forest"
+   ],
+   "file": "prop/prop_jpn_azalea_bush.webp",
+   "w": 417,
+   "h": 289,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 417,
+      "h": 289,
+      "px": 209,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 54,
+   "hueShare": 0.592,
+   "colors": [
+    "#48470a",
+    "#686714",
+    "#f5959a",
+    "#988717",
+    "#e8757a"
+   ],
+   "roles": [
+    "bush",
+    "foliage",
+    "azalea",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_ground#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_maple_sapling",
+   "kind": "prop",
+   "name": "Maple Sapling",
+   "tags": [
+    "maple",
+    "sapling",
+    "japan",
+    "japanese",
+    "bush",
+    "foliage",
+    "village",
+    "red",
+    "young",
+    "bright"
+   ],
+   "desc": "A small young maple bush with bright red leaves.",
+   "biomes": [
+    "temple",
+    "village",
+    "autumn_woods",
+    "mountain",
+    "forest"
+   ],
+   "file": "prop/prop_jpn_maple_sapling.webp",
+   "w": 397,
+   "h": 312,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 397,
+      "h": 312,
+      "px": 199,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 1.4,
+   "facing": "front",
+   "hue": 11,
+   "hueShare": 1,
+   "colors": [
+    "#982617",
+    "#e95627",
+    "#c8361a",
+    "#68180c",
+    "#874a23"
+   ],
+   "roles": [
+    "bush",
+    "foliage",
+    "maple",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_ground#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_garden_rocks",
+   "kind": "prop",
+   "name": "Garden Rocks",
+   "tags": [
+    "garden",
+    "rocks",
+    "japan",
+    "japanese",
+    "rock",
+    "village",
+    "stones",
+    "grey",
+    "mossy",
+    "different"
+   ],
+   "desc": "Three mossy grey garden rocks of different heights.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle",
+    "autumn_woods",
+    "mountain",
+    "forest"
+   ],
+   "file": "prop/prop_jpn_garden_rocks.webp",
+   "w": 424,
+   "h": 309,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 424,
+      "h": 309,
+      "px": 212,
+      "py": 309
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 45,
+   "hueShare": 0.947,
+   "colors": [
+    "#766849",
+    "#978868",
+    "#b9a686",
+    "#595517",
+    "#867918"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "rock",
+    "stones",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_ground#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_maple_leaf_drift",
+   "kind": "prop",
+   "name": "Maple Leaf Drift",
+   "tags": [
+    "maple",
+    "leaf",
+    "drift",
+    "japan",
+    "japanese",
+    "small",
+    "detail",
+    "village",
+    "leaves",
+    "red",
+    "gold",
+    "low",
+    "scattered",
+    "heap",
+    "fallen"
+   ],
+   "desc": "A low scattered heap of fallen red and gold maple leaves.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle",
+    "autumn_woods",
+    "mountain",
+    "forest"
+   ],
+   "file": "prop/prop_jpn_maple_leaf_drift.webp",
+   "w": 448,
+   "h": 200,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 200,
+      "px": 224,
+      "py": 200
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "front",
+   "hue": 11,
+   "hueShare": 0.745,
+   "colors": [
+    "#c83828",
+    "#f5a936",
+    "#972719",
+    "#69180a",
+    "#e78a16"
+   ],
+   "roles": [
+    "small",
+    "detail",
+    "leaves",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_ground#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_straw_rice_bales",
+   "kind": "prop",
+   "name": "Straw Rice Bales",
+   "tags": [
+    "straw",
+    "rice",
+    "bales",
+    "japan",
+    "japanese",
+    "container",
+    "village",
+    "round",
+    "tied"
+   ],
+   "desc": "Three round straw rice bales tied with rope and stacked in a small pile.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_straw_rice_bales.webp",
+   "w": 411,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 411,
+      "h": 326,
+      "px": 206,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 1,
+   "colors": [
+    "#c78938",
+    "#a56b25",
+    "#e5aa57",
+    "#784915",
+    "#f5c578"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "container",
+    "rice",
+    "bales",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_ground#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_straw_wrapped_barrels",
+   "kind": "prop",
+   "name": "Straw-Wrapped Barrels",
+   "tags": [
+    "straw",
+    "wrapped",
+    "barrels",
+    "japan",
+    "japanese",
+    "container",
+    "castle",
+    "wooden",
+    "woven"
+   ],
+   "desc": "Two wooden barrels wrapped in woven straw and rope, plain and unmarked.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_straw_wrapped_barrels.webp",
+   "w": 448,
+   "h": 264,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 264,
+      "px": 224,
+      "py": 264
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 1,
+   "colors": [
+    "#b77837",
+    "#784619",
+    "#d59849",
+    "#eab568",
+    "#492609"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "container",
+    "barrels",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_ground#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_bucket_and_ladle",
+   "kind": "prop",
+   "name": "Bucket And Ladle",
+   "tags": [
+    "bucket",
+    "ladle",
+    "japan",
+    "japanese",
+    "small",
+    "detail",
+    "village",
+    "wooden",
+    "water",
+    "bamboo"
+   ],
+   "desc": "A small wooden water bucket with a bamboo ladle resting on it.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_bucket_and_ladle.webp",
+   "w": 333,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 333,
+      "h": 320,
+      "px": 167,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.982,
+   "colors": [
+    "#b97635",
+    "#965b26",
+    "#48260a",
+    "#d69749",
+    "#f6c678"
+   ],
+   "roles": [
+    "small",
+    "detail",
+    "bucket",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_ground#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_stone_garden_lantern",
+   "kind": "prop",
+   "name": "Stone Garden Lantern",
+   "tags": [
+    "stone",
+    "garden",
+    "lantern",
+    "japan",
+    "japanese",
+    "light",
+    "village",
+    "grey",
+    "glowing",
+    "wide"
+   ],
+   "desc": "A grey stone garden lantern with a wide curved cap and a warm light glowing inside.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle",
+    "autumn_woods",
+    "mountain",
+    "forest"
+   ],
+   "file": "prop/prop_jpn_stone_garden_lantern.webp",
+   "w": 328,
+   "h": 333,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 328,
+      "h": 333,
+      "px": 164,
+      "py": 333
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.984,
+   "colors": [
+    "#b59b78",
+    "#786649",
+    "#cab596",
+    "#967b58",
+    "#594429"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "roles": [
+    "light",
+    "lantern",
+    "stone",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_ground#0",
+    "batch": "cul_jpn_props"
+   }
+  },
+  {
+   "id": "prop_jpn_paper_floor_lantern",
+   "kind": "prop",
+   "name": "Paper Floor Lantern",
+   "tags": [
+    "paper",
+    "floor",
+    "lantern",
+    "japan",
+    "japanese",
+    "light",
+    "castle",
+    "white",
+    "black",
+    "glowing",
+    "square"
+   ],
+   "desc": "A square floor lantern of white paper in a black wooden frame glowing softly.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_jpn_paper_floor_lantern.webp",
+   "w": 257,
+   "h": 305,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 257,
+      "h": 305,
+      "px": 129,
+      "py": 305
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.988,
+   "colors": [
+    "#fcd898",
+    "#664b33",
+    "#3a2817",
+    "#f6b868",
+    "#fef1bb"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "roles": [
+    "light",
+    "lantern",
+    "paper",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_ground#0",
+    "batch": "cul_jpn_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:03:19.661Z"
+}

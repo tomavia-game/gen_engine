@@ -8,7 +8,7 @@ import type { Job } from "@gen/spec";
 import { api, ApiError } from "../../lib/api";
 import { getJobEntry, rememberGame, saveJobEntry, setActiveJob, type JobEntry } from "../../lib/creator";
 import { jobModel } from "../../lib/models";
-import { isRefusal, opensGameItself, screenFor } from "../../lib/progress";
+import { isRefusal, opensGameItself, pollNotice, screenFor } from "../../lib/progress";
 import { carryControls } from "../../lib/controls";
 import { carryAnswers, startRequest } from "../../lib/sheet";
 import { Failure } from "./Failure";
@@ -146,7 +146,7 @@ export function JobFlow({ id }: { id: string }) {
     return (
       <div className={styles.loading} role="status">
         <span className="spinner" aria-hidden="true" />
-        {error ? `${error.message} Retrying…` : "Opening the workshop…"}
+        {error ? pollNotice(error, false) : "Opening the workshop…"}
       </div>
     );
   }
@@ -174,7 +174,7 @@ export function JobFlow({ id }: { id: string }) {
   const startedAt = entry?.startedAt ?? job.createdAt;
   return (
     <>
-      <Progress job={job} reveal={reveal} startedAt={startedAt} pollError={error?.message} />
+      <Progress job={job} reveal={reveal} startedAt={startedAt} pollError={error} />
       {job.status === "needs_shots" ? <ShotTaker job={job} onUploaded={onShotsUploaded} /> : null}
       {job.status === "done" && job.gameId ? (
         <div className={styles.ready} role="status">

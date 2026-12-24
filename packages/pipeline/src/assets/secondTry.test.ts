@@ -13,7 +13,7 @@ import { REGIONAL_DEADLINE_MS } from "../run";
 import { Deadline } from "../util/clock";
 import { RefusalError, TimeoutError } from "../util/retry";
 import { FakeModels, VirtualClock, fakeHost, fakePng } from "../testing/fake";
-import { libraryManifest } from "../testing/stateArt";
+import { beforeCultureArt } from "../testing/stateArt";
 import { actOnPlan, planReport } from "../visuals/act";
 import { AssetJob, IMAGE_CALLS_AT_ONCE } from "./resolve";
 import { endedUnanswered } from "./secondTry";
@@ -66,7 +66,7 @@ async function play(c: Case) {
   const deadline = new Deadline(clock, c.deadlineMs ?? 600_000);
   const models = new FakeModels(spec, clock, meter);
   models.image = createModels({ env: {}, meter, clock, canRetry: () => deadline.has(25_000), warn: () => {} }).image;
-  const { host } = fakeHost({ manifest: libraryManifest, env: { MAX_IMAGES_PER_GAME: String(c.cap), MAX_USD_PER_GAME: c.usd ?? "5" } });
+  const { host } = fakeHost({ manifest: beforeCultureArt, env: { MAX_IMAGES_PER_GAME: String(c.cap), MAX_USD_PER_GAME: c.usd ?? "5" } });
   const logs: string[] = [];
   const run = {
     host, models, meter, clock, deadline, prompt: "a test game", gameId: "g", seed: 7,

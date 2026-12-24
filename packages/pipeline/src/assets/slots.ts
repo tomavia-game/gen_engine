@@ -4,9 +4,10 @@
  * slots (terrain, caps, platforms, backdrops, decor, landmarks, generic object
  * looks) from `listSlots(buildWorld(spec))` in @gen/worldgen.
  */
+import { cultureOf, type Culture } from "./culture";
 import { onStation } from "./setting";
 import { slot, type AssetKind, type BossAttack, type GameSpec } from "@gen/spec";
-import { pronounSex, titleWords } from "./figure";
+import { figureOf, pronounSex, titleWords } from "./figure";
 import { buildWorld, listSlots } from "@gen/worldgen";
 import { creatureShot, headNouns, weaponShot } from "./shots";
 import { onScreen } from "./onscreen";
@@ -56,6 +57,8 @@ export interface SlotNeed {
   fit?: boolean;
   /** The game's period (#89, `eraOf`): plainly present-day art is ranked down, art with the role `period` up. */
   era?: "period";
+  culture?: Culture;
+  animal?: string;
   /**
    * Entity slots: the thing's own name, read by the kind check (kind.ts) and never searched. Named characters
    * give only the titles in their name ("Mrs.", "Dr."): "Wren Pike" is not a bird.
@@ -118,6 +121,11 @@ export const THEME_RULES: ThemeRule[] = [
   { from: ARID_FROM, words: ARID, to: "desert" },
 ];
 
+const CULTURE_ART: Record<Culture, { from: string[]; to: string }> = {
+  egyptian: { from: ["temple", "ruins", "castle", "library", "city", "downtown", "suburbs", "village", "farm", "meadow"], to: "desert" },
+  east_asian: { from: ["village", "castle", "library", "city", "downtown", "suburbs", "ruins"], to: "temple" },
+};
+
 /** Whether an open world's own title or tagline sets it in a desert (its street districts then draw the desert's road, walls and roofs first). */
 export function aridWorld(spec: GameSpec): boolean {
   return ARID.test(`${spec.meta.title} ${spec.meta.tagline}`.toLowerCase());
@@ -134,6 +142,8 @@ export function themeArtBiome(spec: GameSpec, biome: string): string | undefined
   if (!spec.open && HALLS.includes(biome) && kitchenGame(spec, biome)) return PLAYFUL.test(`${spec.meta.tone} ${spec.meta.tagline}`.toLowerCase()) ? "candyland" : "village";
   // Aboard a station every street is a deck (#146), in open worlds and regional games alike.
   if (STATION_STREETS.includes(biome) && onStation(spec)) return "space_station";
+  const culture = cultureOf(spec);
+  if (culture && CULTURE_ART[culture].from.includes(biome)) return CULTURE_ART[culture].to;
   for (const r of THEME_RULES) {
     if (!r.from.includes(biome) || (r.regional && spec.open)) continue;
     const words = (r.all
@@ -229,7 +239,7 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
     }
   }
   for (const n of spec.npcs) {
-    out.push({ key: slot.npc(n.id), kind: "character", text: `${n.look.tags} ${n.role}`, look: n.look.tags, group: "npc", biome: firstBiome((r) => r.id === n.region), prefer: n.shop.length ? ["merchant", "npc"] : ["npc"], world: false, genPriority: 0, ...cast(n.name, sexOf(n.name, strings(n.bible))) });
+    out.push({ key: slot.npc(n.id), kind: "character", text: `${n.look.tags} ${n.role}`, look: n.look.tags, ...(!n.shop.length && plainAnimal(n.look.tags) ? { animal: plainAnimal(n.look.tags) } : {}), group: "npc", biome: firstBiome((r) => r.id === n.region), prefer: n.shop.length ? ["merchant", "npc"] : ["npc"], world: false, genPriority: 0, ...cast(n.name, sexOf(n.name, strings(n.bible))) });
     out.push({ key: slot.portrait(n.id), kind: "character", text: n.look.tags, prefer: [], world: false, genPriority: 0, sameAs: slot.npc(n.id) });
   }
   for (const i of spec.items) out.push({ key: slot.item(i.id), kind: "item", text: `${i.name} ${i.look.tags}`, prefer: [i.kind], world: false, genPriority: 0, group: "item", name: i.name });
@@ -250,6 +260,13 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
   }
   followBoss(spec, out);
   return dedupe(out);
+}
+
+const DRESSED = /\b(wear\w*|dressed|apron|robes?|coat|jacket|tunic|hat|cap|helmet|armou?r|vest|waistcoat|dress|gown|boots?|gloves?|glasses|spectacles|monocle|satchel|sword|staff|walking stick|cane|pole|cloak|shawl|veil|hood\w*|backpack|blanket|trader|holding|winged|brass|metal|clockwork|robot|mechanical|upright|anthropomorphic)\b/;
+
+function plainAnimal(look: string): string | undefined {
+  const species = figureOf(look).species;
+  return species && species !== "human" && !DRESSED.test(look.toLowerCase()) ? species : undefined;
 }
 
 /** Every string in a value, depth first. */
@@ -305,6 +322,13 @@ export const PLACE_TEXT: Record<string, string> = {
   workshop: "workshop workbench tools anvil forge",
 };
 
+export function landmarkNeeds(spec: GameSpec): SlotNeed[] {
+  return spec.regions.flatMap((r) => r.landmarks.map((l): SlotNeed => {
+    const thing = headNouns(l.name);
+    return { key: slot.landmark(l.id), kind: "prop", text: `${l.name} ${l.tags}`, biome: r.biome, prefer: ["structure", "building"], world: true, genPriority: 0, ...(thing.length ? { thing, named: l.name } : {}) };
+  }));
+}
+
 export function worldSlotNeeds(spec: GameSpec): { needs: SlotNeed[]; error?: string } {
   let keys: string[];
   try {
@@ -312,7 +336,7 @@ export function worldSlotNeeds(spec: GameSpec): { needs: SlotNeed[]; error?: str
   } catch (err) {
     return { needs: [], error: String((err as Error).message).slice(0, 200) };
   }
-  const landmarks = new Map(spec.regions.flatMap((r) => r.landmarks.map((l) => [l.id, { l, biome: r.biome }] as const)));
+  const landmarks = new Map(landmarkNeeds(spec).map((n) => [n.key, n]));
   const needs: SlotNeed[] = [];
   for (const key of keys) {
     const [head, a = "", b = ""] = key.split(":");
@@ -339,11 +363,11 @@ export function worldSlotNeeds(spec: GameSpec): { needs: SlotNeed[]; error?: str
         w({ kind: "prop", text: a.replace(/_/g, " "), biome: b, role: a });
         break;
       case "landmark": {
-        const hit = landmarks.get(a);
+        const hit = landmarks.get(key);
         // A named sight is drawn by the thing its name says when the library has one ("Long Table", "Front Desk"),
         // else the place's own structures (#59: a hotel's front desk, safe and fireplace were all battlement walls).
-        const thing = hit ? headNouns(hit.l.name) : [];
-        w({ kind: "prop", text: hit ? `${hit.l.name} ${hit.l.tags}` : a.replace(/_/g, " "), biome: hit?.biome, prefer: ["structure", "building"], ...(thing.length ? { thing, named: hit!.l.name } : {}) });
+        if (hit) needs.push(hit);
+        else w({ kind: "prop", text: a.replace(/_/g, " "), prefer: ["structure", "building"] });
         break;
       }
       default:

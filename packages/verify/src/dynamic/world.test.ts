@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseSpec, PROPERTY, type GameSpec, type Issue } from "@gen/spec";
+import { GEN_PEOPLE_SEEN, parseSpec, PROPERTY, type GameSpec, type Issue } from "@gen/spec";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkWorld } from "@gen/worldgen";
 import { CODES } from "../codes";
@@ -47,6 +47,29 @@ function beaconGate(n: number): GameSpec {
   s.objects[0]!.gate = { kind: "items", ref: "beacon_key", n };
   return s;
 }
+
+describe("world stage: people the player must find (#316)", () => {
+  const ronin = () => parseSpec((JSON.parse(readFileSync(join(examples, "../../../docs/study/2026-12-23/bundles/ronin-bridge.json"), "utf8")) as { spec: unknown }).spec);
+  const hiddenIn = (world: ReturnType<typeof buildWorld>, gen?: number) => {
+    const s = ronin();
+    if (gen) s.meta.gen = gen;
+    return note(checkWorldCounts(s, world, { fix: false }).issues).filter((i) => i.code === "world.person_hidden");
+  };
+
+  it("is an error for a game of generator version 3 and silent for a stored one", () => {
+    const published = buildWorld(ronin());
+    const found = hiddenIn(published, GEN_PEOPLE_SEEN);
+    for (const name of ["Fumi", "Tomoe", "Jiro"]) expect(found.some((i) => i.message.includes(name)), name).toBe(true);
+    expect(found.every((i) => i.severity === "error")).toBe(true);
+    expect(hiddenIn(published)).toEqual([]);
+  });
+
+  it("finds nobody hidden in the same game built at version 3", () => {
+    const s = ronin();
+    s.meta.gen = GEN_PEOPLE_SEEN;
+    expect(hiddenIn(buildWorld(s), GEN_PEOPLE_SEEN)).toEqual([]);
+  });
+});
 
 describe("world stage: count logic on controlled specs", () => {
   it("too few copies for a gate: a small shortfall is lowered, a large one is an error (and static agrees)", () => {
@@ -269,6 +292,17 @@ describe("world stage: count logic on controlled specs", () => {
     const sparse = codes(r.issues, "world.sparse_region");
     expect(sparse.map((i) => [i.path, i.severity]), describeIssues(r.issues)).toEqual([[`regions[${s.regions.findIndex((x) => x.id === "marsh_road")}]`, "warn"]]);
     expect(sparse[0]!.message).toMatch(/marsh_road holds 1 enemy in \d+ walkable tiles/);
+  });
+
+  it("a key item lying twice and an item sealed from an unarmed hero are warnings on a stored game, errors at version 3 (#307, #299)", () => {
+    for (const [slug, code] of [["museum-night", "world.item_doubled"], ["pharaoh-tiles", "world.item_sealed"]] as const) {
+      const bundle = join(dirname(fileURLToPath(import.meta.url)), "../../../../docs/study/2026-12-23/bundles", `${slug}.json`);
+      const s = parseSpec(JSON.parse(readFileSync(bundle, "utf8")).spec);
+      const world = buildWorld(s);
+      const severity = (gen?: number) => new Set(codes(note(checkWorldCounts({ ...s, meta: { ...s.meta, gen } }, world, { fix: false }).issues), code).map((i) => i.severity));
+      expect(severity(), slug).toEqual(new Set(["warn"]));
+      expect(severity(3), slug).toEqual(new Set(["error"]));
+    }
   });
 
   it("covers every world code", () => {

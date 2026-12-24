@@ -12,7 +12,7 @@ The browser player. `GamePlayer` takes a spec, resolved assets and balance multi
 | Folder | Holds |
 |---|---|
 | `src/player/` | Shell and loop (`controller.ts`, `loop.ts` fixed step with interpolation), HUD store, screenshots |
-| `src/render2d/` | PixiJS renderer: terrain contours and surfaces, sky and parallax, lighting, entities, telegraphs, particles, weather, post-process treatments, decor planning |
+| `src/render2d/` | PixiJS renderer: terrain contours and surfaces, sky and parallax, lighting, entities, telegraphs, a guard's view on the floor (`sight.ts`; `EntityView.sight`, amber when calm, red when it has noticed you; the 3D renderer's twin is `src/render3d/sight.ts`, the shared shape `src/presentation/sight.ts`), particles, weather, post-process treatments, decor planning |
 | `src/assets/` | Slot resolution, texture loading, hue recolouring, placeholders, biome fallbacks |
 | `src/ui/` | HUD, menus, dialogue, touch controls, six themes |
 | `src/input/` | Keyboard and mouse, gamepad, touch stick, bindings |
@@ -20,7 +20,7 @@ The browser player. `GamePlayer` takes a spec, resolved assets and balance multi
 
 Regional drawing details that keep what is seen and what the sim does in step:
 
-- **Natural walls** (`render2d/terrain/walls.ts`, `naturalWallMask`): in an outdoor top-view area every solid cell is drawn as wall mass (planted, or shaded near a set piece) except a set piece's own footprint, so a tree-line cell next to a landmark or bridge never reads as grass the hero stops against.
+- **Natural walls** (`render2d/terrain/walls.ts`, `naturalWallMask`): in an outdoor top-view area every solid cell is drawn as wall mass (planted, or shaded near a set piece) except a set piece's own footprint, so a tree-line cell next to a landmark or bridge never reads as grass the hero stops against. Its outer edge is shaded by `terrain/rim.ts`: filled bands of the mass's own cells, never wide strokes, so a one-tile clump keeps its shade to itself (#305).
 - **Scenery over the hero** (`render2d/cover.ts`, #209): in a regional top-view area, planted boundary sprites, hedges and mid decor that sort in front of the player, a hostile on screen or a boss and cover a share of its drawn box ease to alpha 0.38 while they cover it and back after (a 2-tile bucket index, so only nearby sprites are tested; the first frame of an area is set outright). The player's ghost is shown only while something hides them, dark ink over bright cover and pale over dark, stronger behind wall strips (which are not faded). Harness `off=cover` switches it off. Proof: `scripts/cover-shots.mjs`, `docs/feedback/streams/b-visuals/cover/`.
 - **No false loot** (`readsAsLoot` in `render2d/decorPlan.ts`, also used by `render3d/decor.ts`): container decor on walkable ground in a regional top-view area is left out, since it would look like a breakable that never breaks.
 - **Room pieces** (`assets/slots.ts`, `slotEntry`): a `prop:<biome>:<category>:<place>` slot a bundle does not resolve draws its category's slot, so games built before room pieces look as they did.
@@ -185,7 +185,7 @@ situation tests are `situations.test.ts`.
 - `player/controls.ts` `PlayerControls`: the game's layer (`spec.controls`, fitted) and the
   player's (localStorage `gx.controls:<saveKey>`, fitted on load against the game's; the
   player's clashing entries are dropped, never the game's). It implements `ControlsChoice`
-  (`HudProps.controls`); `saveAsGame` exists only with `GamePlayerProps.onSaveControls`.
+  (`HudProps.controls`); `saveAsGame` exists only with `GamePlayerProps.onSaveControls`. `GamePlayerProps.onStart` is called once, when the run leaves the title screen: a page closes there whatever it laid over the player.
   `PlayerController.controlsSummary()` says which actions were rebound, without keys.
 
 ### Audio

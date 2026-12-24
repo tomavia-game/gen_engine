@@ -2023,3 +2023,119 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/sim/src/guide/guide.test.ts` ("a side quest's delivery names where to get the item until it is held"); `packages/verify/src/side-fetch.test.ts` (the stored game; the main quest and the guide as before).
 - **Rule:** a tracker line names something the player can do now.
 - **Not covered:** main quests, whose guide line already says it under the stage; open worlds, whose bots read mission lines; a side delivery of several with some already held.
+
+## Round F: world
+
+### #298, #317: ancient Egypt drawn as an East Asian temple, feudal Japan as a European market town
+
+- **Seen in:** `pharaoh-tiles`, `ronin-bridge` (`docs/study/2026-12-23/`).
+- **Symptom:** pagodas and red lanterns inside the Great Pyramid, a samurai as the Egyptian apprentice, a shopkeeper in an apron as the cat Miu; half-timbered houses, a manor for the torii shrine and a carved pumpkin for the Stone Lantern in Kaede Village.
+- **Root cause:** nothing in the picker knew a culture. The `temple` set is East Asian and no theme rule sent Egypt elsewhere; "castle" and "feudal" made Japan `medieval`; characters were searched among `character` art only, so an animal could not be an animal.
+- **Fix:** `packages/pipeline/src/assets/culture.ts` (a game's culture, a picture's origin, and the filter used by `rankPool`), `CULTURE_ART` and `plainAnimal` in `slots.ts`; the creator's line `thinArtNote`. The art itself: 124 pictures with the role `egyptian` or `east_asian` (`packages/assets/src/taxonomy/cultures.ts`), closed to games of no culture by `ofSetting`; the title card's hero is matched in the game's culture too (`resolve.ts`).
+- **Check:** `packages/pipeline/src/assets/study-f-culture.test.ts` and `study-f-art.test.ts`, on the stored specs; `titlehero.test.ts` for the card. Of 159 stored and fixture games resolved before and after the art, only these two changed.
+- **Rule:** a picture of another culture is chosen only when no neutral or fitting one exists, and where a picture belongs is decided in one file.
+- **Not covered:** Egypt still walks on the plain desert floor and wall textures, a pickup object is the wooden one in both games, and Japan keeps the `temple` backdrops. The two stored games keep the pictures they were published with until they are made again.
+
+### #55: a katana lord drawn as a Wild West gunslinger
+
+- **Seen in:** `ronin-bridge`, `boss:kuroda`.
+- **Symptom:** the bandit lord in black armour with a katana was a man in a red duster with two revolvers.
+- **Root cause:** the guard against another setting's art, `refineForOpenWorld`, returned at once for a game without `spec.open`, so "bandit", "lord" and "grey beard" decided alone.
+- **Fix:** the culture filter above; and for a regional game whose words name its age, `otherAges` (`setting.ts`) as the `avoid` list of the hero, named characters, enemies and bosses.
+- **Check:** `study-f-culture.test.ts` ("draws the bandit lord without guns or the Wild West", "ranks other ages down once the game's words name its own").
+- **Rule:** a guard on what art fits a game's setting holds for every kind of game, not only the kind it was found in.
+
+### #309: a swan fountain drawn as a gazebo, a rope line as a nightclub
+
+- **Seen in:** `museum-night`, eight of eleven landmarks.
+- **Symptom:** landmarks were buildings that have nothing to do with their names, and no report said so.
+- **Root cause:** the named thing was looked for only in the region's own set (the guard of #59 and #231), then any structure of the biome was taken; `unnamedSight` knew the pick was wrong and only reordered; the visual plan left landmarks out. The alternates, which the browser draws by position, were any structure too.
+- **Fix:** `sightCandidates` and `isThing` in `offline.ts`: another plain set (never a `sign`), then a picture of the same kind (a plain building for a building, a jetty for a pier, a gate for a door, a cave mouth for a den in a cave; the words are the table in `sights.ts`), then the top pick alone if it shares a word with the look, then the place's own sign. In a game with a culture a building takes that culture's own building first. `baseCoverage` lists a landmark that is not its name as `poor`.
+- **Check:** `study-f-culture.test.ts` ("landmarks"); `study-f-landmarks.test.ts` holds the stored landmarks a plain sign must not replace; the cases of #59 and #231 in `study-a-world.test.ts` and `study-c.test.ts` still hold.
+- **Rule:** when the picker knows its pick is not the thing, it draws a picture of the same kind, or a plain marker, and says so.
+
+### #307: every key card and the stolen painting lay in two places (with #261)
+
+- **Seen in:** The Lantern Girl (`docs/study/2026-12-23/bundles/museum-night.json`); also `sunken-library` (#261) and the Jackal Key of `pharaoh-tiles`; area world generation
+- **Symptom:** each key card lies in the chest the story names and in a second, generated chest; the painting also sits in a chest outside the vault, so the heist can skip the vault.
+- **Root cause:** a region's `treasure` beat always builds a chest for its item, and nothing asks whether a written object already holds it. The written Gold Key Card stood behind the door it opens, so only the generated copy made that game winnable and the double hid the fault.
+- **Fix:** `keepOneCopy` (`packages/worldgen/src/single.ts`), from generator version 3 (`GEN_ONE_COPY`), top-view regional games. The world check's own search, played without the item, says which copies are reached before the gate. The written one stays when it is; otherwise it moves to the generated chest's place, and gives way to it when it has a gate of its own, for example one that waits on a plate no block reaches (a compiled hotel mystery was won only through the double: `compile/hotel-w4-c.test.ts`).
+- **Check:** `world.item_doubled` (`packages/verify/src/placement.ts`; `placement.test.ts`), `packages/worldgen/src/single.test.ts`. Stored games get a warning and build as before.
+- **Rule:** what a game needs once lies in one place, and that place is reached before the gate it opens.
+- **Not covered:** on the study's seed the version 3 build is not won by the bots: they solve the statue puzzle, then die six times in the spike room on the only way to the card (the stored build loses four lives there and gets through). With that room's spikes removed the same build is won, so the placement is sound and the room is too hard for them.
+
+### #299: a Golden Scarab sealed behind blocks an unarmed hero cannot break
+
+- **Seen in:** The Scribe and the Sun (`docs/study/2026-12-23/bundles/pharaoh-tiles.json`), the scarab at 56,39 in the first region; area world generation
+- **Symptom:** a quest item lies inside a square of blocks; the hero's reed pen is no weapon and nothing in the game breaks them.
+- **Root cause:** `hideTrail` (`top/overworld.ts`) and the secret side rooms (`top/dungeon.ts`) sealed every secret with `Tile.Breakable` whatever the hero holds, and the world check walks through breakable tiles. Spare scarabs elsewhere kept the count right, so no count check spoke. The guide (`acquire` in `packages/sim/src/guide/plan.ts`) then took the nearest loose copy by straight distance, without asking whether the player can get to it, and before any chest.
+- **Fix:** `opensSecrets` (`packages/worldgen/src/breaking.ts`), from generator version 3 (`GEN_OPEN_SECRETS`): a hero whose starting kit breaks nothing gets a passable screen of bushes or hangings. For worlds that hold a sealed copy, from simulation version 4 (`SIM_GUIDE_REACH`): `Planner.copies` drops the copies this hero cannot reach now (`guide/reach.ts`; blocks are walls unless `playerBreaks` in `combat/weapons.ts` says a weapon in hand breaks them), so the guide names the nearest chest instead.
+- **Check:** `world.item_sealed` (`packages/verify/src/placement.ts`; `placement.test.ts`), `packages/worldgen/src/single.test.ts`; for the guide `packages/sim/src/guide/reach.test.ts` (which also fires every weapon kind at a block and compares it with `playerBreaks`) and the stored Sand Gate in `packages/verify/src/guide-stored.test.ts`.
+- **Rule:** a barrier is only a secret for a hero who can open it; reach is asked for this hero, not for heroes in general. The guide marks only what the player can get to now.
+
+### #316: people the player must find were drawn behind houses, stalls and a brazier
+
+- **Seen in:** `ronin-bridge` (Red Maple Pass), round F, seed 1356509552; area worldgen, regional top view
+- **Symptom:** Fumi, Tomoe the smith and Jiro could not be seen; only the "Talk to" prompt gave them away. The check finds Elder Sato covered as well.
+- **Root cause:** nothing in the generator compared a person's place with the pictures around it. A house south of its street has its door on the north edge, and its picture is anchored at the south edge and drawn upward over the door and the person before it. A landmark's picture was drawn over the lot's own house, a shop's stall about a tile from the shopkeeper, and a checkpoint's second brazier on the tile later given to Jiro.
+- **Fix:** generator version 3 (`GEN_PEOPLE_SEEN`): in a town people get a door in view, one building per lot, the stall clear of the shopkeeper; in every regional top layout `showPeople` (`packages/worldgen/src/top/people.ts`) removes dressing that hides a person and moves a person a building or an object hides.
+- **Check:** `hidden` in `checkWorld`, the error `world.person_hidden` in verify; `packages/worldgen/src/top/people.test.ts` (fails on this bundle's published world for all three, passes on six seeds at version 3 and on 24 synthetic specs per top layout) and `packages/verify/src/dynamic/world.test.ts`.
+- **Rule:** a place given to a person is judged by what is drawn in front of it, not only by whether it can be walked to.
+- **Not covered:** stored games keep their worlds. Open worlds are not checked: measured by the same rule, people in garages and at some doors there are covered too.
+
+### #318: "Jiro is at the Second Bridge", and Jiro stood 50 tiles away
+
+- **Seen in:** `ronin-bridge`, round F; area worldgen, regional top view
+- **Symptom:** the quest, Fumi's lines and the letter name the Second Bridge; nobody is there, and Jiro stands in the far east of the map.
+- **Root cause:** `planHosts` (`packages/worldgen/src/hosts.ts`) placed a person at their own `npc` beat and used `npc.at` only when the landmark had no beat of its own.
+- **Fix:** generator version 3 (`GEN_PEOPLE_AT`): the person joins the landmark's beat, unless a key door, a gated door, a puzzle or a boss lies on the way there. The beat left empty stays a calm place.
+- **Check:** `people.test.ts` (over 40 tiles as published, under 4 at version 3; a key door, a puzzle or a boss between keeps the person before it); `packages/pipeline/src/compile/hotel-w4-c.test.ts` (the bot could not reach a person moved past a puzzle); `away` in `checkWorld`, reported as the warning `world.check`.
+- **Rule:** where the spec names a place for a person, the world puts them there; where it cannot, the check says so.
+
+### #308: a stealth game with nothing to sneak past
+
+- **Seen in:** The Lantern Girl (`docs/study/2026-12-23/museum-night.md`). Fixed here for guards only; see "Not fixed here".
+- **Symptom:** the game asks the player to slip past guards, but a guard never turned, showed nothing of what it saw, and noticed a thief behind its back sooner than one in front of it.
+- **Root cause:** `guard` (`packages/sim/src/ai/archetypes/guard.ts`) noticed anyone in a circle round its post with a clear line. Facing was never read, and nothing turned an idle guard, so there was no moment and no side to choose.
+- **Fix:** simulation version 4 (`SIM_GUARD_VIEW`), regional games: a guard sees in a cone cut by walls, hears within a small radius, and turns between the open ways round its post on a fixed rhythm (`ai/looks.ts`, `ai/sight.ts`, numbers in `GUARD_VIEW`). `EntityView.sight` carries the view and both renderers draw it on the floor. Stored games keep the circle.
+- **Check:** `packages/sim/src/ai/sight.test.ts` (behind the back, across the view, the turning rhythm, and the recorded state of two stored games at version 3 and without one); `stealth.nothing_to_pass` in `packages/verify/src/stealth.ts`, a warning when no guard's turning view reaches the way between story steps. It does not fire on The Lantern Girl: two garden guards and the gallery guard reach the way. No guard on the roof does, and the vault has none.
+- **Not fixed here:** the calm pass cuts the cameras (`turret`) from a game without fighting, and the text goes on promising cameras, torches and beams; both belong to other streams. The one laser still stands beside its corridor: `planHosts` (`packages/worldgen/src/hosts.ts`) sets only a gated door across a way, and any other object on free floor near its host.
+- **Rule:** an enemy the player is asked to avoid must have a side it does not see, a moment it looks away, and a view the player can read.
+
+### #181: the guide marks the plate, not the block, and moves on while the player stands on it
+
+- **Seen in:** `drowned-archive` (round B, the Upper Stacks), `museum-night` (round F, the Lower Vault: plate 23.5,17.5, block 28.5,21.5); the guide
+- **Symptom:** "Push the block onto the pressure plate" with the marker on the plate. Standing there opens the door and shows the next step; walking off to it shuts the door and brings the first step back, without end.
+- **Root cause:** `setFlag` in `packages/sim/src/guide/plan.ts` wrote the words for the block but took the plate as the spot, and the plate's flag as the end of the step. The flag is set while anything stands on the plate, the player included.
+- **Fix:** from simulation version 4 (`SIM_PLATE_BLOCK`): the block that can be pushed to that plate is the target, the line says which way ("Push the block northwest onto ..."), and for the guide the flag counts only once a block lies on the plate (`blockFor` and `loose` in `guide/places.ts`). The plate and its door play as before.
+- **Check:** `packages/sim/src/guide/plate-block.test.ts`; both stored games in `packages/verify/src/guide-stored.test.ts`, which also holds what the guide of three stored games says below version 4 to recorded hashes.
+- **Rule:** a step is done when its effect lasts without the player, and the marker is on the thing the player has to act on.
+- **Not covered:** a plate no block can reach still sends the guide back and forth, because the door really does shut behind the player.
+
+### #295: the progress page showed the host's own words and could not learn how the build went
+
+- **Seen in:** `rooftop-post`, `pharaoh-tiles`, round F; area site, progress page
+- **Symptom:** the page stops at 50% and says "This request requires a challenge to be completed. Retrying…".
+- **Root cause:** the site's `/api` rewrite has the host's security checkpoint in front of it, and `errorFromResponse` (`apps/web/lib/api.ts`) showed the sentence of any JSON error, whoever wrote it.
+- **Fix:** an error is ours only when its body is `{ error: "<sentence>", code: "<a code of ErrorCode>" }` (a missing code is allowed). Any other answer gets the site's own sentence (`ApiError.outside`); the job polls go on, 2 seconds apart at first and up to 30, once per poll; the progress page offers Reload. The first good answer sets everything back, also when the build has ended by then.
+- **Check:** `apps/web/lib/api.test.ts` ("answers that are not our API's"); the `gallery` flow answers the job poll with that 403 until the build has ended, reads the page, then lets the next poll through.
+- **Rule:** the site shows only sentences this repository wrote. `OWN_CODES` is typed by the server's `ErrorCode`, so a new code that is not listed fails the type check.
+- **Not covered:** a build that asks for screenshots while the polls are refused waits `SHOTS_LIMITS.waitMs` and goes on without them. Whether the job poll should pass the checkpoint is the owner's decision (`docs/OPERATIONS.md`).
+
+### #304: the "Your game is in the gallery" note covered the goal card through the creator's first play
+
+- **Seen in:** `pharaoh-tiles`, `museum-night`, `ronin-bridge`, round F; area site, play page
+- **Symptom:** the note lies over the goal card and the hint line until the creator presses its close button. A long note also covers the title screen's name and goal.
+- **Root cause:** the page could not know that play had begun, so the note stayed until closed by hand; its height was limited only by the window.
+- **Fix:** the player calls `GamePlayerProps.onStart` once, when the run leaves the title screen, and the page then closes the note and the play-data card. Before that the note keeps to the top 46% of the page and scrolls.
+- **Check:** the `gallery` flow: at three window sizes a short and a long note touch nothing on the title screen; after Start no element of the page overlaps the goal card or a hint; the note stays away after a pause.
+- **Rule:** a page element laid over the player closes on `onStart` or sits outside the player's frame.
+
+### #305: purple fans of dark lines spread from every small rock and bush
+
+- **Seen in:** `pharaoh-tiles`, round F, and every outdoor top view with small clumps (`ronin-bridge` too); area renderer, 2D terrain
+- **Symptom:** each small clump sits in a dark disc or cross several tiles wide, with straight lines fanning out.
+- **Root cause:** `buildNaturalWalls` (`packages/runtime/src/render2d/terrain/top.ts`) shaded a wall mass's edge with three inward strokes up to 3.5 tiles wide. On a clump narrower than the stroke the inner side came out beyond the far edge, and the pieces at the rounded corners overlapped, so the transparent colour was laid down twice.
+- **Fix:** `drawWallRim` (`terrain/rim.ts`) fills the cells within 4, 2 and 1 cells of the mass's outer edge, each layer once, so the shade cannot leave the mass. The contact shadow south and east of a clump was there already and now shows.
+- **Check:** `terrain/rim.test.ts` triangulates what is drawn: no point off the mass, and no layer larger than the mass (all seven drawing cases fail with the strokes).
+- **Rule:** shade inside a shape is a fill of a part of that shape, never a stroke that may be wider than it.

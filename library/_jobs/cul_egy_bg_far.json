@@ -1,0 +1,69 @@
+{
+ "job": "cul_egy_bg_far",
+ "group": "cul_egy_backdrops",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_egy_far",
+   "kind": "backdrop",
+   "name": "Egyptian Far Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "far",
+    "egypt",
+    "egyptian",
+    "distant",
+    "pale",
+    "pyramids",
+    "grouped",
+    "middle",
+    "behind",
+    "silhouette"
+   ],
+   "desc": "Far parallax layer of ancient Egypt: three distant pale pyramids grouped in the middle behind low sand dunes and a thin line of palms, only low dunes at the left and right edges.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "backdrop/desert/bg_egy_far.webp",
+   "w": 1536,
+   "h": 363,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 363,
+      "px": 768,
+      "py": 363
+     }
+    ]
+   },
+   "tiles": 8,
+   "facing": "none",
+   "hue": 36,
+   "hueShare": 0.94,
+   "colors": [
+    "#e9d5b6",
+    "#eab976",
+    "#cabb96",
+    "#d89c5d",
+    "#aea07b"
+   ],
+   "roles": [
+    "far",
+    "backdrop",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_bg_far#1",
+    "batch": "cul_egy_backdrops"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-23T22:05:43.669Z"
+}

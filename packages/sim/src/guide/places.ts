@@ -4,11 +4,13 @@
  * words for where something is ("in the Mill Cellars", "Take the north exit
  * from the Marsh Road").
  */
-import { Tile, districtAt, placeInSentence, type Exit, type ObjectiveTarget, type Spawn, type Vec2 } from "@gen/spec";
+import { SIM_GUIDE_REACH, SIM_PLATE_BLOCK, Tile, districtAt, placeInSentence, type Exit, type ObjectiveTarget, type Spawn, type Vec2 } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { gateOpen, type GateSpec } from "../logic/gates";
+import { blockHolds, blockReaches } from "../objects";
 import type { Knowledge, Placement } from "./knowledge";
+import { canGet } from "./reach";
 import { definite, fromPlace, inPlace, snappedCompass } from "./words";
 
 /** Everything one recompute needs, gathered once. */
@@ -141,13 +143,58 @@ export class Ctx {
     return best;
   }
 
+  canGet(area: string, at: Vec2, type: string, later = false): boolean {
+    if ((this.g.spec.meta.sim ?? 1) < SIM_GUIDE_REACH || this.g.world.areas[area]?.open) return true;
+    let from: Vec2 = { x: this.px, y: this.py };
+    if (area !== this.area) {
+      const r = this.route(this.area, area, true) ?? this.route(this.area, area);
+      if (!r) return true;
+      from = this.arrival(area, r[r.length - 1]);
+    }
+    return canGet(this.g, area, this.k.doorGrid(area, this.g.side).cells, from, at, type === "chest" || type === "breakable" ? type : "pickup", later);
+  }
+
+  /* ----------------------------------------------------------- plates */
+
+  get plateRule(): boolean {
+    return (this.g.spec.meta.sim ?? 1) >= SIM_PLATE_BLOCK;
+  }
+
+  blockFor(plate: Placement): Placement | undefined {
+    const blocks = (this.k.pushBlocks.get(plate.area) ?? []).filter((b) => this.alive(b));
+    const at = this.pos(plate);
+    const far = (b: Placement) => Math.hypot(this.pos(b).x - at.x, this.pos(b).y - at.y);
+    const live = this.entity(plate);
+    const others = live ? [...this.live.values()].filter((e) => e !== live && e.variant === "pressure_plate") : [];
+    return blocks.sort((a, b) => far(a) - far(b)).find((b) => {
+      const e = this.entity(b);
+      if (!live || !e) return true;
+      return !others.some((o) => Math.floor(o.x) === e.obj!.cx && Math.floor(o.y) === e.obj!.cy) && blockReaches(this.g, e, live);
+    });
+  }
+
+  loose(flag: string): boolean {
+    if (!this.plateRule || !this.g.d.state.flags[flag]) return false;
+    const hit = this.looseFlags.get(flag);
+    if (hit !== undefined) return hit;
+    const down = (this.k.flagSpots.get(flag) ?? []).filter((p) => p.type === "pressure_plate" && this.entity(p)?.obj?.on);
+    const out = !down.some((p) => blockHolds(this.g, this.entity(p)!)) && down.some((p) => this.blockFor(p));
+    this.looseFlags.set(flag, out);
+    return out;
+  }
+  private looseFlags = new Map<string, boolean>();
+
+  gateOpen(gate: GateSpec, e?: Entity): boolean {
+    return gateOpen(this.g, gate, e) && !(gate.kind === "flag" && this.loose(gate.ref));
+  }
+
   /* ----------------------------------------------------------- exits */
 
   exitOpen(area: string, ex: Exit): boolean {
     if (!ex.gate) return true;
     if (this.g.d.areas[area]?.objs[`exit:${ex.id}`]?.unlocked) return true;
     if (ex.gate.kind === "clear") return true;
-    return gateOpen(this.g, ex.gate as GateSpec);
+    return this.gateOpen(ex.gate as GateSpec);
   }
 
   /** Shortest chain of exits between areas, optionally only through open ones. */
@@ -223,13 +270,14 @@ export class Ctx {
       ent = this.live.get(p.spawn.uid);
       if (!ent) return null;
       o = ent.obj!;
-      if (o.open) return null;
+      const flag = (o.gate as GateSpec | null | undefined)?.kind === "flag" ? (o.gate as GateSpec) : null;
+      if (o.open && !(flag && !o.forced && !o.unlocked && this.loose(flag.ref))) return null;
     } else o = this.memObj(p.area, p.spawn.uid) ?? {};
     if (o.forced === "open" || o.unlocked) return null;
     if (o.forced === "close") return "shut";
     const gate = (ent?.obj?.gate as GateSpec | null | undefined) ?? this.k.gateOf(p.spawn);
     if (!gate || gate.kind === "clear") return null;
-    return gateOpen(this.g, gate, ent) ? null : gate;
+    return this.gateOpen(gate, ent) ? null : gate;
   }
 
   /**

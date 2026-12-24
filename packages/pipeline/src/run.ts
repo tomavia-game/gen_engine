@@ -13,6 +13,7 @@ import { parseSpec, referenceCheckNote, type BuildRecord, type GameBundle, type 
 import { applyAnswers, isIntakeState, type IntakeState } from "./authoring/axes";
 import type { BriefOut, SkeletonOut } from "./authoring/schemas";
 import { AssetJob } from "./assets/resolve";
+import { thinArtNote } from "./assets/culture";
 import { compile } from "./compile/compile";
 import { finishGame } from "./finish";
 import { decompile } from "./compile/decompile";
@@ -407,7 +408,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   });
   const { bundle, reference, reuse, visuals } = done;
   const visual = done.visual!;
-  const changes = [...upFront, ...rr.changes, ...done.changes];
+  const thinArt = thinArtNote(bundle.spec, bundle.assets, assets.planView().manifest);
+  const changes = [...upFront, ...rr.changes, ...done.changes, ...(thinArt ? [thinArt] : [])];
 
   const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(changes.length ? { changes } : {}), ...(reference ? { reference } : {}), ...(reuse ? { reuse } : {}), ...(visuals ? { visuals } : {}) };
   return {

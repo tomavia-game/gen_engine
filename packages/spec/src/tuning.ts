@@ -134,6 +134,19 @@ export const ENEMY_ATTACK_COOLDOWN = [3.2, 2.5, 1.9, 1.4, 1.0];
 /** Minimum warning before an enemy attack lands, by aggression tier. */
 export const ENEMY_TELL_TIME = [0.9, 0.75, 0.6, 0.5, 0.42];
 
+export const GUARD_VIEW = {
+  half: 0.6,
+  near: 1.5,
+  hold: 2.2,
+  turn: 2.4,
+  looks: 4,
+  open: 2.5,
+  sway: 1.1,
+  samples: 16,
+  rays: 12,
+  startleTicks: 60,
+} as const;
+
 export const BOSS_HP = [400, 600, 850, 1150, 1500];
 export const BOSS_DAMAGE = [10, 14, 18, 24, 30];
 /** Warning time before a boss attack lands, by the attack's speed tier. Never below the floor. */

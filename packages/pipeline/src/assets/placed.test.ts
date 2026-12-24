@@ -7,7 +7,7 @@ import type { Run } from "../stages/context";
 import { CostMeter } from "../providers/cost";
 import { Deadline } from "../util/clock";
 import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
-import { libraryManifest } from "../testing/stateArt";
+import { beforeCultureArt } from "../testing/stateArt";
 import { decompile } from "../compile/decompile";
 import { compile } from "../compile/compile";
 import { finishGame } from "../finish";
@@ -40,7 +40,7 @@ async function build(preview: GameSpec, final: GameSpec, cap: number, settled?: 
   const models = new FakeModels(preview, clock, meter);
   const json = models.json.bind(models);
   models.json = (async (req: { label: string }) => (req.label === "asset_match" ? { picks: [{ slot: "player", asset: "chr_archive_librarian", fit: "good", hue: -10 }] } : json(req as never))) as typeof models.json;
-  const { host } = fakeHost({ manifest: libraryManifest, env: { MAX_IMAGES_PER_GAME: String(cap) } });
+  const { host } = fakeHost({ manifest: beforeCultureArt, env: { MAX_IMAGES_PER_GAME: String(cap) } });
   const run = {
     host, models, meter, clock, deadline: new Deadline(clock, 600_000), prompt: "a test game", gameId: "g", seed: 7,
     axes: {}, preferences: [], timings: {}, notes: [], log: () => {}, progress: async () => {},
@@ -80,7 +80,7 @@ describe("images are spent on what the game will show (#61, pharaoh-tiles)", () 
     const clock = new VirtualClock();
     const meter = new CostMeter();
     const models = new FakeModels(preview, clock, meter, { latency: { brief_extras: 25 }, answers: { brief_extras: () => ({ checklist: [NO_FIGHTING], designNotes: [], titleCard: "A scene." }) } });
-    const { host } = fakeHost({ manifest: libraryManifest, env: { MAX_IMAGES_PER_GAME: "8" } });
+    const { host } = fakeHost({ manifest: beforeCultureArt, env: { MAX_IMAGES_PER_GAME: "8" } });
     const i = await intake("a test game", host, { models, meter, clock });
     await runPipelineDetailed({ jobId: "j", gameId: "g", prompt: "a test game", answers: {}, intake: i.state, seed: 7 }, host, { models, meter, clock, stopAfter: "static" });
     for (let n = 0; n < 200 && !models.images.includes("sprite:player"); n++) await new Promise((r) => setTimeout(r, 25));

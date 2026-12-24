@@ -29,11 +29,13 @@ import { checkWorld, islandsJoined, type CheckIssue } from "@gen/worldgen";
 import type { StageContext, VerifyStage } from "../pipeline";
 import { countWorld, type CountResult, type ReachCache, type Shortfall } from "./count";
 import { dyn, issue, planHints, timed, worldFor } from "./shared";
+import { placementIssues } from "../placement";
 import { runStatic } from "../static";
 import { sparseAreas } from "../ramp";
 import { mechanicMessage, worldEnemyHits } from "../mechanics";
 import { directionHits, directionMessage, hasDirections, playedSeeds } from "../directions";
 import { forEachActionList } from "../view";
+import { stealthIssue } from "../stealth";
 
 /** A shortfall is fixed by lowering the count only when at least this share of the need exists at that point. */
 export const LOWER_MIN_SHARE = 0.5;
@@ -162,9 +164,15 @@ export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix:
   t = performance.now();
   for (const ci of generatorCheck(spec, world, counts.shortfalls.filter((sf) => sf.kind === "gate"))) {
     const ri = spec.regions.findIndex((r) => r.id === world.areas[ci.area]?.regionId || r.id === ci.area);
+    if (ci.kind === "hidden") {
+      issues.push(issue("world.person_hidden", ri >= 0 ? `regions[${ri}]` : "", `${tag}${ci.what} in ${ci.area}.`,
+        "A world generator fault, not the spec's: build again on another seed, and report it if it stays."));
+      continue;
+    }
     issues.push(issue("world.check", ri >= 0 ? `regions[${ri}]` : "", `${tag}The world check flags ${ci.kind} in ${ci.area}: ${ci.what}.`,
       `Usually a generator limit; if a playtest also stalls there, simplify the beats of ${ci.area} near that spot.`));
   }
+  issues.push(...placementIssues(spec, world, tag));
   // Islands promised by the brief: every district on its own land, joined only by bridges.
   for (const j of islandsJoined(spec, world)) {
     issues.push(issue("open.islands_joined", "", `${tag}The game asks for islands, but the land of ${j.a} and ${j.b} touches at ${j.x},${j.y} with no bridge between them.`,
@@ -190,6 +198,8 @@ export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix:
     const m = mechanicMessage(h);
     issues.push(issue("text.promise_unkept", h.path, `${tag}${m.message}`, m.hint));
   }
+  const pass = stealthIssue(spec, world);
+  if (pass) issues.push(issue("stealth.nothing_to_pass", "regions", `${tag}${pass.message}`, pass.hint));
   // Combat regions that are nearly empty for their size (#19).
   for (const sp of sparseAreas(spec, world)) {
     issues.push(issue("world.sparse_region", `regions[${sp.region}]`,

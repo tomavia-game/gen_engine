@@ -6,7 +6,7 @@
  * beat is a hearth on the square. A ring of trees or walls closes the town.
  * No enemies unless the region's beats ask for a fight.
  */
-import { Tile, slot, type Area, type BeatRef } from "@gen/spec";
+import { Tile, slot, type Area, type BeatRef, type Decor } from "@gen/spec";
 import { AreaBuilder } from "../canvas";
 import { ORGANIC, SIZE_MUL } from "../content";
 import { planHosts, placeHosts, type HostSet } from "../hosts";
@@ -15,6 +15,7 @@ import { exitGateFor } from "../side/linear";
 import { roomBeat } from "./beats";
 import { decorateTop, landmarkTop } from "./decor";
 import { TopKit, type Rect } from "./kit";
+import { MOST_OF_BODY, decorPicture, hiddenShare, landmarkPicture, peopleSeen, picturesOf } from "./people";
 
 interface Lot extends Rect {
   /** Door cell on the footprint edge and the cell in front of it. */
@@ -22,6 +23,7 @@ interface Lot extends Rect {
   front: { x: number; y: number };
   dist: number;
   used: boolean;
+  house?: Decor;
 }
 
 const BUILDING_BEATS = new Set(["npc", "shop", "landmark"]);
@@ -114,7 +116,7 @@ export function buildTopTown(ctx: LayoutCtx): Area {
     for (let k = 0; k < 6 && !streets(x, y); k++) { kit.carve(x, y, true); kit.keep.add(y * W + x); if (l.front.x !== l.door.x) x += l.front.x - l.door.x; else y += l.front.y - l.door.y; }
     kit.keep.add(l.front.y * W + l.front.x);
     b.decoKey(slot.objectType("door", region.biome), l.door.x + 0.5, l.door.y + 0.5, "mid");
-    b.deco("structure", l.x + l.w / 2, l.y + l.h - 0.2, "mid", { scale: Math.max(l.w, l.h) / 5 });
+    l.house = b.deco("structure", l.x + l.w / 2, l.y + l.h - 0.2, "mid", { scale: Math.max(l.w, l.h) / 5 });
     if (rng.chance(0.6)) b.deco("light", l.front.x + 0.5 + (l.front.y === l.door.y ? 0 : 1.2), l.front.y + 0.5 + (l.front.y === l.door.y ? 1.2 : 0), "mid", { light: { r: 4, color: "#ffcf7a" }, scale: 0.8 });
     // Yards: a fence run and a garden on the far side.
     if (rng.chance(0.4)) {
@@ -182,17 +184,36 @@ export function buildTopTown(ctx: LayoutCtx): Area {
   const beats = region.beats.map((beat, index) => ({ beat, index, hosts: hostPlan.byBeat[index]! })).filter((x) => x.beat.beat !== "exit");
   for (const e of hostPlan.extras) beats.push({ beat: { beat: e.kind === "npc" ? "npc" : "landmark", ref: e.ref ?? "" }, index: e.before - 0.5, hosts: e.hosts });
   beats.sort((a, z) => a.index - z.index);
-  const free = () => lots.find((l) => !l.used);
+  const seen = peopleSeen(spec);
+  const free = (hosts: HostSet) => {
+    const open = lots.filter((l) => !l.used);
+    if (!seen) return open[0];
+    const houses = picturesOf(b, spec).filter((p) => p.decor && (p.decor.key.startsWith("landmark:") || lots.some((l) => l.house === p.decor)));
+    return open.find((l) => {
+      const own = hosts.landmarks.map((id) => landmarkPicture(id, l.x + l.w / 2, l.y + l.h - 0.2, 1.6));
+      const others = own.length ? houses.filter((p) => p.decor !== l.house) : houses;
+      return hiddenShare([...others, ...own], l.front.x + 0.5, l.front.y + 0.5) < MOST_OF_BODY;
+    }) ?? open[0];
+  };
+  const stallSpot = (at: { x: number; y: number }, hosts: HostSet) => {
+    const people = b.spawns.filter((s) => s.kind === "npc" && hosts.npcs.includes(s.ref));
+    const spots = [3, -3, 4, -4].map((dx) => kit.freeNear(at.x + dx, at.y));
+    return spots.find((s) => {
+      const stall = decorPicture({ key: slot.prop(region.biome, "structure"), x: s.x + 0.5, y: s.y + 0.5, layer: "mid", scale: 0.7, flip: false });
+      return people.every((p) => hiddenShare([stall], p.x, p.y) === 0);
+    }) ?? spots[0]!;
+  };
   const hostAtDoor = (l: Lot, hosts: HostSet, beat: BeatRef) => {
     l.used = true;
     const npcSpot = l.front;
+    if (seen && hosts.landmarks.length && l.house) b.decor.splice(b.decor.indexOf(l.house), 1);
     // The landmark is the building itself; its anchor stands at the door.
     for (const id of hosts.landmarks) { b.decoKey(slot.landmark(id), l.x + l.w / 2, l.y + l.h - 0.2, "mid", { scale: 1.6 }); b.anchor(id, npcSpot.x + 0.5, npcSpot.y + 0.5); }
     const rest: HostSet = { landmarks: [], npcs: hosts.npcs, objects: hosts.objects };
     placeHosts(b, spec, rest, { x: npcSpot.x + 0.5, y: npcSpot.y + 0.5 }, (i) => { const p = kit.freeNear(npcSpot.x, npcSpot.y, [], i); return { x: p.x + 0.5, y: p.y + 0.5 }; }, (id, x, y) => landmarkTop(kit, id, x, y));
-    if (beat.beat === "shop") {
+    if (seen ? hosts.npcs.some((id) => spec.npcs.find((n) => n.id === id)?.shop.length) : beat.beat === "shop") {
       // A market stall in front of the shop.
-      const s = kit.freeNear(npcSpot.x + 2, npcSpot.y + 1);
+      const s = seen ? stallSpot(npcSpot, hosts) : kit.freeNear(npcSpot.x + 2, npcSpot.y + 1);
       b.deco("structure", s.x + 0.5, s.y + 0.5, "mid", { scale: 0.7 });
       b.deco("container", s.x + 1.5, s.y + 0.7, "mid");
       b.deco("container", s.x - 0.4, s.y + 0.8, "mid", { scale: 0.8 });
@@ -205,8 +226,9 @@ export function buildTopTown(ctx: LayoutCtx): Area {
   const corners: Rect[] = [];
   for (const m of beats) {
     const bt = m.beat.beat;
+    if (seen && (bt === "npc" || bt === "shop") && !m.hosts.npcs.length && !m.hosts.landmarks.length && !m.hosts.objects.length) continue;
     if (BUILDING_BEATS.has(bt) || m.hosts.npcs.length) {
-      const l = free();
+      const l = free(m.hosts);
       if (l) { hostAtDoor(l, m.hosts, m.beat); continue; }
     }
     if ((bt === "rest" || bt === "landmark") && !squareUsed) {

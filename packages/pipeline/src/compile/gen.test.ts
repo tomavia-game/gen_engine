@@ -1,12 +1,14 @@
-/** New games with a defended pylon in a top arena are built with generator version 2; nothing else gets meta.gen (#69 d). */
+/** The generator version compile writes: 2 for a defended pylon in a top arena (#69 d), 3 for a new regional top view with people (#316, #318), none otherwise. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GEN_ARENA_PYLONS, parseSpec, type GameSpec } from "@gen/spec";
+import { GEN_ARENA_PYLONS, GEN_ONE_COPY, GEN_OPEN_SECRETS, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { compile } from "./compile";
 import { decompile } from "./decompile";
-import { hasDefendedArenaPylon, settleGenVersion } from "./gen";
+import { build } from "../stages/repair";
+import { rebuildGate, sectionsOf } from "../revise/run";
+import { hasDefendedArenaPylon, hasTopViewPeople, settleGenVersion } from "./gen";
 
 const recompile = (spec: GameSpec) => {
   const d = decompile(spec);
@@ -14,7 +16,7 @@ const recompile = (spec: GameSpec) => {
 };
 
 describe("generator version (meta.gen)", () => {
-  it("a compiled game with a defended pylon in a top arena gets GEN_ARENA_PYLONS", () => {
+  it("a compiled game with a defended pylon in a top arena gets GEN_ARENA_PYLONS or later", () => {
     const file = path.join(__dirname, "../../smoke-results/regional-check/a_twin_stick_shooter_where_a_tiny_robot_defends.json");
     const spec = parseSpec((JSON.parse(readFileSync(file, "utf8")) as { spec: unknown }).spec);
     expect(spec.meta.gen).toBeUndefined();
@@ -22,13 +24,51 @@ describe("generator version (meta.gen)", () => {
     const s = structuredClone(spec);
     settleGenVersion(s);
     expect(s.meta.gen).toBe(GEN_ARENA_PYLONS);
-    expect(recompile(spec).meta.gen).toBe(GEN_ARENA_PYLONS);
+    expect(recompile(spec).meta.gen).toBeGreaterThanOrEqual(GEN_ARENA_PYLONS);
   });
 
-  it("no fixture gets one, so their compiled specs are unchanged", () => {
+  it("a top-view game whose key item could lie twice, or whose hero cannot break a secret's screen, gets version 3 (#307, #299)", () => {
+    const stored = (slug: string) => parseSpec((JSON.parse(readFileSync(path.join(__dirname, `../../../../docs/study/2026-12-23/bundles/${slug}.json`), "utf8")) as { spec: unknown }).spec);
+    const night = stored("museum-night"), tiles = stored("pharaoh-tiles");
+    expect(night.meta.gen).toBeUndefined();
+    expect(tiles.meta.gen).toBeUndefined();
+    expect(recompile(night).meta.gen).toBe(GEN_ONE_COPY);
+    expect(recompile(tiles).meta.gen).toBe(GEN_OPEN_SECRETS);
+    const single = structuredClone(tiles);
+    single.objects = single.objects.filter((o) => o.item !== "jackal_key");
+    single.weapons.find((w) => w.id === "reed_pen")!.kind = "melee_swing";
+    settleGenVersion(single);
+    expect(single.meta.gen).toBeUndefined();
+  });
+
+  it("a new regional top view with people gets the version that shows them where the game says", () => {
+    const want = Math.max(GEN_PEOPLE_SEEN, GEN_PEOPLE_AT);
+    expect(recompile(FIXTURES.top_lanternfox!).meta.gen).toBe(want);
+    const empty = structuredClone(FIXTURES.top_lanternfox!);
+    empty.npcs = [];
+    settleGenVersion(empty, true);
+    expect(empty.meta.gen).toBeUndefined();
+  });
+
+  it("a rebuild of a stored top view keeps its version, also when the edit adds its first person or removes the last", async () => {
+    const people = FIXTURES.top_lanternfox!;
+    const run = { seed: people.meta.seed, axes: decompile(people).axes };
+    expect(build(run, sectionsOf(people)).spec.meta.gen).toBeUndefined();
+
+    const current = structuredClone(people);
+    current.meta.gen = GEN_PEOPLE_SEEN;
+    const gate = await rebuildGate(run, current, sectionsOf(current));
+    expect(gate.keep!.some((k) => k.path === "meta.gen" && k.stored === GEN_PEOPLE_SEEN)).toBe(true);
+    const sections = sectionsOf(current);
+    expect(build(run, { ...sections, keep: gate.keep! }).spec.meta.gen).toBe(GEN_PEOPLE_SEEN);
+    const emptied = { ...sections, keep: gate.keep!, skeleton: { ...sections.skeleton, npcs: [] } };
+    expect(build(run, emptied).spec.meta.gen).toBe(GEN_PEOPLE_SEEN);
+  }, 120_000);
+
+  it("no other fixture gets one, so their compiled specs are unchanged", () => {
     for (const [name, s] of Object.entries(FIXTURES)) {
       expect(hasDefendedArenaPylon(s), name).toBe(false);
-      if (!s.open) expect(recompile(s).meta.gen, name).toBeUndefined();
+      if (!s.open && !hasTopViewPeople(s)) expect(recompile(s).meta.gen, name).toBeUndefined();
     }
   });
 });

@@ -543,8 +543,8 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 12;
-  width: min(560px, calc(100vw - 32px));
-  max-height: calc(100% - 96px);
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(46% - 72px);
   overflow: auto;
   padding: 12px 12px 12px 16px;
   border-radius: var(--radius);
@@ -555,10 +555,12 @@
 }
 .root[data-fs] .creatorNote {
   top: 16px;
+  max-height: calc(46% - 16px);
 }
 @media (max-height: 540px) {
   .creatorNote {
     top: 16px;
+    max-height: calc(46% - 16px);
   }
 }
 .creatorNoteHead {

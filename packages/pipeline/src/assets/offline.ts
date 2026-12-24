@@ -13,8 +13,10 @@ import type { Asset, AssetManifest, GameSpec, ResolvedAssets } from "@gen/spec";
 import { searchLibrary, tokenize } from "@gen/assets/search";
 import { openNeeds, refineForOpenWorld, refineObjectFamily, refineThrown, refineWorldNeeds, strictPool, type OpenNeed } from "./open";
 import { entitySlots, themeArtBiome, themeObjectFamily, worldSlotNeeds, type SlotNeed } from "./slots";
+import { askedFor, cultureOf, ofSetting, standing, withoutForeign } from "./culture";
 import { SETTINGS, eraOf, presentDay } from "./setting";
-import { namesThing } from "./shots";
+import { namesThing, singular } from "./shots";
+import { isBuildingName, isCaveSight, sameKindOfSight } from "./sights";
 import { assetFigure, figureOf, fitsFigure, isCastSlot } from "./figure";
 import { fitsKind, hasBody, headBonus, kindOf, mismatchReason, nameBonus, ofTrade, styleOf, tradeMissing, unnamedSight, unnamedThing, type Kind } from "./kind";
 
@@ -31,8 +33,9 @@ export const POOR_TEXT_SCORE = 2;
 
 /** Candidates for one slot, best first. */
 export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8): Candidate[] {
+  manifest = ofSetting(manifest, need);
   if ("steps" in need && need.steps) return rankPool(strictPool(manifest, need), need, k);
-  let pool = manifest.assets.filter((a) => a.kind === need.kind && (need.kind !== "vehicle" || !a.roles.includes("wreck")));
+  let pool = manifest.assets.filter((a) => (a.kind === need.kind || (!!need.animal && isAnimal(a, need.animal))) && (need.kind !== "vehicle" || !a.roles.includes("wreck")));
   // A named object (#60): a prop that is the thing its name says ("Lantern Pumpkin", "Apple Crate"), wherever the
   // library keeps it, when the renderers can draw it in the object's place. Otherwise the role art below.
   if (need.thing?.length) {
@@ -40,7 +43,10 @@ export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8):
     // written as a dungeon, #231) only the swapped one: the kitchen's Proofing Stone is not the temple's offering stone.
     // An object is a thing, wherever the library keeps it (the farm's lantern pumpkin is in the autumn woods).
     const sight = need.key.startsWith("landmark:");
-    const things = pool.filter((a) => standsInFor(a, need) && (!sight || (need.artBiome ? a.biomes.includes(need.artBiome) : !!need.biome && a.biomes.includes(need.biome))));
+    const named = pool.filter((a) => standsInFor(a, need) && standing(a, need) !== "foreign");
+    const own = named.filter((a) => !sight || (need.artBiome ? a.biomes.includes(need.artBiome) : !!need.biome && a.biomes.includes(need.biome)));
+    const wide = sight && !own.length && !need.artBiome && !need.culture && (PLAIN_SETS.has(need.biome ?? "") || TOWN_SETS.has(need.biome ?? ""));
+    const things = wide ? named.filter((a) => isThing(a, need)) : own;
     if (things.length) {
       // The words of the name decide first ("Lantern Pumpkin": the pumpkin lantern, not a pumpkin vine with a
       // stem the look mentions), then the look and the place.
@@ -105,6 +111,53 @@ function standsInFor(a: Asset, need: SlotNeed): boolean {
   return !need.fit || (f.w / f.h > 0.65 && f.w / f.h < 1.55);
 }
 
+const PLAIN_SETS = new Set(["meadow", "forest", "autumn_woods", "farm", "village", "castle", "city", "harbor", "library", "mountain", "ruins"]);
+const TOWN_SETS = new Set(["city", "downtown", "suburbs", "harbor", "factory"]);
+
+function isThing(a: Asset, need: SlotNeed): boolean {
+  const last = a.name.toLowerCase().split(/[^a-z-]+/).filter(Boolean).pop() ?? "";
+  if (singular(last) !== need.thing![0] || a.tiles < 1 || a.roles.includes("sign")) return false;
+  if (isBuildingName(need.thing![0]!) && !isBuilding(a) && !nameWords(need.named ?? "").some((w) => singular(w) !== need.thing![0] && tokenize(a.name).includes(w))) return false;
+  return !a.biomes.length || a.biomes.some((b) => PLAIN_SETS.has(b) || (TOWN_SETS.has(need.biome ?? "") && TOWN_SETS.has(b)));
+}
+
+const isAnimal = (a: Asset, species: string): boolean => a.kind === "creature" && !a.roles.includes("fantasy") && !a.roles.includes("scifi") && assetFigure(a).head.species === species;
+
+function placeSigns(manifest: AssetManifest, need: SlotNeed): Candidate[] {
+  const home = need.artBiome ?? need.biome;
+  const signs = ofSetting(manifest, need).assets.filter((a) => a.kind === "prop" && a.roles.includes("sign") && !a.roles.some((r) => NOT_A_SIGHT.has(r)) && !!home && a.biomes.includes(home));
+  const plain = signs.filter((a) => /\b(sign|signpost|marker|milestone|plaque|tablet|board)\b/.test(a.name.toLowerCase()));
+  return rankPool(plain.length ? plain : signs, need, 12);
+}
+
+const isBuilding = (a: Asset): boolean => a.roles.some((r) => r === "structure" || r === "building" || r === "poi");
+
+const LOOK_ONLY = new Set(tokenize("large small big huge tiny tall short long low wide narrow round square old new stone wooden wood iron steel brass metal bronze glass gold golden silver red blue green grey gray black white brown yellow orange pink purple pale dark bright warm cold glowing lit unlit cracked broken worn mossy landmark front side open closed sun light stand structure building poi tall wall water sign rock pillar tree lantern roof door window"));
+
+function related(need: SlotNeed, a: Asset): boolean {
+  const place = new Set([need.biome, need.artBiome].flatMap((b) => (b ? tokenize(b.replace(/_/g, " ")) : [])));
+  const own = new Set(tokenize(`${a.name} ${a.tags.join(" ")}`).filter((t) => !place.has(t) && !LOOK_ONLY.has(t)));
+  return tokenize(need.text).some((t) => own.has(t));
+}
+
+function sightCandidates(manifest: AssetManifest, need: SlotNeed, cands: Candidate[]): Candidate[] {
+  const top = cands[0]!;
+  const named = cands.filter((c) => !unnamedSight(need, c.asset) && c.score >= top.score * 0.5);
+  if (named.length) return named;
+  const noun = need.thing![0]!;
+  const sameKind = (a: Asset) => sameKindOfSight(noun, need.biome, a);
+  if (need.culture && isBuildingName(noun)) {
+    const own = manifest.assets.filter((a) => a.kind === "prop" && isBuilding(a) && standing(a, need) === "own" && sameKind(a));
+    const home = own.filter((a) => a.biomes.includes((need.artBiome ?? need.biome)!));
+    if (own.length) return rankPool(home.length ? home : own, need, 12);
+  }
+  const alike = cands.filter((c) => sameKind(c.asset));
+  if (alike.length && (need.culture || isCaveSight(noun, need.biome) || alike[0] === top)) return alike;
+  if (related(need, top.asset)) return [top];
+  const signs = placeSigns(manifest, need);
+  return signs.length ? signs : [top];
+}
+
 const THROW_WORDS = /\b(throw\w*|toss\w*|lob\w*|hurl\w*|bombs?|flasks?|pots?|kegs?|coins?|gears?|cogs?|seeds?|pods?|pucks?|darts?|envelopes?|letters?|pebbles?|stones?|grenades?|bottles?|fuse)\b/;
 
 /** Roles of furniture that belongs to one kind of place. */
@@ -136,10 +189,12 @@ const nameWords = (name: string) => tokenize(name).filter((w) => !["west", "east
 
 /** What plainly present-day art loses in a period game: more than a shared word or two, less than the kind it is. */
 const ERA_PENALTY = 3;
+const CULTURE_BONUS = 3;
 
 /** Text relevance plus role and biome suitability over a prepared pool, best first. */
 function rankPool(pool: Asset[], need: SlotNeed, k: number): Candidate[] {
   if (!pool.length) return [];
+  pool = withoutForeign(pool, need);
   // Art of the 1920s and 1930s (role `period`) belongs to period games: elsewhere it stands in only when nothing else can.
   if (need.era !== "period") {
     const now = pool.filter((a) => !a.roles.includes("period"));
@@ -157,6 +212,8 @@ function rankPool(pool: Asset[], need: SlotNeed, k: number): Candidate[] {
     if (home && asset.biomes.includes(home)) bonus += 1;
     // A period game (#89): plainly present-day art loses to anything that fits about as well, and period art wins.
     if (need.era === "period") bonus += presentDay(asset) ? -ERA_PENALTY : asset.roles.includes("period") ? 2 : 0;
+    if (standing(asset, need) === "own") bonus += CULTURE_BONUS;
+    if (need.animal && asset.kind === "creature") bonus += 6;
     // The hero of the game's own subject (#176): a word of the title or tagline and a word of the art's name or tags
     // that share their first six letters ("library" and "librarian", "archivists" and "archive").
     if (need.theme?.length) {
@@ -215,6 +272,7 @@ export function judgePick(need: SlotNeed, chosen: Candidate, kind = kindOf(need)
     // A thing the kinds do not know (a stapler, a shredder) or a named sight (a whale), drawn by art that is not it.
     ?? (!kind || (!kind.figure?.species && !kind.groups.length) ? unnamedThing(need, chosen.asset) : undefined)
     ?? unnamedSight(need, chosen.asset)
+    ?? (!need.world && standing(chosen.asset, need) === "foreign" ? `art of another culture (${chosen.asset.name})` : undefined)
     // The hero's trade, when no art of it exists: a beekeeper drawn by a girl in a parka is a stand-in (#273).
     ?? tradeMissing(need, chosen.asset, kind);
   const fig = kind?.figure;
@@ -225,7 +283,7 @@ export function judgePick(need: SlotNeed, chosen: Candidate, kind = kindOf(need)
   // inspector whose other words ("notebook in hand, snow on shoulders") it does not share (#273).
   const poor = !!kindWrong || (chosen.text < POOR_TEXT_SCORE && !themed && !ofTrade(chosen.asset, kind)) || (!!need.prefer[0] && !chosen.asset.roles.includes(need.prefer[0]) && need.kind !== "item"
     // A hero drawn for the look serves a named character as well as an NPC sheet does.
-    && !(need.key.startsWith("npc:") && chosen.asset.roles.includes("hero"))
+    && !(need.key.startsWith("npc:") && (chosen.asset.roles.includes("hero") || (!!need.animal && chosen.asset.kind === "creature")))
     // A boss whose look says what it is (a man in a white suit) and whose art is that is a match, whichever attack roles the art carries.
     && !(need.key.startsWith("boss:") && !!fig && fitsFigure(chosen.asset, fig))
     // An enemy that is the kind of thing its look names is a match even when the art does not carry the slot's first
@@ -241,6 +299,7 @@ function ofKind(manifest: AssetManifest, need: SlotNeed, kind: Kind): Candidate[
   // Inside the kind the look's words lead (#55): for things with a body, archetype roles count half (a man in a white
   // suit is the White Suit Boss, not the giant Jailer King the "giant" role favoured); for objects the preferred roles
   // name the kind itself (a pistol, a fast car) and keep their weight. The look's own nouns in the asset's name count too.
+  const suits = (a: Asset) => (archetypes && askedFor(a, need) ? 2 : +ofTrade(a, kind));
   // The game's setting among the preferred roles keeps its full weight: the era comes right after the kind.
   const archetypes = need.kind === "enemy" || need.kind === "boss" || need.kind === "character" || need.kind === "creature";
   const setting = need.prefer.find((p, i) => i > 0 && (SETTINGS as readonly string[]).includes(p));
@@ -249,7 +308,7 @@ function ofKind(manifest: AssetManifest, need: SlotNeed, kind: Kind): Candidate[
   const sub = (c: Candidate) => (need.kind === "weapon" && need.prefer[0] && c.asset.roles.includes(need.prefer[0]) ? 1 : 0);
   const lift = (cs: Candidate[]) => cs.map((c) => ({ ...c, score: +(c.text + (c.score - c.text) / (archetypes ? 2 : 1) + era(c.asset) + nameBonus(c.asset, need, kind)).toFixed(4) }))
     // The look's own trade first (#273): the Detective for an inspector with a magnifying glass, whatever else shares a scarf or a cap.
-    .sort((a, b) => +ofTrade(b.asset, kind) - +ofTrade(a.asset, kind) || sub(b) - sub(a) || b.score - a.score || a.asset.id.localeCompare(b.asset.id));
+    .sort((a, b) => suits(b.asset) - suits(a.asset) || sub(b) - sub(a) || b.score - a.score || a.asset.id.localeCompare(b.asset.id));
   const all = rank(manifest, need, Number.MAX_SAFE_INTEGER);
   let fit = all.filter((c) => fitsKind(c.asset, kind));
   // The right kind before the setting (#87): a modern dock's skiff is a skiff, even if the only one was drawn for the tropics.
@@ -333,10 +392,7 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
     }
     // A named sight: the candidate that is the thing its name says comes first when one stands in the pool
     // ("Old Wreck": the shipwreck before a sunken arch that only shares "sunken").
-    if (need.key.startsWith("landmark:") && need.thing?.length && unnamedSight(need, cands[0]!.asset)) {
-      const named = cands.find((c) => !unnamedSight(need, c.asset) && c.score >= cands[0]!.score * 0.5);
-      if (named) cands = [named, ...cands.filter((c) => c !== named)];
-    }
+    if (need.key.startsWith("landmark:") && need.thing?.length) cands = sightCandidates(manifest, need, cands);
     let chosen = cands[0]!;
     let hue = 0;
     const group = cast ? "cast" : need.group;
@@ -420,9 +476,10 @@ export function allNeeds(spec: GameSpec): { needs: SlotNeed[]; worldError?: stri
 /** The theme's object family, art set and era on a list of needs (the last step of every way to a need). */
 function themed(spec: GameSpec, needs: SlotNeed[]): SlotNeed[] {
   const era = eraOf(spec);
+  const culture = cultureOf(spec);
   return refineObjectFamily(needs, (b) => themeObjectFamily(spec, b)).map((n) => {
-    const art = n.world && n.biome ? themeArtBiome(spec, n.biome) : undefined;
-    return { ...n, ...(art ? { artBiome: art } : {}), ...(era ? { era } : {}) };
+    const art = n.world && n.biome && !(culture === "east_asian" && n.kind === "texture") ? themeArtBiome(spec, n.biome) : undefined;
+    return { ...n, ...(art ? { artBiome: art } : {}), ...(era ? { era } : {}), ...(culture ? { culture } : {}) };
   });
 }
 

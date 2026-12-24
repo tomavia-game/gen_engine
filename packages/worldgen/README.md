@@ -10,6 +10,9 @@ Seeded level generators. `buildWorld(spec, seed)` turns each spec region into on
 - `checkOpenWorld`, `renderOpenPpm`: the open-world check and map preview.
 - `planWorld`: region order, abilities on entry to each region, exits and arrivals.
 - `checkWorld`, `checkArea`: reachability, jump-envelope and spawn checks on a built world.
+- `progress`: the check's progression search, with three options. `without: item` plays on as if the item were never picked up; `blocksHold` treats breakable blocks as walls (top view).
+- `singleItems`, `copiesOf` (`src/single.ts`): the key items a game needs once, and where the built world holds them. An item counts as single when a gate, a collect or a deliver stage needs it, its kind is key, quest, ability or weapon, its locks, altars and deliveries use up at most one, and no gate or collect stage asks for two. From generator version 3 (`GEN_ONE_COPY`) `buildWorld` leaves one copy of each in a top-view regional game: the written object where it stands when `progress` without the item collects it, else the written object, when it has no gate of its own, moved to the place the generator chose before the gate, else the generated chest alone (a gate such as `clear` belongs to the room it was written for). `provenPlates` makes that search count a pressure plate only when a block reaches it (`platesReached` in `top/push.ts`). When the search reaches no copy in time, both stay and verify reports it.
+- `startBreaksBlocks`, `everBreaksBlocks` (`src/breaking.ts`): whether the hero's starting kit, or any weapon the game can give, breaks `Tile.Breakable`. From version 3 (`GEN_OPEN_SECRETS`) a hero who starts without such a weapon finds secrets behind bushes (`top_overworld`) or hangings (`top_dungeon`) that can be walked through.
 - `listSlots`: the art slot keys a world uses.
 - `renderAscii`, `renderPpm`: previews.
 - `jumper`, `canJump`, `SAFE`: the jump physics shared with the checks.
@@ -18,6 +21,17 @@ Seeded level generators. `buildWorld(spec, seed)` turns each spec region into on
 Layout code: `src/side/` (chunk tables per beat, linear, vertical, hub, arena) and `src/top/` (rooms, dungeon, overworld, arena, chambers, town, decor).
 
 Two passes hold across layouts. `src/density.ts`: a region with an enemy mix gets at least `RAMP.topPer1000` enemies per 1,000 walkable tiles (top view) or one per `RAMP.sideTilesPerEnemy` tiles of stage (side view); `top_overworld` and `side_linear` top up to it along the route (`top/fill.ts`, `side/fill.ts`), away from calm places and arrivals. `src/top/push.ts`: in a top-view area with a pressure plate, a push block that no sequence of pushes brings onto a plate is moved to the nearest cell of its room from which one does (`settlePushBlocks`, run by `buildWorld`); dungeon plates go on a cell a block can be pushed onto (two clear cells in a line beside it).
+
+### People in a regional top view (`src/top/people.ts`, `src/hosts.ts`)
+
+From generator version 3 (`GEN_PEOPLE_SEEN`, `GEN_PEOPLE_AT`; stored games build as before):
+
+- **Where they stand.** `planHosts` puts a person at the beat of the landmark their `at` names, also when both have beats. The exception is a key door, a gated door, a puzzle (its room seals the way on) or a boss between the two beats, on the way to the landmark: the person stays before it, since the story may need them first. `checkWorld` then reports `away` (more than `BESIDE` tiles from the landmark; a warning, `world.check`).
+- **Seen.** `hiddenPeople` compares each person's body (1.6 by 0.85 tiles) with every mid and front decor and every object whose foot line is level with theirs or south of it, which is how the renderer sorts. Half the body covered is hidden. Asset choice is not known here, so a picture counts at its category's size: `DECOR_SIZE` holds the tallest height in the library and a width nine pictures in ten do not exceed; `people.test.ts` holds the table to `library/manifest.json`. Walls and the trees the renderer plants on them are not counted.
+- **How the generator keeps to it.** In a town a person gets the nearest lot whose door is in view (in practice a house north of its street), a landmark's picture replaces the lot's house, and a shop's stall stands clear of the shopkeeper. Then `showPeople`, the last placement step of every regional top layout, removes loose dressing (a brazier, a sign, a bush) that stands on a person's tile or hides them, and walks a person hidden by a building or an object to the nearest open cell in view on the same side of every door.
+- **The check.** `checkWorld` reports `hidden` for games at version 3 and later; verify makes it the error `world.person_hidden`.
+
+Open worlds place their people in `src/open/` and are not covered by this.
 
 ## Commands
 

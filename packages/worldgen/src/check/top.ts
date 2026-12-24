@@ -8,6 +8,7 @@ import { Tile, type Area, type Spawn } from "@gen/spec";
 export interface TopState {
   abilities: Set<string>;
   closed: Set<string>;
+  blocksHold?: boolean;
 }
 
 export const DASH_PIT = 2;
@@ -19,7 +20,7 @@ export function topReach(area: Area, st: TopState, from: { x: number; y: number 
   const walk = new Uint8Array(w * h);
   for (let i = 0; i < w * h; i++) {
     const t = area.tiles[i]!;
-    walk[i] = t === Tile.Empty || t === Tile.Hazard || t === Tile.Breakable || t === Tile.Ladder || t === Tile.OneWay || (t === Tile.Water && swim) ? 1 : 0;
+    walk[i] = t === Tile.Empty || t === Tile.Hazard || (t === Tile.Breakable && !st.blocksHold) || t === Tile.Ladder || t === Tile.OneWay || (t === Tile.Water && swim) ? 1 : 0;
   }
   for (const s of area.spawns) {
     if (s.kind !== "object" || !st.closed.has(s.uid)) continue;

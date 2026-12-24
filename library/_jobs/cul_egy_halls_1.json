@@ -1,0 +1,141 @@
+{
+ "job": "cul_egy_halls_1",
+ "group": "cul_egy_props",
+ "attempt": 3,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_egy_painted_column_hall",
+   "kind": "prop",
+   "name": "Painted Column Hall",
+   "tags": [
+    "painted",
+    "column",
+    "hall",
+    "egypt",
+    "egyptian",
+    "structure",
+    "building",
+    "temple",
+    "red",
+    "green",
+    "blue",
+    "dark",
+    "front",
+    "sandstone",
+    "fat"
+   ],
+   "desc": "The front of a sandstone temple hall, four fat round columns painted with red, blue and green bands and lotus-bud tops under a flat stone roof beam with a winged sun disc, a dark doorway in the middle.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_egy_painted_column_hall.webp",
+   "w": 640,
+   "h": 521,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 521,
+      "px": 320,
+      "py": 521
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.904,
+   "colors": [
+    "#c88848",
+    "#e4ab66",
+    "#683817",
+    "#f3c688",
+    "#381b08"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building",
+    "hall",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_halls_1#3",
+    "batch": "cul_egy_props"
+   }
+  },
+  {
+   "id": "prop_egy_sun_gate",
+   "kind": "prop",
+   "name": "Sun Gate",
+   "tags": [
+    "sun",
+    "gate",
+    "egypt",
+    "egyptian",
+    "structure",
+    "building",
+    "temple",
+    "gold",
+    "tall",
+    "sandstone",
+    "gateway",
+    "sloping",
+    "sides"
+   ],
+   "desc": "A tall sandstone gateway with sloping sides and two closed golden doors carved with sun rays, a round gold sun above the lintel.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_egy_sun_gate.webp",
+   "w": 640,
+   "h": 584,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 584,
+      "px": 320,
+      "py": 584
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.931,
+   "colors": [
+    "#ebb875",
+    "#ca8518",
+    "#d79a55",
+    "#965927",
+    "#572909"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building",
+    "gate",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_halls_1#3",
+    "batch": "cul_egy_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:00:53.606Z"
+}

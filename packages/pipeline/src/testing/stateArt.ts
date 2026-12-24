@@ -17,6 +17,8 @@ export const legacyManifest: AssetManifest = { ...libraryManifest, assets: libra
 /** Whether the library itself has stream I's state art. */
 export const libraryHasStateArt = stateArtIds.size > 0;
 
+export const beforeCultureArt: AssetManifest = { ...libraryManifest, assets: libraryManifest.assets.filter((a) => !a.source.batch.startsWith("cul_")) };
+
 const f = (x = 0): Frame => ({ x, y: 0, w: 10, h: 10, px: 5, py: 10 });
 /** A small asset as stream I's art brief describes it. */
 export function fakeAsset(id: string, kind: Asset["kind"], roles: string[], frames: Asset["frames"], extra: Partial<Asset> = {}): Asset {

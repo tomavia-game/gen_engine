@@ -722,6 +722,26 @@ the dodge or move what the bots plan with are `it.todo`s that state the measured
   was never solid (contact damage does not block or push) and is not now.
 - Enemies spawn with `spawnT = FEEL.enemySpawnTime`: no contact damage, no damage taken.
 
+## What a guard sees
+
+`guard` (`ai/archetypes/guard.ts`) holds a post and fights inside its zone (`guardRange`, 3 to 6 tiles).
+Up to simulation version 3 it notices anyone in the zone with a clear line, wherever it faces, and never
+turns. From version 4 (`SIM_GUARD_VIEW`, regional games, both views; `ai/looks.ts` is the pure geometry,
+`ai/sight.ts` the state), with every number in `GUARD_VIEW` (`packages/spec/src/tuning.ts`):
+
+- It notices the player inside a cone of `half` radians each side of where it looks, in its zone, with a
+  clear line; or within `near` tiles whatever way it looks (it hears you); or when it was hurt in the last
+  `startleTicks`. Once it has noticed, it closes in, warns, strikes, recovers and gives up as before.
+- At its post it looks one way for `hold` seconds, turns at `turn` radians a second, and looks the next way.
+  The ways are read once from the world (`lookDirs`): up to `looks` directions a quarter turn apart with at
+  least `open` tiles of floor, longest first. A post with one way out glances `sway` to each side of it, so
+  the way itself is free between turns. Side view: left and right. The start of the rhythm comes from the
+  entity id; there is no random draw and no clock. Walking back to its post, it looks where it walks.
+- `EntityView.sight` carries the direction, half angle, range, hearing radius, alert state and
+  `GUARD_VIEW.rays` + 1 ray lengths, each cut by walls and by the edge of its zone, so what is drawn is what
+  is seen. Absent on every other entity and in every game before version 4.
+- A wave guard, and a guard whose custom behaviour is running, keep the old rule and show no view.
+
 ## How to add an enemy archetype
 
 1. Create `src/ai/archetypes/<id>.ts` exporting `const <id>: Archetype`:
@@ -966,6 +986,30 @@ and no spec id ever reaches a sentence.
   names the wave region and points at the wave room until a wave runs. When a
   shut way cannot be opened the step is dropped and the next source is tried; with nothing at
   all the guide falls back to the stage's own instruction.
+- **Plates and blocks** (from simulation version 4, `SIM_PLATE_BLOCK`). A plate's
+  flag is set while anything stands on it, so the flag alone does not say the
+  way will stay open. `Ctx.blockFor` (`guide/places.ts`) picks the nearest block
+  that pushes can bring to the plate and that does not lie on another plate
+  (`blockReaches` in `objects/index.ts`, the same search that sends a stuck block
+  home). While there is one, the step is "Push the block northwest onto ..."
+  with the marker on the block, and a flag held down without a block counts as
+  not set for the guide (`Ctx.loose`, read by `Ctx.gateOpen`, `doorState` and
+  `setFlag`). The plate and the door themselves work as before. A plate no block
+  can reach is "Stand on ...", marked itself, and done when its flag is set; its
+  door shuts behind the player who steps off, so the guide can go back and forth
+  there: such a plate must not be the only way to anything.
+- **What can be got** (from simulation version 4, `SIM_GUIDE_REACH`; regional
+  games). `Planner.copies` keeps only the loose copies, chests and crates the
+  player can get to now: `guide/reach.ts` floods the area from the player (another
+  area from where they arrive) through doors, locked ones included, since the
+  planner works back through those. Blocks are walls unless
+  `playerBreaks` (`combat/weapons.ts`: each weapon kind says what it `leaves`)
+  says otherwise, water and pits unless the player swims or dashes, and a pickup
+  counts as reached from as far as it flies to the player (`pickupPull`). When
+  nothing is left the search runs again with water and pits open, because an
+  ability may still come; an item walled in by blocks is never marked, and the
+  item's other sources follow. The flood is kept per area and redone when a tile
+  breaks, the player's means change or they stand outside what it reached.
 - **Refresh** (`guide/index.ts`): `refreshGuide` runs at the end of every step.
   Per tick it only moves entity targets and counts the no-progress timer. It
   recomputes instructions, quest targets and the guide when `d.guideDirty` is

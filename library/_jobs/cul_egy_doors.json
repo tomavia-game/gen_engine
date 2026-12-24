@@ -1,0 +1,351 @@
+{
+ "job": "cul_egy_doors",
+ "group": "cul_egy_objects",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "obj_door_egy_sandstone_sun_door",
+   "kind": "prop",
+   "name": "Sandstone Sun Door",
+   "tags": [
+    "sandstone",
+    "sun",
+    "door",
+    "egypt",
+    "egyptian",
+    "object",
+    "interactive",
+    "gold",
+    "blue",
+    "pale",
+    "closed",
+    "carved",
+    "open"
+   ],
+   "desc": "A closed door of pale carved sandstone in a sandstone frame with a gold sun and blue trim.",
+   "biomes": [
+    "desert",
+    "crypt",
+    "temple"
+   ],
+   "file": "prop/objects/obj_door_egy_sandstone_sun_door.webp",
+   "w": 659,
+   "h": 389,
+   "frames": {
+    "closed": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 329,
+      "h": 385,
+      "px": 165,
+      "py": 385
+     }
+    ],
+    "open": [
+     {
+      "x": 331,
+      "y": 0,
+      "w": 328,
+      "h": 389,
+      "px": 164,
+      "py": 389
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 329,
+      "h": 385,
+      "px": 165,
+      "py": 385
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.843,
+   "colors": [
+    "#eab976",
+    "#d59a59",
+    "#271a13",
+    "#784827",
+    "#a66a38"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.8
+   },
+   "roles": [
+    "object",
+    "door",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_doors#0",
+    "batch": "cul_egy_objects"
+   }
+  },
+  {
+   "id": "obj_door_egy_black_jackal_door",
+   "kind": "prop",
+   "name": "Black Jackal Door",
+   "tags": [
+    "black",
+    "jackal",
+    "door",
+    "egypt",
+    "egyptian",
+    "object",
+    "interactive",
+    "gold",
+    "closed",
+    "polished",
+    "stone",
+    "open"
+   ],
+   "desc": "A closed door of polished black stone with a gold jackal head carved on it, in a black and gold frame.",
+   "biomes": [
+    "desert",
+    "crypt",
+    "temple"
+   ],
+   "file": "prop/objects/obj_door_egy_black_jackal_door.webp",
+   "w": 630,
+   "h": 385,
+   "frames": {
+    "closed": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 314,
+      "h": 381,
+      "px": 157,
+      "py": 381
+     }
+    ],
+    "open": [
+     {
+      "x": 316,
+      "y": 0,
+      "w": 314,
+      "h": 385,
+      "px": 157,
+      "py": 385
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 314,
+      "h": 381,
+      "px": 157,
+      "py": 381
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.776,
+   "colors": [
+    "#45372b",
+    "#261b14",
+    "#665645",
+    "#e59918",
+    "#b7680b"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.8
+   },
+   "roles": [
+    "object",
+    "door",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_doors#0",
+    "batch": "cul_egy_objects"
+   }
+  },
+  {
+   "id": "obj_door_egy_golden_sun_gate_door",
+   "kind": "prop",
+   "name": "Golden Sun Gate Door",
+   "tags": [
+    "golden",
+    "sun",
+    "gate",
+    "door",
+    "egypt",
+    "egyptian",
+    "object",
+    "interactive",
+    "gold",
+    "closed",
+    "tall",
+    "double",
+    "open"
+   ],
+   "desc": "A closed tall double door of gold with sun rays carved across both leaves in a sandstone frame.",
+   "biomes": [
+    "desert",
+    "crypt",
+    "temple"
+   ],
+   "file": "prop/objects/obj_door_egy_golden_sun_gate_door.webp",
+   "w": 809,
+   "h": 433,
+   "frames": {
+    "closed": [
+     {
+      "x": 0,
+      "y": 20,
+      "w": 404,
+      "h": 413,
+      "px": 202,
+      "py": 413
+     }
+    ],
+    "open": [
+     {
+      "x": 406,
+      "y": 0,
+      "w": 403,
+      "h": 433,
+      "px": 202,
+      "py": 433
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 20,
+      "w": 404,
+      "h": 413,
+      "px": 202,
+      "py": 413
+     }
+    ]
+   },
+   "tiles": 2.2,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.948,
+   "colors": [
+    "#eab977",
+    "#ca7609",
+    "#a75707",
+    "#e69916",
+    "#d49a59"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.8
+   },
+   "roles": [
+    "object",
+    "door",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_doors#0",
+    "batch": "cul_egy_objects"
+   }
+  },
+  {
+   "id": "obj_chest_egy_scarab_chest",
+   "kind": "prop",
+   "name": "Scarab Chest",
+   "tags": [
+    "scarab",
+    "chest",
+    "egypt",
+    "egyptian",
+    "object",
+    "interactive",
+    "gold",
+    "blue",
+    "closed",
+    "wooden",
+    "bands",
+    "open"
+   ],
+   "desc": "A closed small wooden chest with gold bands and a blue scarab beetle on the lid.",
+   "biomes": [
+    "desert",
+    "crypt",
+    "temple"
+   ],
+   "file": "prop/objects/obj_chest_egy_scarab_chest.webp",
+   "w": 643,
+   "h": 355,
+   "frames": {
+    "closed": [
+     {
+      "x": 0,
+      "y": 105,
+      "w": 318,
+      "h": 250,
+      "px": 159,
+      "py": 250
+     }
+    ],
+    "open": [
+     {
+      "x": 320,
+      "y": 0,
+      "w": 323,
+      "h": 355,
+      "px": 162,
+      "py": 355
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 105,
+      "w": 318,
+      "h": 250,
+      "px": 159,
+      "py": 250
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.925,
+   "colors": [
+    "#883a17",
+    "#c97714",
+    "#672907",
+    "#a85608",
+    "#3a1604"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.8
+   },
+   "roles": [
+    "object",
+    "chest",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_doors#0",
+    "batch": "cul_egy_objects"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:21:44.929Z"
+}
