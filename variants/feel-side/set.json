@@ -2,7 +2,7 @@
   "name": "Side-view handling",
   "tag": "Feel",
   "question": "Which way of running, jumping, dashing and getting hit do you like in a side-view game?",
-  "base": { "fixture": "side_emberwake" },
+  "base": { "path": "variants/hud-2d/base.json" },
   "title": "Emberwake",
   "variants": [
     { "key": "A", "label": "As it is today", "note": "The movement every side-view game has had until now, kept to compare against." },

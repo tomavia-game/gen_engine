@@ -2,7 +2,7 @@
   "name": "First-person city handling",
   "tag": "Feel",
   "question": "Which way of moving, looking and handling a gun do you like in a first-person city game?",
-  "base": { "fixture": "open_saltmarrow" },
+  "base": { "path": "variants/hud-city/base.json" },
   "title": "Saltmarrow",
   "patch": { "meta": { "camera": "first" } },
   "variants": [

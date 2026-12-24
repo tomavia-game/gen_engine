@@ -2,7 +2,7 @@
   "name": "First-person city HUD",
   "tag": "HUD",
   "question": "Which HUD do you want on a first-person city game? Say the letters you like and what you would change.",
-  "base": { "fixture": "open_saltmarrow" },
+  "base": { "path": "variants/hud-city/base.json" },
   "title": "Saltmarrow",
   "patch": { "meta": { "camera": "first" } },
   "variants": [

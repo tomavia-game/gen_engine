@@ -2,7 +2,7 @@
   "name": "Side-view adventure HUD",
   "tag": "HUD",
   "question": "Which HUD do you want on a side-view adventure? Say the letters you like and what you would change.",
-  "base": { "fixture": "side_emberwake" },
+  "base": { "path": "variants/hud-2d/base.json" },
   "title": "Emberwake",
   "variants": [
     { "key": "A", "label": "Today's HUD", "note": "The HUD every game has worn until now, kept to compare against.", "patch": { "meta": { "hud": { "kit": "classic" } } } },

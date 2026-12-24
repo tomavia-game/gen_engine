@@ -2,7 +2,7 @@
   "name": "Top-view handling",
   "tag": "Feel",
   "question": "Which way of moving, turning, dodging and getting hit do you like in a top-view game?",
-  "base": { "fixture": "top_lanternfox" },
+  "base": { "path": "variants/feel-top/base.json" },
   "title": "The Last Lantern Route",
   "variants": [
     { "key": "A", "label": "As it is today", "note": "The movement every top-view game has had until now, kept to compare against." },
