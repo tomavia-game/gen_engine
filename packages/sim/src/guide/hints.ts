@@ -61,7 +61,7 @@ const ABILITY_LESSON: Record<string, (side: boolean) => string> = {
   ground_pound: () => "In the air, hold down and press {attack} to slam into the ground.",
   stomp: () => "Land on an enemy's head to hurt it.",
   sprint: () => "Hold {dash} to sprint.",
-  swim: () => "You can now go into the water and swim.",
+  swim: () => "You can go into the water now, because you know how to swim.",
   shield_block: () => "Hold {special} to block. If you block just before a shot hits you, it flies back.",
   magnet: () => "Items on the ground now come to you from further away.",
   light: () => "You now carry a light, so you can see in the dark.",

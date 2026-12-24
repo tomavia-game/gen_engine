@@ -28,6 +28,6 @@ export const EXAMPLES: ExamplePrompt[] = [
   {
     genre: "Sneaking and puzzles",
     glyph: "spiral",
-    prompt: "Break into a museum at night, get past the guards and switch off the alarms to take one painting.",
+    prompt: "You break into a museum at night, get past the guards and switch off the alarms to take one painting.",
   },
 ];

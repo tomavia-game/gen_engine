@@ -171,7 +171,7 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
 
   async function share() {
     const url = `${window.location.origin}/g/${encodeURIComponent(game.id)}`;
-    const note = game.published ? "" : " Only you can open it until you publish.";
+    const note = game.published ? "" : " Nobody else can open it until you publish it.";
     if (navigator.share) {
       try {
         await navigator.share({ title: game.title, text: game.tagline, url });

@@ -65,7 +65,7 @@ export function tameIt(g: Game, e: Entity, c: Creature): void {
     if (v) {
       adopt(g, v, { key: `${STEED_KEY}${c.id}` });
       const home = homeName(g);
-      g.emit({ t: "toast", text: `You can now ride ${definite(c.name)}.${home ? ` If you leave it, it goes back to ${home}.` : ""}` });
+      g.emit({ t: "toast", text: `${capitalize(definite(c.name))} lets you ride it.${home ? ` If you leave it, it goes back to ${home}.` : ""}` });
     } else g.warnOnce(`steed:${c.id}`, `steed ${c.id} has no vehicle "${c.vehicle}"`);
   } else {
     const rec: TameRecord = { uid: `tame:${++d.tameN}`, ref: c.id, x: e.x, y: e.y, hx: e.x, hy: e.y, gave: 0 };

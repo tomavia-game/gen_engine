@@ -553,7 +553,7 @@ describe("hints", () => {
     const ev = [] as SimEvent[];
     g.inject({ abilities: ["swim"] });
     ev.push(...g.drainEvents());
-    expect(hints(ev).find((h) => h.about === "swim")?.text).toBe("You can now go into the water and swim.");
+    expect(hints(ev).find((h) => h.about === "swim")?.text).toBe("You can go into the water now, because you know how to swim.");
     g.inject({});
     giveItem(g, "flare_kit", 1);
     expect(hints(g.drainEvents()).find((h) => h.about === "weapon:flare_burst")?.text).toBe("Press {secondary} to fire the Flare Burst.");

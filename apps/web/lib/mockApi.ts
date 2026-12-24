@@ -238,7 +238,7 @@ function questionsFor(view: "side" | "top", prompt = ""): OnboardingQuestion[] {
           options: [
             { id: "close", label: "Up close", hint: "You have to get near enemies to hit them" },
             { id: "ranged", label: "From a distance", hint: "You aim and try to keep enemies away from you" },
-            { id: "avoid", label: "No fighting", hint: "The game is about sneaking, exploring or talking" },
+            { id: "avoid", label: "No fighting", hint: "You explore, solve puzzles, sneak past people or talk to them" },
           ],
           default: "close",
         };
@@ -787,7 +787,7 @@ function revise(g: MockGame, req: Partial<{ editToken: string; prompt: string }>
     return json({ error: "You have asked for a lot of edits to this game today. Try again tomorrow.", code: "rate_limited" }, 429);
   }
   if ((g.jobs ?? 0) >= REVISION_LIMITS.jobsPerGame) {
-    return json({ error: `This game has had the most edit attempts it allows. Edits that were not published did not use your ${REVISION_LIMITS.perGame} edits, but every attempt counts toward this limit.`, code: "revision_broken" }, 409);
+    return json({ error: `This game has had the most edit attempts it allows. Every attempt counts toward this limit, including the ones that were not published and did not use one of your ${REVISION_LIMITS.perGame} edits.`, code: "revision_broken" }, 409);
   }
   if (g.activeRevision) return json({ error: "An edit of this game is already being made. Wait for it to finish.", code: "revision_running" }, 409);
   g.attempts.push(now);

@@ -25,7 +25,7 @@ import { saveGameControls } from "./controls/save";
 import { groupVariants, variantGames } from "./variants/list";
 
 export const ATTEMPTS_USED =
-  `This game has had the most edit attempts it allows. Edits that were not published did not use your ${REVISION_LIMITS.perGame} edits, but every attempt counts toward this limit.`;
+  `This game has had the most edit attempts it allows. Every attempt counts toward this limit, including the ones that were not published and did not use one of your ${REVISION_LIMITS.perGame} edits.`;
 
 export type ApiHandler = (request: Request, ctx?: ApiContext) => Promise<Response>;
 

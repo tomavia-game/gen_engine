@@ -313,7 +313,7 @@ describe("revise a game", () => {
     const res = await revise(handler, gameId, token, "A fine change.");
     expect(res.status).toBe(409);
     expect(await body(res)).toEqual({ code: "revision_broken", error: ATTEMPTS_USED });
-    expect(ATTEMPTS_USED).toBe("This game has had the most edit attempts it allows. Edits that were not published did not use your 3 edits, but every attempt counts toward this limit.");
+    expect(ATTEMPTS_USED).toBe("This game has had the most edit attempts it allows. Every attempt counts toward this limit, including the ones that were not published and did not use one of your 3 edits.");
   });
 
   it("gives an edit back exactly once for each ending that does not count", async () => {

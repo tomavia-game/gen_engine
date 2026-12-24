@@ -24,7 +24,7 @@ export default function EvalsPage() {
         <p className="eyebrow left">Model evals</p>
         <h1 className={styles.title}>How the models do on this engine&apos;s jobs</h1>
         <p className={styles.lede}>
-          We give text and image models the same fixed jobs the engine gives them when it makes a game: drawing art, picking art from the library, combining gameplay elements and writing whole games. We
+          We give text and image models the same fixed jobs the engine gives them when it makes a game. They draw art, pick art from the library, combine gameplay elements and write whole games. We
           measure in code what they produce, what it costs and how long it takes. A few columns are scored by blind judges and are marked <JudgedTag />.
         </p>
         {o.runs > 0 ? (

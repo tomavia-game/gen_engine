@@ -99,7 +99,7 @@ export function placeBlock(g: Game, item: string, x: number, y: number): PlaceCh
   if (d.log.length > LOG_MAX * 3) d.log.splice(0, d.log.length - LOG_MAX * 3);
   if (def.object) spawnPlacedObject(g, cell);
   g.emit({ t: "block", state: "placed", block: def.id, x, y, progress: 1 });
-  if (def.kind === "station") g.hint("station", `You can now craft at your ${def.name}. Stand beside it and press {craft}.`);
+  if (def.kind === "station") g.hint("station", `Stand beside your ${def.name} and press {craft} to make more things.`);
   if (def.object === "bed") g.hint("bed", "You can sleep here at night with {interact}. Sleeping also saves the game.");
   g.signal("block_placed", def.id, 1);
   return chk;

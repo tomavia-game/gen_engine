@@ -60,11 +60,11 @@ export const SAY = {
   handOver: "Here, take my money.",
   fight: "Leave me alone!",
   run: "No! Get away from me!",
-  call: (g: Game) => (lawName(g) ? `Help! Someone call ${definite(lawName(g))}!` : "Help! Somebody help me!"),
+  call: (g: Game) => (lawName(g) ? `Somebody call ${definite(lawName(g))}!` : "Somebody help me!"),
   recognise: (g: Game) => (lawName(g) ? `You're the one ${definite(lawName(g))} are after!` : "Stay away from me!"),
   hostileTurf: (faction: string) => `I can't talk to you here. ${capitalize(definite(faction))} wouldn't like it.`,
-  friendlyTurf: (faction: string) => `I know you. You have helped ${definite(faction)}.`,
-  plea: "Help! I'm being robbed!",
+  friendlyTurf: (faction: string) => `I heard that you helped ${definite(faction)}.`,
+  plea: "Help, I'm being robbed!",
   thanks: "Thank you! Here is some money.",
   traderHello: "I sell something the shops here don't have.",
   traderThanks: "Thanks for buying.",
@@ -74,7 +74,7 @@ export const SAY = {
   wait: "I'll wait here.",
   follow: "All right, I'll follow you.",
   dismiss: "All right. I'll go back.",
-  down: "I'm hurt. I can't get up!",
+  down: "I'm hurt and I can't get up!",
   up: "I'm all right again.",
 };
 
