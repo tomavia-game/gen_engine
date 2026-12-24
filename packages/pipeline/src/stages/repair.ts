@@ -19,10 +19,12 @@ import { bareRegionsFix, blocking, bossFirst, bossFix, bossRound, classify, coun
 import { ENGINE_FAULT, ENGINE_FAULT_REASON, engineFault } from "./engine-fault";
 import { refreshText, notReported } from "../text/stale";
 import { ABILITIES_GONE, coreFailureReason, coreLost, coreOf, hasCore, LOCKS_GONE, PUZZLES_GONE, STORY_LOSS, storyFailureReason } from "./core";
-import { creatorChanges } from "./changes";
+import { creatorChanges, endingCut } from "./changes";
 import { paceShort } from "./pace";
 import { balanceLines, namedRenames, type NameChange } from "./changes-lost";
 import { dedupeShops, tidyAfterCut } from "./tidy";
+import { loosenObject, neededFor, questNeeded, ruleNeeded } from "./needed";
+import { stageRemoved } from "../compile/open/stagedrop";
 import { leakingDoorOf, leakingDoorsToOpen, openLeakingDoorsFix, openRegionsFix } from "./locks";
 import { choiceNodes, CODES, finaleRegion, winDisagrees, type IssueCode } from "@gen/verify";
 import { staticSupply } from "@gen/verify/supply";
@@ -371,7 +373,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
   }
   const degraded: string[] = [];
   for (let pass = 0; pass < 3 && blockingErrors(v.report).some((i) => i.code !== "checklist.fail"); pass++) {
-    const d = degrade(v.spec, v.report);
+    const d = settleThenDegrade(v.spec, v.report);
     if (!d.removed.length) break;
     degraded.push(...d.removed);
     v = await verifyStatic(run, d.spec);
@@ -733,10 +735,8 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
         const changes: string[] = [];
         // World-stage errors (an optional switch asking for an item the player cannot hold yet) are not in the
         // static re-check below, so nothing else would ever act on them: remove what they point at first.
-        const w = degrade(next, { ...report, issues: report.issues.filter((i) => i.code.startsWith("world.")) });
+        const w = settleThenDegrade(next, report, (i) => i.code.startsWith("world."));
         if (w.removed.length) (next = w.spec), changes.push(...w.removed);
-        const n = settleCounts(next, report);
-        if (n.changes.length) (next = n.spec), changes.push(...n.changes);
         const k = codeConsistency(next);
         if (k.changes.length) (next = k.spec), changes.push(...k.changes);
         const c = await cleanStatic(run, next);
@@ -960,9 +960,11 @@ const requiredCount = (spec: GameSpec) => spec.quests.filter((q) => q.mission?.k
  * asks for more than the spec guarantees asks for what it guarantees; a way or a door that asks for items the
  * player cannot hold yet when they get there (they are handed out later in the story) opens without them.
  */
-export function settleCounts(spec: GameSpec, report: VerifyReport): { spec: GameSpec; changes: string[] } {
+export function settleCounts(spec: GameSpec, report: VerifyReport): { spec: GameSpec; changes: string[]; settled: Set<Issue> } {
   const s: GameSpec = JSON.parse(JSON.stringify(spec));
   const changes: string[] = [];
+  const settled = new Set<Issue>();
+  const opened: { item: string; region: string; n: number }[] = [];
   for (const i of report.issues) {
     if (i.severity !== "error" || i.fixed) continue;
     const need = /needs (\d+) × ([a-z0-9_]+)/.exec(i.message);
@@ -975,18 +977,30 @@ export function settleCounts(spec: GameSpec, report: VerifyReport): { spec: Game
       if (st && Number.isFinite(have) && have >= 1 && have < st.objective.n) {
         changes.push(`quest ${s.quests[Number(m[1])]!.id}: asked for ${st.objective.n} ${item}, the game gives ${have}; lowered`);
         st.objective.n = have;
+        settled.add(i);
       }
     } else if (i.code === "world.count_short") {
-      const gated = [...s.regions.flatMap((r) => r.connections.map((c) => ({ on: c as { gate?: { kind: string; ref: string } }, what: `the way from ${r.id} to ${c.to}` }))),
-        ...s.objects.map((o) => ({ on: o as { gate?: { kind: string; ref: string } }, what: `object ${o.id}` }))];
+      const gated = [...s.regions.flatMap((r, ri) => r.connections.map((c, ci) => ({ on: c as { gate?: Gate }, region: r.id, path: `regions[${ri}].connections[${ci}].gate`, what: `the way from ${r.id} to ${c.to}` }))),
+        ...s.objects.map((o, oi) => ({ on: o as { gate?: Gate }, region: o.region, path: `objects[${oi}].gate`, what: `object ${o.id}` }))];
+      const exact = gated.find((g) => i.path.startsWith(`${g.path}.`) || i.path === g.path);
+      if (exact?.on.gate) opened.push({ item, region: exact.region, n: exact.on.gate.n });
+      if (exact && opened.some((x) => x.item === item && x.region === exact.region)) settled.add(i);
       for (const g of gated) {
         if (!g.on.gate || g.on.gate.ref !== item || (g.on.gate.kind !== "items" && g.on.gate.kind !== "key")) continue;
+        if (exact && g !== exact && !opened.some((x) => x.item === item && x.region === g.region && x.n === g.on.gate!.n)) continue;
+        if (!i.path.startsWith("quests[")) settled.add(i);
         delete g.on.gate;
         changes.push(`${g.what} no longer asks for ${item} (it cannot be held yet at that point)`);
       }
     }
   }
-  return changes.length ? { spec: parseSpec(s), changes } : { spec, changes };
+  return changes.length ? { spec: parseSpec(s), changes, settled } : { spec, changes, settled };
+}
+
+export function settleThenDegrade(spec: GameSpec, report: VerifyReport, only: (i: Issue) => boolean = () => true): { spec: GameSpec; removed: string[] } {
+  const n = settleCounts(spec, report);
+  const d = degrade(n.spec, { ...report, issues: report.issues.filter((i) => !n.settled.has(i) && only(i)) });
+  return { spec: d.spec, removed: [...n.changes, ...d.removed] };
 }
 
 /** How far past the deadline the simplification ladder may run before giving up. */
@@ -997,7 +1011,7 @@ async function cleanStatic(run: Run, spec: GameSpec): Promise<{ spec: GameSpec; 
   let v = await verifyStatic(run, spec);
   const removed: string[] = [];
   for (let pass = 0; pass < 3 && blockingErrors(v.report).some((i) => i.code !== "checklist.fail"); pass++) {
-    const d = degrade(v.spec, v.report);
+    const d = settleThenDegrade(v.spec, v.report);
     if (!d.removed.length) break;
     removed.push(...d.removed);
     v = await verifyStatic(run, d.spec);
@@ -1274,7 +1288,7 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   // A shop row written twice sells nothing new (shops do not shape the world, so this is safe after the playtests).
   for (const c of dedupeShops(v.spec)) ladder.fixes.push(`tidy: ${c}`);
   // Text written for the authored game must match the game that ships.
-  const fresh = refreshText(v.spec, authored, { restructured: ladder.steps.includes("spine") || ladder.steps.includes("single") || restructured(authored, v.spec) });
+  const fresh = refreshText(v.spec, authored, { restructured: ladder.steps.includes("spine") || ladder.steps.includes("single") || restructured(authored, v.spec) || !!endingCut(authored, v.spec) });
   const staleLines = fresh.rewrites.filter((r) => /: dropped |^text\.intro: /.test(r)).length;
   if (fresh.gone.length) run.notes.push(`text: ${fresh.gone.length} names of removed things (${fresh.gone.slice(0, 6).join(", ")}); ${staleLines} lines naming them rewritten`);
   if (fresh.unkept.length) run.notes.push(`text: ${fresh.unkept.length} things the player cannot get any more (${fresh.unkept.slice(0, 6).join(", ")}) are no longer promised`);
@@ -1420,7 +1434,10 @@ export function degrade(spec: GameSpec, report: VerifyReport): { spec: GameSpec;
   const removed: string[] = [];
   const dropQuests = new Set<string>();
   const dropRules = new Set<string>();
-  const dropObjects = new Set<string>();
+  const faultyObjects = new Map<string, Issue[]>();
+  const faultyStages = new Map<string, Set<GameSpec["quests"][number]["stages"][number]>>();
+  const wholeQuests = new Set<string>();
+  const faultyParts = new Map<string, { conds: Set<unknown>; acts: Set<unknown>; whole: boolean }>();
   // Open worlds: optional content (side jobs, property, animals, companions, street events, needs, exploration,
   // acts and endings) that a check failed on is cut, never the story. Resolved now, applied by reference below.
   const optional = optionalCuts(s, report);
@@ -1445,10 +1462,23 @@ export function degrade(spec: GameSpec, report: VerifyReport): { spec: GameSpec;
     let m: RegExpMatchArray | null;
     if ((m = i.path.match(/^quests\[(\d+)\]/))) {
       const q = s.quests[Number(m[1])];
-      if (q && !q.main && s.win.ref !== q.id) dropQuests.add(q.id);
+      if (q && !q.main && s.win.ref !== q.id) {
+        dropQuests.add(q.id);
+        const st = q.stages[Number(/^quests\[\d+\]\.stages\[(\d+)\]/.exec(i.path)?.[1] ?? -1)];
+        if (st) faultyStages.set(q.id, (faultyStages.get(q.id) ?? new Set()).add(st));
+        else wholeQuests.add(q.id);
+      }
     } else if ((m = i.path.match(/^rules\[(\d+)\]/))) {
       const r = s.rules[Number(m[1])];
-      if (r) dropRules.add(r.id);
+      if (r) {
+        dropRules.add(r.id);
+        const part = faultyParts.get(r.id) ?? { conds: new Set<unknown>(), acts: new Set<unknown>(), whole: false };
+        const at = /^rules\[\d+\]\.(if|do)\[(\d+)\]/.exec(i.path);
+        const el = at ? r[at[1] as "if" | "do"][Number(at[2])] : undefined;
+        if (el) (at![1] === "if" ? part.conds : part.acts).add(el);
+        else part.whole = true;
+        faultyParts.set(r.id, part);
+      }
     } else if (/^behaviors|^enemies\[\d+\]\.behavior/.test(i.path) || i.code.startsWith("behavior")) {
       if (s.behaviors.length) {
         s.behaviors = [];
@@ -1470,15 +1500,52 @@ export function degrade(spec: GameSpec, report: VerifyReport): { spec: GameSpec;
       } else if (c?.gate) (delete c.gate, removed.push(`gate on ${s.regions[Number(m[1])]!.id} -> ${c.to} removed`));
     } else if ((m = i.path.match(/^objects\[(\d+)\]/))) {
       const o = s.objects[Number(m[1])];
-      if (o) dropObjects.add(o.id);
+      if (o) faultyObjects.set(o.id, [...(faultyObjects.get(o.id) ?? []), i]);
     } else if (i.code === "softlock" || i.code.startsWith("playtest")) {
       // A bot got stuck: custom behaviours are the usual suspect.
       if (s.behaviors.length) (s.behaviors = [], s.enemies.forEach((e) => (e.behavior = "")), removed.push("custom behaviours removed after a softlock"));
     }
   }
+  for (const id of [...dropQuests]) {
+    const q = s.quests.find((x) => x.id === id)!;
+    const bad = faultyStages.get(id);
+    if (wholeQuests.has(id) || !bad || bad.size >= q.stages.length || !questNeeded(s, q)) continue;
+    for (const st of bad) {
+      const k = q.stages.indexOf(st);
+      const to = q.stages[k === 0 ? 1 : k - 1]!;
+      to.then = k === 0 ? [...st.then, ...to.then] : [...to.then, ...st.then];
+      q.stages.splice(k, 1);
+      stageRemoved(s.rules, q.id, k, "before");
+      removed.push(`quest ${id}: the step "${st.text}" removed; the quest stays, the story needs what it gives`);
+    }
+    dropQuests.delete(id);
+  }
+  for (const id of [...dropRules]) {
+    const rule = s.rules.find((x) => x.id === id)!;
+    const part = faultyParts.get(id)!;
+    if (part.whole || !ruleNeeded(s, { ...rule, do: rule.do.filter((a) => !part.acts.has(a)) })) continue;
+    rule.if = rule.if.filter((c) => !part.conds.has(c));
+    rule.do = rule.do.filter((a) => !part.acts.has(a));
+    removed.push(`rule ${id}: ${part.conds.size} conditions and ${part.acts.size} actions removed; the rule stays, the story needs what it does`);
+    dropRules.delete(id);
+  }
   if (dropQuests.size) (s.quests = s.quests.filter((q) => !dropQuests.has(q.id)), removed.push(`side quests removed: ${[...dropQuests].join(", ")}`));
   if (dropRules.size) (s.rules = s.rules.filter((r) => !dropRules.has(r.id)), removed.push(`rules removed: ${[...dropRules].join(", ")}`));
-  if (dropObjects.size) (s.objects = s.objects.filter((o) => !dropObjects.has(o.id)), removed.push(`objects removed: ${[...dropObjects].join(", ")}`));
+  const gone: string[] = [];
+  for (const [id, issues] of faultyObjects) {
+    const why = neededFor(s, id);
+    if (why) {
+      const o = s.objects.find((x) => x.id === id)!;
+      for (const i of issues) {
+        const said = loosenObject(o, i);
+        if (said) removed.push(`${said}; it stays, ${why} needs it`);
+      }
+      continue;
+    }
+    s.objects = s.objects.filter((o) => o.id !== id);
+    gone.push(id);
+  }
+  if (gone.length) removed.push(`objects removed: ${gone.join(", ")}`);
   removed.push(...optional.apply());
   pruneDangling(s, () => {});
   return { spec: parseSpec(s), removed };

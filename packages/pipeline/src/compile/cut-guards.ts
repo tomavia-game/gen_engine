@@ -47,7 +47,7 @@ function allActions(s: GameSpec): Action[] {
 
 const allGates = (s: GameSpec) => [...s.regions.flatMap((r) => r.connections.map((c) => c.gate)), ...s.objects.map((o) => o.gate), ...s.quests.flatMap((q) => q.mission?.requires ?? [])];
 
-function storyNeeds(rest: GameSpec, a: Action, seen = new Set<string>()): boolean {
+export function storyNeeds(rest: GameSpec, a: Action, seen = new Set<string>()): boolean {
   const others = allActions(rest);
   const elsewhere = others.some((x) => x.do === a.do && x.ref === a.ref);
   switch (a.do) {

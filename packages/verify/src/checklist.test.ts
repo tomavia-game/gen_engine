@@ -65,6 +65,37 @@ describe("checklist", () => {
     expect(evaluateItem(s, item("has_waves")).pass).toBe(true);
   });
 
+  it("has_waves counts waves, not the places that run them (#329)", () => {
+    const s = fixture("side_emberwake");
+    s.regions[2]!.beats.splice(1, 0, { beat: "waves", ref: "" });
+    s.regions[2]!.waves = { count: 10, seconds: 20 };
+    expect(evaluateItem(s, item("has_waves", "", 10))).toMatchObject({ pass: true, note: "10 waves in 1 region (need 10)" });
+    expect(evaluateItem(s, item("has_waves", "", 11)).pass).toBe(false);
+    s.regions[1]!.beats.splice(1, 0, { beat: "waves", ref: "" });
+    s.regions[1]!.waves = { count: 1, seconds: 20 };
+    expect(evaluateItem(s, item("has_waves", "", 11)).pass).toBe(true);
+    expect(evaluateItem(s, item("has_objective", "survive", 10)).pass).toBe(false);
+    s.quests[0]!.stages.push({ text: "Survive 10 waves", objective: { type: "survive", ref: "", to: "", n: 10 }, then: [] });
+    expect(evaluateItem(s, item("has_objective", "survive", 10)).pass).toBe(true);
+    for (const r of s.regions) delete r.waves;
+    expect(evaluateItem(s, item("has_objective", "survive", 10)).pass).toBe(false);
+  });
+
+  it("an objective's and an item kind's count is of things, not of stages and definitions (#329)", () => {
+    const s = fixture("side_emberwake");
+    for (const q of s.quests) q.stages = q.stages.filter((x) => x.objective.type !== "deliver");
+    s.items.push({ ...structuredClone(s.items[0]!), id: "sealed_letter", name: "Sealed Letter", kind: "quest", ref: "" });
+    s.items = s.items.filter((i) => i.kind !== "quest" || i.id === "sealed_letter");
+    s.quests[0]!.stages.push({ text: "Bring 5 letters", objective: { type: "deliver", ref: "sealed_letter", to: "x", n: 5 }, then: [] });
+    expect(evaluateItem(s, item("has_objective", "deliver", 5)).pass).toBe(true);
+    expect(evaluateItem(s, item("has_objective", "deliver", 6)).pass).toBe(false);
+    expect(evaluateItem(s, item("has_item_kind", "quest")).pass).toBe(true);
+    expect(evaluateItem(s, item("has_item_kind", "quest", 5)).pass).toBe(false);
+    for (let k = 0; k < 5; k++) s.regions[0]!.beats.push({ beat: "treasure", ref: "sealed_letter" });
+    expect(evaluateItem(s, item("has_item_kind", "quest", 5)).pass).toBe(true);
+    expect(evaluateItem(s, item("has_item_kind", "quest", 6)).pass).toBe(false);
+  });
+
   describe("has_choice counts only a choice the player can be shown (#315)", () => {
     const start = (id: string) => make.action({ do: "start_dialogue", ref: id });
     const orphaned = () => {

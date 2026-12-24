@@ -1001,6 +1001,9 @@ and no spec id ever reaches a sentence.
   can reach is "Stand on ...", marked itself, and done when its flag is set; its
   door shuts behind the player who steps off, so the guide can go back and forth
   there: such a plate must not be the only way to anything.
+- **An altar used once** (from simulation version 4, `SIM_ALTAR_AGAIN`) is still a
+  target while an active quest wants more delivered to it (`takesMore` in
+  `guide/places.ts`): the altar takes every delivery, also after its own use.
 - **What can be got** (from simulation version 4, `SIM_GUIDE_REACH`; regional
   games). `Planner.copies` keeps only the loose copies, chests and crates the
   player can get to now: `guide/reach.ts` floods the area from the player (another

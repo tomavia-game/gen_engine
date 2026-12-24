@@ -21,6 +21,7 @@ import { pruneDangling } from "../compile/prune";
 import { parseSpec } from "@gen/spec";
 import { deadLocks } from "./locks";
 import { tidyLeftovers } from "./leftovers";
+import { stageNames } from "./needed";
 
 type Spec = GameSpec;
 
@@ -76,7 +77,7 @@ function inertAltars(spec: Spec): string[] {
     const o = spec.objects[i]!;
     if (o.type !== "altar" || o.gate) continue;
     if (referenced(spec, o.id, i)) continue;
-    if (spec.quests.some((q) => q.stages.some((s) => s.objective.type === "activate" && !!s.objective.ref && o.id.startsWith(s.objective.ref)))) continue;
+    if (spec.quests.some((q) => q.stages.some((s) => stageNames(s.objective, o)))) continue;
     if (o.flag && referenced(spec, o.flag, i)) continue;
     spec.objects.splice(i, 1);
     out.push(`object ${o.id}: an altar nothing uses any more, removed`);
