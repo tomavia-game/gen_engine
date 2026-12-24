@@ -25,7 +25,7 @@ The dynamic stages are skipped with `staticOnly`. A stage that throws becomes a 
 | Folder or file | Holds |
 |---|---|
 | `static.ts` and the modules beside it | Fix and check passes. `codes.ts` lists every issue code with its severity |
-| `text.ts`, `promises.ts`, `mechanics.ts` | Plain-text checks (`plainTextIssues`), promises the text makes that the game does not keep, stale names |
+| `text.ts`, `text-style.ts`, `promises.ts`, `mechanics.ts` | Plain-text checks (`plainTextIssues`); for a game with a text style the limits and the checks for machine-written patterns, recited steps and long talk (all warnings); promises the text makes that the game does not keep; stale names |
 | `solver/` | The abstract progression model and search |
 | `dynamic/` | The bot (`bot.ts`, `brain.ts`, `combat.ts`, `nav-side.ts`, `nav-top.ts`) and the dynamic stages |
 | `dynamic/human/` | The test player: a layer on the bots, not a new bot |
@@ -39,7 +39,7 @@ The dynamic stages are skipped with `staticOnly`. A stage that throws becomes a 
 - **Only the dynamic stages import the sim and the generator.** The static layer stays usable without them.
 - **Issue messages are written for a repair model.** They name the place, the objective and the reason, and cite spec paths the pipeline's repair uses to choose what to rewrite. A code is stable: stored reports hold it.
 - **Balance never fails a game the main run won as played.** When the confirming run is lost, raised keys step back to the main run's numbers.
-- **The guide is trusted and tested.** A bot that only follows the guide's target must win (`dynamic/guide.test.ts`), so guide text that points nowhere is caught.
+- **The guide is trusted and tested.** A bot that only follows the guide's target must win (`dynamic/guide.test.ts`), so guide text that points nowhere is caught. The bots also act on the words of the guide's `instruction`, so that sentence is not reworded for the screen: the short line is `brief`. `guide-targets.test.ts` holds the reference games' targets.
 - **No playtests is never a pass.**
 - **Seeded, no clock.** A test player is one seeded person; the same game and seed give the same verdict. Budgets are the only wall-clock reads, and what a budget leaves unrun is said in the report.
 - Vitest's module transform slows the bots several fold, so the acceptance tests run their script in a child process.
@@ -76,5 +76,6 @@ pnpm vitest run packages/verify
 pnpm --filter @gen/verify playtest side_emberwake --seed 1 --log        # one playthrough with the bot's decision log
 pnpm --filter @gen/verify playtest path/to/spec.json --verify            # the whole verify() on a spec file
 pnpm --filter @gen/verify exec tsx scripts/acceptance.ts side_emberwake 1,2,3
+pnpm --filter @gen/verify exec tsx scripts/text-measure.ts side_emberwake --density full,lean,bare --human --seconds 300 --out DIR   # words read, messages a minute, text on screen at once
 GEN_OPEN_ACCEPTANCE=1 scripts/heavy.sh pnpm vitest run packages/verify/src/dynamic/open/open.acceptance.test.ts
 ```

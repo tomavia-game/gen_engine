@@ -7,6 +7,7 @@ Curated creative data that shapes every game. Used by the pipeline (prompts, def
 | `palettes.ts` | `PALETTES`, `paletteById` |
 | `genres.ts` | Genre recipes: `GENRE_RECIPES`, `recipeFor`, `recipeForPrompt` |
 | `onboarding.ts` | The design axes and what each answer implies, the design sheet (`designSheet`), the difficulty question (`DIFFICULTY_SHEET`) |
+| `voices.ts` | The voices a game's text can be written in (`VOICE_CARDS`), `pickTextStyle` (voice and density from genre, tone and amount of story), the sheet's two questions on words, `voiceBlock` for prompts |
 | `hud.ts` | HUD kits ([docs/HUD.md](../../docs/HUD.md)): `chooseHud` picks one of the six automatic kits from genre, look, tone, camera and the mature flag, the same way every time; `hudOf` is what a stored game shows; `HUD_SHEET` is the sheet's "How should the screen look?" question |
 | `patterns.ts`, `cards/` | Pattern cards and their selection: `selectPatternCards`, `cardsForPrompt` |
 | `names.ts` | Protected names of existing games, characters and franchises: `findProtectedNames`, `isNameClean` |

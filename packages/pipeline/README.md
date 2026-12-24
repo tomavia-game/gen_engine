@@ -18,10 +18,10 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 | Folder | Holds |
 |---|---|
 | `src/stages/` | Intake, design (brief, skeleton), fill, repair and the ladder steps (`fixes.ts`), promises, the tidy pass, the creator's list of changes, content review, visual check; open-world stages, repair mapping and ladder (`open*.ts`), story, flesh, consistency |
-| `src/prompts/`, `src/skills/` | System prompts per stage, vocabulary rendering, which skills a stage loads, the mature-content blocks; the bundled skills |
+| `src/prompts/`, `src/skills/` | System prompts per stage, vocabulary rendering, which skills a stage loads, the mature-content blocks, the voice block (`voice.ts`); the bundled skills |
 | `src/authoring/` | Authoring schemas, design axes and answer handling |
-| `src/compile/` | `compile`, `decompile`, defaults, id and reference repair, the lock-and-key solver, pruning, versions (`gen.ts`, `sim.ts`), controls; `compile/open/` for open worlds |
-| `src/text/` | The text pass: comprehension check, stable text keys, templates, briefings, text made true of the final game |
+| `src/compile/` | `compile`, `decompile`, defaults, id and reference repair, the lock-and-key solver, pruning, versions (`gen.ts`, `sim.ts`), controls, the text style (`text.ts`), the HUD kit (`hud.ts`); `compile/open/` for open worlds |
+| `src/text/` | The text pass: comprehension check, stable text keys, templates, briefings, the cut to a text style's limits (`cut.ts`), text made true of the final game |
 | `src/assets/` | The offline resolver, model matching, title card and custom sprites, what kind of thing a look names (`kind.ts`, `trade.ts`), reuse from a reference pack |
 | `src/visuals/` | The visual plan: reach, coverage, the judge of generated images, acting on the plan |
 | `src/reference/` | Reference cards and the reference check ([README](src/reference/README.md)) |
@@ -29,6 +29,7 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 | `src/providers/` | Anthropic, OpenAI and SubQ clients, router, prices, cost meter, pace |
 | `src/elements/` | The gameplay-element switch, prompt block and the identity test |
 | `src/rebalance.ts`, `src/keep.ts` | Re-verifying a stored game and the never-harder rule |
+| `src/variants/` | Variant sets: the `set.json` format, patches, `buildSet`, the built files ([`variants/README.md`](../../variants/README.md)) |
 | `src/lessons.ts`, `src/calibration.ts` | Play data in prompts and in verification |
 | `src/testing/` | Fake models and a virtual clock for tests |
 | `examples/`, `smoke-results/` | Generated bundles and stored smoke results; the replay gate reads the latter |
@@ -53,6 +54,8 @@ pnpm --filter @gen/pipeline gen "a raccoon heist in a mansion" --no-images      
 pnpm --filter @gen/pipeline gen "an open world crime city" --no-images --open --static
 pnpm --filter @gen/pipeline ref-probe --bundles DIR "a prompt"      # which published game a prompt would be compared with
 pnpm --filter @gen/pipeline skills                                  # regenerate src/skills/bundle.gen.ts
+pnpm --filter @gen/pipeline variants list                           # variant sets; also check <set> and build <set>
+pnpm --filter @gen/pipeline exec tsx scripts/text-variants.ts <bundle> --out DIR      # a stored game's text rewritten under other styles (model calls)
 pnpm --filter @gen/pipeline exec tsx scripts/replay.ts smoke-results/<run> --ladder   # replay stored results, no model calls
 pnpm --filter @gen/pipeline exec tsx scripts/text-dump.ts smoke-results/<run>         # every game's text as a readable file
 pnpm --filter @gen/pipeline exec tsx scripts/smoke-report.ts smoke-results
