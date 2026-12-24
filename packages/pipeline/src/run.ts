@@ -29,6 +29,7 @@ import { stageNarrative, stageRules, stageTables, startEarlyFill } from "./stage
 import { intake } from "./stages/intake";
 import { movesPreference, unsupportedNote } from "./stages/unsupported";
 import { SOLITARY_PREFERENCE } from "./stages/solitary";
+import { makePreference, makeRequest, makingRef, withMakePromise } from "./stages/making";
 import { factPreference, teachRequest, withFactPromise } from "./stages/teach";
 import { build, verifyAndRepair, type RepairResult } from "./stages/repair";
 import { artSpec, withSheetPromises } from "./stages/promises";
@@ -219,6 +220,11 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
       await host.progress({ stage: "brief", status: "running", pct: 6, note: SLOW_OPEN_PROGRESS, cost: meter.total() }).catch(() => {});
     }
   }
+  const making = family ? null : makeRequest(input.prompt) ?? makeRequest(planned?.notes ?? input.notes ?? "");
+  if (making) {
+    preferences = [...preferences, makePreference(making)];
+    axes = { ...axes, makes: makingRef(making) };
+  }
   // Mature content (M1, prompts/mature.ts): the one hook that adds the confirmed-18+ or tone-down block to every writing stage.
   const policy = policyFor(input, state);
   if (policy.mature) axes = { ...axes, mature: true };
@@ -343,7 +349,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   const rawSkeleton = await required(run, "skeleton", () => stageSkeleton(run, brief));
   const rawOpen = await openWork;
   // Canonicalise: compile once, then decompile, so every later stage sees final ids.
-  const preview = compile({ seed: run.seed, axes, brief, skeleton: rawSkeleton, open: rawOpen });
+  const preview = compile({ seed: run.seed, axes, brief: withMakePromise(brief, axes.makes), skeleton: rawSkeleton, open: rawOpen });
   const canonical = decompile(preview.spec);
   // Survival: the tool ladder, proven on the skeleton and crafting before dialogue, text and art are paid for
   // (issue #45). A note only, for now: compile has already lined the rungs up (compile/open/tiers.ts).
@@ -357,7 +363,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
 
   /* ------------------------------------------ fill (+ assets in parallel) */
   await run.progress("assets", "running", 46, { note: "Finding art" });
-  assets.startEarly(preview.spec, { settled: extras.then(() => artSpec(preview.spec, brief, axes, (promised) => compile({ seed: run.seed, axes, brief: promised, skeleton: rawSkeleton, open: rawOpen }).spec)) });
+  assets.startEarly(preview.spec, { settled: extras.then(() => artSpec(preview.spec, brief, axes, (promised) => compile({ seed: run.seed, axes, brief: withMakePromise(promised, axes.makes), skeleton: rawSkeleton, open: rawOpen }).spec)) });
   // The visual plan's state images of the early sprites (PIPELINE_STATE_IMAGES=1 only) start as soon as those sprites exist.
   const stateImageStart = startStateImages(run, assets, preview.spec);
   await run.progress("fill", "running", 48, { note: "Writing dialogue, encounters and text" });
@@ -369,7 +375,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
 
   /* ----------------------------------------------------- verify / repair */
   await extras;
-  Object.assign(brief, withFactPromise(brief, axes.facts));
+  Object.assign(brief, withMakePromise(withFactPromise(brief, axes.facts), axes.makes));
   /* ------------------------------------- text: checks, comprehension, repair */
   await run.progress("fill", "running", 74, { note: "Checking the game's text" });
   const text = await textPass(run, { brief, skeleton, ...fill, ...(canonical.open ? { open: canonical.open } : {}) });

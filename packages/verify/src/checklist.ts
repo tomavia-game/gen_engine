@@ -8,6 +8,7 @@ import { scatteredItems, staticSupply } from "./supply";
 import { fightsIn, playerWeaponIds } from "./peace";
 import { choiceNodes } from "./opened";
 import { regionsWithoutFact } from "./facts";
+import { madeItems } from "./making";
 
 export type ChecklistResult = VerifyReport["checklist"][number];
 
@@ -93,6 +94,10 @@ export function evaluateItem(spec: GameSpec, c: ChecklistItem): ChecklistResult 
     case "fact_per_region": {
       const none = regionsWithoutFact(spec);
       return res(!none.length, none.length ? `no fact is shown in ${none.map((r) => r.name).join(", ")}` : `a fact is shown in each of ${plural(spec.regions.length, "region")}`);
+    }
+    case "makes_item": {
+      const made = madeItems(spec)[0];
+      return res(!!made, made ? `${made.from.join(", ")} become ${made.item}, which is then handed over` : "no step takes two different things the player gathered, gives one new thing for them and has it handed to someone");
     }
     case "manual": return { ...res(true, "manual check: not machine-verified"), unchecked: true };
   }

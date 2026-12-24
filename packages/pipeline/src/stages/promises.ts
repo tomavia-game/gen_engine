@@ -67,6 +67,7 @@ export const PROMISE_RULES: Record<Check, PromiseRule> = {
   min_dialogue_nodes: NOTE_ONLY,
   has_waves: NOTE_ONLY,
   fact_per_region: NOTE_ONLY,
+  makes_item: NOTE_ONLY,
   manual: NOTE_ONLY,
 };
 
@@ -395,6 +396,7 @@ function instead(spec: Spec, c: ChecklistItem, peace: boolean): string {
     case "min_dialogue_nodes": return "the game has fewer lines to talk through";
     case "has_waves": return "the game has no waves of enemies";
     case "fact_per_region":
+    case "makes_item":
     case "manual": return "";
   }
 }

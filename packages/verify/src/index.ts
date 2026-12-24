@@ -31,6 +31,7 @@ export { FACT_CHECK, FACT_RULE, factLines, factRegion, isFactRule, promisesFacts
 export { evaluateChecklist, evaluateItem, obtainableAbilities, type ChecklistResult } from "./checklist";
 export { reach, choiceNodes, type Reach } from "./opened";
 export { flagUses, type FlagUse } from "./dialogue";
+export { MAKE_CHECK, madeItems, promisesMaking, type MadeItem } from "./making";
 export { staticSupply, scatteredItems, type Supply } from "./supply";
 export { fightsIn, promisesPeace, playerWeaponIds, HARMLESS_WEAPONS, FIGHT_BEATS, FIGHTING_ROLES, type Fight } from "./peace";
 export {

@@ -73,6 +73,8 @@ import { buildClueShowing } from "./clues";
 import { honestRescues } from "./rescue";
 import { stripBannerNames } from "./banners";
 import { placeFacts } from "./facts";
+import { MAKE_STATION, settleMaking } from "./making";
+import { MAKE_CHECK } from "@gen/verify";
 import { decideChoices } from "./deciding";
 import { endEveryOption } from "./fates";
 import { settleEndingChoices } from "./open/endings";
@@ -594,7 +596,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
         return oc && q.mission ? { ...stage, ...stageExtras(s, objective, ctx, winText) } : stage;
       })
       .filter((s): s is NonNullable<typeof s> => !!s)
-      .slice(0, AUTHORED_STAGES_MAX);
+      .filter(((n) => (s) => s.objective.to === MAKE_STATION || n++ < AUTHORED_STAGES_MAX)(0));
     if (!stages.length) return fix(`quest ${questIds[i]}: no stage had a valid objective; dropped`);
     quests.push({
       id: questIds[i]!, title: clip(q.title || titleCase(questIds[i]!), 50), desc: clip(q.desc, 200), main: bool(q.main), auto: bool(q.auto),
@@ -675,6 +677,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
 
   /* ------------------------------------------------------------------ rules */
 
+  ctx.makes = list(brief.checklist).some((c) => c.check === MAKE_CHECK);
   const rules: Rule[] = [];
   const ruleIds = new Set<string>();
   const teaches = list(brief.checklist).some((c) => c.check === "fact_per_region");
@@ -1278,6 +1281,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (ow) settlePlaceNames(spec as unknown as GameSpec, fix);
   // Two items never share a name in singular and plural (issue #111).
   if (ow) settleItemNames(spec as unknown as GameSpec, fix);
+  if (!ow) settleMaking(spec as unknown as GameSpec, fix);
   pruneDangling(spec as unknown as GameSpec, fix);
   // A currency nothing spends is a collectible, not money (round B, Straw Sentinel).
   if (!ow) settleUnspentCurrency(spec as unknown as GameSpec, fix);
@@ -1743,6 +1747,10 @@ function normCheck(c: Rec, ctx: Ctx, bosses: Boss[]): Omit<ChecklistItem, "id"> 
     case "min_quests":
     case "min_dialogue_nodes":
       n = Math.max(1, n);
+      break;
+    case MAKE_CHECK:
+    case "fact_per_region":
+      ref = str(c.ref);
       break;
     default:
       break;
