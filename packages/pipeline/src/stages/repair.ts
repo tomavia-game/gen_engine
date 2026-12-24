@@ -39,7 +39,7 @@ import { CALM_LINE, GUARD_LINE } from "./calm";
 import { SPENT_LINE } from "../compile/spent";
 import { loopLines } from "../text/loops";
 import { STORY_DOOR_LINE } from "../compile/storydoors";
-import { COUNT_LINE, countLineHolds } from "../compile/counts";
+import { COUNT_LINE, countLineHolds, retitled } from "../compile/counts";
 import { CLUE_LINE } from "../compile/clues";
 import { BOAT_LINE } from "../compile/open/boats";
 import { ACCUSATION_LINE } from "../compile/accusation";
@@ -1297,7 +1297,8 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   const spent = built.repairs.filter((r) => r.startsWith(SPENT_LINE)).length;
   if (spent) run.notes.push(`compile: ${spent} ${spent > 1 ? "greetings no longer carry" : "greeting no longer carries"} an advance_quest the engine ignored (talking already passes that stage)`);
   // Code repairs the creator should know about (compile/deciding.ts): their plain sentence, once.
-  for (const line of [...built.repairs, ...ladder.fixes.map((f) => f.replace(/^(static|peace): /, ""))]) {
+  for (const raw of [...built.repairs, ...ladder.fixes.map((f) => f.replace(/^(static|peace): /, ""))]) {
+    const line = retitled(raw, authored, v.spec);
     if (!(CREATOR_LINES.some((p) => line.startsWith(p)) || line === GUARD_LINE) || changes.includes(line)) continue;
     // A story door the ladder opened again ships without its gate: the compile line would contradict the ladder's.
     if (line.startsWith(STORY_DOOR_LINE) && !v.spec.objects.some((o) => o.gate && line === `${STORY_DOOR_LINE}: ${o.name || o.id}.`)) continue;

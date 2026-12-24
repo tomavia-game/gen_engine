@@ -169,17 +169,26 @@ function countedPaths(spec: Spec): { path: string; get(): string; set(t: string)
  * the one count the game asks of it (a quest's description: that quest's own count). Money is
  * left alone (prices), and so is a count the game asks in more than one size.
  */
-export function fixQuotedCounts(spec: Spec): string[] {
+export function fixQuotedCounts(spec: Spec, authored?: Spec): string[] {
   const changes = new Set<string>();
   const max = limits(spec);
-  const hits = quotedCountHits(spec);
+  const titles = spec.quests.map((q) => q.title);
+  const hits = quotedCountHits(spec, authored);
   for (const path of new Set(hits.map((h) => h.path))) {
     let text = getText(spec, path)!;
     const here = hits.filter((h) => h.path === path).sort((a, b) => b.at - a.at);
-    for (const h of here) text = `${text.slice(0, h.at)}${h.asked}${text.slice(h.at + String(h.said).length)}`;
+    for (const h of here) text = `${text.slice(0, h.at)}${h.say}${text.slice(h.at + h.len)}`;
     if (text.length > (max.get(path) ?? 240) || !setText(spec, path, text)) continue;
     for (const h of here) changes.add(`${path}: the count of ${h.name} follows the game (${h.asked})`);
   }
+  spec.quests.forEach((q, i) => {
+    const old = titles[i]!;
+    if (q.title === old) return;
+    for (const path of limits(spec).keys()) {
+      const text = getText(spec, path);
+      if (text?.includes(old) && !path.startsWith("brief.")) setText(spec, path, text.replaceAll(old, q.title));
+    }
+  });
   return [...changes];
 }
 
@@ -229,6 +238,6 @@ export function dropUnusedAsks(spec: Spec, authored: Spec): string[] {
 export function finalText(spec: Spec, authored?: Spec): string[] {
   const changes = reconcileQuests(spec, authored);
   if (authored) changes.push(...dropUnusedAsks(spec, authored));
-  changes.push(...fixQuotedCounts(spec));
+  changes.push(...fixQuotedCounts(spec, authored));
   return changes;
 }

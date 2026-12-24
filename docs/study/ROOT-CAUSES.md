@@ -2375,3 +2375,13 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/pipeline/src/text/boss-lines.test.ts` (Hollow Orbit built from its stored sections, and Fox Fold).
 - **Rule:** a repair that removes an attack removes the words about it.
 - **Not covered:** helpers a line calls by a word that is neither their name nor "helpers", "minions", "guards" and the like ("Boys, cover me!"). A quest that asks to break pylons by name keeps its stage; only its description is rebuilt.
+
+### #48, added cases: a lowered count stays in other lines, and a rewritten step is told as removed
+
+- **Seen in:** Golden Hour Safari (`f-savanna-lens-07`); severity minor; area verify, pipeline
+- **Symptom:** the game asks for 2 Wildlife Photos. The intro and the item say 8, one talk says 6 and 8, a bark says "Eight photos", the mission is "Eight for the Album". The creator reads that the step "Take a photo of the Crowned Eagle at Eagle Ledge" was removed; it is there, in other words.
+- **Root cause:** (1) `quotedCountHits` gave up on a thing asked for in more than one size (the album's 2, the owls' 1, a gate's 5), and it read only digits in front of the full name. (2) The change list pairs steps by kind and target. A model repair had changed the target and the words of the eagle step, and compile had put a choice in place of a talk with the same person, so both old steps found no partner.
+- **Fix:** (1) `packages/verify/src/promises.ts`: with several sizes, a number above everything the game asks for is wrong and becomes the most one quest asks. A number found wrong for an item, or one only the written game asked, is then looked for in every line: in words, with the short name ("8 photos"), in the item's own text and in the title of the quest. `fixQuotedCounts` rewrites them, and a changed title wherever it is named. (2) `sameStep` in `packages/pipeline/src/stages/changes-missions.ts`: a use, reach or discover step left over on both sides whose words mostly agree is one step; a talk that became a choice offered by the same person is not a loss.
+- **Check:** `packages/pipeline/src/text/lowered-count.test.ts`.
+- **Rule:** a number the game changes is changed wherever the game says it, and "removed" is said only of what is gone.
+- **Not covered:** the item text still says the photos open the road to Hidden Valley, which waits for the Rhino Map. "Owls at Night Camp" still asks for hidden stashes. The written eagle step of that build was not kept, so the test rebuilds it from the change line.
