@@ -9,7 +9,7 @@
  * Moving and falling platforms are one-way-from-above solids handled by the
  * collision code through `g.platforms`.
  */
-import { DEFEND_TARGET_HP, FAIR, Flag, SIM_DEFEND, t5, Tile, type Spawn, type WorldObject } from "@gen/spec";
+import { DEFEND_TARGET_HP, FAIR, Flag, SIM_DEFEND, SIM_STEP_PRESS, t5, Tile, type Spawn, type WorldObject } from "@gen/spec";
 import type { Entity } from "../entity";
 import { setAnim, setFlag, Team } from "../entity";
 import { FEEL } from "../feel";
@@ -1128,7 +1128,7 @@ function openPull(e: Entity, goal: number): number {
 }
 
 /** The entity the guide or an active quest's target points at in this area, -1 for none. */
-function goalEntity(g: Game): number {
+export function goalEntity(g: Game): number {
   const s = g.d.state;
   const t = s.guide?.target;
   if (t?.entity !== undefined && t.area === g.area.id) return t.entity;
@@ -1145,6 +1145,7 @@ export function interactPass(g: Game): void {
   // #28: between people in reach, the one the next step is about answers (regional games; the
   // open world's prompt stack orders its own choices).
   const wanted = g.spec.open ? -1 : g.d.state.guide?.target?.entity ?? -1;
+  const stepPress = (g.spec.meta.sim ?? 1) >= SIM_STEP_PRESS;
   const list = g.d.state.entities as Entity[];
   const goal = g.spec.open ? goalEntity(g) : -1;
   for (let i = 0; i < list.length; i++) {
@@ -1164,7 +1165,7 @@ export function interactPass(g: Game): void {
     let d = (e.x - p.x) ** 2 + (e.y - p.y) ** 2;
     // F1: with a chase or first-person camera, what is in front wins over what is nearer beside or behind.
     if (look !== undefined) d *= 1 + 2 * (1 - (d > 1e-6 ? ((e.x - p.x) * Math.cos(look) + (e.y - p.y) * Math.sin(look)) / Math.sqrt(d) : 1));
-    if (e.kind === "npc" && e.id === wanted) d = -1;
+    if (e.id === wanted && (stepPress || e.kind === "npc")) d = -1;
     if (g.spec.open) d *= openPull(e, goal);
     if (d < bd) {
       bd = d;

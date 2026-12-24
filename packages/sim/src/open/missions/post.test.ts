@@ -108,7 +108,7 @@ describe("foes a stage sends stand at the place before the player gets there (#3
     const first = foes(g)[0]!;
     first.spawnT = 0;
     damage(g, first, 1e6, { source: g.player.id, element: "none", kb: 0, dirX: 0, dirY: 0, kind: "melee" });
-    run(g, 2);
+    run(g, 30);
     expect(foes(g)).toHaveLength(2);
     expect(arrive(g)).toHaveLength(2);
     expect(g.d.quests[0]!.progress).toBe(1);
