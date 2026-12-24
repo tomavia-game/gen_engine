@@ -129,7 +129,7 @@ export function hurtPlayer(g: Game, amount: number, o: HitOpts): boolean {
     P.swing = null;
     P.pound = 0;
     P.climbing = false;
-    g.hitstop(FEEL.hitstopPlayerHurt);
+    g.hitstop(FEEL.hitstopPlayerHurt, true);
     g.shake(FEEL.shakePlayerHurt);
     g.emit({ t: "flash", color: "#d23c3c" });
     if (!o.noStatus) ELEMENT_IMPLS[o.element]?.apply(g, e, dmg, o);

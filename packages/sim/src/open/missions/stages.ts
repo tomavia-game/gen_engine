@@ -1,4 +1,4 @@
-import { ECONOMY, Flag, TOP, missionTimer, type Action, type Objective, type QuestStage } from "@gen/spec";
+import { ECONOMY, Flag, missionTimer, topWalkSpeed, type Action, type Objective, type QuestStage } from "@gen/spec";
 import type { QuestData } from "../../data";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -172,7 +172,7 @@ export function stageTimer(g: Game, s: StageData, st: QuestStage, at?: { x: numb
       const vp = v && v.entity !== undefined ? ((v.area ? worldPoint(g, v.area, v.x, v.y) : null) ?? v) : null;
       if (vp) {
         const ride = expectedSpeed(g, s, st);
-        const walk = tierOf(TOP.moveSpeed, g.spec.player.speed);
+        const walk = topWalkSpeed(g.spec);
         len = roadDistance(a, vp, goal) + roadDistance(a, from, vp) * (ride / Math.max(0.1, walk));
       }
     }
@@ -186,7 +186,7 @@ function expectedSpeed(g: Game, s: StageData, st: QuestStage): number {
     const ids = [missionVehicle(g, null, st, s), s.start.vehicle, g.spec.open?.startVehicle ?? "", missionDeps().vehicle(g)?.ref ?? ""];
     for (const id of ids) if (id) best = Math.max(best, vehicleSpeed(g.spec, id));
   }
-  return best || tierOf(TOP.moveSpeed, g.spec.player.speed);
+  return best || topWalkSpeed(g.spec);
 }
 
 export function tickStages(g: Game): void {

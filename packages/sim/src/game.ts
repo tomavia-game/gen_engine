@@ -1,5 +1,5 @@
 import {
-  Button, DT, Flag, NO_INPUT, SIDE, TOP, XP, sideEnvelope, type Area, type BuiltWorld, type GameSpec, type InputFrame,
+  Button, DT, Flag, NO_INPUT, SIDE, TOP, XP, handlingOf, sideEnvelope, type Area, type BuiltWorld, type GameSpec, type Handling, type InputFrame,
   type Injection, type Sim, type SimEvent, type SimOptions, type SimState,
 } from "@gen/spec";
 import type { GameData, PlayerData, WeaponSlot } from "./data";
@@ -30,6 +30,7 @@ import { refreshGuide } from "./guide";
 import { hintText, openingLessons, pumpHints, queueHint } from "./guide/hints";
 import { openBlockAt, openEntity, openInject, openModes, openPrePlayer, openSync, openUi, openWorld } from "./open/systems";
 import "./open/register";
+import { feelView } from "./handling/arms";
 
 const SAVE_VERSION = 1;
 
@@ -37,6 +38,7 @@ export class Game implements Sim {
   readonly spec: GameSpec;
   readonly world: BuiltWorld;
   readonly balance: Record<string, number> | undefined;
+  readonly handling: Handling | null;
   d: GameData;
   area!: Area;
   grid!: Grid;
@@ -60,6 +62,7 @@ export class Game implements Sim {
     this.spec = o.spec;
     this.world = o.world;
     this.balance = o.balance;
+    this.handling = handlingOf(o.spec);
     this.d = this.freshData(o.seed);
     this.mods = computeMods(this.spec, this.d.state.player.upgrades);
     const start = this.world.areas[this.world.startArea];
@@ -200,13 +203,17 @@ export class Game implements Sim {
     return (this.input.buttons & b) === 0 && (this.d.prevButtons & b) !== 0;
   }
 
-  hitstop(ticks: number): void {
+  hitstop(ticks: number, hurt = false): void {
+    const I = this.handling?.impact;
+    if (I) ticks = Math.round(ticks * (hurt ? I.hurt : I.stop));
     if (ticks > this.d.hitstop) {
       this.d.hitstop = ticks;
       this.emit({ t: "hitstop", ticks });
     }
   }
   shake(amount: number): void {
+    const I = this.handling?.impact;
+    if (I) amount *= I.shake;
     this.emit({ t: "shake", amount: Math.round(amount * 100) / 100 });
   }
   slowMo(scale: number, seconds: number): void {
@@ -390,6 +397,7 @@ export class Game implements Sim {
     syncQuestViews(this);
     refreshGuide(this);
     openSync(this);
+    if (this.handling) s.feel = feelView(this, this.handling);
   }
 
   drainEvents(): SimEvent[] {
@@ -447,5 +455,5 @@ export class Game implements Sim {
 
 const COSMETIC: Partial<Record<SimEvent["t"], true>> = {
   hit: true, player_hurt: true, blocked: true, move_fx: true, attack: true, shoot: true, tell: true, explosion: true,
-  shake: true, hitstop: true, flash: true, hint: true, toast: true, ambience: true,
+  shake: true, hitstop: true, flash: true, hint: true, toast: true, ambience: true, feel: true,
 };

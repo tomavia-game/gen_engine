@@ -1,4 +1,4 @@
-import type { GameSpec, Gate, HudSpec, TextStyle } from "@gen/spec";
+import type { FeelSpec, GameSpec, Gate, HudSpec, TextStyle } from "@gen/spec";
 import { defaultAxes, type Axes } from "../authoring/axes";
 import type { OpenSections } from "../authoring/open";
 import type { BarkOut, BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
@@ -14,6 +14,7 @@ export function decompile(spec: GameSpec): {
   open?: OpenSections;
   sim: number;
   runs: number;
+  feel: FeelSpec | null;
   hud: HudSpec | null;
   text: TextStyle | null;
 } {
@@ -92,7 +93,10 @@ export function decompile(spec: GameSpec): {
     look: { treatment: spec.look.treatment, uiTheme: spec.look.uiTheme, sfxKit: spec.look.sfxKit, health: spec.look.health, music: spec.look.music },
     regions: spec.regions.map((r) => ({ region: r.id, palette: r.palette })),
   };
-  return { axes, brief, skeleton, narrative, encounters, tables, ...(open ? { open } : {}), sim: spec.meta.sim ?? 1, runs: spec.meta.runs ?? 0, hud: spec.meta.hud ?? null, text: spec.meta.text ?? null };
+  return {
+    axes, brief, skeleton, narrative, encounters, tables, ...(open ? { open } : {}),
+    sim: spec.meta.sim ?? 1, runs: spec.meta.runs ?? 0, feel: spec.feel ?? null, hud: spec.meta.hud ?? null, text: spec.meta.text ?? null,
+  };
 }
 
 function writtenAxes(spec: GameSpec, family?: keyof typeof OPEN_GENRE): { genre: string; combat: string; structure?: string } {

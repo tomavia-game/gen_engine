@@ -116,7 +116,10 @@ function prepare(input: RevisionInput, host: PipelineHost, deps: RunDeps) {
 
 export function sectionsOf(spec: GameSpec): Sections {
   const d = decompile(spec);
-  return { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}), sim: d.sim, runs: d.runs, hud: d.hud, text: d.text };
+  return {
+    brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}),
+    sim: d.sim, runs: d.runs, feel: d.feel, hud: d.hud, text: d.text,
+  };
 }
 
 function capLines(ordinary: string[], always: string[] = []): string[] {

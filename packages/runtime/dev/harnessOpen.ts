@@ -1,4 +1,5 @@
-import type { BuiltWorld, EntityView, GameSpec, ResolvedAssets, Sim, SimEvent, SimState } from "@gen/spec";
+import { Button, FeelSpec, type BuiltWorld, type EntityView, type FeelView, type GameSpec, type InputFrame, type ResolvedAssets, type Sim, type SimEvent, type SimState } from "@gen/spec";
+import { lookCursor, lookHeading, rotateByYaw } from "../src/input/camera";
 import { Renderer3D } from "../src/render3d";
 import { replaceRetiredFiles } from "../src/assets/retired";
 import { resolveCreateSim } from "../src/player/deps";
@@ -15,7 +16,40 @@ declare global {
     __error?: string;
     __r3?: Renderer3D;
     __perf3?: Record<string, number>;
+    __play?: (frames: number, input?: PlayInput) => PlayOut;
   }
+}
+
+interface PlayInput {
+  forward?: number;
+  strafe?: number;
+  buttons?: number;
+  turn?: number;
+  tilt?: number;
+  every?: number;
+}
+
+interface PlayOut {
+  x: number;
+  y: number;
+  speed: number;
+  fov: number;
+  eye: number;
+  pitch: number;
+  roll: number;
+  weapon: string;
+  feel: FeelView | null;
+  events: string[];
+}
+
+function feelFromQuery(text: string): unknown {
+  const [model, ...rest] = text.split(",");
+  const out: Record<string, unknown> = { model };
+  for (const part of rest) {
+    const [k, v] = part.split(":");
+    if (k && v !== undefined) out[k] = /^\d+$/.test(v) ? Number(v) : v;
+  }
+  return out;
 }
 
 const q = new URLSearchParams(location.search);
@@ -26,6 +60,11 @@ async function main(): Promise<void> {
   const file = q.get("flesh") === "1" ? `${name}_flesh` : name;
   const bundle = (await (await fetch(`./dist/open3d/${file}.json`)).json()) as { spec: GameSpec; world: BuiltWorld; assets: ResolvedAssets };
   const { spec, world, assets } = bundle;
+  if (q.has("feel")) {
+    const feel = FeelSpec.safeParse(feelFromQuery(q.get("feel")!));
+    if (!feel.success) throw new Error(`unknown handling model: ${q.get("feel")}`);
+    spec.feel = feel.data;
+  }
   if (q.get("nosky") === "1") for (const a of Object.values(world.areas)) for (const m of a.materials) if (m?.key.endsWith(":sky")) m.key = m.key.replace(/:sky$/, ":floor");
   if (q.get("labelfit") === "0") LABEL_FIT.on = false;
   if (q.get("signover") === "0") SIGN_OVER.on = false;
@@ -56,7 +95,52 @@ async function main(): Promise<void> {
       sim.inject({ pos: { x: ax!, y: ay! } });
     }
     if (q.has("veh")) sim.inject({ vehicle: q.get("veh")! });
+    if (q.has("items")) {
+      const items: Record<string, number> = {};
+      for (const part of q.get("items")!.split(",")) {
+        const [id, n] = part.split(":");
+        if (id) items[id] = Number(n ?? 1);
+      }
+      sim.inject({ items, noTutorial: true });
+    }
     (window as unknown as { __sim: Sim }).__sim = sim;
+    (window as unknown as { __buttons: Record<string, number> }).__buttons = {
+      attack: Button.Attack, secondary: Button.Secondary, dash: Button.Dash, jump: Button.Jump, next: Button.Next, prev: Button.Prev, sneak: Button.Sneak, reload: Button.Reload,
+    };
+    window.__play = (frames, input = {}) => {
+      const seen: string[] = [];
+      const every = Math.max(1, input.every ?? 1);
+      let held: SimEvent[] = [];
+      for (let i = 0; i < frames; i++) {
+        if (input.turn || input.tilt) r.lookBy((input.turn ?? 0) / 60, (input.tilt ?? 0) / 60);
+        const yaw = r.view().yaw ?? 0;
+        const m = rotateByYaw(input.strafe ?? 0, -(input.forward ?? 0), yaw);
+        const look = lookHeading(yaw);
+        const pe = sim.state.entities.find((e) => e.id === sim.state.player.entity);
+        const frame: InputFrame = { moveX: m.x, moveY: m.y, aimX: 0, aimY: 0, buttons: input.buttons ?? 0, look };
+        if (pe) frame.cursor = lookCursor(pe.x, pe.y, look, null);
+        sim.step(frame);
+        const ev = sim.drainEvents();
+        for (const e of ev) if (e.t === "feel" || e.t === "weapon" || e.t === "attack") seen.push(e.t === "feel" ? `feel:${e.fx}` : e.t === "weapon" ? `weapon:${e.state}` : "attack");
+        held.push(...ev);
+        if ((i + 1) % every === 0 || i === frames - 1) {
+          r.frame(sim.state, held, 1, (((i % every) + 1) || every) / 60);
+          held = [];
+        }
+      }
+      const pe = sim.state.entities.find((e) => e.id === sim.state.player.entity);
+      const cam = r.open?.cam.cam;
+      const m = cam?.matrixWorld.elements;
+      const ars = sim.state.open?.arsenal;
+      return {
+        x: pe?.x ?? 0, y: pe?.y ?? 0, speed: pe ? Math.hypot(pe.vx, pe.vy) : 0, fov: cam?.fov ?? 0,
+        eye: cam && r.open && pe ? cam.position.y - r.open.ground(pe.x, pe.y) : 0,
+        pitch: m ? (Math.asin(Math.max(-1, Math.min(1, -m[9]!))) * 180) / Math.PI : 0,
+        roll: m ? (Math.asin(Math.max(-1, Math.min(1, m[1]!))) * 180) / Math.PI : 0,
+        weapon: ars ? ars.weapons[ars.current] ?? "" : "",
+        feel: sim.state.feel ?? null, events: seen,
+      };
+    };
     let tick = 0;
     step = () => sim.step(scriptedInput(tick++, sim.state, false));
     state = () => sim.state;

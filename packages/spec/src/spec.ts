@@ -1,6 +1,7 @@
 import { RUNS_MAX } from "./runs";
 import { z } from "zod";
 import { ControlsSpec } from "./controls";
+import { FeelSpec } from "./feel";
 import { HudSpec } from "./hud";
 import { TextStyle } from "./textStyle";
 import {
@@ -653,6 +654,7 @@ export const GameSpec = z.object({
   creatures: z.array(Creature).max(10).optional(),
   open: OpenWorld.optional(),
   controls: ControlsSpec.optional().catch(undefined),
+  feel: FeelSpec.optional().catch(undefined),
   progression: z.object({
     currency: z.string().default(""),
     xp: z.boolean().default(false),

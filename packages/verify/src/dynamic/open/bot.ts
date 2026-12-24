@@ -1,5 +1,5 @@
 import {
-  BLOCKS, Button, Flag, NO_INPUT, SIM_ESCAPE_ALIVE, districtAt, type Area, type EntityView, type GameSpec, type InputFrame, type Sim, type SimEvent,
+  BLOCKS, Button, Flag, NO_INPUT, SIM_ESCAPE_ALIVE, districtAt, handlingOf, type Area, type EntityView, type GameSpec, type InputFrame, type Sim, type SimEvent,
 } from "@gen/spec";
 import { Bot } from "../bot";
 import { Combat, type CombatOut } from "../combat";
@@ -22,6 +22,7 @@ import type { FightSample } from "../balance";
 import type { Human } from "../human/human";
 import { TEMPER } from "../human/fight";
 import { PaceLog } from "./pace";
+import { Steady } from "./steady";
 
 const PLACE_CELL = 16;
 const SEALED_WAIT = 5;
@@ -120,11 +121,14 @@ export class OpenBot {
   private lastSeal: { area: string; x: number; y: number } | null = null;
   failNote = "";
   readonly lookout: Lookout;
+  readonly handled: boolean;
 
   constructor(readonly real: Sim, readonly spec: GameSpec, opts: OpenBotOptions) {
     this.opts = { seed: opts.seed, softlockSeconds: opts.softlockSeconds ?? 60, maxRetries: opts.maxRetries ?? 1, debug: opts.debug ?? false, driveOver: opts.driveOver ?? 48, maxBossDeaths: opts.maxBossDeaths ?? 2, drill: opts.drill ?? false };
     const self = this;
     this.lookout = new Lookout((x, y) => real.solidAt(x, y));
+    const steady = new Steady(spec);
+    this.handled = handlingOf(spec) !== null;
     this.sim = {
       get spec() { return real.spec; },
       get world() { return real.world; },
@@ -132,6 +136,7 @@ export class OpenBot {
       step: (i) => {
         let inp = i;
         if (self.quest && !self.inTrial && self.lookout.hold(spec, real.state, self.quest, i)) inp = { ...inp, moveX: 0, moveY: 0, buttons: inp.buttons & ~Button.Dash };
+        if (steady.hold(real.state, inp.buttons)) inp = { ...inp, buttons: inp.buttons | Button.Secondary };
         real.step(self.quest && sneakNow(spec, real.state, self.quest) ? { ...inp, buttons: inp.buttons | Button.Sneak } : inp);
         if (!self.inTrial) self.stageWatch?.observe(real.state);
         if (!self.inTrial) self.guideWatch?.observe(real.state);
@@ -180,6 +185,7 @@ export class OpenBot {
     let n = this.navs.get(id);
     if (!n) {
       n = new OpenNav(this.body, this.real.world.areas[id]!);
+      n.hold = this.handled;
       this.navs.set(id, n);
     }
     return n;
@@ -1160,6 +1166,7 @@ export class OpenBot {
     if (this.best.key === goalKey(g) && this.tick - this.best.t > detour * 60 && straight > r + 1.5) {
       this.best.t = this.tick;
       this.say(`no headway on ${g.kind} ${g.why}; trying another way`);
+      this.nav().release();
       return this.travelFailed(`${why}: no headway for 20s at ${p.x.toFixed(1)},${p.y.toFixed(1)}`, true);
     }
     const keep = g.kind === "go" && !!g.drive && this.driving();

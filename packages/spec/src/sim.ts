@@ -1,5 +1,6 @@
 import type { GameSpec } from "./spec";
 import type { BuiltWorld } from "./world";
+import type { FeelFx, FeelView } from "./feel";
 
 export const TICK_HZ = 60;
 export const DT = 1 / TICK_HZ;
@@ -236,6 +237,7 @@ export interface SimState {
   open?: OpenView;
   deathText?: string;
   deathTitle?: string;
+  feel?: FeelView;
 }
 
 export interface ClockView {
@@ -550,7 +552,8 @@ export type SimEvent =
   | { t: "property"; property: string; state: "bought" | "income"; n: number }
   | { t: "busted"; cost: number }
   | { t: "sell"; item: string; n: number; money: number }
-  | { t: "lesson"; about: string; state: "show" | "done" };
+  | { t: "lesson"; about: string; state: "show" | "done" }
+  | { t: "feel"; fx: FeelFx; id: number; x: number; y: number; n?: number };
 
 export interface SimOptions {
   spec: GameSpec;

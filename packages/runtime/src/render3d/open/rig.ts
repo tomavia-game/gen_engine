@@ -1,8 +1,9 @@
 import * as THREE from "three";
-import { CAMERA, type CameraMode } from "@gen/spec";
+import { CAMERA, type CameraMode, type FeelView, type Handling, type SimEvent } from "@gen/spec";
 import type { Bounds } from "../camera";
 import { OrbitCam, yawFor } from "./orbitCam";
 import { MOTION, followAngle, wrapAngle } from "./smooth";
+import { FeelCam, type FeelCamOut } from "./feelCam";
 
 export const lookHeading = (yaw: number): number => {
   const h = yaw - Math.PI / 2;
@@ -57,6 +58,10 @@ export interface PoseIn {
   pitch: number;
   driving: boolean;
   speed: number;
+  eye?: number;
+  back?: number;
+  up?: number;
+  side?: number;
 }
 
 export interface Pose {
@@ -67,9 +72,9 @@ export interface Pose {
 
 export function chasePose(i: PoseIn): Pose {
   const c = CAMERA.chase;
-  const back = i.driving ? c.backDrive + Math.min(4, Math.abs(i.speed) * 0.15) : c.back;
-  const ph = i.driving ? c.upDrive * 0.55 : c.up * 0.75;
-  const side = i.driving ? 0 : CAMERA.shoulder;
+  const back = i.driving ? c.backDrive + Math.min(4, Math.abs(i.speed) * 0.15) : i.back ?? c.back;
+  const ph = i.driving ? c.upDrive * 0.55 : (i.up ?? c.up) * 0.75;
+  const side = i.driving ? 0 : i.side ?? CAMERA.shoulder;
   const rx = Math.cos(i.yaw), rz = Math.sin(i.yaw);
   const pivot: [number, number, number] = [i.x + rx * side, i.h + ph, i.y + rz * side];
   const f = forward(i.yaw, i.pitch);
@@ -79,7 +84,7 @@ export function chasePose(i: PoseIn): Pose {
 }
 
 export function firstPose(i: PoseIn): Pose {
-  const eye = i.driving ? CAMERA.eye.drive : CAMERA.eye.foot;
+  const eye = i.driving ? CAMERA.eye.drive : i.eye ?? CAMERA.eye.foot;
   const pos: [number, number, number] = [i.x, i.h + eye, i.y];
   const f = forward(i.yaw, i.pitch);
   return { pos, at: [pos[0] + f[0] * 8, pos[1] + f[1] * 8, pos[2] + f[2] * 8], pivot: pos };
@@ -194,6 +199,49 @@ export class CameraRig extends OrbitCam {
   private walk = 0;
   private fovNow = OVERHEAD_FOV;
   private aspectRig = 16 / 9;
+  private feel: FeelCam | null = null;
+  private fo: FeelCamOut | null = null;
+  private fview: FeelView | undefined;
+  private walk0 = 0;
+  private yawWas = 0;
+  private cx = 0;
+  private cy = 0;
+  private pitchWas = 0;
+  private me = 0;
+  yawSpeed = 0;
+  pitchSpeed = 0;
+
+  setFeel(h: Handling | null, walk: number): void {
+    this.feel = h ? new FeelCam(h) : null;
+    this.fo = this.feel ? this.feel.out : null;
+    this.walk0 = walk;
+    this.zoomMul = this.fo ? this.fo.zoom : 1;
+    this.leadMul = this.fo ? this.fo.lead : 1;
+  }
+
+  feed(view: FeelView | undefined, events: readonly SimEvent[], me = 0): void {
+    this.fview = view;
+    this.me = me;
+    if (!this.feel) return;
+    for (const e of events) {
+      if (e.t === "feel" && e.fx === "kick") this.feel.kick(e.n ?? 0);
+      else if (e.t === "player_hurt") this.feel.hurt();
+      else if (e.t === "hit" && e.source === this.me && e.target !== this.me) this.feel.hit(e.killed);
+    }
+  }
+
+  private feelStep(dt: number, vx: number, vy: number, driving: boolean): void {
+    if (!this.feel) return;
+    const rate = dt > 0 ? wrapAngle(this.yaw - this.yawWas) / dt : 0;
+    this.yawWas = this.yaw;
+    this.yawSpeed = rate;
+    this.pitchSpeed = dt > 0 ? (this.lookPitch - this.pitchWas) / dt : 0;
+    this.pitchWas = this.lookPitch;
+    this.fo = this.feel.step({ dt, view: this.fview, vx, vy, walk: this.walk0, heading: lookHeading(this.yaw), yawRate: rate, driving });
+    this.zoomMul = driving ? 1 : this.fo.zoom;
+    this.leadMul = driving ? 1 : this.fo.lead;
+  }
+
   get boomLength(): number {
     return this.mode === "first" ? 0 : this.dist;
   }
@@ -276,6 +324,8 @@ export class CameraRig extends OrbitCam {
     this.px = x;
     this.py = y;
     this.pg = this.ground(x, y);
+    this.cx = x;
+    this.cy = y;
     this.liftS = this.liftPrev = this.lift;
     this.tiltS = 0;
     this.ph = this.pg + this.liftS;
@@ -298,6 +348,7 @@ export class CameraRig extends OrbitCam {
     if (this.mode === "overhead") {
       this.px = px;
       this.py = py;
+      this.feelStep(dt, vx, vy, driving);
       if (this.rateYaw) this.turn(this.rateYaw * dt);
       super.update(dt, px, py, vx, vy, b, locked);
       this.blendApply(dt);
@@ -343,10 +394,17 @@ export class CameraRig extends OrbitCam {
     const rise = dt > 0 ? (lift - this.liftPrev) / dt : 0;
     this.liftPrev = lift;
     const sp = d ? 0 : Math.hypot(vx, vy);
-    const tilt = climbTilt(mode, rise, sp, this.idle);
+    this.feelStep(dt, vx, vy, driving);
+    const fo = d ? null : this.fo;
+    const tilt = fo?.airborne ? 0 : climbTilt(mode, rise, sp, this.idle);
     this.tiltS += (tilt - this.tiltS) * (1 - Math.exp(-dt * (tilt ? 3 : 2)));
     this.walk += dt * sp * 1.6;
-    this.bob = this.mode === "first" && sp > 0.5 ? Math.sin(this.walk * Math.PI) * 0.035 : this.bob * Math.exp(-dt * 8);
+    if (fo) this.bob = 0;
+    else this.bob = this.mode === "first" && sp > 0.5 ? Math.sin(this.walk * Math.PI) * 0.035 : this.bob * Math.exp(-dt * 8);
+    const lag = fo && this.mode === "chase" ? fo.lag : 0;
+    const follow = lag > 0 && dt > 0 ? 1 - Math.exp(-dt / lag) : 1;
+    this.cx += (px - this.cx) * follow;
+    this.cy += (py - this.cy) * follow;
     this.fx = px;
     this.fy = py;
     this.trauma = Math.max(0, this.trauma - dt * 1.4);
@@ -357,8 +415,14 @@ export class CameraRig extends OrbitCam {
   private placeRig(dt: number): void {
     const mode = this.mode as "chase" | "first";
     const [lo, hi] = pitchLimits(mode);
-    const pitch = Math.max(lo, Math.min(hi, this.lookPitch + this.tiltS));
-    const input: PoseIn = { x: this.px, y: this.py, h: this.ph, yaw: this.yaw, pitch, driving: !!this.drive, speed: this.drive?.speed ?? 0 };
+    const fo = this.drive ? null : this.fo;
+    const pitch = Math.max(lo, Math.min(hi, this.lookPitch + this.tiltS + (fo ? fo.pitch : 0)));
+    const input: PoseIn = fo
+      ? {
+          x: mode === "chase" ? this.cx : this.px, y: mode === "chase" ? this.cy : this.py, h: this.ph, yaw: this.yaw + fo.yaw, pitch, driving: false, speed: 0,
+          eye: fo.eye, back: fo.chaseBack, up: fo.chaseUp, side: fo.shoulder,
+        }
+      : { x: this.px, y: this.py, h: this.ph, yaw: this.yaw, pitch, driving: !!this.drive, speed: this.drive?.speed ?? 0 };
     let pose: Pose;
     if (mode === "chase") {
       pose = chasePose(input);
@@ -370,19 +434,32 @@ export class CameraRig extends OrbitCam {
       pose = firstPose(input);
       pose.pos[1] += this.bob;
       pose.at[1] += this.bob;
+      if (fo) {
+        const f = forward(input.yaw, pitch);
+        const rx = Math.cos(input.yaw), rz = Math.sin(input.yaw);
+        const dx = rx * fo.bobX - f[0] * fo.back, dy = fo.bobY - f[1] * fo.back, dz = rz * fo.bobX - f[2] * fo.back;
+        pose.pos[0] += dx;
+        pose.pos[1] += dy;
+        pose.pos[2] += dz;
+        pose.at[0] += dx;
+        pose.at[1] += dy;
+        pose.at[2] += dz;
+      }
       this.dist = 0;
     }
     const s = this.trauma * this.trauma;
     const t = performance.now() / 1000;
-    const shake = s * (mode === "first" ? 0.06 : 0.25);
+    const shake = s * (mode === "first" ? 0.06 : 0.25) * (this.fo ? this.fo.shake : 1);
     this.cam.position.set(pose.pos[0] + Math.sin(t * 61) * shake, pose.pos[1] + Math.sin(t * 53 + 1) * shake, pose.pos[2]);
     this.cam.up.set(0, 1, 0);
     this.cam.lookAt(pose.at[0], pose.at[1], pose.at[2]);
+    if (fo && fo.roll) this.cam.rotateZ(mode === "first" ? -fo.roll : -fo.roll * 0.35);
     this.lens(mode);
   }
 
   private lens(mode: CameraMode): void {
-    const fov = mode === "overhead" ? OVERHEAD_FOV : CAMERA.fov[mode];
+    const fo = this.drive ? null : this.fo;
+    const fov = mode === "overhead" ? OVERHEAD_FOV : fo ? (mode === "first" ? fo.fovFirst : fo.fovChase) : CAMERA.fov[mode];
     const near = mode === "first" ? CAMERA.near : mode === "chase" ? 0.15 : 0.5;
     this.fovNow = fov;
     let dirty = false;

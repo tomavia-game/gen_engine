@@ -1,4 +1,4 @@
-import type { GameSpec, Gate, Issue, VerifyOptions, VerifyReport } from "@gen/spec";
+import type { FeelSpec, GameSpec, Gate, Issue, VerifyOptions, VerifyReport } from "@gen/spec";
 import { runVerify } from "../adapters/verify";
 import { fullVerifyOptions } from "./verify-options";
 import { PipelineError } from "../errors";
@@ -68,9 +68,19 @@ export interface Built {
   names: NameChange[];
 }
 
+function feelOf(run: Partial<Pick<Run, "host">>, s: Sections): FeelSpec | null | undefined {
+  if (s.feel !== undefined) return s.feel;
+  return run.host?.env.PIPELINE_FEEL === "0" ? null : undefined;
+}
+
 export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textMode" | "host">>, s: Sections, opts: { enforce?: boolean } = {}): Built {
   const elements = !!run.host && elementsOn(run.host.env);
-  const { spec, repairs } = compile({ seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables, open: s.open, ...(elements ? { elements } : {}), ...(s.sim !== undefined ? { sim: s.sim } : {}), ...(s.runs !== undefined ? { runs: s.runs } : {}), ...(s.hud !== undefined ? { hud: s.hud } : {}), ...(s.text !== undefined ? { text: s.text } : {}) });
+  const feel = feelOf(run, s);
+  const { spec, repairs } = compile({
+    seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables, open: s.open,
+    ...(elements ? { elements } : {}), ...(s.sim !== undefined ? { sim: s.sim } : {}), ...(s.runs !== undefined ? { runs: s.runs } : {}),
+    ...(feel !== undefined ? { feel } : {}), ...(s.hud !== undefined ? { hud: s.hud } : {}), ...(s.text !== undefined ? { text: s.text } : {}),
+  });
   applyTextFixes(spec, s.textFixes);
   const textRewrites = (opts.enforce ?? run.textMode !== "measure") ? enforcePlainText(spec).rewrites : [];
   const parsed = parseSpec(spec);

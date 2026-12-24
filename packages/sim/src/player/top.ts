@@ -7,6 +7,7 @@ import { HIT_D, HIT_L, HIT_R, HIT_U, moveBody, slideCorner } from "../world/coll
 import { emitMove, hazardCheck, trackSafeSpot } from "./common";
 import { faceLook } from "../combat/aim";
 import { skyAt } from "../world/sky";
+import { feltMove } from "../handling/move";
 
 export function updateTopPlayer(g: Game): void {
   const e = g.player;
@@ -61,21 +62,25 @@ export function updateTopPlayer(g: Game): void {
     return;
   }
 
-  P.sprinting = g.has("sprint") && g.held(Button.Dash) && (mx !== 0 || my !== 0);
-  if (P.sprinting) speed *= TOP.sprintMul;
+  let placed = false;
+  if (g.handling) placed = feltMove(g, g.handling, mx, my, speed, locked);
+  else {
+    P.sprinting = g.has("sprint") && g.held(Button.Dash) && (mx !== 0 || my !== 0);
+    if (P.sprinting) speed *= TOP.sprintMul;
 
-  const accel = speed / TOP.accelTime;
-  const decel = speed / TOP.decelTime;
-  const tx = mx * speed;
-  const ty = my * speed;
-  const fx = tx !== 0 && (e.vx === 0 || sign(tx) === sign(e.vx)) && Math.abs(tx) >= Math.abs(e.vx);
-  const fy = ty !== 0 && (e.vy === 0 || sign(ty) === sign(e.vy)) && Math.abs(ty) >= Math.abs(e.vy);
-  const knocked = !g.spec.open && P.hurtLock > FEEL.playerHurtLock - TOP.knockbackHold;
-  if (!knocked) {
-    e.vx = approach(e.vx, tx, (fx ? accel : decel) * dt);
-    e.vy = approach(e.vy, ty, (fy ? accel : decel) * dt);
+    const accel = speed / TOP.accelTime;
+    const decel = speed / TOP.decelTime;
+    const tx = mx * speed;
+    const ty = my * speed;
+    const fx = tx !== 0 && (e.vx === 0 || sign(tx) === sign(e.vx)) && Math.abs(tx) >= Math.abs(e.vx);
+    const fy = ty !== 0 && (e.vy === 0 || sign(ty) === sign(e.vy)) && Math.abs(ty) >= Math.abs(e.vy);
+    const knocked = !g.spec.open && P.hurtLock > FEEL.playerHurtLock - TOP.knockbackHold;
+    if (!knocked) {
+      e.vx = approach(e.vx, tx, (fx ? accel : decel) * dt);
+      e.vy = approach(e.vy, ty, (fy ? accel : decel) * dt);
+    }
   }
-  e.hits = moveBody(g.grid, null, e, e.vx * dt, e.vy * dt, 0);
+  if (!placed) e.hits = moveBody(g.grid, null, e, e.vx * dt, e.vy * dt, 0);
   if (!g.spec.open && e.hits) {
     const step = speed * dt;
     if (mx !== 0 && my === 0 && e.hits & (HIT_L | HIT_R)) slideCorner(g.grid, e, "x", sign(mx), FEEL.cornerSlide, step);

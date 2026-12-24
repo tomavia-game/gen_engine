@@ -1,5 +1,5 @@
 import {
-  CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, available,
+  CAMERA_MODES, FEEL_MODEL_IDS, FEEL_MODELS, OPEN_FEATURES, PLAN_LIMITS, available,
   type AimMode, type CameraMode, type Difficulty, type MusicMood, type OpenFamily, type OpenFeature, type SfxKit, type TreatmentId, type UiThemeId, type WeaponKind,
 } from "@gen/spec";
 import { GENRES, type GenreId } from "./genre_ids";
@@ -347,8 +347,8 @@ export function impliedBy(answers: Partial<Record<AxisId, string>>): Implies {
 export type SheetGroup = "World" | "Play" | "Story" | "Systems";
 export const SHEET_GROUPS: readonly SheetGroup[] = ["World", "Play", "Story", "Systems"];
 
-export type SheetId = AxisId | "camera" | "size" | "features" | "notes" | "voice" | "words" | "hud";
-export const SHEET_ONLY: readonly SheetId[] = ["camera", "size", "features", "notes", "voice", "words", "hud"];
+export type SheetId = AxisId | "camera" | "size" | "features" | "notes" | "handling" | "voice" | "words" | "hud";
+export const SHEET_ONLY: readonly SheetId[] = ["camera", "size", "features", "notes", "handling", "voice", "words", "hud"];
 
 export const SHEET_PLACE: Readonly<Record<SheetId, { group: SheetGroup; help: string }>> = {
   genre: { group: "World", help: "Decides the kind of game: how it is laid out, the enemies and the bosses." },
@@ -356,6 +356,7 @@ export const SHEET_PLACE: Readonly<Record<SheetId, { group: SheetGroup; help: st
   structure: { group: "World", help: "Decides how the places connect and how many there are." },
   size: { group: "World", help: "How big the world is and how far apart its districts are." },
   camera: { group: "World", help: "The camera the game starts in." },
+  handling: { group: "Play", help: "How moving, looking and weapons handle. Left alone, we choose from what the game is about." },
   hud: { group: "World", help: "Where health, the goal and the map sit, and the style of the menus. It does not change how the game plays." },
   combat: { group: "Play", help: "Decides the weapons you get and how you aim them." },
   progression: { group: "Play", help: "Decides what you earn as you go: new moves, gear, level-up choices or collectibles." },
@@ -369,10 +370,13 @@ export const SHEET_PLACE: Readonly<Record<SheetId, { group: SheetGroup; help: st
   features: { group: "Systems", help: "Optional systems for the open world. Anything left unticked is left out." },
 };
 
-export const SHEET_TEXT: Readonly<Record<"camera" | "size" | "features" | "notes" | "voice" | "words" | "hud", string>> = {
+export const HANDLING_AUTO = "auto";
+
+export const SHEET_TEXT: Readonly<Record<"camera" | "size" | "features" | "notes" | "handling" | "voice" | "words" | "hud", string>> = {
   voice: "How should people talk?",
   words: "How much should the game say?",
   camera: "How should the camera follow you?",
+  handling: "How should it handle?",
   hud: "How should the screen look?",
   size: "How big should the world be?",
   features: "Which extra systems should the world have?",
@@ -555,6 +559,14 @@ export function designSheet(input: SheetInput): SheetQuestion[] {
         default: defaultCamera(family || "core", input.cameras)!, advanced: !family,
       });
     }
+    out.push({
+      id: "handling", kind: "one", ...SHEET_PLACE.handling, help: onlyOpen(SHEET_PLACE.handling.help), text: SHEET_TEXT.handling,
+      options: [
+        { id: HANDLING_AUTO, label: "Choose for me", hint: "Picked from the game's theme, weapons and pace." },
+        ...FEEL_MODEL_IDS.map((m) => ({ id: m as string, label: FEEL_MODELS[m].name, hint: FEEL_MODELS[m].desc })),
+      ],
+      default: HANDLING_AUTO, advanced: true,
+    });
     out.push({
       id: "size", kind: "one", ...SHEET_PLACE.size, help: onlyOpen(SHEET_PLACE.size.help), text: SHEET_TEXT.size,
       options: SIZE_OPTIONS.map((s) => ({ id: s.id, label: s.label, hint: s.desc })), default: "M", advanced: true,
