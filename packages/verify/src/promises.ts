@@ -25,7 +25,7 @@
  * All are warnings: the pipeline rewrites what they find from the final stages
  * (`@gen/pipeline` text/final.ts), so a shipped game never carries them.
  */
-import type { GameSpec, Item, Quest, QuestStage } from "@gen/spec";
+import { plural as nounPlural, splitSentences, type GameSpec, type Item, type Quest, type QuestStage } from "@gen/spec";
 import type { Ctx } from "./context";
 import { obtainableAbilities } from "./checklist";
 import { livingSpec } from "./living";
@@ -408,6 +408,47 @@ export function quotedCountHits(spec: Spec): CountHit[] {
   return out;
 }
 
+export interface PriceHit { path: string; text: string; name: string; said: number; price: number; at: number }
+
+export function quotedPriceHits(spec: Spec): PriceHit[] {
+  const money = spec.items.find((i) => i.id === spec.progression.currency)?.name.trim();
+  if (!money || money.length < 3) return [];
+  const out: PriceHit[] = [];
+  const bare = money.replace(/^the\s+/i, "");
+  const said = new RegExp(`\\b(?:for|costs?|price is|pay)\\s+(?:only\\s+|just\\s+)?(\\d+)\\s+(?:${[...new Set([bare, nounPlural(bare), bare.replace(/s$/i, "")])].map(escRe).join("|")})\\b`, "gi");
+  const read = (path: string, text: string, sentence: string, from: number, name: string, prices: readonly number[]) => {
+    const quoted = [...sentence.matchAll(said)];
+    if (quoted.length !== 1 || new Set(prices).size !== 1) return;
+    const m = quoted[0]!;
+    if (Number(m[1]) !== prices[0]) out.push({ path, text, name, said: Number(m[1]), price: prices[0]!, at: from + m.index + m[0].indexOf(m[1]!) });
+  };
+  const each = (text: string, f: (sentence: string, from: number) => void) => {
+    let from = 0;
+    for (const s of splitSentences(text)) {
+      const at = text.indexOf(s, from);
+      if (at < 0) return;
+      f(s, at);
+      from = at + s.length;
+    }
+  };
+  spec.items.forEach((it, i) => {
+    const prices = spec.npcs.flatMap((n) => n.shop.filter((s) => s.item === it.id).map((s) => s.price));
+    if (prices.length) each(it.desc, (s, from) => {
+      if (/\b(?:sells?|sold|trade|swap)\b/i.test(s) || itemsNamed(spec, s, new Set(spec.items.map((x) => x.kind))).some((x) => x.id !== it.id && x.id !== spec.progression.currency)) return;
+      read(`items[${i}].desc`, it.desc, s, from, it.name, prices);
+    });
+  });
+  spec.dialogues.forEach((d, di) => {
+    const seller = spec.npcs.find((n) => n.dialogue === d.id && n.shop.length);
+    const deals = JSON.stringify(d.nodes).includes(`"take_item","ref":"${spec.progression.currency}"`);
+    if (seller && !deals) d.nodes.forEach((n, ni) => each(n.text, (s, from) => {
+      const sold = itemsNamed(spec, s, new Set(spec.items.map((x) => x.kind))).filter((x) => x.id !== spec.progression.currency);
+      if (sold.length === 1) read(`dialogues[${di}].nodes[${ni}].text`, n.text, s, from, sold[0]!.name, seller.shop.filter((x) => x.item === sold[0]!.id).map((x) => x.price));
+    }));
+  });
+  return out;
+}
+
 /* ------------------------------------------------------------- the check */
 
 const nameOf = (spec: Spec, id: string) => spec.items.find((i) => i.id === id)?.name ?? id;
@@ -434,6 +475,9 @@ export function checkPromises(ctx: Ctx): void {
   for (const h of quotedCountHits(spec)) {
     ctx.add("text.count_mismatch", h.path, `"${h.text.slice(0, 120)}" asks for ${h.said} ${h.name}, but the game asks for ${h.asked}.`,
       `Say ${h.asked}, or change the objective's count.`);
+  }
+  for (const h of quotedPriceHits(spec)) {
+    ctx.add("text.price_mismatch", h.path, `"${h.text.slice(0, 120)}" says ${h.name} costs ${h.said}, but the shop sells it for ${h.price}.`, `Say ${h.price}, or leave the price to the shop.`);
   }
   for (const r of repeatedCrafts(spec)) {
     const q = spec.quests[r.quest]!;

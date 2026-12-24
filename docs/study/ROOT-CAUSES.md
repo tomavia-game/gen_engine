@@ -643,7 +643,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** hotel-heron (real-player pass); severity minor; area pipeline
 - **Symptom:** after the Fake Pearl is handed to Mrs. Hale, every visit from stage 2 to 8 plays "Inspector, find the Torn Glove in the Guest Wing …".
 - **Root cause:** a conversation is written once and its repeat start is unconditional after the first visit; the engine has no condition on a quest's current stage (`quest` tests only inactive, active or done), and the text pass checks that a giver's line gives an instruction (`stepsGivenBy` takes the first step), not that it is the current one.
-- **Fix:** prepared, not wired: compile repair `packages/pipeline/src/compile/repeats.ts` (`followingRepeats`, regional games, `REPEAT_CAP` 6): each later stage of the winning quest sets an internal flag `<quest>_s<n>_done` in its `then`, and the giver gets one start per flag, latest first, playing the next stage's step line; a closing line for the finished quest when the model wrote none. Wiring it into compile moves the identity hashes of `top_lanternfox` (requests 560ba9843fbb74db -> b88f05429a56c15b, spec f3a4d1a7557667b7 -> b3cd2414f12bc81b), so it waits for the coordinated re-record (one line in `compile.ts` after `stripBannerNames`).
+- **Fix:** wired since #324 only where the quest's next step is brought to the same giver and the old repeat does nothing (`servedGiverRepeats`); the general form is prepared, not wired: compile repair `packages/pipeline/src/compile/repeats.ts` (`followingRepeats`, regional games, `REPEAT_CAP` 6): each later stage of the winning quest sets an internal flag `<quest>_s<n>_done` in its `then`, and the giver gets one start per flag, latest first, playing the next stage's step line; a closing line for the finished quest when the model wrote none. Wiring it into compile moves the identity hashes of `top_lanternfox` (requests 560ba9843fbb74db -> b88f05429a56c15b, spec f3a4d1a7557667b7 -> b3cd2414f12bc81b), so it waits for the coordinated re-record (one line in `compile.ts` after `stripBannerNames`).
 - **Check:** `packages/pipeline/src/compile/repeats.test.ts` (Mrs. Hale on the hotel-heron bundle sends the player for the Fake Pearl once the glove is shown; a fixture stays solvable).
 - **Round C:**
 ### #128: "Flask Hunt" finds any stash, not flasks
@@ -2058,6 +2058,26 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/verify/src/gatewords.test.ts` ("fails on the stored game"), `packages/pipeline/src/text/gatewords.test.ts`. Over 91 different stored regional specs: 12 hits in 9 games, each read against the spec by the author of the detector and found false as text.
 - **Rule:** a line that says what opens a way is held against the gates of the built game.
 - **Not covered:** open worlds; a stored game's text (a republish does not run the text pass); "Needed to cook the festival bowl" in the stove's own text; an item said to open one gate when it opens another by the item's own name only.
+
+### #322: creatures that were taken out are still named
+
+- **Seen in:** round F, "Lantern Broth" (`ramen-run`); severity minor; area pipeline, verify.
+- **Symptom:** the game holds no creature, yet four lines warn of Grumpy Goats and Gull Pests, the spec lists four enemies, and the done page counts them among the looks it covers.
+- **Root cause:** three. `calmPeace` emptied the regions and left the entries, and the tidy after a ladder step removes only what that step displaced. A name was matched only in the singular. The `enemy` detector found the lines and its repair was switched off, because it dropped true words with the creature.
+- **Fix:** stream Promises. After a peaceful regional game is calmed, `dropUnplaced` (`packages/pipeline/src/stages/calm.ts`; called at the end of compile and in `peaceFix`) mends the text and takes out every entry nothing names. `namesPhrase` (`packages/verify/src/text.ts`) reads the plural too, for a one-word name only as written. The `enemy` repair is on: a creature in a list goes alone, a banner keeps its region's name, an order that leans on the dropped sentence goes with it, and a sentence that also tells of an item, a person or an object stays as a warning. `reachableStates` skips an enemy that never appears. The brief of a game with no combat is told to promise no creature that hurts (`NO_FIGHTING`).
+- **Check:** `packages/pipeline/src/text/leftover.test.ts`; `packages/pipeline/src/prompts/peace.test.ts`.
+- **Rule:** what a repair takes out of the world leaves the spec and the text in the same step.
+- **Not covered:** a line the repair will not cut keeps its creature's entry, so the warning stays (4 of the 22 stored peaceful games it was run on). A no-fighting promise that only the brief's checklist makes is known after the plan is written, so that plan is not told.
+
+### #324: a price, a place, a cut banner and a repeated ask
+
+- **Seen in:** round F, "Lantern Broth" (`ramen-run`); severity minor; area pipeline, verify.
+- **Symptom:** the Big Basket says 20 Coins and costs 10; Juno sends the player to the harbour for 3 eggs when one is there; a banner ends "at the Silver Fish"; Grandpa Taro asks for noodles he already has. (The sign's wrong directions are #320.)
+- **Root cause:** nothing compared a quoted price with the shop. An item's place was the first region that holds one, whatever the count. A long banner was cut at a word. The repeat line that follows the quest (#138) was written and never wired.
+- **Fix:** stream Promises. `text.price_mismatch` (`quotedPriceHits`) and `fixQuotedPrices` in the final text pass, which runs after the balance. `collectRegions` names the region or the two regions that hold the count. `clipBanner` ends at a sentence, else a clause, else the name; `text.cut_off` reports a banner that ends inside a place's name, and the plain-text pass cuts it back. `servedGiverRepeats` wires #138 where the giver is also the one served.
+- **Check:** `packages/pipeline/src/text/leftover.test.ts`; `packages/verify/src/mutations.test.ts` (the price).
+- **Rule:** a number or a place in a line is read from the table that decides it, after the last step that changes the table.
+- **Not covered:** a line that names a wrong place for an item in someone's words is not checked, and "hidden in hay" is flavour no code can judge.
 
 ## Round F: world
 

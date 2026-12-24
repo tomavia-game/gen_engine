@@ -684,6 +684,20 @@ function regionOfLine(spec: Spec, path: string): string {
   return "";
 }
 
+function listedEnemy(sent: string, name: string): string {
+  const K = `(?:the |a |an )?(?:${nameForms(name).map(esc).sort((a, b) => b.length - a.length).join("|")})(?![A-Za-z'’])`;
+  const end = new RegExp(`,? (?:and|or) (?:[a-z]+ ){0,3}${K}(?=[.!]?["”]?$)`).exec(sent);
+  if (end && sent.slice(0, end.index).trim().split(/\s+/).length >= 2 && !/\b(?:between|both|either|neither)\b/i.test(sent)) return end[0];
+  const subject = new RegExp(`^(?:The |An? )?[A-Z][\\w'’]*(?: [A-Z][\\w'’]*)*( or ${K})(?= [a-z])`).exec(sent);
+  if (subject) return subject[1]!;
+  const mid = new RegExp(`(?<=[a-z] (?:[A-Z][\\w'’]* )*[A-Z][\\w'’]*)( and ${K})(?=[,;])`).exec(sent);
+  if (mid) return mid[1]!;
+  const one = new RegExp(`, (?:[a-z]+ ){1,3}${K}(?=, and [a-z])`).exec(sent);
+  if (one) return one[0];
+  const lead = new RegExp(`(${K} and )(?:the )?[A-Z][\\w'’]*(?: [A-Z][\\w'’]*)*[.,;!]`).exec(sent);
+  return lead ? lead[1]! : "";
+}
+
 function enemyHits(spec: Spec, world?: BuiltWorld): MechanicHit[] {
   const out: MechanicHit[] = [];
   const present = presentEnemyKinds(spec);
@@ -707,7 +721,8 @@ function enemyHits(spec: Spec, world?: BuiltWorld): MechanicHit[] {
         if (!nowhere && !unplaced && !notHere) continue;
         const where = notHere && !nowhere && !unplaced ? ` in ${regionName(spec, region)}` : "";
         // Certain only when the spec itself never places the kind; what one built world holds is the generator's.
-        out.push({ kind: "enemy", certain: nowhere, path: s.path, text: s.text, sentence: sent, claim: e.name, why: `names ${e.name}, but no ${e.name} appears${where || " anywhere in the game"}` });
+        const clause = nowhere ? listedEnemy(sent, e.name) : "";
+        out.push({ kind: "enemy", certain: nowhere, path: s.path, text: s.text, sentence: sent, claim: e.name, ...(clause ? { clause } : {}), why: `names ${e.name}, but no ${e.name} appears${where || " anywhere in the game"}` });
         break;
       }
     }

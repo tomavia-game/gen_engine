@@ -20,7 +20,7 @@
  * own output changes nothing.
  */
 import { splitSentences, type GameSpec, type Quest, type QuestStage } from "@gen/spec";
-import { CONDITIONS, itemsNamed, setsCondition, strayItems, strayPlaces, quotedCountHits, unkeptConditions, namesPhrase } from "@gen/verify";
+import { CONDITIONS, itemsNamed, setsCondition, strayItems, strayPlaces, quotedCountHits, quotedPriceHits, unkeptConditions, namesPhrase } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { stepPhrase } from "./templates";
@@ -183,6 +183,20 @@ export function fixQuotedCounts(spec: Spec): string[] {
   return [...changes];
 }
 
+export function fixQuotedPrices(spec: Spec): string[] {
+  const changes: string[] = [];
+  const max = limits(spec);
+  const hits = quotedPriceHits(spec);
+  for (const path of new Set(hits.map((h) => h.path))) {
+    let text = getText(spec, path)!;
+    const here = hits.filter((h) => h.path === path).sort((a, b) => b.at - a.at);
+    for (const h of here) text = `${text.slice(0, h.at)}${h.price}${text.slice(h.at + String(h.said).length)}`;
+    if (text.length > (max.get(path) ?? 240) || !setText(spec, path, text)) continue;
+    for (const h of here) changes.push(`${path}: the price of ${h.name} follows the shop (${h.price})`);
+  }
+  return changes;
+}
+
 /* ------------------------------------------------------- asks for nothing */
 
 const ASK = /\b(?:bring|find|fetch|collect|gather|get me|need|needs|want|wants|trade|swap|give me|hand over|look for)\b/i;
@@ -229,6 +243,6 @@ export function dropUnusedAsks(spec: Spec, authored: Spec): string[] {
 export function finalText(spec: Spec, authored?: Spec): string[] {
   const changes = reconcileQuests(spec, authored);
   if (authored) changes.push(...dropUnusedAsks(spec, authored));
-  changes.push(...fixQuotedCounts(spec));
+  changes.push(...fixQuotedCounts(spec), ...fixQuotedPrices(spec));
   return changes;
 }

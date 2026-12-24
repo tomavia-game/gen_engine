@@ -47,6 +47,7 @@ describe("no fighting means nothing that hurts (#127)", () => {
 
   it("a model round that puts an enemy back is calmed again: the peace repair is re-applied to the rebuilt spec", () => {
     const rebuilt = structuredClone(peaceFix(false).apply(pearls()).spec);
+    rebuilt.enemies = pearls().enemies;
     rebuilt.regions.find((r) => r.id === "frozen_garden")!.enemies = [{ enemy: "bell_hound", weight: 2 }];
     expect(staticCheck(rebuilt).issues.some((i) => i.code === "peace.enemy_hurts")).toBe(true);
     const again = peaceFix(false).apply(rebuilt);

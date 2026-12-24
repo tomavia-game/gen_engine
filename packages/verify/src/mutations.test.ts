@@ -33,6 +33,15 @@ const cases: Case[] = [
     ],
     after: (_s, issues) => expect(issues.find((i) => i.code === "text.count_mismatch")?.message).toMatch(/asks for 7 Ember Shard, but the game asks for 5/),
   },
+  {
+    name: "an item's text that quotes a price the shop does not ask", fixture: L,
+    mutate: (s) => {
+      const row = s.npcs.flatMap((n) => n.shop)[0]!;
+      const money = s.items.find((i) => i.id === s.progression.currency)!.name;
+      s.items.find((i) => i.id === row.item)!.desc = `Buy it for ${row.price + 7} ${money}.`;
+    },
+    want: [{ code: "text.price_mismatch", path: /^items\[\d+\]\.desc$/, severity: "warn" }],
+  },
   /* ------------------------------------------------------------ references */
   {
     name: "text promising an ability whose item is never placed", fixture: E,

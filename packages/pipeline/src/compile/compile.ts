@@ -62,7 +62,8 @@ import { dropDoubleTakes } from "./handovers";
 import { buildAccusation } from "./accusation";
 import { adoptAccusation } from "./adopt";
 import { questionBeforeAccusing } from "./questioning";
-import { calmPeace } from "../stages/calm";
+import { calmPeace, dropUnplaced } from "../stages/calm";
+import { servedGiverRepeats } from "./repeats";
 import { promisesPeace } from "@gen/verify/peace";
 import { fillEmptyChests } from "./chests";
 import { SOLITARY_CHECK } from "../stages/solitary";
@@ -71,7 +72,7 @@ import { countLine } from "./counts";
 import { gateFinale } from "./finale";
 import { buildClueShowing } from "./clues";
 import { honestRescues } from "./rescue";
-import { stripBannerNames } from "./banners";
+import { clipBanner, stripBannerNames } from "./banners";
 import { placeFacts } from "./facts";
 import { MAKE_STATION, settleMaking } from "./making";
 import { MAKE_CHECK } from "@gen/verify";
@@ -1343,7 +1344,10 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (!ow) offerUpgradeAfterRooms(spec as unknown as GameSpec, a.axes, fix);
   if (!ow && a.sim === undefined) gateFinale(spec as unknown as GameSpec, fix);
   placeFacts(spec as unknown as GameSpec, list(sk.facts).map((x) => ({ region: t.region.resolve(x.region), fact: str(x.fact) })), fix);
-  return { spec: parseSpec(spec), repairs: ctx.repairs };
+  if (!ow) servedGiverRepeats(spec as unknown as GameSpec, fix);
+  const built = parseSpec(spec);
+  if (!ow && promisesPeace(built)) dropUnplaced(built, fix);
+  return { spec: built, repairs: ctx.repairs };
 }
 
 /* =================================================================== helpers */
@@ -1460,7 +1464,7 @@ function dedupeBy<T>(xs: T[], key: (x: T) => string): T[] {
 export function regionBanner(name: string, line: string): string {
   const l = line.replace(/\s+/g, " ").trim();
   if (!l || l.toLowerCase() === name.toLowerCase()) return name;
-  if (l.toLowerCase().startsWith(name.toLowerCase())) return clip(l, 80);
+  if (l.toLowerCase().startsWith(name.toLowerCase())) return clipBanner(name, l, 80);
   const full = `${name}: ${l}`;
   return full.length <= 80 ? full : name;
 }

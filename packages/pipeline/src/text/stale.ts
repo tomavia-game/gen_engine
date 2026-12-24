@@ -10,7 +10,7 @@
  * Deterministic: the same specs always give the same rewrites.
  */
 import { inPlace, splitSentences, type GameSpec, type Issue } from "@gen/spec";
-import { finalBoss } from "../stages/fixes";
+import { finalBoss } from "../stages/finalboss";
 import { abilityPhrase, factLines, goneNames, hasSource, livingSpec, namesPhrase, obtainableAbilities, staleNameIssues, stepsGivenBy, unkeptNames, unkeptOpenings } from "@gen/verify";
 import { clip } from "../util/text";
 import { restoreFacts } from "./facts";
