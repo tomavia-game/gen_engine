@@ -1,5 +1,5 @@
 import {
-  CAMERA_MODES, FEEL_MODEL_IDS, FEEL_MODELS, OPEN_FEATURES, PLAN_LIMITS, available,
+  CAMERA_MODES, FEEL_MODELS, OPEN_FEATURES, PLAN_LIMITS, SIDE_FEEL_MODELS, TOP_FEEL_MODELS, available,
   type AimMode, type CameraMode, type Difficulty, type MusicMood, type OpenFamily, type OpenFeature, type SfxKit, type TreatmentId, type UiThemeId, type WeaponKind,
 } from "@gen/spec";
 import { GENRES, type GenreId } from "./genre_ids";
@@ -512,6 +512,19 @@ function genreOptions(choice: Record<AxisId, string>, family: OpenFamily | "", o
   return [...new Set([choice.genre, ...fits])].filter((g) => (GENRES as readonly string[]).includes(g)).slice(0, MAX_GENRE_OPTIONS);
 }
 
+const FLAT_HANDLING_HELP = "This sets how your character moves and dodges, and how the camera follows. We can also choose for you.";
+
+function handlingQuestion(models: Readonly<Record<string, { name: string; desc: string }>>, help: string): SheetQuestion {
+  return {
+    id: "handling", kind: "one", ...SHEET_PLACE.handling, help, text: SHEET_TEXT.handling,
+    options: [
+      { id: HANDLING_AUTO, label: "Choose for me", hint: "We choose one that suits the game." },
+      ...Object.entries(models).map(([id, m]) => ({ id, label: m.name, hint: m.desc })),
+    ],
+    default: HANDLING_AUTO, advanced: true,
+  };
+}
+
 export function designSheet(input: SheetInput): SheetQuestion[] {
   const { known, choice } = input;
   const family = sheetFamily(choice, input.secondaryGenre);
@@ -559,14 +572,7 @@ export function designSheet(input: SheetInput): SheetQuestion[] {
         default: defaultCamera(family || "core", input.cameras)!, advanced: !family,
       });
     }
-    out.push({
-      id: "handling", kind: "one", ...SHEET_PLACE.handling, help: onlyOpen(SHEET_PLACE.handling.help), text: SHEET_TEXT.handling,
-      options: [
-        { id: HANDLING_AUTO, label: "Choose for me", hint: "We choose one that suits the game." },
-        ...FEEL_MODEL_IDS.map((m) => ({ id: m as string, label: FEEL_MODELS[m].name, hint: FEEL_MODELS[m].desc })),
-      ],
-      default: HANDLING_AUTO, advanced: true,
-    });
+    out.push(handlingQuestion(FEEL_MODELS, onlyOpen(SHEET_PLACE.handling.help)));
     out.push({
       id: "size", kind: "one", ...SHEET_PLACE.size, help: onlyOpen(SHEET_PLACE.size.help), text: SHEET_TEXT.size,
       options: SIZE_OPTIONS.map((s) => ({ id: s.id, label: s.label, hint: s.desc })), default: "M", advanced: true,
@@ -579,6 +585,8 @@ export function designSheet(input: SheetInput): SheetQuestion[] {
         default: defaultFeatures(family || "core", input.features).join(","), max: feats.length, advanced: true,
       });
     }
+  } else if (recipe && recipe.view !== "any") {
+    out.push(handlingQuestion(recipe.view === "side" ? SIDE_FEEL_MODELS : TOP_FEEL_MODELS, FLAT_HANDLING_HELP));
   }
   const style = pickTextStyle({ genre: choice.genre, mood: choice.tone, narrative: choice.narrative });
   out.push({

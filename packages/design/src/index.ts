@@ -10,6 +10,7 @@ export * from "./reference";
 export * from "./open";
 export * from "./elements";
 export * from "./feel";
+export * from "./feel2d";
 export * from "./hud";
 export * from "./voices";
 export * from "./variety";

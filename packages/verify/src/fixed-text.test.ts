@@ -8,7 +8,7 @@ import { signsIn, signsMessage, type Sign } from "./signs";
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const PLACES = {
   "the simulation": ["packages/sim/src"],
-  "the design sheet": ["packages/design/src/onboarding.ts", "packages/design/src/voices.ts", "packages/design/src/hud.ts", "packages/spec/src/hud.ts", "packages/spec/src/feel.ts"],
+  "the design sheet": ["packages/design/src/onboarding.ts", "packages/design/src/voices.ts", "packages/design/src/hud.ts", "packages/spec/src/hud.ts", "packages/spec/src/feel.ts", "packages/spec/src/feel2d.ts"],
   "the site": ["apps/web/app", "apps/web/components", "apps/web/lib", "packages/server/src/jobs/stages.ts", "packages/server/src/guards.ts"],
 };
 const FINE_ON_A_SCREEN: ReadonlySet<Sign> = new Set(["screen", "label", "triad", "dropped"]);

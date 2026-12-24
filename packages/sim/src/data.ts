@@ -1,5 +1,6 @@
 import type { SimState } from "@gen/spec";
 import type { FeelData } from "./handling/data";
+import type { FlatData } from "./handling/flat";
 
 export interface WeaponSlot {
   id: string;
@@ -145,4 +146,5 @@ export interface GameData {
   hintT?: number;
   ow?: Record<string, unknown>;
   fl?: FeelData;
+  f2?: FlatData;
 }

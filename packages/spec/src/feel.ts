@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { TOP } from "./tuning";
+import { SIDE_FEEL_MODEL_IDS, TOP_FEEL_MODEL_IDS, type FlatFeelModel } from "./feel2d";
 
 export const FEEL_MODELS = {
   heavy: { name: "Heavy and deliberate", desc: "You walk slowly, can only sprint for a short time and cannot jump. Weapons are slow to raise and hard to hold steady, as in a survival horror game." },
@@ -16,7 +17,9 @@ export const FEEL_MODEL_IDS = Object.keys(FEEL_MODELS) as FeelModel[];
 export const FEEL_AXES = ["move", "camera", "weapons", "impact"] as const;
 export type FeelAxis = (typeof FEEL_AXES)[number];
 
-const Model = z.enum(FEEL_MODEL_IDS as [FeelModel, ...FeelModel[]]);
+export type AnyFeelModel = FeelModel | FlatFeelModel;
+export const ANY_FEEL_MODEL_IDS: AnyFeelModel[] = [...FEEL_MODEL_IDS, ...SIDE_FEEL_MODEL_IDS, ...TOP_FEEL_MODEL_IDS];
+const Model = z.enum(ANY_FEEL_MODEL_IDS as [AnyFeelModel, ...AnyFeelModel[]]);
 const FeelTier = z.number().int().min(1).max(5);
 
 export const FeelSpec = z.object({
@@ -401,12 +404,15 @@ export interface Handling {
 
 const pick = (list: readonly number[], t: number | undefined): number => list[Math.max(1, Math.min(5, Math.round(t ?? 3))) - 1]!;
 
+export const isOpenFeelModel = (m: string | undefined): m is FeelModel => m !== undefined && Object.hasOwn(FEEL_MODELS, m);
+
 export function resolveFeel(feel: FeelSpec): Handling {
+  const model = isOpenFeelModel(feel.model) ? feel.model : "steady";
   const axes: Record<FeelAxis, FeelModel> = {
-    move: feel.move ?? feel.model,
-    camera: feel.camera ?? feel.model,
-    weapons: feel.weapons ?? feel.model,
-    impact: feel.impact ?? feel.model,
+    move: isOpenFeelModel(feel.move) ? feel.move : model,
+    camera: isOpenFeelModel(feel.camera) ? feel.camera : model,
+    weapons: isOpenFeelModel(feel.weapons) ? feel.weapons : model,
+    impact: isOpenFeelModel(feel.impact) ? feel.impact : model,
   };
   const w = pick(FEEL_TIERS.weight, feel.weight);
   const k = pick(FEEL_TIERS.kick, feel.kick);
@@ -415,7 +421,7 @@ export function resolveFeel(feel: FeelSpec): Handling {
   const g = FEEL_WEAPONS[axes.weapons];
   const i = FEEL_IMPACT[axes.impact];
   return {
-    model: feel.model,
+    model,
     axes,
     weight: w,
     kick: k,
@@ -449,10 +455,14 @@ export interface FeelHost {
 }
 
 export function handlingOf(spec: FeelHost): Handling | null {
-  return spec.open && spec.feel ? resolveFeel(spec.feel) : null;
+  return spec.open && spec.feel && isOpenFeelModel(spec.feel.model) ? resolveFeel(spec.feel) : null;
 }
 
-const row = (spec: FeelHost): MoveFeel | null => (spec.open && spec.feel ? FEEL_MOVE[spec.feel.move ?? spec.feel.model] : null);
+const row = (spec: FeelHost): MoveFeel | null => {
+  const f = spec.open ? spec.feel : undefined;
+  if (!f || !isOpenFeelModel(f.model)) return null;
+  return FEEL_MOVE[isOpenFeelModel(f.move) ? f.move : f.model];
+};
 
 export function topWalkSpeed(spec: FeelHost & { player: { speed: number } }): number {
   const base = pick(TOP.moveSpeed, spec.player.speed);

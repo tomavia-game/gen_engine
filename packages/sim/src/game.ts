@@ -1,6 +1,6 @@
 import {
-  Button, DT, Flag, NO_INPUT, SIDE, TOP, XP, handlingOf, sideEnvelope, type Area, type BuiltWorld, type GameSpec, type Handling, type InputFrame,
-  type Injection, type Sim, type SimEvent, type SimOptions, type SimState,
+  Button, DT, Flag, NO_INPUT, SIDE, TOP, XP, handlingOf, sideEnvelope, sideHandlingOf, topHandlingOf, type Area, type BuiltWorld, type FlatImpactFeel,
+  type GameSpec, type Handling, type InputFrame, type Injection, type SideHandling, type Sim, type SimEvent, type SimOptions, type SimState, type TopHandling,
 } from "@gen/spec";
 import type { GameData, PlayerData, WeaponSlot } from "./data";
 import { makeEntity, setFlag, Team, type Entity } from "./entity";
@@ -31,6 +31,7 @@ import { hintText, openingLessons, pumpHints, queueHint } from "./guide/hints";
 import { openBlockAt, openEntity, openInject, openModes, openPrePlayer, openSync, openUi, openWorld } from "./open/systems";
 import "./open/register";
 import { feelView } from "./handling/arms";
+import { flatStop } from "./handling/flat";
 
 const SAVE_VERSION = 1;
 
@@ -39,6 +40,9 @@ export class Game implements Sim {
   readonly world: BuiltWorld;
   readonly balance: Record<string, number> | undefined;
   readonly handling: Handling | null;
+  readonly sideFeel: SideHandling | null;
+  readonly topFeel: TopHandling | null;
+  readonly flatImpact: FlatImpactFeel | null;
   d: GameData;
   area!: Area;
   grid!: Grid;
@@ -63,6 +67,9 @@ export class Game implements Sim {
     this.world = o.world;
     this.balance = o.balance;
     this.handling = handlingOf(o.spec);
+    this.sideFeel = sideHandlingOf(o.spec);
+    this.topFeel = topHandlingOf(o.spec);
+    this.flatImpact = (this.sideFeel ?? this.topFeel)?.impact ?? null;
     this.d = this.freshData(o.seed);
     this.mods = computeMods(this.spec, this.d.state.player.upgrades);
     const start = this.world.areas[this.world.startArea];
@@ -145,7 +152,8 @@ export class Game implements Sim {
     this.moveSpeed = playerMoveSpeed(this.spec, this.mods);
     this.env = sideEnvelope(this.spec.player, s.abilities);
     const dcd = Math.max(0.3, 1 - (this.mods.dash_cooldown ?? 0) / 100);
-    this.d.pl.dashCdMax = (this.spec.meta.view === "side" ? SIDE.dashCooldown : TOP.dashCooldown) * dcd;
+    const dash = (this.sideFeel ?? this.topFeel)?.move.dash;
+    this.d.pl.dashCdMax = (dash ? dash.cooldown : this.spec.meta.view === "side" ? SIDE.dashCooldown : TOP.dashCooldown) * dcd;
     const wv = s.weapons;
     this.wstats = [wv.primary, wv.secondary, wv.special].map((id) => {
       const w = this.spec.weapons.find((x) => x.id === id);
@@ -177,6 +185,10 @@ export class Game implements Sim {
     return this.spec.meta.view === "side";
   }
 
+  get jumpSpeed(): number {
+    return this.sideFeel ? this.env.jumpSpeed / this.sideFeel.move.tempo : this.env.jumpSpeed;
+  }
+
   rand(): number {
     return nextRandom(this.d);
   }
@@ -206,13 +218,15 @@ export class Game implements Sim {
   hitstop(ticks: number, hurt = false): void {
     const I = this.handling?.impact;
     if (I) ticks = Math.round(ticks * (hurt ? I.hurt : I.stop));
+    const F = this.flatImpact;
+    if (F) ticks = flatStop(ticks, hurt ? F.hurt : F.stop);
     if (ticks > this.d.hitstop) {
       this.d.hitstop = ticks;
       this.emit({ t: "hitstop", ticks });
     }
   }
   shake(amount: number): void {
-    const I = this.handling?.impact;
+    const I = this.handling?.impact ?? this.flatImpact;
     if (I) amount *= I.shake;
     this.emit({ t: "shake", amount: Math.round(amount * 100) / 100 });
   }
@@ -305,7 +319,7 @@ export class Game implements Sim {
 
   private capturePresses(): void {
     const P = this.d.pl;
-    if (this.pressed(Button.Jump)) P.jumpBuf = SIDE.jumpBufferTime;
+    if (this.pressed(Button.Jump)) P.jumpBuf = this.sideFeel ? this.sideFeel.move.buffer : SIDE.jumpBufferTime;
     if (this.pressed(Button.Dash)) P.dashBuf = FEEL.inputBuffer;
     if (this.pressed(Button.Interact)) P.interactBuf = FEEL.inputBuffer;
     const btn = [Button.Attack, Button.Secondary, Button.Special];
