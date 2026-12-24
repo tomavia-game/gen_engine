@@ -1,0 +1,324 @@
+{
+ "job": "cul_egy_tall",
+ "group": "cul_egy_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_egy_lotus_column",
+   "kind": "prop",
+   "name": "Lotus Column",
+   "tags": [
+    "lotus",
+    "column",
+    "egypt",
+    "egyptian",
+    "tall",
+    "pillar",
+    "temple",
+    "red",
+    "green",
+    "blue",
+    "round",
+    "sandstone",
+    "painted"
+   ],
+   "desc": "A tall round sandstone column painted with red, blue and green bands and an open lotus flower top.",
+   "biomes": [
+    "desert",
+    "crypt"
+   ],
+   "file": "prop/prop_egy_lotus_column.webp",
+   "w": 149,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 149,
+      "h": 448,
+      "px": 75,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.6,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.831,
+   "colors": [
+    "#e8a857",
+    "#b7773b",
+    "#f5c888",
+    "#663717",
+    "#b74b28"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar",
+    "column",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_tall#0",
+    "batch": "cul_egy_props"
+   }
+  },
+  {
+   "id": "prop_egy_papyrus_column",
+   "kind": "prop",
+   "name": "Papyrus Column",
+   "tags": [
+    "papyrus",
+    "column",
+    "egypt",
+    "egyptian",
+    "tall",
+    "pillar",
+    "temple",
+    "green",
+    "carved",
+    "bundle"
+   ],
+   "desc": "A tall column carved like a bundle of papyrus stems, ochre and green with a closed bud top.",
+   "biomes": [
+    "desert",
+    "crypt"
+   ],
+   "file": "prop/prop_egy_papyrus_column.webp",
+   "w": 99,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 99,
+      "h": 448,
+      "px": 50,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.6,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.812,
+   "colors": [
+    "#eba646",
+    "#a76828",
+    "#c98536",
+    "#57582a",
+    "#777937"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar",
+    "column",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_tall#0",
+    "batch": "cul_egy_props"
+   }
+  },
+  {
+   "id": "prop_egy_obelisk",
+   "kind": "prop",
+   "name": "Obelisk",
+   "tags": [
+    "obelisk",
+    "egypt",
+    "egyptian",
+    "tall",
+    "pillar",
+    "gold",
+    "pale",
+    "slim",
+    "sided",
+    "stone"
+   ],
+   "desc": "A tall slim four-sided pale stone obelisk with a small gold pyramid tip and a few simple carved pictures of birds, suns and waves.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_egy_obelisk.webp",
+   "w": 122,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 122,
+      "h": 448,
+      "px": 61,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.972,
+   "colors": [
+    "#f4c687",
+    "#e5a65a",
+    "#ab7846",
+    "#673916",
+    "#965b28"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar",
+    "obelisk",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_tall#0",
+    "batch": "cul_egy_props"
+   }
+  },
+  {
+   "id": "prop_egy_standing_king_statue",
+   "kind": "prop",
+   "name": "Standing King Statue",
+   "tags": [
+    "standing",
+    "king",
+    "statue",
+    "egypt",
+    "egyptian",
+    "tall",
+    "pillar",
+    "temple",
+    "sandstone"
+   ],
+   "desc": "A tall sandstone statue of a standing king with a striped headcloth, a pleated kilt and folded arms on a square base.",
+   "biomes": [
+    "desert",
+    "crypt"
+   ],
+   "file": "prop/prop_egy_standing_king_statue.webp",
+   "w": 120,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 120,
+      "h": 448,
+      "px": 60,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.6,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.93,
+   "colors": [
+    "#e7a758",
+    "#b77739",
+    "#885529",
+    "#663a17",
+    "#f5c887"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar",
+    "statue",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_tall#0",
+    "batch": "cul_egy_props"
+   }
+  },
+  {
+   "id": "prop_egy_date_palm_pair",
+   "kind": "prop",
+   "name": "Date Palm Pair",
+   "tags": [
+    "date",
+    "palm",
+    "pair",
+    "egypt",
+    "egyptian",
+    "tall",
+    "tree",
+    "palms",
+    "growing",
+    "clump"
+   ],
+   "desc": "Two tall date palms growing from one clump with hanging bunches of dates.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_egy_date_palm_pair.webp",
+   "w": 197,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 197,
+      "h": 448,
+      "px": 99,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 55,
+   "hueShare": 0.637,
+   "colors": [
+    "#676828",
+    "#494718",
+    "#888635",
+    "#874a1a",
+    "#a96426"
+   ],
+   "solid": {
+    "w": 0.3,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree",
+    "palm",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_tall#0",
+    "batch": "cul_egy_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:01:53.917Z"
+}

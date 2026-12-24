@@ -98,6 +98,9 @@ A mission is a `Quest` with `mission` metadata: kind (story, side, activity, fin
 - **Stages.** `begin` actions run at stage start and on retry; what they spawn is tagged and pinned live. Foes sent to a place the player can see appear at the nearest walkable tiles outside every camera's view.
 - **Failure.** A failed stage shows the reason with Retry (back to where the stage began) and Abandon. Retry is always offered: a mission never softlocks.
 - **An escape stage is passed only alive and free.** A knockout or an arrest fails it with Retry.
+- **Foes wait at their place.** Foes of a later stage stand there, neutral and still, while the player is far away; their stage wakes them (`packages/sim/src/open/missions/post.ts`). A place the player never was far from gets the placement above.
+- **The law holds only people no story mission asks the player to beat** (`settleLawFoes`; `open.law_foe`).
+- **A clear stage that names its foes asks for those** (`settleDistrictClears` in `packages/pipeline/src/compile/open/clears.ts`), and a clear before a boss's own stage counts neither the boss nor what he calls.
 
 **What counts in a mission stage** (`packages/sim/src/open/missions/acts.ts`). A stage asks for its act after it begins:
 

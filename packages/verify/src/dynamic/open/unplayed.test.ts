@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GameSpec, SimState } from "@gen/spec";
+import { SIM_ACTIVATE_FRESH, type GameSpec, type SimState } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { StageWatch } from "./unplayed";
 import { shortRaceIssues, unplayedIssues, type MissionRun } from "./playtest";
@@ -71,5 +71,15 @@ describe("unplayedIssues", () => {
     expect(out).toHaveLength(1);
     expect(out[0]).toMatchObject({ code: "playtest.open_stage_unplayed", severity: "warn", path: `quests[${qi}].stages[0]` });
     expect(out[0]!.message).toMatch(/seed 1, 2/);
+  });
+
+  it("the last stage of the finale is an error from simulation version 4 on: the game is won without it (#39); a stored older game keeps its warning", () => {
+    const s = structuredClone(OPEN_FIXTURES.open_saltmarrow!);
+    const q = s.quests.find((x) => x.mission?.kind === "finale")!;
+    const last = q.stages.length - 1;
+    const runs = [{ quest: q.id, kind: "finale", seed: 1, order: 0, outcome: "won", seconds: 1, cpuMs: 1, deaths: 0, retries: 0, drove: 0, log: [], unplayed: [0, last] } as unknown as MissionRun];
+    expect(unplayedIssues(s, runs).map((i) => i.severity)).toEqual(["warn", "warn"]);
+    s.meta.sim = SIM_ACTIVATE_FRESH;
+    expect(unplayedIssues(s, runs).map((i) => i.severity)).toEqual(["warn", "error"]);
   });
 });

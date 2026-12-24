@@ -1,17 +1,17 @@
 import { inPlace, splitSentences, writtenTextStyle, type BuiltWorld, type GameSpec, type Issue } from "@gen/spec";
-import { collectText, mechanicMessage, mechanicPromiseHits, namesPhrase, plainTextIssues, startsWithVerb, type MechanicHit, type MechanicKind } from "@gen/verify";
+import { collectText, mechanicMessage, mechanicPromiseHits, namedEntities, namesPhrase, plainTextIssues, startsWithVerb, type MechanicHit, type MechanicKind } from "@gen/verify";
 import { buildWorld } from "@gen/worldgen";
 import { clip } from "../util/text";
 import { honestItemText } from "./templates";
 import { getText, limits, setText } from "./keys";
 import { questSummary } from "./final";
-import { finalBoss } from "../stages/fixes";
+import { finalBoss } from "../stages/finalboss";
 
 type Spec = GameSpec;
 
-export const MECHANIC_KINDS: readonly MechanicKind[] = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy", "set", "dead", "absent"];
+export const MECHANIC_KINDS: readonly MechanicKind[] = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy", "set", "dead", "absent", "carrier", "gate"];
 
-export const MECHANIC_REPAIR_ON: readonly MechanicKind[] = ["buy", "ability", "kill", "set", "dead", "absent"];
+export const MECHANIC_REPAIR_ON: readonly MechanicKind[] = ["buy", "ability", "kill", "set", "dead", "absent", "carrier", "gate", "enemy"];
 
 export const MECHANIC_REPAIR: { kinds: ReadonlySet<MechanicKind> } = { kinds: new Set<MechanicKind>(MECHANIC_REPAIR_ON) };
 
@@ -46,6 +46,19 @@ export function instructive(spec: Spec, text: string): boolean {
   return places.some((p) => namesPhrase(text, p));
 }
 
+const LEANS = /\b(?:they|them|their)\b|^\w+ past (?:between|when|while|as)\b/i;
+
+function bannerName(spec: Spec, path: string, sentence: string): string {
+  const m = /^regions\[(\d+)\]\.intro$/.exec(path);
+  const name = m ? `${spec.regions[Number(m[1])]!.name}:` : "";
+  return name && sentence.startsWith(`${name} `) ? name : "";
+}
+
+function alsoAbout(spec: Spec, sentence: string, enemy: string): boolean {
+  if (namesPhrase(sentence.split(/\s+/).slice(0, enemy.trim().split(/\s+/).length + 1).join(" "), enemy)) return false;
+  return namedEntities(spec).some((e) => ["item", "npc", "object"].includes(e.kind) && e.name.trim().length >= 3 && namesPhrase(sentence, e.name));
+}
+
 export interface MechanicAction {
   kind: MechanicKind;
   path: string;
@@ -55,12 +68,14 @@ export interface MechanicAction {
   detail: string;
 }
 
+const MANNER: ReadonlySet<string> = new Set(["text.sign", "text.rhythm", "text.repeats", "text.even", "text.retold", "text.restates", "text.joined", "text.reasons", "text.recites", "text.same_shape", "text.paperwork"]);
+
 function issuesAt(spec: Spec, path: string): string[] {
   const s = collectText(spec).find((x) => x.path === path);
   const out: string[] = [];
   if (s?.required && !s.text.trim()) out.push("text.empty");
   if (s && s.text.length > s.max) out.push("text.too_long");
-  for (const i of plainTextIssues(spec)) if (i.path === path || path.startsWith(`${i.path}.`)) out.push(i.code);
+  for (const i of plainTextIssues(spec)) if (!MANNER.has(i.code) && (i.path === path || path.startsWith(`${i.path}.`))) out.push(i.code);
   return out;
 }
 
@@ -75,7 +90,7 @@ function residual(sentence: string, h: MechanicHit): string {
 export function repairMechanicPromises(
   spec: Spec,
   fallback: (spec: Spec, path: string) => string,
-  world: BuiltWorld | undefined = shippedWorld(spec),
+  world: BuiltWorld | null | undefined = shippedWorld(spec),
   kinds: ReadonlySet<MechanicKind> = MECHANIC_REPAIR.kinds,
 ): { rewrites: string[]; actions: MechanicAction[] } {
   const rewrites: string[] = [];
@@ -84,7 +99,7 @@ export function repairMechanicPromises(
   const refused = new Set<string>();
   const key = (h: { path: string; sentence: string }) => `${h.path}\u0000${h.sentence}`;
   for (let round = 0; round < 2; round++) {
-    const all = mechanicPromiseHits(spec, world);
+    const all = mechanicPromiseHits(spec, world ?? undefined);
     if (round === 0) for (const h of all) if (!h.certain || !kinds.has(h.kind)) actions.push({ kind: h.kind, path: h.path, sentence: h.sentence, certain: h.certain, action: "none", detail: h.certain ? "detector not switched on" : "not certain" });
     const hits = all.filter((h) => h.certain && kinds.has(h.kind) && !refused.has(key(h)));
     if (!hits.length) break;
@@ -107,6 +122,10 @@ export function repairMechanicPromises(
         const h = hitOf(s);
         if (!h) {
           if (after && /^(?:it|they|this|these)\b/i.test(s) && !instructive(spec, s)) {
+            lines.push(`${path}: dropped "${s}" with the sentence before it`);
+            continue;
+          }
+          if (after?.kind === "enemy" && LEANS.test(s) && !namedEntities(spec).some((e) => e.name.trim().length >= 3 && namesPhrase(s, e.name))) {
             lines.push(`${path}: dropped "${s}" with the sentence before it`);
             continue;
           }
@@ -135,6 +154,21 @@ export function repairMechanicPromises(
             continue;
           }
         }
+        const banner = h.kind === "enemy" && k === 0 ? bannerName(spec, path, s) : "";
+        if (h.kind === "enemy" && !banner && alsoAbout(spec, s, h.claim ?? "")) {
+          kept.push(s);
+          act("keep", "the sentence also tells of something the game has");
+          refused.add(key(h));
+          after = null;
+          continue;
+        }
+        if (banner) {
+          kept.push(banner);
+          act("cut", s.slice(banner.length).trim());
+          lines.push(`${path}: "${s}" -> "${banner}" (${why})`);
+          after = h;
+          continue;
+        }
         if (!steady && h.kind !== "absent" && instructive(spec, residual(s, h))) {
           kept.push(s);
           act("keep", "the only instruction in the text");
@@ -148,7 +182,7 @@ export function repairMechanicPromises(
         after = h;
         if (k === 0) firstDropped = true;
       }
-      let text = kept.join(" ").trim();
+      let text = kept.join(" ").trim().replace(/:$/, "");
       if (dropped && isQuestDesc && !writtenTextStyle(spec) && (firstDropped || text.length < 40)) {
         const quest = spec.quests[Number(/\d+/.exec(path)![0])]!;
         const room = (max.get(path) ?? 200) - (text ? text.length + 1 : 0);

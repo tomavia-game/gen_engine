@@ -1,0 +1,87 @@
+{
+  "plan": {
+    "title": "Lantern Broth",
+    "pitch": "Gather ingredients around Kettle Harbour, cook ramen and win over the critic at the festival. You are the beloved cook of a tiny ramen stall that the whole harbour town gathers around.",
+    "loop": "Take a bowl order, wander to the farm or pier to gather its ingredients and hidden charms, then serve it for coins and a lit lantern.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Kettle Harbour",
+        "about": "Learn to take orders, buy noodles and serve your first bowl at the stall."
+      },
+      {
+        "name": "Clover Farm",
+        "about": "Search barns and hay for eggs while dodging grumpy goats; push blocks to open the hen yard."
+      },
+      {
+        "name": "Gull Pier",
+        "about": "Swim to kelp beds and slip past swooping gulls and pinching crabs."
+      },
+      {
+        "name": "Tide Caves",
+        "about": "Carry your lantern through dark tunnels, time tide jets and switch puzzles to catch the Silver Fish."
+      },
+      {
+        "name": "Lantern Square",
+        "about": "Carry the festival bowl through firework jets and crowds to Madame Saffron's table."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Suki",
+        "role": "You",
+        "about": "A young cook who took over her grandfather's tiny ramen stall by the sea."
+      },
+      {
+        "name": "Grandpa Taro",
+        "role": "mentor",
+        "about": "Retired cook who teaches you each recipe; secretly he once cooked for Madame Saffron and lost."
+      },
+      {
+        "name": "Mabel",
+        "role": "shopkeeper",
+        "about": "Chatty market seller of noodles, the Big Basket and the Iron Stove; she hums while she haggles."
+      },
+      {
+        "name": "Farmer Juno",
+        "role": "quest giver",
+        "about": "Asks you to find her 3 lost Farm Eggs in the hay; she gives you the Paper Lantern."
+      },
+      {
+        "name": "Captain Wren",
+        "role": "quest giver",
+        "about": "Old sailor who lends the Swim Ring and warns of swooping Gull Pests on the pier."
+      },
+      {
+        "name": "Madame Saffron",
+        "role": "mystery",
+        "about": "The famous food critic; she secretly came back to taste Taro's recipe one last time."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Grandpa Taro hands you the stall: Madame Saffron judges the Lantern Festival tonight."
+      },
+      {
+        "title": "Part 2",
+        "about": "Serve noodle and egg bowls; the first lanterns light along Harbour Road."
+      },
+      {
+        "title": "Part 3",
+        "about": "Captain Wren lends the Swim Ring; you gather Sea Kelp at Gull Pier."
+      },
+      {
+        "title": "Part 4",
+        "about": "Catch the Silver Fish in the Tide Caves and buy the Iron Stove."
+      },
+      {
+        "title": "Part 5",
+        "about": "Carry Taro's recipe bowl through Lantern Square to Madame Saffron."
+      }
+    ],
+    "systems": [],
+    "minutes": 15
+  },
+  "planRound": 0
+}

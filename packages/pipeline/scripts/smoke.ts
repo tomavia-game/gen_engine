@@ -18,6 +18,7 @@ interface Job {
   mature?: boolean;
   answers?: Record<string, string>;
   review?: { change?: string };
+  bundle?: string;
   env: Record<string, string>;
   out?: string;
 }
@@ -66,11 +67,12 @@ function parseRequest(text: string): Job[] {
       jobs.push({ prompt: ex[2]!.trim(), images: true, example: ex[1]!, env: { ...env }, out });
       continue;
     }
-    if (line.startsWith("[mature]") || line.startsWith("[answers ") || line.startsWith("[review")) {
+    if (line.startsWith("[mature]") || line.startsWith("[answers ") || line.startsWith("[review") || line.startsWith("[bundle ")) {
       let rest = line;
       let mature = false;
       let answers: Record<string, string> | undefined;
       let review: { change?: string } | undefined;
+      let bundle: string | undefined;
       for (;;) {
         if (rest.startsWith("[mature]")) {
           mature = true;
@@ -80,13 +82,17 @@ function parseRequest(text: string): Job[] {
           const change = rest.slice(8, end).trim();
           review = change ? { change } : {};
           rest = rest.slice(end + 1).trim();
+        } else if (rest.startsWith("[bundle ")) {
+          const end = rest.indexOf("]");
+          bundle = rest.slice(8, end).trim().replace(/[^a-z0-9_-]/gi, "") || undefined;
+          rest = rest.slice(end + 1).trim();
         } else if (rest.startsWith("[answers ")) {
           const end = rest.indexOf("]");
           answers = Object.fromEntries(rest.slice(9, end).trim().split(/\s+/).map((kv) => kv.split("=") as [string, string]).filter(([k, v]) => k && v));
           rest = rest.slice(end + 1).trim();
         } else break;
       }
-      jobs.push({ prompt: rest, images: false, ...(mature ? { mature } : {}), ...(answers ? { answers } : {}), ...(review ? { review } : {}), env: { ...env }, out });
+      jobs.push({ prompt: rest, images: false, ...(mature ? { mature } : {}), ...(answers ? { answers } : {}), ...(review ? { review } : {}), ...(bundle ? { bundle } : {}), env: { ...env }, out });
       continue;
     }
     if (line.startsWith("[intake]")) {
@@ -195,6 +201,12 @@ async function runOne(job: Job, outDir: string) {
       result.cost = output.cost;
       result.spec = s;
       result.sections = debug.sections;
+      if (job.bundle) {
+        const dir = job.out ? path.join(outDir, job.out) : outDir;
+        await mkdir(dir, { recursive: true });
+        await writeFile(path.join(dir, `${job.bundle}.bundle.json`), JSON.stringify(output.bundle, null, 1) + "\n");
+        result.bundle = `${job.bundle}.bundle.json`;
+      }
       result.slots = { resolved: Object.keys(output.bundle.assets.slots).length, generated: Object.values(output.bundle.assets.slots).filter((x) => x.url).length };
       if (job.example) {
         const dir = path.resolve(here, "../examples", job.example);
@@ -252,6 +264,7 @@ async function main() {
   await mkdir(outDir, { recursive: true });
   const limit = Math.max(1, Math.min(3, Number(conc) || 2));
   console.log(`smoke: ${jobs.length} prompts, ${limit} at a time, claude key ${process.env.ANTHROPIC_API_KEY ? "present" : "absent"}`);
+  if (!jobs.length) return;
   const queue = [...jobs];
   const summary: unknown[] = [];
   await Promise.all(

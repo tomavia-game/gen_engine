@@ -1,0 +1,5 @@
+no card -> docking_ring after 25.0 s; highest y 3.5 hp 100 []
+blue card, no boots -> cargo_shaft after 8.6 s; highest y 1.7 hp 100 []
+   guide: Talk to Chief Ida Mosk in Docking Ring. Take the exit at the bottom right of Cargo Shaft. | quest silence_of_kestrel:0 crew_logs:0 29.5 152.0
+blue card and boots -> cargo_shaft after 8.6 s; highest y 1.7 hp 100 []
+   guide: Talk to Chief Ida Mosk in Docking Ring. Take the exit at the bottom right of Cargo Shaft. | quest silence_of_kestrel:0 crew_logs:0 29.5 152.0

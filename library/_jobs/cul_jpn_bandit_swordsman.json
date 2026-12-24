@@ -1,0 +1,125 @@
+{
+ "job": "cul_jpn_bandit_swordsman",
+ "group": "cul_jpn_foes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_jpn_bandit_swordsman",
+   "kind": "enemy",
+   "name": "Bandit Swordsman",
+   "tags": [
+    "bandit",
+    "swordsman",
+    "enemy",
+    "japan",
+    "japanese",
+    "chaser",
+    "ambusher",
+    "walker",
+    "grey",
+    "brown",
+    "ragged",
+    "unshaven",
+    "man",
+    "old"
+   ],
+   "desc": "An enemy, a ragged unshaven man bandit of old Japan in torn brown robes with a grey headband, straw sandals and a short curved sword; suits the chaser, ambusher, walker archetypes.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle",
+    "autumn_woods",
+    "mountain"
+   ],
+   "file": "enemy/enm_jpn_bandit_swordsman.webp",
+   "w": 1487,
+   "h": 310,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 214,
+      "h": 300,
+      "px": 85,
+      "py": 300
+     }
+    ],
+    "walk": [
+     {
+      "x": 216,
+      "y": 12,
+      "w": 222,
+      "h": 298,
+      "px": 68,
+      "py": 298
+     },
+     {
+      "x": 440,
+      "y": 15,
+      "w": 212,
+      "h": 295,
+      "px": 85,
+      "py": 295
+     }
+    ],
+    "tell": [
+     {
+      "x": 654,
+      "y": 0,
+      "w": 210,
+      "h": 310,
+      "px": 108,
+      "py": 310
+     }
+    ],
+    "attack": [
+     {
+      "x": 866,
+      "y": 20,
+      "w": 344,
+      "h": 290,
+      "px": 98,
+      "py": 290
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1212,
+      "y": 17,
+      "w": 275,
+      "h": 293,
+      "px": 189,
+      "py": 293
+     }
+    ]
+   },
+   "tiles": 1.4,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.944,
+   "colors": [
+    "#382618",
+    "#865935",
+    "#e8b379",
+    "#a58a6a",
+    "#5b4732"
+   ],
+   "roles": [
+    "humanoid",
+    "melee",
+    "chaser",
+    "ambusher",
+    "walker",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_bandit_swordsman#0",
+    "batch": "cul_jpn_foes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:03:45.645Z"
+}

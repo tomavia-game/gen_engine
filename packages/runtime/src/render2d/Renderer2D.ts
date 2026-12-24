@@ -18,6 +18,7 @@ import { Particles } from "./particles";
 import { Fx } from "./fx";
 import { LightApplyFilter, LightLayer } from "./lighting";
 import { Weather } from "./weather";
+import { SightLayer } from "./sight";
 import { TelegraphLayer } from "./telegraphs";
 import { BloomFilter, PostFilter, bloomFor, treatmentAccent } from "./post";
 import { buildOpenScene, emptyDecor, openSlotKeys, type OpenScene } from "./open";
@@ -104,6 +105,7 @@ export class Renderer2D implements Renderer {
   private lights!: LightLayer;
   private weather!: Weather;
   private telegraphs!: TelegraphLayer;
+  private readonly sight = new SightLayer();
   private entities!: EntityLayer;
   private cur: AreaScene | null = null;
 
@@ -219,6 +221,7 @@ export class Renderer2D implements Renderer {
       fx: this.fx,
       lights: this.lights,
       telegraphs: this.telegraphs,
+      sight: this.sight,
       cam: this.cam,
       quality: this.quality,
     };
@@ -251,13 +254,13 @@ export class Renderer2D implements Renderer {
       const t = buildSideTerrain(ctx);
       terrain = t;
       containers.push(decor.far, t.back, decor.back, t.main, decor.mid);
-      containers.push(this.entities.layer, this.particles.normal, this.particles.add, t.front, decor.front);
+      containers.push(this.sight.g, this.entities.layer, this.particles.normal, this.particles.add, t.front, decor.front);
     } else {
       const t = buildTopTerrain(ctx);
       terrain = t;
       for (const s of t.sorted) this.entities.layer.addChild(s);
       for (const s of decor.sorted) this.entities.layer.addChild(s);
-      containers.push(t.ground, decor.far, decor.back, decor.mid, this.entities.layer, this.particles.normal, this.particles.add, decor.front);
+      containers.push(t.ground, decor.far, decor.back, decor.mid, this.sight.g, this.entities.layer, this.particles.normal, this.particles.add, decor.front);
       cover = { fader: new CoverFader([...t.cover, ...(decor.cover ?? [])]), wall: (b) => t.wallCover(b) };
       decor.coverManaged = !this.debugOff.has("cover");
     }
@@ -371,6 +374,7 @@ export class Renderer2D implements Renderer {
 
     this.lights.begin(dt);
     this.telegraphs.begin(dt);
+    this.sight.begin();
     this.entities.view = this.lastView;
     if (state.areaId === area.id || !state.areaId) this.entities.sync(state.entities, state.tick, alpha, animDt, playerId);
 

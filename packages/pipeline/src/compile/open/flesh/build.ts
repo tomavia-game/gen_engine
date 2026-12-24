@@ -5,7 +5,7 @@ import {
 import type { Ctx } from "../../logic";
 import { clip, int, slug, str, uniq } from "../../../util/text";
 import { list, o, titleish, type OpenCtx, type Rec } from "../context";
-import { allowed, STREET } from "./prepare";
+import { allowed, isWatched, STREET } from "./prepare";
 import { SHOP_MAX_OPEN } from "../closure";
 
 export interface FleshWorld {
@@ -148,7 +148,7 @@ export function buildFlesh(oc: OpenCtx, ctx: Ctx, w: FleshWorld, fix: (m: string
     if ((kind === "prey" || kind === "fish") && !drops.length) return fix(`creature ${id}: a ${kind} that gives nothing; dropped`);
     const tamable = kind === "herd" || kind === "pet" || kind === "steed";
     let food = tamable ? item(c.food, ["food", "material", "seed", "heal"]) : "";
-    if (tamable && !food) {
+    if (tamable && !food && !(kind === "herd" && (set || isWatched(oc, c)))) {
       food = w.items.find((x) => x.kind === "food")?.id ?? "";
       if (!food) return fix(`creature ${id}: nothing to tame it with; dropped`);
       fix(`creature ${id}: tamed with ${food}`);

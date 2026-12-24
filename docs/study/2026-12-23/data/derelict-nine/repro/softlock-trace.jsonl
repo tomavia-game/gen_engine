@@ -1,0 +1,459 @@
+{"t":0.5,"area":"docking_ring","x":6.9,"y":39,"hp":100,"task":"talk talk to chief_ida_mosk"}
+{"t":1,"area":"docking_ring","x":10.9,"y":39,"hp":100,"task":"talk talk to chief_ida_mosk"}
+{"t":5.5,"area":"docking_ring","x":18.8,"y":26,"hp":100,"task":"talk talk to chief_ida_mosk"}
+{"t":6,"area":"docking_ring","x":22.8,"y":26,"hp":100,"task":"talk talk to chief_ida_mosk"}
+{"t":6.5,"area":"docking_ring","x":26.8,"y":26,"hp":100,"task":"talk talk to chief_ida_mosk"}
+{"t":7,"area":"docking_ring","x":30.8,"y":26,"hp":100,"task":"talk talk to chief_ida_mosk"}
+{"t":7.5,"area":"docking_ring","x":28,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":8,"area":"docking_ring","x":24,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":11,"area":"docking_ring","x":20.8,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":11.5,"area":"docking_ring","x":24.8,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":12,"area":"docking_ring","x":28.8,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":17,"area":"docking_ring","x":40.7,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":17.5,"area":"docking_ring","x":44.7,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":18,"area":"docking_ring","x":48.7,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":18.5,"area":"docking_ring","x":52.7,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":23,"area":"docking_ring","x":62.2,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":23.5,"area":"docking_ring","x":66.2,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":28,"area":"docking_ring","x":75.8,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":28.5,"area":"docking_ring","x":73.8,"y":11.7,"hp":100,"task":"boss defeat vine_warden"}
+{"t":29,"area":"docking_ring","x":72.9,"y":12,"hp":100,"task":"boss defeat vine_warden"}
+{"t":29.5,"area":"docking_ring","x":73.5,"y":12,"hp":100,"task":"boss defeat vine_warden"}
+{"t":30,"area":"docking_ring","x":73.9,"y":12,"hp":100,"task":"boss defeat vine_warden"}
+{"t":30.5,"area":"docking_ring","x":74.3,"y":12,"hp":100,"task":"boss defeat vine_warden"}
+{"t":31,"area":"docking_ring","x":74.8,"y":12,"hp":100,"task":"boss defeat vine_warden"}
+{"t":31.5,"area":"docking_ring","x":75.3,"y":12,"hp":100,"task":"boss defeat vine_warden"}
+{"t":32,"area":"docking_ring","x":76,"y":10.2,"hp":100,"task":"boss defeat vine_warden"}
+{"t":33,"area":"docking_ring","x":77.5,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":33.5,"area":"docking_ring","x":72.4,"y":12,"hp":100,"task":"boss defeat vine_warden"}
+{"t":34.5,"area":"docking_ring","x":75.9,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":35,"area":"docking_ring","x":79.8,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":35.5,"area":"docking_ring","x":83.8,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":36,"area":"docking_ring","x":87.8,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":38.5,"area":"docking_ring","x":100.7,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":39,"area":"docking_ring","x":103,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":39.5,"area":"docking_ring","x":103.7,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":40,"area":"docking_ring","x":104.4,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":40.5,"area":"docking_ring","x":107.6,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":41.5,"area":"hydroponics_deck","x":5.6,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":42,"area":"hydroponics_deck","x":9.6,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":42.5,"area":"hydroponics_deck","x":13.6,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":43,"area":"hydroponics_deck","x":17.6,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":43.5,"area":"hydroponics_deck","x":21.6,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":44,"area":"hydroponics_deck","x":25.6,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":44.5,"area":"hydroponics_deck","x":29.6,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":45,"area":"hydroponics_deck","x":33.6,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":49.5,"area":"hydroponics_deck","x":33.6,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":50,"area":"hydroponics_deck","x":33.6,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":50.5,"area":"hydroponics_deck","x":33.5,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":51,"area":"hydroponics_deck","x":31.3,"y":24.4,"hp":100,"task":"boss defeat vine_warden"}
+{"t":51.5,"area":"hydroponics_deck","x":32.3,"y":25.6,"hp":100,"task":"boss defeat vine_warden"}
+{"t":52,"area":"hydroponics_deck","x":28.8,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":52.5,"area":"hydroponics_deck","x":25.8,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":53,"area":"hydroponics_deck","x":26.4,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":53.5,"area":"hydroponics_deck","x":24.5,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":54,"area":"hydroponics_deck","x":20.9,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":54.5,"area":"hydroponics_deck","x":19.7,"y":25.6,"hp":100,"task":"boss defeat vine_warden"}
+{"t":55,"area":"hydroponics_deck","x":19.1,"y":23.3,"hp":100,"task":"boss defeat vine_warden"}
+{"t":55.5,"area":"hydroponics_deck","x":20.8,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":56,"area":"hydroponics_deck","x":20.7,"y":22.9,"hp":100,"task":"boss defeat vine_warden"}
+{"t":56.5,"area":"hydroponics_deck","x":20.4,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":57,"area":"hydroponics_deck","x":20.7,"y":23.4,"hp":100,"task":"boss defeat vine_warden"}
+{"t":57.5,"area":"hydroponics_deck","x":19.4,"y":23.3,"hp":100,"task":"boss defeat vine_warden"}
+{"t":58,"area":"hydroponics_deck","x":17,"y":23.8,"hp":100,"task":"boss defeat vine_warden"}
+{"t":58.5,"area":"hydroponics_deck","x":15.9,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":62,"area":"hydroponics_deck","x":11.5,"y":12.4,"hp":100,"task":"boss defeat vine_warden"}
+{"t":62.5,"area":"hydroponics_deck","x":12.9,"y":12.4,"hp":92,"task":"boss defeat vine_warden"}
+{"t":63,"area":"hydroponics_deck","x":14.5,"y":11.8,"hp":92,"task":"boss defeat vine_warden"}
+{"t":63.5,"area":"hydroponics_deck","x":17.5,"y":13,"hp":91,"task":"boss defeat vine_warden"}
+{"t":64,"area":"hydroponics_deck","x":21.2,"y":13,"hp":91,"task":"boss defeat vine_warden"}
+{"t":64.5,"area":"hydroponics_deck","x":24.7,"y":10.6,"hp":90,"task":"boss defeat vine_warden"}
+{"t":65,"area":"hydroponics_deck","x":23.5,"y":12.4,"hp":90,"task":"boss defeat vine_warden"}
+{"t":65.5,"area":"hydroponics_deck","x":23.4,"y":10.5,"hp":89,"task":"boss defeat vine_warden"}
+{"t":66,"area":"hydroponics_deck","x":23.4,"y":9.5,"hp":89,"task":"boss defeat vine_warden"}
+{"t":66.5,"area":"hydroponics_deck","x":23.4,"y":10.6,"hp":88,"task":"boss defeat vine_warden"}
+{"t":67,"area":"hydroponics_deck","x":23.4,"y":12.8,"hp":88,"task":"boss defeat vine_warden"}
+{"t":67.5,"area":"hydroponics_deck","x":27.4,"y":10.6,"hp":87,"task":"boss defeat vine_warden"}
+{"t":68.5,"area":"hydroponics_deck","x":34.8,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":69,"area":"hydroponics_deck","x":35.4,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":69.5,"area":"hydroponics_deck","x":35.4,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":70,"area":"hydroponics_deck","x":35.4,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":70.5,"area":"hydroponics_deck","x":35.4,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":71,"area":"hydroponics_deck","x":35.8,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":71.5,"area":"hydroponics_deck","x":34.9,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":72,"area":"hydroponics_deck","x":28.8,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":72.5,"area":"hydroponics_deck","x":27.8,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":73,"area":"hydroponics_deck","x":29.6,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":73.5,"area":"hydroponics_deck","x":30.2,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":74,"area":"hydroponics_deck","x":32.7,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":74.5,"area":"hydroponics_deck","x":31.9,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":75,"area":"hydroponics_deck","x":34.7,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":75.5,"area":"hydroponics_deck","x":38.7,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":76,"area":"hydroponics_deck","x":42.7,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":76.5,"area":"hydroponics_deck","x":46.7,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":77,"area":"hydroponics_deck","x":50.7,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":84,"area":"hydroponics_deck","x":96.5,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":84.5,"area":"hydroponics_deck","x":92.5,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":85,"area":"hydroponics_deck","x":88.5,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":85.5,"area":"hydroponics_deck","x":84.5,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":86,"area":"hydroponics_deck","x":80.5,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":86.5,"area":"hydroponics_deck","x":76.6,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":87,"area":"hydroponics_deck","x":74.4,"y":25.7,"hp":90,"task":"boss defeat vine_warden"}
+{"t":87.5,"area":"hydroponics_deck","x":71.5,"y":26,"hp":90,"task":"boss defeat vine_warden"}
+{"t":88,"area":"hydroponics_deck","x":67.5,"y":26,"hp":90,"task":"boss defeat vine_warden"}
+{"t":88.5,"area":"hydroponics_deck","x":63.5,"y":26,"hp":90,"task":"boss defeat vine_warden"}
+{"t":89,"area":"hydroponics_deck","x":59.5,"y":26,"hp":90,"task":"boss defeat vine_warden"}
+{"t":93.5,"area":"hydroponics_deck","x":54.6,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":94,"area":"hydroponics_deck","x":54.6,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":94.5,"area":"hydroponics_deck","x":57.4,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":95,"area":"hydroponics_deck","x":61.4,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":95.5,"area":"hydroponics_deck","x":65.4,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":96,"area":"hydroponics_deck","x":69.5,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":96.5,"area":"hydroponics_deck","x":76.1,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":97,"area":"hydroponics_deck","x":79.9,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":97.5,"area":"hydroponics_deck","x":82.1,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":98,"area":"hydroponics_deck","x":85.2,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":98.5,"area":"hydroponics_deck","x":86,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":99,"area":"hydroponics_deck","x":85.7,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":99.5,"area":"hydroponics_deck","x":85.9,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":100,"area":"hydroponics_deck","x":85.7,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":100.5,"area":"hydroponics_deck","x":85.3,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":101,"area":"hydroponics_deck","x":86.3,"y":35.6,"hp":90,"task":"boss defeat vine_warden"}
+{"t":101.5,"area":"hydroponics_deck","x":85.8,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":102,"area":"hydroponics_deck","x":86,"y":36.6,"hp":90,"task":"boss defeat vine_warden"}
+{"t":102.5,"area":"hydroponics_deck","x":84.9,"y":36.5,"hp":90,"task":"boss defeat vine_warden"}
+{"t":103,"area":"hydroponics_deck","x":81.7,"y":37,"hp":90,"task":"boss defeat vine_warden"}
+{"t":103.5,"area":"hydroponics_deck","x":83.4,"y":37,"hp":90,"task":"boss defeat vine_warden"}
+{"t":104,"area":"hydroponics_deck","x":85,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":104.5,"area":"hydroponics_deck","x":84.9,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":105,"area":"hydroponics_deck","x":86.1,"y":35.6,"hp":90,"task":"boss defeat vine_warden"}
+{"t":105.5,"area":"hydroponics_deck","x":86.7,"y":38.4,"hp":90,"task":"boss defeat vine_warden"}
+{"t":106,"area":"hydroponics_deck","x":86.7,"y":36.7,"hp":90,"task":"boss defeat vine_warden"}
+{"t":106.5,"area":"hydroponics_deck","x":86.7,"y":35.5,"hp":90,"task":"boss defeat vine_warden"}
+{"t":107,"area":"hydroponics_deck","x":86.7,"y":37,"hp":88,"task":"boss defeat vine_warden"}
+{"t":107.5,"area":"hydroponics_deck","x":86.7,"y":36,"hp":88,"task":"boss defeat vine_warden"}
+{"t":108,"area":"hydroponics_deck","x":86.6,"y":38.1,"hp":86,"task":"boss defeat vine_warden"}
+{"t":108.5,"area":"hydroponics_deck","x":86.6,"y":39,"hp":86,"task":"boss defeat vine_warden"}
+{"t":109,"area":"hydroponics_deck","x":86.6,"y":39,"hp":86,"task":"boss defeat vine_warden"}
+{"t":109.5,"area":"hydroponics_deck","x":86.6,"y":37.5,"hp":84,"task":"boss defeat vine_warden"}
+{"t":110,"area":"hydroponics_deck","x":86.3,"y":37.2,"hp":84,"task":"boss defeat vine_warden"}
+{"t":110.5,"area":"hydroponics_deck","x":84.1,"y":36.6,"hp":83,"task":"boss defeat vine_warden"}
+{"t":111,"area":"hydroponics_deck","x":80.2,"y":36.1,"hp":83,"task":"boss defeat vine_warden"}
+{"t":111.5,"area":"hydroponics_deck","x":80.7,"y":34.6,"hp":83,"task":"boss defeat vine_warden"}
+{"t":112,"area":"hydroponics_deck","x":80.6,"y":37,"hp":82,"task":"boss defeat vine_warden"}
+{"t":112.5,"area":"hydroponics_deck","x":80.4,"y":37,"hp":82,"task":"boss defeat vine_warden"}
+{"t":113,"area":"hydroponics_deck","x":79.3,"y":37,"hp":81,"task":"boss defeat vine_warden"}
+{"t":113.5,"area":"hydroponics_deck","x":80.6,"y":35.8,"hp":81,"task":"boss defeat vine_warden"}
+{"t":114,"area":"hydroponics_deck","x":80.4,"y":37,"hp":80,"task":"boss defeat vine_warden"}
+{"t":114.5,"area":"hydroponics_deck","x":83.4,"y":37,"hp":80,"task":"boss defeat vine_warden"}
+{"t":115,"area":"hydroponics_deck","x":85.1,"y":39,"hp":79,"task":"boss defeat vine_warden"}
+{"t":115.5,"area":"hydroponics_deck","x":85.6,"y":39,"hp":79,"task":"boss defeat vine_warden"}
+{"t":116,"area":"hydroponics_deck","x":85.4,"y":39,"hp":79,"task":"boss defeat vine_warden"}
+{"t":116.5,"area":"hydroponics_deck","x":85.7,"y":39,"hp":78,"task":"boss defeat vine_warden"}
+{"t":117,"area":"hydroponics_deck","x":84.2,"y":39,"hp":78,"task":"boss defeat vine_warden"}
+{"t":117.5,"area":"hydroponics_deck","x":83.8,"y":39,"hp":78,"task":"boss defeat vine_warden"}
+{"t":118,"area":"hydroponics_deck","x":85.5,"y":37.2,"hp":78,"task":"boss defeat vine_warden"}
+{"t":118.5,"area":"hydroponics_deck","x":83.4,"y":37.7,"hp":78,"task":"boss defeat vine_warden"}
+{"t":119,"area":"hydroponics_deck","x":83.7,"y":35.9,"hp":78,"task":"boss defeat vine_warden"}
+{"t":119.5,"area":"hydroponics_deck","x":85.3,"y":38.4,"hp":75,"task":"boss defeat vine_warden"}
+{"t":120,"area":"hydroponics_deck","x":81.3,"y":39,"hp":75,"task":"boss defeat vine_warden"}
+{"t":120.5,"area":"hydroponics_deck","x":79.4,"y":39,"hp":75,"task":"boss defeat vine_warden"}
+{"t":121,"area":"hydroponics_deck","x":79.3,"y":38.6,"hp":75,"task":"boss defeat vine_warden"}
+{"t":121.5,"area":"hydroponics_deck","x":77.7,"y":38.4,"hp":75,"task":"boss defeat vine_warden"}
+{"t":122,"area":"hydroponics_deck","x":79.6,"y":36.1,"hp":75,"task":"boss defeat vine_warden"}
+{"t":122.5,"area":"hydroponics_deck","x":80.6,"y":37,"hp":75,"task":"boss defeat vine_warden"}
+{"t":123,"area":"hydroponics_deck","x":79.4,"y":34.5,"hp":75,"task":"boss defeat vine_warden"}
+{"t":123.5,"area":"hydroponics_deck","x":81.1,"y":37,"hp":75,"task":"boss defeat vine_warden"}
+{"t":124,"area":"hydroponics_deck","x":75,"y":39,"hp":75,"task":"boss defeat vine_warden"}
+{"t":124.5,"area":"hydroponics_deck","x":71.6,"y":39,"hp":75,"task":"boss defeat vine_warden"}
+{"t":125,"area":"hydroponics_deck","x":70.8,"y":36.7,"hp":75,"task":"boss defeat vine_warden"}
+{"t":125.5,"area":"hydroponics_deck","x":69,"y":39,"hp":75,"task":"boss defeat vine_warden"}
+{"t":126,"area":"hydroponics_deck","x":69.6,"y":39,"hp":75,"task":"boss defeat vine_warden"}
+{"t":126.5,"area":"hydroponics_deck","x":71.9,"y":39,"hp":75,"task":"boss defeat vine_warden"}
+{"t":127,"area":"hydroponics_deck","x":73.3,"y":38.3,"hp":75,"task":"boss defeat vine_warden"}
+{"t":127.5,"area":"hydroponics_deck","x":74.6,"y":36.5,"hp":75,"task":"boss defeat vine_warden"}
+{"t":128,"area":"hydroponics_deck","x":73.6,"y":37.4,"hp":67,"task":"boss defeat vine_warden"}
+{"t":128.5,"area":"hydroponics_deck","x":78.9,"y":38.4,"hp":67,"task":"boss defeat vine_warden"}
+{"t":129,"area":"hydroponics_deck","x":77.7,"y":37.4,"hp":66,"task":"boss defeat vine_warden"}
+{"t":129.5,"area":"hydroponics_deck","x":76.6,"y":37.5,"hp":64,"task":"boss defeat vine_warden"}
+{"t":130,"area":"hydroponics_deck","x":75.5,"y":39,"hp":64,"task":"boss defeat vine_warden"}
+{"t":130.5,"area":"hydroponics_deck","x":76.3,"y":39,"hp":63,"task":"boss defeat vine_warden"}
+{"t":131,"area":"hydroponics_deck","x":79.3,"y":39,"hp":63,"task":"boss defeat vine_warden"}
+{"t":131.5,"area":"hydroponics_deck","x":80.5,"y":36.4,"hp":62,"task":"boss defeat vine_warden"}
+{"t":132,"area":"hydroponics_deck","x":84.5,"y":33.7,"hp":62,"task":"boss defeat vine_warden"}
+{"t":132.5,"area":"hydroponics_deck","x":86.4,"y":39,"hp":61,"task":"boss defeat vine_warden"}
+{"t":133,"area":"hydroponics_deck","x":86.7,"y":35.7,"hp":61,"task":"boss defeat vine_warden"}
+{"t":133.5,"area":"hydroponics_deck","x":84.8,"y":39,"hp":60,"task":"boss defeat vine_warden"}
+{"t":134,"area":"hydroponics_deck","x":80.7,"y":38.8,"hp":58,"task":"boss defeat vine_warden"}
+{"t":134.5,"area":"hydroponics_deck","x":80.7,"y":39,"hp":58,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":135,"area":"hydroponics_deck","x":79.9,"y":39,"hp":58,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":135.5,"area":"hydroponics_deck","x":78.7,"y":39,"hp":58,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":136,"area":"hydroponics_deck","x":77.5,"y":39,"hp":92,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":136.5,"area":"hydroponics_deck","x":75,"y":39,"hp":92,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":137,"area":"hydroponics_deck","x":71,"y":39,"hp":92,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":137.5,"area":"hydroponics_deck","x":67,"y":39,"hp":91,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":138,"area":"hydroponics_deck","x":63,"y":39,"hp":91,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":138.5,"area":"hydroponics_deck","x":59,"y":39,"hp":90,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":143,"area":"hydroponics_deck","x":57.9,"y":26,"hp":87,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":143.5,"area":"hydroponics_deck","x":61.9,"y":26,"hp":87,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":144,"area":"hydroponics_deck","x":65.9,"y":26,"hp":87,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":144.5,"area":"hydroponics_deck","x":69.9,"y":26,"hp":87,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":145,"area":"hydroponics_deck","x":72.7,"y":25.9,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":145.5,"area":"hydroponics_deck","x":74.9,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":146,"area":"hydroponics_deck","x":78.9,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":146.5,"area":"hydroponics_deck","x":82.9,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":147,"area":"hydroponics_deck","x":86.9,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":147.5,"area":"hydroponics_deck","x":90.9,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":148,"area":"hydroponics_deck","x":94.9,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":153,"area":"hydroponics_deck","x":96.2,"y":13,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":153.5,"area":"hydroponics_deck","x":92.2,"y":13,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":154,"area":"hydroponics_deck","x":88.2,"y":13,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":154.5,"area":"hydroponics_deck","x":84.2,"y":13,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":155,"area":"hydroponics_deck","x":80.2,"y":13,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":155.5,"area":"hydroponics_deck","x":80.3,"y":9.9,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":156,"area":"hydroponics_deck","x":84.2,"y":13,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":157,"area":"hydroponics_deck","x":83.7,"y":11,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":157.5,"area":"hydroponics_deck","x":81.9,"y":11,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":158,"area":"hydroponics_deck","x":79.7,"y":11,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":159,"area":"hydroponics_deck","x":71.7,"y":13,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":159.5,"area":"hydroponics_deck","x":67.7,"y":13,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":160,"area":"hydroponics_deck","x":63.7,"y":13,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":160.5,"area":"hydroponics_deck","x":59.7,"y":13,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":161,"area":"hydroponics_deck","x":55.7,"y":13,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":161.5,"area":"hydroponics_deck","x":51.7,"y":13,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":162,"area":"hydroponics_deck","x":47.7,"y":13,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":162.5,"area":"hydroponics_deck","x":43.7,"y":13,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":163,"area":"hydroponics_deck","x":39.7,"y":13,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":167.5,"area":"hydroponics_deck","x":17.9,"y":23.3,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":168,"area":"hydroponics_deck","x":18.7,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":168.5,"area":"hydroponics_deck","x":15,"y":23,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":169,"area":"hydroponics_deck","x":12.4,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":169.5,"area":"hydroponics_deck","x":10.4,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":170,"area":"hydroponics_deck","x":10.2,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":170.5,"area":"hydroponics_deck","x":10.2,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":171,"area":"hydroponics_deck","x":7.8,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":171.5,"area":"hydroponics_deck","x":9,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":172,"area":"hydroponics_deck","x":10.5,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":172.5,"area":"hydroponics_deck","x":11.3,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":173,"area":"hydroponics_deck","x":9.4,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":173.5,"area":"hydroponics_deck","x":8.2,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":174,"area":"hydroponics_deck","x":5,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":174.5,"area":"hydroponics_deck","x":6.1,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":175,"area":"hydroponics_deck","x":10.1,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":175.5,"area":"hydroponics_deck","x":13.4,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":176,"area":"hydroponics_deck","x":8.6,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":176.5,"area":"hydroponics_deck","x":11.8,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":177,"area":"hydroponics_deck","x":15.1,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":177.5,"area":"hydroponics_deck","x":19.1,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":178,"area":"hydroponics_deck","x":23.1,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":178.5,"area":"hydroponics_deck","x":27.1,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":179,"area":"hydroponics_deck","x":31.1,"y":26,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":183.5,"area":"hydroponics_deck","x":36.3,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":184,"area":"hydroponics_deck","x":32.3,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":184.5,"area":"hydroponics_deck","x":28.3,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":185,"area":"hydroponics_deck","x":24.3,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":185.5,"area":"hydroponics_deck","x":20.3,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":186,"area":"hydroponics_deck","x":16.3,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":186.5,"area":"hydroponics_deck","x":12.3,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":187,"area":"hydroponics_deck","x":8.3,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":187.5,"area":"hydroponics_deck","x":4.3,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":188.5,"area":"docking_ring","x":98.9,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":189,"area":"docking_ring","x":94.9,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":189.5,"area":"docking_ring","x":90.9,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":190,"area":"docking_ring","x":86.9,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":190.5,"area":"docking_ring","x":82.9,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":191,"area":"docking_ring","x":78.9,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":191.5,"area":"docking_ring","x":74.9,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":192,"area":"docking_ring","x":70.9,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":192.5,"area":"docking_ring","x":66.9,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":193,"area":"docking_ring","x":62.9,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":193.5,"area":"docking_ring","x":58.9,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":194,"area":"docking_ring","x":54.9,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":194.5,"area":"docking_ring","x":54.7,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":195,"area":"docking_ring","x":58.7,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":195.5,"area":"docking_ring","x":62.7,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":196,"area":"docking_ring","x":66.7,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":196.5,"area":"docking_ring","x":70.7,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":197,"area":"docking_ring","x":74.7,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":197.5,"area":"docking_ring","x":78.7,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":198,"area":"docking_ring","x":82.7,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":198.5,"area":"docking_ring","x":86.7,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":199,"area":"docking_ring","x":90.7,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":199.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":200,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":200.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":201,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":201.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":202,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":202.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":203,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":203.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":204,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":204.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":205,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":205.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":206,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":206.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":207,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":207.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":208,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":208.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":209,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":209.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":210,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":210.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":211,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":211.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":212,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":212.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":213,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":213.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":214,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":214.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":215,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":215.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":216,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":216.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":217,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":217.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":218,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":218.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":219,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":219.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":220,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":220.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":221,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":221.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":222,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":222.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":223,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":223.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":224,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":224.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":225,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":225.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":226,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":226.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":227,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":227.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":228,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":228.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":229,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":229.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":230,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":230.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":231,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":231.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":232,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":232.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":233,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":233.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":234,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":234.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":235,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":235.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":236,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":236.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":237,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":237.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":238,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":238.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":239,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":239.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":240,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":240.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":241,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":241.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":242,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":242.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":243,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":243.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":244,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":244.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":245,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":245.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":246,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":246.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":247,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":247.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":248,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":248.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":249,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":249.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":250,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":250.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":251,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":251.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":252,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":252.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":253,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":253.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":254,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":254.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":255,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":255.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":256,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":256.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":257,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":257.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":258,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":258.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":259,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":259.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":260,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":260.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":261,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":261.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":262,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":262.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":263,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":263.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":264,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":264.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":265,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":265.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":266,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":266.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":267,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":267.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":268,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":268.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":269,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":269.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":270,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":270.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":271,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":271.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":272,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":272.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":273,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":273.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":274,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":274.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":275,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":275.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":276,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":276.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":277,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":277.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":278,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":278.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":279,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":279.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":280,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":280.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":281,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":281.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":282,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":282.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":283,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":283.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":284,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":284.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":285,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":285.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":286,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":286.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":287,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":287.5,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":288,"area":"docking_ring","x":91.8,"y":39,"hp":77,"task":"use collect 1 jetpack: open the chest with jetpack"}

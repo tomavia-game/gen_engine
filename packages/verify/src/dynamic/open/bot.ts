@@ -808,7 +808,8 @@ export class OpenBot {
         }
         const nav = this.nav();
         nav.beside = g.kind !== "board";
-        const feet = this.human ? d < this.opts.driveOver : !(this.driving() && d >= this.opts.driveOver);
+        const detour = this.driving() && (this.driver.detourLeft ?? 0) > 2;
+        const feet = !detour && (this.human ? d < this.opts.driveOver : !(this.driving() && d >= this.opts.driveOver));
         const out = this.travel(x, y, Math.max(0.9, reach - 0.6), g.why, feet);
         nav.beside = false;
         return out;
@@ -1138,7 +1139,7 @@ export class OpenBot {
       this.best.t = this.tick;
       this.progressT = this.tick;
     }
-    const left = this.driving() ? null : this.nav().routeLeft;
+    const left = this.driving() ? this.driver.detourLeft : this.nav().routeLeft;
     if (left !== null && left < this.best.left - 3) {
       if (this.best.left !== Infinity) {
         this.best.t = this.tick;
@@ -1170,13 +1171,15 @@ export class OpenBot {
       return this.travelFailed(`${why}: no headway for 20s at ${p.x.toFixed(1)},${p.y.toFixed(1)}`, true);
     }
     const keep = g.kind === "go" && !!g.drive && this.driving();
+    const wide = g.kind === "go" && g.drive ? this.driver.tooWide(x, y) : null;
+    if (wide) this.failNote = wide;
     if (keep) {
       if (Math.hypot(p.x - x, p.y - y) <= r) {
         this.driver.coast();
         this.step(g.brake ? this.driver.brakeInput() : NO_INPUT);
         return null;
       }
-      if (this.driver.driveTo(x, y, r) === null) return null;
+      if (this.driver.driveTo(x, y, r, { mustDrive: true }) === null) return null;
     } else if (g.kind === "go" && g.drive && !this.driving() && this.driver.candidate({ mustDrive: true })) {
       if (this.driver.driveTo(x, y, r, { mustDrive: true }) === null) return null;
     } else if (!feet && this.driver.wantsToDrive(x, y, r)) {

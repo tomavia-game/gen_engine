@@ -45,6 +45,10 @@ The `Asset` type is in `packages/spec/src/assets.ts`.
 7. **In the browser** (`packages/runtime/src/assets/`). Props vary among alternates by a hash of their world position, so scenery is varied and stays put between runs. Anything unresolved or not yet loaded draws a placeholder, so a frame never waits.
 8. **Decor planning** (`packages/runtime/src/render2d/decorPlan.ts`). Generators emit more decor than a scene can carry; the renderer keeps structures and landmarks first, then lights, tall scenery and filler, and keeps paths clear.
 
+**Culture and age** (`packages/pipeline/src/assets/culture.ts`). The words of the game, not a field, say whether it is set in ancient Egypt, old or everyday Japan or the African savanna. In such a game art with that role leads, foreign and garden pieces leave every pool that still holds a neutral or fitting one, and a look that names another culture keeps its art. Art of a culture is closed to every other game. When most of what such a game shows is not of its culture, the creator reads one line (`thinArtNote`).
+
+**Things are what they are called.** Items (`items.ts`), landmarks (`sights.ts`), weapons in the hand (`packages/runtime/src/render3d/viewmodel.ts`) and people (`armed.ts`: no weapon the look does not name) are matched on the noun of their name first. What has no picture of its kind is drawn as a sign or a parcel and flagged, never as another thing. A person or an animal takes no large colour turn (`skinHue` in `figure.ts`).
+
 ## Generating more art
 
 Tooling is in `packages/assets`; its README lists the files and job types. Generation needs the OpenAI key (in the build workspace the proxy injects it, hence `NODE_USE_ENV_PROXY=1`).

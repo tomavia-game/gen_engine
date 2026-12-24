@@ -1,0 +1,20 @@
+import { readFileSync } from "node:fs";
+import { buildWorld } from "../../../../packages/worldgen/src/index";
+import { createSim } from "../../../../packages/sim/src/index";
+const b = JSON.parse(readFileSync("study-runs/f/ramen-run/bundle.json","utf8")); const spec=b.spec;
+const world:any = buildWorld(spec, spec.meta.seed);
+const step=(s:any,o:any={})=>s.step({moveX:0,moveY:0,aimX:0,aimY:0,buttons:0,...o});
+const mk=()=>{const s:any=createSim({ spec, world, seed: spec.meta.seed, balance: b.balance } as any);for(const u of ["start","dialogue_advance","dialogue_advance","dialogue_advance","dialogue_advance","dialogue_advance"]){for(let i=0;i<20;i++)step(s,i===0?{ui:{type:u}}:{});}return s;};
+const npcAt=(id:string)=>{for(const [k,a] of Object.entries(world.areas) as any){const s=a.spawns.find((x:any)=>x.kind==="npc"&&x.ref===id);if(s)return {area:k,x:s.x,y:s.y};}throw id;};
+const talk=(label:string,npc:string,quests:any,items:any={})=>{const s=mk();const p=npcAt(npc);s.inject({area:p.area,pos:{x:p.x,y:p.y+1.2},quests,items});for(let i=0;i<30;i++)step(s);s.drainEvents();
+ for(let i=0;i<4;i++)step(s,{buttons:32});for(let i=0;i<6;i++)step(s);
+ const said:string[]=[];for(let k=0;k<6&&s.state.dialogue;k++){const d=s.state.dialogue;said.push(`${d.name??d.speaker??""}: ${d.text}${d.choices?.length?" ["+d.choices.map((c:any)=>c.text??c).join(" | ")+"]":""}`);step(s,{ui:{type:"dialogue_advance"}});for(let i=0;i<10;i++)step(s);}
+ console.log("==",label,"\n  ",said.join("\n   "),"\n   mode",s.state.mode,"| next:",s.state.guide?.instruction,"| items",JSON.stringify(s.state.inventory??s.state.player?.items),"| events",s.drainEvents().filter((e:any)=>["toast","banner","end"].includes(e.t)).map((e:any)=>e.t+":"+(e.text??"")).join(" ; "));};
+talk("Taro first","grandpa_taro",{main_lantern_broth:0});
+talk("Taro with noodles","grandpa_taro",{main_lantern_broth:1},{fresh_noodles:1});
+talk("Taro on the egg step","grandpa_taro",{main_lantern_broth:2});
+talk("Taro with everything, last step","grandpa_taro",{main_lantern_broth:6},{farm_egg:3,sea_kelp:1,silver_fish:1,lantern_charm:5});
+talk("Mabel","mabel",{main_lantern_broth:1});
+talk("Juno, eggs held","farmer_juno",{main_lantern_broth:3,side_eggs:0},{farm_egg:3});
+talk("Wren","captain_wren",{main_lantern_broth:3,side_pier:0});
+talk("Saffron, last step, no stove","madame_saffron",{main_lantern_broth:6},{farm_egg:3,sea_kelp:1,silver_fish:1,lantern_charm:5});

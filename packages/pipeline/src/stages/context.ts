@@ -1,5 +1,5 @@
 import type {
-  FeelSpec, GameSpec, HudSpec, Lesson, MatureTheme, OpenFamily, PipelineHost, ReferenceCheckSummary, ReferencePack, Reveal, StageId, StageStatus, TextStyle,
+  EngineCrash, FeelSpec, GameSpec, HudSpec, Lesson, MatureTheme, OpenFamily, PipelineHost, ReferenceCheckSummary, ReferencePack, Reveal, StageId, StageStatus, TextStyle,
 } from "@gen/spec";
 import type { Axes } from "../authoring/axes";
 import type { OpenSections } from "../authoring/open";
@@ -53,6 +53,7 @@ export interface Run {
   notes: string[];
   progress(stage: StageId, status: StageStatus["status"], pct: number, extra?: { note?: string; reveal?: Partial<Reveal> }): Promise<void>;
   stageStatus?: Map<StageId, StageStatus["status"]>;
+  crashes?: EngineCrash[];
 }
 
 export async function timed<T>(run: Run, label: string, fn: () => Promise<T>): Promise<T> {

@@ -1,0 +1,817 @@
+{
+  "id": "99drg7h9wcthrfcw",
+  "status": "done",
+  "prompt": "A stealth heist at night in a grand museum. I am a retired thief stealing back a painting that was taken from my family. Sneak past guards with torches, cameras and laser beams, find key cards, open the vault, and get out through the roof. I never fight anyone. At the end I choose to keep the painting or give it to the public.",
+  "summary": "A retired thief sneaks through a grand museum at night, avoiding guards, cameras and lasers to steal back a family painting and escape by the roof.",
+  "questions": [
+    {
+      "id": "genre",
+      "text": "What kind of game should it be?",
+      "options": [
+        {
+          "id": "stealth_puzzle",
+          "label": "Sneak and solve",
+          "hint": "Slip past guards and solve rooms of switches and blocks."
+        },
+        {
+          "id": "top_down_adventure",
+          "label": "Classic adventure",
+          "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+        },
+        {
+          "id": "dungeon_crawler",
+          "label": "Dungeon delve",
+          "hint": "Locked doors, keys, traps and treasure, deeper and deeper."
+        },
+        {
+          "id": "roguelite_chambers",
+          "label": "One more run",
+          "hint": "Fight room to room, pick a power-up when you level up; dying starts a fresh run."
+        },
+        {
+          "id": "survivor_arena",
+          "label": "Survive the horde",
+          "hint": "Your weapons fire on their own; level up and outlast waves of enemies."
+        },
+        {
+          "id": "twin_stick_shooter",
+          "label": "Aim and shoot",
+          "hint": "Move one way, shoot another, and dodge through bullet patterns."
+        }
+      ],
+      "default": "stealth_puzzle",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+      "advanced": true
+    },
+    {
+      "id": "progression",
+      "text": "How should your hero grow stronger?",
+      "options": [
+        {
+          "id": "abilities",
+          "label": "New moves",
+          "hint": "Find boots, wings or tools that let you go new places."
+        },
+        {
+          "id": "gear",
+          "label": "Gear and a shop",
+          "hint": "Earn coins, buy better gear and supplies."
+        },
+        {
+          "id": "level_ups",
+          "label": "Level-up choices",
+          "hint": "Pick one of three power-ups whenever you level up."
+        },
+        {
+          "id": "collection",
+          "label": "Collect them all",
+          "hint": "Find hidden treasures that open the way forward."
+        },
+        {
+          "id": "story",
+          "label": "Through the story",
+          "hint": "You grow by helping people and making choices."
+        }
+      ],
+      "default": "story",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+      "advanced": true
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About ten to fifteen minutes with a proper ending."
+        },
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About five to eight minutes: a coffee-break adventure."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "Twenty to thirty minutes with more places and secrets."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests."
+    },
+    {
+      "id": "difficulty",
+      "text": "How challenging should it be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed",
+          "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Balanced",
+          "hint": "For someone who plays now and then. A fair challenge most players finish."
+        },
+        {
+          "id": "tough",
+          "label": "Tough",
+          "hint": "For practised players. Hard fights and tricky jumps."
+        }
+      ],
+      "default": "relaxed",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+    },
+    {
+      "id": "narrative",
+      "text": "How much story do you want?",
+      "options": [
+        {
+          "id": "light",
+          "label": "Just the action",
+          "hint": "A line or two to set the scene, then straight to playing."
+        },
+        {
+          "id": "some",
+          "label": "A little story",
+          "hint": "A few characters, a goal worth caring about and a satisfying ending."
+        },
+        {
+          "id": "rich",
+          "label": "Story first",
+          "hint": "Memorable characters, side quests and a choice that changes the ending."
+        }
+      ],
+      "default": "rich",
+      "kind": "one",
+      "group": "Story",
+      "help": "Decides how many characters, conversations and side quests there are.",
+      "advanced": true
+    },
+    {
+      "id": "tone",
+      "text": "What should it feel like?",
+      "options": [
+        {
+          "id": "heroic",
+          "label": "Bright and heroic",
+          "hint": "Sunny skies, brave music and a big adventure."
+        },
+        {
+          "id": "cozy",
+          "label": "Warm and cosy",
+          "hint": "Soft colours, gentle music and friendly faces."
+        },
+        {
+          "id": "playful",
+          "label": "Silly and playful",
+          "hint": "Bouncy music, bold colours and things that make you smile."
+        },
+        {
+          "id": "mysterious",
+          "label": "Mysterious",
+          "hint": "Fog, ruins and quiet places that hide secrets."
+        },
+        {
+          "id": "spooky",
+          "label": "Spooky",
+          "hint": "Lanterns in the dark, creaking crypts and things that go bump."
+        },
+        {
+          "id": "intense",
+          "label": "Tense and intense",
+          "hint": "Danger everywhere, pounding music and fights that test you."
+        },
+        {
+          "id": "bittersweet",
+          "label": "Bittersweet",
+          "hint": "A quiet, wistful journey with a hopeful ending."
+        },
+        {
+          "id": "retro_scifi",
+          "label": "Neon sci-fi",
+          "hint": "Glowing cities, space stations and synth music."
+        }
+      ],
+      "default": "mysterious",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing.",
+      "advanced": true
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3902
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 34627
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 17870
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 14816
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 39043
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 21502
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 21132
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 36969
+    }
+  ],
+  "pct": 100,
+  "reveal": {
+    "title": "The Lantern Girl",
+    "tagline": "Sneak through a night museum, open the vault, and steal back your family's painting.",
+    "cast": [
+      "Margo Vale",
+      "Pip",
+      "Hollis",
+      "Curator Ines"
+    ],
+    "regions": [
+      "Sculpture Garden",
+      "Grand Galleries",
+      "Lower Vault",
+      "Glass Roof"
+    ],
+    "notes": [
+      "Every Key Card you take makes the museum faster and darker",
+      "You never fight anyone. Watch the torches and slip past",
+      "Find 5 Sketch Pages to learn your grandmother's story"
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/g27hhkah6dq2dmqn/a/d082c87ff0-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 1.2223,
+    "tokensIn": 298807,
+    "tokensOut": 22496,
+    "images": 7
+  },
+  "mature": {
+    "themes": [
+      "crime",
+      "police"
+    ],
+    "confirmed": false
+  },
+  "createdAt": 1798051696442,
+  "updatedAt": 1798051833020,
+  "answers": {
+    "genre": "stealth_puzzle",
+    "progression": "story",
+    "length": "standard",
+    "difficulty": "standard",
+    "narrative": "rich",
+    "tone": "mysterious",
+    "notes": ""
+  },
+  "review": true,
+  "gameId": "g27hhkah6dq2dmqn",
+  "plan": {
+    "title": "The Lantern Girl",
+    "pitch": "Sneak through a night museum, open the vault, and steal back your family's painting. You are a retired master thief pulling one last perfect job to bring your grandmother's painting home.",
+    "loop": "Watch a guard's torch path or a camera's sweep, slip through the gap, then solve the switch room that opens the next door.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Sculpture Garden",
+        "about": "Teaches reading guard torches and hedge mazes; find the Blue Key Card under the Fountain of Swans."
+      },
+      {
+        "name": "Grand Galleries",
+        "about": "Cameras and laser gates join guards; push statues onto plates to switch lasers off."
+      },
+      {
+        "name": "Lower Vault",
+        "about": "Pitch dark halls lit only by your Vault Lantern; light 3 Torches to open the Vault Door."
+      },
+      {
+        "name": "Glass Roof",
+        "about": "Finale escape across skylights under sweeping spotlights to the Rope Line, then the final choice."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Margo Vale",
+        "role": "You",
+        "about": "A retired cat burglar in her sixties who swore off stealing until she saw her grandmother's painting on a museum poster."
+      },
+      {
+        "name": "Pip",
+        "role": "mentor",
+        "about": "Margo's grandson on the radio in the van, cheerful and nervous; he secretly hopes she gives the painting away."
+      },
+      {
+        "name": "Hollis",
+        "role": "quest giver",
+        "about": "The old night watchman who lost his Pocket Watch; secretly he knew Margo's grandmother and will open a side door for you."
+      },
+      {
+        "name": "Curator Ines",
+        "role": "mystery",
+        "about": "The museum curator working late; she knows the painting was taken unfairly and waits on the roof to talk."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Pip radios in: the painting your grandmother made hangs in the Grand Galleries."
+      },
+      {
+        "title": "Part 2",
+        "about": "You find the Blue Key Card and the alarm starts ticking up."
+      },
+      {
+        "title": "Part 3",
+        "about": "Hollis trades a shortcut for his lost Pocket Watch and remembers your grandmother."
+      },
+      {
+        "title": "Part 4",
+        "about": "In the dark Lower Vault you light 3 Torches and lift The Lantern Girl."
+      },
+      {
+        "title": "Part 5",
+        "about": "On the Glass Roof, Curator Ines waits by the Rope Line to talk."
+      }
+    ],
+    "systems": [],
+    "minutes": 14
+  },
+  "planRound": 0,
+  "changes": [
+    "You asked for \"Security Cameras sweep beams on a rhythm you must time\"; the game has no enemy of that kind.",
+    "The way to \"Glass Roof\" no longer needs the The Lantern Girl: it was opened to make the game playable.",
+    "\"Grand Galleries\" was made simpler to make the game playable: it lost its maze.",
+    "\"Lower Vault\" was made simpler to make the game playable: it lost its maze.",
+    "\"Steal back The Lantern Girl\" lost a step to make the game playable: \"Choose the fate of The Lantern Girl\".",
+    "You asked for no fighting: the Floor Polisher and three other creatures that could hurt you were taken out.",
+    "Guards can still hurt you if they catch you: sneaking past them is the game.",
+    "\"Night Guard\" hits softer than written (much less damage each hit): the playtest found it too hard for the difficulty you chose."
+  ],
+  "visuals": {
+    "reachable": 44,
+    "matched": 32,
+    "derived": 12,
+    "generated": 0,
+    "missing": 0,
+    "items": [
+      {
+        "state": "player.hurt",
+        "subject": "player",
+        "how": "matched",
+        "slot": "player",
+        "name": "Margo Vale"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "floor_polisher",
+        "how": "matched",
+        "slot": "enemy:floor_polisher",
+        "name": "Floor Polisher"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "motion_sensor",
+        "how": "matched",
+        "slot": "enemy:motion_sensor",
+        "name": "Motion Sensor"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "night_guard",
+        "how": "matched",
+        "slot": "enemy:night_guard",
+        "name": "Night Guard"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "roof_spotlight",
+        "how": "derived",
+        "name": "Roof Spotlight"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "security_camera",
+        "how": "derived",
+        "name": "Security Camera"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "floor_polisher",
+        "how": "derived",
+        "name": "Floor Polisher"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "motion_sensor",
+        "how": "derived",
+        "name": "Motion Sensor"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "night_guard",
+        "how": "derived",
+        "name": "Night Guard"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "roof_spotlight",
+        "how": "derived",
+        "name": "Roof Spotlight"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "security_camera",
+        "how": "derived",
+        "name": "Security Camera"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "motion_sensor",
+        "how": "matched",
+        "slot": "enemy:motion_sensor",
+        "name": "Motion Sensor"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "night_guard",
+        "how": "matched",
+        "slot": "enemy:night_guard",
+        "name": "Night Guard"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "roof_spotlight",
+        "how": "derived",
+        "name": "Roof Spotlight"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "security_camera",
+        "how": "derived",
+        "name": "Security Camera"
+      },
+      {
+        "state": "player.dead",
+        "subject": "player",
+        "how": "derived",
+        "name": "Margo Vale"
+      },
+      {
+        "state": "player.shocked",
+        "subject": "player",
+        "how": "derived",
+        "name": "Margo Vale"
+      },
+      {
+        "state": "object.closed",
+        "subject": "chest_blue_card",
+        "how": "matched",
+        "slot": "object:chest_blue_card",
+        "name": "Swan Chest"
+      },
+      {
+        "state": "object.closed",
+        "subject": "chest_gold_card",
+        "how": "matched",
+        "slot": "object:chest_gold_card",
+        "name": "Gold Card Box"
+      },
+      {
+        "state": "object.closed",
+        "subject": "chest_pocket_watch",
+        "how": "matched",
+        "slot": "object:chest_pocket_watch",
+        "name": "Watch Drawer"
+      },
+      {
+        "state": "object.closed",
+        "subject": "chest_red_card",
+        "how": "matched",
+        "slot": "object:chest_red_card",
+        "name": "Lantern Case"
+      },
+      {
+        "state": "object.closed",
+        "subject": "door_service",
+        "how": "matched",
+        "slot": "object:door_service",
+        "name": "Service Door"
+      },
+      {
+        "state": "object.closed",
+        "subject": "door_stairs",
+        "how": "matched",
+        "slot": "object:door_stairs",
+        "name": "Vault Stairs Door"
+      },
+      {
+        "state": "object.closed",
+        "subject": "door_vault",
+        "how": "matched",
+        "slot": "object:door_vault",
+        "name": "Vault Door"
+      },
+      {
+        "state": "object.on",
+        "subject": "altar_rope",
+        "how": "derived",
+        "name": "Rope Line Post"
+      },
+      {
+        "state": "object.on",
+        "subject": "checkpoint_garden",
+        "how": "matched",
+        "slot": "object:checkpoint_garden",
+        "name": "Garden Bench"
+      },
+      {
+        "state": "object.on",
+        "subject": "laser_gallery",
+        "how": "matched",
+        "slot": "object:laser_gallery",
+        "name": "Gallery Laser"
+      },
+      {
+        "state": "object.on",
+        "subject": "plate_statue",
+        "how": "matched",
+        "slot": "object:plate_statue",
+        "name": "Statue Plate"
+      },
+      {
+        "state": "object.on",
+        "subject": "portal_roof",
+        "how": "matched",
+        "slot": "object:portal_roof",
+        "name": "Roof Stairs"
+      },
+      {
+        "state": "object.on",
+        "subject": "torch_one",
+        "how": "matched",
+        "slot": "object:torch_one",
+        "name": "Vault Torch One"
+      },
+      {
+        "state": "object.on",
+        "subject": "torch_three",
+        "how": "matched",
+        "slot": "object:torch_three",
+        "name": "Vault Torch Three"
+      },
+      {
+        "state": "object.on",
+        "subject": "torch_two",
+        "how": "matched",
+        "slot": "object:torch_two",
+        "name": "Vault Torch Two"
+      },
+      {
+        "state": "object.open",
+        "subject": "chest_blue_card",
+        "how": "matched",
+        "slot": "object:chest_blue_card",
+        "name": "Swan Chest"
+      },
+      {
+        "state": "object.open",
+        "subject": "chest_gold_card",
+        "how": "matched",
+        "slot": "object:chest_gold_card",
+        "name": "Gold Card Box"
+      },
+      {
+        "state": "object.open",
+        "subject": "chest_pocket_watch",
+        "how": "matched",
+        "slot": "object:chest_pocket_watch",
+        "name": "Watch Drawer"
+      },
+      {
+        "state": "object.open",
+        "subject": "chest_red_card",
+        "how": "matched",
+        "slot": "object:chest_red_card",
+        "name": "Lantern Case"
+      },
+      {
+        "state": "object.open",
+        "subject": "door_service",
+        "how": "matched",
+        "slot": "object:door_service",
+        "name": "Service Door"
+      },
+      {
+        "state": "object.open",
+        "subject": "door_stairs",
+        "how": "matched",
+        "slot": "object:door_stairs",
+        "name": "Vault Stairs Door"
+      },
+      {
+        "state": "object.open",
+        "subject": "door_vault",
+        "how": "matched",
+        "slot": "object:door_vault",
+        "name": "Vault Door"
+      },
+      {
+        "state": "object.off",
+        "subject": "laser_gallery",
+        "how": "matched",
+        "slot": "object:laser_gallery",
+        "name": "Gallery Laser"
+      },
+      {
+        "state": "object.off",
+        "subject": "plate_statue",
+        "how": "matched",
+        "slot": "object:plate_statue",
+        "name": "Statue Plate"
+      },
+      {
+        "state": "object.off",
+        "subject": "torch_one",
+        "how": "matched",
+        "slot": "object:torch_one",
+        "name": "Vault Torch One"
+      },
+      {
+        "state": "object.off",
+        "subject": "torch_three",
+        "how": "matched",
+        "slot": "object:torch_three",
+        "name": "Vault Torch Three"
+      },
+      {
+        "state": "object.off",
+        "subject": "torch_two",
+        "how": "matched",
+        "slot": "object:torch_two",
+        "name": "Vault Torch Two"
+      }
+    ],
+    "ms": 1.64,
+    "base": {
+      "matched": 13,
+      "poor": 2,
+      "wrong_kind": 0,
+      "generated": 4,
+      "reused": 0,
+      "none": 0,
+      "items": [
+        {
+          "slot": "enemy:motion_sensor",
+          "how": "poor",
+          "look": "small black box on the wall, glowing green eye, crackling blue sparks",
+          "asset": "enm_strongbox_mimic",
+          "why": "rejected by the judge of kind: a box drawn by Person",
+          "outcome": "rejected",
+          "name": "Motion Sensor"
+        },
+        {
+          "slot": "item:gold_key_card",
+          "how": "poor",
+          "look": "Gold Key Card shiny gold metal key card, engraved border",
+          "asset": "itm_hover_key_card",
+          "why": "rejected by the judge of kind: a card drawn by Key",
+          "outcome": "rejected",
+          "name": "Gold Key Card"
+        }
+      ],
+      "judged": {
+        "passed": 4,
+        "notJudged": 0,
+        "rejected": 2
+      },
+      "made": [
+        {
+          "slot": "item:pocket_watch",
+          "how": "generated",
+          "look": "Pocket Watch round silver pocket watch, chain, cracked glass face",
+          "asset": "gen:item:pocket_watch",
+          "name": "Pocket Watch",
+          "checked": true
+        },
+        {
+          "slot": "enemy:roof_spotlight",
+          "how": "generated",
+          "look": "tall rooftop lamp on a tripod, thin white beam, bright flash lens",
+          "asset": "gen:enemy:roof_spotlight",
+          "name": "Roof Spotlight",
+          "checked": true
+        },
+        {
+          "slot": "enemy:security_camera",
+          "how": "generated",
+          "look": "grey wall camera on a bracket, sweeping red beam, small red light",
+          "asset": "gen:enemy:security_camera",
+          "name": "Security Camera",
+          "checked": true
+        },
+        {
+          "slot": "npc:pip",
+          "how": "generated",
+          "look": "teenage boy, messy brown hair, big headphones, green hoodie, holding a handheld radio mentor",
+          "asset": "gen:npc:pip",
+          "name": "Pip",
+          "checked": true
+        }
+      ]
+    },
+    "stateImages": [
+      {
+        "state": "enemy.hurt",
+        "subject": "roof_spotlight",
+        "slot": "enemy:roof_spotlight",
+        "how": "off"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "security_camera",
+        "slot": "enemy:security_camera",
+        "how": "off"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "roof_spotlight",
+        "slot": "enemy:roof_spotlight",
+        "how": "off"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "security_camera",
+        "slot": "enemy:security_camera",
+        "how": "off"
+      }
+    ],
+    "needsNewArt": 6,
+    "madeNewArt": 4
+  },
+  "visualCheck": {
+    "ran": true
+  },
+  "playtest": {
+    "difficulty": "standard",
+    "line": "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, finished in about 5 minutes."
+  }
+}

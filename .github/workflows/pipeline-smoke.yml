@@ -13,7 +13,7 @@ name: pipeline-smoke
 # (default 2; use 1 for open worlds).
 on:
   push:
-    branches: [v1-pipeline, fixing_text-pipeline, reliability, openworld, claude/cool-pascal-05g0qz]
+    branches: [v1-pipeline, fixing_text-pipeline, reliability, openworld, claude/cool-pascal-05g0qz, claude/amazing-volta-w138a6]
     paths:
       - packages/pipeline/smoke-request
   workflow_dispatch:

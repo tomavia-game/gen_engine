@@ -108,9 +108,11 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
     };
   }, [noteOpen, game.id]);
 
-  function closeNote() {
+  const closeNote = useCallback(() => setNoteOpen(false), []);
+  const onPlayStart = useCallback(() => {
     setNoteOpen(false);
-  }
+    setDataCard(false);
+  }, []);
 
   useEffect(() => {
     if (access !== "ok") return;
@@ -235,6 +237,7 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
             gameId={game.id}
             version={game.published ? String(game.version) : "draft"}
             telemetry={telemetryOn ? telemetry : undefined}
+            onStart={onPlayStart}
             onSaveControls={onSaveControls}
             className={styles.player}
           />
@@ -379,7 +382,12 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
               <Glyph name="close" size={16} />
             </button>
           </div>
-          <JobNotes groups={jobNoteGroups} className={styles.creatorNotes} />
+          {jobNoteGroups.length ? (
+            <details className={styles.creatorNoteMore}>
+              <summary>{jobNoteGroups.map((g) => g.heading).join(", ")}</summary>
+              <JobNotes groups={jobNoteGroups} className={styles.creatorNotes} />
+            </details>
+          ) : null}
         </div>
       ) : null}
 

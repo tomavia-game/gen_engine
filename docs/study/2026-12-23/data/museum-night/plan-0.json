@@ -1,0 +1,73 @@
+{
+  "plan": {
+    "title": "The Lantern Girl",
+    "pitch": "Sneak through a night museum, open the vault, and steal back your family's painting. You are a retired master thief pulling one last perfect job to bring your grandmother's painting home.",
+    "loop": "Watch a guard's torch path or a camera's sweep, slip through the gap, then solve the switch room that opens the next door.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Sculpture Garden",
+        "about": "Teaches reading guard torches and hedge mazes; find the Blue Key Card under the Fountain of Swans."
+      },
+      {
+        "name": "Grand Galleries",
+        "about": "Cameras and laser gates join guards; push statues onto plates to switch lasers off."
+      },
+      {
+        "name": "Lower Vault",
+        "about": "Pitch dark halls lit only by your Vault Lantern; light 3 Torches to open the Vault Door."
+      },
+      {
+        "name": "Glass Roof",
+        "about": "Finale escape across skylights under sweeping spotlights to the Rope Line, then the final choice."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Margo Vale",
+        "role": "You",
+        "about": "A retired cat burglar in her sixties who swore off stealing until she saw her grandmother's painting on a museum poster."
+      },
+      {
+        "name": "Pip",
+        "role": "mentor",
+        "about": "Margo's grandson on the radio in the van, cheerful and nervous; he secretly hopes she gives the painting away."
+      },
+      {
+        "name": "Hollis",
+        "role": "quest giver",
+        "about": "The old night watchman who lost his Pocket Watch; secretly he knew Margo's grandmother and will open a side door for you."
+      },
+      {
+        "name": "Curator Ines",
+        "role": "mystery",
+        "about": "The museum curator working late; she knows the painting was taken unfairly and waits on the roof to talk."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Pip radios in: the painting your grandmother made hangs in the Grand Galleries."
+      },
+      {
+        "title": "Part 2",
+        "about": "You find the Blue Key Card and the alarm starts ticking up."
+      },
+      {
+        "title": "Part 3",
+        "about": "Hollis trades a shortcut for his lost Pocket Watch and remembers your grandmother."
+      },
+      {
+        "title": "Part 4",
+        "about": "In the dark Lower Vault you light 3 Torches and lift The Lantern Girl."
+      },
+      {
+        "title": "Part 5",
+        "about": "On the Glass Roof, Curator Ines waits by the Rope Line to talk."
+      }
+    ],
+    "systems": [],
+    "minutes": 14
+  },
+  "planRound": 0
+}

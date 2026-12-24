@@ -73,6 +73,7 @@ export interface HumanRegionResult {
   id: string;
   falls: number;
   verdict: HumanVerdict;
+  hazards?: { spikes?: number; pits?: number; traps?: number };
 }
 
 export interface HumanReport {

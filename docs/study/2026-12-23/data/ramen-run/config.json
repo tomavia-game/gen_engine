@@ -1,0 +1,21 @@
+{
+  "order": 1,
+  "slug": "ramen-run",
+  "kind": "regional, top view, cooking in a harbour town, no fighting, gear and shop, cosy, relaxed",
+  "prompt": "A cosy cooking game with no fighting. I run a tiny ramen stall in a harbour town. Each day I gather noodles, eggs, seaweed and fresh fish from the market, the farm and the pier, cook the bowls people ask for, earn coins to buy a better pot and stove, and at last cook for the food critic at the lantern festival.",
+  "answers": {
+    "view": "top",
+    "structure": "town_and_dungeons",
+    "combat": "none",
+    "progression": "gear",
+    "narrative": "some",
+    "length": "standard",
+    "difficulty": "relaxed",
+    "tone": "cozy"
+  },
+  "controls": {
+    "preset": "wasd"
+  },
+  "revisions": [],
+  "round": "f"
+}

@@ -1,0 +1,5422 @@
+{
+ "prompt": "Science-fiction horror on a dead space station. I am the engineer sent to find out why it went silent. One connected station seen from the side: explore dark decks with a torch and a plasma cutter, find a jetpack, magnet boots and access cards that open old doors, read crew logs, and destroy the thing in the reactor core.",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-24T00:34:42.995Z",
+ "intake": {
+  "ok": true,
+  "summary": "A lone engineer explores a silent, dark space station from the side, using a torch and a plasma cutter to unlock old decks and stop the thing in the reactor core.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     },
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "run_and_gun",
+      "label": "Blast your way forward",
+      "hint": "Non-stop shooting through stages that end in huge bosses."
+     },
+     {
+      "id": "survivor_arena",
+      "label": "Survive the horde",
+      "hint": "Your weapons fire on their own; level up and outlast waves of enemies."
+     },
+     {
+      "id": "boss_rush",
+      "label": "Boss after boss",
+      "hint": "Nothing but big, handcrafted boss fights, one after another."
+     }
+    ],
+    "default": "metroidvania_lite",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+    "advanced": true
+   },
+   {
+    "id": "combat",
+    "text": "How do you want to fight?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Up close",
+      "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+     },
+     {
+      "id": "ranged",
+      "label": "From a distance",
+      "hint": "Bows, spells or blasters: keep your distance and aim."
+     },
+     {
+      "id": "mixed",
+      "label": "A bit of both",
+      "hint": "A close-range main attack plus something to throw or shoot."
+     },
+     {
+      "id": "hands_free",
+      "label": "Automatic",
+      "hint": "Your attacks fire by themselves; you focus on moving and choosing upgrades."
+     },
+     {
+      "id": "none",
+      "label": "No fighting",
+      "hint": "Sneak, explore, solve and talk your way through."
+     }
+    ],
+    "default": "ranged",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides the weapons you get and how you aim them.",
+    "advanced": true
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     },
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     }
+    ],
+    "default": "abilities",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+    "advanced": true
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets the play time, and with it the number of places and quests.",
+    "advanced": true
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "For someone who plays now and then. A fair challenge most players finish."
+     },
+     {
+      "id": "tough",
+      "label": "Tough",
+      "hint": "For practised players. Hard fights and tricky jumps."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "some",
+    "kind": "one",
+    "group": "Story",
+    "help": "Decides how many characters, conversations and side quests there are.",
+    "advanced": true
+   },
+   {
+    "id": "tone",
+    "text": "What should it feel like?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Sunny skies, brave music and a big adventure."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and things that make you smile."
+     },
+     {
+      "id": "mysterious",
+      "label": "Mysterious",
+      "hint": "Fog, ruins and quiet places that hide secrets."
+     },
+     {
+      "id": "spooky",
+      "label": "Spooky",
+      "hint": "Lanterns in the dark, creaking crypts and things that go bump."
+     },
+     {
+      "id": "intense",
+      "label": "Tense and intense",
+      "hint": "Danger everywhere, pounding music and fights that test you."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Bittersweet",
+      "hint": "A quiet, wistful journey with a hopeful ending."
+     },
+     {
+      "id": "retro_scifi",
+      "label": "Neon sci-fi",
+      "hint": "Glowing cities, space stations and synth music."
+     }
+    ],
+    "default": "spooky",
+    "kind": "one",
+    "group": "Story",
+    "help": "Sets the look, the music and the mood of the writing.",
+    "advanced": true
+   },
+   {
+    "id": "notes",
+    "text": "Anything else we should know?",
+    "options": [],
+    "default": "",
+    "kind": "text",
+    "max": 600,
+    "group": "Story",
+    "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 9168,
+   "tokensOut": 567,
+   "images": 0
+  },
+  "mature": [
+   "gore"
+  ]
+ },
+ "axes": {
+  "genre": "metroidvania_lite",
+  "view": "side",
+  "combat": "ranged",
+  "choice": {
+   "view": "side",
+   "genre": "metroidvania_lite",
+   "combat": "ranged",
+   "structure": "connected",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "spooky",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "review": {
+  "first": {
+   "ok": true,
+   "seconds": 38.1,
+   "plan": {
+    "title": "Hollow Orbit",
+    "pitch": "Explore a dark, dead space station, cut through monsters, and destroy the Hive Heart. You are the lone engineer who walks into the dark station, fixes it deck by deck, and fights back.",
+    "loop": "Light your torch, shoot creatures from range, and find gear that opens doors you passed earlier. Each deck you power up feels won back.",
+    "view": "side",
+    "places": [
+     {
+      "name": "Docking Ring",
+      "about": "Teaches shooting, dash and torchlight; high shafts and blue doors show paths for later."
+     },
+     {
+      "name": "Hydroponics Deck",
+      "about": "Tests aiming at hidden lurkers in glowing overgrowth; beat the Vine Warden for the Magnet Boots."
+     },
+     {
+      "name": "Cargo Shaft",
+      "about": "A wall-jump climb past turrets and crushers; the Jetpack waits at the top."
+     },
+     {
+      "name": "Research Lab",
+      "about": "Mixes every move against brutes and shielded husks; meet Dr. Hale and find the Red Access Card."
+     },
+     {
+      "name": "Reactor Core",
+      "about": "A quiet rest, a glide over the core gap, then the Hive Heart fight."
+     }
+    ],
+    "cast": [
+     {
+      "name": "Ren Vasko",
+      "role": "You",
+      "about": "A tired station engineer sent alone to find out why Station Kestrel stopped answering."
+     },
+     {
+      "name": "Chief Ida Mosk",
+      "role": "mentor",
+      "about": "Calm station chief hiding in the Docking Ring; asks you to reach the Reactor Core and shut it down."
+     },
+     {
+      "name": "Bolt",
+      "role": "shopkeeper",
+      "about": "Cheerful repair robot that sells Med Gel and Hull Plates for Scrap; it never noticed everyone left."
+     },
+     {
+      "name": "Dr. Hale",
+      "role": "mystery",
+      "about": "Nervous scientist trapped in the lab; she brought the Hive aboard and wants to keep a sample."
+     }
+    ],
+    "story": [
+     {
+      "title": "Part 1",
+      "about": "Ren docks at silent Station Kestrel and finds Chief Ida Mosk hiding."
+     },
+     {
+      "title": "Part 2",
+      "about": "Power returns to Hydroponics; the Hive wakes and attacks."
+     },
+     {
+      "title": "Part 3",
+      "about": "Ren beats the Vine Warden and takes the Magnet Boots."
+     },
+     {
+      "title": "Part 4",
+      "about": "Dr. Hale admits she brought the Hive aboard."
+     },
+     {
+      "title": "Part 5",
+      "about": "Ren crosses the Core Bridge and destroys the Hive Heart."
+     }
+    ],
+    "systems": [],
+    "minutes": 25
+   }
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Hollow Orbit",
+  "view": "side",
+  "regions": 5,
+  "enemies": 8,
+  "bosses": 2,
+  "npcs": 3,
+  "quests": 2,
+  "dialogueNodes": 13,
+  "rules": 5,
+  "checklist": "8/9"
+ },
+ "answers": {
+  "view": "side",
+  "structure": "connected",
+  "combat": "ranged",
+  "progression": "abilities",
+  "narrative": "some",
+  "length": "long",
+  "difficulty": "standard",
+  "tone": "spooky"
+ },
+ "timings": {
+  "brief_extras": 4.6,
+  "encounters": 9.3,
+  "skeleton_fighters": 10.6,
+  "skeleton_people": 11.1,
+  "skeleton_regions": 13,
+  "skeleton_logic": 15.6,
+  "skeleton": 15.6,
+  "rules": 4.3,
+  "tables": 4.7,
+  "narrative": 10.9,
+  "comprehension": 1.1,
+  "text_repair": 1.7,
+  "verify_static": 0.4,
+  "verify_full": 41.1,
+  "asset_match": 57.3
+ },
+ "pipelineSeconds": 73.6,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": [
+   "Removed an action the engine ignored: chief_ida_mosk's greeting in chief_ida_mosk_talk no longer advances silence_of_kestrel; talking to chief_ida_mosk already passes that stage, and the engine ignored the action.",
+   "region docking_ring: banner no longer repeats the name shown above it",
+   "region cargo_shaft: banner no longer repeats the name shown above it",
+   "region research_lab: banner no longer repeats the name shown above it",
+   "region reactor_core: banner no longer repeats the name shown above it"
+  ],
+  "ladder": {
+   "path": "code",
+   "fullRuns": 3,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "bosses:hive_heart: boss hive_heart: toughness 1, attacks one tier softer, 3 phases",
+    "counts: no change",
+    "bosses:hive_heart: boss hive_heart: toughness 1, attacks one tier softer, 3 phases",
+    "summons:hive_heart: boss hive_heart: phase 1 no longer summons; boss hive_heart: phase 2 no longer hides behind a shield of minions"
+   ],
+   "codes": [
+    "flag.never_set",
+    "flag.unused",
+    "human.region_hard",
+    "human.stuck",
+    "inject.boss_phase",
+    "inject.gate_leaks",
+    "inject.quest_stage",
+    "playtest.lost",
+    "playtest.region_hard",
+    "playtest.shop_unaffordable",
+    "progress.teach_order",
+    "rule.never_fires",
+    "text.count_mismatch",
+    "text.promise_unkept"
+   ],
+   "runs": [
+    "first: 4.9s, playtests lost, fail: inject.boss_phase Started at phase 1, the fight with hive_heart was not won within 120s (time; boss at 56% health, phase 2) even with the player invulnerable. | inject.gate_leaks The flag gate (docking_ring_short_1) door docking_ring_door_o3 in docking_ring let the player through without docking_ring_short_1.",
+    "seed+1+bosses:hive_heart: 6.6s, playtests lost, fail: inject.boss_phase Started at phase 1, the fight with hive_heart was not won within 120s (time; boss at 18% health, phase 3) even with the player invulnerable. | inject.quest_stage From the situation where it begins, stage 3 of silence_of_kestrel (\"Find the Jetpack in the Cargo Shaft\") did not complete: time; the player",
+    "counts+bosses:hive_heart+summons:hive_heart: 29.7s, playtests won/won/softlock/softlock, pass: inject.quest_stage From the situation where it begins, stage 3 of silence_of_kestrel (\"Find the Jetpack in the Cargo Shaft\") did not complete: time; the player"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 5,
+   "played": {},
+   "leaks": {}
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 4,
+  "errors": [],
+  "warns": [
+   "flag.never_set rules[3].if[0]",
+   "flag.unused dialogues[2].nodes[2].choices[0].do[0]",
+   "flag.unused dialogues[2].nodes[2].choices[1].do[0]",
+   "rule.never_fires rules[3]",
+   "progress.teach_order regions[2].beats[1]",
+   "text.promise_unkept items[9].desc",
+   "text.count_mismatch items[5].desc",
+   "playtest.region_hard regions[3]",
+   "playtest.shop_unaffordable (fixed) npcs[1].shop[0].price",
+   "inject.quest_stage quests[0].stages[2]",
+   "human.region_hard regions[1]",
+   "human.stuck regions[0]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_uses_weapon_kind_ranged_shot",
+    "pass": true,
+    "note": "1 ranged_shot weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_ability_wall_jump",
+    "pass": true,
+    "note": "wall_jump is available"
+   },
+   {
+    "id": "c_has_ability_double_jump",
+    "pass": true,
+    "note": "double_jump is available"
+   },
+   {
+    "id": "c_has_item_kind_key",
+    "pass": true,
+    "note": "2 key items (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_hive_heart",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_manual_6",
+    "pass": true,
+    "note": "manual check: not machine-verified",
+    "unchecked": true
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "8 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": false,
+    "note": "18/19 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "mission comprehension first: not run",
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 4 problems before, 4 lines rewritten by the model, 0 left after rewrite and templates",
+  "compile: 1 greeting no longer carries an advance_quest the engine ignored (talking already passes that stage)",
+  "changed: The boss \"Hive Heart\" was made easier to make the game playable: it has less health and its attacks are softer.",
+  "changed: \"Crawler\" and \"Drifter\" hit harder than written (about a quarter more damage each hit): the playtest found them too easy for the difficulty you chose.",
+  "changed: \"Shellback\", \"Lurker\", \"Husk\" and \"Guard Turret\" hit softer than written (about half less damage each hit): the playtest found them too hard for the difficulty you chose.",
+  "changed: Not checked by the build: \"The station is one connected world where new gear opens paths you saw earlier\". Play the game to see whether it keeps this promise.",
+  "asset matching model failed; offline search picks used",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.region_intro regions[0].intro",
+   "text.region_intro regions[2].intro",
+   "text.region_intro regions[3].intro",
+   "text.region_intro regions[4].intro"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat the Hive Heart in Reactor Core and shut down Station Kestrel's reactor.",
+     "firstStep": "Talk to Chief Ida Mosk in the Docking Ring (at the Command Deck).",
+     "where": "Docking Ring",
+     "confusing": "Chief Ida Mosk says to defeat the Vine Warden on the Hydroponics Deck, which guards the Magnet Boots, but the quest log lists that only as step 2 after talking to her, and the screens never explain how to reach the Hydroponics Deck or what the Magnet Boots are for beyond climbing."
+    }
+   }
+  ],
+  "rewritten": 4,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.7951,
+  "tokensIn": 213332,
+  "tokensOut": 19070,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after code repair (3 full runs, seeds 9153)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Hollow Orbit",
+   "tagline": "Walk into a dead space station, power it deck by deck, and destroy the Hive Heart.",
+   "synopsis": "You are Ren Vasko, a station engineer sent alone to find out why Station Kestrel went silent. Light your torch, shoot creatures with the Plasma Cutter, and collect gear that opens the doors and shafts you passed earlier. Power each deck back on, beat the Vine Warden, and destroy the Hive Heart at the reactor before it spreads.",
+   "seed": 9153,
+   "view": "side",
+   "render": "2d",
+   "tone": "Tense sci-fi horror: cold metal, flickering lights",
+   "minutes": 25,
+   "difficulty": "standard",
+   "gen": 3,
+   "sim": 4
+  },
+  "brief": {
+   "loop": "Light your torch, shoot creatures from range, and find gear that opens doors you passed earlier. Each deck you power up feels won back.",
+   "fantasy": "You are the lone engineer who walks into the dark station, fixes it deck by deck, and fights back.",
+   "twist": "Turning a deck's power back on lights it up and opens doors, but it also wakes the Hive, which attacks.",
+   "checklist": [
+    {
+     "id": "c_has_ability_light",
+     "text": "You carry a torch that lights up the dark decks.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "You fight from range with the Plasma Cutter.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_wall_jump",
+     "text": "The Magnet Boots let you wall jump up metal shafts.",
+     "check": "has_ability",
+     "ref": "wall_jump",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_double_jump",
+     "text": "The Jetpack gives you a double jump to reach high ledges.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_key",
+     "text": "Blue and Red Access Cards open old locked doors.",
+     "check": "has_item_kind",
+     "ref": "key",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_hive_heart",
+     "text": "You destroy the Hive Heart in the Reactor Core across three phases.",
+     "check": "boss_min_phases",
+     "ref": "hive_heart",
+     "n": 3
+    },
+    {
+     "id": "c_manual_6",
+     "text": "The station is one connected world where new gear opens paths you saw earlier.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "silhouette",
+   "uiTheme": "neon",
+   "sfxKit": "eerie",
+   "health": "bar",
+   "music": {
+    "title": "mysterious",
+    "explore": "tense",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Ren Vasko",
+   "look": {
+    "tags": "human engineer, bulky orange work suit, cracked helmet visor, shoulder torch, glowing blue plasma cutter",
+    "asset": "chr_fb_ferry_mechanic"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash",
+    "light"
+   ],
+   "primary": "plasma_cutter",
+   "secondary": "cutter_overcharge",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "plasma_cutter",
+    "name": "Plasma Cutter",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "handheld blue plasma cutter, glowing cyan bolts, orange grip",
+     "asset": "wpn_spark_orb"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "cutter_overcharge",
+    "name": "Cutter Overcharge",
+    "kind": "ranged_charge",
+    "look": {
+     "tags": "large charged cyan plasma blast, bright white core, crackling edge",
+     "asset": "wpn_throwing_coin"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 4,
+    "knockback": 3,
+    "element": "electric",
+    "count": 1,
+    "spread": 0,
+    "pierce": 2,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "crawler",
+    "name": "Crawler",
+    "archetype": "walker",
+    "look": {
+     "tags": "pale segmented shell creature, low and wide, six small legs, grey-white carapace",
+     "asset": "enm_snowball_critter"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "scrap",
+      "chance": 0.4
+     },
+     {
+      "item": "med_gel",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "drifter",
+    "name": "Drifter",
+    "archetype": "flyer",
+    "look": {
+     "tags": "floating translucent jelly spore, soft violet glow, trailing thin tendrils",
+     "asset": "enm_jelly_slime"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "poison",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "scrap",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "lurker",
+    "name": "Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "dark lanky vent creature, long limbs, pale glowing eyes, metal-grey skin",
+     "asset": "enm_moray_eel"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "scrap",
+      "chance": 0.5
+     },
+     {
+      "item": "med_gel",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "spore_pod",
+    "name": "Spore Pod",
+    "archetype": "spawner",
+    "look": {
+     "tags": "pulsing green-violet bulb nest, fleshless plant pod, glowing spots, stuck to wall",
+     "asset": "enm_seed_pod"
+    },
+    "toughness": 2,
+    "speed": 1,
+    "power": 1,
+    "aggression": 2,
+    "element": "poison",
+    "flying": false,
+    "minion": "drifter",
+    "drops": [
+     {
+      "item": "scrap",
+      "chance": 0.7
+     },
+     {
+      "item": "med_gel",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "guard_turret",
+    "name": "Guard Turret",
+    "archetype": "turret",
+    "look": {
+     "tags": "damaged wall turret, grey metal dome, red lens, sparking wires",
+     "asset": "enm_alien_eyestalk"
+    },
+    "toughness": 2,
+    "speed": 1,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "scrap",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "husk",
+    "name": "Husk",
+    "archetype": "brute",
+    "look": {
+     "tags": "huge hunched armoured mass, dark plated body, thick fists, dim orange cracks",
+     "asset": "enm_steam_giant"
+    },
+    "toughness": 4,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "scrap",
+      "chance": 0.8
+     },
+     {
+      "item": "med_gel",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "shellback",
+    "name": "Shellback",
+    "archetype": "shielded",
+    "look": {
+     "tags": "crouched creature with large steel front plate, pale legs, small glowing eyes",
+     "asset": "enm_shield_bot"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "scrap",
+      "chance": 0.6
+     },
+     {
+      "item": "med_gel",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "blinker",
+    "name": "Blinker",
+    "archetype": "teleporter",
+    "look": {
+     "tags": "flickering thin dark shape, static outline, cold white eyes, trailing glitch light",
+     "asset": "enm_shadow_imp"
+    },
+    "toughness": 3,
+    "speed": 4,
+    "power": 4,
+    "aggression": 4,
+    "element": "arcane",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "scrap",
+      "chance": 0.6
+     },
+     {
+      "item": "med_gel",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "vine_warden",
+    "name": "Vine Warden",
+    "title": "Guard of the Grow Tanks",
+    "look": {
+     "tags": "giant overgrown plant beast, thick green vines, glowing violet bulbs, metal pipes in its body",
+     "scale": 1.6,
+     "asset": "bos_tree_spirit"
+    },
+    "toughness": 2,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "poison",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "drifter"
+       }
+      ],
+      "bark": "Shots come in a fan. Stand in a gap or dash through it."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "enrage",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 3,
+        "element": "poison",
+        "minion": ""
+       }
+      ],
+      "bark": "I am faster now. Watch my shadow and move before I land."
+     }
+    ],
+    "intro": "You woke the Hive, Ren Vasko. I charge in straight lines. Dash sideways when I lower my head!",
+    "defeat": "The Vine Warden falls. The Magnet Boots are free. Use them to climb metal shafts.",
+    "drops": [
+     {
+      "item": "magnet_boots",
+      "chance": 1
+     },
+     {
+      "item": "scrap",
+      "chance": 1
+     },
+     {
+      "item": "med_gel",
+      "chance": 0.5
+     }
+    ]
+   },
+   {
+    "id": "hive_heart",
+    "name": "Hive Heart",
+    "title": "Keeper of the Silent Core",
+    "look": {
+     "tags": "huge pulsing violet orb wrapped in cables and vines, bright glowing core, floating at reactor",
+     "scale": 2,
+     "asset": "bos_ai_core"
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "spiral",
+        "power": 1,
+        "speed": 1,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Spinning streams of shots come at you. Move with the spin and keep a gap beside you."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 1,
+        "speed": 1,
+        "element": "electric",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 1,
+        "speed": 1,
+        "element": "arcane",
+        "minion": ""
+       }
+      ],
+      "bark": "I am shielded. Destroy my Drifters to break the shield. Jump over the wall of shots at the gap."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 2,
+        "element": "poison",
+        "minion": ""
+       }
+      ],
+      "bark": "Spikes rise after a glow. Step off the glowing floor. Keep moving under the rain."
+     }
+    ],
+    "intro": "The Hive Heart pulses in the Hive Chamber. Dash, jump and glide to dodge its shots. Shoot it when it opens.",
+    "defeat": "The Hive Heart bursts into dust. The reactor is quiet. Station Kestrel is yours, Ren.",
+    "drops": [
+     {
+      "item": "scrap",
+      "chance": 1
+     },
+     {
+      "item": "hull_plate",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "chief_ida_mosk",
+    "name": "Chief Ida Mosk",
+    "role": "mentor",
+    "look": {
+     "tags": "older woman, short grey hair, dark blue station uniform, torn sleeve, handheld radio, tired eyes",
+     "asset": "chr_fb_station_medic"
+    },
+    "bible": {
+     "personality": "Calm, steady and practical. Hides her fear behind clear orders. Feels guilty for leaving the crew.",
+     "voice": "Short, clear orders. Speaks like a radio operator. Calls the player 'Engineer'.",
+     "wants": "Wants Ren to reach the Reactor Core and shut the Hive Heart down."
+    },
+    "dialogue": "chief_ida_mosk_talk",
+    "shop": [],
+    "region": "docking_ring",
+    "at": "command_deck"
+   },
+   {
+    "id": "bolt",
+    "name": "Bolt",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "small round repair robot, dented yellow shell, one blinking green eye, tiny wheels, tool arm",
+     "asset": "chr_robot_scout"
+    },
+    "bible": {
+     "personality": "Cheerful and loyal. Has not noticed that the crew left. Treats every visitor as a customer.",
+     "voice": "Bouncy and upbeat. Says prices out loud. Calls the player 'Boss'.",
+     "wants": "Wants to keep the workshop running and sell Scrap-priced gear to anyone who visits."
+    },
+    "dialogue": "bolt_talk",
+    "shop": [
+     {
+      "item": "med_gel",
+      "price": 10
+     },
+     {
+      "item": "hull_plate",
+      "price": 60
+     }
+    ],
+    "region": "docking_ring",
+    "at": "bolts_workshop"
+   },
+   {
+    "id": "dr_hale",
+    "name": "Dr. Hale",
+    "role": "mystery",
+    "look": {
+     "tags": "thin woman, white lab coat, messy dark hair, cracked glasses, glowing sample jar in hand",
+     "asset": "chr_fb_colony_tech"
+    },
+    "bible": {
+     "personality": "Nervous and clever. Ashamed that she brought the Hive aboard, but still wants to protect her research.",
+     "voice": "Quick, anxious sentences. Explains things in plain words. Calls the player 'Engineer'.",
+     "wants": "Wants Ren to save a Hive sample before the Hive Heart is destroyed."
+    },
+    "dialogue": "dr_hale_talk",
+    "shop": [],
+    "region": "research_lab",
+    "at": "hales_office"
+   }
+  ],
+  "items": [
+   {
+    "id": "magnet_boots",
+    "name": "Magnet Boots",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of heavy grey boots, glowing blue magnet soles, metal straps",
+     "asset": "itm_iron_boots"
+    },
+    "desc": "Lets you wall jump up metal shafts. Use it to climb the Cargo Shaft. It is taken from the Vine Warden's chest.",
+    "ref": "wall_jump",
+    "n": 0
+   },
+   {
+    "id": "jetpack",
+    "name": "Jetpack",
+    "kind": "ability",
+    "look": {
+     "tags": "orange backpack with twin silver thrusters, small blue flame, hose pipes",
+     "asset": "itm_silver_bell"
+    },
+    "desc": "Lets you double jump to reach high ledges. Find it in the Jetpack Locker at the top of the Cargo Shaft.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "jetpack_fins",
+    "name": "Jetpack Fins",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of folded silver wing fins, orange trim, clip-on frame",
+     "asset": "itm_fairy_wings"
+    },
+    "desc": "Lets you glide over long reactor gaps. Use it on the Core Bridge in Reactor Core.",
+    "ref": "glide",
+    "n": 0
+   },
+   {
+    "id": "blue_access_card",
+    "name": "Blue Access Card",
+    "kind": "key",
+    "look": {
+     "tags": "small rectangular keycard, glowing blue stripe, scuffed white plastic",
+     "asset": "itm_hover_key_card"
+    },
+    "desc": "Opens blue doors, including the way into the Cargo Shaft. Found in the Hydroponics Deck.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "red_access_card",
+    "name": "Red Access Card",
+    "kind": "key",
+    "look": {
+     "tags": "small rectangular keycard, glowing red stripe, scuffed white plastic",
+     "asset": "itm_hover_key_card"
+    },
+    "desc": "Opens the Reactor Core door. Found in the Research Lab, where Dr. Hale waits.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "crew_log",
+    "name": "Crew Log",
+    "kind": "collectible",
+    "look": {
+     "tags": "small black data tablet, cracked screen, green text glow",
+     "asset": "itm_data_chip"
+    },
+    "desc": "Find all 5 Crew Logs to learn what happened on Kestrel. They are hidden across every deck.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "scrap",
+    "name": "Scrap",
+    "kind": "currency",
+    "look": {
+     "tags": "small pile of bent metal bits, gears and bolts, dull silver and brass",
+     "asset": "itm_gear_token"
+    },
+    "desc": "Currency. Spend it at Bolt's Workshop in Docking Ring on Med Gel and Hull Plates.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "med_gel",
+    "name": "Med Gel",
+    "kind": "heal",
+    "look": {
+     "tags": "small pouch of glowing green gel, squeezable tube, white cap",
+     "asset": "itm_green_apple"
+    },
+    "desc": "Restores your health. Buy it from Bolt for Scrap, and use it between fights.",
+    "ref": "",
+    "n": 35
+   },
+   {
+    "id": "hull_plate",
+    "name": "Hull Plate",
+    "kind": "upgrade",
+    "look": {
+     "tags": "curved steel armour plate, orange stripes, four bolts",
+     "asset": "itm_leather_armour"
+    },
+    "desc": "Adds permanent extra max health. Some are hidden behind ability gates; Bolt also sells one.",
+    "ref": "hull_plate_up",
+    "n": 0
+   },
+   {
+    "id": "cutter_overcharge",
+    "name": "Cutter Overcharge",
+    "kind": "weapon",
+    "look": {
+     "tags": "upgraded plasma cutter, bigger blue coil, bright cyan core, black grip",
+     "asset": "itm_coil_module"
+    },
+    "desc": "A stronger charged shot for the Plasma Cutter. Dr. Hale gives it to you if you agree to save a Hive sample.",
+    "ref": "cutter_overcharge",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "hull_plate_up",
+    "name": "Hull Plate",
+    "desc": "Increases your maximum health.",
+    "stat": "max_hp",
+    "amount": 25,
+    "maxStacks": 4
+   },
+   {
+    "id": "cutter_tuning",
+    "name": "Cutter Tuning",
+    "desc": "Your shots hit harder.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "thruster_coolant",
+    "name": "Thruster Coolant",
+    "desc": "You can dash again sooner.",
+    "stat": "dash_cooldown",
+    "amount": 20,
+    "maxStacks": 3
+   },
+   {
+    "id": "armor_lining",
+    "name": "Armor Lining",
+    "desc": "You take less damage.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "airlock_checkpoint",
+    "type": "checkpoint",
+    "name": "Airlock Checkpoint",
+    "look": {
+     "tags": "glowing blue console beacon on a steel post, airlock door behind",
+     "asset": "obj_checkpoint_tech"
+    },
+    "region": "docking_ring",
+    "at": "airlock_bay",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "docking_sign",
+    "type": "sign",
+    "name": "Docking Ring Sign",
+    "look": {
+     "tags": "scratched metal wall sign, yellow arrows, faded orange letters",
+     "asset": "prop_space_station_sector_sign"
+    },
+    "region": "docking_ring",
+    "at": "command_deck",
+    "item": "",
+    "flag": "",
+    "text": "East: Hydroponics Deck. Blue doors need the Blue Access Card. Tall shafts need Magnet Boots.",
+    "hidden": false
+   },
+   {
+    "id": "hydro_power_switch",
+    "type": "switch",
+    "name": "Hydroponics Power Switch",
+    "look": {
+     "tags": "heavy red lever on a grey wall panel, dead green light",
+     "asset": "obj_switch_tech"
+    },
+    "region": "hydroponics_deck",
+    "at": "grow_tanks",
+    "item": "",
+    "flag": "hydro_power_on",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hydro_laser_gate",
+    "type": "laser_gate",
+    "name": "Hydroponics Laser Gate",
+    "look": {
+     "tags": "thin red laser beams across a corridor between steel posts",
+     "asset": "obj_laser_gate_tech"
+    },
+    "region": "hydroponics_deck",
+    "at": "wardens_nest",
+    "gate": {
+     "kind": "flag",
+     "ref": "hydro_power_on",
+     "n": 1
+    },
+    "item": "",
+    "flag": "hydro_power_on",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "boots_chest",
+    "type": "chest",
+    "name": "Magnet Boots Chest",
+    "look": {
+     "tags": "grey steel locker with vines, glowing magnetic blue boots inside",
+     "asset": "obj_chest_tech"
+    },
+    "region": "hydroponics_deck",
+    "at": "wardens_nest",
+    "gate": {
+     "kind": "boss",
+     "ref": "vine_warden",
+     "n": 1
+    },
+    "item": "magnet_boots",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "blue_card_chest",
+    "type": "chest",
+    "name": "Blue Card Chest",
+    "look": {
+     "tags": "small steel crate with blue stripe, rounded lid",
+     "asset": "obj_chest_tech"
+    },
+    "region": "hydroponics_deck",
+    "at": "grow_tanks",
+    "item": "blue_access_card",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "blue_door",
+    "type": "door",
+    "name": "Blue Door",
+    "look": {
+     "tags": "heavy sliding steel door with a glowing blue lock panel",
+     "asset": "obj_door_tech"
+    },
+    "region": "docking_ring",
+    "at": "command_deck",
+    "gate": {
+     "kind": "key",
+     "ref": "blue_access_card",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bolt_hull_plate",
+    "type": "chest",
+    "name": "Hull Plate Alcove",
+    "look": {
+     "tags": "high wall alcove with a steel armour plate on a pedestal",
+     "asset": "obj_chest_tech"
+    },
+    "region": "docking_ring",
+    "at": "command_deck",
+    "gate": {
+     "kind": "ability",
+     "ref": "double_jump",
+     "n": 1
+    },
+    "item": "hull_plate",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "jetpack_chest",
+    "type": "chest",
+    "name": "Jetpack Locker",
+    "look": {
+     "tags": "tall grey locker with a worn orange jetpack inside",
+     "asset": "obj_chest_tech"
+    },
+    "region": "cargo_shaft",
+    "at": "jetpack_locker",
+    "item": "jetpack",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cargo_checkpoint",
+    "type": "checkpoint",
+    "name": "Crane Checkpoint",
+    "look": {
+     "tags": "blue beacon bolted to a crane girder",
+     "asset": "obj_checkpoint_tech"
+    },
+    "region": "cargo_shaft",
+    "at": "crane_platform",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fins_chest",
+    "type": "chest",
+    "name": "Jetpack Fins Case",
+    "look": {
+     "tags": "white sealed case with two blue glowing wing fins",
+     "asset": "obj_chest_tech"
+    },
+    "region": "research_lab",
+    "at": "specimen_vault",
+    "gate": {
+     "kind": "ability",
+     "ref": "double_jump",
+     "n": 1
+    },
+    "item": "jetpack_fins",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "red_card_chest",
+    "type": "chest",
+    "name": "Red Card Chest",
+    "look": {
+     "tags": "white lab safe with a red stripe and cracked glass front",
+     "asset": "obj_chest_tech"
+    },
+    "region": "research_lab",
+    "at": "hales_office",
+    "item": "red_access_card",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "reactor_door",
+    "type": "door",
+    "name": "Reactor Core Door",
+    "look": {
+     "tags": "massive round steel hatch with a red lock panel and warning stripes",
+     "asset": "obj_door_tech"
+    },
+    "region": "research_lab",
+    "at": "specimen_vault",
+    "gate": {
+     "kind": "key",
+     "ref": "red_access_card",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "core_portal",
+    "type": "portal",
+    "name": "Core Hatch",
+    "look": {
+     "tags": "round hatch glowing red, steam leaking from the edges",
+     "asset": "obj_portal_tech"
+    },
+    "region": "research_lab",
+    "at": "specimen_vault",
+    "gate": {
+     "kind": "flag",
+     "ref": "core_open",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "reactor_core",
+    "hidden": false
+   },
+   {
+    "id": "core_checkpoint",
+    "type": "checkpoint",
+    "name": "Core Bridge Checkpoint",
+    "look": {
+     "tags": "blue beacon on a metal rail before a glowing gap",
+     "asset": "obj_checkpoint_tech"
+    },
+    "region": "reactor_core",
+    "at": "core_bridge",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "docking_ring",
+    "name": "Docking Ring",
+    "biome": "space_station",
+    "layout": "side_hub",
+    "size": "L",
+    "difficulty": 2,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "airlock_bay"
+     },
+     {
+      "beat": "npc",
+      "ref": "chief_ida_mosk"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "hull_plate"
+     },
+     {
+      "beat": "shop",
+      "ref": "bolt"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "blue_access_card"
+     },
+     {
+      "beat": "landmark",
+      "ref": "command_deck"
+     },
+     {
+      "beat": "treasure",
+      "ref": "crew_log"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "crawler",
+      "weight": 4
+     },
+     {
+      "enemy": "drifter",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "airlock_bay",
+      "name": "Airlock Bay",
+      "tags": "wide metal airlock, yellow hazard stripes, dim red lamps, docked grey shuttle"
+     },
+     {
+      "id": "bolts_workshop",
+      "name": "Bolt's Workshop",
+      "tags": "cluttered repair nook, workbench, hanging tools, small friendly glowing robot"
+     },
+     {
+      "id": "command_deck",
+      "name": "Command Deck",
+      "tags": "dark control room, silent consoles, cracked viewport showing stars"
+     }
+    ],
+    "connections": [
+     {
+      "to": "hydroponics_deck"
+     },
+     {
+      "to": "cargo_shaft",
+      "gate": {
+       "kind": "key",
+       "ref": "blue_access_card",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Docking Ring: talk to Chief Ida Mosk at the Command Deck. Crawlers patrol here."
+   },
+   {
+    "id": "hydroponics_deck",
+    "name": "Hydroponics Deck",
+    "biome": "alien",
+    "layout": "side_hub",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "haunted_violet",
+    "lighting": "dark",
+    "weather": "spores",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "grow_tanks"
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "crew_log"
+     },
+     {
+      "beat": "landmark",
+      "ref": "wardens_nest"
+     },
+     {
+      "beat": "treasure",
+      "ref": "crew_log"
+     },
+     {
+      "beat": "boss",
+      "ref": "vine_warden"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "lurker",
+      "weight": 3
+     },
+     {
+      "enemy": "spore_pod",
+      "weight": 1.5
+     },
+     {
+      "enemy": "crawler",
+      "weight": 2
+     },
+     {
+      "enemy": "drifter",
+      "weight": 2
+     }
+    ],
+    "boss": "vine_warden",
+    "landmarks": [
+     {
+      "id": "grow_tanks",
+      "name": "Grow Tanks",
+      "tags": "tall glass tanks, glowing green overgrowth, tangled vines, cracked panels"
+     },
+     {
+      "id": "wardens_nest",
+      "name": "Warden's Nest",
+      "tags": "huge knot of vines, pale pods, bioluminescent teal glow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "docking_ring"
+     }
+    ],
+    "intro": "Hydroponics Deck"
+   },
+   {
+    "id": "cargo_shaft",
+    "name": "Cargo Shaft",
+    "biome": "factory",
+    "layout": "side_vertical",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "rust_works",
+    "lighting": "dark",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "wall_jump"
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "crane_platform"
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "hull_plate"
+     },
+     {
+      "beat": "landmark",
+      "ref": "jetpack_locker"
+     },
+     {
+      "beat": "treasure",
+      "ref": "jetpack"
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "treasure",
+      "ref": "crew_log"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "guard_turret",
+      "weight": 3
+     },
+     {
+      "enemy": "lurker",
+      "weight": 2
+     },
+     {
+      "enemy": "drifter",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "crane_platform",
+      "name": "Crane Platform",
+      "tags": "rusty crane arm, hanging cargo crates, steel catwalk, orange warning lights"
+     },
+     {
+      "id": "jetpack_locker",
+      "name": "Jetpack Locker",
+      "tags": "grey metal locker, open door, jetpack with blue thrusters"
+     }
+    ],
+    "connections": [
+     {
+      "to": "docking_ring"
+     },
+     {
+      "to": "research_lab",
+      "gate": {
+       "kind": "ability",
+       "ref": "double_jump",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Cargo Shaft: Guard Turrets fire as you climb. Find the Jetpack at the top."
+   },
+   {
+    "id": "research_lab",
+    "name": "Research Lab",
+    "biome": "lab",
+    "layout": "side_hub",
+    "size": "M",
+    "difficulty": 7,
+    "palette": "clean_lab",
+    "lighting": "dark",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "specimen_vault"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "dr_hale"
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "hull_plate"
+     },
+     {
+      "beat": "landmark",
+      "ref": "hales_office"
+     },
+     {
+      "beat": "treasure",
+      "ref": "red_access_card"
+     },
+     {
+      "beat": "treasure",
+      "ref": "crew_log"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "husk",
+      "weight": 2
+     },
+     {
+      "enemy": "shellback",
+      "weight": 3
+     },
+     {
+      "enemy": "lurker",
+      "weight": 2
+     },
+     {
+      "enemy": "guard_turret",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "specimen_vault",
+      "name": "Specimen Vault",
+      "tags": "rows of broken glass tubes, cold teal light, leaking mist"
+     },
+     {
+      "id": "hales_office",
+      "name": "Hale's Office",
+      "tags": "cluttered desk, glowing monitors, scattered notes, sample jar"
+     }
+    ],
+    "connections": [
+     {
+      "to": "cargo_shaft"
+     },
+     {
+      "to": "reactor_core",
+      "gate": {
+       "kind": "key",
+       "ref": "red_access_card",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Research Lab: Dr. Hale has the Red Access Card. Watch for Husks and Shellbacks."
+   },
+   {
+    "id": "reactor_core",
+    "name": "Reactor Core",
+    "biome": "space_station",
+    "layout": "side_arena",
+    "size": "M",
+    "difficulty": 8,
+    "palette": "lava_core",
+    "lighting": "eerie",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "core_bridge"
+     },
+     {
+      "beat": "treasure",
+      "ref": "jetpack_fins"
+     },
+     {
+      "beat": "teach",
+      "ref": "glide"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "hive_chamber"
+     },
+     {
+      "beat": "boss",
+      "ref": "hive_heart"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "blinker",
+      "weight": 3
+     },
+     {
+      "enemy": "shellback",
+      "weight": 2
+     },
+     {
+      "enemy": "husk",
+      "weight": 1.5
+     },
+     {
+      "enemy": "drifter",
+      "weight": 2
+     }
+    ],
+    "boss": "hive_heart",
+    "landmarks": [
+     {
+      "id": "core_bridge",
+      "name": "Core Bridge",
+      "tags": "narrow steel bridge over glowing blue reactor gap, railings, sparks"
+     },
+     {
+      "id": "hive_chamber",
+      "name": "Hive Chamber",
+      "tags": "round chamber, pulsing violet hive mass wrapped around reactor"
+     }
+    ],
+    "connections": [
+     {
+      "to": "research_lab"
+     }
+    ],
+    "intro": "Reactor Core: the Hive Heart is here. Blinkers teleport next to you."
+   }
+  ],
+  "start": "docking_ring",
+  "quests": [
+   {
+    "id": "silence_of_kestrel",
+    "title": "Destroy the Hive Heart",
+    "desc": "Station Kestrel went silent and the Hive Heart in the Reactor Core is the cause.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Chief Ida Mosk in the Docking Ring",
+      "objective": {
+       "type": "talk",
+       "ref": "chief_ida_mosk",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Vine Warden in the Hydroponics Deck",
+      "objective": {
+       "type": "defeat",
+       "ref": "vine_warden",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Jetpack in the Cargo Shaft",
+      "objective": {
+       "type": "collect",
+       "ref": "jetpack",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Red Access Card in the Research Lab",
+      "objective": {
+       "type": "collect",
+       "ref": "red_access_card",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "set_flag",
+        "ref": "core_open",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The Core Hatch is open. Go to the Reactor Core."
+       }
+      ]
+     },
+     {
+      "text": "Reach the Core Bridge in the Reactor Core",
+      "objective": {
+       "type": "reach",
+       "ref": "core_bridge",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Hive Heart in the Hive Chamber",
+      "objective": {
+       "type": "defeat",
+       "ref": "hive_heart",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Hive Heart is silent. Station Kestrel is safe."
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "crew_logs",
+    "title": "Find the Crew Logs",
+    "desc": "The logs explain what happened on Station Kestrel.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Collect 5 Crew Logs across Station Kestrel",
+      "objective": {
+       "type": "collect",
+       "ref": "crew_log",
+       "to": "",
+       "n": 5
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "hull_plate",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "chief_ida_mosk_talk",
+    "starts": [
+     {
+      "node": "ida_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "silence_of_kestrel",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "ida_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "silence_of_kestrel",
+        "op": "active",
+        "n": 0
+       },
+       {
+        "test": "flag",
+        "ref": "met_ida",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "ida_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "ida_first",
+      "who": "chief_ida_mosk",
+      "text": "Engineer, defeat the Vine Warden on the Hydroponics Deck. It guards the Magnet Boots you need to climb. Switch the deck power on there.",
+      "emote": "neutral",
+      "next": "ida_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_ida",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "ida_two",
+      "who": "chief_ida_mosk",
+      "text": "Power wakes the Hive, so be ready to fight. After that, go on to the Reactor Core and shut down the Hive Heart. I should have stayed with the crew.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ida_repeat",
+      "who": "chief_ida_mosk",
+      "text": "Engineer, the step is the same: defeat the Vine Warden on the Hydroponics Deck. Take the Magnet Boots from it. Then keep moving toward the Reactor Core.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ida_done",
+      "who": "chief_ida_mosk",
+      "text": "The Hive Heart is gone. Well done, Engineer. Station Kestrel is quiet again, and I can finally call home.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "bolt_talk",
+    "starts": [
+     {
+      "node": "bolt_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_bolt",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "bolt_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "bolt_first",
+      "who": "bolt",
+      "text": "Welcome to Bolt's Workshop, Boss! Med Gel heals you. A Hull Plate gives you more max health for good. Pay in Scrap!",
+      "emote": "happy",
+      "next": "bolt_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_bolt",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "bolt_two",
+      "who": "bolt",
+      "text": "Collect Scrap from fallen creatures and crates, then come back. Business is slow today, but I know it will pick up!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "bolt_repeat",
+      "who": "bolt",
+      "text": "Back again, Boss! Med Gel heals you, and a Hull Plate adds max health. Pay in Scrap. Chief Ida Mosk has your next job: the Vine Warden.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "dr_hale_talk",
+    "starts": [
+     {
+      "node": "hale_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "hale_choice_made",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "hale_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hale_first",
+      "who": "dr_hale",
+      "text": "Engineer, head on to the Reactor Core next. You need the Red Access Card from Hale's Office to get through. I brought the Hive aboard. It was my mistake.",
+      "emote": "worried",
+      "next": "hale_two",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hale_two",
+      "who": "dr_hale",
+      "text": "Husks slam the floor with shockwaves. Jump over them with the Jetpack, then shoot. Please, save a Hive sample before you destroy the Heart.",
+      "emote": "worried",
+      "next": "hale_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hale_choice",
+      "who": "dr_hale",
+      "text": "Will you save a sample for my research?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Agree to save the Hive sample",
+        "next": "hale_yes",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_save_sample",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "hale_choice_made",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "cutter_overcharge",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Refuse to save the Hive sample",
+        "next": "hale_no",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_destroy_sample",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "hale_choice_made",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "hale_yes",
+      "who": "dr_hale",
+      "text": "Thank you, Engineer. Take the Cutter Overcharge. Hold fire to charge a strong shot. Use it on the Hive Heart.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hale_no",
+      "who": "dr_hale",
+      "text": "I understand. Without the Hive's pull, the Hive Heart can no longer summon helpers. Find the Red Access Card in Hale's Office and go on.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hale_after",
+      "who": "dr_hale",
+      "text": "Engineer, the Red Access Card opens the Reactor Core door. Beware the Husks: jump their shockwaves and shoot. Good luck.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "hydro_power_on_rule",
+    "on": "flag_set",
+    "ref": "hydro_power_on",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_lighting",
+      "ref": "interior",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "spawn_enemy",
+      "ref": "lurker",
+      "n": 2,
+      "at": "grow_tanks",
+      "text": ""
+     },
+     {
+      "do": "spawn_enemy",
+      "ref": "lurker",
+      "n": 1,
+      "at": "wardens_nest",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Power is on. The Hive wakes. Lurkers attack."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "warden_enrage_rule",
+    "on": "boss_phase",
+    "ref": "vine_warden",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Vine Warden is enraged. Keep dashing."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "hive_shield_rule",
+    "on": "boss_phase",
+    "ref": "hive_heart",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Hive Heart is shielded. Dodge the lasers and wait."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "hive_enter_core_rule",
+    "on": "enter_region",
+    "ref": "reactor_core",
+    "n": 0,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_refuse",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Hive Heart cannot call minions. Fight it head on."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "hive_defeated_rule",
+    "on": "boss_defeated",
+    "ref": "hive_heart",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "triumphant",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Hive Heart is destroyed. Station Kestrel is safe."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "scrap",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "silence_of_kestrel",
+   "n": 0,
+   "text": "You defeated the Hive Heart in Reactor Core and silenced Station Kestrel. Chief Ida Mosk can finally rest."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Hive Heart overwhelmed you in Reactor Core. Dash out of its spiral attacks, and use Med Gel when your health runs low."
+  },
+  "text": {
+   "goal": "Defeat the Hive Heart in Reactor Core and shut down Station Kestrel's reactor.",
+   "intro": [
+    "Defeat the Hive Heart in Reactor Core to stop the Hive.",
+    "First, talk to Chief Ida Mosk at the Command Deck in Docking Ring.",
+    "Station Kestrel has gone silent, and the Hive is growing through its decks."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Hollow Orbit",
+   "tagline": "Explore a dark, dead space station, cut through monsters, and destroy the Hive Heart.",
+   "tone": "Tense sci-fi horror: cold metal, flickering lights, something breathing in the vents. No gore.",
+   "minutes": 25,
+   "difficulty": "standard",
+   "fantasy": "You are the lone engineer who walks into the dark station, fixes it deck by deck, and fights back.",
+   "loop": "Light your torch, shoot creatures from range, and find gear that opens doors you passed earlier. Each deck you power up feels won back.",
+   "twist": "Turning a deck's power back on lights it up and opens doors, but it also wakes the Hive, which attacks.",
+   "twistMechanics": "Each deck starts with dark lighting; a Power Switch sets a flag that sets lighting to interior, opens laser_gates, and spawns lurkers at landmarks.",
+   "player": {
+    "name": "Ren Vasko",
+    "concept": "A tired station engineer sent alone to find out why Station Kestrel stopped answering.",
+    "lookTags": "human engineer, bulky orange work suit, cracked helmet visor, shoulder torch, glowing blue plasma cutter",
+    "startAbilities": [
+     "dash",
+     "light"
+    ],
+    "laterAbilities": [
+     "wall_jump",
+     "double_jump",
+     "glide"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Plasma Cutter",
+     "kind": "ranged_shot",
+     "role": "primary"
+    },
+    {
+     "name": "Cutter Overcharge",
+     "kind": "ranged_charge",
+     "role": "found later"
+    }
+   ],
+   "items": [
+    {
+     "name": "Magnet Boots",
+     "kind": "ability",
+     "purpose": "Grants wall_jump to climb metal shafts"
+    },
+    {
+     "name": "Jetpack",
+     "kind": "ability",
+     "purpose": "Grants double_jump to reach high ledges"
+    },
+    {
+     "name": "Jetpack Fins",
+     "kind": "ability",
+     "purpose": "Grants glide over long reactor gaps"
+    },
+    {
+     "name": "Blue Access Card",
+     "kind": "key",
+     "purpose": "Opens blue doors to the Cargo Shaft"
+    },
+    {
+     "name": "Red Access Card",
+     "kind": "key",
+     "purpose": "Opens the Reactor Core door"
+    },
+    {
+     "name": "Crew Log",
+     "kind": "collectible",
+     "purpose": "Eight logs tell what happened on Kestrel"
+    },
+    {
+     "name": "Scrap",
+     "kind": "currency",
+     "purpose": "Spend at Bolt's shop"
+    },
+    {
+     "name": "Med Gel",
+     "kind": "heal",
+     "purpose": "Restores health"
+    },
+    {
+     "name": "Hull Plate",
+     "kind": "upgrade",
+     "purpose": "Permanent extra max health"
+    }
+   ],
+   "cast": [
+    {
+     "name": "Chief Ida Mosk",
+     "role": "mentor",
+     "concept": "Calm station chief hiding in the Docking Ring; asks you to reach the Reactor Core and shut it down.",
+     "region": "Docking Ring"
+    },
+    {
+     "name": "Bolt",
+     "role": "shopkeeper",
+     "concept": "Cheerful repair robot that sells Med Gel and Hull Plates for Scrap; it never noticed everyone left.",
+     "region": "Docking Ring"
+    },
+    {
+     "name": "Dr. Hale",
+     "role": "mystery",
+     "concept": "Nervous scientist trapped in the lab; she brought the Hive aboard and wants to keep a sample.",
+     "region": "Research Lab"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Docking Ring",
+     "biome": "space_station",
+     "layout": "side_hub",
+     "difficulty": 2,
+     "purpose": "Teaches shooting, dash and torchlight; high shafts and blue doors show paths for later.",
+     "gateIn": "",
+     "landmarks": [
+      "Airlock Bay",
+      "Bolt's Workshop",
+      "Command Deck"
+     ]
+    },
+    {
+     "name": "Hydroponics Deck",
+     "biome": "alien",
+     "layout": "side_hub",
+     "difficulty": 4,
+     "purpose": "Tests aiming at hidden lurkers in glowing overgrowth; beat the Vine Warden for the Magnet Boots.",
+     "gateIn": "",
+     "landmarks": [
+      "Grow Tanks",
+      "Warden's Nest"
+     ]
+    },
+    {
+     "name": "Cargo Shaft",
+     "biome": "factory",
+     "layout": "side_vertical",
+     "difficulty": 5,
+     "purpose": "A wall-jump climb past turrets and crushers; the Jetpack waits at the top.",
+     "gateIn": "Blue Access Card and Magnet Boots",
+     "landmarks": [
+      "Crane Platform",
+      "Jetpack Locker"
+     ]
+    },
+    {
+     "name": "Research Lab",
+     "biome": "lab",
+     "layout": "side_hub",
+     "difficulty": 7,
+     "purpose": "Mixes every move against brutes and shielded husks; meet Dr. Hale and find the Red Access Card.",
+     "gateIn": "Jetpack",
+     "landmarks": [
+      "Specimen Vault",
+      "Hale's Office"
+     ]
+    },
+    {
+     "name": "Reactor Core",
+     "biome": "space_station",
+     "layout": "side_arena",
+     "difficulty": 8,
+     "purpose": "A quiet rest, a glide over the core gap, then the Hive Heart fight.",
+     "gateIn": "Red Access Card",
+     "landmarks": [
+      "Core Bridge",
+      "Hive Chamber"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Crawler",
+     "archetype": "walker",
+     "concept": "Pale shell creature patrolling corridors; teaches you to shoot before it reaches you.",
+     "region": "Docking Ring"
+    },
+    {
+     "name": "Drifter",
+     "archetype": "flyer",
+     "concept": "Floating jelly-like spore that swoops at you over gaps.",
+     "region": "Docking Ring"
+    },
+    {
+     "name": "Lurker",
+     "archetype": "ambusher",
+     "concept": "Hides in dark vents, lunges when you pass, then hides again.",
+     "region": "Hydroponics Deck"
+    },
+    {
+     "name": "Spore Pod",
+     "archetype": "spawner",
+     "concept": "Pulsing nest that keeps releasing Drifters until you burn it down.",
+     "region": "Hydroponics Deck"
+    },
+    {
+     "name": "Guard Turret",
+     "archetype": "turret",
+     "concept": "Broken security turret firing bursts across climbs; time your jumps between shots.",
+     "region": "Cargo Shaft"
+    },
+    {
+     "name": "Husk",
+     "archetype": "brute",
+     "concept": "Huge armoured mass that slams the floor with shockwaves; jump them with the Jetpack.",
+     "region": "Research Lab"
+    },
+    {
+     "name": "Shellback",
+     "archetype": "shielded",
+     "concept": "Hard front plate blocks shots; jump over and shoot its back.",
+     "region": "Research Lab"
+    },
+    {
+     "name": "Blinker",
+     "archetype": "teleporter",
+     "concept": "Flickering shape that blinks beside you, strikes, and vanishes.",
+     "region": "Reactor Core"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Vine Warden",
+     "title": "Guard of the Grow Tanks",
+     "concept": "Overgrown hive beast guarding the Magnet Boots; tests dashing through charges and aiming at range.",
+     "phases": [
+      "charge, fan, summon",
+      "enrage, leap, aimed_burst"
+     ],
+     "region": "Hydroponics Deck"
+    },
+    {
+     "name": "Hive Heart",
+     "title": "Keeper of the Silent Core",
+     "concept": "The Hive wrapped around the reactor; its attacks are dodged with dash, wall jump, double jump and glide.",
+     "phases": [
+      "spiral, aimed_burst, summon",
+      "shield_phase, laser_sweep, wall",
+      "enrage, spikes, rain"
+     ],
+     "region": "Reactor Core"
+    }
+   ],
+   "progression": "Magnet Boots open shafts, Jetpack opens high ledges, Fins open the core gap; access cards open old doors; Hull Plates hide behind ability gates.",
+   "beats": [
+    "Ren docks at silent Station Kestrel and finds Chief Ida Mosk hiding.",
+    "Power returns to Hydroponics; the Hive wakes and attacks.",
+    "Ren beats the Vine Warden and takes the Magnet Boots.",
+    "Dr. Hale admits she brought the Hive aboard.",
+    "Ren crosses the Core Bridge and destroys the Hive Heart."
+   ],
+   "choice": "Dr. Hale asks you to save a Hive sample. Agree: she gives the Cutter Overcharge. Refuse: the Hive Heart loses its summon attack.",
+   "checklist": [
+    {
+     "text": "You carry a torch that lights up the dark decks.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "text": "You fight from range with the Plasma Cutter.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "text": "The Magnet Boots let you wall jump up metal shafts.",
+     "check": "has_ability",
+     "ref": "wall_jump",
+     "n": 0
+    },
+    {
+     "text": "The Jetpack gives you a double jump to reach high ledges.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "text": "Blue and Red Access Cards open old locked doors.",
+     "check": "has_item_kind",
+     "ref": "key",
+     "n": 0
+    },
+    {
+     "text": "You destroy the Hive Heart in the Reactor Core across three phases.",
+     "check": "boss_min_phases",
+     "ref": "Hive Heart",
+     "n": 3
+    },
+    {
+     "text": "The station is one connected world where new gear opens paths you saw earlier.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Turning the power on wakes the Hive",
+    "Find all 8 Crew Logs to learn what happened",
+    "Bolt the robot still sells Med Gel for Scrap"
+   ],
+   "titleCard": "A lone engineer in an orange suit stands on a dark catwalk, shoulder torch cutting a cold beam toward a pulsing violet hive wrapped around a giant reactor, blue plasma cutter glowing, fog and silhouettes of vents above."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Ren Vasko",
+    "lookTags": "human engineer, bulky orange work suit, cracked helmet visor, shoulder torch, glowing blue plasma cutter",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "dash",
+     "light"
+    ],
+    "primary": "plasma_cutter",
+    "secondary": "cutter_overcharge",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "plasma_cutter",
+     "name": "Plasma Cutter",
+     "kind": "ranged_shot",
+     "damage": 2,
+     "speed": 4,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "handheld blue plasma cutter, glowing cyan bolts, orange grip"
+    },
+    {
+     "id": "cutter_overcharge",
+     "name": "Cutter Overcharge",
+     "kind": "ranged_charge",
+     "damage": 4,
+     "speed": 2,
+     "range": 4,
+     "knockback": 3,
+     "element": "electric",
+     "count": 1,
+     "spread": 0,
+     "pierce": 2,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "large charged cyan plasma blast, bright white core, crackling edge"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "crawler",
+     "name": "Crawler",
+     "archetype": "walker",
+     "lookTags": "pale segmented shell creature, low and wide, six small legs, grey-white carapace",
+     "toughness": 1,
+     "speed": 2,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "scrap",
+       "chance": 0.4
+      },
+      {
+       "item": "med_gel",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "drifter",
+     "name": "Drifter",
+     "archetype": "flyer",
+     "lookTags": "floating translucent jelly spore, soft violet glow, trailing thin tendrils",
+     "toughness": 1,
+     "speed": 2,
+     "power": 1,
+     "aggression": 2,
+     "element": "poison",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "scrap",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "lurker",
+     "name": "Lurker",
+     "archetype": "ambusher",
+     "lookTags": "dark lanky vent creature, long limbs, pale glowing eyes, metal-grey skin",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "scrap",
+       "chance": 0.5
+      },
+      {
+       "item": "med_gel",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "spore_pod",
+     "name": "Spore Pod",
+     "archetype": "spawner",
+     "lookTags": "pulsing green-violet bulb nest, fleshless plant pod, glowing spots, stuck to wall",
+     "toughness": 2,
+     "speed": 1,
+     "power": 1,
+     "aggression": 2,
+     "element": "poison",
+     "flying": false,
+     "minion": "drifter",
+     "drops": [
+      {
+       "item": "scrap",
+       "chance": 0.7
+      },
+      {
+       "item": "med_gel",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "guard_turret",
+     "name": "Guard Turret",
+     "archetype": "turret",
+     "lookTags": "damaged wall turret, grey metal dome, red lens, sparking wires",
+     "toughness": 2,
+     "speed": 1,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "scrap",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "husk",
+     "name": "Husk",
+     "archetype": "brute",
+     "lookTags": "huge hunched armoured mass, dark plated body, thick fists, dim orange cracks",
+     "toughness": 4,
+     "speed": 1,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "scrap",
+       "chance": 0.8
+      },
+      {
+       "item": "med_gel",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "shellback",
+     "name": "Shellback",
+     "archetype": "shielded",
+     "lookTags": "crouched creature with large steel front plate, pale legs, small glowing eyes",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "scrap",
+       "chance": 0.6
+      },
+      {
+       "item": "med_gel",
+       "chance": 0.25
+      }
+     ]
+    },
+    {
+     "id": "blinker",
+     "name": "Blinker",
+     "archetype": "teleporter",
+     "lookTags": "flickering thin dark shape, static outline, cold white eyes, trailing glitch light",
+     "toughness": 3,
+     "speed": 4,
+     "power": 4,
+     "aggression": 4,
+     "element": "arcane",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "scrap",
+       "chance": 0.6
+      },
+      {
+       "item": "med_gel",
+       "chance": 0.4
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "vine_warden",
+     "name": "Vine Warden",
+     "title": "Guard of the Grow Tanks",
+     "lookTags": "giant overgrown plant beast, thick green vines, glowing violet bulbs, metal pipes in its body",
+     "toughness": 2,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 1.6
+    },
+    {
+     "id": "hive_heart",
+     "name": "Hive Heart",
+     "title": "Keeper of the Silent Core",
+     "lookTags": "huge pulsing violet orb wrapped in cables and vines, bright glowing core, floating at reactor",
+     "toughness": 2,
+     "movement": "hover",
+     "flying": true,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "chief_ida_mosk",
+     "name": "Chief Ida Mosk",
+     "role": "mentor",
+     "lookTags": "older woman, short grey hair, dark blue station uniform, torn sleeve, handheld radio, tired eyes",
+     "personality": "Calm, steady and practical. Hides her fear behind clear orders. Feels guilty for leaving the crew.",
+     "voice": "Short, clear orders. Speaks like a radio operator. Calls the player 'Engineer'.",
+     "wants": "Wants Ren to reach the Reactor Core and shut the Hive Heart down.",
+     "region": "docking_ring",
+     "at": "command_deck",
+     "shop": []
+    },
+    {
+     "id": "bolt",
+     "name": "Bolt",
+     "role": "shopkeeper",
+     "lookTags": "small round repair robot, dented yellow shell, one blinking green eye, tiny wheels, tool arm",
+     "personality": "Cheerful and loyal. Has not noticed that the crew left. Treats every visitor as a customer.",
+     "voice": "Bouncy and upbeat. Says prices out loud. Calls the player 'Boss'.",
+     "wants": "Wants to keep the workshop running and sell Scrap-priced gear to anyone who visits.",
+     "region": "docking_ring",
+     "at": "bolts_workshop",
+     "shop": [
+      {
+       "item": "med_gel",
+       "price": 15
+      },
+      {
+       "item": "hull_plate",
+       "price": 60
+      }
+     ]
+    },
+    {
+     "id": "dr_hale",
+     "name": "Dr. Hale",
+     "role": "mystery",
+     "lookTags": "thin woman, white lab coat, messy dark hair, cracked glasses, glowing sample jar in hand",
+     "personality": "Nervous and clever. Ashamed that she brought the Hive aboard, but still wants to protect her research.",
+     "voice": "Quick, anxious sentences. Explains things in plain words. Calls the player 'Engineer'.",
+     "wants": "Wants Ren to save a Hive sample before the Hive Heart is destroyed.",
+     "region": "research_lab",
+     "at": "hales_office",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "magnet_boots",
+     "name": "Magnet Boots",
+     "kind": "ability",
+     "lookTags": "pair of heavy grey boots, glowing blue magnet soles, metal straps",
+     "ref": "wall_jump",
+     "n": 0
+    },
+    {
+     "id": "jetpack",
+     "name": "Jetpack",
+     "kind": "ability",
+     "lookTags": "orange backpack with twin silver thrusters, small blue flame, hose pipes",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "jetpack_fins",
+     "name": "Jetpack Fins",
+     "kind": "ability",
+     "lookTags": "pair of folded silver wing fins, orange trim, clip-on frame",
+     "ref": "glide",
+     "n": 0
+    },
+    {
+     "id": "blue_access_card",
+     "name": "Blue Access Card",
+     "kind": "key",
+     "lookTags": "small rectangular keycard, glowing blue stripe, scuffed white plastic",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "red_access_card",
+     "name": "Red Access Card",
+     "kind": "key",
+     "lookTags": "small rectangular keycard, glowing red stripe, scuffed white plastic",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "crew_log",
+     "name": "Crew Log",
+     "kind": "collectible",
+     "lookTags": "small black data tablet, cracked screen, green text glow",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "scrap",
+     "name": "Scrap",
+     "kind": "currency",
+     "lookTags": "small pile of bent metal bits, gears and bolts, dull silver and brass",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "med_gel",
+     "name": "Med Gel",
+     "kind": "heal",
+     "lookTags": "small pouch of glowing green gel, squeezable tube, white cap",
+     "ref": "",
+     "n": 35
+    },
+    {
+     "id": "hull_plate",
+     "name": "Hull Plate",
+     "kind": "upgrade",
+     "lookTags": "curved steel armour plate, orange stripes, four bolts",
+     "ref": "hull_plate_up",
+     "n": 0
+    },
+    {
+     "id": "cutter_overcharge",
+     "name": "Cutter Overcharge",
+     "kind": "weapon",
+     "lookTags": "upgraded plasma cutter, bigger blue coil, bright cyan core, black grip",
+     "ref": "cutter_overcharge",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "hull_plate_up",
+     "name": "Hull Plate",
+     "desc": "Increases your maximum health.",
+     "stat": "max_hp",
+     "amount": 5,
+     "maxStacks": 4
+    },
+    {
+     "id": "cutter_tuning",
+     "name": "Cutter Tuning",
+     "desc": "Your shots hit harder.",
+     "stat": "damage",
+     "amount": 15,
+     "maxStacks": 3
+    },
+    {
+     "id": "thruster_coolant",
+     "name": "Thruster Coolant",
+     "desc": "You can dash again sooner.",
+     "stat": "dash_cooldown",
+     "amount": 20,
+     "maxStacks": 3
+    },
+    {
+     "id": "armor_lining",
+     "name": "Armor Lining",
+     "desc": "You take less damage.",
+     "stat": "armor",
+     "amount": 10,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "airlock_checkpoint",
+     "type": "checkpoint",
+     "name": "Airlock Checkpoint",
+     "lookTags": "glowing blue console beacon on a steel post, airlock door behind",
+     "region": "docking_ring",
+     "at": "airlock_bay",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "docking_sign",
+     "type": "sign",
+     "name": "Docking Ring Sign",
+     "lookTags": "scratched metal wall sign, yellow arrows, faded orange letters",
+     "region": "docking_ring",
+     "at": "command_deck",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Hydroponics Deck. Blue doors need the Blue Access Card. Tall shafts need Magnet Boots.",
+     "hidden": false
+    },
+    {
+     "id": "hydro_power_switch",
+     "type": "switch",
+     "name": "Hydroponics Power Switch",
+     "lookTags": "heavy red lever on a grey wall panel, dead green light",
+     "region": "hydroponics_deck",
+     "at": "grow_tanks",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "hydro_power_on",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "hydro_laser_gate",
+     "type": "laser_gate",
+     "name": "Hydroponics Laser Gate",
+     "lookTags": "thin red laser beams across a corridor between steel posts",
+     "region": "hydroponics_deck",
+     "at": "wardens_nest",
+     "gate": {
+      "kind": "flag",
+      "ref": "hydro_power_on",
+      "n": 1
+     },
+     "item": "",
+     "flag": "hydro_power_on",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "boots_chest",
+     "type": "chest",
+     "name": "Magnet Boots Chest",
+     "lookTags": "grey steel locker with vines, glowing magnetic blue boots inside",
+     "region": "hydroponics_deck",
+     "at": "wardens_nest",
+     "gate": {
+      "kind": "boss",
+      "ref": "vine_warden",
+      "n": 1
+     },
+     "item": "magnet_boots",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "blue_card_chest",
+     "type": "chest",
+     "name": "Blue Card Chest",
+     "lookTags": "small steel crate with blue stripe, rounded lid",
+     "region": "hydroponics_deck",
+     "at": "grow_tanks",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "blue_access_card",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "blue_door",
+     "type": "door",
+     "name": "Blue Door",
+     "lookTags": "heavy sliding steel door with a glowing blue lock panel",
+     "region": "docking_ring",
+     "at": "command_deck",
+     "gate": {
+      "kind": "key",
+      "ref": "blue_access_card",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "bolt_hull_plate",
+     "type": "chest",
+     "name": "Hull Plate Alcove",
+     "lookTags": "high wall alcove with a steel armour plate on a pedestal",
+     "region": "docking_ring",
+     "at": "command_deck",
+     "gate": {
+      "kind": "ability",
+      "ref": "double_jump",
+      "n": 1
+     },
+     "item": "hull_plate",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "jetpack_chest",
+     "type": "chest",
+     "name": "Jetpack Locker",
+     "lookTags": "tall grey locker with a worn orange jetpack inside",
+     "region": "cargo_shaft",
+     "at": "jetpack_locker",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "jetpack",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cargo_checkpoint",
+     "type": "checkpoint",
+     "name": "Crane Checkpoint",
+     "lookTags": "blue beacon bolted to a crane girder",
+     "region": "cargo_shaft",
+     "at": "crane_platform",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fins_chest",
+     "type": "chest",
+     "name": "Jetpack Fins Case",
+     "lookTags": "white sealed case with two blue glowing wing fins",
+     "region": "research_lab",
+     "at": "specimen_vault",
+     "gate": {
+      "kind": "ability",
+      "ref": "double_jump",
+      "n": 1
+     },
+     "item": "jetpack_fins",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "red_card_chest",
+     "type": "chest",
+     "name": "Red Card Chest",
+     "lookTags": "white lab safe with a red stripe and cracked glass front",
+     "region": "research_lab",
+     "at": "hales_office",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "red_access_card",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "reactor_door",
+     "type": "door",
+     "name": "Reactor Core Door",
+     "lookTags": "massive round steel hatch with a red lock panel and warning stripes",
+     "region": "research_lab",
+     "at": "specimen_vault",
+     "gate": {
+      "kind": "key",
+      "ref": "red_access_card",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "core_portal",
+     "type": "portal",
+     "name": "Core Hatch",
+     "lookTags": "round hatch glowing red, steam leaking from the edges",
+     "region": "research_lab",
+     "at": "specimen_vault",
+     "gate": {
+      "kind": "flag",
+      "ref": "core_open",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "reactor_core",
+     "hidden": false
+    },
+    {
+     "id": "core_checkpoint",
+     "type": "checkpoint",
+     "name": "Core Bridge Checkpoint",
+     "lookTags": "blue beacon on a metal rail before a glowing gap",
+     "region": "reactor_core",
+     "at": "core_bridge",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "docking_ring",
+     "name": "Docking Ring",
+     "biome": "space_station",
+     "layout": "side_hub",
+     "size": "L",
+     "difficulty": 2,
+     "lighting": "dark",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "airlock_bay"
+      },
+      {
+       "beat": "npc",
+       "ref": "chief_ida_mosk"
+      },
+      {
+       "beat": "teach",
+       "ref": "dash"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "hull_plate"
+      },
+      {
+       "beat": "shop",
+       "ref": "bolt"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "blue_access_card"
+      },
+      {
+       "beat": "landmark",
+       "ref": "command_deck"
+      },
+      {
+       "beat": "treasure",
+       "ref": "crew_log"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "airlock_bay",
+       "name": "Airlock Bay",
+       "tags": "wide metal airlock, yellow hazard stripes, dim red lamps, docked grey shuttle"
+      },
+      {
+       "id": "bolts_workshop",
+       "name": "Bolt's Workshop",
+       "tags": "cluttered repair nook, workbench, hanging tools, small friendly glowing robot"
+      },
+      {
+       "id": "command_deck",
+       "name": "Command Deck",
+       "tags": "dark control room, silent consoles, cracked viewport showing stars"
+      }
+     ],
+     "connections": [
+      {
+       "to": "hydroponics_deck",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "cargo_shaft",
+       "gate": {
+        "kind": "key",
+        "ref": "blue_access_card",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Chief Ida Mosk is hiding here. Crawlers patrol the halls."
+    },
+    {
+     "id": "hydroponics_deck",
+     "name": "Hydroponics Deck",
+     "biome": "alien",
+     "layout": "side_hub",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "dark",
+     "weather": "spores",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "grow_tanks"
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "crew_log"
+      },
+      {
+       "beat": "landmark",
+       "ref": "wardens_nest"
+      },
+      {
+       "beat": "treasure",
+       "ref": "crew_log"
+      },
+      {
+       "beat": "boss",
+       "ref": "vine_warden"
+      }
+     ],
+     "boss": "vine_warden",
+     "landmarks": [
+      {
+       "id": "grow_tanks",
+       "name": "Grow Tanks",
+       "tags": "tall glass tanks, glowing green overgrowth, tangled vines, cracked panels"
+      },
+      {
+       "id": "wardens_nest",
+       "name": "Warden's Nest",
+       "tags": "huge knot of vines, pale pods, bioluminescent teal glow"
+      }
+     ],
+     "connections": [
+      {
+       "to": "docking_ring",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Hydroponics Deck"
+    },
+    {
+     "id": "cargo_shaft",
+     "name": "Cargo Shaft",
+     "biome": "factory",
+     "layout": "side_vertical",
+     "size": "M",
+     "difficulty": 5,
+     "lighting": "dark",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "teach",
+       "ref": "wall_jump"
+      },
+      {
+       "beat": "vertical",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "crane_platform"
+      },
+      {
+       "beat": "vertical",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "hull_plate"
+      },
+      {
+       "beat": "landmark",
+       "ref": "jetpack_locker"
+      },
+      {
+       "beat": "treasure",
+       "ref": "jetpack"
+      },
+      {
+       "beat": "teach",
+       "ref": "double_jump"
+      },
+      {
+       "beat": "treasure",
+       "ref": "crew_log"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "crane_platform",
+       "name": "Crane Platform",
+       "tags": "rusty crane arm, hanging cargo crates, steel catwalk, orange warning lights"
+      },
+      {
+       "id": "jetpack_locker",
+       "name": "Jetpack Locker",
+       "tags": "grey metal locker, open door, jetpack with blue thrusters"
+      }
+     ],
+     "connections": [
+      {
+       "to": "docking_ring",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "research_lab",
+       "gate": {
+        "kind": "ability",
+        "ref": "double_jump",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Guard Turrets fire across the climb. Find the Jetpack at the top."
+    },
+    {
+     "id": "research_lab",
+     "name": "Research Lab",
+     "biome": "lab",
+     "layout": "side_hub",
+     "size": "M",
+     "difficulty": 7,
+     "lighting": "dark",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "teach",
+       "ref": "double_jump"
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "specimen_vault"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "dr_hale"
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "hull_plate"
+      },
+      {
+       "beat": "landmark",
+       "ref": "hales_office"
+      },
+      {
+       "beat": "treasure",
+       "ref": "red_access_card"
+      },
+      {
+       "beat": "treasure",
+       "ref": "crew_log"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "specimen_vault",
+       "name": "Specimen Vault",
+       "tags": "rows of broken glass tubes, cold teal light, leaking mist"
+      },
+      {
+       "id": "hales_office",
+       "name": "Hale's Office",
+       "tags": "cluttered desk, glowing monitors, scattered notes, sample jar"
+      }
+     ],
+     "connections": [
+      {
+       "to": "cargo_shaft",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "reactor_core",
+       "gate": {
+        "kind": "key",
+        "ref": "red_access_card",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Husks and Shellbacks roam here. Dr. Hale has the Red Access Card."
+    },
+    {
+     "id": "reactor_core",
+     "name": "Reactor Core",
+     "biome": "space_station",
+     "layout": "side_arena",
+     "size": "M",
+     "difficulty": 8,
+     "lighting": "eerie",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "core_bridge"
+      },
+      {
+       "beat": "treasure",
+       "ref": "jetpack_fins"
+      },
+      {
+       "beat": "teach",
+       "ref": "glide"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "hive_chamber"
+      },
+      {
+       "beat": "boss",
+       "ref": "hive_heart"
+      }
+     ],
+     "boss": "hive_heart",
+     "landmarks": [
+      {
+       "id": "core_bridge",
+       "name": "Core Bridge",
+       "tags": "narrow steel bridge over glowing blue reactor gap, railings, sparks"
+      },
+      {
+       "id": "hive_chamber",
+       "name": "Hive Chamber",
+       "tags": "round chamber, pulsing violet hive mass wrapped around reactor"
+      }
+     ],
+     "connections": [
+      {
+       "to": "research_lab",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Blinkers jump near you. The Hive Heart waits at the core."
+    }
+   ],
+   "start": "docking_ring",
+   "quests": [
+    {
+     "id": "silence_of_kestrel",
+     "title": "Destroy the Hive Heart",
+     "desc": "Station Kestrel went silent and the Hive Heart in the Reactor Core is the cause.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Chief Ida Mosk in the Docking Ring",
+       "objective": {
+        "type": "talk",
+        "ref": "chief_ida_mosk",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat the Vine Warden in the Hydroponics Deck",
+       "objective": {
+        "type": "defeat",
+        "ref": "vine_warden",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Jetpack in the Cargo Shaft",
+       "objective": {
+        "type": "collect",
+        "ref": "jetpack",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Red Access Card in the Research Lab",
+       "objective": {
+        "type": "collect",
+        "ref": "red_access_card",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "set_flag",
+         "ref": "core_open",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The Core Hatch is open. Go to the Reactor Core."
+        }
+       ]
+      },
+      {
+       "text": "Reach the Core Bridge in the Reactor Core",
+       "objective": {
+        "type": "reach",
+        "ref": "core_bridge",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat the Hive Heart in the Hive Chamber",
+       "objective": {
+        "type": "defeat",
+        "ref": "hive_heart",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "win",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Hive Heart is silent. Station Kestrel is safe."
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "crew_logs",
+     "title": "Find the Crew Logs",
+     "desc": "The logs explain what happened on Station Kestrel.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Collect 5 Crew Logs across Station Kestrel",
+       "objective": {
+        "type": "collect",
+        "ref": "crew_log",
+        "to": "",
+        "n": 5
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "hull_plate",
+       "n": 1,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "hydro_power_on_rule",
+     "on": "flag_set",
+     "ref": "hydro_power_on",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_lighting",
+       "ref": "interior",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "spawn_enemy",
+       "ref": "lurker",
+       "n": 2,
+       "at": "grow_tanks",
+       "text": ""
+      },
+      {
+       "do": "spawn_enemy",
+       "ref": "lurker",
+       "n": 1,
+       "at": "wardens_nest",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Power is on. The Hive wakes. Lurkers attack."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "warden_enrage_rule",
+     "on": "boss_phase",
+     "ref": "vine_warden",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Vine Warden is enraged. Keep dashing."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "hive_shield_rule",
+     "on": "boss_phase",
+     "ref": "hive_heart",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Hive Heart is shielded. Dodge the lasers and wait."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "hive_enter_core_rule",
+     "on": "enter_region",
+     "ref": "reactor_core",
+     "n": 0,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "chose_refuse",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Hive Heart cannot call minions. Fight it head on."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "hive_defeated_rule",
+     "on": "boss_defeated",
+     "ref": "hive_heart",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "triumphant",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Hive Heart is destroyed. Station Kestrel is safe."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "scrap",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "silence_of_kestrel",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "chief_ida_mosk_talk",
+     "npc": "chief_ida_mosk",
+     "starts": [
+      {
+       "node": "ida_done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "silence_of_kestrel",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "ida_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "silence_of_kestrel",
+         "op": "active",
+         "n": 0
+        },
+        {
+         "test": "flag",
+         "ref": "met_ida",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "ida_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "ida_first",
+       "who": "chief_ida_mosk",
+       "text": "Engineer, defeat the Vine Warden on the Hydroponics Deck. It guards the Magnet Boots you need to climb. Switch the deck power on there.",
+       "emote": "neutral",
+       "next": "ida_two",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_ida",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "advance_quest",
+         "ref": "silence_of_kestrel",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "ida_two",
+       "who": "chief_ida_mosk",
+       "text": "Power wakes the Hive, so be ready to fight. After that, go on to the Reactor Core and shut down the Hive Heart. I should have stayed with the crew.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ida_repeat",
+       "who": "chief_ida_mosk",
+       "text": "Engineer, the step is the same: defeat the Vine Warden on the Hydroponics Deck. Take the Magnet Boots from it. Then keep moving toward the Reactor Core.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ida_done",
+       "who": "chief_ida_mosk",
+       "text": "The Hive Heart is gone. Well done, Engineer. Station Kestrel is quiet again, and I can finally call home.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "bolt_talk",
+     "npc": "bolt",
+     "starts": [
+      {
+       "node": "bolt_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_bolt",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "bolt_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "bolt_first",
+       "who": "bolt",
+       "text": "Welcome to Bolt's Workshop, Boss! Med Gel heals you. A Hull Plate gives you more max health for good. Pay in Scrap!",
+       "emote": "happy",
+       "next": "bolt_two",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_bolt",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "bolt_two",
+       "who": "bolt",
+       "text": "Collect Scrap from fallen creatures and crates, then come back. Business is slow today, but I know it will pick up!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "bolt_repeat",
+       "who": "bolt",
+       "text": "Back again, Boss! Med Gel heals you, and a Hull Plate adds max health. Pay in Scrap. Chief Ida Mosk has your next job: the Vine Warden.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "dr_hale_talk",
+     "npc": "dr_hale",
+     "starts": [
+      {
+       "node": "hale_after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "hale_choice_made",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "hale_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "hale_first",
+       "who": "dr_hale",
+       "text": "Engineer, head on to the Reactor Core next. You need the Red Access Card from Hale's Office to get through. I brought the Hive aboard. It was my mistake.",
+       "emote": "worried",
+       "next": "hale_two",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "hale_two",
+       "who": "dr_hale",
+       "text": "Husks slam the floor with shockwaves. Jump over them with the Jetpack, then shoot. Please, save a Hive sample before you destroy the Heart.",
+       "emote": "worried",
+       "next": "hale_choice",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "hale_choice",
+       "who": "dr_hale",
+       "text": "Will you save a sample for my research?",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Agree to save the Hive sample",
+         "next": "hale_yes",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_save_sample",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "hale_choice_made",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "cutter_overcharge",
+           "n": 1,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Refuse to save the Hive sample",
+         "next": "hale_no",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_destroy_sample",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "hale_choice_made",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "hale_yes",
+       "who": "dr_hale",
+       "text": "Thank you, Engineer. Take the Cutter Overcharge. Hold fire to charge a strong shot. Use it on the Hive Heart.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "hale_no",
+       "who": "dr_hale",
+       "text": "I understand. Without the Hive's pull, the Hive Heart can no longer summon helpers. Find the Red Access Card in Hale's Office and go on.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "hale_after",
+       "who": "dr_hale",
+       "text": "Engineer, the Red Access Card opens the Reactor Core door. Beware the Husks: jump their shockwaves and shoot. Good luck.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "vine_warden",
+     "intro": "You woke the Hive, Ren Vasko. I charge in straight lines. Dash sideways when I lower my head!",
+     "defeat": "The Vine Warden falls. The Magnet Boots are free. Use them to climb metal shafts.",
+     "drops": [
+      {
+       "item": "magnet_boots",
+       "chance": 1
+      },
+      {
+       "item": "scrap",
+       "chance": 1
+      },
+      {
+       "item": "med_gel",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 50,
+       "bark": "Shots come in a fan. Stand in a gap or dash through it.",
+       "attacks": [
+        {
+         "pattern": "charge",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "poison",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "drifter"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "I am faster now. Watch my shadow and move before I land.",
+       "attacks": [
+        {
+         "pattern": "enrage",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "leap",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 3,
+         "element": "poison",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "boss": "hive_heart",
+     "intro": "The Hive Heart pulses in the Hive Chamber. Dash, jump and glide to dodge its shots. Shoot it when it opens.",
+     "defeat": "The Hive Heart bursts into dust. The reactor is quiet. Station Kestrel is yours, Ren.",
+     "drops": [
+      {
+       "item": "scrap",
+       "chance": 1
+      },
+      {
+       "item": "hull_plate",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Spinning streams of shots come at you. Move with the spin and keep a gap beside you.",
+       "attacks": [
+        {
+         "pattern": "spiral",
+         "power": 2,
+         "speed": 2,
+         "element": "arcane",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "drifter"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "I am shielded. Destroy my Drifters to break the shield. Jump over the wall of shots at the gap.",
+       "attacks": [
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "drifter"
+        },
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 2,
+         "element": "electric",
+         "minion": ""
+        },
+        {
+         "pattern": "wall",
+         "power": 3,
+         "speed": 2,
+         "element": "arcane",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Spikes rise after a glow. Step off the glowing floor. Keep moving under the rain.",
+       "attacks": [
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "spikes",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 3,
+         "speed": 4,
+         "element": "poison",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "docking_ring",
+     "enemies": [
+      {
+       "enemy": "crawler",
+       "weight": 4
+      },
+      {
+       "enemy": "drifter",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "hydroponics_deck",
+     "enemies": [
+      {
+       "enemy": "lurker",
+       "weight": 3
+      },
+      {
+       "enemy": "spore_pod",
+       "weight": 1.5
+      },
+      {
+       "enemy": "crawler",
+       "weight": 2
+      },
+      {
+       "enemy": "drifter",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "cargo_shaft",
+     "enemies": [
+      {
+       "enemy": "guard_turret",
+       "weight": 3
+      },
+      {
+       "enemy": "lurker",
+       "weight": 2
+      },
+      {
+       "enemy": "drifter",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "research_lab",
+     "enemies": [
+      {
+       "enemy": "husk",
+       "weight": 2
+      },
+      {
+       "enemy": "shellback",
+       "weight": 3
+      },
+      {
+       "enemy": "lurker",
+       "weight": 2
+      },
+      {
+       "enemy": "guard_turret",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "reactor_core",
+     "enemies": [
+      {
+       "enemy": "blinker",
+       "weight": 3
+      },
+      {
+       "enemy": "shellback",
+       "weight": 2
+      },
+      {
+       "enemy": "husk",
+       "weight": 1.5
+      },
+      {
+       "enemy": "drifter",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat the Hive Heart in Reactor Core and shut down Station Kestrel's reactor.",
+   "tagline": "Walk into a dead space station, power it deck by deck, and destroy the Hive Heart.",
+   "synopsis": "You are Ren Vasko, a station engineer sent alone to find out why Station Kestrel went silent. Light your torch, shoot creatures with the Plasma Cutter, and collect gear that opens the doors and shafts you passed earlier. Power each deck back on, beat the Vine Warden, and destroy the Hive Heart at the reactor before it spreads.",
+   "intro": [
+    "Defeat the Hive Heart in Reactor Core to stop the Hive.",
+    "First, talk to Chief Ida Mosk at the Command Deck in Docking Ring.",
+    "Station Kestrel has gone silent, and the Hive is growing through its decks."
+   ],
+   "items": [
+    {
+     "id": "magnet_boots",
+     "desc": "Lets you wall jump up metal shafts. Use it to climb the Cargo Shaft. It is taken from the Vine Warden's chest."
+    },
+    {
+     "id": "jetpack",
+     "desc": "Lets you double jump to reach high ledges. Find it in the Jetpack Locker at the top of the Cargo Shaft."
+    },
+    {
+     "id": "jetpack_fins",
+     "desc": "Lets you glide over long reactor gaps. Use it on the Core Bridge in Reactor Core."
+    },
+    {
+     "id": "blue_access_card",
+     "desc": "Opens blue doors, including the way into the Cargo Shaft. Found in the Hydroponics Deck."
+    },
+    {
+     "id": "red_access_card",
+     "desc": "Opens the Reactor Core door. Found in the Research Lab, where Dr. Hale waits."
+    },
+    {
+     "id": "crew_log",
+     "desc": "Find all 8 Crew Logs to learn what happened on Kestrel. They are hidden across every deck."
+    },
+    {
+     "id": "scrap",
+     "desc": "Currency. Spend it at Bolt's Workshop in Docking Ring on Med Gel and Hull Plates."
+    },
+    {
+     "id": "med_gel",
+     "desc": "Restores your health. Buy it from Bolt for Scrap, and use it between fights."
+    },
+    {
+     "id": "hull_plate",
+     "desc": "Adds permanent extra max health. Some are hidden behind ability gates; Bolt also sells one."
+    },
+    {
+     "id": "cutter_overcharge",
+     "desc": "A stronger charged shot for the Plasma Cutter. Dr. Hale gives it to you if you agree to save a Hive sample."
+    }
+   ],
+   "winText": "You defeated the Hive Heart in Reactor Core and silenced Station Kestrel. Chief Ida Mosk can finally rest.",
+   "loseText": "The Hive Heart overwhelmed you in Reactor Core. Dash out of its spiral attacks, and use Med Gel when your health runs low.",
+   "look": {
+    "treatment": "silhouette",
+    "uiTheme": "neon",
+    "sfxKit": "eerie",
+    "health": "bar",
+    "music": {
+     "title": "mysterious",
+     "explore": "tense",
+     "combat": "frantic",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "docking_ring",
+     "palette": "deep_cave"
+    },
+    {
+     "region": "hydroponics_deck",
+     "palette": "haunted_violet"
+    },
+    {
+     "region": "cargo_shaft",
+     "palette": "rust_works"
+    },
+    {
+     "region": "research_lab",
+     "palette": "clean_lab"
+    },
+    {
+     "region": "reactor_core",
+     "palette": "lava_core"
+    }
+   ]
+  },
+  "textFixes": {
+   "regions{docking_ring}.intro": "Docking Ring: talk to Chief Ida Mosk at the Command Deck. Crawlers patrol here.",
+   "regions{cargo_shaft}.intro": "Cargo Shaft: Guard Turrets fire as you climb. Find the Jetpack at the top.",
+   "regions{research_lab}.intro": "Research Lab: Dr. Hale has the Red Access Card. Watch for Husks and Shellbacks.",
+   "regions{reactor_core}.intro": "Reactor Core: the Hive Heart is here. Blinkers teleport next to you."
+  }
+ },
+ "bundle": "derelict-nine.bundle.json",
+ "slots": {
+  "resolved": 144,
+  "generated": 0
+ },
+ "seconds": 114.7,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3,
+   "stop": "end_turn",
+   "tokensIn": 9168,
+   "tokensOut": 567,
+   "cachedIn": 9050,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 38.1,
+   "stop": "end_turn",
+   "tokensIn": 19848,
+   "tokensOut": 4205,
+   "cachedIn": 0,
+   "cacheWrite": 19152,
+   "images": 0,
+   "usd": 0.1826
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.6,
+   "stop": "end_turn",
+   "tokensIn": 19826,
+   "tokensOut": 495,
+   "cachedIn": 0,
+   "cacheWrite": 16413,
+   "images": 0,
+   "usd": 0.1056
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.3,
+   "stop": "end_turn",
+   "tokensIn": 13040,
+   "tokensOut": 1551,
+   "cachedIn": 0,
+   "cacheWrite": 9317,
+   "images": 0,
+   "usd": 0.0462
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.6,
+   "stop": "end_turn",
+   "tokensIn": 23742,
+   "tokensOut": 1747,
+   "cachedIn": 0,
+   "cacheWrite": 19524,
+   "images": 0,
+   "usd": 0.0747
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.1,
+   "stop": "end_turn",
+   "tokensIn": 22682,
+   "tokensOut": 1651,
+   "cachedIn": 0,
+   "cacheWrite": 18454,
+   "images": 0,
+   "usd": 0.0711
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13,
+   "stop": "end_turn",
+   "tokensIn": 23008,
+   "tokensOut": 2383,
+   "cachedIn": 0,
+   "cacheWrite": 18753,
+   "images": 0,
+   "usd": 0.0792
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.6,
+   "stop": "end_turn",
+   "tokensIn": 24228,
+   "tokensOut": 2712,
+   "cachedIn": 0,
+   "cacheWrite": 19987,
+   "images": 0,
+   "usd": 0.0856
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.3,
+   "stop": "end_turn",
+   "tokensIn": 21285,
+   "tokensOut": 767,
+   "cachedIn": 0,
+   "cacheWrite": 14782,
+   "images": 0,
+   "usd": 0.0576
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 16024,
+   "tokensOut": 1136,
+   "cachedIn": 0,
+   "cacheWrite": 9134,
+   "images": 0,
+   "usd": 0.0024
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.9,
+   "stop": "end_turn",
+   "tokensIn": 17234,
+   "tokensOut": 2000,
+   "cachedIn": 0,
+   "cacheWrite": 10575,
+   "images": 0,
+   "usd": 0.0598
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.1,
+   "stop": "end_turn",
+   "tokensIn": 913,
+   "tokensOut": 206,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.7,
+   "stop": "end_turn",
+   "tokensIn": 11502,
+   "tokensOut": 217,
+   "cachedIn": 0,
+   "cacheWrite": 9697,
+   "images": 0,
+   "usd": 0.03
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 57.3,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "Request was aborted."
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 26105,
+   "tokensOut": 1909,
+   "cachedIn": 9050,
+   "cacheWrite": 9134,
+   "usd": 0.003,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 39674,
+   "tokensOut": 4700,
+   "cachedIn": 0,
+   "cacheWrite": 35565,
+   "usd": 0.2882,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 8,
+   "tokensIn": 156721,
+   "tokensOut": 13028,
+   "cachedIn": 0,
+   "cacheWrite": 121089,
+   "usd": 0.5042,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after code repair (3 full runs, seeds 9153)"
+ ],
+ "usd": 0.7955,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3048,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3048,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Writing the plan"
+  },
+  {
+   "t": 41120,
+   "stage": "brief",
+   "status": "done",
+   "pct": 15,
+   "note": "Plan ready"
+  },
+  {
+   "t": 41125,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Building the plan you approved"
+  },
+  {
+   "t": 41125,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 41127,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 45743,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 56707,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 56707,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 56707,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 67914,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 67914,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 70791,
+   "stage": "fill",
+   "status": "done",
+   "pct": 76
+  },
+  {
+   "t": 70813,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 71045,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 75966,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, bosses)"
+  },
+  {
+   "t": 83021,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (counts, bosses, summons)"
+  },
+  {
+   "t": 112775,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 114208,
+   "stage": "verify",
+   "status": "done",
+   "pct": 94
+  },
+  {
+   "t": 114714,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 114714,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 114722,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

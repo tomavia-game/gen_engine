@@ -1,0 +1,169 @@
+{
+  "slug": "ramen-run",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1798070638927,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "bpzz55t6xshpycvn",
+  "intakeMs": 3912,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": false,
+  "controls": {
+    "asked": {
+      "preset": "wasd"
+    },
+    "steps": [
+      {
+        "did": "keyboard layout wasd",
+        "status": ""
+      }
+    ],
+    "kind": "top",
+    "summary": "The usual controls",
+    "status": "",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"combat\""
+  ],
+  "answers": {
+    "view": "top",
+    "genre": "cozy_exploration",
+    "difficulty": "relaxed",
+    "narrative": "some",
+    "structure": "town_and_dungeons",
+    "camera": "chase",
+    "size": "M",
+    "progression": "gear",
+    "length": "standard",
+    "tone": "cozy",
+    "features": "interiors,secrets,bystanders,companions,animals"
+  },
+  "buildStartedAt": 1798070655202,
+  "startBody": {
+    "answers": {
+      "view": "top",
+      "genre": "cozy_exploration",
+      "structure": "town_and_dungeons",
+      "camera": "chase",
+      "size": "M",
+      "progression": "gear",
+      "length": "standard",
+      "difficulty": "relaxed",
+      "narrative": "some",
+      "tone": "cozy",
+      "features": "interiors,secrets,bystanders,companions,animals"
+    },
+    "review": true
+  },
+  "controlsSent": null,
+  "changesSent": 1,
+  "changesShown": "What we changed to make it playable\n\nThe game differs from what you asked for in these ways:\n\n\"Tide Caves\" was made simpler to make the game playable: it is easier to get through.\nYou asked for no fighting: the Grumpy Goat and three other creatures that could hurt you were taken out.\nThe game is shorter than asked: about 3 minutes for a first play, against the 15 minutes you chose.",
+  "play": {
+    "playNowShown": true,
+    "titleShown": true,
+    "titleMs": 743,
+    "creator": {
+      "reviseButton": true,
+      "controlsSave": true,
+      "inGallery": true,
+      "galleryNote": true,
+      "contentNotice": false,
+      "privateTag": false
+    },
+    "reviseLabel": "Edit game, 3 of 3 edits left",
+    "published": true,
+    "version": 1
+  },
+  "published": true,
+  "version": 1,
+  "finishedAt": 1798070815374,
+  "shots": {
+    "asked": 1,
+    "uploaded": 1,
+    "status": [
+      200
+    ],
+    "askedAt": 1798070761728,
+    "started": {
+      "status": 200,
+      "afterAskMs": 354
+    }
+  },
+  "status": "done",
+  "gameId": "iipb5bdgcp8g4t6h",
+  "cost": {
+    "usd": 1.2369,
+    "tokensIn": 283687,
+    "tokensOut": 24668,
+    "images": 8
+  },
+  "changes": [
+    "\"Tide Caves\" was made simpler to make the game playable: it is easier to get through.",
+    "You asked for no fighting: the Grumpy Goat and three other creatures that could hurt you were taken out.",
+    "The game is shorter than asked: about 3 minutes for a first play, against the 15 minutes you chose."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3328
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 38891
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 17893
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 16944
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 44460
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 17682
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 16974
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 33793
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 160172
+}

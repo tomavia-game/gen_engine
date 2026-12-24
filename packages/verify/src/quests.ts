@@ -6,6 +6,7 @@ import { forEachActionList } from "./view";
 import { objectiveTargets } from "./solver/search";
 import { staticSupply, scatteredItems } from "./supply";
 import { buildModel } from "./solver/model";
+import { keysAsked } from "./gifts";
 import { waveRegionsOf } from "./waves";
 
 export const ACTIVATABLE = new Set(["switch", "pressure_plate", "torch", "altar", "pylon", "checkpoint", "campfire", "chest", "sign", "portal", "push_block", "breakable", "door"]);
@@ -32,7 +33,8 @@ export function checkCounts(ctx: Ctx): void {
       `The ${g.label} needs ${g.gate.n} × ${g.gate.ref}, but every source in the spec together gives only ${sup.finite}.`,
       `Add ${g.gate.n - sup.finite} treasure beats with ref "${g.gate.ref}" (one chest each) before this gate, or lower n to ${sup.finite}.`);
   }
-  for (const [item, gates] of model.keyGates) {
+  for (const item of model.keyGates.keys()) {
+    const gates = keysAsked(model, item);
     if (!ctx.ix.items.has(item)) continue;
     const sup = staticSupply(spec, item, scattered);
     if (sup.renewable || sup.scatter || sup.finite >= gates.length) continue;

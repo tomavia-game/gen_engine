@@ -2,6 +2,7 @@ import { Tile, type BeatRef } from "@gen/spec";
 import { placeHosts, type HostSet } from "../hosts";
 import { landmarkTop } from "./decor";
 import type { Rect, TopKit } from "./kit";
+import { wantsPen } from "./pen";
 import { centre } from "./rooms";
 
 const RESHAPES = new Set(["maze", "hazards", "teach"]);
@@ -86,6 +87,7 @@ export function roomBeat(kit: TopKit, r: Rect, beat: BeatRef, index: number, hos
       break;
     }
     case "puzzle":
+      if (wantsPen(kit)) { kit.pens.push({ x: sx, y: sy, index }); break; }
       { const p = spot(0, 2); kit.object("sign", p.x, p.y, { text: c.hint("puzzle") ?? "The way on answers to something in this room." }); }
       break;
     case "maze":

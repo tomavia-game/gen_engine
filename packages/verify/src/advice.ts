@@ -1,5 +1,5 @@
 import { plural, type BossPattern, type EnemyArchetype, type GameSpec } from "@gen/spec";
-import type { Untrue } from "./facts";
+import type { Untrue } from "./untrue";
 import { several } from "./slips";
 import type { KindedText } from "./text-style";
 

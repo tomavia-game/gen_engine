@@ -39,25 +39,28 @@ export function useJob(id: string): JobState {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const ctrl = new AbortController();
     let current: Job | undefined;
+    let outside = false;
 
     async function tick() {
       try {
         const j = await api.getJob(id, { signal: ctrl.signal });
         if (!alive) return;
         errors.current = 0;
+        outside = false;
         current = j;
         setError(undefined);
         accept(j);
       } catch (err) {
         if (!alive || ctrl.signal.aborted) return;
-        if (err instanceof ApiError && err.status === 404) {
+        if (err instanceof ApiError && err.status === 404 && !err.outside) {
           setNotFound(true);
           return;
         }
         errors.current += 1;
+        outside = err instanceof ApiError && err.outside;
         setError(err instanceof ApiError ? err : new ApiError("We lost the connection.", 0, true));
       }
-      const delay = nextPollDelay(current, errors.current);
+      const delay = nextPollDelay(current, errors.current, outside);
       if (alive && delay !== null) timer = setTimeout(tick, delay);
     }
 

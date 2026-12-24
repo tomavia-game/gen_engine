@@ -1,41 +1,7 @@
 import type { GameSpec } from "@gen/spec";
-import { staticSupply } from "@gen/verify";
+import { reach, staticSupply } from "@gen/verify";
 
-type Action = GameSpec["rules"][number]["do"][number];
-
-export interface Reach { dialogues: Set<string>; flags: Set<string>; deadRules: Set<string> }
-
-export function reach(spec: GameSpec): Reach {
-  const dialogues = new Set(spec.npcs.map((n) => n.dialogue).filter(Boolean) as string[]);
-  const flags = new Set(spec.objects.map((o) => o.flag).filter(Boolean) as string[]);
-  const live = new Set<string>();
-  const run = (list: readonly Action[] | undefined) => {
-    for (const a of list ?? []) {
-      if (a.do === "set_flag" && a.ref) flags.add(a.ref);
-      if (a.do === "start_dialogue" && a.ref) dialogues.add(a.ref);
-    }
-  };
-  for (;;) {
-    const before = dialogues.size + flags.size + live.size;
-    for (const q of spec.quests) {
-      run(q.rewards);
-      for (const st of q.stages) { run(st.then); run((st as { begin?: Action[] }).begin); }
-    }
-    for (const d of spec.dialogues) {
-      if (!dialogues.has(d.id)) continue;
-      for (const n of d.nodes) { run(n.do); for (const c of n.choices ?? []) run(c.do); }
-    }
-    for (const r of spec.rules) {
-      const waits = r.on === "flag_set" && !!r.ref && !flags.has(r.ref);
-      const blocked = r.if.some((c) => c.test === "flag" && c.op === "is" && !!c.ref && !flags.has(c.ref));
-      if (waits || blocked) continue;
-      live.add(r.id);
-      run(r.do);
-    }
-    if (dialogues.size + flags.size + live.size === before) break;
-  }
-  return { dialogues, flags, deadRules: new Set(spec.rules.filter((r) => !live.has(r.id)).map((r) => r.id)) };
-}
+export { reach };
 
 export function reachableDialogues(spec: GameSpec): Set<string> {
   return reach(spec).dialogues;

@@ -1,4 +1,5 @@
 import type { Job, Reveal, StageStatus } from "@gen/spec";
+import { UNREACHABLE, type ApiError } from "./api";
 import { NOTE_GROUP_CAP, noteLines } from "./notes";
 
 export const TARGET_MS = 360_000;
@@ -31,11 +32,16 @@ export function isRefusal(job: Pick<Job, "status" | "stages" | "answers">): bool
   return job.stages.every((s) => s.id === "intake" || s.status === "pending" || s.status === "skipped");
 }
 
-export function nextPollDelay(job: Pick<Job, "status"> | undefined, consecutiveErrors: number): number | null {
+export function nextPollDelay(job: Pick<Job, "status"> | undefined, consecutiveErrors: number, outside = false): number | null {
   if (job && isTerminal(job)) return null;
   if (job?.status === "questions" || job?.status === "review") return null;
   if (consecutiveErrors <= 0) return 1_000;
-  return Math.min(10_000, 1_000 * 2 ** Math.min(consecutiveErrors, 4));
+  return Math.min(outside ? 30_000 : 10_000, 1_000 * 2 ** Math.min(consecutiveErrors, 5));
+}
+
+export function pollNotice(error: Pick<ApiError, "message" | "outside">, building: boolean): string {
+  if (!error.outside) return `${error.message} Retrying…`;
+  return `${UNREACHABLE} ${building ? "The build goes on without this page. " : ""}This page keeps trying, and you can also reload it.`;
 }
 
 export function formatClock(ms: number): string {

@@ -1,0 +1,82 @@
+{
+  "plan": {
+    "title": "The Scribe and the Sun",
+    "pitch": "Solve pyramid puzzles with your cat and find 7 Golden Scarabs to open the Hall of the Sun. You are a clever young scribe who reads ancient signs that others cannot.",
+    "loop": "Read a room, push blocks, pull switches and light torches to open the way. Each solved room gives a Scarab and a true fact.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Sand Gate",
+        "about": "Teaches pushing blocks onto plates; the pyramid door opens at sunset."
+      },
+      {
+        "name": "Hall of Writing",
+        "about": "Teaches hieroglyph switches and sneaking past Jackal Statues to the Jackal Key."
+      },
+      {
+        "name": "Dark Tombs",
+        "about": "Use the Oil Lamp to light torches in order while dodging Watching Eyes."
+      },
+      {
+        "name": "Hall of the Sun",
+        "about": "Combines every puzzle rule; light the Sun Disc in sunrise-to-sunset torch order."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Meri",
+        "role": "You",
+        "about": "A young scribe in training who loves puzzles and carries a reed pen everywhere."
+      },
+      {
+        "name": "Miu",
+        "role": "companion and hint giver",
+        "about": "Your curious grey cat who points out hidden corners and secretly knows the way home."
+      },
+      {
+        "name": "Master Senu",
+        "role": "mentor",
+        "about": "Your old teacher asks you to find 7 Golden Scarabs; he once failed to open the Hall himself."
+      },
+      {
+        "name": "Tia",
+        "role": "quest giver",
+        "about": "A painter's daughter who needs Blue Paint and warns you about the Jackal Statues."
+      },
+      {
+        "name": "The Sun Keeper",
+        "role": "mystery",
+        "about": "A talking stone statue who explains the torch order and guards the final door."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Master Senu asks you to find 7 Golden Scarabs inside the pyramid."
+      },
+      {
+        "title": "Part 2",
+        "about": "Miu slips through the Great Pyramid Door, and you follow."
+      },
+      {
+        "title": "Part 3",
+        "about": "Tia teaches you glyphs and asks for Blue Paint."
+      },
+      {
+        "title": "Part 4",
+        "about": "You find the Oil Lamp and light the Dark Tombs."
+      },
+      {
+        "title": "Part 5",
+        "about": "The Sun Keeper opens the Sun Gate for your 7 Scarabs."
+      },
+      {
+        "title": "Part 6",
+        "about": "You light the Golden Sun Disc and sunlight fills the pyramid."
+      }
+    ],
+    "systems": [],
+    "minutes": 12
+  },
+  "planRound": 0
+}

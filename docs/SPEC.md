@@ -119,7 +119,7 @@ A published game is immutable JSON that the browser rebuilds from `(spec, seed)`
 
 | Field | Gates | Newest | Written by |
 |---|---|---|---|
-| `meta.gen` | what `@gen/worldgen` builds and generator-tied play rules | `GEN_VERSION` | `settleGenVersion` (`packages/pipeline/src/compile/gen.ts`): the lowest version a new game needs, nothing when it needs none |
+| `meta.gen` | what `@gen/worldgen` builds and generator-tied play rules | `GEN_VERSION` | `settleGenVersion` and, for open worlds, `settleOpenGenVersion` (`packages/pipeline/src/compile/gen.ts`): the lowest version a new game needs, nothing when it needs none |
 | `meta.sim` | the simulation's rules of play | `SIM_VERSION` | `settleSimVersion` (`packages/pipeline/src/compile/sim.ts`): the current version into every new game |
 
 Each rule has a named constant beside the version in `packages/spec/src/spec.ts` and is read at one place as `(spec.meta.sim ?? 1) >= SIM_BOSS_BODY`.
@@ -128,6 +128,17 @@ Each rule has a named constant beside the version in `packages/spec/src/spec.ts`
 |---|---|
 | `GEN_ARENA_PYLONS` | A pylon a defend stage names is placed inside the arena room of a `top_arena`. |
 | `GEN_SIEGE` | During a defend stage, wave enemies nearer the defended object than the player go for it. |
+| `GEN_PEOPLE_SEEN`, `GEN_PEOPLE_AT` | Regional top view: people stand in plain sight, and at the landmark the game names for them. |
+| `GEN_ONE_COPY`, `GEN_ONE_COPY_SIDE` | A regional world holds one copy of a key item the game needs once, before the gate it opens. |
+| `GEN_OPEN_SECRETS` | A hero who cannot break blocks gets secrets behind bushes or hangings. |
+| `GEN_PUZZLE_OUTSIDE` | A puzzle outside a dungeon is a fenced pen opened by a block pushed on a plate, or nothing. It never blocks the story. |
+| `GEN_OWN_STAIRS` | The stairs out of a dungeon never stand in the corridor back. |
+| `GEN_FIGHT_PLACES` | A place that a fight's own rules send foes or items to stands inside the arena. |
+| `GEN_SECRET_HOLLOW`, `GEN_SHUT_ROOMS`, `GEN_OWN_SHAFT` | Side hubs: a secret is a hollow in a wall without a doorway, a room that seals has a door in every way in, and ladders keep apart. |
+| `GEN_OWN_GATES`, `GEN_OWN_SPOT`, `GEN_CLEAR_WALKS` | Side view: a gate stands only before its own exit, things the player uses stand out of reach of each other, and no rock hangs over a walkway. |
+| `GEN_PAID_MOVES` | Side view: a move a quest step pays shapes the ground only past its payer. |
+| `GEN_PATH_WIDTH` | Open world: a road through cliffs or water is as wide as the game's widest vehicle needs. |
+| `GEN_ROOM_PEOPLE` | Open world: the people of a room stand in front of its furniture. |
 | `SIM_BOSS_BODY` | A boss's body hurts only while one of its body attacks strikes. |
 | `SIM_DRIVE_FLOOR` | A land vehicle the player drives is never slower than `VEHICLE.minOverSprint` times the sprint. |
 | `SIM_BOSS_CALM` | A boss is harmless through a phase change. |
@@ -136,6 +147,20 @@ Each rule has a named constant beside the version in `packages/spec/src/spec.ts`
 | `SIM_DOOR_CLEAR` | A vehicle a mission or job gives parks clear of doorways. |
 | `SIM_DEFEND` | A guarded pylon is as sturdy as its region's tier (`DEFEND_TARGET_HP`) and attackers head for it. |
 | `SIM_ROOM_CLEARED` | A cleared room that shut its doors signals `room_cleared`. |
+| `SIM_GUARD_VIEW` | A regional guard sees only inside the cone it looks along, and turns. |
+| `SIM_PLATE_BLOCK` | The guide stays on the block a plate needs until it lies there. |
+| `SIM_GUIDE_REACH` | The guide marks only what the player can get to now, else what opens the way. |
+| `SIM_STEP_PRESS` | What the guide's step names takes the Interact press whenever it is in reach. |
+| `SIM_PRESS_ENDS` | An Interact press nothing takes is forgotten after `FEEL.inputBuffer`. |
+| `SIM_PICKUP_GATE` | A pickup with a gate stays where it lies until the gate is met, and says what it needs. |
+| `SIM_BOSS_ROOM` | A side-view boss with a room wakes when the player enters it. |
+| `SIM_FOES_POSTED` | Open world: foes of a later stage stand at their place, harmless, before the player arrives. |
+| `SIM_SENT_REACH`, `SIM_SENT_CAP` | Regional: foes a rule sends arrive where they can reach the player, and a repeating rule keeps at most `SENT.maxAlive` alive. |
+| `SIM_ALTAR_AGAIN`, `SIM_ACTIVATE_FRESH` | The guide returns to an altar that still wants more; an open-world stage that names an altar counts from its own start. |
+| `SIM_SWITCH_STAYS` | Regional: a switch the generator placed to open a door stays on. |
+| `SIM_DEFEAT_LEFT` | Regional: a defeat stage that asks for more foes than are left counts the ones beaten before it. |
+| `SIM_CLOCK_ANY_CAR` | Open world: the clock of a timed stage that gives no vehicle leaves the slowest car of the street at least the time of the next harder timer tier. |
+| `SIM_HAZARD_EASE` | Spikes, pits and traps take the balance key `hazard.damage`, which the balance pass may only lower. |
 
 Who keeps what: an edit, a re-verification and a republish keep the versions a game holds. A stored game moves to the current simulation version only through the named republish option, which proves it under the newer rules first (`reverify` in `packages/pipeline/src/rebalance.ts`; `SIM_CHANGES` there says what a player notices per version).
 

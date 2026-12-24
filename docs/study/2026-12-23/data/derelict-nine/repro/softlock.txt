@@ -1,0 +1,47 @@
+heavy.sh: waited 78s for a slot
+Hollow Orbit (seed 9153, mid skill): SOFTLOCK after 288.3s of play, 0 deaths, 21 kills, 72 damage taken
+wall clock 19294 ms, 237 tested jumps
+quests done: none
+
+region            seconds  damage  deaths
+docking_ring      141.0    0       0
+hydroponics_deck  147.2    72      0
+
+boss              won    seconds  hp lost  attempts
+vine_warden       true   38.3     32%      1
+
+STUCK in docking_ring at 91.8,39
+  objective: silence_of_kestrel stage 3: Find the Jetpack in the Cargo Shaft: collect 1 jetpack: open the chest with jetpack
+  note: no progress for 90s; no jump route from the ledge at x 51-110, y 39 to 94.5,0.5 within the jump envelope (max climb 3.6, max gap 9.8); 1 tested hops failed
+
+[0.0s docking_ring] quest silence_of_kestrel started: Talk to Chief Ida Mosk in Docking Ring.
+[0.0s docking_ring] quest crew_logs started: Collect 5 Crew Logs (0 of 5). 3 are in Docking Ring.
+[0.0s docking_ring] task talk: talk to chief_ida_mosk
+[7.0s docking_ring] quest silence_of_kestrel advanced: Defeat the Vine Warden on the Hydroponics Deck. Take the exit at the bottom right of Docking Ring.
+[7.0s docking_ring] task boss: defeat vine_warden
+[9.7s docking_ring] tested 16 jumps from x 15-16, y 26 to x 22-45, y 39 and none landed
+[41.0s hydroponics_deck] area docking_ring -> hydroponics_deck
+[86.1s hydroponics_deck] tested 16 jumps from x 56-109, y 26 to x 44-102, y 39 and none landed
+[95.7s hydroponics_deck] boss vine_warden fight starts (attempt 1)
+[134.1s hydroponics_deck] boss vine_warden defeated
+[134.1s hydroponics_deck] quest silence_of_kestrel advanced: Open the Jetpack Locker in Cargo Shaft to get the Jetpack. Take the exit at the bottom left of the Hydroponics Deck.
+[134.1s hydroponics_deck] task use: collect 1 jetpack: open the chest with jetpack
+[174.1s hydroponics_deck] tested 21 jumps from x 1-36, y 26 to x 0-43, y 39 and none landed
+[188.2s docking_ring] area hydroponics_deck -> docking_ring
+[188.4s docking_ring] task use: collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card
+[194.2s docking_ring] task use: collect 1 jetpack: open the chest with jetpack
+[199.1s docking_ring] tested 26 jumps from x 51-110, y 39 to x 94-95, y 2 and none landed
+[207.2s docking_ring] task use: collect 1 jetpack: open the chest with jetpack
+[207.2s docking_ring] task use: collect 1 jetpack: open the chest with jetpack
+[214.9s docking_ring] tested 26 jumps from x 51-110, y 39 to x 94-95, y 2 and none landed
+[223.3s docking_ring] no headway on use collect 1 jetpack: open the chest with jetpack; trying another way
+[231.4s docking_ring] tested 26 jumps from x 51-110, y 39 to x 94-95, y 2 and none landed
+[247.2s docking_ring] tested 26 jumps from x 51-110, y 39 to x 94-95, y 2 and none landed
+[248.3s docking_ring] no headway on use collect 1 jetpack: open the chest with jetpack; trying another way
+[263.7s docking_ring] tested 26 jumps from x 51-110, y 39 to x 94-95, y 2 and none landed
+[267.3s docking_ring] task use: collect 1 jetpack: open the chest with jetpack
+[271.7s docking_ring] task use: collect 1 jetpack: open the chest with jetpack
+[273.4s docking_ring] no headway on use collect 1 jetpack: open the chest with jetpack; trying another way
+[279.4s docking_ring] tested 26 jumps from x 51-110, y 39 to x 94-95, y 2 and none landed
+
+trace: 459 points written to study-runs/f/derelict-nine/repro/softlock-trace.jsonl

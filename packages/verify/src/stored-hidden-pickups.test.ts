@@ -77,4 +77,4 @@ describe("stored games: hidden pickups and their reveals", () => {
   });
 });
 
-const RECORDED = { pickups: 33, games: 24, revealed: 3 };
+const RECORDED = { pickups: 43, games: 34, revealed: 3 };

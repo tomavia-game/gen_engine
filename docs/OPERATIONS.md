@@ -19,7 +19,7 @@ Everything is in `us-east-2`: an organization policy denies the stack's services
 
 | Workflow | Starts on | Does |
 |---|---|---|
-| `ci.yml` | Every push and pull request | Comment budget, docs check, typecheck, tests, Lambda bundles |
+| `ci.yml` | Every push and pull request | Comment budget, docs check, typecheck and Lambda bundles in one job; the tests in three, a third of the files each |
 | `deploy-aws.yml` | A push to `main` touching `packages/`, `infra/` or `library/`; manual dispatch | Builds the bundles, runs `infra/deploy.sh`, prints the outputs and the live health as annotations, commits `infra/outputs.json` |
 | `ops-request.yml` | A push to `main` that changes `infra/ops-request.json` | Deletes games, publishes old drafts, re-verifies or republishes games, publishes or takes down variant sets |
 | `logs-request.yml` | A push to `main` that changes `.github/ops/logs-request.json` | Prints requested lines of the live logs into the run's log, masked and read-only |
@@ -112,6 +112,8 @@ A job id is also its check-run id. The deploy, ops, export and smoke workflows w
 - **Logs.** The worker logs one line per finished job and the full error of a failed one. The AWS credentials in a build session are not valid for the account, so read logs through `.github/ops/logs-request.json`.
 - **Build records.** Every job the worker finishes or fails leaves a record (`packages/server/src/jobs/record.ts`): the verify report, repair rounds, the ladder, notes, timings, cost, and the game as written, so a failed game can be replayed without a model call. It is operator-only: an item in the table (`pk = "build#<job id>"`), never in the bucket, because the CDN serves every key of the bucket. Read one with `"record": "<job id>"` in the logs request, then `scripts/ops/read-build-record.sh <the run's log> > record.json`.
 
+**A crash of our own test player** is logged once per job, also when the game was finished on another world: `job <id> engine fault`, with the message and the top frames. The build record holds the same under `pipeline.crashes`.
+
 ## The gallery
 
 - Every finished game is published when its job finishes, through `publishVersion`. A failed job leaves no game, no listing and no reference card.
@@ -161,3 +163,4 @@ What is collected, the privacy rules and the export are in [TELEMETRY.md](TELEME
 - Model keys are Lambda environment variables, not in a secrets manager.
 - Intake runs inside the API request, with little margin under its timeout.
 - The library sync also uploads generation records under `library/` to the public CDN. They hold no secrets.
+- **The host can refuse the job poll.** Vercel's checkpoint sits in front of the site's `/api` rewrite and can answer `GET /api/jobs/:id` with a 403 of its own (#295). The progress page says that it cannot reach the server, offers Reload and keeps asking; the build is not affected. Whether the poll should pass the checkpoint is the owner's decision.

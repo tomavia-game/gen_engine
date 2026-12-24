@@ -1,8 +1,9 @@
-import { Button, Flag, SIM_STEP_VEHICLE, TOP, VEHICLE } from "@gen/spec";
+import { Button, Flag, SIM_STEP_PRESS, SIM_STEP_VEHICLE, TOP, VEHICLE } from "@gen/spec";
 import type { Entity } from "../../entity";
 import { setAnim, setFlag } from "../../entity";
 import type { Game } from "../../game";
 import { hurtPlayer } from "../../combat/damage";
+import { goalEntity } from "../../objects";
 import { rideWords } from "../../guide/ride";
 import { vdata } from "./data";
 import { steer, integrate } from "./drive";
@@ -61,10 +62,12 @@ export function stepWantsVehicle(g: Game, v: Entity): boolean {
 
 export function otherInteractCloser(g: Game, v: Entity): boolean {
   if ((g.spec.meta.sim ?? 1) >= SIM_STEP_VEHICLE && stepWantsVehicle(g, v)) return false;
+  const goal = (g.spec.meta.sim ?? 1) >= SIM_STEP_PRESS ? goalEntity(g) : -1;
   const p = g.player;
   const dv = edgeDist(g, v);
   for (const e of g.d.state.entities as Entity[]) {
     if (e === v || !(e.flags & Flag.Interactable) || e.kind === "vehicle") continue;
+    if (e.id === goal) return true;
     const d = Math.sqrt((e.x - p.x) ** 2 + (e.y - p.y) ** 2) - Math.max(e.w, e.h) / 2;
     if (d <= dv) return true;
   }

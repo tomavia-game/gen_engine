@@ -1,9 +1,10 @@
 import {
   BOSS_DAMAGE, BOSS_HP, BOSS_TELL_TIME, DIFFICULTY_SETTING, ENEMY_AGGRO_RANGE, ENEMY_ATTACK_COOLDOWN,
-  ENEMY_DAMAGE, ENEMY_HP, ENEMY_SPEED, ENEMY_TELL_TIME, FAIR, KNOCKBACK, MELEE_REACH, PLAYER_HP,
-  PROJECTILE_SPEED, RANGED_RANGE, SIDE, TOP, WEAPON_COOLDOWN, WEAPON_DAMAGE, difficultyDamageMul,
+  ENEMY_DAMAGE, ENEMY_HP, ENEMY_SPEED, ENEMY_TELL_TIME, FAIR, HAZARD_EASE, KNOCKBACK, MELEE_REACH, PLAYER_HP,
+  PROJECTILE_SPEED, RANGED_RANGE, SIDE, SIM_HAZARD_EASE, TOP, WEAPON_COOLDOWN, WEAPON_DAMAGE, difficultyDamageMul,
   difficultyHpMul, t5, topWalkSpeed, XP, type Boss, type Enemy, type GameSpec, type Weapon,
 } from "@gen/spec";
+import { FEEL } from "./feel";
 
 export type Balance = Record<string, number>;
 
@@ -67,6 +68,11 @@ export function bossMaxHp(spec: GameSpec, boss: Boss, difficulty: number, b: Bal
 
 export function bossDamage(spec: GameSpec, boss: Boss, power: number, difficulty: number, b: Balance | undefined): number {
   return Math.max(1, Math.round(t5(BOSS_DAMAGE, power) * difficultyDamageMul(difficulty) * setting(spec).enemyDamage * bal(b, "boss", boss.id, "damage")));
+}
+
+export function hazardDamage(spec: GameSpec, maxHp: number, b: Balance | undefined): number {
+  const eased = (spec.meta.sim ?? 1) >= SIM_HAZARD_EASE ? Math.min(1, Math.max(HAZARD_EASE.floor, b?.[HAZARD_EASE.key] ?? 1)) : 1;
+  return Math.max(1, Math.round(maxHp * FEEL.hazardDamagePct * eased));
 }
 
 export const bossTell = (speed: number) => Math.max(FAIR.minTell, t5(BOSS_TELL_TIME, speed));

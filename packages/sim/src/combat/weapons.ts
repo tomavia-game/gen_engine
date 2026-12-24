@@ -17,6 +17,7 @@ import { feltShot, slotReady, tickArms } from "../handling/arms";
 
 export interface WeaponImpl {
   passive?: boolean;
+  leaves?: "tiles" | "all";
   ready?(g: Game, slot: WeaponSlot): boolean;
   fire?(g: Game, slot: WeaponSlot, ws: WeaponStats, i: number, w: Weapon): void;
   update?(g: Game, slot: WeaponSlot, ws: WeaponStats, i: number, w: Weapon): void;
@@ -223,6 +224,7 @@ const rangedAuto: WeaponImpl = {
 const SPRAY_HALF_DEG = 22;
 
 const rangedSpray: WeaponImpl = {
+  leaves: "all",
   fire(g, slot, ws, _i, w) {
     const p = g.player;
     const dir = aimDir(g, ws.range);
@@ -323,6 +325,7 @@ const boomerang: WeaponImpl = {
 
 const orbit: WeaponImpl = {
   passive: true,
+  leaves: "tiles",
   equip(g, slot, ws, w) {
     orbit.unequip!(g, slot);
     const n = Math.max(1, ws.count);
@@ -382,6 +385,7 @@ const aura: WeaponImpl = {
 
 const autoShot: WeaponImpl = {
   passive: true,
+  leaves: "all",
   update(g, slot, ws, _i, w) {
     if (slot.cd > 0) return;
     const t = nearestHostile(g, Math.min(FEEL.autoShotRange, ws.range));
@@ -395,6 +399,7 @@ const autoShot: WeaponImpl = {
 };
 
 const healPulse: WeaponImpl = {
+  leaves: "all",
   ready(g) {
     return g.player.hp < g.player.maxHp;
   },
@@ -423,8 +428,18 @@ export const WEAPON_IMPLS: Record<string, WeaponImpl> = {
   aura,
   auto_shot: autoShot,
   heal_pulse: healPulse,
-  none: {},
+  none: { leaves: "all" },
 };
+
+export function playerBreaks(g: Game, what: "tiles" | "crates"): boolean {
+  if (g.side && g.has("ground_pound")) return true;
+  const wv = g.d.state.player.weapons;
+  return g.spec.weapons.some((w) => {
+    if (w.id !== wv.primary && w.id !== wv.secondary && w.id !== wv.special) return false;
+    const leaves = WEAPON_IMPLS[w.kind]?.leaves;
+    return !leaves || (what === "crates" && leaves === "tiles");
+  });
+}
 
 export function equipSlots(g: Game): void {
   const wv = g.d.state.player.weapons;

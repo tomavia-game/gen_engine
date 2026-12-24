@@ -1,5 +1,5 @@
 import {
-  Button, DT, Flag, NO_INPUT, SIDE, TOP, XP, handlingOf, sideEnvelope, sideHandlingOf, topHandlingOf, type Area, type BuiltWorld, type FlatImpactFeel,
+  Button, DT, Flag, NO_INPUT, SIDE, SIM_PRESS_ENDS, TOP, XP, handlingOf, sideEnvelope, sideHandlingOf, topHandlingOf, type Area, type BuiltWorld, type FlatImpactFeel,
   type GameSpec, type Handling, type InputFrame, type Injection, type SideHandling, type Sim, type SimEvent, type SimOptions, type SimState, type TopHandling,
 } from "@gen/spec";
 import type { GameData, PlayerData, WeaponSlot } from "./data";
@@ -337,6 +337,7 @@ export class Game implements Sim {
       this.dt = 0;
       return;
     }
+    if (d.pl.interactBuf > 0 && !this.pressed(Button.Interact) && (this.spec.meta.sim ?? 1) >= SIM_PRESS_ENDS) d.pl.interactBuf -= DT;
     if (d.slowT > 0) {
       d.slowT -= DT;
       if (d.slowT <= 0) d.slowScale = 1;

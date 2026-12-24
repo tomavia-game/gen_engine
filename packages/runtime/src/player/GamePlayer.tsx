@@ -25,6 +25,7 @@ export function GamePlayer(props: GamePlayerProps) {
     const live: GamePlayerProps = {
       ...props,
       assets,
+      onStart: () => propsRef.current.onStart?.(),
       onEnd: (r, s) => propsRef.current.onEnd?.(r, s),
       onShots: props.onShots ? (shots) => propsRef.current.onShots?.(shots) : undefined,
       onSaveControls: props.onSaveControls

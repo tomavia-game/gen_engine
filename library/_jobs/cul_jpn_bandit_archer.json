@@ -1,0 +1,123 @@
+{
+ "job": "cul_jpn_bandit_archer",
+ "group": "cul_jpn_foes",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_jpn_bandit_archer",
+   "kind": "enemy",
+   "name": "Bandit Longbowman",
+   "tags": [
+    "bandit",
+    "longbowman",
+    "enemy",
+    "japan",
+    "japanese",
+    "shooter",
+    "sniper",
+    "green",
+    "dark",
+    "lean",
+    "man",
+    "archer",
+    "old"
+   ],
+   "desc": "An enemy, a lean man bandit archer of old Japan in a dark green cloak with a cloth over his mouth, a tall longbow and a quiver on his back, crisp clean edges on an empty background; suits the shooter, sniper archetypes.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle",
+    "autumn_woods",
+    "mountain"
+   ],
+   "file": "enemy/enm_jpn_bandit_archer.webp",
+   "w": 1384,
+   "h": 301,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 198,
+      "h": 300,
+      "px": 103,
+      "py": 300
+     }
+    ],
+    "walk": [
+     {
+      "x": 200,
+      "y": 5,
+      "w": 212,
+      "h": 296,
+      "px": 116,
+      "py": 296
+     },
+     {
+      "x": 414,
+      "y": 3,
+      "w": 211,
+      "h": 298,
+      "px": 106,
+      "py": 298
+     }
+    ],
+    "tell": [
+     {
+      "x": 627,
+      "y": 5,
+      "w": 233,
+      "h": 296,
+      "px": 115,
+      "py": 296
+     }
+    ],
+    "attack": [
+     {
+      "x": 862,
+      "y": 0,
+      "w": 284,
+      "h": 301,
+      "px": 126,
+      "py": 301
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1148,
+      "y": 2,
+      "w": 236,
+      "h": 299,
+      "px": 122,
+      "py": 299
+     }
+    ]
+   },
+   "tiles": 1.4,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.751,
+   "colors": [
+    "#27170a",
+    "#483725",
+    "#675839",
+    "#bb9566",
+    "#99744a"
+   ],
+   "roles": [
+    "humanoid",
+    "ranged",
+    "shooter",
+    "sniper",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_bandit_archer#2",
+    "batch": "cul_jpn_foes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:06:38.589Z"
+}

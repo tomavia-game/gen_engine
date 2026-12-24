@@ -1,0 +1,128 @@
+{
+  "slug": "rooftop-post",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1798051439910,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "shkuvrkpkwef5e4s",
+  "intakeMs": 4109,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": false,
+  "controls": {
+    "asked": {
+      "preset": "wasd"
+    },
+    "steps": [
+      {
+        "did": "keyboard layout wasd",
+        "status": ""
+      }
+    ],
+    "kind": "side",
+    "summary": "The usual controls",
+    "status": "",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"view\""
+  ],
+  "answers": {
+    "length": "quick",
+    "difficulty": "tough",
+    "genre": "precision_platformer",
+    "structure": "stages",
+    "combat": "none",
+    "progression": "abilities",
+    "narrative": "light",
+    "tone": "playful"
+  },
+  "buildStartedAt": 1798051451490,
+  "startBody": {
+    "answers": {
+      "genre": "precision_platformer",
+      "structure": "stages",
+      "combat": "none",
+      "progression": "abilities",
+      "length": "quick",
+      "difficulty": "tough",
+      "narrative": "light",
+      "tone": "playful"
+    },
+    "review": true
+  },
+  "controlsSent": null,
+  "changesSent": 1,
+  "finishedAt": 1798051659088,
+  "shots": {
+    "asked": 0,
+    "uploaded": 0,
+    "status": []
+  },
+  "status": "failed",
+  "gameId": "uuukjsztn2e4ubg5",
+  "cost": {
+    "usd": 0.8758,
+    "tokensIn": 219369,
+    "tokensOut": 18257,
+    "images": 4
+  },
+  "error": "We could not make the jumps, hazards, moving platforms and climbs in Pier Street, Lantern Lane, Market Steps, Washline Row and Clock Tower playable, so we stopped instead of giving you a single Clock Tower. Try again, or ask for a shorter or easier game.",
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3706
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 48264
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 18035
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 13298
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "failed",
+      "note": "Finding art"
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "failed",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "failed",
+      "note": "Clearing the stuck spots"
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "pending"
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 207598
+}

@@ -106,6 +106,15 @@ export interface Telegraph {
   t: number;
 }
 
+export interface GuardSight {
+  dir: number;
+  half: number;
+  range: number;
+  near: number;
+  alert: boolean;
+  rays: number[];
+}
+
 export interface EntityView {
   id: number;
   kind: EntityKind;
@@ -131,6 +140,7 @@ export interface EntityView {
   light: number;
   say?: string;
   level?: number;
+  sight?: GuardSight;
 }
 
 export interface ObjectiveTarget {

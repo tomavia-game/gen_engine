@@ -23,6 +23,7 @@ import { checkCity, checkCityPlan } from "./city";
 import { planFor, type MissionPlan } from "./plan";
 import { isDistrict } from "./model";
 import { checkExplore } from "./explore";
+import { checkNewPlaces } from "./newplaces";
 import { checkLife } from "./life";
 import { checkArsenal, checkArsenalPlan } from "./arsenal";
 
@@ -37,9 +38,10 @@ export { finaleSeal, finaleRegion, idleKeys, type FinaleSeal } from "./finale";
 export { winDisagrees } from "./missions";
 export { strayPlaces, type PlaceHit } from "./stageplace";
 export { earlyKeys, fromMission, type EarlyKey } from "./keys";
-export { unreachableEndings, metChoiceNodes, choiceSetters, talkReaches, type EndingReach, type ChoiceSite } from "./endings";
+export { forcedEndings, unreachableEndings, metChoiceNodes, choiceSetters, talkReaches, type EndingReach, type ForcedEnding, type ChoiceSite } from "./endings";
 export { boughtVehicles, earlyVehicleGifts, missionsAfter, type BoughtVehicle, type EarlyGift } from "./bought";
 export { runsDry, lastingBlocks, type RunsDry } from "./rundry";
+export { newPlacesAt, shutPlaces, PlaceReach, type NewPlaces } from "./newplaces";
 export { sealedTeleports, type SealedTeleport } from "./sealed-teleport";
 export { findRacesNotRaced, saysRace, type RaceLine } from "./raceline";
 export { consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, activateTwins, type ConsistencyFinding, type SpecFix } from "./consistency";
@@ -61,6 +63,7 @@ export function checkOpen(ctx: Ctx): void {
   checkWild(ctx);
   checkWanted(ctx);
   checkExplore(ctx);
+  checkNewPlaces(ctx);
   checkLife(ctx);
   checkConsistency(ctx);
   checkRaceLines(ctx);

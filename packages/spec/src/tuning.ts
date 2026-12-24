@@ -69,6 +69,19 @@ export const ENEMY_AGGRO_RANGE = [5, 6.5, 8, 10, 12];
 export const ENEMY_ATTACK_COOLDOWN = [3.2, 2.5, 1.9, 1.4, 1.0];
 export const ENEMY_TELL_TIME = [0.9, 0.75, 0.6, 0.5, 0.42];
 
+export const GUARD_VIEW = {
+  half: 0.6,
+  near: 1.5,
+  hold: 2.2,
+  turn: 2.4,
+  looks: 4,
+  open: 2.5,
+  sway: 1.1,
+  samples: 16,
+  rays: 12,
+  startleTicks: 60,
+} as const;
+
 export const BOSS_HP = [400, 600, 850, 1150, 1500];
 export const BOSS_DAMAGE = [10, 14, 18, 24, 30];
 export const BOSS_TELL_TIME = [1.1, 0.9, 0.75, 0.6, 0.5];
@@ -155,6 +168,8 @@ export const HUMAN_STEER = {
   hp: [0.15, 6],
   damage: [0.1, 4],
 } as const;
+
+export const HAZARD_EASE = { key: "hazard.damage", floor: 0.5, least: 0.85 } as const;
 
 export const HUMAN_SHOP: Record<Difficulty, { need: number; named: number; rich: number }> = {
   relaxed: { need: 0.7, named: 0.6, rich: 10 },
@@ -459,11 +474,15 @@ export const MISSION = {
   escortHp: 2,
 } as const;
 
+export const SENT = { maxAlive: 12, clear: 8, near: 4 } as const;
+
 export const OPEN_FAIR = {
   minSpawnDistance: 24,
   view: { foot: 28, drive: 66 },
   hostileEdge: { foot: 4, drive: 10 },
   missionSpawnReach: 24,
+  postReach: 6,
+  postedCalm: 1.5,
   ramTell: 0.6,
   safeRadius: 14,
   respawnGrace: 5,
@@ -670,3 +689,5 @@ export function blockHits(hardness: number, blockTier: number, toolTier: number,
 }
 
 export const THROWN_WEAPON_KINDS: readonly string[] = ["thrown_bomb", "boomerang"];
+
+export const FACTS = { startSecond: 12 } as const;

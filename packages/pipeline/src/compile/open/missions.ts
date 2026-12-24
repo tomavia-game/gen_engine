@@ -292,7 +292,10 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
   }
 }
 
-type SourceSpec = Pick<GameSpec, "player" | "npcs" | "quests" | "objects" | "enemies" | "bosses" | "regions"> & { recipes?: GameSpec["recipes"]; blocks?: GameSpec["blocks"] };
+type SourceSpec = Pick<GameSpec, "player" | "npcs" | "quests" | "objects" | "enemies" | "bosses" | "regions"> & { recipes?: GameSpec["recipes"]; blocks?: GameSpec["blocks"]; rules?: GameSpec["rules"] };
+
+const givenByUse = (rules: GameSpec["rules"] | undefined, item: string): number =>
+  (rules ?? []).filter((r) => r.on === "interact").reduce((n, r) => n + r.do.filter((a) => a.do === "give_item" && a.ref === item).reduce((k, a) => k + (r.once ? Math.max(1, a.n) : Infinity), 0), 0);
 
 function itemSources(s: SourceSpec): Map<string, Set<"shop" | "other">> {
   const out = new Map<string, Set<"shop" | "other">>();
@@ -319,7 +322,7 @@ export function settleMissionItems(s: SourceSpec, home: string, fix: (m: string)
     if (!q.mission || (q.mission.kind !== "story" && q.mission.kind !== "finale")) continue;
     for (const st of q.stages) {
       const ob = st.objective;
-      if ((ob.type !== "collect" && ob.type !== "deliver") || !ob.ref || src.has(ob.ref)) continue;
+      if ((ob.type !== "collect" && ob.type !== "deliver") || !ob.ref || src.has(ob.ref) || givenByUse(s.rules, ob.ref) >= Math.max(1, ob.n)) continue;
       const earlier = q.stages.slice(0, q.stages.indexOf(st)).some((x) => x.objective.type === "collect" && x.objective.ref === ob.ref);
       if (earlier) continue;
       if ((st.begin ?? []).filter((a) => a.do !== "call").length >= 2) continue;

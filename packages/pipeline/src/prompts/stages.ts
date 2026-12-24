@@ -30,7 +30,7 @@ export function designKnowledge(view: View, genres: string[], tags: string[], n 
 const optionLabel = (axis: AxisId, id: string) => axisById(axis).options.find((o) => o.id === id)?.label ?? id;
 
 export const NO_FIGHTING =
-  "No fighting, and that is a promise to the creator: no bosses, no quest or mission stage that defeats, clears or chases anything, no combat beats, no gate opened by beating a boss or clearing a place, every weapon of kind none (or no weapon), no companion who fights. The game is won by finishing its main quest or its finale, never by a fight. The climax is a set-piece of timing, puzzles or a chase the player runs, and the checklist includes the no-fighting requirement.";
+  "No fighting, and that is a promise to the creator: no bosses, no quest or mission stage that defeats, clears or chases anything, no combat beats, no gate opened by beating a boss or clearing a place, every weapon of kind none (or no weapon), no companion who fights. The game is won by finishing its main quest or its finale, never by a fight. The climax is a set-piece of timing, puzzles or a chase the player runs, and the checklist includes the no-fighting requirement. Creatures that hurt the player are fighting too: name none in the plan or in any line unless the request itself asks to dodge or sneak past them. What the player dodges is the place itself: tides, falling rocks, steam, spikes.";
 
 export function axesText(axes: Axes): string {
   const imp = axes.implies ?? {};
@@ -99,7 +99,7 @@ You are the creative director. Write the design brief that every later stage bui
 - Progression arc: what the player gains and what each gain opens.
 - Narrative beats in order, each changing somebody's situation (freed, taken, betrayed, lost, found out), and one meaningful choice between two people or two harms, with a visible consequence, when the game has any story.
 - Weapons and key items: the player's attacks by weapon kind, and the items that drive progression (keys, ability items, quest items, currency, healing).
-- Checklist: 5-7 requirements, each mapped to a machine check, that make this the game the player asked for.
+- Checklist: 5-7 requirements that make this the game the player asked for, each mapped to a machine check that proves the whole sentence. When a check proves only part (has_ability light proves a light, not torches lit in order), write that part as its own requirement and the rest as a second one with check manual. What a place teaches is always manual. The creator is told what was not checked.
 - Design notes: 3-4 short teasers for the loading screen.
 - Title card: a striking painted scene, no text.
 Match the request's scope and tone exactly: an action idea is dangerous from its first minute, and a cosy one stays gentle while somebody in it still wants something badly. If the request is odd or small, make that the heart of the game rather than turning it into a generic adventure.
@@ -261,7 +261,7 @@ export function rulesUser(briefJson: string, digest: string): string {
   return `Design brief:\n${briefJson}\n\nThe game so far (reference only these ids):\n${digest}\n\nWrite only the rules: 3-5 that make the world react (the twist's mechanics, music or lighting changes, boss phase moments, and the consequence of the brief's choice). Dialogue is being written at the same time; it sets flags named "chose_<option>" for the brief's choice, so react to those names for the choice's consequence. Flags you test must be set somewhere: by dialogue choices, quest actions, switches or your own rules.`;
 }
 
-const OPEN_LOGIC_TEXT = `Write this part of the skeleton: objects, win and lose. ${PARALLEL} Missions are written separately: win is the finale mission or the final boss. Objects stand in planned regions at planned landmarks.`;
+const OPEN_LOGIC_TEXT = `Write this part of the skeleton: objects, win and lose. ${PARALLEL} Missions are written separately: win is the finale mission or the final boss. Objects stand in planned regions at planned landmarks. The mission designers cannot see your objects, so both sides name them by one rule: the id of an object the player uses in a mission is the landmark id, then what it is (old_mill_lever stands at old_mill). Give every place where the brief has the player use something its own object with such an id.`;
 
 export function skeletonUser(prompt: string, axes: Axes, briefJson: string, idPlan: string, part: SkeletonPart, open = false): string {
   return [

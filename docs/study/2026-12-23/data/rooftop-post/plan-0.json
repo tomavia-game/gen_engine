@@ -1,0 +1,82 @@
+{
+  "plan": {
+    "title": "Rooftop Post",
+    "pitch": "Run, wall jump and slide across seaside rooftops to deliver 5 Letters before closing. You are the fastest bike messenger in Port Sunny, and you do not need a bike.",
+    "loop": "Every few seconds you chain a tricky jump; each street you find a new move, master it, and post a Letter.",
+    "view": "side",
+    "places": [
+      {
+        "name": "Pier Street",
+        "about": "Learn to run and wall jump between boat sheds; first Letter goes in the Pier Mailbox."
+      },
+      {
+        "name": "Lantern Lane",
+        "about": "Slide under swinging signs and across gaps with dash; dodge Sprinkler water jets."
+      },
+      {
+        "name": "Market Steps",
+        "about": "Climb awnings with double jump on falling platforms; deliver at the top."
+      },
+      {
+        "name": "Washline Row",
+        "about": "A breezy breather: glide over long laundry-line gaps and bounce pads."
+      },
+      {
+        "name": "Clock Tower",
+        "about": "Use every move to climb past gear crushers to the bell; final Letter at the top."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Zippy Vega",
+        "role": "You",
+        "about": "A cheerful bike messenger whose bike was stolen, so now she runs every route on foot."
+      },
+      {
+        "name": "Postmaster Gilly",
+        "role": "quest giver",
+        "about": "Fussy but kind; she hands you 5 Letters and secretly bet the whole office you will make it."
+      },
+      {
+        "name": "Captain Moss",
+        "role": "guide",
+        "about": "A sleepy old sailor who warns you that Gulls swoop when you stand still."
+      },
+      {
+        "name": "Nonna Fig",
+        "role": "guide",
+        "about": "A fruit seller who tells you Pigeon Flocks scatter in waves, so wait for a gap."
+      },
+      {
+        "name": "Bell Keeper Ines",
+        "role": "mystery",
+        "about": "She rings the Clock Tower bell and secretly found your stolen bike in the belfry."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Zippy's bike is stolen; Gilly gives her 5 Letters to deliver."
+      },
+      {
+        "title": "Part 2",
+        "about": "She finds Grip Gloves and posts the first Letter at Pier Street."
+      },
+      {
+        "title": "Part 3",
+        "about": "Each street gives a new move and another delivered Letter."
+      },
+      {
+        "title": "Part 4",
+        "about": "The bell tolls louder as Zippy reaches the Clock Tower."
+      },
+      {
+        "title": "Part 5",
+        "about": "At the Belfry Mailbox, Ines returns her bike for the ride home."
+      }
+    ],
+    "systems": [],
+    "minutes": 8
+  },
+  "planRound": 0
+}

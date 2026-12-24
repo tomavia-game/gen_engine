@@ -1,4 +1,4 @@
-import { Tile, type Area, type BeatRef } from "@gen/spec";
+import { GEN_CLEAR_WALKS, Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
 import { INDOOR, SIZE_MUL } from "../content";
 import { planHosts, placeHosts, type HostSet } from "../hosts";
@@ -17,8 +17,14 @@ function dressBand(kit: SideKit, F: number, T: number, to: Side) {
   const rng = kit.rng;
   const [o0, o1] = openAt(to);
   const ledgeRows: { x: number; y: number }[] = [];
+  const walks = (kit.spec.meta.gen ?? 1) >= GEN_CLEAR_WALKS;
+  const wide = (l: { x: number; y: number }) => {
+    let n = 1;
+    while (walks && b.get(l.x + n, l.y) === Tile.OneWay) n++;
+    return Math.max(4, n);
+  };
   for (let y = T + 1; y < F; y++) for (let x = IN0; x < IN1; x++) if (b.get(x, y) === Tile.OneWay && b.get(x - 1, y) !== Tile.OneWay) ledgeRows.push({ x, y });
-  const clearOf = (x: number, y: number, r: number) => !ledgeRows.some((l) => Math.abs(l.y - y) <= r && x >= l.x - 3 && x <= l.x + 6) && b.get(x, y) === Tile.Empty;
+  const clearOf = (x: number, y: number, r: number) => !ledgeRows.some((l) => Math.abs(l.y - y) <= r && x >= l.x - 3 && x <= l.x + wide(l) + 2) && b.get(x, y) === Tile.Empty;
   for (let x = IN0 + 1; x < IN1 - 1; x++) {
     if (x >= o0 - 2 && x < o1 + 2) continue;
     if (rng.chance(0.18) && clearOf(x, T + 1, 4) && clearOf(x, T + 2, 4)) {
@@ -63,6 +69,7 @@ interface Band {
   gate?: GateSpec;
   doorRef?: string;
   nook?: { item?: string; flag?: string };
+  paidIndex?: number;
 }
 
 export function buildSideVertical(ctx: LayoutCtx): Area {
@@ -106,7 +113,7 @@ export function buildSideVertical(ctx: LayoutCtx): Area {
     const b = bands[i]!;
     if (b.kind === "gate" && b.nook) {
       const k = Math.max(0, i - 1);
-      bands.splice(k, 0, { beat: { beat: "treasure", ref: "" }, index: b.index, kind: "landing", h: 8, hosts: { landmarks: [], npcs: [], objects: [] }, nook: b.nook });
+      bands.splice(k, 0, { beat: { beat: "treasure", ref: "" }, index: b.index, kind: "landing", h: 8, hosts: { landmarks: [], npcs: [], objects: [] }, nook: b.nook, paidIndex: bands[k]!.index });
       b.nook = undefined;
       i++;
     }
@@ -144,7 +151,7 @@ export function buildSideVertical(ctx: LayoutCtx): Area {
 
   const placedDoors: GateSpec[] = [];
   for (const band of bands) {
-    const j = kit.jumper(abilitiesAt(spec, plan, band.index));
+    const j = kit.jumper(abilitiesAt(spec, plan, band.index, band.paidIndex));
     const T = F - band.h - 1;
     const j1 = kit.jumper(j.abilities.filter((a) => a !== "double_jump"));
     const r = Math.max(1, Math.min(3, maxRise(j1, 2)));

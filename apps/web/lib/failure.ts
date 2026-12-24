@@ -5,6 +5,7 @@ const LINES: Record<JobFailure["kind"], string> = {
   timeout: "Making your game took too long and was stopped. Try again: the same idea often works the second time.",
   model: "The service that writes the game did not answer properly. Try again in a few minutes.",
   unproven: "We wrote a game from your idea, but our playtests could not finish it, so we did not keep it. Try again, or make the idea a little simpler.",
+  engine: "Our own test player stopped working while it checked your game, so we could not find out whether it can be finished. The fault is ours. Try the same idea again later.",
   storage: "Your game was made but could not be saved. Try again in a few minutes.",
   internal: "Something went wrong on our side while making your game. Try again with the same idea or a new one.",
 };

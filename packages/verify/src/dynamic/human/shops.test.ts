@@ -118,14 +118,19 @@ describe("a shop good the brief names (#86, The Drowned Archive's Steel Quill)",
     expect(shopPriceIssues(drowned(), drownedWallet, { difficulty: "standard", who: "test", fix: true, won: false })).toEqual([]);
   });
 
-  it("found in verification of the study bundle (relaxed): reported, the price left to a repair (N1)", async () => {
+  it.each(["relaxed", "standard"] as const)("found in verification of the study bundle (%s): the playtest stage prices it from the bots' purses, the human stage edits nothing (N1)", async (difficulty) => {
     const s = drowned();
-    s.meta.difficulty = "relaxed";
+    s.meta.difficulty = difficulty;
     const { report, spec } = await verify(s);
-    const named = report.issues.filter((i) => i.code === "human.shop_named");
-    expect(named.map((i) => i.path)).toEqual(["npcs[1].shop[1].price"]);
-    expect(named[0]!.fixed).toBeUndefined();
-    expect(spec.npcs.find((n) => n.id === "tobb")!.shop).toEqual(s.npcs.find((n) => n.id === "tobb")!.shop);
+    const shop = (g: GameSpec) => g.npcs.find((n) => n.id === "tobb")!.shop;
+    const fixed = report.issues.filter((i) => i.code === "playtest.shop_unaffordable" && i.path === "npcs[1].shop[1].price");
+    expect(fixed).toHaveLength(1);
+    expect(fixed[0]!.message).toMatch(/steel_quill is named in the brief/);
+    expect(fixed[0]!.fixed).toBe(true);
+    expect(shop(spec)[1]!.price).toBeLessThan(shop(s)[1]!.price);
+    for (const i of report.issues) if (i.code.startsWith("human.shop")) expect(i.fixed).toBeUndefined();
+    const without = await verify(s, { human: { off: true } });
+    expect(shop(without.spec)).toEqual(shop(spec));
   }, 120_000);
 });
 

@@ -62,4 +62,7 @@ export const BIOME_LOOKS: Record<string, BiomeLook> = {
   farm: b(0x7a5536, "soil", 0x8ac04a, "grass", 0x86b04a, "grass", 0xb08a5a, "soil", 0x9a6a46, "wood", 0x8ab450, 0x4fa6c8, "thorns", 0x9a6a3a, 0x6fb046, 0x9a978a),
 };
 
+export const roofed = (look: Pick<BiomeLook, "indoor">, far: { biomes: string[] } | null | undefined): boolean =>
+  look.indoor || (!!far?.biomes.length && far.biomes.every((id) => BIOME_LOOKS[id]?.indoor));
+
 export const biomeLook = (id: string): BiomeLook => BIOME_LOOKS[id] ?? BIOME_LOOKS.forest!;

@@ -45,7 +45,8 @@ function easing(bot: Bot): Easing & { near: number } {
 
 export function pushStep(bot: Bot, task: Extract<Task, { kind: "push" }>): boolean {
   const st = bot.sim.state;
-  const blockE = st.entities.find((e) => e.variant === "push_block" && Math.hypot(e.x - task.block.x, e.y - task.block.y) < 30);
+  const off = (e: { x: number; y: number }) => Math.hypot(e.x - task.block.x, e.y - task.block.y);
+  const blockE = st.entities.filter((e) => e.variant === "push_block" && off(e) < 30).sort((p, q) => off(p) - off(q))[0];
   if (!blockE) return false;
   const a = bot.area;
   const grid = new LiveGrid(a, bot.sim);

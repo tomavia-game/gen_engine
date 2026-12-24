@@ -1,0 +1,138 @@
+{
+ "job": "cul_egy_halls_3",
+ "group": "cul_egy_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_egy_pyramid_door",
+   "kind": "prop",
+   "name": "Pyramid Door",
+   "tags": [
+    "pyramid",
+    "door",
+    "egypt",
+    "egyptian",
+    "structure",
+    "building",
+    "entrance",
+    "gold",
+    "blue",
+    "huge",
+    "carved",
+    "sandstone",
+    "set"
+   ],
+   "desc": "A huge carved sandstone door set into the sloping block face of a pyramid, a gold sun above it, blue painted trim and two small stone steps.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_egy_pyramid_door.webp",
+   "w": 640,
+   "h": 532,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 532,
+      "px": 320,
+      "py": 532
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.935,
+   "colors": [
+    "#eba955",
+    "#d88938",
+    "#f8c677",
+    "#b66b37",
+    "#683517"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building",
+    "entrance",
+    "pyramid",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_halls_3#0",
+    "batch": "cul_egy_props"
+   }
+  },
+  {
+   "id": "prop_egy_small_pyramid",
+   "kind": "prop",
+   "name": "Small Pyramid",
+   "tags": [
+    "pyramid",
+    "egypt",
+    "egyptian",
+    "structure",
+    "building",
+    "pale",
+    "dark",
+    "complete",
+    "sandstone",
+    "stepped",
+    "blocks"
+   ],
+   "desc": "A complete small sandstone pyramid of stepped blocks with a pale capstone and a dark square entrance at the foot.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_egy_small_pyramid.webp",
+   "w": 640,
+   "h": 489,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 489,
+      "px": 320,
+      "py": 489
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.995,
+   "colors": [
+    "#e5983a",
+    "#f5b556",
+    "#fadaa8",
+    "#572b14",
+    "#b56b36"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building",
+    "pyramid",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_halls_3#0",
+    "batch": "cul_egy_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:21:43.552Z"
+}

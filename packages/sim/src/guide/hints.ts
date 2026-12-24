@@ -3,7 +3,7 @@ import type { Entity } from "../entity";
 import type { Game } from "../game";
 import type { GateSpec } from "../logic/gates";
 import { knowledge } from "./index";
-import { ABILITY_NOUN, abilityNoun, bossName, flagOpens, itemCount, itemName, itemOne, npcName, questName, weaponName } from "./names";
+import { ABILITY_NOUN, abilityNoun, bossName, flagOpens, itemCount, itemName, itemOne, npcName, questName, takeNeed, weaponName } from "./names";
 import { capitalize, definite, indefinite } from "./words";
 import { toolItem } from "./open";
 
@@ -149,6 +149,12 @@ export function pumpHints(g: Game): void {
   }
   const p = g.player;
   if (p.alive && d.state.player.quickItem && p.hp < p.maxHp * 0.35 && !d.hints.includes("low_hp")) g.hint("low_hp");
+}
+
+export function takeText(g: Game, gate: GateSpec, item: string): string {
+  const k = knowledge(g);
+  const from = gate.kind === "ability" ? k.abilityItems.get(gate.ref)?.[0] : undefined;
+  return `${takeNeed(k, gate, item, g.d.state.player.inventory[gate.ref] ?? 0)}${from ? ` Find ${definite(itemName(k, from))}.` : ""}`;
 }
 
 export function lockedText(g: Game, gate: GateSpec, subject: string): string {

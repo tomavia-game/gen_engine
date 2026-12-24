@@ -1,0 +1,581 @@
+{
+ "job": "cul_sav_ground_1",
+ "group": "cul_sav_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_sav_tall_golden_grass",
+   "kind": "prop",
+   "name": "Tall Golden Grass",
+   "tags": [
+    "tall",
+    "golden",
+    "grass",
+    "savanna",
+    "african",
+    "bush",
+    "foliage",
+    "gold",
+    "thick",
+    "clump",
+    "dry"
+   ],
+   "desc": "A thick clump of tall dry golden savanna grass with feathery seed heads leaning in the wind.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_tall_golden_grass.webp",
+   "w": 448,
+   "h": 288,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 288,
+      "px": 224,
+      "py": 288
+     }
+    ]
+   },
+   "tiles": 1.18,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.999,
+   "colors": [
+    "#c98527",
+    "#a96619",
+    "#e8a638",
+    "#854c16",
+    "#f8c758"
+   ],
+   "roles": [
+    "bush",
+    "foliage",
+    "grass",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_thorn_bush",
+   "kind": "prop",
+   "name": "Thorn Bush",
+   "tags": [
+    "thorn",
+    "bush",
+    "savanna",
+    "african",
+    "foliage",
+    "grey",
+    "round",
+    "tangled",
+    "thorny"
+   ],
+   "desc": "A round tangled thorny savanna bush with thin grey twigs and tiny olive leaves.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_thorn_bush.webp",
+   "w": 442,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 442,
+      "h": 325,
+      "px": 221,
+      "py": 325
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.997,
+   "colors": [
+    "#674728",
+    "#886647",
+    "#462b17",
+    "#866819",
+    "#a98665"
+   ],
+   "roles": [
+    "bush",
+    "foliage",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_dry_shrub",
+   "kind": "prop",
+   "name": "Dry Shrub",
+   "tags": [
+    "dry",
+    "shrub",
+    "savanna",
+    "african",
+    "bush",
+    "foliage",
+    "green",
+    "low",
+    "wide",
+    "dusty",
+    "half"
+   ],
+   "desc": "A low wide dusty shrub, half green and half straw-coloured.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_dry_shrub.webp",
+   "w": 448,
+   "h": 209,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 209,
+      "px": 224,
+      "py": 209
+     }
+    ]
+   },
+   "tiles": 0.85,
+   "facing": "front",
+   "hue": 42,
+   "hueShare": 0.999,
+   "colors": [
+    "#988728",
+    "#675818",
+    "#c78a46",
+    "#e5a958",
+    "#955c27"
+   ],
+   "roles": [
+    "bush",
+    "foliage",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_termite_mound",
+   "kind": "prop",
+   "name": "Termite Mound",
+   "tags": [
+    "termite",
+    "mound",
+    "savanna",
+    "african",
+    "rock",
+    "red",
+    "brown",
+    "tall",
+    "lumpy",
+    "clay"
+   ],
+   "desc": "A tall lumpy red-brown clay termite mound with several rounded points, only dry clay.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_termite_mound.webp",
+   "w": 448,
+   "h": 347,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 347,
+      "px": 224,
+      "py": 347
+     }
+    ]
+   },
+   "tiles": 1.4,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 1,
+   "colors": [
+    "#984926",
+    "#e78945",
+    "#c76a34",
+    "#682b15",
+    "#fab567"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "rock",
+    "mound",
+    "termite",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_golden_boulders",
+   "kind": "prop",
+   "name": "Golden Boulders",
+   "tags": [
+    "golden",
+    "boulders",
+    "savanna",
+    "african",
+    "rock",
+    "boulder",
+    "gold",
+    "brown",
+    "pile",
+    "smooth",
+    "rounded"
+   ],
+   "desc": "A small pile of smooth rounded golden-brown granite boulders with a tuft of dry grass at the foot.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_golden_boulders.webp",
+   "w": 448,
+   "h": 258,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 258,
+      "px": 224,
+      "py": 258
+     }
+    ]
+   },
+   "tiles": 1.07,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.998,
+   "colors": [
+    "#976638",
+    "#694628",
+    "#e7a957",
+    "#c68947",
+    "#482b14"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "rock",
+    "boulder",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_red_rock",
+   "kind": "prop",
+   "name": "Red Rock",
+   "tags": [
+    "red",
+    "rock",
+    "savanna",
+    "african",
+    "boulder",
+    "rough",
+    "flat",
+    "topped",
+    "block"
+   ],
+   "desc": "One rough flat-topped block of red sandstone.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_red_rock.webp",
+   "w": 448,
+   "h": 217,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 217,
+      "px": 224,
+      "py": 217
+     }
+    ]
+   },
+   "tiles": 0.9,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 1,
+   "colors": [
+    "#984627",
+    "#c76738",
+    "#e7874a",
+    "#f6a765",
+    "#682b16"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "rock",
+    "boulder",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_dry_grass_tufts",
+   "kind": "prop",
+   "name": "Dry Grass Tufts",
+   "tags": [
+    "dry",
+    "grass",
+    "tufts",
+    "savanna",
+    "african",
+    "small",
+    "yellow",
+    "low",
+    "short"
+   ],
+   "desc": "Three small low tufts of short dry yellow grass.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_dry_grass_tufts.webp",
+   "w": 445,
+   "h": 187,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 445,
+      "h": 187,
+      "px": 223,
+      "py": 187
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 1,
+   "colors": [
+    "#b87826",
+    "#d89738",
+    "#975919",
+    "#f8c966",
+    "#fde389"
+   ],
+   "roles": [
+    "small",
+    "grass",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_fallen_seed_pods",
+   "kind": "prop",
+   "name": "Fallen Seed Pods",
+   "tags": [
+    "fallen",
+    "seed",
+    "pods",
+    "savanna",
+    "african",
+    "small",
+    "brown",
+    "curled",
+    "acacia"
+   ],
+   "desc": "A few curled brown acacia seed pods and two small round pebbles.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_fallen_seed_pods.webp",
+   "w": 448,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 223,
+      "px": 224,
+      "py": 223
+     }
+    ]
+   },
+   "tiles": 0.4,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.997,
+   "colors": [
+    "#884627",
+    "#b76738",
+    "#582915",
+    "#d7854a",
+    "#c69869"
+   ],
+   "roles": [
+    "small",
+    "pods",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_1#0",
+    "batch": "cul_sav_props"
+   }
+  },
+  {
+   "id": "prop_sav_fallen_acacia_branch",
+   "kind": "prop",
+   "name": "Fallen Acacia Branch",
+   "tags": [
+    "fallen",
+    "acacia",
+    "branch",
+    "savanna",
+    "african",
+    "small",
+    "white",
+    "short",
+    "dry",
+    "broken",
+    "long"
+   ],
+   "desc": "A short dry broken branch with two long white thorns and a few dead leaves.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "prop/prop_sav_fallen_acacia_branch.webp",
+   "w": 448,
+   "h": 232,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 232,
+      "px": 224,
+      "py": 232
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.977,
+   "colors": [
+    "#c57937",
+    "#684a35",
+    "#b89778",
+    "#876549",
+    "#462a17"
+   ],
+   "roles": [
+    "small",
+    "branch",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_ground_1#0",
+    "batch": "cul_sav_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-24T04:32:27.431Z"
+}

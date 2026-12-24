@@ -643,7 +643,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** hotel-heron (real-player pass); severity minor; area pipeline
 - **Symptom:** after the Fake Pearl is handed to Mrs. Hale, every visit from stage 2 to 8 plays "Inspector, find the Torn Glove in the Guest Wing …".
 - **Root cause:** a conversation is written once and its repeat start is unconditional after the first visit; the engine has no condition on a quest's current stage (`quest` tests only inactive, active or done), and the text pass checks that a giver's line gives an instruction (`stepsGivenBy` takes the first step), not that it is the current one.
-- **Fix:** prepared, not wired: compile repair `packages/pipeline/src/compile/repeats.ts` (`followingRepeats`, regional games, `REPEAT_CAP` 6): each later stage of the winning quest sets an internal flag `<quest>_s<n>_done` in its `then`, and the giver gets one start per flag, latest first, playing the next stage's step line; a closing line for the finished quest when the model wrote none. Wiring it into compile moves the identity hashes of `top_lanternfox` (requests 560ba9843fbb74db -> b88f05429a56c15b, spec f3a4d1a7557667b7 -> b3cd2414f12bc81b), so it waits for the coordinated re-record (one line in `compile.ts` after `stripBannerNames`).
+- **Fix:** wired since #324 only where the quest's next step is brought to the same giver and the old repeat does nothing (`servedGiverRepeats`); the general form is prepared, not wired: compile repair `packages/pipeline/src/compile/repeats.ts` (`followingRepeats`, regional games, `REPEAT_CAP`): each later stage of the winning quest sets an internal flag `<quest>_s<n>_done` in its `then`, and the giver gets one start per flag, latest first, playing the next stage's step line; a closing line for the finished quest when the model wrote none. Wiring it into compile moves the identity hashes of `top_lanternfox` (requests 560ba9843fbb74db -> b88f05429a56c15b, spec f3a4d1a7557667b7 -> b3cd2414f12bc81b), so it waits for the coordinated re-record (one line in `compile.ts` after `stripBannerNames`).
 - **Check:** `packages/pipeline/src/compile/repeats.test.ts` (Mrs. Hale on the hotel-heron bundle sends the player for the Fake Pearl once the glove is shown; a fixture stays solvable).
 - **Round C:**
 ### #128: "Flask Hunt" finds any stash, not flasks
@@ -1900,3 +1900,1213 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/verify/src/naming.test.ts`; `packages/pipeline/src/compile/hotel-heron-v2.test.ts` (the published version refused as stored, mended without a model, won by both bots, not winnable without the right name).
 - **Rule:** a step that waits on a choice is passed by that choice and by nothing else, and a rule that lets a game be proved around its own goal is an error, not a warning.
 - **Round D:** found in the confirming round (17 Dec); the live game is unchanged until it is re-verified.
+
+## Round F: promises
+
+### #315: the choice to spare the boss is written, promised twice and never offered
+
+- **Seen in:** round F, `ronin-bridge` (Red Maple Pass); severity major, blocker for the stream; area pipeline (with verify). The regional form of #40.
+- **Symptom:** the plan and the boss's last line promise "spare me or end it"; the game is won on the last hit and no choice is shown.
+- **Root cause:** three. Nothing opened the conversation `kuroda_fate`: `attachOrphans` knows conversations named for an object or a landmark, not for a boss. Two model stages named one choice differently: the rule reads `chose_spare`, the options set `kuroda_spared` and `kuroda_slain`, and the rule runs on the defeat, before any choice. The winning quest ends on the defeat, so the win fires in the same tick. Verify's `has_choice` counted every node with two options, shown or not.
+- **Fix:** stream Promises. `packages/pipeline/src/compile/bosschoice.ts` (`joinChoiceFlags`, `settleBossChoice`, called in `compile.ts` before `attachOrphans`): the choice opens once the boss is defeated, a `choice` stage makes the win wait for it, either option passes the stage and wins with its own text, and the waiting rule runs after the choice. `packages/verify/src/opened.ts` (`reach`, moved from `compile/orphans.ts`, and `choiceNodes`) lists what the player can be shown, and `has_choice` in `checklist.ts` counts only that. The played probe (`packages/verify/src/dynamic/choices.ts`) takes two wins with different closing texts for two endings.
+- **Check:** `packages/pipeline/src/compile/bosschoice.test.ts` (the stored bundle played through the simulation to the hit, both options, and won by the bots) and the `has_choice` cases in `packages/verify/src/checklist.test.ts`. Of 155 different stored specs, 96 promise a choice and four fail the new `has_choice`, each on a choice that cannot be shown: `ronin-bridge`, and in `packages/pipeline/smoke-results` the paper boat of `regional-check`, the boss rush of `reliability-a` and the frozen island of `open-c`.
+- **Rule:** a promise is kept by what the player can reach, not by what the spec contains; and a win never fires while the choice that names its ending is still to be made.
+- **Stored games:** a republish check mends a stored regional game whose checklist promises a choice nobody is shown (`bossChoiceFix` in `packages/pipeline/src/stages/repair.ts`, reached from `reverify`). `packages/pipeline/src/rebalance.endings.test.ts`: `ronin-bridge` passes with its published numbers and wins either way with its own text. The paper boat (a villager's confession), the boss rush (Keeper Tess's gift, which waits for a flag nothing sets) and the frozen island (an open world) are not a boss's choice in a regional game and stay as stored.
+- **Not done:** an unopened choice named for a villager (the paper boat's `hazel_confess`) is not attached to that person. An unreachable choice stays a `checklist.fail`, told to the creator, and no new blocking code was added: a leftover that code cannot place would fail a job whose game is otherwise sound.
+
+### #306: "Keep the painting" ends nothing; only the other answer finishes the game
+
+- **Seen in:** museum-night ("The Lantern Girl"), round F; severity blocker; area pipeline
+- **Symptom:** the prompt asks to keep the painting or give it away. "Keep" gets its answer line, then the game goes on and Curator Ines asks the same question again, for ever; only "Give" wins.
+- **Root cause:** verify knew one kind of final choice, the accusation of #36. With the last stage on the flag both options set, `choice.decides_nothing` fired and its hint asked for wrong options that lose or no longer set the flag. For a question with no wrong answer that hint is the fault: the shipped stage waits on one option's own flag (that a repair round did this is inferred from `Job.changes` and the shipped spec, not read in a log). Nothing reported the result: the static check looked only at options that set the stage's flag, and the bot picks such an option.
+- **Fix:** stream Promises: `packages/verify/src/choice-ends.ts` (`choiceKind`: a test, a fate on positive evidence only, else unclear; what each option leads to; the error `choice.option_no_end`), `packages/verify/src/choices.ts` and `packages/verify/src/dynamic/choices.ts` (a fate whose options end apart is sound; the hint asks for an ending per option), `packages/pipeline/src/compile/fates.ts` (every build gives each option the shared flag, its own flag and a `quest_done` rule with its own closing line), `packages/pipeline/src/compile/deciding.ts` (a fate's option never loses because the win text names the other one).
+- **Check:** `packages/verify/src/choice-ends.test.ts` ("fails on the stored museum-night game"; the accusation cases of #36 stay errors), `packages/pipeline/src/compile/fates.test.ts` (in the sim "Keep" plays on as stored; mended, both answers win with different text; a rebuild of the stored sections is mended too; a quiz's wrong answer never becomes a win).
+- **Rule:** every option a final choice offers ends the game or says why it does not; only a question with a right answer has wrong options.
+- **Not done:** an answer that only gets a reply counts as a refusal, so a "Keep" that sets nothing is not reported. Open worlds are not covered (their endings are `open.ending_unreachable`, #40).
+- **Stored games:** a republish check runs `mendFinalFate` on a stored regional game that has the error (`fateFix` in `packages/pipeline/src/stages/repair.ts`, reached from `reverify`). `packages/pipeline/src/rebalance.endings.test.ts`: `museum-night`, refused before, passes with its published numbers, and "Keep" and "Give" each win with their own text. The published game changes only when it is republished by name or edited by its creator.
+- **Edits:** an edit of a stored regional game starts from the same mend (`settleStored` in `packages/pipeline/src/revise/settle.ts`, both paths of `runRevision`) and its change list says the ending was repaired. `packages/pipeline/src/revise/settle-regional.test.ts`: before, a rename of a character in `museum-night` was published with "Keep" still ending nothing; now both answers win, no number is harder, and `ronin-bridge` and `ramen-run` (#315) are mended the same way.
+
+### #300: a cut quest leaves its "done" line as the first thing said
+
+- **Seen in:** round F, "The Scribe and the Sun" (`pharaoh-tiles`); severity minor; area pipeline. The same shape (an unconditional start with others after it) stands in about 48 conversations of the 155 stored games, most of them open worlds that lost a mission.
+- **Symptom:** at the first meeting Tia thanks the player for paint nobody asked for and tells them to use a Cat Bell they do not have; her real first lines and her choice can never appear.
+- **Root cause:** `pruneOnce` answered every condition on a cut thing by removing the condition. A start that waited for "quest done" became unconditional and, standing first, hid the rest. The text pass then kept "Use the Cat Bell": it counted the gift as a source although the rule that gives it waits on a flag only her hidden lines set.
+- **Fix:** stream Promises. `packages/pipeline/src/compile/cut-guards.ts`, called by `pruneDangling`: a condition that always holds now goes, and what waits on one that never can goes with it and the lines only it led to, unless the story waits on what that does. `livingSpec` (`packages/verify/src/living.ts`): what a regional game's player can bring about, used by `unkeptNames` and the text pass's `lostNames`.
+- **Check:** `packages/pipeline/src/compile/cut-guards.test.ts` (the stored game with the quest put back and cut by the ladder's own step), `packages/verify/src/living.test.ts` (the stored game's Cat Bell lines are found by `text.promise_unkept`).
+- **Rule:** a condition on something that was cut is worth what it says now, true or false; it is never simply dropped. A gift counts as a source only when the player can bring it about.
+- **Not covered:** Tia still asks for the Blue Paint. The rule left from the cut quest takes it, but only looks at the moment the player agrees, so paint brought later is not taken.
+
+### #302: seven scarabs or six
+
+- **Seen in:** round F, "The Scribe and the Sun" (`pharaoh-tiles`); severity minor; area pipeline. Four more stored games quote another count in an item's own text, and eight in a stage line.
+- **Symptom:** the title, the goal, the stage line, the Scarab's own text and the win text say 7; Senu and the tracker say 6; the world holds 9. The creator asked for seven and is not told.
+- **Root cause:** two. Compile lowers every count above `MAX_REQUIRED_COPIES` (6), even when the written game places enough copies, and only the build log says so (the write-up blamed the ladder's `countFix`; that one leaves a line in the creator's changes, and this game's changes have none). And the text pass corrected quoted counts only in dialogue, quest descriptions and the intro.
+- **Fix:** stream Promises. `compile/compile.ts` keeps an asked count the written game holds enough copies for, and otherwise says it to the creator (`compile/counts.ts`, listed in `CREATOR_LINES` of `stages/repair.ts`). `quotedCountHits` (`packages/verify/src/promises.ts`) reads the other texts too, and `fixQuotedCounts` (`packages/pipeline/src/text/final.ts`) now rewrites exactly what it finds.
+- **Check:** `packages/pipeline/src/compile/counts.test.ts` (one number in every text of the stored game; seven asked and eight placed stays seven; nine asked and five placed is lowered and told); `text.count_mismatch` in `packages/verify/src/promises.test.ts`.
+- **Rule:** a number the creator asked for is changed only when the game cannot hold it, and then it is said. A number in a text has one source, the stage that asks for it, and one reader for the check and the repair.
+
+### #303: the last object can be used first, and the game then ends elsewhere
+
+- **Seen in:** round F, "The Scribe and the Sun" (`pharaoh-tiles`); severity minor; area pipeline. `finale.early` fires on 11 of the 155 stored games.
+- **Symptom:** the Golden Sun Disc lights with no scarab found; when the last scarab is picked up later the victory card appears at once, wherever the player is.
+- **Root cause:** the disc itself never had a gate, only the ways to it did, and the ladder's `open` rung removes every gate that is not a boss's. An `activate` objective counts every use since the start of the game, so a use made early passes the last step the moment it begins.
+- **Fix:** stream Promises. `packages/pipeline/src/compile/finale.ts` gives the altar or chest a new regional game ends on a flag gate, set when the step before is done, and a line where it stands ("The Golden Sun Disc does not work yet. Find the Golden Scarabs first."). `openFix` (`stages/fixes.ts`) and `openRegionsFix` (`stages/locks.ts`) leave that gate; `pruneDangling` puts it back or moves it when steps go. Stored games keep what they have.
+- **Check:** `finale.early` (`packages/verify/src/finale.ts`, a warning); `packages/verify/src/finale.test.ts` plays the stored game (used at the start, accepted) and the same game with the gate (refused at the start, accepted at its step, won); `packages/pipeline/src/compile/finale.test.ts` for the settle and the rungs.
+- **Rule:** the object a game ends on has its own condition; the ways to it may all be opened.
+- **Not covered:** a switch and a torch ignore a gate in the simulation, so a game that ends on one is only warned about (4 of the 11); so is one whose altar an earlier step or a rule of the game needs (1 of the 11). An altar that is shut shows no prompt and no reason when the player presses Interact at it; the line above is said once, on reaching its landmark. Both, and an objective that counts only uses made while its step is active, are simulation rules for the next version.
+
+### #297: a promise no check covers was passed without a word
+
+- **Seen in:** round F, "The Scribe and the Sun" (`pharaoh-tiles`); severity major; area pipeline. 19 of the 146 stored games with a brief hold at least one such line.
+- **Symptom:** "Each room teaches me one true fact about Egypt" was approved in the plan and never made; nothing on the finished page says so. The block and plate puzzles, cut by the ladder, are the same case.
+- **Root cause:** the checklist holds both as `manual` lines; `evaluateItem` passed every manual line and nothing read it again. And "Light torches in the right order" was mapped to `has_ability light`, which proves only the light: the brief asked for "a machine check" per line and never said the check must prove the sentence. No stage was asked to write facts, so the one sign that came near was a hint for a puzzle ("This glyph means water").
+- **Fix:** stream Promises.
+  - Told: a manual line's result carries `unchecked` (`packages/verify/src/checklist.ts`; additive in `VerifyReport`), and `uncheckedLines` (`packages/pipeline/src/stages/promises.ts`, called in `finishResult`) lists them for the creator in one line. The brief's checklist rule (`prompts/stages.ts`) asks for a check that proves the whole sentence and a second, manual line for the rest; the request hashes in `elements/identity.test.ts` were recorded again for that sentence alone. The title card's image prompt refuses made-up writing and symbols paired like a lesson (`assets/resolve.ts`).
+  - Written: `stages/teach.ts` reads the request and its subject from the prompt; the rules stage then writes one fact per region (`factsSchema`), and `compile/facts.ts` shows each on entering its region, in a rule no quest, person or puzzle carries. `text/facts.ts` leaves out a line that is not a plain statement about the subject; nothing rewords one.
+  - Checked: the check kind `fact_per_region` (`packages/verify/src/facts.ts`; additive in `@gen/spec`) wants one fact in every region, and `factsLine` (`stages/promises.ts`) names the places without one to the creator.
+- **Check:** `packages/pipeline/src/compile/facts.test.ts` (the stored game fails the new check; its rebuild with facts passes; a hint in a fact's place is left out and told), `packages/verify/src/facts.test.ts` (the simulation shows them), `packages/pipeline/src/stages/teach.test.ts`; `packages/pipeline/src/stages/unchecked.test.ts`; `packages/pipeline/src/assets/titlecard.test.ts`.
+- **Rule:** a promise is kept, told as broken, or told as not checked; never passed in silence.
+- **Not covered:** whether a fact is true. The writing stage is asked for well-known facts only, and the creator reads "Every fact about Egypt is true" among the lines not checked. A request with no subject ("teach me something in each room") stays a manual line, and a region added by a later edit gets no fact. Whether a check fits its sentence rests on the prompt; no code compares them.
+
+### #294: asked moves and a deadline were replaced without a word
+
+- **Seen in:** round F, "Rooftop Post" (`rooftop-post`); severity minor; area pipeline
+- **Symptom:** the prompt asks to "sprint, wall jump, slide and swing over gaps" before the post office closes. The sheet has no notice, and the plan says "slide" for a dash and turns the swing into a glide.
+- **Root cause:** `partialNotice` (`packages/pipeline/src/stages/unsupported.ts`) knew one kind of request, mysteries; nothing compared the moves a prompt names with `ABILITIES`, or a named deadline with the game's time limits.
+- **Fix:** stream Promises. `MOVES` in `stages/unsupported.ts`: the moves the engine lacks, each with the closest abilities, offered only when the view has them; `movesNotice` joins the sheet's notice (`stages/intake.ts`) and `movesPreference` tells the brief (`run.ts`). `timeLimitLine` (`text/loops.ts`) tells the creator at the end when the prompt names a deadline and the game has no time limit.
+- **Check:** `packages/pipeline/src/stages/unsupported.test.ts` ("moves the engine lacks are said before anything is spent"); `packages/pipeline/src/text/loops.test.ts` ("a deadline the prompt names").
+- **Rule:** a move the vocabulary lacks is named before anything is spent, with what stands in for it; when an ability is added, its row leaves `MOVES`.
+- **Not covered:** the plan itself does not state the time limit or its absence: the brief has no field for it, and only the finished game answers. When the intake model gives no answer, the sheet's own notice takes the place of this one.
+
+### #94, seen again: two play times on one page
+
+- **Seen in:** round F, "Red Maple Pass" (`ronin-bridge`); severity minor; area pipeline. Round C's kitchen-titans had the same.
+- **Symptom:** "about 4 minutes for a first play" in the changes, "finished in about 6 minutes" in the playtest line.
+- **Root cause:** `paceShort` scaled the mid bot's time by a fixed factor, while the playtest line gives the minutes the test player took (`HumanReport.minutes`).
+- **Fix:** stream Promises. `packages/pipeline/src/stages/pace.ts` uses the test player's minutes when that player finished the game, for the number and for the decision to say it; the bot's scaled time stays for games that player did not finish.
+- **Check:** `packages/pipeline/src/stages/pace.test.ts` ("one play time on the page").
+- **Rule:** one quantity shown to the creator has one source.
+- **Not covered:** the game is still shorter than asked.
+
+### #61 (round F): pictures made for creatures the game then loses
+
+- **Seen in:** round F, "The Scribe and the Sun" (`pharaoh-tiles`); severity minor; area pipeline. Of the 35 distinct stored bundles, 31 carry sprites made for them and 5 have one nobody sees (8 of 78 sprites): this game (3), museum-night (2), hotel-heron (1, in both its versions) and clockwork-mouse (1). All but the last are games without fighting.
+- **Symptom:** the three pictures drawn for the game are the Dart Mask, the Watching Eye and the Date Snack, none of which is in play; the hero keeps a library librarian.
+- **Root cause:** two ways to the same waste; which one this job took is not on record. The images are ordered from the preview, which is compiled as soon as the skeleton is written: when the brief's checklist (written alongside it) comes later, or only the sheet says "no fighting", its creatures are still placed. And a creature no region holds still scored 30 or more on screen (`assets/onscreen.ts`), over the floor for an image, so even a settled preview would have paid for it. The Date Snack was named only by the drops of those creatures and by a secret, whose `ref` the world ignores. The hero was not passed over: `job.visuals` records its pick as poor and its own image as asked for and failed, with those of the Golden Scarab, the Jackal Key and the Sun Keeper. The job counts 8 images, one for the card, three made and four more, which fits four calls cut by our own time limit (a refusal counts none); the log that would prove it was not kept.
+- **Fix:** stream Promises. `artSpec` (`packages/pipeline/src/stages/promises.ts`, called in `run.ts`): the early pass reads the preview with the promise applied. `assets/onscreen.ts`: an enemy nothing places scores 0, its drops and a secret's ignored `ref` give nothing. `assets/placed.ts`, called by `finish.ts`: a picture the finished game does not show is reported (`visual.sprite_unseen`) and told to the creator. `assets/secondTry.ts`, used by `assets/resolve.ts`: the hero's image whose call got no answer (never a refusal) is asked for once more with the same prompt, inside the image allowance, the spend cap and the deadline.
+- **Check:** `packages/pipeline/src/assets/secondTry.test.ts` (the second try, and every case without one) and `packages/pipeline/src/assets/placed.test.ts`: on the stored game neither the lost creatures nor the Date Snack is a candidate, a promise that arrives after the preview removes them before the first image, the hero is asked for first even when the match model calls its pick good, and the stored bundle's three pictures are all reported.
+- **Rule:** images are spent on the game as it will ship, as far as code can know it, and what was made is compared with what shipped.
+- **Not covered:** a regional game's hero whose call runs to its 70 s limit, which is probably what happened here: by this job's stage times the images started after a minute or more, so about 40 of the 170 s were left, less than one more call may take. With the allowance fully taken there is also no second try once every other image has started. What the ladder cuts after the images are made can still waste one; the creator is told.
+
+### #320: the sign says "East: Maple Pass", the exit is north
+
+- **Seen in:** round F, "Red Maple Pass" (`ronin-bridge`); severity minor; area pipeline. 12 of the 175 different stored specs (edited versions counted) name a wrong side, in 14 lines; in 12 of the lines the right side is north.
+- **Symptom:** a sign or a villager sends the player to a side of the map with no way out, while the guide names another.
+- **Root cause:** the model writes signs before the map exists and guesses "east" for the next place. The generator puts the way onward in the north wall of a village. Nothing compared the two.
+- **Fix:** stream Promises. `directionHits` (`packages/verify/src/directions.ts`) reads six exact forms that name a region or landmark with a compass word, in signs and conversations of top-view regional games, against the worlds the game is played in, with the guide's own compass (`snappedCompass`, `packages/sim/src/guide/words.ts`, taken out of `exitDirections` unchanged). `fixDirections` (`packages/pipeline/src/text/directions.ts`) writes the right side, or no side when the place is not next door or the runs differ.
+- **Check:** `text.wrong_direction` (a warning); `packages/verify/src/directions.test.ts` ("fails on the stored ronin-bridge game"); `packages/pipeline/src/text/directions.test.ts`.
+- **Rule:** text written before the map gives no side of it unless code has read the map since.
+- **Not covered:** side view, where a sign's "East" is the usual word for the way to the right and the guide says left and right; open worlds; quest lines and toasts, which can show anywhere; a place named in another form than its name.
+
+### #50 (round F): "beat each Bridge Captain" for seals that lie in chests
+
+- **Seen in:** round F, "Red Maple Pass" (`ronin-bridge`), six lines; severity minor; area pipeline. None of the other 104 regional specs among the 175 stored has it, beyond one line the `source` detector already found.
+- **Symptom:** Elder Sato, the place's banner, the summary and the seal's own text say each captain carries a seal. The three seals are in three chests at the bridges; the world holds one captain, 47 tiles or more from any of them.
+- **Root cause:** the writer sees an enemy that drops a seal and an enemy list for the region, and tells of a captain at each bridge. The list is a random mix: how many of a kind are placed, and where, is the generator's. `text.promise_unkept` asked only whether the kind is placed at all.
+- **Fix:** stream Promises. `carrierHits` (`packages/verify/src/carriers.ts`, the detector `carrier` of `mechanicPromiseHits`) reads who is said to carry, drop or be beaten for a thing, and who is to be fought at a landmark, against drops, chests and the played world. The text pass (`MECHANIC_REPAIR_ON` in `packages/pipeline/src/text/mechanics.ts`) puts the true place in the same sentence, and `mendSources` does so for text an edit wrote.
+- **Check:** `text.promise_unkept`; `packages/verify/src/carriers.test.ts` ("fails on the stored ronin-bridge game"); `packages/pipeline/src/text/carriers.test.ts`.
+- **Rule:** a line that says how many of a foe there are, or where, is held against the built world, not against the enemy list.
+- **Not covered:** open worlds; bosses at a landmark; lines that only speak of the foe (Jiro's "A Bridge Captain fights only when you step on the bridge" stays). The game still has one captain: a spec cannot tie an enemy to a landmark.
+
+### #319: the tracker says to bring a letter the player does not have
+
+- **Seen in:** round F, "Red Maple Pass" (`ronin-bridge`), quest "Fumi's errand"; severity minor; area sim.
+- **Symptom:** from the first second the tracker reads "Bring Fumi's Letter to Jiro in Maple Pass." The letter is still with Fumi, and nothing says so.
+- **Root cause:** the planner's "get the item first" step runs only for the guide, and the guide follows main quests. A side quest's line is written in the planner's other mode, which describes the stage and never asks whether the item is held.
+- **Fix:** stream Promises. In a regional game a side quest's `deliver` stage, while none of the item is held, reads and points at where to get it: a person who gives it first, then the guide's other sources (`packages/sim/src/guide/plan.ts`, `fetching`). With the item held, or with no source found, the line is as before. It has no simulation version: no regional bot reads a side quest's line or target. On the 19 stored regional games with such a stage, one bot run each (up to 400 s of play) gave the same guide, main quest, player position and health at every step with and without the change.
+- **Check:** `packages/sim/src/guide/guide.test.ts` ("a side quest's delivery names where to get the item until it is held"); `packages/verify/src/side-fetch.test.ts` (the stored game; the main quest and the guide as before).
+- **Rule:** a tracker line names something the player can do now.
+- **Not covered:** main quests, whose guide line already says it under the stage; open worlds, whose bots read mission lines; a side delivery of several with some already held.
+
+### #315, seen again: the recipe choice waits for the quest that wins the game
+
+- **Seen in:** round F, `ramen-run` (Lantern Broth); severity major; area pipeline (with verify).
+- **Symptom:** the checklist promises a choice of recipe. Taro's question can never be read, and the creator is not told.
+- **Root cause:** the conversation's opening line waits for `main_lantern_broth` to be done, and the game is won in the tick that quest ends. The first fix of #315 looked for conversations nothing opens; this one has a person, so nothing had to be attached, and `choiceNodes` read only flags in a start's conditions, so `has_choice` passed.
+- **Fix:** stream Promises. `packages/verify/src/afterwin.ts` (the finding `win.waits_on_win`; `choiceNodes` in `opened.ts` no longer counts such a choice). `packages/pipeline/src/compile/winchoice.ts` makes the choice a step of the winning quest, with the endings of `fates.ts`.
+- **Check:** `packages/pipeline/src/compile/winchoice.test.ts` (played in the simulation: as stored Taro never asks; mended he asks once, before the critic, and each recipe has its own win text) and `packages/verify/src/afterwin.test.ts`. Of 91 different stored regional specs three have the warning: `ramen-run`, `museum-night` (a portal that opens on the winning quest) and `packages/pipeline/smoke-results/a_boss_rush_against_the_four_seasons.json` (a line that sets a flag). Farewell lines ("You did it") in many more are `info`. The only game that newly fails `has_choice` is `ramen-run`.
+- **Rule:** nothing the player should see waits for the quest whose end is the end of the game.
+- **Stored games:** a republish check mends `ramen-run` (`choiceAfterWinFix` in `packages/pipeline/src/stages/repair.ts`) and it passes; every other stored regional game stays byte for byte (`packages/pipeline/src/rebalance.endings.test.ts`).
+- **Not covered:** two such choices in one game, options that set no flag, a question with a right answer, and other content behind the win are reported and not moved. The critic's own lines do not name the recipe.
+
+### #94, third time: 1:38 of play for 15 minutes asked
+
+- **Seen in:** round F, `ramen-run`; severity major; area pipeline.
+- **Symptom:** "about 3 minutes" and "about 5 minutes" on one page, and a game a third as long as asked.
+- **Root cause:** the two figures are the case above, fixed there. The length: `Job.changes` names no cut. The skeleton prompt asks for one main quest of 4 to 7 steps whatever the length chosen, and this game has 7. `meta.minutes` is first compared with anything after the playtests (`paceShort`). In 14 stored regional games with a measured test player, all are shorter than asked and 9 are under half.
+- **Fix:** stream Promises: none beyond the one figure.
+- **Check:** `packages/pipeline/src/stages/pace.test.ts` ("Lantern Broth is told once").
+- **Rule:** one quantity shown to the creator has one source.
+- **Not covered:** the length itself.
+
+### #86, round F: the sign says the gate needs a stove it does not need
+
+- **Seen in:** round F, `ramen-run`; severity major; area pipeline (text). The price of the stove is the entry "a shop sells what the game can never pay for".
+- **Symptom:** "Lantern Square needs the Iron Stove and 5 Lantern Charms" and "The Iron Stove ... opens the festival gate". The gate takes the charms only.
+- **Root cause:** `item.key_unused` knew that the key opens nothing, but no check read the text against the gates.
+- **Fix:** stream Promises. `packages/verify/src/gatewords.ts` (the detector `gate` of `mechanicPromiseHits`), switched on in `MECHANIC_REPAIR_ON`: the sentence becomes what the gate asks for, loses the false clause, or goes. `honestItemText` no longer says that a key nothing asks for opens a gate.
+- **Check:** `packages/verify/src/gatewords.test.ts` ("fails on the stored game"), `packages/pipeline/src/text/gatewords.test.ts`. Over 91 different stored regional specs: 12 hits in 9 games, each read against the spec by the author of the detector and found false as text.
+- **Rule:** a line that says what opens a way is held against the gates of the built game.
+- **Not covered:** open worlds; a stored game's text (a republish does not run the text pass); "Needed to cook the festival bowl" in the stove's own text; an item said to open one gate when it opens another by the item's own name only.
+
+### #322: creatures that were taken out are still named
+
+- **Seen in:** round F, "Lantern Broth" (`ramen-run`); severity minor; area pipeline, verify.
+- **Symptom:** the game holds no creature, yet four lines warn of Grumpy Goats and Gull Pests, the spec lists four enemies, and the done page counts them among the looks it covers.
+- **Root cause:** three. `calmPeace` emptied the regions and left the entries, and the tidy after a ladder step removes only what that step displaced. A name was matched only in the singular. The `enemy` detector found the lines and its repair was switched off, because it dropped true words with the creature.
+- **Fix:** stream Promises. After a peaceful regional game is calmed, `dropUnplaced` (`packages/pipeline/src/stages/calm.ts`; called at the end of compile and in `peaceFix`) mends the text and takes out every entry nothing names. `namesPhrase` (`packages/verify/src/text.ts`) reads the plural too, for a one-word name only as written. The `enemy` repair is on: a creature in a list goes alone, a banner keeps its region's name, an order that leans on the dropped sentence goes with it, and a sentence that also tells of an item, a person or an object stays as a warning. `reachableStates` skips an enemy that never appears. The brief of a game with no combat is told to promise no creature that hurts (`NO_FIGHTING`).
+- **Check:** `packages/pipeline/src/text/leftover.test.ts`; `packages/pipeline/src/prompts/peace.test.ts`.
+- **Rule:** what a repair takes out of the world leaves the spec and the text in the same step.
+- **Edits:** an edit that adds a fighting creature to a peaceful game used to be published with "Added an enemy" although compile had taken it out of every place. With the entry gone too it read "We did not find a change to make". Now the creator reads that the game promises no fighting (`leftOutForPeace` in `packages/pipeline/src/revise/peace.ts`); a guard for a game built on guards is added as asked (`packages/pipeline/src/revise/settle-regional.test.ts`).
+- **Not covered:** a line the repair will not cut keeps its creature's entry, so the warning stays (4 of the 22 stored peaceful games it was run on). A no-fighting promise that only the brief's checklist makes is known after the plan is written, so that plan is not told.
+
+### #324: a price, a place, a cut banner and a repeated ask
+
+- **Seen in:** round F, "Lantern Broth" (`ramen-run`); severity minor; area pipeline, verify.
+- **Symptom:** the Big Basket says 20 Coins and costs 10; Juno sends the player to the harbour for 3 eggs when one is there; a banner ends "at the Silver Fish"; Grandpa Taro asks for noodles he already has. (The sign's wrong directions are #320.)
+- **Root cause:** nothing compared a quoted price with the shop. An item's place was the first region that holds one, whatever the count. A long banner was cut at a word. The repeat line that follows the quest (#138) was written and never wired.
+- **Fix:** stream Promises. `text.price_mismatch` (`quotedPriceHits`) and `fixQuotedPrices` in the final text pass, which runs after the balance. `collectRegions` names the region or the two regions that hold the count. `clipBanner` ends at a sentence, else a clause, else the name; `text.cut_off` reports a banner that ends inside a place's name, and the plain-text pass cuts it back. `servedGiverRepeats` wires #138 where the giver is also the one served. A question the winning quest opens for that giver (`winchoice.ts`, #315) comes before the lines that follow the quest and does not switch them off; the lines reach the end of a quest that #321 made longer; a rebuild keeps them; no closing line is written for the quest that wins.
+- **Check:** `packages/pipeline/src/text/leftover.test.ts`; `packages/verify/src/mutations.test.ts` (the price).
+- **Rule:** a number or a place in a line is read from the table that decides it, after the last step that changes the table.
+- **Not covered:** a line that names a wrong place for an item in someone's words is not checked, and "hidden in hay" is flavour no code can judge.
+
+### #302, seen again: five letters became "1 Letters"
+
+- **Seen in:** round F, "Rooftop Express" (`rooftop-post`), seven texts; severity major; area pipeline, verify. The fix of #302 caused it. No other of the 209 stored specs is read differently.
+- **Symptom:** the title says "deliver 1 Letters", the intro and Pim "all 1 Letters". The game has five deliveries of one letter each and the model wrote 5 everywhere.
+- **Root cause:** `askedCounts` collected the set of counts over the stages, so five stages of one read as {1}. The rewrite put that number in place of any other and left the noun as it was.
+- **Fix:** stream Promises. `packages/verify/src/promises.ts`: `askedTotal` adds the stages of a quest (hand-overs, foes beaten, things got; what is collected and then delivered is one count) and is nothing when quests or gates disagree; `askedCounts` lists every count a text may quote: the total, a stage's own, what is done so far, what is left. A number that matches one of them stays. `fixQuotedCounts` (`packages/pipeline/src/text/final.ts`) makes the noun agree, and leaves the line to the warning when it cannot be sure (a name with no singular, "all 5", "them").
+- **Check:** `packages/pipeline/src/compile/counts.test.ts` (this game as written keeps its fives; the stored one gets them back); `packages/verify/src/promises.test.ts`; `text.count_mismatch` also reports a "1" before a plural.
+- **Rule:** a text is wrong only when no sound reading of the game gives its number, and a number is never changed without its noun.
+
+### #307 (rooftop-post, the sources): every gift came twice and the letters four times
+
+- **Seen in:** round F, "Rooftop Express" (`rooftop-post`); severity major; area pipeline, verify.
+- **Symptom:** the Quick Laces, the Spring Sneakers and the Tower Key lie in a chest the player reaches before the delivery that pays them. The Sail Jacket has a chest too, after its delivery. Five Letters are needed and four hand-outs give five each.
+- **Root cause:** the spec was written so: the start kit, a start rule, the first stage and Pim's conversation each give five Letters, and each gift has a treasure beat beside its `quest_stage` rule. No compile pass added any of them. Every pass that looks at sources (`sourceNeededItems`, `fillEmptyChests`, the needed-copies loop) only asks whether there is at least one, and no pass or check asked whether there is more than one. The needed-copies loop also read the largest deliver stage, not their sum.
+- **Fix:** stream Promises. `packages/pipeline/src/compile/gifts.ts` (new regional games): `keepPaid` takes out the chest of a move, key, quest item or weapon that a step of the winning quest pays, and moves the move's `teach` beat after that step; `handOutOnce` keeps one hand-out of what the deliveries take. Each change is kept only when it adds no static error. The needed-copies loop adds up the deliver stages. `packages/verify/src/gifts.ts`: `item.before_payment` and `item.oversupplied` (warnings).
+- **Check:** `packages/pipeline/src/compile/gifts.test.ts`; `packages/verify/src/mutations.test.ts`. Over 209 stored specs, warnings only: `item.before_payment` 7 times in 5 games, `item.oversupplied` 15 times in 12 games.
+- **Rule:** a pass that guarantees a source needs a partner that takes out the second one.
+- **Not covered:** `packages/worldgen/src/plan.ts` learns a region's moves from start abilities, treasure beats, object items and quest rewards, not from a stage's `then` or a `quest_stage` rule. Without the chests, the later regions of this game are planned with the wall jump only: it is won, but no ground there is shaped for the dash, the double jump or the glide. Upgrades are left out (they may stack), and so are open worlds.
+
+### The repair for doubled gifts made compile a hundred times slower (found when the streams were merged)
+
+- **Seen in:** a stored fox courier game in the evals suite; area pipeline, compile
+- **Symptom:** compile took 9 s where it took a few hundredths of a second; a test timed out and the whole suite ran longer. A live build compiles more than once, inside a time limit.
+- **Root cause:** `keepPaid` (`packages/pipeline/src/compile/gifts.ts`) ran the whole static check, with its search over every order of play (20,000 states), before and after each gift, and `doubledGifts` searched again for each gift only to fill `early`, which the repair does not read.
+- **Fix:** all gifts go at once with one check before and one after; one by one, at most four, only when that is refused. The check is bounded to 4,000 states and skips the gift findings.
+- **Check:** `compile/gifts.cost.test.ts` counts the checks and their bound on that game.
+- **Rule:** a compile repair that needs the progression search says how many searches it may run and how many states each may see, and a test holds it to that.
+- **Not covered:** a softlock that shows only beyond 4,000 states is left to the ordinary check that follows compile.
+
+### #343: "The Bakery Mailbox needs the Quick Laces"
+
+- **Seen in:** round F, "Rooftop Express" (`rooftop-post`), four mailboxes; severity minor; area pipeline.
+- **Symptom:** the guide says a mailbox needs the gift it hands out.
+- **Root cause:** an altar's `item` is what it takes. The model wrote the gift there, while a rule on the same delivery pays that gift. The guide read the spec correctly.
+- **Fix:** stream Promises. `settlePayingAltars` in `packages/pipeline/src/compile/gifts.ts` (new regional games): an altar that receives a delivery of something else, and whose own item that delivery pays (or nothing gives), loses the item; if nothing gave it, the delivery's stage does. Its items gate on the delivered thing goes when the quest runs from the start. The guide is unchanged.
+- **Check:** `packages/pipeline/src/compile/gifts.test.ts` reads the guide at each delivery of the stored game and of the rebuilt one.
+- **Rule:** where a field means "takes", an item the same step gives cannot stand in it.
+- **Not covered:** the published game keeps its line until it is built again.
+
+### #322, seen again: Rooftop Express warned of creatures that were taken out
+
+- **Seen in:** round F, "Rooftop Express" (`rooftop-post`), built before the fix of #322; severity minor; area pipeline.
+- **Symptom:** banners, two people and the lose text warn of Nosy Gulls, Sock Puffs, Sprinkler Spouts and Bell Gulls.
+- **Root cause:** as in #322. The merged fix (`dropUnplaced`) already covers this game.
+- **Fix:** none needed; a test on this game was added.
+- **Check:** `packages/pipeline/src/text/rooftop.test.ts`: built from the written sections or from the stored game, no line the player reads names one of the five.
+- **Not covered:** Nana Bun's "It was a gull gang" stays: it tells who took the bike and names no creature of the game. Two people's notes for the writer (`bible.personality`, `bible.wants`) still name Sprinkler Spouts and Bell Gulls; they are not shown in this game, but later prompts read them. The published game changes only when it is built again.
+### #338: a wildlife safari with no wildlife
+
+- **Seen in:** round F, "Golden Hour Safari" (`savanna-lens`); severity blocker; area pipeline, verify.
+- **Symptom:** the prompt asks to find and photograph lions, elephants, giraffes, rare birds and the white rhino. The world holds no animal at all, and nothing says so.
+- **Root cause:** three. The systems a family cannot have were filtered out without a word (`effectiveFeatures`), and a city could not have animals. The animals named in the prompt were never compared with `spec.creatures`: no check knew them. The wild section was asked for prey, meat and a steed, also in a game without weapons, and a tamable animal without food was dropped at compile.
+- **Fix:** stream Promises.
+  - Told: `animalsNotice` (`packages/pipeline/src/stages/animals.ts`) on the sheet says where the animals live and that a photograph is a photo spot; the same line is in the list of changes, and `animalsLine` names what is missing at the end.
+  - Made: every open family may have animals (`packages/design/src/onboarding.ts`). `askedAnimals` reads the animals the player goes to see; the brief, the wild section and the missions are told them. `settleAnimals` (`packages/pipeline/src/compile/open/animals.ts`) adds each one nobody wrote as a calm herd animal, in the district its missions or landmarks name, and takes an animal written as an enemy out of a peaceful game.
+  - Checked: the check kind `has_animals` (`packages/verify/src/animals.ts`; additive in `@gen/spec`).
+- **Check:** `packages/pipeline/src/stages/animals.test.ts` (the stored game holds none of the five; its sections compiled again hold all five).
+- **Rule:** what the prompt names as the thing to see is a promise with a check, like a verb it names.
+- **Not covered:** an animal lives in a district and appears around the player some thirty tiles off; it does not stand at the photo spot, and it cannot live in a special region (the finale's valley). The game does not know what is in a picture. Only animals to watch are read (photograph, spot, watch, or any animal in a safari or wildlife prompt), in English and from a fixed list. The library has no lion, elephant, giraffe or rhino picture.
+
+### #339: a peaceful safari offered as a city of crime
+
+- **Seen in:** round F, "Golden Hour Safari" (`savanna-lens`); severity major; area pipeline, design.
+- **Symptom:** the sheet preselects "City of crime" for a safari without weapons. Leaving it so also drops the chase camera and the animals, and the plan promises guns, police and gangs.
+- **Root cause:** three. Intake answered an open world with a regional kind (`cozy_exploration`); the kind question of an open world lists only the three open kinds, so its default fell to the first one. The words of the prompt were read only when intake's model gave no answer. The sheet's answers were taken for untouched when they equalled a default, and a change of kind threw untouched ones away. The plan's list of systems was fixed per family.
+- **Fix:** stream Promises. `openKindOf` (`packages/pipeline/src/authoring/axes.ts`) picks the open kind from the prompt's words, a city only for city words; the sheet's own fallback follows the family (`designSheet`). `designChoices` keeps every camera and system that was sent, adds the new kind's own systems to a list left as shown, and puts what the new kind cannot have into `dropped`, which reaches the plan's caveats and the list of changes. `gamePlanOf` has its own lines for a game without fighting.
+- **Check:** `packages/pipeline/src/authoring/axes.openkind.test.ts` (every regional kind beside an open world; the study's answers; the plan of each family).
+- **Rule:** an answer is kept or its loss is said; a default is never the first item of a list.
+- **Not covered:** the sheet itself does not change while the creator picks another kind: what is left out is said in the plan and the list of changes, not next to the tick.
+
+### #340: a photo step that sends the player to the wrong place
+
+- **Seen in:** round F, "Golden Hour Safari" (`savanna-lens`); severity major; area pipeline.
+- **Symptom:** four of six photo steps point at the wrong blind: the giraffes at Tall Grove are photographed at Lion Rock, and so is the white rhino.
+- **Root cause:** the objects and the acts are written at the same time, so no act writer knows an object's id. A guessed id was matched loosely and a tie went to the first object. The wrong id then counted as the truth: the text pass rewrote the right words to fit it.
+- **Fix:** stream Promises. Both writers get one naming rule: an object a mission uses is `<landmark id>_<what it is>` (`OPEN_LOGIC_TEXT` in `prompts/stages.ts`, `actTask` in `prompts/story.ts`). `objectiveBySay` (`packages/pipeline/src/compile/open/stagewords.ts`) runs before a mission stage is built: when its words name exactly one landmark and its object stands at another, the stage uses the object at the named landmark, or a new one there. A loose match that ties goes to the object at the landmark the stage or its mission names. A reach or a drive whose line says "to" one other landmark goes there; a steal line names where the vehicle stands, so it is left alone, and so are escorts and tails. The text pass reads the settled stage.
+- **Check:** `packages/pipeline/src/compile/open/stagewords.test.ts` (the stored sections compiled again: each photo step ends where its words say, at four different blinds for the lions, the giraffes, the bird and the rhino).
+- **Rule:** when an id and the words beside it disagree and the words name one thing that exists, the words win.
+- **Not covered:** a line that names two landmarks, or the object by its full name, keeps its id; `text.stray_place` still reports what is left. People are not moved: a talk stage that names the wrong place is a text repair as before.
+
+### #338, second cause: "Drive the Old Jeep" with no jeep there
+
+- **Seen in:** round F, "Golden Hour Safari" (`savanna-lens`) rebuilt from its stored sections; severity major; area pipeline.
+- **Symptom:** with the named animals two jeep missions stick on seed 1 (The Tracker's Rope, Photograph the Crowned Eagle); without them the same missions stick on seeds 3, 4 and 5.
+- **Root cause:** the two builds differ only in `creatures`. Animals change the time an earlier mission takes, and so the traffic near the player; they block nothing. The line names the Old Jeep, which exists once and stands where the player left it, over 100 tiles away. On seed 1 the test player took a passing truck and wedged it at the water's edge. The next mission then started afresh, with no vehicle near. `settleRides` left alone every world that has a starting ride.
+- **Fix:** stream Promises. `settleRides` (`packages/pipeline/src/compile/open/rides.ts`): a mission's first drive stage whose line names the starting vehicle brings it beside the player when no traffic carries that vehicle. An opening mission taken at home is left alone. A drive that names no vehicle gets it too when the district the stage begins in parks no ride: with the blinds put right (#340) the player walked to Tall Grove another way, the jeep stayed at the camp, and Owls at Night Camp asked for a vehicle where none passes.
+- **Check:** `packages/pipeline/src/compile/open/rides.test.ts` ("a drive that names the game's own vehicle has it at hand"): the bot plays both missions on their own, with the animals and without.
+- **Rule:** a stage that names a vehicle there is only one of, or begins where no ride is parked, puts one within reach.
+- **Not covered:** the test player still wedges the jeep against solid tiles on seeds 3 and 5, with the animals and without. Birds from the Lookout stuck for another reason: see the third cause.
+
+### #338, third cause: a discover step counted places behind its own mission
+
+- **Seen in:** round F, "Golden Hour Safari" (`savanna-lens`) rebuilt from its stored sections; severity blocker; area pipeline, verify.
+- **Symptom:** "Find 2 new places on the map near Acacia Forest" in Birds from the Lookout never finishes for a player who has already found the open places. The rest lie in Riverbend Marsh and beyond, and the crossing to the marsh opens when this mission is done.
+- **Root cause:** `settleStages` (`packages/pipeline/src/compile/open/flesh/settle.ts`, case `discover`) compared the count with every landmark in the world. The simulation forgives a shortfall only when the whole world has too few places left, and it counts places behind a shut crossing as left.
+- **Fix:** stream Promises. `newPlacesAt` (`packages/verify/src/open/newplaces.ts`) plays the progress search with only the missions the stage requires, and takes the districts the newest opening added, less the places the chain visits and those earlier discover steps ask for. `settleNewPlaces` (`packages/pipeline/src/compile/open/newplaces.ts`) lowers the count to that and rewrites the line; at zero the stage is dropped, or becomes a talk with the giver when it is the mission's only stage. A stage is left alone when no place it counts is shut.
+- **Check:** `packages/pipeline/src/compile/open/newplaces.test.ts` (the stored sections; a bot that has found every open place finishes the mission on seeds 1 to 3 and sticks on the stage as written); the static warning `open.discover_shut` (`packages/verify/src/open/explore.test.ts`).
+- **Rule:** a step that counts new things counts only what the story has opened by the time the step begins.
+- **Not covered:** a player who explores the newest district fully between its opening and the mission can still run out of places while another district is shut. Hidden stashes and the collectible are counted over the whole world as before.
+
+### #321: a cooking game with no cooking
+
+- **Seen in:** round F, "Lantern Broth" (`ramen-run`); severity major; area pipeline
+- **Symptom:** the player finds eggs, kelp and a fish, talks to the critic and reads "You cooked the festival bowl". Nothing takes the ingredients, there is no bowl, and neither the sheet nor the finished page says so.
+- **Root cause:** recipes and stations exist only behind `spec.open`, and no stage was told that a regional game can make something out of deliveries (`deliver` takes items at an altar or a person, a stage's `then` gives one). Nothing compared the verb of the prompt with what the player does: "You serve bowl orders as quests" was checked by `min_quests 3`, which counts quests, and `partialNotice` knew only mysteries.
+- **Fix:** stream Promises.
+  - Told: `makingNotice` (`packages/pipeline/src/stages/making.ts`) on the sheet, and `makingLine` at the end when the check fails (one line in `stages/repair.ts`).
+  - Made: `makeRequest` reads the verb and the thing from the prompt; the brief and the quest part of the skeleton are told the shape; `settleMaking` (`packages/pipeline/src/compile/making.ts`) turns the main quest's ingredients into deliveries to a work place, gives the finished item there and has it brought to the person who asked.
+  - Checked: the check kind `makes_item` (`packages/verify/src/making.ts`; additive in `@gen/spec`).
+- **Check:** `packages/verify/src/making.test.ts` (the stored game makes nothing), `packages/pipeline/src/compile/making.test.ts` (its rebuild passes, the bot wins it, and without the fish it cannot be won), `packages/pipeline/src/stages/making.test.ts` (which prompts ask for it, over every stored study prompt).
+- **Rule:** when the main verb of a prompt has a mechanic in this kind of game, the game uses it; when it has none or only part of one, the creator is told before paying and at the end.
+- **Not covered:** the thing is made once: no customers who order, no days, no pay per bowl, no choice of recipe. "Build a raft" and other large things are not read as a request, and a verb outside the list in `making.ts` (sew, paint, repair) is not either. Lines the model writes about earlier bowls ("You served a bowl" for handing over noodles) are not compared with the steps.
+
+### #336: crew logs with nothing to read
+
+- **Seen in:** round F, "Hollow Orbit" (`derelict-nine`); severity major; area pipeline
+- **Symptom:** the prompt asks the player to read crew logs. The game counts data chips; no log says anything, and the creator is not told. The world also scatters 11 to 12 of them where five were written.
+- **Root cause:** a regional item is a picture and a count. No stage was asked for the words of an item, and "the player reads the logs" was a `manual` line nobody checks. The kind `collectible` makes the generator add copies.
+- **Fix:** stream Promises, on the pattern of the taught facts (#297).
+  - `readRequest` (`packages/pipeline/src/stages/reading.ts`) reads the thing from the prompt; the rules stage then writes one text per copy (`readings`), and only then.
+  - `placeReadings` (`compile/reading.ts`) gives each copy a rule `read_<item>_<k>` that opens the text as a narrator's page when that copy is found. The item is of kind `quest`, so only the written copies exist.
+  - The check kind `text_per_item` (`packages/verify/src/reading.ts`, additive) wants a text of its own for every copy; `readingLine` tells the creator how many have none.
+- **Check:** `packages/verify/src/reading.test.ts` (the stored game fails, five texts pass, the simulation shows each once in order), `compile/reading.test.ts` and `stages/reading.test.ts` in `packages/pipeline/src`.
+- **Rule:** a thing the prompt says is read carries words the player sees.
+- **Not covered:** a text is shown once and cannot be opened again; of two copies given in the same moment only the last is shown; nobody checks that the texts agree with the story; in an open world the planner is told to use notes and the check runs, but no stage writes missing texts.
+
+### #321 (seen again, Engine Nine): a fire department without fires, falls or rescues
+
+- **Seen in:** round F, "Engine Nine" (`engine-nine`, open world); severity major; area pipeline
+- **Symptom:** fires are creatures, no roof falls, nobody is carried, and the creator is not told. "Carry the kids to the Corner Diner" is a walk with Milo.
+- **Root cause:** the notice on the sheet knew cooking and movement only. An escort line had no target to name (`stageTargetNames` returned nothing), so any people could stand in it.
+- **Fix:** stream Promises. `packages/pipeline/src/stages/verbs.ts` is one table of verbs the engine lacks or runs in a simpler form: put out fires, rescue or carry people, a collapse, repair, and in regional games plant, fish, race and tame. Each row has its request words, the true form, a test of the finished spec and a line for the creator. `verbsNotice` joins the sheet's notice, `verbsPreference` the planner's preferences, `verbLines` the finished game's changes. An escort line now names the person who walks along and never says "carry" (`verify/src/text.ts`, `text/templates.ts`).
+- **Check:** `packages/pipeline/src/stages/verbs.test.ts` (which stored prompts ask for what; stored games with and without the steps), `compile/open/deeds.test.ts`.
+- **Rule:** a new stand-in for something people ask for gets a row in the table.
+- **Not covered:** nothing burns, falls or is carried: the game is described truthfully, not extended. A verb outside the table is still not noticed ("build a raft", "match hieroglyphs"); photographs are #338. When the stand-in is in the game, the finished page says nothing more: the sheet said it. A mission's description may still say "carry".
+
+### #76, #128, #198, #50 (seen again, round F): small untruths of open-world stages
+
+- **Seen in:** `engine-nine` (#76, #128) and `palm-castaway` (#198, #50); severity minor; area pipeline
+- **Symptom and cause:**
+  - #76: "Defeat the Blaze Nest in Lantern Row" for a nest at the diner in Maple Heights. "Soak" was no known verb, so the engine wrote the line and took the first district that lists the enemy.
+  - #128: a badge hunt in a world that hides no badges counted any stash; a note collected in one mission was asked for again in a later one.
+  - #198: "Survive the night" ran before noon: nothing tied the line to the clock.
+  - #50: "Cooked Fish or cooked meat" where only the fish counts.
+- **Fix:** stream Promises. `targetOf` (`packages/verify/src/text.ts`) uses the place of the stage's own `spawn_enemy`, and soak and douse are verbs. In a new game `settleCollectibleHunts` hides what the hunt names; in a game compiled before, the line says hidden stashes. `compile/open/again.ts` drops a collect of a note an earlier required mission already asked for. `compile/open/nights.ts` starts a stage that names the night at nightfall. A collect line with a second choice that does not count gets the engine's phrase.
+- **Check:** `packages/pipeline/src/compile/open/deeds.test.ts`, on both stored games.
+- **Not covered:** #76: when the enemy comes from no begin action, the first district that lists it is still named. #128: "Collect 4 Water Tanks" with three in hand (ammunition can be used up, so the stage stays); the third Raft Part of `palm-castaway` is asked for as "1" while two are held, so that step still passes at once. #198: a stage that begins at 21:00 or later moves the clock almost a day on; "until morning" still ends after its seconds. #50: a breaking of a seal written as `reach`, and tools to be crafted that the hero already holds, are open.
+
+## Round F: world
+
+### #298, #317: ancient Egypt drawn as an East Asian temple, feudal Japan as a European market town
+
+- **Seen in:** `pharaoh-tiles`, `ronin-bridge` (`docs/study/2026-12-23/`).
+- **Symptom:** pagodas and red lanterns inside the Great Pyramid, a samurai as the Egyptian apprentice, a shopkeeper in an apron as the cat Miu; half-timbered houses, a manor for the torii shrine and a carved pumpkin for the Stone Lantern in Kaede Village.
+- **Root cause:** nothing in the picker knew a culture. The `temple` set is East Asian and no theme rule sent Egypt elsewhere; "castle" and "feudal" made Japan `medieval`; characters were searched among `character` art only, so an animal could not be an animal.
+- **Fix:** `packages/pipeline/src/assets/culture.ts` (a game's culture, a picture's origin, and the filter used by `rankPool`), `CULTURE_ART` and `plainAnimal` in `slots.ts`; the creator's line `thinArtNote`. The art itself: 124 pictures with the role `egyptian` or `east_asian` (`packages/assets/src/taxonomy/cultures.ts`), closed to games of no culture by `ofSetting`; the title card's hero is matched in the game's culture too (`resolve.ts`).
+- **Check:** `packages/pipeline/src/assets/study-f-culture.test.ts` and `study-f-art.test.ts`, on the stored specs; `titlehero.test.ts` for the card. Of 159 stored and fixture games resolved before and after the art, only these two changed.
+- **Rule:** a picture of another culture is chosen only when no neutral or fitting one exists, and where a picture belongs is decided in one file.
+- **Not covered:** Egypt still walks on the plain desert floor and wall textures, a pickup object is the wooden one in both games, and Japan keeps the `temple` backdrops. The two stored games keep the pictures they were published with until they are made again.
+
+### #55: a katana lord drawn as a Wild West gunslinger
+
+- **Seen in:** `ronin-bridge`, `boss:kuroda`.
+- **Symptom:** the bandit lord in black armour with a katana was a man in a red duster with two revolvers.
+- **Root cause:** the guard against another setting's art, `refineForOpenWorld`, returned at once for a game without `spec.open`, so "bandit", "lord" and "grey beard" decided alone.
+- **Fix:** the culture filter above; and for a regional game whose words name its age, `otherAges` (`setting.ts`) as the `avoid` list of the hero, named characters, enemies and bosses.
+- **Check:** `study-f-culture.test.ts` ("draws the bandit lord without guns or the Wild West", "ranks other ages down once the game's words name its own").
+- **Rule:** a guard on what art fits a game's setting holds for every kind of game, not only the kind it was found in.
+
+### #309: a swan fountain drawn as a gazebo, a rope line as a nightclub
+
+- **Seen in:** `museum-night`, eight of eleven landmarks.
+- **Symptom:** landmarks were buildings that have nothing to do with their names, and no report said so.
+- **Root cause:** the named thing was looked for only in the region's own set (the guard of #59 and #231), then any structure of the biome was taken; `unnamedSight` knew the pick was wrong and only reordered; the visual plan left landmarks out. The alternates, which the browser draws by position, were any structure too.
+- **Fix:** `sightCandidates` and `isThing` in `offline.ts`: another plain set (never a `sign`), then a picture of the same kind (a plain building for a building, a jetty for a pier, a gate for a door, a cave mouth for a den in a cave; the words are the table in `sights.ts`), then the top pick alone if it shares a word with the look, then the place's own sign. In a game with a culture a building takes that culture's own building first. `baseCoverage` lists a landmark that is not its name as `poor`.
+- **Check:** `study-f-culture.test.ts` ("landmarks"); `study-f-landmarks.test.ts` holds the stored landmarks a plain sign must not replace; the cases of #59 and #231 in `study-a-world.test.ts` and `study-c.test.ts` still hold.
+- **Rule:** when the picker knows its pick is not the thing, it draws a picture of the same kind, or a plain marker, and says so.
+
+### #307: every key card and the stolen painting lay in two places (with #261)
+
+- **Seen in:** The Lantern Girl (`docs/study/2026-12-23/bundles/museum-night.json`); also `sunken-library` (#261) and the Jackal Key of `pharaoh-tiles`; area world generation
+- **Symptom:** each key card lies in the chest the story names and in a second, generated chest; the painting also sits in a chest outside the vault, so the heist can skip the vault.
+- **Root cause:** a region's `treasure` beat always builds a chest for its item, and nothing asks whether a written object already holds it. The written Gold Key Card stood behind the door it opens, so only the generated copy made that game winnable and the double hid the fault.
+- **Fix:** `keepOneCopy` (`packages/worldgen/src/single.ts`), from generator version 3 (`GEN_ONE_COPY`), top-view regional games. The world check's own search, played without the item, says which copies are reached before the gate. The written one stays when it is; otherwise it moves to the generated chest's place, and gives way to it when it has a gate of its own, for example one that waits on a plate no block reaches (a compiled hotel mystery was won only through the double: `compile/hotel-w4-c.test.ts`).
+- **Check:** `world.item_doubled` (`packages/verify/src/placement.ts`; `placement.test.ts`), `packages/worldgen/src/single.test.ts`. Stored games get a warning and build as before.
+- **Rule:** what a game needs once lies in one place, and that place is reached before the gate it opens.
+- **Not covered:** on the study's seed the version 3 build is not won by the bots: they solve the statue puzzle, then die six times in the spike room on the only way to the card (the stored build loses four lives there and gets through). With that room's spikes removed the same build is won, so the placement is sound and the room is too hard for them.
+
+### #299: a Golden Scarab sealed behind blocks an unarmed hero cannot break
+
+- **Seen in:** The Scribe and the Sun (`docs/study/2026-12-23/bundles/pharaoh-tiles.json`), the scarab at 56,39 in the first region; area world generation
+- **Symptom:** a quest item lies inside a square of blocks; the hero's reed pen is no weapon and nothing in the game breaks them.
+- **Root cause:** `hideTrail` (`top/overworld.ts`) and the secret side rooms (`top/dungeon.ts`) sealed every secret with `Tile.Breakable` whatever the hero holds, and the world check walks through breakable tiles. Spare scarabs elsewhere kept the count right, so no count check spoke. The guide (`acquire` in `packages/sim/src/guide/plan.ts`) then took the nearest loose copy by straight distance, without asking whether the player can get to it, and before any chest.
+- **Fix:** `opensSecrets` (`packages/worldgen/src/breaking.ts`), from generator version 3 (`GEN_OPEN_SECRETS`): a hero whose starting kit breaks nothing gets a passable screen of bushes or hangings. For worlds that hold a sealed copy, from simulation version 4 (`SIM_GUIDE_REACH`): `Planner.copies` drops the copies this hero cannot reach now (`guide/reach.ts`; blocks are walls unless `playerBreaks` in `combat/weapons.ts` says a weapon in hand breaks them), so the guide names the nearest chest instead.
+- **Check:** `world.item_sealed` (`packages/verify/src/placement.ts`; `placement.test.ts`), `packages/worldgen/src/single.test.ts`; for the guide `packages/sim/src/guide/reach.test.ts` (which also fires every weapon kind at a block and compares it with `playerBreaks`) and the stored Sand Gate in `packages/verify/src/guide-stored.test.ts`.
+- **Rule:** a barrier is only a secret for a hero who can open it; reach is asked for this hero, not for heroes in general. The guide marks only what the player can get to now.
+
+### #316: people the player must find were drawn behind houses, stalls and a brazier
+
+- **Seen in:** `ronin-bridge` (Red Maple Pass), round F, seed 1356509552; area worldgen, regional top view
+- **Symptom:** Fumi, Tomoe the smith and Jiro could not be seen; only the "Talk to" prompt gave them away. The check finds Elder Sato covered as well.
+- **Root cause:** nothing in the generator compared a person's place with the pictures around it. A house south of its street has its door on the north edge, and its picture is anchored at the south edge and drawn upward over the door and the person before it. A landmark's picture was drawn over the lot's own house, a shop's stall about a tile from the shopkeeper, and a checkpoint's second brazier on the tile later given to Jiro.
+- **Fix:** generator version 3 (`GEN_PEOPLE_SEEN`): in a town people get a door in view, one building per lot, the stall clear of the shopkeeper; in every regional top layout `showPeople` (`packages/worldgen/src/top/people.ts`) removes dressing that hides a person and moves a person a building or an object hides.
+- **Check:** `hidden` in `checkWorld`, the error `world.person_hidden` in verify; `packages/worldgen/src/top/people.test.ts` (fails on this bundle's published world for all three, passes on six seeds at version 3 and on 24 synthetic specs per top layout) and `packages/verify/src/dynamic/world.test.ts`.
+- **Rule:** a place given to a person is judged by what is drawn in front of it, not only by whether it can be walked to.
+- **Not covered:** stored games keep their worlds. Open worlds are not checked: measured by the same rule, people in garages and at some doors there are covered too.
+
+### #318: "Jiro is at the Second Bridge", and Jiro stood 50 tiles away
+
+- **Seen in:** `ronin-bridge`, round F; area worldgen, regional top view
+- **Symptom:** the quest, Fumi's lines and the letter name the Second Bridge; nobody is there, and Jiro stands in the far east of the map.
+- **Root cause:** `planHosts` (`packages/worldgen/src/hosts.ts`) placed a person at their own `npc` beat and used `npc.at` only when the landmark had no beat of its own.
+- **Fix:** generator version 3 (`GEN_PEOPLE_AT`): the person joins the landmark's beat, unless a key door, a gated door, a puzzle or a boss lies on the way there. The beat left empty stays a calm place.
+- **Check:** `people.test.ts` (over 40 tiles as published, under 4 at version 3; a key door, a puzzle or a boss between keeps the person before it); `packages/pipeline/src/compile/hotel-w4-c.test.ts` (the bot could not reach a person moved past a puzzle); `away` in `checkWorld`, reported as the warning `world.check`.
+- **Rule:** where the spec names a place for a person, the world puts them there; where it cannot, the check says so.
+
+### #308: a stealth game with nothing to sneak past
+
+- **Seen in:** The Lantern Girl (`docs/study/2026-12-23/museum-night.md`). Fixed here for guards only; see "Not fixed here".
+- **Symptom:** the game asks the player to slip past guards, but a guard never turned, showed nothing of what it saw, and noticed a thief behind its back sooner than one in front of it.
+- **Root cause:** `guard` (`packages/sim/src/ai/archetypes/guard.ts`) noticed anyone in a circle round its post with a clear line. Facing was never read, and nothing turned an idle guard, so there was no moment and no side to choose.
+- **Fix:** simulation version 4 (`SIM_GUARD_VIEW`), regional games: a guard sees in a cone cut by walls, hears within a small radius, and turns between the open ways round its post on a fixed rhythm (`ai/looks.ts`, `ai/sight.ts`, numbers in `GUARD_VIEW`). `EntityView.sight` carries the view and both renderers draw it on the floor. Stored games keep the circle.
+- **Check:** `packages/sim/src/ai/sight.test.ts` (behind the back, across the view, the turning rhythm, and the recorded state of two stored games at version 3 and without one); `stealth.nothing_to_pass` in `packages/verify/src/stealth.ts`, a warning when no guard's turning view reaches the way between story steps. It does not fire on The Lantern Girl: two garden guards and the gallery guard reach the way. No guard on the roof does, and the vault has none.
+- **Not fixed here:** the calm pass cuts the cameras (`turret`) from a game without fighting, and the text goes on promising cameras, torches and beams; both belong to other streams. The one laser still stands beside its corridor: `planHosts` (`packages/worldgen/src/hosts.ts`) sets only a gated door across a way, and any other object on free floor near its host.
+- **Rule:** an enemy the player is asked to avoid must have a side it does not see, a moment it looks away, and a view the player can read.
+
+### #181: the guide marks the plate, not the block, and moves on while the player stands on it
+
+- **Seen in:** `drowned-archive` (round B, the Upper Stacks), `museum-night` (round F, the Lower Vault: plate 23.5,17.5, block 28.5,21.5); the guide
+- **Symptom:** "Push the block onto the pressure plate" with the marker on the plate. Standing there opens the door and shows the next step; walking off to it shuts the door and brings the first step back, without end.
+- **Root cause:** `setFlag` in `packages/sim/src/guide/plan.ts` wrote the words for the block but took the plate as the spot, and the plate's flag as the end of the step. The flag is set while anything stands on the plate, the player included.
+- **Fix:** from simulation version 4 (`SIM_PLATE_BLOCK`): the block that can be pushed to that plate is the target, the line says which way ("Push the block northwest onto ..."), and for the guide the flag counts only once a block lies on the plate (`blockFor` and `loose` in `guide/places.ts`). The plate and its door play as before.
+- **Check:** `packages/sim/src/guide/plate-block.test.ts`; both stored games in `packages/verify/src/guide-stored.test.ts`, which also holds what the guide of three stored games says below version 4 to recorded hashes.
+- **Rule:** a step is done when its effect lasts without the player, and the marker is on the thing the player has to act on.
+- **Not covered:** a plate no block can reach still sends the guide back and forth, because the door really does shut behind the player.
+
+### #295: the progress page showed the host's own words and could not learn how the build went
+
+- **Seen in:** `rooftop-post`, `pharaoh-tiles`, round F; area site, progress page
+- **Symptom:** the page stops at 50% and says "This request requires a challenge to be completed. Retrying…".
+- **Root cause:** the site's `/api` rewrite has the host's security checkpoint in front of it, and `errorFromResponse` (`apps/web/lib/api.ts`) showed the sentence of any JSON error, whoever wrote it.
+- **Fix:** an error is ours only when its body is `{ error: "<sentence>", code: "<a code of ErrorCode>" }` (a missing code is allowed). Any other answer gets the site's own sentence (`ApiError.outside`); the job polls go on, 2 seconds apart at first and up to 30, once per poll; the progress page offers Reload. The first good answer sets everything back, also when the build has ended by then.
+- **Check:** `apps/web/lib/api.test.ts` ("answers that are not our API's"); the `gallery` flow answers the job poll with that 403 until the build has ended, reads the page, then lets the next poll through.
+- **Rule:** the site shows only sentences this repository wrote. `OWN_CODES` is typed by the server's `ErrorCode`, so a new code that is not listed fails the type check.
+- **Not covered:** a build that asks for screenshots while the polls are refused waits `SHOTS_LIMITS.waitMs` and goes on without them. Whether the job poll should pass the checkpoint is the owner's decision (`docs/OPERATIONS.md`).
+
+### #304: the "Your game is in the gallery" note covered the goal card through the creator's first play
+
+- **Seen in:** `pharaoh-tiles`, `museum-night`, `ronin-bridge`, round F; area site, play page
+- **Symptom:** the note lies over the goal card and the hint line until the creator presses its close button. A long note also covers the title screen's name and goal.
+- **Root cause:** the page could not know that play had begun, so the note stayed until closed by hand; its height was limited only by the window.
+- **Fix:** the player calls `GamePlayerProps.onStart` once, when the run leaves the title screen, and the page then closes the note and the play-data card. Before that the note keeps to the top 46% of the page and scrolls.
+- **Check:** the `gallery` flow: at three window sizes a short and a long note touch nothing on the title screen; after Start no element of the page overlaps the goal card or a hint; the note stays away after a pause.
+- **Rule:** a page element laid over the player closes on `onStart` or sits outside the player's frame.
+
+### #305: purple fans of dark lines spread from every small rock and bush
+
+- **Seen in:** `pharaoh-tiles`, round F, and every outdoor top view with small clumps (`ronin-bridge` too); area renderer, 2D terrain
+- **Symptom:** each small clump sits in a dark disc or cross several tiles wide, with straight lines fanning out.
+- **Root cause:** `buildNaturalWalls` (`packages/runtime/src/render2d/terrain/top.ts`) shaded a wall mass's edge with three inward strokes up to 3.5 tiles wide. On a clump narrower than the stroke the inner side came out beyond the far edge, and the pieces at the rounded corners overlapped, so the transparent colour was laid down twice.
+- **Fix:** `drawWallRim` (`terrain/rim.ts`) fills the cells within 4, 2 and 1 cells of the mass's outer edge, each layer once, so the shade cannot leave the mass. The contact shadow south and east of a clump was there already and now shows.
+- **Check:** `terrain/rim.test.ts` triangulates what is drawn: no point off the mass, and no layer larger than the mass (all seven drawing cases fail with the strokes).
+- **Rule:** shade inside a shape is a fill of a part of that shape, never a stroke that may be wider than it.
+
+### #323: a gate on a pickup did nothing
+
+- **Seen in:** `ramen-run` (the Sea Kelp asks for the Swim Ring), round F. Five more stored specs have such a gate: `museum-night`, `flooded-mine` and three smoke results, two of them open worlds. Area sim
+- **Symptom:** the kelp is taken by walking over it, ring or no ring, so the ring's chest and a talk with its giver are never needed.
+- **Root cause:** `spawnObject` (`packages/sim/src/objects/index.ts`) turned a pickup object into an item before it read `props.gate ?? def.gate`, and `updatePickup` tested distance only. The static solver and the count check did honour the gate, so they proved another game than the one played.
+- **Fix:** simulation version 4 (`SIM_PICKUP_GATE`), regional and open worlds alike: the pickup stays where it lies until its gate is met, uses up a key as a chest does, and says once per approach what it needs ("You need the ability to swim to take the Sea Kelp. Find the Swim Ring."). The guide leads to what meets the gate first and prefers a copy that can be taken now; the bot's own planner (`packages/verify/src/dynamic/brain.ts`) does the same.
+- **Check:** `packages/sim/src/objects/gated-pickup.test.ts` (each gate kind, the guide, a game stored without a version and at version 3); `packages/verify/src/dynamic/gated-pickup.test.ts` (all six stored specs can meet the gate; Lantern Broth is won at every skill with the ring at version 4 and without it as stored).
+- **Rule:** a field the solver reads is a field the simulation obeys. A gate that can never be met is `progress.gate_unsatisfiable` or `progress.circular`, for a pickup as for a door.
+- **Not covered:** the kelp still lies on dry boards, not in water (#105, #244).
+
+### #325: the knock-down card told a hero with no dash to dash
+
+- **Seen in:** `ramen-run`, round F, Tide Caves; area sim, engine text
+- **Symptom:** "Go around the spikes, or dash over them." in a game where nothing gives a dash.
+- **Root cause:** the tips in `packages/sim/src/guide/death.ts` were fixed sentences that never asked what the player can do. The same file told an unarmed hero to strike, and a top-view hero who fell into a pit to look before they jump.
+- **Fix:** a tip names a dash only when the player has it now, and a fight only when they can fight (`playerCanFight`); the pit of a top view has its own tip. Text only: nothing but the down card, the end card and the HUD reads the line, so it needs no version.
+- **Check:** `packages/sim/src/guide/death.test.ts` ("names a dash only to a hero who has one, and a fight only to one who can fight", and the pit).
+- **Rule:** an engine line that names an action asks the player's abilities and weapons first.
+### #55: a grandfather with a cane drawn as a hooded archer in a game without fighting
+
+- **Seen in:** `ramen-run` (Grandpa Taro), round F, and 13 more characters of the stored games; area picker
+- **Symptom:** a cook's grandfather holds a longbow.
+- **Root cause:** the picker scored the words a picture shares with the look (elderly, white, hooded) and never what the picture adds to it.
+- **Fix:** `packages/pipeline/src/assets/armed.ts`: a named character, and the hero of a game that promises no fighting, gets an unarmed picture of the same kind when one exists, one of the same age first, unless the look or the calling carries a weapon.
+- **Check:** `study-f-ramen.test.ts`, "the people".
+- **Rule:** a picture may leave out what the look says; it may not add a weapon.
+- **Not covered:** other things a picture adds. Mabel of the market stall is drawn as the Japanese smith, hammer in hand: the only other market woman is medieval European.
+
+### #317: an iron stove drawn as an iron key, kelp as a pearl necklace, a hen's egg as a dragon egg
+
+- **Seen in:** `ramen-run`, round F, and items in most stored games; area picker
+- **Symptom:** an item looks like another thing the player knows, and nothing tells the creator.
+- **Root cause:** the item's game kind was the first preferred role, worth 4 points, more than a shared noun; materials and colours counted as much as the thing. A pick that was not the thing was not flagged, since the kinds in `kind.ts` do not know stoves or baskets.
+- **Fix:** `packages/pipeline/src/assets/items.ts`: the noun of the name ranks first, then the noun of the look, then tags, and the game kind only breaks ties; a small ground prop that is the thing may stand in at item size; without any, a plain parcel, flagged as the wrong kind. The model may not choose a picture of a lower rank, and `baseCoverage` names such items.
+- **Check:** `study-f-ramen.test.ts`, "the items".
+- **Rule:** what a thing is comes before what it does in the rules; a stand-in must not be another recognisable thing.
+- **Not covered:** a tag is trusted as a name, so a picture tagged with a part of another thing can still win ("Pearl Clasp" by a book tagged with its clasp). Open-world kinds with their own order (food, tools, materials with steps) keep it.
+
+### #317: noodles drawn as a sandwich although the noodle box ranked first
+
+- **Seen in:** `ramen-run`, round F; area picker
+- **Symptom:** Fresh Noodles is a wrapped sandwich.
+- **Root cause:** after ranking, `ofKind` keeps only pictures of the look's group. `wordsOf` in `kind.ts` strips the content from a holder's name (a Machine Pistol Magazine is not a gun), so "Noodle Box" was a box and no food, and the next food won.
+- **Fix:** a box, bag, crate, parcel or pot of food, drink, money or ammunition keeps the kind of its content.
+- **Check:** `study-f-ramen.test.ts`, "draws the thing the name says, whatever its game kind".
+- **Rule:** a container of something to eat, drink, spend or load is that something to the player.
+
+### #55, #317: a Japanese harbour town of today was no culture to the picker
+
+- **Seen in:** `ramen-run`, round F; area picker
+- **Symptom:** half-timbered houses, and wooden torches for the festival's paper lanterns.
+- **Root cause:** `cultureOf` knew only words of old Japan (samurai, katana). The game says ramen, kimono and paper lanterns. The torch objects took the mechanic's picture whatever their look said.
+- **Fix:** `everyday` in `culture.ts`: a word of everyday Japan in the game's own description and three in all its text. Such a game draws houses, lanterns and clothes, and no castles, shrines, armour or weapons. A torch whose look is a paper lantern is drawn by one; the player dims it while it is off.
+- **Check:** `study-f-ramen.test.ts`, "the place". Of 156 stored specs only this one changes its culture.
+- **Rule:** a country is more than its warriors: detect the everyday words, and close the martial art to them.
+- **Not covered:** the village backdrop still shows the village set; there is no Japanese one.
+
+### #55: one stall stood for two landmarks and again as scenery
+
+- **Seen in:** `ramen-run` (five identical stalls), round F; area picker
+- **Root cause:** landmarks were picked one by one with no memory, and the scenery of a biome is every structure of its set, the landmark's picture included.
+- **Fix:** in `offline.ts` a landmark takes a free picture of its broad kind when its own is taken, and `clearScenery` removes landmark pictures from the biome's scenery while others remain.
+- **Check:** `study-f-ramen.test.ts`, "gives two stalls two pictures and keeps both out of the scenery".
+- **Rule:** a landmark is found by its look, so nothing else near it may look the same.
+- **Not covered:** plain houses may repeat; a world prop taken over from a reference game (`preferWorld`) is not checked.
+
+### #55, #317: a landmark became a sign although the library has a thing of its kind
+
+- **Seen in:** 112 of 643 regional landmarks of the stored games (a market stall on a beach, a well in haunted woods, a throne); area picker
+- **Root cause:** a landmark drew only from its own biome's set, so a stall on a beach had no stall. Art that shared any word came next (a hut for a stall that also said coconuts), then the sign.
+- **Fix:** `widerSights` in `offline.ts` looks through the other plain sets for the same thing, then the same broad kind (`SIGHT_KINDS`), before loosely related art and before the sign, never of another culture or age.
+- **Check:** `study-f-ramen.test.ts`, "a landmark without a picture of its own". Signs fell to 91 of 643; most of the rest are rooms, rings and ledges, which no picture shows.
+- **Rule:** the same kind of thing from another set beats another thing from this one; a sign is the last resort.
+
+### #55: a harbour town without water, piers or boats
+
+- **Seen in:** `ramen-run` (Kettle Harbour, biome `village`, layout `top_town`), round F; area design vocabulary and world generator; partly fixed
+- **Root cause:** a regional game cannot name `harbor`: `OPEN_ADDITIONS` in `packages/design/src/open.ts` lists it as open-world only, so the prompt never offers it. The `top_town` layout lays no waterfront.
+- **Fix:** the picker adds nets, ropes, barrels and anchors to a village, city or beach whose regions are all named for a harbour.
+- **Check:** `study-f-ramen.test.ts`, "puts nets and ropes in a village its name calls a harbour, and no cranes".
+- **Rule:** when a model picks the wrong id, first check that it was offered the right one.
+- **Not covered:** the water itself. Offering `harbor` to regional games changes every regional prompt (recorded hashes) and needs a waterfront in the layout.
+### #326: a puzzle on open ground or in a town was only a sign
+
+- **Seen in:** `ramen-run` (Lantern Broth, Clover Farm), `museum-night` (Sculpture Garden, Glass Roof), `hotel-heron` of 17 December (dining room), and two smoke results; severity major; area worldgen.
+- **Symptom:** "The way on answers to something in this room." in an open field, with no room, block, plate, switch or shut door.
+- **Root cause:** the `puzzle` case of `packages/worldgen/src/top/beats.ts` places the sign and leaves the mechanism to the layout. Only `dungeon.ts` and `chambers.ts` build one; `overworld.ts`, `town.ts` and `arena.ts` never did.
+- **Fix:** generator version 3 (`GEN_PUZZLE_OUTSIDE`, `packages/worldgen/src/top/pen.ts`): a fenced pen with a chest, whose gate opens by a block pushed onto a plate before it. The sign says so. Without free ground, and in an arena, neither pen nor sign.
+- **Check:** `packages/worldgen/src/top/pen.test.ts` (the three stored games, 36 seeds of each layout, stored worlds byte for byte as before); `packages/verify/src/dynamic/pen.test.ts` (the block pushed in the simulation, the gate walked through, the chest opened, the lever inside). Verify warns with `world.puzzle_missing` when a region has fewer working puzzles than puzzle beats.
+- **Rule:** the code that puts up a sign also builds what the sign speaks of, and what a spec asks for is counted in the built world.
+- **Not covered:** the pen is optional, so an outdoor puzzle never stands in the way of the story. The puzzle signs of dungeons and chambers keep their vague fallback line (#262). The warning is in the verify report; no line for the creator is written from it yet.
+
+### #331: the foes of a named place stood far away from it
+
+- **Seen in:** `engine-nine` (the bakery fire 80 tiles off), round F; severity major; area open-world sim.
+- **Symptom:** the step says to put out the fire at the Old Bakery; the player drives there and nothing burns.
+- **Root cause:** a stage's foes were spawned when that stage began, and in "go there, then beat what is there" the player is at the place by then. The placement of #75 then moved them past every camera's view: 76 tiles at the wheel.
+- **Fix:** simulation version 4 (`SIM_FOES_POSTED`, `packages/sim/src/open/missions/post.ts`): the foes of a later stage are posted at their place while it is at least `OPEN_FAIR.minSpawnDistance` from the player, neutral and motionless. Their stage wakes them, with `OPEN_FAIR.postedCalm` seconds in which they do no harm.
+- **Check:** `packages/sim/src/open/missions/post.test.ts`; the tests of #75 (`spawns.test.ts`) are unchanged and pass. On the bundle at version 4 the fire is at the bakery before the truck arrives.
+- **Rule:** what a step names is put in place before the player gets there, not when they do.
+- **Not covered:** a player who is never 24 tiles from the place gets the old placement, as do foes a mission's first stage sends to where it is given. Posted foes can be in view of a wide camera when they appear, though harmless: the bakery is 25 tiles from the start.
+
+### #347: the guide of an open world marked a block behind a shut seal
+
+- **Seen in:** `palm-castaway` (first mission, stone), round F; severity major; area guide.
+- **Symptom:** "Mine 2 Stone on the Ash Slopes" with the marker across a seal the player cannot open for hours.
+- **Root cause:** `nearestBlock` in `packages/sim/src/guide/open.ts` measured in a straight line and asked neither for the seal nor for a way on foot. The rule of #299 covered regional games only.
+- **Fix:** `SIM_GUIDE_REACH` now holds for open worlds too: `reachableBlock` over a flood from the player (`guide/walk.ts`); with nothing in reach the step says what opens the way. The survival bot no longer walks to a pickup whose gate is shut (`otherSource` in `packages/verify/src/dynamic/open/survival.ts`).
+- **Check:** `packages/verify/src/guide-open.test.ts` (the stored bundle, at version 4 and below).
+- **Rule:** a rule about what the guide may mark is written for both kinds of game, or says why not.
+- **Not covered:** a boat or hover vehicle opens water only while the player is in it.
+
+### No issue: a chest beside a sign and a person could not be opened
+
+- **Seen in:** `hotel-heron` ("Pearls in the Snow") at generator version 3 on seeds 2, 3 and 5; severity major; area sim.
+- **Symptom:** the bot presses Interact at the chest for 90 seconds and reads the sign each time.
+- **Root cause:** in a regional game the press went to the nearest thing. #28 made an exception for the person the step names, not for an object. With people standing at their landmarks, sign, chest and person share one row, and the bot stops nearer the sign.
+- **Fix:** simulation version 4 (`SIM_STEP_PRESS`, `interactPass` in `packages/sim/src/objects/index.ts`): whatever the guide's step points at takes the press when in reach.
+- **Check:** `packages/verify/src/dynamic/step-press.test.ts`. Seeds 1 to 6 at three skills: 9 of 18 before, 18 of 18 with the next entry.
+- **Rule:** the thing the step names answers the press, whatever its kind.
+
+### No issue: a dungeon's stairs on stood in the only corridor back
+
+- **Seen in:** `hotel-heron` seed 2, hidden behind the entry above; 22 places in 135 worlds built from the stored top-view games, three of them in worlds as published (`drowned-archive`, and `sunken-library` twice); area worldgen.
+- **Symptom:** the player comes back from the cellar, walks toward the lobby and is taken to the cellar again. One tile beside the stairs is free, so a person can squeeze past; the bot goes round until time runs out.
+- **Root cause:** `dungeon.ts` set the stairs in the middle of the last room's north wall without looking whether a corridor to a side room left there.
+- **Fix:** generator version 3 (`GEN_OWN_STAIRS`, `packages/worldgen/src/top/ways.ts`): the stairs take the nearest stretch of plain wall. Compile writes the version into a new game with such a dungeon.
+- **Check:** `packages/worldgen/src/top/ways.test.ts`, and `checkWorld` reports a crossed way from that version on. None left in the same 135 worlds.
+- **Rule:** an exit is a wall to everyone who wants to go elsewhere: check the ways with the other exits shut.
+- **Not covered:** published games keep their stairs, and the bot still does not avoid an exit it does not want.
+
+### #333: the first press of Interact got into the truck
+
+- **Seen in:** `engine-nine` (Captain Rosa behind the fire engine), round F; severity minor; area open-world sim.
+- **Symptom:** the step says to talk to Captain Rosa, and E gets in.
+- **Root cause:** `otherInteractCloser` compared distances; its exception (#162) was for a vehicle the step names, not a person.
+- **Fix:** `SIM_STEP_PRESS` holds here too: the person or thing the step names keeps the press while a vehicle is nearer.
+- **Check:** `packages/sim/src/open/vehicles/enter.test.ts` (#333). In the study's map every spot from which Captain Rosa is in reach now talks.
+- **Rule:** one rule decides who takes Interact, in both kinds of game.
+- **Not covered:** the truck is still parked a tile from the giver, so for the first step from the start only the truck is in reach. Moving it needs generator version 3 in open worlds, which also switches on other generator rules there.
+
+### #55: common things had no picture, and a landmark was also drawn by its near misses
+
+- **Seen in:** `ramen-run` (stall, stage, boat, stove, basket, kelp, egg, Mabel); stored games since round B with oars, a watch, spectacles, pelts, sand and thrones that are not red and gold; severity minor; area art, picker.
+- **Symptom:** a plain parcel for oars and a pocket watch; a snowy stove in a harbour town; a wreck for a whole boat; a market woman with a hammer; one castle throne for every throne.
+- **Root cause:** the library had no such pictures. Beside that, a landmark draws one of its alternates by its position, and the alternates held everything that shared one word of the name (a desk's were a desk lamp, a ramen stall's the tea stall).
+- **Fix:** 22 pictures (docs/ASSETS.md, "Art of a culture"). In `packages/pipeline/src/assets`: a landmark's alternates share as many words of its name as the pick does; a wreck stands only for a wreck (`isStrayWreck`), a throne of ice, roots or coral only in its own place or for a look that names the stuff (`throneOf`); a paper lantern that is a torch takes the torch picture with both states.
+- **Check:** `packages/pipeline/src/assets/study-f-ramen.test.ts`.
+- **Rule:** a picture made of one stuff is offered only where that stuff is named or at home; what may be drawn as an alternate is judged like the pick.
+- **Not covered:** a look with a "paper lantern" in a game without a culture still gets a neutral lantern (culture art stays closed there); an open world's harbour boat landmark is still drawn by a building.
+### #327: a person in a room of an open world stands behind the room's own furniture
+- **Seen in:** 4 rooms of the stored study games: Pim's garage (`ringside-couriers` of 2026-12-14; Pim gives missions), the frozen wreck (`ice-shelf`), Teague's warehouse (`last-ferry`) and Doyle's warehouse (`cannery-row` of 2026-12-14).
+- **Symptom:** from the door a shop front in the middle of the garage covers Pim whole; in the other three a bench covers most of the person, also when the player stands at talking distance. Share of the body on screen in the real renderer from the room's south end: 0, 0.43, 0.35 and 0.27.
+- **Root cause:** `buildPoiInterior` puts the people of every room at row 3.5 and, in a garage and in a room without a counter, one large piece in the middle, south of them. The camera of a room stands in the south and does not turn. The renderer's see-through hole follows the player only, and a bench behind the player is not opened by it. `world.person_hidden` did not look at open worlds.
+- **Fix:** stored and new games: scenery in a room or special region opens a second hole around the named person nearest the player (`uSeePerson`, `packages/runtime/src/render3d/billboard.ts`). New games (`GEN_ROOM_PEOPLE`, generator version 3): the people stand in front of the piece, and `showPeople` runs on an open world's special regions.
+- **Check:** `world.person_hidden` for the rooms and special regions of an open world from version 3 on; `packages/worldgen/src/open/room-people.test.ts` (the stored rooms hide one person each and build as before; none hidden at version 3 on five seeds); `billboard.test.ts` ("the person of a room behind its furniture").
+- **Rule:** where the camera cannot turn, what stands in the middle of a room stands behind the people of that room.
+- **Not a fault: the other 13 of the 17.** They stand in the open area, where the measure does not describe the picture: a building's landmark is a flat front on its wall and not a card, landmarks are drawn at most 4.2 tiles tall, and the camera turns. Each was drawn with the player six tiles away to the north, east, south and west where one can stand there, the camera looking at the person: every one of the 13 is seen whole from at least one side. What hides one from another side is a building, a tree, a cliff, a gate or a free-standing landmark between the player and the person, as in any town. The open area therefore gets no check.
+- **Not covered:** the 2D fallback renderer has no such hole, so stored rooms look there as before; with two hidden people in one room only the nearer one is shown.
+
+### #345: the painted backdrop stopped and a flat slab filled the bottom of the screen
+
+- **Seen in:** `rooftop-post` (Rooftop Express), round F: the Clock Tower, the pits of Harbor Roofs and the Lighthouse Pier; severity minor; area runtime, side view. Any side-view area with the camera low in it.
+- **Symptom:** the fence and houses end in a straight line at 72% of the screen's height, with one flat grey colour from wall to wall below.
+- **Root cause:** in `packages/runtime/src/render2d/sky.ts` a layer moves up with the camera by up to 0.18 of the screen's height, and what lay below it was a white sprite in the layer's tint, which knows nothing of the picture's own colours. The haze over the layer also ended at the same line.
+- **Fix:** below each layer hangs a band that scrolls with it: the picture's own bottom row carried down, evened out to its mean colour and darkened toward the bottom; the haze fades out over the same band. The picture itself is neither moved nor stretched.
+- **Check:** `packages/runtime/src/render2d/sky.test.ts` (from the top to the bottom of a 190-tile area, painted and drawn layers: the band reaches the bottom of the screen and no plain white sprite is on it).
+- **Rule:** what continues a picture is made from that picture, never from a flat colour.
+- **Not covered:** the band is a fade, not more painted city.
+
+### #348: the first frame looked past the first person to talk to
+
+- **Seen in:** `palm-castaway` (Raft Home), round F; severity minor; area runtime, open worlds.
+- **Symptom:** "Talk to Captain Rosa, 2 m" over an empty beach: she stands beside the picture.
+- **Root cause:** the camera's first heading came from the buildings around the start (`bestYaw`, and for chase the free space behind the hero). Nothing asked where the first step is, and the guide is silent through the title and the intro, when that heading is chosen.
+- **Fix:** when play begins, chase and first person turn once to the guide's first target if it is within `FACE_NEAR` tiles and in sight (`faceYaw` in `render3d/open/rig.ts`). Chase keeps its heading when that already shows the target, else takes the nearest free one where the hero does not cover it. `startFace.ts` gives up for good once the player looked round, moved, drove or loaded a game elsewhere. Overhead is unchanged.
+- **Check:** `packages/runtime/src/render3d/open/startFace.test.ts` (the three cameras at the stored positions, on 16:9 and on an upright phone).
+- **Rule:** the first frame of a game shows its first step when that step is near.
+- **Not covered:** a target behind a wall or farther off is not turned to; a landmark card can still cut through a person standing against it.
+
+### #349: a Stone Axe was held as a sword
+
+- **Seen in:** `palm-castaway`, round F; severity minor; area runtime, first person. The same class: every Hand Axe was bare fists ("hand"), an Oar with a "blade" a sword, Brass Knuckles a club, a Throwing Spear a pistol.
+- **Symptom:** a dark sword with an orange crossguard in the hands of a player whose weapon is an axe.
+- **Root cause:** `heldKind` (`packages/runtime/src/render3d/viewmodel.ts`) searched id, name and look words together for "blade", and had no axe for a weapon.
+- **Fix:** the last known noun of the name decides, then the id's, and the look only when both are silent. A weapon can be an axe, a pick or a shovel. The axe's head is turned so that its blade shows; it was drawn edge-on.
+- **Check:** `packages/runtime/src/render3d/viewmodel.test.ts` (the stored weapon, and a table of names whose looks all say "blade").
+- **Rule:** what a thing is comes from its name; look words describe its parts.
+- **Not covered:** a hammer, a wrench and an oar share the club's model.
+
+### #350: the Eat buttons were as big as the food's pictures
+
+- **Seen in:** `palm-castaway`, round F, and every game with hunger whose food has a picture; severity minor; area runtime, HUD. The pay line of a side job (`CityHud`) had the same fault.
+- **Symptom:** pictures 100 pixels high under the Food bar, over the small map and the shell counter, their labels outside their boxes.
+- **Root cause:** a picture in the HUD fills its box (`.gx-img` is 100% wide and high), so each place that shows one must give a size, and `.gx-fl-eat` and `.gx-city-tally` gave none.
+- **Fix:** a size rule for both (`flesh/fleshStyle.ts`, `flesh/cityStyle.ts`).
+- **Check:** `packages/runtime/src/ui/iconSize.test.ts` reads every use of `ItemIcon` and `OwItemIcon` and fails on one without a size rule round it (it names both places on the old styles).
+- **Rule:** every item picture in the HUD stands in an element with a size rule for `.gx-img`.
+- **Not covered:** no machine check measures the boxes with food in the bag (#140); measured by hand at 1280x720, 844x390 and 390x844 nothing meets the small map. On a phone held sideways a hint card still covers the food row while it shows.
+
+### #342: an African savanna drawn as an English garden
+
+- **Seen in:** `savanna-lens` (`docs/study/2026-12-23/`).
+- **Symptom:** cherry blossom, sunflowers, rose lamps, green lawn and a jeep parked by a cottage in Golden Hour Safari; no lion, elephant, giraffe, rhino or zebra to show.
+- **Root cause:** the vocabulary has no savanna, so the brief filed the regions under meadow, forest, swamp and mountain, and the picker drew those sets. The library had none of the animals.
+- **Fix:** `african_savanna` is a reading of the game's own words in `culture.ts`, scored like a culture: one sure word, or two hints. Under it the `GARDEN` pieces are foreign and pieces with the role lead whatever biome they are filed under. 48 pictures (`docs/ASSETS.md`, "Art of a culture"). `figureOf` knows the animals; `judgeLook` no longer calls a drawn lion a wrong kind because its fixed vocabulary has no lion.
+- **Check:** `packages/pipeline/src/assets/study-f-savanna.test.ts`, on the stored spec.
+- **Rule:** a setting the biome list lacks is read from the game's words, never forced into the nearest biome's set.
+- **Not covered:** the pavement and the backdrops are still the ones of the biome. The stored game keeps its pictures until it is made again.
+
+### #351: a jungle temple of brick apartment blocks
+
+- **Seen in:** `palm-castaway` (`docs/study/2026-12-23/`).
+- **Symptom:** every house of the temple district is a brick or timber town house.
+- **Root cause:** no facade belongs to the temple biome, so `STREET_FALLBACK` handed over a texture with the role `wall`. The renderer takes a facade only from art with the role `facade`, refused it, and painted its stand-in house, which was brick or stucco for every biome it did not list. The two sides disagreed and neither said so.
+- **Fix:** the picker (`BUILT_LIKE` in `open.ts`) names for each such biome one whose real facade, roof and pavement are honest: stone for temples, ruins and volcanoes, a hut for a swamp. The painted stand-in follows the biome too (`facadeStyles` in `fallbackArt.ts`: stone, or planks and stone). The renderer's rule is one function, `takesArt` in `render3d/open/layers.ts`. A wall texture is not accepted as a facade: it has no windows.
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts` (every street pick of three stored worlds carries its part's role) and `packages/runtime/src/render3d/open/facadeArt.test.ts`.
+- **Rule:** a picker's fallback must satisfy the same rule the renderer checks.
+- **Not covered:** the temple district still has a town's street plan and four-floor houses (`STYLE_BY_BIOME`).
+
+### #351: a hall of iron veins drawn as a shipwreck
+
+- **Seen in:** `palm-castaway`, `landmark:iron_vein_hall`, `poi:ruin:temple`.
+- **Symptom:** a beached ship in the middle of the temple.
+- **Root cause:** the only piece with the roles `poi` and `ruin` for that district was the shipwreck. The rule that keeps wrecks out looked for the word "wreck" and the picture is named "Shipwreck"; and when nothing but a wreck was left in a step, the step kept it.
+- **Fix:** `isStrayWreck` reads "shipwreck"; a step of a place that holds only stray wrecks is passed over.
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
+- **Rule:** a wreck is drawn only for a look that says wreck.
+- **Not covered:** the hall is now a ruined watchtower: stone, but no hall.
+
+### #55: a castaway drawn as a hermit crab
+
+- **Seen in:** `palm-castaway`, `player`.
+- **Symptom:** the hero, a young castaway in torn clothes, is a crab with a shell.
+- **Root cause:** no word of the look was in the list of words for people, so any body could win.
+- **Fix:** `castaway`, `survivor`, `photographer` and `firefighter` are people, and a look that lists human clothes and names no species is a person (`plainClothes` in `figure.ts`). Such a person is not drawn in the costume of a ninja, mage, pirate or knight unless the look names it.
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
+- **Rule:** clothes make a person when no word names another body.
+- **Not covered:** the hero is a courier in a cap and jacket; the library has no castaway.
+
+### #309: a bakery drawn as a statue, a fire engine as a tanker
+
+- **Seen in:** `engine-nine` (`docs/study/2026-12-23/`).
+- **Symptom:** the Old Bakery is a statue, the fire engine a fuel tanker, the school a fountain.
+- **Root cause:** landmarks were searched only among the art of the region's biome, so a building was drawn by whatever stood there; and a heavy vehicle of one trade could stand for any other.
+- **Fix:** a landmark is drawn by the building of its name wherever that is filed (`namesakeOf` in `open.ts`), a building is never drawn by a statue or a fountain, and a tanker, tow truck, bus or tractor only where the look names it (`ONE_JOB`).
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
+- **Rule:** the name of a place outranks its biome.
+- **Not covered:** the library has no fire engine: Engine Nine is a plain box truck, and it is not red because too little of it is coloured to turn.
+
+### #317, #55: rooftops drawn as a country garden, two key cards alike
+
+- **Seen in:** `rooftop-post`, `derelict-nine` (`docs/study/2026-12-23/`).
+- **Symptom:** a district of rooftops with meadow scenery and a well for the post office roof, mailboxes as altars; the blue and the red access card as the same card.
+- **Root cause:** the biome `village` decided the set although every region was a roof; `altar` objects dropped the name of the thing; and an item's colour was not read.
+- **Fix:** `ROOFS` in `slots.ts` draws a village, farm or meadow of rooftops with the city set; a mailbox or a blind keeps its name as a thing (`ALTAR_BOXES`); a colour in the name of an item counts, and a key item called a card is a key card (`items.ts`, `kind.ts`).
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
+- **Rule:** the words of a region outrank its biome; a colour in a name is part of the thing.
+- **Not covered:** open worlds do not get the rooftop reading.
+
+### #55: the inside of a body drawn as an alien forest
+
+- **Seen in:** `white-cell` (`docs/study/2026-12-23/`).
+- **Symptom:** blood vessels and organs are alien trees and lava.
+- **Root cause:** the library has no such art and nobody said so.
+- **Fix:** no new art. `thinArtNote` tells the creator that the places are stand-ins, and germs read as blobs in `figure.ts`.
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
+- **Rule:** where the library has nothing, say so.
+- **Not covered:** the pictures themselves, and the hero, who is still a small robot.
+
+### #337: a deck of a station drawn under an alien sky
+
+- **Seen in:** `derelict-nine`.
+- **Symptom:** moon, stars and mountains behind the hydroponics deck of Hollow Orbit.
+- **Root cause:** the backdrop follows the biome (`alien`, chosen for the plants). The indoor reading of #146 covered only the streets of open worlds.
+- **Fix:** `indoorBackdrop` in `setting.ts`: in a regional game set on a station or ship, or in a region whose name is a hold or a bunker, the far pictures are those of a room, unless the text places the region outside. The side view paints no sun, moon, stars or clouds when the far picture belongs only to roofed biomes (`roofed` in `packages/runtime/src/assets/biomes.ts`). The plants stay.
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts` and `facadeArt.test.ts`.
+- **Rule:** inside is read from the words, not from the biome.
+- **Not covered:** the palette behind the pictures is still that of the biome.
+
+### #344: a postmaster with a blue face
+
+- **Seen in:** `rooftop-post`, `npc:postmaster_pim`.
+- **Symptom:** Pim has blue skin.
+- **Root cause:** the match model may ask for a colour turn of up to 180 degrees and the renderer turns the whole picture; it cannot mask skin.
+- **Fix:** `skinHue` in `figure.ts`: a picture of a person or an animal takes no turn above 15 degrees, in `resolve.ts`, `reference.ts` and where two characters share a picture.
+- **Check:** `packages/pipeline/src/assets/study-f-places.test.ts`.
+- **Rule:** no turn that would move skin.
+- **Not covered:** stored games keep the turn they were made with. Two characters who share a picture are now harder to tell apart.
+### #301, second half: nothing could ease the spikes
+
+- **Seen in:** `pharaoh-tiles` and `museum-night`, round F; severity minor; area sim, balance pass.
+- **Symptom:** once falls on spikes stopped easing the enemies, they eased nothing: a place too hard because of its hazards shipped as written, and a game with one life lost to a hazard could not be saved by the balance pass.
+- **Root cause:** hazard damage was a fixed share of health, written twice in the simulation (hazard tiles and pits, trap objects), and read no balance key.
+- **Fix:** simulation version 4 (`SIM_HAZARD_EASE`). `hazardDamage` in `packages/sim/src/stats.ts` is the one place both read; it multiplies by the balance key `hazard.damage`, held between `HAZARD_EASE.floor` and 1. `easeHazards` in `packages/verify/src/dynamic/hurt.ts` lowers the key when a place costs more falls than the difficulty allows and hazards caused some of them, in the balance stage and in the human stage. The one replay of a one-life run (`human.run_lost`) uses the lowered number. The creator's list and the issues name the hazards.
+- **Check:** `packages/sim/src/player/hazard-ease.test.ts`; `packages/verify/src/dynamic/hurt.test.ts` (`flooded-mine` on world seed 15838: its one life is lost to a pit at version 3, won with hazards at 0.5 at version 4); `packages/verify/src/dynamic/human/hazard-ease.test.ts` (the one-life replay); `packages/pipeline/src/rebalance.test.ts` (a republish keeps the lower number).
+- **Rule:** whatever a playtest can name as the cause of a fall has a number the balance pass can lower.
+- **Not covered:** since the bot stopped cutting corners past spikes (#99) nobody falls on a hazard in the two games of the issue on their stored seeds, so nothing is eased there. The number is one for the whole game, not per place. In a game that respawns, the test player's playthrough is not repeated after easing, as with enemies.
+
+## Round F: proving
+
+### #291: a side-view hero who starts with no moves crashed the test player at 0 s
+
+- **Seen in:** `rooftop-post` ("I learn a new move on each street"), round F, live job; severity blocker; area verify
+- **Symptom:** the build stopped after 208 s with no game. Every playtest crashed at 0 s with "Cannot read properties of undefined (reading 'maxClimb')", on every world seed. That the live plan's hero had no starting move is inferred from the plan and the matching codes; the spec was not read.
+- **Root cause:** `SideNav` kept the jump envelope beside a key made of the ability list joined by commas. The key started as `""`, which is also the key of an empty list, so for a hero with no moves the envelope was never worked out, and a definite-assignment `!` hid that from the type checker. `combat.ts` held a second copy of the same cache with the missing guard. Every stored side-view game starts with at least one move, so nothing had run the case.
+- **Fix:** one memo for both, `EnvelopeMemo` (`packages/verify/src/dynamic/envelope.ts`), which holds the key and the value together and starts as nothing. The other caches of the bots (`nav-top.ts`, `open/nav.ts`, `open/drive.ts`, `bot.ts`, `count.ts`, the human layer) were read for the same fault: none has it.
+- **Check:** `packages/verify/src/dynamic/no-moves.test.ts` plays `side_emberwake` without its starting move through `verify()`. The rebuilt Rooftop Post (`docs/study/2026-12-23/data/rooftop-post/repro/after.ts`) without loose objects is won on seeds 1 to 4; with them it is stuck beside a bounce pad, which is a fault of its own.
+- **Rule:** a cache starts as "nothing held", never as a key that a real input can have, and never behind a `!`.
+
+### #293: a crash of our own test player was told as a level that is too hard
+
+- **Seen in:** `rooftop-post`, round F, live job; severity major; area pipeline, verify, server
+- **Symptom:** the creator read "We could not make the jumps, hazards, moving platforms and climbs in [all five places] playable ... ask for a shorter or easier game", although no level was ever played. The ladder ran for two minutes, `failure.stage` was "assets", and neither the message nor the stack could be found by an operator without the private record, which did not hold the stack.
+- **Root cause:** `NAV` in `stages/fixes.ts` classed `playtest.bot_error` and `verify.stage_failed` with unreachable ledges, so a crash got new seeds and every cut of the ladder, none of which can mend it, and the failure sentence never looked at the codes. Verify kept the first line of the error only. The server named the first stage still marked running, and the art stage runs beside verification. The open-world ladder did not class `playtest.open_bot_error` at all: it went through its sure path and last rungs and then named a mission as unplayable.
+- **Fix:** a class of its own, `engine`, and `engineFault` (`packages/pipeline/src/stages/engine-fault.ts`): one other world seed, then stop with `engine.test_player_crashed` and a sentence that says the fault is ours. An open world where only some missions crashed also tries the sure path. `VerifyReport.crashes` carries message and frames into the build record and into one log line, `engine fault`. `Job.failure.kind` is `engine`, and its stage is the one the pipeline was in. An edit stopped by a crash is told the same and gets no second rewrite.
+- **Check:** `packages/pipeline/src/stages/engine-fault.test.ts` (the bot is made to throw: two full runs, no rung, the sentence, the stack; a crash on one world only ships the other; the open-world cases), `packages/server/src/jobs/record.test.ts` (kind, stage, record, log line), `packages/pipeline/src/revise/revise.test.ts`. A game whose levels fail keeps its sentence: `packages/pipeline/src/stages/core.test.ts`.
+- **Rule:** an exception in our own code is never a verdict on a creator's game: it has its own class, its own sentence and its stack in the record. A new code for a thrown error goes into the `engine` class.
+- **Not covered:** the progress page still marks every stage that was running as failed, the art stage included.
+
+### #310: A game that promises locked doors and new moves never gets the ladder's last resort
+
+- **Seen in:** derelict-nine (Hollow Orbit), round F; severity blocker; area pipeline (the regional ladder). Related: #243 (the last resort), #67 (locks in the core).
+- **Symptom:** the build stops with a sentence that lists every kind of challenge and every place the game had. The same plan without the checklist line about access cards ships.
+- **Root cause:** `verifyAndRepair` (`packages/pipeline/src/stages/repair.ts`) kept a refused step as the last resort only when the ability gates were all it lost. `openFix` and `spineFix` remove key gates and ability gates together, so with locks also in the core two lines were lost, nothing was kept and the ladder ended. `coreFailureReason` was given the core and the authored game, never the report, so it could not say what failed.
+- **Fix:** when a step loses exactly those two promises, a variant that keeps one of them is built from the same game: `openAbilitiesFix` (`stages/fixes.ts`) opens the ability gates and keeps the key gates away from the places that failed, or one key gate when every lock touches them. It is played as the last resort. A step that loses both is still never played. `whereItFailed` gives the reason the place, and the step the test player was on, from the last game played.
+- **Check:** `packages/pipeline/src/stages/last-resort.test.ts` on the stored `cards-s1.json`: only a game without ability gates passes, and it ships with a key gate and the creator's lines; only a game without both passes, and the job fails naming the place and the step. `replay.ts --ladder --wide --budget 300000` on `cards-s1.json`: FAILED before, now `last_resort`, five of five regions, with the Red Access Card door kept.
+- **Rule:** a last resort gives up one promise, by name, and keeps the others. When a step loses several, the ladder builds the variant that loses the fewest instead of counting the lines. A failure says where and what failed, not what the game was.
+
+### #296: "A puzzle game for children" ships without one puzzle
+
+- **Seen in:** pharaoh-tiles (The Scribe and the Sun), round F; severity blocker; area pipeline (the regional ladder). Related: #67 (the same step, for locks), #38 (the core).
+- **Symptom:** the request asks to push blocks onto plates; the shipped game has no block, no plate and no way that waits for a switch. The change list says each place lost its puzzles, and the game is published as a success.
+- **Root cause:** the core (`packages/pipeline/src/stages/core.ts`) left puzzles out on purpose, so a `stealth_puzzle` game was held to its hazards only, and `coreLost` was empty for a game with no puzzle. `openFix` cuts every gate and every puzzle beat of every place, whichever place failed. The checklist line about the puzzles is `manual`, which always passes. What first failed in the live job is not known: its build record was not read.
+- **Fix:** puzzles join the core when the genre or a checklist line promises them. In such a game the ladder tries another kind of puzzle in the failing place (`puzzleKindFix`, `stages/fixes.ts`), then opens and cuts in that place only, following the last run. `bare` and `spine` keep a puzzle, a step that leaves none is refused, and a game that ends with none fails.
+- **Check:** `packages/pipeline/src/stages/puzzles.test.ts` on the stored game with a puzzle beat back in each place: the core holds the puzzles, the whole-game cut loses it, a failure in one place leaves the other places' puzzles and gates alone, and a game that passes only without puzzles fails. The same spec passes full verification (three runs won). The Drowned Archive (2026-12-14), which `open_here` shipped without its plate puzzle, now ships at `puzzle_kind` with a puzzle.
+- **Rule:** what the genre is named after is in the core, counted by what the world builds and not by the beat's name; and a step that answers a failure acts where the failure is.
+- **Not covered:** a `puzzle` beat in an overworld, an arena or a town builds only a sign. The spec cannot ask for a block and plate, a torch order or a glyph match by name, so the kind a place gets is the generator's choice; the prompt was not made again.
+
+### #311: a hub's "secret" wall stood in the doorway of the room
+
+- **Seen in:** the reconstruction of `derelict-nine` ("Hollow Orbit", round F; the game itself was never published) and `tide-knight`; severity major; area worldgen
+- **Symptom:** a breakable wall two tiles high closed the way into a room; a gun fired from the floor broke only its lower half. The test player stopped there and the build blamed the level.
+- **Root cause:** `fillBeat` in `packages/worldgen/src/side/hub.ts` set two breakable tiles at the chamber's first or last column without asking whether that side had a doorway. Nothing was hollowed out and the item lay in the open. `checkWorld` lets a body through a breakable tile, so it reported the world as fine.
+- **Fix:** behind `GEN_SECRET_HOLLOW` (generator version 3): the secret is a hollow in a side wall without a doorway, in its own chamber or the nearest that has one, else in a crate. A step stands before the face, so level shots from the step and the floor break both halves. Compile gives the version to every side-view game with a hub.
+- **Check:** `packages/worldgen/src/side/hub.test.ts` (seeds 1 to 40 of the reconstruction and of tide-knight: no breakable wall in a doorway, the item in the hollow, the step in front; stored games byte for byte as before). The old generator puts 95 of 120 and 29 of 40 walls in a doorway.
+- **Rule:** a generator closes a way only after it has asked which ways are there, and a wall that must be shot is reachable at both heights from where the hero can stand.
+- **Not covered:** the two-tile faces of the `secret` pieces in `side_linear` and `side_vertical` close only their own hollow, but a hero with only a gun still needs a jump shot for the upper half. `checkWorld` still counts any breakable wall as passable: a rule there would change results for stored games.
+
+### #313: a flattened hub put every way's gate before every way out
+
+- **Seen in:** the reconstruction of `derelict-nine` (round F) after the repair step "Simplifying the levels", and `tide-knight`'s village flattened the same way; severity major; area worldgen
+- **Symptom:** the repair meant to make a stuck level easier made one that cannot be finished: the shop's key door, the seal and the wall-jump gate stood in a row before the free way to Hydro Bay.
+- **Root cause:** `packages/worldgen/src/side/linear.ts` built the gates of all forward exits one after another on the ground line and placed the exits after the last one. That is harmless with one way on; a hub has several. A gated `door` object of the spec was built across the line as well, whether or not the player could open it by then. Players coming back from any later region arrived at the far end, behind all the gates: that locked the test player in on the one seed the study's trial change did not solve. A hub had the same fault in small: the door of a gated roof exit stood on the floor of the goal room, before its free doorway (3 of 40 seeds of `base-s1`), and a pillar of the chamber above could fill an exit's shaft.
+- **Fix:** behind `GEN_OWN_GATES` (generator version 3): each gate stands only before its own exit, beside the path; a door that cannot be open by then is a raised room beside the path; the player comes back in front of the exit they took; a hub's gated roof exit carries its gate itself. The porch of such a room is wide enough to stand on, because the verifier's gate probe (`checkGates`) starts the player up to five tiles before the door. Compile gives the version to side-view games with a gated way next to another way, and to those with a locked door that belongs to no exit.
+- **Check:** `packages/worldgen/src/side/linear.test.ts` (one free and two gated exits: the free one is reached with no ability and every gated door shut, the gated ones are not; the two flattened study specs pass `checkWorld`, on seeds 1 to 12 in the test and 1 to 40 when it was made, where the old generator passes none; stored games byte for byte as before); `packages/worldgen/src/side/hub.test.ts` (`base-s1` passes on seeds 1 to 40).
+- **Rule:** a gate guards one way. Before a gate goes across a path, the generator names what lies behind it, and nothing free may be among it; an arrival never lands behind a gate the player has not opened.
+
+### #314: the switch of a sealed door stood on a chest's spot
+
+- **Seen in:** the reconstruction of `derelict-nine` (round F); severity minor; area worldgen
+- **Symptom:** the first press of Interact opened the chest, the second turned the switch on, the third turned it off and the door was sealed again. The test player stopped beside it.
+- **Root cause:** `packages/worldgen/src/side/hub.ts` put the switch at the middle of the chamber, where a lone treasure beat also puts its chest; no placement looked at what already stood there. The host spots of `side/linear.ts` had the same fault: on a narrow platform every spot fell back to the middle (a person and the power switch in the flattened Docking Ring on 24 of 40 seeds, two chests or a chest and a checkpoint in tide-knight's Echo Caves).
+- **Fix:** behind `GEN_OWN_SPOT` (generator version 3): both layouts take the nearest free ground out of reach of every other thing the player uses (`SideKit.nearestOwn` in `side/kit.ts`).
+- **Check:** `packages/worldgen/src/side/hub.test.ts` ("everything the player uses has a spot of its own"): seeds 1 to 40 of the reconstruction, where the old generator puts 15 of 80 seal switches on a chest, and the linear stages of two games.
+- **Rule:** a generator never writes a fixed position for something the player uses; it asks for a free one.
+- **Not covered:** a switch that opens a seal can still be turned off again by a second press; that is a rule of the simulation. A plain linear game gets no generator version, so its host spots stay as they were.
+
+### #292: a bounce pad on the route trapped the test player for good
+
+- **Seen in:** the rebuilt `rooftop-post` and two working games with one pad added, round F; severity major; area verify
+- **Symptom:** "no progress for 90s" with the bot going straight up and down on the pad (six of nine runs), so a good level read as a softlock and the ladder began to cut it. A person holds a direction and is off it.
+- **Root cause:** over no known ledge `SideNav.drive` lets physics settle and holds no direction in the air. That is right for every fall that ends on ground, but a pad throws the player up again on every touch, so the fall never ends. The navigator did not know the pad exists.
+- **Fix:** `leavePad` in `packages/verify/src/dynamic/nav-side.ts`: in the air above a pad, no higher than it throws, the bot tests holding on the way it was going, then the other way, with the sim as the forward model, and keeps the first that lands on known ground without a death or a hazard's return. Every other fall is steered as before, so a game without a pad is played exactly as before. The bot does not plan hops that use a pad: worldgen never needs one.
+- **Check:** `packages/verify/src/dynamic/bounce-pad.test.ts` (a pad in `side_emberwake`'s Pinewood, two world seeds: a softlock before, won now). The nine runs of `docs/study/2026-12-23/data/rooftop-post/repro/pad.ts` have no softlock.
+- **Rule:** an object that moves the player by itself needs an answer in the bot before levels may hold it; "let physics settle" is only an answer where physics settles.
+- **Not covered:** the rebuilt Rooftop Post with loose objects now passes the pad and is stuck further on, in Washline Row, by a loose `moving_platform` laid at floor level: it does so without the pad too, and without that platform all four seeds are won. The bot counts itself as riding the platform while it stands on the floor the platform slides over, and paces between the two.
+
+### #312: the test player did not notice a door it had opened from across the map
+
+- **Seen in:** the offline rebuild of `derelict-nine` (Hollow Orbit), world seeds 2 and 3, round F; severity major; area verify
+- **Symptom:** the bot pressed the right switch, then gave up with "blocked by ability double_jump" on a level that needs no double jump.
+- **Root cause:** two. The side-view route map treats a door whose gate is met as open, but it was drawn again only when a solid cell or the player's abilities changed. The sim moves a door only within about 18 by 12 tiles of the player, so a switch further away changed no cell and the old map stayed. Then the search for a missing ability drew a fresh map for each ability it tried; the fresh map had the door open, a route was found, and the first ability tried got the credit.
+- **Fix:** `SideNav.refresh` also reads the state of every gate in the area (`gateSignature` in `packages/verify/src/dynamic/bot.ts`). `abilityBlockers` in `nav-side.ts` first draws the map with no added ability: if that alone opens a route, nothing is blamed and the map is drawn again.
+- **Check:** `packages/verify/src/dynamic/far-door.test.ts`: the two rebuilt worlds reach Hydro Bay; a map left out of date on purpose is drawn again; a door out of the sim's reach is on the route as soon as its flag is set. The top-view case passes on the old code too: `TopNav` reads the gates while it plans, so it never had the fault.
+- **Rule:** a cached map is keyed on everything it was drawn from; and a search that asks "what would help" first asks whether anything is needed.
+- **Not covered:** in Hydro Bay the bot then stands still on the floor below the Root Warden until the softlock limit, on both seeds. That is one of the stalls the study left unexplained and was not looked into.
+
+### #301: Falls on spikes make the enemies softer and leave the spikes alone
+
+- **Seen in:** pharaoh-tiles, museum-night, round F; severity minor; area verify (balance pass, human layer).
+- **Symptom:** the shipped balance holds `jackal_statue.damage` 0.35 and `night_guard.damage` 0.35, although the bots fell on spikes. The enemies are harmless and the place is as hard as before.
+- **Root cause:** the region record held one number for deaths and one for damage. `balanceRegions` and the region loop of the human stage lowered the damage of every enemy of the place for any fall.
+- **Fix:** `packages/verify/src/dynamic/hurt.ts` splits a place's damage and falls by source from the simulation's `player_hurt` events. Only enemies that dealt the damage are eased. Falls on spikes, into pits and to traps are named in `playtest.region_hard`, `human.region_hard` and the creator's line, and ease nothing.
+- **Check:** `packages/verify/src/dynamic/hurt.test.ts` (every fall on spikes: no number moves; both stored games keep their enemies' numbers; ronin-bridge still eases the enemies that dealt its falls), `packages/pipeline/src/rebalance.test.ts` (a republish keeps the published, softer number; with the bot of #99 off the spikes the fresh pass of pharaoh-tiles reads 1.25 for the statue, the existing rule for a place that costs almost no health, and the republish still ships 0.35).
+- **Rule:** a number is eased for what it caused. A measurement that feeds the balance says what it measured, not only how much.
+- **Not covered:** the spikes themselves: see "#301, second half" under "Round F: world". A hit with source 0 does not say whether it was a tile, a pit or burning; the tile under the player and the status flags decide.
+
+### #86, round F: a shop sells what the game can never pay for
+
+- **Seen in:** ronin-bridge, round F; area verify (world count, shop prices). Related: #86 (round A, the Steel Quill), #115 (open worlds).
+- **Symptom:** the Lacquered Bracer, which the request names, costs 15 coins and Iron Armour 30. The whole game pays 22 coins at most and 13 on average, and the bots reach the boss with 2 to 5.
+- **Root cause:** `countWorld` counted the drops of every enemy as endless, although a killed enemy stays gone in a regional game, so `world.shop_unaffordable` never ran. The warning `human.shop_named` was right, but the human stage may not edit the game and the playtest stage looked at each shop's cheapest item only.
+- **Fix:** `packages/verify/src/dynamic/drops.ts` says which enemies come back, by the simulation's rules, and counts the drops of the others once. A price above the most the world can pay is lowered to the expected income. The playtest stage lowers a good the brief names to what its bots took in before the boss. No drop is raised and no price goes up.
+- **Check:** `packages/verify/src/dynamic/drops.test.ts` (the stored game: at most 22 coins, Iron Armour named; after verification the bracer is within every bot's purse before the boss), `packages/verify/src/dynamic/world.test.ts`, `packages/verify/src/dynamic/human/shops.test.ts`.
+- **Rule:** a source is endless only when the simulation brings it back. "Can it ever be bought" is asked of the most the world can pay, "what should it cost" of what a first play takes in.
+- **Not covered:** the static checks still treat any enemy drop as endless. A good that is neither named in the brief nor beyond the world's money keeps its price.
+
+### #99: the top-view bot cuts the corner of a spike beside a free lane (round F case)
+
+- **Seen in:** `museum-night` (The Lantern Girl), round F: the Grand Galleries and the Lower Vault, stored seed 1025527966; first seen in `hotel-heron`, round A. Severity major at generator version 3, where the room is the only way to the one Red Key Card; area verify.
+- **Symptom:** the bots lose 4 to 5 lives on spikes in the stored game and, built at version 3, never get through: 6 falls in the same room, then "no progress for 90s". The room has free lanes: two clear rows from door to door and clear columns at x 7 to 9 and x 13.
+- **Root cause:** two faults in `packages/verify/src/dynamic/nav-top.ts`. The grid search priced only the cell a step ends on, so a diagonal step past the corner of a spike cost no more than open floor, although the body is 0.7 wide and touches it: the plan went from (13,47) to (12,46) through the corner of the spike at (12,47). And after a hazard had put the player back, the bot kept the old plan for up to 45 ticks and walked from the safe spot straight at a waypoint on the far side of the spikes. The price of 40 for a hazard cell (round A's fix) covers neither. The generator is not at fault here: the lanes are there.
+- **Fix:** a diagonal step beside a hazard cell costs what crossing it costs, and the bot plans again when it stands farther from where it was than a dash could carry it.
+- **Check:** `packages/verify/src/dynamic/hazard-lane.test.ts`: a small spike field with a free lane (4 touches before, 0 after), the same field with the player put back (fails without the second half of the fix), and `museum-night` as stored with all three skills (4 to 5 falls on spikes before, none after).
+- **Rule:** the price of a step counts every cell the body passes over, not only the one it ends on, and a plan is thrown away when the player is moved by something other than their own steps.
+
+### Two block-and-plate rooms in one place: the bot took the first block off its plate again
+
+- **Seen in:** `museum-night`, round F, on world seeds other than the stored one (9 of 21 worlds at generator version 3); no issue of its own; area verify.
+- **Symptom:** the bot solves the first plate, walks to the second room, goes back and pushes the first block off its plate, puts it back, and so on until the time runs out ("blocked by flag grand_galleries_seal_2"). On some worlds it falls 13 to 15 times to the lasers it switches on again.
+- **Root cause:** the plan names the block nearest to the plate (since #170), but `pushStep` in `packages/verify/src/dynamic/push.ts` then took the first push block of the place within 30 tiles of it, which can be the other room's.
+- **Fix:** `pushStep` takes the push block nearest to the one the plan names.
+- **Check:** `packages/verify/src/dynamic/two-plates.test.ts` (`museum-night`, world seed 5: stuck before, won after).
+- **Rule:** the code that carries a step out acts on the very thing the plan named, never on the first of its kind.
+
+### (no issue yet): a loose moving platform at floor level sent the test player back and forth for good
+
+- **Seen in:** the rebuilt `rooftop-post` with loose objects, round F: all 8 runs (two story variants, four world seeds) stopped in Washline Row; severity major; area verify
+- **Symptom:** "no progress for 90s; tested 20 jumps to a moving platform and none landed" while the bot stood on open floor.
+- **Root cause:** a loose `moving_platform` has no path in its placement, so the sim slides it four tiles along the floor, its top level with the ground. `SideNav.current()` asked about platforms before it asked about floors, so each time the platform passed under the bot's feet the bot counted as riding it and planned a new route. The route map also held the platform as standing still.
+- **Fix:** in `packages/verify/src/dynamic/nav-side.ts`, mapped ground under the body's centre wins over a platform at the same height, and a platform without a path gets the path the sim gives it.
+- **Check:** `packages/verify/src/dynamic/loose-platform.test.ts` (one place for the whole slide; two on the old code). All 8 runs of the rebuilt game are won.
+- **Rule:** what the bot stands on is decided by the ground first; something that only passes through that ground is not a place.
+- **Not covered:** the platform itself. A person sees a slab slide along inside the floor: harmless and of no use. Making it a lift (tried behind generator version 3) lost 4 of the 8 runs: the bot boards a lift and waits up to 12 s for each goal it cannot reach from there, and failed goals come back after 15 s, so it never gets off. The lift was left out; it needs `SideNav.ride` to give up first.
+
+### (no issue yet): a boss woke through the floor and held the player one storey below it
+
+- **Seen in:** the reconstruction of `derelict-nine` (Hollow Orbit) at generator version 3, world seed 2, Hydro Bay; severity critical (a person is trapped too); area sim
+- **Symptom:** the test player stood still on the floor below the Root Warden until the softlock limit.
+- **Root cause:** a dormant boss woke at `FEEL.bossWakeRange` in a straight line, walls and floors or not. The fight then keeps the player inside the arena's columns, and in side view that has no height: a player on the storey below stood between two walls nobody can see, under a boss nobody could reach.
+- **Fix:** simulation version 4 (`SIM_BOSS_ROOM`, `packages/sim/src/boss/machine.ts`): a side-view boss with a room of its own wakes when the player enters that room. Stored games keep the old rule.
+- **Check:** `packages/sim/src/boss/own-room.test.ts` (both rules).
+- **Rule:** a fight starts where it can be fought; what locks the player in is asked for the room, not for a distance.
+- **Not covered:** a top-view boss still wakes at a distance through a wall; its arena holds the player in both directions, so nobody is locked outside it.
+
+### (no issue yet): a hub's sealed rooms had no doors, and holes in their floors
+
+- **Seen in:** the same reconstruction, Hydro Bay and Docking Ring, all four world seeds; severity major; area worldgen
+- **Symptom:** the player ran against nothing at the edge of an ambush room; in the boss room they fell down the ladder shaft in the middle of the fight and could not come back up; beside the ladder to a roof exit a second shaft went down, and the bot fell into it over and over.
+- **Root cause:** `fillBeat` in `packages/worldgen/src/side/hub.ts` marked the room as sealed and placed no door, so only the sim's invisible clamp held the player, and that clamp has no height. Fight rooms could also merge into a wide hall. The shaft of a roof exit went to a fixed column, whatever ladder was already there.
+- **Fix:** generator version 3. `GEN_SHUT_ROOMS`: a door in every doorway of a room that seals and a hatch over every ladder, open until the fight starts; such a room never merges. `GEN_OWN_SHAFT`: the exit ladder takes the nearest column with solid floor around it.
+- **Check:** `packages/worldgen/src/side/hub.test.ts` (seeds 1 to 40; stored games byte for byte as before).
+- **Rule:** a room that locks shows its doors, and it locks every way out, up and down included.
+
+### (no issue yet): the test player gave up in a sealed room, on long climbs and on a hunt behind a door
+
+- **Seen in:** the same reconstruction, once the two faults above were gone; severity major; area verify
+- **Symptom:** four stalls. An ambusher still hidden kept a room shut and the bot walked against the edge; the last foe was a flyer out of reach and the bot turned to a foe outside; a 26-row ladder and a 13-row slide down a shaft "did not land"; a foe to defeat stood behind a door whose switch was next to the bot.
+- **Root cause:** `sealedIn` looked for a closed door and hub rooms had none; a foe fought for 8 s without effect is left alone for 20 s, and the search that then walks up to what keeps the room shut tried only the nearest foe and stood still once it was below one that hung in the air; a hop's trial ended after 260 ticks in the air or 300 on a ladder, still moving; `Brain.hunt` never read the gates the navigator reported when the foe was in the same region.
+- **Fix:** `packages/verify/src/dynamic/`: `bot.ts` reads `SimState.sealFoes`, tries each foe in the room, and climbs to the ledge nearest a flyer (`perchUnder` in `nav-side.ts`) and jumps and strikes from there (not in `side_linear` regions: it made the stored `oasis-keepers` easier to reach its boss in, and the balance pass then eased that boss less than published); a trial goes on while the body climbs or falls; `brain.ts` puts every hunt through `ensure`.
+- **Check:** `packages/verify/src/dynamic/sealed-room.test.ts`: on world seeds 1 to 4 the mid bot now gets from the start to the last region, where the old code stops in Hydro Bay on all four; one case each for the long ladder, the hanging foe and the hunt.
+- **Rule:** a time limit on a trial ends a hop that has stopped, not one that is still on its way.
+- **Not covered:** (1) a `defeat` stage counts only kills made after it begins, and enemies do not come back. On world seed 23758 the player kills both Bloom Brutes on the way to the Grav Boots, then is asked to defeat one, and the guide has no target. A person is stuck there too. (2) A flyer can hover out of reach of a hero whose aim is `facing` (shots go level). In the ladder's first run of this game the last Welder Drone of Cargo Shaft's ambush hangs 4 to 5 tiles above the highest ledge, at the edge of the hero's jump, and the room stays shut. (3) On world seed 7920 the bot and the Shield Drones of Med Lab hold each other off at a two-tile step, three tiles apart, until the softlock limit.
+
+### #328: a timer's germs piled up behind the arena's shut door
+
+- **Seen in:** Heart Guard (`docs/study/2026-12-23/bundles/white-cell.json`), seed 1234; severity major; area world generation and sim
+- **Symptom:** "new germs arrive" every eight seconds and none came: about 210 stood in the start yard, on the other side of the door, and in 40% of the seconds of a wave no foe was on screen.
+- **Root cause:** three faults. (1) An arena layout puts every calm beat in the yard, and the place the timer names is a `landmark` beat, whatever uses it. (2) `spawn_enemy` never asked whether its foes can get to the player. (3) Nothing bounded what a repeating rule leaves alive.
+- **Fix:** (1) `GEN_FIGHT_PLACES`, generator version 3: a landmark a rule of the fight sends foes or items to stands in the arena (`packages/worldgen/src/fight.ts`). The words of the landmark are not read; the rule is the signal. (2) `SIM_SENT_REACH` and (3) `SIM_SENT_CAP`, simulation version 4 (`packages/sim/src/logic/sent.ts`). Since the foes now stand in the room, a repeating rule's foes no longer hold its doors shut; otherwise a timer would lock the player in for good.
+- **Check:** `world.fight_place_outside` (`packages/verify/src/placement.ts`); `packages/worldgen/src/fight.test.ts`, `packages/sim/src/logic/sent.test.ts` (both show the old behaviour below the version). On the bundle at versions 3 and 4 the bots win on every run tried, at most 12 of the timer's foes are alive, and 3 to 4 foes are on screen on average instead of 1.4.
+- **Rule:** what a fight's rule brings, it brings into the fight; a rule that repeats has a bound.
+- **Not covered:** open worlds (their own placement in `open/missions/spawns.ts`, and no bound). A once-only rule with no door shut still posts its foes where it says, behind a locked door too: they wait there for the player. Places in other layouts stay where they are and rely on the sim's rule.
+
+### #307, side view: the access cards of Hollow Orbit lay in two places
+
+- **Seen in:** Hollow Orbit (`derelict-nine`), and in 14 stored side-view games besides; area world generation
+- **Symptom:** the Blue Access Card lay in the first deck as well as behind the Vine Warden, so its door opened before the boss that should stand in front of it.
+- **Root cause:** that of #307 above; the rule and its check asked for a top view.
+- **Fix:** `GEN_ONE_COPY_SIDE`, generator version 3 (`oneCopySince` in `packages/worldgen/src/single.ts`). A flag that only a gated altar sets now counts as unset until that altar can be used, so a written chest behind it is not taken for reached.
+- **Check:** `world.item_doubled` covers side view; `packages/worldgen/src/single.test.ts`, `packages/verify/src/placement.test.ts`.
+- **Rule:** a rule about what lies where holds in both views unless its reason is a view.
+- **Not covered:** an ability that no gate and no stage names is not "needed" and may still lie twice: the Jetpack Fins do. The written chest is off the way and nothing sends the player to it, while the Reactor Core is planned with the glide, so the copy on the way has to stay. In Rooftop Express no item lay twice by this rule (an altar's item is what it takes); its double gifts come from the stages and are settled in compile.
+
+### #307, the planner: ground was never shaped for a move a delivery pays
+
+- **Seen in:** Rooftop Express (`rooftop-post`) once each gift has one source; area world generation
+- **Symptom:** with the duplicate chests gone, all five regions were planned with the wall jump only. No gap needed the dash or the double jump the mailboxes pay.
+- **Root cause:** `planWorld` learned moves from the start kit, treasure beats, objects and quest rewards, not from a stage's `then` or a `quest_stage` rule.
+- **Fix:** `GEN_PAID_MOVES`, generator version 3 (`packages/worldgen/src/paid.ts`). The move counts after the beat of the payer (and of every earlier step in that region), and in the regions that cannot be entered without it. `buildWorld` then plays the world without the payment and drops from the plan each move whose payer or goods it cannot reach.
+- **Check:** `world.payer_behind_payment` (`packages/verify/src/placement.ts`); `packages/worldgen/src/paid.test.ts`.
+- **Rule:** nothing on the way to the payer may need the move it pays.
+- **Not covered:** `side_hub` and `side_arena` gain the move only in later regions; a region behind a key paid with the move, but with no gate on the move or the quest, is planned without it; top view is unchanged.
+
+### #307, Laundry Lanes on seed 3: rock hung over the walkway
+
+- **Seen in:** Rooftop Express on seed 3, also with its chests; area world generation, `side_vertical`
+- **Symptom:** the bots stopped below the Washline Mailbox. Their note named the glide, but no ground there needs it.
+- **Root cause:** the climb that teaches the double jump ends in a walkway across the whole shaft. `dressBand` kept hanging rock away from the first tiles of a ledge only, so a rock of two tiles closed the walkway at head height. The reach check believed a jump from below got past it.
+- **Fix:** `GEN_CLEAR_WALKS`, generator version 3: the whole width of a ledge is kept clear. Two faults hid behind the ladders the blocked climbs used to get. The bot's drop through a platform started at once when the bot walked away from the take-off (`packages/verify/src/dynamic/nav-side.ts`). The one-copy rule took a written chest for reached through the slab under it and removed the only other copy; it now asks for the ground the chest stands on (`onGround`).
+- **Check:** `packages/worldgen/src/paid.test.ts`.
+- **Rule:** decoration is kept clear of the whole surface people walk on, not of its first tiles.
+- **Not covered:** (1) a `defeat` stage counts only kills made after it begins, and enemies do not come back. On world seed 23758 the player kills both Bloom Brutes on the way to the Grav Boots, then is asked to defeat one, and the guide has no target. A person is stuck there too (since fixed: "a step asked for foes that were already dead" below). (2) A flyer can hover out of reach of a hero whose aim is `facing` (shots go level). In the ladder's first run of this game the last Welder Drone of Cargo Shaft's ambush hangs 4 to 5 tiles above the highest ledge, at the edge of the hero's jump, and the room stays shut. (3) On world seed 7920 the bot and the Shield Drones of Med Lab hold each other off at a two-tile step, three tiles apart, until the softlock limit.
+
+### #335: the test player could not climb a ladder through a door it holds the card for
+
+- **Seen in:** Hollow Orbit (`f-derelict-nine-07`); severity major; area verify
+- **Symptom:** the bot stood under the Blue Door's ladder with the Blue Access Card until its time was up, and the build read that as a dead end.
+- **Root cause:** `build` in `packages/verify/src/dynamic/nav-side.ts` drew a door the player can open as an empty cell, also where a ladder lies under it. The ladder became two pieces and no route led up it. A lucky hop sometimes hid this.
+- **Fix:** such a cell is drawn as the ladder it is. `doorBlockers` names a shut door that lies on the ladder to an exit, and puts the bot's own list of ladders back after it has planned with every door open.
+- **Check:** `packages/verify/src/dynamic/ladder-door.test.ts`: with the card the bot climbs through without a jump, without it the bot reports the door and stays on the floor; the mid bot reaches the Cargo Shaft with the test player's boss numbers.
+- **Rule:** an opened door shows what lies under it.
+
+### #334: the line said two bosses were made easier, and the game shipped them as written
+
+- **Seen in:** Hollow Orbit (`f-derelict-nine-06`); severity major; area verify
+- **Symptom:** the creator read that Vine Warden and Hive Heart were made easier. The game shipped both at the numbers our test player lost to on every seed.
+- **Root cause:** the last step of `stepBack` (`packages/verify/src/dynamic/balance.ts`) went back to the numbers of the main run, easings included. It was written for fights that had been made harder; here nothing had, and the run was lost to #335. `humanLine` was then written from the records made before the step back.
+- **Fix:** a step back only takes back what was raised. The main run won with harder numbers, so it confirms the easier ones. The line calls a boss easier only when its health or damage multiplier that ships is below 1, and says when a boss was tested at harder numbers than it ships with.
+- **Check:** `packages/verify/src/dynamic/human/stepback-eased.test.ts` (the whole check of Hollow Orbit with both confirming runs stuck) and `packages/verify/src/dynamic/stepback.test.ts`.
+- **Rule:** an easing is never undone, and what the creator reads is written from what ships.
+
+### #54, added case: open-world bosses nobody measured
+
+- **Seen in:** Engine Nine (Vex) and, by the same gap, any open world with a boss outside its missions or with two bosses; severity major; area verify
+- **Symptom:** the study's second check of Engine Nine said Vex ships untested, while the creator's line said our test player beat Vex on try 2.
+- **Root cause:** two checks, two answers. The shipped numbers (health x0.72, damage x0.1) were tested: 2 of 3 seeds won, and the check repeated on an idle machine gives the same line. On a slow machine the mid bot's own balance is cut by the clock, the test player's search then starts from the numbers as written, and it stopped after four rounds with fighting time left, untested. Two real silences were found on the way: the open-world line spoke of the last boss only, and a boss no mission run met got no measurement, no issue and no word.
+- **Fix:** a search that found only too-hard numbers goes on for as many rounds again while fighting time is left (`pressOn`, open worlds only). A boss no run met is `human.boss_unmet`, unproven, no harder than written, and named in the line, as is every earlier boss that was not tested. When the human pass does not run, no boss ships harder than written.
+- **Check:** `packages/verify/src/dynamic/open/unmet.test.ts`.
+- **Rule:** every boss in the game is either measured or named as not measured.
+- **Not covered:** the mid bot's balance of an open world still stops by the clock, so a slow machine can find other numbers than a fast one. A boss no run met is not fought from an injected situation, as a regional game's is.
+
+### #346: the repair removed the altar the finale needs
+
+- **Seen in:** palm-castaway (round F, open world, seed 1234); severity major; area repair, sim
+- **Symptom:** "build a raft to sail home" ended in a talk with Dax. The goal and a banner still sent the player to the Raft Dock, where there was nothing to use.
+- **Root cause:** two faults, the second hidden by the first. (1) The ladder's clean step ran `degrade` on every `world.*` issue before `settleCounts`. `degrade` removed any object an issue named, whatever needed it, and `pruneDangling` then cut the two stages that deliver to it. (2) With the gate opened instead, an early hand-in uses the altar up. The altar still takes later deliveries, but the guide's `alive` called a used altar gone, so the finale's last step had no target and the bot stopped there.
+- **Fix:** `settleThenDegrade` (`packages/pipeline/src/stages/repair.ts`) settles counts first, and an issue settled that way removes nothing. `degrade` asks `neededFor` (`stages/needed.ts`) before it removes an object: one a story stage, the finale or a checklist promise needs loses its gate or its item and stays. A side quest or rule the story needs loses only its faulty stage, condition or action. `tidy.ts` and `locks.ts` keep what a stage names. `endingCut` (`changes.ts`) tells the creator when the last step was cut all the same, and the goal, intro and win text are then rebuilt. From simulation version 4 (`SIM_ALTAR_AGAIN`) the guide points at a used altar while an active quest wants more delivered to it.
+- **Check:** `packages/pipeline/src/stages/needed.test.ts`; `packages/sim/src/guide/altar-again.test.ts`. The stored sections run through the whole ladder again keep the altar, all 13 playtests are won, and the last step is "Bring 3 Raft Parts to Raft Dock".
+- **Rule:** no repair removes an object that a story stage, the finale or the prompt's own promise needs; it loosens the gate or the count first.
+- **Not covered:** the last resort `spine` writes a new main quest and may drop such an object; the creator is then told by the ending line.
+
+### #329: a checklist line counted places, not waves
+
+- **Seen in:** white-cell (round F); severity major; area verify
+- **Symptom:** the creator read "the game has no waves of enemies" of a game with ten waves, and a model repair was spent on it.
+- **Root cause:** `has_waves` counted regions that run waves and compared that with the number of waves asked for (1 against 10). `promises.ts` then had one sentence for every miss: none at all. `has_objective` (stages, not things asked for) and `has_item_kind` (definitions, not copies) made the same mistake.
+- **Fix:** `wavesOf`, `objectiveCount` and `itemKindCount` in `packages/verify/src/checklist.ts` count the things. `instead` in `packages/pipeline/src/stages/promises.ts` says how many the game has, also for shops, upgrades and choices.
+- **Check:** `packages/verify/src/checklist.test.ts` (one region with 10 waves passes 10 and fails 11), `packages/pipeline/src/stages/promises.test.ts`. The stored sections verified again: no failed line, 0 model rounds instead of 1.
+- **Rule:** a promise with a number is checked in the unit the promise names, and "none" is said only when there is none.
+
+### #330: a wave's reward lay in a chest by the start
+
+- **Seen in:** white-cell (round F); severity minor; area compile, verify
+- **Symptom:** the Enzyme Ring, the reward for wave 5, could be had from a chest before the first wave.
+- **Root cause:** the rule of #109 knew a reward only by `give_item`; this one is put down by `spawn_item`. The check `item.wave_and_chest` had the same gap.
+- **Fix:** `waveGifts` (`packages/verify/src/waves.ts`) is the one list for both: items a `wave_cleared` rule gives, spawns (heals, ammo, money and other supplies aside) or reveals. `settleWaveRewards` (`packages/pipeline/src/compile/wave-rewards.ts`) takes them out of treasure beats and open chests, and removes a hidden chest nothing reveals when its item is had another way.
+- **Check:** `packages/pipeline/src/compile/waves.test.ts`, `packages/verify/src/waves-study.test.ts`: compile leaves the ring only in its wave rule, and the check reports the stored spec.
+- **Rule:** a check and the repair for it read the same list.
+- **Not covered:** the Signal Scent stays a treasure near the start: no wave rule gives it.
+
+### #332: putting out fires earned the player stars, because the fires were police (#241 again)
+
+- **Seen in:** `engine-nine` (Engine Nine), round F; severity major; area pipeline. The same fault, with real officers, in 12 more stored crime cities (15 with a mission the check names, `open.law_foe`).
+- **Symptom:** "Defeat 4 Ember Imps" and the fight ends with the police after the player.
+- **Root cause:** two. (1) The writer listed a flame creature and a hooded crew under the police, because the law must have members, and `settleFactionSides` moved a member only when its name named a rival group. Any hit on a law member is a crime, also in a fight a stage asks for. (2) The simulation asks `enemy.faction`, and the settles of #219 and #241 changed only the groups' member lists, so a moved fighter still counted as an officer in play.
+- **Fix:** `settleLawFoes` in `packages/pipeline/src/compile/open/flesh/cast.ts`: a law member a story stage asks the player to beat, or whose look is not a person (and which carries no police word, as a patrol drone does), leaves the law. Its rank sends the rank below. When nobody is left, or the weakest left is stronger than the one the first star sent, code makes an officer. Districts that posted a real officer post the stand-in; an escape after the fight gets the star the fight used to give. Every settle that moves a member now writes `enemy.faction` too.
+- **Check:** `open.law_foe` (error; a known condition in a stored game), `packages/verify/src/open/mutations.test.ts`; `packages/pipeline/src/compile/open/flesh/cast.test.ts` compiles the stored spec again and plays Bakery Blaze: 1 star before, 0 after.
+- **Rule:** what a mission tells the player to do is never a crime. A settle that changes who belongs to a group changes the field the simulation reads.
+- **Not covered:** officers a boss calls into his fight. A stored game whose law would need a new officer keeps the condition in a republish check, which draws no pictures; an edit that compiles the game again repairs it.
+
+### #341: a Photo Blind took a photo instead of giving one
+
+- **Seen in:** `savanna-lens` (Golden Hour Safari), round F, all five blinds; severity major; area pipeline.
+- **Symptom:** "The Tall Grove Photo Blind needs a Wildlife Photo". The player finds a photo in a chest, uses the blind, and has one photo less.
+- **Root cause:** an altar takes its item. `settleGivingAltars` read an altar as a giver only when nothing else gave the item (#169), and here chests did. The one rule meant to give the photo could not fire either: it asked that the altar's own flag is not set, and the altar sets that flag before the rule is asked.
+- **Fix:** `packages/pipeline/src/compile/open/altars.ts`: an altar whose own `interact` rule gives the item it takes is a giver, whatever else gives it, and so are the altars of its kind (same item, same ending of the name). It asks for nothing, its rule no longer asks for its own flag, and one without a rule gets one that gives the item and says where. `settleMissionItems` (`compile/open/missions.ts`) counts what such rules give, so a second compile no longer puts down photos the blinds already give.
+- **Check:** `packages/pipeline/src/compile/open/blinds.test.ts`: the five blinds used one after another leave 0 photos as stored and 1, 2, 3, 4, 5 compiled again. The tests of #169 (real altars keep taking) are unchanged.
+- **Rule:** what an object's own rule says it does outranks what its type would do with the item.
+- **Not covered:** the message names the place, not the animal, unless the writer wrote the rule.
+
+### #39 (again): the last step of the finale passed the moment it began
+
+- **Seen in:** `savanna-lens`, round F: The Cover Shot, Birds from the Lookout and Owls at Night Camp; severity major; areas pipeline, sim and verify.
+- **Symptom:** the player walks to Rhino Wallow and the game is won; the cover photo is never taken.
+- **Root cause:** three. An `activate` stage counts every use there ever was, and an altar can be used once, so a stage on a used altar is met and cannot be played. `met.ts` knew no such stage. The report was a warning also where the game is won without the step.
+- **Fix:** (1) `packages/pipeline/src/compile/open/met.ts`: a story stage on an altar, switch or torch that an earlier story stage used gets an unused one of its kind where the stage before ends, or its own put there; a collect of one item a giver at that place hands out asks for the giver. (2) Simulation version 4, `SIM_ACTIVATE_FRESH`: in an open world a stage that names an altar counts from its own start, and a used altar can be used again while a stage asks for it, taking nothing. This covers an altar the player used on their own, and a repeatable activity. (3) `playtest.open_stage_unplayed` is an error on the finale's last stage from version 4 on, and the ladder gives such a stage its own object before it would drop it.
+- **Check:** `packages/pipeline/src/compile/open/blinds.test.ts` (the three missions played, no stage unplayed), `packages/sim/src/open/missions/activate.test.ts` (both rules), `packages/verify/src/dynamic/open/unplayed.test.ts`, `packages/pipeline/src/stages/open-ladder.test.ts`.
+- **Rule:** a step asks for something the player can still do. What can be used once is asked for once.
+- **Not covered:** a switch or torch the player used on their own before a stage asks for it, and a last stage of another kind than `activate`, which the ladder still drops.
+
+### #138, added cases: a giver's lines for the first missions were cut
+
+- **Seen in:** Engine Nine (`f-engine-nine-03`) and Raft Home (`f-palm-castaway-04`); severity major; area pipeline
+- **Symptom:** Captain Rosa offered the second mission with the first one's words. In Engine Nine her first words then sent the player to the second mission's place.
+- **Root cause:** two steps. `normDialogue` in `packages/pipeline/src/compile/compile.ts` kept the first six conditional openings and dropped the rest without a note. Later missions are listed first, so the cut fell on the first missions. The per-mission text repair then found the second mission showing the first one's line, and rewrote that line for the second.
+- **Fix:** the cap is 40, the number of lines one conversation can hold. Past it, `fittingOpenings` (`packages/pipeline/src/compile/openings.ts`) keeps openings that do something, then each story mission's offer in story order, then repeats, then small talk. Lines lost to a cap are in the creator's list of changes. `withMissionCandidates` (`packages/pipeline/src/text/comprehension.ts`) no longer offers a line that two missions show; the offer card is still rewritten.
+- **Check:** `packages/pipeline/src/compile/openings.test.ts`, on the stored sections of both games.
+- **Rule:** a cap that cuts written story content chooses by what the story needs and says what it cut. A repair for one mission never rewrites what another mission shows.
+- **Not covered:** a mission still misunderstood after the last text repair gets its first step on the offer card; the giver's line stays as written.
+
+### #40, added case: the finale named the ending whatever the player chose
+
+- **Seen in:** Raft Home (`f-palm-castaway-03`); the check also finds it in Engine Nine, Fog and Rye and three older smoke results; severity major; area pipeline
+- **Symptom:** whoever took Tamo on the raft read that he waves goodbye from the beach. The other ending could never be seen.
+- **Root cause:** the model wrote `set_ending` with the default ending into the finale's rewards or its last stage. An ending chosen by `set_ending` beats every ending's conditions (`pickEnding` in `packages/sim/src/open/story/endings.ts`), and nothing compared the two.
+- **Fix:** `forcedEndings` (`packages/verify/src/open/endings.ts`) finds each `set_ending` that every playthrough runs: in the story's missions, in a rule they always fire, in a conversation they always open. When a choice decides the ending, `settleForcedEndings` (`packages/pipeline/src/compile/open/endings.ts`) removes it, in compile and for stored games in an edit or a republish check. A `set_ending` in a choice's option, in a rule that reads the choice or in a side mission stays.
+- **Check:** the error `open.ending_overridden`: three cases in `packages/verify/src/open/story.cases.ts`, and `packages/pipeline/src/compile/open/endings.test.ts` on both games.
+- **Rule:** when the player's choice decides the ending, nothing that always runs may name one.
+- **Not covered:** a side mission that names an ending still beats the choice when the player does it.
+
+### #72, added case: a boss speaks of a shield and helpers the repair took out
+
+- **Seen in:** Hollow Orbit (`f-derelict-nine-09`); the same fault is in the stored Fox Fold and Saltbound; severity minor; area pipeline
+- **Symptom:** "I am shielded. Destroy my Drifters", a banner "Dodge the lasers and wait", and Dr. Hale's "can no longer summon helpers", in a fight with no shield and no helpers. Who waits is shot at for nothing.
+- **Root cause:** `summonFix` takes the `summon` and `shield_phase` attacks out of a phase. The text pass compares names and stages only, so no line about an attack was ever looked at. The creator was not told either.
+- **Fix:** `packages/pipeline/src/text/boss-lines.ts`, run by `refreshText`: where a boss lost its shield or helpers against the written game, each sentence that claims them goes, with a next sentence that hangs on it ("wait", "then hit me"). A phase's bark and banner are read against that phase, all other text against the whole fight. An emptied banner or toast is removed. `fightLines` tells the creator "it no longer calls helpers" and "it no longer hides behind a shield".
+- **Check:** `packages/pipeline/src/text/boss-lines.test.ts` (Hollow Orbit built from its stored sections, and Fox Fold).
+- **Rule:** a repair that removes an attack removes the words about it.
+- **Not covered:** helpers a line calls by a word that is neither their name nor "helpers", "minions", "guards" and the like ("Boys, cover me!"). A quest that asks to break pylons by name keeps its stage; only its description is rebuilt.
+
+### #48, added cases: a lowered count stays in other lines, and a rewritten step is told as removed
+
+- **Seen in:** Golden Hour Safari (`f-savanna-lens-07`); severity minor; area verify, pipeline
+- **Symptom:** the game asks for 2 Wildlife Photos. The intro and the item say 8, one talk says 6 and 8, a bark says "Eight photos", the mission is "Eight for the Album". The creator reads that the step "Take a photo of the Crowned Eagle at Eagle Ledge" was removed; it is there, in other words.
+- **Root cause:** (1) `quotedCountHits` gave up on a thing asked for in more than one size (the album's 2, the owls' 1, a gate's 5), and it read only digits in front of the full name. (2) The change list pairs steps by kind and target. A model repair had changed the target and the words of the eagle step, and compile had put a choice in place of a talk with the same person, so both old steps found no partner.
+- **Fix:** (1) `packages/verify/src/promises.ts`: with several sizes, a number above everything the game asks for is wrong and becomes the most one quest asks. A number found wrong for an item, or one only the written game asked, is then looked for in every line: in words, with the short name ("8 photos"), in the item's own text and in the title of the quest. `fixQuotedCounts` rewrites them, and a changed title wherever it is named. (2) `sameStep` in `packages/pipeline/src/stages/changes-missions.ts`: a use, reach or discover step left over on both sides whose words mostly agree is one step; a talk that became a choice offered by the same person is not a loss.
+- **Check:** `packages/pipeline/src/text/lowered-count.test.ts`.
+- **Rule:** a number the game changes is changed wherever the game says it, and "removed" is said only of what is gone.
+- **Not covered:** the item text still says the photos open the road to Hidden Valley, which waits for the Rhino Map. "Owls at Night Camp" still asks for hidden stashes. The written eagle step of that build was not kept, so the test rebuilds it from the change line.
+
+### (no issue yet): a second press on a switch shut the room the player had opened
+
+- **Seen in:** Hollow Orbit (`derelict-nine`), rebuilt; severity major; area sim
+- **Symptom:** the player presses the switch that opens a sealed room, presses it again (or a stray shot hits it), and the door shuts.
+- **Root cause:** every switch toggles its flag. A switch the generator places to open a door (`_lever_`, `_seal_`, `_short_` flags, or a flag gate nothing else sets) has only one use, and the off state only takes back what the player earned.
+- **Fix:** from simulation version 4 (`SIM_SWITCH_STAYS`) such a switch of a regional game stays on while its flag is set (`staysOn`, `packages/sim/src/objects/index.ts`). A switch written in the spec, or counted by an `activate` stage, still turns off.
+- **Check:** `packages/sim/src/objects/switch-stays.test.ts`: a second press and a shot leave the door open; at versions 1 and 3 both still shut or open it.
+- **Rule:** a way the player opened never closes behind a press that has no other purpose.
+- **Not covered:** a switch written in the spec can still shut a door it opened, because a puzzle may want that.
+
+### (no issue yet): a step asked for foes that were already dead
+
+- **Seen in:** Hollow Orbit (`derelict-nine`), rebuilt, world seed 23758; severity blocker for a player who fights everything; area compile and sim
+- **Symptom:** the main quest says "Defeat the Bloom". Both Bloom Brutes are already dead, the step stays at 0 of 1, the guide has no target, and the boss The Bloom comes only in a further step that compile added.
+- **Root cause:** two faults. (1) A reference that may be an enemy or a boss was matched loosely against the enemies before it was matched exactly against the bosses, so `the_bloom`, the boss's own id, became `bloom_brute`; compile then found no step for the final boss and added one. Regions and landmarks, characters and objects, landmarks and objects, and vehicles and enemies had the same order. (2) A `defeat` stage counts only what falls after it begins, and placed foes do not come back.
+- **Fix:** (1) an exact id or name of either kind wins before a loose match of the first (`IdTable.exact` in `compile/ids.ts`, `eitherOf` in `compile/logic.ts`). (2) From simulation version 4 (`SIM_DEFEAT_LEFT`), when fewer are left than a stage asks for and nothing can send more, the ones beaten before it count (`packages/sim/src/logic/foes-left.ts`).
+- **Check:** `packages/pipeline/src/compile/refs.test.ts` (the old code gives `root_warden`, `bloom_brute`, then an added `the_bloom` step), `packages/sim/src/logic/foes-left.test.ts`, and `packages/verify/src/dynamic/foes-left.test.ts` on world seed 23758: version 3 stays on the step, version 4 passes it.
+- **Rule:** a name that is exactly one thing's own is never read as another's; a step never asks for more than the world still holds.
+- **Not covered:** where a conversation can send the same foe, the stage still counts only new kills, so it can still wait. Open worlds are unchanged.
+
+### (no issue yet): the open-world test player wedges a vehicle in a gap and never leaves
+
+- **Seen in:** Golden Hour Safari (`savanna-lens`) rebuilt from its stored sections: world seed 1 at 94,182, seed 3 at 86,142 and 223,153, seed 5 at 177,175; severity major; area verify
+- **Symptom:** the jeep drives into the same gap for a minute or more and the playtest calls the mission stuck. On seed 1 the bot also ran beside a rolling truck for minutes, pressing Interact.
+- **Root cause:** three. (1) Road routes ignore the vehicle's width. (2) The count of reverses that ends in getting out started again after any second with four tiles of movement, and the sidestep itself covers that. (3) Once out, the guide points at the same vehicle, and a ride that cannot be boarded was never given up.
+- **Fix:** `packages/verify/src/dynamic/open/drive.ts` and `fit.ts`. The count starts again only more than 12 tiles from the stop. At the fourth stop the bot plans a way that its whole vehicle fits through and drives it; with none it gets out, prefers another ride, and the run says which place no way is wide enough for. Six presses on a ride that rolls on, and it walks.
+- **Check:** `packages/verify/src/dynamic/open/fit.test.ts` on the stored safari with the jeep given: Night Camp and Ranger Post on world 3 and Eagle Ledge on world 5 fail with the old driver and pass now.
+- **Fault in the first fix:** the frozen island game (`a_survival_game_on_a_frozen_island_where_you_hun`, seed 9153) timed out on `the_ore_that_woke_it`. The planned way ended 14 tiles from the person in a straight line, behind a cliff, and the bot got down when it came within 48 tiles, walked out of sight of the person and rode back, over and over. A way now has to end where a short walk reaches the goal, and the bot stays on until its end. The game is a case in `fit.test.ts`.
+- **Rule:** a bot that keeps stopping at one spot changes its plan, not its push.
+- **Not covered:** a chase (`stay`) never goes round. `Birds from the Lookout` still sticks: it asks for two new places while the only district that has some opens when it is done.
+
+### (no issue yet): a path too narrow for the vehicle the mission asks for
+
+- **Seen in:** the same game. On world seed 3 no car can reach Eagle Ledge, where "Drive the Old Jeep to Eagle Ledge" sends the player; the bridge to Night Camp on that seed is one tile wide. Over ten seeds 4 of 110 places are out of the jeep's reach and 16 of 110 out of the truck's. Also in Cannery Row and Redline Canyon; severity blocker on such a seed; area worldgen
+- **Symptom:** a person can reverse and get out, but cannot finish the drive.
+- **Root cause:** a path is two tiles wide, measured across its line. A vehicle's body is a square that does not turn (1.45 tiles for a car, 2.05 for a truck), so on a diagonal it needs up to 2.9 tiles. On open ground that does not matter; through a line of cliffs or over water it does.
+- **Fix:** from generator version 3 (`GEN_PATH_WIDTH`) `widenPaths` (`packages/worldgen/src/open/roads.ts`) clears cliffs and natural water beside every road line for the widest land vehicle of the game. Barriers, crossings and gates are left alone. Compile writes the version into new open worlds only (`settleOpenGenVersion`, which also switches on `GEN_ROOM_PEOPLE`; two streams had each written a rule of version 3 for open worlds while compile gave no open world a version, so neither would have run; `compile/gen.test.ts` compiles one and reads the version).
+- **Check:** `packages/worldgen/src/open/pathwidth.test.ts`: ten safari worlds in which the truck reaches every place; stored worlds unchanged; in both reference worlds a walker reaches the same places as before, so no gate is opened.
+- **Rule:** a way the game sends a vehicle along is as wide as that vehicle, whatever its direction.
+- **Not covered:** stored games keep their worlds. An open world with a defend stage does not get the version. The width of a crossing between districts is as it was.
+
+### (found by the proving stream): an Interact press with nothing in reach took the next thing the player walked past
+
+- **Seen in:** the simulation, every kind of game
+- **Symptom:** press Interact in empty space, walk on, and minutes later a talk, a shop or a switch starts by itself.
+- **Root cause:** a press is remembered for `FEEL.inputBuffer` seconds. The jump and dash buffers are counted down; `interactBuf` was only ever cleared by something using it.
+- **Fix:** `worldTick` (`packages/sim/src/game.ts`) counts it down from simulation version 4 (`SIM_PRESS_ENDS`); a hit-stop does not count.
+- **Check:** `packages/sim/src/objects/reach.test.ts` ("a press with nothing in reach").
+- **Rule:** every buffered input has an end; a new one is counted down where it is remembered.
+
+### (found by the lead): the acceptance run could not play the generator version new open worlds are built with
+
+- **Seen in:** `packages/verify/scripts/open-acceptance.ts`
+- **Symptom:** version 3 of the generator was switched on for new open worlds with no playthrough of the reference games at that version.
+- **Root cause:** the reference games are stored without versions, and only the simulation version could be asked for.
+- **Fix:** `GEN_ACCEPT_GEN=N` builds their worlds by generator version N.
+- **Check:** the acceptance run with `GEN_ACCEPT_SIM=4 GEN_ACCEPT_GEN=3`.
+- **Rule:** the acceptance run is made with the versions compile writes into a new game, as well as with none.
+
+### (no issue yet): passes of compile, the text pass and the checks searched once per item
+
+- **Seen in:** the stored games compiled again (`sky-shepherd`, `rooftop-post`, `clockwork-mouse`, `flesh-c/make_minecraft`); severity minor; area pipeline, verify
+- **Symptom:** the player sees nothing. A compile took 2 to 5 s where most take 11 ms, the final text pass up to 7 s, and bringing a stored open world forward up to 19 s before its own check began.
+- **Root cause:** each pass asked its question alone. New places to find ran one full progress search per discover stage and per mission before it; gifts ran one per gift; the finale's seal searched every state although one region was asked about; the final text pass built the same world three times; a peaceful regional game built a world to read text the spec alone decides; the enemy words check looked up every name again for every sentence.
+- **Fix:** stream Promises. `packages/verify/src/open/newplaces.ts` (`PlaceReach`), `packages/verify/src/gifts.ts`, `packages/verify/src/mechanics.ts`, `packages/verify/src/solver/search.ts` (`until`), `packages/pipeline/src/compile/gifts.ts`, `packages/pipeline/src/compile/open/seals.ts`, `packages/pipeline/src/stages/calm.ts`, `packages/pipeline/src/text/stale.ts` and `text/directions.ts`.
+- **Check:** the `*.cost.test.ts` files named in `docs/PIPELINE.md` ("A compile pass is bounded"); they count searches, states, worlds and lookups.
+- **Rule:** a pass asks the progress search a bounded number of times whatever the game holds, stops it once the question is answered, and builds a world at most once.
+- **Not covered:** the static check of a large open world still runs two or three searches of 20,000 states (`checkProgress`, `planFor`), up to about 30 s on the largest stored survival worlds.
+
+### (found by the lead): the bot put its furnace where it could not stand, then shut itself in with it
+
+- **Seen in:** the open-world acceptance run with failed stages, `open_sundered_vale`, seed 4, generator version 3; severity minor (the bot only); area verify
+- **Symptom:** "place a furnace here: no walkable path". The mission could not be proved, though a person can walk three steps and put the furnace down.
+- **Root cause:** `placeSpot` took the nearest open tile in a straight line, on the far side of a cliff. With that fixed it chose a tile between two cliffs corner to corner, and the furnace closed the only way out.
+- **Fix:** `placeSpot` (`packages/verify/src/dynamic/open/survival.ts`) prefers tiles the bot can walk to, and among them tiles with at most one solid corner.
+- **Check:** `packages/verify/src/dynamic/open/place-spot.test.ts`; the acceptance run.
+- **Rule:** a bot chooses a place by the way to it, never by the straight line, and never blocks its own way out.
+
+### (found by the lead): a test that leaned on one lucky map
+
+- **Seen in:** `packages/verify/src/dynamic/human/stepback-eased.test.ts`, `packages/runtime/src/render2d/sky.test.ts`
+- **Symptom:** two merged streams were green alone and red together.
+- **Root cause:** the first test needs a map on which the mid bot wins; a new generator rule took a doubled key card out, the random draws moved, and the bot lost a fight it wins on about five maps in six. The second passes a stand-in art library that lacked a method the other stream had begun to call.
+- **Fix:** the first test names a seed on which its premise holds; the stand-in has the method.
+- **Check:** both tests.
+- **Rule:** after a merge the whole suite runs on the merged tree before it is called done; a red test is traced to its cause before its numbers are touched.
+
+### (found by stream Promises, fixed by the lead): taking the fights out of a full region crashed the build
+
+- **Seen in:** five stored specs of 174 (`text-before/a_rowing_adventure_across_foggy_islands_to_reach` and four more) when the repair for "no fighting" is applied; severity blocker for such a game; area pipeline
+- **Symptom:** the job fails with "expected array to have <=16 items".
+- **Root cause:** `peaceFix` put two or three beats where one boss beat stood, and chests for what the foes gave, without asking whether the region had room.
+- **Fix:** `fitBeats` (`packages/pipeline/src/stages/promises.ts`) takes out beats that name nothing, rests first, and keeps at least one challenge where there is a choice. A beat that names a thing is never taken.
+- **Check:** `packages/pipeline/src/stages/promises.test.ts` ("a region that is full of beats").
+- **Rule:** a repair that adds to a list of the spec knows the list's limit; run a new repair over every stored spec once, not only over the game it was written for.
+
+### (found by the lead): the player was tested without a note that an earlier mission had them collect
+
+- **Seen in:** `engine-nine`, "Pier Six Hideout", compiled again with the round's rules; severity major (the ladder rewrites the step); area verify, pipeline
+- **Symptom:** "Bring a Burnt Note to Dockmaster Ike": the simulated player stands before Ike with nothing to give.
+- **Root cause:** `settleCollectedAgain` drops the second collect of a note, because the player keeps the first one. The plan a mission is played from (`packages/verify/src/open/plan.ts`) counts a note as something one can always find again and does not hand it over. Each half was right alone.
+- **Fix:** `notesKept`: a note that a mission done had the player collect, and that nothing took, is in the pocket of a mission that delivers it without collecting it.
+- **Check:** `packages/pipeline/src/compile/open/again.test.ts` compiles the game and plays the mission.
+- **Rule:** a pass that drops a step because the player already holds something is tested by playing the mission from its planned start, not only by reading the spec.
+
+### (found by the lead): "Clear the Flare Tossers" meant every enemy in the district
+
+- **Seen in:** `engine-nine` ("Drums on the Piers") and two stored games of `make_minecraft`; severity major; area pipeline
+- **Symptom:** the line names one kind of foe, the tracker counts everything that lives in the district, nests that send more included. The mission ran out of time on both seeds and was cut.
+- **Root cause:** a stage of type `clear` on an open district was taken as written, although the same stage sends the foes its line names.
+- **Fix:** `settleDistrictClears` (`packages/pipeline/src/compile/open/clears.ts`): such a stage asks to defeat the foes it sends.
+- **Check:** `packages/pipeline/src/compile/open/clears.test.ts`, `again.test.ts`.
+- **Rule:** the thing a line names is the thing the objective counts.
+- **Not covered:** a line that names foes the stage does not send ("Defeat the Frost Thralls on Whiteout Plateau") still empties the district.
+
+### (found by the lead, the root of #346): the count of items never accepted a mission
+
+- **Seen in:** `palm-castaway` built again from its authored parts; also the stored `open-d/an_open_world_desert_border_town…` and `open-f/roam_a_whole_city_as_a_taxi_driver…`; severity major; area verify
+- **Symptom:** "The altar raft_altar needs 3 × raft_part, but only 1 can be held". The repair opened the dock for nothing and the creator read that it "no longer needs 3 Raft Part". The bot had finished every mission of the game with the dock as written.
+- **Root cause:** `countWorld` (`packages/verify/src/dynamic/count.ts`) was written for regional games. A quest starts there by itself or by a dialogue; a mission is accepted from a giver, so none ever started and nothing a mission gives was counted. It also never read a stage's `begin`, knew one district of the seamless area, and took a gated altar for a place nothing can be brought to.
+- **Fix:** missions are accepted when their giver can be met and what they require is done; `begin` pays like `then`; every district of the seamless area is entered with it. A mission is never a shortfall itself: the solver and the bots answer that.
+- **Check:** `packages/pipeline/src/compile/open/parts.test.ts` (the dock with 3 parts passes, with 40 it is still an error).
+- **Rule:** a check that counts what the player can hold runs on both kinds of game in its tests; a check that says "impossible" about a game the bot has just finished is wrong until proven otherwise.
+- **Not covered:** seals between districts are taken as opened in this count.
+
+### (found by the lead): a timed mission could not be done in the car at hand
+
+- **Seen in:** the reference city under the heavy handling model, "Cut the Wires"; severity major; area sim, verify
+- **Symptom:** the player takes the nearest car, a delivery van, drives without a mistake and the time runs out at the relay boxes, twice.
+- **Root cause:** `expectedSpeed` took the fastest vehicle it knew (the scooter the game starts with) although the mission gives none. The acceptance run plays seeds 1 to 3, where the bot happened to find faster cars; `main` loses missions the same way on other seeds.
+- **Fix:** simulation version 4 (`SIM_CLOCK_ANY_CAR`, `anyCarSpeed` in `packages/sim/src/open/missions/stages.ts`). The slowest car of the street gets the time of the next harder timer tier; the clock is raised only where it was below that. The bot lets the car it tails pass instead of turning a long van across the street in front of it (`packages/verify/src/dynamic/open/tail.ts`, games with a handling model only).
+- **Check:** `packages/sim/src/open/missions/missions.test.ts`; the acceptance run with `GEN_ACCEPT_FEEL=1`.
+- **Rule:** a clock is set for the slowest means the game leaves the player, never for the best one.
+- **Not covered:** the heavy model still loses a story mission on 3 of 27 seeds (18 and 22 as on `main`; on 24 the bot walks into low cover with a foe behind it, where a person walks round).

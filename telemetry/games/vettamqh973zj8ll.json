@@ -1,0 +1,272 @@
+{
+  "v": 1,
+  "game": "vettamqh973zj8ll",
+  "generatedAt": "2026-12-24",
+  "confidence": "low",
+  "fared": {
+    "game": "vettamqh973zj8ll",
+    "version": 1,
+    "epoch": 1,
+    "kind": "side",
+    "difficulty": "standard",
+    "sessions": 1,
+    "wins": 0,
+    "winRate": 0,
+    "minutes": 0.871,
+    "minutesToWin": null,
+    "fallsPer": 0,
+    "stuckPer": 0,
+    "helpPer": 0,
+    "pastFirst": 0,
+    "quitAt": "wake_the_flame#0",
+    "quitShare": 1,
+    "people": 1,
+    "confidence": "low"
+  },
+  "all": {
+    "versions": [1],
+    "sessions": 1,
+    "wins": 0,
+    "minutes": 0.848
+  },
+  "notes": [
+    "Sessions, wins, how many reached and finished each stage, falls, stuck events, help opens and boss attempts are exact counts of what arrived.",
+    "Median times come from histograms with buckets a fifth apart, so they are within about a tenth of the true median.",
+    "Minutes per session is the median time played when each session ended, or else at its last quit; a session whose last batch never arrived is missing from it, and one that restarted after a loss counts at both.",
+    "Stuck counts are reports, not spells: someone stuck for long sends one after 45 seconds and more at doubling intervals.",
+    "Finished counts finishes up to the number who reached a stage, so a stage played again after finishing it can count once too often.",
+    "Each session counts its first finish of a stage, also when it came only after failing the stage; its time, and its reading time, are those of the attempt that finished it, not the total over every attempt.",
+    "Shares of time are of all the time the page was open, the time it was hidden included; idle is play without any input for ten seconds or more."
+  ],
+  "stages": [
+    {
+      "quest": "old_flames",
+      "stage": 0,
+      "objective": "collect",
+      "main": false,
+      "reached": 1,
+      "finished": 1,
+      "medianS": 30.2,
+      "falls": 0,
+      "retries": 0,
+      "abandons": 0,
+      "fails": 0,
+      "stuck": 0,
+      "stuckBy": {},
+      "help": 0,
+      "quits": 0
+    },
+    {
+      "quest": "wake_the_flame",
+      "stage": 0,
+      "objective": "reach",
+      "main": true,
+      "reached": 1,
+      "finished": 0,
+      "medianS": null,
+      "falls": 0,
+      "retries": 0,
+      "abandons": 0,
+      "fails": 0,
+      "stuck": 0,
+      "stuckBy": {},
+      "help": 0,
+      "quits": 1
+    }
+  ],
+  "bosses": [],
+  "quits": [
+    { "quest": "wake_the_flame", "stage": 0, "count": 1, "share": 1 }
+  ],
+  "replayed": [],
+  "hotspots": [],
+  "heat": [
+    {
+      "area": "pinewood",
+      "size": 12,
+      "w": 22,
+      "h": 4,
+      "rows": [
+        "......................",
+        ".................22...",
+        "35233332355369233.....",
+        "......................"
+      ]
+    }
+  ],
+  "devices": {
+    "device": { "desktop": 1 },
+    "input": { "keyboard": 1 },
+    "renderer": { "2d": 1 },
+    "camera": {},
+    "fps": { "58+": 1 },
+    "actions": { "attack": 21, "dash": 3, "interact": 1, "jump": 39, "secondary": 6 },
+    "rebound": {},
+    "screen": { "l": 1 },
+    "load": { "ok": 1 }
+  },
+  "time": { "hidden": 0, "idle": 0, "menu": 0 },
+  "uses": {
+    "vehicles": {},
+    "weapons": { "ember_shot": 6, "watch_blade": 21 },
+    "damage": { "snow_bat": 18 }
+  },
+  "lostBatches": 0,
+  "cursor": { "day": "2026-12-24", "key": "" },
+  "releases": 1,
+  "automated": {
+    "sessions": 0,
+    "wins": 0,
+    "stages": [],
+    "bosses": [],
+    "quits": []
+  },
+  "acc": {
+    "game": "vettamqh973zj8ll",
+    "v": 1,
+    "versions": {
+      "1": {
+        "acts": { "attack": 21, "dash": 3, "interact": 1, "jump": 39, "secondary": 6 },
+        "again": {},
+        "batches": 5,
+        "began": 1,
+        "bosses": {},
+        "cam": {},
+        "dev": { "desktop": 1 },
+        "diff": { "standard": 1 },
+        "endLost": {},
+        "endWon": {},
+        "fallArea": {},
+        "fallBy": {},
+        "falls": 0,
+        "fallsBoss": 0,
+        "fps": [0, 0, 0, 0, 41],
+        "grid": {
+          "pinewood": {
+            "c": {
+              "166": 1,
+              "168": 1,
+              "176": 2,
+              "178": 2,
+              "179": 1,
+              "181": 1,
+              "182": 2,
+              "185": 1,
+              "187": 1,
+              "197": 1,
+              "199": 1,
+              "201": 2,
+              "202": 1,
+              "203": 1,
+              "205": 1,
+              "206": 1,
+              "208": 1,
+              "209": 1,
+              "228": 1,
+              "230": 1,
+              "232": 1,
+              "233": 1,
+              "235": 1,
+              "236": 1,
+              "237": 1,
+              "238": 2,
+              "239": 1,
+              "240": 2,
+              "242": 1,
+              "245": 2,
+              "246": 2,
+              "247": 2,
+              "251": 1
+            },
+            "cs": 6,
+            "h": 7,
+            "n": 5,
+            "w": 44
+          }
+        },
+        "gridDrop": 0,
+        "help": 0,
+        "helpEarly": 0,
+        "hot": {},
+        "inp": { "keyboard": 1 },
+        "kind": { "side": 1 },
+        "lost": 0,
+        "page": {
+          "dmg": { "snow_bat": 18 },
+          "faults": {},
+          "hid10": 0,
+          "idle10": 0,
+          "load": { "ok": 1 },
+          "lost": 0,
+          "menu10": 0,
+          "panels": {},
+          "scr": { "l": 1 },
+          "veh10": {},
+          "wpn": { "ember_shot": 6, "watch_blade": 21 }
+        },
+        "people": 1,
+        "played10": 509,
+        "posHeld": 0,
+        "quests": {
+          "old_flames": {
+            "done": 1,
+            "dt": { "23": 1 },
+            "mk": "",
+            "ms": {}
+          }
+        },
+        "quitHist": { "26": 1 },
+        "quits": 1,
+        "r": { "2d": 1 },
+        "rebound": {},
+        "restarts": 0,
+        "resumes": 0,
+        "resumesBare": 0,
+        "ses": 1,
+        "stages": {
+          "old_flames#0": {
+            "abandon": 0,
+            "done": 1,
+            "dones": 1,
+            "dt": { "23": 1 },
+            "fail": 0,
+            "falls": 0,
+            "help": 0,
+            "k": "collect",
+            "main": false,
+            "quits": 0,
+            "reach": 1,
+            "read": { "0": 1 },
+            "restarts": 0,
+            "retry": 0,
+            "starts": 1,
+            "stuck": {},
+            "tDone": { "26": 1 }
+          },
+          "wake_the_flame#0": {
+            "abandon": 0,
+            "done": 0,
+            "dones": 0,
+            "dt": {},
+            "fail": 0,
+            "falls": 0,
+            "help": 0,
+            "k": "reach",
+            "main": true,
+            "quits": 1,
+            "reach": 1,
+            "restarts": 0,
+            "retry": 0,
+            "starts": 1,
+            "stuck": {},
+            "tDone": {}
+          }
+        },
+        "stuck": 0,
+        "stuckBy": {},
+        "wall10": 522,
+        "won": 0
+      }
+    }
+  }
+}

@@ -25,6 +25,7 @@ const PROVED: Record<string, string> = {
 
 const BUTTONS = [Button.Jump, Button.Jump, Button.Dash, Button.Attack, Button.Secondary, Button.Interact];
 const withoutWords = (v: unknown) => JSON.stringify(v, (_key, x) => (typeof x === "string" && /\s/.test(x) ? "" : x));
+const withoutDamageRecord = (v: unknown) => withoutWords(JSON.parse(JSON.stringify(v, (key, x) => (key === "hurt" ? undefined : x))));
 const sha = (parts: string[]) => {
   const h = createHash("sha256");
   for (const p of parts) h.update(p);
@@ -60,7 +61,7 @@ function mashed(spec: GameSpec): string {
 
 function proved(spec: GameSpec, seed: number): string {
   const { bot, run } = playthrough(spec, buildWorld(spec, spec.meta.seed), { seed, hints: { flags: new Set(), steps: [] } });
-  return sha([withoutWords(run.result), withoutWords(run.regions), withoutWords(bot.sim.state)]);
+  return sha([withoutWords(run.result), withoutDamageRecord(run.regions), withoutWords(bot.sim.state)]);
 }
 
 describe("a side-view or top-view game without spec.feel", () => {

@@ -12,6 +12,7 @@ import type { Frame3, TexBridge } from "./textures";
 import type { BlobLayer } from "./blobs";
 import type { Fx3 } from "./fx";
 import type { Lighting } from "./lighting";
+import type { Sight3 } from "./sight";
 import type { Telegraphs3 } from "./telegraphs";
 import { fadeAlpha } from "./billboard";
 import { viewFacing } from "./facing";
@@ -49,6 +50,7 @@ export interface EntEnv {
   fx: Fx3;
   lights: Lighting;
   telegraphs: Telegraphs3;
+  sight: Sight3;
   blobs: BlobLayer;
   quality: "low" | "high";
   glowTex: THREE.Texture;
@@ -588,6 +590,7 @@ export class Entities3 {
     if (e.kind === "player") this.drawGhost(g, f.tex, self ? 0 : a);
     this.drawBar(g, e, x, y, z + gz + hh, dt, fade > 0);
     this.drawMarker(g, e, x, y, z + gz + hh, fade > 0);
+    if (e.sight && e.anim !== "dead" && a > 0) env.sight.draw(e.sight, x, y, gz + 0.04);
     for (const tg of e.telegraphs) env.telegraphs.draw(tg, env.ground ? env.ground(tg.x, tg.y) + 0.03 : undefined);
   }
 

@@ -43,6 +43,8 @@ The dynamic stages are skipped with `staticOnly`. A stage that throws becomes a 
 - **The guide is trusted and tested.** A bot that only follows the guide's target must win (`dynamic/guide.test.ts`), so guide text that points nowhere is caught. The bots also act on the words of the guide's `instruction`, so that sentence is not reworded for the screen: the short line is `brief`. The test player stops to read `reason`, the how-lines, mission offers and failure text for a time set by their word count: reword one with the same number of words, or run the replay gate. `guide-targets.test.ts` holds the reference games' targets.
 - **Strings fixed in code pass the checker too.** `fixed-text.test.ts` reads them out of the source of the simulation, the design sheet, the player and the site, and fails on a sign from `signs.ts`.
 - **No playtests is never a pass.**
+- **A crash is not a verdict.** `playtest.bot_error`, `playtest.open_bot_error` and `verify.stage_failed` say our code threw; the pipeline tries another world and then stops as a fault of ours.
+- **A check that says "impossible" about a game the bot finished is wrong** until proven otherwise. The item count (`dynamic/count.ts`) runs on regional games and on open worlds, where it accepts missions.
 - **Seeded, no clock.** The same game and seed give the same verdict. Budgets are the only wall-clock reads, and the report says what a budget left unrun.
 - Vitest's module transform slows the bots several fold, so the acceptance tests run their script in a child process.
 

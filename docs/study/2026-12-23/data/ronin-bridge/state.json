@@ -1,0 +1,163 @@
+{
+  "slug": "ronin-bridge",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1798051705152,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "p7tefrkr9qq2kj5f",
+  "intakeMs": 4358,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": true,
+  "controls": {
+    "asked": {
+      "preset": "wasd"
+    },
+    "steps": [
+      {
+        "did": "keyboard layout wasd",
+        "status": ""
+      }
+    ],
+    "kind": "top",
+    "summary": "The usual controls",
+    "status": "",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"view\"",
+    "no question \"structure\""
+  ],
+  "answers": {
+    "length": "standard",
+    "difficulty": "tough",
+    "tone": "bittersweet",
+    "genre": "top_down_adventure",
+    "combat": "mixed",
+    "progression": "gear",
+    "narrative": "rich"
+  },
+  "buildStartedAt": 1798051717146,
+  "startBody": {
+    "answers": {
+      "genre": "top_down_adventure",
+      "combat": "mixed",
+      "progression": "gear",
+      "length": "standard",
+      "difficulty": "tough",
+      "narrative": "rich",
+      "tone": "bittersweet"
+    },
+    "review": true
+  },
+  "controlsSent": null,
+  "changesSent": 1,
+  "changesShown": "What we changed to make it playable\n\nThe game differs from what you asked for in these ways:\n\n\"Kuroda Castle\" was made simpler to make the game playable: it is easier to get through.\n\"Kuroda\" hits harder than written (about a third more damage each hit): the playtest found it too easy for the difficulty you chose.\n\"Spear Rusher\", \"Shield Bearer\" and \"Pot Thrower\" hit softer than written (about half less damage each hit): the playtest found them too hard for the difficulty you chose.\nThe game is shorter than asked: about 4 minutes for a first play, against the 15 minutes you chose.",
+  "play": {
+    "playNowShown": true,
+    "titleShown": true,
+    "titleMs": 7441,
+    "creator": {
+      "reviseButton": true,
+      "controlsSave": true,
+      "inGallery": true,
+      "galleryNote": true,
+      "contentNotice": false,
+      "privateTag": false
+    },
+    "reviseLabel": "Edit game, 3 of 3 edits left",
+    "published": true,
+    "version": 1
+  },
+  "published": true,
+  "version": 1,
+  "finishedAt": 1798051890275,
+  "shots": {
+    "asked": 1,
+    "uploaded": 1,
+    "status": [
+      200
+    ],
+    "askedAt": 1798051831098,
+    "started": {
+      "status": 200,
+      "afterAskMs": 379
+    }
+  },
+  "status": "done",
+  "gameId": "p3ujdcwhd7pjtvrf",
+  "cost": {
+    "usd": 0.5865,
+    "tokensIn": 262469,
+    "tokensOut": 24785,
+    "images": 3
+  },
+  "changes": [
+    "\"Kuroda Castle\" was made simpler to make the game playable: it is easier to get through.",
+    "\"Kuroda\" hits harder than written (about a third more damage each hit): the playtest found it too easy for the difficulty you chose.",
+    "\"Spear Rusher\", \"Shield Bearer\" and \"Pot Thrower\" hit softer than written (about half less damage each hit): the playtest found them too hard for the difficulty you chose.",
+    "The game is shorter than asked: about 4 minutes for a first play, against the 15 minutes you chose."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3836
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 43233
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 12817
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 17139
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 55139
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 37381
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 37104
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 37241
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 173129
+}

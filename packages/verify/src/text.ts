@@ -4,6 +4,7 @@ import { OBJECTIVES, VEHICLE_WORDS, bossIsPerson, endsCutOff, plural, splitSente
 import type { Ctx, TextFinder } from "./context";
 import { BASIC_MECHANICS } from "./refs";
 import { forEachActionList } from "./view";
+import { isFactRule } from "./facts";
 import { styleIssues, underStyle } from "./text-style";
 
 export interface TextString {
@@ -215,6 +216,32 @@ function openDropPlace(spec: Spec, itemId: string): { place: string; region: str
   return region ? { place: region.name, region: region.id } : { place: "", region: "" };
 }
 
+export function collectRegions(spec: Spec, itemId: string, n: number): Spec["regions"][number][] | null {
+  if (spec.open || n < 2) return null;
+  if (spec.npcs.some((x) => x.shop.some((s) => s.item === itemId)) || [...spec.enemies, ...spec.bosses].some((e) => e.drops.some((d) => d.item === itemId))) return null;
+  const held = spec.regions.map((r) => ({
+    r, k: r.beats.filter((b) => (b.beat === "treasure" || b.beat === "secret") && b.ref === itemId).length + spec.objects.filter((o) => o.region === r.id && o.item === itemId).length,
+  })).filter((x) => x.k > 0);
+  if (held.length < 2 || held[0]!.k >= n) return null;
+  const out: Spec["regions"] = [];
+  let sum = 0;
+  for (const x of [...held].sort((a, b) => b.k - a.k)) {
+    if (sum >= n) break;
+    out.push(x.r);
+    sum += x.k;
+  }
+  return sum >= n ? out : null;
+}
+
+function spawnedAt(spec: Spec, o: Objective): { place: string; region: string } | null {
+  const at = spec.quests.flatMap((q) => q.stages).find((s) => s.objective === o)?.begin?.find((a) => a.do === "spawn_enemy" && a.ref === o.ref)?.at;
+  if (!at) return null;
+  const lm = landmarkOf(spec, at);
+  if (lm) return { place: lm.landmark.name, region: lm.region.id };
+  const r = spec.regions.find((x) => x.id === at);
+  return r ? { place: r.name, region: r.id } : null;
+}
+
 export function targetOf(spec: Spec, o: Objective): Target {
   const none: Target = { kind: "", id: "", name: "", place: "", region: "" };
   switch (o.type) {
@@ -235,6 +262,8 @@ export function targetOf(spec: Spec, o: Objective): Target {
       if (!it) return none;
       const to = o.type === "deliver" ? recipientOf(spec, o) : null;
       if (to?.place) return { kind: "item", id: it.id, name: it.name, place: to.place, region: to.region };
+      const spread = o.type === "collect" ? collectRegions(spec, it.id, o.n) : null;
+      if (spread) return { kind: "item", id: it.id, name: it.name, place: spread.length > 2 ? "" : spread[0]!.name, region: spread[0]!.id };
       const where = itemPlace(spec, it.id);
       return { kind: "item", id: it.id, name: it.name, place: where.place, region: where.region };
     }
@@ -246,6 +275,8 @@ export function targetOf(spec: Spec, o: Objective): Target {
       }
       const e = spec.enemies.find((x) => x.id === o.ref);
       if (!e) return none;
+      const spawned = spawnedAt(spec, o);
+      if (spawned) return { kind: "enemy", id: e.id, name: e.name, ...spawned };
       const r = spec.regions.find((x) => x.enemies.some((m) => m.enemy === e.id));
       return { kind: "enemy", id: e.id, name: e.name, place: r?.name ?? "", region: r?.id ?? "" };
     }
@@ -300,7 +331,7 @@ export const OBJECTIVE_VERBS: ReadonlySet<string> = new Set([
 
 export const OPEN_OBJECTIVE_VERBS: ReadonlySet<string> = new Set([
   "chop", "make", "craft", "smelt", "forge", "place", "put", "set", "lose", "shake", "wreck", "ram", "grab", "race", "ride",
-  "park", "cut", "have", "loot", "rob", "sabotage", "torch", "spray", "tail", "evade",
+  "park", "cut", "have", "loot", "rob", "sabotage", "torch", "spray", "soak", "douse", "tail", "evade",
 ]);
 
 const NOT_VERBS = new Set(["choice", "job"]);
@@ -318,6 +349,7 @@ export function startsWithVerb(text: string, open = false): boolean {
 export function stageTargetNames(spec: Spec, o: Objective): string[] {
   const t = targetOf(spec, o);
   if (t.name) return [t.name];
+  if (o.type === "escort") return [spec.npcs.find((n) => n.id === o.ref)?.name ?? ""].filter(Boolean);
   const item = spec.items.find((i) => i.id === o.ref)?.name ?? "";
   const blocks = spec.blocks ?? [];
   if (o.type === "craft") return item ? [item] : [];
@@ -509,6 +541,11 @@ export function keptTextIssues(spec: Spec): PlainIssue[] {
   cut("text.goal", spec.text.goal, "The goal");
   spec.text.intro.forEach((l, i) => cut(`text.intro[${i}]`, l, `Intro line ${i + 1}`));
   spec.quests.forEach((q, qi) => cut(`quests[${qi}].title`, q.title, "Quest title"));
+  spec.regions.forEach((r, ri) => {
+    const shown = r.intro.toLowerCase().startsWith(r.name.toLowerCase()) ? r.intro : `${r.name}: ${r.intro}`;
+    const name = cutPlaceName(spec, shown, 80);
+    if (name) add("text.cut_off", `regions[${ri}].intro`, `Banner "${r.intro}" ends inside the name "${name}".`, "End the banner at its last whole sentence.");
+  });
   cut("win.text", spec.win.text, "The win text");
   cut("lose.text", spec.lose.text, "The lose text");
   spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => {
@@ -731,6 +768,22 @@ export function namedEntities(spec: Spec): NamedEntity[] {
   return out;
 }
 
+export function cutPlaceName(spec: Spec, text: string, max: number): string {
+  const t = text.trim();
+  if (/[.!?]["”’')]*$/.test(t)) return "";
+  const places = spec.regions.flatMap((r) => [r.name, ...r.landmarks.map((l) => l.name)]).map((n) => n.replace(/^the\s+/i, "").trim());
+  for (const name of places) {
+    const words = name.split(/\s+/);
+    for (let k = words.length - 1; k > 0; k--) {
+      const head = words.slice(0, k).join(" ");
+      if (t.length + name.length - head.length <= max) continue;
+      if (places.includes(head)) continue;
+      if (new RegExp(`\\b(?:at|in|on|to|by|near|into) (?:the )?${head.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i").test(t)) return name;
+    }
+  }
+  return "";
+}
+
 const normName = (s: string) => s.toLowerCase().replace(/^the\s+/, "").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
 
 export function goneNames(before: Spec, after: Spec): string[] {
@@ -751,11 +804,16 @@ export function goneNames(before: Spec, after: Spec): string[] {
 export function namesPhrase(text: string, name: string): boolean {
   const n = normName(name);
   if (!n) return false;
-  return ` ${normName(text)} `.includes(` ${n} `);
+  const said = ` ${normName(text)} `;
+  if (said.includes(` ${n} `)) return true;
+  const many = plural(name.trim());
+  if (!said.includes(` ${normName(many)} `)) return false;
+  return n.includes(" ") || new RegExp(`(?<![A-Za-z'’])${many.replace(/^the\s+/i, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z])`).test(text);
 }
 
 export function readableText(spec: Spec): TextString[] {
-  return collectText(spec).filter((s) => s.text && !/\.(name|tags)$|^meta\.(title|tone)$|^brief\.|\.bible\.|\.role$/.test(s.path));
+  const facts = spec.rules.flatMap((r, i) => (isFactRule(spec, r) ? [`rules[${i}].`] : []));
+  return collectText(spec).filter((s) => s.text && !/\.(name|tags)$|^meta\.(title|tone)$|^brief\.|\.bible\.|\.role$/.test(s.path) && !facts.some((f) => s.path.startsWith(f)));
 }
 
 export function staleNameIssues(spec: Spec, gone: readonly string[]): Issue[] {

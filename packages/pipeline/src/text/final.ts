@@ -1,6 +1,7 @@
-import { splitSentences, writtenTextStyle, type GameSpec, type Quest, type QuestStage } from "@gen/spec";
-import { CONDITIONS, itemsNamed, setsCondition, strayItems, strayPlaces, unkeptConditions, namesPhrase } from "@gen/verify";
+import { plural, splitSentences, writtenTextStyle, type GameSpec, type Quest, type QuestStage } from "@gen/spec";
+import { CONDITIONS, itemsNamed, setsCondition, strayItems, strayPlaces, quotedCountHits, quotedPriceHits, unkeptConditions, namesPhrase, type CountHit } from "@gen/verify";
 import { clip } from "../util/text";
+import { getText, limits, setText } from "./keys";
 import { stepText } from "./templates";
 
 type Spec = GameSpec;
@@ -113,17 +114,6 @@ export function reconcileQuests(spec: Spec, authored?: Spec): string[] {
   return changes;
 }
 
-const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const COUNTED = new Set(["collect", "deliver", "gather", "craft", "build", "defeat", "destroy", "tame"]);
-
-function countsFor(spec: Spec, id: string, quest?: Quest): number[] {
-  const qs = quest ? [quest] : spec.quests;
-  const out = new Set<number>();
-  for (const q of qs) for (const st of q.stages) if (COUNTED.has(st.objective.type) && st.objective.ref === id) out.add(Math.max(1, st.objective.n));
-  if (!quest) for (const g of [...spec.regions.flatMap((r) => r.connections.map((c) => c.gate)), ...spec.objects.map((o) => o.gate)]) if (g && g.kind === "items" && g.ref === id) out.add(g.n);
-  return [...out];
-}
-
 function countedPaths(spec: Spec): { path: string; get(): string; set(t: string): void; quest?: Quest }[] {
   const out: { path: string; get(): string; set(t: string): void; quest?: Quest }[] = [];
   spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => out.push({ path: `dialogues[${di}].nodes[${ni}].text`, get: () => n.text, set: (t) => (n.text = t) })));
@@ -132,27 +122,68 @@ function countedPaths(spec: Spec): { path: string; get(): string; set(t: string)
   return out;
 }
 
-export function fixQuotedCounts(spec: Spec): string[] {
-  const changes: string[] = [];
-  const things = [
-    ...spec.items.filter((i) => i.kind !== "currency" && i.id !== spec.progression.currency).map((i) => ({ id: i.id, name: i.name })),
-    ...spec.enemies.map((e) => ({ id: e.id, name: e.name })),
-  ].filter((x) => x.name.trim().length >= 3);
-  for (const p of countedPaths(spec)) {
-    let text = p.get();
-    if (!/\d/.test(text)) continue;
-    for (const t of things) {
-      const counts = countsFor(spec, t.id, p.quest);
-      const n = counts.length === 1 ? counts[0]! : counts.length === 0 && p.quest ? (countsFor(spec, t.id).length === 1 ? countsFor(spec, t.id)[0]! : 0) : 0;
-      if (!n) continue;
-      const re = new RegExp(`\\b(\\d+)(\\s+(?:more\\s+)?(?:the\\s+)?${esc(t.name.replace(/^the\s+/i, ""))}(?:e?s)?\\b)`, "gi");
-      const next = text.replace(re, (all, k: string, rest: string) => (Number(k) === n || Number(k) > 999 ? all : `${n}${rest}`));
-      if (next !== text) {
-        changes.push(`${p.path}: the count of ${t.name} follows the game (${n})`);
-        text = next;
-      }
+const MANY_BEFORE = /\b(?:all|both|these|those|other|every one of) (?:the )?$/i;
+const MANY_WORDS = /\b(?:them|they|their|these|those|each|both|are|were|have)\b/i;
+const ONE_AFTER = /^\s+(?:is|was|has|lies)\b|\b(?:it|its)\b/i;
+
+function putCount(text: string, h: CountHit): string | null {
+  const from = h.at + h.len;
+  const start = Math.max(...[". ", "! ", "? "].map((e) => text.lastIndexOf(e, h.at))) + 1;
+  const end = /[.!?](?:\s|$)/.exec(text.slice(from));
+  const nounAt = h.noun ? text.indexOf(h.noun, from) : from;
+  const before = text.slice(start, h.at);
+  const after = text.slice(nounAt + h.noun.length, end ? from + end.index : undefined);
+  const put = (noun: string) => `${text.slice(0, h.at)}${h.say}${text.slice(from, nounAt)}${noun}${text.slice(nounAt + h.noun.length)}`;
+  if ((h.asked === 1) === (h.said === 1) && h.asked !== 1) return put(h.noun);
+  if (!h.noun) return h.asked === 1 ? null : put("");
+  const full = h.name.trim().replace(/^the\s+/i, "");
+  const one = [full, full.split(/\s+/).at(-1)!].find((x) => [x, plural(x)].some((y) => y.toLowerCase() === h.noun.toLowerCase())) ?? full, many = plural(one);
+  if (h.asked === 1) {
+    const sure = (many !== one || !/s$/i.test(one)) && [one, many].some((x) => x.toLowerCase() === h.noun.toLowerCase());
+    return !sure || MANY_BEFORE.test(before) || MANY_WORDS.test(after) || /\bmore\b/i.test(text.slice(from, nounAt)) ? null : put(one);
+  }
+  if (h.noun.toLowerCase() !== one.toLowerCase()) return put(h.noun);
+  return ONE_AFTER.test(after) ? null : put(many);
+}
+
+export function fixQuotedCounts(spec: Spec, authored?: Spec): string[] {
+  const changes = new Set<string>();
+  const max = limits(spec);
+  const titles = spec.quests.map((q) => q.title);
+  const hits = quotedCountHits(spec, authored);
+  for (const path of new Set(hits.map((h) => h.path))) {
+    let text = getText(spec, path)!;
+    const done: CountHit[] = [];
+    for (const h of hits.filter((x) => x.path === path).sort((a, b) => b.at - a.at)) {
+      const next = putCount(text, h);
+      if (next === null) continue;
+      text = next;
+      done.push(h);
     }
-    if (text !== p.get()) p.set(text);
+    if (!done.length || text.length > (max.get(path) ?? 240) || !setText(spec, path, text)) continue;
+    for (const h of done) changes.add(`${path}: the count of ${h.name} follows the game (${h.asked})`);
+  }
+  spec.quests.forEach((q, i) => {
+    const old = titles[i]!;
+    if (q.title === old) return;
+    for (const path of limits(spec).keys()) {
+      const text = getText(spec, path);
+      if (text?.includes(old) && !path.startsWith("brief.")) setText(spec, path, text.replaceAll(old, q.title));
+    }
+  });
+  return [...changes];
+}
+
+export function fixQuotedPrices(spec: Spec): string[] {
+  const changes: string[] = [];
+  const max = limits(spec);
+  const hits = quotedPriceHits(spec);
+  for (const path of new Set(hits.map((h) => h.path))) {
+    let text = getText(spec, path)!;
+    const here = hits.filter((h) => h.path === path).sort((a, b) => b.at - a.at);
+    for (const h of here) text = `${text.slice(0, h.at)}${h.price}${text.slice(h.at + String(h.said).length)}`;
+    if (text.length > (max.get(path) ?? 240) || !setText(spec, path, text)) continue;
+    for (const h of here) changes.push(`${path}: the price of ${h.name} follows the shop (${h.price})`);
   }
   return changes;
 }
@@ -193,6 +224,6 @@ export function dropUnusedAsks(spec: Spec, authored: Spec): string[] {
 export function finalText(spec: Spec, authored?: Spec): string[] {
   const changes = reconcileQuests(spec, authored);
   if (authored) changes.push(...dropUnusedAsks(spec, authored));
-  changes.push(...fixQuotedCounts(spec));
+  changes.push(...fixQuotedCounts(spec, authored), ...fixQuotedPrices(spec));
   return changes;
 }

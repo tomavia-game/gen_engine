@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { FIXTURES } from "@gen/spec/fixtures";
-import type { AssetManifest, GameSpec } from "@gen/spec";
+import { parseSpec, type AssetManifest, type GameSpec } from "@gen/spec";
 import type { BriefOut } from "../authoring/schemas";
 import type { Run } from "../stages/context";
 import { CostMeter } from "../providers/cost";
@@ -50,6 +50,18 @@ describe("the title card and the game show one hero (#7)", () => {
     expect(byId.get(hero)!.tags).toContain("cat");
     expect(prompts.get("titlecard")).toContain(`Draw the hero as this character: ${heroLine(byId.get(hero)!)}`);
     expect(resolved.slots["portrait:player"]?.asset).toBe(hero);
+  });
+
+  it("a game of ancient Egypt gets a hero of that culture on the card and in the game (#298)", async () => {
+    const spec = parseSpec(JSON.parse(readFileSync(path.join(root, "docs/study/2026-12-23/bundles/pharaoh-tiles.json"), "utf8")).spec);
+    const tags = spec.player.look.tags;
+    const { assets, prompts } = job(spec);
+    assets.startTitleCard({ ...brief(tags), title: spec.meta.title, tagline: spec.meta.tagline, regions: spec.regions.map((r) => ({ name: r.name, purpose: "" })) } as unknown as BriefOut);
+    assets.startEarly(spec);
+    const { resolved } = await assets.finish(spec);
+    const hero = byId.get(resolved.slots.player!.asset)!;
+    expect(hero.roles).toContain("egyptian");
+    expect(prompts.get("titlecard")).toContain(`Draw the hero as this character: ${heroLine(hero)}`);
   });
 
   it("when the hero's tags changed after the brief and a named character got the title card's hero, they swap", async () => {

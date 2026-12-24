@@ -1,6 +1,8 @@
 import type { Action, Cond, Gate, Objective, Recipe } from "@gen/spec";
 import { INF, type Model } from "./model";
 import { GIVING_OBJECTS } from "../supply";
+import { isFactRule } from "../facts";
+import { isReadRule } from "../reading";
 import { S } from "./state";
 import { repPoints, rewardMoney, type OpenModel } from "../open/model";
 import { discoverMet } from "../open/explore";
@@ -238,6 +240,7 @@ export class Engine {
     let states = [s];
     for (const i of idxs) {
       const r = this.m.rules[i]!;
+      if (isFactRule(this.m.spec, r) || isReadRule(this.m.spec, r)) continue;
       if (ANY_REF.has(t.on) ? r.ref && r.ref !== t.ref : r.ref !== (t.ref ?? r.ref)) continue;
       if ((t.on === "boss_phase" || t.on === "quest_stage" || t.on === "wave_cleared" || t.on === "act_began") && r.n && r.n !== t.n) continue;
       states = states.flatMap((x) => {
@@ -907,6 +910,7 @@ export class Engine {
     for (const on of occasions) {
       for (const i of m.rulesOn.get(on) ?? []) {
         const r = m.rules[i]!;
+        if (isFactRule(m.spec, r) || isReadRule(m.spec, r)) continue;
         if (r.once && s.fired.has(r.id)) continue;
         if (!this.conds(r.if, s)) continue;
         out.push({
@@ -1067,7 +1071,7 @@ export function objectiveTargets(o: Objective, objId: string): boolean {
   return false;
 }
 
-export function search(m: Model, maxStates = 20_000, opts: { paced?: boolean } = {}): SearchResult {
+export function search(m: Model, maxStates = 20_000, opts: { paced?: boolean; until?: (u: Union) => boolean } = {}): SearchResult {
   const t0 = performance.now();
   const e = new Engine(m, !!opts.paced && !!m.open);
   const states = initialStates(m, e).flatMap((x) => e.closure(x));
@@ -1090,6 +1094,7 @@ export function search(m: Model, maxStates = 20_000, opts: { paced?: boolean } =
   for (let i = 0; i < nodes.length; i++) {
     const node = nodes[i]!;
     e.record(node.s);
+    if (opts.until?.(e.union)) { complete = false; break; }
     for (const b of e.branches(node.s)) {
       for (const next of b.run(node.s.clone()).flatMap((x) => e.closure(x))) {
         const id = add(next, i, b.label);

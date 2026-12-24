@@ -1,5 +1,6 @@
 import type { GameSpec } from "@gen/spec";
 import type { Ctx } from "./context";
+import { GIVING_OBJECTS } from "./supply";
 import { collectText } from "./text";
 
 const WORDS: Record<string, number> = {
@@ -185,10 +186,31 @@ function checkBossAfterWaves(ctx: Ctx): void {
   }));
 }
 
+const SUPPLIES = new Set(["heal", "ammo", "currency", "consumable", "food", "material", "block", "seed"]);
+
+export function waveGifts(spec: Pick<GameSpec, "rules" | "items" | "objects">): { items: Map<string, number>; shows: Set<string> } {
+  const items = new Map<string, number>();
+  const shows = new Set<string>();
+  const gift = (ref: string, n: number) => { if (ref && !items.has(ref)) items.set(ref, n); };
+  const kind = new Map(spec.items.map((i) => [i.id, i.kind]));
+  for (const r of spec.rules) {
+    if (r.on !== "wave_cleared") continue;
+    for (const a of r.do) {
+      if (a.do === "give_item") gift(a.ref, r.n);
+      if (a.do === "spawn_item" && !SUPPLIES.has(kind.get(a.ref) ?? "")) gift(a.ref, r.n);
+      if (a.do !== "reveal") continue;
+      const o = spec.objects.find((x) => x.id === a.ref && x.hidden && GIVING_OBJECTS.has(x.type));
+      if (!o?.item || SUPPLIES.has(kind.get(o.item) ?? "")) continue;
+      gift(o.item, r.n);
+      shows.add(o.id);
+    }
+  }
+  return { items, shows };
+}
+
 function checkWaveRewards(ctx: Ctx): void {
   const spec = ctx.spec;
-  const gifts = new Map<string, number>();
-  for (const r of spec.rules) if (r.on === "wave_cleared") for (const a of r.do) if (a.do === "give_item" && a.ref && !gifts.has(a.ref)) gifts.set(a.ref, r.n);
+  const { items: gifts } = waveGifts(spec);
   if (!gifts.size) return;
   const said = (item: string) => `${item} (given when wave ${gifts.get(item) || "any"} is cleared)`;
   spec.regions.forEach((r, ri) => r.beats.forEach((b, bi) => {
@@ -197,7 +219,7 @@ function checkWaveRewards(ctx: Ctx): void {
       `Remove the treasure beat; the wave rule is its source.`);
   }));
   spec.objects.forEach((o, oi) => {
-    if (!o.item || !gifts.has(o.item) || !["chest", "pickup", "breakable"].includes(o.type)) return;
+    if (!o.item || o.hidden || !gifts.has(o.item) || !GIVING_OBJECTS.has(o.type)) return;
     ctx.add("item.wave_and_chest", `objects[${oi}].item`, `${said(o.item)} is also in ${o.id}, so it can be had before the wave.`,
       `Take the item out of ${o.id}; the wave rule is its source.`);
   });

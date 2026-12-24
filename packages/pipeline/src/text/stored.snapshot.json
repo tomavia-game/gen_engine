@@ -60,9 +60,9 @@
   "look": "8ca1613fe0eba47d"
  },
  "2026-12-14/sky-shepherd.json": {
-  "rewrites": 2,
-  "spec": "5c96ebb20ed90016",
-  "lines": "409057e6af9cc0dd",
+  "rewrites": 3,
+  "spec": "8c753d92984a10c9",
+  "lines": "c4f1df76cc478636",
   "look": "0deb9af9057b93f5"
  },
  "2026-12-14-b/cannery-row.json": {
@@ -166,5 +166,65 @@
   "spec": "37382f8cc33880b9",
   "lines": "4f53cda18c2baa0c",
   "look": "386db68abc973e3c"
+ },
+ "2026-12-23/derelict-nine.json": {
+  "rewrites": 0,
+  "spec": "bcb35949d6ad2bfb",
+  "lines": "4f53cda18c2baa0c",
+  "look": "53458b10558382bf"
+ },
+ "2026-12-23/engine-nine.json": {
+  "rewrites": 2,
+  "spec": "1000533a46b03b96",
+  "lines": "68101fc96887fcc6",
+  "look": "5f780245eec22f8d"
+ },
+ "2026-12-23/museum-night.json": {
+  "rewrites": 0,
+  "spec": "66d596c00aae29e7",
+  "lines": "4f53cda18c2baa0c",
+  "look": "3564faae325cb9c3"
+ },
+ "2026-12-23/palm-castaway.json": {
+  "rewrites": 1,
+  "spec": "2fe538f3ba3dc344",
+  "lines": "1e759d46ab056e6d",
+  "look": "083133960dfbaa00"
+ },
+ "2026-12-23/pharaoh-tiles.json": {
+  "rewrites": 0,
+  "spec": "523885ed7ece7649",
+  "lines": "4f53cda18c2baa0c",
+  "look": "a2b081f1b33a10aa"
+ },
+ "2026-12-23/ramen-run.json": {
+  "rewrites": 1,
+  "spec": "f4f8bae15f9efecb",
+  "lines": "46d6e7de94cd3074",
+  "look": "0f03ddd89d1b5e21"
+ },
+ "2026-12-23/ronin-bridge.json": {
+  "rewrites": 0,
+  "spec": "f55ae05ab9a0599d",
+  "lines": "4f53cda18c2baa0c",
+  "look": "c7dc5bd9942bab67"
+ },
+ "2026-12-23/rooftop-post.json": {
+  "rewrites": 0,
+  "spec": "c4aaef01185df199",
+  "lines": "4f53cda18c2baa0c",
+  "look": "0beaebb6fb60b80a"
+ },
+ "2026-12-23/savanna-lens.json": {
+  "rewrites": 0,
+  "spec": "bdbd9f21b04b8757",
+  "lines": "4f53cda18c2baa0c",
+  "look": "0070e5c61783f7d8"
+ },
+ "2026-12-23/white-cell.json": {
+  "rewrites": 0,
+  "spec": "06f3171cab2797e8",
+  "lines": "4f53cda18c2baa0c",
+  "look": "5f4ce32b015b1b3a"
  }
 }

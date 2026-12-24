@@ -7,7 +7,7 @@ import { biomeLook } from "../assets/biomes";
 import { hex, mix } from "../assets/color";
 import { glowCanvas, particleCanvas } from "../assets/procedural";
 import { areaSlotKeys } from "../render2d/Renderer2D";
-import { CardCollector, makeShared, type SharedUniforms } from "./billboard";
+import { CardCollector, SEE_PERSON_R, makeShared, personToShow, type SharedUniforms } from "./billboard";
 import { BlobLayer } from "./blobs";
 import { Cam3 } from "./camera";
 import { makeCtx, type Ctx3, type StaticLight } from "./context";
@@ -19,6 +19,7 @@ import { Lighting } from "./lighting";
 import { Particles } from "./particles";
 import { Post3 } from "./post";
 import { Sky3 } from "./sky";
+import { Sight3 } from "./sight";
 import { Telegraphs3 } from "./telegraphs";
 import { ROOM_H, buildTerrain, type TerrainBuild } from "./terrain";
 import { TexBridge, blobCanvas, markerCanvas, particleAtlas } from "./textures";
@@ -26,6 +27,7 @@ import { Weather3 } from "./weather";
 import { OpenWorld3D } from "./open/OpenWorld3D";
 import { parkOnLeave, parkedFate } from "./open/park";
 import { CameraRig } from "./open/rig";
+import { StartFace } from "./open/startFace";
 import { projectPoint } from "./project";
 import { ViewModel } from "./viewmodel";
 import { orderBodies, setHudView } from "./open/flesh/labelFit";
@@ -68,6 +70,7 @@ export class Renderer3D implements Renderer {
   private weather!: Weather3;
   private fx!: Fx3;
   private telegraphs!: Telegraphs3;
+  private readonly sight = new Sight3();
   private entities!: Entities3;
   private blobs!: BlobLayer;
   private numbers!: Numbers3;
@@ -93,6 +96,7 @@ export class Renderer3D implements Renderer {
   private ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   private cameraMode: CameraMode = "overhead";
   private roomRig: CameraRig | null = null;
+  private startFace = new StartFace();
   private vm: ViewModel | null = null;
   private vmSteer = 0;
   info = { calls: 0, triangles: 0, textures: 0, geometries: 0, texMB: 0 };
@@ -158,7 +162,7 @@ export class Renderer3D implements Renderer {
     this.numbers = new Numbers3(this.shared);
     this.fx.number = (x, y, z, v, c, big) => this.numbers.add(x, y, z, v, c, big);
     this.scene.add(this.numbers.mesh);
-    this.scene.add(this.lighting.group, this.particles.group, this.weatherPs.group, this.telegraphs.group, this.entities.group, this.blobs.mesh);
+    this.scene.add(this.lighting.group, this.particles.group, this.weatherPs.group, this.telegraphs.group, this.sight.group, this.entities.group, this.blobs.mesh);
     this.resize(this.cssW, this.cssH, this.dpr);
 
     await this.lib.preload(areaSlotKeys(this.spec, start));
@@ -181,6 +185,7 @@ export class Renderer3D implements Renderer {
       fx: this.fx,
       lights: this.lighting,
       telegraphs: this.telegraphs,
+      sight: this.sight,
       blobs: this.blobs,
       quality: this.quality,
       glowTex: this.glowTex,
@@ -459,6 +464,7 @@ export class Renderer3D implements Renderer {
     const open = this.open;
     this.lighting.begin(dt);
     this.telegraphs.begin(dt);
+    this.sight.begin();
     this.blobs.begin();
     if (open) {
       open.prepare(state, events, alpha, dt);
@@ -488,9 +494,14 @@ export class Renderer3D implements Renderer {
       const foot = drive ? null : this.entities.footZ(playerId);
       rig.lift = foot === null ? 0 : Math.max(0, foot - (open ? open.ground(pp.x, pp.y) : 0));
     }
+    const snapped = this.needSnap;
     if (this.needSnap) {
       this.cam.snap(pp.x, pp.y, bounds, locked);
       this.needSnap = false;
+    }
+    if (rig && state.areaId === area.id) {
+      const first = this.startFace.step(state, area, pp, rig.looked || !!drive);
+      if (first) rig.face(first, snapped);
     }
     this.cam.trauma = Math.max(this.cam.trauma, this.fx.trauma);
     this.fx.trauma = 0;
@@ -517,6 +528,15 @@ export class Renderer3D implements Renderer {
       this.shared.uSeeThru.value.set((this.tmpV.x * 0.5 + 0.5) * bw, (this.tmpV.y * 0.5 + 0.5) * bh, -depth, bh * 0.17);
       this.post.mat.uniforms.uFocusY!.value = this.tmpV.y * 0.5 + 0.5;
     } else this.shared.uSeeThru.value.w = 0;
+    const who = this.cur.area.parent === "open" && !open ? personToShow(state.entities, pp) : undefined;
+    const at = who && this.entities.pos(who.id, alpha);
+    if (at) {
+      const h = (this.entities.footZ(who.id) ?? 0) + 0.8;
+      const depth = -this.tmpV.set(at.x, h, at.y).applyMatrix4(c.matrixWorldInverse).z;
+      this.tmpV.set(at.x, h, at.y).project(c);
+      const bw = this.r.domElement.width, bh = this.r.domElement.height;
+      this.shared.uSeePerson.value.set((this.tmpV.x * 0.5 + 0.5) * bw, (this.tmpV.y * 0.5 + 0.5) * bh, depth, bh * SEE_PERSON_R);
+    } else this.shared.uSeePerson.value.w = 0;
 
     const preset = this.lighting.preset;
     const footH = (drive ? null : this.entities.footZ(playerId)) ?? pp.z + gz;
@@ -534,6 +554,7 @@ export class Renderer3D implements Renderer {
     this.cur.sky?.update(c.position);
     this.blobs.end();
     this.telegraphs.end();
+    this.sight.end();
 
     const fk = 1 - Math.exp(-dt * 9);
     this.fadeAmt += (this.fadeTarget - this.fadeAmt) * fk;
@@ -667,6 +688,7 @@ export class Renderer3D implements Renderer {
       this.particles?.dispose();
       this.weatherPs?.dispose();
       this.telegraphs?.dispose();
+      this.sight.dispose();
       this.blobs?.dispose();
       this.numbers?.dispose();
       this.lighting?.dispose();

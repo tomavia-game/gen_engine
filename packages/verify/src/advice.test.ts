@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { mayWarn, plainTip, wrongAdvice } from "./advice";
-import { untrueLines } from "./facts";
+import { untrueLines } from "./untrue";
 import { sameSentence } from "./slips";
 import { textKinds } from "./text-style";
 

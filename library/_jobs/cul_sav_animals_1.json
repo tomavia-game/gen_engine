@@ -1,0 +1,143 @@
+{
+ "job": "cul_sav_animals_1",
+ "group": "cul_sav_animals",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_lion",
+   "kind": "creature",
+   "name": "Lion",
+   "tags": [
+    "lion",
+    "animal",
+    "creature",
+    "prey",
+    "cat",
+    "feline",
+    "savanna",
+    "african",
+    "gold",
+    "dark",
+    "strong",
+    "adult",
+    "male",
+    "thick"
+   ],
+   "desc": "Animal: a strong adult male lion with a thick dark golden mane, short tawny fur, a long tail with a dark tuft and a calm closed mouth, side view facing right.",
+   "biomes": [
+    "meadow",
+    "desert",
+    "forest",
+    "swamp"
+   ],
+   "file": "creature/crt_lion.webp",
+   "w": 384,
+   "h": 309,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 309,
+      "px": 192,
+      "py": 309
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.999,
+   "colors": [
+    "#da953b",
+    "#874819",
+    "#b77a36",
+    "#47250c",
+    "#e8b567"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "cat",
+    "lion",
+    "feline",
+    "mammal",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_animals_1#0",
+    "batch": "cul_sav_animals"
+   }
+  },
+  {
+   "id": "crt_elephant",
+   "kind": "creature",
+   "name": "Elephant",
+   "tags": [
+    "elephant",
+    "animal",
+    "creature",
+    "herd",
+    "tusks",
+    "savanna",
+    "african",
+    "grey",
+    "pale",
+    "grown",
+    "large"
+   ],
+   "desc": "Animal: a big grown grey African elephant with very large ears, two short pale tusks, a long trunk hanging down and thick round legs, side view facing right.",
+   "biomes": [
+    "meadow",
+    "desert",
+    "forest",
+    "swamp"
+   ],
+   "file": "creature/crt_elephant.webp",
+   "w": 640,
+   "h": 500,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 500,
+      "px": 320,
+      "py": 500
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.992,
+   "colors": [
+    "#a58b77",
+    "#796558",
+    "#c6a787",
+    "#392615",
+    "#56463b"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "elephant",
+    "tusks",
+    "mammal",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_sav_animals_1#0",
+    "batch": "cul_sav_animals"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-24T04:32:02.360Z"
+}

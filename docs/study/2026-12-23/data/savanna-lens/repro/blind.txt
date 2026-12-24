@@ -1,0 +1,30 @@
+== lion_blind, 0 photos in the bag. Near: object:waterhole_plains_chest_o16:chest:closed, object:waterhole_plains_chest_o15:chest:closed, object:lion_blind:altar:off
+press 1: photos 1 {"t":"object","id":9,"ref":"waterhole_plains_chest_o15","type":"chest","state":"open","x":165.5,"y":55.5} {"t":"pickup","item":"wildlife_photo","n":1,"x":165.5,"y":55.5} {"t":"lesson","about":"move","state":"show"}
+press 2: photos 0 {"t":"object","id":10,"ref":"lion_blind","type":"altar","state":"use","x":165.5,"y":53.5}
+press 3: photos 1 {"t":"object","id":8,"ref":"waterhole_plains_chest_o16","type":"chest","state":"open","x":166.5,"y":55.5} {"t":"pickup","item":"wildlife_photo","n":1,"x":166.5,"y":55.5}
+press 4: photos 1 
+== lion_blind, 2 photos in the bag. Near: object:waterhole_plains_chest_o16:chest:closed, object:waterhole_plains_chest_o15:chest:closed, object:lion_blind:altar:off
+press 1: photos 3 {"t":"object","id":9,"ref":"waterhole_plains_chest_o15","type":"chest","state":"open","x":165.5,"y":55.5} {"t":"pickup","item":"wildlife_photo","n":1,"x":165.5,"y":55.5}
+press 2: photos 2 {"t":"object","id":10,"ref":"lion_blind","type":"altar","state":"use","x":165.5,"y":53.5}
+press 3: photos 3 {"t":"object","id":8,"ref":"waterhole_plains_chest_o16","type":"chest","state":"open","x":166.5,"y":55.5} {"t":"pickup","item":"wildlife_photo","n":1,"x":166.5,"y":55.5}
+press 4: photos 3 
+== giraffe_blind, 0 photos in the bag. Near: object:giraffe_blind:altar:off
+press 1: photos 0 {"t":"lesson","about":"move","state":"show"}
+press 2: photos 0 
+press 3: photos 0 
+press 4: photos 0 
+== giraffe_blind, 2 photos in the bag. Near: object:giraffe_blind:altar:off
+press 1: photos 1 {"t":"object","id":12,"ref":"giraffe_blind","type":"altar","state":"use","x":231.5,"y":114.5}
+press 2: photos 1 
+press 3: photos 1 
+press 4: photos 1 
+== elephant_blind, 0 photos in the bag. Near: object:waterhole_plains_chest_o19:chest:closed, object:elephant_blind:altar:off
+press 1: photos 0 {"t":"object","id":12,"ref":"waterhole_plains_chest_o19","type":"chest","state":"open","x":131.5,"y":158.5} {"t":"ability","ability":"climb"} {"t":"pickup","item":"climbing_rope","n":1,"x":131.5,"y":158.5} {"t":"spawn","id":21,"kind":"enemy","ref":"baboon_troop","x":146.5,"y":197.5} {"t":"lesson","about":"move","state":"show"}
+press 2: photos 0 
+press 3: photos 0 
+press 4: photos 0 
+== elephant_blind, 2 photos in the bag. Near: object:waterhole_plains_chest_o19:chest:closed, object:elephant_blind:altar:off
+press 1: photos 2 {"t":"object","id":12,"ref":"waterhole_plains_chest_o19","type":"chest","state":"open","x":131.5,"y":158.5} {"t":"ability","ability":"climb"} {"t":"pickup","item":"climbing_rope","n":1,"x":131.5,"y":158.5} {"t":"spawn","id":21,"kind":"enemy","ref":"baboon_troop","x":146.5,"y":197.5}
+press 2: photos 1 {"t":"object","id":13,"ref":"elephant_blind","type":"altar","state":"use","x":131.5,"y":156.5}
+press 3: photos 1 
+press 4: photos 1 

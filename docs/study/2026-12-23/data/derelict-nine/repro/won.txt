@@ -1,0 +1,60 @@
+Hollow Orbit (seed 9153, mid skill): WON after 557.4s of play, 0 deaths, 29 kills, 291 damage taken
+wall clock 24470 ms, 269 tested jumps
+quests done: silence_of_kestrel
+
+region            seconds  damage  deaths
+docking_ring      60.9     0       0
+hydroponics_deck  154.0    111     0
+cargo_shaft       60.2     10      0
+research_lab      108.5    85      0
+reactor_core      173.9    85      0
+
+boss              won    seconds  hp lost  attempts
+vine_warden       true   42.3     77%      1
+hive_heart        true   127      65%      1
+
+[0.0s docking_ring] quest silence_of_kestrel started: Talk to Chief Ida Mosk in Docking Ring.
+[0.0s docking_ring] quest crew_logs started: Collect 5 Crew Logs (0 of 5). 3 are in Docking Ring.
+[0.0s docking_ring] task talk: talk to chief_ida_mosk
+[7.0s docking_ring] quest silence_of_kestrel advanced: Defeat the Vine Warden on the Hydroponics Deck. Take the exit at the bottom right of Docking Ring.
+[7.0s docking_ring] task boss: defeat vine_warden
+[9.7s docking_ring] tested 16 jumps from x 15-16, y 26 to x 22-45, y 39 and none landed
+[41.0s hydroponics_deck] area docking_ring -> hydroponics_deck
+[86.1s hydroponics_deck] tested 16 jumps from x 56-109, y 26 to x 44-102, y 39 and none landed
+[95.7s hydroponics_deck] boss vine_warden fight starts (attempt 1)
+[138.0s hydroponics_deck] boss vine_warden defeated
+[138.0s hydroponics_deck] quest silence_of_kestrel advanced: Open the Jetpack Locker in Cargo Shaft to get the Jetpack. Take the exit at the bottom left of the Hydroponics Deck.
+[138.0s hydroponics_deck] task use: collect 1 jetpack: open the chest with jetpack
+[176.7s hydroponics_deck] tested 21 jumps from x 1-36, y 26 to x 0-43, y 39 and none landed
+[194.9s docking_ring] area hydroponics_deck -> docking_ring
+[195.2s docking_ring] task use: collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card
+[200.9s docking_ring] task use: collect 1 jetpack: open the chest with jetpack
+[214.9s cargo_shaft] area docking_ring -> cargo_shaft
+[246.8s cargo_shaft] quest silence_of_kestrel advanced: Open the Red Card Chest in the Research Lab to get the Red Access Card. Take the exit at the top left of Cargo Shaft.
+[246.8s cargo_shaft] task use: collect 1 red_access_card: open the chest with red_access_card
+[248.4s cargo_shaft] tested 5 jumps from x 2-32, y 54 to x 2-32, y 36 and none landed
+[252.1s cargo_shaft] tested 5 jumps from x 28-32, y 52 to x 2-32, y 36 and none landed
+[258.0s cargo_shaft] tested 36 jumps from x 2-32, y 36 to x 2-32, y 22 and none landed
+[275.1s research_lab] area cargo_shaft -> research_lab
+[275.3s research_lab] task use: collect 1 red_access_card: open the chest with red_access_card
+[305.8s research_lab] task use: collect 1 red_access_card: open the chest with red_access_card
+[306.8s research_lab] task use: collect 1 red_access_card: open the chest with red_access_card
+[310.4s research_lab] task use: collect 1 red_access_card: open the chest with red_access_card
+[312.7s research_lab] task use: collect 1 red_access_card: open the chest with red_access_card
+[317.4s research_lab] task use: collect 1 red_access_card: open the chest with red_access_card
+[322.8s research_lab] tested 24 jumps from x 34-74, y 13 to x 15-31, y 13 and none landed
+[352.7s research_lab] no headway on use collect 1 red_access_card: open the chest with red_access_card; trying another way
+[352.7s research_lab] task use: collect 1 red_access_card: open the chest with red_access_card
+[368.5s research_lab] quest silence_of_kestrel advanced: Reach the Core Bridge at the west end of Reactor Core. Take the exit at the bottom left of the Research Lab.
+[368.5s research_lab] task go: reach landmark core_bridge
+[383.6s reactor_core] area research_lab -> reactor_core
+[395.2s reactor_core] quest silence_of_kestrel advanced: Defeat the Hive Heart in Reactor Core.
+[395.2s reactor_core] task boss: defeat hive_heart
+[430.4s reactor_core] boss hive_heart fight starts (attempt 1)
+[469.6s reactor_core] no headway on boss defeat hive_heart; trying another way
+[505.3s reactor_core] no headway on boss defeat hive_heart; trying another way
+[532.9s reactor_core] no headway on boss defeat hive_heart; trying another way
+[557.4s reactor_core] boss hive_heart defeated
+[557.4s reactor_core] quest silence_of_kestrel done: Destroy the Hive Heart
+
+trace: 683 points written to study-runs/f/derelict-nine/repro/won-trace.jsonl

@@ -1,0 +1,650 @@
+{"wall":1999,"kind":"console-warning","text":"[.WebGL-0x1414010c6600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":3095,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3095,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3095,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3095,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3096,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3096,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3097,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3097,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3097,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3097,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3097,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3097,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3097,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3097,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3097,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3097,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3097,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":3098,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":4823,"kind":"console-warning","text":"[.WebGL-0x1414010c6600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":4825,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":4826,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":4828,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":4828,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":4920,"kind":"console-warning","text":"[.WebGL-0x1414010c6600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":4984,"kind":"console-warning","text":"[.WebGL-0x1414010c6600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)","tick":10}
+{"wall":7400,"kind":"beat","beat":"page","note":"The Lantern Girl · gen_engine","shot":"001-page.png","tick":10,"sim":0.2,"mode":"title","area":"sculpture_garden","pos":[49.5,58.5],"hp":"80/80","fps":14.7,"renderer":"2d","guide":null,"stage":""}
+{"wall":7604,"kind":"top","source":"player","game":null,"changed":{"ArrowUp":"KeyW","ArrowDown":"KeyS","ArrowLeft":"KeyA","ArrowRight":"KeyD","KeyQ":"KeyL","ShiftRight":"ShiftLeft","@exit":"KeyE","@handbrake":"ShiftLeft","@horn":"Space"}}
+{"wall":10109,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":245}
+{"wall":11095,"kind":"beat","beat":"title","note":"The Lantern Girl | Sneak through a night museum, open the vault, and bring your grandmother's painting home. | YOUR GOAL | Find The Lantern Girl in the Lower Vault, then talk to Curator Ines in the Glass Roof and choose. | Press | Enter | to begin","shot":"002-title.png","tick":245,"sim":4.1,"mode":"title","area":"sculpture_garden","pos":[49.5,58.5],"hp":"80/80","fps":22.3,"renderer":"2d","guide":null,"stage":""}
+{"wall":13283,"kind":"beat","beat":"intro_1","note":"Start in Sculpture Garden. Find the Blue Key Card under the Fountain of Swans. | Press | Enter | to continue | Skip | Esc","shot":"003-intro_1.png","tick":374,"sim":6.2,"mode":"intro","area":"sculpture_garden","pos":[49.5,58.5],"hp":"80/80","fps":13.8,"renderer":"2d","guide":null,"stage":""}
+{"wall":14289,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":483}
+{"wall":15271,"kind":"beat","beat":"intro_2","note":"Your grandmother painted it, and it hangs somewhere you cannot reach yet. | Press | Enter | to start | Skip | Esc","shot":"004-intro_2.png","tick":483,"sim":8.1,"mode":"intro","area":"sculpture_garden","pos":[49.5,58.5],"hp":"80/80","fps":16.9,"renderer":"2d","guide":null,"stage":""}
+{"wall":18071,"kind":"beat","beat":"briefing","note":"the Swan Chest | 20 m | STEAL BACK THE LANTERN GIRL | Open the Swan Chest in the Sculpture Garden to get the Blue Key Card. | RETURN HOLLIS'S POCKET WATCH | Open the Watch Drawer in the Grand Galleries to get the Pocket Watch. Take the northeast exit from the Sculpture Garden. | H | Use | WASD | to walk. | YOUR GOAL | Find The Lantern Girl in the Lower Vault, then talk to Curator Ines in the Glass Roof and choose. | FIRST | Open the Swan Chest in the Sculpture Garden to get the Blue Key Card. | Enter | close · | H | what now? | Shift","shot":"005-briefing.png","tick":591,"sim":9.8,"mode":"playing","area":"sculpture_garden","pos":[49.5,58.5],"hp":"80/80","fps":15.5,"renderer":"2d","guide":{"text":"Open the Swan Chest in the Sculpture Garden to get the Blue Key Card.","how":"","why":"","target":{"area":"sculpture_garden","x":55.5,"y":41.5,"label":"the Swan Chest","entity":7}},"stage":"main_heist#0 0/1, side_watch#0 0/1"}
+{"wall":21170,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":21170,"kind":"beat","beat":"first_play","note":"Open the Swan Chest in the Sculpture Garden to get the Blue Key Card.","shot":"006-first_play.png","tick":713,"sim":11.9,"mode":"playing","area":"sculpture_garden","pos":[49.5,58.5],"hp":"80/80","fps":16,"renderer":"2d","guide":{"text":"Open the Swan Chest in the Sculpture Garden to get the Blue Key Card.","how":"","why":"","target":{"area":"sculpture_garden","x":55.5,"y":41.5,"label":"the Swan Chest","entity":7}},"stage":"main_heist#0 0/1, side_watch#0 0/1"}
+{"wall":21384,"kind":"state","file":"/home/user/gen_engine/study-runs/f/museum-night/repro/painting-chest.json","shape":"study","label":"beside the second copy of the painting","quest":"","stage":0,"loaded":{"seed":1025527966,"tick":123,"area":"lower_vault"}}
+{"wall":21426,"kind":"injected","what":"start from state /home/user/gen_engine/study-runs/f/museum-night/repro/painting-chest.json: loaded \"beside the second copy of the painting\" (inject, tick 123, lower_vault)","tick":828}
+{"wall":22898,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":141}
+{"wall":22925,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":141}
+{"wall":22925,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":141}
+{"wall":22925,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSampler' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":141}
+{"wall":24654,"kind":"beat","beat":"state_painting-chest","note":"loaded \"beside the second copy of the painting\" (inject, tick 123, lower_vault)","shot":"007-state_painting-chest.png","tick":141,"sim":2.4,"mode":"playing","area":"lower_vault","pos":[42.5,20.2],"hp":"80/80","fps":12.8,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":20}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":24751,"kind":"event","tick":1,"t":"object","id":2,"ref":"door_service","type":"door","state":"close","x":66.5,"y":20.5}
+{"wall":24751,"kind":"event","tick":324,"t":"dialogue","state":"open","id":"intro"}
+{"wall":24751,"kind":"event","tick":528,"t":"quest","quest":"main_heist","state":"started","text":"Open the Swan Chest in the Sculpture Garden to get the Blue Key Card."}
+{"wall":24751,"kind":"event","tick":528,"t":"quest","quest":"side_watch","state":"started","text":"Open the Watch Drawer in the Grand Galleries to get the Pocket Watch. Take the northeast exit from the Sculpture Garden."}
+{"wall":24751,"kind":"event","tick":528,"t":"banner","text":"Sculpture Garden","sub":"Sculpture Garden: find the Blue Key Card to open the Service Door."}
+{"wall":24751,"kind":"event","tick":528,"t":"hint","about":"move","text":"Use {move} to walk."}
+{"wall":24751,"kind":"event","tick":828,"t":"hint","about":"dash","text":"Press {dash} to roll. You cannot be hurt while rolling."}
+{"wall":26603,"kind":"beat","beat":"quest_started","note":"main_heist: Open the Swan Chest in the Sculpture Garden to get the Blue Key Card.","shot":"008-quest_started.png","tick":291,"sim":4.8,"mode":"playing","area":"lower_vault","pos":[42.5,20.2],"hp":"80/80","fps":12.3,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":20}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":28964,"kind":"beat","beat":"quest_started","note":"side_watch: Open the Watch Drawer in the Grand Galleries to get the Pocket Watch. Take the northeast exit from the Sculpture Garden.","shot":"009-quest_started.png","tick":381,"sim":6.3,"mode":"playing","area":"lower_vault","pos":[42.5,20.2],"hp":"80/80","fps":13.2,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":20}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":29940,"kind":"event","tick":302,"t":"hint","about":"dash","text":"Press {dash} to roll. You cannot be hurt while rolling."}
+{"wall":31233,"kind":"event","tick":602,"t":"hint","about":"sprint","text":"Hold {dash} to sprint."}
+{"wall":33346,"kind":"http","status":403,"url":"https://gen-engine-ten.vercel.app/api/telemetry","tick":728}
+{"wall":33346,"kind":"console-error","text":"Failed to load resource: the server responded with a status of 403 (Forbidden)","tick":728}
+{"wall":35975,"kind":"event","tick":884,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":35975,"kind":"event","tick":884,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":35975,"kind":"event","tick":890,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":35975,"kind":"event","tick":890,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":38678,"kind":"beat","beat":"guide","note":"Reach the Vault Door in the northwest of the Lower Vault.","shot":"010-guide.png","tick":894,"sim":14.9,"mode":"playing","area":"lower_vault","pos":[24.4,17.7],"hp":"80/80","fps":21.5,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":20}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":39389,"kind":"event","tick":1022,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":39389,"kind":"event","tick":1022,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":39389,"kind":"event","tick":1026,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":39389,"kind":"event","tick":1026,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":40226,"kind":"event","tick":1081,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":40226,"kind":"event","tick":1081,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":40226,"kind":"event","tick":1085,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":40226,"kind":"event","tick":1085,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":45007,"kind":"beat","beat":"what_now","note":"the pressure plate | STEAL BACK THE LANTERN GIRL | Reach the Vault Door in the northwest of the Lower Vault. | NEXT | Push the block onto the pressure plate in the Lower Vault. | A door on the way opens while its pressure plate is held down. | H | Shift | What now? | H | or | Esc | back to the game | YOUR GOAL | Find The Lantern Girl in the Lower Vault, then talk to Curator Ines in the Glass Roof and choose. | NEXT | Push the block onto the pressure plate in the Lower Vault. | A door on the way opens while its pressure plate is held down. | STEAL BACK THE LANTERN GIRL | Reach the Vault Door in","shot":"011-what_now.png","tick":1216,"sim":20.3,"mode":"playing","area":"lower_vault","pos":[22.7,16.7],"hp":"80/80","fps":20,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":20}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":47639,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1368}
+{"wall":49414,"kind":"event","tick":1455,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":49414,"kind":"event","tick":1455,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":51593,"kind":"beat","beat":"guide","note":"Reach the Vault Door in the northwest of the Lower Vault.","shot":"012-guide.png","tick":1480,"sim":24.7,"mode":"playing","area":"lower_vault","pos":[23.5,17.7],"hp":"80/80","fps":23.6,"renderer":"2d","guide":{"text":"Reach the Vault Door in the northwest of the Lower Vault.","how":"","why":"","target":{"area":"lower_vault","x":9.5,"y":6.5,"label":"the Vault Door"}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":51670,"kind":"trip","from":{"x":42.5,"y":20.2},"to":{"x":23.5,"y":17.5},"label":"the pressure plate","routeTiles":20,"how":"on foot","sim":18.2,"rodeSec":0,"footSec":13.4,"crashes":0,"skids":0,"condition":"","reached":true,"tick":1579}
+{"wall":52369,"kind":"event","tick":1608,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":52369,"kind":"event","tick":1608,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":52449,"kind":"trip","from":{"x":23.5,"y":17.7},"to":{"x":9.5,"y":6.5},"label":"the Vault Door","routeTiles":3,"how":"on foot","sim":0.8,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":1626}
+{"wall":53047,"kind":"event","tick":1663,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":53047,"kind":"event","tick":1663,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":53836,"kind":"event","tick":1666,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":53836,"kind":"event","tick":1666,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":55628,"kind":"event","tick":1805,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":55628,"kind":"event","tick":1805,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":57249,"kind":"beat","beat":"guide","note":"Reach the Vault Door in the northwest of the Lower Vault.","shot":"013-guide.png","tick":1822,"sim":30.4,"mode":"playing","area":"lower_vault","pos":[23.4,17.7],"hp":"80/80","fps":26,"renderer":"2d","guide":{"text":"Reach the Vault Door in the northwest of the Lower Vault.","how":"","why":"","target":{"area":"lower_vault","x":9.5,"y":6.5,"label":"the Vault Door"}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":57310,"kind":"trip","from":{"x":25.4,"y":18.7},"to":{"x":23.5,"y":17.5},"label":"the pressure plate","routeTiles":24,"how":"on foot","sim":4.7,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":true,"tick":1910}
+{"wall":57863,"kind":"event","tick":1936,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":57863,"kind":"event","tick":1936,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":57928,"kind":"trip","from":{"x":23.4,"y":17.7},"to":{"x":9.5,"y":6.5},"label":"the Vault Door","routeTiles":2,"how":"on foot","sim":0.6,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":1947}
+{"wall":62310,"kind":"beat","beat":"periodic","note":"Push the block onto the pressure plate in the Lower Vault.","shot":"014-periodic.png","tick":2109,"sim":35.1,"mode":"playing","area":"lower_vault","pos":[24.4,16.5],"hp":"80/80","fps":30.2,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":20}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":66693,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":2451}
+{"wall":67907,"kind":"event","tick":2528,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":67907,"kind":"event","tick":2528,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":67989,"kind":"trip","from":{"x":24.9,"y":18.2},"to":{"x":23.5,"y":17.5},"label":"the pressure plate","routeTiles":2,"how":"on foot","sim":9.7,"rodeSec":0,"footSec":9.3,"crashes":0,"skids":0,"condition":"","reached":true,"tick":2530}
+{"wall":68606,"kind":"event","tick":2534,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":68606,"kind":"event","tick":2534,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":68606,"kind":"event","tick":2568,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":68606,"kind":"event","tick":2568,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":70739,"kind":"beat","beat":"guide","note":"Reach the Vault Door in the northwest of the Lower Vault.","shot":"015-guide.png","tick":2572,"sim":42.9,"mode":"playing","area":"lower_vault","pos":[24.2,17.2],"hp":"80/80","fps":30.7,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":20}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":70807,"kind":"trip","from":{"x":23.9,"y":17.2},"to":{"x":9.5,"y":6.5},"label":"the Vault Door","routeTiles":1,"how":"on foot","sim":2.4,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":2674}
+{"wall":71253,"kind":"event","tick":2571,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":71253,"kind":"event","tick":2571,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":71253,"kind":"event","tick":2690,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":71253,"kind":"event","tick":2690,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":72105,"kind":"event","tick":2736,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":72105,"kind":"event","tick":2736,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":72178,"kind":"trip","from":{"x":23.4,"y":17.5},"to":{"x":9.5,"y":6.5},"label":"the Vault Door","routeTiles":1,"how":"on foot","sim":0.8,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":2756}
+{"wall":73385,"kind":"event","tick":2803,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":73385,"kind":"event","tick":2803,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":75202,"kind":"beat","beat":"guide","note":"Reach the Vault Door in the northwest of the Lower Vault.","shot":"016-guide.png","tick":2833,"sim":47.2,"mode":"playing","area":"lower_vault","pos":[23.4,17.7],"hp":"80/80","fps":24,"renderer":"2d","guide":{"text":"Reach the Vault Door in the northwest of the Lower Vault.","how":"","why":"","target":{"area":"lower_vault","x":9.5,"y":6.5,"label":"the Vault Door"}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":75278,"kind":"trip","from":{"x":25.5,"y":18.8},"to":{"x":23.5,"y":17.5},"label":"the pressure plate","routeTiles":3,"how":"on foot","sim":2.7,"rodeSec":0,"footSec":0.7,"crashes":0,"skids":0,"condition":"","reached":true,"tick":2919}
+{"wall":75910,"kind":"event","tick":2945,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":75910,"kind":"event","tick":2945,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":75977,"kind":"trip","from":{"x":23.4,"y":17.7},"to":{"x":9.5,"y":6.5},"label":"the Vault Door","routeTiles":1,"how":"on foot","sim":0.7,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":2962}
+{"wall":79159,"kind":"event","tick":3133,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":79160,"kind":"event","tick":3133,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":80451,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":82020,"kind":"beat","beat":"guide","note":"Reach the Vault Door in the northwest of the Lower Vault.","shot":"017-guide.png","tick":3156,"sim":52.6,"mode":"playing","area":"lower_vault","pos":[23.6,17.7],"hp":"80/80","fps":28.3,"renderer":"2d","guide":{"text":"Reach the Vault Door in the northwest of the Lower Vault.","how":"","why":"","target":{"area":"lower_vault","x":9.5,"y":6.5,"label":"the Vault Door"}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":82087,"kind":"trip","from":{"x":25.3,"y":18.6},"to":{"x":23.5,"y":17.5},"label":"the pressure plate","routeTiles":24,"how":"on foot","sim":5.7,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":true,"tick":3302}
+{"wall":82796,"kind":"event","tick":3326,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":82796,"kind":"event","tick":3326,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":82867,"kind":"trip","from":{"x":23.6,"y":17.7},"to":{"x":9.5,"y":6.5},"label":"the Vault Door","routeTiles":2,"how":"on foot","sim":0.8,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":3349}
+{"wall":84415,"kind":"event","tick":3435,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":84415,"kind":"event","tick":3435,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":84415,"kind":"event","tick":3440,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":84415,"kind":"event","tick":3440,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":89879,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":90635,"kind":"beat","beat":"pause_menu","note":"the pressure plate | STEAL BACK THE LANTERN GIRL | Reach the Vault Door in the northwest of the Lower Vault. | NEXT | Push the block onto the pressure plate in the Lower Vault. | A door on the way opens while its pressure plate is held down. | H | Shift | Paused | Esc | resume | YOUR GOAL | Find The Lantern Girl in the Lower Vault, then talk to Curator Ines in the Glass Roof and choose. | NEXT | Push the block onto the pressure plate in the Lower Vault. | A door on the way opens while its pressure plate is held down. | STEAL BACK THE LANTERN GIRL | Reach the Vault Door in the northwest of the ","shot":"018-pause_menu.png","tick":3609,"sim":60.1,"mode":"playing","area":"lower_vault","pos":[25.3,18],"hp":"80/80","fps":28,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":20}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":93497,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":3775}
+{"wall":93501,"kind":"http","status":403,"url":"https://gen-engine-ten.vercel.app/api/telemetry","tick":3778}
+{"wall":93501,"kind":"console-error","text":"Failed to load resource: the server responded with a status of 403 (Forbidden)","tick":3778}
+{"wall":95719,"kind":"event","tick":3909,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":95719,"kind":"event","tick":3909,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":97119,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":98291,"kind":"beat","beat":"guide","note":"Reach the Vault Door in the northwest of the Lower Vault.","shot":"019-guide.png","tick":3913,"sim":65.2,"mode":"playing","area":"lower_vault","pos":[23.8,17.7],"hp":"80/80","fps":28.5,"renderer":"2d","guide":{"text":"Reach the Vault Door in the northwest of the Lower Vault.","how":"","why":"","target":{"area":"lower_vault","x":9.5,"y":6.5,"label":"the Vault Door"}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":98326,"kind":"trip","from":{"x":25.7,"y":19},"to":{"x":23.5,"y":17.5},"label":"the pressure plate","routeTiles":3,"how":"on foot","sim":11.6,"rodeSec":0,"footSec":9,"crashes":0,"skids":0,"condition":"","reached":true,"tick":4045}
+{"wall":101012,"kind":"beat","beat":"periodic","note":"Push the block onto the pressure plate in the Lower Vault.","shot":"020-periodic.png","tick":4081,"sim":68,"mode":"playing","area":"lower_vault","pos":[25.1,18.4],"hp":"80/80","fps":13.4,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":20}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":101091,"kind":"event","tick":4068,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":101091,"kind":"event","tick":4068,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":102782,"kind":"beat","beat":"guide","note":"Push the block onto the pressure plate in the Lower Vault.","shot":"021-guide.png","tick":4195,"sim":69.9,"mode":"playing","area":"lower_vault","pos":[25.6,18.5],"hp":"80/80","fps":13.4,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":20}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":102851,"kind":"trip","from":{"x":23.6,"y":17.7},"to":{"x":9.5,"y":6.5},"label":"the Vault Door","routeTiles":3,"how":"on foot","sim":3.8,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":4275}
+{"wall":116396,"kind":"beat","beat":"stuck_1","note":"Push the block onto the pressure plate in the Lower Vault. | 2.4 tiles from the marker","shot":"022-stuck_1.png","tick":4984,"sim":83.1,"mode":"playing","area":"lower_vault","pos":[25.5,16.5],"hp":"80/80","fps":29.5,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":20}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":116396,"kind":"stuck","area":"lower_vault","pos":[25.7,16.5],"guide":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":20},"dist":2.4,"quests":["main_heist#4 Reach the Vault Door in the northwest of the Lower Vault. (0/1)","side_watch#0 Open the Watch Drawer in the Grand Galleries to get the Pocket Watch. Take the southeast exit from the Lower Vault. (0/1)"],"noRoute":false,"tried":["follow the guide marker"],"episode":1,"sim":83,"vehicle":"","recent":[{"tick":4776,"pos":[24.23,16.5],"keys":"KeyA","foe":"","to":[23.5,17.5],"next":[23.046323959253336,16.49791847198287]},{"tick":4800,"pos":[23.9,16.5],"keys":"","foe":"","to":[23.5,17.5],"next":[24.230450943380333,16.49791847198287]},{"tick":4825,"pos":[23.9,16.5],"keys":"","foe":"","to":[23.5,17.5],"next":[23.897117610046998,16.49791847198287]},{"tick":4852,"pos":[26.04,16.5],"keys":"KeyD","foe":"","to":[23.5,17.5],"next":[23.897117610046998,16.49791847198287]},{"tick":4877,"pos":[24.38,16.5],"keys":"KeyA","foe":"","to":[23.5,17.5],"next":[23.897117610046998,16.49791847198287]},{"tick":4908,"pos":[23.95,16.5],"keys":"","foe":"","to":[23.5,17.5],"next":[24.381244594173985,16.49791847198287]},{"tick":4931,"pos":[23.95,16.5],"keys":"","foe":"","to":[23.5,17.5],"next":[23.947911260840648,16.49791847198287]},{"tick":4962,"pos":[26.69,16.5],"keys":"KeyD","foe":"","to":[23.5,17.5],"next":[23.947911260840648,16.49791847198287]}],"shot":"022-stuck_1.png","tick":4982}
+{"wall":119439,"kind":"event","tick":5246,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":119439,"kind":"event","tick":5246,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":119439,"kind":"event","tick":5252,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":119439,"kind":"event","tick":5252,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":121183,"kind":"beat","beat":"guide","note":"Reach the Vault Door in the northwest of the Lower Vault.","shot":"023-guide.png","tick":5254,"sim":87.6,"mode":"playing","area":"lower_vault","pos":[23.5,16.7],"hp":"80/80","fps":30.2,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":20}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":121621,"kind":"unstuck","after":["jump","back off","re-path"],"tick":5358}
+{"wall":121728,"kind":"event","tick":5350,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":121728,"kind":"event","tick":5350,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":121820,"kind":"trip","from":{"x":25.6,"y":18.5},"to":{"x":23.5,"y":17.5},"label":"the pressure plate","routeTiles":2,"how":"on foot","sim":18.2,"rodeSec":0,"footSec":17.6,"crashes":0,"skids":0,"condition":"","reached":true,"tick":5367}
+{"wall":122485,"kind":"event","tick":5394,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":122485,"kind":"event","tick":5394,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":122554,"kind":"trip","from":{"x":23.4,"y":17.7},"to":{"x":9.5,"y":6.5},"label":"the Vault Door","routeTiles":1,"how":"on foot","sim":0.8,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":5412}
+{"wall":123544,"kind":"event","tick":5453,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":123544,"kind":"event","tick":5453,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":123626,"kind":"trip","from":{"x":25.4,"y":18.7},"to":{"x":23.5,"y":17.5},"label":"the pressure plate","routeTiles":2,"how":"on foot","sim":1.1,"rodeSec":0,"footSec":0.6,"crashes":0,"skids":0,"condition":"","reached":true,"tick":5476}
+{"wall":124376,"kind":"event","tick":5510,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":124376,"kind":"event","tick":5510,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":125858,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":126535,"kind":"beat","beat":"guide","note":"Push the block onto the pressure plate in the Lower Vault.","shot":"024-guide.png","tick":5526,"sim":92.1,"mode":"playing","area":"lower_vault","pos":[25.3,18.5],"hp":"80/80","fps":25,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":20}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":126620,"kind":"trip","from":{"x":23.4,"y":17.3},"to":{"x":9.5,"y":6.5},"label":"the Vault Door","routeTiles":1,"how":"on foot","sim":2.6,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":5630}
+{"wall":126757,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":5630}
+{"wall":133447,"kind":"beat","beat":"periodic","note":"Push the block onto the pressure plate in the Lower Vault.","shot":"025-periodic.png","tick":5913,"sim":98.5,"mode":"playing","area":"lower_vault","pos":[24.1,16.3],"hp":"80/80","fps":26.3,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":20}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":136761,"kind":"event","tick":6187,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":136761,"kind":"event","tick":6187,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":139327,"kind":"beat","beat":"guide","note":"Reach the Vault Door in the northwest of the Lower Vault.","shot":"026-guide.png","tick":6213,"sim":103.5,"mode":"playing","area":"lower_vault","pos":[23.8,17.7],"hp":"80/80","fps":24.1,"renderer":"2d","guide":{"text":"Reach the Vault Door in the northwest of the Lower Vault.","how":"","why":"","target":{"area":"lower_vault","x":9.5,"y":6.5,"label":"the Vault Door"}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":139413,"kind":"trip","from":{"x":25.7,"y":18.7},"to":{"x":23.5,"y":17.5},"label":"the pressure plate","routeTiles":3,"how":"on foot","sim":11.6,"rodeSec":0,"footSec":9.1,"crashes":0,"skids":0,"condition":"","reached":true,"tick":6327}
+{"wall":140004,"kind":"event","tick":6347,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":140004,"kind":"event","tick":6347,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":140095,"kind":"trip","from":{"x":23.8,"y":17.7},"to":{"x":9.5,"y":6.5},"label":"the Vault Door","routeTiles":1,"how":"on foot","sim":0.7,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":6368}
+{"wall":141774,"kind":"event","tick":6459,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":141775,"kind":"event","tick":6459,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":141775,"kind":"event","tick":6465,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":141775,"kind":"event","tick":6465,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":142428,"kind":"event","tick":6499,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":142428,"kind":"event","tick":6499,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":142428,"kind":"event","tick":6502,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":142428,"kind":"event","tick":6502,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":143200,"kind":"event","tick":6546,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":143200,"kind":"event","tick":6546,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":143200,"kind":"event","tick":6552,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":143200,"kind":"event","tick":6552,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":156686,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":7360}
+{"wall":156978,"kind":"event","tick":7379,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":156978,"kind":"event","tick":7379,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":159949,"kind":"beat","beat":"guide","note":"Reach the Vault Door in the northwest of the Lower Vault.","shot":"027-guide.png","tick":7385,"sim":123.1,"mode":"playing","area":"lower_vault","pos":[23.6,16.9],"hp":"80/80","fps":20,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":20}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":160608,"kind":"event","tick":7385,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":160609,"kind":"event","tick":7385,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":168398,"kind":"beat","beat":"periodic","note":"Reach the Vault Door in the northwest of the Lower Vault.","shot":"028-periodic.png","tick":7791,"sim":129.8,"mode":"playing","area":"lower_vault","pos":[23.6,17.7],"hp":"80/80","fps":21.3,"renderer":"2d","guide":{"text":"Reach the Vault Door in the northwest of the Lower Vault.","how":"","why":"","target":{"area":"lower_vault","x":9.5,"y":6.5,"label":"the Vault Door"}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":168516,"kind":"event","tick":7766,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":168516,"kind":"event","tick":7766,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":171729,"kind":"beat","beat":"guide","note":"Reach the Vault Door in the northwest of the Lower Vault.","shot":"029-guide.png","tick":7925,"sim":132.1,"mode":"playing","area":"lower_vault","pos":[23.6,17.7],"hp":"80/80","fps":6.5,"renderer":"2d","guide":{"text":"Reach the Vault Door in the northwest of the Lower Vault.","how":"","why":"","target":{"area":"lower_vault","x":9.5,"y":6.5,"label":"the Vault Door"}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":171823,"kind":"trip","from":{"x":25.6,"y":18.9},"to":{"x":23.5,"y":17.5},"label":"the pressure plate","routeTiles":3,"how":"on foot","sim":27.5,"rodeSec":0,"footSec":20.4,"crashes":0,"skids":0,"condition":"","reached":true,"tick":8020}
+{"wall":172421,"kind":"event","tick":8046,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":172421,"kind":"event","tick":8046,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":172548,"kind":"trip","from":{"x":23.6,"y":17.7},"to":{"x":9.5,"y":6.5},"label":"the Vault Door","routeTiles":18,"how":"on foot","sim":0.7,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":8062}
+{"wall":173745,"kind":"event","tick":8121,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":173746,"kind":"event","tick":8121,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":173828,"kind":"trip","from":{"x":25.3,"y":18.5},"to":{"x":23.5,"y":17.5},"label":"the pressure plate","routeTiles":2,"how":"on foot","sim":1.3,"rodeSec":0,"footSec":0.8,"crashes":0,"skids":0,"condition":"","reached":true,"tick":8141}
+{"wall":174507,"kind":"event","tick":8170,"t":"object","id":20,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":174507,"kind":"event","tick":8170,"t":"object","id":31,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":177096,"kind":"beat","beat":"guide","note":"Push the block onto the pressure plate in the Lower Vault.","shot":"030-guide.png","tick":8187,"sim":136.4,"mode":"playing","area":"lower_vault","pos":[25.3,18.6],"hp":"80/80","fps":19.8,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":20}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":177199,"kind":"trip","from":{"x":23.4,"y":17.7},"to":{"x":9.5,"y":6.5},"label":"the Vault Door","routeTiles":1,"how":"on foot","sim":2.4,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":8283}
+{"wall":186659,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":8855}
+{"wall":194196,"kind":"state","file":"/home/user/gen_engine/study-runs/f/museum-night/repro/keep-choice.json","shape":"study","label":"beside Curator Ines, last stage","quest":"","stage":0,"loaded":{"seed":1025527966,"tick":123,"area":"glass_roof"}}
+{"wall":194264,"kind":"injected","what":"start from state /home/user/gen_engine/study-runs/f/museum-night/repro/keep-choice.json: loaded \"beside Curator Ines, last stage\" (inject, tick 123, glass_roof)","tick":9298}
+{"wall":197087,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":158}
+{"wall":197164,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":158}
+{"wall":197164,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":158}
+{"wall":197164,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSampler' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":158}
+{"wall":199126,"kind":"beat","beat":"state_keep-choice","note":"loaded \"beside Curator Ines, last stage\" (inject, tick 123, glass_roof)","shot":"031-state_keep-choice.png","tick":158,"sim":2.6,"mode":"playing","area":"glass_roof","pos":[26.3,15.2],"hp":"80/80","fps":19.5,"renderer":"2d","guide":{"text":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","how":"","why":"","target":{"area":"glass_roof","x":24.5,"y":14.5,"label":"Curator Ines","entity":23}},"stage":"main_heist#7 0/1, side_watch#0 0/1"}
+{"wall":200046,"kind":"event","tick":302,"t":"hint","about":"dash","text":"Press {dash} to roll. You cannot be hurt while rolling."}
+{"wall":200046,"kind":"event","tick":319,"t":"hint","about":"interact","text":"Press {interact} to talk to Curator Ines."}
+{"wall":201393,"kind":"event","tick":395,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":201394,"kind":"event","tick":395,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":203139,"kind":"beat","beat":"dialogue","note":"Curator Ines: You have come a long way, Ms. Vale. The Glass Roof is the last stop. This painting was taken unfairly from your family.","shot":"032-dialogue.png","tick":429,"sim":7.2,"mode":"dialogue","area":"glass_roof","pos":[24.4,15.7],"hp":"80/80","fps":18.3,"renderer":"2d","guide":{"text":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","how":"","why":"","target":{"area":"glass_roof","x":24.5,"y":14.5,"label":"Curator Ines","entity":23}},"stage":"main_heist#7 0/1, side_watch#0 0/1"}
+{"wall":205018,"kind":"event","tick":558,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":205923,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":611}
+{"wall":207172,"kind":"beat","beat":"dialogue","note":"Curator Ines: I would like it to hang here with your family's name on it. But the choice is yours. What will you do with The Lantern Girl? [Keep The Lantern Girl for my family / Give The Lantern Girl to Curator Ines]","shot":"033-dialogue.png","tick":611,"sim":10.2,"mode":"dialogue","area":"glass_roof","pos":[24.4,15.7],"hp":"80/80","fps":19.2,"renderer":"2d","guide":{"text":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","how":"","why":"","target":{"area":"glass_roof","x":24.5,"y":14.5,"label":"Curator Ines","entity":23}},"stage":"main_heist#7 0/1, side_watch#0 0/1"}
+{"wall":208741,"kind":"event","tick":713,"t":"toast","text":"You made your choice about The Lantern Girl. The alarm is quiet now."}
+{"wall":208741,"kind":"event","tick":713,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":209270,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":803}
+{"wall":210468,"kind":"beat","beat":"dialogue","note":"Curator Ines: I understand, Ms. Vale. Take it home. It belongs on your wall tonight.","shot":"034-dialogue.png","tick":803,"sim":13.4,"mode":"dialogue","area":"glass_roof","pos":[24.4,15.7],"hp":"80/80","fps":11.2,"renderer":"2d","guide":{"text":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","how":"","why":"","target":{"area":"glass_roof","x":24.5,"y":14.5,"label":"Curator Ines","entity":23}},"stage":"main_heist#7 0/1, side_watch#0 0/1"}
+{"wall":211425,"kind":"event","tick":877,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":212236,"kind":"event","tick":937,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":212236,"kind":"event","tick":937,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":213165,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1028}
+{"wall":214239,"kind":"event","tick":1042,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":215775,"kind":"event","tick":1135,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":216464,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1191}
+{"wall":217727,"kind":"event","tick":1253,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":218592,"kind":"event","tick":1314,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":218592,"kind":"event","tick":1314,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":220549,"kind":"event","tick":1421,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":222077,"kind":"event","tick":1516,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":224014,"kind":"event","tick":1630,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":224595,"kind":"event","tick":1691,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":224595,"kind":"event","tick":1691,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":226590,"kind":"event","tick":1782,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":228182,"kind":"event","tick":1878,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":230192,"kind":"event","tick":1998,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":230192,"kind":"event","tick":2036,"t":"hint","about":"sprint","text":"Hold {dash} to sprint."}
+{"wall":230856,"kind":"event","tick":2062,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":230856,"kind":"event","tick":2062,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":232845,"kind":"event","tick":2160,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":234437,"kind":"event","tick":2255,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":238468,"kind":"beat","beat":"periodic","note":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","shot":"035-periodic.png","tick":2422,"sim":40.4,"mode":"playing","area":"glass_roof","pos":[24.4,15.7],"hp":"80/80","fps":23.4,"renderer":"2d","guide":{"text":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","how":"","why":"","target":{"area":"glass_roof","x":24.5,"y":14.5,"label":"Curator Ines","entity":23}},"stage":"main_heist#7 0/1, side_watch#0 0/1"}
+{"wall":238547,"kind":"event","tick":2372,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":239165,"kind":"event","tick":2525,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":239165,"kind":"event","tick":2525,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":241088,"kind":"event","tick":2617,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":241846,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":2672}
+{"wall":242657,"kind":"event","tick":2710,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":244587,"kind":"event","tick":2827,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":245172,"kind":"event","tick":2888,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":245172,"kind":"event","tick":2888,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":246637,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":2973}
+{"wall":247092,"kind":"event","tick":2977,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":248660,"kind":"event","tick":3069,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":250619,"kind":"event","tick":3188,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":251220,"kind":"event","tick":3249,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":251220,"kind":"event","tick":3249,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":253114,"kind":"event","tick":3340,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":254640,"kind":"event","tick":3431,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":256675,"kind":"event","tick":3547,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":257459,"kind":"event","tick":3612,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":257459,"kind":"event","tick":3612,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":259385,"kind":"event","tick":3714,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":260923,"kind":"event","tick":3806,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":262857,"kind":"event","tick":3921,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":263406,"kind":"event","tick":3983,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":263406,"kind":"event","tick":3983,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":265443,"kind":"event","tick":4070,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":266985,"kind":"event","tick":4169,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":270645,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":271239,"kind":"beat","beat":"periodic","note":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","shot":"036-periodic.png","tick":4341,"sim":72.3,"mode":"playing","area":"glass_roof","pos":[24.4,15.7],"hp":"80/80","fps":25.5,"renderer":"2d","guide":{"text":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","how":"","why":"","target":{"area":"glass_roof","x":24.5,"y":14.5,"label":"Curator Ines","entity":23}},"stage":"main_heist#7 0/1, side_watch#0 0/1"}
+{"wall":271306,"kind":"event","tick":4287,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":271846,"kind":"event","tick":4447,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":271846,"kind":"event","tick":4447,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":273844,"kind":"event","tick":4536,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":275407,"kind":"event","tick":4632,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":276322,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":4740}
+{"wall":277355,"kind":"event","tick":4747,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":278165,"kind":"event","tick":4811,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":278165,"kind":"event","tick":4811,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":280124,"kind":"event","tick":4916,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":281701,"kind":"event","tick":5006,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":283669,"kind":"event","tick":5124,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":284278,"kind":"event","tick":5189,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":284278,"kind":"event","tick":5189,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":286340,"kind":"event","tick":5283,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":287865,"kind":"event","tick":5384,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":289873,"kind":"event","tick":5499,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":290589,"kind":"event","tick":5562,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":290589,"kind":"event","tick":5562,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":292568,"kind":"event","tick":5659,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":294289,"kind":"event","tick":5754,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":296290,"kind":"event","tick":5882,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":297237,"kind":"event","tick":5946,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":297237,"kind":"event","tick":5946,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":299361,"kind":"event","tick":6065,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":300907,"kind":"event","tick":6159,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":305991,"kind":"beat","beat":"periodic","note":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","shot":"037-periodic.png","tick":6328,"sim":105.5,"mode":"playing","area":"glass_roof","pos":[24.4,15.7],"hp":"80/80","fps":21.3,"renderer":"2d","guide":{"text":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","how":"","why":"","target":{"area":"glass_roof","x":24.5,"y":14.5,"label":"Curator Ines","entity":23}},"stage":"main_heist#7 0/1, side_watch#0 0/1"}
+{"wall":306060,"kind":"event","tick":6276,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":306724,"kind":"event","tick":6479,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":306724,"kind":"event","tick":6479,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":308735,"kind":"event","tick":6576,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":309316,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":6634}
+{"wall":310253,"kind":"event","tick":6670,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":312276,"kind":"event","tick":6786,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":312890,"kind":"event","tick":6852,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":312890,"kind":"event","tick":6852,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":314891,"kind":"event","tick":6945,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":316507,"kind":"event","tick":7042,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":318497,"kind":"event","tick":7163,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":319321,"kind":"event","tick":7226,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":319321,"kind":"event","tick":7226,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":321327,"kind":"event","tick":7335,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":322888,"kind":"event","tick":7427,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":324894,"kind":"event","tick":7547,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":325504,"kind":"event","tick":7609,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":325504,"kind":"event","tick":7609,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":327524,"kind":"event","tick":7703,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":329147,"kind":"event","tick":7801,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":331117,"kind":"event","tick":7920,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":331737,"kind":"event","tick":7983,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":331737,"kind":"event","tick":7983,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":333655,"kind":"event","tick":8073,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":335218,"kind":"event","tick":8167,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":336573,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":8283}
+{"wall":338676,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":340039,"kind":"beat","beat":"periodic","note":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","shot":"038-periodic.png","tick":8336,"sim":138.9,"mode":"playing","area":"glass_roof","pos":[24.4,15.7],"hp":"80/80","fps":24.6,"renderer":"2d","guide":{"text":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","how":"","why":"","target":{"area":"glass_roof","x":24.5,"y":14.5,"label":"Curator Ines","entity":23}},"stage":"main_heist#7 0/1, side_watch#0 0/1"}
+{"wall":340127,"kind":"event","tick":8286,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":340952,"kind":"event","tick":8478,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":340952,"kind":"event","tick":8478,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":342916,"kind":"event","tick":8583,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":343316,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":8639}
+{"wall":344427,"kind":"event","tick":8673,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":346370,"kind":"event","tick":8791,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":347022,"kind":"event","tick":8852,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":347022,"kind":"event","tick":8852,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":349087,"kind":"event","tick":8951,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":350633,"kind":"event","tick":9047,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":352517,"kind":"event","tick":9160,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":353151,"kind":"event","tick":9221,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":353151,"kind":"event","tick":9221,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":354344,"kind":"state","file":"/home/user/gen_engine/study-runs/f/museum-night/states/area-glass_roof.json","shape":"study","label":"entered glass_roof","quest":"","stage":0,"loaded":{"seed":1025527966,"tick":11439,"area":"glass_roof"}}
+{"wall":354395,"kind":"injected","what":"start from state /home/user/gen_engine/study-runs/f/museum-night/states/area-glass_roof.json: loaded \"entered glass_roof\" (play, tick 11439, glass_roof)","tick":9317}
+{"wall":356926,"kind":"beat","beat":"state_area-glass_roof","note":"loaded \"entered glass_roof\" (play, tick 11439, glass_roof)","shot":"039-state_area-glass_roof.png","tick":11465,"sim":191.1,"mode":"playing","area":"glass_roof","pos":[42.5,58.5],"hp":"24/80","fps":18.9,"renderer":"2d","guide":{"text":"Reach the Rope Line in the northwest of the Glass Roof.","how":"","why":"","target":{"area":"glass_roof","x":27.5,"y":13.5,"label":"the Rope Line"}},"stage":"main_heist#6 0/1, side_watch#0 0/1"}
+{"wall":357007,"kind":"event","tick":11462,"t":"object","id":48,"ref":"glass_roof_flame_jet_o1","type":"flame_jet","state":"on","x":32.5,"y":55.5}
+{"wall":357007,"kind":"event","tick":11534,"t":"object","id":48,"ref":"glass_roof_flame_jet_o1","type":"flame_jet","state":"off","x":32.5,"y":55.5}
+{"wall":357042,"kind":"trip","from":{"x":26.3,"y":15.2},"to":{"x":24.5,"y":14.5},"label":"Curator Ines","routeTiles":2,"how":"on foot","sim":187.4,"rodeSec":0,"footSec":0.7,"crashes":0,"skids":0,"condition":"","reached":false,"tick":11546}
+{"wall":358085,"kind":"event","tick":11606,"t":"object","id":48,"ref":"glass_roof_flame_jet_o1","type":"flame_jet","state":"on","x":32.5,"y":55.5}
+{"wall":359188,"kind":"event","tick":11674,"t":"object","id":52,"ref":"glass_roof_flame_jet_o3","type":"flame_jet","state":"on","x":28.5,"y":34.5}
+{"wall":359661,"kind":"event","tick":11678,"t":"object","id":48,"ref":"glass_roof_flame_jet_o1","type":"flame_jet","state":"off","x":32.5,"y":55.5}
+{"wall":359662,"kind":"event","tick":11689,"t":"object","id":52,"ref":"glass_roof_flame_jet_o3","type":"flame_jet","state":"off","x":28.5,"y":34.5}
+{"wall":360678,"kind":"event","tick":11761,"t":"object","id":52,"ref":"glass_roof_flame_jet_o3","type":"flame_jet","state":"on","x":28.5,"y":34.5}
+{"wall":361153,"kind":"event","tick":11765,"t":"object","id":48,"ref":"glass_roof_flame_jet_o1","type":"flame_jet","state":"on","x":32.5,"y":55.5}
+{"wall":362089,"kind":"event","tick":11833,"t":"object","id":52,"ref":"glass_roof_flame_jet_o3","type":"flame_jet","state":"off","x":28.5,"y":34.5}
+{"wall":363060,"kind":"event","tick":11905,"t":"object","id":52,"ref":"glass_roof_flame_jet_o3","type":"flame_jet","state":"on","x":28.5,"y":34.5}
+{"wall":364298,"kind":"event","tick":11977,"t":"object","id":52,"ref":"glass_roof_flame_jet_o3","type":"flame_jet","state":"off","x":28.5,"y":34.5}
+{"wall":365834,"kind":"event","tick":12049,"t":"object","id":52,"ref":"glass_roof_flame_jet_o3","type":"flame_jet","state":"on","x":28.5,"y":34.5}
+{"wall":366853,"kind":"event","tick":12121,"t":"object","id":52,"ref":"glass_roof_flame_jet_o3","type":"flame_jet","state":"off","x":28.5,"y":34.5}
+{"wall":367007,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":12137}
+{"wall":368469,"kind":"event","tick":12224,"t":"quest","quest":"main_heist","state":"advanced","text":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\"."}
+{"wall":370495,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":371426,"kind":"beat","beat":"quest_advanced","note":"main_heist: Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","shot":"040-quest_advanced.png","tick":12234,"sim":203.9,"mode":"playing","area":"glass_roof","pos":[28.7,15.3],"hp":"24/80","fps":24.3,"renderer":"2d","guide":{"text":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","how":"","why":"","target":{"area":"glass_roof","x":24.5,"y":14.5,"label":"Curator Ines","entity":56}},"stage":"main_heist#7 0/1, side_watch#0 0/1"}
+{"wall":371515,"kind":"trip","from":{"x":42.5,"y":58.5},"to":{"x":27.5,"y":13.5},"label":"the Rope Line","routeTiles":51,"how":"on foot","sim":13.3,"rodeSec":0,"footSec":10.9,"crashes":0,"skids":0,"condition":"","reached":true,"tick":12346}
+{"wall":373288,"kind":"event","tick":12429,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":373288,"kind":"event","tick":12429,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":375228,"kind":"event","tick":12519,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":375979,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":12575}
+{"wall":376775,"kind":"event","tick":12614,"t":"toast","text":"You made your choice about The Lantern Girl. The alarm is quiet now."}
+{"wall":376775,"kind":"event","tick":12614,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":378733,"kind":"event","tick":12730,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":379314,"kind":"event","tick":12791,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":379314,"kind":"event","tick":12791,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":381331,"kind":"event","tick":12883,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":382897,"kind":"event","tick":12978,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":384864,"kind":"event","tick":13097,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":385620,"kind":"event","tick":13159,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":385620,"kind":"event","tick":13159,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":387572,"kind":"event","tick":13259,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":389063,"kind":"event","tick":13350,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":392669,"kind":"beat","beat":"periodic","note":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","shot":"041-periodic.png","tick":13516,"sim":225.3,"mode":"playing","area":"glass_roof","pos":[24.4,15.7],"hp":"24/80","fps":25.3,"renderer":"2d","guide":{"text":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","how":"","why":"","target":{"area":"glass_roof","x":24.5,"y":14.5,"label":"Curator Ines","entity":56}},"stage":"main_heist#7 0/1, side_watch#0 0/1"}
+{"wall":392756,"kind":"event","tick":13465,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":393302,"kind":"event","tick":13610,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":393302,"kind":"event","tick":13610,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":395175,"kind":"event","tick":13697,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":396643,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":13835}
+{"wall":396673,"kind":"event","tick":13786,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":398619,"kind":"event","tick":13900,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":399203,"kind":"event","tick":13961,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":399203,"kind":"event","tick":13961,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":401069,"kind":"event","tick":14048,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":402583,"kind":"event","tick":14139,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":404475,"kind":"event","tick":14253,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":405304,"kind":"event","tick":14314,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":405304,"kind":"event","tick":14314,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":407328,"kind":"event","tick":14422,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":408843,"kind":"event","tick":14517,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":410780,"kind":"event","tick":14628,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":411402,"kind":"event","tick":14692,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":411402,"kind":"event","tick":14692,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":413308,"kind":"event","tick":14784,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":414880,"kind":"event","tick":14876,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":416804,"kind":"event","tick":14990,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":417454,"kind":"event","tick":15053,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":417454,"kind":"event","tick":15053,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":419382,"kind":"event","tick":15149,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":420940,"kind":"event","tick":15239,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":425257,"kind":"beat","beat":"periodic","note":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","shot":"042-periodic.png","tick":15408,"sim":256.8,"mode":"playing","area":"glass_roof","pos":[24.4,15.7],"hp":"24/80","fps":24.1,"renderer":"2d","guide":{"text":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","how":"","why":"","target":{"area":"glass_roof","x":24.5,"y":14.5,"label":"Curator Ines","entity":56}},"stage":"main_heist#7 0/1, side_watch#0 0/1"}
+{"wall":425343,"kind":"event","tick":15356,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":426056,"kind":"event","tick":15522,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":426056,"kind":"event","tick":15522,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":426718,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":15558}
+{"wall":427998,"kind":"event","tick":15618,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":429576,"kind":"event","tick":15714,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":431560,"kind":"event","tick":15833,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":432208,"kind":"event","tick":15896,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":432208,"kind":"event","tick":15896,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":434237,"kind":"event","tick":15993,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":435810,"kind":"event","tick":16089,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":437705,"kind":"event","tick":16206,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":438257,"kind":"event","tick":16262,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":438257,"kind":"event","tick":16262,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":440199,"kind":"event","tick":16352,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":441733,"kind":"event","tick":16445,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":443642,"kind":"event","tick":16559,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":444400,"kind":"event","tick":16619,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":444400,"kind":"event","tick":16619,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":446437,"kind":"event","tick":16724,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":447965,"kind":"event","tick":16817,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":449987,"kind":"event","tick":16938,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":450572,"kind":"event","tick":17001,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":450572,"kind":"event","tick":17001,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":452570,"kind":"event","tick":17092,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":454208,"kind":"event","tick":17190,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":456709,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":17358}
+{"wall":458508,"kind":"beat","beat":"periodic","note":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","shot":"043-periodic.png","tick":17358,"sim":289.3,"mode":"playing","area":"glass_roof","pos":[24.4,15.7],"hp":"24/80","fps":21.8,"renderer":"2d","guide":{"text":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","how":"","why":"","target":{"area":"glass_roof","x":24.5,"y":14.5,"label":"Curator Ines","entity":56}},"stage":"main_heist#7 0/1, side_watch#0 0/1"}
+{"wall":458593,"kind":"event","tick":17306,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":459168,"kind":"event","tick":17477,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":459168,"kind":"event","tick":17477,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":461116,"kind":"event","tick":17564,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":462738,"kind":"event","tick":17659,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":464719,"kind":"event","tick":17781,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":465376,"kind":"event","tick":17842,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":465376,"kind":"event","tick":17842,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":467355,"kind":"event","tick":17939,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":468914,"kind":"event","tick":18034,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":470875,"kind":"event","tick":18152,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":471462,"kind":"event","tick":18212,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":471463,"kind":"event","tick":18212,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":473553,"kind":"event","tick":18307,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":475160,"kind":"event","tick":18407,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":477127,"kind":"event","tick":18526,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":477724,"kind":"event","tick":18588,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":477724,"kind":"event","tick":18588,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":479685,"kind":"event","tick":18681,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":481248,"kind":"event","tick":18774,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":483234,"kind":"event","tick":18891,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":484047,"kind":"event","tick":18955,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":484047,"kind":"event","tick":18955,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":486004,"kind":"event","tick":19060,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":486751,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":19115}
+{"wall":487611,"kind":"event","tick":19152,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":492837,"kind":"beat","beat":"periodic","note":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","shot":"044-periodic.png","tick":19324,"sim":322.1,"mode":"playing","area":"glass_roof","pos":[24.4,15.7],"hp":"24/80","fps":22.1,"renderer":"2d","guide":{"text":"Talk to Curator Ines at the Rope Line in the Glass Roof and choose \"Give The Lantern Girl to Curator Ines\".","how":"","why":"","target":{"area":"glass_roof","x":24.5,"y":14.5,"label":"Curator Ines","entity":56}},"stage":"main_heist#7 0/1, side_watch#0 0/1"}
+{"wall":492919,"kind":"event","tick":19275,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":493456,"kind":"event","tick":19479,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":493456,"kind":"event","tick":19479,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":495381,"kind":"event","tick":19566,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":496147,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":19621}
+{"wall":497005,"kind":"event","tick":19660,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":498950,"kind":"event","tick":19780,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":499511,"kind":"event","tick":19838,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":499511,"kind":"event","tick":19838,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":501515,"kind":"event","tick":19933,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":502902,"kind":"event","tick":20021,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":504863,"kind":"event","tick":20134,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":505673,"kind":"event","tick":20193,"t":"dialogue","state":"open","id":"ines_talk"}
+{"wall":505673,"kind":"event","tick":20193,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":507757,"kind":"event","tick":20302,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":509386,"kind":"event","tick":20403,"t":"dialogue","state":"node","id":"ines_talk"}
+{"wall":511352,"kind":"event","tick":20528,"t":"dialogue","state":"close","id":"ines_talk"}
+{"wall":511493,"kind":"state","file":"/home/user/gen_engine/study-runs/f/museum-night/states/area-lower_vault.json","shape":"study","label":"entered lower_vault","quest":"","stage":0,"loaded":{"seed":1025527966,"tick":7957,"area":"lower_vault"}}
+{"wall":511592,"kind":"injected","what":"start from state /home/user/gen_engine/study-runs/f/museum-night/states/area-lower_vault.json: loaded \"entered lower_vault\" (play, tick 7957, lower_vault)","tick":20580}
+{"wall":512572,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":7987}
+{"wall":512604,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":7987}
+{"wall":512605,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":7987}
+{"wall":512605,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":7987}
+{"wall":512606,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSampler' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":7987}
+{"wall":512606,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSampler' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":7987}
+{"wall":512612,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":7987}
+{"wall":512612,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSampler' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":7987}
+{"wall":514387,"kind":"beat","beat":"state_area-lower_vault","note":"loaded \"entered lower_vault\" (play, tick 7957, lower_vault)","shot":"045-state_area-lower_vault.png","tick":7987,"sim":133.1,"mode":"playing","area":"lower_vault","pos":[81.5,51.5],"hp":"10/80","fps":21.3,"renderer":"2d","guide":{"text":"Use the switch in the Lower Vault.","how":"","why":"A door on the way opens with a switch.","target":{"area":"lower_vault","x":40.5,"y":32.5,"label":"the switch","entity":32}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":516470,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":8207}
+{"wall":520845,"kind":"event","tick":8446,"t":"object","id":30,"ref":"lower_vault_flame_jet_o1","type":"flame_jet","state":"on","x":65.5,"y":37.5}
+{"wall":521503,"kind":"event","tick":8496,"t":"object","id":30,"ref":"lower_vault_flame_jet_o1","type":"flame_jet","state":"off","x":65.5,"y":37.5}
+{"wall":522537,"kind":"event","tick":8540,"t":"player_hurt","dmg":8,"x":60.86435786619826,"y":37.11899351523541,"src":0}
+{"wall":522538,"kind":"event","tick":8540,"t":"respawn","x":61.78359668174082,"y":38.038232330777966}
+{"wall":522538,"kind":"hazard","tick":8540,"sim":142.8,"area":"lower_vault","from":[61.3,37.5],"to":[61.8,38],"hp":"2/80"}
+{"wall":522538,"kind":"event","tick":8560,"t":"respawn","x":61.78359668174082,"y":38.038232330777966}
+{"wall":524640,"kind":"beat","beat":"hazard","note":"put back on safe ground at 61.8,38 (was at 61.3,37.5), health 2/80","shot":"046-hazard.png","tick":8575,"sim":142.9,"mode":"playing","area":"lower_vault","pos":[61.8,38],"hp":"2/80","fps":25.5,"renderer":"2d","guide":{"text":"Use the switch in the Lower Vault.","how":"","why":"A door on the way opens with a switch.","target":{"area":"lower_vault","x":40.5,"y":32.5,"label":"the switch","entity":32}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":525038,"kind":"event","tick":8574,"t":"respawn","x":61.78359668174082,"y":38.038232330777966}
+{"wall":525039,"kind":"event","tick":8574,"t":"object","id":30,"ref":"lower_vault_flame_jet_o1","type":"flame_jet","state":"on","x":65.5,"y":37.5}
+{"wall":525039,"kind":"event","tick":8646,"t":"object","id":30,"ref":"lower_vault_flame_jet_o1","type":"flame_jet","state":"off","x":65.5,"y":37.5}
+{"wall":525039,"kind":"event","tick":8682,"t":"player_hurt","dmg":8,"x":60.888621934910205,"y":37.1049350734009,"src":0}
+{"wall":525039,"kind":"player","tick":8682,"t":"death","id":1,"ref":"player","x":60.888621934910205,"y":37.1049350734009}
+{"wall":526451,"kind":"beat","beat":"death","note":"The spikes knocked you down in the Lower Vault. Go around the spikes, or dash over them.","shot":"047-death.png","tick":8693,"sim":144.9,"mode":"dead","area":"lower_vault","pos":[60.9,37.1],"hp":"0/80","fps":17.1,"renderer":"2d","guide":{"text":"Use the switch in the Lower Vault.","how":"","why":"A door on the way opens with a switch.","target":{"area":"lower_vault","x":40.5,"y":32.5,"label":"the switch","entity":32}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":528704,"kind":"event","tick":8801,"t":"respawn","x":81.5,"y":51.5}
+{"wall":533925,"kind":"reroute","at":[74.35,45.3],"avoid":{"cells":[[59,36],[58,35],[57,35]],"ends":[]},"tick":9197}
+{"wall":535495,"kind":"event","tick":9277,"t":"object","id":30,"ref":"lower_vault_flame_jet_o1","type":"flame_jet","state":"on","x":65.5,"y":37.5}
+{"wall":540374,"kind":"event","tick":9562,"t":"object","id":30,"ref":"lower_vault_flame_jet_o1","type":"flame_jet","state":"on","x":65.5,"y":37.5}
+{"wall":541428,"kind":"event","tick":9634,"t":"object","id":30,"ref":"lower_vault_flame_jet_o1","type":"flame_jet","state":"off","x":65.5,"y":37.5}
+{"wall":541428,"kind":"event","tick":9639,"t":"player_hurt","dmg":8,"x":60.86435786619826,"y":37.13112554959138,"src":0}
+{"wall":541428,"kind":"event","tick":9639,"t":"respawn","x":61.78359668174082,"y":38.05036436513394}
+{"wall":541428,"kind":"hazard","tick":9639,"sim":160.7,"area":"lower_vault","from":[62.4,39],"to":[61.8,38.1],"hp":"72/80"}
+{"wall":543335,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":544858,"kind":"beat","beat":"hazard","note":"put back on safe ground at 61.8,38.1 (was at 62.4,39), health 72/80","shot":"048-hazard.png","tick":9650,"sim":160.8,"mode":"playing","area":"lower_vault","pos":[61.5,37.8],"hp":"72/80","fps":23.3,"renderer":"2d","guide":{"text":"Use the switch in the Lower Vault.","how":"","why":"A door on the way opens with a switch.","target":{"area":"lower_vault","x":40.5,"y":32.5,"label":"the switch","entity":32}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":545496,"kind":"event","tick":9712,"t":"object","id":30,"ref":"lower_vault_flame_jet_o1","type":"flame_jet","state":"on","x":65.5,"y":37.5}
+{"wall":545496,"kind":"event","tick":9784,"t":"object","id":30,"ref":"lower_vault_flame_jet_o1","type":"flame_jet","state":"off","x":65.5,"y":37.5}
+{"wall":545496,"kind":"event","tick":9805,"t":"player_hurt","dmg":8,"x":61.426453824597964,"y":37.14159452487631,"src":0}
+{"wall":545496,"kind":"event","tick":9805,"t":"respawn","x":61.78359668174082,"y":38.05036436513394}
+{"wall":545496,"kind":"hazard","tick":9805,"sim":163.7,"area":"lower_vault","from":[61.8,38.1],"to":[61.8,38.1],"hp":"64/80"}
+{"wall":546779,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":9827}
+{"wall":548119,"kind":"beat","beat":"hazard","note":"put back on safe ground at 61.8,38.1 (was at 61.8,38.1), health 64/80","shot":"049-hazard.png","tick":9827,"sim":163.8,"mode":"playing","area":"lower_vault","pos":[62.8,37],"hp":"64/80","fps":7.7,"renderer":"2d","guide":{"text":"Use the switch in the Lower Vault.","how":"","why":"A door on the way opens with a switch.","target":{"area":"lower_vault","x":40.5,"y":32.5,"label":"the switch","entity":32}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":550047,"kind":"beat","beat":"periodic","note":"Use the switch in the Lower Vault.","shot":"050-periodic.png","tick":9955,"sim":165.9,"mode":"playing","area":"lower_vault","pos":[62.2,35.4],"hp":"64/80","fps":10.8,"renderer":"2d","guide":{"text":"Use the switch in the Lower Vault.","how":"","why":"A door on the way opens with a switch.","target":{"area":"lower_vault","x":40.5,"y":32.5,"label":"the switch","entity":32}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":550089,"kind":"event","tick":9862,"t":"object","id":30,"ref":"lower_vault_flame_jet_o1","type":"flame_jet","state":"on","x":65.5,"y":37.5}
+{"wall":550089,"kind":"event","tick":9934,"t":"object","id":30,"ref":"lower_vault_flame_jet_o1","type":"flame_jet","state":"off","x":65.5,"y":37.5}
+{"wall":550089,"kind":"event","tick":10006,"t":"object","id":30,"ref":"lower_vault_flame_jet_o1","type":"flame_jet","state":"on","x":65.5,"y":37.5}
+{"wall":550538,"kind":"event","tick":10035,"t":"player_hurt","dmg":8,"x":60.934350651007,"y":35.88357865388488,"src":0}
+{"wall":550538,"kind":"event","tick":10035,"t":"respawn","x":63.05997835442623,"y":36.293784280762324}
+{"wall":550538,"kind":"hazard","tick":10035,"sim":167.4,"area":"lower_vault","from":[61.5,35.1],"to":[63.1,36.3],"hp":"56/80"}
+{"wall":552462,"kind":"beat","beat":"hazard","note":"put back on safe ground at 63.1,36.3 (was at 61.5,35.1), health 56/80","shot":"051-hazard.png","tick":10047,"sim":167.4,"mode":"playing","area":"lower_vault","pos":[62.7,36.6],"hp":"56/80","fps":12.7,"renderer":"2d","guide":{"text":"Use the switch in the Lower Vault.","how":"","why":"A door on the way opens with a switch.","target":{"area":"lower_vault","x":40.5,"y":32.5,"label":"the switch","entity":32}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":552984,"kind":"event","tick":10054,"t":"respawn","x":63.05997835442623,"y":36.293784280762324}
+{"wall":552984,"kind":"event","tick":10084,"t":"object","id":30,"ref":"lower_vault_flame_jet_o1","type":"flame_jet","state":"off","x":65.5,"y":37.5}
+{"wall":552984,"kind":"event","tick":10156,"t":"object","id":30,"ref":"lower_vault_flame_jet_o1","type":"flame_jet","state":"on","x":65.5,"y":37.5}
+{"wall":553991,"kind":"event","tick":10201,"t":"player_hurt","dmg":8,"x":59.162463929104824,"y":36.03293651805871,"src":0}
+{"wall":553991,"kind":"event","tick":10201,"t":"respawn","x":63.0361688306167,"y":36.08021645978652}
+{"wall":553991,"kind":"hazard","tick":10201,"sim":170.4,"area":"lower_vault","from":[59.8,35.5],"to":[63,36.1],"hp":"48/80"}
+{"wall":556075,"kind":"beat","beat":"hazard","note":"put back on safe ground at 63,36.1 (was at 59.8,35.5), health 48/80","shot":"052-hazard.png","tick":10231,"sim":170.5,"mode":"playing","area":"lower_vault","pos":[61.4,34.5],"hp":"48/80","fps":11.8,"renderer":"2d","guide":{"text":"Use the switch in the Lower Vault.","how":"","why":"A door on the way opens with a switch.","target":{"area":"lower_vault","x":40.5,"y":32.5,"label":"the switch","entity":32}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":556572,"kind":"event","tick":10234,"t":"object","id":30,"ref":"lower_vault_flame_jet_o1","type":"flame_jet","state":"off","x":65.5,"y":37.5}
+{"wall":556572,"kind":"event","tick":10235,"t":"respawn","x":63.0361688306167,"y":36.08021645978652}
+{"wall":556572,"kind":"event","tick":10306,"t":"object","id":30,"ref":"lower_vault_flame_jet_o1","type":"flame_jet","state":"on","x":65.5,"y":37.5}
+{"wall":557039,"kind":"event","tick":10378,"t":"object","id":30,"ref":"lower_vault_flame_jet_o1","type":"flame_jet","state":"off","x":65.5,"y":37.5}
+{"wall":558699,"kind":"event","tick":10450,"t":"object","id":30,"ref":"lower_vault_flame_jet_o1","type":"flame_jet","state":"on","x":65.5,"y":37.5}
+{"wall":561848,"kind":"event","tick":10627,"t":"object","id":32,"ref":"lower_vault_switch_o3","type":"switch","state":"on","x":40.5,"y":32.5}
+{"wall":561848,"kind":"event","tick":10627,"t":"object","id":45,"ref":"lower_vault_door_o16","type":"door","state":"open","x":31.5,"y":35}
+{"wall":563878,"kind":"beat","beat":"guide","note":"Push the block onto the pressure plate in the Lower Vault.","shot":"053-guide.png","tick":10676,"sim":177.9,"mode":"playing","area":"lower_vault","pos":[40.7,32.7],"hp":"48/80","fps":24.1,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":35}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":563946,"kind":"trip","from":{"x":81.5,"y":51.5},"to":{"x":40.5,"y":32.5},"label":"the switch","routeTiles":54,"how":"on foot","sim":44.4,"rodeSec":0,"footSec":41.5,"crashes":0,"skids":0,"condition":"","reached":true,"tick":10760}
+{"wall":573390,"kind":"trip","from":{"x":40.7,"y":32.7},"to":{"x":23.5,"y":17.5},"label":"the pressure plate","routeTiles":32,"how":"on foot","sim":9.4,"rodeSec":0,"footSec":8.9,"crashes":0,"skids":0,"condition":"","reached":true,"tick":11326}
+{"wall":574247,"kind":"event","tick":11326,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":574247,"kind":"event","tick":11326,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":574247,"kind":"event","tick":11332,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":574247,"kind":"event","tick":11332,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":574247,"kind":"event","tick":11370,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":574247,"kind":"event","tick":11370,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":574247,"kind":"event","tick":11377,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":574247,"kind":"event","tick":11377,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":574338,"kind":"trip","from":{"x":24.1,"y":17.3},"to":{"x":9.5,"y":6.5},"label":"the Vault Door","routeTiles":2,"how":"on foot","sim":0.9,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":11383}
+{"wall":576190,"kind":"event","tick":11481,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":576191,"kind":"event","tick":11481,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":576191,"kind":"event","tick":11482,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":576191,"kind":"event","tick":11482,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":576886,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":11536}
+{"wall":583151,"kind":"beat","beat":"periodic","note":"Push the block onto the pressure plate in the Lower Vault.","shot":"054-periodic.png","tick":11771,"sim":196.2,"mode":"playing","area":"lower_vault","pos":[24.9,18.6],"hp":"48/80","fps":22.3,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":35}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":585507,"kind":"event","tick":11996,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":585507,"kind":"event","tick":11996,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":587627,"kind":"beat","beat":"guide","note":"Reach the Vault Door in the northwest of the Lower Vault.","shot":"055-guide.png","tick":12006,"sim":200.1,"mode":"playing","area":"lower_vault","pos":[23.4,17.7],"hp":"48/80","fps":19.7,"renderer":"2d","guide":{"text":"Reach the Vault Door in the northwest of the Lower Vault.","how":"","why":"","target":{"area":"lower_vault","x":9.5,"y":6.5,"label":"the Vault Door"}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":587699,"kind":"trip","from":{"x":24.6,"y":17.9},"to":{"x":23.5,"y":17.5},"label":"the pressure plate","routeTiles":12,"how":"on foot","sim":11.9,"rodeSec":0,"footSec":9.8,"crashes":0,"skids":0,"condition":"","reached":true,"tick":12100}
+{"wall":588445,"kind":"event","tick":12134,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":588445,"kind":"event","tick":12134,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":588516,"kind":"trip","from":{"x":23.4,"y":17.7},"to":{"x":9.5,"y":6.5},"label":"the Vault Door","routeTiles":3,"how":"on foot","sim":0.8,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":12150}
+{"wall":589785,"kind":"event","tick":12206,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":589785,"kind":"event","tick":12206,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":589886,"kind":"trip","from":{"x":25.3,"y":18.5},"to":{"x":23.5,"y":17.5},"label":"the pressure plate","routeTiles":2,"how":"on foot","sim":1.3,"rodeSec":0,"footSec":0.7,"crashes":0,"skids":0,"condition":"","reached":true,"tick":12230}
+{"wall":590542,"kind":"event","tick":12261,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":590542,"kind":"event","tick":12261,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":592355,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":593739,"kind":"beat","beat":"guide","note":"Push the block onto the pressure plate in the Lower Vault.","shot":"056-guide.png","tick":12276,"sim":204.6,"mode":"playing","area":"lower_vault","pos":[25.2,18.5],"hp":"48/80","fps":17.9,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":35}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":593831,"kind":"trip","from":{"x":23.4,"y":17.7},"to":{"x":9.5,"y":6.5},"label":"the Vault Door","routeTiles":1,"how":"on foot","sim":3,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":12408}
+{"wall":594344,"kind":"event","tick":12441,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":594344,"kind":"event","tick":12441,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":595063,"kind":"event","tick":12444,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":595066,"kind":"event","tick":12444,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":606512,"kind":"event","tick":13162,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":606512,"kind":"event","tick":13162,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":606512,"kind":"event","tick":13168,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":606512,"kind":"event","tick":13168,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":606727,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":13174}
+{"wall":608539,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":609862,"kind":"beat","beat":"guide","note":"Reach the Vault Door in the northwest of the Lower Vault.","shot":"057-guide.png","tick":13174,"sim":219.6,"mode":"playing","area":"lower_vault","pos":[24.5,17.8],"hp":"48/80","fps":20.3,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":35}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":610310,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":13315}
+{"wall":617784,"kind":"beat","beat":"periodic","note":"Reach the Vault Door in the northwest of the Lower Vault.","shot":"058-periodic.png","tick":13606,"sim":226.8,"mode":"playing","area":"lower_vault","pos":[23.4,17.7],"hp":"48/80","fps":22.3,"renderer":"2d","guide":{"text":"Reach the Vault Door in the northwest of the Lower Vault.","how":"","why":"","target":{"area":"lower_vault","x":9.5,"y":6.5,"label":"the Vault Door"}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":617893,"kind":"event","tick":13579,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":617893,"kind":"event","tick":13579,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":620247,"kind":"beat","beat":"guide","note":"Reach the Vault Door in the northwest of the Lower Vault.","shot":"059-guide.png","tick":13712,"sim":228.5,"mode":"playing","area":"lower_vault","pos":[23.4,17.7],"hp":"48/80","fps":6.8,"renderer":"2d","guide":{"text":"Reach the Vault Door in the northwest of the Lower Vault.","how":"","why":"","target":{"area":"lower_vault","x":9.5,"y":6.5,"label":"the Vault Door"}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":620325,"kind":"trip","from":{"x":25.5,"y":18.8},"to":{"x":23.5,"y":17.5},"label":"the pressure plate","routeTiles":3,"how":"on foot","sim":23,"rodeSec":0,"footSec":17.3,"crashes":0,"skids":0,"condition":"","reached":true,"tick":13790}
+{"wall":621160,"kind":"event","tick":13825,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":621160,"kind":"event","tick":13825,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":621272,"kind":"trip","from":{"x":23.4,"y":17.7},"to":{"x":9.5,"y":6.5},"label":"the Vault Door","routeTiles":3,"how":"on foot","sim":0.9,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":13846}
+{"wall":622489,"kind":"event","tick":13906,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":622489,"kind":"event","tick":13906,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":622560,"kind":"trip","from":{"x":25.6,"y":18.9},"to":{"x":23.5,"y":17.5},"label":"the pressure plate","routeTiles":3,"how":"on foot","sim":1.3,"rodeSec":0,"footSec":0.8,"crashes":0,"skids":0,"condition":"","reached":true,"tick":13923}
+{"wall":623225,"kind":"event","tick":13957,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":623225,"kind":"event","tick":13957,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":625379,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":626535,"kind":"beat","beat":"guide","note":"Push the block onto the pressure plate in the Lower Vault.","shot":"060-guide.png","tick":13970,"sim":232.8,"mode":"playing","area":"lower_vault","pos":[25,18.3],"hp":"48/80","fps":14.9,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":35}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":626634,"kind":"trip","from":{"x":23.4,"y":17.7},"to":{"x":9.5,"y":6.5},"label":"the Vault Door","routeTiles":1,"how":"on foot","sim":2.8,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":14090}
+{"wall":635052,"kind":"event","tick":14582,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":635052,"kind":"event","tick":14582,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":635052,"kind":"event","tick":14589,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":635052,"kind":"event","tick":14589,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":636675,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":14694}
+{"wall":640926,"kind":"event","tick":14929,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":640926,"kind":"event","tick":14929,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":640926,"kind":"event","tick":14936,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":640926,"kind":"event","tick":14936,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":645978,"kind":"event","tick":15247,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":645978,"kind":"event","tick":15247,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":645978,"kind":"event","tick":15252,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":645978,"kind":"event","tick":15252,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":651065,"kind":"beat","beat":"periodic","note":"Push the block onto the pressure plate in the Lower Vault.","shot":"061-periodic.png","tick":15405,"sim":256.8,"mode":"playing","area":"lower_vault","pos":[24.4,17.7],"hp":"48/80","fps":23.6,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":35}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":652178,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":15543}
+{"wall":654168,"kind":"beat","beat":"stuck_1","note":"Push the block onto the pressure plate in the Lower Vault. | 0.9 tiles from the marker","shot":"062-stuck_1.png","tick":15543,"sim":259.1,"mode":"playing","area":"lower_vault","pos":[24.4,17.7],"hp":"48/80","fps":9.4,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":35}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":654168,"kind":"stuck","area":"lower_vault","pos":[24.4,17.7],"guide":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":35},"dist":0.9,"quests":["main_heist#4 Reach the Vault Door in the northwest of the Lower Vault. (0/1)","side_watch#0 Open the Watch Drawer in the Grand Galleries to get the Pocket Watch. Take the southeast exit from the Lower Vault. (0/1)"],"noRoute":false,"tried":["follow the guide marker"],"episode":1,"sim":259,"vehicle":"","recent":[{"tick":15181,"pos":[23.65,15.43],"keys":"KeyD","foe":"","to":[23.5,17.5],"next":[22.35,15.426489900554294]},{"tick":15215,"pos":[22.35,15.43],"keys":"KeyA","foe":"","to":[23.5,17.5],"next":[22.35,15.426489900554294]},{"tick":15257,"pos":[24.47,17.69],"keys":"KeyS+KeyD","foe":"","to":[23.5,17.5],"next":[23.5,16.5]},{"tick":15289,"pos":[24.9,17.75],"keys":"","foe":"","to":[23.5,17.5],"next":[24.472038236869558,17.68994949366116]},{"tick":15315,"pos":[24.9,17.75],"keys":"","foe":"","to":[23.5,17.5],"next":[24.899891772131074,17.748037516565134]},{"tick":15342,"pos":[27.14,17.75],"keys":"KeyD","foe":"","to":[23.5,17.5],"next":[24.899891772131074,17.748037516565134]},{"tick":15380,"pos":[24.71,17.75],"keys":"KeyA","foe":"","to":[23.5,17.5],"next":[24.899891772131074,17.748037516565134]},{"tick":15506,"pos":[24.35,17.7],"keys":"","foe":"","to":[23.5,17.5],"next":[24.71190476190472,17.748037516565134]}],"shot":"062-stuck_1.png","tick":15540}
+{"wall":656544,"kind":"event","tick":15761,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":656545,"kind":"event","tick":15761,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":658739,"kind":"beat","beat":"guide","note":"Reach the Vault Door in the northwest of the Lower Vault.","shot":"063-guide.png","tick":15781,"sim":263,"mode":"playing","area":"lower_vault","pos":[23.4,17.7],"hp":"48/80","fps":22.1,"renderer":"2d","guide":{"text":"Reach the Vault Door in the northwest of the Lower Vault.","how":"","why":"","target":{"area":"lower_vault","x":9.5,"y":6.5,"label":"the Vault Door"}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":658829,"kind":"trip","from":{"x":25.6,"y":18.6},"to":{"x":23.5,"y":17.5},"label":"the pressure plate","routeTiles":3,"how":"on foot","sim":29.6,"rodeSec":0,"footSec":21.5,"crashes":0,"skids":0,"condition":"","reached":true,"tick":15868}
+{"wall":659482,"kind":"event","tick":15894,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":659482,"kind":"event","tick":15894,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":659580,"kind":"trip","from":{"x":23.4,"y":17.7},"to":{"x":9.5,"y":6.5},"label":"the Vault Door","routeTiles":18,"how":"on foot","sim":0.8,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":15913}
+{"wall":660634,"kind":"event","tick":15959,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":660634,"kind":"event","tick":15959,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":660634,"kind":"event","tick":15967,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":660634,"kind":"event","tick":15967,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":661203,"kind":"event","tick":16008,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":661203,"kind":"event","tick":16008,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":661940,"kind":"event","tick":16014,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":661940,"kind":"event","tick":16014,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":664799,"kind":"beat","beat":"guide","note":"Push the block onto the pressure plate in the Lower Vault.","shot":"064-guide.png","tick":16060,"sim":267.7,"mode":"playing","area":"lower_vault","pos":[24.9,17.8],"hp":"48/80","fps":19,"renderer":"2d","guide":{"text":"Push the block onto the pressure plate in the Lower Vault.","how":"","why":"A door on the way opens while its pressure plate is held down.","target":{"area":"lower_vault","x":23.5,"y":17.5,"label":"the pressure plate","entity":35}},"stage":"main_heist#4 0/1, side_watch#0 0/1"}
+{"wall":666107,"kind":"unstuck","after":["jump","back off","re-path"],"tick":16248}
+{"wall":666286,"kind":"event","tick":16248,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"on","x":23.5,"y":17.5}
+{"wall":666286,"kind":"event","tick":16248,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"open","x":14.5,"y":21}
+{"wall":666286,"kind":"event","tick":16252,"t":"object","id":35,"ref":"lower_vault_pressure_plate_o6","type":"pressure_plate","state":"off","x":23.5,"y":17.5}
+{"wall":666286,"kind":"event","tick":16252,"t":"object","id":46,"ref":"lower_vault_door_o17","type":"door","state":"close","x":14.5,"y":21}
+{"wall":666676,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":16277}

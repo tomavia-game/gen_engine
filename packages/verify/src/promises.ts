@@ -1,6 +1,7 @@
-import type { GameSpec, Item, Quest, QuestStage } from "@gen/spec";
+import { plural as nounPlural, splitSentences, type GameSpec, type Item, type Quest, type QuestStage } from "@gen/spec";
 import type { Ctx } from "./context";
 import { obtainableAbilities } from "./checklist";
+import { livingSpec } from "./living";
 import { scatteredItems, staticSupply } from "./supply";
 import { namesPhrase, readableText } from "./text";
 import { mechanicMessage, mechanicPromiseHits } from "./mechanics";
@@ -16,7 +17,7 @@ export function hasSource(spec: Spec, item: string, scattered = scatteredItems(s
 export const abilityPhrase = (id: string) => id.replace(/_/g, " ").trim();
 
 export function unkeptAbilities(spec: Spec): string[] {
-  const have = obtainableAbilities(spec);
+  const have = obtainableAbilities(livingSpec(spec));
   const promised = new Set<string>();
   for (const it of spec.items) if (it.kind === "ability" && it.ref) promised.add(it.ref);
   for (const c of spec.brief.checklist) if (c.check === "has_ability" && c.ref) promised.add(c.ref);
@@ -25,7 +26,8 @@ export function unkeptAbilities(spec: Spec): string[] {
 
 export function unsourcedItems(spec: Spec): Item[] {
   const scattered = scatteredItems(spec);
-  return spec.items.filter((it) => PROMISED_KINDS.has(it.kind) && !hasSource(spec, it.id, scattered));
+  const living = livingSpec(spec);
+  return spec.items.filter((it) => PROMISED_KINDS.has(it.kind) && !hasSource(living, it.id, scattered));
 }
 
 export function unkeptNames(spec: Spec): string[] {
@@ -271,39 +273,189 @@ export function repeatedCrafts(spec: Spec): RepeatedCraft[] {
 const COUNTED = new Set(["collect", "deliver", "gather", "craft", "build", "defeat", "destroy", "tame"]);
 const escRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+const HANDED = new Set(["deliver"]);
+const BEATEN = new Set(["defeat", "destroy"]);
+const bareName = (name: string) => name.trim().replace(/^the\s+/i, "");
+const sum = (ns: readonly number[]) => ns.reduce((s, n) => s + n, 0);
+
+function stageCounts(q: Quest, id: string): { handed: number[]; beaten: number[]; got: number[] } {
+  const ns = (pick: (type: string) => boolean) => q.stages.filter((st) => COUNTED.has(st.objective.type) && st.objective.ref === id && pick(st.objective.type)).map((st) => Math.max(1, st.objective.n));
+  return { handed: ns((t) => HANDED.has(t)), beaten: ns((t) => BEATEN.has(t)), got: ns((t) => !HANDED.has(t) && !BEATEN.has(t)) };
+}
+
+const itemGates = (spec: Spec, id: string): number[] =>
+  [...spec.regions.flatMap((r) => r.connections.map((c) => c.gate)), ...spec.objects.map((o) => o.gate)].flatMap((g) => (g && g.kind === "items" && g.ref === id ? [g.n] : []));
+
+function questTotal(q: Quest, id: string): number | null {
+  const { handed, beaten, got } = stageCounts(q, id);
+  const totals = new Set([handed, beaten, got].filter((ns) => ns.length).map(sum));
+  if (got.length > 1 && !totals.has(sum(handed))) totals.add(Math.max(...got));
+  return totals.size === 1 ? [...totals][0]! : null;
+}
+
 export function askedCounts(spec: Spec, id: string, quest?: Quest): number[] {
   const out = new Set<number>();
-  for (const q of quest ? [quest] : spec.quests) for (const st of q.stages) if (COUNTED.has(st.objective.type) && st.objective.ref === id) out.add(Math.max(1, st.objective.n));
-  if (!quest) for (const g of [...spec.regions.flatMap((r) => r.connections.map((c) => c.gate)), ...spec.objects.map((o) => o.gate)]) if (g && g.kind === "items" && g.ref === id) out.add(g.n);
+  const quests = (quest ? [quest] : spec.quests).map((q) => stageCounts(q, id));
+  for (const by of ["handed", "beaten", "got"] as const) {
+    for (const c of quests) c[by].forEach((n, i) => [n, sum(c[by].slice(0, i + 1)), sum(c[by].slice(i))].forEach((x) => out.add(x)));
+    const all = sum(quests.flatMap((c) => c[by]));
+    if (all) out.add(all);
+  }
+  if (!quest) for (const n of itemGates(spec, id)) out.add(n);
   return [...out];
 }
 
-export interface CountHit { path: string; text: string; name: string; said: number; asked: number }
+export function askedTotal(spec: Spec, id: string, quest?: Quest): number | null {
+  const quests = (quest ? [quest] : spec.quests).filter((q) => Object.values(stageCounts(q, id)).some((ns) => ns.length));
+  const totals = new Set(quests.map((q) => questTotal(q, id)));
+  const own = new Set(quests.flatMap((q) => askedCounts(spec, id, q)));
+  if (!quest) for (const n of itemGates(spec, id)) if (!own.has(n)) totals.add(n);
+  return totals.size === 1 ? [...totals][0]! : null;
+}
 
-export function quotedCountHits(spec: Spec): CountHit[] {
+export function copiesAsked(spec: Spec, id: string): number {
+  return Math.max(1, ...itemGates(spec, id), ...spec.quests.flatMap((q) => { const c = stageCounts(q, id); return [sum(c.handed), sum(c.beaten), ...c.got]; }));
+}
+
+export interface CountHit { path: string; text: string; name: string; said: number; asked: number; at: number; noun: string; len: number; say: string }
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const THERE_ARE = /\b(?:hidden|scattered|lies?|there are|holds?)\b/i;
+
+function mostAsked(spec: Spec, id: string): { one: number; all: number } {
+  const own = spec.quests.map((q) => Math.max(0, ...askedCounts(spec, id, q)));
+  const one = Math.max(0, ...own);
+  const any = Math.max(0, ...askedCounts(spec, id));
+  return { one: one || any, all: Math.max(any, own.reduce((a, b) => a + b, 0)) };
+}
+
+function sayCount(said: string, asked: number): string {
+  const word = /^\d/.test(said) ? String(asked) : NUMBER_WORDS[asked] ?? String(asked);
+  return /^[A-Z]/.test(said) ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+}
+
+export function quotedCountHits(spec: Spec, was?: Spec): CountHit[] {
   const out: CountHit[] = [];
   const things = [
     ...spec.items.filter((i) => i.kind !== "currency" && i.id !== spec.progression.currency).map((i) => ({ id: i.id, name: i.name })),
     ...spec.enemies.map((e) => ({ id: e.id, name: e.name })),
   ].filter((x) => x.name.trim().length >= 3);
-  const paths: { path: string; text: string; quest?: Quest }[] = [];
+  const paths: { path: string; text: string; quest?: Quest; stage?: Quest["stages"][number]; item?: string }[] = [];
   spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => paths.push({ path: `dialogues[${di}].nodes[${ni}].text`, text: n.text })));
-  spec.quests.forEach((q, qi) => paths.push({ path: `quests[${qi}].desc`, text: q.desc, quest: q }));
+  spec.quests.forEach((q, qi) => {
+    paths.push({ path: `quests[${qi}].desc`, text: q.desc, quest: q });
+    q.stages.forEach((stage, si) => paths.push({ path: `quests[${qi}].stages[${si}].text`, text: stage.text, quest: q, stage }));
+  });
+  spec.items.forEach((it, i) => paths.push({ path: `items[${i}].desc`, text: it.desc, item: it.id }));
   spec.text.intro.forEach((t, i) => paths.push({ path: `text.intro[${i}]`, text: t }));
+  paths.push(
+    { path: "meta.tagline", text: spec.meta.tagline }, { path: "meta.synopsis", text: spec.meta.synopsis },
+    { path: "text.goal", text: spec.text.goal }, { path: "win.text", text: spec.win.text }, { path: "lose.text", text: spec.lose.text },
+  );
   for (const p of paths) {
     if (!/\d/.test(p.text)) continue;
-    for (const t of things) {
-      const own = askedCounts(spec, t.id, p.quest);
-      const all = p.quest && !own.length ? askedCounts(spec, t.id) : own;
-      if (all.length !== 1) continue;
-      const asked = all[0]!;
-      const re = new RegExp(`\\b(\\d+)\\s+(?:more\\s+)?(?:the\\s+)?${escRe(t.name.replace(/^the\s+/i, ""))}(?:e?s)?\\b`, "gi");
-      for (const m of p.text.matchAll(re)) {
-        const said = Number(m[1]);
-        if (said !== asked && said <= 999) out.push({ path: p.path, text: p.text, name: t.name, said, asked });
+    const found = new Map<number, CountHit>();
+    const right = new Set<number>();
+    for (const t of p.item ? things.filter((x) => x.id === p.item) : things) {
+      const o = p.stage?.objective;
+      const quest = p.quest && (p.stage || askedCounts(spec, t.id, p.quest).length) ? p.quest : undefined;
+      if (o && !(COUNTED.has(o.type) && o.ref === t.id)) continue;
+      const total = o ? Math.max(1, o.n) : askedTotal(spec, t.id, quest);
+      const most = total === null && !p.stage ? mostAsked(spec, t.id) : undefined;
+      if (total === null && !most?.one) continue;
+      const mine = p.quest && !p.stage ? askedCounts(spec, t.id, p.quest) : [];
+      const asked = total ?? (mine.length === 1 ? mine[0]! : most!.one);
+      const sound = new Set(askedCounts(spec, t.id, quest));
+      const one = bareName(t.name), many = nounPlural(one);
+      const named = new RegExp(`\\b(\\d+)\\s+(?:more\\s+)?(?:the\\s+)?(${escRe(many)}|${escRe(one)}(?:e?s)?)\\b`, "gi");
+      const itself = p.item === t.id ? [...p.text.matchAll(/\ball (\d+)\b(?=\s*(?:$|[.,;:!?]|(?:of them|to|and|for|before)\b))/gi)] : [];
+      for (const m of [...p.text.matchAll(named), ...itself]) {
+        const at = m.index + m[0].indexOf(m[1]!);
+        const said = Number(m[1]), noun = m[2] ?? "";
+        if (most && (said <= most.all || THERE_ARE.test(splitSentences(p.text).find((x) => x.includes(m[0])) ?? ""))) continue;
+        const broken = said === 1 && (noun ? many !== one && noun.toLowerCase() !== one.toLowerCase() : true);
+        if ((found.get(at)?.name.length ?? 0) >= t.name.length) continue;
+        found.set(at, { path: p.path, text: p.text, name: t.name, said, asked, at, noun, len: m[1]!.length, say: String(asked) });
+        if (!most && (sound.has(said) || said > 999) && !broken) right.add(at);
+        else right.delete(at);
+      }
+    }
+    out.push(...[...found.values()].filter((h) => !right.has(h.at)));
+  }
+  return [...out, ...looseCountHits(spec, out, was)];
+}
+
+function looseCountHits(spec: Spec, plain: CountHit[], was?: Spec): CountHit[] {
+  const out: CountHit[] = [];
+  const last = (name: string) => name.trim().split(/\s+/).at(-1)!.toLowerCase();
+  const names = [...spec.items, ...spec.enemies, ...spec.objects, ...spec.npcs, ...(spec.creatures ?? []), ...(spec.blocks ?? [])];
+  for (const it of spec.items) {
+    if (it.kind === "currency" || it.id === spec.progression.currency || it.name.trim().length < 3) continue;
+    const now = askedCounts(spec, it.id);
+    const asked = mostAsked(spec, it.id).one;
+    if (!asked) continue;
+    const wrong = new Set([...plain.filter((h) => h.name === it.name).map((h) => h.said), ...(was ? askedCounts(was, it.id).filter((n) => n > asked) : [])].filter((n) => n > 1 && !now.includes(n)));
+    if (!wrong.size) continue;
+    const numbers = `(${[...wrong].flatMap((n) => [String(n), ...(NUMBER_WORDS[n] ? [NUMBER_WORDS[n]!] : [])]).join("|")})`;
+    const noun = last(it.name);
+    const nouns = [escRe(it.name.replace(/^the\s+/i, "")), ...(noun.length >= 4 && !names.some((x) => x.id !== it.id && last(x.name) === noun) ? [escRe(noun)] : [])];
+    const counted = `\\b${numbers}\\s+(?:more\\s+|of (?:the|your|my)\\s+)?(?:the\\s+)?((?:${nouns.join("|")})(?:e?s)?)\\b`;
+    const bare = `\\b(?:collect|find|gather|bring|need|get|all)\\s+${numbers}\\b(?=\\s*(?:$|[.,;:!?]|(?:of them|to|and|for|before)\\b))`;
+    const own = `items[${spec.items.indexOf(it)}].desc`;
+    const about = new Set(spec.quests.flatMap((q, i) => (askedCounts(spec, it.id, q).length ? [`quests[${i}].title`] : [])));
+    for (const { path, text } of readableText(spec)) {
+      const patterns = [counted, ...(path === own ? [bare] : []), ...(about.has(path) ? [`\\b${numbers}\\b`] : [])];
+      for (const m of patterns.flatMap((r) => [...text.matchAll(new RegExp(r, "gi"))])) {
+        const at = m.index + m[0].indexOf(m[1]!);
+        if ([...plain, ...out].some((h) => h.path === path && h.at === at)) continue;
+        const said = /^\d/.test(m[1]!) ? Number(m[1]) : NUMBER_WORDS.indexOf(m[1]!.toLowerCase());
+        const q = /^quests\[(\d+)\]/.exec(path);
+        const mine = q ? askedCounts(spec, it.id, spec.quests[Number(q[1])]) : [];
+        const right = mine.length === 1 ? mine[0]! : asked;
+        out.push({ path, text, name: it.name, said, asked: right, at, noun: m[2] ?? "", len: m[1]!.length, say: sayCount(m[1]!, right) });
       }
     }
   }
+  return out;
+}
+
+export interface PriceHit { path: string; text: string; name: string; said: number; price: number; at: number }
+
+export function quotedPriceHits(spec: Spec): PriceHit[] {
+  const money = spec.items.find((i) => i.id === spec.progression.currency)?.name.trim();
+  if (!money || money.length < 3) return [];
+  const out: PriceHit[] = [];
+  const bare = money.replace(/^the\s+/i, "");
+  const said = new RegExp(`\\b(?:for|costs?|price is|pay)\\s+(?:only\\s+|just\\s+)?(\\d+)\\s+(?:${[...new Set([bare, nounPlural(bare), bare.replace(/s$/i, "")])].map(escRe).join("|")})\\b`, "gi");
+  const read = (path: string, text: string, sentence: string, from: number, name: string, prices: readonly number[]) => {
+    const quoted = [...sentence.matchAll(said)];
+    if (quoted.length !== 1 || new Set(prices).size !== 1) return;
+    const m = quoted[0]!;
+    if (Number(m[1]) !== prices[0]) out.push({ path, text, name, said: Number(m[1]), price: prices[0]!, at: from + m.index + m[0].indexOf(m[1]!) });
+  };
+  const each = (text: string, f: (sentence: string, from: number) => void) => {
+    let from = 0;
+    for (const s of splitSentences(text)) {
+      const at = text.indexOf(s, from);
+      if (at < 0) return;
+      f(s, at);
+      from = at + s.length;
+    }
+  };
+  spec.items.forEach((it, i) => {
+    const prices = spec.npcs.flatMap((n) => n.shop.filter((s) => s.item === it.id).map((s) => s.price));
+    if (prices.length) each(it.desc, (s, from) => {
+      if (/\b(?:sells?|sold|trade|swap)\b/i.test(s) || itemsNamed(spec, s, new Set(spec.items.map((x) => x.kind))).some((x) => x.id !== it.id && x.id !== spec.progression.currency)) return;
+      read(`items[${i}].desc`, it.desc, s, from, it.name, prices);
+    });
+  });
+  spec.dialogues.forEach((d, di) => {
+    const seller = spec.npcs.find((n) => n.dialogue === d.id && n.shop.length);
+    const deals = JSON.stringify(d.nodes).includes(`"take_item","ref":"${spec.progression.currency}"`);
+    if (seller && !deals) d.nodes.forEach((n, ni) => each(n.text, (s, from) => {
+      const sold = itemsNamed(spec, s, new Set(spec.items.map((x) => x.kind))).filter((x) => x.id !== spec.progression.currency);
+      if (sold.length === 1) read(`dialogues[${di}].nodes[${ni}].text`, n.text, s, from, sold[0]!.name, seller.shop.filter((x) => x.item === sold[0]!.id).map((x) => x.price));
+    }));
+  });
   return out;
 }
 
@@ -330,6 +482,9 @@ export function checkPromises(ctx: Ctx): void {
   for (const h of quotedCountHits(spec)) {
     ctx.add("text.count_mismatch", h.path, `"${h.text.slice(0, 120)}" asks for ${h.said} ${h.name}, but the game asks for ${h.asked}.`,
       `Say ${h.asked}, or change the objective's count.`);
+  }
+  for (const h of quotedPriceHits(spec)) {
+    ctx.add("text.price_mismatch", h.path, `"${h.text.slice(0, 120)}" says ${h.name} costs ${h.said}, but the shop sells it for ${h.price}.`, `Say ${h.price}, or leave the price to the shop.`);
   }
   for (const r of repeatedCrafts(spec)) {
     const q = spec.quests[r.quest]!;

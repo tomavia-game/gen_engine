@@ -10,6 +10,7 @@ Current pages say how the system works now. `node scripts/docs-check.mjs` (run b
 | [STATUS.md](STATUS.md) | What is solid, what is weak, what is not measured. |
 | [SPEC.md](SPEC.md) | The game spec: sections, vocabularies, tiers, versions, how to add a mechanic. |
 | [PIPELINE.md](PIPELINE.md) | Model stages, routing, compile, game text, verification and repair, revisions, controls. |
+| [PROMISES.md](PROMISES.md) | What a request can ask for, how each promise is kept or told, choices that end a game, counts. |
 | [OPENWORLD.md](OPENWORLD.md) | Open worlds: the world, vehicles, crime, survival, missions, and how they are proved. |
 | [FLESHOUT.md](FLESHOUT.md) | The opt-in open-world systems: exploration, life, needs and animals, jobs and property, story, cameras, the design sheet. |
 | [ELEMENTS.md](ELEMENTS.md) | Gameplay elements: enemy behaviours written by a model and proved by the engine. |

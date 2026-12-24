@@ -1,15 +1,15 @@
 {
-  "note": "2026-12-24 release: publish the four variant sets (text-gulch, hud-city, hud-2d, feel-city) as separate games; the dry run listed 25 to publish and none refused",
+  "note": "2026-12-24 round F release: check every published game on the new build, nothing is published",
   "deleteGames": [
     "8tbip5hc2yvqnfwm"
   ],
-  "republish": "all",
-  "republishMark": false,
   "publishVariants": [
     "text-gulch",
     "hud-city",
     "hud-2d",
     "feel-city"
   ],
-  "publishVariantsApply": true
+  "publishVariantsApply": true,
+  "republish": "all",
+  "republishMark": false
 }

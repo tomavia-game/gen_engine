@@ -17,6 +17,7 @@ import { collectText, contentLimitHits } from "@gen/verify";
 import { timed } from "../stages/context";
 import { openWorldsEnabled } from "../stages/open";
 import { PipelineError } from "../errors";
+import { ENGINE_FAULT } from "../stages/engine-fault";
 import { Deadline, realClock } from "../util/clock";
 import { budgetOf } from "../util/budget";
 import type { RunDeps } from "../run";
@@ -30,7 +31,7 @@ import { alreadyLines } from "./already";
 import { areasOfPath, confineCheck, diffById, type DiffEntry } from "./confine";
 import { keepsOf, type Keep } from "./keep";
 import { holdPublished } from "./never-harder";
-import { settleStored } from "./settle";
+import { noSettle, settleStored } from "./settle";
 import { getText, pathForKey, setText } from "../text/keys";
 import { applyBalanceOps, backOffBias, biasBalance, biasFor, carriedBias, combineBias, resolveOps, type BossBias } from "./balance";
 import { checkBossFight, confirmBalance, fits, type BossCheck, type CheckBossFight } from "./confirm";
@@ -43,6 +44,7 @@ import { namedIds, namedThings, triage, type Triage } from "./triage";
 import { requestLines, trueSuggestions } from "./answer";
 import { GUARD_UNPROVEN, guardLines, wantsGuard } from "./guard";
 import { askedAgainstMade } from "./asked";
+import { leftOutForPeace } from "./peace";
 
 export interface RevisionDeps extends RunDeps {
   verify?: (run: Run, sections: Sections) => Promise<RepairResult>;
@@ -55,6 +57,7 @@ export interface RevisionDeps extends RunDeps {
 export interface RevisionDebug {
   timings: Record<string, number>;
   notes: string[];
+  crashes?: Run["crashes"];
   triage?: Triage;
   edit?: Pick<EditResult, "calls" | "failed" | "removed" | "renamed" | "labels" | "ignored" | "sizes">;
   path?: "direct" | "sections";
@@ -277,6 +280,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     await run.progress("publish", "done", 100, { note: o.outcome === "published" ? "Your change is ready" : "Nothing was changed" });
     debug.breakdown = meter.breakdown();
     debug.totalMs = deadline.elapsed();
+    debug.crashes = run.crashes;
     return { output: out, debug };
   };
 
@@ -312,15 +316,25 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
 
   const direct = async (tri: Triage, also: string[] = []) => {
     debug.path = "direct";
-    const d = await reviseDirect(run, input, tri, { ...(deps.confirm ? { confirm: deps.confirm } : {}), ...(deps.check ? { check: deps.check } : {}), review: async (s) => noteReview(s, markMature((await contentReview(run, s, policy)).spec, policy)), limits: (s) => limitHits(s).length > 0 });
+    const edit = (from: GameSpec) => reviseDirect(run, { ...input, bundle: { ...input.bundle, spec: from } }, tri, { ...(deps.confirm ? { confirm: deps.confirm } : {}), ...(deps.check ? { check: deps.check } : {}), stored: before, review: async (s) => noteReview(s, markMature((await contentReview(run, s, policy)).spec, policy)), limits: (s) => limitHits(s).length > 0 });
+    let mend = before.open ? noSettle(before) : await settleStored(before);
+    let d = await edit(mend.spec);
     editCalls = d.editCalls;
+    if (mend.codes.length && d.outcome === "unproven" && d.report && run.deadline.has(budgetOf(run).fullVerifyMs)) {
+      run.notes.push(`revise: not proved with the stored game's own ${mend.codes.join(", ")} settled; edited as stored`);
+      mend = noSettle(before);
+      d = await edit(before);
+      editCalls += d.editCalls;
+    }
+    const base = mend.spec;
+    if (mend.codes.length) run.notes.push(`revise: settled the stored game's own ${mend.codes.join(", ")} (${mend.paths.length} paths)`);
     debug.direct = { rewritten: d.rewritten, renamed: d.renamed, look: d.look };
     debug.balance.bias = d.bias;
     debug.balance.confirm = d.confirm;
     if (d.outcome === "refused" && d.limits) return done({ outcome: "refused", reason: LIMITS_AFTER, suggestions: [] }, { ladder: "direct" });
     if (d.outcome === "refused") return done({ outcome: "refused", reason: "That change can't be made here, so your game is unchanged.", suggestions: [...SUGGEST.smaller] });
     if (d.outcome === "unchanged" && tri.balance.length && nothingChanged === NOTHING_TO_CHANGE) {
-      const names = [...new Set(tri.balance.map((b) => (b.ref ? nameOf(before, b.ref) : "")).filter(Boolean))];
+      const names = [...new Set(tri.balance.map((b) => (b.ref ? nameOf(base, b.ref) : "")).filter(Boolean))];
       if (names.length) return done({ outcome: "unchanged", reason: `This game has no setting we could move to make that change to ${names.slice(0, 3).join(" and ")}, or the setting is already as far as it goes. Nothing was changed.`, suggestions: [...SUGGEST.unchanged] });
     }
     if (d.outcome === "unchanged") return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] });
@@ -330,22 +344,23 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     await run.progress("assets", "done", 95);
     const edited = parseSpec(art.spec);
     if (limitHits(edited).length) return done({ outcome: "refused", reason: LIMITS_AFTER, suggestions: [] }, { ladder: "direct" });
-    const made = await askedAgainstMade(run, tri, input.prompt, before, edited, { before: input.bundle.balance ?? {}, after: d.balance });
+    const made = await askedAgainstMade(run, tri, input.prompt, base, edited, { before: input.bundle.balance ?? {}, after: d.balance });
     if (made.none) return done({ outcome: "unsupported", reason: made.none, suggestions: [...SUGGEST.smaller] }, { ladder: "direct" });
-    const truth = await tellsTruth(before, edited);
+    const truth = await tellsTruth(base, edited);
     if (truth.stop) return done({ ...truth.stop, outcome: "unsupported" }, { ladder: "direct" });
     const after = truth.spec;
     const fixedByTruth = carriedPaths(edited, after);
-    const held = holdDirection(before, after, tri.balance, input.bundle.balance ?? {}, d.balance);
+    const held = holdDirection(base, after, tri.balance, input.bundle.balance ?? {}, d.balance);
     if (held.reason) return done({ outcome: "unproven", reason: held.reason, suggestions: [...SUGGEST.smaller], ...(d.report ? { report: d.report } : {}) }, { ladder: "direct" });
-    const heldDirect = await confirmHeld(before, after, d.balance);
+    const heldDirect = await confirmHeld(base, after, d.balance);
     if (heldDirect) return done({ outcome: "unproven", reason: heldDirect, suggestions: [...SUGGEST.smaller], ...(d.report ? { report: d.report } : {}) }, { ladder: "direct" });
-    const { changes } = changeList(before, after, {
+    const { changes } = changeList(base, after, {
       said: [...told.first, ...already], notDone: made.lines, always: [...truth.lines, ...told.last, ...also, ...retunedLines(after, d.retuned), ...reviewLine()],
-      own: diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), tail: tri.balance.length ? proofLines(after, d.report, d.checks, held.restored, { before, balanceBefore: input.bundle.balance ?? {}, balanceAfter: held.balance }) : [],
+      own: diffSpecs(base, after, { bossFeel: bossFeel(d.bias, d.carried) }), tail: tri.balance.length ? proofLines(after, d.report, d.checks, held.restored, { before: base, balanceBefore: input.bundle.balance ?? {}, balanceAfter: held.balance }) : [],
+      settled: mend.lines.map((l) => d.renamed.reduce((x, [from, to]) => x.replaceAll(from, to), l)),
     }, { before: input.bundle.balance ?? {}, after: held.balance });
     if (!changes.length || nothing(changes)) return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] }, { ladder: "direct" });
-    const outside = confineCheck(before, after, areas).outside.filter((o) => !reviewPaths.has(o.path) && !fixedByTruth.has(o.path));
+    const outside = confineCheck(base, after, areas).outside.filter((o) => !reviewPaths.has(o.path) && !fixedByTruth.has(o.path));
     if (outside.length) {
       debug.outside = outside.slice(0, 20);
       return done({ outcome: "unproven", reason: OUTSIDE, suggestions: [...SUGGEST.smaller] }, { ladder: "direct" });
@@ -450,6 +465,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   } catch (err) {
     if (!(err instanceof PipelineError)) throw err;
     run.log(`[revise] verification failed: ${err.message}`);
+    if (err.detail?.code === ENGINE_FAULT) return done({ outcome: "unproven", reason: TEST_PLAYER_CRASHED, suggestions: ["Try the same request again later."] }, { ladder: "failed" });
     if (guard) return done({ outcome: "unproven", reason: GUARD_UNPROVEN, suggestions: [...SUGGEST.smaller] }, { ladder: "failed" });
     if (settled.codes.length) return unfinished(playtestFinding({ error: err }), written, { outcome: "unproven", reason: NOT_FINISHED_WITH_IT, suggestions: [...SUGGEST.smaller] }, { ladder: "failed" });
     return unfinished(playtestFinding({ error: err }), written, { outcome: "unproven", reason: "We couldn't keep the game playable with that change, so your game is unchanged.", suggestions: [...SUGGEST.smaller] }, { ladder: "failed" });
@@ -460,7 +476,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     return done({ outcome: "unproven", reason: GUARD_UNPROVEN, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
   }
   const ladderWorked = rr.ladder.steps.length > 0 || !["first", "code"].includes(rr.ladder.path);
-  if (settled.codes.length && ladderWorked) {
+  if (before.open && settled.codes.length && ladderWorked) {
     run.notes.push(`revise: the settled game needed the ladder (${rr.ladder.path}); not published`);
     const hadIds = new Set([...base.quests, ...base.regions, ...base.enemies, ...base.bosses, ...base.npcs, ...base.items].map((x) => x.id));
     const cutIds = rr.ladder.cut.flatMap((c) => c.match(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g) ?? []);
@@ -542,7 +558,11 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const restored = restoreStrayText(base, after, areas);
   if (restored) run.notes.push(`revise: ${restored} stray text lines put back to their published wording`);
   const made = await askedAgainstMade(run, tri, input.prompt, base, after, { before: input.bundle.balance ?? {}, after: balance });
+  const peace = leftOutForPeace(base, sections, after);
+  const turnedAway = () => done({ outcome: "unsupported", reason: peace!.reason, suggestions: peace!.suggestions, report: rr.report }, { ladder: rr.ladder.path });
+  if (made.none && peace) return turnedAway();
   if (made.none) return done({ outcome: "unsupported", reason: made.none, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
+  if (peace) made.lines = [...made.lines.filter((l) => !peace.names.some((n) => l.includes(n))), peace.line];
 
   const feel = { bossFeel: bossFeel(bias, carried) };
   if (limitHits(after).length) return done({ outcome: "refused", reason: LIMITS_AFTER, suggestions: [] }, { ladder: rr.ladder.path });
@@ -556,6 +576,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   if (heldRebuilt) return done({ outcome: "unproven", reason: heldRebuilt, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
   const listed = changeList(base, after, { said: [...told.first, ...already], notDone: made.lines, always: [...truth.lines, ...guardLines(base, after), ...told.last, ...(tri.balance.length ? [] : retuneLines(after, input.bundle.balance ?? {}, held.balance)), ...reviewLine()], own: diffSpecs(base, after, feel), tail: [], settled: settled.lines }, { before: input.bundle.balance ?? {}, after: held.balance });
   const own = listed.changes;
+  if (peace && nothing(own.filter((l) => !settled.lines.includes(l))) && !guardLines(base, after).length) return turnedAway();
   if ((!own.length || nothing(own)) && !guardLines(base, after).length) return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
   const had = new Set(same.had ?? []);
   const ENGINE_FIXES: [string[], RegExp][] = [
@@ -659,6 +680,7 @@ const COULD_NOT_PLAY = "The new version could not be finished by our playtest";
 const ENGINE_REPAIR = "To add or remove things in this game we have to rebuild it, and the engine's checks would now also change parts of it you did not ask about, so we did not make the change. This did not use an edit. Your game is unchanged. You can still change its text, its difficulty and how it looks.";
 const NEW_NOT_FINISHED = "Our playtest could not finish what you asked to add, so we did not make the change. Your game is unchanged.";
 const NOT_FINISHED_WITH_IT = "Our test player could not finish the game with that change in it, so we did not make it. Your game is unchanged.";
+const TEST_PLAYER_CRASHED = "Our own test player stopped working while it checked your change, so we could not find out whether the game can still be finished. The fault is ours, not your request's. Your game is unchanged.";
 const PLAYTEST_STRAY = "Our playtest could not finish the game with that change, and the repairs it needed would have changed parts of your game you did not ask about, so we did not make it.";
 const ENGINE_SUGGEST = ["Change a name or a line of dialogue.", "Make the game or a boss easier or harder.", "Change how a character or a place looks."] as const;
 const OUTSIDE = "The new version also changed parts of the game you did not ask about, so we did not publish it. Your game is unchanged.";
@@ -727,6 +749,7 @@ export function revisionRecord(output: RevisionOutput, debug: RevisionDebug): No
     totalMs: debug.totalMs,
     breakdown: debug.breakdown,
     ...(output.report ? { report: output.report } : {}),
+    ...(debug.crashes?.length ? { crashes: debug.crashes } : {}),
     ...(debug.ladder ? { repair: { ladder: debug.ladder } } : {}),
     revision: {
       outcome: output.outcome,

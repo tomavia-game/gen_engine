@@ -5,10 +5,12 @@ import { forEachActionList } from "./view";
 import { itemRead } from "./uses";
 import { flagUses } from "./dialogue";
 import { openEnemies } from "./open/presence";
+import { carrierHits } from "./carriers";
+import { gateHits } from "./gatewords";
 
 type Spec = GameSpec;
 
-export type MechanicKind = "gift" | "source" | "kill" | "ability" | "guard" | "enemy" | "effect" | "buy" | "set" | "dead" | "absent";
+export type MechanicKind = "gift" | "source" | "kill" | "ability" | "guard" | "enemy" | "effect" | "buy" | "set" | "dead" | "absent" | "carrier" | "gate";
 
 export interface MechanicHit {
   kind: MechanicKind;
@@ -184,11 +186,13 @@ function allNames(spec: Spec): string[] {
   ].filter((n) => n && n.trim().length >= 3);
 }
 
-function maskLonger(sent: string, name: string, names: readonly string[]): string {
-  let out = sent;
-  const longer = names.filter((l) => l.trim().length > name.trim().length && namesPhrase(l, name)).sort((a, b) => b.length - a.length);
-  for (const l of longer) out = out.replace(new RegExp(`(?:the\\s+)?${esc(l.trim().replace(/^the\s+/i, ""))}`, "gi"), "□");
-  return out;
+function maskLonger(sent: string, longer: readonly RegExp[]): string {
+  return longer.reduce((out, re) => out.replace(re, "□"), sent);
+}
+
+function longerNames(name: string, names: readonly string[]): RegExp[] {
+  return names.filter((l) => l.trim().length > name.trim().length && namesPhrase(l, name)).sort((a, b) => b.length - a.length)
+    .map((l) => new RegExp(`(?:the\\s+)?${esc(l.trim().replace(/^the\s+/i, ""))}`, "gi"));
 }
 
 function itemAtStart(spec: Spec, rest: string): { item: Item; end: number } | undefined {
@@ -527,27 +531,43 @@ function regionOfLine(spec: Spec, path: string): string {
   return "";
 }
 
+function listedEnemy(sent: string, name: string): string {
+  const K = `(?:the |a |an )?(?:${nameForms(name).map(esc).sort((a, b) => b.length - a.length).join("|")})(?![A-Za-z'’])`;
+  const end = new RegExp(`,? (?:and|or) (?:[a-z]+ ){0,3}${K}(?=[.!]?["”]?$)`).exec(sent);
+  if (end && sent.slice(0, end.index).trim().split(/\s+/).length >= 2 && !/\b(?:between|both|either|neither)\b/i.test(sent)) return end[0];
+  const subject = new RegExp(`^(?:The |An? )?[A-Z][\\w'’]*(?: [A-Z][\\w'’]*)*( or ${K})(?= [a-z])`).exec(sent);
+  if (subject) return subject[1]!;
+  const mid = new RegExp(`(?<=[a-z] (?:[A-Z][\\w'’]* )*[A-Z][\\w'’]*)( and ${K})(?=[,;])`).exec(sent);
+  if (mid) return mid[1]!;
+  const one = new RegExp(`, (?:[a-z]+ ){1,3}${K}(?=, and [a-z])`).exec(sent);
+  if (one) return one[0];
+  const lead = new RegExp(`(${K} and )(?:the )?[A-Z][\\w'’]*(?: [A-Z][\\w'’]*)*[.,;!]`).exec(sent);
+  return lead ? lead[1]! : "";
+}
+
 function enemyHits(spec: Spec, world?: BuiltWorld): MechanicHit[] {
   const out: MechanicHit[] = [];
   const present = presentEnemyKinds(spec);
   const placed = world && !spec.open ? placedEnemyKinds(spec, world) : null;
   const anywhere = placed ? new Set([...placed.values()].flatMap((s) => [...s])) : null;
   const others = [...spec.npcs.map((n) => n.name), ...spec.bosses.map((b) => b.name), ...spec.items.map((i) => i.name)];
-  const kinds = spec.enemies.filter((e) => e.name.trim().length >= 4 && !others.some((o) => namesPhrase(o, e.name)));
   const every = allNames(spec);
+  const kinds = spec.enemies.filter((e) => e.name.trim().length >= 4 && !others.some((o) => namesPhrase(o, e.name)))
+    .map((e) => ({ id: e.id, name: e.name, forms: nameForms(e.name), longer: longerNames(e.name, every) }));
   for (const s of readableText(spec)) {
     if (/^(?:enemies|bosses)\[/.test(s.path) || /^upgrades\[|^items\[\d+\]\.desc$/.test(s.path)) continue;
     const region = regionOfLine(spec, s.path);
     for (const sent of splitSentences(s.text)) {
       for (const e of kinds) {
-        const masked = maskLonger(sent, e.name, every);
-        if (!nameForms(e.name).some((f) => namedAsWritten(masked, f))) continue;
+        const masked = maskLonger(sent, e.longer);
+        if (!e.forms.some((f) => namedAsWritten(masked, f))) continue;
         const nowhere = !present.has(e.id);
         const unplaced = !!(anywhere && !anywhere.has(e.id));
         const notHere = !!(placed && region && !placed.get(region)?.has(e.id));
         if (!nowhere && !unplaced && !notHere) continue;
         const where = notHere && !nowhere && !unplaced ? ` in ${regionName(spec, region)}` : "";
-        out.push({ kind: "enemy", certain: nowhere, path: s.path, text: s.text, sentence: sent, claim: e.name, why: `names ${e.name}, but no ${e.name} appears${where || " anywhere in the game"}` });
+        const clause = nowhere ? listedEnemy(sent, e.name) : "";
+        out.push({ kind: "enemy", certain: nowhere, path: s.path, text: s.text, sentence: sent, claim: e.name, ...(clause ? { clause } : {}), why: `names ${e.name}, but no ${e.name} appears${where || " anywhere in the game"}` });
         break;
       }
     }
@@ -723,11 +743,13 @@ function buyHits(spec: Spec): MechanicHit[] {
 export function worldEnemyHits(spec: Spec, world: BuiltWorld): MechanicHit[] {
   if (spec.open) return [];
   const without = new Set(enemyHits(spec).map((h) => `${h.path}\u0000${h.sentence}`));
-  return enemyHits(spec, world).filter((h) => !without.has(`${h.path}\u0000${h.sentence}`));
+  const placed = enemyHits(spec, world).filter((h) => !without.has(`${h.path}\u0000${h.sentence}`));
+  const said = new Set(mechanicPromiseHits(spec).map((h) => `${h.path}\u0000${h.sentence}`));
+  return [...placed, ...carrierHits(spec, world).filter((h) => !said.has(`${h.path}\u0000${h.sentence}`) && !placed.some((x) => x.path === h.path && x.sentence === h.sentence))];
 }
 
 export function mechanicPromiseHits(spec: Spec, world?: BuiltWorld): MechanicHit[] {
-  const all = [...giftHits(spec), ...sourceHits(spec), ...killHits(spec), ...abilityHits(spec), ...guardHits(spec), ...lostGameHits(spec), ...enemyHits(spec, world), ...setHits(spec), ...deadHits(spec), ...absentHits(spec), ...effectHits(spec), ...buyHits(spec)];
+  const all = [...giftHits(spec), ...sourceHits(spec), ...killHits(spec), ...abilityHits(spec), ...guardHits(spec), ...lostGameHits(spec), ...enemyHits(spec, world), ...setHits(spec), ...deadHits(spec), ...absentHits(spec), ...effectHits(spec), ...buyHits(spec), ...carrierHits(spec, world), ...gateHits(spec)];
   const seen = new Set<string>();
   return all.filter((h) => { const k = `${h.path}\u0000${h.sentence}`; if (seen.has(k)) return false; seen.add(k); return true; });
 }

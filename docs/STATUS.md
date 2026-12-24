@@ -43,6 +43,9 @@ What is solid, what is weak and what nobody has measured. Change a line here whe
 - **Open-world bot habits kept for stored games.** In a game without `spec.feel` the bot decides as it always did, so that stored proofs do not move: its ten-second route replan can send a walker back the way it came, it can meet a tailed car head-on or take it as its ride, and it can plan a walk across a canal. Each is fixed for games with the field; switching one on for every game needs a replay gate run. In any game, a bot at low health with a boss ahead can stand off a guard until the time cap, and a mission retry keeps a damaged car.
 - **Guide limits**: it finds doors but does not prove side-view jumps, and steps that depend on random drops or unusual rule triggers are vaguer than the rest.
 - **The `neon` treatment is disabled**: edge glow on painted art is noisy.
+- **Promises about activity.** Firefighting, building a raft step by step or matching signs are told as missing, not made. An open-world finale has no tail step, a photograph is a photo spot, and an open world does not write a text nobody wrote.
+- **Outdoor puzzles** exist in fields and towns only; an arena gets none, and a puzzle outdoors never guards the story.
+- **Savanna, Egypt and Japan** have their own things and people; ground, pavement and backdrops still follow the biome, and some animals have no picture.
 
 ## Not measured
 

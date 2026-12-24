@@ -19,6 +19,16 @@ export interface StageData {
   gates: { x: number; y: number }[];
   escort: { x: number; y: number } | null;
   outT: number;
+  ahead?: PostedFoes[];
+}
+
+export interface PostedFoes {
+  stage: number;
+  ref: string;
+  at: string;
+  n: number;
+  ids: number[];
+  down: number;
 }
 
 export interface MissionData {

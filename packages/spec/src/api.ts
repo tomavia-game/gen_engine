@@ -152,7 +152,7 @@ export interface SaveControlsRequest {
 
 export interface JobFailure {
   stage: StageId;
-  kind: "refused" | "timeout" | "model" | "unproven" | "storage" | "internal";
+  kind: "refused" | "timeout" | "model" | "unproven" | "engine" | "storage" | "internal";
   codes?: string[];
   status?: number;
   error: string;

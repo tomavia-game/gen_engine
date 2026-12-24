@@ -1,0 +1,3 @@
+import { readFileSync } from "node:fs";
+import { buildWorld } from "../../../../packages/worldgen/src/index";
+for (const [f,ids] of [["docs/study/2026-12-23/bundles/museum-night.json",["sculpture_garden","glass_roof"]],["docs/study/2026-12-17/bundles/hotel-heron.json",["dining_room"]]] as any){const spec=JSON.parse(readFileSync(f,"utf8")).spec;const w:any=buildWorld(spec,spec.meta.seed);for(const id of ids)console.log(id,w.areas[id].spawns.filter((s:any)=>s.kind==="object").map((s:any)=>`${spec.objects.find((o:any)=>o.id===s.ref)?.type??s.objectType}${s.props?.text?` "${s.props.text}"`:""}`).join(", "));}

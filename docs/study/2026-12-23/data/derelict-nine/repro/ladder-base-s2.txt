@@ -1,0 +1,46 @@
+
+### base-s2.json (side, side_hub side_hub side_vertical side_hub side_arena, seed 2, stored ok undefined)
+  ladder: simplified in 148.4 s, 13 full runs, steps [trim > open_here > layouts > ease], regions 5/5, ok true
+    first: 7s, playtests softlock, fail: playtest.unreachable Playtest (seed 2): from region docking_ring at x 11.2, y 13.0 the bot cannot reach the next goal of "main stage 2: Defeat the Root Warden in | inject.boss_phase Started at phase 1, the fight with the_bloom was not won within 120s (time; boss at 10% health, phase 3) even with the player invulnerable.
+    seed+1+bosses:the_bloom: 7s, playtests softlock, fail: playtest.unreachable Playtest (seed 7921): from region hydro_bay (ambush beat) at x 64.7, y 39.0 the bot cannot reach the next goal of "main stage 2: Defeat the  | inject.quest_stage From the situation where it begins, stage 2 of main ("Defeat the Root Warden in Hydro Bay") did not complete: time; the player ended at regi
+    seed+2+counts: 5.3s, playtests softlock, fail: playtest.unreachable Playtest (seed 23759): from region hydro_bay (ambush beat) at x 86.7, y 39.0 the bot cannot reach the next goal of "main stage 2: Defeat the | inject.boss_phase Started at phase 1, the fight with the_bloom was not won within 120s (time; boss at 10% health, phase 3) even with the player invulnerable. | inject.quest_stage From the situation where it begins, stage 2 of main ("Defeat the Root Warden in Hydro Bay") did not complete: time; the player ended at regi
+    simplify:hydro_bay+bosses:the_bloom+summons:the_bloom: 47.4s, playtests softlock, fail: playtest.softlock Playtest (seed 23759) made no progress at region cargo_shaft (ambush beat) at x 17.9, y 63.2 while working on "main stage 4: Find the Jetpac
+    seed+3: 4.8s, playtests softlock, fail: playtest.softlock Playtest (seed 47516) made no progress at region docking_ring at x 7.5, y 13.0 while working on "main stage 4: Find the Jetpack in Cargo Sha | inject.gate_open Holding wall_jump, the player could not take the ability gate (wall_jump) on the exit from docking_ring to cargo_shaft. | inject.quest_stage From the situation where it begins, stage 4 of main ("Find the Jetpack in Cargo Shaft") did not complete: time; the player ended at region d
+    simplify:docking_ring,hydro_bay: 7.1s, playtests softlock, fail: world.count_short Quest logs stage 1 ("Find 8 Crew Logs") needs 6 × crew_log; the built world places 12 (docking_ring 2, hydro_bay 2, cargo_shaft 2, med_lab 6 | playtest.unreachable Playtest (seed 47516): from region docking_ring at x 130.8, y 29.0 the bot cannot reach the next goal of "main stage 2: Defeat the Root Ward | inject.quest_stage From the situation where it begins, stage 2 of main ("Defeat the Root Warden in Hydro Bay") did not complete: cannot reach docking_ring 187.
+    trim: 5.6s, playtests softlock, fail: playtest.unreachable Playtest (seed 47516): from region docking_ring at x 130.8, y 29.0 the bot cannot reach the next goal of "main stage 2: Defeat the Root Ward | inject.quest_stage From the situation where it begins, stage 2 of main ("Defeat the Root Warden in Hydro Bay") did not complete: cannot reach docking_ring 187.
+    trim, seed 134625: 4.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 134625): from region docking_ring at x 143.0, y 22.0 the bot cannot reach the next goal of "main stage 2: Defeat the Root War | inject.quest_stage From the situation where it begins, stage 2 of main ("Defeat the Root Warden in Hydro Bay") did not complete: cannot reach docking_ring 201.
+    open_here: 7.3s, playtests softlock, fail: playtest.unreachable Playtest (seed 47516): from region med_lab at x 53.6, y 39.0 the bot cannot reach the next goal of "main stage 7: Defeat the Bloom: defeat 1
+    open_here, seed 134625: 30.4s, playtests lost/softlock/softlock, fail: balance.failed With the multipliers found for the average profile ({"root_warden.damage":0.43,"the_bloom.hp":0.4,"the_bloom.damage":0.7,"welder_drone.damag
+    layouts: 3.3s, playtests softlock, fail: playtest.softlock Playtest (seed 47516) made no progress at region med_lab at x 30.1, y 30.0 while working on "main stage 7: Defeat the Bloom: defeat 1 bloom_
+    layouts, seed 134625: 6.6s, playtests softlock, fail: playtest.unreachable Playtest (seed 134625): from region med_lab at x 89.4, y 22.0 the bot cannot reach the next goal of "main stage 7: Defeat the Bloom: defeat 
+    ease: 11.2s, playtests lost/softlock/won, pass
+    note: simplified to make it playable: side quests cut: logs; 1 optional beats cut; 1 gates opened in docking_ring; 1 lock and puzzle beats cut in docking_ring; region docking_ring: size M; region cargo_shaft: side_vertical -> side_linear; region med_lab: side_hub -> side_linear; region docking_ring: diffi
+    note: text: 1 names of removed things (Old Store Door); 0 lines naming them rewritten
+    note: text: 1 things the player cannot get any more (Hull Plate) are no longer promised
+    note: changed: A quest was cut to make the game playable: "Find the Crew Logs".
+    note: changed: The wall jump no longer opens any way: every place it led to is open from the start.
+    note: changed: The way to "Cargo Shaft" no longer needs the wall jump: it was opened to make the game playable.
+    note: changed: The way to "Med Lab" no longer needs the Blue Access Card: it was opened to make the game playable.
+    note: changed: "Docking Ring" was made simpler to make the game playable: it is now one straight run instead of paths that branch from a hub, is smaller and is easier to get through.
+    note: changed: "Hydro Bay" was made simpler to make the game playable: it lost its ambush and is now one straight run instead of paths that branch from a hub.
+    note: changed: "Cargo Shaft" was made simpler to make the game playable: it lost its ambush, is now one straight run instead of a climb and is easier to get through.
+    note: changed: "Med Lab" was made simpler to make the game playable: it is now one straight run instead of paths that branch from a hub and is easier to get through.
+    note: changed: "Reactor Core" was made simpler to make the game playable: it is easier to get through.
+    note: changed: The boss "The Bloom" was made easier to make the game playable: its attacks are softer.
+    note: changed: "Root Warden", "The Bloom", "Shield Drone", "Bloom Brute" and "Welder Drone" hit softer than written (about half less damage each hit): the playtest found them too hard for the difficulty you chose.
+    note: changed: "Root Warden" and "The Bloom" take fewer hits to beat than written (about half less health): the playtest found them too hard for the difficulty you chose.
+    change: A quest was cut to make the game playable: "Find the Crew Logs".
+    change: The wall jump no longer opens any way: every place it led to is open from the start.
+    change: The way to "Cargo Shaft" no longer needs the wall jump: it was opened to make the game playable.
+    change: The way to "Med Lab" no longer needs the Blue Access Card: it was opened to make the game playable.
+    change: "Docking Ring" was made simpler to make the game playable: it is now one straight run instead of paths that branch from a hub, is smaller and is easier to get through.
+    change: "Hydro Bay" was made simpler to make the game playable: it lost its ambush and is now one straight run instead of paths that branch from a hub.
+    change: "Cargo Shaft" was made simpler to make the game playable: it lost its ambush, is now one straight run instead of a climb and is easier to get through.
+    change: "Med Lab" was made simpler to make the game playable: it is now one straight run instead of paths that branch from a hub and is easier to get through.
+    change: "Reactor Core" was made simpler to make the game playable: it is easier to get through.
+    change: The boss "The Bloom" was made easier to make the game playable: its attacks are softer.
+    change: "Root Warden", "The Bloom", "Shield Drone", "Bloom Brute" and "Welder Drone" hit softer than written (about half less damage each hit): the playtest found them too hard for the difficulty you chose.
+    change: "Root Warden" and "The Bloom" take fewer hits to beat than written (about half less health): the playtest found them too hard for the difficulty you chose.
+
+== summary
+simplified    148.4 s  kept regions yes  changes 12  unkept 0  fights 0  [trim > open_here > layouts > ease]  base-s2.json

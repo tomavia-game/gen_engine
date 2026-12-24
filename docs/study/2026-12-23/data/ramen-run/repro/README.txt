@@ -1,0 +1,2 @@
+Run from the repository root with node_modules/.bin/tsx study-runs/f/ramen-run/repro/<file>.ts (bundle.json beside the folder).
+map: every spawn. talk: what each person says at each step. skip: the kelp without the Swim Ring. leftover: why the cut creatures stay in the text. art, rank: picture scores. chest: where E opens the chest beside Mabel. closeups.cjs: screenshots (needs the local player on port 5401).

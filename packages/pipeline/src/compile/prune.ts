@@ -1,6 +1,10 @@
 import type { GameSpec } from "@gen/spec";
 import { collectRefs, refExists } from "./refs";
 import { mendEmptyChests } from "./chests";
+import { settleCutGuards } from "./cut-guards";
+import { keepFinaleGate } from "./finale";
+import { settleFacts } from "./facts";
+import { settleReadings } from "./reading";
 
 type Any = Record<string, unknown> & unknown[];
 
@@ -30,14 +34,18 @@ function deleteAt(spec: unknown, t: (string | number)[]) {
 }
 
 export function pruneDangling(spec: GameSpec, log: (m: string) => void): void {
+  settleFacts(spec, log);
+  settleReadings(spec, log);
   for (let round = 0; round < 3; round++) {
     pruneOnce(spec, log);
     if (!mendEmptyChests(spec, log)) break;
   }
+  keepFinaleGate(spec, log);
 }
 
 function pruneOnce(spec: GameSpec, log: (m: string) => void): void {
   for (let iter = 0; iter < 8; iter++) {
+    settleCutGuards(spec, log);
     const bad = collectRefs(spec).filter((u) => !refExists(spec, u.table, u.ref));
     if (!bad.length) break;
     bad.sort((a, b) => b.path.localeCompare(a.path, undefined, { numeric: true }));
@@ -48,8 +56,6 @@ function pruneOnce(spec: GameSpec, log: (m: string) => void): void {
       if ((m = p.match(/^(.*\.(?:do|then|rewards|begin))\[(\d+)\]\.(?:ref|at)$/))) {
         if (p.endsWith(".at")) setAt(spec, t, "");
         else removeAt(spec, tokens(m[1]!), Number(m[2]));
-      } else if ((m = p.match(/^(.*\.if)\[(\d+)\]\.ref$/))) {
-        removeAt(spec, tokens(m[1]!), Number(m[2]));
       } else if ((m = p.match(/^(.*\.(?:fail|requires|rep|ranks|inputs))\[(\d+)\]\.(?:ref|faction|enemy|item)$/)) || (m = p.match(/^(.*\.(?:members|vehicles|turf|rivals|regions))\[(\d+)\]$/))) {
         removeAt(spec, tokens(m[1]!), Number(m[2]));
       } else if ((m = p.match(/^recipes\[(\d+)\]\.item$/))) {

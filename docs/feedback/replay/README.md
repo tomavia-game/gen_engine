@@ -163,3 +163,88 @@ The same four new lines as wave 5b, with the same results: three round D bundles
 ## Wave 5c (#288): one changed line
 
 Stream L's run on `439cf80d` against `m5-be9f3819.tsv`: 51 unchanged, 1 changed, nothing broken. `hotel-heron.json seed 110167165` (round A's hotel) already failed with `choice.decides_nothing` and now also reports `accusation.bypass` ("3 names of the accusation pass the step"): the new check on an accusation's flag states the same fault. The run's result is not kept as a baseline.
+
+## Round F, stream Promises (`61d9e82`, against the same gate run on its base `118e7e9`): 54 unchanged, 1 broken
+
+Both runs were made on one machine; the after run is `f-promises-61d9e82.tsv` (24 pass, 31 fail; the base run gave 25 and 30).
+
+| Line | Result | Cause | Owner |
+|---|---|---|---|
+| `museum-night`, seed 1025527966 | BROKEN, `choice.option_no_end` | The new static error of issue #306, and a true case: "Keep The Lantern Girl for my family" ends nothing, the last stage waits on the other option's flag and the question is asked again for ever. No playtest is lost (the bots pick the option that wins, as before). The gate repairs nothing; a rebuild of the stored game is mended by `compile/fates.ts`, and a republish check mends the stored spec without a model (`fateFix` in `stages/repair.ts`), which the gate does not run. | Promises |
+
+`ronin-bridge` keeps its line: the choice nobody is shown (#315) is now a failed `has_choice` checklist line, which is not blocking. `text.wrong_direction`, the carrier kind of `text.promise_unkept`, `finale.early` and the wider `text.count_mismatch` are warnings and change no line. The side-quest tracker text of #319 changed no line: no regional bot reads a side quest's line.
+
+## Round F, proving (#292, #312; against `m5-be9f3819.tsv`): 52 unchanged, 0 fixed, 0 broken, 3 new
+
+The change: the side-view bot steers off a bounce pad, and its route map counts a door as open as soon as its gate is met. Both can move how the bot plays a stored regional game; no stored verdict moved. The three new lines are this round's bundles (`museum-night`, `pharaoh-tiles`, `ronin-bridge`), all PASS.
+
+Against `main-before.tsv` the same run lists 17 broken, 1 fixed and 7 changed lines. None is this change's: each has the same verdict and codes in `m5-be9f3819.tsv`, made before it, and is explained in the sections above. The result is not kept as a baseline.
+
+## Round F, proving, worker E (#301 and the pay check of #86; against `m5-be9f3819.tsv`): 52 unchanged, 0 broken, 3 new
+
+The change: only the enemies that dealt a place's falls are eased, enemies that do not come back pay their drops once, and shop prices follow what the world and the bots pay. No verdict and no list of codes of a stored game moved. Against `main-before.tsv` the run shows 17 `BROKEN`, 1 `FIXED` and 7 `CHANGED` lines plus the later rounds' bundles; none is this change's: the 52 lines that `m5-be9f3819.tsv` holds are identical, so every one was there before it. A run of the same base with only the bot's route changes also gives the same 55 lines.
+
+The new lines are round F's bundles:
+
+| Line | Result | Cause | Owner |
+|---|---|---|---|
+| `ronin-bridge`, seed 1356509552 | PASS | New bundle. Its shop is repaired on the way: bracer 15 to 2, Iron Armour 30 to 13, rice ball 5 to 2 (the world pays at most 22 coins, 13 expected; the bots hold 2 to 5 before the boss) | E |
+| `pharaoh-tiles`, seed 637136993 | PASS | New bundle. Its falls are on spikes, so `jackal_statue.damage` stays as written | E |
+| `museum-night`, seed 1025527966 | PASS, `inject.quest_stage` | New bundle. The same code stands on the tree before this change; its falls are on spikes, so `night_guard.damage` stays as written | E |
+
+One more stored game gets another price from verification: `drowned-archive` of 2026-12-14 (Steel Quill 60 to 4).
+
+## Round F, proving, worker G (#99 and the two-plate push; against worker E's run): 54 unchanged, 0 broken, 1 changed
+
+The change: the top-view bot does not cut the corner of a spike beside a free lane, plans again when a hazard has put it back, and pushes the block its plan names. Against `m5-be9f3819.tsv`: 52 unchanged, 0 broken, 3 new, as in the two runs above.
+
+| Line | Before | After | Cause |
+|---|---|---|---|
+| `museum-night`, seed 1025527966 | PASS, `inject.quest_stage` | PASS | Stage 3, played from where it begins, ran out of time on the spikes of the Grand Galleries. The bot now walks the free lane |
+
+The low, mid and high bots also played the 15 stored regional top-view games (the study's bundles and the top level of `smoke-results`) with the old and the new code, 45 runs: 37 won with both, no outcome changed, falls on spikes from 17 to 0. The 17 were `museum-night` (4, 5 and 5) and `pharaoh-tiles` (1 each). The other games play the same.
+
+## Round F, the World stream: no changed line
+
+Run on `4c61a8c` (the picker, one copy of a key item, open secrets, people in sight, the guard's view and the two guide rules merged) against the same run on the stream's base `118e7e9`: 55 lines, 25 pass and 30 fail both times, 55 unchanged, nothing broken (`f-world-4c61a8c.tsv`). Every rule that moves a world sits behind generator version 3 and every rule that moves play behind simulation version 4, and no stored game holds either. The art and the page work merged after the run touch no code the gate reads; the size table of the people check (`DECOR_SIZE`) was brought up to the new pictures after it and is read at generator version 3 only.
+
+## Round F, proving, stream F (side-view bot, hub rooms, `SIM_BOSS_ROOM`; against stream D's run on `a3a1412`): 55 unchanged, 0 fixed, 0 broken
+
+The change: the side-view bot counts ground before a platform, stays with the foes that shut a room, finishes long climbs and slides, and opens the way to a foe it hunts; hubs from generator version 3 have doors in their sealed rooms; from simulation version 4 a side-view boss with a room wakes when the player enters it. The versions do not touch a stored game. The bot changes can move how it plays one, and no stored verdict or code moved. The result is not kept as a baseline.
+
+## Round F, proving, second batch (`f-proving2-85d7577.tsv`; against the stream's own run on `e6fff53`): 62 lines, 38 unchanged, 16 changed, 1 broken, 7 new
+
+The change: issues #334, #335, #54, #346, #329, #330, #332, #341, #39, #138, #40, #72, #48 and four more rules of simulation version 4 (`SIM_ALTAR_AGAIN`, `SIM_ACTIVATE_FRESH`, `SIM_SWITCH_STAYS`, `SIM_DEFEAT_LEFT`). The earlier run did not yet hold the work of the other two streams, so the one broken line comes from there.
+
+| Lines | Before | After | Why |
+|---|---|---|---|
+| 13 lines of stored crime cities (`make_gta` 5, the neon courier city 2, the gang city, the harbour city, `cannery-row` 2, `ringside-couriers` 2) and `dry-gulch` | FAIL | FAIL, plus `open.law_foe` | The new check of #332: a story mission sends the player to beat a member of the law. A true finding in each; a known condition of a stored game (`STORED_SETTLES`), settled by an edit or a republish check. |
+| the frozen island, `make_minecraft` #3, `cannery-row` seed 735423814 | FAIL | FAIL, plus `open.ending_overridden` | The new check of #40: the finale names the ending although a choice decides it. Known condition, settled the same way. |
+| `museum-night`, seed 1025527966 | PASS | FAIL, `choice.option_no_end` | Not from this stream: the check of #306 (Promises), merged from the round's branch between the two runs. `reverify` settles it (`REGIONAL_STORED_SETTLES`) and the game passes. |
+| `engine-nine`, `palm-castaway` (new bundles) | | FAIL, `open.law_foe`, `open.ending_overridden` | The faults of #332 and #40 as stored. `reverify` of each bundle passes with no error left. |
+| `derelict-nine`, `rooftop-post`, `white-cell`, `savanna-lens`, `ramen-run` (new bundles) | | PASS | |
+
+No line that passed fails because of this stream's work. The open-world acceptance run passes 2 of 2 as stored and 2 of 2 with `GEN_ACCEPT_SIM=4`.
+
+## Round F, the three streams together (`f-merged-d675714.tsv`)
+
+| Against | Result |
+|---|---|
+| `m5-be9f3819.tsv`, the released version | 36 unchanged, 16 changed, 0 fixed, 0 broken, 10 new |
+| `f-proving2-85d7577.tsv` | 61 unchanged, 1 changed, 0 broken |
+
+- The 16 changed lines were FAIL before and are FAIL now. They gain `open.law_foe` or `open.ending_overridden`, the checks of #332 and #40, explained in the section above.
+- `a_neon_city_where_you_are_a_courier_who_climbs_r`, seed 24991, loses `playtest.open_mission_timeout`: the mission is finished now. That run depends on the clock of the machine, so it is not claimed as a fix.
+- After this run only the open-world bot's choice of a place for a station changed (`placeSpot`). The reference survival world was played again with it, by generator versions 1 and 3, with and without failed stages, on seeds 1 to 5: every story mission and the finale are done.
+## Round F, stream Promises, the later batches (`b6acb83`, against the same gate run on the Proving tip `85d7577`): 62 unchanged, 0 fixed, 0 broken, 0 missing
+
+The tree holds the Promises work since `61d9e82` (the stored settles, the ramen batch, the rooftop cases, things to read, request verbs, the safari fixes, the bounded compile passes) merged with the lead's branch and the Proving stream. No line of `f-promises-b6acb83.tsv` differs from the base run: the new checks are warnings or need a checklist line no stored game holds (`makes_item`, `text_per_item`, `has_animals`), and the compile rules act on a rebuild, not on a stored spec. An earlier run of this stream at `7e48c35` against its base `4a9df45` also had no changed line (56 unchanged).
+
+## Round F merged with the newer `main` (`aaee958`, `f-main-aaee958.tsv`)
+
+| Against | Result |
+|---|---|
+| `main-before.tsv` | 36 unchanged, 16 changed, 0 fixed, 0 broken, 10 new |
+| `f-merged-d675714.tsv` | 62 unchanged |
+
+The 16 changed lines are the ones explained in the two sections above.

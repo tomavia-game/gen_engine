@@ -1,0 +1,124 @@
+{
+ "job": "cul_jpn_bandit_spearman",
+ "group": "cul_jpn_foes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_jpn_bandit_spearman",
+   "kind": "enemy",
+   "name": "Bandit Spearman",
+   "tags": [
+    "bandit",
+    "spearman",
+    "enemy",
+    "japan",
+    "japanese",
+    "charger",
+    "chaser",
+    "red",
+    "black",
+    "grey",
+    "dark",
+    "man",
+    "old",
+    "simple"
+   ],
+   "desc": "An enemy, a man bandit of old Japan in simple grey plate armour over dark robes with a black cone hat, straw sandals and a long spear with a red tassel; suits the charger, chaser archetypes.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle",
+    "autumn_woods",
+    "mountain"
+   ],
+   "file": "enemy/enm_jpn_bandit_spearman.webp",
+   "w": 1704,
+   "h": 300,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 266,
+      "h": 300,
+      "px": 87,
+      "py": 300
+     }
+    ],
+    "walk": [
+     {
+      "x": 268,
+      "y": 8,
+      "w": 261,
+      "h": 292,
+      "px": 85,
+      "py": 292
+     },
+     {
+      "x": 531,
+      "y": 8,
+      "w": 250,
+      "h": 292,
+      "px": 79,
+      "py": 292
+     }
+    ],
+    "tell": [
+     {
+      "x": 783,
+      "y": 18,
+      "w": 268,
+      "h": 282,
+      "px": 89,
+      "py": 282
+     }
+    ],
+    "attack": [
+     {
+      "x": 1053,
+      "y": 34,
+      "w": 354,
+      "h": 266,
+      "px": 96,
+      "py": 266
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1409,
+      "y": 26,
+      "w": 295,
+      "h": 274,
+      "px": 106,
+      "py": 274
+     }
+    ]
+   },
+   "tiles": 1.4,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.839,
+   "colors": [
+    "#372518",
+    "#463b37",
+    "#675449",
+    "#f7c497",
+    "#8a7466"
+   ],
+   "roles": [
+    "humanoid",
+    "melee",
+    "charger",
+    "chaser",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_bandit_spearman#0",
+    "batch": "cul_jpn_foes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:03:51.504Z"
+}

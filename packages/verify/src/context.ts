@@ -68,6 +68,7 @@ export type TextFinder = (text: string) => TextHit[];
 export interface StaticOptions {
   textFinder?: TextFinder;
   maxStates?: number;
+  gifts?: boolean;
 }
 
 export class Ctx {

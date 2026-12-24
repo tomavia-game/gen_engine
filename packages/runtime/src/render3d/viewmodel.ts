@@ -34,6 +34,33 @@ const LONG = /rifle|shotgun|carbine|musket|sniper|launcher|cannon|repeater|cross
 const BOW = /\bbow\b|longbow|shortbow/i;
 const SLING = /sling|slingshot/i;
 
+type NounKind = Extract<HeldKind, "pistol" | "rifle" | "bow" | "throw" | "blade" | "club" | "pick" | "axe" | "shovel"> | "gun";
+const MELEE_NOUNS: readonly [NounKind, RegExp][] = [
+  ["pick", /^(pick|pickaxe|pickax|mattock)s?$/],
+  ["axe", /^(\w*axe|ax|hatchet|tomahawk)s?$/],
+  ["shovel", /^(shovel|spade)s?$/],
+  ["blade", /^(\w*sword|\w*blade|\w*knife|dagger|\w*spear|machete|sabre|saber|cutlass|rapier|scimitar|katana|cleaver|sickle|harpoon|lance|trident|pike)s?$/],
+  ["club", /^(\w*club|\w*hammer|mallet|maul|mace|bat|baton|cudgel|bludgeon|staff|stick|wrench|crowbar|oar|paddle|pipe|crook|torch)s?$/],
+];
+const RANGED_NOUNS: readonly [NounKind, RegExp][] = [
+  ["rifle", /^(\w*rifle|\w*shotgun|carbine|musket|sniper|launcher|cannon|repeater|crossbow|blunderbuss|minigun)s?$/],
+  ["bow", /^(bow|longbow|shortbow)s?$/],
+  ["throw", /^(sling|slingshot|stone|rock|pebble)s?$/],
+  ["pistol", /^(pistol|revolver|handgun)s?$/],
+  ["gun", /^\w*gun$/],
+];
+
+export function nounKind(name: string, ranged: boolean): NounKind | null {
+  const words = name.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  const cut = words.findIndex((w, i) => i > 0 && (w === "of" || w === "with"));
+  const nouns = ranged ? [...RANGED_NOUNS, ...MELEE_NOUNS] : MELEE_NOUNS;
+  for (const w of (cut < 0 ? words : words.slice(0, cut)).reverse()) {
+    const hit = nouns.find(([, re]) => re.test(w));
+    if (hit) return hit[0];
+  }
+  return null;
+}
+
 export function heldKind(spec: GameSpec, state: SimState, lastTool: string | null): HeldKind {
   if (state.open?.vehicle) return SEAT_VIEW.on ? SEAT_HELD[seatView(state.open.vehicle.kind)] : "wheel";
   if (state.open?.needs?.fishing) return "rod";
@@ -41,11 +68,14 @@ export function heldKind(spec: GameSpec, state: SimState, lastTool: string | nul
   const id = ars ? ars.weapons[ars.current] : spec.player.primary;
   const w = spec.weapons.find((x) => x.id === id);
   const kind = w?.kind ?? "none";
-  const words = w ? `${w.id} ${w.name} ${w.look?.tags ?? ""}` : "";
-  if (/^ranged_|auto_shot/.test(kind)) return BOW.test(words) ? "bow" : SLING.test(words) ? "throw" : LONG.test(words) ? "rifle" : "pistol";
+  const look = w?.look?.tags ?? "";
+  const ranged = /^ranged_|auto_shot/.test(kind);
+  const noun = w ? nounKind(w.name, ranged) ?? nounKind(w.id, ranged) : null;
+  if (ranged) return noun && noun !== "gun" ? noun : (BOW.test(look) ? "bow" : SLING.test(look) ? "throw" : LONG.test(look) ? "rifle" : "pistol");
   if (kind === "thrown_bomb") return "bomb";
+  if (noun && noun !== "gun" && kind !== "none") return noun;
   if (kind === "melee_thrust" || kind === "boomerang") return "blade";
-  const bare = !w || kind === "none" || /fist|punch|hand|unarmed/i.test(`${w.id} ${w.name}`);
+  const bare = !w || kind === "none" || /fist|punch|hand|knuckle|unarmed/i.test(`${w.id} ${w.name}`);
   if (bare) {
     const inv = state.player.inventory;
     const tools = spec.items.filter((i) => i.kind === "tool" && (inv[i.id] ?? 0) > 0 && i.ref !== "rod");
@@ -53,7 +83,8 @@ export function heldKind(spec: GameSpec, state: SimState, lastTool: string | nul
     if (want === "pick" || want === "axe" || want === "shovel") return want;
     return "fists";
   }
-  return /sword|blade|knife|dagger|spear|machete|sabre|saber|cutlass|rapier/i.test(words) ? "blade" : "club";
+  if (/\b(axe|hatchet|tomahawk)\b/i.test(look)) return "axe";
+  return /sword|blade|knife|dagger|spear|machete|sabre|saber|cutlass|rapier/i.test(look) ? "blade" : "club";
 }
 
 export function twoHanded(k: HeldKind): boolean {
@@ -402,8 +433,8 @@ export class ViewModel {
             h.add(this.part(new THREE.CylinderGeometry(0.004, 0.022, 0.2, 5).rotateZ(-Math.PI / 2).translate(-0.1, 0.52, 0), this.metal));
             h.add(this.part(box(0.05, 0.05, 0.05, 0, 0.52, 0), this.metal));
           } else if (kind === "axe") {
-            h.add(this.part(box(0.03, 0.16, 0.14, 0, 0.47, 0.065), this.metal));
-            h.add(this.part(box(0.012, 0.19, 0.03, 0, 0.47, 0.14), this.metal));
+            h.add(this.part(box(0.06, 0.09, 0.05, 0.01, 0.48, 0), this.metal));
+            h.add(this.part(new THREE.CylinderGeometry(0.17, 0.05, 0.15, 4, 1).rotateY(Math.PI / 4).scale(1, 1, 0.12).rotateZ(Math.PI / 2).translate(-0.09, 0.48, 0), this.metal));
           } else if (kind === "shovel") {
             h.add(this.part(box(0.16, 0.2, 0.014, 0, 0.66, 0), this.metal));
             h.add(this.part(box(0.1, 0.02, 0.03, 0, 0.54, 0), this.metal));

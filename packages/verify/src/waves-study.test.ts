@@ -45,6 +45,26 @@ describe("item.wave_and_chest (#109)", () => {
   });
 });
 
+describe("item.wave_and_chest for a reward a wave puts down (#330)", () => {
+  const heartGuard = (): GameSpec => {
+    const file = path.join(__dirname, "../../../docs/study/2026-12-23/bundles/white-cell.json");
+    return parseSpec((JSON.parse(readFileSync(file, "utf8")) as { spec: unknown }).spec);
+  };
+  it("reports Heart Guard's Enzyme Ring, given by spawn_item at wave 5 and lying in a chest", () => {
+    const s = heartGuard();
+    const at = s.regions[0]!.beats.findIndex((b) => b.beat === "treasure" && b.ref === "enzyme_ring");
+    expect(codes(s, "item.wave_and_chest")).toEqual([`regions[0].beats[${at}]`]);
+  });
+  it("counts the chest a wave reveals as the wave's reward, and never a heal a wave drops", () => {
+    const s = heartGuard();
+    s.rules.find((r) => r.id === "ring_reward")!.do = [{ do: "reveal", ref: "ring_chest", n: 0, at: "", text: "" }];
+    expect(codes(s, "item.wave_and_chest")).toHaveLength(1);
+    s.rules.find((r) => r.id === "ring_reward")!.do = [{ do: "spawn_item", ref: "oxygen_bubble", n: 1, at: "", text: "" }];
+    s.regions[0]!.beats.push({ beat: "treasure", ref: "oxygen_bubble" });
+    expect(codes(s, "item.wave_and_chest")).toEqual([]);
+  });
+});
+
 describe("quest.unguarded (#69)", () => {
   it("warns on Straw Sentinel: guard the Lantern Pumpkins, three pylons, no defend stage", () => {
     expect(codes(pumpkinWatch(), "quest.unguarded")).toEqual(["objects[0]"]);

@@ -1,0 +1,966 @@
+{
+  "id": "bpzz55t6xshpycvn",
+  "status": "done",
+  "prompt": "A cosy cooking game with no fighting. I run a tiny ramen stall in a harbour town. Each day I gather noodles, eggs, seaweed and fresh fish from the market, the farm and the pier, cook the bowls people ask for, earn coins to buy a better pot and stove, and at last cook for the food critic at the lantern festival.",
+  "summary": "A cosy harbour-town ramen stall where you gather ingredients, cook bowls for customers, upgrade your kitchen and finish by serving a critic at the lantern festival.",
+  "questions": [
+    {
+      "id": "view",
+      "text": "How should we look at your harbour town?",
+      "options": [
+        {
+          "id": "top",
+          "label": "Looking down from above",
+          "hint": "You walk freely through the town, market, farm and pier."
+        },
+        {
+          "id": "side",
+          "label": "Side-on, like a storybook",
+          "hint": "You walk along a line of scenes, with jumps between them."
+        }
+      ],
+      "default": "top",
+      "kind": "one",
+      "group": "World",
+      "help": "Side view means jumping across stages; top view means roaming in every direction."
+    },
+    {
+      "id": "genre",
+      "text": "What kind of game should it be?",
+      "options": [
+        {
+          "id": "cozy_exploration",
+          "label": "Cosy wander",
+          "hint": "No pressure: explore, help people and find little treasures."
+        },
+        {
+          "id": "action_platformer",
+          "label": "Run, jump and fight",
+          "hint": "Bright stages, satisfying jumps and a boss at the top."
+        },
+        {
+          "id": "precision_platformer",
+          "label": "Tricky jumping challenge",
+          "hint": "Tight, tough jumps with instant retries and a summit to reach."
+        },
+        {
+          "id": "metroidvania_lite",
+          "label": "Explore a connected world",
+          "hint": "Find new powers that open paths you saw earlier."
+        }
+      ],
+      "default": "cozy_exploration",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses."
+    },
+    {
+      "id": "structure",
+      "text": "How should the world be laid out?",
+      "options": [
+        {
+          "id": "stages",
+          "label": "A journey of stages",
+          "hint": "One place after another, each with its own look and challenge."
+        },
+        {
+          "id": "connected",
+          "label": "One connected world",
+          "hint": "Places link together and new powers open old paths."
+        },
+        {
+          "id": "town_and_dungeons",
+          "label": "A town and dungeons",
+          "hint": "A home base with people to meet, and dangerous places nearby."
+        },
+        {
+          "id": "runs",
+          "label": "Short runs",
+          "hint": "A fresh run every time through chains of rooms."
+        },
+        {
+          "id": "arena",
+          "label": "One big arena",
+          "hint": "Hold out in one place as things get wilder."
+        },
+        {
+          "id": "bosses",
+          "label": "Just the bosses",
+          "hint": "Skip the walking: fight one big boss after another."
+        },
+        {
+          "id": "open_world",
+          "label": "A big open world",
+          "hint": "One seamless world to roam, with missions to take and a final goal."
+        }
+      ],
+      "default": "town_and_dungeons",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides how the places connect and how many there are.",
+      "advanced": true
+    },
+    {
+      "id": "camera",
+      "text": "How should the camera follow you?",
+      "options": [
+        {
+          "id": "overhead",
+          "label": "From above",
+          "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+        },
+        {
+          "id": "chase",
+          "label": "Behind your shoulder",
+          "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+        },
+        {
+          "id": "first",
+          "label": "Through your eyes",
+          "hint": "First person: look around with the mouse or right stick and aim where you look."
+        }
+      ],
+      "default": "chase",
+      "kind": "one",
+      "group": "World",
+      "help": "The camera the game starts in. Only used if you pick an open world.",
+      "advanced": true
+    },
+    {
+      "id": "size",
+      "text": "How big should the world be?",
+      "options": [
+        {
+          "id": "S",
+          "label": "Compact",
+          "hint": "A few close districts, quick to cross on foot."
+        },
+        {
+          "id": "M",
+          "label": "Roomy",
+          "hint": "Districts worth a ride between them."
+        },
+        {
+          "id": "L",
+          "label": "Sprawling",
+          "hint": "A big map with long rides and more to find off the road."
+        }
+      ],
+      "default": "M",
+      "kind": "one",
+      "group": "World",
+      "help": "How big the world is and how far apart its districts are. Only used if you pick an open world.",
+      "advanced": true
+    },
+    {
+      "id": "progression",
+      "text": "How should your hero grow stronger?",
+      "options": [
+        {
+          "id": "abilities",
+          "label": "New moves",
+          "hint": "Find boots, wings or tools that let you go new places."
+        },
+        {
+          "id": "gear",
+          "label": "Gear and a shop",
+          "hint": "Earn coins, buy better gear and supplies."
+        },
+        {
+          "id": "level_ups",
+          "label": "Level-up choices",
+          "hint": "Pick one of three power-ups whenever you level up."
+        },
+        {
+          "id": "collection",
+          "label": "Collect them all",
+          "hint": "Find hidden treasures that open the way forward."
+        },
+        {
+          "id": "story",
+          "label": "Through the story",
+          "hint": "You grow by helping people and making choices."
+        }
+      ],
+      "default": "gear",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+      "advanced": true
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About five to eight minutes: a coffee-break adventure."
+        },
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About ten to fifteen minutes with a proper ending."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "Twenty to thirty minutes with more places and secrets."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests.",
+      "advanced": true
+    },
+    {
+      "id": "difficulty",
+      "text": "How challenging should it be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed",
+          "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Balanced",
+          "hint": "For someone who plays now and then. A fair challenge most players finish."
+        },
+        {
+          "id": "tough",
+          "label": "Tough",
+          "hint": "For practised players. Hard fights and tricky jumps."
+        }
+      ],
+      "default": "relaxed",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+    },
+    {
+      "id": "narrative",
+      "text": "How much story should surround your ramen stall?",
+      "options": [
+        {
+          "id": "light",
+          "label": "Just the cooking",
+          "hint": "A line or two to set the scene, then straight to cooking."
+        },
+        {
+          "id": "some",
+          "label": "A little story",
+          "hint": "A few regulars and a goal that builds to the critic's visit."
+        },
+        {
+          "id": "rich",
+          "label": "Lots of regulars and tales",
+          "hint": "Memorable customers, side requests and a choice that changes the ending."
+        }
+      ],
+      "default": "some",
+      "kind": "one",
+      "group": "Story",
+      "help": "Decides how many characters, conversations and side quests there are."
+    },
+    {
+      "id": "tone",
+      "text": "What should it feel like?",
+      "options": [
+        {
+          "id": "heroic",
+          "label": "Bright and heroic",
+          "hint": "Sunny skies, brave music and a big adventure."
+        },
+        {
+          "id": "cozy",
+          "label": "Warm and cosy",
+          "hint": "Soft colours, gentle music and friendly faces."
+        },
+        {
+          "id": "playful",
+          "label": "Silly and playful",
+          "hint": "Bouncy music, bold colours and things that make you smile."
+        },
+        {
+          "id": "mysterious",
+          "label": "Mysterious",
+          "hint": "Fog, ruins and quiet places that hide secrets."
+        },
+        {
+          "id": "spooky",
+          "label": "Spooky",
+          "hint": "Lanterns in the dark, creaking crypts and things that go bump."
+        },
+        {
+          "id": "intense",
+          "label": "Tense and intense",
+          "hint": "Danger everywhere, pounding music and fights that test you."
+        },
+        {
+          "id": "bittersweet",
+          "label": "Bittersweet",
+          "hint": "A quiet, wistful journey with a hopeful ending."
+        },
+        {
+          "id": "retro_scifi",
+          "label": "Neon sci-fi",
+          "hint": "Glowing cities, space stations and synth music."
+        }
+      ],
+      "default": "cozy",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing.",
+      "advanced": true
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    },
+    {
+      "id": "features",
+      "text": "Which extra systems should the world have?",
+      "options": [
+        {
+          "id": "interiors",
+          "label": "Buildings to search",
+          "hint": "Ordinary buildings can be entered and searched for loot."
+        },
+        {
+          "id": "rooftops",
+          "label": "Rooftops to climb",
+          "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+        },
+        {
+          "id": "secrets",
+          "label": "Hidden stashes",
+          "hint": "Hidden stashes and collectibles reward exploring off the roads."
+        },
+        {
+          "id": "bystanders",
+          "label": "People who talk back",
+          "hint": "People in the street can be spoken to and react to what the player does."
+        },
+        {
+          "id": "street_events",
+          "label": "Things that happen without a mission",
+          "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+        },
+        {
+          "id": "companions",
+          "label": "Allies who follow you",
+          "hint": "Allies who follow the player and fight beside them."
+        },
+        {
+          "id": "stealth",
+          "label": "Sneaking",
+          "hint": "Sneak past guards, tail targets and stay out of sight."
+        },
+        {
+          "id": "side_jobs",
+          "label": "Side jobs for cash",
+          "hint": "Repeatable paid work: fares, deliveries, bounties."
+        },
+        {
+          "id": "property",
+          "label": "Property to buy",
+          "hint": "Buy places that become safehouses and pay income."
+        },
+        {
+          "id": "hunger",
+          "label": "Hunger and cooking",
+          "hint": "Hunger and food: hunt, cook and eat to stay strong."
+        },
+        {
+          "id": "farming",
+          "label": "Farming",
+          "hint": "Plant seeds and harvest crops."
+        },
+        {
+          "id": "animals",
+          "label": "Animals to hunt and tame",
+          "hint": "Wild animals to hunt and tame, pets and steeds."
+        },
+        {
+          "id": "fishing",
+          "label": "Fishing",
+          "hint": "Catch fish with a rod."
+        }
+      ],
+      "default": "interiors,secrets,bystanders,companions,animals",
+      "kind": "many",
+      "max": 13,
+      "group": "Systems",
+      "help": "Optional systems for the open world. Anything left unticked is left out. Only used if you pick an open world.",
+      "advanced": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3328
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 38891
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 17893
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 16944
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 44460
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 17682
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 16974
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 33793
+    }
+  ],
+  "pct": 100,
+  "reveal": {
+    "title": "Lantern Broth",
+    "tagline": "Gather ingredients around Kettle Harbour, cook ramen and win over the critic at the festival.",
+    "cast": [
+      "Suki",
+      "Grandpa Taro",
+      "Mabel",
+      "Farmer Juno",
+      "Captain Wren",
+      "Madame Saffron"
+    ],
+    "regions": [
+      "Kettle Harbour",
+      "Clover Farm",
+      "Gull Pier",
+      "Tide Caves",
+      "Lantern Square"
+    ],
+    "notes": [
+      "Every bowl you serve lights a lantern on Harbour Road",
+      "Find 5 Lantern Charms to open the festival square",
+      "Bring a Paper Lantern into the dark Tide Caves"
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/iipb5bdgcp8g4t6h/a/cbec6fd05d-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 1.2369,
+    "tokensIn": 283687,
+    "tokensOut": 24668,
+    "images": 8
+  },
+  "createdAt": 1798070649851,
+  "updatedAt": 1798070795892,
+  "answers": {
+    "view": "top",
+    "genre": "cozy_exploration",
+    "structure": "town_and_dungeons",
+    "camera": "chase",
+    "size": "M",
+    "progression": "gear",
+    "length": "standard",
+    "difficulty": "relaxed",
+    "narrative": "some",
+    "tone": "cozy",
+    "notes": "",
+    "features": "interiors,secrets,bystanders,companions,animals"
+  },
+  "review": true,
+  "gameId": "iipb5bdgcp8g4t6h",
+  "plan": {
+    "title": "Lantern Broth",
+    "pitch": "Gather ingredients around Kettle Harbour, cook ramen and win over the critic at the festival. You are the beloved cook of a tiny ramen stall that the whole harbour town gathers around.",
+    "loop": "Take a bowl order, wander to the farm or pier to gather its ingredients and hidden charms, then serve it for coins and a lit lantern.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Kettle Harbour",
+        "about": "Learn to take orders, buy noodles and serve your first bowl at the stall."
+      },
+      {
+        "name": "Clover Farm",
+        "about": "Search barns and hay for eggs while dodging grumpy goats; push blocks to open the hen yard."
+      },
+      {
+        "name": "Gull Pier",
+        "about": "Swim to kelp beds and slip past swooping gulls and pinching crabs."
+      },
+      {
+        "name": "Tide Caves",
+        "about": "Carry your lantern through dark tunnels, time tide jets and switch puzzles to catch the Silver Fish."
+      },
+      {
+        "name": "Lantern Square",
+        "about": "Carry the festival bowl through firework jets and crowds to Madame Saffron's table."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Suki",
+        "role": "You",
+        "about": "A young cook who took over her grandfather's tiny ramen stall by the sea."
+      },
+      {
+        "name": "Grandpa Taro",
+        "role": "mentor",
+        "about": "Retired cook who teaches you each recipe; secretly he once cooked for Madame Saffron and lost."
+      },
+      {
+        "name": "Mabel",
+        "role": "shopkeeper",
+        "about": "Chatty market seller of noodles, the Big Basket and the Iron Stove; she hums while she haggles."
+      },
+      {
+        "name": "Farmer Juno",
+        "role": "quest giver",
+        "about": "Asks you to find her 3 lost Farm Eggs in the hay; she gives you the Paper Lantern."
+      },
+      {
+        "name": "Captain Wren",
+        "role": "quest giver",
+        "about": "Old sailor who lends the Swim Ring and warns of swooping Gull Pests on the pier."
+      },
+      {
+        "name": "Madame Saffron",
+        "role": "mystery",
+        "about": "The famous food critic; she secretly came back to taste Taro's recipe one last time."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Grandpa Taro hands you the stall: Madame Saffron judges the Lantern Festival tonight."
+      },
+      {
+        "title": "Part 2",
+        "about": "Serve noodle and egg bowls; the first lanterns light along Harbour Road."
+      },
+      {
+        "title": "Part 3",
+        "about": "Captain Wren lends the Swim Ring; you gather Sea Kelp at Gull Pier."
+      },
+      {
+        "title": "Part 4",
+        "about": "Catch the Silver Fish in the Tide Caves and buy the Iron Stove."
+      },
+      {
+        "title": "Part 5",
+        "about": "Carry Taro's recipe bowl through Lantern Square to Madame Saffron."
+      }
+    ],
+    "systems": [],
+    "minutes": 15
+  },
+  "planRound": 0,
+  "changes": [
+    "\"Tide Caves\" was made simpler to make the game playable: it is easier to get through.",
+    "You asked for no fighting: the Grumpy Goat and three other creatures that could hurt you were taken out.",
+    "The game is shorter than asked: about 3 minutes for a first play, against the 15 minutes you chose."
+  ],
+  "visuals": {
+    "reachable": 32,
+    "matched": 23,
+    "derived": 9,
+    "generated": 0,
+    "missing": 0,
+    "items": [
+      {
+        "state": "player.hurt",
+        "subject": "player",
+        "how": "matched",
+        "slot": "player",
+        "name": "Suki"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "grumpy_goat",
+        "how": "derived",
+        "name": "Grumpy Goat"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "gull_pest",
+        "how": "matched",
+        "slot": "enemy:gull_pest",
+        "name": "Gull Pest"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "pinch_crab",
+        "how": "matched",
+        "slot": "enemy:pinch_crab",
+        "name": "Pinch Crab"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "puddle_frog",
+        "how": "derived",
+        "name": "Puddle Frog"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "grumpy_goat",
+        "how": "derived",
+        "name": "Grumpy Goat"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "gull_pest",
+        "how": "derived",
+        "name": "Gull Pest"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "pinch_crab",
+        "how": "derived",
+        "name": "Pinch Crab"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "puddle_frog",
+        "how": "derived",
+        "name": "Puddle Frog"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "grumpy_goat",
+        "how": "derived",
+        "name": "Grumpy Goat"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "gull_pest",
+        "how": "matched",
+        "slot": "enemy:gull_pest",
+        "name": "Gull Pest"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "puddle_frog",
+        "how": "derived",
+        "name": "Puddle Frog"
+      },
+      {
+        "state": "player.dead",
+        "subject": "player",
+        "how": "derived",
+        "name": "Suki"
+      },
+      {
+        "state": "object.closed",
+        "subject": "cave_charm_chest",
+        "how": "matched",
+        "slot": "object:cave_charm_chest",
+        "name": "Glow Pool Chest"
+      },
+      {
+        "state": "object.closed",
+        "subject": "harbour_charm_chest",
+        "how": "matched",
+        "slot": "object:harbour_charm_chest",
+        "name": "Harbour Charm Chest"
+      },
+      {
+        "state": "object.closed",
+        "subject": "harbour_noodle_crate",
+        "how": "matched",
+        "slot": "object:harbour_noodle_crate",
+        "name": "Noodle Crate"
+      },
+      {
+        "state": "object.closed",
+        "subject": "hen_egg_chest",
+        "how": "matched",
+        "slot": "object:hen_egg_chest",
+        "name": "Hen Yard Basket"
+      },
+      {
+        "state": "object.closed",
+        "subject": "pier_charm_chest",
+        "how": "matched",
+        "slot": "object:pier_charm_chest",
+        "name": "Boat Charm Chest"
+      },
+      {
+        "state": "object.closed",
+        "subject": "square_gate",
+        "how": "matched",
+        "slot": "object:square_gate",
+        "name": "Lantern Square Gate"
+      },
+      {
+        "state": "object.on",
+        "subject": "lantern_one",
+        "how": "matched",
+        "slot": "object:lantern_one",
+        "name": "First Festival Lantern"
+      },
+      {
+        "state": "object.on",
+        "subject": "lantern_three",
+        "how": "matched",
+        "slot": "object:lantern_three",
+        "name": "Third Festival Lantern"
+      },
+      {
+        "state": "object.on",
+        "subject": "lantern_two",
+        "how": "matched",
+        "slot": "object:lantern_two",
+        "name": "Second Festival Lantern"
+      },
+      {
+        "state": "object.on",
+        "subject": "ramen_stall_checkpoint",
+        "how": "matched",
+        "slot": "object:ramen_stall_checkpoint",
+        "name": "Ramen Stall Counter"
+      },
+      {
+        "state": "object.open",
+        "subject": "cave_charm_chest",
+        "how": "matched",
+        "slot": "object:cave_charm_chest",
+        "name": "Glow Pool Chest"
+      },
+      {
+        "state": "object.open",
+        "subject": "harbour_charm_chest",
+        "how": "matched",
+        "slot": "object:harbour_charm_chest",
+        "name": "Harbour Charm Chest"
+      },
+      {
+        "state": "object.open",
+        "subject": "harbour_noodle_crate",
+        "how": "matched",
+        "slot": "object:harbour_noodle_crate",
+        "name": "Noodle Crate"
+      },
+      {
+        "state": "object.open",
+        "subject": "hen_egg_chest",
+        "how": "matched",
+        "slot": "object:hen_egg_chest",
+        "name": "Hen Yard Basket"
+      },
+      {
+        "state": "object.open",
+        "subject": "pier_charm_chest",
+        "how": "matched",
+        "slot": "object:pier_charm_chest",
+        "name": "Boat Charm Chest"
+      },
+      {
+        "state": "object.open",
+        "subject": "square_gate",
+        "how": "matched",
+        "slot": "object:square_gate",
+        "name": "Lantern Square Gate"
+      },
+      {
+        "state": "object.off",
+        "subject": "lantern_one",
+        "how": "matched",
+        "slot": "object:lantern_one",
+        "name": "First Festival Lantern"
+      },
+      {
+        "state": "object.off",
+        "subject": "lantern_three",
+        "how": "matched",
+        "slot": "object:lantern_three",
+        "name": "Third Festival Lantern"
+      },
+      {
+        "state": "object.off",
+        "subject": "lantern_two",
+        "how": "matched",
+        "slot": "object:lantern_two",
+        "name": "Second Festival Lantern"
+      }
+    ],
+    "ms": 2.48,
+    "base": {
+      "matched": 11,
+      "poor": 2,
+      "wrong_kind": 4,
+      "generated": 4,
+      "reused": 0,
+      "none": 0,
+      "items": [
+        {
+          "slot": "enemy:pinch_crab",
+          "how": "wrong_kind",
+          "look": "small orange crab, big round claws, stubby legs, shiny shell",
+          "asset": "enm_barnacle_crab",
+          "why": "a fantasy figure in a modern setting; rejected by the judge of kind: a fish drawn by Shrimp (a shrimp)",
+          "outcome": "rejected",
+          "name": "Pinch Crab"
+        },
+        {
+          "slot": "npc:mabel",
+          "how": "wrong_kind",
+          "look": "round cheerful woman, green headscarf, striped apron, market stall with baskets of noodles shopkeeper",
+          "asset": "chr_fb_market_woman",
+          "why": "a fantasy figure in a modern setting; rejected by the judge of kind: the picture shows several things where the slot is one figure",
+          "outcome": "rejected",
+          "name": "Mabel"
+        },
+        {
+          "slot": "item:sea_kelp",
+          "how": "poor",
+          "look": "Sea Kelp long dark green kelp ribbon, wet, glossy",
+          "asset": "itm_pearl_necklace",
+          "why": "the game's image allowance (8) went to slots ranked above it",
+          "outcome": "allowance",
+          "name": "Sea Kelp"
+        },
+        {
+          "slot": "npc:grandpa_taro",
+          "how": "wrong_kind",
+          "look": "elderly man, white topknot, blue apron, wooden cane, warm squint, rolled sleeves mentor",
+          "asset": "npc_old_ranger",
+          "why": "a fantasy figure in a modern setting; the game's image allowance (8) went to slots ranked above it",
+          "outcome": "allowance",
+          "name": "Grandpa Taro"
+        },
+        {
+          "slot": "npc:madame_saffron",
+          "how": "wrong_kind",
+          "look": "elegant older woman, plum kimono coat, silver hair bun, folding fan, small notebook mystery",
+          "asset": "chr_fb_elder_colonist",
+          "why": "a space or alien figure in a game with no space in it; the game's image allowance (8) went to slots ranked above it",
+          "outcome": "allowance",
+          "name": "Madame Saffron"
+        },
+        {
+          "slot": "item:big_basket",
+          "how": "poor",
+          "look": "Big Basket large woven wicker basket with two handles, straw colour",
+          "asset": "itm_conch_shell",
+          "why": "the game's image allowance (8) went to slots ranked above it",
+          "outcome": "allowance",
+          "name": "Big Basket"
+        }
+      ],
+      "judged": {
+        "passed": 4,
+        "notJudged": 0,
+        "rejected": 2
+      },
+      "made": [
+        {
+          "slot": "enemy:grumpy_goat",
+          "how": "generated",
+          "look": "small round goat, cream fur, brown curved horns, grumpy frown, red collar",
+          "asset": "gen:enemy:grumpy_goat",
+          "name": "Grumpy Goat",
+          "checked": true
+        },
+        {
+          "slot": "npc:captain_wren",
+          "how": "generated",
+          "look": "old sailor, white beard, yellow raincoat, captain's cap, brass spyglass quest giver",
+          "asset": "gen:npc:captain_wren",
+          "name": "Captain Wren",
+          "checked": true
+        },
+        {
+          "slot": "npc:farmer_juno",
+          "how": "generated",
+          "look": "tall tanned woman, straw hat, overalls, hay in hair, pitchfork over shoulder quest giver",
+          "asset": "gen:npc:farmer_juno",
+          "name": "Farmer Juno",
+          "checked": true
+        },
+        {
+          "slot": "enemy:puddle_frog",
+          "how": "generated",
+          "look": "small teal frog, glowing yellow spots, wet shiny skin, big eyes",
+          "asset": "gen:enemy:puddle_frog",
+          "name": "Puddle Frog",
+          "checked": true
+        }
+      ]
+    },
+    "stateImages": [
+      {
+        "state": "enemy.hurt",
+        "subject": "grumpy_goat",
+        "slot": "enemy:grumpy_goat",
+        "how": "off"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "puddle_frog",
+        "slot": "enemy:puddle_frog",
+        "how": "off"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "grumpy_goat",
+        "slot": "enemy:grumpy_goat",
+        "how": "off"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "puddle_frog",
+        "slot": "enemy:puddle_frog",
+        "how": "off"
+      }
+    ],
+    "needsNewArt": 10,
+    "madeNewArt": 4
+  },
+  "visualCheck": {
+    "ran": true
+  },
+  "playtest": {
+    "difficulty": "relaxed",
+    "line": "Playtested for a relaxed game: our test player (beginner skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, finished in about 5 minutes."
+  }
+}

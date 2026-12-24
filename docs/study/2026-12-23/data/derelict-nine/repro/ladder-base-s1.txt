@@ -1,0 +1,56 @@
+
+### base-s1.json (side, side_hub side_hub side_vertical side_hub side_arena, seed 1, stored ok undefined)
+  ladder: last_resort in 120.0 s, 19 full runs, steps [trim > open_here > layouts > ease > softer > bare > open], regions 5/5, ok true
+    first: 7.9s, playtests softlock, fail: playtest.softlock Playtest (seed 1) made no progress at region docking_ring at x 11.6, y 13.0 while working on "main stage 2: Defeat the Root Warden in Hydro 
+    seed+1: 5.9s, playtests softlock, fail: playtest.unreachable Playtest (seed 7920): from region docking_ring at x 10.8, y 39.0 the bot cannot reach the next goal of "main stage 2: Defeat the Root Warden | inject.boss_phase Started at phase 1, the fight with the_bloom was not won within 120s (time; boss at 24% health, phase 3) even with the player invulnerable. | inject.gate_leaks The key gate (red_card) door med_lab_door_o6 in med_lab let the player through without red_card.
+    simplify:docking_ring+counts+bosses:the_bloom: 5.3s, playtests softlock, fail: world.count_short Quest logs stage 1 ("Find 8 Crew Logs") needs 6 × crew_log; the built world places 11 (docking_ring 2, hydro_bay 4, cargo_shaft 2, med_lab 3 | playtest.softlock Playtest (seed 7920) made no progress at region docking_ring at x 157.0, y 28.0 while working on "main stage 2: Defeat the Root Warden in Hy | inject.gate_leaks The key gate (red_card) door med_lab_door_o6 in med_lab let the player through without red_card.
+    simplify:docking_ring,med_lab: 4.2s, playtests softlock, fail: world.count_short Quest logs stage 1 ("Find 8 Crew Logs") needs 6 × crew_log; the built world places 10 (docking_ring 2, hydro_bay 4, cargo_shaft 2, med_lab 2 | playtest.softlock Playtest (seed 7920) made no progress at region docking_ring at x 157.0, y 28.0 while working on "main stage 2: Defeat the Root Warden in Hy | inject.quest_stage From the situation where it begins, stage 2 of main ("Defeat the Root Warden in Hydro Bay") did not complete: cannot reach docking_ring 212.
+    seed+2: 5.5s, playtests softlock, fail: world.count_short Quest logs stage 1 ("Find 8 Crew Logs") needs 6 × crew_log; the built world places 10 (docking_ring 2, hydro_bay 4, cargo_shaft 2, med_lab 2 | playtest.unreachable Playtest (seed 23758): from region docking_ring at x 121.2, y 22.0 the bot cannot reach the next goal of "main stage 2: Defeat the Root Ward | inject.boss_phase Started at phase 1, the fight with the_bloom was not won within 120s (time; boss at 88% health, phase 1) even with the player invulnerable.
+    seed+3+bosses:the_bloom+summons:the_bloom: 4.9s, playtests softlock, fail: world.count_short Quest logs stage 1 ("Find 8 Crew Logs") needs 6 × crew_log; the built world places 9 (docking_ring 2, hydro_bay 3, cargo_shaft 2, med_lab 2) | playtest.unreachable Playtest (seed 47515): from region docking_ring at x 114.3, y 32.0 the bot cannot reach the next goal of "main stage 2: Defeat the Root Ward | inject.quest_stage From the situation where it begins, stage 2 of main ("Defeat the Root Warden in Hydro Bay") did not complete: cannot reach docking_ring 173.
+    trim: 4.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 47515): from region docking_ring at x 114.3, y 32.0 the bot cannot reach the next goal of "main stage 2: Defeat the Root Ward | inject.quest_stage From the situation where it begins, stage 2 of main ("Defeat the Root Warden in Hydro Bay") did not complete: cannot reach docking_ring 173.
+    trim, seed 134624: 5.5s, playtests softlock, fail: playtest.softlock Playtest (seed 134624) made no progress at region docking_ring at x 125.6, y 26.0 while working on "main stage 2: Defeat the Root Warden in  | inject.quest_stage From the situation where it begins, stage 2 of main ("Defeat the Root Warden in Hydro Bay") did not complete: time; the player ended at regi
+    open_here: 8.1s, playtests softlock, fail: playtest.unreachable Playtest (seed 47515): from region med_lab at x 8.7, y 26.0 the bot cannot reach the next goal of "main stage 6: Find the Grav Boots in Med 
+    open_here, seed 134624: 6.9s, playtests softlock, fail: playtest.unreachable Playtest (seed 134624): from region med_lab at x 25.3, y 25.0 the bot cannot reach the next goal of "main stage 7: Defeat the Bloom: defeat  | inject.boss_phase Started at phase 1, the fight with the_bloom was not won within 120s (time; boss at 7% health, phase 3) even with the player invulnerable.
+    layouts: 3.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 47515): from region med_lab at x 49.7, y 28.0 the bot cannot reach the next goal of "main stage 7: Defeat the Bloom: defeat 1
+    layouts, seed 134624: 5.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 134624): from region med_lab at x 20.9, y 25.0 the bot cannot reach the next goal of "main stage 7: Defeat the Bloom: defeat  | inject.boss_phase Started at phase 1, the fight with the_bloom was not won within 120s (time; boss at 5% health, phase 3) even with the player invulnerable.
+    ease: 2.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 47515): from region med_lab at x 51.7, y 28.0 the bot cannot reach the next goal of "main stage 7: Defeat the Bloom: defeat 1
+    ease, seed 134624: 4.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 134624): from region med_lab at x 25.3, y 25.0 the bot cannot reach the next goal of "main stage 7: Defeat the Bloom: defeat 
+    softer: 2.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 47515): from region med_lab at x 51.7, y 28.0 the bot cannot reach the next goal of "main stage 7: Defeat the Bloom: defeat 1
+    softer, seed 134624: 3.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 134624): from region med_lab at x 25.3, y 25.0 the bot cannot reach the next goal of "main stage 7: Defeat the Bloom: defeat 
+    bare: 5.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 47515): from region med_lab at x 17.4, y 24.0 the bot cannot reach the next goal of "main stage 6: Find the Grav Boots in Med
+    bare, seed 134624: 3.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 134624): from region med_lab at x 20.9, y 25.0 the bot cannot reach the next goal of "main stage 7: Defeat the Bloom: defeat 
+    open (no ability gate): 28s, playtests won/timeout/won, pass
+    note: simplified to make it playable: side quests cut: logs; 2 optional beats cut; 1 gates opened in docking_ring; 1 lock and puzzle beats cut in docking_ring; region docking_ring: size M; region hydro_bay: side_hub -> side_linear; region cargo_shaft: side_vertical -> side_linear; region docking_ring: dif
+    note: text: 5 names of removed things (Blue Access Card, Red Access Card, Blue Card Box, Red Card Box, Old Store Door); 0 lines naming them rewritten
+    note: text: 1 things the player cannot get any more (Hull Plate) are no longer promised
+    note: changed: Keys were cut because no lock needs them any more: Blue Access Card and Red Access Card.
+    note: changed: A quest was cut to make the game playable: "Find the Crew Logs".
+    note: changed: The wall jump no longer opens any way: every place it led to is open from the start.
+    note: changed: The ground pound no longer opens any way: every place it led to is open from the start.
+    note: changed: The way to "Cargo Shaft" no longer needs the wall jump: it was opened to make the game playable.
+    note: changed: The way to "Med Lab" no longer needs the Blue Access Card: it was opened to make the game playable.
+    note: changed: The way to "Reactor Core" no longer needs the Red Access Card: it was opened to make the game playable.
+    note: changed: "Docking Ring" was made simpler to make the game playable: it is now one straight run instead of paths that branch from a hub.
+    note: changed: "Hydro Bay" was made simpler to make the game playable: it lost its ambush.
+    note: changed: "Cargo Shaft" was made simpler to make the game playable: it lost its ambush.
+    note: changed: "Med Lab" was made simpler to make the game playable: it is now one straight run instead of paths that branch from a hub and is easier to get through.
+    note: changed: The boss "The Bloom" was made easier to make the game playable: its attacks are softer.
+    note: changed: "Root Warden" and "The Bloom" hit softer than written (about half less damage each hit): the playtest found them too hard for the difficulty you chose.
+    note: changed: "The Bloom" takes fewer hits to beat than written (about half less health): the playtest found it too hard for the difficulty you chose.
+    change: Keys were cut because no lock needs them any more: Blue Access Card and Red Access Card.
+    change: A quest was cut to make the game playable: "Find the Crew Logs".
+    change: The wall jump no longer opens any way: every place it led to is open from the start.
+    change: The ground pound no longer opens any way: every place it led to is open from the start.
+    change: The way to "Cargo Shaft" no longer needs the wall jump: it was opened to make the game playable.
+    change: The way to "Med Lab" no longer needs the Blue Access Card: it was opened to make the game playable.
+    change: The way to "Reactor Core" no longer needs the Red Access Card: it was opened to make the game playable.
+    change: "Docking Ring" was made simpler to make the game playable: it is now one straight run instead of paths that branch from a hub.
+    change: "Hydro Bay" was made simpler to make the game playable: it lost its ambush.
+    change: "Cargo Shaft" was made simpler to make the game playable: it lost its ambush.
+    change: "Med Lab" was made simpler to make the game playable: it is now one straight run instead of paths that branch from a hub and is easier to get through.
+    change: The boss "The Bloom" was made easier to make the game playable: its attacks are softer.
+    change: "Root Warden" and "The Bloom" hit softer than written (about half less damage each hit): the playtest found them too hard for the difficulty you chose.
+    change: "The Bloom" takes fewer hits to beat than written (about half less health): the playtest found it too hard for the difficulty you chose.
+
+== summary
+last_resort   120.0 s  kept regions yes  changes 14  unkept 0  fights 0  [trim > open_here > layouts > ease > softer > bare > open]  base-s1.json

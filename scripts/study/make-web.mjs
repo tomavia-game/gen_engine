@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { apiBase, checkpoint, pace } from "./site.mjs";
+import { apiBase, checkpoint, pace, watchBlockedFiles } from "./site.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -193,14 +193,20 @@ const finish = async (code) => {
   process.exit(code);
 };
 
-try {
-  await checkpoint(page, await page.goto(site + "/", { waitUntil: "domcontentloaded", timeout: 60_000 }));
-} catch (e) {
+const stopIfFilesBlocked = watchBlockedFiles(page);
+const stopAtCheckpoint = async (e) => {
   state.error = e.message;
   state.checkpoint = true;
   log(e.message);
   await snap("checkpoint");
   await finish(e.exit ?? 1);
+};
+try {
+  await checkpoint(page, await page.goto(site + "/", { waitUntil: "domcontentloaded", timeout: 60_000 }));
+  await page.waitForLoadState("load", { timeout: 60_000 });
+  stopIfFilesBlocked();
+} catch (e) {
+  await stopAtCheckpoint(e);
 }
 await page.locator("textarea").first().waitFor({ timeout: 30_000 });
 const fillKept = async (loc, value, counted) => {
@@ -218,7 +224,12 @@ const fillKept = async (loc, value, counted) => {
   }
   return false;
 };
-if (!(await fillKept(page.locator("textarea").first(), cfg.prompt, true))) log("warning: the prompt box did not keep the prompt");
+if (!(await fillKept(page.locator("textarea").first(), cfg.prompt, true))) {
+  try { stopIfFilesBlocked(); } catch (e) { await stopAtCheckpoint(e); }
+  log("the prompt box did not keep the prompt: the page never became interactive; stopping before a slot is spent");
+  await snap("home-dead");
+  await finish(1);
+}
 const code = page.locator('input[name="accessCode"]');
 if (await code.count()) {
   if (!accessCode) { log("the site asks for an access code: set STUDY_ACCESS_CODE; stopping before a slot is spent"); await finish(3); }

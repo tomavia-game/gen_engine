@@ -424,7 +424,7 @@ export const FEATURE_OPTIONS: Readonly<Record<OpenFeature, { label: string; fami
   property: { label: "Property to buy", families: ["city"] },
   hunger: { label: "Hunger and cooking", families: ["survival", "core"] },
   farming: { label: "Farming", families: ["survival"] },
-  animals: { label: "Animals to hunt and tame", families: ["survival", "core"] },
+  animals: { label: "Animals to hunt and tame", families: ["city", "survival", "core"] },
   fishing: { label: "Fishing", families: ["survival", "core"] },
 };
 
@@ -462,6 +462,8 @@ export function sheetFamily(choice: Partial<Record<AxisId, string>>, secondary =
   return openFamilyFor(choice.genre ?? "", secondary) || (choice.structure === "open_world" ? "core" : "");
 }
 
+const OPEN_GENRE_OF: Readonly<Record<OpenFamily, GenreId>> = { city: "city_sandbox", survival: "survival_sandbox", core: "open_adventure", both: "city_sandbox" };
+
 export const OPEN_LENGTH_MINUTES: Readonly<Record<string, [number, number]>> = { quick: [20, 30], standard: [30, 45], long: [45, 60] };
 
 const MINUTE_WORDS: Readonly<Record<number, string>> = { 20: "twenty", 30: "thirty", 45: "forty-five", 60: "sixty" };
@@ -491,6 +493,7 @@ export interface SheetInput {
   upFront?: readonly AxisId[];
   cameras?: readonly string[];
   features?: readonly string[];
+  animals?: boolean;
   offerOpen?: boolean;
 }
 
@@ -556,7 +559,8 @@ export function designSheet(input: SheetInput): SheetQuestion[] {
       .filter((o): o is AxisOption => !!o)
       .map((o) => ({ id: o.id, label: o.label, hint: (axis.id === "length" && family && openLengthHint(o.id)) || o.desc }));
     if (options.length < 2) continue;
-    const def = options.some((o) => o.id === choice[axis.id]) ? choice[axis.id] : options[0]!.id;
+    const kind = axis.id === "genre" && family ? OPEN_GENRE_OF[family] : "";
+    const def = [choice[axis.id], kind].find((id) => options.some((o) => o.id === id)) || options[0]!.id;
     out.push({ id: axis.id, kind: "one", ...SHEET_PLACE[axis.id], text: axis.question, options, default: def, advanced: !upFront.has(axis.id) });
   }
   const genreAsked = out.find((q) => q.id === "genre")?.options.some((o) => Object.hasOwn(OPEN_GENRES, o.id)) ?? false;
@@ -579,10 +583,12 @@ export function designSheet(input: SheetInput): SheetQuestion[] {
     });
     const feats = featuresFor(asFamily, input.features);
     if (feats.length) {
+      const on = defaultFeatures(family || "core", input.features);
+      if (input.animals && feats.includes("animals") && !on.includes("animals")) on.push("animals");
       out.push({
         id: "features", kind: "many", ...SHEET_PLACE.features, help: onlyOpen(SHEET_PLACE.features.help), text: SHEET_TEXT.features,
         options: feats.map((f) => ({ id: f, label: FEATURE_OPTIONS[f].label, hint: OPEN_FEATURES[f].desc })),
-        default: defaultFeatures(family || "core", input.features).join(","), max: feats.length, advanced: true,
+        default: on.join(","), max: feats.length, advanced: true,
       });
     }
   } else if (recipe && recipe.view !== "any") {

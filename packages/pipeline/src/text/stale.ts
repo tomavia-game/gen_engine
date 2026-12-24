@@ -1,10 +1,14 @@
 import { inPlace, splitSentences, wholeSentences, writtenTextStyle, type GameSpec, type Issue } from "@gen/spec";
-import { finalBoss } from "../stages/fixes";
-import { abilityPhrase, goneNames, hasSource, namesPhrase, obtainableAbilities, staleNameIssues, stepsGivenBy, unkeptNames, unkeptOpenings } from "@gen/verify";
+import { finalBoss } from "../stages/finalboss";
+import { READ_MIN, abilityPhrase, factLines, goneNames, hasSource, livingSpec, namesPhrase, obtainableAbilities, staleNameIssues, stepsGivenBy, unkeptNames, unkeptOpenings } from "@gen/verify";
 import { clip } from "../util/text";
+import { restoreFacts } from "./facts";
+import { dropReadings, isReading, readingLines, restoreReadings } from "./readings";
 import { getText, limits, setText } from "./keys";
 import { engineItemText, nodeAt, plainTalk } from "./whole";
 import { finalText, questSummary } from "./final";
+import { directionsLeft, fixDirections } from "./directions";
+import { dropLostFight } from "./boss-lines";
 import { keepMechanicPromises, MECHANIC_REPAIR, mechanicLeft, shippedWorld } from "./mechanics";
 import { SMALL_TALK, bossSay, directionLine, enforcePlainText, goalTemplate, itemEffect, questTitleTemplate, shopLine, stepLine, stepText, storyTemplate, wonLine } from "./templates";
 
@@ -49,7 +53,7 @@ export function fallback(spec: Spec, path: string): string {
   if (path === "text.goal" || path === "meta.tagline") return goalTemplate(spec);
   const written = writtenTextStyle(spec) !== null;
   if (wholeSentences(spec.meta.text)) {
-    if (/^dialogues\[\d+\]\.nodes\[\d+\]\.text$/.test(path)) return plainTalk(spec, nodeAt(spec, path));
+    if ((m = path.match(/^dialogues\[(\d+)\]\.nodes\[\d+\]\.text$/))) return isReading(spec, spec.dialogues[Number(m[1])]!.id) ? "" : plainTalk(spec, nodeAt(spec, path));
     if (LEFT_EMPTY.test(path)) return "";
     if ((m = path.match(/^items\[(\d+)\]\.desc$/))) return spec.items[Number(m[1])] ? engineItemText(spec, spec.items[Number(m[1])]!) ?? "" : "";
   }
@@ -80,6 +84,7 @@ export function fallback(spec: Spec, path: string): string {
   if ((m = path.match(/^regions\[(\d+)\]\.intro$/))) return spec.regions[Number(m[1])]?.name ?? "";
   if ((m = path.match(/^dialogues\[(\d+)\]\.nodes\[\d+\]\.text$/))) {
     const d = spec.dialogues[Number(m[1])]!;
+    if (isReading(spec, d.id)) return "";
     const step = stepsGivenBy(spec, d.id)[0];
     if (step) return stepLine(spec, step);
     const npc = spec.npcs.find((n) => n.dialogue === d.id);
@@ -98,12 +103,13 @@ export function fallback(spec: Spec, path: string): string {
 
 export function lostNames(authored: Spec, spec: Spec): string[] {
   const out = new Set<string>();
+  const [before, after] = [livingSpec(authored), livingSpec(spec)];
   for (const it of spec.items) {
     if (it.name.trim().length < 4 || !authored.items.some((x) => x.id === it.id)) continue;
-    if (hasSource(authored, it.id) && !hasSource(spec, it.id)) out.add(it.name);
+    if (hasSource(before, it.id) && !hasSource(after, it.id)) out.add(it.name);
   }
-  const now = obtainableAbilities(spec);
-  for (const a of obtainableAbilities(authored)) if (!now.has(a) && abilityPhrase(a).length >= 4) out.add(abilityPhrase(a));
+  const now = obtainableAbilities(after);
+  for (const a of obtainableAbilities(before)) if (!now.has(a) && abilityPhrase(a).length >= 4) out.add(abilityPhrase(a));
   return [...out];
 }
 
@@ -117,6 +123,7 @@ export interface StaleResult {
 }
 
 export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: boolean } = {}): StaleResult {
+  const facts = factLines(spec);
   const gone = goneNames(authored, spec);
   const unkept = [...new Set([...lostNames(authored, spec), ...unkeptNames(spec)])].filter((n) => !gone.includes(n));
   const stale = [...gone, ...unkept];
@@ -153,16 +160,24 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
       if (!spec.text.intro.length) spec.text.intro = briefingIntro(spec);
     }
   }
+  const read = readingLines(spec);
   if (dedupeIntro(spec)) rewrites.push("text.intro: lines repeating the goal or each other dropped");
   rewrites.push(...finalText(spec, authored));
+  rewrites.push(...dropLostFight(spec, authored, fallback));
   const world = shippedWorld(spec);
   if (MECHANIC_REPAIR.kinds.size) rewrites.push(...keepMechanicPromises(spec, fallback, world));
   rewrites.push(...dropUnkeptPromises(spec));
+  rewrites.push(...fixDirections(spec, world));
   rewrites.push(...enforcePlainText(spec).rewrites);
+  restoreFacts(spec, facts);
+  restoreReadings(spec, read);
+  const unread = dropReadings(spec, (x) => (read.get(x) ?? "").length < READ_MIN);
+  for (const id of unread) rewrites.push(`dialogues{${id}}: a text about removed things left out`);
   const left = [
     ...staleNameIssues(spec, gone),
     ...staleNameIssues(spec, unkept).filter((i) => !own(spec, unkept).has(i.path)).map((i): Issue => ({ ...i, code: "text.promise_unkept", severity: "warn" })),
     ...mechanicLeft(spec, world),
+    ...directionsLeft(spec, unread.length ? undefined : world),
   ];
   return { gone, unkept, rewrites, left };
 }

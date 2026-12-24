@@ -170,6 +170,17 @@ export function easeAfterCut(hp: number, damage: number): { hp: number; damage: 
   return { hp: r2(Math.max(hpLo, hp * CUT_EASE)), damage };
 }
 
+function capAtWritten(balance: Record<string, number>, ref: string, eased?: { hp: number; damage: number }): Record<string, number> {
+  const moved: Record<string, number> = {};
+  for (const [k, v] of [["hp", eased?.hp], ["damage", eased?.damage]] as const) {
+    const at = `${ref}.${k}`;
+    const now = balance[at] ?? 1;
+    const next = Math.min(now, v ?? 1, 1);
+    if (next !== now) moved[at] = balance[at] = next;
+  }
+  return moved;
+}
+
 export interface OpenHumanReplay {
   quest: string;
   outcome: string;
@@ -251,14 +262,7 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
     const name = spec.bosses.find((b) => b.id === start.ref)?.name ?? start.ref;
     const bi = spec.bosses.findIndex((b) => b.id === start.ref);
     const path = bi >= 0 ? `bosses[${bi}]` : "";
-    const noHarderThanWritten = (eased?: { hp: number; damage: number }) => {
-      for (const [k, v] of [["hp", eased?.hp], ["damage", eased?.damage]] as const) {
-        const at = `${start.ref}.${k}`;
-        const now = balance[at] ?? 1;
-        const next = Math.min(now, v ?? 1, 1);
-        if (next !== now) steered[at] = balance[at] = next;
-      }
-    };
+    const noHarderThanWritten = (eased?: { hp: number; damage: number }) => void Object.assign(steered, capAtWritten(balance, start.ref, eased));
     const unmeasured = (eased?: { hp: number; damage: number }) => {
       noHarderThanWritten(eased);
       bosses.push({ ref: start.ref, tries: 0, wonShare: 0, firstTryShare: 0, seconds: 0, hpLostPct: 0, verdict: "unproven" });
@@ -298,7 +302,7 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
     if (a.steer === false) {
       res = before = judgeBoss(start.ref, measure(hp, dmg), pass, limit);
     } else {
-      const out = steerHumanBoss(start.ref, balance, measure, pass, limit, { rounds: HUMAN_OPEN.steer.rounds, deadline, purse });
+      const out = steerHumanBoss(start.ref, balance, measure, pass, limit, { rounds: HUMAN_OPEN.steer.rounds, deadline, purse, pressOn: true });
       ({ result: res, before } = out);
       steeredOut = out;
       hp = out.hp;
@@ -348,6 +352,14 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
     }
   });
   timing.bosses = Math.round(performance.now() - b0);
+  const unmet = spec.bosses.filter((b) => !starts.some((s) => s.start.ref === b.id));
+  for (const b of unmet) {
+    Object.assign(steered, capAtWritten(balance, b.id));
+    bosses.push({ ref: b.id, tries: 0, wonShare: 0, firstTryShare: 0, seconds: 0, hpLostPct: 0, verdict: "unproven", judged: 0 });
+    measured = 0;
+    issues.push(issue("human.boss_unmet", `bosses[${spec.bosses.indexOf(b)}]`, `No mission run met ${b.name}, so nobody tested that fight: it ships no harder than written, untested.`,
+      `Give ${b.name} a defeat stage in a mission, or take it out.`, "warn"));
+  }
 
   const timers: TimerCheck[] = [];
   for (const r of runs) for (const s of r.stages ?? []) {
@@ -414,7 +426,7 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
   return {
     difficulty: d, profile: profile.id, seeds: bosses.length ? measured : nSeeds, bosses, fights, stages, minutes, timers, pace, ...(replay ? { replay } : {}),
     balance, steered, issues, verdict, line: humanLine(spec, d, profile.id, bosses, timers, {
-      easedUntested, fought,
+      easedUntested, fought, unmet: unmet.map((b) => b.id),
       ...(replay ? { replay: { title: spec.quests.find((q) => q.id === replay!.quest)?.title ?? replay.quest, finished: replay.outcome === "done" } } : {}),
     }), ms,
     timing: { ...timing, fightSeconds: Math.round(timing.fightSeconds) },
@@ -482,13 +494,16 @@ const DIFFICULTY_WORDS: Record<Difficulty, string> = { relaxed: "a relaxed game"
 export interface HumanLineContext {
   easedUntested?: readonly string[];
   fought?: readonly string[];
+  unmet?: readonly string[];
   replay?: { title: string; finished: boolean };
 }
 
 export function humanLine(spec: GameSpec, d: Difficulty, id: HumanProfile["id"], bosses: HumanBossResult[], timers: TimerCheck[], ctx: HumanLineContext = {}): string {
+  const met = bosses.filter((b) => !ctx.unmet?.includes(b.ref));
+  const rest = otherBosses(spec, met.slice(0, -1), ctx);
   const parts: string[] = [];
   const first = `${whoWords(id)}, ${TEST_PLAYER_NOTE},`;
-  const last = bosses[bosses.length - 1];
+  const last = met[met.length - 1];
   if (last) {
     const name = spec.bosses.find((b) => b.id === last.ref)?.name ?? last.ref;
     const tries = triesToMeasure(HUMAN[id], HUMAN_PASS[d]);
@@ -506,11 +521,29 @@ export function humanLine(spec: GameSpec, d: Difficulty, id: HumanProfile["id"],
   }
   if (!parts.length) {
     const r = ctx.replay;
-    return r
+    return (r
       ? `Playtested for ${DIFFICULTY_WORDS[d]}: ${first} replayed "${r.title}" ${r.finished ? "and finished it" : "but did not finish it"}; the other missions were timed from our bot's runs at a person's pace.`
-      : `Playtested for ${DIFFICULTY_WORDS[d]}: ${first} played no mission itself; every mission was timed from our bot's runs at a person's pace.`;
+      : `Playtested for ${DIFFICULTY_WORDS[d]}: ${first} played no mission itself; every mission was timed from our bot's runs at a person's pace.`) + rest;
   }
-  return `Playtested for ${DIFFICULTY_WORDS[d]}: ${parts.join(" and ")}.`;
+  return `Playtested for ${DIFFICULTY_WORDS[d]}: ${parts.join(" and ")}.${rest}`;
+}
+
+function otherBosses(spec: GameSpec, earlier: readonly HumanBossResult[], ctx: HumanLineContext): string {
+  const names = (refs: readonly string[]) => refs.map((ref) => spec.bosses.find((b) => b.id === ref)?.name ?? ref).join(" and ");
+  const refs = (keep: (b: HumanBossResult) => boolean) => earlier.filter(keep).map((b) => b.ref);
+  const eased = refs((b) => b.verdict === "unproven" && !!ctx.easedUntested?.includes(b.ref));
+  const partly = refs((b) => b.verdict === "unproven" && !eased.includes(b.ref) && ((b.judged ?? 0) > 0 || !!ctx.fought?.includes(b.ref)));
+  const never = refs((b) => b.verdict === "unproven" && !eased.includes(b.ref) && !partly.includes(b.ref));
+  const hard = refs((b) => b.verdict === "hard");
+  const unmet = ctx.unmet ?? [];
+  const were = (list: readonly string[]) => (list.length > 1 ? "were" : "was");
+  let out = "";
+  if (hard.length) out += ` ${names(hard)} ${were(hard)} too hard for that player.`;
+  if (eased.length) out += ` ${names(eased)} ${were(eased)} too hard for that player, so we made ${eased.length > 1 ? "them" : "it"} easier; that easier version was not tested.`;
+  if (partly.length) out += ` ${names(partly)} ${were(partly)} not fully tested for lack of time.`;
+  if (never.length) out += ` ${names(never)} ${were(never)} not tested for lack of time.`;
+  if (unmet.length) out += ` ${names(unmet)} ${were(unmet)} not tested: none of our playtests met ${unmet.length > 1 ? "them" : "it"}.`;
+  return out;
 }
 
 export function openHumanReport(r: OpenHumanResult): HumanReport {
@@ -522,13 +555,14 @@ export function openHumanReport(r: OpenHumanResult): HumanReport {
 
 export const finished = (r: Pick<MissionRun, "kind" | "outcome">): boolean => r.outcome === "done" || (r.kind === "finale" && r.outcome === "won");
 
-export function openHumanForStage(spec: GameSpec, rep: { runs: MissionRun[]; skipped: string[]; balance: Record<string, number> }, worldFor: (seed: number) => BuiltWorld, plan: MissionPlan | undefined, o: { budgetMs?: number; seeds?: number; hardEnd?: number } = {}): { result?: OpenHumanResult; issues: Issue[] } {
+export function openHumanForStage(spec: GameSpec, rep: { runs: MissionRun[]; skipped: string[]; balance: Record<string, number> }, worldFor: (seed: number) => BuiltWorld, plan: MissionPlan | undefined, o: { budgetMs?: number; seeds?: number; hardEnd?: number } = {}): { result?: OpenHumanResult; eased?: Record<string, number>; issues: Issue[] } {
   const main = rep.runs.filter((r) => r.kind === "story" || r.kind === "finale");
   const failed = main.filter((r) => !finished(r));
   const skipped = (plan?.missions ?? []).filter((m) => (m.kind === "story" || m.kind === "finale") && rep.skipped.includes(m.quest));
   if (!main.length || failed.length || skipped.length) {
     const why = !main.length ? "no story mission was played" : failed.length ? `the mid bot did not finish ${failed.map((r) => r.quest).join(", ")}` : `${skipped.map((m) => m.quest).join(", ")} were not played for lack of time`;
-    return { issues: [issue("human.unproven", "", `The human pass did not run: ${why}.`)] };
+    const eased = Object.assign({}, ...spec.bosses.map((b) => capAtWritten({ ...rep.balance }, b.id)));
+    return { eased, issues: [issue("human.unproven", "", `The human pass did not run: ${why}.`)] };
   }
   const budgetMs = o.budgetMs ?? HUMAN_OPEN.budgetMs;
   const result = openHumanPass({ spec, worldFor, runs: rep.runs, balance: rep.balance, plan, ...(o.seeds ? { seeds: o.seeds } : {}), ...(o.hardEnd !== undefined ? { hardEnd: o.hardEnd } : {}) }, budgetMs);

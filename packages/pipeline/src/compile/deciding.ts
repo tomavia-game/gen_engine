@@ -23,6 +23,7 @@ export function decide(spec: GameSpec, c: StageChoice): Decision | null {
   if (losing.length > 0 && losing.length < options.length) return { choice: c, wrong: losing, why: `option ${losing.map((i) => i + 1).join(", ")} already loses` };
   const byItem = rightByItemRule(spec, c);
   if (byItem !== undefined) return { choice: c, wrong: options.map((o) => o.index).filter((i) => i !== byItem), why: `only option ${byItem + 1} asks for the item the winning rule on "${c.flag}" checks` };
+  if (c.kind === "fate") return null;
   const right = rightByWin(spec, c);
   if (right === undefined) return null;
   const worded = (o: (typeof options)[number]) => o.outcomeFlags.some((f) => BAD.test(f.replace(/_/g, " "))) || BAD.test(nodeText(o.next));

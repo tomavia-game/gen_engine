@@ -28,6 +28,7 @@ Seeded level generators. `buildWorld(spec, seed)` turns each spec region into on
 - **Each step forks its own RNG stream**, so a new step does not shift the output of existing ones. A step added for an optional spec field runs only when the field is set.
 - **Geometry fits the player.** A required side-view jump stays within about 80% of `sideEnvelope` for the abilities the player holds at that point.
 - **A key or ability is placed before the gate that needs it.**
+- **People are seen.** From `GEN_PEOPLE_SEEN` on the world check reports a person covered by a building or a prop, and a dungeon's way out that stands in the way back (`crossedWays`).
 - **A change that alters a stored game's built world** goes behind the next generator version ([docs/SPEC.md](../../docs/SPEC.md#versions)).
 - **Decor is visual only.** Generators emit more than the renderer draws; the runtime's decor planner thins it.
 

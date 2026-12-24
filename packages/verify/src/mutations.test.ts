@@ -29,6 +29,15 @@ const cases: Case[] = [
     after: (_s, issues) => expect(issues.find((i) => i.code === "text.count_mismatch")?.message).toMatch(/asks for 7 Ember Shard, but the game asks for 5/),
   },
   {
+    name: "an item's text that quotes a price the shop does not ask", fixture: L,
+    mutate: (s) => {
+      const row = s.npcs.flatMap((n) => n.shop)[0]!;
+      const money = s.items.find((i) => i.id === s.progression.currency)!.name;
+      s.items.find((i) => i.id === row.item)!.desc = `Buy it for ${row.price + 7} ${money}.`;
+    },
+    want: [{ code: "text.price_mismatch", path: /^items\[\d+\]\.desc$/, severity: "warn" }],
+  },
+  {
     name: "text promising an ability whose item is never placed", fixture: E,
     mutate: (s) => {
       s.meta.tagline = "Earn the air dash with the Ember Boots and relight the beacon.";
@@ -543,6 +552,15 @@ const cases: Case[] = [
     want: [{ code: "object.story_door_ungated", severity: "warn" }],
   },
   {
+    name: "a game that ends on an altar usable from the start", fixture: E,
+    mutate: (s) => {
+      const q = s.quests.find((x) => x.id === s.win.ref)!;
+      s.objects.push({ id: "last_altar", type: "altar", name: "Last Altar", region: s.start, at: "", item: "", flag: "", text: "", hidden: false, look: { tags: "stone altar" } } as unknown as (typeof s.objects)[number]);
+      q.stages.push({ text: "Use the Last Altar", objective: { type: "activate", ref: "last_altar", to: "", n: 1 }, then: [] } as unknown as (typeof q.stages)[number]);
+    },
+    want: [{ code: "finale.early", severity: "warn", path: /^quests\[\d+\]\.stages\[\d+\]\.objective$/ }],
+  },
+  {
     name: "no fighting promised, an enemy still placed", fixture: L,
     mutate: (s) => {
       s.brief.checklist.push({ id: "c_peace", text: "No fighting.", check: "uses_weapon_kind", ref: "none", n: 0 });
@@ -642,6 +660,18 @@ const cases: Case[] = [
     want: [{ code: "item.wave_and_chest", path: "regions[1].beats[2]" }],
   },
   {
+    name: "a paid key also in a chest before the step, and a delivery's item handed out twice", fixture: L,
+    mutate: (s) => {
+      const npc = s.npcs.find((n) => n.region === s.start)!;
+      s.items.push({ ...structuredClone(s.items[0]!), id: "sealed_note", name: "Sealed Note", kind: "quest" }, { ...structuredClone(s.items[0]!), id: "odd_blade", name: "Odd Blade", kind: "quest" });
+      s.regions.find((r) => r.id === s.start)!.beats.splice(1, 0, { beat: "treasure", ref: "odd_blade" });
+      s.player.items.push({ item: "sealed_note", n: 1 });
+      s.rules.push({ id: "note_again", on: "game_start", ref: "", n: 0, if: [], once: true, do: [{ do: "give_item", ref: "sealed_note", n: 1, at: "", text: "" }] });
+      s.quests[0]!.stages.unshift({ text: "Bring the Sealed Note", objective: { type: "deliver", ref: "sealed_note", to: npc.id, n: 1 }, then: [{ do: "give_item", ref: "odd_blade", n: 1, at: "", text: "" }] });
+    },
+    want: [{ code: "item.before_payment", path: "regions[0].beats[1]" }, { code: "item.oversupplied", path: /^rules\[\d+\]\.do\[0\]$/ }],
+  },
+  {
     name: "a defend game with nothing to defend", fixture: L,
     mutate: (s) => {
       s.text.goal = "Guard the Beacon Stone through the night.";
@@ -658,6 +688,24 @@ const cases: Case[] = [
       ask.choices[1]!.do[1]!.ref = "letter_kept";
     },
     want: [{ code: "choice.decides_nothing", path: "quests[0].stages[4].objective" }, { code: "choice.label_spoils", path: "dialogues[3].nodes[1].choices[0]" }],
+  },
+  {
+    name: "a final choice with an answer that ends nothing (#306)", fixture: L,
+    mutate: (s) => {
+      s.quests[0]!.stages.at(-1)!.objective = { type: "choice", ref: "letter_given", to: "", n: 1 };
+      const ask = s.dialogues[3]!.nodes[1]!;
+      ask.text = "What will you do with the letter?";
+      ask.choices[0]!.text = "Give the letter back";
+      ask.choices[0]!.do = [{ do: "set_flag", ref: "letter_given", n: 0, at: "", text: "" }];
+      ask.choices[1]!.text = "Keep the letter";
+      ask.choices[1]!.do = [{ do: "set_flag", ref: "letter_kept", n: 0, at: "", text: "" }];
+    },
+    want: [{ code: "choice.option_no_end", path: "dialogues[3].nodes[1].choices[1]" }],
+  },
+  {
+    name: "a line that waits for the quest that wins the game (#315)", fixture: L,
+    mutate: (s) => { s.dialogues[0]!.starts.unshift({ node: s.dialogues[0]!.nodes[0]!.id, if: [{ test: "quest", ref: s.win.ref, op: "done", n: 0 }] }); },
+    want: [{ code: "win.waits_on_win", path: "dialogues[0].starts[0]" }],
   },
   {
     name: "flag read but never set; flag set but never read", fixture: L,
@@ -1032,7 +1080,8 @@ describe("mutation suite", () => {
       "pace.short",
       "text.condition_unkept", "text.stray_item", "text.stray_place",
       "visual.state_uncovered",
-      ...Object.keys(CODES).filter((k) => k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
+      "stealth.nothing_to_pass",
+      ...Object.keys(CODES).filter((k) => k === "text.wrong_direction" || k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
       ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k.startsWith("life.") || k.startsWith("city.") || k === "text.limit"),
       ...Object.keys(CODES).filter((k) => k.startsWith("wild."))]);
     const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));

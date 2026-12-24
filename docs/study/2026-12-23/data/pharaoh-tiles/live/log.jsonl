@@ -1,0 +1,613 @@
+{"wall":2331,"kind":"console-warning","text":"[.WebGL-0x1a2c00f97c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":3767,"kind":"beat","beat":"page","note":"The Scribe and the Sun · gen_engine","shot":"001-page.png","tick":0,"sim":0,"mode":"title","area":"sand_gate","pos":[54.5,58.5],"hp":"125/125","fps":41.2,"renderer":"2d","guide":null,"stage":""}
+{"wall":6383,"kind":"console-warning","text":"[.WebGL-0x1a2c00f97c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":6510,"kind":"console-warning","text":"[.WebGL-0x1a2c00f97c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":6570,"kind":"console-warning","text":"[.WebGL-0x1a2c00f97c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)","tick":0}
+{"wall":6766,"kind":"top","source":"player","game":null,"changed":{"ArrowUp":"KeyW","ArrowDown":"KeyS","ArrowLeft":"KeyA","ArrowRight":"KeyD","KeyQ":"KeyL","ShiftRight":"ShiftLeft","@exit":"KeyE","@handbrake":"ShiftLeft","@horn":"Space"}}
+{"wall":9515,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":141}
+{"wall":10045,"kind":"beat","beat":"title","note":"The Scribe and the Sun | Read ancient signs, push blocks and light torches to find 7 Golden Scarabs. | YOUR GOAL | Gather 7 Golden Scarabs, open the Hall of the Sun and use the Golden Sun Disc. | Press | Enter | to begin","shot":"002-title.png","tick":141,"sim":2.4,"mode":"title","area":"sand_gate","pos":[54.5,58.5],"hp":"125/125","fps":16.9,"renderer":"2d","guide":null,"stage":""}
+{"wall":12426,"kind":"beat","beat":"intro_1","note":"Start in Sand Gate. Talk to Master Senu at Senu's Tent. | Press | Enter | to continue | Skip | Esc","shot":"003-intro_1.png","tick":240,"sim":4,"mode":"intro","area":"sand_gate","pos":[54.5,58.5],"hp":"125/125","fps":11.3,"renderer":"2d","guide":null,"stage":""}
+{"wall":13378,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":342}
+{"wall":15699,"kind":"beat","beat":"intro_2","note":"The Great Pyramid is dark and its doors are locked, so the old signs must be read. | Press | Enter | to start | Skip | Esc","shot":"004-intro_2.png","tick":342,"sim":5.7,"mode":"intro","area":"sand_gate","pos":[54.5,58.5],"hp":"125/125","fps":9.8,"renderer":"2d","guide":null,"stage":""}
+{"wall":19300,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":445}
+{"wall":20005,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":20987,"kind":"beat","beat":"briefing","note":"Master Senu | 15 m | 0/6 | OPEN THE HALL OF THE SUN | Talk to Master Senu at Senu's Tent at the Sand Gate. | H | Use | WASD | to walk. | YOUR GOAL | Gather 7 Golden Scarabs, open the Hall of the Sun and use the Golden Sun Disc. | FIRST | Talk to Master Senu at Senu's Tent at the Sand Gate. | Enter | close · | H | what now? | Shift","shot":"005-briefing.png","tick":445,"sim":7.4,"mode":"playing","area":"sand_gate","pos":[54.5,58.5],"hp":"125/125","fps":5,"renderer":"2d","guide":{"text":"Talk to Master Senu at Senu's Tent at the Sand Gate.","how":"","why":"","target":{"area":"sand_gate","x":47.5,"y":42.5,"label":"Master Senu","entity":2}},"stage":"find_scarabs#0 0/1"}
+{"wall":24214,"kind":"beat","beat":"first_play","note":"Talk to Master Senu at Senu's Tent at the Sand Gate.","shot":"006-first_play.png","tick":610,"sim":10.2,"mode":"playing","area":"sand_gate","pos":[54.5,58.5],"hp":"125/125","fps":5.8,"renderer":"2d","guide":{"text":"Talk to Master Senu at Senu's Tent at the Sand Gate.","how":"","why":"","target":{"area":"sand_gate","x":47.5,"y":42.5,"label":"Master Senu","entity":2}},"stage":"find_scarabs#0 0/1"}
+{"wall":24432,"kind":"event","tick":1,"t":"object","id":6,"ref":"pyramid_door","type":"door","state":"close","x":55.5,"y":16.5}
+{"wall":24432,"kind":"event","tick":194,"t":"dialogue","state":"open","id":"intro"}
+{"wall":24432,"kind":"event","tick":398,"t":"quest","quest":"find_scarabs","state":"started","text":"Talk to Master Senu at Senu's Tent at the Sand Gate."}
+{"wall":24432,"kind":"event","tick":398,"t":"banner","text":"Sand Gate","sub":"Sand Gate: talk to Master Senu at Senu's Tent. Watch for Sand Beetles."}
+{"wall":24432,"kind":"event","tick":398,"t":"hint","about":"move","text":"Use {move} to walk."}
+{"wall":24432,"kind":"event","tick":698,"t":"hint","about":"dash","text":"Press {dash} to roll. You cannot be hurt while rolling."}
+{"wall":26614,"kind":"beat","beat":"quest_started","note":"find_scarabs: Talk to Master Senu at Senu's Tent at the Sand Gate.","shot":"007-quest_started.png","tick":707,"sim":11.8,"mode":"playing","area":"sand_gate","pos":[54.5,58.5],"hp":"125/125","fps":11.8,"renderer":"2d","guide":{"text":"Talk to Master Senu at Senu's Tent at the Sand Gate.","how":"","why":"","target":{"area":"sand_gate","x":47.5,"y":42.5,"label":"Master Senu","entity":2}},"stage":"find_scarabs#0 0/1"}
+{"wall":30693,"kind":"event","tick":998,"t":"hint","about":"sprint","text":"Hold {dash} to sprint."}
+{"wall":31862,"kind":"event","tick":1016,"t":"hint","about":"interact","text":"Press {interact} to open the Sand Gate Chest."}
+{"wall":39143,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1248}
+{"wall":41649,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":43177,"kind":"beat","beat":"what_now","note":"Master Senu | 0/6 | OPEN THE HALL OF THE SUN | Talk to Master Senu at Senu's Tent at the Sand Gate. | H | Press | E | to open the Sand Gate Chest. | Shift | What now? | H | or | Esc | back to the game | YOUR GOAL | Gather 7 Golden Scarabs, open the Hall of the Sun and use the Golden Sun Disc. | NEXT | Talk to Master Senu at Senu's Tent at the Sand Gate. | KEYBOARD AND MOUSE | Move | WASD | Arrows | Dodge | Shift | Interact | E | Pause | Esc | Back to the game","shot":"008-what_now.png","tick":1248,"sim":20.8,"mode":"playing","area":"sand_gate","pos":[50.7,43.2],"hp":"125/125","fps":10,"renderer":"2d","guide":{"text":"Talk to Master Senu at Senu's Tent at the Sand Gate.","how":"","why":"","target":{"area":"sand_gate","x":47.5,"y":42.5,"label":"Master Senu","entity":2}},"stage":"find_scarabs#0 0/1"}
+{"wall":45620,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1356}
+{"wall":50070,"kind":"event","tick":1556,"t":"quest","quest":"find_scarabs","state":"advanced","text":"Reach Hall of Writing. Take the north exit from the Sand Gate."}
+{"wall":50070,"kind":"event","tick":1556,"t":"dialogue","state":"open","id":"senu_talk"}
+{"wall":50070,"kind":"event","tick":1556,"t":"dialogue","state":"node","id":"senu_talk"}
+{"wall":52637,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1599}
+{"wall":53110,"kind":"beat","beat":"quest_advanced","note":"find_scarabs: Reach Hall of Writing. Take the north exit from the Sand Gate.","shot":"009-quest_advanced.png","tick":1599,"sim":26.6,"mode":"dialogue","area":"sand_gate","pos":[47,41.3],"hp":"125/125","fps":10.9,"renderer":"2d","guide":{"text":"Reach Hall of Writing. Take the north exit from the Sand Gate.","how":"","why":"","target":{"area":"sand_gate","x":58,"y":5.5,"label":"the way to the Hall of Writing"}},"stage":"find_scarabs#1 0/1"}
+{"wall":55651,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1654}
+{"wall":57393,"kind":"beat","beat":"dialogue","note":"Master Senu: My young scribe, find 6 Golden Scarabs inside the pyramid. They open the Hall of the Sun. Reach the Hall of Writing first. My old knees stay here.","shot":"010-dialogue.png","tick":1654,"sim":27.6,"mode":"dialogue","area":"sand_gate","pos":[47,41.3],"hp":"125/125","fps":4.3,"renderer":"2d","guide":{"text":"Reach Hall of Writing. Take the north exit from the Sand Gate.","how":"","why":"","target":{"area":"sand_gate","x":58,"y":5.5,"label":"the way to the Hall of Writing"}},"stage":"find_scarabs#1 0/1"}
+{"wall":58446,"kind":"event","tick":1761,"t":"dialogue","state":"node","id":"senu_talk"}
+{"wall":61305,"kind":"beat","beat":"dialogue","note":"Meri: I will find them all, Master Senu.","shot":"011-dialogue.png","tick":1815,"sim":30.3,"mode":"dialogue","area":"sand_gate","pos":[47,41.3],"hp":"125/125","fps":4.4,"renderer":"2d","guide":{"text":"Reach Hall of Writing. Take the north exit from the Sand Gate.","how":"","why":"","target":{"area":"sand_gate","x":58,"y":5.5,"label":"the way to the Hall of Writing"}},"stage":"find_scarabs#1 0/1"}
+{"wall":62337,"kind":"event","tick":1883,"t":"dialogue","state":"close","id":"senu_talk"}
+{"wall":62444,"kind":"trip","from":{"x":54.5,"y":58.5},"to":{"x":47.5,"y":42.5},"label":"Master Senu","routeTiles":19,"how":"on foot","sim":19.4,"rodeSec":0,"footSec":11.9,"crashes":0,"skids":0,"condition":"","reached":true,"tick":1940}
+{"wall":64018,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":2031}
+{"wall":67522,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":2228}
+{"wall":75906,"kind":"beat","beat":"periodic","note":"Reach Hall of Writing. Take the north exit from the Sand Gate.","shot":"012-periodic.png","tick":2526,"sim":42.1,"mode":"playing","area":"sand_gate","pos":[54.3,18.2],"hp":"125/125","fps":9.8,"renderer":"2d","guide":{"text":"Reach Hall of Writing. Take the north exit from the Sand Gate.","how":"","why":"","target":{"area":"sand_gate","x":58,"y":5.5,"label":"the way to the Hall of Writing"}},"stage":"find_scarabs#1 0/1"}
+{"wall":81272,"kind":"event","tick":2946,"t":"object","id":14,"ref":"glyph_door","type":"door","state":"close","x":47.5,"y":35.5}
+{"wall":81272,"kind":"event","tick":2946,"t":"object","id":16,"ref":"jackal_door","type":"door","state":"close","x":48.5,"y":33.5}
+{"wall":81272,"kind":"event","tick":2946,"t":"area","from":"sand_gate","to":"hall_of_writing"}
+{"wall":81272,"kind":"event","tick":2946,"t":"banner","text":"Hall of Writing","sub":"Hall of Writing: find the Jackal Key. Jackal Statues guard it."}
+{"wall":81272,"kind":"event","tick":2946,"t":"quest","quest":"find_scarabs","state":"advanced","text":"Open the Jackal Chest in the Hall of Writing to get the Jackal Key."}
+{"wall":83504,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":2966}
+{"wall":83507,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":2966}
+{"wall":83507,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSampler' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":2966}
+{"wall":85114,"kind":"beat","beat":"area_hall_of_writing","note":"from sand_gate","shot":"013-area_hall_of_writing.png","tick":2966,"sim":49.4,"mode":"playing","area":"hall_of_writing","pos":[27.9,52.1],"hp":"125/125","fps":25.8,"renderer":"2d","guide":{"text":"Open the Jackal Chest in the Hall of Writing to get the Jackal Key.","how":"","why":"","target":{"area":"hall_of_writing","x":37.5,"y":36.5,"label":"the Jackal Chest","entity":15}},"stage":"find_scarabs#2 0/1"}
+{"wall":87282,"kind":"beat","beat":"quest_advanced","note":"find_scarabs: Open the Jackal Chest in the Hall of Writing to get the Jackal Key.","shot":"014-quest_advanced.png","tick":3140,"sim":52.3,"mode":"playing","area":"hall_of_writing","pos":[28.4,51.9],"hp":"125/125","fps":10,"renderer":"2d","guide":{"text":"Open the Jackal Chest in the Hall of Writing to get the Jackal Key.","how":"","why":"","target":{"area":"hall_of_writing","x":37.5,"y":36.5,"label":"the Jackal Chest","entity":15}},"stage":"find_scarabs#2 0/1"}
+{"wall":87345,"kind":"trip","from":{"x":47,"y":41.3},"to":{"x":58,"y":5.5},"label":"the way to the Hall of Writing","routeTiles":41,"how":"on foot","sim":21.9,"rodeSec":0,"footSec":16.4,"crashes":0,"skids":0,"condition":"","reached":false,"tick":3255}
+{"wall":91958,"kind":"event","tick":3529,"t":"object","id":17,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"on","x":46.5,"y":22.5}
+{"wall":92659,"kind":"event","tick":3533,"t":"object","id":17,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"off","x":46.5,"y":22.5}
+{"wall":92659,"kind":"event","tick":3559,"t":"pickup","item":"blue_paint","n":1,"x":34.29073942749151,"y":35.977599726447835}
+{"wall":97336,"kind":"beat","beat":"pause_menu","note":"the Jackal Chest | 0/6 | +1 Blue Paint | OPEN THE HALL OF THE SUN | Open the Jackal Chest in the Hall of Writing to get the Jackal Key. | H | Shift | Paused | Esc | resume | YOUR GOAL | Gather 7 Golden Scarabs, open the Hall of the Sun and use the Golden Sun Disc. | NEXT | Open the Jackal Chest in the Hall of Writing to get the Jackal Key. | Resume | Restart | MUSIC | 80 | EFFECTS | 80 | Controls | (change keys and buttons) | Share anonymous play data: On | (switch off) | Helps improve future games. No account, name or anything you type is sent. | KEYBOARD AND MOUSE | Move | WASD | Arrows | Do","shot":"015-pause_menu.png","tick":3616,"sim":60.3,"mode":"playing","area":"hall_of_writing","pos":[37.7,34.3],"hp":"125/125","fps":21.1,"renderer":"2d","guide":{"text":"Open the Jackal Chest in the Hall of Writing to get the Jackal Key.","how":"","why":"","target":{"area":"hall_of_writing","x":37.5,"y":36.5,"label":"the Jackal Chest","entity":15}},"stage":"find_scarabs#2 0/1"}
+{"wall":98613,"kind":"event","tick":3613,"t":"object","id":17,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"on","x":46.5,"y":22.5}
+{"wall":100090,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":3746}
+{"wall":100463,"kind":"event","tick":3749,"t":"object","id":17,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"on","x":46.5,"y":22.5}
+{"wall":101185,"kind":"event","tick":3784,"t":"object","id":15,"ref":"jackal_key_chest","type":"chest","state":"open","x":37.5,"y":36.5}
+{"wall":101186,"kind":"event","tick":3784,"t":"pickup","item":"jackal_key","n":1,"x":37.5,"y":36.5}
+{"wall":101186,"kind":"event","tick":3784,"t":"quest","quest":"find_scarabs","state":"advanced","text":"Open the Lamp Shrine Chest in the Dark Tombs to get the Oil Lamp. Take the north exit from the Hall of Writing."}
+{"wall":103762,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":3823}
+{"wall":104321,"kind":"beat","beat":"quest_advanced","note":"find_scarabs: Open the Lamp Shrine Chest in the Dark Tombs to get the Oil Lamp. Take the north exit from the Hall of Writing.","shot":"016-quest_advanced.png","tick":3823,"sim":63.7,"mode":"playing","area":"hall_of_writing","pos":[37.6,36.7],"hp":"125/125","fps":19.1,"renderer":"2d","guide":{"text":"Open the Lamp Shrine Chest in the Dark Tombs to get the Oil Lamp. Take the north exit from the Hall of Writing.","how":"","why":"","target":{"area":"hall_of_writing","x":61,"y":1.5,"label":"the way to the Dark Tombs"}},"stage":"find_scarabs#3 0/1"}
+{"wall":104369,"kind":"trip","from":{"x":28.4,"y":51.9},"to":{"x":37.5,"y":36.5},"label":"the Jackal Chest","routeTiles":25,"how":"on foot","sim":11.4,"rodeSec":0,"footSec":8,"crashes":0,"skids":0,"condition":"","reached":true,"tick":3939}
+{"wall":105537,"kind":"event","tick":3981,"t":"object","id":17,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"off","x":46.5,"y":22.5}
+{"wall":106000,"kind":"event","tick":4037,"t":"object","id":17,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"on","x":46.5,"y":22.5}
+{"wall":107470,"kind":"event","tick":4109,"t":"object","id":17,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"off","x":46.5,"y":22.5}
+{"wall":108828,"kind":"event","tick":4167,"t":"player_hurt","dmg":13,"x":43.1524531042935,"y":21.574271300099216,"src":0}
+{"wall":108829,"kind":"event","tick":4167,"t":"respawn","x":44.0009812417174,"y":22.42279943752307}
+{"wall":108829,"kind":"hazard","tick":4167,"sim":69.4,"area":"hall_of_writing","from":[44.6,24.8],"to":[44,22.4],"hp":"125/125"}
+{"wall":111539,"kind":"beat","beat":"hazard","note":"put back on safe ground at 44,22.4 (was at 44.6,24.8), health 125/125","shot":"017-hazard.png","tick":4172,"sim":69.5,"mode":"playing","area":"hall_of_writing","pos":[44,22.4],"hp":"112/125","fps":22.3,"renderer":"2d","guide":{"text":"Open the Lamp Shrine Chest in the Dark Tombs to get the Oil Lamp. Take the north exit from the Hall of Writing.","how":"","why":"","target":{"area":"hall_of_writing","x":61,"y":1.5,"label":"the way to the Dark Tombs"}},"stage":"find_scarabs#3 0/1"}
+{"wall":112121,"kind":"event","tick":4187,"t":"object","id":17,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"on","x":46.5,"y":22.5}
+{"wall":112121,"kind":"event","tick":4259,"t":"object","id":17,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"off","x":46.5,"y":22.5}
+{"wall":114930,"kind":"beat","beat":"periodic","note":"Open the Lamp Shrine Chest in the Dark Tombs to get the Oil Lamp. Take the north exit from the Hall of Writing.","shot":"018-periodic.png","tick":4331,"sim":72.2,"mode":"playing","area":"hall_of_writing","pos":[44.7,18.6],"hp":"112/125","fps":12,"renderer":"2d","guide":{"text":"Open the Lamp Shrine Chest in the Dark Tombs to get the Oil Lamp. Take the north exit from the Hall of Writing.","how":"","why":"","target":{"area":"hall_of_writing","x":61,"y":1.5,"label":"the way to the Dark Tombs"}},"stage":"find_scarabs#3 0/1"}
+{"wall":114996,"kind":"event","tick":4331,"t":"object","id":17,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"on","x":46.5,"y":22.5}
+{"wall":114996,"kind":"event","tick":4403,"t":"object","id":17,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"off","x":46.5,"y":22.5}
+{"wall":115562,"kind":"event","tick":4475,"t":"object","id":17,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"on","x":46.5,"y":22.5}
+{"wall":116865,"kind":"event","tick":4547,"t":"object","id":17,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"off","x":46.5,"y":22.5}
+{"wall":122268,"kind":"event","tick":4845,"t":"area","from":"hall_of_writing","to":"dark_tombs"}
+{"wall":122268,"kind":"event","tick":4845,"t":"banner","text":"Dark Tombs","sub":"Dark Tombs: find the Oil Lamp to see. Watching Eyes guard the halls."}
+{"wall":124465,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":4873}
+{"wall":124465,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":4873}
+{"wall":124465,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSampler' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":4873}
+{"wall":125990,"kind":"beat","beat":"area_dark_tombs","note":"from hall_of_writing","shot":"019-area_dark_tombs.png","tick":4873,"sim":81.2,"mode":"playing","area":"dark_tombs","pos":[27.5,51.5],"hp":"112/125","fps":29.8,"renderer":"2d","guide":{"text":"Open the Lamp Shrine Chest in the Dark Tombs to get the Oil Lamp.","how":"","why":"","target":{"area":"dark_tombs","x":24.5,"y":34.5,"label":"the Lamp Shrine Chest","entity":22}},"stage":"find_scarabs#3 0/1"}
+{"wall":127632,"kind":"beat","beat":"guide","note":"Open the Lamp Shrine Chest in the Dark Tombs to get the Oil Lamp.","shot":"020-guide.png","tick":5041,"sim":84,"mode":"playing","area":"dark_tombs","pos":[27.5,51.5],"hp":"112/125","fps":10.6,"renderer":"2d","guide":{"text":"Open the Lamp Shrine Chest in the Dark Tombs to get the Oil Lamp.","how":"","why":"","target":{"area":"dark_tombs","x":24.5,"y":34.5,"label":"the Lamp Shrine Chest","entity":22}},"stage":"find_scarabs#3 0/1"}
+{"wall":127665,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":5041}
+{"wall":127729,"kind":"trip","from":{"x":37.6,"y":36.7},"to":{"x":61,"y":1.5},"label":"the way to the Dark Tombs","routeTiles":51,"how":"on foot","sim":19.7,"rodeSec":0,"footSec":14.4,"crashes":0,"skids":0,"condition":"","reached":false,"tick":5121}
+{"wall":132283,"kind":"event","tick":5359,"t":"object","id":22,"ref":"lamp_chest","type":"chest","state":"open","x":24.5,"y":34.5}
+{"wall":132283,"kind":"event","tick":5359,"t":"ability","ability":"light"}
+{"wall":132283,"kind":"event","tick":5359,"t":"hint","about":"light","text":"You carry a light now. It shows the way through dark places."}
+{"wall":132283,"kind":"event","tick":5359,"t":"pickup","item":"oil_lamp","n":1,"x":24.5,"y":34.5}
+{"wall":132283,"kind":"event","tick":5359,"t":"quest","quest":"find_scarabs","state":"advanced","text":"Collect 6 Golden Scarabs (0 of 6). 3 are in the Dark Tombs."}
+{"wall":134400,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":135662,"kind":"beat","beat":"quest_advanced","note":"find_scarabs: Collect 6 Golden Scarabs (0 of 6). 3 are in the Dark Tombs.","shot":"021-quest_advanced.png","tick":5400,"sim":90,"mode":"playing","area":"dark_tombs","pos":[23.3,34.8],"hp":"112/125","fps":24.9,"renderer":"2d","guide":{"text":"Open the chest in the Dark Tombs to get a Golden Scarab.","how":"","why":"","target":{"area":"dark_tombs","x":27.5,"y":19.5,"label":"the chest","entity":26}},"stage":"find_scarabs#4 0/6"}
+{"wall":135755,"kind":"trip","from":{"x":27.5,"y":51.5},"to":{"x":24.5,"y":34.5},"label":"the Lamp Shrine Chest","routeTiles":18,"how":"on foot","sim":6.5,"rodeSec":0,"footSec":3.4,"crashes":0,"skids":0,"condition":"","reached":true,"tick":5512}
+{"wall":138163,"kind":"event","tick":5640,"t":"hint","about":"attack","text":"You have no weapon. Keep away from enemies."}
+{"wall":144772,"kind":"event","tick":5995,"t":"player_hurt","dmg":1,"x":28.10374458708816,"y":20.62805917428608,"src":27}
+{"wall":146365,"kind":"event","tick":6089,"t":"player_hurt","dmg":1,"x":28.480766743482025,"y":20.68958976493979,"src":27}
+{"wall":149162,"kind":"beat","beat":"periodic","note":"Open the chest in the Dark Tombs to get a Golden Scarab.","shot":"022-periodic.png","tick":6164,"sim":102.7,"mode":"playing","area":"dark_tombs","pos":[28.6,20.8],"hp":"110/125","fps":21.5,"renderer":"2d","guide":{"text":"Open the chest in the Dark Tombs to get a Golden Scarab.","how":"","why":"","target":{"area":"dark_tombs","x":27.5,"y":19.5,"label":"the chest","entity":26}},"stage":"find_scarabs#4 0/6"}
+{"wall":149230,"kind":"event","tick":6223,"t":"player_hurt","dmg":1,"x":28.57546813135956,"y":20.761443401368425,"src":27}
+{"wall":151011,"kind":"event","tick":6357,"t":"player_hurt","dmg":1,"x":28.672576554929854,"y":20.83147629895599,"src":27}
+{"wall":152074,"kind":"gave-up-foe","foe":"jackal_statue","id":27,"d":1.14,"tick":6419}
+{"wall":153627,"kind":"event","tick":6489,"t":"player_hurt","dmg":1,"x":28.48861035648677,"y":20.47460595578263,"src":27}
+{"wall":154728,"kind":"event","tick":6523,"t":"object","id":26,"ref":"dark_tombs_chest_o5","type":"chest","state":"open","x":27.5,"y":19.5}
+{"wall":154728,"kind":"event","tick":6523,"t":"pickup","item":"golden_scarab","n":1,"x":27.5,"y":19.5}
+{"wall":154780,"kind":"trip","from":{"x":23.3,"y":34.8},"to":{"x":27.5,"y":19.5},"label":"the chest","routeTiles":17,"how":"on foot","sim":17.8,"rodeSec":0,"footSec":16.1,"crashes":0,"skids":0,"condition":"","reached":true,"tick":6580}
+{"wall":155458,"kind":"event","tick":6591,"t":"player_hurt","dmg":1,"x":27.31474387680991,"y":19.789479634050423,"src":27}
+{"wall":157504,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":6733}
+{"wall":166369,"kind":"event","tick":7224,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":166981,"kind":"event","tick":7259,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":167662,"kind":"event","tick":7299,"t":"player_hurt","dmg":13,"x":57.563044729732326,"y":34.912849927665896,"src":0}
+{"wall":167662,"kind":"event","tick":7299,"t":"respawn","x":55.97869047315411,"y":34.7}
+{"wall":167662,"kind":"hazard","tick":7299,"sim":122.1,"area":"dark_tombs","from":[56.8,34.7],"to":[56,34.7],"hp":"93/125"}
+{"wall":167662,"kind":"event","tick":7318,"t":"respawn","x":55.97869047315411,"y":34.7}
+{"wall":169872,"kind":"beat","beat":"hazard","note":"put back on safe ground at 56,34.7 (was at 56.8,34.7), health 93/125","shot":"023-hazard.png","tick":7335,"sim":122.3,"mode":"playing","area":"dark_tombs","pos":[56.2,34.7],"hp":"93/125","fps":13.9,"renderer":"2d","guide":{"text":"Open the chest in the Dark Tombs to get a Golden Scarab.","how":"","why":"","target":{"area":"dark_tombs","x":62.5,"y":48.5,"label":"the chest","entity":28}},"stage":"find_scarabs#4 1/6"}
+{"wall":170732,"kind":"event","tick":7331,"t":"respawn","x":55.97869047315411,"y":34.7}
+{"wall":170732,"kind":"event","tick":7337,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":170732,"kind":"event","tick":7409,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":170733,"kind":"event","tick":7450,"t":"player_hurt","dmg":13,"x":58.37166666059365,"y":33.148672441249005,"src":0}
+{"wall":170733,"kind":"event","tick":7450,"t":"respawn","x":55.97869047315411,"y":34.7}
+{"wall":170733,"kind":"hazard","tick":7450,"sim":124.2,"area":"dark_tombs","from":[56.4,34.7],"to":[56,34.7],"hp":"80/125"}
+{"wall":172489,"kind":"beat","beat":"hazard","note":"put back on safe ground at 56,34.7 (was at 56.4,34.7), health 80/125","shot":"024-hazard.png","tick":7463,"sim":124.4,"mode":"playing","area":"dark_tombs","pos":[56.4,34.3],"hp":"80/125","fps":10.8,"renderer":"2d","guide":{"text":"Open the chest in the Dark Tombs to get a Golden Scarab.","how":"","why":"","target":{"area":"dark_tombs","x":62.5,"y":48.5,"label":"the chest","entity":28}},"stage":"find_scarabs#4 1/6"}
+{"wall":173079,"kind":"event","tick":7487,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":173079,"kind":"event","tick":7558,"t":"player_hurt","dmg":13,"x":57.922193357408624,"y":34.85476190476191,"src":0}
+{"wall":173079,"kind":"event","tick":7558,"t":"respawn","x":55.97869047315411,"y":34.7}
+{"wall":173079,"kind":"hazard","tick":7558,"sim":126.2,"area":"dark_tombs","from":[56,34.7],"to":[56,34.7],"hp":"67/125"}
+{"wall":173079,"kind":"event","tick":7565,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":175546,"kind":"beat","beat":"hazard","note":"put back on safe ground at 56,34.7 (was at 56,34.7), health 67/125","shot":"025-hazard.png","tick":7575,"sim":126.3,"mode":"playing","area":"dark_tombs","pos":[56.7,35],"hp":"67/125","fps":11,"renderer":"2d","guide":{"text":"Open the chest in the Dark Tombs to get a Golden Scarab.","how":"","why":"","target":{"area":"dark_tombs","x":62.5,"y":48.5,"label":"the chest","entity":28}},"stage":"find_scarabs#4 1/6"}
+{"wall":176083,"kind":"event","tick":7577,"t":"respawn","x":55.97869047315411,"y":34.7}
+{"wall":176083,"kind":"event","tick":7637,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":176083,"kind":"event","tick":7704,"t":"player_hurt","dmg":13,"x":56.85174602769745,"y":35.19569264014053,"src":0}
+{"wall":176083,"kind":"event","tick":7704,"t":"respawn","x":55.97869047315411,"y":34.7}
+{"wall":176083,"kind":"hazard","tick":7704,"sim":128.6,"area":"dark_tombs","from":[56.3,34.7],"to":[56,34.7],"hp":"54/125"}
+{"wall":176083,"kind":"event","tick":7715,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":178889,"kind":"beat","beat":"hazard","note":"put back on safe ground at 56,34.7 (was at 56.3,34.7), health 54/125","shot":"026-hazard.png","tick":7721,"sim":128.7,"mode":"playing","area":"dark_tombs","pos":[56.7,35],"hp":"54/125","fps":9.8,"renderer":"2d","guide":{"text":"Open the chest in the Dark Tombs to get a Golden Scarab.","how":"","why":"","target":{"area":"dark_tombs","x":62.5,"y":48.5,"label":"the chest","entity":28}},"stage":"find_scarabs#4 1/6"}
+{"wall":179542,"kind":"event","tick":7723,"t":"respawn","x":55.97869047315411,"y":34.7}
+{"wall":179542,"kind":"event","tick":7787,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":179542,"kind":"event","tick":7849,"t":"player_hurt","dmg":13,"x":56.84579264014053,"y":35.26640331825919,"src":0}
+{"wall":179542,"kind":"event","tick":7849,"t":"respawn","x":55.97869047315411,"y":34.7}
+{"wall":179542,"kind":"hazard","tick":7849,"sim":131.2,"area":"dark_tombs","from":[56.3,34.7],"to":[56,34.7],"hp":"41/125"}
+{"wall":179542,"kind":"event","tick":7865,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":179542,"kind":"event","tick":7868,"t":"respawn","x":55.97869047315411,"y":34.7}
+{"wall":180076,"kind":"event","tick":7880,"t":"respawn","x":55.97869047315411,"y":34.7}
+{"wall":180076,"kind":"event","tick":7903,"t":"player_hurt","dmg":13,"x":57.53504328507451,"y":33.143647188079605,"src":0}
+{"wall":180076,"kind":"event","tick":7903,"t":"respawn","x":55.97869047315411,"y":34.7}
+{"wall":180656,"kind":"event","tick":7922,"t":"respawn","x":55.97869047315411,"y":34.7}
+{"wall":180657,"kind":"hazard","tick":7922,"sim":132.3,"area":"dark_tombs","from":[57.4,33.3],"to":[56,34.7],"hp":"28/125"}
+{"wall":180657,"kind":"event","tick":7935,"t":"respawn","x":55.97869047315411,"y":34.7}
+{"wall":182923,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":184038,"kind":"beat","beat":"periodic","note":"Open the chest in the Dark Tombs to get a Golden Scarab.","shot":"027-periodic.png","tick":7967,"sim":132.8,"mode":"playing","area":"dark_tombs","pos":[58.3,33.2],"hp":"28/125","fps":11.5,"renderer":"2d","guide":{"text":"Open the chest in the Dark Tombs to get a Golden Scarab.","how":"","why":"","target":{"area":"dark_tombs","x":62.5,"y":48.5,"label":"the chest","entity":28}},"stage":"find_scarabs#4 1/6"}
+{"wall":184125,"kind":"event","tick":7943,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":184125,"kind":"event","tick":7969,"t":"player_hurt","dmg":13,"x":58.39676045605552,"y":33.09674603377047,"src":0}
+{"wall":184125,"kind":"event","tick":7969,"t":"respawn","x":55.97869047315411,"y":34.7}
+{"wall":184125,"kind":"event","tick":8021,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":184125,"kind":"event","tick":8093,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":184627,"kind":"event","tick":8118,"t":"player_hurt","dmg":13,"x":56.8450937914133,"y":35.19569264014053,"src":0}
+{"wall":184627,"kind":"event","tick":8118,"t":"respawn","x":55.97869047315411,"y":34.7}
+{"wall":184627,"kind":"hazard","tick":8118,"sim":135.5,"area":"dark_tombs","from":[56,34.7],"to":[56,34.7],"hp":"2/125"}
+{"wall":185190,"kind":"event","tick":8136,"t":"respawn","x":55.97869047315411,"y":34.7}
+{"wall":185190,"kind":"event","tick":8159,"t":"respawn","x":55.97869047315411,"y":34.7}
+{"wall":185842,"kind":"event","tick":8171,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":185842,"kind":"event","tick":8181,"t":"player_hurt","dmg":13,"x":57.518942996750276,"y":34.89191197709603,"src":0}
+{"wall":185842,"kind":"player","tick":8181,"t":"death","id":1,"ref":"player","x":57.518942996750276,"y":34.89191197709603}
+{"wall":187425,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":8206}
+{"wall":187751,"kind":"beat","beat":"death","note":"The spikes knocked you down in the Dark Tombs. Go around the spikes, or dash over them.","shot":"028-death.png","tick":8206,"sim":136.8,"mode":"dead","area":"dark_tombs","pos":[57.5,34.9],"hp":"0/125","fps":19.3,"renderer":"2d","guide":{"text":"Open the chest in the Dark Tombs to get a Golden Scarab.","how":"","why":"","target":{"area":"dark_tombs","x":62.5,"y":48.5,"label":"the chest","entity":28}},"stage":"find_scarabs#4 1/6"}
+{"wall":190031,"kind":"event","tick":8318,"t":"respawn","x":27.5,"y":51.5}
+{"wall":191711,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":8500}
+{"wall":199453,"kind":"event","tick":8961,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":200001,"kind":"event","tick":8984,"t":"player_hurt","dmg":13,"x":58.51698772445768,"y":34.86640331825918,"src":0}
+{"wall":200001,"kind":"event","tick":8984,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":200001,"kind":"hazard","tick":8984,"sim":150,"area":"dark_tombs","from":[57.1,34.3],"to":[56,34.3],"hp":"112/125"}
+{"wall":200401,"kind":"event","tick":9003,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":200402,"kind":"event","tick":9016,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":200876,"kind":"event","tick":9029,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":200876,"kind":"event","tick":9039,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":200876,"kind":"event","tick":9052,"t":"player_hurt","dmg":13,"x":57.53543288920656,"y":33.09395021801456,"src":0}
+{"wall":200876,"kind":"event","tick":9052,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":200877,"kind":"hazard","tick":9052,"sim":150.9,"area":"dark_tombs","from":[56.5,34.8],"to":[56,34.3],"hp":"99/125"}
+{"wall":201337,"kind":"event","tick":9071,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":201771,"kind":"event","tick":9084,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":201771,"kind":"event","tick":9105,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":202304,"kind":"event","tick":9117,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":202304,"kind":"event","tick":9137,"t":"player_hurt","dmg":13,"x":58.22643938206891,"y":34.91617604580797,"src":0}
+{"wall":202304,"kind":"event","tick":9137,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":202304,"kind":"hazard","tick":9137,"sim":152.3,"area":"dark_tombs","from":[56,34.3],"to":[56,34.3],"hp":"86/125"}
+{"wall":202707,"kind":"event","tick":9156,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":203227,"kind":"event","tick":9169,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":203227,"kind":"event","tick":9188,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":203227,"kind":"event","tick":9195,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":203748,"kind":"event","tick":9224,"t":"player_hurt","dmg":13,"x":58.53857141642489,"y":34.87830808016394,"src":0}
+{"wall":203748,"kind":"event","tick":9224,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":203748,"kind":"hazard","tick":9224,"sim":153.7,"area":"dark_tombs","from":[56.3,33.9],"to":[56,34.3],"hp":"86/125"}
+{"wall":204293,"kind":"event","tick":9243,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":204294,"kind":"event","tick":9256,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":204757,"kind":"event","tick":9269,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":204757,"kind":"event","tick":9273,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":204757,"kind":"event","tick":9282,"t":"player_hurt","dmg":13,"x":56.82832610801998,"y":35.14924603073381,"src":0}
+{"wall":204757,"kind":"event","tick":9282,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":205312,"kind":"event","tick":9301,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":205312,"kind":"hazard","tick":9301,"sim":155.3,"area":"dark_tombs","from":[56,34.3],"to":[56,34.3],"hp":"60/125"}
+{"wall":205312,"kind":"event","tick":9314,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":205977,"kind":"event","tick":9327,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":205977,"kind":"event","tick":9346,"t":"player_hurt","dmg":13,"x":57.25259017673193,"y":33.09720057867289,"src":0}
+{"wall":205977,"kind":"event","tick":9346,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":205977,"kind":"event","tick":9357,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":206562,"kind":"event","tick":9390,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":206562,"kind":"hazard","tick":9390,"sim":156.5,"area":"dark_tombs","from":[56.3,33.9],"to":[56,34.3],"hp":"47/125"}
+{"wall":207291,"kind":"event","tick":9403,"t":"player_hurt","dmg":13,"x":56.82832610801998,"y":35.14924603073381,"src":0}
+{"wall":207291,"kind":"event","tick":9403,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":207291,"kind":"event","tick":9427,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":207291,"kind":"event","tick":9435,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":207876,"kind":"event","tick":9462,"t":"hint","about":"guide","text":"Open the chest in the Dark Tombs to get a Golden Scarab."}
+{"wall":207876,"kind":"event","tick":9467,"t":"player_hurt","dmg":13,"x":58.792124807018176,"y":34.91617604580797,"src":0}
+{"wall":207876,"kind":"event","tick":9467,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":207876,"kind":"hazard","tick":9467,"sim":157.8,"area":"dark_tombs","from":[56.4,33.9],"to":[56,34.3],"hp":"21/125"}
+{"wall":208373,"kind":"event","tick":9486,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":208374,"kind":"event","tick":9499,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":209032,"kind":"event","tick":9511,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":209032,"kind":"event","tick":9513,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":209032,"kind":"event","tick":9531,"t":"player_hurt","dmg":13,"x":57.32330085485059,"y":33.09720057867289,"src":0}
+{"wall":209032,"kind":"event","tick":9531,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":209032,"kind":"hazard","tick":9531,"sim":159,"area":"dark_tombs","from":[56,34.3],"to":[56,34.3],"hp":"8/125"}
+{"wall":209793,"kind":"event","tick":9577,"t":"respawn","x":55.97908007728616,"y":34.3}
+{"wall":210414,"kind":"event","tick":9590,"t":"player_hurt","dmg":13,"x":56.82832610801998,"y":35.14924603073381,"src":0}
+{"wall":210414,"kind":"player","tick":9590,"t":"death","id":1,"ref":"player","x":56.82832610801998,"y":35.14924603073381}
+{"wall":212509,"kind":"beat","beat":"death","note":"The spikes knocked you down in the Dark Tombs. Go around the spikes, or dash over them.","shot":"029-death.png","tick":9625,"sim":160.4,"mode":"dead","area":"dark_tombs","pos":[56.8,35.1],"hp":"0/125","fps":20.3,"renderer":"2d","guide":{"text":"Open the chest in the Dark Tombs to get a Golden Scarab.","how":"","why":"","target":{"area":"dark_tombs","x":62.5,"y":48.5,"label":"the chest","entity":28}},"stage":"find_scarabs#4 1/6"}
+{"wall":216647,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":217481,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":9819}
+{"wall":218175,"kind":"beat","beat":"periodic","note":"Open the chest in the Dark Tombs to get a Golden Scarab.","shot":"030-periodic.png","tick":9819,"sim":163.7,"mode":"playing","area":"dark_tombs","pos":[27.5,51.5],"hp":"125/125","fps":15.7,"renderer":"2d","guide":{"text":"Open the chest in the Dark Tombs to get a Golden Scarab.","how":"","why":"","target":{"area":"dark_tombs","x":62.5,"y":48.5,"label":"the chest","entity":28}},"stage":"find_scarabs#4 1/6"}
+{"wall":218241,"kind":"event","tick":9733,"t":"respawn","x":27.5,"y":51.5}
+{"wall":228439,"kind":"event","tick":10527,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":228439,"kind":"event","tick":10531,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":229261,"kind":"event","tick":10603,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":229807,"kind":"event","tick":10616,"t":"player_hurt","dmg":13,"x":58.85299422339346,"y":34.85349207563871,"src":0}
+{"wall":229807,"kind":"event","tick":10616,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":229807,"kind":"hazard","tick":10616,"sim":177.2,"area":"dark_tombs","from":[57.7,34.4],"to":[56,34.4],"hp":"112/125"}
+{"wall":229807,"kind":"event","tick":10635,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":230214,"kind":"event","tick":10648,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":230214,"kind":"event","tick":10661,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":230754,"kind":"event","tick":10674,"t":"player_hurt","dmg":13,"x":56.80575396319307,"y":35.12498196202187,"src":0}
+{"wall":230754,"kind":"event","tick":10674,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":230754,"kind":"event","tick":10687,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":230754,"kind":"event","tick":10693,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":230754,"kind":"hazard","tick":10693,"sim":178.2,"area":"dark_tombs","from":[56.7,35.1],"to":[56,34.4],"hp":"99/125"}
+{"wall":231766,"kind":"event","tick":10736,"t":"player_hurt","dmg":13,"x":57.057924674496505,"y":36.13027056359877,"src":0}
+{"wall":231766,"kind":"event","tick":10736,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":232179,"kind":"event","tick":10765,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":232756,"kind":"event","tick":10786,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":232756,"kind":"hazard","tick":10786,"sim":180.2,"area":"dark_tombs","from":[58.5,34.3],"to":[56,34.4],"hp":"73/125"}
+{"wall":232756,"kind":"event","tick":10799,"t":"player_hurt","dmg":13,"x":56.80575396319307,"y":35.12498196202187,"src":0}
+{"wall":232756,"kind":"event","tick":10799,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":233225,"kind":"event","tick":10818,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":233225,"kind":"event","tick":10831,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":233675,"kind":"event","tick":10843,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":233675,"kind":"event","tick":10844,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":233675,"kind":"event","tick":10857,"t":"player_hurt","dmg":13,"x":56.80575396319307,"y":35.12498196202187,"src":0}
+{"wall":233675,"kind":"event","tick":10857,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":233675,"kind":"hazard","tick":10857,"sim":181.1,"area":"dark_tombs","from":[56.5,34.8],"to":[56,34.4],"hp":"60/125"}
+{"wall":234282,"kind":"event","tick":10876,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":234282,"kind":"event","tick":10889,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":234282,"kind":"event","tick":10902,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":234831,"kind":"event","tick":10915,"t":"player_hurt","dmg":13,"x":56.80575396319307,"y":35.12498196202187,"src":0}
+{"wall":234831,"kind":"event","tick":10915,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":234831,"kind":"event","tick":10927,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":234831,"kind":"event","tick":10934,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":234831,"kind":"hazard","tick":10934,"sim":182.3,"area":"dark_tombs","from":[56,34.5],"to":[56,34.4],"hp":"47/125"}
+{"wall":235335,"kind":"event","tick":10946,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":235335,"kind":"event","tick":10966,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":235832,"kind":"event","tick":10992,"t":"player_hurt","dmg":13,"x":57.748802302545144,"y":34.903264803187504,"src":0}
+{"wall":235832,"kind":"event","tick":10992,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":236254,"kind":"event","tick":11005,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":236254,"kind":"event","tick":11011,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":236254,"kind":"hazard","tick":11011,"sim":183.7,"area":"dark_tombs","from":[56,34.4],"to":[56,34.4],"hp":"34/125"}
+{"wall":236254,"kind":"event","tick":11024,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":236692,"kind":"event","tick":11037,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":236692,"kind":"event","tick":11050,"t":"player_hurt","dmg":13,"x":56.80575396319307,"y":35.12498196202187,"src":0}
+{"wall":236692,"kind":"event","tick":11050,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":237225,"kind":"event","tick":11069,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":237225,"kind":"event","tick":11082,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":237225,"kind":"hazard","tick":11082,"sim":184.7,"area":"dark_tombs","from":[56.7,35],"to":[56,34.4],"hp":"21/125"}
+{"wall":237225,"kind":"event","tick":11083,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":237693,"kind":"event","tick":11095,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":237693,"kind":"event","tick":11108,"t":"player_hurt","dmg":13,"x":56.80575396319307,"y":35.12498196202187,"src":0}
+{"wall":237693,"kind":"event","tick":11108,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":238109,"kind":"event","tick":11127,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":238728,"kind":"event","tick":11140,"t":"respawn","x":55.95650793245925,"y":34.428510113616845}
+{"wall":238728,"kind":"event","tick":11161,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":238728,"kind":"event","tick":11163,"t":"player_hurt","dmg":13,"x":57.51357863768956,"y":33.08428933605242,"src":0}
+{"wall":238728,"kind":"player","tick":11163,"t":"death","id":1,"ref":"player","x":57.51357863768956,"y":33.08428933605242}
+{"wall":240279,"kind":"beat","beat":"death","note":"The spikes knocked you down in the Dark Tombs. Go around the spikes, or dash over them.","shot":"031-death.png","tick":11175,"sim":186.3,"mode":"dead","area":"dark_tombs","pos":[57.5,33.1],"hp":"0/125","fps":25.1,"renderer":"2d","guide":{"text":"Open the chest in the Dark Tombs to get a Golden Scarab.","how":"","why":"","target":{"area":"dark_tombs","x":62.5,"y":48.5,"label":"the chest","entity":28}},"stage":"find_scarabs#4 1/6"}
+{"wall":242468,"kind":"event","tick":11287,"t":"respawn","x":27.5,"y":51.5}
+{"wall":244127,"kind":"http","status":403,"url":"https://gen-engine-ten.vercel.app/api/telemetry","tick":11463}
+{"wall":244127,"kind":"console-error","text":"Failed to load resource: the server responded with a status of 403 (Forbidden)","tick":11463}
+{"wall":244201,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":11468}
+{"wall":248926,"kind":"beat","beat":"periodic","note":"Open the chest in the Dark Tombs to get a Golden Scarab.","shot":"032-periodic.png","tick":11624,"sim":193.7,"mode":"playing","area":"dark_tombs","pos":[27.9,45.8],"hp":"125/125","fps":29.3,"renderer":"2d","guide":{"text":"Open the chest in the Dark Tombs to get a Golden Scarab.","how":"","why":"","target":{"area":"dark_tombs","x":62.5,"y":48.5,"label":"the chest","entity":28}},"stage":"find_scarabs#4 1/6"}
+{"wall":255123,"kind":"event","tick":12089,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":255996,"kind":"event","tick":12154,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":256530,"kind":"event","tick":12166,"t":"player_hurt","dmg":13,"x":57.7167929223916,"y":34.912849927665896,"src":0}
+{"wall":256531,"kind":"event","tick":12166,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":256531,"kind":"hazard","tick":12166,"sim":203.1,"area":"dark_tombs","from":[56.6,34.7],"to":[55.9,34.7],"hp":"112/125"}
+{"wall":256531,"kind":"event","tick":12186,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":257009,"kind":"event","tick":12200,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":257009,"kind":"event","tick":12214,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":257392,"kind":"event","tick":12228,"t":"player_hurt","dmg":13,"x":56.85239537466585,"y":35.19569264014053,"src":0}
+{"wall":257392,"kind":"event","tick":12228,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":257392,"kind":"hazard","tick":12228,"sim":203.9,"area":"dark_tombs","from":[55.9,34.7],"to":[55.9,34.7],"hp":"99/125"}
+{"wall":257392,"kind":"event","tick":12238,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":257960,"kind":"event","tick":12247,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":257960,"kind":"event","tick":12270,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":258447,"kind":"event","tick":12292,"t":"player_hurt","dmg":13,"x":57.472691189409545,"y":34.89191197709603,"src":0}
+{"wall":258447,"kind":"event","tick":12292,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":258447,"kind":"hazard","tick":12292,"sim":205,"area":"dark_tombs","from":[56,34.6],"to":[55.9,34.7],"hp":"86/125"}
+{"wall":258998,"kind":"event","tick":12311,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":258998,"kind":"event","tick":12316,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":258998,"kind":"event","tick":12335,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":259546,"kind":"event","tick":12348,"t":"player_hurt","dmg":13,"x":56.83629508634162,"y":34.96262265521469,"src":0}
+{"wall":259546,"kind":"event","tick":12348,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":259546,"kind":"event","tick":12368,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":259546,"kind":"hazard","tick":12368,"sim":206.1,"area":"dark_tombs","from":[57.4,33.3],"to":[55.9,34.7],"hp":"73/125"}
+{"wall":259919,"kind":"event","tick":12382,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":260530,"kind":"event","tick":12394,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":260530,"kind":"event","tick":12395,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":260530,"kind":"event","tick":12418,"t":"player_hurt","dmg":13,"x":57.48879147773378,"y":33.143647188079605,"src":0}
+{"wall":260530,"kind":"event","tick":12418,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":261105,"kind":"event","tick":12452,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":261105,"kind":"hazard","tick":12452,"sim":207.7,"area":"dark_tombs","from":[55.9,34.7],"to":[55.9,34.7],"hp":"60/125"}
+{"wall":261700,"kind":"event","tick":12466,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":261700,"kind":"event","tick":12472,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":261700,"kind":"event","tick":12492,"t":"player_hurt","dmg":13,"x":57.70164140539966,"y":33.143647188079605,"src":0}
+{"wall":261700,"kind":"event","tick":12492,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":262232,"kind":"event","tick":12511,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":262232,"kind":"event","tick":12525,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":262232,"kind":"hazard","tick":12525,"sim":208.8,"area":"dark_tombs","from":[55.9,34.7],"to":[55.9,34.7],"hp":"47/125"}
+{"wall":262764,"kind":"event","tick":12538,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":262764,"kind":"event","tick":12550,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":263407,"kind":"event","tick":12561,"t":"player_hurt","dmg":13,"x":57.48879147773378,"y":33.143647188079605,"src":0}
+{"wall":263407,"kind":"event","tick":12561,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":263407,"kind":"event","tick":12581,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":263407,"kind":"event","tick":12595,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":263407,"kind":"hazard","tick":12595,"sim":209.9,"area":"dark_tombs","from":[57.3,33.4],"to":[55.9,34.7],"hp":"34/125"}
+{"wall":263986,"kind":"event","tick":12608,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":263986,"kind":"event","tick":12628,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":263986,"kind":"event","tick":12631,"t":"player_hurt","dmg":13,"x":57.48879147773378,"y":33.143647188079605,"src":0}
+{"wall":263986,"kind":"event","tick":12631,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":264561,"kind":"event","tick":12651,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":264561,"kind":"event","tick":12665,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":264561,"kind":"hazard","tick":12665,"sim":211.1,"area":"dark_tombs","from":[55.9,34.7],"to":[55.9,34.7],"hp":"21/125"}
+{"wall":265178,"kind":"event","tick":12678,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":265178,"kind":"event","tick":12701,"t":"player_hurt","dmg":13,"x":57.48879147773378,"y":33.143647188079605,"src":0}
+{"wall":265178,"kind":"event","tick":12701,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":265830,"kind":"event","tick":12712,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":265830,"kind":"event","tick":12729,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":265830,"kind":"hazard","tick":12729,"sim":212.4,"area":"dark_tombs","from":[57.4,33.2],"to":[55.9,34.7],"hp":"8/125"}
+{"wall":265830,"kind":"event","tick":12743,"t":"respawn","x":55.93243866581338,"y":34.7}
+{"wall":266275,"kind":"event","tick":12757,"t":"player_hurt","dmg":13,"x":56.85239537466585,"y":35.19569264014053,"src":0}
+{"wall":266275,"kind":"player","tick":12757,"t":"death","id":1,"ref":"player","x":56.85239537466585,"y":35.19569264014053}
+{"wall":267853,"kind":"beat","beat":"death","note":"The spikes knocked you down in the Dark Tombs. Go around the spikes, or dash over them.","shot":"033-death.png","tick":12774,"sim":212.9,"mode":"dead","area":"dark_tombs","pos":[56.9,35.2],"hp":"0/125","fps":22.8,"renderer":"2d","guide":{"text":"Open the chest in the Dark Tombs to get a Golden Scarab.","how":"","why":"","target":{"area":"dark_tombs","x":62.5,"y":48.5,"label":"the chest","entity":28}},"stage":"find_scarabs#4 1/6"}
+{"wall":270108,"kind":"event","tick":12892,"t":"respawn","x":27.5,"y":51.5}
+{"wall":271833,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":13077}
+{"wall":277487,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":13405}
+{"wall":279819,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":280794,"kind":"beat","beat":"periodic","note":"Open the chest in the Dark Tombs to get a Golden Scarab.","shot":"034-periodic.png","tick":13438,"sim":224,"mode":"playing","area":"dark_tombs","pos":[31.6,34.7],"hp":"125/125","fps":28,"renderer":"2d","guide":{"text":"Open the chest in the Dark Tombs to get a Golden Scarab.","how":"","why":"","target":{"area":"dark_tombs","x":62.5,"y":48.5,"label":"the chest","entity":28}},"stage":"find_scarabs#4 1/6"}
+{"wall":287962,"kind":"event","tick":13949,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":289225,"kind":"event","tick":14004,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":289778,"kind":"event","tick":14036,"t":"player_hurt","dmg":13,"x":56.85984126174355,"y":35.041648628688534,"src":0}
+{"wall":289778,"kind":"event","tick":14036,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":289778,"kind":"hazard","tick":14036,"sim":234.3,"area":"dark_tombs","from":[56.2,34.6],"to":[56,34.4],"hp":"112/125"}
+{"wall":289778,"kind":"event","tick":14062,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":290410,"kind":"event","tick":14082,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":290410,"kind":"event","tick":14085,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":290410,"kind":"event","tick":14098,"t":"player_hurt","dmg":13,"x":56.807460309362604,"y":35.12498196202187,"src":0}
+{"wall":290410,"kind":"event","tick":14098,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":290410,"kind":"hazard","tick":14098,"sim":234.9,"area":"dark_tombs","from":[57.1,33.3],"to":[56,34.4],"hp":"112/125"}
+{"wall":290959,"kind":"event","tick":14117,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":290959,"kind":"event","tick":14130,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":291460,"kind":"event","tick":14143,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":291460,"kind":"event","tick":14156,"t":"player_hurt","dmg":13,"x":56.807460309362604,"y":35.12498196202187,"src":0}
+{"wall":291460,"kind":"event","tick":14156,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":292004,"kind":"event","tick":14166,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":292005,"kind":"event","tick":14175,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":292005,"kind":"hazard","tick":14175,"sim":236.5,"area":"dark_tombs","from":[56,34.4],"to":[56,34.4],"hp":"86/125"}
+{"wall":292005,"kind":"event","tick":14188,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":292673,"kind":"event","tick":14201,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":292673,"kind":"event","tick":14225,"t":"player_hurt","dmg":13,"x":57.61052307909719,"y":33.11167748945355,"src":0}
+{"wall":292673,"kind":"event","tick":14225,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":293463,"kind":"event","tick":14244,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":293463,"kind":"event","tick":14266,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":293463,"kind":"hazard","tick":14266,"sim":238,"area":"dark_tombs","from":[56,34.4],"to":[56,34.4],"hp":"73/125"}
+{"wall":293463,"kind":"event","tick":14279,"t":"player_hurt","dmg":13,"x":56.807460309362604,"y":35.12498196202187,"src":0}
+{"wall":293463,"kind":"event","tick":14279,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":294142,"kind":"event","tick":14298,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":294142,"kind":"event","tick":14311,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":294753,"kind":"event","tick":14322,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":294753,"kind":"event","tick":14324,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":294753,"kind":"event","tick":14351,"t":"player_hurt","dmg":13,"x":57.88274530131942,"y":33.10842712879521,"src":0}
+{"wall":294753,"kind":"event","tick":14351,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":294753,"kind":"hazard","tick":14351,"sim":239.2,"area":"dark_tombs","from":[56,34.5],"to":[56,34.4],"hp":"47/125"}
+{"wall":295570,"kind":"event","tick":14383,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":295570,"kind":"event","tick":14396,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":295570,"kind":"event","tick":14400,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":296195,"kind":"event","tick":14409,"t":"player_hurt","dmg":13,"x":56.807460309362604,"y":35.12498196202187,"src":0}
+{"wall":296196,"kind":"event","tick":14409,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":296196,"kind":"event","tick":14436,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":296196,"kind":"hazard","tick":14436,"sim":240.6,"area":"dark_tombs","from":[56.2,34.7],"to":[56,34.4],"hp":"34/125"}
+{"wall":296872,"kind":"event","tick":14466,"t":"player_hurt","dmg":13,"x":58.00954183737979,"y":34.906843432779105,"src":0}
+{"wall":296873,"kind":"event","tick":14466,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":297465,"kind":"event","tick":14484,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":297465,"kind":"event","tick":14485,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":297465,"kind":"event","tick":14509,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":297465,"kind":"hazard","tick":14509,"sim":241.9,"area":"dark_tombs","from":[56.2,34.7],"to":[56,34.4],"hp":"21/125"}
+{"wall":298054,"kind":"event","tick":14547,"t":"player_hurt","dmg":13,"x":58.629837652123484,"y":34.906843432779105,"src":0}
+{"wall":298054,"kind":"event","tick":14547,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":298866,"kind":"event","tick":14562,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":298866,"kind":"event","tick":14566,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":298866,"kind":"event","tick":14579,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":298866,"kind":"hazard","tick":14579,"sim":243.2,"area":"dark_tombs","from":[56,34.4],"to":[56,34.4],"hp":"8/125"}
+{"wall":298866,"kind":"event","tick":14592,"t":"respawn","x":55.95821427862879,"y":34.432088743208446}
+{"wall":299676,"kind":"event","tick":14605,"t":"player_hurt","dmg":13,"x":56.83126983317212,"y":35.09720418424409,"src":0}
+{"wall":299677,"kind":"player","tick":14605,"t":"death","id":1,"ref":"player","x":56.83126983317212,"y":35.09720418424409}
+{"wall":301360,"kind":"beat","beat":"death","note":"The spikes knocked you down in the Dark Tombs. Go around the spikes, or dash over them.","shot":"035-death.png","tick":14640,"sim":244,"mode":"dead","area":"dark_tombs","pos":[56.8,35.1],"hp":"0/125","fps":15.6,"renderer":"2d","guide":{"text":"Open the chest in the Dark Tombs to get a Golden Scarab.","how":"","why":"","target":{"area":"dark_tombs","x":62.5,"y":48.5,"label":"the chest","entity":28}},"stage":"find_scarabs#4 1/6"}
+{"wall":303747,"kind":"event","tick":14756,"t":"respawn","x":27.5,"y":51.5}
+{"wall":307365,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":15052}
+{"wall":313504,"kind":"beat","beat":"periodic","note":"Open the chest in the Dark Tombs to get a Golden Scarab.","shot":"036-periodic.png","tick":15254,"sim":254.2,"mode":"playing","area":"dark_tombs","pos":[29.8,35.4],"hp":"125/125","fps":21.1,"renderer":"2d","guide":{"text":"Open the chest in the Dark Tombs to get a Golden Scarab.","how":"","why":"","target":{"area":"dark_tombs","x":62.5,"y":48.5,"label":"the chest","entity":28}},"stage":"find_scarabs#4 1/6"}
+{"wall":315045,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":15448}
+{"wall":317876,"kind":"event","tick":15596,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":318514,"kind":"event","tick":15654,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":319027,"kind":"event","tick":15671,"t":"player_hurt","dmg":13,"x":57.500999269573455,"y":34.912849927665896,"src":0}
+{"wall":319027,"kind":"event","tick":15671,"t":"respawn","x":55.91664501299524,"y":34.7}
+{"wall":319027,"kind":"hazard","tick":15671,"sim":261.5,"area":"dark_tombs","from":[56.1,34.7],"to":[55.9,34.7],"hp":"112/125"}
+{"wall":319027,"kind":"event","tick":15691,"t":"respawn","x":55.91664501299524,"y":34.7}
+{"wall":319446,"kind":"event","tick":15705,"t":"respawn","x":55.91664501299524,"y":34.7}
+{"wall":319854,"kind":"event","tick":15719,"t":"respawn","x":55.91664501299524,"y":34.7}
+{"wall":319854,"kind":"event","tick":15732,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":319854,"kind":"event","tick":15733,"t":"player_hurt","dmg":13,"x":56.836601721847714,"y":35.12498196202187,"src":0}
+{"wall":319854,"kind":"event","tick":15733,"t":"respawn","x":55.91664501299524,"y":34.7}
+{"wall":319854,"kind":"hazard","tick":15733,"sim":262.3,"area":"dark_tombs","from":[56.6,34.8],"to":[55.9,34.7],"hp":"99/125"}
+{"wall":320486,"kind":"event","tick":15753,"t":"respawn","x":55.91664501299524,"y":34.7}
+{"wall":320486,"kind":"event","tick":15767,"t":"respawn","x":55.91664501299524,"y":34.7}
+{"wall":321189,"kind":"event","tick":15781,"t":"respawn","x":55.91664501299524,"y":34.7}
+{"wall":321190,"kind":"event","tick":15795,"t":"player_hurt","dmg":13,"x":56.836601721847714,"y":35.12498196202187,"src":0}
+{"wall":321190,"kind":"event","tick":15795,"t":"respawn","x":55.91664501299524,"y":34.7}
+{"wall":321190,"kind":"hazard","tick":15795,"sim":263.6,"area":"dark_tombs","from":[56.5,34.8],"to":[55.9,34.7],"hp":"86/125"}
+{"wall":321190,"kind":"event","tick":15815,"t":"respawn","x":55.91664501299524,"y":34.7}
+{"wall":321190,"kind":"event","tick":15816,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":321736,"kind":"event","tick":15828,"t":"respawn","x":55.91664501299524,"y":34.7}
+{"wall":321736,"kind":"event","tick":15852,"t":"player_hurt","dmg":13,"x":57.543708503034296,"y":33.143647188079605,"src":0}
+{"wall":321736,"kind":"event","tick":15852,"t":"respawn","x":55.91664501299524,"y":34.7}
+{"wall":322221,"kind":"event","tick":15872,"t":"respawn","x":55.91664501299524,"y":34.7}
+{"wall":322222,"kind":"hazard","tick":15872,"sim":264.7,"area":"dark_tombs","from":[57.5,33.2],"to":[55.9,34.7],"hp":"73/125"}
+{"wall":322661,"kind":"event","tick":15886,"t":"respawn","x":55.91664501299524,"y":34.7}
+{"wall":322661,"kind":"event","tick":15894,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":323685,"kind":"event","tick":15966,"t":"player_hurt","dmg":13,"x":59.8702515109186,"y":37.143647188079605,"src":0}
+{"wall":323685,"kind":"event","tick":15966,"t":"respawn","x":58.95101269537604,"y":38.06288600362216}
+{"wall":323685,"kind":"hazard","tick":15966,"sim":266.1,"area":"dark_tombs","from":[57.6,38.2],"to":[59,38.1],"hp":"73/125"}
+{"wall":323685,"kind":"event","tick":15966,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":324195,"kind":"event","tick":15986,"t":"respawn","x":58.95101269537604,"y":38.06288600362216}
+{"wall":324195,"kind":"event","tick":16000,"t":"respawn","x":58.95101269537604,"y":38.06288600362216}
+{"wall":324609,"kind":"event","tick":16014,"t":"respawn","x":58.95101269537604,"y":38.06288600362216}
+{"wall":325092,"kind":"event","tick":16028,"t":"player_hurt","dmg":13,"x":59.87096940422852,"y":37.14292929476969,"src":0}
+{"wall":325092,"kind":"event","tick":16028,"t":"respawn","x":58.95101269537604,"y":38.06288600362216}
+{"wall":325092,"kind":"hazard","tick":16028,"sim":267.5,"area":"dark_tombs","from":[59.6,37.4],"to":[59,38.1],"hp":"47/125"}
+{"wall":325092,"kind":"event","tick":16048,"t":"respawn","x":58.95101269537604,"y":38.06288600362216}
+{"wall":325092,"kind":"event","tick":16050,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":326435,"kind":"event","tick":16122,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":327960,"kind":"event","tick":16192,"t":"player_hurt","dmg":1,"x":62.35,"y":47.01969696601624,"src":29}
+{"wall":328557,"kind":"event","tick":16262,"t":"player_hurt","dmg":1,"x":62.461599523452,"y":46.96150224569261,"src":29}
+{"wall":330856,"kind":"event","tick":16396,"t":"player_hurt","dmg":1,"x":62.57847962852107,"y":46.9080450201603,"src":29}
+{"wall":333697,"kind":"event","tick":16530,"t":"player_hurt","dmg":1,"x":62.70057965432348,"y":46.85953029730694,"src":29}
+{"wall":335976,"kind":"event","tick":16664,"t":"player_hurt","dmg":1,"x":62.82777915832301,"y":46.816122119878344,"src":29}
+{"wall":336012,"kind":"gave-up-foe","foe":"jackal_statue","id":29,"d":1.37,"tick":16710}
+{"wall":337261,"kind":"event","tick":16766,"t":"player_hurt","dmg":1,"x":62.322796446956524,"y":47.55648217042632,"src":29}
+{"wall":337308,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":16781}
+{"wall":338134,"kind":"event","tick":16796,"t":"object","id":28,"ref":"dark_tombs_chest_o6","type":"chest","state":"open","x":62.5,"y":48.5}
+{"wall":338134,"kind":"event","tick":16796,"t":"pickup","item":"golden_scarab","n":1,"x":62.5,"y":48.5}
+{"wall":338257,"kind":"trip","from":{"x":27.3,"y":19.5},"to":{"x":62.5,"y":48.5},"label":"the chest","routeTiles":61,"how":"on foot","sim":171,"rodeSec":0,"footSec":169.5,"crashes":0,"skids":0,"condition":"","reached":true,"tick":16840}
+{"wall":338863,"kind":"event","tick":16855,"t":"player_hurt","dmg":1,"x":61.581488084883404,"y":47.89669501249502,"src":29}
+{"wall":340295,"kind":"event","tick":16956,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":341629,"kind":"event","tick":17028,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":344362,"kind":"beat","beat":"periodic","note":"Open the chest in the Dark Tombs to get a Golden Scarab.","shot":"037-periodic.png","tick":17073,"sim":284.6,"mode":"playing","area":"dark_tombs","pos":[64,34],"hp":"40/125","fps":22.8,"renderer":"2d","guide":{"text":"Open the chest in the Dark Tombs to get a Golden Scarab.","how":"","why":"","target":{"area":"dark_tombs","x":81.5,"y":48.5,"label":"the chest","entity":30}},"stage":"find_scarabs#4 2/6"}
+{"wall":344448,"kind":"event","tick":17100,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":345395,"kind":"event","tick":17172,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":345395,"kind":"event","tick":17183,"t":"player_hurt","dmg":13,"x":65.07781745930524,"y":34.77310967859993,"src":23}
+{"wall":345963,"kind":"event","tick":17208,"t":"respawn","x":64.93639610306792,"y":34.63168832236261}
+{"wall":345963,"kind":"hazard","tick":17208,"sim":287.3,"area":"dark_tombs","from":[65.5,35],"to":[64.9,34.6],"hp":"27/125"}
+{"wall":345963,"kind":"event","tick":17219,"t":"respawn","x":64.93639610306792,"y":34.63168832236261}
+{"wall":346353,"kind":"event","tick":17250,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":347709,"kind":"event","tick":17322,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":349820,"kind":"event","tick":17466,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":350930,"kind":"event","tick":17538,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":352521,"kind":"event","tick":17610,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":353425,"kind":"event","tick":17646,"t":"player_hurt","dmg":1,"x":83.01803030137394,"y":47.713499274634444,"src":31}
+{"wall":355530,"kind":"event","tick":17805,"t":"player_hurt","dmg":1,"x":82.84692537014512,"y":47.70937672783249,"src":31}
+{"wall":358128,"kind":"event","tick":17939,"t":"player_hurt","dmg":1,"x":82.66954002664549,"y":47.70937672783249,"src":31}
+{"wall":360408,"kind":"event","tick":18073,"t":"player_hurt","dmg":1,"x":82.48833599731522,"y":47.70937672783249,"src":31}
+{"wall":361254,"kind":"gave-up-foe","foe":"jackal_statue","id":31,"d":1.32,"tick":18156}
+{"wall":362687,"kind":"event","tick":18207,"t":"object","id":30,"ref":"dark_tombs_chest_o7","type":"chest","state":"open","x":81.5,"y":48.5}
+{"wall":362687,"kind":"event","tick":18207,"t":"pickup","item":"golden_scarab","n":1,"x":81.5,"y":48.5}
+{"wall":362687,"kind":"event","tick":18207,"t":"player_hurt","dmg":1,"x":82.30489692180875,"y":47.70937672783249,"src":31}
+{"wall":364619,"kind":"beat","beat":"guide","note":"Open the chest in the Hall of Writing to get a Golden Scarab. Take the south exit from the Dark Tombs.","shot":"038-guide.png","tick":18247,"sim":304.1,"mode":"playing","area":"dark_tombs","pos":[82.1,47.7],"hp":"22/125","fps":25.3,"renderer":"2d","guide":{"text":"Open the chest in the Hall of Writing to get a Golden Scarab. Take the south exit from the Dark Tombs.","how":"","why":"","target":{"area":"dark_tombs","x":27,"y":56.5,"label":"the way to the Hall of Writing"}},"stage":"find_scarabs#4 3/6"}
+{"wall":364650,"kind":"evade","foe":"jackal_statue","shape":"cone","at":[82.12,47.71],"to":{"x":-0.21721470137273519,"y":-0.7299436783119321},"tick":18326}
+{"wall":365166,"kind":"event","tick":18341,"t":"player_hurt","dmg":1,"x":82.120056115314,"y":46.67128148973724,"src":31}
+{"wall":365228,"kind":"trip","from":{"x":61.4,"y":48.3},"to":{"x":81.5,"y":48.5},"label":"the chest","routeTiles":42,"how":"on foot","sim":25.3,"rodeSec":0,"footSec":12.8,"crashes":0,"skids":0,"condition":"","reached":true,"tick":18360}
+{"wall":367062,"kind":"event","tick":18438,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":367322,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":18473}
+{"wall":368419,"kind":"event","tick":18543,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":369234,"kind":"event","tick":18582,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":370475,"kind":"event","tick":18654,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":371845,"kind":"event","tick":18726,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":372903,"kind":"event","tick":18798,"t":"object","id":23,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":375705,"kind":"beat","beat":"periodic","note":"Open the chest in the Hall of Writing to get a Golden Scarab. Take the south exit from the Dark Tombs.","shot":"039-periodic.png","tick":18892,"sim":314.9,"mode":"playing","area":"dark_tombs","pos":[41.3,34.4],"hp":"21/125","fps":25.3,"renderer":"2d","guide":{"text":"Open the chest in the Hall of Writing to get a Golden Scarab. Take the south exit from the Dark Tombs.","how":"","why":"","target":{"area":"dark_tombs","x":27,"y":56.5,"label":"the way to the Hall of Writing"}},"stage":"find_scarabs#4 3/6"}
+{"wall":384694,"kind":"event","tick":19446,"t":"object","id":36,"ref":"glyph_door","type":"door","state":"close","x":47.5,"y":35.5}
+{"wall":384694,"kind":"event","tick":19446,"t":"object","id":38,"ref":"jackal_door","type":"door","state":"close","x":48.5,"y":33.5}
+{"wall":384694,"kind":"event","tick":19446,"t":"area","from":"dark_tombs","to":"hall_of_writing"}
+{"wall":384984,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":19492}
+{"wall":384987,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":19492}
+{"wall":384988,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSampler' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":19492}
+{"wall":386891,"kind":"beat","beat":"guide","note":"Open the chest in the Hall of Writing to get a Golden Scarab.","shot":"040-guide.png","tick":19492,"sim":324.9,"mode":"playing","area":"hall_of_writing","pos":[62.5,3.5],"hp":"21/125","fps":21.6,"renderer":"2d","guide":{"text":"Open the chest in the Hall of Writing to get a Golden Scarab.","how":"","why":"","target":{"area":"hall_of_writing","x":26.5,"y":6.5,"label":"the chest","entity":43}},"stage":"find_scarabs#4 3/6"}
+{"wall":386947,"kind":"trip","from":{"x":82,"y":46.6},"to":{"x":27,"y":56.5},"label":"the way to the Hall of Writing","routeTiles":83,"how":"on foot","sim":20.4,"rodeSec":0,"footSec":17.1,"crashes":0,"skids":0,"condition":"","reached":false,"tick":19584}
+{"wall":395361,"kind":"event","tick":20052,"t":"object","id":43,"ref":"hall_of_writing_chest_o12","type":"chest","state":"open","x":26.5,"y":6.5}
+{"wall":395361,"kind":"event","tick":20052,"t":"pickup","item":"golden_scarab","n":1,"x":26.5,"y":6.5}
+{"wall":395370,"kind":"trip","from":{"x":62.5,"y":3.5},"to":{"x":26.5,"y":6.5},"label":"the chest","routeTiles":37,"how":"on foot","sim":8.4,"rodeSec":0,"footSec":7.2,"crashes":0,"skids":0,"condition":"","reached":true,"tick":20090}
+{"wall":397367,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":20206}
+{"wall":400189,"kind":"event","tick":20378,"t":"object","id":39,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"on","x":46.5,"y":22.5}
+{"wall":401487,"kind":"event","tick":20430,"t":"object","id":39,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"off","x":46.5,"y":22.5}
+{"wall":402493,"kind":"event","tick":20502,"t":"object","id":39,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"on","x":46.5,"y":22.5}
+{"wall":403555,"kind":"event","tick":20574,"t":"object","id":39,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"off","x":46.5,"y":22.5}
+{"wall":407174,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":408010,"kind":"beat","beat":"periodic","note":"Open the chest in the Hall of Writing to get a Golden Scarab.","shot":"041-periodic.png","tick":20700,"sim":345,"mode":"playing","area":"hall_of_writing","pos":[35.6,34.2],"hp":"21/125","fps":23.9,"renderer":"2d","guide":{"text":"Open the chest in the Hall of Writing to get a Golden Scarab.","how":"","why":"","target":{"area":"hall_of_writing","x":8.5,"y":34.5,"label":"the chest","entity":42}},"stage":"find_scarabs#4 4/6"}
+{"wall":408100,"kind":"event","tick":20697,"t":"object","id":39,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"on","x":46.5,"y":22.5}
+{"wall":408100,"kind":"event","tick":20718,"t":"object","id":39,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"off","x":46.5,"y":22.5}
+{"wall":408100,"kind":"event","tick":20790,"t":"object","id":39,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"on","x":46.5,"y":22.5}
+{"wall":409035,"kind":"event","tick":20862,"t":"object","id":39,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"off","x":46.5,"y":22.5}
+{"wall":413352,"kind":"event","tick":21095,"t":"object","id":42,"ref":"hall_of_writing_chest_o11","type":"chest","state":"open","x":8.5,"y":34.5}
+{"wall":413352,"kind":"event","tick":21095,"t":"pickup","item":"golden_scarab","n":1,"x":8.5,"y":34.5}
+{"wall":414911,"kind":"beat","beat":"guide","note":"Open the Sand Gate Chest at the Sand Gate to get a Golden Scarab. Take the south exit from the Hall of Writing.","shot":"042-guide.png","tick":21126,"sim":352.1,"mode":"playing","area":"hall_of_writing","pos":[9.3,34.3],"hp":"21/125","fps":24.6,"renderer":"2d","guide":{"text":"Open the Sand Gate Chest at the Sand Gate to get a Golden Scarab. Take the south exit from the Hall of Writing.","how":"","why":"","target":{"area":"hall_of_writing","x":27,"y":56.5,"label":"the way to the Sand Gate"}},"stage":"find_scarabs#4 5/6"}
+{"wall":414972,"kind":"trip","from":{"x":26.5,"y":6.3},"to":{"x":8.5,"y":34.5},"label":"the chest","routeTiles":75,"how":"on foot","sim":18.3,"rodeSec":0,"footSec":16.2,"crashes":0,"skids":0,"condition":"","reached":true,"tick":21188}
+{"wall":427376,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":21926}
+{"wall":427767,"kind":"event","tick":21940,"t":"object","id":48,"ref":"pyramid_door","type":"door","state":"close","x":55.5,"y":16.5}
+{"wall":427767,"kind":"event","tick":21940,"t":"area","from":"hall_of_writing","to":"sand_gate"}
+{"wall":428596,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":21957}
+{"wall":428609,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":21957}
+{"wall":428609,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSampler' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":21957}
+{"wall":430458,"kind":"beat","beat":"area_sand_gate","note":"from hall_of_writing","shot":"043-area_sand_gate.png","tick":21957,"sim":365.9,"mode":"playing","area":"sand_gate","pos":[58,7.5],"hp":"21/125","fps":30.5,"renderer":"2d","guide":{"text":"Pick up a Golden Scarab at the Sand Gate.","how":"","why":"","target":{"area":"sand_gate","x":56.5,"y":39.5,"label":"a Golden Scarab","entity":50}},"stage":"find_scarabs#4 5/6"}
+{"wall":432168,"kind":"beat","beat":"guide","note":"Pick up a Golden Scarab at the Sand Gate.","shot":"044-guide.png","tick":22034,"sim":367.2,"mode":"playing","area":"sand_gate","pos":[58,7.5],"hp":"21/125","fps":6.9,"renderer":"2d","guide":{"text":"Pick up a Golden Scarab at the Sand Gate.","how":"","why":"","target":{"area":"sand_gate","x":56.5,"y":39.5,"label":"a Golden Scarab","entity":50}},"stage":"find_scarabs#4 5/6"}
+{"wall":432242,"kind":"trip","from":{"x":9.3,"y":34.3},"to":{"x":27,"y":56.5},"label":"the way to the Sand Gate","routeTiles":37,"how":"on foot","sim":15.2,"rodeSec":0,"footSec":9.4,"crashes":0,"skids":0,"condition":"","reached":false,"tick":22098}
+{"wall":441798,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":443826,"kind":"beat","beat":"periodic","note":"Pick up a Golden Scarab at the Sand Gate.","shot":"045-periodic.png","tick":22522,"sim":375.4,"mode":"playing","area":"sand_gate","pos":[52.3,31.9],"hp":"21/125","fps":22.1,"renderer":"2d","guide":{"text":"Pick up a Golden Scarab at the Sand Gate.","how":"","why":"","target":{"area":"sand_gate","x":56.5,"y":39.5,"label":"a Golden Scarab","entity":50}},"stage":"find_scarabs#4 5/6"}
+{"wall":448202,"kind":"event","tick":22904,"t":"object","id":45,"ref":"sand_scarab_chest","type":"chest","state":"open","x":53.5,"y":42.5}
+{"wall":448202,"kind":"event","tick":22904,"t":"pickup","item":"golden_scarab","n":1,"x":53.5,"y":42.5}
+{"wall":448202,"kind":"event","tick":22904,"t":"quest","quest":"find_scarabs","state":"advanced","text":"Use the Golden Sun Disc in the Hall of the Sun. Take the north exit from the Sand Gate."}
+{"wall":451043,"kind":"beat","beat":"quest_advanced","note":"find_scarabs: Use the Golden Sun Disc in the Hall of the Sun. Take the north exit from the Sand Gate.","shot":"046-quest_advanced.png","tick":22922,"sim":382,"mode":"playing","area":"sand_gate","pos":[52.6,41.9],"hp":"21/125","fps":14.3,"renderer":"2d","guide":{"text":"Use the Golden Sun Disc in the Hall of the Sun. Take the north exit from the Sand Gate.","how":"","why":"","target":{"area":"sand_gate","x":58,"y":5.5,"label":"the way to the Hall of the Sun"}},"stage":"find_scarabs#5 0/1"}
+{"wall":451183,"kind":"trip","from":{"x":58,"y":7.5},"to":{"x":56.5,"y":39.5},"label":"a Golden Scarab","routeTiles":44,"how":"on foot","sim":15.4,"rodeSec":0,"footSec":13.1,"crashes":0,"skids":0,"condition":"","reached":false,"tick":23020}
+{"wall":454193,"kind":"http","status":403,"url":"https://gen-engine-ten.vercel.app/api/telemetry","tick":23200}
+{"wall":454207,"kind":"console-error","text":"Failed to load resource: the server responded with a status of 403 (Forbidden)","tick":23200}
+{"wall":469499,"kind":"event","tick":24084,"t":"object","id":55,"ref":"glyph_door","type":"door","state":"close","x":47.5,"y":35.5}
+{"wall":469499,"kind":"event","tick":24084,"t":"object","id":57,"ref":"jackal_door","type":"door","state":"close","x":48.5,"y":33.5}
+{"wall":469499,"kind":"event","tick":24084,"t":"area","from":"sand_gate","to":"hall_of_writing"}
+{"wall":470411,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":24113}
+{"wall":470413,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":24113}
+{"wall":470413,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSampler' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":24113}
+{"wall":472129,"kind":"beat","beat":"guide","note":"Use the Golden Sun Disc in the Hall of the Sun. Take the north exit from the Hall of Writing.","shot":"047-guide.png","tick":24113,"sim":401.9,"mode":"playing","area":"hall_of_writing","pos":[27.5,52.5],"hp":"21/125","fps":20.2,"renderer":"2d","guide":{"text":"Use the Golden Sun Disc in the Hall of the Sun. Take the north exit from the Hall of Writing.","how":"","why":"","target":{"area":"hall_of_writing","x":61,"y":1.5,"label":"the way to the Hall of the Sun"}},"stage":"find_scarabs#5 0/1"}
+{"wall":472175,"kind":"trip","from":{"x":52.6,"y":42.6},"to":{"x":58,"y":5.5},"label":"the way to the Hall of the Sun","routeTiles":42,"how":"on foot","sim":19.8,"rodeSec":0,"footSec":14.4,"crashes":0,"skids":0,"condition":"","reached":false,"tick":24206}
+{"wall":476623,"kind":"beat","beat":"periodic","note":"Use the Golden Sun Disc in the Hall of the Sun. Take the north exit from the Hall of Writing.","shot":"048-periodic.png","tick":24331,"sim":405.5,"mode":"playing","area":"hall_of_writing","pos":[27.5,40.7],"hp":"21/125","fps":9.9,"renderer":"2d","guide":{"text":"Use the Golden Sun Disc in the Hall of the Sun. Take the north exit from the Hall of Writing.","how":"","why":"","target":{"area":"hall_of_writing","x":61,"y":1.5,"label":"the way to the Hall of the Sun"}},"stage":"find_scarabs#5 0/1"}
+{"wall":477226,"kind":"event","tick":24433,"t":"object","id":52,"ref":"glyph_switch_water","type":"switch","state":"on","x":29.5,"y":36.5}
+{"wall":477226,"kind":"event","tick":24433,"t":"object","id":55,"ref":"glyph_door","type":"door","state":"open","x":47.5,"y":35.5}
+{"wall":477226,"kind":"event","tick":24433,"t":"toast","text":"Right glyph! The Glyph Door is open. Water means the river."}
+{"wall":478464,"kind":"event","tick":24489,"t":"object","id":58,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"on","x":46.5,"y":22.5}
+{"wall":478946,"kind":"event","tick":24522,"t":"object","id":58,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"off","x":46.5,"y":22.5}
+{"wall":480122,"kind":"event","tick":24594,"t":"object","id":58,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"on","x":46.5,"y":22.5}
+{"wall":481647,"kind":"event","tick":24684,"t":"object","id":58,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"off","x":46.5,"y":22.5}
+{"wall":482663,"kind":"event","tick":24738,"t":"object","id":58,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"on","x":46.5,"y":22.5}
+{"wall":483857,"kind":"event","tick":24810,"t":"object","id":58,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"off","x":46.5,"y":22.5}
+{"wall":485134,"kind":"event","tick":24882,"t":"object","id":58,"ref":"hall_of_writing_flame_jet_o8","type":"flame_jet","state":"on","x":46.5,"y":22.5}
+{"wall":487222,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":25032}
+{"wall":492571,"kind":"event","tick":25337,"t":"area","from":"hall_of_writing","to":"dark_tombs"}
+{"wall":493440,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":25355}
+{"wall":493448,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":25355}
+{"wall":493451,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSampler' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":25355}
+{"wall":495210,"kind":"beat","beat":"guide","note":"Use the Golden Sun Disc in the Hall of the Sun. Take the northeast exit from the Dark Tombs.","shot":"049-guide.png","tick":25355,"sim":422.6,"mode":"playing","area":"dark_tombs","pos":[27.5,51.5],"hp":"21/125","fps":26.8,"renderer":"2d","guide":{"text":"Use the Golden Sun Disc in the Hall of the Sun. Take the northeast exit from the Dark Tombs.","how":"","why":"","target":{"area":"dark_tombs","x":79,"y":17.5,"label":"the way to the Hall of the Sun"}},"stage":"find_scarabs#5 0/1"}
+{"wall":495243,"kind":"trip","from":{"x":27.5,"y":52.5},"to":{"x":61,"y":1.5},"label":"the way to the Hall of the Sun","routeTiles":75,"how":"on foot","sim":20.9,"rodeSec":0,"footSec":15.7,"crashes":0,"skids":0,"condition":"","reached":false,"tick":25458}
+{"wall":501940,"kind":"event","tick":25859,"t":"object","id":64,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":503064,"kind":"event","tick":25902,"t":"object","id":64,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":504142,"kind":"event","tick":25974,"t":"object","id":64,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":505183,"kind":"event","tick":26046,"t":"object","id":64,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":508537,"kind":"beat","beat":"periodic","note":"Use the Golden Sun Disc in the Hall of the Sun. Take the northeast exit from the Dark Tombs.","shot":"050-periodic.png","tick":26134,"sim":435.6,"mode":"playing","area":"dark_tombs","pos":[77,33.7],"hp":"21/125","fps":20,"renderer":"2d","guide":{"text":"Use the Golden Sun Disc in the Hall of the Sun. Take the northeast exit from the Dark Tombs.","how":"","why":"","target":{"area":"dark_tombs","x":79,"y":17.5,"label":"the way to the Hall of the Sun"}},"stage":"find_scarabs#5 0/1"}
+{"wall":508610,"kind":"event","tick":26118,"t":"object","id":64,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":509401,"kind":"event","tick":26257,"t":"checkpoint","x":80.5,"y":35.5}
+{"wall":509402,"kind":"event","tick":26257,"t":"object","id":65,"ref":"dark_tombs_checkpoint_o3","type":"checkpoint","state":"on","x":80.5,"y":35.5}
+{"wall":511230,"kind":"event","tick":26340,"t":"object","id":64,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"off","x":64.5,"y":35.5}
+{"wall":511824,"kind":"event","tick":26406,"t":"object","id":64,"ref":"dark_tombs_flame_jet_o2","type":"flame_jet","state":"on","x":64.5,"y":35.5}
+{"wall":512898,"kind":"event","tick":26453,"t":"object","id":66,"ref":"tomb_torch","type":"torch","state":"on","x":77.5,"y":21.5}
+{"wall":512899,"kind":"event","tick":26453,"t":"pickup","item":"golden_scarab","n":1,"x":79.35,"y":23.395595249229977}
+{"wall":512899,"kind":"event","tick":26453,"t":"toast","text":"The Torch is lit. A Golden Scarab appears in your bag."}
+{"wall":514748,"kind":"event","tick":26551,"t":"area","from":"dark_tombs","to":"hall_of_the_sun"}
+{"wall":514749,"kind":"event","tick":26551,"t":"banner","text":"Hall of the Sun","sub":"Hall of the Sun: use the Golden Sun Disc. The Sun Keeper is here."}
+{"wall":515845,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":26587}
+{"wall":515847,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":26587}
+{"wall":515849,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSampler' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":26587}
+{"wall":517505,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":26587}
+{"wall":517732,"kind":"beat","beat":"area_hall_of_the_sun","note":"from dark_tombs","shot":"051-area_hall_of_the_sun.png","tick":26587,"sim":443.1,"mode":"playing","area":"hall_of_the_sun","pos":[12.5,34.5],"hp":"125/125","fps":22,"renderer":"2d","guide":{"text":"Use the Golden Sun Disc in the Hall of the Sun.","how":"","why":"","target":{"area":"hall_of_the_sun","x":33.5,"y":11.5,"label":"the Golden Sun Disc","entity":76}},"stage":"find_scarabs#5 0/1"}
+{"wall":519786,"kind":"beat","beat":"guide","note":"Use the Golden Sun Disc in the Hall of the Sun.","shot":"052-guide.png","tick":26717,"sim":445.3,"mode":"playing","area":"hall_of_the_sun","pos":[12.5,34.5],"hp":"125/125","fps":8.3,"renderer":"2d","guide":{"text":"Use the Golden Sun Disc in the Hall of the Sun.","how":"","why":"","target":{"area":"hall_of_the_sun","x":33.5,"y":11.5,"label":"the Golden Sun Disc","entity":76}},"stage":"find_scarabs#5 0/1"}
+{"wall":519847,"kind":"trip","from":{"x":27.5,"y":51.5},"to":{"x":79,"y":17.5},"label":"the way to the Hall of the Sun","routeTiles":83,"how":"on foot","sim":22.8,"rodeSec":0,"footSec":17.5,"crashes":0,"skids":0,"condition":"","reached":false,"tick":26827}
+{"wall":520346,"kind":"event","tick":26846,"t":"object","id":73,"ref":"sun_gate_door","type":"door","state":"close","x":12.5,"y":34.5}
+{"wall":530969,"kind":"event","tick":27466,"t":"object","id":76,"ref":"sun_disc","type":"altar","state":"use","x":33.5,"y":11.5}
+{"wall":530969,"kind":"event","tick":27466,"t":"banner","text":"The Golden Sun Disc is lit. Sunlight fills the pyramid.","sub":""}
+{"wall":530969,"kind":"event","tick":27466,"t":"quest","quest":"find_scarabs","state":"done","text":"Open the Hall of the Sun"}
+{"wall":530969,"kind":"event","tick":27466,"t":"end","result":"won","text":"You collected 7 Golden Scarabs and used the Golden Sun Disc. Sunlight fills the Great Pyramid, and Master Senu can finally rest."}
+{"wall":532293,"kind":"beat","beat":"quest_done","note":"find_scarabs: Open the Hall of the Sun","shot":"053-quest_done.png","tick":27496,"sim":458.3,"mode":"won","area":"hall_of_the_sun","pos":[33.3,12.2],"hp":"125/125","fps":21.6,"renderer":"2d","guide":null,"stage":""}
+{"wall":533540,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":27496}
+{"wall":533808,"kind":"ending","result":"won","endText":"You collected 7 Golden Scarabs and used the Golden Sun Disc. Sunlight fills the Great Pyramid, and Master Senu can finally rest.","title":"","card":"VICTORY | The Scribe and the Sun | You collected 7 Golden Scarabs and used the Golden Sun Disc. Sunlight fills the Great Pyramid, and Master Senu can finally rest. | 7:04 | TIME | 5 | KNOCKED DOWN | 760 | DAMAGE TAKEN | 10 | ITEMS | Play again","tick":27466,"sim":457.8,"modeAtShot":"won"}
+{"wall":534885,"kind":"beat","beat":"ending_won","note":"VICTORY | The Scribe and the Sun | You collected 7 Golden Scarabs and used the Golden Sun Disc. Sunlight fills the Great Pyramid, and Master Senu can finally rest. | 7:04 | TIME | 5 | KNOCKED DOWN | 760 | DAMAGE TAKEN | 10 | ITEMS | Play again","shot":"054-ending_won.png","tick":27642,"sim":460.7,"mode":"won","area":"hall_of_the_sun","pos":[33.3,12.2],"hp":"125/125","fps":19.5,"renderer":"2d","guide":null,"stage":""}

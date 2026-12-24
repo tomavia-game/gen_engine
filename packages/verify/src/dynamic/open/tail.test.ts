@@ -8,14 +8,15 @@ import type { OpenBot } from "./bot";
 import { Driver } from "./drive";
 import { tailGoal } from "./tail";
 
-function onRoad(mine: { x: number; dir: number; vx?: number }, car: { x: number; vx: number; dir: number }, handled = true) {
+function onRoad(mine: { x: number; dir: number; vx?: number }, car: { x: number; vx: number; dir: number }, handled = true, ref = "sedan") {
   const me = { id: 1, kind: "player", x: mine.x, y: 50, vx: mine.vx ?? 0, vy: 0, dir: mine.dir };
-  const ride = { id: 2, kind: "vehicle", x: mine.x, y: 50, vx: mine.vx ?? 0, vy: 0, dir: mine.dir };
+  const ride = { id: 2, kind: "vehicle", ref, x: mine.x, y: 50, vx: mine.vx ?? 0, vy: 0, dir: mine.dir };
   const target = { id: 3, kind: "vehicle", x: car.x, y: 50, vx: car.vx, vy: 0, dir: car.dir };
   const bot = {
     state: { areaId: "open", entities: [me, ride, target], open: { stealth: { target: 3, near: 9, far: 34 }, vehicle: { entity: 2 } } },
     me: () => me,
     progress: () => undefined,
+    spec: { vehicles: [{ id: "sedan", kind: "car" }, { id: "van", kind: "heavy" }] },
     handled,
   } as unknown as OpenBot;
   return tailGoal(bot, { type: "tail", ref: "vesper_kade" } as never)!;
@@ -91,6 +92,7 @@ describe("the bot tails and sneaks", () => {
     expect(headOn.why).toMatch(/turn round$/);
     expect(headOn.kind === "go" && headOn.x).toBeLessThan(95);
     expect(headOn.kind === "go" && !!headOn.brake).toBe(false);
+    expect(onRoad({ x: 100, dir: 0, vx: 12 }, { x: 125, vx: -10, dir: Math.PI }, true, "van").why, "a long van would block the street").toMatch(/let it by$/);
     const turned = onRoad({ x: 100, dir: Math.PI }, { x: 125, vx: -10, dir: Math.PI });
     expect(turned.why).toMatch(/let it by$/);
     expect(turned.kind === "go" && turned.brake).toBe(true);

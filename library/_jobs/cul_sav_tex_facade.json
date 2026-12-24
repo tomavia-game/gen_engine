@@ -1,0 +1,76 @@
+{
+ "job": "cul_sav_tex_facade",
+ "group": "cul_sav_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_sav_facade",
+   "kind": "texture",
+   "name": "Savanna Mud Wall",
+   "tags": [
+    "facade",
+    "texture",
+    "seamless",
+    "savanna",
+    "african",
+    "brown",
+    "smooth",
+    "hand",
+    "plastered",
+    "earth"
+   ],
+   "desc": "Seamless facade texture for an African savanna: a smooth hand-plastered earth-brown mud wall with a thin row of wooden pole ends above and one small square window opening with a simple wooden frame and a rolled reed blind.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "swamp",
+    "mountain",
+    "desert"
+   ],
+   "file": "texture/tex_sav_facade.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 1,
+   "colors": [
+    "#ba7643",
+    "#563823",
+    "#955d35",
+    "#d89657",
+    "#f6b668"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "building",
+    "storey",
+    "hut",
+    "mud",
+    "african_savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "cul_sav_tex_facade#0",
+    "batch": "cul_sav_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-24T04:33:05.454Z"
+}

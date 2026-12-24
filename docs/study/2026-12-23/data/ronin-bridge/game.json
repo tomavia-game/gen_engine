@@ -1,0 +1,16 @@
+{
+  "id": "p3ujdcwhd7pjtvrf",
+  "title": "Red Maple Pass",
+  "tagline": "Free three mountain bridges with sword and bow, then duel bandit lord Kuroda.",
+  "synopsis": "You are Akane, a lone swordswoman who comes to Kaede Village to free it from bandit tribute. Take the Bridge Seals from the captains of Maple Pass, dodge and strike bandits, and block arrows back with the Lacquered Bracer. Then open the Kuroda Castle and defeat Kuroda, the bandit lord who was once the village guard.",
+  "view": "top",
+  "render": "2d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/p3ujdcwhd7pjtvrf/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/p3ujdcwhd7pjtvrf/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/p3ujdcwhd7pjtvrf/a/683166b772-titlecard.jpg",
+  "published": true,
+  "createdAt": 1798051868109,
+  "difficulty": "tough",
+  "contentVersion": 1
+}

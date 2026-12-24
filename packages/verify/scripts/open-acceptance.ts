@@ -17,8 +17,9 @@ if (unknown.length) throw new Error(`open-acceptance: unknown argument ${unknown
 const raw = OPEN_FIXTURES[name];
 if (!raw) throw new Error(`unknown open fixture ${name}`);
 const simN = Number(process.env.GEN_ACCEPT_SIM) || (simArg ? Number(simArg.slice(4)) : 0);
-const withSim = simN > 1 ? { ...raw, meta: { ...raw.meta, sim: simN } } : raw;
-const base = feel ? { ...withSim, feel: { model: feel } } : withSim;
+const genN = Number(process.env.GEN_ACCEPT_GEN) || 0;
+const withMeta = { ...raw, meta: { ...raw.meta, ...(simN > 1 ? { sim: simN } : {}), ...(genN > 1 ? { gen: genN } : {}) } };
+const base = feel ? { ...withMeta, feel: { model: feel } } : withMeta;
 const spec = parseSpec(islands ? { ...base, open: { ...base.open!, layout: "islands" } } : base);
 const seeds = seedArg ? seedArg.split(",").map(Number) : [spec.meta.seed];
 const plan = missionPlan(spec);

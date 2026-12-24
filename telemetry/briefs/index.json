@@ -87,6 +87,20 @@
       }
     },
     {
+      "game": "vettamqh973zj8ll",
+      "title": "Emberwake",
+      "sessions": 1,
+      "serious": 0,
+      "findings": 2,
+      "worst": {
+        "id": "quit:wake_the_flame:0",
+        "kind": "quit",
+        "title": "1 of 1 session ended without a win on 'Find a way up the Frozen Stair' (quest wake_the_flame, stage 0)",
+        "hurt": 1,
+        "of": 1
+      }
+    },
+    {
       "game": "vvi7mvv0svir2qhu",
       "title": "Saltmarrow After Dark",
       "sessions": 1,
@@ -115,5 +129,19 @@
       }
     }
   ],
-  "across": []
+  "across": [
+    {
+      "kind": "first_minute",
+      "subject": "start and frames",
+      "games": ["r4zx9szfzm9mz7wx", "vettamqh973zj8ll"],
+      "hurt": 2,
+      "of": 2,
+      "note": "The same kind of trouble in 2 games is more likely the engine than each game's content, whatever the single briefs say.",
+      "read": [
+        "packages/runtime/src/player/controller.ts: loading, starting and the renderer choice",
+        "packages/runtime/src/ui/screens: the title and intro screens",
+        "packages/verify/src/dynamic/opening.ts: the check of a game's opening"
+      ]
+    }
+  ]
 }

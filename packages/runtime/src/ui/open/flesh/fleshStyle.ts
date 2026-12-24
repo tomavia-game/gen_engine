@@ -40,6 +40,7 @@ export const FLESH_CSS = `
 .gx-fl-meter-low{font-weight:900;font-size:.9em}
 .gx-fl-food{display:flex;flex-wrap:wrap;gap:.3em;pointer-events:auto}
 .gx-fl-eat{display:inline-flex;align-items:center;gap:.3em;font:inherit;font-size:.78em;font-weight:700;padding:.25em .6em;cursor:pointer;color:inherit;min-height:2em}
+.gx-fl-eat .gx-img,.gx-fl-eat .gx-icon{width:1.6em;height:1.6em}
 .gx-fl-eat small{opacity:.75}
 .gx-ow-chips{display:flex;flex-wrap:wrap;gap:.3em}
 .gx-ow-tag{font-size:.78em;font-weight:800;padding:.22em .65em;color:var(--gx-ink);white-space:nowrap}

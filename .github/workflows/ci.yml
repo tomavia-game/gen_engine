@@ -40,11 +40,31 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Test
-        run: pnpm test
-
       # Catches bundling problems before a deploy does (sharp is installed only by the deploy build).
       - name: Bundle Lambdas
         run: pnpm lambda:build
         env:
           SKIP_SHARP: "1"
+
+  test:
+    runs-on: ubuntu-latest
+    # The whole suite took 39 to 56 minutes on one machine; three machines run a third of the files each.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Test
+        run: pnpm vitest run --shard=${{ matrix.part }}/3

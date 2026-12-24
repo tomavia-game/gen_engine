@@ -123,6 +123,7 @@ export interface GamePlayerProps {
   assets: ResolvedAssets;
   balance?: Record<string, number>;
   seed?: number;
+  onStart?(): void;
   onEnd?(result: "won" | "lost", state: SimState): void;
   onShots?(shots: { label: string; blob: Blob }[]): void;
   className?: string;

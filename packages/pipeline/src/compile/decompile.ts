@@ -1,4 +1,6 @@
 import type { FeelSpec, GameSpec, Gate, HudSpec, TextStyle } from "@gen/spec";
+import { factLines, isFactRule, isReadRule, promisesFacts, promisesReading } from "@gen/verify";
+import { readingTexts } from "./reading";
 import { defaultAxes, type Axes } from "../authoring/axes";
 import type { OpenSections } from "../authoring/open";
 import type { BarkOut, BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
@@ -62,13 +64,15 @@ export function decompile(spec: GameSpec): {
     })),
     start: spec.start,
     quests: spec.quests.filter((q) => !q.mission).map((q) => ({ ...q })),
-    rules: spec.rules.map((r) => ({ ...r })),
+    rules: spec.rules.filter((r) => !isFactRule(spec, r) && !isReadRule(spec, r)).map((r) => ({ ...r })),
+    ...(promisesFacts(spec) ? { facts: [...factLines(spec)].map(([region, fact]) => ({ region, fact })) } : {}),
+    ...(promisesReading(spec) && !open ? { readings: readingTexts(spec) } : {}),
     progression: spec.progression,
     win: { kind: spec.win.kind, ref: spec.win.ref, n: spec.win.n },
     lose: { death: spec.lose.death, timeLimit: spec.lose.timeLimit },
   };
   const narrative: NarrativeOut = {
-    dialogues: spec.dialogues.map((d) => ({ id: d.id, npc: spec.npcs.find((n) => n.dialogue === d.id)?.id ?? "", starts: d.starts, nodes: d.nodes })),
+    dialogues: spec.dialogues.filter((d) => !spec.rules.some((r) => r.id === d.id && isReadRule(spec, r))).map((d) => ({ id: d.id, npc: spec.npcs.find((n) => n.dialogue === d.id)?.id ?? "", starts: d.starts, nodes: d.nodes })),
     ...(spec.npcs.some((n) => n.barks?.length) ? { barks: spec.npcs.flatMap((n) => (n.barks ?? []).map((b) => barkOut(n.id, b))) } : {}),
   };
   const encounters: EncountersOut = {
