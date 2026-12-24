@@ -34,7 +34,7 @@ With plan review on, `runPlan` (`plan.ts`) writes the brief (and for an open wor
 - `prompts/stages.ts` holds each stage's system prompt, byte-stable per view so it sits in the cached prefix. Anything specific to one game goes in the user message.
 - `prompts/vocab.ts` renders the vocabulary with `describe()`, so prompts cannot drift from the engine. Authoring schemas (`authoring/schemas.ts`, built with `schema/builder.ts`) take their enums from `available()`. Sentinels: `""` none, `0` default, `[]` no entries.
 - A `context` block carries the genre recipe and pattern cards from `@gen/design`. Stored data (names close published games took, their proven set-ups, lessons from play) is appended by one builder, `storedContext` in `context/stored.ts`, under one size cap; with nothing stored it adds nothing.
-- The skills in `skills/` are rendered into `skills/bundle.gen.ts` by `pnpm --filter @gen/pipeline skills`, because the worker is one bundled file and cannot read the folder. `STAGE_SKILLS` and `OPEN_STAGE_SKILLS` in `prompts/skills.ts` say which stage loads which. To add a skill: add the folder, run the script, name it in a stage's list.
+- The skills in `skills/` are rendered into `skills/bundle.gen.ts` by `pnpm --filter @gen/pipeline skills`, because the worker is one bundled file and cannot read the folder. `STAGE_SKILLS` and `OPEN_STAGE_SKILLS` in `prompts/skills.ts` say which stage loads which. To add a skill: add the folder, run the script, name it in a stage's list. A skill no stage names reaches no prompt: `play-data` is for coding agents, not for a stage.
 - `authoring/axes.ts` holds the design axes, their defaults and how answers change them. When the intake model gives no answer, the sheet is built from the prompt's plain words (`choiceFromPrompt`) and says so.
 
 **Schema size.** Every structured call first asks for strict JSON-schema output. Strict decoding rejects large schemas, which is why the skeleton is four parts, the brief is core plus extras and missions are one call per act. Keep a schema under about 60 nodes (`packages/pipeline/scripts/schema-probe.ts` measures). On a rejection the router (`providers/router.ts`) retries with large enums as described strings, then with instructed JSON validated against the schema and one corrective retry.
@@ -157,9 +157,25 @@ Before a game ships the pipeline lists which visual states its mechanics can rea
 
 `PipelineInput.controls` carries the bindings from the design sheet, already checked by the host. No model sees them. `applyControls` (`compile/controls.ts`) fits them to the kind of game that was built and writes `spec.controls` once, on the final spec. Without controls the spec is untouched.
 
+## The HUD kit
+
+Compile's last step writes `spec.meta.hud = { kit }` (`settleHud` in `compile/hud.ts`): the design sheet's answer when the creator chose one, else `chooseHud` in `packages/design/src/hud.ts`, which picks from the game's genre, look, tone and camera, the same way every time. No model sees the answer or the kit. A revision keeps the kit players saw (`keepHud`); re-verifying and republishing do not touch `meta` ([HUD.md](HUD.md)).
+
+## Variant sets
+
+`variants/` (`src/variants/`, [`variants/README.md`](../variants/README.md)) builds a set of variations of one base game for the owner to compare: each variant is the base with a JSON merge patch, or a whole replacement spec. `buildSet` parses it, resolves its art and proves it the way a stored game is proved for a republish (`reverify`: static checks, bots, balance, the test player; no model call), and writes only what is proved to the set's `built/` folder. The server publishes the built files as separate games.
+
+```bash
+pnpm --filter @gen/pipeline variants list
+pnpm --filter @gen/pipeline variants check <set>                    # parse and static checks, seconds
+scripts/heavy.sh pnpm --filter @gen/pipeline variants build <set>   # on a quiet machine: the playtests have wall-clock budgets
+```
+
+A built file does not notice a change to the simulation or the checks, so every set is built again on the tree that is released.
+
 ## Play data
 
-`PipelineHost.playData()` returns the telemetry export's latest lessons, calibration and index. `lessons.ts` checks each lesson again (a known subject, enough sessions and games, plain text) before a few of them join the design context of the brief and skeleton; `calibration.ts` feeds the human stage. A host without `playData`, or `PIPELINE_TELEMETRY=0`, gives byte-identical requests ([TELEMETRY.md](TELEMETRY.md)).
+`PipelineHost.playData()` returns the telemetry export's latest lessons, calibration and index. `lessons.ts` checks each lesson again (a known subject, enough sessions and games, plain text) before a few of them join the design context of the brief and skeleton; `calibration.ts` feeds the human stage. A host without `playData`, or `PIPELINE_TELEMETRY=0`, gives byte-identical requests ([TELEMETRY.md](TELEMETRY.md)). A game's own file, traces and brief start with its first play, but nothing reaches a prompt or the human stage below the floors in `TELEMETRY_LIMITS`, and a variant game is never pooled.
 
 ## Revising a game
 
@@ -172,7 +188,7 @@ Before a game ships the pipeline lists which visual states its mechanics can rea
 5. **Guards.** An edit never makes a fight harder unasked (`revise/never-harder.ts`), never cuts a gate of the published game unasked, and is not published when its new text promises a rule the game lacks (`revise/truth.ts`).
 6. **Asked against made** (`revise/asked.ts`). The request is split into parts and each is judged against the built change, by code where code can know. A part not made is the first line of the change list.
 
-Any ending but a proved new version leaves the published game untouched. Limits and counters are the server's (`packages/server/README.md`).
+Any ending but a proved new version leaves the published game untouched. A revised game keeps its HUD kit and its text style; one without a text style keeps the text rules it was written under. Limits and counters are the server's (`packages/server/README.md`).
 
 ## Running
 
@@ -193,6 +209,6 @@ It writes the intake, bundle, report and debug record to `packages/pipeline/out/
 
 1. Change a vocabulary description in `packages/spec/src/vocab.ts`, not by restating it in a prompt.
 2. Keep each schema small; split it when strict decoding rejects it.
-3. Run `pnpm vitest run packages/pipeline`. `run.test.ts` drives the whole pipeline with fake models on a virtual clock.
+3. Run `pnpm vitest run packages/pipeline`. `run.test.ts` drives the whole pipeline with fake models on a virtual clock. `elements/identity.test.ts` holds a default game's requests and compiled spec to recorded hashes (the spec apart from `meta.hud`); re-record them only for a deliberate prompt change.
 4. Dump a game's text with `packages/pipeline/scripts/text-dump.ts` and read it as a first-time player.
 5. Run the same smoke prompts before and after, and play a result.

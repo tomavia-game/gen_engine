@@ -12,8 +12,10 @@ The Next.js site (App Router) on Vercel: write a prompt, fill in the design shee
 | `/make/[id]` | `components/make/` | The design sheet, the plan review, the progress screen, and the off-screen screenshots for the visual check |
 | `/g/[id]` | `app/g/`, `components/play/` | The play page: loads the bundle from the CDN and mounts `GamePlayer`. The creator's area lives in `components/play/creator/` |
 | `/gallery` | `app/(site)/gallery/` | Every published game, newest first |
+| `/variants` | `app/(site)/variants/` | The published variant sets: one game in several versions, side by side, each a link to its play page. A variant's play page has links to its siblings |
 | `/evals` and below | `app/(site)/evals/`, `components/evals/`, `lib/evals/` | Model evals, static pages built from the committed results in `evals/` |
 | `/feedback` | `app/(site)/feedback/` | The private list of player feedback, behind a key |
+| `/play-data`, `/play-data/[id]` | `app/(site)/play-data/` | The owner's private play data, behind the same key: whether play is arriving, every game's plays and worst finding, and one game's brief and traces |
 | `/api/*` | `app/api/` | The API in process, unless an API origin is configured |
 
 | File in `lib/` | Does |
@@ -41,7 +43,7 @@ The Next.js site (App Router) on Vercel: write a prompt, fill in the design shee
 - **Only the browser that created a game holds its edit token.** Only it sees the creator's note, can revise the game, save its controls or publish an old draft.
 - **The site says what the server said.** The playtest line, the list of changes and the reuse note are shown as the job carries them. To tell the creator something new, add one entry to `NOTE_SOURCES` and a test case; no component changes.
 - **Mature themes** show a plain notice and an unticked 18+ checkbox on the sheet; unticked, the game is still made, toned down. A mature game's play page shows a content notice before play.
-- **Play data** is recorded only on the play page, only when the API reports it on, and the page says so in one line.
+- **Play data** is recorded only on the play page, only when the API reports it on. The page says so in one line and shows whether reports are arriving.
 - **The eval pages rank by one rule**, `rankMetric` from `@gen/evals`. `lib/evals/data.ts` is the only reader of the results; an invalid file fails the build.
 - **The API is released before the site** ([docs/OPERATIONS.md](../../docs/OPERATIONS.md#releasing)).
 - Workspace packages are compiled from source through `transpilePackages` in `next.config.ts`: add a new `@gen/*` package there.
@@ -55,7 +57,7 @@ pnpm --filter @gen/web dev:mock
 pnpm --filter @gen/web typecheck
 pnpm vitest run apps/web
 scripts/flows.sh                       # every browser flow against one local site, no model calls
-scripts/flows.sh revise gallery        # only those
+scripts/flows.sh revise gallery        # only those (the names are in the script's FLOWS list)
 scripts/deploy-vercel.sh               # deploy
 ```
 

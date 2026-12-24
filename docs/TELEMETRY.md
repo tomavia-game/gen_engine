@@ -1,6 +1,6 @@
 # Play telemetry
 
-How people play the games made with gen_engine: recorded without names from the first play, shown to the owner play by play, turned into briefs a coding agent can act on, and pooled into later games once enough people have played. The formats are contracts in `packages/spec/src/telemetry.ts`; the package is described in [`packages/telemetry/README.md`](../packages/telemetry/README.md); what is kept, for how long and how to switch it off is in [OPERATIONS.md](OPERATIONS.md) ("Play telemetry").
+How people play the games made with gen_engine: recorded without names from the first play, shown to the owner play by play, turned into briefs a coding agent can act on, and pooled into later games once enough people have played. The formats are contracts in `packages/spec/src/telemetry.ts`; the package is described in [`packages/telemetry/README.md`](../packages/telemetry/README.md); what is kept, for how long and how to switch it off is in [OPERATIONS.md](OPERATIONS.md#play-data).
 
 ## The path
 
