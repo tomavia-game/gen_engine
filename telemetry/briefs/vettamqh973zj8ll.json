@@ -1,0 +1,110 @@
+{
+  "v": 1,
+  "game": "vettamqh973zj8ll",
+  "title": "Emberwake",
+  "version": 1,
+  "kind": "side",
+  "generatedAt": "2026-12-24",
+  "sessions": 1,
+  "people": 1,
+  "automated": 0,
+  "wins": 0,
+  "findings": [
+    {
+      "id": "quit:wake_the_flame:0",
+      "kind": "quit",
+      "serious": false,
+      "hurt": 1,
+      "of": 1,
+      "title": "1 of 1 session ended without a win on 'Find a way up the Frozen Stair' (quest wake_the_flame, stage 0)",
+      "evidence": [
+        "How they ended: the page was closed 1.",
+        "They had played 50.9 seconds (median), the last 51 seconds on this objective.",
+        "In the last minute, by session: an objective finished 1.",
+        "They ended around tile 216,20 in `pinewood` (The Pinewood)."
+      ],
+      "place": {
+        "quest": "wake_the_flame",
+        "stage": 0,
+        "objective": "reach",
+        "title": "Find a way up the Frozen Stair",
+        "specPath": "quests[0].stages[0]",
+        "area": "pinewood",
+        "region": "pinewood",
+        "x": 216,
+        "y": 20,
+        "subject": "frozen_stair",
+        "subjectPath": "regions[1]"
+      },
+      "cause": {
+        "where": "unclear",
+        "why": ["The numbers alone do not say why."]
+      },
+      "read": [
+        "the game's bundle: `spec.quests[0].stages[0]`, `spec.regions[1]` and `spec.regions[0]`",
+        "packages/sim/src/guide/plan.ts: the guide's instruction and target for `reach` (`Planner.objective`)",
+        "packages/sim/src/logic/quests.ts: when `reach` counts as done (`OBJECTIVE_IMPLS.reach`)",
+        "packages/sim/src/logic/index.ts: when a landmark counts as reached (`atLandmark`, `LANDMARK_NEAR`)",
+        "packages/worldgen/src/side/linear.ts: the generator of this region's layout (`side_linear`)",
+        "packages/sim/src/guide/index.ts: how the guide picks the step and its target (`computeGuide`, `stageTarget`)",
+        "packages/sim/src/guide/places.ts: where the guide finds things, the way between areas and the target it shows on the way (`Ctx`)",
+        "packages/sim/src/guide/how.ts: the how-to line under the instruction",
+        "packages/verify/src/dynamic/inject.ts: the check that plays each main stage from where it begins (`checkStages`)"
+      ],
+      "repro": [
+        "pnpm --filter @gen/telemetry repro vettamqh973zj8ll --quest wake_the_flame --stage 0 --area pinewood --at 216,20",
+        "pnpm --filter @gen/telemetry repro vettamqh973zj8ll --quest wake_the_flame --stage 0"
+      ],
+      "prove": [
+        "The reproduce command ends with exit code 0: the bot finishes stage 0 of `wake_the_flame` from tile 216,20 (it needed 81.7 seconds when the game was proved).",
+        "The same command's second run, which follows only the guide on the screen, finishes the stage too (where the command can try it): a bot that knows the world can pass where the guide misleads people.",
+        "A test next to the fix fails on the old behaviour and passes on the new one.",
+        "A change that would alter how stored games build or play sits behind `spec.meta.gen` or `spec.meta.sim` (`CLAUDE.md`).",
+        "After a change to the simulation, the generator, the checks or the bots: `scripts/replay-gate.sh` (see `CLAUDE.md`, \"Checks before a release\") shows no stored game changed, or every changed line is explained.",
+        "If the cause is this game's content: a check in `packages/verify` or a rule in `packages/pipeline` now refuses a game with this fault, with a test. A published game's JSON is never edited by hand; the game itself is mended by a republish or its creator's edit."
+      ],
+      "sessions": ["b0ce22c155bb"]
+    },
+    {
+      "id": "first_minute",
+      "kind": "first_minute",
+      "serious": false,
+      "hurt": 1,
+      "of": 1,
+      "title": "1 of 1 session ended in the first minute of play, or never began",
+      "evidence": [
+        "0 never began play; 1 left within 60 seconds of play.",
+        "Loading: ok 1. Device: desktop 1.",
+        "The objective on screen for most of those that began: 'Find a way up the Frozen Stair' (quest wake_the_flame, stage 0)."
+      ],
+      "place": {
+        "quest": "wake_the_flame",
+        "stage": 0,
+        "objective": "reach",
+        "title": "Find a way up the Frozen Stair",
+        "specPath": "quests[0].stages[0]",
+        "region": "frozen_stair",
+        "subject": "frozen_stair",
+        "subjectPath": "regions[1]"
+      },
+      "cause": {
+        "where": "unclear",
+        "why": ["The numbers alone do not say why."]
+      },
+      "read": [
+        "the game's bundle: `spec.quests[0].stages[0]` and `spec.regions[1]`",
+        "packages/runtime/src/player/controller.ts: loading, starting and the renderer choice",
+        "packages/runtime/src/ui/screens: the title and intro screens",
+        "packages/verify/src/dynamic/opening.ts: the check of a game's opening"
+      ],
+      "repro": ["pnpm --filter @gen/telemetry repro vettamqh973zj8ll --quest wake_the_flame --stage 0"],
+      "prove": [
+        "The game opens from the play page to its first objective in a browser, on the device class named in the evidence.",
+        "A test next to the fix fails on the old behaviour and passes on the new one.",
+        "`scripts/flows.sh` passes after a change to the site or the player (`CLAUDE.md`)."
+      ],
+      "sessions": ["b0ce22c155bb"]
+    }
+  ],
+  "quality": []
+}

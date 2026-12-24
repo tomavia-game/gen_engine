@@ -3,6 +3,48 @@
   "generatedAt": "2026-12-24",
   "sessions": [
     {
+      "id": "13a1e9bec105",
+      "day": "2026-12-24",
+      "gv": 4,
+      "auto": true,
+      "probe": true,
+      "dev": "desktop",
+      "inp": ["keyboard"],
+      "r": ["3d"],
+      "cam": ["first"],
+      "scr": "l",
+      "load": "fast",
+      "fps": [1, 0, 0, 0, 0],
+      "played": 0.1,
+      "wall": 28.9,
+      "hidden": 0,
+      "idle": 0,
+      "menu": 0,
+      "seqs": "0",
+      "missing": 0,
+      "lost": 0,
+      "began": true,
+      "end": "open",
+      "acts": {},
+      "rebound": [],
+      "b": [
+        {
+          "q": 0,
+          "ev": [
+            { "e": "begin", "t": 27 }
+          ]
+        }
+      ],
+      "path": [
+        {
+          "a": "open",
+          "p": [27, 192, 64]
+        }
+      ],
+      "cut": 0,
+      "game": "rm3y3y9rpufpfi6p"
+    },
+    {
       "id": "2a74c009f020",
       "day": "2026-12-24",
       "gv": 1,
@@ -46,6 +88,97 @@
       "path": [],
       "cut": 0,
       "game": "v4afcaq068x80muj"
+    },
+    {
+      "id": "8f559f419eb5",
+      "day": "2026-12-24",
+      "gv": 4,
+      "auto": true,
+      "probe": true,
+      "dev": "desktop",
+      "inp": ["keyboard"],
+      "r": ["2d"],
+      "scr": "l",
+      "load": "fast",
+      "fps": [6, 0, 0, 0, 0],
+      "played": 1.8,
+      "wall": 17.8,
+      "hidden": 0,
+      "idle": 0,
+      "menu": 0,
+      "seqs": "0-1",
+      "missing": 0,
+      "lost": 0,
+      "began": true,
+      "end": "open",
+      "acts": {},
+      "rebound": [],
+      "b": [
+        {
+          "q": 0,
+          "ev": [
+            { "e": "begin", "t": 11 },
+            { "e": "stage", "t": 11, "q": "climb_the_clock", "i": 0, "k": "talk", "n": 1, "main": true },
+            { "e": "stage", "t": 11, "q": "find_cogs", "i": 0, "k": "collect", "n": 1 }
+          ]
+        }
+      ],
+      "path": [
+        {
+          "a": "clock_base",
+          "p": [11, 3, 28]
+        }
+      ],
+      "cut": 0,
+      "game": "pkui4nxjqzkerj8t"
+    },
+    {
+      "id": "a512d14663ad",
+      "day": "2026-12-24",
+      "gv": 5,
+      "auto": true,
+      "probe": true,
+      "dev": "desktop",
+      "inp": ["keyboard"],
+      "r": ["2d"],
+      "scr": "l",
+      "load": "fast",
+      "fps": [7, 0, 0, 0, 0],
+      "played": 2.3,
+      "wall": 18.1,
+      "hidden": 0,
+      "idle": 0,
+      "menu": 0,
+      "seqs": "0-2",
+      "missing": 0,
+      "lost": 0,
+      "began": true,
+      "end": "quit",
+      "acts": {},
+      "rebound": [],
+      "b": [
+        {
+          "q": 0,
+          "ev": [
+            { "e": "begin", "t": 10 },
+            { "e": "stage", "t": 10, "q": "stop_the_shredder", "i": 0, "k": "talk", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 2,
+          "ev": [
+            { "e": "quit", "t": 18, "a": "folded_foyer", "played": 2.3, "q": "stop_the_shredder", "i": 0, "k": "talk", "x": 13, "y": 56, "how": "closed" }
+          ]
+        }
+      ],
+      "path": [
+        {
+          "a": "folded_foyer",
+          "p": [10, 13, 56]
+        }
+      ],
+      "cut": 0,
+      "game": "3pfqqjq8su849r2u"
     },
     {
       "id": "f6615a15fb5d",

@@ -2,6 +2,20 @@
 
 Data of 2026-12-24. Written by the telemetry export; do not edit.
 
+## Seen in more than one game: the engine first
+
+### `first_minute` on `start and frames`: 2 of 2 sessions in 2 games
+
+The same kind of trouble in 2 games is more likely the engine than each game's content, whatever the single briefs say.
+
+Games: [`r4zx9szfzm9mz7wx`](briefs/r4zx9szfzm9mz7wx.md), [`vettamqh973zj8ll`](briefs/vettamqh973zj8ll.md)
+
+Read:
+
+- packages/runtime/src/player/controller.ts: loading, starting and the renderer choice
+- packages/runtime/src/ui/screens: the title and intro screens
+- packages/verify/src/dynamic/opening.ts: the check of a game's opening
+
 ## Games, worst first
 
 | Game | Sessions | Serious | Findings | Worst |
@@ -12,6 +26,7 @@ Data of 2026-12-24. Written by the telemetry export; do not edit.
 | [Last Ferry Out](briefs/r4zx9szfzm9mz7wx.md) `r4zx9szfzm9mz7wx` | 1 | 0 | 1 | 1 of 1 session ended in the first minute of play, or never began (`first_minute`) |
 | [Saltmarrow After Dark](briefs/v4j0lshaccfvtpff.md) `v4j0lshaccfvtpff` | 1 | 0 | 2 | 1 of 1 session ran choppy or loaded very slowly (`performance`) |
 | [Emberwake](briefs/v9aa35oubwmvcgp3.md) `v9aa35oubwmvcgp3` | 2 | 0 | 4 | 1 of 2 sessions stalled for 90 seconds or more on 'Find a way up the Frozen Stair' (quest wake_the_flame, stage 0) (`stall:wake_the_flame:0`) |
+| [Emberwake](briefs/vettamqh973zj8ll.md) `vettamqh973zj8ll` | 1 | 0 | 2 | 1 of 1 session ended without a win on 'Find a way up the Frozen Stair' (quest wake_the_flame, stage 0) (`quit:wake_the_flame:0`) |
 | [Saltmarrow After Dark](briefs/vvi7mvv0svir2qhu.md) `vvi7mvv0svir2qhu` | 1 | 0 | 2 | 1 of 1 session ran choppy or loaded very slowly (`performance`) |
 | [Dust and Iron](briefs/vzcnmojqp1l0knjb.md) `vzcnmojqp1l0knjb` | 1 | 0 | 2 | 1 of 1 session ran choppy or loaded very slowly (`performance`) |
 
