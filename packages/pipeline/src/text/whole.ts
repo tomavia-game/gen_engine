@@ -76,7 +76,21 @@ function canDropNode(d: Dialogue, n: Node): boolean {
   if (slotOf(n.id) || n.who === "player" || n.choices.length || n.do.length || n.next === n.id) return false;
   const starts = d.starts.filter((s) => s.node === n.id);
   if (!starts.length || !ENDS.has(n.next)) return true;
-  return starts.every((s) => s.if.length > 0) && d.starts.some((s) => s.node !== n.id);
+  return starts.every((s) => s.if.length > 0) && d.starts.some((s) => s.node !== n.id) && !replaysWithout(d, n);
+}
+
+function givesOrAsks(d: Dialogue, from: string): boolean {
+  const seen = new Set<string>();
+  for (let n = d.nodes.find((x) => x.id === from); n && !seen.has(n.id); n = d.nodes.find((x) => x.id === n!.next)) {
+    seen.add(n.id);
+    if (n.choices.length || n.do.some((a) => a.do !== "set_flag")) return true;
+  }
+  return false;
+}
+
+function replaysWithout(d: Dialogue, n: Node): boolean {
+  const at = d.starts.findIndex((s) => s.node === n.id);
+  return d.starts.slice(at + 1).some((s) => s.node !== n.id && givesOrAsks(d, s.node));
 }
 
 const isHint = (line: KindedText) => line.kind === "sign" && !/^objects\[/.test(line.path);

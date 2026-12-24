@@ -123,6 +123,20 @@ describe("slots spared before a game is written again", () => {
     expect(d.nodes.map((n) => n.id)).toEqual(["sorry", "first"]);
   });
 
+  it("keeps the line for a later visit when the first talk gives something or asks a question", () => {
+    const s = whole(sampleGames()[0]![1]);
+    const d = s.dialogues[0]!;
+    const line = (id: string, over: object = {}) => ({ ...structuredClone(d.nodes[0]!), id, who: "npc" as const, text: "The mail is late again, and it is my fault.", choices: [], do: [], next: "end", ...over });
+    const again = (first: ReturnType<typeof line>) => {
+      d.nodes = [first, line("after")] as typeof d.nodes;
+      d.starts = [{ if: [{ test: "flag", ref: "got_mail", op: "is", n: 1 }], node: "after" }, { if: [], node: first.id }] as typeof d.starts;
+      return canLeaveOut(s, { path: "dialogues[0].nodes[1].text", text: d.nodes[1]!.text, kind: "dialogue" } as Parameters<typeof canLeaveOut>[1]);
+    };
+    expect(again(line("brief", { do: [{ do: "give_item", item: s.items[0]!.id, n: 1 }] }))).toBe(false);
+    expect(again(line("brief", { choices: [{ text: "Yes.", next: "end", if: [], do: [] }] }))).toBe(false);
+    expect(again(line("brief"))).toBe(true);
+  });
+
   it("keeps a bear silent, lets a person speak, and takes the bracketed hint off a choice", () => {
     const s = whole(sampleGames().find(([, g]) => g.bosses.length > 0 && g.dialogues.some((d) => d.nodes.some((n) => n.choices.length > 0)))![1]);
     s.player.name = "Ines";
