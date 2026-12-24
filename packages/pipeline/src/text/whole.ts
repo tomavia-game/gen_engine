@@ -49,7 +49,7 @@ function showsNothingNew(spec: Spec, text: string): boolean {
   return named && (PICKED_UP.test(text) || wordCount(text) <= 3);
 }
 
-export const LEAVE_OUT: ReadonlySet<TextKind> = new Set(["questDesc", "actIntro", "item", "bark", "smallTalk", "toast", "banner", "call", "boss", "sign"]);
+export const LEAVE_OUT: ReadonlySet<TextKind> = new Set(["questDesc", "actIntro", "item", "bark", "smallTalk", "toast", "banner", "call", "boss"]);
 const NEVER_LEFT_OUT = /^(?:regions\[\d+\]\.intro|upgrades\[\d+\]\.desc)$/;
 
 const PASSING: ReadonlySet<TextKind> = new Set(["bark", "smallTalk", "call"]);
@@ -70,7 +70,7 @@ function canDropNode(d: Dialogue, n: Node): boolean {
 }
 
 export function canLeaveOut(spec: Spec, line: KindedText): boolean {
-  if (LEAVE_OUT.has(line.kind) && !NEVER_LEFT_OUT.test(line.path)) return !(line.kind === "sign" && /^text\.hints/.test(line.path));
+  if (LEAVE_OUT.has(line.kind) && !NEVER_LEFT_OUT.test(line.path)) return true;
   const m = /^dialogues\[(\d+)\]\.nodes\[(\d+)\]\.text$/.exec(line.path);
   const d = m ? spec.dialogues[Number(m[1])] : undefined;
   const node = d?.nodes[Number(m?.[2])];
@@ -99,9 +99,13 @@ export function dropEmptyText(spec: Spec): void {
   for (const n of spec.npcs) if (n.barks) n.barks = n.barks.filter((b) => b.text.trim());
   for (const p of spec.peds ?? []) if (p.lines) p.lines = p.lines.filter((l) => l.trim());
   spec.text.intro = spec.text.intro.filter((l) => l.trim());
+  spec.text.hints = spec.text.hints.filter((h) => h.text.trim());
+  for (const b of spec.behaviors) for (const s of b.states) for (const steps of [s.enter, s.tick]) {
+    for (let i = steps.length - 1; i >= 0; i--) { const st = steps[i]!; if (st.do === "say" && !st.text.trim()) steps.splice(i, 1); }
+  }
   forEachActionList(spec, (list) => {
     const acts = list as unknown as { do: string; text?: string }[];
-    for (let i = acts.length - 1; i >= 0; i--) if (["toast", "banner", "call"].includes(acts[i]!.do) && !acts[i]!.text?.trim()) acts.splice(i, 1);
+    for (let i = acts.length - 1; i >= 0; i--) if (["toast", "banner", "hint", "call"].includes(acts[i]!.do) && !acts[i]!.text?.trim()) acts.splice(i, 1);
   });
   spec.rules = spec.rules.filter((r) => r.do.length);
 }
@@ -150,7 +154,12 @@ export function settleWhole(spec: Spec): string[] {
   }
   const said = textKinds(spec).filter((l) => l.spoken && l.kind !== "choice" && l.text.trim());
   const talkFirst = [...said.filter((l) => !PASSING.has(l.kind)), ...said.filter((l) => PASSING.has(l.kind))];
-  for (const i of retoldLines(talkFirst.map((l) => l.text), names)) if (PASSING.has(talkFirst[i]!.kind)) put(talkFirst[i]!.path, talkFirst[i]!.text, "", "somebody has already said it");
+  for (const i of retoldLines(talkFirst.map((l) => l.text), names, "likely")) if (PASSING.has(talkFirst[i]!.kind)) put(talkFirst[i]!.path, talkFirst[i]!.text, "", "somebody has already said it");
+  spec.objects.forEach((o, i) => {
+    if (o.type !== "sign") return;
+    const place = spec.regions.find((r) => r.id === o.region)?.name ?? spec.meta.title;
+    if (!o.text.trim() || limits.byKind.sign.words === 0 || signsFor("sign", o.text, names, false).length) put(`objects[${i}].text`, o.text, place, "a sign with nothing to say names the place");
+  });
   for (const s of namedAgain(spec)) put(s.path, s.text, dropName(s.text, spec.player.name), "the player's name said once");
   dropEmptyText(spec);
   return out;

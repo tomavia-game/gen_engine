@@ -4,7 +4,7 @@ import { plainTextIssues, stepsGivenBy, textKinds, writtenLimits, type PlainIssu
 import { S } from "../schema/builder";
 import { TEXT_REPAIR_LEGACY_SYSTEM, TEXT_REPAIR_SYSTEM } from "../prompts/stages";
 import { build } from "../stages/repair";
-import { keepStrongLanguage } from "./language";
+import { keepStrongLanguage, leaveOutStrongLanguage } from "./language";
 import { timed, type Run, type Sections } from "../stages/context";
 import { COMPREHENSION_SYSTEM, comprehensionProblems, comprehensionSchema, firstLook, judge, renderFirstLook, truthOf, writtenProblems, type ComprehensionAnswer, type Judgement } from "./comprehension";
 import { comprehendMissions, missionFallbackFixes, missionNote, missionsFailed, withMissionCandidates } from "./comprehension";
@@ -292,6 +292,13 @@ export async function textPass(run: Run, initial: Sections): Promise<TextPassRes
         sections = { ...sections, textFixes: { ...(sections.textFixes ?? {}), ...kept } };
         final = build(run, sections).spec;
         run.notes.push(`mature: ${Object.keys(kept).length} lines keep the strong language the creator asked for`);
+      }
+    } else {
+      const mild = leaveOutStrongLanguage(final);
+      if (Object.keys(mild).length) {
+        sections = { ...sections, textFixes: { ...(sections.textFixes ?? {}), ...mild } };
+        final = build(run, sections).spec;
+        run.notes.push(`text: ${Object.keys(mild).length} lines lost strong language nobody asked for`);
       }
     }
     res.issuesAfter = plainTextIssues(final).map(describe);

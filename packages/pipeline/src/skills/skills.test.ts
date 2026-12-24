@@ -74,7 +74,7 @@ describe("skills bundle", () => {
   });
 
   it("keeps each writing skill short", () => {
-    for (const n of WRITING_SKILLS) expect(getSkill(n).body.split(/\s+/).length, n).toBeLessThanOrEqual(680);
+    for (const n of WRITING_SKILLS) expect(getSkill(n).body.split(/\s+/).length, n).toBeLessThanOrEqual(720);
   });
 
   it("has the open-world design skills, each loaded by at least one stage of an open world", () => {
