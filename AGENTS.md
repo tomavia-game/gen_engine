@@ -8,23 +8,24 @@ Before changing anything structural read `docs/ARCHITECTURE.md` (the system) and
 
 | Package | Owns | Imports from `@gen/*` |
 |---|---|---|
-| `packages/spec` | The contracts: vocabulary, `GameSpec`, `BuiltWorld`, the `Sim` API, asset manifest, slot keys, tuning tables, API types, the pipeline host seam, content limits, controls, revisions, play-data formats, reference cards, versions, four fixture games | none (zod only) |
-| `packages/design` | Palettes, genre recipes, the design sheet, pattern cards, gameplay elements, protected names | spec |
+| `packages/spec` | The contracts: vocabulary, `GameSpec`, `BuiltWorld`, the `Sim` API, asset manifest, slot keys, tuning tables, API types, the pipeline host seam, content limits, controls, revisions, HUD kit ids (`src/hud.ts`), the text style and its limits (`src/textStyle.ts`), play-data formats, reference cards, versions, four fixture games | none (zod only) |
+| `packages/design` | Palettes, genre recipes, the design sheet, pattern cards, gameplay elements, voices, the choice of HUD kit (`chooseHud`), protected names | spec |
 | `packages/sim` | The deterministic simulation; open-world systems in `src/open/`; the guide in `src/guide/` | spec |
 | `packages/worldgen` | `buildWorld(spec, seed)`: regional layouts, the open world in `src/open/`, world checks | spec |
 | `packages/verify` | Static checks, progression solver, playtest bots, the test player, balance | spec, sim, worldgen |
-| `packages/runtime` | The browser player: 2D and 3D renderers, HUD, input, audio, saves, the play recorder's shell | spec, design, sim, worldgen, telemetry (the dev harness also uses pipeline and assets) |
+| `packages/runtime` | The browser player: 2D and 3D renderers, the HUD kits (`src/ui/kits/`), the message director (`src/ui/director.ts`), input, audio, saves, the play recorder's shell | spec, design, sim, worldgen, telemetry (the dev harness also uses pipeline and assets) |
 | `packages/assets` | Art library tooling | spec |
-| `packages/pipeline` | Model stages, prompts, compile, repair, asset resolution, the text pass, revisions, the reference check | spec, design, verify, worldgen, assets |
-| `packages/telemetry` | Play data: the pure session recorder, the aggregator, the committed files as imports | spec (the bot's baseline session also uses sim, worldgen, verify) |
-| `packages/server` | HTTP API, job runner, storage, Lambda entries, publish, revisions, the play-data route and export | spec, pipeline, telemetry, worldgen |
+| `packages/pipeline` | Model stages, prompts, compile, repair, asset resolution, the text pass, revisions, the reference check, variant sets (`src/variants/`) | spec, design, verify, worldgen, assets |
+| `packages/telemetry` | Play data: the pure session recorder, the aggregator, per-play traces, briefs for coding agents (`src/brief/`), the committed files as imports | spec (the scripts and the bot's session also use sim, worldgen, verify) |
+| `packages/server` | HTTP API, job runner, storage, Lambda entries, publish, revisions, variant publishing (`src/variants/`), the play-data route, its export and the owner's play-data routes | spec, pipeline, telemetry, worldgen |
 | `packages/evals` | Model evals on the engine's own jobs, and the ranking rule | spec, design, assets, pipeline, worldgen |
-| `apps/web` | The Next.js site: create, play, gallery, creator area, `/evals` | spec, design, runtime, server, evals |
+| `apps/web` | The Next.js site: create, play, gallery, creator area, `/variants`, `/evals`, the private `/play-data` | spec, design, runtime, server, evals |
 | `infra/` | CloudFormation stack, deploy script, request files | |
 | `library/` | Generated art, `manifest.json`, `files.lock`, `ledger.jsonl` | |
-| `telemetry/` | Aggregates of how people play. Written by the `telemetry-export` workflow, never by hand | |
+| `telemetry/` | How people play: per game its numbers, traces and brief; lessons and calibration across games; the probe file. Written by the `telemetry-export` workflow, never by hand | |
+| `variants/` | Variant sets, one game in several versions to compare: `set.json` by hand, `built/` by the build (`variants/README.md`) | |
 | `evals/` | Results of eval runs. Append-only history: never rename or remove a field | |
-| `skills/` | Agent skills (`<name>/SKILL.md`) on writing game text and designing open worlds, loaded by pipeline stages | |
+| `skills/` | Agent skills (`<name>/SKILL.md`): writing game text and designing open worlds, loaded by pipeline stages; `play-data`, for a coding agent acting on a game's brief | |
 
 - The simulation never imports DOM, renderer or browser code. That lets bots play games headless in Node and lets a second renderer exist.
 - The renderer, input, audio and HUD talk only through the interfaces in `packages/runtime/src/contracts.ts`.
@@ -38,6 +39,7 @@ Before changing anything structural read `docs/ARCHITECTURE.md` (the system) and
 - **Contract first.** `@gen/spec` is the contract between every package and between the pipeline and stored games. Published games are immutable JSON that must keep loading: never rename or remove a field of a spec, bundle, job, report or API type. Make the smallest additive change, keep the fixtures and every test passing, and call it out in your report. A tuning constant that no stored record holds may change.
 - **Versions.** `spec.meta.gen` (what the generator builds) and `spec.meta.sim` (the rules of play) are the versions a game was proved with; absent means 1. A change in `@gen/worldgen` or `@gen/sim` that would alter how a stored game builds or plays goes behind the next version: raise `GEN_VERSION` or `SIM_VERSION`, add a named constant, read it at the one place the behaviour changes. The only other way is proof on every stored game by name; for a rule of play that means no stored game loses a playtest in the replay gate. Compile writes the versions into a new game. An edit, a re-verification and a republish keep the versions a game holds; a stored game moves to the current simulation version only through the named republish option, which proves it first. Add a test that a stored game without the field builds or plays exactly as before, and a line to `SIM_CHANGES` saying what a player notices. Constants, rules and steps: `docs/SPEC.md`, "Versions".
 - **A republish never makes a published number harder** (`neverHarder` in `packages/pipeline/src/rebalance.ts`). The one exception is a request for a harder difficulty than the game's own.
+- **A variant is a comparison copy.** A game with `variant` on its record has no reference card and no edit token, and stays out of pooled lessons, calibration, `"republish": "all"` and the drafts back-fill. Its proof is its set's build: build every set again on the tree that is released.
 - **Library files never change in place.** A file in `library/files.lock` never changes its bytes and never disappears; a redrawn picture keeps its asset id and gets a new file name. `packages/assets/src/lock.test.ts` checks it. If a file was ever overwritten, add a row to `packages/runtime/src/assets/retired.ts`.
 
 ### The same input gives the same game
@@ -53,23 +55,26 @@ Before changing anything structural read `docs/ARCHITECTURE.md` (the system) and
 - **Geometry fits the player.** Generated side-view geometry respects `sideEnvelope`; a required jump stays within about 80% of what the player can do at that point.
 - **Fairness floors.** Every enemy and boss attack shows a telegraph for at least `FAIR.minTell`; enemy projectiles stay under `FAIR.maxProjectileSpeedRatio` times the player's speed; a boss recovers for `FAIR.minRecovery` after each attack and keeps at most `FAIR.maxMinions`. Open worlds add `OPEN_FAIR`: nothing hostile appears inside what the player can see or near a safehouse, a vehicle ram is announced, a respawn gives a grace period. The sim enforces these in code; do not bypass the helpers that do it.
 - **A game ships only when it was proved.** Verification plays every game with bots and with our test player of the chosen difficulty. Numbers found too hard never ship, a boss nobody measured ships no harder than written, and no playtests is never a pass. The creator reads one playtest line that says what was run and never that a person can beat the game.
-- **A change to the guide is a change to play.** The test player and the guide-following bot walk to the guide's target (`packages/sim/src/guide/`), so new guide text or a new target changes how stored games are verified. It needs the replay gate like any simulation rule.
+- **A change to the guide is a change to play.** The test player and the bots walk to the guide's target and act on the words of its `instruction` (`packages/sim/src/guide/`), so a new instruction or target changes how stored games are verified. It needs the replay gate like any simulation rule. Shorter words for the screen go in `brief` and the how-lines; `packages/verify/src/guide-targets.test.ts` holds the reference games' targets.
 
 ### Text and content
 
-- **Game text is plain and tells the player what to do.** A player must always be able to read the goal, the next step and where it is. The simulation writes every instruction, target, next step and control hint itself from the spec's names and the real world; the HUD shows those, not model prose. Model-written text follows the writing skills in `skills/`, is checked by `plainTextIssues` in `@gen/verify`, and is repaired or rebuilt from templates by the pipeline's text pass. Never add a mood-only or cryptic line where the player needs an instruction.
+- **Game text is plain and tells the player what to do.** A player must always be able to read the goal, the next step and where it is. The simulation writes every instruction, target, next step and control hint itself from the spec's names and the real world; the HUD shows those, not model prose. Model-written text carries only what the screen cannot show, in the voice and inside the limits of the game's text style (`spec.meta.text`, `TEXT_LIMITS`). It follows the writing skills in `skills/`, is checked by `plainTextIssues` in `@gen/verify`, and is repaired by the pipeline's text pass, which only cuts in a game with a text style. A game without the field keeps the rules it was written under. Never add a mood-only or cryptic line where the player needs an instruction.
+- **One place decides what the screen says.** The message director (`packages/runtime/src/ui/director.ts`, `MESSAGE_POLICY`) decides which text is shown and when, in every game. A HUD component or kit draws `director.screen(state)` and the notice lanes and never reads instruction, tutorial or event text itself (`packages/runtime/src/ui/kits/render.test.ts`).
 - **No existing intellectual property in game text.** No names of existing games, characters or franchises. `renameProtected` and the verify text check enforce it against `packages/design/src/names.ts`. Pattern cards may cite reference games only in their internal `learnedFrom` field.
 - **Mature themes and the four limits.** Violence, guns, crime, police, drugs, gore and strong language are written plainly once the creator confirms they are 18 or older (`job.mature.confirmed`); without it they are toned down. Four limits hold for every game, stated once in `packages/spec/src/content.ts` (`CONTENT_LIMITS`): no sexual content, nothing that sexualises minors, no targeting of real people, no real-world harm instructions. Never weaken them, and never add code that rephrases, splits or retries a request to get past a model provider's refusal.
 
 ### Privacy and secrets
 
-- **Play data is a closed set.** Nothing a client sent reaches a committed file, a prompt or a log line unless it is a member of a closed set the code already knows: vocabulary ids at the route, every other id checked against the game version's own bundle at the export, lessons written by code from fixed words and checked again before a prompt. `packages/telemetry/src/aggregate/hostile.test.ts` proves it for files and prompts; for log lines it is held by review. A count of people is a count of address-days, not of persons: say so wherever such a number is shown. Detail: `docs/TELEMETRY.md`.
+- **Play data is a closed set.** Nothing a client sent reaches a committed file, a prompt or a log line unless it is a member of a closed set the code already knows: vocabulary ids at the route, every other id checked against the game version's own bundle at the export, lessons written by code from fixed words and checked again before a prompt. `packages/telemetry/src/aggregate/hostile.test.ts` proves it for files and prompts; for log lines it is held by review. A count of people is a count of address-days, not of persons: say so wherever such a number is shown.
+- **A game's play data starts with its first play; what crosses games keeps its floors.** A game's file, its per-play traces and its brief are committed from one play; lessons, calibration and what verification reads use only games above the floors in `TELEMETRY_LIMITS`. A brief quotes the title and objective lines of the game's own bundle, so the step that opens public issues is a dry run until the repository variable `PLAY_DATA_ISSUES` is `1`. Detail: `docs/TELEMETRY.md`.
 - **No secrets in the repo.** Keys reach code through the environment only. No account ids or personal details in code, docs or commit messages.
 
 ## What a creator can set and change
 
 - **Difficulty.** The design sheet always asks: Relaxed, Balanced or Tough. Verification then plays the game with the test player of that profile (`PROFILE_FOR` in `packages/spec/src/human.ts`). `PIPELINE_HUMAN=0` switches the stage off.
-- **Controls.** Bindings are data (`packages/spec/src/controls.ts`); a spec lists only the actions that differ from the defaults. Without controls the compiled spec is untouched. A creator's save publishes the next version, changes only `spec.controls`, makes no model call and uses none of the three edits. The save hash ignores `controls`, so players' saves survive. A player's own bindings stay in their browser.
+- **Controls.** Bindings are data (`packages/spec/src/controls.ts`); a spec lists only the actions that differ from the defaults. A creator's save publishes the next version, changes only `spec.controls`, makes no model call and uses none of the three edits. The save hash ignores `controls`. A player's own bindings stay in their browser.
+- **Words and the screen look.** Sheet questions set how people talk and how much the game says (`spec.meta.text`) and which HUD kit the game wears (`spec.meta.hud`, "Pick for me" by default; `docs/HUD.md`). Without an answer compile picks, the same way every time; the HUD answer reaches no prompt. A stored game without `meta.hud` gets a kit chosen from its own spec when it loads. A revision keeps both, and the save hash ignores `meta.hud`.
 - **Edits after generation.** A creator can ask for changes in their own words, within `REVISION_LIMITS`. The changed game is proved by the bots before it is published as the next version; any other ending leaves the published version untouched and gives the edit back. An edit never makes a fight harder unless asked, never publishes text that promises a rule the game lacks, and never cuts a gate unasked. `REVISIONS=0` switches editing off.
 
 ## Open worlds
@@ -81,7 +86,7 @@ A game with `spec.open` is one seamless world with missions, in a city or a surv
 - **Three cameras** (`spec.meta.camera`): anything drawn in the world must read in all three.
 - **A new mission objective, fail condition or gate kind** needs its instruction, target and how-to line in `packages/sim/src/guide/`, a simpler form the ladder can fall back to (`packages/pipeline/src/stages/open-ladder.ts`) and a bot skill in `packages/verify/src/dynamic/open/`, or the pipeline cannot prove games that use it.
 - **A generated open world ships only when the bots proved every story mission and the finale.** The ladder simplifies or cuts failing missions and fails the job honestly when it cannot. `PIPELINE_OPEN_WORLD=0` switches open worlds off.
-- **The acceptance run** is off in the normal suite. Run it after changing the open-world sim, generator or bot, and again with `GEN_ACCEPT_SIM=<SIM_VERSION>`, since the reference games carry no simulation version:
+- **The acceptance run** is off in the normal suite. Run it after changing the open-world sim, generator or bot, and again with `GEN_ACCEPT_SIM=<SIM_VERSION>` (the reference games carry no simulation version):
 
 ```bash
 GEN_OPEN_ACCEPTANCE=1 scripts/heavy.sh pnpm vitest run packages/verify/src/dynamic/open/open.acceptance.test.ts
@@ -100,6 +105,9 @@ pnpm --filter @gen/server dev      # API only on :8787
 pnpm lambda:build                  # Lambda bundles
 node scripts/comments.mjs check    # the comment budget
 node scripts/docs-check.mjs        # every link, path, script and code name the docs mention exists
+pnpm --filter @gen/pipeline variants list              # variant sets; also check <set> and build <set>
+pnpm --filter @gen/telemetry brief <game id>           # what play data says is wrong in a game; repro replays the spot
+scripts/heavy.sh --browser node packages/runtime/scripts/hud-sheets.mjs --out <dir>   # every HUD kit side by side
 ```
 
 ## Machine limits
@@ -126,15 +134,17 @@ Deploys run only in GitHub Actions. A push to `main` that touches `packages/`, `
 
 **The API goes first, then the site**, because a newer site can send the API a field it refuses. A rollback runs the other way.
 
-1. Push to `main`, wait for the AWS deploy, read `/api/health` (`"ok": true`, `"telemetry": true`).
+1. Push to `main`, wait for the AWS deploy, read `/api/health` (`"ok": true`, `"telemetry": true`, and `telemetryCounts` is there).
 2. Push `infra/ops-request.json` with `"republish": "all"` and `"republishMark": false` in a push of its own: a check of every published game on the new build that publishes nothing. Read every line; a published game that fails holds the site back.
-3. Only then deploy the site.
+3. For a variant set that is new or built again (on the released tree, `built/` committed): push `infra/ops-request.json` with `"publishVariants"`, first as a dry run, then with `"publishVariantsApply": true`.
+4. Only then deploy the site, and prove the play-data path (`docs/TELEMETRY.md`, "Proving the live path").
 
-**Request files** start a workflow when a push changes them: `infra/deploy-request`, `infra/ops-request.json`, `.github/ops/logs-request.json`, `telemetry/export-request`, `packages/pipeline/smoke-request`, `evals/request`. What each does is in `docs/OPERATIONS.md`, "Workflows".
+**Request files** start a workflow when a push changes them: `infra/deploy-request`, `infra/ops-request.json`, `.github/ops/logs-request.json`, `telemetry/export-request`, `packages/pipeline/smoke-request`, `evals/request`, `variants/text-request`. What each does is in `docs/OPERATIONS.md`, "Workflows".
 
 - Push each in a small push of its own: a path filter reads only the first 300 changed files of a push.
-- `evals/request` and the smoke request spend money. They run only on the branch their `@branch <name>` line names. Comment the run lines out again in the commit that records the results, because the file travels with merges.
-- Before merging, check that no request file holds a request you did not mean to start on the target branch.
+- `evals/request`, the smoke request and `variants/text-request` spend money. They run only on the branch their `@branch <name>` line names. Comment the run lines out again in the commit that records the results (for the text request, the commit that holds the rebuilt set), because the file travels with merges.
+- A round of eval runs is made on one `packages/` tree: land the code, then change nothing under `packages/` or in the library manifest until the last run is in, because a clean run on newer code leaves every earlier row unranked. The workflow does not commit `evals/index.json`; rebuild it with `pnpm --filter @gen/evals index`.
+- Before merging, check that none of these files holds a request you did not mean to start on the target branch.
 
 **Before a push to `main`:**
 
@@ -145,7 +155,7 @@ Deploys run only in GitHub Actions. A push to `main` that touches `packages/`, `
   scripts/replay-gate.sh compare docs/feedback/replay/main-before.tsv /path/outside/the/repo/after.tsv
   ```
 
-- **The browser flows**, after a change to `apps/web`, `packages/runtime` or `packages/server`: `scripts/flows.sh` runs every flow against one local site with the fixture pipeline; `scripts/flows.sh revise gallery` runs only those. A new flow takes `--base` and `--out`, prints one `PASS` or `FAIL` line per step, makes no model call and is one line in the script's `FLOWS` list.
+- **The browser flows**, after a change to `apps/web`, `packages/runtime` or `packages/server`: `scripts/flows.sh` runs every flow against one local site with the fixture pipeline; `scripts/flows.sh revise gallery` runs only those. A new flow is one line in the script's `FLOWS` list and makes no model call.
 - **Nothing lost in a merge**: `scripts/lost-lines.py <repo> <merged sha> --since <base ref>` lists every line a merged tip added that the merged tree lacks. Trace each to a later commit or a deliberate settlement.
 
 ## Reading CI without the GitHub UI
@@ -159,12 +169,11 @@ gh api repos/{owner}/{repo}/check-runs/<job id>/annotations --jq '.[] | "\(.path
 gh api repos/{owner}/{repo}/actions/jobs/<job id>/logs | grep -E 'FAIL|×|Error' | head -40
 ```
 
-A job id is also its check-run id. The deploy, ops and smoke workflows write their results as annotations, so the annotations call is usually enough. Annotations show at most ten notices of a step; beyond that read the job's log.
+A job id is also its check-run id. The deploy, ops, export and smoke workflows write their results as annotations, at most ten notices a step; beyond that read the job's log.
 
 ## Workspace quirks
 
-- Outbound HTTPS goes through a proxy. Node's built-in `fetch` uses it only with `NODE_USE_ENV_PROXY=1`.
-- The OpenAI, Vercel and SubQ keys are injected by the proxy; code never sees them. Pass a placeholder where an SDK insists on a key (`proxy-injected`). The server offers the Savant model choice only when `SUBQ_API_KEY` is set, so run it locally with `SUBQ_API_KEY=proxy-injected`.
+- Outbound HTTPS goes through a proxy, which injects the OpenAI, Vercel and SubQ keys; code never sees them. Node's built-in `fetch` uses the proxy only with `NODE_USE_ENV_PROXY=1`. Pass `proxy-injected` where an SDK insists on a key; the server offers the Savant model choice only when `SUBQ_API_KEY` is set.
 - There is no Anthropic key in the build workspace: locally the pipeline falls back to OpenAI stand-in models. The Claude path runs in the `pipeline-smoke` and `evals` workflows.
 - The AWS credentials in a build session are not valid for the account. AWS work goes through GitHub Actions.
 - The stack lives in `us-east-2`; an organization policy denies its services elsewhere. Do not move it.
@@ -189,8 +198,8 @@ A job id is also its check-run id. The deploy, ops and smoke workflows write the
 - [ ] A change to the open-world sim, generator or bot passes the acceptance run, and a game without `spec.open` behaves as before.
 - [ ] A change to `apps/web`, `packages/runtime` or `packages/server` passes `scripts/flows.sh`.
 - [ ] Every enabled vocabulary id is still implemented; no raw numbers in prompts or schemas; no `Math.random` or clock reads in sim or worldgen.
-- [ ] New player-facing text is plain and actionable, with no existing game names; a new objective type, gate or item source has its instruction and target in the guide.
-- [ ] No file in `library/files.lock` was changed or removed, and no request file holds a request you did not mean to start.
+- [ ] New player-facing text is plain and actionable, with no existing game names; a HUD element takes its words from the director; a new objective type, gate or item source has its instruction and target in the guide.
+- [ ] No file in `library/files.lock` was changed or removed, and none of the request files listed under Releasing holds a request you did not mean to start.
 - [ ] No secrets, account ids or personal details in code, docs or commit messages.
 - [ ] The one page that describes what you changed is updated.
 - [ ] Work is committed in logical stages on your branch; nothing is pushed from a feature worktree.

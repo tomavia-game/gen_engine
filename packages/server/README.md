@@ -26,6 +26,7 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 | `publish.ts` | `publishVersion`: the one function that makes the next published version of a game |
 | `references.ts` | Reference cards: loading, lazy back-fill, upkeep |
 | `republish.ts` | Re-verifying a stored game for a republish |
+| `variants/` | Publishing a built variant set as separate games with fixed ids (`publishVariants`), taking one down (`unpublishVariants`), the list for the site, the thumbnail badge |
 | `telemetry.ts`, `playData.ts`, `playRoutes.ts`, `telemetryDocs.ts`, `telemetryProbe.ts`, the `telemetryExport` files | The play-data route, the live copy the pipeline reads, the owner's private play-data routes, the probe play, the export ([docs/TELEMETRY.md](../../docs/TELEMETRY.md)) |
 | `pipeline/` | The only import of `@gen/pipeline`, and the fixture pipeline |
 | `storage/` | `LocalStorage` (files under the data folder) and `AwsStorage` (one table and one bucket) |
@@ -44,6 +45,7 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 | `POST /api/games/:id/revise` | A creator's change in their own words |
 | `POST /api/games/:id/controls` | A creator's bindings as the game's own. The token is read from the `x-edit-token` header only |
 | `POST /api/games/:id/publish` | Publishes an old private draft |
+| `GET /api/variants` | The published variant sets, each with its games in order |
 | `POST /api/games/:id/feedback`, `GET /api/feedback` | A player's stars and text; the private list |
 | `POST /api/telemetry` | One batch of anonymous play data. `204` stored, `200 { stored: false, why }` refused for a reason in `TELEMETRY_REFUSALS` |
 | `GET /api/play-data`, `GET /api/play-data/:id` | The owner's private play data: every game with plays, and one game's summary, traces and brief (the feedback key) |
@@ -82,6 +84,7 @@ Job status is one of `questions`, `running`, `needs_shots`, `review`, `done`, `f
 - **The model choice is fixed at creation.** `savant` is offered only when the server holds a SubQ key; a choice the server does not offer runs on the default.
 - **Play data**: nothing about the sender is stored with a batch, batch content is never logged, and a draft's play is not stored.
 - **A republish never ships a harder number** and keeps the simulation version a game holds unless asked by name.
+- **A variant is a comparison copy.** A game with `variant` on its record gets no reference card and no edit token, and is left out of `"republish": "all"`, the drafts back-fill and what the play-data export pools across games. Publishing refuses a built file that no longer matches its set.
 - Behind a proxy `TRUST_FORWARDED_FOR` must be set, or every user shares one address's daily limit.
 
 ## Configuration
@@ -114,6 +117,7 @@ STORAGE=local pnpm --filter @gen/server telemetry:export
 pnpm --filter @gen/server telemetry:probe send --base <site> --ledger <file>   # a marked play through the site
 pnpm --filter @gen/server telemetry:probe check --dir <telemetry folder>       # fails when an earlier probe never arrived
 pnpm --filter @gen/server exec tsx scripts/republish.ts <game id> [--apply] [--sim]
+pnpm --filter @gen/server variants publish <set> [--apply]                     # also unpublish <set>; without --apply it only says what it would do
 ```
 
 With `STORAGE=local` the library is read in place and served at `/api/files/lib/`, so no CDN is needed.

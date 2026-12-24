@@ -32,20 +32,22 @@ Packages are TypeScript source consumed directly; only the Lambda bundles and th
 
 | Package | What it does |
 |---|---|
-| `@gen/spec` | The contracts every package shares: vocabulary, `GameSpec`, `BuiltWorld`, the `Sim` API, tuning tables, asset and API types, the pipeline host seam, four fixture games. No logic beyond parsing and pure helpers. [SPEC.md](SPEC.md) |
-| `@gen/design` | Curated data the pipeline designs from: palettes, genre recipes, the design sheet's questions, pattern cards, gameplay elements, protected names. |
+| `@gen/spec` | The contracts every package shares: vocabulary, `GameSpec`, `BuiltWorld`, the `Sim` API, tuning tables, asset and API types, the pipeline host seam, HUD kit ids, the text style and its limits, four fixture games. No logic beyond parsing and pure helpers. [SPEC.md](SPEC.md) |
+| `@gen/design` | Curated data the pipeline designs from: palettes, genre recipes, the design sheet's questions, pattern cards, gameplay elements, voices, protected names; and `chooseHud`, which picks a game's HUD kit. |
 | `@gen/sim` | `createSim(options)`: a deterministic simulation in fixed 1/60 s ticks. Player controllers for side and top view, combat, enemies, bosses, objects, quests, dialogue, rules, shops, waves; the open-world systems; the guide that writes instructions. State is one plain-data tree, so saves are JSON. [`packages/sim/ARCHITECTURE.md`](../packages/sim/ARCHITECTURE.md) |
 | `@gen/worldgen` | `buildWorld(spec, seed)`: one `Area` per region for nine regional layouts, or one seamless area for an open world. `checkWorld` proves reachability and that jumps fit the player. |
 | `@gen/verify` | `verify(spec, options)`: static checks and code fixes, a progression solver, bots that play the whole game on the real sim, state injection for bosses and gates, auto-balance, and a simulated human player per difficulty. Returns a possibly fixed spec and a `VerifyReport`. |
-| `@gen/pipeline` | `runIntake`, `runPipeline`, `runRevision`: model stages write flat authoring sections, `compile` turns them into a spec, verification and a repair ladder make it pass, the asset stage resolves art. [PIPELINE.md](PIPELINE.md) |
-| `@gen/runtime` | The browser player. `GamePlayer` owns the loop: read input, step the sim, draw with interpolation, play audio from sim events, update the HUD. A PixiJS 2D renderer and three.js 3D renderers; audio is synthesised, there are no audio files. |
+| `@gen/pipeline` | `runIntake`, `runPipeline`, `runRevision`: model stages write flat authoring sections, `compile` turns them into a spec, verification and a repair ladder make it pass, the asset stage resolves art. It also builds and proves variant sets. [PIPELINE.md](PIPELINE.md) |
+| `@gen/runtime` | The browser player. `GamePlayer` owns the loop: read input, step the sim, draw with interpolation, play audio from sim events, update the HUD. A PixiJS 2D renderer and three.js 3D renderers; a HUD that wears one of several kits ([HUD.md](HUD.md)) and a message director that decides what text is on screen; audio is synthesised, there are no audio files. |
 | `@gen/assets` | Offline tooling for the painted art library in `library/`: generation, slicing, checks, manifest. [ASSETS.md](ASSETS.md) |
-| `@gen/telemetry` | Anonymous play recording and its aggregation into committed files. [TELEMETRY.md](TELEMETRY.md) |
-| `@gen/server` | `handleApi(request)` on web-standard `Request` and `Response`, so one handler runs in Next.js, in the API Lambda and in the dev server. Jobs, storage adapters (`STORAGE=local` or `aws`), publishing, revisions. |
+| `@gen/telemetry` | Anonymous play recording, its aggregation into committed files (a game's numbers, per-play traces) and the briefs that tell a coding agent what is wrong in a game. [TELEMETRY.md](TELEMETRY.md) |
+| `@gen/server` | `handleApi(request)` on web-standard `Request` and `Response`, so one handler runs in Next.js, in the API Lambda and in the dev server. Jobs, storage adapters (`STORAGE=local` or `aws`), publishing, revisions, variant sets, the play-data route and its export. |
 | `@gen/evals` | Measures models on the engine's own jobs and ranks the runs. `packages/evals/README.md` |
-| `apps/web` | The Next.js site: create, design sheet and progress, play, gallery, evals. |
+| `apps/web` | The Next.js site: create, design sheet and progress, play, gallery, variants, evals, and the owner's private play-data page. |
 
 Open worlds (`spec.open`: one seamless world with missions, vehicles, a wanted level, crafting and building) live in `open/` folders of the same packages: [OPENWORLD.md](OPENWORLD.md) and [FLESHOUT.md](FLESHOUT.md).
+
+A **variant set** (`variants/<set>/`, [`variants/README.md`](../variants/README.md)) is one base game in two to eight versions, each a patch or a whole spec, built and proved like a republish and published as separate games so the owner can compare them. A variant's record carries `variant`; it has no reference card and no edit token and stays out of what is pooled across games.
 
 ## Seams
 
@@ -59,8 +61,8 @@ Open worlds (`spec.open`: one seamless world with missions, vehicles, a wanted l
 A player must always know the goal, the next step and where it is. None of that is left to model prose.
 
 1. **The simulation writes the instructions.** `packages/sim/src/guide/` composes every quest's instruction and target, the next-step guide (`SimState.guide`) with its reason, control hints with device tokens, and the death line (`SimState.deathText`), from the spec's names and the built world. When the way is blocked it works back through closed exits, locks and missing items to the first thing the player can do. A bot that only follows `state.guide` wins the reference games, which is the proof the guide is truthful.
-2. **The HUD shows them**: an objective tracker with the next step, a waypoint or edge arrow on the target, the goal on the title screen and a help panel that repeats goal, step and controls.
-3. **Model-written text is held to plain language.** Goal, intro, dialogue, titles and item text follow the writing skills in `skills/`, are checked by `plainTextIssues` in `@gen/verify`, and are repaired or rebuilt from templates by `packages/pipeline/src/text/`. After repair the text is read again against the game that ships, so no line names what was cut.
+2. **The HUD shows them, and one place decides how much.** The message director (`packages/runtime/src/ui/director.ts`) takes every line the game could show (tracker, hints, toasts, cards, banners, lessons) and decides which reach the screen and when, by the policy of the game's text density (`MESSAGE_POLICY`): at `lean` the tracker is one short line with a marker on the target, and where and how appear only when the player stalls. HUD components and kits draw what the director hands them. The help panel always has goal, step and controls.
+3. **Model-written text carries what the screen cannot show, in few words.** Goal, intro, dialogue, titles and item text are written in the game's voice inside the limits of its text style (`spec.meta.text`), follow the writing skills in `skills/`, are checked by `plainTextIssues` in `@gen/verify`, and are repaired or rebuilt from templates by `packages/pipeline/src/text/`. After repair the text is read again against the game that ships, so no line names what was cut.
 
 ## Where state lives
 
@@ -70,7 +72,8 @@ A player must always know the goal, the next step and where it is. None of that 
 | Draft and published bundles, per-game images | S3 behind CloudFront, immutable keys (`games/<id>/v<n>/bundle.json`) | `.data/files/`, served at `/api/files/` |
 | Library art and `manifest.json` | S3 `lib/`, synced by the deploy | `library/` |
 | Raw play telemetry | DynamoDB with a TTL, never the public bucket | `.data/telemetry/` |
-| Play aggregates | `telemetry/` in the repository, written by the `telemetry-export` workflow | same |
+| What play data says | `telemetry/` in the repository, written by the `telemetry-export` workflow: per game its numbers, per-play traces and a brief; lessons, calibration, the probe file. The owner's page reads private copies in the table | same |
+| Variant sets | `variants/` in the repository; a published variant is a game like any other | same |
 | A creator's jobs and edit tokens, a player's saves, bindings and settings | the browser's `localStorage` | same |
 
 Key layouts and record shapes are in `packages/server/README.md`.
