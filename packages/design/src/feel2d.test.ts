@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { FeelSpec, SIDE_FEEL_MODEL_IDS, SIDE_FEEL_MODELS, TOP_FEEL_MODEL_IDS, TOP_FEEL_MODELS, flatFeelView, resolveSideFeel, resolveTopFeel, type FlatFeelModel } from "@gen/spec";
 import { chooseFeel } from "./feel";
 import { FLAT_FEEL_PICK, SIDE_FEEL_WORDS, TOP_FEEL_WORDS, chooseFlatFeel, type FlatFeelSignals } from "./feel2d";
+import { GENRES } from "./genre_ids";
+import { recipeFor } from "./genres";
 import { PROTECTED_NAMES } from "./names";
+import { HANDLING_AUTO, designSheet } from "./onboarding";
+import { OPEN_GENRES } from "./open";
 
 const side: FlatFeelSignals = { view: "side", text: "", arms: "", abilities: [], speed: 3, jump: 3, melee: 1, ranged: 1, layouts: ["side_linear"], bosses: 1, seed: 1 };
 const top: FlatFeelSignals = { ...side, view: "top", layouts: ["top_town", "top_dungeon"] };
@@ -85,5 +89,18 @@ describe("choosing a handling model for a side-view or top-view game", () => {
       expect(re.test(ids.replace(/_/g, " ")), name).toBe(false);
       if (/\s/.test(name)) expect(words.toLowerCase().includes(name.toLowerCase()), name).toBe(false);
     }
+  });
+
+  it("is offered on the sheet of a genre with one view, with that view's models only", () => {
+    const base = { combat: "melee", structure: "linear", progression: "abilities", narrative: "light", tone: "whimsical", length: "standard", difficulty: "standard" };
+    for (const [genre, view, ids] of [["precision_platformer", "side", SIDE_FEEL_MODEL_IDS], ["top_down_adventure", "top", TOP_FEEL_MODEL_IDS]] as const) {
+      const q = designSheet({ known: { genre }, choice: { ...base, genre, view } }).find((x) => x.id === "handling")!;
+      expect(q, genre).toMatchObject({ kind: "one", group: "Play", advanced: true, default: HANDLING_AUTO });
+      expect(q.options.map((o) => o.id)).toEqual([HANDLING_AUTO, ...ids]);
+      expect(q.help).not.toMatch(/open world/);
+      for (const o of q.options) expect(o.hint).toBeTruthy();
+    }
+    const either = GENRES.find((g) => recipeFor(g)?.view === "any" && !Object.hasOwn(OPEN_GENRES, g))!;
+    expect(designSheet({ known: { genre: either }, choice: { ...base, genre: either, view: "side" } }).some((x) => x.id === "handling")).toBe(false);
   });
 });

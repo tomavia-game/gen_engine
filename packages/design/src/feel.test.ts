@@ -108,7 +108,5 @@ describe("choosing a handling model from a game's content", () => {
     expect(q).toMatchObject({ kind: "one", group: "Play", advanced: true, default: HANDLING_AUTO });
     expect(q.options.map((o) => o.id)).toEqual([HANDLING_AUTO, ...FEEL_MODEL_IDS]);
     for (const o of q.options) expect(o.hint).toBeTruthy();
-    const side = designSheet({ known: { genre: "precision_platformer" }, choice: choiceOf({ genre: "precision_platformer", view: "side" }) });
-    expect(side.some((x) => x.id === "handling")).toBe(false);
   });
 });

@@ -1,21 +1,21 @@
 import { SIDE, TOP } from "./tuning";
 
 export const SIDE_FEEL_MODELS = {
-  side_crisp: { name: "Tight and exact", desc: "Starts, stops and turns at once. A quick jump you can place on a single tile, and a tap gives a small hop. The camera stays locked on and little shakes." },
-  side_floaty: { name: "Light and floaty", desc: "A slow rise and a slow fall with plenty of steering, a glide to a stop, ledges that catch you. The camera drifts after you." },
-  side_heavy: { name: "Heavy and grounded", desc: "Slow to get going, a hard fall, a beat to recover on landing, a charging dash. Hits stop the world and shake the screen." },
-  side_slick: { name: "Fast and sliding", desc: "Builds up to speed, slides to a stop, skids through a turn and keeps drifting in the air. The camera runs far ahead." },
-  side_punchy: { name: "Quick and hard-hitting", desc: "Fast feet, a fast jump, a burst dash that is ready again at once, a step into every swing. Hits freeze and throw enemies back." },
+  side_crisp: { name: "Tight and exact", desc: "Starts, stops and turns at once. Jumps are quick and easy to place, and a tap gives a small hop. The camera stays on you and barely shakes." },
+  side_floaty: { name: "Light and floaty", desc: "Jumps rise and fall slowly and steer easily. You glide to a stop, and a ledge catches you if you just miss it. The camera trails behind." },
+  side_heavy: { name: "Heavy and grounded", desc: "Slow to get going, with a short stumble after a long fall and a pause after each dash. Hits freeze the game longer and shake the screen more." },
+  side_slick: { name: "Fast and sliding", desc: "Builds up speed, slides to a stop and through turns, and keeps drifting in the air. The camera looks far ahead." },
+  side_punchy: { name: "Quick and hard-hitting", desc: "Quick feet, fast jumps and a dash that is soon ready again. You step into each swing, and a hit freezes the game and throws enemies back." },
 } as const;
 export type SideFeelModel = keyof typeof SIDE_FEEL_MODELS;
 export const SIDE_FEEL_MODEL_IDS = Object.keys(SIDE_FEEL_MODELS) as SideFeelModel[];
 
 export const TOP_FEEL_MODELS = {
-  top_crisp: { name: "Sharp and direct", desc: "Moves and stops the moment you say, turns square, a short dodge that ends dead. The camera stays locked on." },
-  top_glide: { name: "Smooth and gliding", desc: "Eases up to speed, curves through turns, coasts to a stop, a long rolling dodge. The camera drifts after you." },
-  top_heavy: { name: "Heavy and deliberate", desc: "Slow to start, a short dodge with a beat to recover, blows that stop the world and shove enemies far." },
-  top_scrappy: { name: "Quick and scrappy", desc: "Fast feet, a long step into every swing, a burst dodge that is ready again at once. Hits freeze and the screen shakes." },
-  top_runner: { name: "Builds to a run", desc: "Walks, then breaks into a run if you keep going, and skids wide through turns. The camera pulls ahead as you speed up." },
+  top_crisp: { name: "Sharp and direct", desc: "Moves, stops and turns the moment you press. The dodge ends dead. The camera stays on you and barely shakes." },
+  top_glide: { name: "Smooth and gliding", desc: "Eases up to speed, swings wide through turns and coasts to a stop. The dodge is long and soft. The camera trails behind." },
+  top_heavy: { name: "Heavy and deliberate", desc: "Slow to start and to turn, with a pause after each dodge. Hits freeze the game longer and shove enemies far." },
+  top_scrappy: { name: "Quick and scrappy", desc: "Quick feet, a big step into each swing and a dodge that is soon ready again. A hit freezes the game and shakes the screen." },
+  top_runner: { name: "Builds to a run", desc: "Keep going one way and you speed up to a run. Sharp turns cost the speed. The camera looks further ahead as you go faster." },
 } as const;
 export type TopFeelModel = keyof typeof TOP_FEEL_MODELS;
 export const TOP_FEEL_MODEL_IDS = Object.keys(TOP_FEEL_MODELS) as TopFeelModel[];
@@ -135,7 +135,7 @@ export const FLAT_FEEL_CAMERA: Record<FlatFeelModel, FlatCameraFeel> = {
     shake: { amp: 0.5, turn: 0, decay: 2.4 }, squash: 0.5, dust: 0.6, ring: 0, streak: 0, ghost: 0.6,
   },
   side_floaty: {
-    zoom: 1, lead: { run: 2.4, face: 0.6, rate: 1.4 }, dead: { x: 2.2, y: 2.4 }, follow: { x: 3.2, y: 3, air: 1.4 }, land: 0,
+    zoom: 1, lead: { run: 3, face: 0.6, rate: 1.4 }, dead: { x: 1.6, y: 2.4 }, follow: { x: 3.6, y: 3, air: 1.4 }, land: 0,
     shake: { amp: 0.7, turn: 0.6, decay: 1 }, squash: 1.7, dust: 1.2, ring: 0, streak: 0, ghost: 1.6,
   },
   side_heavy: {
@@ -155,7 +155,7 @@ export const FLAT_FEEL_CAMERA: Record<FlatFeelModel, FlatCameraFeel> = {
     shake: { amp: 0.5, turn: 0, decay: 2.4 }, squash: 0.5, dust: 0.5, ring: 0, streak: 0, ghost: 0.6,
   },
   top_glide: {
-    zoom: 1, lead: { run: 2.8, face: 0, rate: 1.4 }, dead: { x: 1.8, y: 1.6 }, follow: { x: 3, y: 3, air: 3 }, land: 0,
+    zoom: 1, lead: { run: 2.8, face: 0, rate: 1.4 }, dead: { x: 1.4, y: 1.4 }, follow: { x: 3.4, y: 3.4, air: 3.4 }, land: 0,
     shake: { amp: 0.7, turn: 0.6, decay: 1 }, squash: 1.5, dust: 1.2, ring: 0, streak: 0, ghost: 1.6,
   },
   top_heavy: {
