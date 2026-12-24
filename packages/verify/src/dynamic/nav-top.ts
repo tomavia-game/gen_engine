@@ -3,7 +3,7 @@
  * awareness, then string-pulled steering along the path with stuck recovery
  * (attack a breakable in the way, open a plain door, replan).
  */
-import { Button, NO_INPUT, Tile, type InputFrame } from "@gen/spec";
+import { Button, DT, NO_INPUT, Tile, TOP, type InputFrame } from "@gen/spec";
 import { AStar, LiveGrid } from "./grid";
 import type { GateRef } from "./knowledge";
 import type { Drive, Point } from "./types";
@@ -26,6 +26,7 @@ const BODY_HH = 0.3;
  */
 const HAZARD_COST = 40;
 const NEAR_HAZARD_COST = 2;
+const PUT_BACK = 0.3;
 
 export class TopNav {
   grid!: LiveGrid;
@@ -35,6 +36,7 @@ export class TopNav {
   private goal = { x: NaN, y: NaN, r: 0 };
   private planT = -999;
   private lastPos = { x: 0, y: 0, t: 0 };
+  private seenAt: { x: number; y: number; t: number } | null = null;
   private stuckN = 0;
   /** Cells (index) the bot treats as blocked after getting stuck on them. */
   private avoid = new Map<number, number>();
@@ -116,6 +118,7 @@ export class TopNav {
           if (this.avoid.has(j)) c += 40;
           if (dx && dy) {
             if (this.cost(y * w + nx, gates) === Infinity || this.cost(ny * w + x, gates) === Infinity) continue;
+            if (this.grid.t[y * w + nx] === Tile.Hazard || this.grid.t[ny * w + x] === Tile.Hazard) c = Math.max(c, HAZARD_COST);
             c *= 1.414;
           }
           push(j, c);
@@ -162,6 +165,9 @@ export class TopNav {
     const dist = Math.hypot(p.x - x, p.y - y);
     if (dist <= r) return { kind: "arrived" };
     const t = bot.tick;
+    const seen = this.seenAt;
+    if (seen && Math.hypot(p.x - seen.x, p.y - seen.y) > PUT_BACK + (t - seen.t) * TOP.dashSpeed * DT) this.planT = -999;
+    this.seenAt = { x: p.x, y: p.y, t };
     // A goal that just proved unreachable is not planned again every tick (a whole-map A* twice).
     if (this.failAt && Math.abs(this.failAt.x - x) < 0.5 && Math.abs(this.failAt.y - y) < 0.5 && t - this.failAt.t < 45) {
       return dist < 1.6 ? this.straight(x, y) : { kind: "unreachable", note: this.lastNote };

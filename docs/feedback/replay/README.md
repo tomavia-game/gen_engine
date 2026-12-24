@@ -183,3 +183,13 @@ The new lines are round F's bundles:
 | `museum-night`, seed 1025527966 | PASS, `inject.quest_stage` | New bundle. The same code stands on the tree before this change; its falls are on spikes, so `night_guard.damage` stays as written | E |
 
 One more stored game gets another price from verification: `drowned-archive` of 2026-12-14 (Steel Quill 60 to 4).
+
+## Round F, proving, worker G (#99 and the two-plate push; against worker E's run): 54 unchanged, 0 broken, 1 changed
+
+The change: the top-view bot does not cut the corner of a spike beside a free lane, plans again when a hazard has put it back, and pushes the block its plan names. Against `m5-be9f3819.tsv`: 52 unchanged, 0 broken, 3 new, as in the two runs above.
+
+| Line | Before | After | Cause |
+|---|---|---|---|
+| `museum-night`, seed 1025527966 | PASS, `inject.quest_stage` | PASS | Stage 3, played from where it begins, ran out of time on the spikes of the Grand Galleries. The bot now walks the free lane |
+
+The low, mid and high bots also played the 15 stored regional top-view games (the study's bundles and the top level of `smoke-results`) with the old and the new code, 45 runs: 37 won with both, no outcome changed, falls on spikes from 17 to 0. The 17 were `museum-night` (4, 5 and 5) and `pharaoh-tiles` (1 each). The other games play the same.

@@ -2009,3 +2009,21 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/verify/src/dynamic/drops.test.ts` (the stored game: at most 22 coins, Iron Armour named; after verification the bracer is within every bot's purse before the boss), `packages/verify/src/dynamic/world.test.ts`, `packages/verify/src/dynamic/human/shops.test.ts`.
 - **Rule:** a source is endless only when the simulation brings it back. "Can it ever be bought" is asked of the most the world can pay, "what should it cost" of what a first play takes in.
 - **Not covered:** the static checks still treat any enemy drop as endless. A good that is neither named in the brief nor beyond the world's money keeps its price.
+
+### #99: the top-view bot cuts the corner of a spike beside a free lane (round F case)
+
+- **Seen in:** `museum-night` (The Lantern Girl), round F: the Grand Galleries and the Lower Vault, stored seed 1025527966; first seen in `hotel-heron`, round A. Severity major at generator version 3, where the room is the only way to the one Red Key Card; area verify.
+- **Symptom:** the bots lose 4 to 5 lives on spikes in the stored game and, built at version 3, never get through: 6 falls in the same room, then "no progress for 90s". The room has free lanes: two clear rows from door to door and clear columns at x 7 to 9 and x 13.
+- **Root cause:** two faults in `packages/verify/src/dynamic/nav-top.ts`. The grid search priced only the cell a step ends on, so a diagonal step past the corner of a spike cost no more than open floor, although the body is 0.7 wide and touches it: the plan went from (13,47) to (12,46) through the corner of the spike at (12,47). And after a hazard had put the player back, the bot kept the old plan for up to 45 ticks and walked from the safe spot straight at a waypoint on the far side of the spikes. The price of 40 for a hazard cell (round A's fix) covers neither. The generator is not at fault here: the lanes are there.
+- **Fix:** a diagonal step beside a hazard cell costs what crossing it costs, and the bot plans again when it stands farther from where it was than a dash could carry it.
+- **Check:** `packages/verify/src/dynamic/hazard-lane.test.ts`: a small spike field with a free lane (4 touches before, 0 after), the same field with the player put back (fails without the second half of the fix), and `museum-night` as stored with all three skills (4 to 5 falls on spikes before, none after).
+- **Rule:** the price of a step counts every cell the body passes over, not only the one it ends on, and a plan is thrown away when the player is moved by something other than their own steps.
+
+### Two block-and-plate rooms in one place: the bot took the first block off its plate again
+
+- **Seen in:** `museum-night`, round F, on world seeds other than the stored one (9 of 21 worlds at generator version 3); no issue of its own; area verify.
+- **Symptom:** the bot solves the first plate, walks to the second room, goes back and pushes the first block off its plate, puts it back, and so on until the time runs out ("blocked by flag grand_galleries_seal_2"). On some worlds it falls 13 to 15 times to the lasers it switches on again.
+- **Root cause:** the plan names the block nearest to the plate (since #170), but `pushStep` in `packages/verify/src/dynamic/push.ts` then took the first push block of the place within 30 tiles of it, which can be the other room's.
+- **Fix:** `pushStep` takes the push block nearest to the one the plan names.
+- **Check:** `packages/verify/src/dynamic/two-plates.test.ts` (`museum-night`, world seed 5: stuck before, won after).
+- **Rule:** the code that carries a step out acts on the very thing the plan named, never on the first of its kind.
