@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { beyondRhythm, overusedName, overusedTitle, restatesName, rhythmOf, signsIn, SIGN_MEANS, SIGNS, type Sign } from "./signs";
+import { beyondRhythm, repeatedPhrases, retoldLines, tooEven, overusedName, overusedTitle, restatesName, rhythmOf, signsIn, SIGN_MEANS, SIGNS, type Sign } from "./signs";
 
 const NAMES = ["Rosa Delgado", "Baron Vane", "Vane", "Sam Tully", "Trestle Key", "Ledger", "Strongbox", "Hank"];
 const signs = (text: string) => signsIn(text, { names: NAMES, spoken: true }).map((h) => h.sign);
@@ -108,5 +108,30 @@ describe("names, titles and labels", () => {
     expect(restatesName("Iron Pick", "An iron pick.")).toBe(true);
     expect(restatesName("Fishing Rod", "Used for fishing.")).toBe(true);
     expect(restatesName("Iron Pick", "Breaks ore that a wooden pick can't.")).toBe(false);
+  });
+});
+
+describe("a whole game's lines", () => {
+  const pair = (n: number) => `I had the boat out on day ${n} until dark. My brother says he never saw it come back in.`;
+  const one = (n: number) => `The ferry was late again on day ${n} because of the fog.`;
+
+  it("flags the surplus when nearly every line is two sentences, and leaves a mixed game alone", () => {
+    const even = Array.from({ length: 20 }, (_, i) => pair(i));
+    expect(tooEven(even)).toHaveLength(8);
+    expect(tooEven(even.map((l, i) => (i % 2 ? one(i) : l)))).toEqual([]);
+    expect(tooEven(even.slice(0, 6))).toEqual([]);
+    expect(tooEven(even.map((_, i) => one(i)))).toHaveLength(5);
+  });
+
+  it("finds a phrase that has got into many mouths, but not a name", () => {
+    const lines = Array.from({ length: 20 }, (_, i) => (i < 5 ? `I'd rather you left the ledger where it was on day ${i}.` : `Hank Moss Junior came by at ${i} and asked for the keys.`));
+    expect(repeatedPhrases(lines.slice(0, 5), []).map((r) => r.phrase)).toContain("i'd rather you");
+    expect(repeatedPhrases(lines, ["Hank Moss Junior"]).map((r) => r.phrase)).not.toContain("hank moss junior");
+  });
+
+  it("finds a fact told a second time, and lets two people talk about the same thing", () => {
+    const lines = ["They charged me for a dry crate and brought one with a split lid.", "I paid for a dry crate, and the carrier brought one with a split lid.", "The carrier still owes my brother for the wagon he bent in March."];
+    expect(retoldLines(lines, [])).toEqual([1]);
+    expect(retoldLines(["The Rail Ledger is under my till.", "I want the Rail Ledger before the hearing."], ["Rail Ledger"])).toEqual([]);
   });
 });

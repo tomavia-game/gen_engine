@@ -209,6 +209,37 @@ export function rhythmOf(lines: readonly string[]): Rhythm {
   return { lines: lines.length, stings, choppy };
 }
 
+const EVEN = { least: 12, single: 0.75, pair: 0.6 } as const;
+
+export function tooEven(lines: readonly string[]): number[] {
+  if (lines.length < EVEN.least) return [];
+  const counts = lines.map((l) => splitSentences(l).length);
+  const same = (n: number, share: number) => counts.flatMap((c, i) => (c === n ? [i] : [])).slice(Math.ceil(share * lines.length));
+  return [...same(1, EVEN.single), ...same(2, EVEN.pair)].sort((a, b) => a - b);
+}
+
+const RETOLD = [{ shared: 4, share: 0 }, { shared: 3, share: 0.5 }, { shared: 2, share: 0.65 }] as const;
+const COMMON = new Set("have has had was were are been being not but they them their there here what when where who which that this those these from into onto over out off about after before again still just only even much more most some any all one two three can could would should will won't can't don't didn't wasn't isn't it's i'm i've i'd i'll you're you've you'd you'll he's she's they're we're we've get got go going come came say said tell told know knew think want need like make made take took give gave put see saw look back now then than too very because until while with without his her him she he our we us me my your you yours mine if so as by be do did does how why let much many every each other another same own way thing things something anything nothing somebody anybody nobody people day time".split(" "));
+
+function facts(text: string, own: ReadonlySet<string>): Set<string> {
+  return new Set(text.toLowerCase().replace(/[’]/g, "'").replace(/[^a-z0-9' ]+/g, " ").split(/\s+/)
+    .filter((w) => w.length > 2 && !COMMON.has(w) && !own.has(w.replace(/'s$/, ""))).map((w) => w.replace(/'s$/, "").replace(/(?:ing|ed|es|s)$/, "").replace(/e$/, "")));
+}
+
+export function retoldLines(lines: readonly string[], names: readonly string[] = []): number[] {
+  const own = new Set(names.flatMap((n) => n.toLowerCase().split(/\s+/)));
+  const seen: Set<string>[] = [];
+  return lines.flatMap((l, i) => {
+    const mine = facts(l, own);
+    const again = seen.some((before) => {
+      const shared = [...mine].filter((w) => before.has(w)).length;
+      return RETOLD.some((r) => shared >= r.shared && shared / Math.max(1, Math.min(mine.size, before.size)) >= r.share);
+    });
+    seen.push(mine);
+    return again ? [i] : [];
+  });
+}
+
 const PHRASE = { words: 3, least: 4, share: 0.06 } as const;
 const PLAIN_PHRASE = /^(?:i don't know|i want to|you want to|one of the|out of the|if you want|you need to|a lot of)$/;
 

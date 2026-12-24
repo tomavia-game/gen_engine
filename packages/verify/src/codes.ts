@@ -119,6 +119,8 @@ export const CODES = {
   "text.long_talk": { severity: "warn", desc: "A character says more lines in a row than the text style allows before the player can answer or leave." },
   "text.sign": { severity: "warn", desc: "A string of a game written in whole sentences carries a sign of machine writing (`packages/verify/src/signs.ts`)." },
   "text.rhythm": { severity: "warn", desc: "Too many spoken lines of the game are made of short clipped sentences." },
+  "text.retold": { severity: "warn", desc: "A spoken line tells a fact that an earlier line already told." },
+  "text.even": { severity: "warn", desc: "Nearly every spoken line of the game has the same number of sentences." },
   "text.repeats": { severity: "warn", desc: "Several spoken lines of the game share the same phrase." },
   "text.restates": { severity: "warn", desc: "The description of an item or upgrade only says its name again." },
   "text.stock_title": { severity: "warn", desc: "A quest or act title has a shape most generated games use." },

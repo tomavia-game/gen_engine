@@ -416,7 +416,7 @@ export type PlainCode =
   | "text.goal_missing" | "text.goal_vague" | "text.quest_giver_vague" | "text.shop_vague" | "text.filler_line"
   | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk" | "text.cut_off" | "text.no_such_move" | "text.sign_repeats_banner" | "text.double_toast" | "text.self_named" | "text.foe_directions" | "text.unknown_place" | "text.xp_promise" | "text.run_promise" | "text.draft_promise" | "text.ending_act"
   | "text.over_limit" | "text.tell" | "text.recites" | "text.long_talk" | "text.same_shape"
-  | "text.sign" | "text.rhythm" | "text.repeats" | "text.restates" | "text.stock_title";
+  | "text.sign" | "text.rhythm" | "text.repeats" | "text.even" | "text.retold" | "text.restates" | "text.stock_title";
 
 export interface PlainIssue {
   code: PlainCode;

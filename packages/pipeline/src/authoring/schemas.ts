@@ -14,7 +14,7 @@ const BEHAVIOR_WHENS = BehaviorTransition.shape.when.options;
 export const briefSchema = (view: View, open = false) =>
   S.obj({
     title: S.str("Two to six ordinary words after the one thing in this game a player would tell a friend about. Never The Last ..., never two nouns pushed together, no subtitle colon."),
-    tagline: S.str("One true sentence about this game that would surprise a friend. Not a slogan."),
+    tagline: S.str("One plain sentence that tells a stranger who they play and what is going on. Not a slogan."),
     tone: S.str(),
     minutes: S.int("Intended length of one playthrough in minutes (5-40)."),
     difficulty: S.en(["relaxed", "standard", "tough"]),
@@ -42,7 +42,7 @@ export const briefSchema = (view: View, open = false) =>
     cast: S.arr(S.obj({
       name: S.str(),
       role: S.str("What they do in the game: mentor, shopkeeper, rival, quest giver..."),
-      concept: S.str("What they do all day, what they want and why, and one odd true fact about them, in one or two plain sentences."),
+      concept: S.str("What they do, what happened to them before the player came, and what they want because of it, in one or two plain sentences."),
       region: S.str("Name of the region (from regions below) where they live."),
     })),
     regions: S.arr(S.obj({
@@ -76,7 +76,7 @@ export const briefSchema = (view: View, open = false) =>
       ref: S.str("The id-like value the check needs (ability, archetype, layout, weapon kind, item kind, objective type), the boss name for boss_min_phases, or \"\"."),
       n: S.int("Count the check needs, or 0."),
     }), "5-7 requirements that make this game what the prompt asked for."),
-    designNotes: S.arr(S.str(), "3 short teaser notes for the loading screen (under 70 chars each), e.g. \"The lighthouse beam is your only weapon\"."),
+    designNotes: S.arr(S.str(), "3 plain facts for the creator to read while the game is built (under 70 chars each): something the player will do, somewhere they will go, something that is unusual about how it plays. Whole sentences, no trivia about the cast."),
     titleCard: S.str("A painterly title-card scene: the hero in a striking moment against the most iconic place, composition and light. No text or letters."),
   });
 export type BriefOut = Infer<ReturnType<typeof briefSchema>>;
@@ -281,7 +281,7 @@ export type EncountersOut = Infer<ReturnType<typeof encountersSchema>>;
 export const tablesSchema = () =>
   S.obj({
     goal: S.str("The player's goal in one whole sentence naming what winning requires."),
-    tagline: S.str("One true sentence about this game that would surprise a friend. Not a slogan, not a list."),
+    tagline: S.str("One plain sentence that tells a stranger who they play and what is going on. Not a slogan, not a list."),
     synopsis: S.str("Two or three plain sentences for the title screen: who you are, what happened, what you want."),
     intro: S.arr(S.str(), "At most one line: a fact from before the player came that the goal does not already say; [] is fine."),
     items: S.arr(S.obj({ id: S.str(), desc: S.str("One true sentence about what it does.") }), "Only items that do something their name does not tell. Leave the rest out."),

@@ -25,6 +25,8 @@ For each person decide what has already happened to them in this story, what the
 - **A caller** has news. They say who has done what.
 - **A choice** is what the player's character would say or do, in enough words to know what is being picked. "Give her the ledger" and not "The ledger".
 
+**Length.** About half of what people say is one sentence, and some of those are six words long. The rest is two sentences, or now and then three. If nearly every line in the game has the same number of sentences or the same size, players hear one writer. First meetings get the room; later lines are shorter.
+
 Lines in one conversation answer each other. No two people open the same way, and nobody introduces themselves by name, because it is printed above the line. The player's name comes up once per person at most, or never.
 
 ## Before and after

@@ -11,8 +11,8 @@ When play starts, the tracker names the first step and a marker stands on it. So
 
 1. The goal names what the win requires, spelled as the game spells it: the boss, or the place to reach, or the thing to deliver. A check looks for those names. It is one full sentence.
 2. If the game can be lost to a deadline, the goal or the intro line says so.
-3. The tagline is one true sentence about this game that would make a friend say "what?". It is never a list of what the player does, never a slogan, and never two halves balanced against each other.
-4. The synopsis answers three questions in plain order: who are you, what happened, what do you want. It has one detail nobody would guess. No features, no "but nothing is as it seems".
+3. The tagline is one plain sentence that tells a stranger who they play and what is going on. It is never a list of what the player does, never a slogan, and never two halves balanced against each other.
+4. The synopsis answers three questions in plain order: who are you, what happened, what do you want. The detail in it is part of what happened. No features, no "but nothing is as it seems".
 5. The intro line is a fact from before the player arrived. Never "Your goal:", "First," or "You start in".
 6. An act title names what happens in the act. An act intro is the news that opens it. Leave the intro empty when the mission's own giver will say it.
 7. Promise only what the game has. No "every run is different" unless it is.

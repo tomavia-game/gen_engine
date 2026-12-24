@@ -21,7 +21,7 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 | `src/prompts/`, `src/skills/` | System prompts per stage, vocabulary rendering, which skills a stage loads, the mature-content blocks, the voice block (`voice.ts`); the bundled skills |
 | `src/authoring/` | Authoring schemas, design axes and answer handling |
 | `src/compile/` | `compile`, `decompile`, defaults, id and reference repair, the lock-and-key solver, pruning, versions (`gen.ts`, `sim.ts`), controls, the text style (`text.ts`), the HUD kit (`hud.ts`), an open world's handling model (`feel.ts`); `compile/open/` for open worlds |
-| `src/text/` | The text pass: comprehension check, stable text keys, templates, briefings, the cut to a text style's limits (`cut.ts`), text made true of the final game |
+| `src/text/` | The text pass: comprehension check, stable text keys, templates, briefings, the editor (`editor.ts`), rewriting a whole game (`rewrite.ts`), what is left empty (`whole.ts`), the cut to the older limits (`cut.ts`), text made true of the final game |
 | `src/assets/` | The offline resolver, model matching, title card and custom sprites, what kind of thing a look names (`kind.ts`, `trade.ts`), reuse from a reference pack |
 | `src/visuals/` | The visual plan: reach, coverage, the judge of generated images, acting on the plan |
 | `src/reference/` | Reference cards and the reference check ([README](src/reference/README.md)) |

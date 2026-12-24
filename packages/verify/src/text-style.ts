@@ -4,7 +4,7 @@ import {
 } from "@gen/spec";
 import { GENERIC_WORDS, namedEntities, type PlainIssue } from "./text";
 import { forEachActionList } from "./view";
-import { beyondRhythm, overusedTitle, repeatedPhrases, restatesName, signsHint, signsIn, signsMessage, type Sign, type SignHit } from "./signs";
+import { beyondRhythm, overusedTitle, repeatedPhrases, tooEven, retoldLines, restatesName, signsHint, signsIn, signsMessage, type Sign, type SignHit } from "./signs";
 
 type Spec = GameSpec;
 
@@ -202,6 +202,13 @@ function lineIssues(spec: Spec, lines: readonly KindedText[], names: readonly st
   }
   for (const i of beyondRhythm(said.map((l) => l.text))) {
     out.push({ code: "text.rhythm", path: said[i]!.path, message: `"${said[i]!.text}" is one more line made of short clipped sentences, and this game has too many of them.`, hint: "Join the thoughts into one ordinary sentence, or say only one of them." });
+  }
+  for (const i of retoldLines(said.map((l) => l.text), names)) {
+    out.push({ code: "text.retold", path: said[i]!.path, message: `"${said[i]!.text}" tells again what somebody has already said.`, hint: "Say something nobody has said yet, or leave the line out." });
+  }
+  for (const i of tooEven(said.map((l) => l.text))) {
+    const single = splitSentences(said[i]!.text).length === 1;
+    out.push({ code: "text.even", path: said[i]!.path, message: `"${said[i]!.text}" is one more line of exactly ${single ? "one sentence" : "two sentences"}, like nearly every line in this game.`, hint: single ? "Use two sentences here, the first one short, or five to nine plain words." : "Say only the more useful half of it, as one whole sentence." });
   }
   for (const r of repeatedPhrases(said.map((l) => l.text), names)) {
     for (const i of r.lines.slice(2)) out.push({ code: "text.repeats", path: said[i]!.path, message: `"${r.phrase}" is in ${r.lines.length} spoken lines of this game.`, hint: "Say this one another way." });

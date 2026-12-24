@@ -8,6 +8,7 @@ Curated creative data that shapes every game. Used by the pipeline (prompts, def
 | `genres.ts` | Genre recipes: `GENRE_RECIPES`, `recipeFor`, `recipeForPrompt` |
 | `onboarding.ts` | The design axes and what each answer implies, the design sheet (`designSheet`), the difficulty question (`DIFFICULTY_SHEET`) |
 | `voices.ts` | The voices a game's text can be written in (`VOICE_CARDS`), `pickTextStyle` (voice and density from genre, tone and amount of story), the sheet's two questions on words, `voiceBlock` for prompts |
+| `variety.ts` | The names and habits dealt to each job (`dealVariety`, `varietyBlock`), so that games do not share a cast |
 | `feel.ts` | `chooseFeel`: an open world's handling model from its family, words, weapons and systems (`FEEL_PRIOR`, `FEEL_WORDS`), the same for the same game ([docs/FEEL.md](../../docs/FEEL.md)) |
 | `hud.ts` | HUD kits ([docs/HUD.md](../../docs/HUD.md)): `chooseHud` picks one of the six automatic kits from genre, look, tone, camera and the mature flag, the same way every time; `hudOf` is what a stored game shows; `HUD_SHEET` is the sheet's "How should the screen look?" question |
 | `patterns.ts`, `cards/` | Pattern cards and their selection: `selectPatternCards`, `cardsForPrompt` |

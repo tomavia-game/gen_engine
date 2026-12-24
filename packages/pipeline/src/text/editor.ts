@@ -17,16 +17,18 @@ const SHARED = `- Use only names from the facts, spelled exactly. Never invent a
 - Everybody talks about the matter in hand. The first line somebody says to the player makes clear who they are in this story and what they want. A player who skipped everything else should understand it. Not more than two or three lines in the whole game may be about something else.
 - Never change what the game does: who gives which mission, what a step asks, what an item does, what a choice sets, who won.
 - A stage line stays a verb and its target's exact name. The goal stays one sentence with the names winning requires. The two or three choices of one conversation stay easy to tell apart.
-- Say a fact once. If one person has told it, the next person adds something or takes another side, and a line said in passing never repeats a conversation.
+- Do not give everybody the same manner. One person asks, another complains, another only reports what happened. "Would you… because…" is one construction and a game has room for it twice. Opponents never ask nicely unless that is who they are. A person often states a fact and stops, without explaining why they said it.
+- Say a fact once. Never bring the same sore arm, broken board or unpaid bill back in a later line to show that you remember it. If one person has told it, the next person adds something or takes another side, and a line said in passing never repeats a conversation.
 - A line said while a job is open is about that job: why it is needed, what went wrong before, what they hope will happen. The person who gives the first job says why they want exactly that done.
 - The speaker's name and trade are printed above the line, so nobody introduces themselves by name. They make clear who they are by what they say about the matter.
+- Keep to the length given for each spoken line, so that the game does not settle into one rhythm. Every sentence is whole. Do not string two thoughts together with a comma and "and" or a semicolon to make one sentence out of two: pick the more useful thought.
 - Lines of one conversation are heard in the order given, and answer each other.
 - "" leaves a line out. Only lines marked "may go" can be left out, and most games are better for losing some of them.
 - Never use names of existing games, characters or franchises.`;
 
 export const EDITOR_SYSTEM = `You are a hard-to-please editor. A game's words are finished, and you read them last, as a player would: somebody who has read a great deal, is a little tired, and closes a game when it starts to sound like a machine. You receive the game's facts and then every line in reading order.
 
-Go through them one at a time and ask: would a person really say this, here, to this player? Is it clear to somebody who skipped the last conversation? Could it sit in any other game without a change? Would the player know something about the story afterwards that they did not know before? Then read them as a set: do they share a trick, a length, a shape or a temper?
+Go through them one at a time and ask: would a person really say this, here, to this player? Is it clear to somebody who skipped the last conversation? Could it sit in any other game without a change? Would the player know something about the story afterwards that they did not know before? Does an earlier line already say it? Then read them as a set: do they share a trick, a length, a shape or a temper?
 
 Return only the lines that fail, each written again as a whole new line, or "" to leave it out. Leave a good plain line alone, even when you could make it cleverer. Do not polish, and do not trim. When you write a line again, start from what this person wants to say and forget the old wording.
 ${SHARED}
@@ -141,10 +143,24 @@ export function rowsOf(spec: Spec, mode: EditorMode = "edit"): Row[] {
     .map((line, i) => ({ n: i + 1, line, key: keyForPath(spec, line.path), where: whereOf(spec, line.path) }));
 }
 
-function render(spec: Spec, r: Row, problems?: readonly string[]): string {
+const LENGTHS = ["one sentence", "one sentence", "one sentence", "one sentence of five to nine words", "two sentences", "two sentences", "two sentences, the first one short", "two or three sentences"] as const;
+
+function hash(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+function roomFor(spec: Spec, r: Row): string {
   const limit = writtenLimits(spec)?.byKind[r.line.kind].words ?? 40;
+  const firstMeeting = /opens the talk (?:otherwise|when \w+ met .* not\b)/.test(r.where);
+  const length = r.line.spoken && r.line.kind !== "choice" && r.line.kind !== "note" ? (firstMeeting ? "two or three sentences" : LENGTHS[hash(r.key) % LENGTHS.length]) : "";
+  return length || `room for ${limit} words`;
+}
+
+function render(spec: Spec, r: Row, problems?: readonly string[]): string {
   const who = r.line.speaker ? `${r.line.speaker} ` : r.line.spoken ? "Somebody " : "";
-  const head = `${r.n}. ${who}${LABEL[r.line.kind]} [${[r.where, `room for ${limit} words`, canLeaveOut(spec, r.line) ? "may go" : ""].filter(Boolean).join("; ")}]`;
+  const head = `${r.n}. ${who}${LABEL[r.line.kind]} [${[r.where, roomFor(spec, r), canLeaveOut(spec, r.line) ? "may go" : ""].filter(Boolean).join("; ")}]`;
   return `${head}\n   ${r.line.text.replace(/\s+/g, " ")}${problems?.length ? `\n   wrong: ${problems.join(" ")}` : ""}`;
 }
 
@@ -215,7 +231,7 @@ async function ask(call: EditorCall, spec: Spec, rows: readonly Row[], mode: Edi
   return fixes;
 }
 
-const PAID: ReadonlySet<string> = new Set(["text.sign", "text.rhythm", "text.repeats", "text.restates", "text.stock_title", "text.recites", "text.same_shape", "text.over_limit", "text.filler_line", "text.self_named", "text.foe_directions", "text.unknown_place", "text.cut_off", "text.small_talk"]);
+const PAID: ReadonlySet<string> = new Set(["text.sign", "text.rhythm", "text.repeats", "text.even", "text.retold", "text.restates", "text.stock_title", "text.recites", "text.same_shape", "text.over_limit", "text.filler_line", "text.self_named", "text.foe_directions", "text.unknown_place", "text.cut_off", "text.small_talk"]);
 
 export function problemsOf(spec: Spec): Map<string, string[]> {
   const kinds = new Set(textKinds(spec).map((l) => l.path));
@@ -241,7 +257,7 @@ export async function castNotes(call: EditorCall, spec: Spec, seed: string): Pro
 
 export async function editText(call: EditorCall, spec: Spec, mode: EditorMode, o: { label: string; people?: string; problems?: ReadonlyMap<string, readonly string[]> }): Promise<Record<string, string>> {
   const all = rowsOf(spec, mode);
-  const rows = o.problems ? all.filter((r) => o.problems!.has(r.line.path)) : all;
+  const rows = o.problems ? all.filter((r) => o.problems!.has(r.line.path)) : mode === "edit" ? all.filter((r) => r.line.kind !== "goal") : all;
   if (!rows.length) return {};
   const parts = o.problems ? [rows] : chunks(rows);
   const done = await Promise.all(parts.map((part, i) => ask(call, spec, part, mode, { label: i ? `${o.label}_${i + 1}` : o.label, ...(o.problems ? { problems: o.problems } : {}), ...(o.people ? { people: o.people } : {}) })
