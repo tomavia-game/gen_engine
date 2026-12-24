@@ -987,7 +987,8 @@ export class OpenBot {
         // every talk made the bot get down and back up every second, 65 tiles out. Mounted and farther than
         // driveOver, it stays up; nearer, it walks the rest as before (riding up to the person changed where the
         // car is left, and a chained chase that needs it then failed).
-        const feet = this.human ? d < this.opts.driveOver : !(this.driving() && d >= this.opts.driveOver);
+        const detour = this.driving() && (this.driver.detourLeft ?? 0) > 2;
+        const feet = !detour && (this.human ? d < this.opts.driveOver : !(this.driving() && d >= this.opts.driveOver));
         const out = this.travel(x, y, Math.max(0.9, reach - 0.6), g.why, feet);
         nav.beside = false;
         return out;

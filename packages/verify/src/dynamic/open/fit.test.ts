@@ -71,6 +71,28 @@ describe("a vehicle too wide for the way its route takes", () => {
   });
 });
 
+describe("a person behind a cliff the ride cannot pass", () => {
+  const island = path.resolve(__dirname, "../../../../pipeline/smoke-results/flesh-e/a_survival_game_on_a_frozen_island_where_you_hun.json");
+  const spec = parseSpec((JSON.parse(readFileSync(island, "utf8")) as { spec: GameSpec }).spec);
+  const world = buildWorld(spec, 9153);
+
+  it("no way round ends on the wrong side of the cliff", () => {
+    const sim = createSim({ spec, world, seed: 9153, autostart: true });
+    expect(fitRoute(world.areas.open!, sim, { x: 207.6, y: 227, size: 1.15, kind: "mount" }, { x: 132.5, y: 97.5 }, 14)).toBeNull();
+  });
+
+  it("the bot leaves the sled and finishes the talk, played after the missions before it", () => {
+    let prev: Parameters<typeof playMission>[5];
+    for (const m of runOrder(missionPlan(spec)).filter((x) => x.kind === "story")) {
+      const { run, sim } = playMission(spec, world, 9153, m, {}, prev);
+      expect(run.outcome, `${m.quest} ${JSON.stringify(run.stuck)}`).toBe("done");
+      prev = sim;
+      if (m.quest === "the_ore_that_woke_it") return;
+    }
+    expect.unreachable("the mission is not in the plan");
+  }, 180_000);
+});
+
 describe("a ride the bot cannot get into", () => {
   function chasing(mustDrive: boolean): number {
     const spec = safari("old_jeep");

@@ -16,6 +16,26 @@ export interface Fit {
   kind: string;
 }
 
+function footing(area: Area, sim: Sim, to: Vec2, steps: number): Set<number> {
+  const first = Math.floor(to.y) * area.w + Math.floor(to.x);
+  const seen = new Set([first]);
+  let ring = [first];
+  for (let n = 0; n < steps && ring.length; n++) {
+    const next: number[] = [];
+    for (const i of ring)
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const x = (i % area.w) + dx;
+        const y = Math.floor(i / area.w) + dy;
+        const j = y * area.w + x;
+        if (x < 0 || y < 0 || x >= area.w || y >= area.h || seen.has(j) || stops(area.tiles[j]!, "walker") || sim.solidAt(x + 0.5, y + 0.5)) continue;
+        seen.add(j);
+        next.push(j);
+      }
+    ring = next;
+  }
+  return seen;
+}
+
 export function fitRoute(area: Area, sim: Sim, from: Fit, to: Vec2, within: number, parked: readonly EntityView[] = []): Route | null {
   const W = area.w * Q + 1;
   const H = area.h * Q + 1;
@@ -54,7 +74,9 @@ export function fitRoute(area: Area, sim: Sim, from: Fit, to: Vec2, within: numb
     }
   if (start < 0) return null;
   const left = (i: number) => Math.max(0, Math.hypot((i % W) / Q - to.x, Math.floor(i / W) / Q - to.y) - within);
-  const path = new AStar(W * H).search(start, (i) => left(i) === 0, (i, push) => {
+  const near = footing(area, sim, to, within * 1.5 + 2);
+  const ends = (i: number) => left(i) === 0 && near.has(Math.min(area.h - 1, Math.floor(i / W / Q)) * area.w + Math.min(area.w - 1, Math.floor((i % W) / Q)));
+  const path = new AStar(W * H).search(start, ends, (i, push) => {
     const x = i % W;
     const y = Math.floor(i / W);
     for (let dy = -1; dy <= 1; dy++)
